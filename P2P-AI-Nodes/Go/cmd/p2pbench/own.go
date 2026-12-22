@@ -1,12 +1,14 @@
 package main
 
 // own.go — `p2pbench own` (NBS-46): flags and loop around benchprov.Own, which scores the owner's own model while
-// the node is idle and keeps the node's score bundle up to date.
+// the node is idle and keeps the node's score bundle up to date. With --source it also sends the signed results to
+// servers that keep them (NBS-52, hosts.go), each time they change.
 //
 // Security: opt-in; not as root (main.go, CWE-250); the key comes from an owner-only file and is not printed (CWE-522);
 // log lines hold fixed words, the tag and suite names (CWE-532). Dependencies: Go standard library, internal/benchprov.
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"io"
@@ -20,7 +22,7 @@ import (
 func ownCmd(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("p2pbench own", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	var suites, runnerArgs, pass multi
+	var suites, runnerArgs, pass, urls multi
 	o := &benchprov.Own{}
 	fs.StringVar(&o.Model, "model", "", "model tag as the node serves it")
 	fs.StringVar(&o.ModelFile, "model-file", "", "absolute path of the weights file behind the tag")
@@ -40,6 +42,7 @@ func ownCmd(args []string, stdout, stderr io.Writer) int {
 	fs.DurationVar(&o.Valid, "valid", 14*24*time.Hour, "life of the signed card (1h to 720h)")
 	fs.DurationVar(&o.IdleFor, "idle-for", 10*time.Minute, "how long the node must have been idle first")
 	fs.Float64Var(&o.MaxCPUPct, "max-cpu", 30, "CPU use (percent) below which the machine counts as idle")
+	fs.Var(&urls, "source", "server that keeps host scores, https://host[:port]: gets the signed results whenever they change (repeatable, at most 16)")
 	once := fs.Bool("once", false, "score everything that is due now, then exit")
 	if fs.Parse(args) != nil || fs.NArg() != 0 {
 		return 2
@@ -57,6 +60,11 @@ func ownCmd(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "p2pbench:", err)
 		return 2
 	}
+	pub := ownSources{log: logger.Printf}
+	if pub.all, err = hostSources(urls); err != nil {
+		fmt.Fprintln(stderr, "p2pbench:", err)
+		return 2
+	}
 	(&benchprov.Config{ScratchRoot: o.Scratch}).SweepStale()
 	ctx, stop := benchprov.SignalContext()
 	defer stop()
@@ -66,9 +74,11 @@ func ownCmd(args []string, stdout, stderr io.Writer) int {
 		if st.Scored != "" {
 			logger.Printf("own: %s scored with %s", o.Model, st.Scored)
 		}
-		if st.Wrote {
+		if st.Wrote { // also at the first quiet moment after a start: the card is made anew
 			logger.Printf("own: bundle updated")
+			pub.left, pub.next = pub.all, time.Time{}
 		}
+		pub.send(ctx, o.Out, time.Now())
 		msg := ""
 		if st.Err != nil {
 			msg = st.Err.Error()
@@ -82,6 +92,9 @@ func ownCmd(args []string, stdout, stderr io.Writer) int {
 			case st.Err != nil:
 				return 1
 			case st.Wait == "" && st.Scored == "": // nothing is due any more
+				if len(pub.left) > 0 {
+					return 1
+				}
 				return 0
 			case st.Scored != "":
 				continue
@@ -93,6 +106,41 @@ func ownCmd(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	return 0
+}
+
+// ownSources hands the newest bundle to the servers the owner named. One that refuses it or can't be reached is asked
+// again after an hour; the node's own bundle and the scoring don't depend on it.
+type ownSources struct {
+	all  []*benchprov.HostSource
+	left []*benchprov.HostSource // did not take the newest bundle yet
+	next time.Time               // not asked again before this time
+	log  func(string, ...any)
+}
+
+func (s *ownSources) send(ctx context.Context, bundle string, now time.Time) {
+	if len(s.left) == 0 || now.Before(s.next) {
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+	defer cancel()
+	s.next = now.Add(time.Hour)
+	reps, _, err := benchprov.HostPush(ctx, s.left, []string{bundle})
+	if err != nil {
+		s.log("own: scores not sent: %v", err)
+		return
+	}
+	var left []*benchprov.HostSource
+	for i, r := range reps {
+		if len(r.Refused) == 0 {
+			s.log("own: scores sent to %s", r.Source)
+			continue
+		}
+		left = append(left, s.left[i])
+		for why := range r.Refused { // fixed words (benchprov/hosts.go)
+			s.log("own: %s did not take the scores: %s", r.Source, why)
+		}
+	}
+	s.left = left
 }
 
 // ownPause is the time to the next look: soon after a score (another suite may be due), no longer than the asked idle

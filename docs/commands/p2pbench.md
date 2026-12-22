@@ -21,6 +21,9 @@ p2pbench host-card --model TAG --node-id ID --key FILE --result FILE... --out FI
 p2pbench swarm-publish --token-file FILE [--runtime URL] RECORD.json|FOLDER ...
 p2pbench swarm-work --token-file FILE --model-file FILE --suite ID... --key FILE --runner /abs/prog --scratch DIR [flags]
 p2pbench own   --model TAG --model-file FILE --suite ID... --key FILE --runner /abs/prog --scratch DIR --records DIR --out FILE [flags]
+p2pbench hosts push --source URL... RECORD.json|FOLDER ...
+p2pbench hosts pull --source URL... --out FOLDER [--model CID]... [--benchmark ID] [--require-pq]
+p2pbench hosts keys --source URL --pin HEX
 p2pbench version
 ```
 
@@ -74,7 +77,7 @@ mmlu-pro.json --valid-days 7 --out qwen-score.json`
 
 `p2pbench own` scores a model **you** serve, on your machine, while the machine is idle, and keeps the bundle file that
 your node shows for [minimum-score routing](../features/minimum-score-routing.md) up to date. It takes no jobs from
-others and sends nothing itself: the only connection it makes is to your node's loopback status page.
+others. The only connection it makes is to your node's loopback status page, unless you name a `--source`.
 
 ```text
 p2pbench own --model qwen2.5:0.5b --model-file /models/qwen.gguf --suite gsm8k --suite mmlu-pro --tier quick \
@@ -104,6 +107,7 @@ and in the node's config `"bench_host_cards": {"qwen2.5:0.5b": "qwen-score.json"
 | `--valid` | duration | `336h` | `1h` to `720h` | Life of the card | Stale scores fade (CWE-613) |
 | `--idle-for` | duration | `10m` | >= 0 | How long the node must have been idle first | |
 | `--max-cpu` | number | 30 | above 0, at most 100 | CPU use below which the machine counts as idle | |
+| `--source` | URL | none | `https://host[:port]`, `http://` only to loopback; repeatable, at most 16 | Sends the signed card and results to this [host score source](../features/host-score-sources.md) each time they change and after each start (which renews the card); a source that refuses or is away is asked again after an hour | What you send is public there. The node id and the tag are not sent (CWE-200) |
 | `--once` | bool | off | | Score what is due, then exit | |
 
 **When it runs.** Only when the node answers, has no job, took none since the last look, and the CPU is below
@@ -118,8 +122,37 @@ or a second card, or don't use `own`.
 
 **Windows.** Built and checked with `go vet` for Windows, not yet run there. Ending a runner uses `taskkill /T`.
 
-Exit codes: 0 done or stopped by a signal, 1 `--once` could not score (the last line says why), 2 bad arguments or run
-as root. Real check: [nbs-own-score-e2e](nbs-own-score-e2e.md).
+Exit codes: 0 done or stopped by a signal, 1 `--once` could not score or a `--source` did not take the scores (the last
+lines say why), 2 bad arguments or run as root. Real check: [nbs-own-score-e2e](nbs-own-score-e2e.md).
+
+## `hosts` (NBS-52)
+
+Sends providers' signed scores to servers that keep them, or fetches what those servers know
+([host score sources](../features/host-score-sources.md)). Every record is verified on this computer, before it is sent
+and before it is written. No key is needed or read.
+
+| Flag | Used by | Type | Default | Allowed | What it does | Security |
+|---|---|---|---|---|---|---|
+| `--source` | all | URL | (required) | `https://host[:port]`, `http://` only to loopback; repeatable, at most 16 (`keys`: one) | A server that keeps host scores | No user info, path or query; redirects are not followed (CWE-319, CWE-601) |
+| `--timeout` | all | duration | `10m` | `1s` to `1h` | Longest time for the whole call | (CWE-400) |
+| arguments | `push` | paths | (required) | cards, results, bundles, or folders whose `*.json` files are looked at (not recursive) | What to send | Only what verifies is sent; links are skipped; a bundle's node id, tag and proof stay here (CWE-347, CWE-59, CWE-200) |
+| `--out` | `pull` | path | (required) | a folder, made when missing, not a link | One file per record, named by its content id | Nothing in it is deleted; a name can't leave the folder (CWE-22, CWE-59) |
+| `--model` | `pull` | CID | every model the source knows | repeatable, at most 100 | Which model | Records about another model are dropped (CWE-345) |
+| `--benchmark` | `pull` | id | all | for example `gsm8k` | Only providers with a result on it | |
+| `--require-pq` | `pull` | bool | off, or as `NEXUS_REQUIRE_PQ` says | | Take only records that also carry an ML-DSA-65 signature | Refuses what a future quantum computer could forge |
+| `--pin` | `keys` | hex | (required) | 64 lowercase hex | The source's public key, from its operator | The list counts only with this key's signature and for 15 minutes (CWE-347, CWE-294) |
+
+Output: `push` prints `{"skipped_files":N,"sources":[{"source":URL,"kept":N,"known":N,"refused":{word:N}}]}`, `pull` prints
+`{"new":N,"records":N,"sources":[{"source":URL,"cards":N,"results":N,"bad":N,"error":word}]}`, `keys` prints one key per
+line, the form `swarm-work --admitted-file` takes. `kept`, `known` (the source had it, or a newer one) and `refused` count
+records. Exit codes: 0 done; 1 a source refused something, could not be read to
+the end or sent records that do not verify (the rest is kept); 2 bad arguments or run as root.
+
+```bash
+p2pbench hosts push --source https://scores.example ~/bench/qwen-score.json
+p2pbench hosts pull --source https://scores.example --source https://other.example --out ~/scores --model bafkrei...
+p2pbench hosts keys --source https://scores.example --pin 3b6a...29 > admitted.txt
+```
 
 ## swarm-publish (NBS-36)
 

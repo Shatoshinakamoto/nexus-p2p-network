@@ -12,6 +12,8 @@
 //	                    results into the bundle a node sends to its gateway (host.go, NBS-45)
 //	p2pbench own  --model TAG --model-file FILE --suite NAME... --key FILE ...: scores this owner's own model while the
 //	                    node is idle and keeps that bundle up to date (own.go, NBS-46)
+//	p2pbench hosts push|pull|keys --source URL...: sends such results to servers that keep them, or fetches what
+//	                    they know about a model; every record is verified here (hosts.go, NBS-52)
 //	p2pbench version
 //
 // Exit codes: 0 success; 1 runtime failure; 2 invalid arguments or config, or running as root.
@@ -40,7 +42,7 @@ import (
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
 )
 
-const version = "0.3.0"
+const version = "0.4.0"
 
 type multi []string
 
@@ -102,7 +104,7 @@ func readAdvertKey(path string) (ed25519.PrivateKey, error) {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: p2pbench run|once|check|own|host-card|swarm-publish|swarm-work|vault-key|vault-open|version [flags]")
+		fmt.Fprintln(stderr, "usage: p2pbench run|once|check|own|host-card|hosts|swarm-publish|swarm-work|vault-key|vault-open|version [flags]")
 		return 2
 	}
 	cmd := args[0]
@@ -110,13 +112,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "p2pbench", version)
 		return 0
 	}
-	if cmd == "vault-key" || cmd == "vault-open" || cmd == "host-card" || cmd == "own" || cmd == "swarm-publish" || cmd == "swarm-work" {
+	if cmd == "vault-key" || cmd == "vault-open" || cmd == "host-card" || cmd == "hosts" || cmd == "own" || cmd == "swarm-publish" || cmd == "swarm-work" {
 		if os.Geteuid() == 0 {
 			fmt.Fprintln(stderr, "p2pbench: refusing to run as root") // SECURITY: CWE-250
 			return 2
 		}
 		if cmd == "host-card" {
 			return hostCardCmd(args[1:], stdout, stderr)
+		}
+		if cmd == "hosts" {
+			return hostsCmd(args[1:], stdout, stderr)
 		}
 		if cmd == "own" {
 			return ownCmd(args[1:], stdout, stderr)

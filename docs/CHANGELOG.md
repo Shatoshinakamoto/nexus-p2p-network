@@ -1,3 +1,21 @@
+## 2026-12-22 - Providers' scores without one gateway: send them to any servers, fetch and check them (NBS-52)
+
+### Added
+- `p2pbench hosts push`: sends signed scores (cards, results, bundles) to servers that keep them. `p2pbench hosts pull`:
+  fetches what several servers know about a model into a folder that `nexus-bench host check`, `pick` and `export` read.
+  `p2pbench hosts keys`: prints the keys an operator admits for confirmations. You name the servers; none is built in.
+- Every record is checked on your own computer before it is sent and before it is written, so a server can leave a score
+  out but can't make one up. Ask two, and one alone can't hide a bad result.
+- `p2pbench own --source URL`: the scores of your own models go out by themselves each time they change.
+- `p2pbench` 0.4.0. Pages: [features/host-score-sources.md](features/host-score-sources.md) with the four routes such a
+  server has, [commands/p2pbench.md](commands/p2pbench.md#hosts-nbs-52).
+
+### Changed
+- `scripts/real/nbs_own_score_e2e.sh` also checks this way out and back, with a stand-in server or a real one
+  (`NBS_HOST_SOURCE`).
+
+Runs: @@RUNS@@
+
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security

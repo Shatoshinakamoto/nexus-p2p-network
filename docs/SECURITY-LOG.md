@@ -1,3 +1,23 @@
+## 2026-12-22 — Host score sources: records from servers nobody has to trust (NBS-52)
+- **Type:** hardening (security review of a new opt-in client)
+- **CVE / CWE / advisory:** none. Weaknesses addressed: CWE-347 and CWE-345 (changed records, records about something else),
+  CWE-319, CWE-601, CWE-918 (where records go), CWE-200 (what leaves with them), CWE-22 and CWE-59 (names and links in the
+  output folder), CWE-294 (an old list of keys), CWE-117 (text of a server in the terminal), CWE-400, CWE-770, CWE-835
+  (answers and pages without end).
+- **Severity:** not scored; KEV n/a. No vulnerability remediated. No module added, so no CVE lookup was needed.
+- **Affected:** new `P2P-AI-Nodes/Go/internal/benchprov/hosts.go` and `cmd/p2pbench/hosts.go`; `cmd/p2pbench/own.go`
+  (`--source`), `main.go`.
+- **What changed:** `p2pbench` can send a provider's signed scores to servers that the owner names, and fetch the scores of
+  other providers from such servers. Off unless a server is named.
+- **Why it is secure now:** what a server says never counts by itself. Each record is verified here, must be about the model
+  and benchmark that was asked for, and gets the name of its own content (NIST SP 800-53 SI-7). Reading several servers and
+  writing the union takes the last word from any single one. Records go to the given https address only, without
+  redirects; the node id, the model tag and the proof of a bundle stay here, and no key is read (SC-8, AC-4). Answers,
+  pages, waits and the whole call are bounded (SC-5).
+- **Accepted risk:** a server can hide records and sees the address of whoever asks. A signature proves who made a score,
+  not that it is true; that is what confirmations by admitted keys are for. What is sent is public.
+- **Verification:** @@VERIFY@@
+
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

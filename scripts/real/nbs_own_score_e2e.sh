@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # File: scripts/real/nbs_own_score_e2e.sh
-# Purpose: end-to-end check of NBS-45 + NBS-46 with a real gateway, two real nodes and a real model. One helper stands
+# Purpose: end-to-end check of NBS-45, NBS-46 and NBS-52 with a real gateway, two real nodes and a real model. One helper stands
 #          between node and model server: `nexus-runtime serve` lists models with an empty digest, which a node cannot
 #          route, so a loopback relay fills in the model file's real SHA-256 and passes everything else through. Both
 #          nodes serve the same model; one owner opts in to scoring it with `p2pbench own`:
@@ -10,12 +10,15 @@
 #             gateway without a restart;
 #          3. a floor the model meets is answered by the scored node, every time; a floor above its score is refused;
 #             a chat without a floor still works;
-#          4. a chat job that arrives during another scoring run stops that run, and nothing is left behind.
+#          4. the server for host scores that the owner named got the signed card and result; `p2pbench hosts pull` brings
+#             both back byte for byte, and `nexus-bench host check` judges them by the same rule;
+#          5. a chat job that arrives during another scoring run stops that run, and nothing is left behind.
 # Inputs (environment): NBS_ENGINE (nexus-engine checkout with built nexus-bench), NBS_PACK (verified gsm8k pack),
 #          NBS_MODEL_FILE (the GGUF), NBS_MODEL (tag), NBS_ENDPOINT (http://127.0.0.1:port of a server that has this
 #          model loaded, OpenAI and Ollama routes, for example `nexus-runtime serve`), GATEWAY_BIN, P2PNODE_BIN,
 #          P2PBENCH_BIN; optional NBS_LIMIT (questions, default 6; enough that the
-#          model gets at least one wrong, or no floor lies above its score).
+#          model gets at least one wrong, or no floor lies above its score), NBS_HOST_SOURCE (address of a real server
+#          that keeps host scores; default: a small stand-in on loopback).
 # Privileges: normal user (p2pbench refuses root). Network: loopback only. CPU only when the model server is.
 # Security: throw-away keys from a CSPRNG in an owner-only temporary folder that is removed on exit; set -euo pipefail;
 #          no secret is printed (CWE-532).
@@ -87,6 +90,34 @@ PY
   "$P2PNODE_BIN" --config "$W/$1.json" >"$W/$1.log" 2>&1 & PIDS+=($!)
 }
 node scored $((BASE + 2)); node plain $((BASE + 3))
+# A stand-in for a server that keeps host scores (docs/features/host-score-sources.md). It checks nothing on purpose:
+# the reader has to. SECURITY: loopback only; records stay in memory, bodies are capped (CWE-400).
+SOURCE="${NBS_HOST_SOURCE:-}"
+if [[ -z "$SOURCE" ]]; then
+  cat >"$W/source.py" <<'PY'
+import http.server, json, sys, urllib.parse
+CARDS, RESULTS = [], []
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def reply(self, code, value):
+        b = json.dumps(value).encode()
+        self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b)))
+        self.end_headers(); self.wfile.write(b)
+    def do_POST(self):
+        b = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 1 << 20)))
+        new = [(CARDS, t) for t in [b.get("card")] if t] + [(RESULTS, t) for t in b.get("results", [])]
+        kept = [store.append(t) for store, t in new if t not in store]
+        self.reply(201, {"kept": len(kept), "known": len(new) - len(kept)})
+    def do_GET(self):
+        model = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("model", [""])[0]
+        pick = lambda store: [t for t in store if json.loads(t)["model_cid"] == model]
+        self.reply(200, {"model_cid": model, "cards": pick(CARDS), "results": pick(RESULTS)})
+http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+PY
+  python3 -I "$W/source.py" $((BASE + 5)) >"$W/source.log" 2>&1 & PIDS+=($!)
+  SOURCE="http://127.0.0.1:$((BASE + 5))"
+  for _ in $(seq 50); do call -f "$SOURCE/v1/bench/hosts" >/dev/null 2>&1 && break; sleep 0.2; done
+fi
 chat() { # chat MIN_SCORE_JSON|none -> "<status> <body>"
   python3 -I - "$1" "$NBS_MODEL" >"$W/body" <<'PY'
 import json, sys
@@ -114,7 +145,7 @@ own() { # own TIER: one round of p2pbench own with real questions
     NBS_KEY_DIR="$W/key" NBS_LIMIT="$LIMIT" "$P2PBENCH_BIN" own --once --model "$NBS_MODEL" --model-file "$NBS_MODEL_FILE" \
     --suite gsm8k --tier "$1" --key "$W/key/bench-ed25519.pk8" --node-status "http://127.0.0.1:$((BASE + 2))" \
     --runner "$REPO/scripts/bench/p2pbench-nexus-runner.sh" --scratch "$W/scratch" --records "$W/records" \
-    --out "$W/bundle.json" --floor-mb 1024 --idle-for 1s --max-cpu 100 \
+    --out "$W/bundle.json" --floor-mb 1024 --idle-for 1s --max-cpu 100 --source "$SOURCE" \
     --pass-env NBS_ENGINE --pass-env NBS_PACK_ROOT --pass-env NBS_ENDPOINT --pass-env NBS_MODEL --pass-env NBS_KEY_DIR --pass-env NBS_LIMIT
 }
 own quick 2>"$W/own.log" || fail "p2pbench own"
@@ -141,6 +172,21 @@ echo "floor met: three answers, all from the scored node"
 R="$(chat "$HIGH")"; [[ "$R" == *"below_minimum: 1, no_card: 1"*503 ]] || fail "floor above the score: $R"
 echo "floor above the score: refused, below_minimum: 1, no_card: 1"
 R="$(chat none)"; [[ "$R" == *200 ]] || fail "no floor: $R"
+# NBS-52: the scorer sent card and result to the named source. They come back unchanged and pass or fail the same floors.
+grep -q "scores sent to $SOURCE" "$W/own.log" || fail "the scores were not sent to the source"
+CID="$(python3 -I -c 'import json,sys; print(json.loads(json.load(open(sys.argv[1]))["card"])["model_cid"])' "$W/bundle.json")"
+"$P2PBENCH_BIN" hosts pull --source "$SOURCE" --out "$W/pulled" --model "$CID" >"$W/pull.log" 2>&1 || fail "hosts pull"
+python3 -I - "$W" <<'PY' || fail "other records came back"
+import json, pathlib, sys
+w = pathlib.Path(sys.argv[1]); b = json.loads((w / "bundle.json").read_text())
+got = sorted(p.read_text() for p in (w / "pulled").glob("*.json"))
+sys.exit(got != sorted([b["card"], *b["results"]]))
+PY
+judge() { "$NBS_ENGINE/target/debug/nexus-bench" host check "$W/pulled" --model "$CID" --benchmark gsm8k --min "$1" --min-items "$LIMIT"; }
+judge 0.01 >"$W/judge.log" 2>&1 || fail "the pulled score does not count"
+if judge 1 >"$W/judge.log" 2>&1; then fail "the pulled score passes a floor above it"; fi
+grep -q below_minimum "$W/judge.log" || fail "another reason than below_minimum"
+echo "host score source: card and result sent by the scorer, fetched and verified; floor met, floor above refused"
 # Another tier makes the score due again; a job for the node must stop that run.
 own standard 2>"$W/own2.log" & OWN=$!; PIDS+=("$OWN")
 for _ in $(seq 100); do [[ -n "$(ls -A "$W/scratch")" ]] && break; sleep 1; done
