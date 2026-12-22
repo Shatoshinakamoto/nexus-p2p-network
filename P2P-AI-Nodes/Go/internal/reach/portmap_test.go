@@ -323,7 +323,7 @@ func TestPortMapCandidateFirst(t *testing.T) {
 	defer p.close()
 	p.pm = startPortMap(ctx, f.addr(), uint16(p.conn.LocalAddr().(*net.UDPAddr).Port), false, true, t.Logf)
 	waitExt(t, p.pm)
-	c := p.candidates(ctx, nil, true)
+	c := p.candidates(ctx, stunList{}, true)
 	if len(c) == 0 || c[0] != netip.MustParseAddrPort("203.0.113.7:40000") {
 		t.Fatalf("candidates %v", c)
 	}

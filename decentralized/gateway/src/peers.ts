@@ -5,19 +5,18 @@
 //   right anywhere: nothing here connects for work.
 // Inputs: directory and probe answers (untrusted). Outputs: a list of verified peers for the admin overview.
 // Security controls: https endpoints only (protocol endpoint rules) and the RESOLVED address is checked at connect time
-//   in a custom DNS lookup, so DNS rebinding cannot reach internal hosts (CWE-918); no redirects (CWE-601); size and
+//   by the shared rule (connectLookup), so DNS rebinding cannot reach internal hosts (CWE-918); no redirects (CWE-601); size and
 //   time caps (CWE-400); adverts verified before use, signature before time (CWE-345); latency measured here, never read
 //   from an advert (CWE-294).
 //   What it observed (first seen, probe counts) can be kept in a small state file so a restart does not reset every
 //   peer to "new"; the file holds public ids and counters only, is written 0600 with an atomic rename, is size-capped
 //   and strictly validated on load (CWE-20, CWE-770); a damaged file is ignored, never trusted.
-// Dependencies: node:http/https/dns/net/fs, p2p-decentralized-protocol.
+// Dependencies: node:http/https/net/fs, p2p-decentralized-protocol (also the shared address rule).
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import https from "node:https";
-import dns from "node:dns";
-import net from "node:net";
-import { verifyAdvert, verifyProbe, newNonce, isDevOrchestrator, type Advert } from "p2p-decentralized-protocol";
+import { isIP } from "node:net";
+import { addressBlocked, connectLookup, verifyAdvert, verifyProbe, newNonce, isDevOrchestrator, type Advert } from "p2p-decentralized-protocol";
 
 export interface Peer {
   gateway_id: string; api: string; region: string; enrollment: string; offers_public: boolean; terms_url: string;
@@ -32,30 +31,18 @@ export interface Peer {
   stale: boolean;
 }
 
-const BLOCKED = new net.BlockList();
-for (const [a, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.0.0.0", 24],
-  ["192.168.0.0", 16], ["198.18.0.0", 15], ["224.0.0.0", 4], ["240.0.0.0", 4]] as const) BLOCKED.addSubnet(a, bits, "ipv4");
-for (const [a, bits] of [["::", 128], ["::1", 128], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8]] as const) BLOCKED.addSubnet(a, bits, "ipv6");
-/** True for an address a discovery connection must never reach (loopback, private, link-local, metadata, multicast). */
-export function blockedAddress(ip: string): boolean {
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
-  const addr = mapped ? mapped[1] : ip;
-  const fam = net.isIPv4(addr) ? "ipv4" : net.isIPv6(addr) ? "ipv6" : null;
-  return fam === null || BLOCKED.check(addr, fam);
-}
-
-/** GET with a size cap, a timeout, no redirects and a DNS lookup that refuses blocked addresses unless allowPrivate (tests). */
+/**
+ * GET with a size cap, a timeout, no redirects and the shared address check (connectLookup) unless allowPrivate (tests).
+ * SECURITY: Node asks a lookup function for names only, so an address in the URL is judged here (CWE-918).
+ */
 export function safeGet(url: string, maxBytes: number, allowPrivate = false, timeoutMs = 8000): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
     const lib = u.protocol === "https:" ? https : http;
-    const lookup: net.LookupFunction = (host, opts, cb) => dns.lookup(host, opts as dns.LookupOptions, (err, address, family) => {
-      if (err) return (cb as any)(err);
-      const list = Array.isArray(address) ? address : [{ address: address as string, family: family as number }];
-      if (!allowPrivate && list.some((a) => blockedAddress(a.address))) return (cb as any)(new Error("address not allowed")); // SECURITY: CWE-918
-      (cb as any)(null, address, family);
-    });
-    const req = lib.get(url, { lookup, timeout: timeoutMs, headers: { Accept: "application/json" } }, (res) => {
+    const literal = u.hostname.replace(/^\[|\]$/g, "");
+    if (!allowPrivate && isIP(literal) && addressBlocked(literal)) { reject(new Error("request failed")); return; }
+    // agent false: a connection of its own, so no pooled socket made without the check is used.
+    const req = lib.get(url, { lookup: connectLookup(allowPrivate), agent: false, timeout: timeoutMs, headers: { Accept: "application/json" } }, (res) => {
       if (res.statusCode !== 200) { res.resume(); reject(new Error("status " + res.statusCode)); return; }
       const chunks: Buffer[] = []; let n = 0;
       res.on("data", (ch: Buffer) => { n += ch.length; if (n > maxBytes) { req.destroy(); reject(new Error("too large")); return; } chunks.push(ch); });

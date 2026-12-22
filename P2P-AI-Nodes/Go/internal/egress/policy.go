@@ -17,20 +17,23 @@
 // Security controls:
 //   - Addresses are allowed by class, not refused by list: IPv4 must be outside every
 //     special-purpose range, IPv6 must be global unicast (2000::/3) outside its special ranges.
-//     IPv4-mapped and NAT64 addresses are judged by the IPv4 address inside them
+//     IPv4 addresses inside IPv6 are judged as the IPv4 address they lead to
 //     (CWE-918 SSRF, NIST SP 800-53 SC-7 boundary protection, AC-4 information flow).
+//     The ranges are in the netguard package, the one list of the node and the gateway.
 //   - Host names have one strict grammar: lower-case letters, digits and hyphens, at least two
 //     labels, no IP literals in any spelling (`127.1`, `0x7f.0.0.1`, `[::1]`), no local-only
 //     suffixes (CWE-20).
 //   - Fails closed: a list entry that does not parse is a configuration error, not a skipped line.
 //
-// Dependencies: Go standard library only (net/netip, strings).
+// Dependencies: Go standard library (net/netip, strings) and this module's netguard package.
 package egress
 
 import (
 	"fmt"
 	"net/netip"
 	"strings"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
 // Mode is the volunteer's choice of how much of the internet the node's tools may reach.
@@ -89,73 +92,13 @@ func prefixes(ss ...string) []netip.Prefix {
 	return out
 }
 
-// SECURITY: every IPv4 range that is not ordinary public unicast (IANA IPv4 special-purpose
-// registry), plus cloud control addresses that sit in public space. A connection to any of them
-// would leave the "public internet only" rule (CWE-918, NIST SC-7).
-var notPublicV4 = prefixes(
-	"0.0.0.0/8",        // "this network"; 0.0.0.0 reaches the local host on Linux
-	"10.0.0.0/8",       // private (RFC 1918)
-	"100.64.0.0/10",    // carrier NAT (RFC 6598); also cloud metadata 100.100.100.200
-	"127.0.0.0/8",      // loopback
-	"169.254.0.0/16",   // link-local; cloud metadata 169.254.169.254
-	"172.16.0.0/12",    // private (RFC 1918); Docker's default bridges
-	"192.0.0.0/24",     // IETF protocol assignments
-	"192.0.2.0/24",     // documentation
-	"192.88.99.0/24",   // former 6to4 relay anycast
-	"192.168.0.0/16",   // private (RFC 1918); home routers
-	"198.18.0.0/15",    // benchmarking
-	"198.51.100.0/24",  // documentation
-	"203.0.113.0/24",   // documentation
-	"224.0.0.0/4",      // multicast
-	"240.0.0.0/4",      // reserved, and 255.255.255.255 broadcast
-	"168.63.129.16/32", // Azure wire server (a public-looking address that is host-local)
-)
-
-// SECURITY: IPv6 is allowed only inside global unicast, minus these ranges inside it.
-var globalV6 = netip.MustParsePrefix("2000::/3")
-var notPublicV6 = prefixes(
-	"2001::/23",     // IETF protocol assignments: Teredo (2001::/32), ORCHID, benchmarking
-	"2001:db8::/32", // documentation
-	"2002::/16",     // 6to4: carries an IPv4 address that a relay would connect to
-	"3fff::/20",     // documentation
-)
-
-// The well-known NAT64 prefix: the last 32 bits are the IPv4 address that is really reached.
-var nat64 = netip.MustParsePrefix("64:ff9b::/96")
-
 // IsPublic reports whether a is an ordinary public unicast address.
 //
-// Security: this is the address rule of the proxy. It is an allow rule (IPv6) and a complete list
-// of special ranges (IPv4), applied to the address that is connected to, after resolving. An
-// address with a zone (`fe80::1%eth0`) is never public.
-func IsPublic(a netip.Addr) bool {
-	if !a.IsValid() || a.Zone() != "" {
-		return false
-	}
-	if a.Is4In6() {
-		a = a.Unmap() // SECURITY: ::ffff:192.168.1.1 is judged as 192.168.1.1
-	} else if a.Is6() && nat64.Contains(a) {
-		b := a.As16() // SECURITY: 64:ff9b::a00:1 is judged as 10.0.0.1
-		a = netip.AddrFrom4([4]byte{b[12], b[13], b[14], b[15]})
-	}
-	if a.Is4() {
-		for _, p := range notPublicV4 {
-			if p.Contains(a) {
-				return false
-			}
-		}
-		return true
-	}
-	if !globalV6.Contains(a) {
-		return false // ::, ::1, fc00::/7 (unique local), fe80::/10 (link-local), ff00::/8, 64:ff9b:1::/48 ...
-	}
-	for _, p := range notPublicV6 {
-		if p.Contains(a) {
-			return false
-		}
-	}
-	return true
-}
+// Security: this is the address rule of the proxy, applied to the address that is connected to, after resolving. The
+// ranges are netguard's, the one list the node and the gateway share: IPv6 only inside global unicast, IPv4 minus every
+// special range and the cloud control addresses, IPv4 inside IPv6 judged as the address that is really reached
+// (CWE-918, NIST SC-7). An address with a zone (`fe80::1%eth0`) is never public.
+func IsPublic(a netip.Addr) bool { return netguard.IsPublic(a) }
 
 // SECURITY: names that only mean something inside a private network. They would resolve to a
 // private address and be refused there too; refusing the name first gives a clear answer and

@@ -82,7 +82,7 @@ repository use the node port instead ([node-port.md](node-port.md)).
 
 | Method | Path | Auth | What it does | Needs / more |
 |---|---|---|---|---|
-| `POST` | `/v1/nodes/register` | enroll token | Register a node `{name, kind, vram_gb, ram_gb, cpu_cores, endpoint, models}`; answers `{node_id, node_token, cluster}` | SPEC.md section 3 |
+| `POST` | `/v1/nodes/register` | enroll token | Register a node `{name, kind, vram_gb, ram_gb, cpu_cores, endpoint, models}`; answers `{node_id, node_token, cluster}`. `endpoint` is scheme, host and port only (400 otherwise), and the gateway calls it only at an allowed address | SPEC.md section 3; [node-endpoint-guard.md](../features/node-endpoint-guard.md) |
 | `POST` | `/v1/nodes/heartbeat` | node token | Keep the registration alive, update the model list | |
 | `DELETE` | `/v1/nodes/{id}` | the node's token or admin | Deregister a node | |
 
@@ -90,7 +90,7 @@ repository use the node port instead ([node-port.md](node-port.md)).
 
 | Method | Path | Auth | What it does | Needs / more |
 |---|---|---|---|---|
-| `POST` | `/v1/files` | key | Upload a small file in one request (OpenAI-style file object), scanned and hashed | `ATTACHMENT_DIR`; [file-attachments-and-agentic-workspaces.md](../features/file-attachments-and-agentic-workspaces.md) |
+| `POST` | `/v1/files` | key | Upload a small file in one request (OpenAI-style file object), scanned and hashed. 413 over the size limit, 429 or 503 with `Retry-After` when too many arrive at once | `ATTACHMENT_DIR`; [upload-sessions.md, section 9](../features/upload-sessions.md#9-files-in-one-request) |
 | `GET` | `/v1/files` | key | The key's own files | |
 | `GET` | `/v1/files/{id}` | the file's key | One file's metadata and state | |
 | `GET` · `HEAD` | `/v1/files/{id}/content` | the file's key | Download the content (Range, ETag, attachment headers) | |

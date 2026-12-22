@@ -3,6 +3,7 @@ import { readFileSync, statSync } from "node:fs";
 import { Trust, parseTrust, safeEqual } from "./core.js";
 import { parseAdminAllow } from "./admin_observe.js";
 import { CatalogError, ModelCatalog, loadModelCatalog } from "./model_catalog.js";
+import { NodeRule } from "./node_dial.js";
 
 export class ConfigError extends Error {}
 
@@ -43,6 +44,9 @@ export interface Config {
   maxConcurrentPerKey: number; maxConcurrentGlobal: number; authFailLimit: number; defaultMonthlyTokens: number;
   heartbeatTimeoutSec: number; rebalanceIntervalSec: number; nodeTimeoutSec: number; compressMinBytes: number;
   contextBudgetTokens: number; allowPrivateNodes: boolean; modelVramGb: Record<string, number>; stateFile: string;
+  /** GATEWAY_NODE_PRIVATE_HOSTS (comma-separated host:port, default empty): the nodes that may sit on a private address
+   * while GATEWAY_ALLOW_PRIVATE_NODES is off (node_dial.ts). Never a cloud metadata address. */
+  nodePrivateHosts: string[];
   /** GATEWAY_ADMIN_ALLOW_CIDRS: only these client addresses may use admin API paths (admin_observe.ts). */
   adminAllowCidrs: string[];
   /** GATEWAY_ADMIN_HISTORY_FILE keeps the admin usage history and audit trail across restarts; _DAYS is the audit retention. */
@@ -93,7 +97,7 @@ export function defaultConfig(): Config {
     maxBodyBytes: 4194304, ipRateRps: 20, ipRateBurst: 40, keyRateRps: 5, keyRateBurst: 10, maxConcurrentPerKey: 4,
     maxConcurrentGlobal: 256, authFailLimit: 10, defaultMonthlyTokens: 1000000, heartbeatTimeoutSec: 30,
     rebalanceIntervalSec: 15, nodeTimeoutSec: 300, compressMinBytes: 1024, contextBudgetTokens: 32768,
-    allowPrivateNodes: true, modelVramGb: {}, stateFile: "", adminAllowCidrs: [], adminHistoryFile: "", adminHistoryDays: 30, tlsCert: "", tlsKey: "", allowInsecureHttp: false, metricsToken: "",
+    allowPrivateNodes: true, nodePrivateHosts: [], modelVramGb: {}, stateFile: "", adminAllowCidrs: [], adminHistoryFile: "", adminHistoryDays: 30, tlsCert: "", tlsKey: "", allowInsecureHttp: false, metricsToken: "",
     nodeTrust: "trusted", defaultMinTrust: "trusted",
     maxOutputTokens: 4096, modelCatalogFile: "", modelAutoProvision: false, logFormat: "text", accessLog: true,
   };
@@ -124,6 +128,7 @@ export function configFromEnv(envIn: Record<string, string | undefined> = proces
     nodeTimeoutSec: num("NODE_TIMEOUT_SEC", 300), compressMinBytes: num("COMPRESS_MIN_BYTES", 1024),
     contextBudgetTokens: num("CONTEXT_BUDGET_TOKENS", 32768),
     allowPrivateNodes: !["0", "false", "no", "off"].includes(g("ALLOW_PRIVATE_NODES", "true").toLowerCase()),
+    nodePrivateHosts: g("NODE_PRIVATE_HOSTS").split(",").map((x) => x.trim()).filter((x) => x !== ""),
     modelVramGb: mv, stateFile: g("STATE_FILE"),
     adminAllowCidrs: g("ADMIN_ALLOW_CIDRS").split(",").map((x) => x.trim()).filter((x) => x !== ""),
     adminHistoryFile: g("ADMIN_HISTORY_FILE"), adminHistoryDays: Number(g("ADMIN_HISTORY_DAYS", "30")), tlsCert: g("TLS_CERT"), tlsKey: g("TLS_KEY"),
@@ -161,6 +166,8 @@ export function parseAccessLog(v: string): boolean {
 export function validateConfig(c: Config): void {
   if (c.logFormat !== "text" && c.logFormat !== "json") throw new ConfigError("GATEWAY_LOG_FORMAT must be text or json");
   try { parseAdminAllow(c.adminAllowCidrs); } catch (e) { throw new ConfigError((e as Error).message); }
+  // SECURITY: a wrong entry stops the start instead of opening something else than the operator meant (CWE-1188, NIST CM-6).
+  try { new NodeRule(false, c.nodePrivateHosts); } catch (e) { throw new ConfigError("GATEWAY_NODE_PRIVATE_HOSTS " + (e as Error).message); }
   if (!Number.isInteger(c.adminHistoryDays) || c.adminHistoryDays < 1 || c.adminHistoryDays > 90) throw new ConfigError("GATEWAY_ADMIN_HISTORY_DAYS must be 1..90");
   if (c.adminKey.length < 16) throw new ConfigError("GATEWAY_ADMIN_KEY is required and must be at least 16 characters");
   if (c.enrollToken && c.enrollToken.length < 16) throw new ConfigError("GATEWAY_ENROLL_TOKEN must be at least 16 characters");

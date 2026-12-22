@@ -17,6 +17,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"os"
 	"strconv"
@@ -26,6 +27,7 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
 const maxResponse = 64 << 20
@@ -116,6 +118,13 @@ func NewGatewayClientReach(base string, t TLSConfig, timeout time.Duration, prox
 		return c, nil
 	}
 	if proxy == "" {
+		if r.publicGateway {
+			// SECURITY: like the probe before it, every connection to a discovered gateway goes to a public address,
+			// judged after the name lookup (CWE-918, CWE-367).
+			d := &net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second,
+				Control: netguard.Control(func(ap netip.AddrPort) bool { return netguard.IsPublic(ap.Addr()) })}
+			c.hc.Transport.(*http.Transport).DialContext = d.DialContext
+		}
 		return c, nil
 	}
 	u, err := ParseGatewayProxy(proxy)

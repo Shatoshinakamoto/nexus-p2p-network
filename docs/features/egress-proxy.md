@@ -57,7 +57,8 @@ flowchart LR
 6. **Not public** means: loopback, private (10/8, 172.16/12, 192.168/16), link-local (169.254/16, with the metadata
    address), carrier NAT (100.64/10), `0.0.0.0/8`, multicast, reserved, documentation and benchmarking ranges, the
    Azure wire server address, and for IPv6 everything outside global unicast (`2000::/3`) plus Teredo, 6to4 and
-   documentation ranges. IPv4-mapped and NAT64 addresses are judged by the IPv4 address inside them.
+   documentation ranges. IPv4 addresses inside IPv6 (mapped, NAT64) are judged as the IPv4 address that is reached. Since
+   2026-12-22 this is the list the whole project shares: [files/address-rule.md](../files/address-rule.md).
 7. **Limits of the volunteer.** Requests per minute, megabytes per UTC day (both directions), connections at once,
    seconds per connection. A transfer that crosses the day's volume is cut.
 8. **The log.** One line per request for the volunteer: kind, host, outcome, bytes, milliseconds. Never a path, query,

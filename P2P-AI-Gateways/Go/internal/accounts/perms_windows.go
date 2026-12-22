@@ -187,6 +187,20 @@ func fileIsPrivate(f *os.File, _ os.FileInfo) error {
 	return checkSD(sd)
 }
 
+// ownFile compares the file's owner with the current user and the Administrators group.
+func ownFile(path string, _ os.FileInfo) bool {
+	sd, err := windows.GetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION)
+	if err != nil {
+		return false
+	}
+	owner, _, err := sd.Owner()
+	if err != nil || owner == nil {
+		return false
+	}
+	tu, err := windows.GetCurrentProcessToken().GetTokenUser()
+	return err == nil && (owner.Equals(tu.User.Sid) || owner.IsWellKnown(windows.WinBuiltinAdministratorsSid))
+}
+
 // dirIsPrivate reads the directory's DACL by name.
 func dirIsPrivate(dir string, _ os.FileInfo) error {
 	sd, err := windows.GetNamedSecurityInfo(dir, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION)

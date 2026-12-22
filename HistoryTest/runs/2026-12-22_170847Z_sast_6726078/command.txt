@@ -1,0 +1,12 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -euo pipefail
+python3 -I scripts/test_sast_gate.py
+python3 -I scripts/test_ci_concurrency.py
+R="$(mktemp -d)"
+for m in P2P-AI-Gateways P2P-AI-Nodes P2P-AI-Clients; do
+  (cd "$m/Go" && { /tmp/gosec231/gosec -fmt json -out "$R/gosec-$m.json" -exclude-generated ./... >/dev/null 2>&1 || true; })
+done
+python3 -I scripts/sast_gate.py check --bandit /tmp/sast/bandit.json --gosec "$R/gosec-P2P-AI-Gateways.json" --gosec "$R/gosec-P2P-AI-Nodes.json" --gosec "$R/gosec-P2P-AI-Clients.json" --semgrep /tmp/sast/semgrep.json --out /tmp/gosec231/gate_all.json
+echo "== the report of gosec v2.30.0 for the gateway module must be refused"
+code=0; python3 -I scripts/sast_gate.py check --gosec /tmp/sast/gosec-P2P-AI-Gateways.json || code=$?
+echo "exit code $code"; [ "$code" = 2 ]

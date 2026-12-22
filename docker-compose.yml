@@ -332,7 +332,9 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     read_only: true
-    tmpfs: ["/tmp"]
+    # SECURITY: /tmp has a size limit and starts no program (CIS Docker 5.10; CWE-400): what is left there counts
+    # against this container's memory. Uploads go to the gateway's data volume, not here.
+    tmpfs: ["/tmp:size=64m,noexec,nosuid,nodev"]
     volumes:
       - gateway_data:/data
       - gateway_pub:/pub

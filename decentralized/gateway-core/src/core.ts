@@ -1,5 +1,5 @@
 // Core building blocks: rate limiting, keys, metering, compression, registry, validation, trust levels.
-// Controls: CWE-770 (buckets/caps), CWE-307 (lockout), CWE-918 (SSRF), CWE-208 (constant-time), NIST SC-5, IA-5.
+// Controls: CWE-770 (buckets/caps), CWE-307 (lockout), CWE-208 (constant-time), NIST SC-5, IA-5. Node addresses: node_dial.ts.
 // Trust levels (docs/public-network.md section 2): a node's level is set by the gateway, never by the node (CWE-807),
 // and routing only uses nodes at or above the level a request needs (NIST AC-4, SC-24 fail closed).
 // Model catalog (model_catalog.ts, GATEWAY_MODEL_CATALOG_FILE): under a catalog, Registry.catalogReason keeps every
@@ -7,7 +7,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { chmodSync, existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { isIP } from "node:net";
 import { ModelCatalog, modelKey } from "./model_catalog.js";
 
 export type Clock = () => number; // seconds
@@ -278,25 +277,6 @@ export function modelVramGb(model: string, overrides: Record<string, number>): n
   if (model.endsWith("-cloud") || model.includes(":cloud")) return 0;
   const m = /(\d+(?:\.\d+)?)b/.exec(model.toLowerCase());
   return m ? Math.round((parseFloat(m[1]) * 0.6 + 1) * 10) / 10 : 4;
-}
-
-export function checkEndpoint(url: string, allowPrivate: boolean): string | null {
-  let u: URL;
-  try { u = new URL(url); } catch { return "invalid endpoint"; }
-  const host = u.hostname.replace(/^\[|\]$/g, "");
-  if ((u.protocol !== "http:" && u.protocol !== "https:") || !host || u.username || u.password) return "endpoint must be http(s) without credentials";
-  const fam = isIP(host);
-  if (!fam) return host === "metadata.google.internal" ? "endpoint not allowed" : null;
-  if (fam === 4) {
-    const [a, b] = host.split(".").map(Number);
-    if ((a === 169 && b === 254) || a === 0 || a >= 224) return "endpoint address not allowed";
-    if (!allowPrivate && (a === 10 || a === 127 || (a === 172 && b >= 16 && b < 32) || (a === 192 && b === 168))) return "private endpoints disabled";
-  } else {
-    const h = host.toLowerCase();
-    if (h === "::" || h.startsWith("fe80") || h.startsWith("ff")) return "endpoint address not allowed";
-    if (!allowPrivate && (h === "::1" || h.startsWith("fc") || h.startsWith("fd"))) return "private endpoints disabled";
-  }
-  return null;
 }
 
 export function signRequest(key: Buffer, body: Buffer | string, ts?: number, nonce?: string): Record<string, string> {

@@ -59,6 +59,8 @@ type uploadState struct {
 	exportSlots chan struct{}
 	exportMu    sync.Mutex
 	exporting   map[string]bool
+	// files bounds the one-request uploads in progress (POST /v1/files, file_upload.go).
+	files *fileSlots
 	// workers counts the sweep loop and scan workers, so Close can wait until none of them
 	// writes to the stores any more.
 	workers sync.WaitGroup
@@ -98,7 +100,8 @@ func (g *Gateway) initUploads() error {
 	if err != nil {
 		return err
 	}
-	st := &uploadState{mgr: mgr, policy: policy, dir: dir, exportSlots: make(chan struct{}, 2), exporting: map[string]bool{}}
+	st := &uploadState{mgr: mgr, policy: policy, dir: dir, exportSlots: make(chan struct{}, 2), exporting: map[string]bool{},
+		files: newFileSlots(g.Cfg.MaxAttachmentBytes, g.Cfg.UploadStagingQuotaBytes)}
 	if g.Cfg.ScanClamdAddr != "" {
 		c, err := uploads.NewClamd(g.Cfg.ScanClamdAddr, 2*time.Minute)
 		if err != nil {
@@ -146,11 +149,12 @@ func (g *Gateway) ownerUsedBytes(owner string) int64 {
 	return g.AttachmentStore.UsedBytesWhere(func(o string) bool { return owners[o] })
 }
 
-// uploadSweepLoop reclaims expired upload sessions once a minute until the gateway stops.
+// uploadSweepLoop reclaims expired upload sessions once a minute until the gateway stops, and every half hour the
+// files that a stopped write left in the staging folder.
 func (g *Gateway) uploadSweepLoop() {
 	t := time.NewTicker(time.Minute)
 	defer t.Stop()
-	for {
+	for minutes := 1; ; minutes++ {
 		select {
 		case <-g.stop:
 			return
@@ -160,6 +164,11 @@ func (g *Gateway) uploadSweepLoop() {
 			}
 			if n := g.AttachmentStore.Sweep(time.Now()); n > 0 {
 				log.Printf("uploads: deleted %d expired file(s)", n)
+			}
+			if minutes%30 == 0 {
+				if n := g.uploads.mgr.SweepTemp(); n > 0 {
+					log.Printf("uploads: deleted %d half-written file(s) from the staging folder", n)
+				}
 			}
 		}
 	}

@@ -439,7 +439,8 @@ jobs:
     # OWASP ASVS V1.14): Bandit (Python), gosec (Go) and Semgrep's default rules (all languages).
     # High-severity findings fail the job unless a reviewed entry in .sast-baseline.json accepts
     # them with its reason (scripts/sast_gate.py, docs/commands/sast-gate.md); every finding of
-    # every severity is kept in the uploaded reports. Added 2026-11-12.
+    # every severity is kept in the uploaded reports. Added 2026-11-12. Since 2026-12-22 the job also
+    # fails when a report is missing or says that a scanner could not read some of the code.
     name: SAST (Bandit, gosec, Semgrep)
     runs-on: ubuntu-latest
     # SECURITY/cost: stop a hung job well before GitHub's 360-minute default (NIST SC-5, CWE-400).
@@ -458,20 +459,24 @@ jobs:
       - name: Install scanners (exact versions)
         # SECURITY: exact versions so a new or compromised release is not picked up silently
         # (CWE-1357, SSDF PW.4.1); gosec's module is checked against sum.golang.org.
+        # gosec needs v2.31.0 or later: earlier versions load a package as a list of file names, and go/packages splits
+        # a list above 16,383 characters, so the gateway's largest package was read only in part (CWE-1395).
         # TODO(security): hash-lock bandit and semgrep with --require-hashes like deploy/requirements.
         run: |
-          go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
+          go install github.com/securego/gosec/v2/cmd/gosec@v2.31.0
           python -m pip install bandit==1.9.4 semgrep==1.184.0
       - name: Gate script self-test
         run: python3 -I scripts/test_sast_gate.py
       - name: Run scanners (reports only; the gate decides)
-        # Each scanner exits non-zero when it finds anything; the gate below makes the decision.
+        # Each scanner exits non-zero when it finds anything; the gate below makes the decision. A scanner that fails
+        # leaves no report or one that says so, and the gate stops on both. gosec runs without -quiet, which would
+        # write no report for a module without findings.
         run: |
           mkdir -p sast-reports
           bandit -r P2P-AI-Nodes/Python P2P-AI-Clients/Python P2P-AI-Gateways/conformance scripts deploy             -x '*/tests/*,*/test_*.py,*/node_modules/*' -f json -o sast-reports/bandit.json -q || true
           for m in P2P-AI-Gateways/Go P2P-AI-Nodes/Go P2P-AI-Clients/Go; do
             n="${m%%/*}"
-            (cd "$m" && "$(go env GOPATH)/bin/gosec" -quiet -fmt json -out "$GITHUB_WORKSPACE/sast-reports/gosec-$n.json" -exclude-generated ./...) || true
+            (cd "$m" && "$(go env GOPATH)/bin/gosec" -fmt json -out "$GITHUB_WORKSPACE/sast-reports/gosec-$n.json" -exclude-generated ./...) || true
           done
           semgrep scan --config p/default --metrics off --json -o sast-reports/semgrep.json             --exclude HistoryTest --exclude node_modules --exclude '*_test.go' --exclude 'test_*.py' --exclude tests --timeout 30 --quiet || true
       - name: SAST gate (new high-severity findings fail)

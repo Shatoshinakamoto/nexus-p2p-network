@@ -82,7 +82,7 @@ func TestLANDiscoveryFindsAndJoinsAGatewayOnTheLAN(t *testing.T) {
 	want := strings.TrimRight(srv.URL, "/")
 	sum := sha256.Sum256(srv.Certificate().Raw)
 	if pick.GatewayID != gw.id || got.GatewayURL != want || got.TLS.PinSHA256 != hex.EncodeToString(sum[:]) || !got.TLS.PinOnly ||
-		got.GatewayID != "lan-gw" || len(got.Reach.Relays) != 0 {
+		got.GatewayID != "lan-gw" || len(got.Reach.Relays) != 0 || got.Reach.publicGateway {
 		t.Fatalf("bad LAN pick: url=%s pick=%+v tls=%+v", got.GatewayURL, pick, got.TLS)
 	}
 }

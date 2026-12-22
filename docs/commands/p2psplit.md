@@ -65,6 +65,7 @@ It listens on one address, never `0.0.0.0`.
 |---|---|
 | `P2PSPLIT_TEST_ALLOW_ROOT=1` | Test only: allows root (cloud test containers). Never set it on a real machine |
 | `P2P_SPLIT_BIN` | Read by `setup.sh`, not by `p2psplit`: the folder with the helper programs |
+| `P2P_SPLIT_PORT` | Read by `compose.split.yml`, not by `p2psplit` (2026-12-22): the port of `--listen`, default `11500`. Set it in `deploy/volunteer/.env` when you ran `init` yourself with another port; the gateway calls the head node only on this port |
 
 ## Files
 | Path | Mode | Holds |

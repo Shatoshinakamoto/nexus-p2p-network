@@ -522,7 +522,8 @@ flowchart LR
   `GATEWAY_SANDBOX_NODE_URL=https://gateway:8090` and `GATEWAY_SANDBOX_NODE_CA_FILE=/sandbox-ca/ca.pem` (the local
   CA's certificate, `gateway/ca.pem`, read-only; the CA key is never mounted). The built-in node checks the gateway's
   certificate like any node (CWE-295). Every other gateway setting of `compose.yml` stays; memory rises to 1 GiB for
-  the copies. Settings: [gateway-compose.md](gateway-compose.md) (`GATEWAY_SANDBOX*`).
+  the copies, and `/tmp` from 64 to 256 MiB, because the built-in node keeps a job's input files (up to 64 MiB) there
+  while the job runs. Settings: [gateway-compose.md](gateway-compose.md) (`GATEWAY_SANDBOX*`).
 - **`p2p-node-gateway-tools`:** the Go node image, name `<P2P_NODE_NAME>-gwtools`, gateway `https://gateway:8090` with
   the local CA, the `enroll_token` secret, `P2P_NODE_ROLE=tools` (no Ollama address, no models, never asks Ollama),
   `P2P_NODE_SERVE_MASTER=0`, network `gw_internal` only (no route to the internet, the LAN or Ollama, NIST SC-7), the
@@ -628,6 +629,7 @@ Opt-in, for the roles `both` and `gateway` (the desktop app's **Split a big mode
 | `SSL_CERT_DIR` | `/split/ca` | adds the helper's CA certificate to the trust store the gateway uses to call nodes, so `https://host.docker.internal:11500` verifies; the image's normal CA bundle is still read | the CA is name-constrained (critical) to `host.docker.internal`, `host.containers.internal`, loopback and `p2p-split.local`, and its key was never stored (CWE-295) |
 | volume `./split-gateway:/split:ro` | read-only | the two files above | public files only; keys stay in `split/`, never mounted (CWE-732) |
 | `extra_hosts` | `host.docker.internal:host-gateway` | the name on a native Linux engine (Docker Desktop has it already) | no port published, no network added (NIST SC-7) |
+| `GATEWAY_NODE_PRIVATE_HOSTS` | `host.docker.internal:${P2P_SPLIT_PORT:-11500}` (2026-12-22) | the name leads to this computer, a private address, which the gateway refuses for registered nodes since 2026-12-22 ([features/node-endpoint-guard.md](../features/node-endpoint-guard.md)) | opens this one port of this computer and nothing else (NIST AC-6). `P2P_SPLIT_PORT` is needed only when the helper was set up by hand with another `--listen` port |
 
 `.env` gets `P2P_SPLIT_MODEL_FILE`, `P2P_SPLIT_AT`, `P2P_SPLIT_GPUS` and `P2P_SPLIT_BACKEND`. No container reads them; the desktop app reads them back so Set up again keeps the choice.
 
@@ -696,7 +698,10 @@ computers needs a TLS front end (deploy/gateway's `web-tls`), which this overlay
 
 Fixed in `compose.yml` (not settable): TLS files `/tls/tls.crt` and `/tls/tls.key`; the three `*_FILE` secrets;
 `GATEWAY_P2P_ONLY=true`; `GATEWAY_ALLOW_PRIVATE_NODES=false`; `GATEWAY_MAX_BODY_BYTES=16777216`;
-`P2P_NODE_REQUIRE_HTTPS=1`.
+`P2P_NODE_REQUIRE_HTTPS=1`. The gateway's `/tmp` is in memory, 64 MiB, `noexec`, `nosuid`, `nodev` (2026-12-22, CWE-400).
+To let a node with a private address register over HTTP, put its `host:port` into `GATEWAY_NODE_PRIVATE_HOSTS` in
+`gateway-settings.env` ([features/node-endpoint-guard.md](../features/node-endpoint-guard.md)); the split overlay above
+sets that name itself and wins over the file.
 
 ### Remote gateway: the gateway relay
 

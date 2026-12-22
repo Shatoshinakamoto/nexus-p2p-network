@@ -48,6 +48,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/netip"
 	"net/url"
@@ -598,8 +599,12 @@ func ParseRendezvousURL(raw string, allowPrivate bool) (RendezvousEndpoint, erro
 }
 
 // rvClient is the HTTPS client for rendezvous calls: verified TLS 1.2+, no redirects, bounded answers.
-func rvClient(roots *x509.CertPool, timeout time.Duration) *http.Client {
-	tr := &http.Transport{TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: roots},
+//
+// Security: serverControl judges the address of every connection; with publicOnly (a service that an advert names) only
+// public ones are reached (CWE-918, CWE-367).
+func rvClient(roots *x509.CertPool, timeout time.Duration, publicOnly bool) *http.Client {
+	nd := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second, Control: serverControl(publicOnly)}
+	tr := &http.Transport{TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: roots}, DialContext: nd.DialContext,
 		Proxy: nil, TLSHandshakeTimeout: 10 * time.Second, IdleConnTimeout: 90 * time.Second, MaxIdleConnsPerHost: 2}
 	return &http.Client{Transport: tr, Timeout: timeout,
 		// SECURITY: a redirect could send the token elsewhere (CWE-601); it is never followed.
@@ -646,7 +651,7 @@ func rvCall(ctx context.Context, c *http.Client, method, u, token string, body, 
 
 // runRendezvous keeps the gateway registered at rendezvous number n (1-based, for logs) and answers its offers with ps until ctx ends.
 func runRendezvous(ctx context.Context, cfg TunnelConfig, n int, ep RendezvousEndpoint, ps *punchServer) {
-	client := rvClient(cfg.RootCAs, rvPollWait+15*time.Second)
+	client := rvClient(cfg.RootCAs, rvPollWait+15*time.Second, false) // the gateway operator's own list
 	pub := cfg.Key.Public().(ed25519.PublicKey)
 	gid := GatewayIDOf(pub)
 	backoff := time.Second
@@ -730,7 +735,7 @@ func rvAnswerOffer(ctx context.Context, c *http.Client, ep RendezvousEndpoint, t
 
 // signalRendezvous sends the dialer's offer through one rendezvous and returns the gateway's answer.
 func (d *Dialer) signalRendezvous(ctx context.Context, ep RendezvousEndpoint, id string, offer controlMsg) (controlMsg, error) {
-	c := rvClient(d.RootCAs, punchTimeout)
+	c := rvClient(d.RootCAs, punchTimeout, d.PublicOnly)
 	var out struct {
 		Answer controlMsg `json:"answer"`
 	}

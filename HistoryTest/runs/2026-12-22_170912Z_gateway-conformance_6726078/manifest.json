@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7f561d78b0e63964a4581369db63857512f0eff141ce33707887323570f6fc5f",
+   "size": 2086
+  },
+  "command.txt": {
+   "sha256": "d5f238de48f7dceaf9e458387328c94eda12733ab26fd8974c744a7a5cf3a32c",
+   "size": 123
+  },
+  "environment.md": {
+   "sha256": "8d85cec9516b75ca8b4cbd15c905136da7c9ac9cf60c0d84ebce2b3b2fa023fc",
+   "size": 209
+  },
+  "logs/output.log": {
+   "sha256": "e33926809803f8b36c05518eac4ea0cdf47af138aa9dc9eb85abae8deb8d262f",
+   "size": 12042
+  },
+  "results/summary.txt": {
+   "sha256": "7369d994f4ae043b74688a82612bb567012329c3bea6eadfc1bf0404ff5e94b3",
+   "size": 266
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f3bcf2b1cdfd5ec7a6bd1344d43c7abfd12597a9dc559c350930f1d4057edb49",
+  "run_id": "2026-12-22_170847Z_sast_6726078"
+ },
+ "run": {
+  "area": "gateway-conformance",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "6726078cc4536035028c840fc646bfdfa863a0ad",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T17:09:12Z",
+  "dirty": false,
+  "duration_s": 18.7,
+  "exit_code": 1,
+  "failed": 2,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_170912Z_gateway-conformance_6726078",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Shared API test cases on both gateways after the node address change",
+  "verdict": "partial",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

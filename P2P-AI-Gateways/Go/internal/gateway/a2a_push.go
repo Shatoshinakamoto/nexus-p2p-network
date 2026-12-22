@@ -37,7 +37,7 @@ package gateway
 //     StreamResponse objects SubscribeToTask streams, so nothing reaches a webhook that the key could not read.
 //   - Logs carry key, task and config ids and a fixed outcome word, never the URL, token or payload (NIST AU-3).
 //
-// Dependencies: Go standard library only (net/netip for address classes, net/http for the client).
+// Dependencies: Go standard library, and netguard of this repository's Go node module (the shared address rule).
 
 import (
 	"bytes"
@@ -57,8 +57,9 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
 const (
@@ -75,48 +76,12 @@ const (
 	a2aPushMaxHosts      = 256
 )
 
-// a2aPushBlocked are address ranges that are not reachable public hosts, beyond what netip's own predicates catch
-// (loopback, private, link-local, multicast, unspecified). Sources: IANA special-purpose address registries.
-var a2aPushBlocked = func() []netip.Prefix {
-	var out []netip.Prefix
-	for _, s := range []string{
-		"0.0.0.0/8", "100.64.0.0/10", "192.0.0.0/24", "192.0.2.0/24", "192.88.99.0/24", "198.18.0.0/15",
-		"198.51.100.0/24", "203.0.113.0/24", "240.0.0.0/4", "255.255.255.255/32",
-		"64:ff9b::/96", "64:ff9b:1::/48", "100::/64", "2001::/32", "2001:db8::/32", "2002::/16", "fec0::/10",
-	} {
-		out = append(out, netip.MustParsePrefix(s))
-	}
-	return out
-}()
-
-// a2aPushAddrAllowed reports whether a resolved address is a public unicast address a webhook may live at.
+// a2aPushControl is the net.Dialer Control hook: public unicast addresses and port 443 only.
 //
-// SECURITY: the check that keeps push requests off internal networks (CWE-918); it runs on the address the socket
-// is about to connect to, after DNS, so a name that resolves to an internal address is refused too (CWE-350).
-func a2aPushAddrAllowed(a netip.Addr) bool {
-	a = a.Unmap()
-	if !a.IsValid() || !a.IsGlobalUnicast() || a.IsPrivate() || a.IsLoopback() || a.IsLinkLocalUnicast() ||
-		a.IsMulticast() || a.IsUnspecified() || a.IsInterfaceLocalMulticast() {
-		return false
-	}
-	for _, p := range a2aPushBlocked {
-		if p.Contains(a) {
-			return false
-		}
-	}
-	return true
-}
-
-var errA2APushAddr = errors.New("a2a push: destination address not allowed")
-
-// a2aPushControl is the net.Dialer Control hook: it refuses a connection to any address a2aPushAddrAllowed rejects.
-func a2aPushControl(_, address string, _ syscall.RawConn) error {
-	ap, err := netip.ParseAddrPort(address)
-	if err != nil || !a2aPushAddrAllowed(ap.Addr()) || ap.Port() != 443 {
-		return errA2APushAddr
-	}
-	return nil
-}
+// SECURITY: it keeps push requests off internal networks (CWE-918); it runs on the address the socket is about to
+// connect to, after DNS, so a name that resolves to an internal address is refused too (CWE-350). The ranges are
+// netguard's, the one list of the gateway and the nodes.
+var a2aPushControl = netguard.Control(func(ap netip.AddrPort) bool { return ap.Port() == 443 && netguard.IsPublic(ap.Addr()) })
 
 // newA2APushClient is the HTTP client for deliveries. dial nil = the guarded dialer (production); tests pass their
 // own dialer and root pool to reach a local TLS server.

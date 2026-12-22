@@ -264,7 +264,15 @@ var writerRenewEvery = 30 * time.Second
 var (
 	idPattern = regexp.MustCompile(`^[0-9a-f]{32}$`)
 	hexSHA256 = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	// tempPattern matches the files that gateway code makes in the staging folder while it receives or writes one
+	// (os.CreateTemp puts a number in place of the "*"): an upload in one request, a job's artifact, an export and
+	// a file from a node's work copy.
+	tempPattern = regexp.MustCompile(`^(?:(?:file|artifact|export)-[0-9]{1,20}\.tmp|node-delta-[0-9]{1,20})$`)
 )
+
+// tempMaxAge is how long such a file may go without a write before it counts as left behind: its writer moves or
+// removes it within seconds of the last write.
+const tempMaxAge = time.Hour
 
 // ValidID reports whether s has the shape of a session id (used by the router).
 func ValidID(s string) bool { return idPattern.MatchString(s) }
@@ -536,6 +544,7 @@ func newLeaseToken() (string, error) {
 // caller holds the deployment-wide lock, and the data of a completion another replica is
 // running (a live completion lease) is kept. Caller holds m.mu.
 func (m *Manager) removeOrphansLocked() {
+	m.SweepTemp()
 	entries, err := os.ReadDir(m.root)
 	if err != nil {
 		return
@@ -559,6 +568,29 @@ func (m *Manager) removeOrphansLocked() {
 			_ = os.RemoveAll(filepath.Join(m.root, id))
 		}
 	}
+}
+
+// SweepTemp deletes the half-written files that a gateway stopped in the middle of a write left in the staging
+// folder, and returns how many. The gateway calls it from time to time; it also runs at start. In shared mode another
+// replica's file in progress is kept, because it is newer than tempMaxAge.
+//
+// SECURITY: user content does not stay behind after a crash (CWE-459, NIST SI-12). Only regular files with the
+// gateway's own temporary names are deleted, never a link's target or a session's data (CWE-59).
+func (m *Manager) SweepTemp() int {
+	entries, err := os.ReadDir(m.root)
+	if err != nil {
+		return 0
+	}
+	n := 0
+	for _, e := range entries {
+		if !tempPattern.MatchString(e.Name()) || !e.Type().IsRegular() {
+			continue
+		}
+		if st, err := e.Info(); err == nil && m.now().Sub(st.ModTime()) > tempMaxAge && os.Remove(filepath.Join(m.root, e.Name())) == nil {
+			n++
+		}
+	}
+	return n
 }
 
 // sessionDir returns the staging directory of a validated session id.

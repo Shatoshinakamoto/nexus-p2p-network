@@ -6,9 +6,9 @@
 // Trust boundaries: check requests come from the gateway (untrusted); criterion URLs are requester input (untrusted);
 // the fetched pages are untrusted content that is only hashed or searched, never run or rendered.
 //
-// Security controls: the default HTTPSChecker resolves the host and refuses loopback, private, link-local, CGNAT,
-// multicast and unspecified addresses at connect time, for every redirect too (CWE-918, SSRF; DNS rebinding is
-// covered because the check runs on the address actually dialled); https only with normal certificate checks (SC-8);
+// Security controls: the default HTTPSChecker connects to public addresses only (netguard), judged at connect time and
+// for every redirect too (CWE-918, SSRF; DNS rebinding is covered because the check runs on the address actually
+// dialled); https only with normal certificate checks (SC-8);
 // at most 3 redirects, 8 MiB, 20 s (CWE-400); no cookies or credentials are sent; a check that errors produces no
 // verdict rather than a guess (CWE-636); the node key never leaves this process.
 package embodiedhands
@@ -24,10 +24,11 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"syscall"
+	"net/netip"
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
 // Checker decides whether a done-criterion holds. An error means "could not check": no verdict is sent.
@@ -114,7 +115,10 @@ func NewHTTPSChecker() *HTTPSChecker { return newHTTPSChecker(nil, nil) }
 
 func newHTTPSChecker(allow map[string]bool, tlsTransport *http.Transport) *HTTPSChecker {
 	c := &HTTPSChecker{allow: allow}
-	d := &net.Dialer{Timeout: 10 * time.Second, Control: c.control}
+	// SECURITY: public addresses only, judged at connect time after the name lookup, also on a redirect (CWE-918).
+	d := &net.Dialer{Timeout: 10 * time.Second, Control: netguard.Control(func(ap netip.AddrPort) bool {
+		return c.allow[ap.String()] || netguard.IsPublic(ap.Addr())
+	})}
 	tr := tlsTransport
 	if tr == nil {
 		tr = &http.Transport{}
@@ -130,36 +134,6 @@ func newHTTPSChecker(allow map[string]bool, tlsTransport *http.Transport) *HTTPS
 			return nil
 		}}
 	return c
-}
-
-// control refuses non-public addresses at connect time, after DNS (CWE-918).
-func (c *HTTPSChecker) control(_, address string, _ syscall.RawConn) error {
-	if c.allow[address] {
-		return nil
-	}
-	host, _, err := net.SplitHostPort(address)
-	ip := net.ParseIP(host)
-	if err != nil || ip == nil || !publicIP(ip) {
-		return errors.New("address not public")
-	}
-	return nil
-}
-
-// publicIP reports whether ip is a globally routable unicast address.
-func publicIP(ip net.IP) bool {
-	if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() ||
-		ip.IsUnspecified() || ip.IsInterfaceLocalMulticast() {
-		return false
-	}
-	if v4 := ip.To4(); v4 != nil {
-		// 100.64.0.0/10 CGNAT, 0.0.0.0/8, 192.0.0.0/24, 198.18.0.0/15 benchmarking, 240.0.0.0/4 reserved.
-		switch {
-		case v4[0] == 100 && v4[1]&0xc0 == 64, v4[0] == 0, v4[0] == 192 && v4[1] == 0 && v4[2] == 0,
-			v4[0] == 198 && (v4[1] == 18 || v4[1] == 19), v4[0] >= 240:
-			return false
-		}
-	}
-	return true
 }
 
 // Check fetches the criterion's URL and tests it.

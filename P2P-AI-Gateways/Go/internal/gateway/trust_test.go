@@ -469,14 +469,14 @@ func TestTrustDecodeSharedNode(t *testing.T) {
 		b, _ := json.Marshal(nodeRecord{ID: "0123456789abcdef", Name: "n", Kind: "gpu", Endpoint: "http://10.0.0.1:1", TokenHash: strings.Repeat("a", 64), Trust: trust})
 		return string(b)
 	}
-	if sn, err := decodeSharedNode("0123456789abcdef", rec(""), "", 1, "", true); err != nil || sn.trust != "" {
+	if sn, err := decodeSharedNode("0123456789abcdef", rec(""), "", 1, "", nodeAddrRule{allowPrivate: true}); err != nil || sn.trust != "" {
 		t.Fatalf("legacy record: %v %v", sn, err)
 	}
-	if sn, err := decodeSharedNode("0123456789abcdef", rec("public"), "", 1, "trusted", true); err != nil || sn.trust != "trusted" {
+	if sn, err := decodeSharedNode("0123456789abcdef", rec("public"), "", 1, "trusted", nodeAddrRule{allowPrivate: true}); err != nil || sn.trust != "trusted" {
 		t.Fatalf("override: %v %v", sn, err)
 	}
 	for _, c := range [][2]string{{"Public", ""}, {"root", ""}, {"public", "PRIVATE"}, {"public", " trusted"}} {
-		if _, err := decodeSharedNode("0123456789abcdef", rec(c[0]), "", 1, c[1], true); err == nil {
+		if _, err := decodeSharedNode("0123456789abcdef", rec(c[0]), "", 1, c[1], nodeAddrRule{allowPrivate: true}); err == nil {
 			t.Fatalf("record trust %q override %q accepted", c[0], c[1])
 		}
 	}

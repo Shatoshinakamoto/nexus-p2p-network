@@ -27,6 +27,11 @@ import (
 	"time"
 )
 
+// dialRelay opens a connection to a test relay the way an agent does.
+func dialRelay(ctx context.Context, addr, name, pin string, roots *x509.CertPool, timeout time.Duration) (*tls.Conn, error) {
+	return dialEndpoint(ctx, RelayEndpoint{Addr: addr, Name: name, Pin: pin}, roots, timeout)
+}
+
 const testRelayName = "relay.test"
 
 // testCert makes a throwaway P-256 certificate for testRelayName and a pool that trusts it.

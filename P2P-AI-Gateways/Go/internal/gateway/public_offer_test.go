@@ -13,12 +13,19 @@ import (
 	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/pem"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
 const offerNow = 1800000100
@@ -253,5 +260,61 @@ func TestPublicOfferConfig(t *testing.T) {
 		if c.Validate() == nil {
 			t.Errorf("%s: accepted", name)
 		}
+	}
+}
+
+// The link to a hub that offer mode picked from an advert goes to public addresses only, on every connection: the
+// advert's name is judged again by the address behind it, and an environment proxy cannot hide that address. A hub that
+// the operator configured is the operator's choice and stays reachable on a private network (CWE-918).
+func TestOfferModeHubLinkGoesToPublicAddressesOnly(t *testing.T) {
+	dns := useFakeDNS(t)
+	var asked atomic.Int32
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { asked.Add(1); w.WriteHeader(204) }))
+	defer srv.Close()
+	dns.set("hub.example.org", "127.0.0.1")
+	ca := filepath.Join(t.TempDir(), "ca.pem")
+	if err := os.WriteFile(ca, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: srv.Certificate().Raw}), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	get := func(c Config, host string) (*http.Client, error) {
+		c.FederationCAFile = ca
+		hc, err := fedHTTPClient(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer hc.CloseIdleConnections()
+		res, err := hc.Get("https://" + host + ":" + portOf(srv) + "/")
+		if err == nil {
+			_ = res.Body.Close()
+		}
+		return hc, err
+	}
+	offer := DefaultConfig()
+	offer.PublicOffer = true
+	for _, host := range []string{"127.0.0.1", "hub.example.org"} {
+		hc, err := get(offer, host)
+		if !errors.Is(err, netguard.ErrAddress) {
+			t.Errorf("offer mode, %s: %v", host, err)
+		}
+		if hc.Transport.(*http.Transport).Proxy != nil {
+			t.Error("offer mode takes a proxy from the environment")
+		}
+	}
+	if asked.Load() != 0 {
+		t.Fatalf("offer mode reached a hub on a private address %d time(s)", asked.Load())
+	}
+	// The operator's own hub may sit on a private address.
+	if _, err := get(DefaultConfig(), "127.0.0.1"); err != nil || asked.Load() != 1 {
+		t.Errorf("configured hub: %v, %d request(s)", err, asked.Load())
+	}
+	// With the operator's own proxy (the reach sidecar) the proxy does the judging, so the setting is kept.
+	proxied := offer
+	proxied.FederationProxy = "http://127.0.0.1:" + portOf(srv)
+	hc, err := fedHTTPClient(proxied)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hc.Transport.(*http.Transport).Proxy == nil {
+		t.Error("the operator's proxy was dropped")
 	}
 }

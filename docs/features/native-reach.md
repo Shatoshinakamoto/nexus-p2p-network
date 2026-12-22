@@ -70,7 +70,7 @@ listener is on every address. The gateway module reaches the package through the
 | Recorded traffic is decrypted years later | Post-quantum hybrid key exchange where both sides have it, shown in `/status` and the logs, and required with `reach.require_post_quantum` / `GATEWAY_REACH_SERVE_REQUIRE_POST_QUANTUM` ([reach-post-quantum.md](reach-post-quantum.md)) | FIPS 203, NIST SC-8, CWE-757 |
 | Forged relay list | Relays come from node.json (operator) or a verified signed advert (`adReach`); probes and joins use only those | CWE-345 |
 | A relay with an unknown certificate | TLS to relays and rendezvous verified with the system roots, or `ca_file` / `GATEWAY_REACH_SERVE_CA_FILE` for a relay operator's private CA (the "relay private-CA option" follow-up) | CWE-295 |
-| Private-network targets | Relay and rendezvous URLs must be public unless `allow_private_relay` / `GATEWAY_REACH_SERVE_ALLOW_PRIVATE=on` (LAN or tests) | CWE-918 |
+| Private-network targets | Relay and rendezvous URLs must be public unless `allow_private_relay` / `GATEWAY_REACH_SERVE_ALLOW_PRIVATE=on` (LAN or tests). On the node, where these lists can come from an advert, the address a name resolves to is judged on every connection too (since 2026-12-22, STUN servers included). Cloud metadata and link-local addresses are never reached, on either side ([files/address-rule.md](../files/address-rule.md)) | CWE-918, CWE-367 |
 | Plain HTTP through a relay | Gateway side needs `GATEWAY_TLS_CERT` and `_KEY`; node side needs an `https` relay-name URL | CWE-319 |
 | Misconfiguration | Every key checked at start, fail closed; the dependent rules of `p2preach serve`/`dial` (punch-tcp, portmap and rendezvous need punch; no relay needs STUN) | NIST CM-6, CWE-20, CWE-1287 |
 | Resource exhaustion | At most 4 relays / rendezvous / STUN servers; gateway forwarded connections 1-1024 (default 64); all timeouts of `internal/reach` | CWE-400, CWE-770 |
@@ -101,7 +101,7 @@ using the `p2preach serve` overlay.
 ```
 
 Optional keys: `stun` (0-4 `host:port`, required without relays), `ca_file` (the relays' CA bundle),
-`allow_private_relay` (LAN relays), `turn` (operator-run TURN for UDP-blocked networks, [turn-relay.md](turn-relay.md#43-node); the one key kept in auto mode), and, Go node only
+`allow_private_relay` (relays, rendezvous services and STUN servers on the LAN, given by address or by a name that leads there), `turn` (operator-run TURN for UDP-blocked networks, [turn-relay.md](turn-relay.md#43-node); the one key kept in auto mode), and, Go node only
 since 2026-12-22, `dialer_key_file` with `gateway_public_key` (a device key for relays in dial allow-list mode; relays only,
 no punching: [relay-dial-allow-list.md section 4.3](relay-dial-allow-list.md#43-several-relays-and-nodes-as-dialers-shp-n4-2026-12-22)) and
 `require_post_quantum` (boolean, default `false`: refuse a gateway connection without a post-quantum key exchange, on every

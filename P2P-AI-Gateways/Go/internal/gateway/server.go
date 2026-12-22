@@ -152,8 +152,12 @@ type Gateway struct {
 	tracer    *tracer
 	avgStageS float64
 	started   time.Time
-	client    *http.Client
-	srv       *http.Server
+	client    *http.Client // the operator's own backend (GATEWAY_OLLAMA_URL)
+	// nodeRule and nodeClient guard calls to nodes that registered themselves with an address (node_dial.go).
+	nodeRule      nodeAddrRule
+	nodeClient    *http.Client
+	nodeRefusedAt atomic.Int64 // when the last refused node address was logged (UnixNano)
+	srv           *http.Server
 	// pulling is set while POST /api/pull runs (api_pull.go): one pull at a time.
 	pulling atomic.Bool
 	// rejectedLocal maps a local Ollama model name to the digest that failed the /api/pull digest
@@ -459,6 +463,8 @@ func New(cfg Config) *Gateway {
 		g.signKey = []byte(randHex(32))
 	}
 	g.client = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 32, IdleConnTimeout: 90 * time.Second, ResponseHeaderTimeout: time.Duration(cfg.NodeTimeoutSec * float64(time.Second))}, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}
+	g.nodeRule = cfg.nodeRule()
+	g.nodeClient = newNodeClient(g.nodeRule, time.Duration(cfg.NodeTimeoutSec*float64(time.Second)))
 	if cfg.OllamaURL != "" {
 		// Static nodes are replica-local and never written to Redis, so this cannot fail.
 		local := &Node{Name: "local-ollama", Kind: "gpu", VRAMGB: cfg.LocalVRAMGB, Endpoint: cfg.OllamaURL, IsStatic: true}
@@ -817,7 +823,7 @@ func (g *Gateway) UseSharedState(s *SharedState) error {
 	}
 	// SECURITY: start only with a loaded shared registry; a replica that cannot read it
 	// would route to a partial node set and reject valid node tokens (fail closed).
-	if err := g.Reg.AttachShared(s, g.Cfg.AllowPrivateNodes); err != nil {
+	if err := g.Reg.AttachShared(s, g.nodeRule); err != nil {
 		return fmt.Errorf("loading shared node registry: %v", sanitizeRedisErr(err))
 	}
 	if g.attach != nil {
@@ -1002,6 +1008,7 @@ func (g *Gateway) Serve(ln net.Listener) error {
 	default:
 	}
 	go g.maintainLoop()
+	go g.cleanOldUploadCopies(os.TempDir()) // what earlier versions left there (file_upload.go); ends by itself
 	if g.benchSwarm != nil {
 		go g.benchSwarmLoop() // NBS-35: optional relay to the benchmark peer network (bench_swarm_relay.go)
 	}
@@ -2586,7 +2593,9 @@ func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string
 	if ep == "" {
 		return newErr(400, "endpoint required", "invalid_request")
 	}
-	if msg := CheckEndpoint(ep, g.Cfg.AllowPrivateNodes); msg != "" {
+	// SECURITY: the text of the address; where it leads is checked again on every connection (node_dial.go, CWE-918).
+	ep, msg := g.nodeRule.check(ep)
+	if msg != "" {
 		return newErr(400, msg, "invalid_request")
 	}
 	// PRC-B-54: version negotiation (node_enrol.go); a node that sends no range is v1.
@@ -2600,7 +2609,7 @@ func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string
 		return newErr(400, "invalid max_concurrent_jobs or rate_limit_per_min", "invalid_request")
 	}
 	gz, _ := b["accepts_gzip"].(bool)
-	n := &Node{Name: name, JobLimit: jobs, RatePerMin: rate, Kind: kind, VRAMGB: vram, RAMGB: ram, CPUCores: int(cores), Endpoint: strings.TrimRight(ep, "/"), Models: models, AcceptsGzip: gz}
+	n := &Node{Name: name, JobLimit: jobs, RatePerMin: rate, Kind: kind, VRAMGB: vram, RAMGB: ram, CPUCores: int(cores), Endpoint: ep, Models: models, AcceptsGzip: gz}
 	if v, has := b["stage_engines"]; has && v != nil {
 		// ADR-038 E5: split-session engines of a head node. SECURITY: distributed nodes only, closed allow-list,
 		// at most two entries (CWE-20); a claim that only narrows or orders configured pipeline heads.
@@ -3339,9 +3348,10 @@ func (g *Gateway) postNodeOnce(ctx context.Context, n *Node, body Map, j *job) (
 	if gz {
 		req.Header.Set("Content-Encoding", "gzip")
 	}
-	resp, err := g.client.Do(req)
+	resp, err := g.clientFor(n).Do(req)
 	if err != nil {
 		cancel()
+		g.noteNodeCall(n, err)
 		return nil, err
 	}
 	resp.Body = &cancelCloser{resp.Body, cancel}

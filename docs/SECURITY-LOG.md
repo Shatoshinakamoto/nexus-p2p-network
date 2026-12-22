@@ -34,6 +34,71 @@
   lack of something in Wine (`HistoryTest/runs/2026-12-22_165808Z_gateway_7666d32`). `go vet` for Linux and Windows is clean. No new
   dependency, so no new CVE lookup was needed.
 
+## 2026-12-22 — Gateways: calls to registered nodes and temporary copies of uploads (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned. (1) CWE-918, CWE-367, CWE-601. (2) CWE-459, CWE-400, CWE-770
+- **Severity:** our own assessment; no EPSS without a CVE; KEV no.
+  (1) 6.4 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N`.
+  (2) 6.5 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H`
+- **Affected versions:** the pre-releases `v0.1.0-alpha.1`, `v0.1.0-alpha.2`, `v0.1.0-alpha.3` and `v0.1.0-alpha.5` (images
+  and gateway programs); every gateway image published from `main` before this change; gateways built from older source.
+  (1) concerns the Go gateway since 2026-10-30 and the TypeScript gateway (`decentralized/gateway-core`) since
+  2026-11-17, and only nodes that register over HTTP with the enrollment token. Nodes attached through the node port are
+  not concerned. (2) concerns the Go gateway since 2026-11-07 and needs a valid API key.
+- **What was fixed:** (1) The gateway checked the address of a registered node only as text and only at registration, so
+  it could be made to call services inside the operator's network. (2) Temporary copies of some uploads were not removed,
+  so a client could fill the disk of the gateway's host or container.
+- **What to do:** update the gateway: take an image published from `main` with this change, or build from this source.
+  There is no pre-release with the fix yet. Until then give the enrollment token and API keys only to people you trust. After
+  the update: where private nodes are off, as in the compose files, a node on a private address needs an entry in
+  `GATEWAY_NODE_PRIVATE_HOSTS`, also when it is given by name
+  ([features/node-endpoint-guard.md](features/node-endpoint-guard.md)); old copies are removed at start; the compose files
+  now limit `/tmp`, so take the current files as well.
+- **Why it is secure now:** (1) A node's address is a scheme, a host and a port. The gateway judges the address it really
+  connects to, on every connection and for stored nodes too, follows no redirect and never reaches a cloud metadata
+  address, whatever the settings say (OWASP API7:2023, NIST SC-7, AC-4). One list of address classes serves both gateways
+  and the nodes ([files/address-rule.md](files/address-rule.md)). The same rule now guards the other places where a
+  program calls an address that somebody else supplied: relays, rendezvous services, STUN servers and gateways that a node
+  finds through a directory, the hub link in offer mode, and the web witness of remote hands. There TLS checks had
+  already limited an attacker to an attempt to connect. (2) An upload goes straight into the gateway's own folder, with a
+  limit on unfinished uploads per key and in all, and is removed on every way out and after a crash (NIST SC-5, SI-12).
+- **Accepted risk:** a node may still name any public address. `GATEWAY_ALLOW_PRIVATE_NODES` stays `true` in a gateway that
+  is started without the compose files, for home networks; set it to `false` when you do not trust every holder of the
+  enrollment token.
+- **Found by:** our own review of the scanner findings described in the next entry. No sign that anybody used either fault
+  is known; the gateway did not log such calls in a way that would prove it.
+- **Verification:** `node_dial_test.go`, `node_dial.test.ts`, `file_upload_test.go`, `netguard_test.go` and others; 52
+  deliberate faults put into copies of the new code, each noticed by a test.
+  Runs: [`2026-12-22_170548Z_node-address-guard_6726078`](../HistoryTest/runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md)
+  (pass: both Go modules and the four TypeScript packages) and
+  [`2026-12-22_170912Z_gateway-conformance_6726078`](../HistoryTest/runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md)
+  (the shared API cases: Go 129 of 129; TypeScript 127 of 129, the two others fail without this change as well). The check
+  of the whole stack in containers runs on GitHub only and is still to come.
+
+## 2026-12-22 — SAST gate: a scan that skipped code no longer passes as "nothing found"
+- **Type:** hardening of the CI gate; review of 47 findings
+- **CVE / CWE / advisory:** none; CWE-754, CWE-636, CWE-1395; NIST SA-11(1), SI-17, SSDF PW.7.2
+- **Severity:** not scored; the fault was in our own checks. Two of the hidden findings belonged to a real fault (entry above).
+- **Affected:** `.github/workflows/ci-cd.yml` (job `sast`), `scripts/sast_gate.py`, `.sast-baseline.json`
+- **What was wrong:** gosec v2.30.0 read `P2P-AI-Gateways/Go/internal/gateway`, the gateway's largest package, only in part
+  and left out every rule that needs type information. Its report said so, the gate did not look, and the job was green.
+  The cause is a length limit in the Go tools; no other package here was near it (the next one has 9,084 of 16,383
+  characters).
+- **What changed:** gosec v2.31.0, which reads a package as one unit. The gate stops when a report is missing, lacks a part
+  it needs, names a file that is not in this repository, says that nothing was read, or lists code the scanner could not
+  read. A place that Semgrep could not check needs a reviewed baseline entry like any other high finding. gosec runs
+  without `-quiet`, which wrote no report for a module without findings.
+- **Review:** the package had 47 more high findings. 45 are false alarms, each with its reason in the baseline; 2 were the
+  first fault of the entry above. Reading a finding of lower severity led to the second one.
+- **Dependencies:** gosec v2.31.0 (released 2026-12-21), built with Go 1.27.5: the difference to v2.30.0 was read, and OSV
+  has no entry for it or the 49 modules in the program (checked 2026-12-22). Its hash is checked against sum.golang.org.
+- **Residual risk:** gosec scans what is built for Linux; files only for Windows or macOS are read by Semgrep alone. A
+  scanner that skips code without saying so in its report is still not noticed.
+- **Verification:** `python3 -I scripts/test_sast_gate.py` (14 tests); the report of v2.30.0 now stops the gate; the new
+  reports of all three scanners pass: 212 high-severity findings, all with a review.
+  Run: [`2026-12-22_170847Z_sast_6726078`](../HistoryTest/runs/2026-12-22_170847Z_sast_6726078/RUN.md). The
+  first run on GitHub is still to come.
+
 ## 2026-12-22 — Post-quantum key exchange named, reported and optionally required (SHP-N3)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-757, CWE-326, CWE-319, CWE-636, CWE-20, CWE-400, CWE-770, CWE-532; FIPS 203, NIST
@@ -223,6 +288,7 @@
 - **Residual risk:** `security-scans` (dependency audits) and `test-all` are still not waited for; the images themselves are scanned by trivy just before the push. An ignore entry that hides a real secret would let it through, so each one names one exact finding and its reason.
 - **Verification:** `python3 -I scripts/test_ci_concurrency.py`: 16 passed ([`2026-12-22_141150Z_ci_1d87e6a`](../HistoryTest/runs/2026-12-22_141150Z_ci_1d87e6a/RUN.md)); against the workflow file before the change the publish rule reports "build-images does not wait for sast, secret-scan". gitleaks over the whole history: no leaks; SAST gate: 166 high-severity findings, all in the reviewed baseline, 0 new ([`2026-12-22_141151Z_security_1d87e6a`](../HistoryTest/runs/2026-12-22_141151Z_security_1d87e6a/RUN.md)). The first publish under the new rule on GitHub is still to come; its result belongs in this entry.
 - **Note, 2026-12-22 15:27 UTC: the code-scan part of this entry is being checked again.** The SAST gate has not run all of its checks on the largest gateway package, `P2P-AI-Gateways/Go/internal/gateway`. gosec could not load that package with its types, so it left out the checks that need them. It reports this as a load error, and the gate does not count load errors, so the job stayed green. The thread "Build embodied AI network in P2P-AI" found this; the gosec report behind run `2026-12-22_141151Z_security_1d87e6a` shows the same load errors. A scan that does run these checks reports findings that are not in the reviewed baseline; that thread is reviewing them and repairing the gate, and the result gets its own entry. Until then, "green" in the SAST column above and "0 new" under Verification do not cover those checks. The secret-scan part is not affected.
+- **Result of that check, 2026-12-22:** 47 more high findings, all reviewed: 45 false alarms, and 2 that belonged to a real fault. The review found a second fault too. Both are in the gateway images listed above, whatever their columns say, and both are fixed: see "Gateways: calls to registered nodes and temporary copies of uploads (please update)" and "SAST gate: a scan that skipped code no longer passes".
 
 ## 2026-12-22 — CI results for `main` were lost to cancelled runs; runs on `main` now finish
 - **Type:** patch (one CI setting, one missing time limit) and hardening (a test that keeps both)

@@ -60,6 +60,8 @@ services:
       P2P_EGRESS_MODE: gateway
       P2P_EGRESS_GATEWAY_TARGETS: "${REACH_TEST_ID:?set REACH_TEST_ID}.reach.p2p-ai.invalid:8090"
       P2P_EGRESS_REACH_RELAYS: https://relay.test:8443/
+      # TEST ONLY: here the relay's name leads to a private Docker address, which a real gateway relay refuses (CWE-918).
+      P2P_EGRESS_GATEWAY_ALLOW_PRIVATE: "1"
       P2P_EGRESS_REACH_CA: /t/relay.pem
     volumes: ["${REACH_TEST_DIR:?set REACH_TEST_DIR}:/t:ro"]
     user: "10006:10006"

@@ -628,6 +628,12 @@ func fedHTTPClient(c Config) (*http.Client, error) {
 	tr := &http.Transport{TLSClientConfig: cfg, Proxy: proxy, ForceAttemptHTTP2: true,
 		TLSHandshakeTimeout: 10 * time.Second, ResponseHeaderTimeout: fedCallTimeout, IdleConnTimeout: 90 * time.Second,
 		MaxIdleConnsPerHost: 4}
+	if c.PublicOffer && c.FederationProxy == "" {
+		// SECURITY: offer mode takes the hub's address from an advert somebody else published, so the link goes to public
+		// addresses only, checked on every connection like the probe before it (public_offer.go, CWE-918, CWE-367). No
+		// environment proxy: the check must see the hub itself.
+		tr.Proxy, tr.DialContext = nil, publicDialer(10*time.Second, false).DialContext
+	}
 	return &http.Client{Transport: tr, Timeout: fedCallTimeout,
 		CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}, nil
 }

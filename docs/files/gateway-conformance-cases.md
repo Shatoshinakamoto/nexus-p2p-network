@@ -123,3 +123,23 @@ the gateways' security, and the reason in the pull request.
 - A case limited with `gateways` hides a gap; keep those few and visible.
 - Expectations copied from what one gateway happens to answer, rather than from SPEC, turn a bug into the contract.
 - A `retry` on a case that is not about start-up can hide a race.
+
+## `node-endpoints.json`
+
+The second file in the folder, added 2026-12-22 (thread "Build embodied AI network in P2P-AI"). It holds the texts a node
+may and may not register as its address ([features/node-endpoint-guard.md](../features/node-endpoint-guard.md)). The Go
+gateway reads it in `internal/gateway/node_dial_test.go`, the TypeScript gateway in
+`decentralized/gateway-core/tests/node_dial.test.ts`, so the two cannot drift apart. `run.py` does not read it.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `about` | string | What the file is. |
+| `refused` | list of texts | Refused whatever the settings say. |
+| `private` | list of texts | Refused with "private endpoints disabled", unless private nodes are allowed or the host and port are listed. |
+| `accepted` | object, text to text | Accepted with private nodes off; the value is the normal form that is stored. |
+| `listed_hosts` | list of `host:port` | The value of `GATEWAY_NODE_PRIVATE_HOSTS` for the next key. |
+| `listed` | object, text to true or false | Accepted or not with that setting. |
+| `bad_hosts` | list of texts | Values that `GATEWAY_NODE_PRIVATE_HOSTS` must refuse at start. |
+
+To add a case, put the text under the right key and run both test files. Both must agree; a case that only one gateway
+passes is a difference between them. Removing a `refused` or `bad_hosts` case weakens the rule and needs a reviewer.

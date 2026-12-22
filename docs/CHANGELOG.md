@@ -36,6 +36,38 @@
   test of the benchmark provider (`P2P-AI-Nodes/Go/internal/benchprov`) used `/bin/true`, which is not an absolute path
   there; it uses its own program now.
 
+## 2026-12-22 - Gateways: safer calls to registered nodes, uploads leave no copies, stricter code scan (please update)
+
+### Security
+- Go and TypeScript gateway: the address of a node that registers over HTTP is now judged on every connection, not only as
+  text at registration. Go gateway: temporary copies of uploads are always removed. Affected: `v0.1.0-alpha.1`, `.2`,
+  `.3`, `.5` and every gateway image published from `main` before this change. **Please update**; severity and advice are
+  in the [SECURITY-LOG](SECURITY-LOG.md) entry of the same day.
+- The same address rule now guards relays, rendezvous services, STUN servers and gateways that a node finds through a
+  directory, the hub link in offer mode, connectors, push webhooks and the web witness of remote hands. One list for both
+  gateways and the nodes: [files/address-rule.md](files/address-rule.md).
+- CI: the SAST gate stops when a scanner could not read some of the code, and uses gosec v2.31.0. The older version had
+  skipped its deeper checks on the gateway's largest package ([commands/sast-gate.md](commands/sast-gate.md)).
+
+### Added
+- `GATEWAY_NODE_PRIVATE_HOSTS`: single `host:port` pairs of nodes that may have a private address while private nodes are
+  off ([features/node-endpoint-guard.md](features/node-endpoint-guard.md)).
+- `P2P-AI-Gateways/conformance/node-endpoints.json`: test cases that both gateways read.
+
+### Changed
+- Where private nodes are off (`GATEWAY_ALLOW_PRIVATE_NODES=false`, as `docker-compose.yml`, `deploy/compose.yml`,
+  `deploy/gateway` and `deploy/volunteer` set it), a node that registers over HTTP under a **name** that leads to a private
+  address is refused as well. List such a node in `GATEWAY_NODE_PRIVATE_HOSTS`. Attached nodes need nothing. The default of a
+  gateway that is started without these files is unchanged (`true`), but no setting opens cloud metadata addresses.
+- A node's address must be scheme, host and port only. An address with a path, a query, a fragment or a user name is
+  refused, also for nodes that are already stored.
+- A relay, rendezvous service or STUN server on your own network that is given by **name** now needs the same switch as one
+  given by address: `reach.allow_private_relay`, `P2P_EGRESS_GATEWAY_ALLOW_PRIVATE=1` or `--allow-private-relay`.
+- One-request uploads (`POST /v1/files`): at most 8 at a time per key and 32 in all; more wait up to 10 s and then get 429
+  or 503 with `Retry-After` ([features/upload-sessions.md](features/upload-sessions.md)).
+- The compose files limit the gateway's `/tmp`.
+- In offer mode the hub link does not use the environment's proxy variables; `GATEWAY_FEDERATION_PROXY` still works.
+
 ## 2026-12-22 - A benchmark provider waits when Hugging Face says "too many requests" (NBS-41)
 
 ### Changed

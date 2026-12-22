@@ -34,6 +34,10 @@ test("DGW_DISCOVERY_PRIVATE_ALLOW opens only the listed range and never loopback
   assert.equal(await look(f, "10.0.0.1"), "EADDRNOTALLOWED");
   assert.equal(await look(f, "127.0.0.1"), "EADDRNOTALLOWED", "loopback stays refused even when listed");
   assert.equal(await look(f, "8.8.8.8"), "ok", "public addresses are unaffected");
+  // Cloud metadata addresses stay refused even when their range is listed (CWE-918).
+  const meta = directoryLookup(false, allow("169.254.0.0/16", "100.100.100.0/24", "fd00:ec2::/48"));
+  for (const ip of ["169.254.169.254", "100.100.100.200", "fd00:ec2::254"]) assert.equal(await look(meta, ip), "EADDRNOTALLOWED", ip);
+  assert.equal(await look(meta, "100.100.100.7"), "ok", "the rest of a listed range");
 });
 
 test("config: the range list is validated and over-broad ranges are refused", () => {

@@ -222,6 +222,8 @@ def main() -> int:
                           # What compose.split.yml sets: the helper's CA joins the gateway's trust store.
                           "SSL_CERT_DIR": str(setup / "split-gateway" / "ca"),
                           "GATEWAY_P2P_ONLY": "true", "GATEWAY_ALLOW_PRIVATE_NODES": "false",
+                          # As in compose.split.yml: the head node is the one private address the gateway may call.
+                          "GATEWAY_NODE_PRIVATE_HOSTS": f"host.docker.internal:{listen_port}",
                           "GATEWAY_LOG_FORMAT": "json", "GATEWAY_NODE_TIMEOUT_SEC": "1200",
                           "GATEWAY_ATTACHMENT_DIR": str(work / "att"), "GATEWAY_WORKSPACE_DIR": str(work / "ws")})
             logs["gateway"] = work / "gateway.log"

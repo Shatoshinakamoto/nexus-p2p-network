@@ -125,7 +125,7 @@ Add the discovery settings to advertise:
 | `DGW_DISCOVERY_REGION`, `_TERMS_URL`, `_CONTACT` | empty | Optional labels shown to nodes. |
 | `DGW_DISCOVERY_ENROLLMENT` | `closed` | Only `closed` (token enrollment) in this gateway. |
 | `DGW_DISCOVERY_INTERVAL_SEC` | `600` | 60-1800. |
-| `DGW_DISCOVERY_PRIVATE_ALLOW` | empty | **INSECURE — DEV ONLY** (test stacks). Comma list of at most 8 private IPs/CIDRs (IPv4 /16 or narrower, IPv6 /48 or narrower) that the advertisement POST may connect to when a directory name resolves there. Only the advert POST uses it: peer reads, probes and advert verification still refuse private addresses, and loopback is refused even when listed. Empty = every private address refused (production). Added 2026-12-12 for docker-hub-site, whose directory has a private Compose address. |
+| `DGW_DISCOVERY_PRIVATE_ALLOW` | empty | **INSECURE — DEV ONLY** (test stacks). Comma list of at most 8 private IPs/CIDRs (IPv4 /16 or narrower, IPv6 /48 or narrower) that the advertisement POST may connect to when a directory name resolves there. Only the advert POST uses it: peer reads, probes and advert verification still refuse private addresses. Loopback, cloud metadata, link-local and reserved addresses are refused even when listed ([files/address-rule.md](../files/address-rule.md)). Empty = every private address refused (production). Added 2026-12-12 for docker-hub-site, whose directory has a private Compose address. |
 
 ## 5. Dependencies
 `p2p-gateway` and `p2p-decentralized-protocol` (this repository, `file:` links); dev: `typescript`, `@types/node` as in the other TypeScript packages. `npm audit`: 0 vulnerabilities on 2026-11-09.

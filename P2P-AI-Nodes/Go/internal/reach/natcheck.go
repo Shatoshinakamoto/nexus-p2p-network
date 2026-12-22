@@ -29,7 +29,7 @@ package reach
 //     explicitly allows private ones (a STUN responder on the LAN in a test), so a crafted name cannot aim the
 //     probe at the LAN (CWE-918).
 //
-// Dependencies: Go standard library only.
+// Dependencies: Go standard library and this module's netguard package (the address rule).
 
 import (
 	"context"
@@ -39,7 +39,10 @@ import (
 	"net/netip"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
 // NAT types reported by Check.
@@ -142,17 +145,21 @@ func validDNSName(h string) bool {
 	return true
 }
 
-// AddrAllowed is the address rule for STUN servers: public unicast only, unless allowPrivate (then private and
-// loopback are allowed too, for tests). Multicast, unspecified and link-local are always refused.
+// AddrAllowed is the address rule for STUN, TURN, relay and rendezvous servers named by others: public unicast only,
+// unless allowPrivate (then private and loopback are allowed too, for tests). Link-local, multicast, unspecified and
+// cloud metadata addresses are always refused. The documentation and benchmark ranges pass: nothing of the host or its
+// network lives there, and the NAT labs use them as their internet (deploy/compose.punch-test.yml).
+//
+// Security: netguard's rule, so an IPv4 address inside an IPv6 one is judged as the address that is reached (CWE-918).
 func AddrAllowed(a netip.Addr, allowPrivate bool) bool {
-	a = a.Unmap()
-	if !a.IsValid() || a.IsUnspecified() || a.IsMulticast() || a.IsLinkLocalUnicast() || a.IsLinkLocalMulticast() {
-		return false
-	}
-	if allowPrivate {
-		return true
-	}
-	return a.IsGlobalUnicast() && !a.IsPrivate() && !isCGNAT(a)
+	return netguard.Allowed(a, allowPrivate) || netguard.Classify(a) == netguard.Special
+}
+
+// serverControl is the net.Dialer hook of connections to relays and rendezvous services: AddrAllowed on the address the
+// name resolved to, right before every connect. Without publicOnly (the operator's own servers) private and loopback
+// addresses pass; cloud metadata and link-local addresses never do (CWE-918, CWE-367).
+func serverControl(publicOnly bool) func(string, string, syscall.RawConn) error {
+	return netguard.Control(func(ap netip.AddrPort) bool { return AddrAllowed(ap.Addr(), !publicOnly) })
 }
 
 // isCGNAT reports 100.64.0.0/10 (carrier-grade NAT, RFC 6598), which Go's IsPrivate does not cover.

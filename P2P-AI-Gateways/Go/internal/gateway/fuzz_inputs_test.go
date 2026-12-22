@@ -597,7 +597,8 @@ func FuzzDecodeSharedNode(f *testing.F) {
 	f.Add("fedcba9876543210", string(private), `[]`, 0.0, "public", false)
 	// override is the admin level from the P:nodetrust hash (trust.go).
 	f.Fuzz(func(t *testing.T, id, raw, models string, seen float64, override string, allowPrivate bool) {
-		sn, err := decodeSharedNode(id, raw, models, seen, override, allowPrivate)
+		rule := nodeAddrRule{allowPrivate: allowPrivate}
+		sn, err := decodeSharedNode(id, raw, models, seen, override, rule)
 		if err != nil {
 			if sn != nil || !printableASCII(err.Error()) {
 				t.Fatalf("bad refusal %v %q", sn != nil, err.Error())
@@ -605,8 +606,8 @@ func FuzzDecodeSharedNode(f *testing.F) {
 			return
 		}
 		// SECURITY: Redis content can never widen what the HTTP API accepts (CWE-918, CWE-20).
-		if msg := CheckEndpoint(sn.rec.Endpoint, allowPrivate); msg != "" {
-			t.Fatalf("endpoint %q accepted from Redis: %s", sn.rec.Endpoint, msg)
+		if ep, msg := rule.check(sn.rec.Endpoint); msg != "" || ep != sn.rec.Endpoint {
+			t.Fatalf("endpoint %q accepted from Redis: %q %s", sn.rec.Endpoint, ep, msg)
 		}
 		if sn.rec.ID != id || len(sn.models) > 256 || math.IsNaN(sn.seen) || math.IsInf(sn.seen, 0) || sn.seen < 0 {
 			t.Fatalf("out-of-range record accepted: id=%q models=%d seen=%v", sn.rec.ID, len(sn.models), sn.seen)
