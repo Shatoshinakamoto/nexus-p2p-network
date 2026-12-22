@@ -261,7 +261,7 @@ everything else on your machine uses it too. The tests ran on Linux with git 2.3
 **Limits:** 10,000 uncommitted files; 200,000 files and 8 GiB in the committed tree; 100 MiB per file; 512 MiB per pack, up to
 4 GiB with `--teleport-max-mb`; about four million objects of history in one pack (with a clone on the other machine only the new
 ones count). A relay in allow-list mode carries 8 MiB per second and machine by default. The secret scan
-reads about 7 MB of source text per second (`BenchmarkScan` on the cloud machine that ran the tests).
+reads about 5 to 7 MB of source text per second (`BenchmarkScan` on the cloud machine that ran the tests).
 
 **Risks**
 
