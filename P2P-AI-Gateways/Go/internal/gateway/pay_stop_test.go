@@ -90,8 +90,10 @@ func (p *payingEnv) stopped() <-chan struct{} {
 
 func TestStopWaitsForAPaymentInProgress(t *testing.T) {
 	p := newPayingEnv(t)
-	settling, release := make(chan struct{}), make(chan struct{})
-	p.fac.onSettle = func(context.Context) { settling <- struct{}{}; <-release }
+	settling, answer := make(chan struct{}, 2), make(chan struct{})
+	release := sync.OnceFunc(func() { close(answer) })
+	defer release()
+	p.fac.onSettle = func(context.Context) { settling <- struct{}{}; <-answer }
 	q, q2 := p.quote(t), p.quote(t)
 	first := p.pay(q)
 	<-settling
@@ -106,7 +108,7 @@ func TestStopWaitsForAPaymentInProgress(t *testing.T) {
 		t.Fatal("the stop did not wait for a payment that had begun")
 	case <-time.After(4 * p.gw.stopGrace):
 	}
-	close(release)
+	release()
 	if r := within(t, first, func() {}, "the answer to the last payment"); r.status != 200 {
 		t.Fatalf("the last payment: %d %s", r.status, r.text)
 	}
@@ -121,13 +123,13 @@ func TestStopWaitsForAPaymentInProgress(t *testing.T) {
 
 func TestStopRecordsTheRefundOfACutOffJob(t *testing.T) {
 	p := newPayingEnv(t)
-	release := p.node.hold()
+	release := sync.OnceFunc(p.node.hold())
 	defer release()
 	q := p.quote(t)
 	job := p.pay(q)
 	<-p.node.arrived // paid, and running on a node that does not finish in time
 	<-p.stopped()
-	if r := <-job; r.status == 200 {
+	if r := within(t, job, release, "the end of the job"); r.status == 200 {
 		t.Fatalf("the job was answered: %s", r.text)
 	}
 	if got := p.recorded(t, q); got != "settled refund_due" {
