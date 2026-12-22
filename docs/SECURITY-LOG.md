@@ -9,6 +9,69 @@
 - **Residual risk:** an exploited fault rated below critical in a development tool still needs a person to compare with the CISA catalog. Of all lock files here, that comparison found only Vite. Other open advisories, none of them in the catalog: `deploy/desktop-commander` (semver moderate, unzipper and zod high), `deploy/lab/rea` (minimatch moderate, not installed), Pillow 13.0.0 (moderate, published today, no fix yet), semgrep's mcp 1.29.0 and wcmatch 8.5.2 in the offline lab toolbox (accepted by the owner on 2026-12-12), and the Codex crates described in [features/codex-linux-sandbox.md](features/codex-linux-sandbox.md).
 - **Verification:** the text of the new CI step on the old lock file: exit 1, names vite and cross-spawn; on the new one: 16 lock files, exit 0. Web app after `npm ci`: lint 0 errors, type check clean, 187 of 187 tests, production build ([`2026-12-22_143842Z_web_a80eedd`](../HistoryTest/runs/2026-12-22_143842Z_web_a80eedd/RUN.md)). Lock files against OSV and the CISA catalog: [`2026-12-22_143942Z_security-scan_a80eedd`](../HistoryTest/runs/2026-12-22_143942Z_security-scan_a80eedd/RUN.md). Development server: before, the computer's own network address answered 200; after, the connection is refused and `http://localhost:3000` still works.
 
+## 2026-12-22 — Accessibility gap reports: the reachability median needs k reporters of its own (ENW-30)
+- **Type:** hardening (security review of a small format change)
+- **CVE / CWE / advisory:** none; CWE-359, CWE-20
+- **Severity:** not scored, no vulnerability. Go standard library only, so no dependency lookup was needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_gaps.go`. Only gateways with
+  `GATEWAY_EMBODIED_COMMONS=on`.
+- **What changed:** an `a11y` gap report may leave `unreachable` out when it was not measured.
+- **Why it is secure now:** a row is listed at k reporters, but now only some of them may have measured reachability. A
+  median over one or two of them would be close to a single node's own number, so it is shown only with k measuring
+  reporters, and below that the row does not say how many there are (k-anonymity, CWE-359). A field that is present
+  must be a whole number within the count of controls; `null` is refused, never read as 0 or as "not measured"
+  (CWE-20). A report that did not measure it is left out of the median instead of counting as 0.
+- **Verification:** `TestA11yReportsWithoutReachability`; six deliberate faults in the new code, each of which makes it
+  fail. Run: `HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874`.
+
+## 2026-12-22 — Embodied commons: one key is one voice in a pack's score (ENW-36)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-294 (weight without identity cost), CWE-770, CWE-807
+- **Severity:** not scored. No CVE; a vote-integrity fault of our own code, found while building ENW-29. It could mislead
+  the order of packs and suppress a warning; it could not make a node import or run anything (a node imports only from
+  publishers its owner listed and checks every step). Go standard library only, no dependency lookup needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go`, `embodied_consensus.go`, since 2026-12-12. Only
+  gateways with `GATEWAY_EMBODIED_COMMONS=on`. NXDB's signed pack votes (nexus-database `serve_votes.rs`) follow the same
+  old rule; its thread is told.
+- **What changed:** the score counts reporting keys instead of (key, version) pairs; a 33rd app version replaces the
+  weakest version instead of being refused; summaries show `reporters`.
+- **Why it is secure now:** a key's weight no longer depends on how many labels it invents: before, 32 labels were 32
+  votes (score 0.893 instead of 0.207). One key can no longer fill the version list: its weight is split over the
+  versions it named, so 30 made-up versions weigh a thirtieth each and give way before a version that a single other
+  key reported on, and the app-update warning for a real new version comes through. The stored votes and the index file
+  keep their shape.
+- **Accepted risk:** many keys of one person still weigh as many (key issuance is the cost), and together they can push
+  out a version that only a single key reported on.
+- **Verification:** `TestCommonsOneKeyOneVoice` fails on the code before the fix (0.893 against 0.207) and passes now.
+  Run: `HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874`.
+
+## 2026-12-22 — Gap board: signed intent tags and reports about one intent (ENW-29)
+- **Type:** hardening (security review of a new opt-in feature)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-294, CWE-359, CWE-20, CWE-436, CWE-770, CWE-833
+- **Severity:** not scored, no vulnerability. Go standard library only, so no dependency lookup was needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_gap_board.go` (new), `embodied_commons.go`,
+  `embodied_gaps.go`, `P2P-AI-Nodes/Go/embodiedpack/skills.go` (new). Only gateways with `GATEWAY_EMBODIED_COMMONS=on`.
+- **What changed:** the commons reads which intents a pack's skills carry, takes replay reports about one intent, and
+  lists which "cannot do yet" gaps are closed by which pack.
+- **Why it is secure now:**
+  - A claim cannot be made up (CWE-345, NIST SI-7): a tag counts only inside the skill's own digest inside the
+    publisher's signature, after the checks an importer makes (exact fields, no repeated keys, digest over the
+    re-written content, a word of the fixed menu, an app of the signed head). A report can name only a pair the pack
+    carries.
+  - Votes (CWE-294): one report per key, pack, app version and pair, the newest replaces the older; one key is one voice
+    in a pack's counts per intent however many version labels it names; keys that upload for the publisher do not
+    count, also when they became uploaders afterwards; closing needs k distinct keys and a majority.
+  - Privacy (CWE-359): only gaps with at least k reporters are listed; answers hold counts, never a key id; reports
+    stay in memory.
+  - Input (CWE-20, OWASP LLM01): app ids, version labels, menu words and whole numbers; no text field.
+  - Limits (CWE-770): the 120 replay reports per key per hour are shared; 1,000 live intent reports per key, where a key
+    over its limit loses its own oldest and cannot push out others; 20,000 per gateway; 90 days; bounded answers.
+  - The gap store's lock is released before the commons lock is taken (CWE-833).
+- **Accepted risk:** k keys held by one person can close a gap with a bad skill until those who asked report the failure.
+  Nothing is paid for closing a gap, nodes still import only from listed publishers and check every step.
+- **Verification:** `embodied_gap_board_test.go` (gateway) and `embodiedpack/skills_test.go` with the race detector, and
+  22 deliberate faults in the new code, each of which makes a test fail. Run: `HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874`.
+
 ## 2026-12-22 — The name of a private repository no longer reaches the public site
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-200 (exposure of internal information), CWE-1333 (the pattern has no nested repeats), CWE-532 (the check does not print the name); NIST AC-22 (publicly accessible content)

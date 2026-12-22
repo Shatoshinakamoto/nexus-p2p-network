@@ -1,0 +1,11 @@
+id: 2026-12-22_141902Z_embodied-gap-board_822e195
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 1
+skipped: 0
+count_unit: packages
+exit_code: 1
+duration_s: 218.5
+commit: 822e195e5a72d4fa27f75ff6227a8c4b97b981bc
+machine: cloud

@@ -1,0 +1,11 @@
+id: 2026-12-22_143516Z_embodied-gap-board_90c3874
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 8
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 126.3
+commit: 90c3874cd1e29693aa5983bcbf59f8143e3c47d4
+machine: cloud

@@ -12,6 +12,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -216,6 +217,61 @@ func TestCommonsVotesAndWarnings(t *testing.T) {
 	}
 	if strings.Contains(w.text, idOfKey(e, a)) {
 		t.Fatal("key ids must never be shown")
+	}
+}
+
+// TestCommonsOneKeyOneVoice (ENW-36): app version labels are free text to a reporter, so a key must not gain weight by
+// naming many of them, nor shut out the real versions by filling the list (CWE-294, CWE-770).
+func TestCommonsOneKeyOneVoice(t *testing.T) {
+	e := commonsEnv(t, "")
+	id := e.call("POST", "/v1/embodied/packs", e.userKey(-1), Map{"pack": goPack(t, "excel"), "app_version": "16.88"}).json["id"].(string)
+	one := e.userKey(-1)
+	first := vote(e, one, id, "16.88", 1, 0).json["score"].(float64)
+	var s resp
+	for i := 1; i < commonsMaxVersions; i++ {
+		s = vote(e, one, id, fmt.Sprint("0.", i), 1, 0)
+	}
+	if got := s.json["score"].(float64); got != first || s.json["reporters"].(float64) != 1 {
+		t.Fatalf("32 versions of one key score %v, one version %v: %s", got, first, s.text)
+	}
+	// The list is full of made-up versions. One key reports on another version, four keys on a new one that fails:
+	// each time a made-up version gives way. The key that made them up goes on and only replaces its own, never the
+	// version that has a single reporter too ("0.0", the lowest label of all).
+	honest := []string{e.userKey(-1), e.userKey(-1), e.userKey(-1), e.userKey(-1), e.userKey(-1)}
+	if s = vote(e, e.userKey(-1), id, "0.0", 0, 1); s.status != 200 {
+		t.Fatalf("a version with one reporter: %d %s", s.status, s.text)
+	}
+	for i, k := range honest[:4] {
+		if s = vote(e, k, id, "16.89", 0, 1); s.status != 200 {
+			t.Fatalf("report %d about a real version: %d %s", i, s.status, s.text)
+		}
+	}
+	for i := 0; i < 40; i++ {
+		s = vote(e, one, id, fmt.Sprint("1.", i), 1, 0)
+	}
+	versions := map[string]float64{}
+	for _, x := range s.json["versions"].([]any) {
+		v := x.(map[string]any)
+		versions[v["app_version"].(string)] = v["ok_votes"].(float64) + v["fail_votes"].(float64)
+	}
+	if len(versions) != commonsMaxVersions || versions["16.89"] != 4 || versions["0.0"] != 1 {
+		t.Fatalf("versions: %v", versions)
+	}
+	// The fifth reporter still gets through and raises the early warning.
+	s = vote(e, honest[4], id, "16.89", 0, 1)
+	if s.json["warning"] != true || s.json["reporters"].(float64) != 7 {
+		t.Fatalf("warning: %s", s.text)
+	}
+	// One voice for the key with 30 good reports, none for the six that saw it fail: 1 of 7.
+	if got := s.json["score"].(float64); got != wilson(1, 7) {
+		t.Fatalf("score %v, want %v", got, wilson(1, 7))
+	}
+	// A key that saw one version work and one fail is half a voice for the pack.
+	half := e.userKey(-1)
+	vote(e, half, id, "16.89", 1, 0)
+	s = vote(e, half, id, "16.88", 0, 1)
+	if got := s.json["score"].(float64); got != wilsonShare(1.5, 8) {
+		t.Fatalf("score %v, want %v", got, wilsonShare(1.5, 8))
 	}
 }
 

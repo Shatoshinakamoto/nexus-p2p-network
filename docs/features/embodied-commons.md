@@ -12,7 +12,8 @@ EMB-14). The commons lets a gateway hold those packs for the whole network:
 
 - **EMB-40 commons**: publish, list and fetch packs per app and app version, so a node can use an app it never explored.
 - **EMB-41 reputation by replay**: nodes report how often a pack's skills replayed and failed. One vote per key per
-  pack and app version; the score is the Wilson lower bound of the success votes.
+  pack and app version; the score is the Wilson lower bound over the reporting keys, where each key is one voice: the
+  share of the app versions it reported on where the pack worked.
 - **EMB-42 app-update early warning**: when at least *k* distinct reporters (default 5) see a pack fail on an app
   version while it worked on another, the commons lists a warning so other nodes switch to a fallback first.
 
@@ -36,15 +37,17 @@ sequenceDiagram
 | Route | Who | Answer |
 |---|---|---|
 | `POST /v1/embodied/packs` `{pack, app_version}` | any key | 201 summary (200 if the same signed head is already held) |
-| `GET /v1/embodied/packs?app=&publisher=&limit=` | any key | summaries, best score first (max 200) |
+| `GET /v1/embodied/packs?app=&publisher=&fp=&intent=&limit=` | any key | summaries, best score first (max 200); with `intent=` only packs with a signed skill for it, best reported on first (section 14) |
 | `GET /v1/embodied/packs/{id}` | any key | one summary |
 | `GET /v1/embodied/packs/{id}/pack[?segments=skills]` | any key | the verified pack, or a subset that still verifies |
 | `DELETE /v1/embodied/packs/{id}` | uploader or admin | others get 404 |
-| `POST /v1/embodied/packs/{id}/replays` `{app_version, ok, fail}` | any key except the publisher's uploaders | updated summary |
+| `POST /v1/embodied/packs/{id}/replays` `{app_version, ok, fail}` | any key except the publisher's uploaders | updated summary; with `app` and `intent` beside them the report is about that intent only (section 14) |
 | `GET /v1/embodied/warnings?app=` | any key | warnings with `reporters`, `fail_share`, `worked_on` |
 
 A summary holds `id` (`pk_` + 32 hex of SHA-256(head ‖ 0x00 ‖ signature)), `publisher`, `apps`, `app_version`,
-`created_at`, `bytes`, `segments`, `score`, `ok_votes`, `fail_votes`, per-version counts and `warning`.
+`created_at`, `bytes`, `segments`, `score`, `reporters` (distinct keys), `ok_votes` and `fail_votes` (reports, one per
+key and app version), per-version counts and `warning`. A pack whose skills carry intent tags also has `intents`: per
+app and intent the number of skills and what testers say (section 14).
 
 ## 3. How it is secure
 
@@ -53,8 +56,8 @@ A summary holds `id` (`pk_` + 32 hex of SHA-256(head ‖ 0x00 ‖ signature)), `
 | Forged or altered pack (S, T) | Ed25519 over the exact head before parsing; canonical head (same bytes Rust writes); Merkle root and every segment's length + SHA-256; re-verified when loaded from disk; served copy re-encoded from verified values | CWE-345, CWE-347, CWE-436, NIST SI-7 |
 | Consumer trusts the commons blindly (E) | the commons never decides trust: `pack-import` still needs the owner's trusted key list and checks every step on the live screen; peer counts capped in NEXUS | OWASP LLM06, plan rule ENW-R4 |
 | Privacy (I) | packs have no screen or typed text; votes are counts; reporter key ids never shown; uploader id only to that key/admin; warnings need k ≥ 3 reporters (default 5) | CWE-200, CWE-359 |
-| Vote stuffing / Sybil (T) | one vote per key per pack+version, latest replaces; uploaders of a publisher's packs cannot vote on them; Wilson lower bound; key issuance is the cost | CWE-294 |
-| Flooding (D) | 8 MiB per pack, 32 packs per key, 2,048 packs / 512 MiB per gateway, 32 versions and 4,096 votes per pack, 1 publish per key per 5 s, 120 votes per key per hour | CWE-400, CWE-770 |
+| Vote stuffing / Sybil (T) | one vote per key per pack+version, latest replaces; one key is one voice in the score however many versions it named (ENW-36); uploaders of a publisher's packs cannot vote on them; Wilson lower bound; key issuance is the cost | CWE-294 |
+| Flooding (D) | 8 MiB per pack, 32 packs per key, 2,048 packs / 512 MiB per gateway, 32 versions and 4,096 votes per pack, 1 publish per key per 5 s, 120 votes per key per hour; a 33rd version replaces the weakest one, where a key's weight is split over the versions it named, so made-up versions cannot shut out real ones (ENW-36) | CWE-400, CWE-770 |
 | Storage tampering (T) | owner-only folder/files (POSIX 0700/0600; Windows protected owner-only DACL on the folders, re-applied at start, and on every file from creation, since 2026-12-20 after ENW-PC-1), atomic writes, tampered or unreadable file stops start-up | CWE-367, CWE-636, CWE-732 |
 | Log injection / leakage (R, I) | key id, pack id, size and fixed words only | CWE-117, CWE-532, NIST AU-3 |
 
@@ -94,6 +97,8 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 - `app_version` is the uploader's label, not signed in the pack; ENW-11 moves a version fingerprint into the head
   (format change agreed with the nexus thread first).
 - Votes are per gateway key; a gateway that hands out keys freely makes votes cheap. Keep key issuance controlled.
+- App version labels are what reporters write. Many keys that work together can still push a version that only a single
+  key reported on out of a pack's list of 32.
 
 ## 7. Troubleshooting
 
@@ -102,7 +107,8 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 | 404 `not_found` on every route | `GATEWAY_EMBODIED_COMMONS` is off |
 | 400 `bad_pack` | not a valid `nexus-embodb-pack-v1` (signature, head, root, segment or size) |
 | 403 on replays | your key uploaded a pack of this publisher |
-| 409 `limit_reached` | 32 packs for this key, or 32 versions for this pack |
+| 400 `no_such_skill` on replays | the report names an app and intent for which this pack has no verified skill (see `intents` in its summary) |
+| 409 `limit_reached` | 32 packs for this key |
 | 429 | publish gap (5 s) or vote budget (120/h) |
 | start fails "embodied commons" | a pack file or the index in the commons folder was changed or damaged |
 
@@ -113,6 +119,9 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
   caps, votes, warnings at k, delete, persistence, tamper) and `embodiedpack` tests.
 - [HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae](../../HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae/RUN.md):
   the Rust `nexus-embodb pack-verify` accepts the Go-made skills-only subset.
+- [HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874](../../HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874/RUN.md):
+  one key is one voice (ENW-36), accessibility reports without a reachability count (ENW-30) and the gap board
+  (ENW-29): the whole gateway suite, and these areas with the race detector.
 
 ## 9. Commons federation (ENW-1)
 
@@ -152,13 +161,23 @@ refusals, caps, relay-off handling); run folder in the plan's evidence section.
 - `{"kind": "cannot_do", "app": "excel", "app_version": "16.89", "intent": "edit_document"}`: my agent cannot do this
   yet (ENW-8). `intent` comes from the remote-hands intent menu.
 - `{"kind": "a11y", "app": "notepad", "app_version": "11.2", "controls": 140, "unlabeled": 12, "unreachable": 3}`:
-  counts a node computed from its own atlas (ENW-7).
+  counts a node computed from its own atlas (ENW-7): controls seen, controls without a name, controls the keyboard
+  cannot reach.
+- The same without `unreachable` (ENW-30): the node did not measure it. **Leave the field out unless every counted
+  control said yes or no.** Many screen readers only ever say yes. Chrome's accessibility tree writes `focusable`
+  only where it is true (checked 2026-12-22 on Chromium 158: a `<div role="button">` that no keyboard can reach
+  carries nothing), so "0 unreachable" from it would be false exactly where the fault is. `null`, text or a fraction
+  is refused, not read as "not measured".
 
 `GET /v1/embodied/gaps?kind=&app=` lists rows with at least `GATEWAY_EMBODIED_WARN_K` distinct reporters
-(`reporters`, `intent` or the medians `median_controls`, `median_unlabeled_share`, `median_unreachable_share`),
-most reported first. One entry per key per row (a newer report replaces), 200 reports per key per day, 20,000
+(`reporters`, `intent` or the medians `median_controls` and `median_unlabeled_share`), most reported first.
+`median_unreachable_share` covers only the reporters that measured it, and is shown, with their number in
+`reach_reporters`, only when there are `GATEWAY_EMBODIED_WARN_K` of them: with fewer, it would be close to one node's
+own number (CWE-359). One entry per key per row (a newer report replaces), 200 reports per key per day, 20,000
 entries per gateway, 90 days, memory only. No text fields and no reporter ids anywhere (CWE-20, CWE-359, CWE-294,
-CWE-770). Code: `embodied_gaps.go`, tests `embodied_gaps_test.go`.
+CWE-770). Code: `embodied_gaps.go`, tests `embodied_gaps_test.go`. An agent body in nexus-database prints ready
+bodies for both kinds (`nxdb body gap reports`); sending them stays the node's decision. Which `cannot_do` rows a pack has answered is on
+the gap board (section 14).
 
 ## 11. Pack v2: app fingerprints, recipes, sounds and vocal gestures (ENW-11, EMB-45, ENW-14)
 
@@ -231,3 +250,88 @@ checked against the CID grammar (CWE-20), at most 200 rows are returned (CWE-400
 Limit: the hub's own works/broken votes are still accepted for these kinds and are not merged with replay votes.
 Tests: `embodied_hub_bridge_test.go`. Evidence: `HistoryTest/runs/2026-12-22_103514Z_embodied-hub-bridge_99262e2`.
 
+## 14. Gap board: which gaps have an answer (ENW-29)
+
+Section 10 lists what agents cannot do yet. The board says which of those gaps a published pack has answered. A
+sandbox then explores what is really missing, a tester sees which pack still needs a report, and a node that asked
+finds the pack to fetch. Code: `embodied_gap_board.go`; tag check `P2P-AI-Nodes/Go/embodiedpack/skills.go`. It is part
+of `GATEWAY_EMBODIED_COMMONS=on` and has no switch of its own.
+
+```mermaid
+flowchart LR
+  G["gap: at least k keys report cannot_do<br/>(app, app version, intent)"] --> B{board}
+  P["answer: a pack whose signed skill<br/>is tagged with that intent"] --> B
+  R["proof: at least k keys report that intent<br/>of that pack as working, a majority"] --> B
+  B -->|all three| C[closed, with the pack that was proven first]
+  B -->|no proof yet| O[open, with the packs to test]
+  B -->|no pack| E[open, nobody has an answer: explore]
+```
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /v1/embodied/gaps/board?app=&intent=&status=open\|closed` | any key | rows, open ones first and most asked first (max 200), with `open` and `closed` totals and `min_reporters` |
+| `POST /v1/embodied/packs/{id}/replays` `{app_version, ok, fail, app, intent}` | any key except the publisher's uploaders | updated summary; the report counts for that intent only |
+| `GET /v1/embodied/packs?app=&intent=` | any key | packs with a verified skill for the intent, best reported on first |
+
+**Rows.** Every row has `app`, `app_version`, `intent`, `reporters`, `asked_at` (when the k-th of today's reporters
+first asked) and `status`.
+
+- An open row has `candidates`: up to five packs with a skill for it, with `ok_votes`, `fail_votes` and `needs` (how
+  many more good reports close the gap). Most good reports come first, then fewest bad ones, then packs published for
+  the asked version, then the newest. A pack with at least k failures and no majority is left out. An empty list means
+  that nobody has published an answer.
+- A closed row has `closed_at` and `closed_by`: the pack that got its k-th good report first (then the older pack, then
+  the lower id), its publisher key and counts, and `after_request` (published after the gap was public).
+- A gap opens again when the reports turn, when they are older than 90 days or when the pack is deleted.
+
+**Intent tags.** A skill export (`nexus-embodb-skill-v1`) may carry `intent`, one word of the remote-hands menu, inside
+its own digest. NXDB writes it with `nxdb body skill compile ... --intent print`. The gateway counts a tag only when the
+export passes the checks an importer makes: exact fields, digest, name, step and parameter limits, a word on the menu,
+an app the pack's signed head declares. A pack with a bad tag is still accepted as before; the skill just does not
+count, and the uploader sees how many did not in `intents_refused`. Packs without tags look and behave as before.
+
+**Why a report names the intent.** A pack holds many skills, and its overall vote does not say which of them worked. A
+simulation compared four gateways under the same demand
+([research/enw29-gap-board-simulation.md](../research/enw29-gap-board-simulation.md)): showing the intents of a pack
+raised the share of needs that were met from 81 to 89 % and cut the exploration work to a fifth; a board that closed
+gaps on overall votes closed 13 % of them with a skill that does not work, one that needs reports about the intent
+closed none wrongly and met 91 %. These are simulated numbers, not measurements of a live network.
+
+An intent report does not touch the pack's own vote, score or update warning. A node that also wants to rate the whole
+pack sends the report a second time without `app` and `intent`.
+
+```bash
+# what is still missing in the spreadsheet app, and what could be tested
+curl -s -H "Authorization: Bearer $KEY" "https://gw/v1/embodied/gaps/board?app=excel&status=open"
+# fetch the skills of a candidate, import them with your own trust list, try them, then report
+curl -s -H "Authorization: Bearer $KEY" "https://gw/v1/embodied/packs/pk_<id>/pack?segments=skills" > s.pack
+nexus-embodb pack-import --in s.pack --trust <publisher hex>
+curl -s -H "Authorization: Bearer $KEY" -H 'content-type: application/json' \
+  -d '{"app_version":"16.89","ok":3,"fail":0,"app":"excel","intent":"print"}' \
+  https://gw/v1/embodied/packs/pk_<id>/replays
+```
+
+**How it is secure**
+
+| Threat (STRIDE) | Control | Standard |
+|---|---|---|
+| A pack claims what it does not have (S, T) | only a tag inside the skill's digest inside the publisher's signature counts; a report can name only a pair the pack carries (`no_such_skill`) | CWE-345, NIST SI-7 |
+| Votes made up by one key (T) | one report per key, pack, version and pair, the newest replaces; in a pack's `intents` one key is one voice however many versions it named; k distinct keys and a majority to close | CWE-294 |
+| Self-promotion (T) | keys that upload for the publisher do not count, also when they became uploaders after they reported | CWE-863 |
+| Who asked or tested (I) | only gaps with at least k reporters are listed; answers hold counts, never key ids; nothing is written to disk | CWE-359 |
+| Free text in answers (T) | app ids, version labels, menu words and whole numbers only | CWE-20, OWASP LLM01 |
+| Flooding (D) | the budget of 120 replay reports per key per hour is shared with pack votes; 1,000 live intent reports per key (its own oldest makes room) and 20,000 per gateway; 200 rows, 5 candidates, 64 `intents` rows per pack | CWE-400, CWE-770 |
+
+"Closed" is what k testers say. It is not trust: a node still imports only from publishers its owner listed and checks
+every step against the live screen (ENW-R4).
+
+**Limits**
+
+- k keys of one person can close a gap with a bad skill. The people who asked for it then report it as failing, and
+  the gap opens again once the failures are no longer outnumbered.
+- Gap reports and intent reports live in memory. After a restart the board starts empty and fills as nodes report;
+  packs, pack votes and the `intents` lists stay.
+- The board covers the packs of this gateway only, not heads learned from other gateways (section 9).
+- **Nothing is paid.** The plan row also proposed contributor credits for the publisher of the first answer. That needs
+  the project owner's decision and is not built. It would also have to record the moment of closing, because the board
+  is worked out again from the reports that are alive now.

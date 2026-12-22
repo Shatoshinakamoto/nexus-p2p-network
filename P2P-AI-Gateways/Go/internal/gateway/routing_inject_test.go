@@ -145,7 +145,13 @@ func TestInjectRelayRestartNeedsOwnerOptIn(t *testing.T) {
 		t.Fatal("a restart-mode inject reached the node without the owner's opt-in")
 	default:
 	}
-	within(t, ch, func() {}, "stream ends after the node's wait")
+	// The fake node waits 3 s for an inject that must not come, and only then ends the stream. `within` gives up after
+	// 3 s as well, so on a busy machine it could give up first; this limit is longer than the node's wait on purpose.
+	select {
+	case <-ch:
+	case <-time.After(20 * time.Second):
+		t.Fatal("timed out: stream ends after the node's wait")
+	}
 }
 
 func TestInjectRelayNeedsCapableNode(t *testing.T) {

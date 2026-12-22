@@ -1,0 +1,40 @@
+2026/12/22 14:22:41 workspace tools: key k41076f71d1 ran workspace_snapshots on project e5111fee054bb4a0cc5d036e04971651: ok in 5 ms
+2026/12/22 14:22:41 workspace tools: key k59d5ddd6e6 ran workspace_snapshot on project e5111fee054bb4a0cc5d036e04971651: ok in 8 ms
+2026/12/22 14:22:41 workspace tools: key k59d5ddd6e6 ran workspace_restore on project e5111fee054bb4a0cc5d036e04971651: ok in 11 ms
+2026/12/22 14:22:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 14:22:41 node attach: peer 85941f03c23b0df9b128c71bcfbe39bdd6fc012e authenticated from 127.0.0.1
+2026/12/22 14:22:41 node attach: peer 85941f03c23b0df9b128c71bcfbe39bdd6fc012e routed as docker-live-node-85941f (cluster edge)
+2026/12/22 14:22:41 workspace sync: keep-list of 0 copy(ies) sent to peer 85941f03c23b0df9b128c71bcfbe39bdd6fc012e
+2026/12/22 14:22:41 projects: key k3cf369211a created project a81ebf75465d3d5601d3ed57cf35fd1b
+2026/12/22 14:22:41 projects: key k3cf369211a set member kf46e166160 of project a81ebf75465d3d5601d3ed57cf35fd1b to viewer
+2026/12/22 14:22:41 projects: key k3cf369211a committed 1 change(s) to project a81ebf75465d3d5601d3ed57cf35fd1b (version 1)
+2026/12/22 14:22:41 workspace sync: key k3cf369211a started copy of project a81ebf75465d3d5601d3ed57cf35fd1b version 1 draft "" (1 file(s), 6 byte(s)) on peer 85941f03c23b0df9b128c71bcfbe39bdd6fc012e
+2026/12/22 14:22:41 workspace sync: project a81ebf75465d3d5601d3ed57cf35fd1b version 1 ready on peer 85941f03c23b0df9b128c71bcfbe39bdd6fc012e (1 fetched, 0 reused)
+2026/12/22 14:22:41 workspace tools: key k3cf369211a ran workspace_restore on project a81ebf75465d3d5601d3ed57cf35fd1b: refused (tool_unavailable) after 0 ms
+2026/12/22 14:22:41 workspace tools: key k3cf369211a ran workspace_snapshot on project a81ebf75465d3d5601d3ed57cf35fd1b: refused (tool_unavailable) after 0 ms
+2026/12/22 14:22:41 workspace tools: key k3cf369211a ran workspace_snapshot_drop on project a81ebf75465d3d5601d3ed57cf35fd1b: refused (tool_unavailable) after 0 ms
+2026/12/22 14:22:41 workspace tools: key k3cf369211a ran workspace_snapshots on project a81ebf75465d3d5601d3ed57cf35fd1b: refused (tool_unavailable) after 0 ms
+2026/12/22 14:22:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 14:22:41 node attach: peer 431e1564ae017e94a5059395216f11b6ca1c21fc authenticated from 127.0.0.1
+2026/12/22 14:22:41 node attach: peer 431e1564ae017e94a5059395216f11b6ca1c21fc routed as docker-live-node-431e15 (cluster edge)
+2026/12/22 14:22:41 workspace sync: keep-list of 0 copy(ies) sent to peer 431e1564ae017e94a5059395216f11b6ca1c21fc
+2026/12/22 14:22:41 projects: key k5c90c6d9bf created project 62b27bdca1bfeb6b9970a930df311b1b
+2026/12/22 14:22:41 projects: key k5c90c6d9bf set member k77fa06b6c4 of project 62b27bdca1bfeb6b9970a930df311b1b to viewer
+2026/12/22 14:22:41 projects: key k5c90c6d9bf committed 1 change(s) to project 62b27bdca1bfeb6b9970a930df311b1b (version 1)
+2026/12/22 14:22:41 workspace sync: key k5c90c6d9bf started copy of project 62b27bdca1bfeb6b9970a930df311b1b version 1 draft "" (1 file(s), 6 byte(s)) on peer 431e1564ae017e94a5059395216f11b6ca1c21fc
+2026/12/22 14:22:41 workspace sync: project 62b27bdca1bfeb6b9970a930df311b1b version 1 ready on peer 431e1564ae017e94a5059395216f11b6ca1c21fc (1 fetched, 0 reused)
+2026/12/22 14:22:41 workspace tools: key k77fa06b6c4 ran workspace_diff on project 62b27bdca1bfeb6b9970a930df311b1b: ok in 5 ms
+2026/12/22 14:22:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 14:22:41 node attach: peer 9125cb7844a3619241bd9ccc1b8ab26fa0aefc09 authenticated from 127.0.0.1
+2026/12/22 14:22:41 node attach: peer 9125cb7844a3619241bd9ccc1b8ab26fa0aefc09 routed as docker-live-node-9125cb (cluster edge)
+2026/12/22 14:22:41 workspace sync: keep-list of 0 copy(ies) sent to peer 9125cb7844a3619241bd9ccc1b8ab26fa0aefc09
+2026/12/22 14:22:41 projects: key ka241ad7f77 created project 5b1e8e79e7b0f0c9b54f3e1fa03fc1e0
+2026/12/22 14:22:41 projects: key ka241ad7f77 set member k3f1c9892d9 of project 5b1e8e79e7b0f0c9b54f3e1fa03fc1e0 to viewer
+2026/12/22 14:22:41 projects: key ka241ad7f77 committed 1 change(s) to project 5b1e8e79e7b0f0c9b54f3e1fa03fc1e0 (version 1)
+2026/12/22 14:22:41 workspace sync: key ka241ad7f77 started copy of project 5b1e8e79e7b0f0c9b54f3e1fa03fc1e0 version 1 draft "" (1 file(s), 6 byte(s)) on peer 9125cb7844a3619241bd9ccc1b8ab26fa0aefc09
+2026/12/22 14:22:41 workspace sync: project 5b1e8e79e7b0f0c9b54f3e1fa03fc1e0 version 1 ready on peer 9125cb7844a3619241bd9ccc1b8ab26fa0aefc09 (1 fetched, 0 reused)
+2026/12/22 14:22:41 workspace tools: key ka241ad7f77 ran workspace_diff on project 5b1e8e79e7b0f0c9b54f3e1fa03fc1e0: refused (tool_unavailable) after 0 ms
+2026/12/22 14:22:41 master gateway sharing on but dormant: no master address is published yet
+FAIL
+FAIL	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	190.700s
+FAIL
