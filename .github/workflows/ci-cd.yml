@@ -374,6 +374,24 @@ jobs:
       - name: npm audit (production dependencies, high and above)
         run: |
           for d in decentralized/gateway-core P2P-AI-Nodes/TypeScript P2P-AI-Clients/TypeScript P2P-AI-Web/TypeScript; do (cd "$d" && npm audit --omit=dev --audit-level=high); done
+      - name: npm audit (every lock file, development tools included, critical)
+        # SECURITY: the step above leaves out development tools. That is why nobody saw that the web app's lock still
+        # held Vite 8.3.5 (GHSA-p4f5-76q4-ffq7, in CISA's list of exploited faults since 2026-12-11) until 2026-12-22.
+        # Build and test tools run on developers' computers, so a critical advisory in one fails this job as well
+        # (CWE-1395, NIST RA-5, SI-2, SSDF RV.1.1). --package-lock-only reads the lock file: nothing is installed and
+        # no install script runs (CWE-829). HistoryTest holds archived copies of old lock files that nothing installs.
+        # Every lock file is checked before the step fails, so one run shows all findings; a list with no lock file
+        # in it fails too, because then nothing was checked (CWE-636).
+        run: |
+          failed=0 checked=0
+          while IFS= read -r -d '' lock; do
+            echo "== $lock"
+            checked=$((checked + 1))
+            (cd "$(dirname "$lock")" && npm audit --package-lock-only --audit-level=critical) || failed=1
+          done < <(git ls-files -z -- '*package-lock.json' ':!HistoryTest')
+          echo "$checked lock files checked"
+          [ "$checked" -gt 0 ] || failed=1
+          exit "$failed"
       - name: govulncheck
         run: for d in P2P-AI-Gateways/Go P2P-AI-Nodes/Go P2P-AI-Clients/Go; do (cd "$d" && "$(go env GOPATH)/bin/govulncheck" ./...); done
       - name: cargo audit

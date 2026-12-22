@@ -102,7 +102,7 @@ npm ci
 npm run typecheck && npm run lint && npm test
 npm run build
 cp .env.example .env        # edit: ADMIN_EMAIL, ADMIN_PASSWORD (a long unique passphrase), and uncomment GATEWAY_URL plus GATEWAY_ADMIN_KEY to use a gateway
-npm run dev                 # http://localhost:3000
+npm run dev                 # http://localhost:3000, this computer only (127.0.0.1)
 npm run test:e2e            # Playwright browser tests (run `npx playwright install` once)
 ```
 
