@@ -349,7 +349,10 @@ A **Connectivity** panel in both views of the desktop app (ties into the "what i
 * **Logging**: path changes, relay and rendezvous registrations and refusals are logged with gateway ids and reasons;
   IP addresses are truncated (/24 and /48) unless debug logging is on (CWE-532, NIST AU-3).
 * **Post-quantum**: TLS 1.3 in Go already prefers the X25519MLKEM768 hybrid key exchange where both sides support it
-  (FIPS 203), which covers long-lived confidentiality on every path.
+  (FIPS 203). Corrected 2026-12-22 (SHP-N3): "where both sides support it" was not checked or shown anywhere, so this did
+  not cover every path: a gateway or program built without the hybrid got a classical session and nobody saw it. Now each
+  session names its key exchange and `--require-post-quantum on` refuses a classical one
+  ([reach-post-quantum.md](reach-post-quantum.md)).
 * **No new trust anchor**: no hard-coded rendezvous, relay or STUN server is required; a project default list would be
   an opt-in preset, as for directories (ADR-021, ADR-024 O4).
 

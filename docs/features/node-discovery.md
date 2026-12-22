@@ -102,6 +102,7 @@ Auto mode (all five nodes; the C++ node needs a TLS build): the node resolves th
 | `discovery is off` | set `"discovery": "suggest"` and directories |
 | `rejected` shows `probe failed` | no answer, wrong key, stale or replayed answer, or the gateway has discovery off |
 | `rejected` shows `address not allowed` or `request failed` | the name resolves to a private address, TLS verification failed, or no answer within 10 s |
+| `rejected` shows `no post-quantum key exchange (reach.require_post_quantum)` | the node is set to refuse such a gateway ([reach-post-quantum.md](reach-post-quantum.md)); update the gateway, or take the setting out |
 | `rejected` shows `probe failed` for a gateway that pins its certificate | the gateway serves another certificate than the one its advert pins (it renewed and has not re-published yet); try again after its next advert |
 | `--join-pick` exits 1 | no open gateway qualified; run `--discover` with the same config to see each reason |
 | `advert from <dir>: bad_signature` | a record was altered or is not from the key it names |

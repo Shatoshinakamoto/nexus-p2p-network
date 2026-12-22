@@ -65,6 +65,7 @@ work it does).
 | `P2P_EGRESS_REACH_DIALER_KEY_FILE` | file path | empty (off) | 64 hex Ed25519 seed, mode 0600, readable by the proxy's user | Added 2026-12-22 (SHP-N2/N4, [features/relay-dial-allow-list.md](../features/relay-dial-allow-list.md) 4.3). This device's key, proved to relays in dial allow-list mode. Needs `P2P_EGRESS_REACH_GATEWAY_KEY` and `P2P_EGRESS_REACH_RELAYS`. Relays only: punching is off for this gateway and `P2P_EGRESS_REACH_RENDEZVOUS` is refused. Not used for `P2P_EGRESS_REACH_EXTRA` gateways. | A half-set pair stops the start; there is no fallback to an anonymous dial (CWE-636). Keep the file secret (CWE-732). |
 | `P2P_EGRESS_REACH_GATEWAY_KEY` | base64 | empty | the gateway's canonical Ed25519 public key | Added 2026-12-22. The one gateway the device key is for; the relay route is its SHA-256. | Every other relay name (without its own `_EXTRA` entry) is refused (CWE-441). Public value. |
 | `P2P_EGRESS_REACH_EXTRA` | text | empty | 0-7 entries `GATEWAY_ID|RELAYS|RENDEZVOUS` separated by `;`; GATEWAY_ID 40 lowercase hex, listed once; RELAYS and RENDEZVOUS comma-separated https URLs as above (0-4 each, not both empty) | Added 2026-12-07 (ADR-039 follow-up, [features/dev-orchestrator.md](../features/dev-orchestrator.md) 2.10). More gateways behind NAT, each with its own relays and rendezvous: a target `<GATEWAY_ID>.reach.p2p-ai.invalid:PORT` uses its entry, any other relay name the `P2P_EGRESS_REACH_RELAYS` / `_RENDEZVOUS` dialer; a relay name with neither is refused. CA, STUN and punch settings are shared; an entry without relays needs `P2P_EGRESS_REACH_STUN`. | One gateway's relays never carry another listed gateway (CWE-441); same URL rules as the main lists (CWE-918); a malformed entry, a repeated id or more than 7 stop the start (fail closed, CWE-20, CWE-770). The target must still be in `P2P_EGRESS_GATEWAY_TARGETS`. |
+| `P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM` | `0`/`1` | `0` | `0`, `1` | Added 2026-12-22 (SHP-N3, [features/reach-post-quantum.md](../features/reach-post-quantum.md)). `1` refuses a session with a gateway reached by relay name when its key exchange is not the post-quantum hybrid (X25519 with ML-KEM-768). Not about targets with an ordinary host name: those are plain TCP tunnels here. | CWE-757, NIST SC-8. The node gets the TLS alert "insufficient security level". Any other value, or `1` without `P2P_EGRESS_REACH_RELAYS`, `_RENDEZVOUS` or `_EXTRA`, stops the start (NIST CM-6). |
 | `P2P_EGRESS_MAX_CONNS` | integer | `16` | 1-256 | Tunnels open at the same time. | CWE-770. |
 | `P2P_EGRESS_IDLE_S` | integer | `300` | 30-3600 | A tunnel with no bytes in either direction for this long is closed. | CWE-400. Held heartbeats last at most 10 s, so an attached node is never idle that long. |
 
@@ -109,6 +110,16 @@ Mode `gateway` logs one line per tunnel; `target` is `-` when the request named 
 2026/11/12 12:40:05 egress kind=relay target=- outcome=refused:host_not_listed bytes_up=0 bytes_down=0 ms=0
 ```
 
+For a gateway reached by relay name the line ends with the key exchange of the node's session (since 2026-12-22):
+`"post-quantum hybrid"`, `"classical"`, or `"unknown"` when no TLS was seen.
+
+```
+2026/12/22 16:02:11 egress kind=relay target=<id>.reach.p2p-ai.invalid:8090 outcome=ok bytes_up=18211 bytes_down=40960 ms=301442 key_exchange="post-quantum hybrid"
+2026/12/22 16:02:15 egress kind=relay target=<id>.reach.p2p-ai.invalid:8090 outcome=refused:post_quantum_required bytes_up=1525 bytes_down=0 ms=41 key_exchange="classical"
+```
+
+` by=gateway` after `refused:post_quantum_required` means that the gateway's side refused it.
+
 Mode `socket` logs one line per connection; `target` is always the configured one:
 
 ```
@@ -136,6 +147,10 @@ P2P_EGRESS_MODE=open P2P_EGRESS_BLOCK_HOSTS=".example-tracker.com" \
 
 # Gateway relay: a public gateway (deploy/volunteer/compose.remote-gateway.yml sets this from .env).
 P2P_EGRESS_MODE=gateway P2P_EGRESS_GATEWAY_TARGETS=gw.example.org:8090 p2pegress --check
+
+# Gateway relay for a gateway behind NAT, only with a post-quantum key exchange.
+P2P_EGRESS_MODE=gateway P2P_EGRESS_GATEWAY_TARGETS=<gateway id>.reach.p2p-ai.invalid:8090 \
+  P2P_EGRESS_REACH_RELAYS=https://relay.example.org/ P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM=1 p2pegress --check
 
 # Gateway relay for a gateway on the volunteer's LAN (setup.sh --gateway-on-lan).
 P2P_EGRESS_MODE=gateway P2P_EGRESS_GATEWAY_TARGETS=192.168.1.20:8090 P2P_EGRESS_GATEWAY_ALLOW_PRIVATE=1 p2pegress

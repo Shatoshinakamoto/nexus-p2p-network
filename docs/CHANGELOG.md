@@ -1,3 +1,27 @@
+## 2026-12-22 - Post-quantum key exchange between my machines: named, shown, and required on request (SHP-N3)
+
+### Added
+- Every session between two machines names its key exchange: `post-quantum hybrid` (X25519 with ML-KEM-768), `classical`
+  or `unknown`. It is in the log lines of `p2preach serve`, `dial` and `forward` and of `p2pegress`
+  (`key_exchange="..."`), in `p2preach forwards list` and its `--json`, and in the Go node's `GET /status`
+  (`gateway_key_exchange`, and `key_exchange` per upstream).
+- A switch that refuses a session without it, on both ends with a clear message, off by default:
+  `--require-post-quantum on|off` (`p2preach serve`, `dial`, `forward`), node.json `reach.require_post_quantum` (Go node,
+  on every path to the gateway), `P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM` (`p2pegress`) and
+  `GATEWAY_REACH_SERVE_REQUIRE_POST_QUANTUM` (Go gateway's built-in agent).
+- Tests with a relay whose operator writes down every byte: a known text never appears there, on the plain relay, the
+  dial allow-list relay and a port forward. A relay that strikes the hybrid out of a hello gets no session.
+- Page [features/reach-post-quantum.md](features/reach-post-quantum.md), with a list of what a relay still learns.
+
+### Changed
+- The Go node uses TLS 1.3 only for a gateway reached through a relay or a punched path. A gateway that speaks TLS 1.2 only
+  no longer works there (log: `reason=no_tls13`). Direct `https` gateways are unchanged.
+- `p2preach forwards list` needs the same version as the agent it asks: the list has a new field.
+- The Python node refuses `reach.require_post_quantum`: it cannot tell a session's key exchange. Measured: it gets the
+  hybrid with OpenSSL 3.5, and a classical key exchange with OpenSSL 3.0.
+
+Runs: RUNS_CHANGELOG_PLACEHOLDER
+
 ## 2026-12-22 - Public site: every diagram draws and says what its document says
 
 ### Fixed

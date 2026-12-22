@@ -782,7 +782,10 @@ node's host, so they say nothing useful about a remote Ollama (`ollama_allow_rem
 `gpus`: a list of objects with at least `vendor`, `model`, `vram_gb`}, `counters`, `active_jobs`). Every language
 returns all of these keys. The Go node also returns (ADR-039 M4, 2026-12-07) `upstream_mode` (`main-first` or
 `parallel`) and `upstreams`: one object per upstream, main first, with `name`, `kind` (`gateway` or
-`dev-orchestrator`), `gateway_id`, `online`, `running`, `queued`, `available` and `standby` (no token, URL or pin). No mutation endpoints; never secrets (no key, token or config file contents).
+`dev-orchestrator`), `gateway_id`, `online`, `running`, `queued`, `available` and `standby` (no token, URL or pin). Go node only (2026-12-22, SHP-N3,
+`docs/features/reach-post-quantum.md`): `gateway_key_exchange`, and `key_exchange` in every `upstreams` entry, name the key
+exchange of the newest TLS connection to that gateway: `post-quantum hybrid`, `classical`, `unknown`, `refused` (the
+connection was refused for it) or empty (none yet, or plain http). No mutation endpoints; never secrets (no key, token or config file contents).
 
 ### 9.1 Activity list (`GET /activity`, added 2026-11-17; Go node first)
 `GET /activity?limit=N` (N 1 to 500; missing or out of range means 100) answers `{"object":"list","data":[...],"total":T}`:
@@ -998,7 +1001,12 @@ need `secret_file`; an empty block, a bad URL or an unsafe secret file is a conf
 SHP-N2/N4, `docs/features/relay-dial-allow-list.md` section 4.3): `dialer_key_file` (path to a 64-hex Ed25519 seed,
 owner-only; relative to the config file; may be `identity_key_file`) and `gateway_public_key` (canonical base64, must
 match the id in `gateway_url`): the node proves this key to relays in dial allow-list mode. Both or neither; they need
-`relays`, make `punch` default to `false`, and are a config error with `punch` true, `rendezvous`, `stun` or `turn`. With relays or rendezvous set, `gateway_url` must be
+`relays`, make `punch` default to `false`, and are a config error with `punch` true, `rendezvous`, `stun` or `turn`. Go only (2026-12-22, SHP-N3,
+`docs/features/reach-post-quantum.md`): `require_post_quantum` (bool, default `false`): refuse every connection to this
+gateway, on any path, whose TLS key exchange is not a post-quantum hybrid. It needs an `https` `gateway_url` or `discovery`
+`"auto"` (where it is allowed, applies to the probes and is kept for each picked gateway), and stays in force under
+`reach_mode` `public` and `off`. The Python node, which cannot tell a session's key exchange, refuses `true` (exit 2). With
+relays or rendezvous set, a Go node's connection to the gateway is TLS 1.3 only, and `gateway_url` must be
 `https://<gateway id>.reach.p2p-ai.invalid:PORT`; it is a config error together with `gateway_proxy`, in `discovery`
 `"auto"` (Go: filled from each picked advert there), with duplicates, more than 4 entries, a private relay without
 `allow_private_relay`, rendezvous with `punch` false, or no relay and no STUN server (exit 2). The node's TLS runs end
