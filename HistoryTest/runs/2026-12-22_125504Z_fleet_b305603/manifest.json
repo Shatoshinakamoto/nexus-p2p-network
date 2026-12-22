@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "53732a29b3547786fbbedd23e4e61e89ac2efb3084eef58a320a800609a96a8a",
+   "size": 1914
+  },
+  "artifacts/final.sh": {
+   "sha256": "0b880d9288f0022857bf7a143fdfafbf1cd5cf032adff33607af8d5c693ccb5a",
+   "size": 1173
+  },
+  "command.txt": {
+   "sha256": "2c2d8ea63e4994484a308237b84acdfeafd56700ca01e60de3c01fee9b4edbe0",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "37ac0451417f7eeec95304cf359865f071b8e5bc2d568cea634a7b5942755e3b",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "f1011daa1b8c1e07f5d203f80716f8973e0446a4c7b991b76ef46a32eff61ed1",
+   "size": 679
+  },
+  "results/summary.txt": {
+   "sha256": "a81a373fca21bff16fe5a2b1dbd1a83af1e9facb793874084b1486328722dc1c",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6fd9e6d653f4d650bcfe015691c2d41722fd86535b8dc19b34140844af5ebc43",
+  "run_id": "2026-12-22_125058Z_fleet_60d51cc"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b3056037c7d34cfbae37606714cc3bfdf8b62ca9",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T12:55:04Z",
+  "dirty": false,
+  "duration_s": 369.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_125504Z_fleet_b305603",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 6,
+  "record": "captured",
+  "redactions": {
+   "artifacts/final.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "net-fleet-log worker (SHP-N1 node keeper)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N1 node keeper: short check on the final commits after the second rebase (main gained no Go change)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

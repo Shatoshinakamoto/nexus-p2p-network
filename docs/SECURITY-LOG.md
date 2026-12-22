@@ -7,6 +7,35 @@
 - **Why it is secure now:** input validation at the one place reader input enters a model (CWE-20, NIST SI-10, ASVS V5.1); text-only output in the lab and escaped output on the page, under the site's same-origin script policy (CWE-79, CWE-116); confined, size-limited reads of cited files (CWE-22, CWE-400); fail closed without error detail (CWE-754, CWE-209); allow-listed lab ids and generated scene and page files compared byte for byte (CWE-829, SSDF PW.7). The purity check on specs is a lint, not a sandbox: specs stay reviewed repository code
 - **Accepted risk:** 57 labs still run on the old engines until they are converted or removed; their pages no longer claim to be verified. A model is translated by hand, so a changed constant in the source is not detected automatically
 - **Verification:** `node --test site/tools/labs.test.mjs site/tools/lab-pages.test.mjs site/tools/site-live.test.mjs` (29 pass, 0 fail), `node site/tools/check-labs.mjs` (1 lab with a spec, 57 on an old engine, 0 problems), `node site/tools/check.mjs` (no problems), `node site/tools/check-ecosystem.mjs --site p2p` (0 problems), `scripts/test_build_docs_bundle.py` (11 pass), gitleaks on the staged change and on the run folder (no leaks). Both views of the lab were opened in a headless browser at 1440 and 390 pixels wide: 4 steps each, no console errors, no overlapping labels, no sideways scrolling. Run folder: `HistoryTest/runs/2026-12-22_130850Z_site_13be9d2`
+## 2026-12-22 — Fleet log keeper on the node: verify before store, no rollback, removals first (SHP-N1)
+- **Type:** hardening (new commands `p2pnode --fleet-op devices|keep|serve`; `sync` changed) and patch (lost update in the log file)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-347, CWE-294, CWE-362, CWE-367, CWE-732, CWE-59, CWE-636, CWE-668, CWE-350, CWE-306, CWE-208, CWE-20, CWE-400, CWE-770, CWE-117, CWE-532
+- **Severity:** not scored. No new modules and both `go.mod` files unchanged (`golang.org/x/sys` was already a
+  dependency of the node module), so no CVE lookup of new packages was needed; `govulncheck` v1.9.0 result is in the run below.
+- **Affected:** `P2P-AI-Nodes/Go/internal/fleet/keeper.go`, `keeper_unix.go`, `keeper_windows.go`, `file.go`,
+  `internal/node/fleet_keep.go`, `fleet_peer.go`, `fleet_sign.go`, `cmd/p2pnode/fleet.go`;
+  `P2P-AI-Gateways/Go/internal/gateway/fleet_log.go`; `internal/fleet/fleet.go` in both modules (`RemovalOps`).
+- **What changed:** a node now keeps its fleet's log itself. Every op a carrier offers is verified with the existing
+  rules before it is stored; the file only gains ops, so an older, shorter, empty or swapped answer cannot roll it
+  back; removals are fetched and stored first and are kept even when the rest of the same answer is refused; a
+  forged, renumbered, cut, oversized or foreign answer is refused with one fixed word and an audit line; a refused
+  carrier is sent removals only. The log file must be this user's own regular 0600 file and is changed only under an
+  OS file lock (before this, two commands writing it at once could lose one command's ops, including a removal). A
+  machine can carry its own copy for another machine on a loopback listener behind a shared token; a `POST` there
+  passes the same verification, so the token gives no power over the log. The gateway's `GET /v1/fleet/log` now
+  refuses unknown queries and answers `?removes=1`.
+- **Why it is secure now:** a carrier (gateway, relay, another machine) can only delay: it holds no member key, so it
+  cannot make an op that verifies (CWE-347), cannot reorder or splice (signed `seq` and `prev`, CWE-345), cannot make
+  the device forget (add-only file, CWE-294) and cannot hide a removal it delivers behind forged data (removals
+  first, NIST AC-2(3)). Unattended keepers never take a first fleet on trust (CWE-636). Audit lines are built from
+  fixed words, ids and counts (NIST AU-2, AU-3, CWE-117).
+- **Residual risk:** a carrier that withholds a removal cannot be told from one that has not heard of it (use more
+  than one carrier); trust on first use remains for a `sync` by hand with no copy and no `--fleet-id` (it says so);
+  whoever can delete the log file makes the machine forget until the next sync (keep `--fleet-id` in the service's
+  command line); any member key can still remove any member and decide `add`/`label` with a longer branch (the
+  library's rules, unchanged); the Windows file lock and file checks compile but were not run on Windows; `serve`
+  through a real relay port forward was not run end to end.
+- **Verification:** `HistoryTest/runs/2026-12-22_120832Z_fleet_995160a` (full replay: fail, one `internal/reach` test this change does not touch hit a port clash; node module 36 of 37 packages, gateway 23 of 23, `govulncheck` clean, SAST gate 0 new, real-binary check ok) and `HistoryTest/runs/2026-12-22_122608Z_fleet_995160a` (that test 20 times and the whole node module again: pass, 37 of 37); after the rebase onto main `HistoryTest/runs/2026-12-22_123639Z_fleet_60d51cc` (full replay: fail, one `internal/lab` test this change does not touch found a `gitleaks` binary on `PATH`; everything else passed) and `HistoryTest/runs/2026-12-22_125058Z_fleet_60d51cc` (node module again: pass, 37 of 37). No single full replay ended green. Windows not tested. Formal compliance needs an assessment.
 ## 2026-12-22 — Public site: deployments only for site changes (branch `site-live`), new workflow with a write token
 - **Type:** hardening
 - **CVE / CWE / advisory:** none. CWE-400 (deployment allowance used up by unrelated pushes), CWE-829 and CWE-78 (what may run with a write token), CWE-20 and CWE-22 (shape of the two inputs), CWE-345 (no rewrite of the published branch).

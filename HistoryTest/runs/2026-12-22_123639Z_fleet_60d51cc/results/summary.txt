@@ -1,0 +1,11 @@
+id: 2026-12-22_123639Z_fleet_60d51cc
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 2
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 715.6
+commit: 60d51cc02bd8a87dba3b1b7c17eb44053125b586
+machine: cloud

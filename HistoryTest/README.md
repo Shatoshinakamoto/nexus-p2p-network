@@ -153,11 +153,17 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 13:08:50 | site | `13be9d2` | pass | [Visual Lab spec engine: rule tests, page-file tests and site checks](runs/2026-12-22_130850Z_site_13be9d2/RUN.md) |
+| 2026-12-22 12:55:04 | fleet | `b305603` | pass | [SHP-N1 node keeper: short check on the final commits after the second rebase (main gained no Go change)](runs/2026-12-22_125504Z_fleet_b305603/RUN.md) |
+| 2026-12-22 12:50:58 | fleet | `60d51cc` | pass | [SHP-N1 node keeper after the rebase: node module tests again without gitleaks on PATH](runs/2026-12-22_125058Z_fleet_60d51cc/RUN.md) |
 | 2026-12-22 12:42:40 | node | `d8df32e` | pass | [Whole node module at main d8df32e3, with the restored benchmark work (NBS-36) and the row-by-row answer gate (DST-14)](runs/2026-12-22_124240Z_node_d8df32e/RUN.md) |
+| 2026-12-22 12:36:39 | fleet | `60d51cc` | fail | [SHP-N1 node keeper after rebasing onto main (ENW-27, NBS-36 restore): CI go job, SAST job, Windows cross-build, real-bin](runs/2026-12-22_123639Z_fleet_60d51cc/RUN.md) |
+| 2026-12-22 12:30:32 | fleet | `7a1f6fa` | fail | [SHP-N1 node keeper: first full replay on the uncommitted tree, one new test wrong](runs/2026-12-22_123032Z_fleet_7a1f6fa/RUN.md) |
 | 2026-12-22 12:26:54 | embodied-nxdb-reputation | `ed420c7` | pass | [ENW-27: gateway reputation replayed against NXDB's shared vector; receipt taken at the report](runs/2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7/RUN.md) |
+| 2026-12-22 12:26:08 | fleet | `995160a` | pass | [SHP-N1 node keeper: node module tests again after a port clash in an untouched reach test](runs/2026-12-22_122608Z_fleet_995160a/RUN.md) |
 | 2026-12-22 12:19:40 | site | `c0c3180` | pass | [site-live workflow script tests and site checks](runs/2026-12-22_121940Z_site_c0c3180/RUN.md) |
 | 2026-12-22 12:17:24 | bench | `9797cae` | pass | [NBS-36 swarm-work real end-to-end check after its restore on main (9797caee6)](runs/2026-12-22_121724Z_bench_9797cae/RUN.md) |
 | 2026-12-22 12:16:58 | bench | `9797cae` | pass | [NBS-36 swarm-work after its restore on main (9797caee6): race tests of the three packages and Windows vet](runs/2026-12-22_121658Z_bench_9797cae/RUN.md) |
+| 2026-12-22 12:08:32 | fleet | `995160a` | fail | [SHP-N1 node keeper: CI go job for both Go modules, SAST job, Windows cross-build, real-binary two-machine check](runs/2026-12-22_120832Z_fleet_995160a/RUN.md) |
 | 2026-12-22 12:06:23 | security-scan | `42c5c3b` | pass | [Secret scan over full history after restoring NBS-36](runs/2026-12-22_120623Z_security-scan_42c5c3b/RUN.md) |
 | 2026-12-22 12:01:41 | node-go | `42c5c3b` | pass | [Re-run of internal/lab without a gitleaks program on PATH (as in CI)](runs/2026-12-22_120141Z_node-go_42c5c3b/RUN.md) |
 | 2026-12-22 11:58:58 | node-go | `42c5c3b` | fail | [Whole node module after restoring NBS-36: gofmt, vet, race tests, build (CI job replay)](runs/2026-12-22_115858Z_node-go_42c5c3b/RUN.md) |

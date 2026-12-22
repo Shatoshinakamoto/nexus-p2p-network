@@ -1,0 +1,11 @@
+id: 2026-12-22_122608Z_fleet_995160a
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 38
+failed: 0
+skipped: 8
+count_unit: packages
+exit_code: 0
+duration_s: 232.2
+commit: 995160a97a1db2ee494c2c64cf59daec3da07454
+machine: cloud

@@ -549,7 +549,7 @@ repository use the node port instead (<a href="node-port.html">node-port.md</a>)
 <td><code>GET</code></td>
 <td><code>/v1/fleet/log</code></td>
 <td>user (own log only)</td>
-<td>SHP-N1: the caller's copy of its signed fleet membership log: <code>{fleet_id, head, ops[], state}</code>, ops parents first</td>
+<td>SHP-N1: the caller's copy of its signed fleet membership log: <code>{fleet_id, head, ops[], state}</code>, ops parents first. <code>?removes=1</code> (the only query; anything else is 400): <code>ops[]</code> holds only the remove ops and their ancestors, which a device fetches and applies first</td>
 <td><code>FLEET_LOG</code> on|bound (off by default); <a href="../features/fleet-membership-log.html">fleet-membership-log.md</a>; client: <a href="../commands/p2pnode-fleet.html"><code>p2pnode --fleet-op</code></a>. API port only, not the node port</td>
 </tr>
 <tr>

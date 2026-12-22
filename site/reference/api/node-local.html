@@ -497,6 +497,35 @@ from other machines. Page: <a href="../commands/p2pshare.html">p2pshare.md</a>.<
 </tr>
 </tbody>
 </table></div>
+<h2 id="fleet-log-carrier-p2pnode---fleet-op-serve">Fleet log carrier (p2pnode --fleet-op serve)</h2>
+<p><code>P2P-AI-Nodes/Go/internal/node/fleet_peer.go</code>, started only by <code>p2pnode --fleet-op serve --fleet-listen 127.0.0.1:PORT</code>
+(<a href="../commands/p2pnode-fleet.html">p2pnode-fleet.md</a>, SHP-N1). Loopback only; another of the person's machines reaches it
+through a reach port forward. Every request needs <code>Authorization: Bearer &lt;shared token&gt;</code> and a loopback <code>Host</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>What</th>
+<th>Refusals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/fleet/log</code></td>
+<td>This machine's verified copy: <code>{object:&quot;fleet.log&quot;, fleet_id, ops[]}</code>, parents first. <code>?removes=1</code>: only the remove ops and their ancestors</td>
+<td>401 <code>unauthorized</code>, 403 <code>forbidden</code> (Host), 400 <code>invalid_request</code> (any other query), 503 <code>unavailable</code> (the file does not verify), 503 <code>busy</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/fleet/log</code></td>
+<td><code>{ops:[...]}</code> (1..256, 256 KiB): each op verified, removals first, the rest all or nothing -&gt; <code>{object:&quot;fleet.result&quot;, results:[{index, hash, status, reason}], added}</code>; <code>reason</code> is a fixed word (<code>forged</code>, <code>truncated</code>, <code>other_fleet</code>, ...)</td>
+<td>as above, 413 <code>too_large</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Anything else is 404 <code>not_found</code> or 405 <code>method_not_allowed</code>. There is no <code>DELETE</code> and no <code>/v1/fleet/devices</code> here.</p>
 <h2 id="gateway-routes-that-node-tools-call">Gateway routes that node tools call</h2>
 <p>Three node-side tools call gateway routes on their own. They serve nothing: each is a client of the gateway, listed here
 so every route literal in the node source is accounted for. The routes themselves are documented on
@@ -519,8 +548,8 @@ so every route literal in the node source is accounted for. The routes themselve
 </tr>
 <tr>
 <td><code>p2pnode --fleet-op</code> (<code>P2P-AI-Nodes/Go/internal/node/fleet_sign.go</code>)</td>
-<td><code>GET /v1/fleet/log</code>, <code>POST /v1/fleet/log</code> (the gateway's API port, <code>--fleet-gateway</code>)</td>
-<td>Fetch, verify and extend the owner's signed fleet log with this node's identity key (<a href="../commands/p2pnode-fleet.html">p2pnode-fleet.md</a>). The key never leaves the machine</td>
+<td><code>GET /v1/fleet/log</code> (also with <code>?removes=1</code>), <code>POST /v1/fleet/log</code> (the gateway's API port, or another machine's <code>serve</code>, <code>--fleet-gateway</code>)</td>
+<td>Fetch, verify, keep and extend the owner's signed fleet log with this node's identity key (<a href="../commands/p2pnode-fleet.html">p2pnode-fleet.md</a>). The key never leaves the machine</td>
 <td>The owner's gateway API key, from <code>P2P_FLEET_API_KEY</code> or an owner-only file; never printed</td>
 </tr>
 <tr>
@@ -549,7 +578,7 @@ Runs are archived under <code>HistoryTest/runs/</code>.</li>
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/api/node-local.md"><code>docs/api/node-local.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/api/node-port.html"><span>Previous</span>Node port and federation hub port</a><a class="pager-next" href="../../reference/api/web.html"><span>Next</span>Web app API</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#node-status-port">Node status port</a></li><li class="toc-l2"><a href="#node-manager">Node Manager</a></li><li class="toc-l2"><a href="#sandbox-runner">Sandbox runner</a></li><li class="toc-l2"><a href="#web-runner">Web runner</a></li><li class="toc-l2"><a href="#egress-proxy">Egress proxy</a></li><li class="toc-l2"><a href="#what-a-node-calls-on-its-ollama">What a node calls on its Ollama</a></li><li class="toc-l2"><a href="#deploy-helpers">Deploy helpers</a></li><li class="toc-l3"><a href="#ollama-guard">Ollama guard</a></li><li class="toc-l3"><a href="#ingress-proxy">Ingress proxy</a></li><li class="toc-l3"><a href="#mock-ollama-test-only">Mock Ollama (test only)</a></li><li class="toc-l2"><a href="#package-seeding-helper-p2pshare-serve">Package seeding helper (p2pshare serve)</a></li><li class="toc-l2"><a href="#gateway-routes-that-node-tools-call">Gateway routes that node tools call</a></li><li class="toc-l2"><a href="#test-evidence">Test evidence</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#node-status-port">Node status port</a></li><li class="toc-l2"><a href="#node-manager">Node Manager</a></li><li class="toc-l2"><a href="#sandbox-runner">Sandbox runner</a></li><li class="toc-l2"><a href="#web-runner">Web runner</a></li><li class="toc-l2"><a href="#egress-proxy">Egress proxy</a></li><li class="toc-l2"><a href="#what-a-node-calls-on-its-ollama">What a node calls on its Ollama</a></li><li class="toc-l2"><a href="#deploy-helpers">Deploy helpers</a></li><li class="toc-l3"><a href="#ollama-guard">Ollama guard</a></li><li class="toc-l3"><a href="#ingress-proxy">Ingress proxy</a></li><li class="toc-l3"><a href="#mock-ollama-test-only">Mock Ollama (test only)</a></li><li class="toc-l2"><a href="#package-seeding-helper-p2pshare-serve">Package seeding helper (p2pshare serve)</a></li><li class="toc-l2"><a href="#fleet-log-carrier-p2pnode---fleet-op-serve">Fleet log carrier (p2pnode --fleet-op serve)</a></li><li class="toc-l2"><a href="#gateway-routes-that-node-tools-call">Gateway routes that node tools call</a></li><li class="toc-l2"><a href="#test-evidence">Test evidence</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

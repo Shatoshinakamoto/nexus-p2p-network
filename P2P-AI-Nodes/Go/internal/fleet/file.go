@@ -7,7 +7,9 @@ package fleet
 // (GET /v1/fleet/log) or a local file, checks every op from the genesis up, and refuses the whole log on the first op
 // that does not pass. The carrier's own idea of head, state and fleet id is ignored; callers compute them.
 //
-// Used by: `p2pnode --fleet-op` (internal/node/fleet_sign.go) and `p2preach serve --dial-allow-fleet`.
+// Used by: `p2pnode --fleet-op` (internal/node/fleet_sign.go), the keeper (keeper.go: this device's own copy, which
+// reads with Parse and writes with SaveFile under its lock; DecodeOps for a carrier's answer) and `p2preach serve
+// --dial-allow-fleet`.
 //
 // Security controls: strict op JSON, unknown fields refused (CWE-20); size and op-count caps (CWE-400, CWE-770); every
 // signature and the hash chain re-verified (CWE-347, CWE-345); regular files only; saved through a temporary file,
@@ -46,17 +48,52 @@ func Parse(data []byte, now time.Time) (*Log, error) {
 	if json.Unmarshal(data, &outer) != nil || len(outer.Ops) == 0 {
 		return nil, errors.New(`not a fleet log (want {"ops":[...]})`)
 	}
-	dec := json.NewDecoder(bytes.NewReader(outer.Ops))
-	dec.DisallowUnknownFields() // SECURITY: CWE-20; a field this version does not know may change the meaning
-	var ops []Op
-	if err := dec.Decode(&ops); err != nil {
-		return nil, errors.New("the fleet log has a malformed op")
+	ops, err := decodeOps(outer.Ops)
+	if err != nil {
+		return nil, err
 	}
 	l := New()
 	if err := l.Absorb(ops, now); err != nil {
 		return nil, err
 	}
 	return l, nil
+}
+
+// decodeOps reads a JSON array of ops strictly; nothing is verified yet.
+func decodeOps(raw []byte) ([]Op, error) {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields() // SECURITY: CWE-20; a field this version does not know may change the meaning
+	var ops []Op
+	if err := dec.Decode(&ops); err != nil {
+		return nil, errors.New("the fleet log has a malformed op")
+	}
+	return ops, nil
+}
+
+// DecodeOps reads {"ops":[...]} (a carrier's answer) into ops WITHOUT verifying them: the caller hands them to
+// Keeper.Take, which verifies every one. A second return word says why the bytes were refused: "" (fine),
+// RefusedOversized (more than MaxLogBytes or MaxOps) or RefusedMalformed (not that JSON, an unknown op field, cut).
+//
+// Security: bounded input (CWE-400, CWE-770), strict fields (CWE-20); the words are fixed, the input is never echoed
+// (CWE-117).
+func DecodeOps(data []byte) ([]Op, string) {
+	if len(data) > MaxLogBytes {
+		return nil, RefusedOversized
+	}
+	var outer struct {
+		Ops json.RawMessage `json:"ops"`
+	}
+	if json.Unmarshal(data, &outer) != nil || len(outer.Ops) == 0 {
+		return nil, RefusedMalformed
+	}
+	ops, err := decodeOps(outer.Ops)
+	if err != nil {
+		return nil, RefusedMalformed
+	}
+	if len(ops) > MaxOps {
+		return nil, RefusedOversized
+	}
+	return ops, ""
 }
 
 // Absorb adds ops, in any order, to l. Every op must be new and valid or already there; the first that is not ends it

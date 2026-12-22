@@ -1,19 +1,28 @@
-# `p2pnode --fleet-op`: sign your fleet's membership log
+# `p2pnode --fleet-op`: keep and sign your fleet's membership log
 
 Status: built 2026-12-22 (SHP-N1). Feature page: [features/fleet-membership-log.md](../features/fleet-membership-log.md).
-Code: `P2P-AI-Nodes/Go/cmd/p2pnode/fleet.go`, `internal/node/fleet_sign.go`, `internal/fleet/`.
+Code: `P2P-AI-Nodes/Go/cmd/p2pnode/fleet.go`, `internal/node/fleet_sign.go`, `fleet_keep.go`, `fleet_peer.go`,
+`internal/fleet/` (rules `fleet.go`, this machine's copy `keeper.go`).
 
 ## Purpose
 
 Starts your fleet and adds, removes or labels its devices, signed with this node's identity key. It checks the whole log
 on this machine before it signs on top of it, and shows you exactly what will be signed.
 
+It also **keeps** the log: `--fleet-log` is this machine's own verified copy. `sync` and `keep` bring it up to date
+from a carrier (removals first) and give the carrier what it lacks; `devices` reads it; `serve` lets another of your
+machines sync against it with no gateway.
+
 ## Synopsis
 
 ```
 p2pnode --fleet-op key     --fleet-key FILE
 p2pnode --fleet-op show    (--fleet-log FILE | --config node.json) [--fleet-id ID]
-p2pnode --fleet-op sync    --config node.json --fleet-log FILE [--fleet-id ID]
+p2pnode --fleet-op devices --fleet-log FILE [--fleet-id ID] [--fleet-label L]
+p2pnode --fleet-op sync    --config node.json --fleet-log FILE [--fleet-id ID] [--fleet-gateway URL]
+p2pnode --fleet-op keep    --config node.json --fleet-log FILE (--fleet-id ID | a FILE that holds the fleet)
+                           [--fleet-interval 5m] [--fleet-gateway URL]
+p2pnode --fleet-op serve   --fleet-log FILE --fleet-listen 127.0.0.1:PORT [--fleet-id ID] [--fleet-api-key-file FILE]
 p2pnode --fleet-op genesis [--fleet-label L]                      SOURCE [--fleet-yes]
 p2pnode --fleet-op add     --fleet-device KEY [--fleet-label L]   SOURCE [--fleet-id ID] [--fleet-yes]
 p2pnode --fleet-op remove  --fleet-device KEY                     SOURCE [--fleet-id ID] [--fleet-yes]
@@ -31,7 +40,10 @@ SOURCE gateway:  --config node.json [--fleet-log FILE] [--fleet-gateway URL] [--
 |---|---|
 | `key` | Prints this node's public key: `public_key_hex` (for `--fleet-device` on another member), `public_key_base64` (for `p2preach --dial-allow` files) and `device_id` |
 | `show` | Verifies the log and prints its state and every op. Signs and writes nothing |
-| `sync` | Merges the gateway's log into `--fleet-log`, and sends the gateway the ops it lacks. Signs nothing |
+| `devices` | Prints the devices and labels of `--fleet-log` as this machine verified them, removals applied: `devices[]` (`device`, `id`, `label`), `removed[]`, `locked`, `head_seq`, `fleet_id`. `--fleet-label` shows one label only. No network, no key |
+| `sync` | One round with a carrier: fetch and store its removals first, then the rest (all or nothing), then send it the removals and then the other ops it lacks. Signs nothing. With an empty file and no `--fleet-id` it takes the carrier's fleet on trust and prints `NOT PINNED` |
+| `keep` | `sync` again every `--fleet-interval` until stopped (SIGINT, SIGTERM). One JSON line per round on stdout. A failed or refused round is reported and the next one still runs. **Never takes a fleet on trust**: needs `--fleet-id` or a file that already holds the fleet |
+| `serve` | Answers `GET` and `POST /v1/fleet/log` from `--fleet-log` on a loopback address, so another of your machines can `sync` against this one through a reach port forward. Prints `{"listening": "127.0.0.1:PORT"}`. Needs the shared token; takes no `--config` |
 | `genesis` | Starts a new fleet with this node as its first device. Refused when there is a log already |
 | `add` | Adds a device by its public key |
 | `remove` | Removes a device for good; its key can never join again |
@@ -45,18 +57,38 @@ SOURCE gateway:  --config node.json [--fleet-log FILE] [--fleet-gateway URL] [--
 | `--config` | file | none | node.json | Talk to a gateway with this node's identity key, TLS (CA, pin, mTLS), `gateway_proxy` and `reach` settings. Without it nothing goes on the network |
 | `--fleet-key` | file | none | an existing identity key file | Offline only. Never created here, so a typo cannot make a new device; the node's own file checks apply (CWE-732) |
 | `--fleet-device` | text | none | 64 lowercase hex | The device's public key, from `--fleet-op key` **on that device**. Compare it out of band: whoever holds this key becomes a member |
-| `--fleet-label` | text | empty | `work`, `personal`, `home`, `lab`, `server`, `mobile`, `shared`, empty | Not with `remove` |
-| `--fleet-log` | file | none | `{"ops":[...]}` | This device's own copy (0600, replaced atomically). It pins the fleet and remembers removals, so a gateway that hides ops or offers another fleet is caught. **Recommended always** |
-| `--fleet-id` | text | none | 64 lowercase hex | The log must be this fleet. Use it when the device has no copy yet |
-| `--fleet-gateway` | URL | `gateway_url` | `https://host[:port]`; `http` to loopback only | The gateway's **API** address. `gateway_url` usually names the node port, which does not serve the fleet routes. The same TLS settings apply (CWE-319, CWE-295) |
-| `--fleet-api-key-file` | file | none | one key of 16-4096 visible characters, file mode 0600 | The gateway API key. Alternative to the environment variable; both at once are refused. On Windows set an owner-only ACL, the mode is not checked there |
+| `--fleet-label` | text | empty | `work`, `personal`, `home`, `lab`, `server`, `mobile`, `shared`, empty | Not with `remove`. With `devices` it is a filter |
+| `--fleet-interval` | duration | `5m` | `30s` to `24h` | `keep` only: time between rounds. Shorter means a removal arrives sooner; the lower bound keeps a mistake from flooding the gateway (CWE-400) |
+| `--fleet-listen` | address | none | a loopback IP literal with a port, for example `127.0.0.1:7946` (`:0` picks a free port) | `serve` only. A name, a wildcard (`0.0.0.0`, `[::]`) or any routable address is refused before anything listens (CWE-668) |
+| `--fleet-log` | file | none | `{"ops":[...]}` | This device's own copy. It pins the fleet and remembers removals, so a gateway that hides ops or offers another fleet is caught. **Recommended always.** Every action but `show` requires it to be a regular file of this user with mode 0600, not a link (`show` only reads and takes any readable file). It only ever gains ops; it is written through a unique temporary file and a rename, under a lock file `FILE.lock` (leave that file in place), so two commands at once lose nothing |
+| `--fleet-id` | text | none | 64 lowercase hex | The log must be this fleet. Use it when the device has no copy yet, and **always in a service** (`keep`, `serve`): then a deleted or swapped file can never become another fleet |
+| `--fleet-gateway` | URL | `gateway_url` | `https://host[:port]`; `http` to loopback only | The carrier: the gateway's **API** address, or `http://127.0.0.1:PORT` of a reach port forward to another machine's `serve`. `gateway_url` usually names the node port, which does not serve the fleet routes. The same TLS settings apply (CWE-319, CWE-295) |
+| `--fleet-api-key-file` | file | none | one key of 16-4096 visible characters, file mode 0600 | The gateway API key; with `serve`, and with `sync`/`keep` against a `serve`, the shared token of your two machines. Alternative to the environment variable; both at once are refused. On Windows set an owner-only ACL, the mode is not checked there |
 | `--fleet-yes` | bool | off | | Signs without asking. The op is still printed. **For your own scripts only**: nobody looks at what is signed |
 
 There is no flag that takes the API key itself: command lines are visible to other users (CWE-214).
 
 | Environment | Meaning |
 |---|---|
-| `P2P_FLEET_API_KEY` | The gateway API key, when `--fleet-api-key-file` is not given |
+| `P2P_FLEET_API_KEY` | The gateway API key (or the shared token for `serve`), when `--fleet-api-key-file` is not given |
+
+## What `sync` and `keep` print
+
+Stdout, JSON: `ok`, `fleet_id`, `pulled`, `pushed`, `push_rejected`, `carrier_behind` (ops the carrier lacked),
+`skipped` (ops left out because this log is at a bound), `removed_now` (device ids removed in this round), `refused`
+(empty, or one fixed word), `members`, `removed`, `locked`; `sync` adds `state`.
+
+Stderr, one audit line per event, built only from fixed words, the first 12 hex of the fleet id, device ids and
+counts (never the carrier's text):
+
+| Line | Meaning |
+|---|---|
+| `fleet audit: fleet=<id> device_removed device=<device id>` | a removal was stored on this machine |
+| `fleet audit: fleet=<id> carrier_refused word=<word>` | the carrier's answer was refused. Words: `forged`, `reordered`, `truncated`, `other_fleet`, `not_pinned`, `rule_broken`, `bad_time`, `oversized`, `malformed` ([what each means](../features/fleet-membership-log.md#23-node-keeper-every-machine-keeps-the-log)). Verified removals of that answer are still stored; that carrier is sent removals only |
+| `fleet audit: fleet=<id> carrier_behind ops=<n>` | the carrier lacked ops this machine holds (a delay: it restarted, or it withholds). They are sent |
+| `fleet audit: fleet=<id> push_rejected ops=<n>` | the carrier rejected ops this machine verified |
+| `fleet audit: fleet=<id> synced pulled=<n> pushed=<n>` | the round ended |
+| `fleet audit: fleet=<id> offer_refused word=<word>` | `serve` only: a `POST` to this machine was refused |
 
 ## What you see before signing
 
@@ -90,7 +122,7 @@ JSON on stdout, the prompt and errors on stderr. Offline: `{"ops":[op]}`, the bo
 gateway: `ok`, `fleet_id`, `state`, `op`, `result` and counts; a refusal gives `ok:false`, `message`, and the signed
 `op`, so you can send it to another carrier. The API key and the identity key are never printed (CWE-532).
 
-`0` done; `1` refused, unreachable or not confirmed; `2` bad arguments, key, config or log.
+`0` done (`keep` and `serve`: stopped); `1` refused, unreachable or not confirmed; `2` bad arguments, key, config or log.
 
 ## Examples
 
@@ -109,6 +141,21 @@ p2pnode --config node.json --fleet-op remove --fleet-device <laptop public_key_h
         --fleet-gateway https://gw.example.org --fleet-api-key-file api-key
 kill -HUP <p2preach pid>
 
+# Every other machine keeps its copy, unattended (run it as a service; the fleet id is printed by genesis).
+p2pnode --config node.json --fleet-op keep --fleet-log fleet.json --fleet-id <fleet id> \
+        --fleet-gateway https://gw.example.org --fleet-api-key-file api-key
+
+# What does this machine believe? No network.
+p2pnode --fleet-op devices --fleet-log fleet.json --fleet-label work
+
+# Two machines, no gateway. On the desktop (it also runs `p2preach serve --port-forward-ports 7946 ...`,
+# see docs/features/reach-port-forward.md); token-file is the same 0600 file on both machines:
+p2pnode --fleet-op serve --fleet-log fleet.json --fleet-id <fleet id> --fleet-listen 127.0.0.1:7946 \
+        --fleet-api-key-file token-file
+# On the laptop: forward the port (p2preach forward ... to 127.0.0.1:7946), then
+p2pnode --config node.json --fleet-op sync --fleet-log fleet.json --fleet-id <fleet id> \
+        --fleet-gateway http://127.0.0.1:7946 --fleet-api-key-file token-file
+
 # Advanced: sign with no network, carry the op over yourself.
 p2pnode --fleet-op remove --fleet-key identity.key --fleet-log fleet.json --fleet-device <key> > op.json
 curl -s -H "Authorization: Bearer $P2P_KEY" -H 'Content-Type: application/json' -d @op.json https://gw.example.org/v1/fleet/log
@@ -123,4 +170,9 @@ curl -s -H "Authorization: Bearer $P2P_KEY" -H 'Content-Type: application/json' 
 | `does not verify at seq N` | The file or the gateway's answer was changed or cut. Get the log from another of your devices |
 | `signer_removed`, `not_member` | This node was removed from, or never joined, this fleet |
 | `genesis_not_bound` | `GATEWAY_FLEET_LOG=bound`: bind this node to your account first ([contributor accounts](../features/contributor-accounts.md)) |
+| `refused` is `forged`, `truncated`, `oversized` or `malformed` | The carrier changed or cut the log. Your copy is unchanged apart from verified removals. Sync with another carrier |
+| `keep needs a pinned fleet` | Give `--fleet-id`, or run `sync` once by hand and compare the fleet id with another device |
+| `must not be accessible by group or others (chmod 600)` / `not owned by this user` / `a link is not followed` | The log file must be your own regular 0600 file |
+| `the fleet log file is locked by another program` | Another `p2pnode --fleet-op` held the file for 20 seconds; run it again |
+| `the fleet listener must be a loopback address` | `serve` listens on `127.0.0.1` or `::1` only; use a reach port forward to reach it from another machine |
 | `the gateway did not answer` after signing | The op is in `--fleet-log`; run `sync` later or post it elsewhere |
