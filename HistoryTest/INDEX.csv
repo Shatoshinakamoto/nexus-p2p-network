@@ -2317,3 +2317,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_153500Z_site_b7d3eb9,2026-12-22T15:35:00Z,site,b7d3eb9,,cloud container,pass,44,0,0,Documentation site: every diagram draws and keeps its signs
 2026-12-22_153801Z_reach_4b682df,2026-12-22T15:38:01Z,reach,4b682df,,cloud container,pass,3,0,0,"Post-quantum key exchange between two machines (SHP-N3): CI replay (Go, Python, scripts, DCO, SAST) and the row's own ch"
 2026-12-22_154434Z_site_9b05e8a,2026-12-22T15:44:34Z,site,9b05e8a,,cloud container,pass,44,0,0,Documentation site: every diagram draws and keeps its signs
+2026-12-22_160619Z_bench_aae0403,2026-12-22T16:06:19Z,bench,aae0403,,cloud container,pass,113,0,1,p2pbench waits when Hugging Face answers too many requests: Go tests of the provider with the race detector

@@ -1,3 +1,19 @@
+## 2026-12-22 - A benchmark provider waits when Hugging Face says "too many requests" (NBS-41)
+
+### Changed
+- `p2pbench`: after HTTP 429 the provider pauses as long as the answer says (`Retry-After`, or the reset time in the
+  `RateLimit` header, else one minute) and asks again, at most 5 minutes and twice per request. Before, it gave the shard
+  back at once and usually got the same job and the same answer again. Hugging Face counts requests per address, so
+  providers behind one address meet this together. Page: [features/benchmark-hf-provider.md](features/benchmark-hf-provider.md).
+  Test: `TestHFTooManyRequests` in `HistoryTest/runs/2026-12-22_160619Z_bench_aae0403`.
+
+### Fixed
+- `scripts/real/nbs_swarm_work_e2e.sh` could fail by chance: two jobs seen in the same second are ordered by their content
+  id, so the pass could take the second job first. The script now waits for the next second between them.
+- `scripts/real/nbs_own_score_e2e.sh` says what is wrong when the model answers every question, instead of reporting that
+  a floor above the score was accepted.
+- All five check scripts that use `nexus-bench` pass with its stricter command line (nexus-engine NBS-56).
+
 ## 2026-12-22 - Post-quantum key exchange between my machines: named, shown, and required on request (SHP-N3)
 
 ### Added

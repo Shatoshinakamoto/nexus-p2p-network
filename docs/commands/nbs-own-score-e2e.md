@@ -21,7 +21,7 @@ Providers don't need it: Ollama reports digests, and the runtime's supported way
 | `NBS_MODEL_FILE`, `NBS_MODEL` | yes | the GGUF file and its tag |
 | `NBS_ENDPOINT` | yes | `http://127.0.0.1:PORT` of a server that has the model |
 | `GATEWAY_BIN`, `P2PNODE_BIN`, `P2PBENCH_BIN` | yes | built programs |
-| `NBS_LIMIT` | no (6) | questions per run |
+| `NBS_LIMIT` | no (6) | questions per run. With too few questions the model may answer all of them, and then no floor lies above its score; the script stops with a sentence that says so |
 | `NBS_WAIT` | no (60) | half-seconds to wait for both nodes |
 
 Privileges: an ordinary user (it fails as root, because `p2pbench` refuses root). Network: loopback only. Keys and tokens are random,
