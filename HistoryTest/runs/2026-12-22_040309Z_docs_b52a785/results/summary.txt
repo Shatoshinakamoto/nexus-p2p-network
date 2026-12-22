@@ -1,0 +1,11 @@
+id: 2026-12-22_040309Z_docs_b52a785
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 47
+failed: 0
+skipped: 1
+count_unit: tests
+exit_code: 0
+duration_s: 37.7
+commit: b52a7859f653977e78268f08ee693967161c4897
+machine: cloud

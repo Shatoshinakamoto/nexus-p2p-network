@@ -85,7 +85,7 @@ because it pulls in gRPC; the Rust crates available on 2026-12-21 were young sin
 | A2A-1 gateway A2A server (`GATEWAY_A2A`) | nexus-p2p-network | built 2026-12-21 |
 | A2A-2 NEXUS client (`NEXUS_A2A_CLIENT`), `nexus a2a`, Develop › Agents entries | nexus-engine | built 2026-12-21 (terminal client, nexus-engine `0df36cbc`; Develop › Agents entries planned) |
 | A2A-3 IDE/ADE dispatch to A2A agents | nexus-p2p-ide | built 2026-12-21 (Agent workspace "Outside agents (A2A)", nexus-p2p-ide `d91c686`) |
-| A2A-4 federation card directory, TandemForge, push notifications behind the SSRF guard, optional 0.3 read | several | A2A-4a directory built 2026-12-21 (gateway `GATEWAY_A2A_DIRECTORY`, client `nexus a2a directory`/`adopt`); A2A-4b push notifications built 2026-12-21 (`GATEWAY_A2A_PUSH`, [a2a-server.md](a2a-server.md#push-notifications-a2a-4b)); TandemForge and 0.3 read planned |
+| A2A-4 federation card directory, TandemForge, push notifications behind the SSRF guard, optional 0.3 read | several | A2A-4a directory built 2026-12-21 (gateway `GATEWAY_A2A_DIRECTORY`, client `nexus a2a directory`/`adopt`); A2A-4b push notifications built 2026-12-21 (`GATEWAY_A2A_PUSH`, [a2a-server.md](a2a-server.md#push-notifications-a2a-4b)); A2A-4c TandemForge built 2026-12-22 (Auto Pilot "Ask an outside agent (A2A)", TandemForge `a8f51b7`, `docs/a2a-outside-agents.md`); optional 0.3 read not planned unless asked (D4) |
 
 Side finding: MCP's 2026-07-28 revision is stateless (no `initialize`); the gateway's MCP endpoint still speaks
 2025-06-18 / 2025-03-26.
