@@ -1,0 +1,102 @@
+items=217 replay_solved=0 oracle_solved=217 similarity_solved=191
+{
+ "items": 217,
+ "similarity_no_model": {
+  "ok": 191,
+  "score": 0.8802,
+  "wilson95": [
+   0.8302,
+   0.9169
+  ]
+ },
+ "qwen1.5b": {
+  "strict": {
+   "ok": 69,
+   "score": 0.318,
+   "wilson95": [
+    0.2596,
+    0.3826
+   ]
+  },
+  "lenient": {
+   "ok": 88,
+   "score": 0.4055,
+   "wilson95": [
+    0.3424,
+    0.472
+   ]
+  },
+  "cascade": {
+   "ok": 182,
+   "score": 0.8387,
+   "wilson95": [
+    0.784,
+    0.8817
+   ]
+  },
+  "strict_by_style": {
+   "ellipsis": [
+    12,
+    83
+   ],
+   "prefix": [
+    29,
+    83
+   ],
+   "synonym": [
+    28,
+    51
+   ]
+  }
+ },
+ "qwen3b": {
+  "strict": {
+   "ok": 92,
+   "score": 0.424,
+   "wilson95": [
+    0.3601,
+    0.4905
+   ]
+  },
+  "lenient": {
+   "ok": 165,
+   "score": 0.7604,
+   "wilson95": [
+    0.6994,
+    0.8123
+   ]
+  },
+  "cascade": {
+   "ok": 173,
+   "score": 0.7972,
+   "wilson95": [
+    0.7388,
+    0.8453
+   ]
+  },
+  "strict_by_style": {
+   "ellipsis": [
+    54,
+    83
+   ],
+   "prefix": [
+    22,
+    83
+   ],
+   "synonym": [
+    16,
+    51
+   ]
+  }
+ },
+ "paired_strict": {
+  "only_qwen1.5b": 35,
+  "only_qwen3b": 58,
+  "mcnemar_exact_p": 0.022
+ },
+ "paired_lenient": {
+  "only_qwen1.5b": 12,
+  "only_qwen3b": 89,
+  "mcnemar_exact_p": 1.08e-15
+ }
+}

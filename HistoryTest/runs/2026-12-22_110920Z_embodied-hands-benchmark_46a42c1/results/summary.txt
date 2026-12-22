@@ -1,0 +1,11 @@
+id: 2026-12-22_110920Z_embodied-hands-benchmark_46a42c1
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.2
+commit: 46a42c1fef7beacc237cafd7b68dd0855b66da37
+machine: cloud

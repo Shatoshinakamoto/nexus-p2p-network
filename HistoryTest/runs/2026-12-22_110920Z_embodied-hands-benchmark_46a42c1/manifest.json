@@ -1,0 +1,74 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1912c18d8c1be76275836834a8df6f3c81c1c5d89b29144c3338079a983bfd95",
+   "size": 1979
+  },
+  "command.txt": {
+   "sha256": "f320c5e660dbef3a4bc063fbf639e05e74d70af6f94c5ff5d8e27748eb9cec54",
+   "size": 250
+  },
+  "environment.md": {
+   "sha256": "0823fad2bb58834477269a6454b8641726e97998e620f0713d015439e5799b62",
+   "size": 214
+  },
+  "logs/output.log": {
+   "sha256": "034417740c8f72d4baa4d702087bef5728fa222c56431cbe23dddb8539356ce5",
+   "size": 1276
+  },
+  "logs/qwen1.5b.log": {
+   "sha256": "f30c8cd5c4748f9f252e02358e967d84a94adea5d79d4106a2a1547f683ffe86",
+   "size": 13968
+  },
+  "logs/qwen3b.log": {
+   "sha256": "8c1a8a7f1f29784bafab67e8c690959f337ff99a6e5500235feaa57433614cb5",
+   "size": 13743
+  },
+  "results/qwen1.5b.json": {
+   "sha256": "5beabfc25ff357e957dc53d9eee4fe85d95fd9e64c5946404c7c1dde6b4b3743",
+   "size": 50060
+  },
+  "results/qwen3b.json": {
+   "sha256": "322f6d913125a42a8cca1bbeb2aa0842d4d2deeac5463663e1d83e552867a384",
+   "size": 49991
+  },
+  "results/summary.txt": {
+   "sha256": "0fdcd863ebe81311a75a4378a0eefeb209542155d9b4abd03ab19f66d50feb48",
+   "size": 304
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a5e722292089076f65b944e275c8357af98b7e715d9e67a64663d8169222b8a2",
+  "run_id": "2026-12-22_103514Z_embodied-hub-bridge_99262e2"
+ },
+ "run": {
+  "area": "embodied-hands-benchmark",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "46a42c1fef7beacc237cafd7b68dd0855b66da37",
+  "count_unit": "",
+  "date_utc": "2026-12-22T11:09:20Z",
+  "dirty": false,
+  "duration_s": 0.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_110920Z_embodied-hands-benchmark_46a42c1",
+  "kind": "eval",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-23 hands benchmark measurement (217 items, Qwen2.5 1.5B and 3B)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

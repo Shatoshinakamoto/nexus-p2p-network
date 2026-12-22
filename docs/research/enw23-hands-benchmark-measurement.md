@@ -89,4 +89,4 @@ two reports share no items. Security: the model's answer is only matched against
 
 ## Test evidence
 
-`HistoryTest/runs/RUNFOLDER` (both model reports, the comparison and the self-check).
+`HistoryTest/runs/2026-12-22_110920Z_embodied-hands-benchmark_46a42c1` (both model reports, the comparison and the self-check).
