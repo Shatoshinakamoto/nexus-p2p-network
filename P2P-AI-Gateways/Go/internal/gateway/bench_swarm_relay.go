@@ -66,16 +66,20 @@ const (
 type benchSwarmRelay struct {
 	client *http.Client
 
-	mu      sync.Mutex
-	cursor  string          // last own record digest handed over (rotating)
-	epoch   string          // list cursor of the runtime's store
-	after   uint64          //
-	seen    map[string]bool // record ids already fetched or refused, so a bad record is not fetched every round
-	sent    int
-	learned int
-	refused int
-	lastOK  time.Time
-	lastErr string // fixed code, never runtime text
+	mu     sync.Mutex
+	cursor string          // last own record digest handed over (rotating)
+	epoch  string          // list cursor of the runtime's store
+	after  uint64          //
+	seen   map[string]bool // record ids already fetched or refused, so a bad record is not fetched every round
+	// job side (bench_swarm_jobs.go)
+	jobEpoch                                        string
+	jobAfter                                        uint64
+	witnessed, jobsQueued, jobsSkipped, jobsRefused int
+	sent                                            int
+	learned                                         int
+	refused                                         int
+	lastOK                                          time.Time
+	lastErr                                         string // fixed code, never runtime text
 }
 
 // newBenchSwarmRelay builds the relay with a client that cannot leave the machine.
@@ -98,7 +102,7 @@ func (f FabricConfig) benchSwarmImport() bool {
 func (f FabricConfig) validateBenchSwarm() error {
 	switch f.BenchSwarm {
 	case "", "off":
-		return nil
+		return f.validateBenchSwarmJobs() // refuses job settings without the relay
 	case "export", "import", "both":
 	default:
 		return errors.New("GATEWAY_BENCH_SWARM must be off, export, import or both")
@@ -119,7 +123,7 @@ func (f FabricConfig) validateBenchSwarm() error {
 	if f.BenchSwarmPollSec < 10 || f.BenchSwarmPollSec > 3600 {
 		return errors.New("GATEWAY_BENCH_SWARM_POLL_SEC must be 10 to 3600")
 	}
-	return nil
+	return f.validateBenchSwarmJobs()
 }
 
 // benchSwarmToken reads the runtime's management token from the operator's file.
@@ -206,6 +210,11 @@ func (g *Gateway) benchSwarmRound(ctx context.Context, now time.Time) error {
 	}
 	if f.benchSwarmImport() {
 		if err := g.benchSwarmPull(ctx, base, tok, now); err != nil {
+			return err
+		}
+	}
+	if f.benchSwarmWitness() {
+		if err := g.benchSwarmJobs(ctx, base, tok, now); err != nil {
 			return err
 		}
 	}
@@ -383,10 +392,15 @@ func (g *Gateway) benchSwarmStatus(w http.ResponseWriter, r *http.Request) *apiE
 	if r.Method != http.MethodGet {
 		return newErr(405, "method not allowed", "method_not_allowed")
 	}
+	jobsMode := g.Cfg.Fabric.BenchSwarmJobs
+	if jobsMode == "" {
+		jobsMode = "off"
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	out := Map{"object": "bench.swarm_relay", "mode": g.Cfg.Fabric.BenchSwarm, "sent": s.sent, "learned": s.learned,
-		"refused": s.refused, "last_error": s.lastErr, "last_ok_at": nil}
+		"refused": s.refused, "last_error": s.lastErr, "last_ok_at": nil, "jobs": jobsMode,
+		"witnessed": s.witnessed, "jobs_queued": s.jobsQueued, "jobs_skipped": s.jobsSkipped, "jobs_refused": s.jobsRefused}
 	if !s.lastOK.IsZero() {
 		out["last_ok_at"] = s.lastOK.UTC().Format(time.RFC3339)
 	}

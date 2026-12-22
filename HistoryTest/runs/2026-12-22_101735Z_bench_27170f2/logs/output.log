@@ -1,0 +1,11 @@
+the real runtime shares benchmark records and holds one hybrid-signed record
+p2pbench swarm-publish: the provider's verified record is in the runtime, other JSON was skipped
+    bench_swarm_relay_test.go:352: real runtime: sent 1, learned 2, refused 0
+--- PASS: TestBenchSwarmRealRuntime (0.06s)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.119s
+one relay round: the gateway's record is in the runtime, the runtime's record is in the gateway (origin swarm)
+    bench_swarm_relay_test.go:587: real runtime: job bafkreih4itovalx4fxabd2gxxuwzoeikzhg5x722fp2uzxybk2d5kzczpu witnessed at 1797934662 by key de58a55c7095634b40029fdfceb6ddd1621df29d84ee1d7b22c96f0c5ecee650 and queued
+--- PASS: TestBenchSwarmRealWitness (0.07s)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.139s
+jobs: the gateway witnessed and queued a job signed by nexus-bench; nexus-bench accepts the gateway's witness and orders the job by it
+benchmark swarm relay against the real runtime: PASS

@@ -121,8 +121,9 @@ keyboard or mouse input is newer than 30 seconds (Windows; the reading is a tick
 was typed). `--presence-file PATH` treats them as present while that file exists, on any system, so a script or a
 desktop switch can say "I'm here". While the person is present:
 
-- each poll carries `present=1` (and is shortened to 5 s), the directory shows `person_present: true` and a new
-  submit gets 409 `person_present`;
+- each poll carries `present=1`, the directory shows `person_present: true` and a new submit gets 409
+  `person_present`. A provider with a presence switch polls every 5 s at most, so the gateway's flag is at most
+  about 5 s old (a task accepted in that gap is still refused by the provider before any step);
 - a task that was already queued is refused with `owner_present` before any step;
 - a running task stops before its next step with `owner_present`.
 

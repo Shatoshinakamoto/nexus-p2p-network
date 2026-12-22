@@ -5,10 +5,30 @@
   by full system path with a numeric process id) is reviewed and recorded in `.sast-baseline.json`.
 - `secret-scan` job: two exact fingerprints in `.gitleaksignore` for test values that are not secrets: the public
   USDC-on-Base contract address in `pay_quotes_test.go` (its line was re-aligned, so the older fingerprint no longer
-  matched) and the made-up `fleetTestKey` in `fleet_test.go`. No code changed.
+  matched) and the made-up `fleetTestKey` in `fleet_test.go`; and two for the public signer key in
+  `sharepkg/testdata/bench-queue-vectors.json`, which landed while this was being checked. No code changed.
 - Still open: gosec G115 on `P2P-AI-Nodes/Go/sharestore/filecid.go:53` (two findings) belongs to the community sharing
   work and is not changed here, so the `sast` job stays red until that lands.
 - Docs: `files/gitleaks-config.md`, `files/sast-baseline.md`, `SECURITY-LOG.md`.
+## 2026-12-22 — Gateways witness and queue jobs from the peer network (NBS-35 job side)
+
+### Added
+- `GATEWAY_BENCH_SWARM_JOBS` (off by default): `witness` signs when this gateway first saw each benchmark job that
+  travels between peers; `accept` also queues jobs of the submitter keys in `GATEWAY_BENCH_SWARM_JOB_KEYS` whose model
+  this hub lists. `GET /v1/bench/swarm` shows `jobs`, `witnessed`, `jobs_queued`, `jobs_skipped`, `jobs_refused`.
+  Docs: [features/benchmark-swarm-relay.md](features/benchmark-swarm-relay.md).
+- `sharepkg`: Go reader for job and witness records and a witness signer, pinned to the Rust writer by
+  `testdata/bench-queue-vectors.json`.
+- Runs: [2026-12-22_101735Z_bench_27170f2](../HistoryTest/runs/2026-12-22_101735Z_bench_27170f2/RUN.md), [2026-12-22_101743Z_bench_27170f2](../HistoryTest/runs/2026-12-22_101743Z_bench_27170f2/RUN.md).
+
+### Fixed
+- A benchmark job's `request_id` was shown only after a gateway restart; it is now shown at once.
+
+## 2026-12-22 - Remote hands: presence reaches the gateway within 5 s (ENW-PC-4 finding)
+### Changed
+- A hands provider with a presence switch (`--yield-idle-s` / `--presence-file`) now polls every 5 s at most, so the gateway's `person_present` flag is at most about 5 s old. The PC check ENW-PC-4 passed on Windows 11 but measured up to 24 s before a new request got 409 after the person arrived (25 s long poll). Tasks accepted in that gap were already refused by the provider before any step; this makes the answer prompt.
+- Plan: ENW-PC-4 done (passed on 792321b53).
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-22_101816Z_embodied-presence-poll_ff23d6f/RUN.md) (pass); the PC records are held by the PC pass.
 
 ## 2026-12-22 - Embodied network: scored executors for remote hands (ENW-22)
 ### Added

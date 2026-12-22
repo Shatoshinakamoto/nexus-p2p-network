@@ -9,9 +9,14 @@
    runtime byte for byte, the runtime's record is in the gateway with origin `swarm`, and the gateway's own record is
    not stored twice.
 
+4. with `NEXUS_BENCH_BIN`: a job signed by the real `nexus-bench` is witnessed and queued by the gateway code (Go test
+   `TestBenchSwarmRealWitness`); then `nexus-bench queue verify` accepts the witness the gateway signed and
+   `nexus-bench queue order` places the job at the gateway's time.
+
 | Variable | Required | Meaning |
 |---|---|---|
 | `NEXUS_RUNTIME_BIN` | yes | built `nexus-runtime` of nexus-engine (with NBS-34) |
+| `NEXUS_BENCH_BIN` | no | built `nexus-bench`; without it the job side is skipped (and said so) |
 | `NBS_PROVIDER_USER` | only as root | unprivileged user for the `p2pbench` step (`p2pbench` refuses root) |
 
 Privileges: an ordinary user. Network: loopback only. The runtime gets its own `HOME` and settings file in an

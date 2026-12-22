@@ -1,0 +1,11 @@
+id: 2026-12-22_101816Z_embodied-presence-poll_ff23d6f
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 23
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 6.9
+commit: ff23d6f1ad9165b874f4acd61978979f57c3d096
+machine: cloud

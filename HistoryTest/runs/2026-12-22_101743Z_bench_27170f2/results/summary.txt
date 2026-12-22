@@ -1,0 +1,11 @@
+id: 2026-12-22_101743Z_bench_27170f2
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 63
+failed: 0
+skipped: 14
+count_unit: packages
+exit_code: 0
+duration_s: 323.9
+commit: 27170f29724f54208f90f51ed5338835ed0e0cc6
+machine: cloud

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fbb5a3de659a5951b545d59a808f0b25410ccc19389cfab7102ecb4a235bebb7",
+   "size": 1712
+  },
+  "command.txt": {
+   "sha256": "cc680e4abf5b63719be59c1b4e4297e9e123f9ae25c7abcf20b2e2e20c27a4e3",
+   "size": 338
+  },
+  "environment.md": {
+   "sha256": "12d9d51e60863c5281c6ce28b648f90eac9081c6a7ee55118d9d230eb557a241",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "69a2e2f0a46368d927276170f01a506f5f8ac8760e45f3475610b9d0cc23fba9",
+   "size": 5583
+  },
+  "results/summary.txt": {
+   "sha256": "0ff41e7980b16eacd8ab169b7ab3890ec3826f1f3e615445755a837e2d796464",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b68003cae4828e0588b1d21c5fa48b2980732ac3ae4fc56bc72498f9593a83a3",
+  "run_id": "2026-12-22_101735Z_bench_27170f2"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "27170f29724f54208f90f51ed5338835ed0e0cc6",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T10:17:43Z",
+  "dirty": true,
+  "duration_s": 323.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_101743Z_bench_27170f2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 63,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Swarm job relay and Go job/witness reader, race detector, plus full gateway and node suites (NBS-35)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

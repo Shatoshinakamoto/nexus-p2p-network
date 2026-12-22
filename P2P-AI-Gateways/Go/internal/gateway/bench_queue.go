@@ -729,7 +729,7 @@ func (b *benchBook) enqueueJob(keyID, model, suite, tier, reqID string, shards i
 		// SECURITY: refuse new work rather than drop queued work (CWE-400).
 		return nil, false, newErr(503, "the benchmark queue file is full; the operator must compact it", "unavailable")
 	}
-	j := &benchJob{ID: id, KeyID: keyID, ModelCID: model, Suite: suite, Tier: tier, OrderAt: orderAt.UnixMilli(),
+	j := &benchJob{ID: id, KeyID: keyID, ModelCID: model, Suite: suite, Tier: tier, RequestID: reqID, OrderAt: orderAt.UnixMilli(),
 		Seq: b.seq + 1, Shards: make([]*benchShard, shards), Primary: shards}
 	j.Receipt = hex.EncodeToString(ed25519.Sign(b.priv, benchReceiptCanonical(b.gatewayID, j)))
 	n := needs

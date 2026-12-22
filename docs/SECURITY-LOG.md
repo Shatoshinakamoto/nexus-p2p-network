@@ -3,10 +3,24 @@
 - **CVE / CWE / advisory:** none. CWE-78 and CWE-426 (process call), CWE-798 (what the secret scan looks for).
 - **Severity:** not scored. No credential was exposed.
 - **Affected:** `.sast-baseline.json`, `.gitleaksignore`; findings in `P2P-AI-Nodes/Go/internal/benchprov/stop_windows.go:23`, `P2P-AI-Gateways/Go/internal/gateway/pay_quotes_test.go:25`, `P2P-AI-Nodes/Go/cmd/p2pnode/fleet_test.go:24`.
-- **What changed:** one baseline entry for Semgrep `dangerous-exec-command`, and two exact gitleaks fingerprints (commit, file, rule, line). No path or value wildcard was added.
-- **Why it is secure now:** the process call runs `taskkill.exe` by its full path in the Windows system folder with fixed flags and the numeric id of the process the code itself started, so no outside text reaches the command line and `PATH` is not searched. `testEVMToken` is the public USDC contract address on Base, already accepted for an earlier commit. `fleetTestKey` is a made-up literal sent only to the test's own local server. Both were read in the source before being listed; neither is a credential, so nothing needs revoking. An edit of any of the three lines makes the finding new again.
+- **What changed:** one baseline entry for Semgrep `dangerous-exec-command`, and four exact gitleaks fingerprints (commit, file, rule, line). No path or value wildcard was added.
+- **Why it is secure now:** the process call runs `taskkill.exe` by its full path in the Windows system folder with fixed flags and the numeric id of the process the code itself started, so no outside text reaches the command line and `PATH` is not searched. `testEVMToken` is the public USDC contract address on Base, already accepted for an earlier commit. `fleetTestKey` is a made-up literal sent only to the test's own local server. The two `key` values in `sharepkg/testdata/bench-queue-vectors.json` (four fingerprints in all) are the signers' public Ed25519 keys. All were read in the source before being listed; neither is a credential, so nothing needs revoking. An edit of any of the three lines makes the finding new again.
 - **Residual risk:** the Windows process-stop path has not been run on Windows (noted in the file header and `docs/commands/p2pbench.md`).
 - **Verification:** full-history `gitleaks git --config .gitleaks.toml` (2,906+ commits) and `scripts/sast_gate.py check` with Bandit 1.9.4, gosec 2.30.0 and Semgrep 1.184.0; results and the HistoryTest run are in the changelog entry of the same date. Formal compliance needs an assessment.
+## 2026-12-22 — Jobs from the peer network: deny by default, own clock, verified (NBS-35 job side)
+- **Type:** hardening (new opt-in feature, off by default)
+- **CVE / CWE / advisory:** none; CWE-285, CWE-345, CWE-347, CWE-20, CWE-294, CWE-400
+- **Severity:** not scored. No new third-party dependencies, so no CVE lookup was needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/bench_swarm_jobs.go` (new), `bench_swarm_relay.go`,
+  `nexus_fabric_config.go`; `P2P-AI-Nodes/Go/sharepkg/benchqueue.go` (new), `sharepkg.go`
+- **What changed:** a gateway can sign witness records for jobs that travel between peers and queue jobs of allowed
+  submitter keys. A job is used only when it hashes to its listed id and passes every field rule and the signature
+  check; `accept` needs a key list and a model listed on this hub; the order time is the gateway's own sighting; old
+  and future-dated jobs are ignored; a lasting key is required.
+- **Why it is secure now:** NIST AC-3 (deny by default), SI-7 (integrity before use), SC-5 (bounded work per round).
+- **Accepted risk:** a witness says only when this gateway saw a job. An allowed key can use the providers up to the
+  queue's cap per key.
+- **Verification:** [2026-12-22_101735Z_bench_27170f2](../HistoryTest/runs/2026-12-22_101735Z_bench_27170f2/RUN.md), [2026-12-22_101743Z_bench_27170f2](../HistoryTest/runs/2026-12-22_101743Z_bench_27170f2/RUN.md)
 
 ## 2026-12-22 — Benchmark swarm relay stays on the machine and stores only verified records (NBS-35/36)
 - **Type:** hardening (new opt-in feature, off by default)
