@@ -1,0 +1,11 @@
+id: 2026-12-22_045023Z_hub_3c2383d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 9
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 5.4
+commit: 3c2383da90132d3aefffc0bcbf1d711d33d9d1ee
+machine: cloud

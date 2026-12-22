@@ -13,7 +13,7 @@
 - **Why it is secure now:** NIST SC-13/SI-7 (signature and integrity), CM-7 (off by default), AC-3 (key on every
   route, uploader-only delete), AU-3 (audit lines without content); ASVS V5 input validation.
 - **Verification:** `go test -race ./...` in P2P-AI-Gateways/Go (all packages ok) and `go test -race ./sharepkg/`;
-  `scripts/check_api_docs.py` 0 missing; HistoryTest run recorded with this change.
+  `scripts/check_api_docs.py` 0 missing; run `HistoryTest/runs/2026-12-22_045023Z_hub_3c2383d`.
 
 ## 2026-12-22 — Benchmark results checked by a second provider, tie-breaks, strikes and calibration jobs (NBS-18)
 - **Type:** hardening (new integrity control on the opt-in benchmark queue; off by default)

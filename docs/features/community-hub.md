@@ -122,6 +122,7 @@ dependency, so `go.sum` is unchanged; govulncheck is run in CI on both modules (
 
 ## 8. Test evidence
 
-- `P2P-AI-Nodes/Go/sharepkg` (Rust-signed manifest and lease vectors, Ed25519 and hybrid; tamper, downgrade,
-  canonical, field and period refusals) and `community_hub_test.go` (5 tests), with the full gateway suite under
-  `-race`: [2026-12-22 run](../../HistoryTest/runs/) (see the CSH-14 entry in `HistoryTest/INDEX.csv`).
+- [2026-12-22_045023Z_hub_3c2383d](../../HistoryTest/runs/2026-12-22_045023Z_hub_3c2383d/RUN.md) (pass):
+  `P2P-AI-Nodes/Go/sharepkg` (Rust-signed manifest and lease vectors, Ed25519 and hybrid; tamper, downgrade,
+  canonical, field and period refusals) and the 5 `community_hub_test.go` tests under `-race`, plus API docs
+  coverage. The full `go test -race ./...` of P2P-AI-Gateways/Go passed before the commit.

@@ -1,0 +1,87 @@
+=== RUN   TestRustVectorsVerify
+--- PASS: TestRustVectorsVerify (0.01s)
+=== RUN   TestTamperAndDowngradeRefused
+--- PASS: TestTamperAndDowngradeRefused (0.01s)
+=== RUN   TestGoSignedRecordsAndFieldRules
+--- PASS: TestGoSignedRecordsAndFieldRules (0.01s)
+=== RUN   TestCIDShape
+--- PASS: TestCIDShape (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	1.049s
+=== RUN   TestHubOffAndConfig
+2026/12/22 04:50:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 04:50:27 INFO request request_id=req-7db2c5dc7fda99c1 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 04:50:27 WARN request request_id=req-3541a3b3aa887ea1 method=GET route=other path=/v1/hub/listings status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestHubOffAndConfig (0.01s)
+=== RUN   TestHubListSearchAndServeRustManifest
+2026/12/22 04:50:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 04:50:27 community hub on (GATEWAY_HUB=on)
+2026/12/22 04:50:27 INFO request request_id=req-b3d067d1ac15a13e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 04:50:27 INFO request request_id=req-5bde7a663e4da4c8 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 04:50:27 WARN request request_id=req-59f20c0e1a099a3c method=GET route=other path=/v1/hub/listings status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/22 04:50:27 community hub: list key=k94f7801733 cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq kind=prompt bytes=1130
+2026/12/22 04:50:27 INFO request request_id=req-bbcd8b079a45f694 method=POST route=other path=/v1/hub/listings status=201 duration_ms=3 client_ip=127.0.0.1 key_id=k94f7801733
+2026/12/22 04:50:27 INFO request request_id=req-abb275e4f680bd7e method=POST route=other path=/v1/hub/listings status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k94f7801733
+2026/12/22 04:50:27 community hub: list key=k26c17a4408 cid=bafkreiawrkstnw4sb36yyj2mmzjkm7pxu3sus65plxvknohqhzyoj7h57m kind=prompt bytes=11713
+2026/12/22 04:50:27 INFO request request_id=req-389b26ca20f9577a method=POST route=other path=/v1/hub/listings status=201 duration_ms=7 client_ip=127.0.0.1 key_id=k26c17a4408
+2026/12/22 04:50:27 INFO request request_id=req-dd3f336ea8a22ecc method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k26c17a4408
+2026/12/22 04:50:27 INFO request request_id=req-98acb23d96a6fc1d method=GET route=other path=/v1/hub/listings/bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k26c17a4408
+2026/12/22 04:50:27 INFO request request_id=req-9fa275d02f0e5366 method=GET route=other path=/v1/hub/manifests status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k26c17a4408
+2026/12/22 04:50:27 INFO request request_id=req-f5c267ff5f07e80e method=GET route=other path=/v1/hub/manifests status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k26c17a4408
+2026/12/22 04:50:27 WARN request request_id=req-270fbddb0cc72d55 method=GET route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k26c17a4408 error_code=invalid_request
+2026/12/22 04:50:27 WARN request request_id=req-a7565220b6eb3ce4 method=GET route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k26c17a4408 error_code=invalid_request
+2026/12/22 04:50:27 WARN request request_id=req-f6a881c6baf7ae75 method=GET route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k26c17a4408 error_code=invalid_request
+2026/12/22 04:50:27 WARN request request_id=req-0e0557fba396ac72 method=GET route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k26c17a4408 error_code=invalid_request
+--- PASS: TestHubListSearchAndServeRustManifest (0.04s)
+=== RUN   TestHubRefusalsLeasesAndDelete
+2026/12/22 04:50:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 04:50:27 community hub on (GATEWAY_HUB=on)
+2026/12/22 04:50:27 INFO request request_id=req-bcf0055a19cd06aa method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 04:50:27 INFO request request_id=req-98511944f249dc84 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 04:50:27 WARN request request_id=req-e0ccb3eddb03d0f4 method=POST route=other path=/v1/hub/listings status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k22ce7e4487 error_code=bad_manifest
+2026/12/22 04:50:27 WARN request request_id=req-361b8797eea70d53 method=POST route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k22ce7e4487 error_code=invalid_request
+2026/12/22 04:50:27 WARN request request_id=req-dbd821ef956630f9 method=POST route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k22ce7e4487 error_code=invalid_request
+2026/12/22 04:50:27 WARN request request_id=req-0979583ef35df240 method=POST route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k22ce7e4487 error_code=bad_manifest
+2026/12/22 04:50:27 community hub: list key=k22ce7e4487 cid=bafkreibb62eau7ylu6rib4bfp6fytkttohfztrjkghalzqu7q7wkiogvre kind=prompt bytes=764
+2026/12/22 04:50:27 INFO request request_id=req-e358e76f2cabf5a6 method=POST route=other path=/v1/hub/listings status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k22ce7e4487
+2026/12/22 04:50:27 WARN request request_id=req-c2a5364f45414860 method=POST route=other path=/v1/hub/listings status=429 duration_ms=1 client_ip=127.0.0.1 key_id=k22ce7e4487 error_code=rate_limit_exceeded
+2026/12/22 04:50:27 WARN request request_id=req-aa1d6cd7e76a038f method=POST route=other path=/v1/hub/listings status=409 duration_ms=1 client_ip=127.0.0.1 key_id=k8cbfdb8c59 error_code=conflict
+2026/12/22 04:50:27 community hub: lease key=k8cbfdb8c59 cid=bafkreibb62eau7ylu6rib4bfp6fytkttohfztrjkghalzqu7q7wkiogvre
+2026/12/22 04:50:27 INFO request request_id=req-b0d7d184ff2541e2 method=POST route=other path=/v1/hub/leases status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k8cbfdb8c59
+2026/12/22 04:50:27 WARN request request_id=req-a6a7f02db10121c1 method=POST route=other path=/v1/hub/leases status=409 duration_ms=1 client_ip=127.0.0.1 key_id=k8cbfdb8c59 error_code=conflict
+2026/12/22 04:50:27 community hub: lease key=k8cbfdb8c59 cid=bafkreibb62eau7ylu6rib4bfp6fytkttohfztrjkghalzqu7q7wkiogvre
+2026/12/22 04:50:27 INFO request request_id=req-3fa54621a2f048aa method=POST route=other path=/v1/hub/leases status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k8cbfdb8c59
+2026/12/22 04:50:27 WARN request request_id=req-7e8f33fd86b3423b method=POST route=other path=/v1/hub/leases status=404 duration_ms=1 client_ip=127.0.0.1 key_id=k8cbfdb8c59 error_code=not_found
+2026/12/22 04:50:27 WARN request request_id=req-a475414c6d4e12db method=POST route=other path=/v1/hub/leases status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k8cbfdb8c59 error_code=bad_lease
+2026/12/22 04:50:27 WARN request request_id=req-ea4a8672519ee34b method=POST route=other path=/v1/hub/leases status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k8cbfdb8c59 error_code=bad_lease
+2026/12/22 04:50:27 INFO request request_id=req-e319bcd5fb1d8516 method=GET route=other path=/v1/hub/listings/bafkreibb62eau7ylu6rib4bfp6fytkttohfztrjkghalzqu7q7wkiogvre/leases status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8cbfdb8c59
+2026/12/22 04:50:27 WARN request request_id=req-5311feaca8fb500a method=DELETE route=other path=/v1/hub/listings/bafkreibb62eau7ylu6rib4bfp6fytkttohfztrjkghalzqu7q7wkiogvre status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k8cbfdb8c59 error_code=forbidden
+2026/12/22 04:50:27 community hub: delete key=k22ce7e4487 cid=bafkreibb62eau7ylu6rib4bfp6fytkttohfztrjkghalzqu7q7wkiogvre
+2026/12/22 04:50:27 INFO request request_id=req-a11f8f6d62786e59 method=DELETE route=other path=/v1/hub/listings/bafkreibb62eau7ylu6rib4bfp6fytkttohfztrjkghalzqu7q7wkiogvre status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k22ce7e4487
+2026/12/22 04:50:27 WARN request request_id=req-8094d11d5760acb3 method=GET route=other path=/v1/hub/listings/bafkreibb62eau7ylu6rib4bfp6fytkttohfztrjkghalzqu7q7wkiogvre status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k22ce7e4487 error_code=not_found
+--- PASS: TestHubRefusalsLeasesAndDelete (0.06s)
+=== RUN   TestHubMatureHiddenAndDiskReload
+2026/12/22 04:50:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 04:50:27 community hub on (GATEWAY_HUB=on)
+2026/12/22 04:50:27 INFO request request_id=req-154dcd5ca75c1320 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 04:50:27 community hub: list key=kb12a2b6483 cid=bafkreidbxcbcoi6zhxxxz4b7clktrac5uvzx2m27ge4nknsy5cdd4cgcja kind=prompt bytes=769
+2026/12/22 04:50:27 INFO request request_id=req-e70b2c3a7da2c622 method=POST route=other path=/v1/hub/listings status=201 duration_ms=4 client_ip=127.0.0.1 key_id=kb12a2b6483
+2026/12/22 04:50:27 INFO request request_id=req-587af5ef1564e8ac method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb12a2b6483
+2026/12/22 04:50:27 INFO request request_id=req-0dff9f6ad1bfdc7f method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb12a2b6483
+--- PASS: TestHubMatureHiddenAndDiskReload (0.02s)
+=== RUN   TestHubModelQueuesBenchmark
+2026/12/22 04:50:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 04:50:27 community hub on (GATEWAY_HUB=on)
+2026/12/22 04:50:27 INFO request request_id=req-585642ffcfbbd1c0 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 04:50:27 community hub: list key=k828c70806a cid=bafkreifmzfzmik7kkl6wpyojfehwy4onglfltbjbcwplwjgcp5oxvgfdai kind=model bytes=797
+2026/12/22 04:50:27 community hub: bench auto cid=bafkreifmzfzmik7kkl6wpyojfehwy4onglfltbjbcwplwjgcp5oxvgfdai modality=text queued=5
+2026/12/22 04:50:27 INFO request request_id=req-688147f632c89f75 method=POST route=other path=/v1/hub/listings status=201 duration_ms=6 client_ip=127.0.0.1 key_id=k828c70806a
+--- PASS: TestHubModelQueuesBenchmark (0.01s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.393s
+gateway-go: 283 routes, 0 missing  (docs/api/gateway.md, docs/api/node-port.md)
+web: 64 routes, 0 missing  (docs/api/web.md)
+decentralized: 117 routes, 0 missing  (docs/api/decentralized.md, docs/api/node-port.md, docs/api/gateway.md)
+node-local: 53 routes, 0 missing  (docs/api/node-local.md, docs/api/node-port.md)
+deploy-services: 8 routes, 0 missing  (docs/api/node-local.md)
+total: 525 routes, 0 missing

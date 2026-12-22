@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ae7965b8b796f31790940a3f10886635ddcbbd2bb798331cd5331332cf73680d",
+   "size": 1752
+  },
+  "command.txt": {
+   "sha256": "c6d93c104888adf2aea1a70df1deb22cb59b6b27a9b595455d38007aea58cda2",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "58e7c7c5d1a6eef6a0c9389ba2a02978e4520b5a5cf70b30c6c803b0b3b7a944",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "151bd0737a4ed0c16a61e420b910ef8a5536ef3c945f4cbcad01a1f817813a1a",
+   "size": 11035
+  },
+  "projects/input/csh14_check.sh": {
+   "sha256": "77bd97a9528942dd94f0a551a1a2beb350a6721e314fca23d1f435db2131ba11",
+   "size": 453
+  },
+  "results/summary.txt": {
+   "sha256": "29801753efb77211208f5dec6e9508d369271a4b630bbfbaa990923e0331ea61",
+   "size": 243
+  }
+ },
+ "previous": {
+  "manifest_sha256": "328f150f7b118c20bf3c198a477585ca0ffeeeb27149ea69cee41f0abacabd01",
+  "run_id": "2026-12-22_042755Z_embodiedpack-enw12_cbd03e2"
+ },
+ "run": {
+  "area": "hub",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3c2383da90132d3aefffc0bcbf1d711d33d9d1ee",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T04:50:23Z",
+  "dirty": false,
+  "duration_s": 5.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_045023Z_hub_3c2383d",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 9,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CSH-14 community hub routes + Go nexus-share reader",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
