@@ -207,7 +207,7 @@ Evidence: [HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e
 
 ## 13. Packs in the community hub (ENW-21)
 
-The community hub ([community-sharing-hub.md](community-sharing-hub.md)) lists packages of kind `embodied-pack`
+The community hub ([community-hub.md](community-hub.md)) lists packages of kind `embodied-pack`
 and `nxdb-pack`, which gives packs search, summaries, verified publishers, federation and leases (a popular pack
 stays available while its uploader is offline). The commons stays the place that checks pack content and counts
 replay votes. `embodied_hub_bridge.go` joins the two without changing either side:
@@ -229,5 +229,5 @@ link to that pack's real score and cannot change it (CWE-345); the share install
 against the block. Mature listings are left out, uploader key ids are never shown (CWE-200), the `cid` value is
 checked against the CID grammar (CWE-20), at most 200 rows are returned (CWE-400), and the route is read-only.
 Limit: the hub's own works/broken votes are still accepted for these kinds and are not merged with replay votes.
-Tests: `embodied_hub_bridge_test.go`.
+Tests: `embodied_hub_bridge_test.go`. Evidence: `HistoryTest/runs/2026-12-22_103514Z_embodied-hub-bridge_99262e2`.
 
