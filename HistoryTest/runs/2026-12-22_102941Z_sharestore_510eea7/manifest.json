@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "48472bd52f06f8e6e1c15bc33a60742e7e16eb581618747dfc0495fc7cb9f6dd",
+   "size": 1512
+  },
+  "command.txt": {
+   "sha256": "f0dd63212db5b3604bb54f2c2ed2ffb795efa5f69cbd1a652d3ef08aeee4a44b",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "22678d817a05f16315bbdb729e0a049c51b52dacfe7a33de6b8e6da5f654a7d1",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "c7d8bb977b18b03a366306c6f76f2ccfce6862e3f43d1345a28a49bb05964f62",
+   "size": 181
+  },
+  "results/summary.txt": {
+   "sha256": "fb28b47c68fb2488a9ba3c832e3b384a5b0b81ac1847b40b34277fd5ba48d17a",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea5177dd89b96f1e6296f5cd39e15940317b0c4a5b5995846ceb1265d1ef7de0",
+  "run_id": "2026-12-22_101816Z_embodied-presence-poll_ff23d6f"
+ },
+ "run": {
+  "area": "sharestore",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "510eea7d2c532f2c43dbd25fdd8a70878a7acf71",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T10:29:41Z",
+  "dirty": false,
+  "duration_s": 1.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_102941Z_sharestore_510eea7",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude (cloud session)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "File id helper: read length checked before conversion (gosec G115)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

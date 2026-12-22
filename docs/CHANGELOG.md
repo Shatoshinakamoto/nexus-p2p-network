@@ -2,7 +2,7 @@
 
 ### Fixed
 - `P2P-AI-Nodes/Go/sharestore/filecid.go`: a read count outside the buffer size is refused before it is converted
-  (gosec G115, CWE-190). Fixed, not added to the SAST baseline. Run: RUNLINK.
+  (gosec G115, CWE-190). Fixed, not added to the SAST baseline. Run: [2026-12-22_102941Z_sharestore_510eea7](../HistoryTest/runs/2026-12-22_102941Z_sharestore_510eea7/RUN.md).
 
 ## 2026-12-22 — Gateways witness and queue jobs from the peer network (NBS-35 job side)
 
