@@ -10,7 +10,8 @@
   requires the genesis device to be a node bound to the caller's contributor account.
   Docs: [features/fleet-membership-log.md](features/fleet-membership-log.md), [api/gateway.md](api/gateway.md),
   [configuration/nexus-fabric.md](configuration/nexus-fabric.md); roadmap SHP-N1 set to partial (node signers open).
-  Run: [2026-12-22_074002Z_gateway_e0d2c34](../HistoryTest/runs/2026-12-22_074002Z_gateway_e0d2c34/RUN.md)
+  Runs: [2026-12-22_074002Z_gateway_e0d2c34](../HistoryTest/runs/2026-12-22_074002Z_gateway_e0d2c34/RUN.md),
+  [2026-12-22_074911Z_gateway_e9812ab](../HistoryTest/runs/2026-12-22_074911Z_gateway_e9812ab/RUN.md) (after rebase)
 
 ## 2026-12-22 — Relay dial allow-list (SHP-N2)
 

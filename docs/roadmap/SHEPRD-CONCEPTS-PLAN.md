@@ -172,7 +172,7 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   Open: the Go gateway's volunteer relay and in-process agent, SHP-N1 fleet log as the list source, direct paths.
 * 2026-12-22: SHP-N1 signed fleet membership log built in nexus-p2p-network as a library and gateway carrier
   (`internal/fleet`, `fleet_log.go`, off by default); node / desktop signers and gossip are the open half. Run
-  `HistoryTest/runs/2026-12-22_074002Z_gateway_e0d2c34`.
+  `HistoryTest/runs/2026-12-22_074002Z_gateway_e0d2c34` and `2026-12-22_074911Z_gateway_e9812ab`.
 
 ## 7. PC checks
 

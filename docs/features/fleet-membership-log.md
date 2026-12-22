@@ -167,6 +167,9 @@ are the whole library.
 
 * CI replay (Go 1.27.5: gofmt, vet, `go test -race ./...` 23 packages pass, 0 fail, build) of commit `e0d2c34`:
   [HistoryTest/runs/2026-12-22_074002Z_gateway_e0d2c34](../../HistoryTest/runs/2026-12-22_074002Z_gateway_e0d2c34/RUN.md).
+* Same replay after rebasing onto `origin/main` (NBS-39), plus `check_api_docs.py` (542 routes, 0 missing) and
+  `check_dco.py` (0 unsigned), on commit `e9812ab`: 23 packages pass, 0 fail:
+  [HistoryTest/runs/2026-12-22_074911Z_gateway_e9812ab](../../HistoryTest/runs/2026-12-22_074911Z_gateway_e9812ab/RUN.md).
 * Tests: `internal/fleet/fleet_test.go` (genesis and membership, forged / tampered / reordered / cross-fleet ops,
   allow-lists, removed keys, removals win across branches and void the thief's later ops, seen ops kept, mutual
   removal locks, order-free batches with removes first, commutative merge, op and branch bounds) and

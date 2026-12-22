@@ -5,7 +5,7 @@
 - **Affected:** `internal/fleet/fleet.go` (new), `internal/gateway/fleet_log.go` (new), `server.go`, `nexus_fabric_config.go`.
 - **What changed:** a person's devices keep a signed membership log; the gateway carries a copy per key and serves label-filtered fleet views.
 - **Why it is secure now:** a carrier can only delay ops, never forge, change or reorder them; one remove from any member cuts a stolen device off on every replica that has it. Accepted risk: any member key can remove other members (a thief can lock the fleet, fail closed); documented in the feature page.
-- **Verification:** CI replay with Go 1.27.5 (gofmt clean, go vet, `go test -race -count=1 ./...` 23 packages ok / 0 failed, go build); run 2026-12-22_074002Z_gateway_e0d2c34.
+- **Verification:** CI replay with Go 1.27.5 (gofmt clean, go vet, `go test -race -count=1 ./...` 23 packages ok / 0 failed, go build); run 2026-12-22_074002Z_gateway_e0d2c34, repeated after rebase with API-docs and DCO checks in run 2026-12-22_074911Z_gateway_e9812ab.
 
 ## 2026-12-22 — Relay dial allow-list: only listed devices reach a node, everyone else hears "offline" (SHP-N2)
 - **Type:** hardening (new opt-in relay mode, off by default)

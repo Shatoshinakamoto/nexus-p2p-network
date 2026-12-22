@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "33f86ace6e18a6f6cf353686a5134733ff03a5f2a886f886685865442e79c822",
+   "size": 1739
+  },
+  "command.txt": {
+   "sha256": "abbf2ff2d999a133859f9e6ab4786a37d6f392cd52bd5058abc07a92509ab603",
+   "size": 619
+  },
+  "environment.md": {
+   "sha256": "34fc16e9d362fa2ad32b7825e82765d286dd6f8e1b4ab92e90cddbd4e0350eac",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "5aca3641fb51ba36b58e006179717c8f3560fb739a62de43715e16d2fd17b567",
+   "size": 2252
+  },
+  "results/summary.txt": {
+   "sha256": "287d7cae01f1e5e9c6b9ebd8c939c4e466bfdb3da4c1e1c0294ea1f462486505",
+   "size": 222
+  }
+ },
+ "previous": {
+  "manifest_sha256": "69d20529b9548d85b7503ebfe54de427d6b74beaea674a275769a6db9b0d3cef",
+  "run_id": "2026-12-22_074002Z_gateway_e0d2c34"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e9812abf9",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T07:49:11Z",
+  "dirty": false,
+  "duration_s": 356.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_074911Z_gateway_e9812ab",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N1 fleet membership log: CI replay after rebase onto NBS-39 (gofmt 1.27.5, vet, race tests, build, API docs, DCO)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
