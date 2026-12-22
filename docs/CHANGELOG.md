@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 ## 2026-12-22 - Providers take benchmark jobs from the peer network, with no gateway (NBS-36)
 ### Added
 - `p2pbench swarm-work` (`P2P-AI-Nodes/Go/cmd/p2pbench/swarm.go`, `internal/benchprov/swarmwork.go`): reads the signed
@@ -12,7 +11,6 @@
   checked by the real `nexus-bench`.
 - Runs: [unit](../HistoryTest/runs/2026-12-22_112518Z_bench_34acd94/RUN.md),
   [real runtime and model](../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md).
-=======
 ## 2026-12-22 — Port forward client uses the shared pinned-TLS configuration (SHP-N15 follow-up)
 
 ### Fixed
@@ -39,7 +37,6 @@
 ## 2026-12-22 - Remote hands: yield and resume (ENW-31)
 ### Added
 - `embodiedhands.Provider.YieldWait` and the gate answer `ErrResync` ("resync"): with a pause budget a running remote-hands task pauses while the person uses the machine and resumes when they leave; the paused step is not admitted and the executor must re-read the screen before asking again. `p2phands serve --yield-wait-s N` (5 to 600, needs a presence switch); line protocol answer `{"ok": false, "error": "resync", "resync": true}`. Off by default; without it a task stops as before.
->>>>>>> origin/main
 
 ## 2026-12-22 - Hands benchmark measured, not built (ENW-23)
 ### Added
