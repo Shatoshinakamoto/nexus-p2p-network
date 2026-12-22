@@ -1,0 +1,197 @@
+=== RUN   TestAdvertVectorMatchesGateway
+--- PASS: TestAdvertVectorMatchesGateway (0.00s)
+=== RUN   TestAdvertPostedBeforeClaimAndBoundLease
+--- PASS: TestAdvertPostedBeforeClaimAndBoundLease (0.01s)
+=== RUN   TestHFJobDownloadsVerifiesAndKeepsNothing
+--- PASS: TestHFJobDownloadsVerifiesAndKeepsNothing (0.08s)
+=== RUN   TestHFHostileDownloadsRefused
+=== RUN   TestHFHostileDownloadsRefused/redirect_loop
+=== RUN   TestHFHostileDownloadsRefused/extra_weight_listed
+=== RUN   TestHFHostileDownloadsRefused/traversal_listed
+=== RUN   TestHFHostileDownloadsRefused/gated
+=== RUN   TestHFHostileDownloadsRefused/no_card
+=== RUN   TestHFHostileDownloadsRefused/licence_unlisted
+=== RUN   TestHFHostileDownloadsRefused/licence_no-host
+=== RUN   TestHFHostileDownloadsRefused/server_error
+=== RUN   TestHFHostileDownloadsRefused/small_file,_CDN
+=== RUN   TestHFHostileDownloadsRefused/no_licence
+=== RUN   TestHFHostileDownloadsRefused/wrong_hash
+=== RUN   TestHFHostileDownloadsRefused/other_host
+=== RUN   TestHFHostileDownloadsRefused/pickle_only_in_listing
+=== RUN   TestHFHostileDownloadsRefused/encoded
+=== RUN   TestHFHostileDownloadsRefused/licence_list
+=== RUN   TestHFHostileDownloadsRefused/short
+=== RUN   TestHFHostileDownloadsRefused/file_scheme
+=== RUN   TestHFHostileDownloadsRefused/branch
+=== RUN   TestHFHostileDownloadsRefused/weight_without_LFS
+=== RUN   TestHFHostileDownloadsRefused/other_commit
+=== RUN   TestHFHostileDownloadsRefused/private
+=== RUN   TestHFHostileDownloadsRefused/other_digest_listed
+=== RUN   TestHFHostileDownloadsRefused/case_collision
+=== RUN   TestHFHostileDownloadsRefused/oversize
+=== RUN   TestHFHostileDownloadsRefused/oversize_declared
+=== RUN   TestHFHostileDownloadsRefused/http
+=== RUN   TestHFHostileDownloadsRefused/huge_listing
+=== RUN   TestHFHostileDownloadsRefused/other_repo
+=== RUN   TestHFHostileDownloadsRefused/licence_other
+=== RUN   TestHFHostileDownloadsRefused/user_info
+--- PASS: TestHFHostileDownloadsRefused (1.20s)
+    --- PASS: TestHFHostileDownloadsRefused/redirect_loop (0.05s)
+    --- PASS: TestHFHostileDownloadsRefused/extra_weight_listed (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/traversal_listed (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/gated (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/no_card (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_unlisted (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_no-host (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/server_error (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/small_file,_CDN (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/no_licence (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/wrong_hash (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/other_host (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/pickle_only_in_listing (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/encoded (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_list (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/short (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/file_scheme (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/branch (0.05s)
+    --- PASS: TestHFHostileDownloadsRefused/weight_without_LFS (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/other_commit (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/private (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/other_digest_listed (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/case_collision (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/oversize (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/oversize_declared (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/http (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/huge_listing (0.39s)
+    --- PASS: TestHFHostileDownloadsRefused/other_repo (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_other (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/user_info (0.04s)
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/duplicate
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/absolute
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/backslash
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/drive
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/pickle
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/branch
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/host_in_repo
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/traversal
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/inner_traversal
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/trailing_dot
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/short_commit
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/dots
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/no_files
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/huge
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/case_twins
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/config
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/zero_size
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/code
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/bad_digest
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/unsorted
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_size
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_path
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_fewer
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_repo
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_commit
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_digest
+--- PASS: TestHFHostileLeaseRefusedWithoutNetwork (0.18s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/duplicate (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/absolute (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/backslash (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/drive (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/pickle (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/branch (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/host_in_repo (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/traversal (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/inner_traversal (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/trailing_dot (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/short_commit (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/dots (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/no_files (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/huge (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/case_twins (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/config (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/zero_size (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/code (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/bad_digest (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/unsorted (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_size (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_path (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_fewer (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_repo (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_commit (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_digest (0.01s)
+=== RUN   TestHFDiskFloor
+--- PASS: TestHFDiskFloor (0.04s)
+=== RUN   TestHFStopMidDownloadLeavesNothing
+=== RUN   TestHFStopMidDownloadLeavesNothing/cancelled
+=== RUN   TestHFStopMidDownloadLeavesNothing/stalled
+=== RUN   TestHFStopMidDownloadLeavesNothing/lease_lost
+--- PASS: TestHFStopMidDownloadLeavesNothing (0.49s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/cancelled (0.04s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/stalled (0.34s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/lease_lost (0.11s)
+=== RUN   TestHFRunnerFailureLeavesNothing
+--- PASS: TestHFRunnerFailureLeavesNothing (0.05s)
+=== RUN   TestHFRefuseOrRelease
+=== RUN   TestHFRefuseOrRelease/runner_declines
+=== RUN   TestHFRefuseOrRelease/runner_crashes
+=== RUN   TestHFRefuseOrRelease/licence
+=== RUN   TestHFRefuseOrRelease/gated
+=== RUN   TestHFRefuseOrRelease/switched_off
+=== RUN   TestHFRefuseOrRelease/network
+--- PASS: TestHFRefuseOrRelease (0.17s)
+    --- PASS: TestHFRefuseOrRelease/runner_declines (0.04s)
+    --- PASS: TestHFRefuseOrRelease/runner_crashes (0.04s)
+    --- PASS: TestHFRefuseOrRelease/licence (0.02s)
+    --- PASS: TestHFRefuseOrRelease/gated (0.02s)
+    --- PASS: TestHFRefuseOrRelease/switched_off (0.01s)
+    --- PASS: TestHFRefuseOrRelease/network (0.02s)
+=== RUN   TestHFLicenceList
+--- PASS: TestHFLicenceList (0.02s)
+=== RUN   TestHFManifestVector
+--- PASS: TestHFManifestVector (0.00s)
+=== RUN   TestHFProductionHosts
+--- PASS: TestHFProductionHosts (0.00s)
+=== RUN   TestHFSigtermMidDownload
+--- PASS: TestHFSigtermMidDownload (1.09s)
+=== RUN   TestHFLive
+    hf_test.go:562: set NEXUS_BENCH_HF_LIVE=1 to download a small model from huggingface.co
+--- SKIP: TestHFLive (0.00s)
+=== RUN   TestRunOnceSubmitsAndKeepsNothing
+--- PASS: TestRunOnceSubmitsAndKeepsNothing (0.01s)
+=== RUN   TestShardThatDoesNotFitIsReleasedBeforeRunning
+--- PASS: TestShardThatDoesNotFitIsReleasedBeforeRunning (0.00s)
+=== RUN   TestRunnerFailureAndLostLeaseKeepNothing
+--- PASS: TestRunnerFailureAndLostLeaseKeepNothing (5.11s)
+=== RUN   TestResultLinkAndHostileLeaseRefused
+--- PASS: TestResultLinkAndHostileLeaseRefused (0.02s)
+=== RUN   TestSweepAndConfigChecks
+--- PASS: TestSweepAndConfigChecks (0.00s)
+=== RUN   TestVerifyLeaseRunsItemSliceAndUploads
+--- PASS: TestVerifyLeaseRunsItemSliceAndUploads (0.01s)
+=== RUN   TestVaultOpensMasterEnvelope
+--- PASS: TestVaultOpensMasterEnvelope (0.01s)
+=== RUN   TestVaultKeyFile
+--- PASS: TestVaultKeyFile (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	9.542s
+=== RUN   TestVerifyBenchResultRustVectors
+--- PASS: TestVerifyBenchResultRustVectors (0.02s)
+=== RUN   TestRustVectorsVerify
+--- PASS: TestRustVectorsVerify (0.02s)
+=== RUN   TestTamperAndDowngradeRefused
+--- PASS: TestTamperAndDowngradeRefused (0.01s)
+=== RUN   TestGoSignedRecordsAndFieldRules
+--- PASS: TestGoSignedRecordsAndFieldRules (0.01s)
+=== RUN   TestCIDShape
+--- PASS: TestCIDShape (0.00s)
+=== RUN   TestRustVoteVectorsVerify
+--- PASS: TestRustVoteVectorsVerify (0.01s)
+=== RUN   TestVoteFieldRulesAndTally
+--- PASS: TestVoteFieldRulesAndTally (0.02s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	1.113s
+=== RUN   TestReadAdvertKey
+--- PASS: TestReadAdvertKey (0.01s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.075s

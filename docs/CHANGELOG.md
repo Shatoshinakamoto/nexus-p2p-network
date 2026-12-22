@@ -9,7 +9,9 @@
   exit code 3), so one such job no longer blocks a provider.
 - `sharepkg.BenchResult` also returns item scores, interval, benchmark version, item-set digest and hardware.
   Docs: [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md), [features/benchmark-queue.md](features/benchmark-queue.md),
-  [commands/p2pbench.md](commands/p2pbench.md). Runs: @RUNS@
+  [commands/p2pbench.md](commands/p2pbench.md). Runs: 
+  [2026-12-22_081751Z_gateway_f769321](../HistoryTest/runs/2026-12-22_081751Z_gateway_f769321/RUN.md),
+  [2026-12-22_081843Z_bench_f769321](../HistoryTest/runs/2026-12-22_081843Z_bench_f769321/RUN.md)
 
 ### Changed
 - `GATEWAY_BENCH_HF=on` now needs `GATEWAY_BENCH_RESULTS_DIR` (start-up refuses otherwise). Shards of these jobs finish only

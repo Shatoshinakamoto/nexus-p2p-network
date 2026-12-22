@@ -6,7 +6,9 @@
 - **What changed:** the answer carries scores; model details are stored by content address; providers can refuse a job for good.
 - **Why it is secure now:** a provider cannot finish a shard with a forged, foreign or relabelled record, and nobody with write access to the results folder can swap the model behind a job (NIST SI-7, SI-10).
 - **Not covered:** a signature does not prove an honest run; only the `verified` and `corrected` verdicts mean a second provider agreed.
-- **Verification:** @RUNS@
+- **Verification:** 
+  [2026-12-22_081751Z_gateway_f769321](../HistoryTest/runs/2026-12-22_081751Z_gateway_f769321/RUN.md),
+  [2026-12-22_081843Z_bench_f769321](../HistoryTest/runs/2026-12-22_081843Z_bench_f769321/RUN.md)
 
 ## 2026-12-22 — Benchmark providers download only pinned, verified Hugging Face files (NBS-41)
 - **Type:** hardening (new outbound download in `p2pbench`; happens only for leases with an `hf` object, off with `--hf=false`)

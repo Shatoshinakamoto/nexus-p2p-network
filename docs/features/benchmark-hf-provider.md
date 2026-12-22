@@ -60,8 +60,8 @@ flowchart TD
 
 ## 4. How to use it
 
-On by default for `p2pbench`; `--hf=false` refuses these jobs. The gateway must put `hf` on the lease (gateway half,
-separate change). The runner finds the model in `NEXUS_BENCH_MODEL_DIR`:
+On by default for `p2pbench`; `--hf=false` refuses these jobs. The gateway puts `hf` on the lease
+(since 2026-12-22). The runner finds the model in `NEXUS_BENCH_MODEL_DIR`:
 
 ```sh
 #!/bin/sh

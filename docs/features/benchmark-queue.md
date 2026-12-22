@@ -432,7 +432,9 @@ module; `go.mod` unchanged (checked 2026-12-21).
 ## 8. Test evidence
 
 NBS-39/41 (scores in the answer, model details on disk and on the lease, refusals, licence rule):
-`go test -race ./internal/gateway -run "TestBench"` and `go test -race ./internal/benchprov ./sharepkg`: @RUNS@.
+`go test -race ./internal/gateway -run "TestBench"` and `go test -race ./internal/benchprov ./sharepkg`: 
+  [2026-12-22_081751Z_gateway_f769321](../../HistoryTest/runs/2026-12-22_081751Z_gateway_f769321/RUN.md),
+  [2026-12-22_081843Z_bench_f769321](../../HistoryTest/runs/2026-12-22_081843Z_bench_f769321/RUN.md).
 
 NBS-39 (developer API for Hugging Face models): `go test -race ./internal/gateway -run "TestBenchHF|TestBench"`
 with a fake Hugging Face server (resolve, idempotency, view shape, other key 404, off by default, gated, private,
