@@ -1,3 +1,30 @@
+## 2026-12-22 — Gap board: signed intent tags and reports about one intent (ENW-29)
+- **Type:** hardening (security review of a new opt-in feature)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-294, CWE-359, CWE-20, CWE-436, CWE-770, CWE-833
+- **Severity:** not scored, no vulnerability. Go standard library only, so no dependency lookup was needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_gap_board.go` (new), `embodied_commons.go`,
+  `embodied_gaps.go`, `P2P-AI-Nodes/Go/embodiedpack/skills.go` (new). Only gateways with `GATEWAY_EMBODIED_COMMONS=on`.
+- **What changed:** the commons reads which intents a pack's skills carry, takes replay reports about one intent, and
+  lists which "cannot do yet" gaps are closed by which pack.
+- **Why it is secure now:**
+  - A claim cannot be made up (CWE-345, NIST SI-7): a tag counts only inside the skill's own digest inside the
+    publisher's signature, after the checks an importer makes (exact fields, no repeated keys, digest over the
+    re-written content, a word of the fixed menu, an app of the signed head). A report can name only a pair the pack
+    carries.
+  - Votes (CWE-294): one report per key, pack, app version and pair, the newest replaces the older; one key is one voice
+    in a pack's counts per intent however many version labels it names; keys that upload for the publisher do not
+    count, also when they became uploaders afterwards; closing needs k distinct keys and a majority.
+  - Privacy (CWE-359): only gaps with at least k reporters are listed; answers hold counts, never a key id; reports
+    stay in memory.
+  - Input (CWE-20, OWASP LLM01): app ids, version labels, menu words and whole numbers; no text field.
+  - Limits (CWE-770): the 120 replay reports per key per hour are shared; 1,000 live intent reports per key, where a key
+    over its limit loses its own oldest and cannot push out others; 20,000 per gateway; 90 days; bounded answers.
+  - The gap store's lock is released before the commons lock is taken (CWE-833).
+- **Accepted risk:** k keys held by one person can close a gap with a bad skill until those who asked report the failure.
+  Nothing is paid for closing a gap, nodes still import only from listed publishers and check every step.
+- **Verification:** `embodied_gap_board_test.go` (gateway) and `embodiedpack/skills_test.go` with the race detector, and
+  22 deliberate faults in the new code, each of which makes a test fail.
+
 ## 2026-12-22 — Remote hands: the lease and the registration follow the work, not the steps (ENW-PC-5)
 - **Type:** patch
 - **CVE / CWE / advisory:** none; CWE-613, CWE-636, CWE-362, CWE-639, CWE-400

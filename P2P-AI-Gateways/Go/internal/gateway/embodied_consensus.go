@@ -34,7 +34,6 @@ import (
 	"slices"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack"
 )
@@ -66,12 +65,8 @@ func fpOf(p *commonsPack, app string) string {
 	return ""
 }
 
-// consensusItems reads a stored pack's skills and recipes. A pack that cannot be read adds nothing (fail closed).
-func consensusItems(p *commonsPack) []consItem {
-	v, err := embodiedpack.Parse(p.raw, commonsMaxPackBytes, time.UnixMilli(p.AddedAt).Add(time.Minute))
-	if err != nil {
-		return nil
-	}
+// consensusItems reads the skills and recipes of pack p from v, the same pack as verified by the caller.
+func consensusItems(p *commonsPack, v *embodiedpack.Verified) []consItem {
 	var out []consItem
 	if seg, ok := v.Pack.Segments["skills"]; ok {
 		var s struct {

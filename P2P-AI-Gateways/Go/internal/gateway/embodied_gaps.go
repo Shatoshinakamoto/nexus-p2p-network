@@ -8,6 +8,8 @@ package gateway
 //	POST /v1/embodied/gaps {kind: "a11y", app, app_version, controls, unlabeled, unreachable}
 //	GET  /v1/embodied/gaps?kind=&app=            rows with at least k distinct reporters (GATEWAY_EMBODIED_WARN_K)
 //
+// Which cannot_do rows a pack has answered is shown by GET /v1/embodied/gaps/board (ENW-29, embodied_gap_board.go).
+//
 // cannot_do (ENW-8): "my agent cannot do <intent> in <app> <version> yet". Nodes with sandboxes pick the most reported
 // gaps, explore the app (nexus EMB-31) and publish packs. a11y (ENW-7): counts a node computed from its own atlas
 // structure for one app version: controls seen, controls without an accessible name, controls not reachable by
@@ -45,9 +47,10 @@ const (
 
 type gapRow struct{ kind, app, version, intent string }
 
+// gapEntry is a key's latest report for a row; first is when it reported the row for the first time.
 type gapEntry struct {
 	controls, unlabeled, unreachable int
-	at                               time.Time
+	at, first                        time.Time
 }
 
 // embodiedGaps is the store. All fields are guarded by mu.
@@ -159,13 +162,59 @@ func (g *Gateway) gapsReport(w http.ResponseWriter, r *http.Request, k *APIKey) 
 		m = map[string]gapEntry{}
 		s.rows[row] = m
 	}
-	if _, had := m[k.ID]; !had {
+	ent.at, ent.first = now, now
+	if old, had := m[k.ID]; had {
+		ent.first = old.first // repeating a report renews it and does not make the request younger
+	} else {
 		s.n++
 	}
-	ent.at = now
 	m[k.ID] = ent // SECURITY: one entry per key per row; a newer report replaces (CWE-294)
 	s.pruneLocked()
 	return ok(w, Map{"recorded": true, "reporters_needed": s.k})
+}
+
+// gapRequest is a cannot_do row that enough keys reported. asked is when the k-th of them first did: from then on the
+// row was public.
+type gapRequest struct {
+	gapRow
+	reporters int
+	asked     time.Time
+}
+
+// requests returns the public cannot_do rows, most reported first (then by app, version and intent). app and intent
+// "" mean any. It takes and releases the store's lock.
+//
+// Security: rows below k distinct reporters are never returned (k-anonymity, CWE-359); no key id leaves the store.
+func (s *embodiedGaps) requests(app, intent string) []gapRequest {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.pruneLocked()
+	var out []gapRequest
+	for row, m := range s.rows {
+		if row.kind != gapKindCannotDo || len(m) < s.k || (app != "" && row.app != app) || (intent != "" && row.intent != intent) {
+			continue
+		}
+		first := make([]time.Time, 0, len(m))
+		for _, e := range m {
+			first = append(first, e.first)
+		}
+		sort.Slice(first, func(i, j int) bool { return first[i].Before(first[j]) })
+		out = append(out, gapRequest{row, len(m), first[s.k-1]})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if a.reporters != b.reporters {
+			return a.reporters > b.reporters
+		}
+		if a.app != b.app {
+			return a.app < b.app
+		}
+		if a.version != b.version {
+			return a.version < b.version
+		}
+		return a.intent < b.intent
+	})
+	return out
 }
 
 // gapsCount reads a whole number 0..gapsMaxControls; anything else (missing, fraction, negative, text) is refused.

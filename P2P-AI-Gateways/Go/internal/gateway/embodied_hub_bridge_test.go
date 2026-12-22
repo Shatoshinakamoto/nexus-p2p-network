@@ -14,6 +14,9 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack"
 )
 
 func bridgeEnv(t *testing.T, hub bool) *env {
@@ -31,12 +34,12 @@ func bridgeEnv(t *testing.T, hub bool) *env {
 // packCompat builds the signed pack compat block of a share manifest for the stored pack text raw.
 func packCompat(t *testing.T, raw json.RawMessage, publisher string) map[string]any {
 	t.Helper()
-	root := packMerkleRoot(raw)
-	if root == "" {
-		t.Fatal("test pack has no Merkle root")
+	v, err := embodiedpack.Parse(raw, 0, time.Now())
+	if err != nil {
+		t.Fatalf("test pack: %v", err)
 	}
 	return map[string]any{"pack_format": "nexus-embodb-pack-v1", "pack_key": publisher, "pack_post_quantum": false,
-		"apps": []any{"notepad"}, "segments": []any{"atlas", "skills"}, "merkle_root": root}
+		"apps": []any{"notepad"}, "segments": []any{"atlas", "skills"}, "merkle_root": v.Head.MerkleRoot}
 }
 
 func TestCommonsHubBridge(t *testing.T) {

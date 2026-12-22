@@ -1,3 +1,24 @@
+## 2026-12-22 - Gap board: the commons says which "cannot do yet" gaps have an answer (ENW-29)
+
+### Added
+- `GET /v1/embodied/gaps/board?app=&intent=&status=open|closed` (Go gateway, part of `GATEWAY_EMBODIED_COMMONS=on`): the
+  `cannot_do` gaps with at least k reporters. An open gap lists the packs that could answer it and how many good
+  reports each still needs; a closed one names the pack that was proven first. Code `embodied_gap_board.go`.
+- Intent tags: a skill export may carry `intent` (one word of the remote-hands menu) inside its own digest.
+  `P2P-AI-Nodes/Go/embodiedpack/skills.go` (`VerifySkillExport`, `TaggedSkills`) checks a tag the way NXDB's importer
+  does; the vector `testdata/nxdb-intent-pack-vectors.json` was written by nexus-database.
+- Pack summaries list `intents` (app, intent, number of skills, reports, score) for packs with tags, and
+  `GET /v1/embodied/packs?intent=` finds the packs with a skill for an intent, best reported on first.
+- `POST /v1/embodied/packs/{id}/replays` takes `app` and `intent`: the report is then about that intent only.
+- `scripts/research/enw29_gap_board_sim.py` and [research/enw29-gap-board-simulation.md](research/enw29-gap-board-simulation.md): the simulation behind the design.
+
+### Changed
+- A gap report keeps the time of the reporter's first report when it is repeated (memory only, not shown per key).
+
+Nothing changes for packs without tags, for replay reports without `intent`, or for the commons folder on disk. No
+credits are paid for an answer (row ENW-35, the project owner's decision). Feature page:
+[embodied-commons.md](features/embodied-commons.md) section 14.
+
 ## 2026-12-22 - Remote hands: long tasks and long pauses are no longer lost (ENW-PC-5)
 
 Found by the PC check ENW-PC-5 on Windows 11: a task that did all 5 steps in 171 s ended as `stopped` /
