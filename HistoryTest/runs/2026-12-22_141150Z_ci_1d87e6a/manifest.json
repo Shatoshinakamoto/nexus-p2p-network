@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1d4ee9459d3de4a1ac755aad26b05581972ba53118e4b4c27f71e95c9c561f3c",
+   "size": 1812
+  },
+  "command.txt": {
+   "sha256": "08e4d84342bd811be143c26d49cbeece8a093b122c8e8bd18c83b328aa0e3bdd",
+   "size": 105
+  },
+  "environment.md": {
+   "sha256": "40a90e171e4562932c102ba54b24a0fa4fd5a2c5ce39bf3d0b6d50832ced88f5",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "f05c9dcb3ef455e95549d9840c0a8e99739ca260b9eed5a9c5a02556aeaec053",
+   "size": 115
+  },
+  "results/summary.txt": {
+   "sha256": "7a8ef064f91c4cd9e45117e745e996c9294e66cc18c3fb7091af5712cec002fd",
+   "size": 243
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2330682a352129424705e2653870bb9a064e1e0c9c8d15d29a90eecd42350c1f",
+  "run_id": "2026-12-22_140412Z_docs_2f5e46b"
+ },
+ "run": {
+  "area": "ci",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1d87e6a27b0673fa6861c39263848b9c6a655feb",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T14:11:50Z",
+  "dirty": false,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_141150Z_ci_1d87e6a",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 16,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Publish gate in the CI workflow: images wait for the secret scan and the SAST gate",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

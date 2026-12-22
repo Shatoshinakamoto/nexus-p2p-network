@@ -1,0 +1,11 @@
+id: 2026-12-22_141150Z_ci_1d87e6a
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 16
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 0.1
+commit: 1d87e6a27b0673fa6861c39263848b9c6a655feb
+machine: cloud

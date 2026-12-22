@@ -485,9 +485,10 @@ jobs:
             [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
             if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message } }
           }
-      # A run on main must not be cancelled by the next push, and every job needs a time limit. Reads this file as
-      # text, standard library only (docs/features/ci-security-scanning.md, section 2). Added 2026-12-22.
-      - name: Check the cancel rule and time limits of this workflow
+      # A run on main must not be cancelled by the next push, every job needs a time limit, and images are published
+      # only after the secret scan and the SAST gate. Reads this file as text, standard library only
+      # (docs/features/ci-security-scanning.md, section 2). Added 2026-12-22.
+      - name: Check the cancel rule, time limits and publish gates of this workflow
         run: python3 -I scripts/test_ci_concurrency.py
       # Every HTTP route the source serves must be named in the developer API reference (docs/api/).
       # Lexical scan, files read as text and never executed (docs/commands/check-api-docs.md). Added 2026-11-12;
@@ -733,7 +734,12 @@ jobs:
     # SECURITY/cost: stop a hung job well before GitHub's 360-minute default (NIST SC-5, CWE-400).
     timeout-minutes: 45
     # Publish only what both integration gates started and tested.
-    needs: [component-stack, compose-smoke]
+    # SECURITY: the secret scan and the SAST gate must be green as well (2026-12-22). A pushed image cannot be
+    # called back, so a commit with an unreviewed finding must not be published (CWE-798, NIST SP 800-218 PS.3 and
+    # RV.1, SP 800-53 SA-11). A red, cancelled or skipped job in this list skips the publish job (fail closed): the
+    # `if` below holds no status function such as always(), which would switch that rule off.
+    # scripts/test_ci_concurrency.py checks both lines.
+    needs: [component-stack, compose-smoke, secret-scan, sast]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read

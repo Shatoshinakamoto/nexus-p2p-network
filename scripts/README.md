@@ -119,8 +119,9 @@ gateway, then count, mean, p50 and p95 of its latency histograms for exactly tho
 Every option: [docs/commands/latency-baseline.md](../docs/commands/latency-baseline.md).
 
 `scripts/test_ci_concurrency.py` checks the CI workflow itself: a run on `main` must not be cancelled by the next push,
-branches and pull requests still cancel their older run, and every job has a time limit. It reads the file as text,
-takes no options and needs nothing installed. Background:
+branches and pull requests still cancel their older run, every job has a time limit, and container images are published
+only after the secret scan and the SAST gate. It reads the file as text, takes no options and needs nothing installed.
+Background:
 [docs/features/ci-security-scanning.md](../docs/features/ci-security-scanning.md).
 
 ```bash
