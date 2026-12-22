@@ -204,6 +204,14 @@ func (c *cursor) u16() int {
 	return 0
 }
 
+// group reads a key exchange group. It stays a 16-bit number on the way, so nothing can be cut off (CWE-681).
+func (c *cursor) group() tls.CurveID {
+	if v := c.take(2); c.ok {
+		return tls.CurveID(binary.BigEndian.Uint16(v))
+	}
+	return 0
+}
+
 // parseHello reads the body of a client hello or a server hello.
 func parseHello(b []byte, server bool) (helloInfo, bool) {
 	var info helloInfo
@@ -280,15 +288,14 @@ func (h *helloInfo) extension(typ int, c *cursor, server, retry bool) bool {
 			return false
 		}
 		for len(list.b) > 0 {
-			g := list.u16()
-			h.groups = append(h.groups, tls.CurveID(g)) // u16 returns at most 0xffff
+			h.groups = append(h.groups, list.group())
 		}
 		return list.ok
 	case extKeyShare:
 		if !server {
 			return true // the client's shares are for groups it already listed
 		}
-		h.groups = []tls.CurveID{tls.CurveID(c.u16())}
+		h.groups = []tls.CurveID{c.group()}
 		if !retry {
 			c.take(c.u16()) // the server's share
 		}
