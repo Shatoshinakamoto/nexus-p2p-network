@@ -1,0 +1,88 @@
+=== RUN   TestImportMatchesRustStore
+--- PASS: TestImportMatchesRustStore (0.01s)
+=== RUN   TestCIDTextRefusals
+--- PASS: TestCIDTextRefusals (0.00s)
+=== RUN   TestImportRefusals
+--- PASS: TestImportRefusals (0.00s)
+=== RUN   TestChangedBlockDroppedAndMissing
+--- PASS: TestChangedBlockDroppedAndMissing (0.00s)
+=== RUN   TestServeExchange
+--- PASS: TestServeExchange (0.00s)
+=== RUN   TestPlanAndSignLeases
+--- PASS: TestPlanAndSignLeases (0.03s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	1.068s
+=== RUN   TestExchangeHandler
+--- PASS: TestExchangeHandler (0.01s)
+=== RUN   TestGatewayAndListenRules
+--- PASS: TestGatewayAndListenRules (0.00s)
+=== RUN   TestKeyFilesAndLeaseWrite
+--- PASS: TestKeyFilesAndLeaseWrite (0.01s)
+=== RUN   TestPostLeaseNoRedirect
+--- PASS: TestPostLeaseNoRedirect (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	1.032s
+=== RUN   TestRustVectorsVerify
+--- PASS: TestRustVectorsVerify (0.01s)
+=== RUN   TestTamperAndDowngradeRefused
+--- PASS: TestTamperAndDowngradeRefused (0.01s)
+=== RUN   TestGoSignedRecordsAndFieldRules
+--- PASS: TestGoSignedRecordsAndFieldRules (0.01s)
+=== RUN   TestCIDShape
+--- PASS: TestCIDShape (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	1.048s
+== p2pshare import
+{
+  "blocks": 3,
+  "root_cid": "bafybeia2eswa2rh5gm5ua4wjkvq2bbne7jgpjt3shzqaycytfffffh5ctq",
+  "store_bytes": 195199
+}
+== p2pshare check
+{
+  "complete": true,
+  "manifest_cid": "bafkreig4xydxamhicjufuhp2tndrnv5fod57nosjlss7gehdtesq5k2hqy",
+  "missing": 0,
+  "pointer_only": false,
+  "root_cid": "bafybeia2eswa2rh5gm5ua4wjkvq2bbne7jgpjt3shzqaycytfffffh5ctq"
+}
+== p2pshare lease (key file written by nexus-share)
+{
+  "days": 7,
+  "incomplete": {},
+  "kept": [],
+  "over_cap": [],
+  "provider_key": "[REDACTED:secret]",
+  "signed": [
+    "bafkreig4xydxamhicjufuhp2tndrnv5fod57nosjlss7gehdtesq5k2hqy"
+  ],
+  "skipped": {}
+}
+== again: the lease is kept, not re-signed
+{
+  "days": 7,
+  "incomplete": {},
+  "kept": [
+    "bafkreig4xydxamhicjufuhp2tndrnv5fod57nosjlss7gehdtesq5k2hqy"
+  ],
+  "over_cap": [],
+  "provider_key": "[REDACTED:secret]",
+  "signed": [],
+  "skipped": {}
+}
+== nexus-share verifies the Go-signed lease
+{
+  "availability": {
+    "covered_until": 1798521223,
+    "providers": 1,
+    "publisher_online": true,
+    "recruit": true,
+    "state": "fragile"
+  },
+  "rejected": 0
+}
+== nexus-share fetches and installs from the Go-written store
+  "installed_to": "/tmp/tmp.L7imvlNAZX/installed",
+  "ok": true
+}
+CROSS-LANGUAGE OK

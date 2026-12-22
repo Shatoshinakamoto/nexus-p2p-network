@@ -11,8 +11,8 @@
   CWE-770), protected credentials (NIST IA-5, CWE-522). Accepted risk: on Windows the store folder inherits the
   parent's ACL (TODO(security) in `sharestore.go`).
 - **Verification:** `go test -race ./sharestore/ ./cmd/p2pshare/ ./sharepkg/` and the cross-language run
-  (nexus-share pack -> p2pshare import/check/lease -> nexus-share availability and fetch); HistoryTest run recorded
-  with this change.
+  (nexus-share pack -> p2pshare import/check/lease -> nexus-share availability and fetch); run
+  `HistoryTest/runs/2026-12-22_051341Z_node-share_99ceb29`.
 
 ## 2026-12-22 — Community hub federation limited to trusted members, verified twice (CSH-15)
 - **Type:** hardening

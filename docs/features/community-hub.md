@@ -207,7 +207,8 @@ Windows the store folder inherits its parent's ACL (TODO(security): owner-only D
 
 Cross-language check (in the test run below): `nexus-share` packs a package; `p2pshare` imports, checks and leases it
 with the same key file; `nexus-share availability` accepts the Go-signed lease and `nexus-share fetch --peer-store`
-installs the package from the Go-written store, byte-identical.
+installs the package from the Go-written store, byte-identical. Run:
+[2026-12-22_051341Z_node-share_99ceb29](../../HistoryTest/runs/2026-12-22_051341Z_node-share_99ceb29/RUN.md) (pass).
 
 Limitations: `p2pshare serve` speaks the exchange protocol over plain HTTP for a local proxy or tunnel; the swarm
 transport (nexus-swarm request types 48/49 over QUIC) is NEXUS-only. Leases are posted to one gateway per run.

@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "062a59628c9b0c4fc526b487ea183ecfb0be8475b730387b84ba14c4d31d9379",
+   "size": 1862
+  },
+  "command.txt": {
+   "sha256": "f1a01e7b5ee5c46574b21c5e0fa9dac2715de8c8ad1b629bc724ebf235624ffd",
+   "size": 94
+  },
+  "environment.md": {
+   "sha256": "34481fedc5317036c70be99f0c555a465f406dd9ee2659276fdc678bcd4f01c6",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "f68d3b03cd01b2b80724f0e357d65176b55d8bc6a9865e442c04ef32c258f5b1",
+   "size": 2530
+  },
+  "projects/input/csh16_check.sh": {
+   "sha256": "5f7ebe21b177ee73cf06742fd113e55439732ff92b3759a949737f524cb031ea",
+   "size": 2539
+  },
+  "results/summary.txt": {
+   "sha256": "6e9c2e973ac3b09d0525129ccb29b63a68336c421a72e18aa8fe3d3f93b8f9c3",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "22c35759966e068f2b96da3dc41837dedf22a42a28de011ed34ea6c90018f3b6",
+  "run_id": "2026-12-22_050545Z_hub_98c8bb4"
+ },
+ "run": {
+  "area": "node-share",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "99ceb295527d547d17a9aeec33ad4f2dd10cfca8",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T05:13:41Z",
+  "dirty": false,
+  "duration_s": 3.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_051341Z_node-share_99ceb29",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 14,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 2
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CSH-16 Go node seeding and leases, cross-language with nexus-share",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
