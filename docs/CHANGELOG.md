@@ -1,3 +1,7 @@
+## 2026-12-22 - Hands benchmark measured, not built (ENW-23)
+### Added
+- `scripts/research/enw23_hands_benchmark.py` and `docs/research/enw23-hands-benchmark-measurement.md`: 217 app-update items from the ENW-10 simulated apps, two models, paired test and a no-model baseline. Result: a name comparison with no model solves 88 %, the 3B model 42 %, the 1.5B model 32 %; the benchmark was not proposed for the registry (plan row ENW-23 deferred). New plan row ENW-34: executors try the closest control name before asking a model.
+
 ## 2026-12-22 - Embodied packs joined to the community hub (ENW-21)
 ### Added
 - `GET /v1/embodied/hub[?cid=]` (`embodied_hub_bridge.go`): community hub listings of kind `embodied-pack` / `nxdb-pack` whose pack the commons holds, each with the commons score, votes and warning state; `GET /v1/embodied/packs` rows gain `hub` (the listings that carry the pack). The join uses the listing's signed `pack_key` + `merkle_root` against the pack's own key and head; read-only, no change to hub or commons state. Plan row ENW-21 partial (community pages do not read it yet).

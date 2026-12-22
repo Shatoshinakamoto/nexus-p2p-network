@@ -21,11 +21,20 @@ Item:
     asked again up to its step budget, which only cost time). Every item needs the model, so plain replay solves
     none and an oracle solves all (--selfcheck proves both).
 
+Scores:
+    strict      the answer must name a control of the screen as shown (what the ENW-10 executor accepted).
+    lenient     the old name of the renamed control is also accepted as naming it (a model that understood which
+                control is meant but copied the skill's wording). An answer that only echoes the step in the prompt
+                scores here, so this is an upper bound, not a score to publish.
+    similarity  NO model: the control whose name is most similar to the missing step's name
+                (difflib.SequenceMatcher ratio). This is the baseline a hands score has to beat to mean anything.
+    cascade     similarity when its best ratio is at least CASCADE_RATIO, else the model's strict answer.
+
 Modes:
-    --selfcheck                 no model: item count, replay solves 0, oracle solves all.
+    --selfcheck                 no model: item count, replay solves 0, oracle solves all, similarity baseline.
     --out FILE [--url --model]  run every item against an OpenAI-compatible loopback server, write a JSON report.
-    --compare A.json B.json     paired comparison of two reports: Wilson 95 % interval for each score and the exact
-                                two-sided McNemar test on the items the two models decide differently.
+    --compare A.json B.json     paired comparison of two reports: every score above with its Wilson 95 % interval,
+                                and the exact two-sided McNemar test on the items the two models decide differently.
 
 Inputs: the flags above. Outputs: a JSON report (--out) and a summary on stdout.
 Trust boundary: the model's answer. It is only matched against the visible control list (allow-list, CWE-20, done by
@@ -38,6 +47,7 @@ definition of the apps and of what counts as naming a control.
 """
 
 import argparse
+import difflib
 import json
 import math
 import os
@@ -90,6 +100,38 @@ def build_items():
                 items.append({"id": f"t{t:02d}-p{pos}-{style}", "task": t, "app": app, "goal_text": text, "goal": goal,
                               "skill": skill, "pos": pos, "style": style, "answer": role + ":" + new, "graph": graph})
     return items
+
+
+# Below this similarity the baseline is treated as unsure and the cascade asks the model. Fixed before the run of
+# 2026-12-22 was scored with it; not tuned on the data.
+CASCADE_RATIO = 0.8
+
+
+def screen_of(it):
+    """Screen name on which the item's renamed control sits (follow the skill up to the position)."""
+    s = "main"
+    for c in it["skill"][: it["pos"]]:
+        s = it["graph"][s][c]
+    return s
+
+
+def similarity_pick(it):
+    """No-model repair: (control most similar to the missing step's name, its ratio). Ties: first on the screen."""
+    old = it["skill"][it["pos"]].lower()
+    best, ratio = None, -1.0
+    for c in it["graph"][screen_of(it)]:
+        r = difflib.SequenceMatcher(None, old, c.lower()).ratio()
+        if r > ratio:
+            best, ratio = c, r
+    return best, ratio
+
+
+def lenient_ok(it, raw):
+    """True when the raw answer names the renamed control under its new or its old name (see Scores)."""
+    controls = list(it["graph"][screen_of(it)].keys())
+    old = it["skill"][it["pos"]]
+    aliased = [old if c == it["answer"] else c for c in controls]
+    return enw10.pick(raw, controls) == it["answer"] or enw10.pick(raw, aliased) == old
 
 
 def wilson(ok, n, z=1.96):
@@ -158,7 +200,8 @@ def run(args):
             # Oracle: the skill with the renamed control put in; must reach the goal on the updated app.
             fixed = it["skill"][: it["pos"]] + [it["answer"]] + it["skill"][it["pos"] + 1:]
             oracle = enw10.run_replay(it["graph"], fixed, it["goal"])["ok"]
-            rows.append({"id": it["id"], "replay": replay, "oracle": oracle})
+            rows.append({"id": it["id"], "replay": replay, "oracle": oracle,
+                         "similarity": similarity_pick(it)[0] == it["answer"]})
             continue
         r = run_item(args.url, args.model, it)
         rows.append({"id": it["id"], "task": it["task"], "style": it["style"], "pos": it["pos"], "ok": r["ok"],
@@ -168,7 +211,7 @@ def run(args):
     if args.selfcheck:
         bad = [r["id"] for r in rows if r["replay"] or not r["oracle"]]
         print(f"items={len(rows)} replay_solved={sum(r['replay'] for r in rows)} "
-              f"oracle_solved={sum(r['oracle'] for r in rows)}")
+              f"oracle_solved={sum(r['oracle'] for r in rows)} similarity_solved={sum(r['similarity'] for r in rows)}")
         return 1 if bad or not rows else 0
     ok = sum(r["ok"] for r in rows)
     lo, hi = wilson(ok, len(rows))
@@ -188,26 +231,44 @@ def run(args):
 
 def compare(path_a, path_b):
     """Paired comparison of two reports over the items both hold. Returns the process exit code."""
+    items = {it["id"]: it for it in build_items()}
     reps = []
     for p in (path_a, path_b):
         with open(p, encoding="utf-8") as f:
             d = json.load(f)
-        reps.append((str(d["model"]), {str(r["id"]): bool(r["ok"]) for r in d["items"]}))
+        # Only ids this script generates are used; anything else in the file is ignored (CWE-20).
+        rows = {str(r["id"]): r for r in d["items"] if str(r["id"]) in items}
+        reps.append((str(d["model"]), rows))
     (ma, a), (mb, b) = reps
     ids = sorted(set(a) & set(b))
     if not ids:
         print("no shared items", file=sys.stderr)
         return 1
-    only_a = sum(1 for i in ids if a[i] and not b[i])
-    only_b = sum(1 for i in ids if b[i] and not a[i])
-    out = {"items": len(ids)}
+    n = len(ids)
+
+    def line(ok):
+        lo, hi = wilson(ok, n)
+        return {"ok": ok, "score": round(ok / n, 4), "wilson95": [round(lo, 4), round(hi, 4)]}
+
+    sim = {i: similarity_pick(items[i]) for i in ids}
+    out = {"items": n, "similarity_no_model": line(sum(sim[i][0] == items[i]["answer"] for i in ids))}
+    verdicts = {}
     for m, r in ((ma, a), (mb, b)):
-        ok = sum(r[i] for i in ids)
-        lo, hi = wilson(ok, len(ids))
-        out[m] = {"ok": ok, "score": round(ok / len(ids), 4), "wilson95": [round(lo, 4), round(hi, 4)]}
-    out["only_" + ma] = only_a
-    out["only_" + mb] = only_b
-    out["mcnemar_exact_p"] = round(mcnemar_exact(only_a, only_b), 6)
+        strict = {i: bool(r[i]["ok"]) for i in ids}
+        lenient = {i: strict[i] or lenient_ok(items[i], str(r[i].get("raw", ""))) for i in ids}
+        cascade = {i: (sim[i][0] == items[i]["answer"]) if sim[i][1] >= CASCADE_RATIO else strict[i] for i in ids}
+        verdicts[m] = (strict, lenient)
+        out[m] = {"strict": line(sum(strict.values())), "lenient": line(sum(lenient.values())),
+                  "cascade": line(sum(cascade.values())),
+                  "strict_by_style": {st: [sum(strict[i] for i in ids if items[i]["style"] == st),
+                                           sum(1 for i in ids if items[i]["style"] == st)]
+                                      for st in ("ellipsis", "prefix", "synonym")}}
+    for k, name in ((0, "strict"), (1, "lenient")):
+        va, vb = verdicts[ma][k], verdicts[mb][k]
+        only_a = sum(1 for i in ids if va[i] and not vb[i])
+        only_b = sum(1 for i in ids if vb[i] and not va[i])
+        out["paired_" + name] = {"only_" + ma: only_a, "only_" + mb: only_b,
+                                 "mcnemar_exact_p": float(f"{mcnemar_exact(only_a, only_b):.3g}")}
     print(json.dumps(out, indent=1))
     return 0
 
