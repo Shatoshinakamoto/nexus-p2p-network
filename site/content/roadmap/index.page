@@ -1,51 +1,50 @@
 ---
-title: Roadmap & Production Readiness
-description: Honest, build-time status ledger parsed directly from NEXT_TODO.md (P0-P4 phases and G0-G9 release gates), STATUS.md, docs/MASTER-TODO.md, and P2P-AI-Distributed/CPP/docs/ROADMAP.md (M0-M8 milestones).
+title: Roadmap
+description: What is done, what is half done and what is missing in NEXUS P2P Network, counted from the plan files of the repository.
 group: Status
 order: 10
 layout: wide
 ---
-# Roadmap &amp; Production Readiness
-
-Every status counter, checkbox tally, and release gate on this page is parsed directly at build time from `NEXT_TODO.md`, `STATUS.md`, `docs/MASTER-TODO.md`, and `P2P-AI-Distributed/CPP/docs/ROADMAP.md`. NEXUS P2P Network follows a strict **truth rule**: an item is marked done (`[x]`) only when code exists, automated tests cover it, the tests actually ran in a named environment, and the evidence is archived in `HistoryTest/`.
+# Roadmap
 
 :::plain In plain English
-NEXUS P2P Network is **in active pre-release development**. The core Go gateway, outbound P2P nodes across all five languages, NEXUS Engine lane/fit routing, segmented Docker networks, `p2preach` NAT hole punching, universal accounts, federation hub, project drafts, and Windows `p2p-winbox-codex` sandbox all work and pass real tests today — while multi-host WAN sharding, public network launch, and full two-host TLS acceptance remain in progress before declaring production readiness.
+The parts work, one by one and together on one computer. What is missing before anybody should run this for strangers:
+tests between two houses, a full day without a stop, signed downloads and a look from outside at its safety.
 :::
 
-<div class="stats">
+The numbers on this page are counted from `NEXT_TODO.md`, `docs/MASTER-TODO.md`, `STATUS.md` and the plan files each time
+the site is built. The rule for a tick is: the code exists, a test covers it, the test was run, and the run is in the
+[test archive](../test-history/index.html).
 
-<span class="stat"><b>{{history.runs}}</b> archived HistoryTest runs</span>
-<span class="stat"><b>{{tests.pass}}</b> passing runs</span>
-<span class="stat"><b>{{tests.partial}}</b> partial runs</span>
-<span class="stat"><b>{{tests.fail}}</b> failing runs</span>
-<span class="stat"><b>{{tests.invalid}}</b> invalidated runs</span>
-<span class="stat"><b>{{routes.total}}</b> live Go HTTP routes</span>
+## What is missing before a public launch
 
-</div>
+- **Two computers in two places.** No run over a real network between two hosts with real certificates is archived yet.
+- **One model over two computers.** Splitting works over two cards in one PC. The gateway does not send normal requests to
+  split models.
+- **A full day.** Two runs of 24 hours ended when the test PC crashed ([the runs](../benchmarks/sharded-vulkan-and-soak.html)).
+- **Signed downloads.** The published early versions have no signature.
+- **An outside view.** Nobody outside the project has assessed its safety, and there is no certificate of any kind.
 
-## Cross-track roadmap index (`P#`, `M#`, and `E#` series)
+The longer list with every blocker is [Production readiness](doc:docs/production-readiness.md).
 
-Looking for the disaggregated ADR milestone ledgers — **ADR-039** Multi-Upstream &amp; Dev-Orchestrators (`M0`, `M1a`–`M1c`, `M2`–`M12`), **ADR-038** NEXUS Engine Runtime (`E0a`–`E11`), **ADR-032/037** Master Gateway &amp; P2P-AI-Stuns (Phases 1–6 &amp; `M1`–`M7`), and the live **C++20 Distributed Runtime** `TODO.md` counts? Open [Milestones &amp; `M`-Variant Roadmaps](milestones-and-m-variants.html).
+## The plans
 
 ```gen roadmap-tracks
 ```
 
-## Canonical status summary (`NEXT_TODO.md`, `MASTER-TODO.md`, `STATUS.md`, C++ `M0`–`M8`)
+The steps of the four special plans are on [their own page](milestones-and-m-variants.html).
+
+## Where things stand
 
 ```gen roadmap-summary
 ```
 
-## Detailed phase breakdown (`P0`–`P4` &amp; `G0`–`G9` release gates)
+## Every item of the main plan
 
 ```gen roadmap-phases
 ```
 
-## Build stamp
+## This build
 
 ```gen build-stamp
 ```
-
-:::honest No premature compliance or production claims
-Implementing security controls aligned with NIST SP 800-53, NIST SP 800-63B, OWASP ASVS, and CIS Docker Benchmarks does **not** by itself certify a deployment as compliant — formal compliance requires an independent assessment. Browse every individual test snapshot in the [TestHistory Archive](../test-history/index.html).
-:::

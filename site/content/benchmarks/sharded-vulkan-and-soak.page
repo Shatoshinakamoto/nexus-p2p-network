@@ -1,70 +1,67 @@
 ---
-title: Sharded Vulkan Splits, Chaos Failover & Soak Evidence
-description: Measured two-GPU Vulkan pipeline splits on AMD RX 7900 XT + RX 580 (Qwen2.5-32B Q4_K_M 46:18 at 4.92 tok/s, qwen3-coder:30b MoE 12-token exact match, 2-slot interleaved tail KV), chaos failover latencies (1.4-2.4 s backend breaker), and honest accounting of invalidated 24 h soak runs.
+title: Two cards for one model, failures and long runs
+description: Archived runs of a model split over two graphics cards in one PC, of a network whose parts fail on purpose, and of two 24-hour runs that did not finish.
 group: Measurements
 order: 20
 layout: wide
 ---
-# Sharded Vulkan Splits, Chaos Failover &amp; Soak Evidence
-
-This report documents three measured engineering areas parsed directly from archived `HistoryTest/runs/` snapshots — **C++20 Vulkan two-GPU layer splits**, **multi-node chaos and failover recovery**, and **24-hour soak telemetry (including why both attempts are honestly marked `invalid`)**.
+# Two cards for one model, failures and long runs
 
 :::plain In plain English
-P2P-AI never hides failures, precheck refusals, or host crashes. Below you can see exact byte counts, token speeds, and exact-match outputs from splitting models too big for one GPU across an AMD **RX 7900 XT** (20 GiB) and **RX 580 2048SP** (8 GiB), how fast the gateway routes around a crashed Ollama container (`1.4–2.4 s`), and the exact memory traces from our two aborted 24-hour soak runs before Windows crashed.
+Three questions, answered with archived runs: Can two graphics cards share a model that is too big for each of them? What
+do users notice when a computer of the network dies? Does the software keep running for a whole day? The answers are yes
+(in one PC), very little, and "not shown yet".
 :::
 
-<div class="stats">
+## One model over two cards
 
-<span class="stat"><b>4.92</b> tok/s on <code>Qwen2.5-32B Q4_K_M</code> (46:18 Vulkan split, 0 B host spill)</span>
-<span class="stat"><b>12 / 12</b> exact token match on <code>qwen3-coder:30b</code> MoE (36:12 Vulkan split)</span>
-<span class="stat"><b>18.0 MiB</b> exact 2-slot tail KV cache (<code>qwen2.5:3b</code>, 18:18 split)</span>
-<span class="stat"><b>1.4–2.4 s</b> worst-case failover after backend crash (down from 10–30 s)</span>
-<span class="stat"><b>2</b> 24 h soak runs transparently marked <code>invalid</code> (host bugchecks)</span>
+All runs used one Windows PC with an AMD Radeon RX 7900 XT (19,652 MiB free) for the first layers and an RX 580 2048SP
+(7,402 MiB free) for the rest. The program is the sharded runtime in `P2P-AI-Distributed/CPP`, built with Vulkan.
 
-</div>
+| Run | Model and split | Result |
+|---|---|---|
+| `2026-11-23_034600Z_sharded_901474c` | Qwen2.5-0.5B, 12 and 12 layers | The same 12 tokens as llama.cpp on one processor. 1.99 tokens a second |
+| `2026-11-23_034800Z_sharded_901474c` | Qwen2.5-32B, 42 and 22 layers | **Refused before it started:** the second part needs about 7,478 MiB, 7,402 were free. Recorded as a failed run |
+| `2026-11-23_035000Z_sharded_901474c` | Qwen2.5-32B, 46 and 18 layers | 12 tokens in 2.44 seconds, 4.92 a second, nothing in the memory of the PC. Not compared with a run on one device, because that would have been too slow |
+| `2026-11-23_035300Z_sharded_901474c` | qwen3-coder:30b, 36 and 12 layers | The same 12 tokens as llama.cpp on one processor. 3.80 tokens a second |
+| `2026-11-23_110642Z_sharded_c685296` | qwen2.5:3b, 18 and 18 layers, both on the RX 7900 XT | Two chats at the same time give the same tokens as each one alone. 4.52 tokens a second |
 
-## 1. Verified two-GPU Vulkan sharded runs (single PC, 2026-11-23)
+The speeds include reading the prompt and are for 12 tokens only, so take them as a sign that it works, not as a
+benchmark. The math behind the split is on the page
+[One model over several machines: the runtime](../learn/distributed-cpp-runtime-and-math.html).
 
-All runs below executed on one Windows PC (`MSYS2 mingw64`, `GCC 16.2.0`, `CMake 4.4.5`, Release build `-DP2PGPU_WITH_LLAMA=ON -DP2PGPU_LLAMA_VULKAN=ON`) with **`Vulkan0` = AMD Radeon RX 7900 XT** (`19,652 MiB` free) as head and **`Vulkan1` = AMD Radeon RX 580 2048SP** (`7,402 MiB` free) as tail (except the 2-slot session test where both stages ran on `Vulkan0`):
+## When a part of the network fails
 
-| Archived Run Snapshot | Model &amp; Layer Split | Head (`Vulkan0`) / Tail (`Vulkan1`) Weight Bytes | Throughput &amp; Correctness | Verdict &amp; Suite |
-|---|---|---|---|---|
-| `2026-11-23_034600Z_sharded_901474c` | `Qwen2.5-0.5B-Instruct Q4_0` (`12:12`) | `177,355,776` B / `245,426,688` B (`0` B host spill) | **12/12 exact token match** vs single-node CPU `llama.cpp`; `1.99 tok/s` (`6.02 s`, incl. prefill) | **pass** (`test_sharded` `139/139`) |
-| `2026-11-23_034800Z_sharded_901474c` | `Qwen2.5-32B-Instruct Q4_K_M` (`42:22` attempted) | Tail precheck needed `7,478 MiB` vs `7,402 MiB` free on RX 580 | **Fail-closed precheck refused** (`ResourceExhausted`) before allocating any GPU buffers | **fail** (expected guard; retried at `46:18`) |
-| `2026-11-23_035000Z_sharded_901474c` | `Qwen2.5-32B-Instruct Q4_K_M` (`46:18`) | `13,814,423,552` B (L0–45) / `6,030,934,016` B (L46–63), `0` B host spill | **`4.92 tok/s`** (12 tokens in `2.44 s`, incl. prefill); CPU baseline skipped for 32B | **pass** (`test_sharded` `137/137`) |
-| `2026-11-23_035300Z_sharded_901474c` | `qwen3-coder:30b` MoE (`36:12`, 48 layers) | `13,660,999,680` B (L0–35) / `4,889,716,736` B (L36–47), `0` B host spill | **12/12 exact token match** vs single-node `llama.cpp` (`3.80 tok/s`, `3.16 s`); closes Q8_0 MoE fixture drift | **pass** (`test_sharded` `140/140`) |
-| `2026-11-23_110642Z_sharded_c685296` | `qwen2.5:3b` (`18:18`, 2 interleaved session slots) | Both stages on `Vulkan0` (RX 7900 XT); tail KV **`18,874,368` B** (`18.0 MiB`) | **12/12 exact token match** + 2 interleaved 6-step slots bit-identical to lone runs (`4.52 tok/s`, `2.65 s`) | **pass** (`test_sharded` `156/156` + `test_mtls` `378/378`) |
+On 2026-11-22 five runs of 180 seconds each sent about 1.5 requests a second to a gateway with two Go nodes, and a script
+broke one part after a minute. The nodes had a stand-in for the engine, so this measures the network and not a model.
 
-:::math Why the `42:22` split refused and `46:18` succeeded
-The `Qwen2.5-32B Q4_K_M` checkpoint totals `19,851,336,576` bytes (`18.49 GiB`), which exceeds the RX 580 (`7,402 MiB` free) and sits tight against the RX 7900 XT (`19,652 MiB` free) once activation workspaces and KV buffers are included:
-- At `42:22`, the 22-layer tail required `7,478 MiB > 7,402 MiB` free on `Vulkan1`, so `llama_adapter::load_stage` failed closed before allocation.
-- Shifting 4 layers to the head (`46:18`) lowered the tail weight footprint to `6,030,934,016` bytes (`5.62 GiB`) and kept `13,814,423,552` bytes (`12.87 GiB`) on `Vulkan0` — leaving headroom on both cards with **0 bytes** spilled to host RAM.
-:::
-
-## 2. Multi-node chaos &amp; failover latencies (2026-11-14 – 2026-11-15)
-
-Stress and fault-injection runs via `scripts/load-soak.sh --lang go --chaos <mode>` against a Go gateway with two attached nodes verified recovery under four failure classes:
-
-| Fault Class | Command Flag | Observed Behavior &amp; Latency | Key Mechanism |
+| What was broken | What the requests saw | Slowest request | Run |
 |---|---|---|---|
-| **Backend Ollama crash** | `--chaos backend` | Worst-case client request latency reduced from `10–30 s` to **`1.4–2.4 s`** | Per-node backend circuit breaker + short gateway failover wait + integration DNS timeout bound |
-| **Node network partition** | `--chaos partition` | Partitioned peer abandoned and rerouted in **`~6 s`** | Heartbeat deadline expiry + scheduler automatic exclusion |
-| **Link delay &amp; 5% packet loss** | `--chaos delay` (`2026-11-15_223242Z_load_967e637`) | 200 ms delay + 5% loss from 60 s–120 s; overall error rate **`<= 2%`**, peer reclaims traffic in final recovery window (`exit 0`, `223.1 s`) | Fading slow-start latency penalty prevents permanent starvation after a transient link degradation |
-| **Gateway restart / node crash** | `--chaos node` / `gateway` | Clean failover and re-attachment without stale slot leaks | Same-identity reconnect + bounded session expiry |
+| One node was stopped | 272 of 274 answered, 2 refused with 503 while it was away | 11 ms | `2026-11-22_230600Z_load_445c8c1` |
+| The engine behind one node was stopped | 268 of 268 answered | 7.35 s, in the moment of the crash | `2026-11-22_230943Z_load_445c8c1` |
+| The gateway was restarted | 272 answered, 18 refused with 503, 4 connections cut | 33 ms | `2026-11-22_231316Z_load_445c8c1` |
+| One node was cut off from the network | 270 of 270 answered | 5.0 s, the request that was on its way | `2026-11-22_231636Z_load_445c8c1` |
+| The line to one node got 200 ms of delay and lost 5 % | 271 of 271 answered | 4.0 s | `2026-11-22_232000Z_load_445c8c1` |
 
-## 3. Honest accounting of invalidated 24-hour soak runs
+You can repeat them with [`scripts/load-soak.sh`](doc:docs/commands/load-test.md), for example
+`bash scripts/load-soak.sh --lang go --chaos node --duration 180`.
 
-Per `CLAUDE.md §9` and `NEXT_TODO.md`'s truth rule, interrupted soak tests are **never** rounded up to a pass. Both 24-hour soak attempts on the Windows workstation ran cleanly for 13–15 hours before host-level OS crashes killed Docker prior to writing `report.json`:
+## Twenty-four hours
 
-| Archived Run Snapshot | Runtime Before Host Crash | Verdict | Measured Memory Trajectory (`docker stats` every 300 s) | Root Cause Recorded in `RUN.md` |
-|---|---|---|---|---|
-| `2026-11-17_131853Z_load_119d06e` | `14 h 43 min` (`52,981 s`, 176 samples) | **`invalid`** | Gateway `15 -> 35 MiB` (of 512, levelling off after hour 11); Go `node-a` `28 -> 28 MiB`, `node-b` `25 -> 25 MiB` (flat); test-only `mock-ollama` `41 -> 95 MiB` / `23 -> 77 MiB` | Unexpected OS shutdown (`Kernel-Power 41` + bugcheck `0x50`); environment abort, not a gateway/node crash; no `report.json` written |
-| `2026-11-21_154304Z_load_29eced7` | `13 h 37 min` (`49,016 s`, 163 samples) | **`invalid`** | Gateway `16 -> 34 MiB` (of 512); `node-a` `25 -> 26 MiB`, `node-b` `24 -> 24 MiB` (flat); test-only `mock-ollama` `51 -> 104 MiB` / `23 -> 82 MiB` | Windows bugcheck `0x1A (MEMORY_MANAGEMENT)` + `Kernel-Power 41`; all 5 containers exited `255`; no `report.json` written |
+Both runs of 24 hours ended early because Windows crashed on the test PC. No report was written, so both are archived as
+invalid.
 
-:::honest What remains open before claiming multi-host sharded or soak completion
-1. **Two physical machines over LAN/WAN (`S4`):** All Vulkan sharded splits above ran across two GPUs inside **one** Windows workstation. Two-machine sharded inference over mTLS and ROCm/CUDA stage builds remain open.
-2. **Uninterrupted 24-hour soak &amp; real-model load pass:** A full 24-hour soak on a stable Linux or Windows host that finishes and writes `report.json` (plus resolving the `20 s` busy-heartbeat gap seen on the 2026-11-17 real-model load attempt — fixed for all five nodes on 2026-11-21, rerun pending) remains open.
-3. **1-GPU vs. 2-GPU baseline comparison:** Single-GPU vs. two-GPU side-by-side throughput benchmarks on the same checkpoint remain open in `P2P-AI-Distributed/CPP/docs/TODO.md`.
+| Run | Ended after | Memory of the gateway | Memory of the two nodes |
+|---|---|---|---|
+| `2026-11-17_131853Z_load_119d06e` | 14 h 43 min | 15 to 35 MiB, flat after hour 11 | 28 to 28 and 25 to 25 MiB |
+| `2026-11-21_154304Z_load_29eced7` | 13 h 37 min | 16 to 34 MiB | 25 to 26 and 24 to 24 MiB |
+
+A run of one hour finished on 2026-11-12. A full day is still to be shown.
+
+:::honest What is still open
+- Two physical computers for one model: every split run was inside one PC, over its own network connection to itself.
+- A comparison of one card with two cards for the same model, and builds for NVIDIA and for AMD's ROCm.
+- A 24-hour run that reaches its end, and one with a real model behind the nodes.
 :::
 
-Back to [Benchmarks &amp; Measured Performance](index.html) · Browse all `{{history.runs}}` snapshots in [TestHistory](../test-history/index.html).
+Back to [Benchmarks](index.html). Every run is in the [test archive](../test-history/index.html).

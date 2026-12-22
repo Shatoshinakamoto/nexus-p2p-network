@@ -83,7 +83,7 @@ export function routeAnchor(method, path) {
 /** Status badge in the site's vocabulary. */
 export function statusBadge(key) {
   const s = STATUS.find((x) => x.key === key);
-  return s ? `<span class="status status-${s.key}" title="${escAttr(s.help)}">${esc(s.label)}</span>` : '';
+  return s ? `<span class="status status-${s.key}" title="${escAttr(s.pageHelp)}">${esc(s.page)}</span>` : '';
 }
 
 /**
@@ -168,10 +168,10 @@ export function makeGenerators(ctx) {
           `</tr>`;
       }).join('');
       return `<div class="table-wrap"><table class="fields"><thead><tr>` +
-        `<th>Service</th><th>Address</th><th>Routes</th><th>Admin / Mgmt</th><th>Primary Go Router</th>` +
+        `<th>Service</th><th>Address</th><th>Routes</th><th>Need an admin or service key</th><th>Source</th>` +
         `</tr></thead><tbody>${rows}` +
-        `<tr class="total"><td colspan="2"><strong>Total extracted Go HTTP routes</strong></td><td class="num"><strong>${total}</strong></td>` +
-        `<td class="num">${ctx.api.services.reduce((n, s) => n + s.routes.filter((r) => r.management).length, 0)}</td><td>Parsed directly at build time</td></tr>` +
+        `<tr class="total"><td colspan="2"><strong>All services</strong></td><td class="num"><strong>${total}</strong></td>` +
+        `<td class="num">${ctx.api.services.reduce((n, s) => n + s.routes.filter((r) => r.management).length, 0)}</td><td></td></tr>` +
         `</tbody></table></div>\n`;
     },
 
@@ -189,7 +189,7 @@ export function makeGenerators(ctx) {
         const text = (r.doc || r.fallback || r.comment || '').split('\n')[0];
         return `<tr><td><span class="verb verb-${r.method.toLowerCase()}">${r.method}</span></td>` +
           `<td><a href="${escAttr(`${page}#${routeAnchor(r.method, r.path)}`)}"><code>${esc(r.path)}</code></a></td>` +
-          `<td>${r.management ? '<span class="chip chip-warn">admin</span>' : '<span class="chip">API key / peer</span>'}</td>` +
+          `<td>${r.management ? '<span class="chip chip-warn">admin</span>' : '<span class="chip">see page</span>'}</td>` +
           `<td>${snippet(text)}</td></tr>`;
       }).join('');
       return `<div class="table-wrap"><table class="fields routes-table"><thead><tr>` +
@@ -259,8 +259,8 @@ export function makeGenerators(ctx) {
     }).join('')}</div>`,
 
     /** Legend of the status vocabulary. */
-    'status-legend': () => `<div class="table-wrap"><table class="fields"><thead><tr><th>Label</th><th>What it means</th></tr></thead><tbody>${
-      STATUS.map((s) => `<tr><td>${statusBadge(s.key)}</td><td>${esc(s.help)}</td></tr>`).join('')}</tbody></table></div>\n`,
+    'status-legend': () => `<div class="table-wrap"><table class="fields"><thead><tr><th>Mark</th><th>What it means</th></tr></thead><tbody>${
+      STATUS.map((s) => `<tr><td>${statusBadge(s.key)}</td><td>${esc(s.pageHelp)}</td></tr>`).join('')}</tbody></table></div>\n`,
 
     /** Cross-track overview table covering P0–P4, ADR-039 M0–M12, ADR-038 E0a–E11, ADR-032/037, and C++20 M0–M8. */
     'roadmap-tracks': (_i, _b, env) => {
@@ -269,41 +269,41 @@ export function makeGenerators(ctx) {
       const idx = relUrl(env.pageUrl, 'roadmap/index.html');
       const rows = [
         [
-          'Core Engineering Plan (P0–P4)',
+          'Main plan',
           'NEXT_TODO.md',
-          `${rm.totals.verified} done / ${rm.totals.partial} partial / ${rm.totals.planned} open`,
+          `${rm.totals.verified} done / ${rm.totals.partial} partly / ${rm.totals.planned} open`,
           `${idx}#phase-p0`,
         ],
         [
-          'ADR-039 Multi-Upstream & Dev-Orchestrator (M0, M1a–M1c, M2–M12)',
+          'One node for several gateways (ADR-039)',
           'docs/features/multi-upstream-dev-orchestrators-plan.md',
           `${rm.adr039Totals.verified} built / ${rm.adr039Totals.planned} planned`,
           `${mv}#adr-039-multi-upstream`,
         ],
         [
-          'ADR-038 NEXUS Engine Integration (E0a–E11)',
+          'NEXUS runtime on the network (ADR-038)',
           'docs/features/nexus-network-runtime-plan.md',
           `${rm.adr038Totals.verified} built / ${rm.adr038Totals.planned} planned`,
           `${mv}#adr-038-nexus-runtime`,
         ],
         [
-          'ADR-032 / ADR-037 Master Gateway & P2P-AI-Stuns (Phases 1–6, M1–M7)',
+          'Public directory and address servers (ADR-032, ADR-037)',
           'docs/features/master-gateway-design.md',
-          `${rm.masterPhaseTotals.verified} built / ${rm.masterPhaseTotals.blocked} blocked`,
+          `${rm.masterPhaseTotals.verified} built / ${rm.masterPhaseTotals.blocked} waiting`,
           `${mv}#adr-032-master-gateway`,
         ],
         [
-          'C++20 Distributed Sharded Runtime (M0–M8 & TODO.md)',
+          'Runtime for split models',
           'P2P-AI-Distributed/CPP/docs/{ROADMAP,TODO}.md',
-          `${rm.cppTodoTotals.verified} done / ${rm.cppTodoTotals.partial} partial / ${rm.cppTodoTotals.planned} open`,
+          `${rm.cppTodoTotals.verified} done / ${rm.cppTodoTotals.partial} partly / ${rm.cppTodoTotals.planned} open`,
           `${mv}#cpp-distributed-roadmap`,
         ],
       ];
       return `<div class="table-wrap"><table class="fields"><thead><tr>` +
-        `<th>Roadmap Track</th><th>Canonical Source</th><th>Build-Time Tally</th><th>Inspect</th>` +
+        `<th>Plan</th><th>File</th><th>State</th><th></th>` +
         `</tr></thead><tbody>${rows.map(([name, src, tally, href]) => (
           `<tr><td><strong>${esc(name)}</strong></td><td><code>${esc(src)}</code></td><td>${esc(tally)}</td>` +
-          `<td><a href="${escAttr(href)}">View track</a></td></tr>`
+          `<td><a href="${escAttr(href)}">Open</a></td></tr>`
         )).join('')}</tbody></table></div>\n`;
     },
 

@@ -1,31 +1,57 @@
 ---
-title: Learn how NEXUS P2P works
-description: Exhaustive guides explaining every layer of NEXUS P2P Network — from plain-English mental models to Ed25519 protocols, STUN/QUIC NAT traversal, NEXUS Engine lane routing, C++20 pipeline-parallelism equations, Windows/Docker sandboxes, and deployment topologies.
+title: Learn how the network works
+description: Guides to every part of NEXUS P2P Network, from the first request to split models. Each begins in plain words and says what was not tried.
 ---
-# Learn how NEXUS P2P works
-
-Every guide in this section starts with a **plain-English explanation** of the problem and mental model, then drills straight into the exact wire protocols, scheduler mathematics, security boundaries, and source modules that exist in NEXUS P2P Network today (`{{learn.count}}` deep guides).
+# Learn how the network works
 
 :::plain How to read this section
-If you are new to distributed AI or peer-to-peer networks, start with [Full-Stack Architecture](full-stack-architecture.html) and keep the [Glossary](glossary.html) open alongside it. If you are integrating apps, operating a multi-upstream node or federation hub, or auditing security controls, jump straight to [P2P Protocol &amp; NAT Traversal](p2p-protocol-and-nat-traversal.html), [Universal Accounts, Federation Hubs, Reputation &amp; Credits](accounts-federation-and-reputation.html), [Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing](multi-upstream-and-dev-orchestrators.html), [C++20 Distributed Runtime &amp; Math](distributed-cpp-runtime-and-math.html), or [Security &amp; Network Isolation](security-and-network-isolation.html).
+Begin with [the whole picture](full-stack-architecture.html). Then choose: lend your computer, run a gateway, or build
+something that uses one. Unknown word? The [glossary](glossary.html) explains it.
 :::
 
-## Core Architecture
+Each guide has a mark at the top: "tested" and "verified" name what was run, "partial" and "untested" what was not.
 
-```gen pages section=learn group="Core Architecture"
+## How the network works
+
+```gen pages section=learn group="How the network works"
 ```
 
-## Distributed Runtime &amp; Parity
+## Connections between computers
 
-```gen pages section=learn group="Distributed Runtime & Parity"
+```gen pages section=learn group="Connections between computers"
 ```
 
-## Security &amp; Operations
+## Lend your computer
 
-```gen pages section=learn group="Security & Operations"
+```gen pages section=learn group="Lend your computer"
 ```
 
-## Pair reading with 3D scenes and live code
+## Run a gateway
 
-- Want to watch packets, VRAM reservations, NAT punches, and pipeline micro-batches move in real time? Open the [Visual Lab](../lab/index.html) (`{{lab.scenes}}` interactive Three.js scenes).
-- Ready to boot the segmented Docker stack and hit real routes? Follow the [Tutorials](../tutorials/index.html) or run the [Examples](../examples/index.html) on loopback.
+```gen pages section=learn group="Run a gateway"
+```
+
+## Work on the network
+
+```gen pages section=learn group="Work on the network"
+```
+
+## Big models
+
+```gen pages section=learn group="Big models"
+```
+
+## Apps and packages
+
+```gen pages section=learn group="Apps and packages"
+```
+
+## Safety and status
+
+```gen pages section=learn group="Safety and status"
+```
+
+## What the marks mean
+
+```gen status-legend
+```

@@ -32,16 +32,16 @@ import { scrubText } from './scrub.mjs';
 
 /** Reference groups in sidebar order: key -> title and one-line description. */
 export const REFERENCE_GROUPS = [
-  { key: 'features', title: 'Features', blurb: 'Per-feature architecture, security controls, configuration, and verification evidence.' },
-  { key: 'commands', title: 'Commands', blurb: 'CLI commands, orchestration scripts, flags, exit codes, and reproducible examples.' },
-  { key: 'configuration', title: 'Configuration', blurb: 'Compose stacks, node configs, environment keys, defaults, and security impact.' },
-  { key: 'files', title: 'Files & Schemas', blurb: 'Allow-lists, schemas, policies, and supporting repository configuration files.' },
-  { key: 'api', title: 'API Guides', blurb: 'Service-level HTTP, NODE-SPEC, Web, and decentralized API reference documents.' },
-  { key: 'tutorials', title: 'Repo Tutorials', blurb: 'Repository step-by-step setup and operator walkthroughs.' },
-  { key: 'policies', title: 'Policies', blurb: 'Public network abuse policy, trust tiers, privacy, and operational rules.' },
-  { key: 'testing', title: 'Testing Plans', blurb: 'Multi-host TLS, Windows desktop, soak, and end-to-end acceptance procedures.' },
-  { key: 'specs', title: 'Specs & Distributed', blurb: 'Gateway SPEC, NODE-SPEC, and C++20 distributed sharded runtime documentation.' },
-  { key: 'project', title: 'Project & Guides', blurb: 'Repository README, BUILD, DEPLOYMENT, STATUS, NEXT_TODO, architecture, and ADRs.' },
+  { key: 'features', title: 'Features', blurb: 'What each part does, how it is built, how it is kept safe and which run tested it.' },
+  { key: 'commands', title: 'Commands', blurb: 'Programs and scripts with every option, exit code and examples.' },
+  { key: 'configuration', title: 'Configuration', blurb: 'Compose files and settings: every key, its default and its effect on safety.' },
+  { key: 'files', title: 'Files', blurb: 'Lists, schemas and policies, and why each entry is there.' },
+  { key: 'api', title: 'API guides', blurb: 'The HTTP routes of every service in words, with examples.' },
+  { key: 'tutorials', title: 'Repository tutorials', blurb: 'Step-by-step texts that lie beside the code.' },
+  { key: 'policies', title: 'Policies', blurb: 'Rules for a public network: misuse, trust and privacy.' },
+  { key: 'testing', title: 'Test plans', blurb: 'Checks that need more than one computer, Windows or a long time.' },
+  { key: 'specs', title: 'Specifications', blurb: 'How gateway and nodes talk to each other, and the runtime for split models.' },
+  { key: 'project', title: 'Project', blurb: 'Overview, build, deployment, status, plan and decisions.' },
 ];
 
 /**
