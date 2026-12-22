@@ -1,0 +1,11 @@
+id: 2026-12-22_073031Z_hub_b8d349b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 167
+failed: 0
+skipped: 2
+count_unit: tests
+exit_code: 0
+duration_s: 59.2
+commit: b8d349b0af5b029532b152eaa80f5805ce56f84a
+machine: cloud

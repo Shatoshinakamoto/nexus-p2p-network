@@ -393,5 +393,5 @@ registry flags are the operator's).
 | 409 `not_allowed (licence_no_host)` | the model or dataset licence forbids hosting copies; leave it pointer-only |
 | 507 `bad_car (mirror_full)` | raise `GATEWAY_HUB_MIRROR_MAX_GB` or remove mirrors |
 
-Test evidence: HistoryTest run for this change (area `hub`), `hub_mirror_test.go` (CAR packed by nexus-engine
+Test evidence: [2026-12-22_073031Z_hub_b8d349b](../../HistoryTest/runs/2026-12-22_073031Z_hub_b8d349b/RUN.md), `hub_mirror_test.go` (CAR packed by nexus-engine
 `nexus-share`, testdata of `P2P-AI-Nodes/Go/sharestore`) and `sharestore` `TestWriteCARRoundTrip`.

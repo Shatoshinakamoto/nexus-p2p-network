@@ -12,7 +12,7 @@
 - **Why it is secure now:** integrity and access checks happen before storage (NIST SI-7, AC-3); resource limits
   (CWE-400/770); the licence rule from CSH-22 holds on the gateway too; readers still verify every block on install.
 - **Verification:** `go test -race ./...` in P2P-AI-Gateways/Go and `go test ./sharestore/` in P2P-AI-Nodes/Go
-  (tamper, truncation, non-admin, pointer-only, licence and restart cases). Run: RUNLINK
+  (tamper, truncation, non-admin, pointer-only, licence and restart cases). Run: [2026-12-22_073031Z_hub_b8d349b](../HistoryTest/runs/2026-12-22_073031Z_hub_b8d349b/RUN.md)
 
 ## 2026-12-22 — Benchmark queue compaction keeps the signed chain and the old lines (NBS-15)
 - **Type:** hardening (new admin route; nothing changes unless an admin calls it)
