@@ -154,6 +154,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2026-12-22 04:10:19 | sast | `1b2945e` | pass | [SAST gate after NBS-18 and DHT G115 fix](runs/2026-12-22_041019Z_sast_1b2945e/RUN.md) |
 | 2026-12-22 04:09:56 | gateway | `1b2945e` | pass | [NBS-18 race tests (gateway full run + changed packages)](runs/2026-12-22_040956Z_gateway_1b2945e/RUN.md) |
+| 2026-12-22 04:03:09 | docs | `b52a785` | pass | [Docs job replay for the A2A-4c status row](runs/2026-12-22_040309Z_docs_b52a785/RUN.md) |
+| 2026-12-22 04:02:43 | gateway-coord-priority | `a23c8d7` | pass | [Go gateway CI job replay after SHP-N5 person-first machine leases](runs/2026-12-22_040243Z_gateway-coord-priority_a23c8d7/RUN.md) |
 | 2026-12-22 04:02:06 | bench | `1b2945e` | pass | [NBS-18 real two-provider verification end to end](runs/2026-12-22_040206Z_bench_1b2945e/RUN.md) |
 | 2026-12-21 13:13:47 | node-python | `62a1258` | pass | [Python node suite with job attestation (NSR-33b port)](runs/2026-12-21_131347Z_node-python_62a1258/RUN.md) |
 | 2026-12-21 13:08:28 | gateway | `62a1258` | pass | [Gateway race suite with federation co-signed paid jobs (NSR-33f)](runs/2026-12-21_130828Z_gateway_62a1258/RUN.md) |

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "83b2085586d9eca6cbfd2942c79658f6ae00db42c113c6868b5cb4b70414fc8f",
+   "size": 1612
+  },
+  "command.txt": {
+   "sha256": "82a0cd7da361e6ead0e63cd56b9c2d55e0ec0f131ebc9bf0ce62913475091451",
+   "size": 297
+  },
+  "environment.md": {
+   "sha256": "bde44be47a4ea74d4dcdb9b6f50a8311ebbaa3b7ba52df92bee63397ce0da112",
+   "size": 212
+  },
+  "logs/output.log": {
+   "sha256": "4ac1635feb574cc1146f7c57c42f2ece21c1f5366fb15696dc9b764e2710da42",
+   "size": 2050
+  },
+  "results/summary.txt": {
+   "sha256": "68dce563c2aa057ea0575c5ac06de3df7cf61563dc9d7d0dcde6f0ee54b20c62",
+   "size": 237
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3ead91f69fc617cb48b2f0367238e71e31408b23c74c698e5e7615ec6a8e920a",
+  "run_id": "2026-12-21_131347Z_node-python_62a1258"
+ },
+ "run": {
+  "area": "gateway-coord-priority",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "a23c8d751",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T04:02:43Z",
+  "dirty": false,
+  "duration_s": 387.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_040243Z_gateway-coord-priority_a23c8d7",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 22,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway CI job replay after SHP-N5 person-first machine leases",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
