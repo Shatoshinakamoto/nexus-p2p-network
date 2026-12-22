@@ -7,6 +7,8 @@
   [commands/site-check-pages.md](commands/site-check-pages.md).
 - `gen flags` puts the options of a Go program on a page, read from its source. `build.mjs --page` renders one page as a
   trial. Page: [features/site-pages.md](features/site-pages.md).
+- The home page and the first page of every section are new and in plain words. The marks of the guides ("run for real",
+  "tests pass", "not tested") have an explanation beside them.
 - Every route of the API pages has a `curl` command for the reader's own server, or says why there is none.
 
 ### Fixed
@@ -14,6 +16,8 @@
   account service send no permission for pages of other addresses, so a browser hides their answers. The buttons are gone.
 - The API pages gave wrong ports for the account service (8081 and 8443; it is 8095) and for the federation hub (8082; it
   has no default and speaks HTTPS), and a wrong limit for request bodies.
+- The benchmark page listed a run that the archive marks as invalid beside a valid one. Invalid runs are now named below
+  the table with the reason to ignore them.
 - The old address `/architecture` led to a page that does not exist. `check.mjs` now tests where redirects lead.
 - Long titles in the links to the previous and next page made some pages scroll sideways on a phone.
 
