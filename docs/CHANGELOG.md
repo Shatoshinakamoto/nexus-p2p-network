@@ -1,3 +1,16 @@
+## 2026-12-22 — Fleet dispatch: "where should this run?" as a read-only answer (SHP-N6 slice)
+
+### Added
+- `POST /v1/fleet/dispatch` (gateway, on only with `GATEWAY_FLEET_LOG`): a device of a fleet sends a signed ask and
+  gets its fleet's machines ranked for a job (free slots, fit rate, session path, jobs in flight, hardware claims), a
+  fixed reason for each machine that can't take it, and a list of what the gateway does not know. It starts nothing.
+- `internal/fleet/ask.go`: the signed ask (Ed25519, own signing domain, 2-minute window, nonce).
+- Docs: [features/fleet-dispatch.md](features/fleet-dispatch.md), route in [api/gateway.md](api/gateway.md).
+  Run: linked in the following commit.
+
+### Not built
+- Starting the job on the chosen machine, a client that signs the ask, and ranking by network path quality (the
+  gateway does not hold that data). See the plan row SHP-N6.
 ## 2026-12-22 - Remote hands: yield and resume (ENW-31)
 ### Added
 - `embodiedhands.Provider.YieldWait` and the gate answer `ErrResync` ("resync"): with a pause budget a running remote-hands task pauses while the person uses the machine and resumes when they leave; the paused step is not admitted and the executor must re-read the screen before asking again. `p2phands serve --yield-wait-s N` (5 to 600, needs a presence switch); line protocol answer `{"ok": false, "error": "resync", "resync": true}`. Off by default; without it a task stops as before.

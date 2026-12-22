@@ -1,3 +1,23 @@
+## 2026-12-22 — Fleet dispatch answers only a live member's signed ask (SHP-N6 slice)
+- **Type:** hardening (new read-only route, off unless `GATEWAY_FLEET_LOG` is on)
+- **CVE / CWE / advisory:** none; CWE-285, CWE-639, CWE-200, CWE-203, CWE-294, CWE-347, CWE-613, CWE-20, CWE-770,
+  CWE-400, CWE-117
+- **Severity:** not scored. No new modules and `go.mod` unchanged, so no CVE lookup of new packages was needed;
+  `govulncheck` ran over the gateway module (see the run).
+- **Affected:** `P2P-AI-Gateways/Go/internal/fleet/ask.go`, `internal/gateway/fleet_dispatch.go` (new);
+  `internal/gateway/fleet_log.go` (route added).
+- **What changed:** `POST /v1/fleet/dispatch` ranks the machines of the caller's fleet for a job. The API key selects
+  the fleet log, and the ask must also be signed by a device that is a live member of that log and name its fleet id.
+  Asks are valid for 2 minutes and once per nonce. Candidates are taken from the caller's member list only.
+- **Why it is secure now:** a key alone or a device key alone gets nothing (NIST AC-3); removed devices and locked
+  fleets are refused with the same answer as strangers (NIST AC-2(3), CWE-203); machines of other fleets and other
+  nodes of the gateway are never read into the answer (NIST AC-4); input is allow-listed and size-capped and errors
+  carry fixed codes (NIST SI-10); the route is rate limited and its nonce table is bounded and fails closed (NIST SC-5).
+- **Not covered:** the nonce table is per process, so with several replicas one ask could be answered once per replica
+  within its window (read-only data of the member's own fleet); hardware and fit values are the nodes' own claims;
+  Ed25519 here is not a FIPS-validated module and not post-quantum; Windows is not tested. See
+  [features/fleet-dispatch.md section 6](features/fleet-dispatch.md#6-limitations-and-known-risks).
+- **Verification:** run linked in the following commit.
 ## 2026-12-22 — Remote hands pause keeps every check (ENW-31 yield and resume)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-636 (fail closed), CWE-400, CWE-20
