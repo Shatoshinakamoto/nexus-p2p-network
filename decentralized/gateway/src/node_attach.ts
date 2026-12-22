@@ -25,7 +25,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { GatewayKey, verifySig } from "p2p-decentralized-protocol";
-import type { Gateway } from "p2p-gateway";
+import { requestUrl, type Gateway } from "p2p-gateway";
 import type { Node } from "p2p-gateway/core";
 const modelKey = (name: string): string => (name.endsWith(":latest") ? name.slice(0, -7) : name);
 
@@ -88,7 +88,7 @@ export class NodeAttach {
       if (req.method !== "POST") throw new HttpErr(404, "not_found", "not found");
       const lock = this.gw.fails.lockedFor(ip);
       if (lock > 0) throw new HttpErr(429, "rate_limited", "too many failures");
-      const path = new URL(req.url ?? "/", "http://x").pathname;
+      const path = requestUrl(req.url)?.pathname ?? ""; // not a path: no route, so 404 below
       const body = await this.readBody(req);
       let out: Json;
       switch (path) {
@@ -223,7 +223,8 @@ export class NodeAttach {
   }
 
   private async handleProxy(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
-    const m = /^\/n\/([0-9a-f]{32})\/api\/chat$/.exec(new URL(req.url ?? "/", "http://x").pathname);
+    // SECURITY: read without a throw; this line stands outside the try block, where a throw would end the process (CWE-248).
+    const m = /^\/n\/([0-9a-f]{32})\/api\/chat$/.exec(requestUrl(req.url)?.pathname ?? "");
     const p = m ? this.bySecret.get(m[1]) : undefined;
     if (req.method !== "POST" || !p) return send(res, 404, { error: "not found" });
     const ac = new AbortController(); res.on("close", () => { if (!res.writableEnded) ac.abort(); });

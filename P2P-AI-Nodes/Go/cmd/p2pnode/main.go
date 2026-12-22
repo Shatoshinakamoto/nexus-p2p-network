@@ -20,6 +20,12 @@
 //	                        the config's gateway. The API key comes from P2P_FLEET_API_KEY or an owner-only file.
 //	                        Exit 0 done, 1 refused, unreachable or not confirmed, 2 bad arguments, key, config or log.
 //
+//	p2pnode --teleport-op pack|send|accept|unpack|confirm|status [--fleet-key F] [--fleet-log F] [--teleport-...]
+//	                        SHP-N7 move a git checkout with its unpushed commits and uncommitted changes to another
+//	                        machine of the same fleet (teleport.go, docs/commands/p2pnode-teleport.md), over a reach
+//	                        port forward or as a file. Never deletes the old copy, never writes over a folder.
+//	                        Exit 0 done, 1 refused, unreachable or not confirmed, 2 bad arguments, key or log.
+//
 //	p2pnode --keygen FILE   create the node identity key in FILE once (owner-only, keyfile*.go) or read the
 //	                        existing one, print the node's peer id and exit. The volunteer setup uses it to name
 //	                        the gateway's own tools node (GATEWAY_LOCAL_TOOL_PEERS, ADR-037 P3) before it starts.
@@ -66,6 +72,18 @@ import (
 
 func main() { os.Exit(run()) }
 
+// noStrayWords returns an error when the command line holds a word that belongs to no argument.
+//
+// Security: package flag stops at such a word and ignores everything behind it. "--fleet-yes no" would therefore mean
+// yes, and a --teleport-leave-out behind it would not count. The commands that sign or send something refuse the whole
+// line instead (CWE-20, CWE-636).
+func noStrayWords(fs *flag.FlagSet) error {
+	if fs.NArg() == 0 {
+		return nil
+	}
+	return fmt.Errorf("p2pnode: %q belongs to no argument, so nothing was done (arguments such as --fleet-yes and --teleport-yes take no value: leave them out for no)", fs.Arg(0))
+}
+
 func run() int {
 	fs := flag.NewFlagSet("p2pnode", flag.ContinueOnError)
 	cfgPath := fs.String("config", "", "config file")
@@ -85,6 +103,8 @@ func run() int {
 	contribPeer := fs.String("contributor-peer", "", "with --contributor unbind: the peer id to unbind (default this node)")
 	var fleetArgs fleetFlags
 	fleetArgs.register(fs)
+	var teleArgs teleportFlags
+	teleArgs.register(fs)
 	logJSON := fs.Bool("log-json", false, "write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -100,11 +120,22 @@ func run() int {
 	if *contribProof != "" {
 		return contributorProof(*contribProof, *contribGW, *contribCh)
 	}
+	teleportGiven := teleArgs.given(fs)
+	if teleportGiven || fleetArgs != (fleetFlags{}) {
+		if err := noStrayWords(fs); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 2
+		}
+	}
+	if teleportGiven {
+		// Checked as a whole there: an unknown action, a missing one, and any --fleet-op beside it are errors.
+		return teleportRun(teleArgs, fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
+	}
 	if fleetArgs.op != "" {
 		return fleetRun(fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if fleetArgs != (fleetFlags{}) {
-		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op")
+		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op or --teleport-op")
 		return 2
 	}
 	if *keygen != "" {

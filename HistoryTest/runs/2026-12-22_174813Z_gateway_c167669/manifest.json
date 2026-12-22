@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "85901cec13655ca0b83886a0512d672550442a249fbe8016e6f1fbaa2e3ffd6a",
+   "size": 1789
+  },
+  "command.txt": {
+   "sha256": "d02a519b9c8e3f681304d3388c3e3977093ae14e22b7b1d1d5a2f60ed6259d45",
+   "size": 116
+  },
+  "environment.md": {
+   "sha256": "0303aa1a7e14e4799215981ce7baa7c672f09201b77c226457d3106fe092c666",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "2ee574cf498d1621916445369d25ae90e077e1c485f0a65d9c9b62720e9c0057",
+   "size": 35578
+  },
+  "results/summary.txt": {
+   "sha256": "b1fb06f7bf9985b9b3df91b791da6c38c76e6ed526c6b70999630feef3e833f9",
+   "size": 226
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7a79aa41f2fc17c7e6d5743bea4539068bcac3519161e7b6108ac876a3259cb6",
+  "run_id": "2026-12-22_170912Z_gateway-conformance_6726078"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c16766913",
+  "count_unit": "",
+  "date_utc": "2026-12-22T17:48:13Z",
+  "dirty": false,
+  "duration_s": 37.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_174813Z_gateway_c167669",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 164,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "keylike": 3
+   }
+  },
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "TypeScript gateways: broken requests and all other tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

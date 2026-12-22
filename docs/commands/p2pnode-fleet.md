@@ -64,9 +64,12 @@ SOURCE gateway:  --config node.json [--fleet-log FILE] [--fleet-gateway URL] [--
 | `--fleet-id` | text | none | 64 lowercase hex | The log must be this fleet. Use it when the device has no copy yet, and **always in a service** (`keep`, `serve`): then a deleted or swapped file can never become another fleet |
 | `--fleet-gateway` | URL | `gateway_url` | `https://host[:port]`; `http` to loopback only | The carrier: the gateway's **API** address, or `http://127.0.0.1:PORT` of a reach port forward to another machine's `serve`. `gateway_url` usually names the node port, which does not serve the fleet routes. The same TLS settings apply (CWE-319, CWE-295) |
 | `--fleet-api-key-file` | file | none | one key of 16-4096 visible characters, file mode 0600 | The gateway API key; with `serve`, and with `sync`/`keep` against a `serve`, the shared token of your two machines. Alternative to the environment variable; both at once are refused. On Windows set an owner-only ACL, the mode is not checked there |
-| `--fleet-yes` | bool | off | | Signs without asking. The op is still printed. **For your own scripts only**: nobody looks at what is signed |
+| `--fleet-yes` | bool | off | | Signs without asking. The op is still printed. **For your own scripts only**: nobody looks at what is signed. It takes no value: leave it out if you want to be asked |
 
 There is no flag that takes the API key itself: command lines are visible to other users (CWE-214).
+
+A word that belongs to no flag ends the command with 2 before anything is signed or sent (CWE-20, since 2026-12-22). Before
+that, `--fleet-yes no` meant yes, and everything after the `no` was ignored.
 
 | Environment | Meaning |
 |---|---|
@@ -173,6 +176,7 @@ curl -s -H "Authorization: Bearer $P2P_KEY" -H 'Content-Type: application/json' 
 | `refused` is `forged`, `truncated`, `oversized` or `malformed` | The carrier changed or cut the log. Your copy is unchanged apart from verified removals. Sync with another carrier |
 | `keep needs a pinned fleet` | Give `--fleet-id`, or run `sync` once by hand and compare the fleet id with another device |
 | `must not be accessible by group or others (chmod 600)` / `not owned by this user` / `a link is not followed` | The log file must be your own regular 0600 file |
+| `"no" belongs to no argument, so nothing was done` | A switch such as `--fleet-yes` takes no value, or a path with a space needs quotes |
 | `the fleet log file is locked by another program` | Another `p2pnode --fleet-op` held the file for 20 seconds; run it again |
 | `the fleet listener must be a loopback address` | `serve` listens on `127.0.0.1` or `::1` only; use a reach port forward to reach it from another machine |
 | `the gateway did not answer` after signing | The op is in `--fleet-log`; run `sync` later or post it elsewhere |

@@ -101,7 +101,7 @@ Develop, `nexus` CLI), **I** nexus-p2p-ide, **T** TandemForge, **N** nexus-p2p-n
 | Id | Rank | Repo | Row | Status |
 |---|---|---|---|---|
 | SHP-17 | A | E, N | **Person-first machine lease queue.** Exclusive driver lease on a machine (the owner's PC, a browser broker session, a VM) with priority Human > Agent > Automation, immediate human take-over, emergency disconnect, read-only watchers. This is the PC run queue the coordinator does by hand today | [~] N built 2026-12-22 (SHP-N5, gateway coordinator queues) |
-| SHP-18 | B | E, I, N | **Teleport a worktree** (unpushed commits + uncommitted changes, secret-scanned) to another machine over `nexus-swarm`; **smart dispatch** picks the machine from free capacity (dev-orchestrator slots) | [ ] |
+| SHP-18 | B | E, I, N | **Teleport a worktree** (unpushed commits + uncommitted changes, secret-scanned) to another machine over `nexus-swarm`; **smart dispatch** picks the machine from free capacity (dev-orchestrator slots) | [~] N built 2026-12-22 (SHP-N7 below): a checkout moves between two machines of a fleet, in Go, over the reach tunnel or as a signed file. Open: E (a button in the app), I (`nexus-swarm` as the way), smart dispatch (SHP-N6 only ranks the machines so far) |
 | SHP-19 | C | E | **Needs-you overview across machines**: agents waiting first, then running, then done; answer from the row; snooze a busy chat until it asks a question; generic notifications by default (no text on lock screens) | [ ] |
 
 ### 4.6 Programmable and inspectable
@@ -132,7 +132,7 @@ What Sheprd adds is a **personal fleet** layer on top: "my machines" as one work
 | SHP-N4 | B | **Signed relay directory with pinned certificates.** One signed `relays.json`; a node listens on every relay it knows, a dialer dials the *target's* relays (relays never forward to each other); a relay whose certificate does not match its pin is refused; people can replace the public list with their own relays | decentralized directory, signed gateway adverts | [x] built 2026-12-22 in `p2preach` (`internal/reach/relaylist.go`, `relaymulti.go`; `relays keygen/pin/sign/show`, `serve`/`dial --relays-file`); see `docs/features/relay-directory.md`. The Go node and p2pegress can dial with a device key. Open: the list in the gateway agent, node.json and p2pegress; fetching it over HTTPS |
 | SHP-N5 | A | **Person-first machine leases.** Extend shared leases with priority classes Human > Agent > Automation, immediate human take-over, emergency disconnect, read-only watchers and a visible wait queue. Applies to remote hands, sandbox sessions, borrowed GPUs and the owner's PC test queue (SHP-17) | `shared_leases.go`, embodied remote-hands scopes, coordinator queues | [x] built 2026-12-22 on coordinator queues (`coord_priority.go`) |
 | SHP-N6 | B | **Smart dispatch across my fleet.** "Where should this run?" ranks my machines by free slots, hardware claims, fit card and network path, then starts the job or agent there | dev-orchestrator slots, node hardware claims, fit-card routing | [~] read-only slice built 2026-12-22 in the Go gateway: `POST /v1/fleet/dispatch` answers a live member's signed ask with its fleet's machines ranked by free slots, fit rate, session path, jobs in flight and hardware claims, plus a reason for each machine that can't take the job ([fleet-dispatch.md](../features/fleet-dispatch.md)). **Open:** (1) starting the job or agent on the chosen machine; (2) a client that signs the ask (`p2pnode`, phone, desktop); (3) network path in the ranking: the gateway holds no round-trip time, relay-or-direct or LAN-or-internet fact per node (only "session on this replica or another"), so a node or reach agent would first have to report it; (4) free GPU memory right now (only the total claim is held); (5) fleet machines that are not attached to this gateway as nodes can't be ranked; (6) one nonce table per replica. Windows untested. |
-| SHP-N7 | B | **Teleport a workspace between my machines.** Move a checkout with unpushed commits and uncommitted changes, secret-scanned, refusing symlinks and submodules, re-checking the source right before retiring it | node workspace sync, sync fabric | [ ] |
+| SHP-N7 | B | **Teleport a workspace between my machines.** Move a checkout with unpushed commits and uncommitted changes, secret-scanned, refusing symlinks and submodules, re-checking the source right before retiring it | node workspace sync, sync fabric | [~] built 2026-12-22 in Go (`internal/teleport`, `reach/devicetls.go`, `p2pnode --teleport-op pack\|send\|accept\|unpack\|confirm\|status`); see `docs/features/teleport-workspace.md`. A pack is a signed list, a git bundle with the commits the other machine lacks and the uncommitted files; it is made for one device key and works once. It goes through a port forward (SHP-N15) between two members of one fleet (SHP-N1), in a TLS session of its own that always has the post-quantum key exchange, or as a file. The receiver opts in; its machine makes one new folder or nothing. The old copy is looked at again and marked as moved, never deleted. Open: a screen in the desktop app and the IDE; sealed (encrypted) pack files; symlinks, submodules, LFS and SHA-256 repositories; resuming after a cut line; stashes and the staged state; the Python node; picking the machine by itself (SHP-N6); Windows and macOS (SHP-PC-N7) |
 | SHP-N8 | B | **Borrow a sandbox or VM on another of my machines** with the same claim commands as a local one, when the local slots are full | sandbox sessions, native sandbox, container engines | [ ] |
 | SHP-N9 | B | **Phone and browser remote control.** Pair with a code both sides confirm (dual approval); follow agents, answer their questions and approvals from the phone; push notifications sealed end to end through a push relay that sees nothing, "generic" (no text on the lock screen) by default; pushing code or opening PRs needs the host's opt-in | P2P-AI-Web, mutual opt-in handshake, held tool calls | [ ] |
 | SHP-N10 | C | **Typed host API when SSH is off.** A host whose SSH is disabled by policy is still reachable for chats, terminals and files through the node's authenticated API over the relay; SSH stays first when it answers. Treat this as equal to SSH access in the threat model | node command envelopes, node workspace tools | [ ] |
@@ -252,6 +252,13 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   recorder at the relay's place proves that a known text never appears there, and a relay that rewrites the hello gets no
   session. Measured: the Python node has the hybrid with OpenSSL 3.5 and not with 3.0. Open items are in the row. Runs:
   `HistoryTest/runs/2026-12-22_153801Z_reach_4b682df` (pass), `HistoryTest/runs/2026-12-22_151440Z_reach_ad10588` (fail, first replay).
+* 2026-12-22: SHP-N7 built in nexus-p2p-network (Go): `p2pnode --teleport-op` moves a git checkout with its unpushed commits and
+  uncommitted changes to another machine of the same fleet, over a port forward or as a signed file. The network part of
+  SHP-18. Tested with the real programs through a relay whose operator writes down every byte (nothing of the workspace
+  appears), with a relay that changes or cuts bytes, a removed machine, forged lists, bundles with extra refs, names that
+  lead out of the folder, huge sizes and packs that are used twice. Found on the way: `--fleet-yes no` (SHP-N1) signed
+  without asking, and a race between starting and stopping the gateway; both fixed. Open items are in the row. Runs:
+  `HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461` (pass), `HistoryTest/runs/2026-12-22_172022Z_teleport_6f0a523` (fail, first replay).
 
 ## 7. PC checks
 
@@ -307,6 +314,18 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   an OpenSSL older than 3.5, or `curl --curves X25519`): it must say "insufficient security level" or an SSL alert, and the
   dial log the reason. Unknown there: whether the 2 s wait at the end of a refusal is enough on Windows, where closing a
   socket with unread bytes resets the connection, so the alert could get lost (the session is refused either way).
+* SHP-PC-N7: teleport on Windows (nexus-p2p-network, `p2pnode --teleport-op`). Not run yet. Check: `go test ./internal/teleport
+  ./internal/fleet ./cmd/p2pnode` and `go test ./internal/reach -run Device` (git must be installed; tests with shell scripts and
+  named pipes skip themselves there); then by hand, between Windows and a Linux machine or VM, in
+  both directions: `pack`, `unpack`, `confirm` with a file, and `accept` and `send` through `p2preach serve` and `forward`; a
+  checkout with CRLF files under `core.autocrlf=true` ("files differ by Windows line ends only" is expected, no change), paths
+  over 260 characters, spaces and umlauts, a file marked executable in git; Ctrl+C in the middle of a large `unpack` (no
+  `git.exe` and no `.teleport-*` folder stays); `status` and `confirm` again and again in one window while `accept` takes
+  workspaces in another (none of them may say that the log cannot be used or written). Unknown there: whether a sync can save
+  `fleet.json` (SHP-N1) in the moment another program reads it (Windows replaces no open file, and that save is not tried
+  again); whether Defender or an indexer holds a new file long enough to block the last rename (it is tried again for a few
+  seconds, then the answer is `failed` and nothing is left); `taskkill` on git's children; who can read the private folder
+  and the log (no POSIX modes: they take the folder's ACL); and Windows Firewall asking about the loopback listener.
 * SHP-PC-N15: port forwarding on Windows (nexus-p2p-network, `p2preach`). PC run 2026-12-22 (nexus-p2p-network
   7a1f6fa22): the by-hand part passed on loopback. `go test ./internal/reach` had one failure in an older test of the
   package, `TestPunchTCPMappedCandidate`: Windows keeps TCP ports 49697 to 49996 reserved there and all 8 tries of the

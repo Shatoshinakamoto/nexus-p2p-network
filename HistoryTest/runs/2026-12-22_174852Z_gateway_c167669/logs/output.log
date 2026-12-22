@@ -1,0 +1,4 @@
+ok | before | a request path that is not one | answer: no answer | afterwards: process ended with code 1
+ok | before | a client that breaks off in a chat request | answer: (connection cut) | afterwards: process ended with code 1
+ok | after | a request path that is not one | answer: HTTP/1.1 400 Bad Request | afterwards: still serving
+ok | after | a client that breaks off in a chat request | answer: (connection cut) | afterwards: still serving

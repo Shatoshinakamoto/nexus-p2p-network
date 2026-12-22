@@ -1002,6 +1002,8 @@ func (g *Gateway) Serve(ln net.Listener) error {
 	}
 	srv := &http.Server{Handler: g.handler, ReadTimeout: 30 * time.Second, ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout: 60 * time.Second, MaxHeaderBytes: 64 << 10}
+	// SECURITY: stored under the lock, like the gateway's two other servers: Close runs in another goroutine, and a server
+	// that it does not see would go on answering (CWE-362).
 	g.mu.Lock()
 	g.srv = srv
 	g.mu.Unlock()

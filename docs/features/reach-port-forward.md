@@ -9,7 +9,7 @@ exposes no port until its operator lists one.
 Related: [commands/p2preach.md](../commands/p2preach.md#port-forwarding-forward-forwards-and-serve---port-forward--shp-n15-2026-12-22)
 (every flag), [files/port-forward-lists.md](../files/port-forward-lists.md) (the two allow-lists),
 [relay-dial-allow-list.md](relay-dial-allow-list.md) (SHP-N2), [relay-directory.md](relay-directory.md) (SHP-N4),
-[reach-mode.md](reach-mode.md).
+[reach-mode.md](reach-mode.md), [teleport-workspace.md](teleport-workspace.md) (SHP-N7: a git checkout moves through a forward).
 
 Not to be confused with [reach-portmap.md](reach-portmap.md): that page is about asking a home router to open a port
 (PCP, NAT-PMP). This page is about reaching a dev server on another machine.

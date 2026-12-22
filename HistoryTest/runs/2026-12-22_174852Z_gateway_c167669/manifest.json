@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "48fa9a9832566908ef2aa552f1938f2c287725a8a350d2afc8fb6c6f72b08d1a",
+   "size": 1913
+  },
+  "artifacts/started.mjs": {
+   "sha256": "00ebe5f1ed69698ddfd5af301eaa337a37842ec4cebc8c42d5e63377614c8316",
+   "size": 2692
+  },
+  "command.txt": {
+   "sha256": "4ba52d92ba1de65f22a4ae00af49cab456b3d4983a54a54f0944688c3b0e26a6",
+   "size": 134
+  },
+  "environment.md": {
+   "sha256": "525c45211e85c7ce36d8ee75fd870fa88c2ad507ad0901631d8fa2dd4d1e1b36",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "f4e7d3c6ed571da35f34ef5135ef2c20811352da0a6dea2611b5c431304f2e63",
+   "size": 447
+  },
+  "results/summary.txt": {
+   "sha256": "4f49b9b8b154d546c42f3ca224ec0115d1388b55b66b9b66f58c4ea9ed2c9bab",
+   "size": 223
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c47f8c37d9f0e8ca5942786593312655e0b433ace547967a1d9cb604d27e0987",
+  "run_id": "2026-12-22_174813Z_gateway_c167669"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c16766913",
+  "count_unit": "",
+  "date_utc": "2026-12-22T17:48:52Z",
+  "dirty": false,
+  "duration_s": 2.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_174852Z_gateway_c167669",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {
+   "artifacts/started.mjs": {
+    "secret": 1
+   }
+  },
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Decentralized gateway: the started program before and after the fix for broken requests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
