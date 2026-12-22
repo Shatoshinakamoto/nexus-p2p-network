@@ -372,6 +372,9 @@ they are stored and again at start-up; readers still verify everything themselve
 | `GET` | `/v1/hub/listings/{cid}` | key | One listing plus `manifest` (the signed text, byte for byte) | |
 | `DELETE` | `/v1/hub/listings/{cid}` | the uploader or admin | Remove a listing and its leases | |
 | `GET` | `/v1/hub/listings/{cid}/leases` | key | Active signed lease texts and `availability` | |
+| `PUT` | `/v1/hub/listings/{cid}/car` | admin | Mirror the listed package: body is its CAR v1; every block hashed, root must equal the signed `root_cid`, DAG complete, size capped by the signed size; pointer-only, revoked and not-hostable model/dataset licences refused (CSH-14) | `GATEWAY_HUB_MIRROR=on` |
+| `GET` | `/v1/hub/listings/{cid}/car` | key | The mirrored package as a CAR v1 (`application/vnd.ipld.car;version=1;order=dfs;dups=n`, root first); 404 when not mirrored | `GATEWAY_HUB_MIRROR=on` |
+| `DELETE` | `/v1/hub/listings/{cid}/car` | admin | Stop mirroring; blocks no other mirror uses are removed | `GATEWAY_HUB_MIRROR=on` |
 | `POST` | `/v1/hub/votes` | key | Post a signed `nexus-share-vote-v1` vote `{vote}` for a listed item; one per voter key and target, newer replaces older, publisher and revoked keys refused, 120 per API key per hour (CSH-25) | |
 | `GET` | `/v1/hub/listings/{cid}/votes` | key | Vote tally per target (Wilson lower bound) and the newest 500 signed vote texts | |
 | `POST` | `/v1/hub/leases` | key | Post a signed `nexus-share-lease-v1` lease `{lease}` for a listed manifest with the same root; one per provider key, newer replaces older, 64 providers per listing | |

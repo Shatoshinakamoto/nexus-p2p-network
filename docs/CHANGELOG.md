@@ -1,3 +1,15 @@
+## 2026-12-22 — Community hub package mirrors (CSH-14)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/hub_mirror.go`: with `GATEWAY_HUB_MIRROR=on` an admin can upload a listed
+  package's CAR (`PUT /v1/hub/listings/{cid}/car`); the gateway checks every block, the signed root and completeness
+  in a temporary store, then keeps it under `GATEWAY_HUB_DIR/mirror` (cap `GATEWAY_HUB_MIRROR_MAX_GB`, default 20)
+  and serves it (`GET .../car`, DFS CAR); `DELETE .../car` and listing removal drop it. Listings show `mirrored`.
+- `P2P-AI-Nodes/Go/sharestore`: `WriteCAR` (CAR v1, root first, each block once, refuses incomplete DAGs).
+  Docs: [features/community-hub.md](features/community-hub.md) section 14, [api/gateway.md](api/gateway.md),
+  [configuration/nexus-fabric.md](configuration/nexus-fabric.md).
+  Run: RUNLINK
+
 ## 2026-12-22 — Benchmark queue log compaction (NBS-15)
 
 ### Added

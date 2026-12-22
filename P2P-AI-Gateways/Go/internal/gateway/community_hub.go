@@ -83,7 +83,7 @@ const (
 )
 
 var (
-	hubPathRe  = regexp.MustCompile(`^/v1/hub/listings/(b[a-z2-7]{58})(/leases|/votes)?$`)
+	hubPathRe  = regexp.MustCompile(`^/v1/hub/listings/(b[a-z2-7]{58})(/leases|/votes|/car)?$`)
 	hubWordRe  = regexp.MustCompile(`^[a-z0-9/-]{1,80}$`)
 	hubHex64Re = regexp.MustCompile(`^[0-9a-f]{64}$`)
 )
@@ -127,6 +127,7 @@ type communityHub struct {
 	votes       map[string]map[string]*hubVote // CSH-25: manifest CID -> voter key + target -> vote (hub_votes.go)
 	voteBytes   int
 	voteRate    map[string]*hubVoteWindow // API key id -> votes this hour
+	mirror      *hubMirror                // CSH-14 package mirrors; nil unless GATEWAY_HUB_MIRROR=on (hub_mirror.go)
 }
 
 // hubIndex is the on-disk index (manifests live in manifests/<cid>.json).
@@ -230,6 +231,8 @@ func (h *communityHub) removeLocked(cid string) {
 	delete(h.byNameVer, nameVerKey(&l.Listing))
 	delete(h.leases, cid)
 	h.dropVotesLocked(cid)
+	// A deleted or revoked listing is no longer hosted (the mirror never takes the hub lock).
+	h.mirror.drop(cid)
 	h.totalBytes -= len(l.raw)
 	for i, x := range h.order {
 		if x == l {
@@ -306,7 +309,9 @@ func (h *communityHub) viewLocked(l *hubListing, k *APIKey, now int64) Map {
 		"root_cid": l.RootCID, "created_at": l.CreatedAt, "categories": l.Categories, "tags": l.Tags,
 		"listed_at": l.AddedAt, "availability": h.availabilityLocked(l.CID, now),
 		// CSH-17: the publisher key is held by an MFA contributor account on this gateway (hub_publishers.go).
-		"verified": h.pubs.verified(l.Publisher)}
+		"verified": h.pubs.verified(l.Publisher),
+		// CSH-14: this gateway serves the package bytes at /v1/hub/listings/{cid}/car (hub_mirror.go).
+		"mirrored": h.mirror.has(l.CID)}
 	if l.Origin != "" {
 		v["from"] = l.Origin // CSH-15: learned from this federation member (hub-stamped, CWE-807)
 	}
@@ -348,6 +353,10 @@ func (g *Gateway) handleCommunityHub(w http.ResponseWriter, r *http.Request, ip 
 		return newErr(404, "not found", "not_found")
 	}
 	cid, sub := sm[1], sm[2]
+	if sub == "/car" {
+		// CSH-14 package mirrors (hub_mirror.go); takes the hub lock itself only briefly.
+		return g.handleHubMirror(w, r, k, cid)
+	}
 	h := g.share
 	h.mu.Lock()
 	defer h.mu.Unlock()

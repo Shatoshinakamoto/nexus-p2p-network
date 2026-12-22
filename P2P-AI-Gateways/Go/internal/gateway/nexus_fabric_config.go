@@ -153,6 +153,12 @@ type FabricConfig struct {
 	// keep manifests and leases on disk, owner-only; empty = memory only.
 	Hub    string
 	HubDir string
+	// HubMirror (off|on, default off; GATEWAY_HUB_MIRROR): CSH-14 operator mirrors of package bytes (hub_mirror.go):
+	// an admin uploads a listing's CAR, the gateway verifies it and serves it at GET /v1/hub/listings/{cid}/car.
+	// Needs GATEWAY_HUB=on and GATEWAY_HUB_DIR. HubMirrorMaxGB (GATEWAY_HUB_MIRROR_MAX_GB, 1-100000, default 20):
+	// the mirror store cap.
+	HubMirror      string
+	HubMirrorMaxGB int
 	// HubFederation (off|share|accept|both, default off; GATEWAY_HUB_FEDERATION): CSH-15 member side of hub
 	// federation: share sends this gateway's own listings and their leases to the federation hub, accept stores
 	// listings other trusted members shared (shown in GET /v1/hub/listings with "from"). Needs GATEWAY_HUB=on.
@@ -289,6 +295,8 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.EmbodiedCommonsDir = strings.TrimSpace(g("EMBODIED_COMMONS_DIR", ""))
 	f.Hub = strings.ToLower(strings.TrimSpace(g("HUB", "off")))
 	f.HubDir = strings.TrimSpace(g("HUB_DIR", ""))
+	f.HubMirror = strings.ToLower(strings.TrimSpace(g("HUB_MIRROR", "off")))
+	f.HubMirrorMaxGB = intv("HUB_MIRROR_MAX_GB", 20)
 	f.HubFederation = strings.ToLower(strings.TrimSpace(g("HUB_FEDERATION", "off")))
 	f.HubFederationHub = strings.ToLower(strings.TrimSpace(g("HUB_FEDERATION_HUB", "off")))
 	f.BenchFederation = strings.ToLower(strings.TrimSpace(g("BENCH_FEDERATION", "off")))
@@ -448,6 +456,20 @@ func (f FabricConfig) validate() error {
 	default:
 		// SECURITY: fail closed at start on an unknown word (CWE-20).
 		return errors.New("GATEWAY_HUB must be off or on")
+	}
+	switch f.HubMirror {
+	case "", "off":
+	case "on":
+		// SECURITY: mirrors need the hub and a disk folder; the store is capped (CWE-400, NIST CM-7).
+		if f.Hub != "on" || f.HubDir == "" {
+			return errors.New("GATEWAY_HUB_MIRROR=on needs GATEWAY_HUB=on and GATEWAY_HUB_DIR")
+		}
+		if f.HubMirrorMaxGB < 1 || f.HubMirrorMaxGB > 100000 {
+			return errors.New("GATEWAY_HUB_MIRROR_MAX_GB must be 1-100000")
+		}
+	default:
+		// SECURITY: fail closed at start on an unknown word (CWE-20).
+		return errors.New("GATEWAY_HUB_MIRROR must be off or on")
 	}
 	// SECURITY: a warning below 3 reporters could single one out (k-anonymity, CWE-359).
 	if f.EmbodiedCommons == "on" && (f.EmbodiedWarnK < 3 || f.EmbodiedWarnK > 1000) {

@@ -1,3 +1,19 @@
+## 2026-12-22 — Hub package mirrors store only verified, complete, hostable content (CSH-14)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-345, CWE-285, CWE-400, CWE-409, CWE-770, CWE-732, CWE-117
+- **Severity:** n/a (new opt-in feature, off by default)
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/hub_mirror.go`, `community_hub.go`, `server.go`,
+  `nexus_fabric_config.go`; `P2P-AI-Nodes/Go/sharestore/sharestore.go` (`WriteCAR`)
+- **What changed:** new admin-only mirror upload; the CAR is imported into a temporary store (each block hashed
+  against its CID), its root must equal the listing's signed `root_cid` and the DAG must be complete before blocks
+  enter the mirror store; pointer-only listings, revoked items/publishers and model/dataset licences flagged unknown or
+  no-host are refused; body capped by the signed size, store capped in bytes, one upload at a time; mirrors are
+  re-checked on start and dropped with their listing.
+- **Why it is secure now:** integrity and access checks happen before storage (NIST SI-7, AC-3); resource limits
+  (CWE-400/770); the licence rule from CSH-22 holds on the gateway too; readers still verify every block on install.
+- **Verification:** `go test -race ./...` in P2P-AI-Gateways/Go and `go test ./sharestore/` in P2P-AI-Nodes/Go
+  (tamper, truncation, non-admin, pointer-only, licence and restart cases). Run: RUNLINK
+
 ## 2026-12-22 — Benchmark queue compaction keeps the signed chain and the old lines (NBS-15)
 - **Type:** hardening (new admin route; nothing changes unless an admin calls it)
 - **CVE / CWE / advisory:** none; CWE-345 and NIST AU-10 (checkpoint lines signed and chained to the old head; checkpoint ops accepted only as one block at the start of a file), NIST AU-11 (old file kept as an archive), CWE-367 (write, fsync, replay-check, link, atomic rename), CWE-20/CWE-502 (every snapshot value re-checked on replay), CWE-636 (a checkpoint without its end line refuses to load), NIST AC-6 (full admin only).
