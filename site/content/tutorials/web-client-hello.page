@@ -1,8 +1,8 @@
 ---
 title: Build Your First P2P Web Client
 description: Build a zero-framework, CSP-clean HTML and JavaScript web page that talks to the local P2P-AI Go Gateway (:8080), keeps API keys in memory only, prevents XSS and SSRF, and streams answers from attached P2P nodes.
-group: Web & API Development
-order: 10
+group: First steps
+order: 30
 ---
 # Build Your First P2P Web Client
 

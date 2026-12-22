@@ -1,8 +1,8 @@
 ---
 title: Multi-Upstream Nodes, Dev-Orchestrators & Dual Routing
 description: Complete deep dive into ADR-039 Parts A through H — one Go node serving multiple upstreams (M0/M1a/M1b built), main-first vs. parallel weighted round-robin math, Dev-Orchestrator capped slot pools (117 model + 12 tools across 4 OSes), IDE sidecar sandboxes, simultaneous 9router-style Ollama and NEXUS dual routing, and Codex Linux/macOS/Windows sandboxes.
-group: Distributed Runtime & Parity
-order: 30
+group: Lend your computer
+order: 230
 lab: multi-upstream-dev-orchestrator, nexus-parity-and-dual-router
 tutorial: multi-upstream-node-and-slots
 ---

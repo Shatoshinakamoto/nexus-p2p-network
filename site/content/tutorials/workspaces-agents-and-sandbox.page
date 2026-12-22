@@ -1,8 +1,8 @@
 ---
 title: Workspaces, Drafts, Agent Runs & Sandboxes
 description: Walk through P2P-AI's file-aware agent workflow — create a project, branch an atomic draft, sync to an isolated node copy, run an agent with human-approved write tools, verify Windows p2p-winbox-codex WFP isolation, and configure Hermes + NEXUS Engine.
-group: Operations, C++ & Agents
-order: 30
+group: Work on the network
+order: 220
 ---
 # Workspaces, Drafts, Agent Runs &amp; Sandboxes
 

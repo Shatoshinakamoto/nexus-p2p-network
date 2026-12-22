@@ -1,7 +1,7 @@
 ---
 title: P2P Protocol & NAT Traversal
 description: Deep dive into NODE-SPEC Ed25519 peer identity, signed commands, STUN/ICE/QUIC NAT traversal via p2preach and P2P-AI-Stuns, multi-upstream sessions (ADR-039 M1b), project drafts sync (ADR-035), redirect refusal, and custom CA TLS pinning.
-group: Core Architecture
+group: How the network works
 order: 20
 ---
 # P2P Protocol &amp; NAT Traversal

@@ -1,7 +1,7 @@
 ---
 title: Full-Stack Architecture
 description: Complete system topology of P2P-AI — Go Gateway, Universal Accounts, Federation Hub, outbound P2P nodes, p2p-winbox-codex, C++20 sharded runtime, multi-language clients, Desktop and Web UIs, and segmented Docker networks.
-group: Core Architecture
+group: How the network works
 order: 10
 ---
 # Full-Stack Architecture

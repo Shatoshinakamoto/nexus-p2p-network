@@ -1,8 +1,8 @@
 ---
 title: Accounts, Federation & Hub Inspector
 description: Zero-mock vanilla HTML and ES2022 loopback web app inspecting live Go Gateway (:8080 /health, /v1/status, /v1/admin/federation/*), Universal Accounts p2p-accounts (:8081 /healthz, /.well-known/oauth-authorization-server, /v1/keys, /v1/config), and Federation Hub (:8082 /health, /v1/member/identity).
-group: Runnable Web Apps
-order: 30
+group: Example programs
+order: 40
 ---
 # Accounts, Federation &amp; Hub Inspector
 

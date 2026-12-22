@@ -1,8 +1,8 @@
 ---
 title: C++20 Distributed Runtime & Benchmarks
 description: Build P2P-AI-Distributed/CPP with CMake, Ninja, hardening flags, and SHA-256-pinned dependencies; run unit, mTLS, and two-stage Vulkan/CPU sharded tests; and reproduce TandemForge GPU vs CPU speed benchmarks archived in HistoryTest.
-group: Operations, C++ & Agents
-order: 20
+group: Work on the network
+order: 240
 ---
 # C++20 Distributed Runtime &amp; Benchmarks
 

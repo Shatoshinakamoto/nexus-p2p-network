@@ -1,8 +1,8 @@
 ---
 title: C++20 Distributed Runtime & Math
 description: Mathematical foundations of P2P-AI's C++20 sharded inference runtime (P2P-AI-Distributed/CPP) — pipeline parallelism bubbles, KV-cache VRAM placement equations, Protocol v0.2 activation framing bandwidth, scheduler scoring math, and CPU vs GPU hardware rooflines.
-group: Distributed Runtime & Parity
-order: 10
+group: Big models
+order: 520
 ---
 # C++20 Distributed Runtime &amp; Math
 

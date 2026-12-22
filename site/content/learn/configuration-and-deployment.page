@@ -1,8 +1,8 @@
 ---
 title: Configuration & Deployment
 description: Complete deployment guide for P2P-AI — Docker Compose profiles, all-in-one volunteer stack overlays, peer-node and public-gateway topologies, TLS/CA and pinning setup, Redis shared state, and environment variable precedence.
-group: Security & Operations
-order: 20
+group: Run a gateway
+order: 320
 ---
 # Configuration &amp; Deployment
 

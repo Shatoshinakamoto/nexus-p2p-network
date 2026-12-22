@@ -1,7 +1,7 @@
 ---
 title: Streaming Chat, Models & Ollama Parity
 description: Query the live entitlement-filtered model catalog with ETag caching, stream OpenAI Server-Sent Events and Ollama NDJSON completions, invoke client-executed tool calls, and test mid-stream cancellation through the Go Gateway.
-group: Web & API Development
+group: First steps
 order: 20
 ---
 # Streaming Chat, Models &amp; Ollama Parity

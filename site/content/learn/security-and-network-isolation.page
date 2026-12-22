@@ -1,8 +1,8 @@
 ---
 title: Security & Network Isolation
 description: Defense-in-depth security model of P2P-AI — GATEWAY_P2P_ONLY, segmented Docker internal networks with inhibit_ipv4, Windows p2p-winbox-codex WFP netblock sandbox, OAuth PKCE/Passkeys/TOTP, trust levels (private/trusted/public), and RBAC (admin/monitor/key_issuer/user).
-group: Security & Operations
-order: 10
+group: Safety and status
+order: 710
 ---
 # Security &amp; Network Isolation
 

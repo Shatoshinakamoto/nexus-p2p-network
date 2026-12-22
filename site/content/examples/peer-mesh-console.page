@@ -1,8 +1,8 @@
 ---
 title: Peer Mesh & Scheduler Explain Console
 description: Live loopback operator dashboard inspecting GET /health, GET /v1/models, GET /v1/status per-device VRAM ledgers, and dry-run POST /v1/admin/scheduler/explain scoring tables against a real P2P-AI Go Gateway.
-group: Runnable Web Apps
-order: 20
+group: Example programs
+order: 30
 ---
 # Peer Mesh &amp; Scheduler Explain Console
 

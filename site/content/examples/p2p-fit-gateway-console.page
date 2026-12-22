@@ -1,8 +1,8 @@
 ---
 title: "P2P Fit-Card & Quorum Gateway Console"
 description: "Inspect /health and /v1/models on a local NEXUS P2P Network gateway."
-group: Web pages that call the engine
-order: 75
+group: Example programs
+order: 50
 ---
 # P2P Fit-Card & Quorum Gateway Console
 

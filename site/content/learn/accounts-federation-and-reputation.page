@@ -1,8 +1,8 @@
 ---
 title: Universal Accounts, Federation Hubs, Reputation & Credits
 description: Complete architectural guide to p2p-accounts (:8081 OAuth 2.0 PKCE, Passkeys, TOTP, crypto-shredded visited copies), nested Federation Hubs (:8082 HTTPS-only, clusters, monitor role), public-node reputation, known-answer canary & duplicate output checks, non-monetary contributor credits, and opt-in Master Gateway / P2P-AI-Stuns.
-group: Core Architecture
-order: 30
+group: Run a gateway
+order: 340
 lab: ed25519-federation-hub-mesh
 tutorial: federation-accounts-and-nexus-parity
 ---

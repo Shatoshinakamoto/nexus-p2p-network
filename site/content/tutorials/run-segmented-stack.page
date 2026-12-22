@@ -1,8 +1,8 @@
 ---
 title: Run the Segmented P2P Stack
 description: Launch P2P-AI's mandatory-P2P Docker stack (Go Gateway :8080/:8090, outbound P2P node, provider-local Ollama, web app, and fixed-upstream ingress), prove network isolation, and verify live gateway health.
-group: Getting Started
-order: 10
+group: First steps
+order: 40
 ---
 # Run the Segmented P2P Stack
 

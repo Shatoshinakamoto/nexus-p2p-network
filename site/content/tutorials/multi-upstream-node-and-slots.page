@@ -1,8 +1,8 @@
 ---
 title: Multi-Upstream Go Node & Slot Arbitration
 description: Configure one Go node to serve multiple gateways under ADR-039 M1a/M1b (main-first vs. parallel weighted round-robin, reserve_for_main, per-upstream keys/pins, AllowLoad model guard), run the Go race test suite, and inspect live node capacity on loopback.
-group: Operations, C++ & Agents
-order: 40
+group: The network
+order: 120
 ---
 # Multi-Upstream Go Node &amp; Slot Arbitration
 

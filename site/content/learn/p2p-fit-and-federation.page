@@ -1,8 +1,8 @@
 ---
 title: P2P Fit-Card Routing, Quorum Scheduling & Federation
 description: Developer guide for signed fit-card routing, TandemForge quorum scheduling, SyncFabric boards, and Ed25519 federation in NEXUS P2P Network.
-group: Capabilities and architecture
-order: 95
+group: How the network works
+order: 40
 ---
 # P2P Fit-Card Routing, Quorum Scheduling & Federation
 

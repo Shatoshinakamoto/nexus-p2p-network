@@ -1,8 +1,8 @@
 ---
 title: Connecting NEXUS Engine, P2P Network & NEXUS P2P IDE
 description: End-to-end tutorial wiring a local NEXUS Engine runtime into a NEXUS P2P Network node and gateway, then coding with AI agents and sandboxed tests in NEXUS P2P IDE.
-group: Operations, C++ & Agents
-order: 45
+group: Work on the network
+order: 210
 ---
 # Connecting NEXUS Engine, P2P Network & NEXUS P2P IDE
 

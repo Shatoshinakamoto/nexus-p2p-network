@@ -1,0 +1,9 @@
+---
+title: A local page server
+description: A small Python program that serves a page and passes a short list of calls on to the gateway.
+group: Example programs
+order: 10
+---
+# A local page server
+
+STUB

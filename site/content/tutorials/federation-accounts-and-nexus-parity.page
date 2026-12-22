@@ -1,8 +1,8 @@
 ---
 title: Federation Hub, Universal Accounts & NEXUS Parity Gate
 description: Probe live Universal Accounts (p2p-accounts :8081) OIDC/JWKS discovery, inspect Federation Hub (:8082) identity and cluster status on loopback, enable public-node reputation and canary checks, and run the ADR-038 E3 NEXUS parity gate against Ollama.
-group: Operations, C++ & Agents
-order: 50
+group: The network
+order: 140
 ---
 # Federation Hub, Universal Accounts &amp; NEXUS Parity Gate
 

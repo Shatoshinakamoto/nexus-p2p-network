@@ -1,8 +1,8 @@
 ---
 title: Offline Security Lab (ADR-063), Guardrails & Served-Engine Routing
 description: Run network-isolated security scans against your own code with signed attestations (ADR-063), enable NR-20 agent guardrails, inspect served_model_engine (HX-12), and drive p2pai missions.
-group: Operations, C++ & Agents
-order: 48
+group: Work on the network
+order: 230
 ---
 # Offline Security Lab (ADR-063), Guardrails & Served-Engine Routing
 

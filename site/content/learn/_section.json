@@ -1,8 +1,13 @@
 {
   "title": "Learn",
   "groups": [
-    "Core Architecture",
-    "Distributed Runtime & Parity",
-    "Security & Operations"
+    "How the network works",
+    "Connections between computers",
+    "Lend your computer",
+    "Run a gateway",
+    "Work on the network",
+    "Big models",
+    "Apps and packages",
+    "Safety and status"
   ]
 }

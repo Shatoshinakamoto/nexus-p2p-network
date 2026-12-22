@@ -1,8 +1,8 @@
 ---
 title: Multi-Language Parity, Workspaces & Hermes Integration
 description: Go-first reference architecture (ADR-031, ADR-034), C++/Rust/Python/TS ownership matrix, file uploads, durable workspaces, artifacts, agent runs, remote MCP for Hermes, and NEXUS Engine parity integration (ADR-038).
-group: Distributed Runtime & Parity
-order: 20
+group: Lend your computer
+order: 220
 ---
 # Multi-Language Parity, Workspaces &amp; Hermes Integration
 

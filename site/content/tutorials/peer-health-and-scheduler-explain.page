@@ -1,8 +1,8 @@
 ---
 title: Peer Health, Trust Levels & Scheduler Explain
 description: Inspect attached nodes and per-device VRAM ledgers via GET /v1/status, run dry-run placement scoring via POST /v1/admin/scheduler/explain, approve nodes with hardware caps, and verify trust-level fail-closed routing.
-group: Operations, C++ & Agents
-order: 10
+group: The network
+order: 110
 ---
 # Peer Health, Trust Levels &amp; Scheduler Explain
 

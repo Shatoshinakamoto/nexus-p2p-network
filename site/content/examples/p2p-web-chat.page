@@ -1,8 +1,8 @@
 ---
 title: P2P Streaming Web Chat
 description: Standalone vanilla HTML + ES2022 streaming chat client calling GET /v1/models and POST /v1/chat/completions on a local P2P-AI Go Gateway with memory-only API keys, X-P2P-Trust selection, Stop cancellation, and live SSE wire inspection.
-group: Runnable Web Apps
-order: 10
+group: Example programs
+order: 20
 ---
 # P2P Streaming Web Chat
 

@@ -17,6 +17,7 @@
  *   - `roadmap-tracks`   (cross-track M# / E# / P# milestone overview table)
  *   - `publication-report`
  *   - `transcript`       (id)
+ *   - `flags`            (program, cmd, names: the options of a Go program, read from its source)
  *
  * Inputs:  build context from `build.mjs` (`repo`, `repoUrl`, `api`, `docs`,
  *          `pages`, `env`, `transcripts`, `denied`).
@@ -41,6 +42,7 @@ import { esc, escAttr, highlight } from './md.mjs';
 import { STATUS } from './roadmap.mjs';
 import { relUrl, REFERENCE_GROUPS } from './docs.mjs';
 import { scrubText } from './scrub.mjs';
+import { goFlags } from './goflags.mjs';
 
 const snippetMd = new MarkdownIt({ html: false, linkify: false });
 const defaultSnippetLink = snippetMd.renderer.rules.link_open || ((t, i, o, e, self) => self.renderToken(t, i, o));
@@ -193,6 +195,25 @@ export function makeGenerators(ctx) {
       return `<div class="table-wrap"><table class="fields routes-table"><thead><tr>` +
         `<th>Method</th><th>Path on ${esc(svc.title)} (port ${svc.port})</th><th>Access</th><th>Purpose</th>` +
         `</tr></thead><tbody>${rows}</tbody></table></div>\n`;
+    },
+
+    /**
+     * Options of one Go program, read from its `flag` calls: `flags program=p2preach [cmd="p2preach serve"] [names=a,b]`.
+     * `cmd` is the text of flag.NewFlagSet, or `shared` for options that several sub-commands take.
+     */
+    flags(info) {
+      const names = String(info.names || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const all = goFlags(ctx.repo, String(info.program || ''));
+      for (const n of names) need(all.some((f) => f.name === n), `${info.program} has no option "${n.slice(0, 60)}"`);
+      const list = all.filter((f) => (!info.cmd || f.cmd.trim() === (info.cmd === 'shared' ? '' : info.cmd)) && (!names.length || names.includes(f.name)));
+      need(list.length, `no options of ${info.program} match cmd "${info.cmd || ''}"`);
+      if (names.length) list.sort((a, b) => names.indexOf(a.name) - names.indexOf(b.name));
+      // The help text can hold a plan row id in brackets, which says nothing to a reader of the site.
+      const clean = (t) => scrubText(t).replace(/ ?\((?:[A-Z]{2,}[A-Z0-9-]*-[A-Z]?\d+[a-z]?(?:, )?)+\)/g, '').replace(/%%/g, '%');
+      const rows = list.map((f) => `<tr><td><code>--${esc(f.name)}</code></td><td>${esc(f.kind)}</td>` +
+        `<td>${f.def && f.def !== '""' ? `<code>${esc(f.def)}</code>` : '<span class="muted">none</span>'}</td>` +
+        `<td>${esc(clean(f.help))} <a class="src-link" rel="noopener noreferrer" href="${escAttr(`${ctx.repoUrl}/blob/main/${f.file}#L${f.line}`)}">source</a></td></tr>`).join('');
+      return `<div class="table-wrap"><table class="fields"><thead><tr><th>Option</th><th>Takes</th><th>Default in the code</th><th>What it does</th></tr></thead><tbody>${rows}</tbody></table></div>\n`;
     },
 
     /** Filtered environment variable table by prefix or exact names. */
