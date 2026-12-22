@@ -49,7 +49,8 @@ sequenceDiagram
 | `GET /v1/embodied/reputation/{node key}` | any key | counts and score; also in every `/v1/embodied/bodies` entry |
 
 **Score.** The score is the Wilson lower bound (95 %) of `good / (done + failed)`. A task is `good` when it is done,
-logged, not disputed and has no rejecting witness. Refusals, stops and cancels are not the provider's work, so they
+logged, not disputed and has no rejecting witness. One logged receipt counts for one task: naming it for a second task
+answers 409 `receipt_reused`. Refusals, stops and cancels are not the provider's work, so they
 are not counted.
 
 **Witness statement.** Ed25519 over `P2P-EMBODIED-WITNESS-V1\n` followed by canonical JSON
@@ -69,6 +70,7 @@ Code: gateway `embodied_trust.go` (routes, reputation) and `embodied_hands.go` (
 | Threat | Control | Reference |
 |---|---|---|
 | Fake reputation from self-reports | Only log-proven receipts count; the digest comes from the task, never from the request | CWE-345, NIST AU-10 |
+| One logged receipt reported for many tasks | The first task that proves a digest keeps it, over all nodes, as long as its outcome is in the book (`receipt_reused`) | CWE-294 |
 | Forged tree heads | STH must be signed by a key pinned in `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS`; RFC 9162 inclusion | CWE-347 |
 | Strangers attaching proofs or disputes | Only the requester or the provider owner can attach proofs, and only the requester can dispute or ask; others get 404 | CWE-639, AC-3 |
 | Collusion | A witness must differ from the provider's owner key, the provider's node and the requester; each witness node once per task | CWE-284 |
@@ -102,6 +104,8 @@ modules were added, so there are no new CVEs to check (2026-12-12).
 
 - Reputation lives in memory, like the rest of remote hands. It resets when the gateway restarts, and it is
   per gateway, not shared through federation yet.
+- The first task to prove a receipt keeps it, and digests in the log are public. A provider that copies another node's
+  digest and proves it first blocks the real one (the refused task then does not count as good).
 - A witness can only check things visible from the public internet. A file on the provider's own disk cannot be
   witnessed.
 - The rehearsal record is the provider's claim. The gateway checks its shape, not that the simulation really ran.
@@ -117,6 +121,7 @@ modules were added, so there are no new CVEs to check (2026-12-12).
 | `log_not_configured` | `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS` is empty |
 | `bad_sth` | the tree head is not signed by a pinned key, or is malformed |
 | `bad_proof` | wrong index or proof, or the log holds another digest |
+| `receipt_reused` | the receipt digest already counts for another task |
 | `not_independent` | the witness shares an owner or node with the provider, or is the requester |
 | `rehearsal_required` / `rehearsal_failed` | a physical done report has no rehearsal, or the rehearsal failed |
 

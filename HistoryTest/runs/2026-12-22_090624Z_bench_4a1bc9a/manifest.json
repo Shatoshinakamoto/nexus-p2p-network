@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "cb450119605514db141823efa50ebdfdee32f1c50ac26012b8684a24d865de69",
+   "size": 1517
+  },
+  "command.txt": {
+   "sha256": "97b80e08eee7fc5aefa89d926dece28fca4890cd76ac6e6855da2c5473e7ea16",
+   "size": 104
+  },
+  "environment.md": {
+   "sha256": "cc1825bb5866311b86dd2486c6e21a7c2d86451eb07940f58be9363310ef7b56",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "38bca3d12fc2ac07bbdd6359df619a26f4669e5f507e0f9f19aa455a45522b8e",
+   "size": 5530
+  },
+  "results/summary.txt": {
+   "sha256": "7e9f2c0889b391d69b1485209f5719fbbcf2940f0f4fbf7dd48b7322dd5f27dd",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e25a41222858487412d3aa6c0a715f6c8e61bcc92dade2d8ba94a9676255613d",
+  "run_id": "2026-12-22_090414Z_bench_4a1bc9a"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "4a1bc9abb8e78bfab285004146b86c6316df37e1",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T09:06:24Z",
+  "dirty": true,
+  "duration_s": 107.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_090624Z_bench_4a1bc9a",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 7,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Minimum-score routing and own-model scoring: all gateway and node tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

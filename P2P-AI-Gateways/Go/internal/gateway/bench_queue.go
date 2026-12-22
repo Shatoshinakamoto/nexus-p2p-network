@@ -200,6 +200,7 @@ type benchBook struct {
 	// NBS-16 scheduler (bench_sched.go).
 	assign   string                      // random (default) | fifo
 	adverts  string                      // optional (default) | required
+	hosts    benchHostCache              // NBS-45: verified records for minimum-score routing (bench_hosts.go)
 	provs    map[string]*benchProv       // provider key id -> last caps, last seen, signed advert
 	hfModels map[string]*benchHFManifest // NBS-41: model CID -> checked manifest (bounded cache, bench_hf_store.go)
 	randIntn func(n int) int             // crypto/rand by default; tests may pin it

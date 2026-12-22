@@ -8,6 +8,41 @@
   [roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md](roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md).
   Run: [2026-12-22_084418Z_node_1a7a5fb](../HistoryTest/runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md), [2026-12-22_085245Z_node_a222748](../HistoryTest/runs/2026-12-22_085245Z_node_a222748/RUN.md)
 
+## 2026-12-22 — Choose a peer by its benchmark score, and score your own models (NBS-45, NBS-46)
+
+### Added
+- `requirements.min_score` on chat and generate requests, and a floor per tier (`GATEWAY_BENCH_TIER_FLOORS`): only peers
+  whose own copy of the model scored high enough get the job. Off unless `GATEWAY_BENCH_HOSTS=on`. New optional setting
+  `GATEWAY_BENCH_HOST_KEYS` for confirmations. Docs: [features/minimum-score-routing.md](features/minimum-score-routing.md).
+- Node config `bench_host_cards` and `p2pbench host-card`: show signed scores of your own models
+  ([files/bench-host-bundle.md](files/bench-host-bundle.md)).
+- `p2pbench own`: scores your own models while the machine is idle and stops when a user's job arrives
+  ([commands/p2pbench.md](commands/p2pbench.md#own-nbs-46)). Not run on Windows yet.
+- `scripts/real/nbs_own_score_e2e.sh`, `scripts/real/nbs_min_score_tests.sh`. Runs: [2026-12-22_090414Z_bench_4a1bc9a](../HistoryTest/runs/2026-12-22_090414Z_bench_4a1bc9a/RUN.md), [2026-12-22_090624Z_bench_4a1bc9a](../HistoryTest/runs/2026-12-22_090624Z_bench_4a1bc9a/RUN.md).
+
+### Fixed
+- Stopping a benchmark run now also ends the programs that the runner started; before, they could keep running.
+
+## 2026-12-22 — Consensus compares whole lists; a logged receipt counts once (ENW-3, ENW-13)
+
+### Fixed
+- `GET /v1/embodied/consensus`: a skill or recipe is `agreed` only when k publishers published the same whole list.
+  Position-by-position counting let one longer list hide a real agreement, and could mark a list as agreed that
+  nobody had published. Without an agreement the most usual route is still shown, with `agreed: false`.
+- Remote-hands reports: a receipt proven in the receipt log counts for one task over all nodes. A second use is
+  refused with 409 `receipt_reused`, so one finished task can no longer earn reputation many times.
+
+### Security
+- 15 static-analysis findings already on main reviewed and recorded in `.sast-baseline.json`, so the SAST gate passes
+  again ([files/sast-baseline.md](files/sast-baseline.md)).
+
+### Added
+- `embodiedpack/testdata/nxdb-network-vectors.json`: test vector shared with NXDB (nexus-database d1d1369): witness
+  signatures, machine advert and consensus answers. The gateway tests check NXDB's records byte for byte.
+  Docs: [features/embodied-commons.md](features/embodied-commons.md),
+  [features/embodied-trust.md](features/embodied-trust.md), [api/gateway.md](api/gateway.md).
+  Run: [2026-12-22_080824Z_gateway_a97f09d](../HistoryTest/runs/2026-12-22_080824Z_gateway_a97f09d/RUN.md)
+
 ## 2026-12-22 — Fleet log signer on the node; dial allow-list in the gateway (SHP-N1, SHP-N2)
 
 ### Added

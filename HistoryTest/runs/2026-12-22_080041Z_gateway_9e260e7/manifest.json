@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e594686e49132aefe64a3037c0771c2101fa4b4f676c6d8ff00d130324afb10c",
+   "size": 1655
+  },
+  "command.txt": {
+   "sha256": "cdbed8b852929e3ca45b8053b9c0f0a9a4bc563e02ff2c5d0a3b6fac2bde4e18",
+   "size": 555
+  },
+  "environment.md": {
+   "sha256": "dc7d3c5cead917c42ce2757f2558eb0f933e7f9fa9eef24a1e9da7d7c9c9e168",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "348b381b3270f8eb499f972ef66a5f892d55f62fb93406ccbea1a8ab817b2758",
+   "size": 5522
+  },
+  "results/summary.txt": {
+   "sha256": "2b35c6f9669e6dd4cf48ced6011f903fae7703e76cc4c6ffe9e902437acf7fcc",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6a031172629cc5bbed95c44c0cf01b517f0c2e826cfb104b1d29ac9f82427ad6",
+  "run_id": "2026-12-22_074911Z_gateway_e9812ab"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9e260e7c5e9d1bb89340f713815aed4f67ee791f",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T08:00:41Z",
+  "dirty": true,
+  "duration_s": 427.9,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_080041Z_gateway_9e260e7",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NXDB-58 network records: gateway consensus and receipt fixes, CI replay of the Go jobs",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

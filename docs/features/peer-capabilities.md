@@ -55,6 +55,8 @@ sequenceDiagram
    ([model-catalog.md](model-catalog.md)). A key limited to some models sees only those models.
 5. **Route.** A chat request (`/v1/chat/completions`, `/api/chat`, `/api/generate`) may carry `requirements`. The
    gateway filters the candidate peers before tier planning, so every stage of a tiered request runs on a matching peer.
+   A request may also ask for a minimum benchmark score (`min_score`), which does not need a capability record
+   ([minimum-score-routing.md](minimum-score-routing.md)).
 6. **Filter the model list.** `GET /v1/models?requirements=<JSON>` takes the same object, URL-encoded, and lists only the
    models that at least one peer meeting it can serve, with `providers`, `clusters` and `digests` counting only those
    peers. It reads the same records as chat routing, so a model in that list is one a chat request with the same

@@ -1,0 +1,11 @@
+id: 2026-12-22_084106Z_gateway_db16a8d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 17
+failed: 0
+skipped: 12
+count_unit: packages
+exit_code: 0
+duration_s: 300.3
+commit: db16a8dcc405ad6c1a02f221b6eeedab5cdd7908
+machine: cloud

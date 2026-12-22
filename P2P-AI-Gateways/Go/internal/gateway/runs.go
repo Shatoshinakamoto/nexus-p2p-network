@@ -647,6 +647,9 @@ func parseRunRequest(b Map) (*runRequest, *apiErr) {
 		out.body["collect"] = paths
 	}
 	req, e := ParseRequirements(b["requirements"])
+	if e == nil {
+		e = req.withoutMinScore()
+	}
 	if e != nil {
 		return nil, e
 	}

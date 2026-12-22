@@ -508,5 +508,9 @@ func modelsQueryRequirements(r *http.Request) (*Requirements, *apiErr) {
 	if v == nil {
 		return bad("must be an object")
 	}
-	return ParseRequirements(v)
+	req, e := ParseRequirements(v)
+	if e == nil {
+		e = req.withoutMinScore()
+	}
+	return req, e
 }

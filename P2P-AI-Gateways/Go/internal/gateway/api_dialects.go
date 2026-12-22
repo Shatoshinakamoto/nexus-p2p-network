@@ -117,6 +117,10 @@ func (g *Gateway) routeDialects(w http.ResponseWriter, r *http.Request, ip strin
 	if e != nil {
 		return e, true
 	}
+	// SECURITY: these dialects have no requirements field; a minimum score must not be dropped unseen (CWE-636).
+	if minScoreAsked(b) {
+		return newErr(400, "requirements.min_score works with /v1/chat/completions, /api/chat and /api/generate", "invalid_request"), true
+	}
 	var chat Map
 	var dropped int
 	if dialect == apiAnthropic {

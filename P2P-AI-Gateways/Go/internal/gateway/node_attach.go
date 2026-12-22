@@ -1365,6 +1365,9 @@ func (a *nodeAttach) syncNode(p *attachedPeer, full bool) error {
 		}
 		n.Fit = applyFitSigned(n.Fit, caps["fit_signed"], keys, digests, a.g.Cfg.Fabric.fitCardMatchMode())
 	}
+	if a.g.hostRules().on { // NBS-45: signed benchmark scores of this node's models on its own hardware (bench_hosts.go)
+		n.BenchHosts = parseBenchHosts(caps["bench_hosts"], peerID, models)
+	}
 	if fc, ok := caps["fit_card"].(map[string]any); ok && n.Fit != nil {
 		n.FitHost = fitHostKey(fitHostID(fc), p.addr) // NR-15 host budget (fit_host.go): id bound to the sign-in address
 	}

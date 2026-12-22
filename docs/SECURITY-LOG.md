@@ -10,6 +10,38 @@
 - **Not covered:** the function does not prove that a teacher is better. `nexus-distil audit` does, from the cited records.
 - **Verification:** `go test ./sharepkg/` in `P2P-AI-Nodes/Go`. Run: [2026-12-22_084418Z_node_1a7a5fb](../HistoryTest/runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md), [2026-12-22_085245Z_node_a222748](../HistoryTest/runs/2026-12-22_085245Z_node_a222748/RUN.md)
 
+## 2026-12-22 — Peer scores are signed, bound to one node, and never skipped (NBS-45/46)
+- **Type:** hardening (opt-in feature, off unless `GATEWAY_BENCH_HOSTS=on`), and a fix for leftover runner processes
+- **CVE / CWE / advisory:** none; CWE-347, CWE-345, CWE-294, CWE-613, CWE-636, CWE-770, CWE-367, CWE-918, CWE-526, CWE-404
+- **Severity:** not scored. No new modules, so no CVE lookup was needed.
+- **Affected:** gateway `bench_hosts.go`, `server.go`; node `bench_host_cards.go`; `sharepkg/hostbundle.go`, `benchhost.go`;
+  `benchprov/own.go`, `stop_unix.go`, `stop_windows.go`, `provider.go`; `cmd/p2pbench`.
+- **What changed:** score cards carry a proof for one node id and one model tag; the newest known result decides; public
+  nodes need a second key that agrees; a route that can't check a floor refuses the request. Refusal reasons count only
+  nodes of the trust level the caller asked for. A stopped benchmark run ends its whole process group.
+- **Why it is secure now:** a node can't show another node's card, an edited record or only its best run (NIST SI-7), and
+  every doubt refuses the node instead of ignoring the floor (NIST SC-24).
+- **Not covered:** a signature doesn't prove an honest run, and the gateway can't see which weights are behind a tag.
+- **Verification:** [2026-12-22_090624Z_bench_4a1bc9a](../HistoryTest/runs/2026-12-22_090624Z_bench_4a1bc9a/RUN.md), [2026-12-22_090414Z_bench_4a1bc9a](../HistoryTest/runs/2026-12-22_090414Z_bench_4a1bc9a/RUN.md)
+
+## 2026-12-22 — Review of 15 static-analysis findings that were already on main
+- **Type:** accepted risk (reviewed, no code change)
+- **CVE / CWE / advisory:** none; gosec G703 (CWE-22) x6, gosec G115 (CWE-190) x9
+- **Severity:** the review found none exploitable; not scored.
+- **Affected:** `cmd/p2pbench/main.go`, `cmd/p2pshare/main.go`, `internal/reach/relayallow.go`, `sharestore/sharestore.go` in `P2P-AI-Nodes/Go`.
+- **What changed:** each line was read and added to `.sast-baseline.json` with the control that makes it safe ([files/sast-baseline.md](files/sast-baseline.md)).
+- **Why it is secure now:** the paths belong to the operator, not the network, and every converted length is bounded first. The gate again fails on anything new.
+- **Verification:** Bandit 1.9.4, gosec 2.30.0 and Semgrep 1.184.0 on current main; run 2026-12-22_082222Z_sast_e6ec236.
+
+## 2026-12-22 — A logged receipt counts for one task; consensus cannot be assembled from parts (ENW-3, ENW-13)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-294 (a valid receipt replayed for more tasks), CWE-345 (an "agreed" list that no publisher signed)
+- **Severity:** not scored. Both parts are opt-in and off by default. Go standard library only; no new modules.
+- **Affected:** `internal/gateway/embodied_trust.go`, `embodied_hands.go`, `embodied_consensus.go`.
+- **What changed:** the gateway remembers which task used a proven receipt and refuses a second task with 409 `receipt_reused`; consensus compares whole lists before it calls anything agreed.
+- **Why it is secure now:** one piece of logged evidence gives at most one unit of reputation, and k signatures must stand behind the exact list a client is told is agreed (NIST SI-10, AU-10). Limit: the record of used receipts lives as long as the task outcomes it belongs to and is per gateway.
+- **Verification:** `TestTrustReceiptCountsOnce` fails on the old code (200 instead of 409) and passes now; `TestNXDBConsensusParity`; CI replay of both Go modules, run 2026-12-22_080824Z_gateway_a97f09d. Three gitleaks hits in the new vector are public Ed25519 test keys, ignored by exact line ([files/gitleaks-config.md](files/gitleaks-config.md)).
+
 ## 2026-12-22 — Node signs fleet ops only on a log it verified; dial allow-list in the gateway (SHP-N1, SHP-N2)
 - **Type:** hardening (new opt-in command and settings, off by default)
 - **CVE / CWE / advisory:** none; CWE-345 / CWE-347 / CWE-294 (every op of a fetched or stored log re-verified, carrier's head and state ignored, pinned fleet id or own copy, ops only ever added so no rollback), NIST AU-10 (the person sees the exact signed text; no `yes`, no signature), CWE-214 / CWE-532 / CWE-732 / CWE-319 (API key from environment or owner-only file, never argv or output, only over verified TLS or loopback), CWE-117 / CWE-150 (the gateway's text is not repeated, only allow-listed codes), CWE-203 and NIST AC-3 (gateway relay and agent in dial allow-list mode), CWE-636 (a bad switch, a bad list, or any path around the relay stops the start; a bad reload changes nothing), CWE-613 (removed devices lose live sessions), CWE-770 (log size, op, batch, session and bandwidth caps).

@@ -315,6 +315,10 @@ type Config struct {
 	// (`nexus-fit --card measured --sign`). Sent as capabilities `fit_signed`; the gateway trusts a card only if
 	// its signer is pinned there (GATEWAY_FIT_CARD_KEYS). At most 8 files, 64 KiB each; a bad file stops the start.
 	FitSignedCards map[string]string `json:"fit_signed_cards"`
+	// BenchHostCards (NBS-45, bench_host_cards.go, default none): served model tag -> bundle file with the owner's own
+	// benchmark scores on this machine (`p2pbench host-card`). Sent as capabilities `bench_hosts`, so a gateway can
+	// route by a minimum score. At most 8 files; a file may appear later and is read again when it changes.
+	BenchHostCards map[string]string `json:"bench_host_cards"`
 	// NxmSlices (NR-21, nxm_slices.go, default none): NEXUS model slices this machine's stage worker serves, sent as
 	// capabilities `nxm_slices` so a gateway can build signed layer-split plans (POST /v1/admin/plans/auto).
 	NxmSlices []NxmSlice `json:"nxm_slices"`
@@ -741,6 +745,11 @@ func LoadConfig(file string) (Config, error) {
 	for tag, p := range c.FitSignedCards {
 		if p != "" && !filepath.IsAbs(p) {
 			c.FitSignedCards[tag] = filepath.Join(baseDir, p) // NR-15 fit_signed.go
+		}
+	}
+	for tag, p := range c.BenchHostCards {
+		if p != "" && !filepath.IsAbs(p) {
+			c.BenchHostCards[tag] = filepath.Join(baseDir, p) // NBS-45 bench_host_cards.go
 		}
 	}
 	if c.NexusRuntimeTokenFile != "" && !filepath.IsAbs(c.NexusRuntimeTokenFile) {

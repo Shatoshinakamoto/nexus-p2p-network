@@ -878,6 +878,7 @@ name, `^[A-Za-z0-9][A-Za-z0-9._+-]{0,199}$`) to the served model tag. The node t
 bad file, a mapped name missing from the report, a mapped row without `predicted_tok_s`, a tag mapped twice or a
 speed outside (0, 100000] is a start error. Read once at start.
 Go node only (NR-15 signed cards, added 2026-12-07): fit_signed_cards (object, at most 8 entries, default empty): served model tag to a signed measured fit card file (`nexus-fit --card measured --sign`, at most 64 KiB, relative paths from the config folder). The node sends `fit_signed` for tags it reports. A missing, oversized, unsigned or non-measured card is a start error. Read once at start.
+Go node only (NBS-45, added 2026-12-22): bench_host_cards (object, at most 8 entries, default empty): served model tag to a benchmark host bundle file (`p2pbench host-card`, relative paths from the config folder). The node sends `bench_hosts` (`[{model, card, results, proof}]`, at most 1 MiB together) for tags it reports, only when the bundle verifies for its own id and that tag. A bad tag, an empty path or more than 8 entries is a start error; a missing or bad file is not sent. Files are looked at again once a minute.
 Go node only (P11-5/P11-7, added 2026-12-07): power_mode (`""` default | `eco`) and draftless_spec (list of at most 4
 from `ngram`, `prompt_lookup`, `mtp`, `grammar_jump`, no repeats; sorted at start). Anything else is a start error. The
 node then sends capabilities `power_mode: "eco"` and `draftless_spec[]` only when set. They are routing hints only:
