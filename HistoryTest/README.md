@@ -153,6 +153,9 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 10:10:05 | embodied-scored-executors | `255b2d4` | pass | [Scored executors for remote hands (ENW-22)](runs/2026-12-22_101005Z_embodied-scored-executors_255b2d4/RUN.md) |
+| 2026-12-22 09:59:18 | bench | `1290ad8` | pass | [Full gateway and node Go test suites after the swarm relay (NBS-35/36)](runs/2026-12-22_095918Z_bench_1290ad8/RUN.md) |
+| 2026-12-22 09:58:19 | bench | `1290ad8` | pass | [Benchmark swarm relay and swarm-publish unit tests with the race detector (NBS-35/36)](runs/2026-12-22_095819Z_bench_1290ad8/RUN.md) |
+| 2026-12-22 09:58:13 | bench | `1290ad8` | pass | [Benchmark swarm relay against a real nexus-runtime (NBS-35, NBS-36 first part)](runs/2026-12-22_095813Z_bench_1290ad8/RUN.md) |
 | 2026-12-22 09:51:37 | embodied-people-first | `3bbcfc4` | pass | [People-first remote hands (ENW-20)](runs/2026-12-22_095137Z_embodied-people-first_3bbcfc4/RUN.md) |
 | 2026-12-22 09:43:54 | node | `a9d6d06` | pass | [Go node module on the final merged code: all tests with the race detector](runs/2026-12-22_094354Z_node_a9d6d06/RUN.md) |
 | 2026-12-22 09:42:02 | node | `a103687` | pass | [Go node module on the merged code: vet and all tests with the race detector](runs/2026-12-22_094202Z_node_a103687/RUN.md) |

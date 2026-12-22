@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+env NBS_PROVIDER_USER=nbsprov NEXUS_RUNTIME_BIN=/home/user/nexus-engine/target/debug/nexus-runtime bash scripts/real/nbs_swarm_relay_e2e.sh

@@ -1,0 +1,384 @@
+=== RUN   TestBenchFedConfig
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 federation hub on (hub_id=hub-1 hub_public_key_hex=6a165fac3cda759c431f8f67912f659838eb18986ad5d501d71aa1c70b14433e)
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 federation hub on (hub_id=hub-1 hub_public_key_hex=1fca8156e2739e7d817ee1cf5978889906decf1a66590c2ef2e67835bdc9dc62)
+2026/12/22 09:59:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=on)
+--- PASS: TestBenchFedConfig (0.02s)
+=== RUN   TestBenchFedEndToEnd
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 federation hub on (hub_id=hub-1 hub_public_key_hex=407594cfabae82e2b00c934673df942d7b852dfe46cd39ec59cc266fab3b0068)
+2026/12/22 09:59:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=on)
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 federation member on (hub https://127.0.0.1:42637, member_id=3a03820604880a0d1e16698a077e2a38ef5a7f53)
+2026/12/22 09:59:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=share, hub=)
+2026/12/22 09:59:08 INFO request request_id=req-954086b4a14a8c50 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 09:59:08 federation hub: member 3a03820604880a0d1e16698a077e2a38ef5a7f53 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 09:59:08 INFO federation event=joined hub_id=hub-1 member_id=3a03820604880a0d1e16698a077e2a38ef5a7f53
+2026/12/22 09:59:08 federation hub: member 3a03820604880a0d1e16698a077e2a38ef5a7f53 routed as fed-3a0382060488-trusted
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 federation member on (hub https://127.0.0.1:42637, member_id=3eaf8c96e8100ba17210b16fd89e2548c43792d5)
+2026/12/22 09:59:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=both, hub=)
+2026/12/22 09:59:08 INFO request request_id=req-f243dd4408bb1f13 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 09:59:08 federation hub: member 3eaf8c96e8100ba17210b16fd89e2548c43792d5 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 09:59:08 INFO federation event=joined hub_id=hub-1 member_id=3eaf8c96e8100ba17210b16fd89e2548c43792d5
+2026/12/22 09:59:08 federation hub: member 3eaf8c96e8100ba17210b16fd89e2548c43792d5 routed as fed-3eaf8c96e810-trusted
+2026/12/22 09:59:08 INFO federation event=bench_records_shared accepted=1 records=1
+2026/12/22 09:59:08 INFO federation event=bench_records_received command_id=73470157fc786fc1 from=m-3a0382060488 invalid=0 refreshed=0 stored=1
+2026/12/22 09:59:08 INFO request request_id=req-7ab220cf40b166af method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 09:59:08 INFO request request_id=req-2374361ae2dd2130 method=GET route=other path=/v1/bench/federated status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka3fe3fb6ea
+2026/12/22 09:59:08 INFO request request_id=req-75c1b85c8e01dba7 method=GET route=other path=/v1/bench/federated/175c9626361036791e29935db9e4df9dd7cb2972a5123474eccea2a5f6127189 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka3fe3fb6ea
+2026/12/22 09:59:08 INFO request request_id=req-91d9137447ed7c7b method=GET route=other path=/v1/bench/federated status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka3fe3fb6ea
+2026/12/22 09:59:08 WARN request request_id=req-57dbed4286603819 method=GET route=other path=/v1/bench/federated/../../etc/passwd status=404 duration_ms=0 client_ip=127.0.0.1 key_id=ka3fe3fb6ea error_code=not_found
+2026/12/22 09:59:08 WARN request request_id=req-1935bd2a963be69d method=GET route=other path=/v1/bench/federated/175C9626361036791E29935DB9E4DF9DD7CB2972A5123474ECCEA2A5F6127189 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=ka3fe3fb6ea error_code=not_found
+2026/12/22 09:59:08 WARN request request_id=req-55486a040b9a0a55 method=GET route=other path=/v1/bench/federated status=400 duration_ms=0 client_ip=127.0.0.1 key_id=ka3fe3fb6ea error_code=invalid_request
+2026/12/22 09:59:08 INFO request request_id=req-fa671afbc53b102f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 09:59:08 WARN request request_id=req-80859a71ac9ae6a9 method=GET route=other path=/v1/bench/federated status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k1c38ae1b92 error_code=not_found
+--- PASS: TestBenchFedEndToEnd (0.14s)
+=== RUN   TestBenchFedHubRefusals
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 federation hub on (hub_id=hub-1 hub_public_key_hex=c860932e71f7882f44ebc3303a67f8df9a9627f9efde6809525e95e3937bcb16)
+2026/12/22 09:59:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=on)
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 federation member on (hub https://127.0.0.1:35305, member_id=d0528177a9777bc9d7dba5b75d4062d83ba386bf)
+2026/12/22 09:59:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=share, hub=)
+2026/12/22 09:59:08 INFO request request_id=req-5b1687280366abaf method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 09:59:08 federation hub: member d0528177a9777bc9d7dba5b75d4062d83ba386bf is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 09:59:08 INFO federation event=joined hub_id=hub-1 member_id=d0528177a9777bc9d7dba5b75d4062d83ba386bf
+2026/12/22 09:59:08 federation hub: member d0528177a9777bc9d7dba5b75d4062d83ba386bf routed as fed-d0528177a977-trusted
+2026/12/22 09:59:08 federation hub: member d0528177a9777bc9d7dba5b75d4062d83ba386bf routed as fed-d0528177a977-public
+2026/12/22 09:59:08 INFO federation event=bench_records_unavailable code=not_trusted
+2026/12/22 09:59:08 federation hub: member d0528177a9777bc9d7dba5b75d4062d83ba386bf routed as fed-d0528177a977-trusted
+2026/12/22 09:59:08 INFO federation event=bench_records_shared accepted=1 records=1
+--- PASS: TestBenchFedHubRefusals (0.08s)
+=== RUN   TestBenchFedReceiverBounds
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 federation hub on (hub_id=hub-1 hub_public_key_hex=5515b2a6cf7b9f4750b286430c3cf8906fef93039155d7920b84c5a7f4f7050e)
+2026/12/22 09:59:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=on)
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 federation member on (hub https://127.0.0.1:34137, member_id=27ff12b679679b09f9b3ff5ede4ed95000d3deb7)
+2026/12/22 09:59:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=accept, hub=)
+2026/12/22 09:59:08 INFO request request_id=req-0bf7c393afc5f6cb method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 09:59:08 federation hub: member 27ff12b679679b09f9b3ff5ede4ed95000d3deb7 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 09:59:08 INFO federation event=joined hub_id=hub-1 member_id=27ff12b679679b09f9b3ff5ede4ed95000d3deb7
+2026/12/22 09:59:08 federation hub: member 27ff12b679679b09f9b3ff5ede4ed95000d3deb7 routed as fed-27ff12b67967-trusted
+2026/12/22 09:59:08 INFO federation event=command_refused command_id=c1 code=invalid_request
+2026/12/22 09:59:08 INFO federation event=command_refused command_id=c2 code=invalid_request
+2026/12/22 09:59:08 INFO federation event=bench_records_received command_id=c3 from=m-aaaaaaaaaaaa invalid=0 refreshed=0 stored=1
+2026/12/22 09:59:08 INFO federation event=bench_records_received command_id=c4 from=m-bbbbbbbbbbbb invalid=0 refreshed=1 stored=0
+--- PASS: TestBenchFedReceiverBounds (0.06s)
+=== RUN   TestBenchHostMinScoreRoutesChat
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 node attach: peer 9d159382723b62ecec43cf00aa3fcb14f90ad66a authenticated from 127.0.0.1
+2026/12/22 09:59:08 node attach: peer 9d159382723b62ecec43cf00aa3fcb14f90ad66a routed as strong-9d1593 (cluster edge)
+2026/12/22 09:59:08 node attach: peer 76fb353893516b5e85617ecbe294e18a66f5ae07 authenticated from 127.0.0.1
+2026/12/22 09:59:08 node attach: peer 76fb353893516b5e85617ecbe294e18a66f5ae07 routed as weak-76fb35 (cluster edge)
+2026/12/22 09:59:08 node attach: peer 7bd5a9e38795804e1a962216176fb4277323292d authenticated from 127.0.0.1
+2026/12/22 09:59:08 node attach: peer 7bd5a9e38795804e1a962216176fb4277323292d routed as silent-7bd5a9 (cluster edge)
+2026/12/22 09:59:08 INFO request request_id=req-42983b7abbd4712e method=POST route=inference path=/v1/chat/completions status=200 duration_ms=15 client_ip=127.0.0.1 key_id=admin-root job_id=job-1e4687d4ee2dc3cd model=m node=strong-9d1593 tier=edge node_attempts=1
+2026/12/22 09:59:08 INFO request request_id=req-63c9579da059f05c method=POST route=inference path=/v1/chat/completions status=200 duration_ms=16 client_ip=127.0.0.1 key_id=admin-root job_id=job-555a4998ba7dcc18 model=m node=strong-9d1593 tier=edge node_attempts=1
+2026/12/22 09:59:08 INFO request request_id=req-b9e866ad8746fbc3 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=15 client_ip=127.0.0.1 key_id=admin-root job_id=job-0ba9e8d918f5639b model=m node=strong-9d1593 tier=edge node_attempts=1
+2026/12/22 09:59:08 INFO request request_id=req-a736c07e14f24e0a method=POST route=inference path=/v1/chat/completions status=200 duration_ms=15 client_ip=127.0.0.1 key_id=admin-root job_id=job-88293e3edc165ef9 model=m node=strong-9d1593 tier=edge node_attempts=1
+2026/12/22 09:59:08 INFO request request_id=req-481ea16cb1f5287b method=POST route=inference path=/v1/chat/completions status=200 duration_ms=16 client_ip=127.0.0.1 key_id=admin-root job_id=job-7f5446eacfa26931 model=m node=strong-9d1593 tier=edge node_attempts=1
+2026/12/22 09:59:08 INFO request request_id=req-1dc6430b35b8dac5 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=20 client_ip=127.0.0.1 key_id=admin-root job_id=job-84c7f30a10dae9d7 model=m node=strong-9d1593 tier=edge node_attempts=1
+2026/12/22 09:59:08 ERROR request request_id=req-c9a0393c0ce23ced method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 09:59:08 ERROR request request_id=req-e669746cccac58f5 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 09:59:08 ERROR request request_id=req-7ca8191d28c5cce6 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 09:59:08 ERROR request request_id=req-59c0f15b33522f54 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 09:59:08 ERROR request request_id=req-9f84de21d4bba2b7 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 09:59:08 ERROR request request_id=req-7ecad30ca8af9d60 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 09:59:08 INFO request request_id=req-60141afb09b1956e method=POST route=inference path=/v1/chat/completions status=200 duration_ms=6 client_ip=127.0.0.1 key_id=admin-root job_id=job-ceca42734fd2812c model=m node=strong-9d1593 tier=edge node_attempts=1
+2026/12/22 09:59:08 INFO request request_id=req-200ad588e44e6635 method=POST route=admin path=/v1/admin/scheduler/explain status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestBenchHostMinScoreRoutesChat (0.17s)
+=== RUN   TestBenchHostTierFloor
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 node attach: peer 9952576e427c1aa62712c6443203af13edd17782 authenticated from 127.0.0.1
+2026/12/22 09:59:08 node attach: peer 9952576e427c1aa62712c6443203af13edd17782 routed as weak-995257 (cluster edge)
+2026/12/22 09:59:08 ERROR request request_id=req-3046c607665b7441 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 09:59:08 node attach: peer 46ec8c0eea1cc1fa6b38a1c0d8bc2bc738976c6f authenticated from 127.0.0.1
+2026/12/22 09:59:08 node attach: peer 46ec8c0eea1cc1fa6b38a1c0d8bc2bc738976c6f routed as strong-46ec8c (cluster edge)
+2026/12/22 09:59:08 INFO request request_id=req-1e9db20104347a24 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=17 client_ip=127.0.0.1 key_id=admin-root job_id=job-292ad1297fc86c67 model=m node=strong-46ec8c tier=edge node_attempts=1
+--- PASS: TestBenchHostTierFloor (0.05s)
+=== RUN   TestBenchHostStolenAndForgedCards
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 node attach: peer e93c2cc143282962c563ff8f29c0ef2187f5e1d0 authenticated from 127.0.0.1
+2026/12/22 09:59:08 node attach: peer e93c2cc143282962c563ff8f29c0ef2187f5e1d0 routed as owner-e93c2c (cluster edge)
+2026/12/22 09:59:08 node attach: peer 50299085269ec582708c43d01c32adb0aae701c8 authenticated from 127.0.0.1
+2026/12/22 09:59:08 node attach: peer 50299085269ec582708c43d01c32adb0aae701c8 routed as thief-502990 (cluster edge)
+2026/12/22 09:59:08 node attach: peer 462214110be59e132d0b570a920847b2441bfdc2 authenticated from 127.0.0.1
+2026/12/22 09:59:08 node attach: peer 462214110be59e132d0b570a920847b2441bfdc2 routed as selfmade-462214 (cluster edge)
+2026/12/22 09:59:08 node attach: peer 823cc4aac402184fc5337d65ecd542207914d13a authenticated from 127.0.0.1
+2026/12/22 09:59:08 node attach: peer 823cc4aac402184fc5337d65ecd542207914d13a routed as othertag-823cc4 (cluster edge)
+2026/12/22 09:59:08 node attach: peer b857c2ea8beddc99d54469f426a865130f4344d5 authenticated from 127.0.0.1
+2026/12/22 09:59:08 node attach: peer b857c2ea8beddc99d54469f426a865130f4344d5 routed as flood-b857c2 (cluster edge)
+2026/12/22 09:59:08 ERROR request request_id=req-e5a0b6b0db4f57f5 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+--- PASS: TestBenchHostStolenAndForgedCards (0.12s)
+=== RUN   TestBenchHostHiddenWorseRun
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 node attach: peer 38ce90e7e35e135621770bf3e66c64b786622d38 authenticated from 127.0.0.1
+2026/12/22 09:59:08 node attach: peer 38ce90e7e35e135621770bf3e66c64b786622d38 routed as a-38ce90 (cluster edge)
+2026/12/22 09:59:08 ERROR request request_id=req-56467cc9641dd2a9 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+--- PASS: TestBenchHostHiddenWorseRun (0.02s)
+=== RUN   TestBenchHostPublicNodeNeedsConfirmation
+2026/12/22 09:59:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:08 node attach: peer 5ecc2a3bc7be09f37b39ebfa7b4682f3ceb4f254 authenticated from 127.0.0.1
+2026/12/22 09:59:09 node attach: peer 5ecc2a3bc7be09f37b39ebfa7b4682f3ceb4f254 routed as a-5ecc2a (cluster edge)
+2026/12/22 09:59:09 INFO request request_id=req-75d808197d5c8f57 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 09:59:09 ERROR request request_id=req-9f789e66c7984b2b method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=k31c5071d3e error_code=min_score_not_met model=m
+2026/12/22 09:59:09 ERROR request request_id=req-823e04069f43bf9f method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=no_capacity model=m
+2026/12/22 09:59:09 node attach: peer 63fedb00344b0f3f84e92db2b40901361de752dc authenticated from 127.0.0.1
+2026/12/22 09:59:09 node attach: peer 63fedb00344b0f3f84e92db2b40901361de752dc routed as b-63fedb (cluster edge)
+2026/12/22 09:59:09 INFO request request_id=req-218de428c4739210 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=10 client_ip=127.0.0.1 key_id=k31c5071d3e job_id=job-e74d855b3c494c88 model=m node=a-5ecc2a tier=edge node_attempts=1
+--- PASS: TestBenchHostPublicNodeNeedsConfirmation (0.05s)
+=== RUN   TestBenchHostNeverIgnored
+2026/12/22 09:59:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:09 WARN request request_id=req-4d0c74ea27836893 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_off
+2026/12/22 09:59:09 WARN request request_id=req-20dc75f9c4268240 method=POST route=admin path=/v1/admin/scheduler/explain status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_off
+2026/12/22 09:59:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:09 WARN request request_id=req-3f49f35865ed210c method=GET route=models path=/v1/models status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-bf1be7d35137538d method=POST route=inference path=/v1/messages status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-c8c0340b461f804e method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-2e5bbba619cd6b03 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-f0078b46dc158907 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-01c2be3b20a50c80 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-1c2296b69c394312 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-8c1cec31d872058a method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-b5e54f31e27118a5 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-6832891edf8dba86 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-4b8cbfffb16bf670 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-441d58af0cfb3d2e method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-1ac767ce9b9d7767 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-98dccf502df668ef method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-416191768a26d265 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 09:59:09 WARN request request_id=req-b204302a3ff6b255 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+--- PASS: TestBenchHostNeverIgnored (0.03s)
+=== RUN   TestBenchHostSettings
+--- PASS: TestBenchHostSettings (0.00s)
+=== RUN   TestBenchSwarmConfig
+--- PASS: TestBenchSwarmConfig (0.00s)
+=== RUN   TestBenchSwarmToken
+--- PASS: TestBenchSwarmToken (0.00s)
+=== RUN   TestBenchSwarmExportAndImport
+2026/12/22 09:59:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:09 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=)
+2026/12/22 09:59:09 benchmark swarm relay on (GATEWAY_BENCH_SWARM=both, every 3600 s)
+2026/12/22 09:59:09 INFO request request_id=req-59a916640287b1f8 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 09:59:09 INFO request request_id=req-bb50b3ea4cc421e7 method=GET route=other path=/v1/bench/federated status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2c8b7821a3
+2026/12/22 09:59:09 INFO request request_id=req-b6e8d9129a95ed95 method=GET route=other path=/v1/bench/swarm status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2c8b7821a3
+--- PASS: TestBenchSwarmExportAndImport (0.04s)
+=== RUN   TestBenchSwarmFailures
+2026/12/22 09:59:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:09 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=)
+2026/12/22 09:59:09 benchmark swarm relay on (GATEWAY_BENCH_SWARM=import, every 3600 s)
+2026/12/22 09:59:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:59:09 INFO request request_id=req-7e461b1fb507ea01 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 09:59:09 WARN request request_id=req-774cdc620608d334 method=GET route=other path=/v1/bench/swarm status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k841bd37f3d error_code=not_found
+--- PASS: TestBenchSwarmFailures (0.01s)
+=== RUN   TestBenchSwarmRealRuntime
+    bench_swarm_relay_test.go:296: needs a real nexus-runtime (scripts/real/nbs_swarm_relay_e2e.sh)
+--- SKIP: TestBenchSwarmRealRuntime (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	2.151s
+=== RUN   TestAdvertVectorMatchesGateway
+--- PASS: TestAdvertVectorMatchesGateway (0.01s)
+=== RUN   TestAdvertPostedBeforeClaimAndBoundLease
+--- PASS: TestAdvertPostedBeforeClaimAndBoundLease (0.02s)
+=== RUN   TestHFJobDownloadsVerifiesAndKeepsNothing
+--- PASS: TestHFJobDownloadsVerifiesAndKeepsNothing (0.09s)
+=== RUN   TestHFHostileDownloadsRefused
+=== RUN   TestHFHostileDownloadsRefused/oversize_declared
+=== RUN   TestHFHostileDownloadsRefused/extra_weight_listed
+=== RUN   TestHFHostileDownloadsRefused/other_commit
+=== RUN   TestHFHostileDownloadsRefused/no_card
+=== RUN   TestHFHostileDownloadsRefused/oversize
+=== RUN   TestHFHostileDownloadsRefused/short
+=== RUN   TestHFHostileDownloadsRefused/redirect_loop
+=== RUN   TestHFHostileDownloadsRefused/pickle_only_in_listing
+=== RUN   TestHFHostileDownloadsRefused/other_repo
+=== RUN   TestHFHostileDownloadsRefused/licence_list
+=== RUN   TestHFHostileDownloadsRefused/licence_unlisted
+=== RUN   TestHFHostileDownloadsRefused/huge_listing
+=== RUN   TestHFHostileDownloadsRefused/user_info
+=== RUN   TestHFHostileDownloadsRefused/licence_other
+=== RUN   TestHFHostileDownloadsRefused/other_host
+=== RUN   TestHFHostileDownloadsRefused/licence_no-host
+=== RUN   TestHFHostileDownloadsRefused/traversal_listed
+=== RUN   TestHFHostileDownloadsRefused/gated
+=== RUN   TestHFHostileDownloadsRefused/encoded
+=== RUN   TestHFHostileDownloadsRefused/http
+=== RUN   TestHFHostileDownloadsRefused/file_scheme
+=== RUN   TestHFHostileDownloadsRefused/small_file,_CDN
+=== RUN   TestHFHostileDownloadsRefused/other_digest_listed
+=== RUN   TestHFHostileDownloadsRefused/no_licence
+=== RUN   TestHFHostileDownloadsRefused/wrong_hash
+=== RUN   TestHFHostileDownloadsRefused/server_error
+=== RUN   TestHFHostileDownloadsRefused/branch
+=== RUN   TestHFHostileDownloadsRefused/weight_without_LFS
+=== RUN   TestHFHostileDownloadsRefused/case_collision
+=== RUN   TestHFHostileDownloadsRefused/private
+--- PASS: TestHFHostileDownloadsRefused (1.39s)
+    --- PASS: TestHFHostileDownloadsRefused/oversize_declared (0.05s)
+    --- PASS: TestHFHostileDownloadsRefused/extra_weight_listed (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/other_commit (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/no_card (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/oversize (0.05s)
+    --- PASS: TestHFHostileDownloadsRefused/short (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/redirect_loop (0.05s)
+    --- PASS: TestHFHostileDownloadsRefused/pickle_only_in_listing (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/other_repo (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_list (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_unlisted (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/huge_listing (0.46s)
+    --- PASS: TestHFHostileDownloadsRefused/user_info (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_other (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/other_host (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_no-host (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/traversal_listed (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/gated (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/encoded (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/http (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/file_scheme (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/small_file,_CDN (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/other_digest_listed (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/no_licence (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/wrong_hash (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/server_error (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/branch (0.04s)
+    --- PASS: TestHFHostileDownloadsRefused/weight_without_LFS (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/case_collision (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/private (0.03s)
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/duplicate
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/backslash
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/host_in_repo
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/inner_traversal
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/absolute
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/drive
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/trailing_dot
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/bad_digest
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/case_twins
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/pickle
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/code
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/config
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/dots
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/no_files
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/zero_size
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/huge
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/traversal
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/branch
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/short_commit
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/unsorted
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_path
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_fewer
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_repo
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_commit
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_digest
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_size
+--- PASS: TestHFHostileLeaseRefusedWithoutNetwork (0.21s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/duplicate (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/backslash (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/host_in_repo (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/inner_traversal (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/absolute (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/drive (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/trailing_dot (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/bad_digest (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/case_twins (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/pickle (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/code (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/config (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/dots (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/no_files (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/zero_size (0.02s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/huge (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/traversal (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/branch (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/short_commit (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/unsorted (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_path (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_fewer (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_repo (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_commit (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_digest (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_size (0.01s)
+=== RUN   TestHFDiskFloor
+--- PASS: TestHFDiskFloor (0.04s)
+=== RUN   TestHFStopMidDownloadLeavesNothing
+=== RUN   TestHFStopMidDownloadLeavesNothing/cancelled
+=== RUN   TestHFStopMidDownloadLeavesNothing/stalled
+=== RUN   TestHFStopMidDownloadLeavesNothing/lease_lost
+--- PASS: TestHFStopMidDownloadLeavesNothing (0.50s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/cancelled (0.04s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/stalled (0.35s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/lease_lost (0.11s)
+=== RUN   TestHFRunnerFailureLeavesNothing
+--- PASS: TestHFRunnerFailureLeavesNothing (0.05s)
+=== RUN   TestHFRefuseOrRelease
+=== RUN   TestHFRefuseOrRelease/runner_declines
+=== RUN   TestHFRefuseOrRelease/runner_crashes
+=== RUN   TestHFRefuseOrRelease/licence
+=== RUN   TestHFRefuseOrRelease/gated
+=== RUN   TestHFRefuseOrRelease/switched_off
+=== RUN   TestHFRefuseOrRelease/network
+--- PASS: TestHFRefuseOrRelease (0.18s)
+    --- PASS: TestHFRefuseOrRelease/runner_declines (0.05s)
+    --- PASS: TestHFRefuseOrRelease/runner_crashes (0.05s)
+    --- PASS: TestHFRefuseOrRelease/licence (0.02s)
+    --- PASS: TestHFRefuseOrRelease/gated (0.02s)
+    --- PASS: TestHFRefuseOrRelease/switched_off (0.01s)
+    --- PASS: TestHFRefuseOrRelease/network (0.03s)
+=== RUN   TestHFLicenceList
+--- PASS: TestHFLicenceList (0.02s)
+=== RUN   TestHFManifestVector
+--- PASS: TestHFManifestVector (0.00s)
+=== RUN   TestHFProductionHosts
+--- PASS: TestHFProductionHosts (0.00s)
+=== RUN   TestHFSigtermMidDownload
+--- PASS: TestHFSigtermMidDownload (1.10s)
+=== RUN   TestHFLive
+    hf_test.go:562: set NEXUS_BENCH_HF_LIVE=1 to download a small model from huggingface.co
+--- SKIP: TestHFLive (0.00s)
+=== RUN   TestOwnScoresAndPublishes
+--- PASS: TestOwnScoresAndPublishes (0.16s)
+=== RUN   TestOwnWaitsForAnIdleNode
+--- PASS: TestOwnWaitsForAnIdleNode (0.01s)
+=== RUN   TestOwnStopsWhenAJobArrives
+=== RUN   TestOwnStopsWhenAJobArrives/running_job
+=== RUN   TestOwnStopsWhenAJobArrives/short_job
+=== RUN   TestOwnStopsWhenAJobArrives/node_gone
+--- PASS: TestOwnStopsWhenAJobArrives (0.08s)
+    --- PASS: TestOwnStopsWhenAJobArrives/running_job (0.03s)
+    --- PASS: TestOwnStopsWhenAJobArrives/short_job (0.03s)
+    --- PASS: TestOwnStopsWhenAJobArrives/node_gone (0.03s)
+=== RUN   TestOwnRefusesBadResults
+--- PASS: TestOwnRefusesBadResults (0.07s)
+=== RUN   TestOwnCheck
+--- PASS: TestOwnCheck (0.02s)
+=== RUN   TestRunOnceSubmitsAndKeepsNothing
+--- PASS: TestRunOnceSubmitsAndKeepsNothing (0.01s)
+=== RUN   TestShardThatDoesNotFitIsReleasedBeforeRunning
+--- PASS: TestShardThatDoesNotFitIsReleasedBeforeRunning (0.00s)
+=== RUN   TestRunnerFailureAndLostLeaseKeepNothing
+--- PASS: TestRunnerFailureAndLostLeaseKeepNothing (0.11s)
+=== RUN   TestResultLinkAndHostileLeaseRefused
+--- PASS: TestResultLinkAndHostileLeaseRefused (0.02s)
+=== RUN   TestSweepAndConfigChecks
+--- PASS: TestSweepAndConfigChecks (0.00s)
+=== RUN   TestVerifyLeaseRunsItemSliceAndUploads
+--- PASS: TestVerifyLeaseRunsItemSliceAndUploads (0.01s)
+=== RUN   TestSwarmRuntimeOK
+--- PASS: TestSwarmRuntimeOK (0.00s)
+=== RUN   TestSwarmPublish
+--- PASS: TestSwarmPublish (0.02s)
+=== RUN   TestVaultOpensMasterEnvelope
+--- PASS: TestVaultOpensMasterEnvelope (0.02s)
+=== RUN   TestVaultKeyFile
+--- PASS: TestVaultKeyFile (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	5.157s
+=== RUN   TestHostCardCommand
+--- PASS: TestHostCardCommand (0.04s)
+=== RUN   TestReadAdvertKey
+--- PASS: TestReadAdvertKey (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.118s

@@ -106,6 +106,7 @@ type Gateway struct {
 	pubs            *hubPublishers   // CSH-17 publisher keys bound to MFA contributor accounts (hub_publishers.go)
 	hubRev          *hubRevocations  // CSH-18 master hub revocation list reader (hub_revocations.go); nil = off
 	hubFed          *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
+	benchSwarm      *benchSwarmRelay // NBS-35 relay to the benchmark peer network (bench_swarm_relay.go); nil when off
 	benchFed        *benchFederation // NBS-27 benchmark federation state (bench_federation.go); nil unless a switch is on
 	benchHostOnce   sync.Once        // NBS-45 parsed settings (bench_hosts.go hostRules)
 	benchHostRules  *benchHostRules
@@ -707,10 +708,15 @@ func New(cfg Config) *Gateway {
 		g.hubFed = newHubFederation()
 		log.Printf("community hub federation on (GATEWAY_HUB_FEDERATION=%s, hub=%s)", cfg.Fabric.HubFederation, cfg.Fabric.HubFederationHub)
 	}
-	if cfg.Fabric.benchFedShare() || cfg.Fabric.benchFedAccept() || cfg.Fabric.benchFedHubOn() {
+	if cfg.Fabric.benchFedShare() || cfg.Fabric.benchFedAccept() || cfg.Fabric.benchFedHubOn() || cfg.Fabric.benchSwarmImport() {
 		// NBS-27 benchmark federation between trusted members (bench_federation.go). Memory only.
 		g.benchFed = newBenchFederation()
 		log.Printf("benchmark federation on (GATEWAY_BENCH_FEDERATION=%s, hub=%s)", cfg.Fabric.BenchFederation, cfg.Fabric.BenchFederationHub)
+	}
+	if cfg.Fabric.benchSwarmExport() || cfg.Fabric.benchSwarmImport() {
+		// NBS-35 optional relay to the benchmark peer network (bench_swarm_relay.go). Started with the other loops.
+		g.benchSwarm = newBenchSwarmRelay()
+		log.Print(benchSwarmStartLog(cfg.Fabric))
 	}
 	if cfg.Fabric.embodiedCommonsOn() {
 		// EMB-40..42 skill and atlas commons of the embodied network (embodied_commons.go).
@@ -985,6 +991,9 @@ func (g *Gateway) Serve(ln net.Listener) error {
 	g.srv = &http.Server{Handler: g.handler, ReadTimeout: 30 * time.Second, ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout: 60 * time.Second, MaxHeaderBytes: 64 << 10}
 	go g.maintainLoop()
+	if g.benchSwarm != nil {
+		go g.benchSwarmLoop() // NBS-35: optional relay to the benchmark peer network (bench_swarm_relay.go)
+	}
 	if g.acctFeed != nil {
 		go g.acctFeedLoop() // PRC-B-39: revocations from pinned homes (accounts_feed.go)
 	}

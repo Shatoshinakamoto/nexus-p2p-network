@@ -185,6 +185,13 @@ type FabricConfig struct {
 	// (POST /v1/member/bench, hello feature bench_v1). bench_federation.go.
 	BenchFederation    string
 	BenchFederationHub string
+	// BenchSwarm (off|export|import|both, default off; GATEWAY_BENCH_SWARM): NBS-35 optional relay between the benchmark
+	// queue and the peer network of benchmark records, through a nexus-runtime on this machine (bench_swarm_relay.go).
+	// BenchSwarmURL (GATEWAY_BENCH_SWARM_URL) is that runtime's loopback address, BenchSwarmTokenFile
+	// (GATEWAY_BENCH_SWARM_TOKEN_FILE) an owner-only file with its management token, BenchSwarmPollSec
+	// (GATEWAY_BENCH_SWARM_POLL_SEC, 10..3600, default 60) the time between rounds.
+	BenchSwarm, BenchSwarmURL, BenchSwarmTokenFile string
+	BenchSwarmPollSec                              int
 	// HubRevocationsURL (GATEWAY_HUB_REVOCATIONS_URL, https or loopback http, default empty = off) and
 	// HubRevocationsKey (GATEWAY_HUB_REVOCATIONS_KEY, the master's 64-hex hub authority public key): CSH-18 reader;
 	// polls <url>/v1/hub/revocations every HubRevocationsPollSec (GATEWAY_HUB_REVOCATIONS_POLL_SEC, 30-86400,
@@ -318,6 +325,10 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.HubFederationHub = strings.ToLower(strings.TrimSpace(g("HUB_FEDERATION_HUB", "off")))
 	f.BenchFederation = strings.ToLower(strings.TrimSpace(g("BENCH_FEDERATION", "off")))
 	f.BenchFederationHub = strings.ToLower(strings.TrimSpace(g("BENCH_FEDERATION_HUB", "off")))
+	f.BenchSwarm = strings.ToLower(strings.TrimSpace(g("BENCH_SWARM", "off")))
+	f.BenchSwarmURL = strings.TrimSpace(g("BENCH_SWARM_URL", ""))
+	f.BenchSwarmTokenFile = strings.TrimSpace(g("BENCH_SWARM_TOKEN_FILE", ""))
+	f.BenchSwarmPollSec = intv("BENCH_SWARM_POLL_SEC", 60)
 	f.HubRevocationsURL = strings.TrimSpace(g("HUB_REVOCATIONS_URL", ""))
 	f.HubRevocationsKey = strings.ToLower(strings.TrimSpace(g("HUB_REVOCATIONS_KEY", "")))
 	f.HubRevocationsPollSec = intv("HUB_REVOCATIONS_POLL_SEC", 300)
@@ -534,6 +545,9 @@ func (f FabricConfig) validate() error {
 		return err
 	}
 	if err := f.validateBenchFed(); err != nil {
+		return err
+	}
+	if err := f.validateBenchSwarm(); err != nil {
 		return err
 	}
 	if err := f.validateHubRevocations(); err != nil {

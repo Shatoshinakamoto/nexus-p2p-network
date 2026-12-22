@@ -853,6 +853,8 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 		return g.benchAdvert(w, r, b, k, now)
 	case p == "/v1/bench/auto" && r.Method == http.MethodPost:
 		return g.benchAuto(w, r, b, k, now)
+	case p == "/v1/bench/swarm":
+		return g.benchSwarmStatus(w, r) // NBS-35 relay to the benchmark peer network
 	case p == "/v1/bench/federated" || strings.HasPrefix(p, "/v1/bench/federated/"):
 		return g.benchFederated(w, r, p) // NBS-27 records learned from trusted federation members
 	case strings.HasPrefix(p, "/v1/bench/providers") || p == "/v1/bench/calibrations":

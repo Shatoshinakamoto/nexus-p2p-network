@@ -469,7 +469,7 @@ func (f *benchFederation) pruneLocked(origin string, size int) {
 // answer is the exact signed text, so readers verify it themselves (CWE-345).
 func (g *Gateway) benchFederated(w http.ResponseWriter, r *http.Request, p string) *apiErr {
 	f := g.benchFed
-	if f == nil || !g.Cfg.Fabric.benchFedAccept() {
+	if f == nil || !(g.Cfg.Fabric.benchFedAccept() || g.Cfg.Fabric.benchSwarmImport()) {
 		return newErr(404, "this gateway does not accept federated benchmark results", "not_found")
 	}
 	if r.Method != http.MethodGet {
