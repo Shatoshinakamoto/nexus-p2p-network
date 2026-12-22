@@ -1380,6 +1380,146 @@
       "reason": "Runs the operator's own runner program (absolute path from the p2pbench command line), argv fixed by the operator, no shell; gateway-supplied lease values reach it only as pattern-checked NEXUS_BENCH_* environment variables, never as program or arguments",
       "reviewed_by": "Plan network benchmark scoring thread (NBS-16/17)",
       "date": "2026-12-21"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 419,
+      "line_sha256": "9b09fd8031e12b77",
+      "reason": "pbBytes: pos is advanced only after a bounds check, so len(b)-pos is never negative, and n is refused when it is larger than that remainder before it is converted to int.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 418,
+      "line_sha256": "3a23f0acdba96ebe",
+      "reason": "pbBytes: pos is advanced only after a bounds check, so len(b)-pos is never negative, and n is refused when it is larger than that remainder before it is converted to int.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/relayallow.go",
+      "line": 450,
+      "line_sha256": "046985f9ab5007f3",
+      "reason": "up and down are byte counts returned by the relay's own copy loops, so they are never negative; the sum only feeds a metrics counter.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 415,
+      "line_sha256": "05b773e79d574183",
+      "reason": "pbBytes: pos is advanced only after a bounds check, so len(b)-pos is never negative, and n is refused when it is larger than that remainder before it is converted to int.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 613,
+      "line_sha256": "310a40ee4ce05706",
+      "reason": "CID.Bytes() is a short varint prefix (at most 10 bytes per varint) plus a 32-byte digest, always far below 256 bytes, so the length fits one byte.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 605,
+      "line_sha256": "7f04561637bc69ab",
+      "reason": "CID.Bytes() is a short varint prefix (at most 10 bytes per varint) plus a 32-byte digest, always far below 256 bytes, so the length fits one byte.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 602,
+      "line_sha256": "bd467d082c612d72",
+      "reason": "HaveRequest refuses more than MaxHave (256) CIDs first; the two bytes are the big-endian halves of that count, so the cut is intended.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 602,
+      "line_sha256": "bd467d082c612d72",
+      "reason": "HaveRequest refuses more than MaxHave (256) CIDs first; the two bytes are the big-endian halves of that count, so the cut is intended.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pshare/main.go",
+      "line": 303,
+      "line_sha256": "5e3f66145987a557",
+      "reason": "writeLease renames its own temporary file inside the operator's --lease-dir; the file name is the verified manifest CID (base32 text), never caller text.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pshare/main.go",
+      "line": 261,
+      "line_sha256": "beda31c6ee4b52ee",
+      "reason": "The API key file path comes from the operator's own environment (P2PSHARE_API_KEY_FILE); privateFileOK has just required a regular, owner-only file of at most 4 KiB.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 253,
+      "line_sha256": "067e507e35df7a36",
+      "reason": "vault-open: the path is the operator's own --envelope / --out flag on the operator's host, never network input. The envelope must be a regular file (Lstat, no link) under the size cap; the output is created with O_EXCL and mode 0600.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 263,
+      "line_sha256": "be8f07a0b4149820",
+      "reason": "vault-open: the path is the operator's own --envelope / --out flag on the operator's host, never network input. The envelope must be a regular file (Lstat, no link) under the size cap; the output is created with O_EXCL and mode 0600.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pshare/main.go",
+      "line": 124,
+      "line_sha256": "26b986d879b7ad38",
+      "reason": "privateFileOK only stats (Lstat) a path the operator gave by flag or P2PSHARE_API_KEY_FILE, to refuse links, large files and files others can read.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 248,
+      "line_sha256": "cba3c3cfeae0228b",
+      "reason": "vault-open: the path is the operator's own --envelope / --out flag on the operator's host, never network input. The envelope must be a regular file (Lstat, no link) under the size cap; the output is created with O_EXCL and mode 0600.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
     }
   ]
 }

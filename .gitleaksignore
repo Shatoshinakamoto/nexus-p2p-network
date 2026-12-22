@@ -110,3 +110,7 @@ f6e4a67f982536fbc276519530e4aa3e253f9fd4:scripts/test_history_test.py:generic-ap
 f6e4a67f982536fbc276519530e4aa3e253f9fd4:scripts/test_history_test.py:stripe-access-token:63
 f8622283c4321272bca50aed801b721c80fcc1b8:P2P-AI-Clients/Go/p2pai/client_test.go:generic-api-key:31
 9a26ced3317c230e015b0ce7e6ccdaa552218932:P2P-AI-Gateways/Go/internal/gateway/pay_quotes_test.go:generic-api-key:25
+# Public Ed25519 node keys of throwaway test identities in the vector shared with NXDB (added 2026-12-22).
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-network-vectors.json:generic-api-key:17
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-network-vectors.json:generic-api-key:362
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-network-vectors.json:generic-api-key:376

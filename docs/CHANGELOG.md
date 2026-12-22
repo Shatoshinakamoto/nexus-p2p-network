@@ -1,3 +1,23 @@
+## 2026-12-22 — Consensus compares whole lists; a logged receipt counts once (ENW-3, ENW-13)
+
+### Fixed
+- `GET /v1/embodied/consensus`: a skill or recipe is `agreed` only when k publishers published the same whole list.
+  Position-by-position counting let one longer list hide a real agreement, and could mark a list as agreed that
+  nobody had published. Without an agreement the most usual route is still shown, with `agreed: false`.
+- Remote-hands reports: a receipt proven in the receipt log counts for one task over all nodes. A second use is
+  refused with 409 `receipt_reused`, so one finished task can no longer earn reputation many times.
+
+### Security
+- 14 static-analysis findings already on main reviewed and recorded in `.sast-baseline.json`, so the SAST gate passes
+  again ([files/sast-baseline.md](files/sast-baseline.md)).
+
+### Added
+- `embodiedpack/testdata/nxdb-network-vectors.json`: test vector shared with NXDB (nexus-database d1d1369): witness
+  signatures, machine advert and consensus answers. The gateway tests check NXDB's records byte for byte.
+  Docs: [features/embodied-commons.md](features/embodied-commons.md),
+  [features/embodied-trust.md](features/embodied-trust.md), [api/gateway.md](api/gateway.md).
+  Run: [2026-12-22_080824Z_gateway_a97f09d](../HistoryTest/runs/2026-12-22_080824Z_gateway_a97f09d/RUN.md)
+
 ## 2026-12-22 — Fleet log signer on the node; dial allow-list in the gateway (SHP-N1, SHP-N2)
 
 ### Added

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1f3ee7e5772f1624af31d8d90e7e99467e98b06bf8ab69af626988faa74862c3",
+   "size": 1582
+  },
+  "command.txt": {
+   "sha256": "6bf183a0c30f3889101f0344d837a5e4612381594b8adc9515be0c360d0ffd20",
+   "size": 81
+  },
+  "environment.md": {
+   "sha256": "3fadba7bbc56b8f212506470f81123baf4aa3de4032660e5283f6bd47fa00926",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "380349d0f38e597227415f07d2379176ae2bbe926fdd89d18488cfdef5ebeb14",
+   "size": 107
+  },
+  "results/summary.txt": {
+   "sha256": "7cff55a0fa440bfb51b12df1ba2724d8f975e29a1b2f22919e3dd1cea0f2bbfe",
+   "size": 284
+  }
+ },
+ "previous": {
+  "manifest_sha256": "fd27ee4cad8ea10cc5581b32d4b4c84022ab257412799fb829cd653833ef0aa0",
+  "run_id": "2026-12-22_080824Z_gateway_a97f09d"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e6ec236d37beb55c8fcdb243e8d2cb2da056ff77",
+  "count_unit": "",
+  "date_utc": "2026-12-22T08:22:22Z",
+  "dirty": true,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_082222Z_sast_e6ec236",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate on current main plus the NXDB-58 network record fixes",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
