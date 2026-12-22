@@ -250,3 +250,45 @@ the hub).
 | 404 on every publisher route | `GATEWAY_HUB` or contributor accounts are off | turn both on |
 
 Test evidence: [2026-12-22_052434Z_hub_d7a838b](../../HistoryTest/runs/2026-12-22_052434Z_hub_d7a838b/RUN.md) (pass; full gateway suite passed before the commit).
+
+## 12. Master revocation list (CSH-18)
+
+The Private master is the revocation authority of the hub: it signs a list of revoked manifest CIDs and publisher keys
+(`GET /v1/hub/revocations`, nexus-p2p-private `master/registry/src/hub_authority.ts`). With
+`GATEWAY_HUB_REVOCATIONS_URL` and the pinned `GATEWAY_HUB_REVOCATIONS_KEY` set, the gateway fetches the list every
+`GATEWAY_HUB_REVOCATIONS_POLL_SEC` (default 300) and:
+
+- removes listings of revoked items and of revoked publishers (local manifests are deleted from `GATEWAY_HUB_DIR`;
+  learned ones are dropped),
+- refuses new listings of them with 403 `revoked`,
+- never learns them from federation members (section 9).
+
+The list is `{"list": "<canonical JSON>", "sig": hex}`; `sig` is Ed25519 over
+`"NEXUS-SHARE-HUB-REVOCATIONS-V1\n" + list` with the master key. Code: `hub_revocations.go`; cross-language vector
+`P2P-AI-Gateways/Go/internal/gateway/testdata/hub-authority-vector.json` (same bytes as the master's
+`master/registry/tests/fixtures/hub-authority-vector.json`; keep both copies in step).
+
+```bash
+GATEWAY_HUB=on GATEWAY_HUB_DIR=/srv/gw/hub \
+GATEWAY_HUB_REVOCATIONS_URL=https://master.example.org \
+GATEWAY_HUB_REVOCATIONS_KEY=<64 hex from the master's "hub authority on" log line> ./gateway
+```
+
+How it is secure: only lists that verify with the pinned key are used (CWE-345, CWE-347, NIST SC-13); newer-only, so
+an old list cannot un-revoke anything, and a list more than 5 minutes in the future is refused (CWE-294); strict JSON
+and allow-listed CIDs and keys (CWE-20); no redirects, TLS 1.2+, 8 MiB and 10 s caps (CWE-918, NIST SC-8,
+CWE-400). The last good list is stored owner-only in `GATEWAY_HUB_DIR/revocations.json` and verified again at start;
+a stored list that no longer verifies stops start-up (CWE-636, CWE-732). Errors are logged once per change, without
+bodies (CWE-532, CWE-779).
+
+Limits: an unreachable master keeps the last good list, so a new revoke waits until the master answers. Un-revoking
+does not bring a removed listing back; the publisher lists it again. Each replica polls on its own.
+
+| Symptom | Fix |
+|---|---|
+| start-up refuses `GATEWAY_HUB_REVOCATIONS_URL ...` | https URL (or loopback http), both settings, `GATEWAY_HUB=on` |
+| log `revocation list: signature does not verify` | wrong `GATEWAY_HUB_REVOCATIONS_KEY`; copy it from the master's start-up line |
+| start-up refuses `stored hub revocation list` | `revocations.json` was changed on disk; delete it, the next poll fetches a fresh list |
+
+Test evidence: run folder listed in `docs/CHANGELOG.md` (2026-12-22, CSH-18 reader).
+

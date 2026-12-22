@@ -371,6 +371,12 @@ they are stored and again at start-up; readers still verify everything themselve
 | `POST` | `/v1/hub/leases` | key | Post a signed `nexus-share-lease-v1` lease `{lease}` for a listed manifest with the same root; one per provider key, newer replaces older, 64 providers per listing | |
 | `GET` | `/v1/hub/manifests` | key | Signed manifest texts in listing order for node sync, `?after=<listed_at ms>&limit=&mature=true`; answer has `next_after` | |
 
+Outbound (the gateway is the client): with `GATEWAY_HUB_REVOCATIONS_URL` set the hub fetches the master's signed list
+
+| Method | Path | Auth | Description | Needs |
+|---|---|---|---|---|
+| `GET` | `/v1/hub/revocations` | none (on the master) | CSH-18: fetched from `GATEWAY_HUB_REVOCATIONS_URL` every `GATEWAY_HUB_REVOCATIONS_POLL_SEC`; used only when it verifies with `GATEWAY_HUB_REVOCATIONS_KEY`; revoked items are removed and refused (403 `revoked`); not served by the gateway ([community-hub.md](../features/community-hub.md) section 12) | `GATEWAY_HUB=on` |
+
 ## Remote hands, bodies and trust (EMB-43, ENW-2, ENW-5, ENW-6, ENW-9, Go gateway only)
 
 Off by default: every route answers 404 unless `GATEWAY_EMBODIED_HANDS=on`. Every route needs a key; writes count

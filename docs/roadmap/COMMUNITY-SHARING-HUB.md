@@ -30,4 +30,4 @@ listings, caps per key and per gateway, log only key id / item id / size, commit
 
 CWE-345/347 (signed manifests, hashed blocks), CWE-400/770 (caps and rate limits), CWE-79 (Markdown rendered safely
 by clients, never as HTML by the gateway), CWE-502 (no pickle weights), CWE-732 (owner-only storage), CWE-117/532
-(log hygiene). Revocation lists come from the Private master (CSH-18).
+(log hygiene). Revocation lists come from the Private master (CSH-18, built 2026-12-22); the gateway reads them with `GATEWAY_HUB_REVOCATIONS_URL` (`hub_revocations.go`, community-hub.md section 12).

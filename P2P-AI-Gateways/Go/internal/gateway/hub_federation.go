@@ -391,6 +391,10 @@ func (m *fedMember) acceptHubListings(cid string, body any) {
 		if err != nil {
 			continue // verified above; kept for clarity of the trust boundary
 		}
+		// SECURITY: revoked by the master (CSH-18): never learned (hub_revocations.go).
+		if m.g.hubRev.revoked(l.CID, l.Publisher) {
+			continue
+		}
 		if x := h.listings[l.CID]; x != nil {
 			if x.Origin != "" {
 				x.seen = now // refreshed by its origin; a local listing is left as it is

@@ -104,6 +104,7 @@ type Gateway struct {
 	commons         *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
 	share           *communityHub    // /v1/hub/* (community_hub.go, CSH-14); nil unless GATEWAY_HUB=on
 	pubs            *hubPublishers   // CSH-17 publisher keys bound to MFA contributor accounts (hub_publishers.go)
+	hubRev          *hubRevocations  // CSH-18 master hub revocation list reader (hub_revocations.go); nil = off
 	hubFed          *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
 	hands           *embodiedHands   // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
 	gaps            *embodiedGaps    // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
@@ -677,6 +678,14 @@ func New(cfg Config) *Gateway {
 					g.pubs, h.pubs = p, p
 				}
 			}
+			if cfg.Fabric.HubRevocationsURL != "" && cfg.Fabric.validateHubRevocations() == nil {
+				// CSH-18: obey the master's signed hub revocation list (hub_revocations.go).
+				// SECURITY: a stored list that no longer verifies stops start-up (CWE-636).
+				g.hubRev = newHubRevocations(cfg.Fabric)
+				if err := g.hubRevLoadStored(time.Now()); err != nil && g.initErr == nil {
+					g.initErr = fmt.Errorf("community hub: %w", err)
+				}
+			}
 		}
 	}
 	if cfg.Fabric.hubFedShare() || cfg.Fabric.hubFedAccept() || cfg.Fabric.hubFedHubOn() {
@@ -959,6 +968,9 @@ func (g *Gateway) Serve(ln net.Listener) error {
 	go g.maintainLoop()
 	if g.acctFeed != nil {
 		go g.acctFeedLoop() // PRC-B-39: revocations from pinned homes (accounts_feed.go)
+	}
+	if g.hubRev != nil {
+		go g.hubRevLoop() // CSH-18: master hub revocation list (hub_revocations.go)
 	}
 	if g.shared != nil {
 		go g.syncLoop()

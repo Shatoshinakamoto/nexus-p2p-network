@@ -406,6 +406,11 @@ func (g *Gateway) hubPublish(w http.ResponseWriter, r *http.Request, k *APIKey) 
 	if err != nil {
 		return newErr(400, "the manifest is not a valid signed nexus-share-v1 manifest ("+err.Error()+")", "bad_manifest")
 	}
+	// SECURITY: the master revoked this item or its publisher (CSH-18, hub_revocations.go).
+	if g.hubRev.revoked(l.CID, l.Publisher) {
+		log.Printf("community hub: refused revoked listing key=%s cid=%s", k.ID, l.CID)
+		return newErr(403, "this item or its publisher was revoked by the hub authority", "revoked")
+	}
 	now := time.Now()
 	h := g.share
 	h.mu.Lock()

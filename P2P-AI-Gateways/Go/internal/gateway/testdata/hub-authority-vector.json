@@ -1,0 +1,22 @@
+{
+  "about": "CSH-18 hub authority vector: key seed 0x6c*32, issued_at 1800000000000 ms",
+  "public_key": "6d44f939f829d43598bcdedda90de01db69faa50caa33e8c6c328a4b900d4dac",
+  "now_ms": 1800000000000,
+  "cid_revoked": "bafkreiedj3wh56bgrymjglb5ddr72gudybacyylqqgb2f4ye2sm5jyw4vy",
+  "publisher_revoked": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+  "federation": {
+    "id": "hub.example:1",
+    "key": "1212121212121212121212121212121212121212121212121212121212121212",
+    "url": "https://hub.example.org"
+  },
+  "revocations": {
+    "list": "{\"cids\":[\"bafkreiedj3wh56bgrymjglb5ddr72gudybacyylqqgb2f4ye2sm5jyw4vy\"],\"issued_at\":1800000000000,\"publishers\":[\"efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef\"],\"v\":1}",
+    "sig": "32d1c05aa7802a5d8b9e70e73c10a5537c3ae8a103f69f78cd59da7823562fc5d0de66e66a7fbef90d2fb13d531c83e93c0aadc42e1a5e2b762259db704fba01"
+  },
+  "federations": {
+    "list": "{\"federations\":[{\"id\":\"hub.example:1\",\"key\":\"1212121212121212121212121212121212121212121212121212121212121212\",\"url\":\"https://hub.example.org\"}],\"issued_at\":1800000000000,\"v\":1}",
+    "sig": "f8d17b3ab2d8e26be1c9d8e94b58a74e213c9ab9189449276b75d7012496dc99ed660402016d8beeca2c1622fd1dc79b1df08bf1823d8eab9281b88fc591cd08"
+  },
+  "revoke_witness_cid": "186e0f9a0dd266be542a2541493f36986532b074fd1ef059c170b1cf194a9aeb",
+  "publish_witness_cid": "a125f3d749512974deacf8c2b07012a061dace45cf5c80e5e64d57963de28375"
+}

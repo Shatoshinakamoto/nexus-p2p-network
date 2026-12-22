@@ -151,6 +151,13 @@ type FabricConfig struct {
 	// (POST /v1/member/hub, hello feature hub_v1). hub_federation.go.
 	HubFederation    string
 	HubFederationHub string
+	// HubRevocationsURL (GATEWAY_HUB_REVOCATIONS_URL, https or loopback http, default empty = off) and
+	// HubRevocationsKey (GATEWAY_HUB_REVOCATIONS_KEY, the master's 64-hex hub authority public key): CSH-18 reader;
+	// polls <url>/v1/hub/revocations every HubRevocationsPollSec (GATEWAY_HUB_REVOCATIONS_POLL_SEC, 30-86400,
+	// default 300), removes and refuses revoked items and publishers (hub_revocations.go). Needs GATEWAY_HUB=on.
+	HubRevocationsURL     string
+	HubRevocationsKey     string
+	HubRevocationsPollSec int
 	// EmbodiedHands (off|on, default off; GATEWAY_EMBODIED_HANDS): EMB-43/ENW-2 remote hands relay and body
 	// directory, /v1/embodied/hands*, /v1/embodied/bodies (embodied_hands.go). Off: the routes answer 404.
 	EmbodiedHands string
@@ -192,7 +199,7 @@ func defaultFabric() FabricConfig {
 	return FabricConfig{EngineRouting: "off", AutoClusters: "off", SizeOllama: 8, SizeNexus: 8, SizeMixed: 8, SizeTools: 8,
 		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900,
 		Bench: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional",
-		BenchVerifyPermille: 0, BenchVerifyTolerance: 950, BenchMaxStrikes: 3}
+		BenchVerifyPermille: 0, BenchVerifyTolerance: 950, BenchMaxStrikes: 3, HubRevocationsPollSec: 300}
 }
 
 // fabricConfigFromEnv reads the settings with g (the GATEWAY_-prefixed getter of parseEnv). It returns the first
@@ -266,6 +273,9 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.HubDir = strings.TrimSpace(g("HUB_DIR", ""))
 	f.HubFederation = strings.ToLower(strings.TrimSpace(g("HUB_FEDERATION", "off")))
 	f.HubFederationHub = strings.ToLower(strings.TrimSpace(g("HUB_FEDERATION_HUB", "off")))
+	f.HubRevocationsURL = strings.TrimSpace(g("HUB_REVOCATIONS_URL", ""))
+	f.HubRevocationsKey = strings.ToLower(strings.TrimSpace(g("HUB_REVOCATIONS_KEY", "")))
+	f.HubRevocationsPollSec = intv("HUB_REVOCATIONS_POLL_SEC", 300)
 	f.EmbodiedWarnK = intv("EMBODIED_WARN_K", 5)
 	f.EmbodiedHands = strings.ToLower(strings.TrimSpace(g("EMBODIED_HANDS", "off")))
 	f.EmbodiedReceiptLogKeys = strings.TrimSpace(g("EMBODIED_RECEIPT_LOG_KEYS", ""))
@@ -436,6 +446,9 @@ func (f FabricConfig) validate() error {
 		return err
 	}
 	if err := f.validateHubFed(); err != nil {
+		return err
+	}
+	if err := f.validateHubRevocations(); err != nil {
 		return err
 	}
 	if err := f.validateEmbodiedTrust(); err != nil {

@@ -1,3 +1,13 @@
+## 2026-12-22 — Community hub obeys the master revocation list (CSH-18 reader)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/hub_revocations.go`: with `GATEWAY_HUB_REVOCATIONS_URL` and the pinned
+  `GATEWAY_HUB_REVOCATIONS_KEY`, the hub polls the Private master's signed `GET /v1/hub/revocations` list
+  (`GATEWAY_HUB_REVOCATIONS_POLL_SEC`, default 300), removes revoked items and publishers' listings, refuses new ones
+  (403 `revoked`) and never learns them from federation members. Newer-only; last good list kept in
+  `GATEWAY_HUB_DIR/revocations.json`. Cross-language vector `testdata/hub-authority-vector.json` from the master.
+- Docs: community-hub.md section 12, nexus-fabric.md rows.
+
 ## 2026-12-22 — Verified publisher badge on the community hub (CSH-17)
 
 ### Added

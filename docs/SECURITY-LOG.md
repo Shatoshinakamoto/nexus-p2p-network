@@ -1,3 +1,13 @@
+## 2026-12-22 — Community hub obeys a pinned-key, newer-only master revocation list (CSH-18 reader)
+- **Type:** hardening (new opt-in feature, off by default)
+- **CVE / CWE / advisory:** none; CWE-20, CWE-294, CWE-345, CWE-347, CWE-400, CWE-532, CWE-601, CWE-636, CWE-732, CWE-779, CWE-918; NIST SC-8, SC-13.
+- **Severity:** no CVSS (new feature). Go standard library only; no new dependencies, no CVE lookup needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/hub_revocations.go` (new), `community_hub.go`, `hub_federation.go`, `server.go`, `nexus_fabric_config.go`.
+- **What changed:** the hub can remove and refuse items and publishers the master revoked. Lists are used only when the Ed25519 signature over the domain-prefixed exact list bytes verifies with the operator-pinned key; newer-only; strict JSON; no redirects; TLS 1.2+; 8 MiB / 10 s caps; owner-only stored copy re-verified at start.
+- **Why it is secure now:** a harmful package or a compromised publisher key can be taken off every hub that pins the master, and neither a forged nor a replayed older list can change that (CWE-347, CWE-294).
+- **Accepted risk:** an unreachable master keeps the last good list (availability over a fail-closed hide-all); new revokes wait for the master.
+- **Verification:** `go test -race ./...` in P2P-AI-Gateways/Go; run folder in `docs/CHANGELOG.md`.
+
 ## 2026-12-22 — Verified publisher badge needs an MFA account and a key-possession proof (CSH-17)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-287, CWE-294, CWE-347, CWE-639, CWE-203, CWE-770, CWE-636, CWE-732, CWE-359
