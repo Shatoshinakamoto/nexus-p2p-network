@@ -1,3 +1,17 @@
+## 2026-12-22 — Teleport on Windows: private copies are removed at the end, also when a scanner has one open (SHP-N7)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-459 (incomplete cleanup), CWE-212
+- **Severity:** not scored. The folder lies where only this account works, and the next run removed it already
+- **Affected:** `P2P-AI-Nodes/Go/internal/teleport` on Windows, on `main` since the same day; in no release
+- **What changed:** while a workspace is packed or unpacked, copies of its files lie in a private folder. Windows does not remove
+  a file that another program has open, and the end of a run tried only once, so the copies could stay until the next run. It now
+  tries for up to three seconds. In the same change git's newer message about an object that is too large to count leads to the
+  refusal `too_large` like its older one; before, such a pack was refused as damaged.
+- **Why it is secure now:** the copies are gone when the command ends, unless a program keeps one open for longer; the feature
+  page says so. The mark that tells the next run what to clean up still goes last.
+- **Verification:** `TestEndOfARunWaitsForReaders`, `TestMemoryBombs` with git 2.34.1, 2.43.0 and 2.55.0. The first one shows
+  something only on Windows, where it has not run yet.
+
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

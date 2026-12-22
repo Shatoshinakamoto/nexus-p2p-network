@@ -259,6 +259,11 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   lead out of the folder, huge sizes and packs that are used twice. Found on the way: `--fleet-yes no` (SHP-N1) signed
   without asking, and a race between starting and stopping the gateway; both fixed. Open items are in the row. Runs:
   `HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461` (pass), `HistoryTest/runs/2026-12-22_172022Z_teleport_6f0a523` (fail, first replay).
+* 2026-12-22: SHP-N7 follow-up in nexus-p2p-network: teleport was tried with git 2.34.1 and 2.55.0 besides 2.43.0, and every
+  test and file operation of it was read once more for Windows. Fixed: the newer git says in other words that an object is too
+  large, so the refusal had the wrong word; on Windows a file that another program had open at the end of a run kept the private
+  folder until the next run, and the person's list of ignored files was not looked for in `HOME`. The tests no longer depend on
+  the settings of Git for Windows, on the right to make links or on the version of git. They have not run on Windows yet.
 
 ## 7. PC checks
 
@@ -316,7 +321,7 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   socket with unread bytes resets the connection, so the alert could get lost (the session is refused either way).
 * SHP-PC-N7: teleport on Windows (nexus-p2p-network, `p2pnode --teleport-op`). Not run yet. Check: `go test ./internal/teleport
   ./internal/fleet ./cmd/p2pnode` and `go test ./internal/reach -run Device` (git must be installed; tests with shell scripts and
-  named pipes skip themselves there); then by hand, between Windows and a Linux machine or VM, in
+  named pipes skip themselves there, tests with links where the account may not make any); then by hand, between Windows and a Linux machine or VM, in
   both directions: `pack`, `unpack`, `confirm` with a file, and `accept` and `send` through `p2preach serve` and `forward`; a
   checkout with CRLF files under `core.autocrlf=true` ("files differ by Windows line ends only" is expected, no change), paths
   over 260 characters, spaces and umlauts, a file marked executable in git; Ctrl+C in the middle of a large `unpack` (no

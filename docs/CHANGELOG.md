@@ -1,3 +1,20 @@
+## 2026-12-22 - Teleport: newer versions of git, and Windows (SHP-N7)
+
+### Fixed
+- With git 2.55 the refusal of a pack that names an impossibly large object said "damaged" (`bad_bundle`) instead of
+  `too_large`. It was refused either way, before git took any memory.
+- On Windows, the private folder with the copies of your changes stayed until the next run when another program, such as a virus
+  scanner, had a file in it open at the end. The removal is now tried again for three seconds. Found by reading the code, not
+  seen on a PC yet.
+- Your own list of ignored files is looked for in `HOME` before the profile folder, as git does it. On Windows with `HOME` set,
+  files that `git status` hides from you could have been listed as new.
+- The receiving side names the kind of commit ids when it makes the new repository, so a later git with another default (planned
+  for git 3.0) takes in packs as before.
+
+### Changed
+- The tests of teleport no longer depend on what Git for Windows sets, on the right to make links or on the version of git. They
+  ran with git 2.34.1, 2.43.0 and 2.55.0 on Linux.
+
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security

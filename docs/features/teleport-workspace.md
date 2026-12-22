@@ -242,7 +242,7 @@ No package was added. git is not shipped with P2P-AI; teleport uses the one that
 repositories that run code when they are checked out: CVE-2024-32002 (fixed in 2.39.4, 2.43.4, 2.45.1 and others) and
 CVE-2025-48384 (fixed in 2.43.7, 2.50.1 and others; it is on CISA's list of faults that are used in attacks). Both need a
 submodule. Teleport never clones and refuses submodules and links before git writes a file. **Keep git up to date anyway**:
-everything else on your machine uses it too. The tests ran with git 2.43.0.
+everything else on your machine uses it too. The tests ran on Linux with git 2.34.1, 2.43.0 and 2.55.0.
 
 ## 6. Limitations and known risks
 
@@ -275,7 +275,8 @@ reads about 7 MB of source text per second (`BenchmarkScan` on the cloud machine
 * **A cut line starts from the beginning.** There is no resume. If the answer got lost after the last byte, the workspace may have
   arrived: the command says so and how to find out.
 * **A killed program** (power loss, `kill -9`) leaves its private folder `.teleport-<number>` behind; the next run removes it.
-  Killed in the first moment, before it held anything, an empty one can stay: delete it yourself.
+  Killed in the first moment, before it held anything, an empty one can stay: delete it yourself. On Windows the folder also
+  stays until the next run when another program, such as a virus scanner, keeps a file in it open for more than three seconds.
 * **Two copies stay two copies.** Teleport moves, it does not keep machines in step. What you change in both has to be brought
   together by hand.
 
@@ -329,14 +330,14 @@ What the tests cover:
 | `TestHostileManifest`, `TestChangedAndCutPacks` | 140 forged or altered manifests: a wrong receiver, another fleet, dates, sizes up to 4 EiB, names, options in place of ids. A pack changed or cut at more than 50 places |
 | `TestHostileBundle`, `TestHostileTree`, `TestCompressedGiants`, `TestOldHistory` | Extra refs, other commits, missing objects, bytes behind the end; names such as `../x`, `.git/hooks/...`, `C:\x`, `nul`, links, submodules, two names that differ by case; small objects that become huge; objects that `git fsck --strict` objects to |
 | `TestMemoryBombs`, `TestTreeBomb`, `TestCapWriter` | A few bytes that ask git for a terabyte of memory, and eleven small folders that stand for ten thousand million files: refused at once as `too_large` |
-| `TestNothingIsRun`, `TestGitVersion` | Hooks, filters, templates, an own `git` in the workspace: none of them starts. A git that is too old or missing is named |
+| `TestNothingIsRun`, `TestGitVersion`, `TestReceiverWithAnotherDefault`, `TestDefaultExcludes` | Hooks, filters, templates, an own `git` in the workspace: none of them starts. A git that is too old or missing is named, and one that makes SHA-256 repositories by itself still takes in a pack. The person's list of ignored files is found where git looks for it |
 | `TestReplay`, `TestLogTwoProcesses`, `TestLogTurns`, `TestSettleAtOnce` | A pack works once, also with several programs at the same moment; they take turns on the log |
-| `TestStoppedRunLeavesNothing`, `TestKilledRunIsCleanedUp`, `TestRunsLeaveEachOtherAlone` | A stopped run leaves nothing, a killed one is cleaned up by the next, and 2,400 runs side by side take nothing from each other |
+| `TestStoppedRunLeavesNothing`, `TestKilledRunIsCleanedUp`, `TestRunsLeaveEachOtherAlone`, `TestEndOfARunWaitsForReaders` | A stopped run leaves nothing, a killed one is cleaned up by the next, 2,400 runs side by side take nothing from each other, and a file that somebody has open at the end does not keep the folder |
 | `TestSecretContent`, `TestSecretNames`, `TestSecretsStopThePack` | What the scan finds, what it lets through, and that a found key has no way out |
 | `TestSettle` | Moved, changed, another branch, a forged or old receipt, an existing note |
 | `TestInboxRefuses`, `TestCarrierCutsAndChanges`, `TestHostileInbox` | Strangers, other programs, a wire that is cut or changed at many places, an inbox that lies |
 | `TestDeviceSession...` | The TLS session between two devices: wrong key, no certificate, another protocol, no hybrid, TLS 1.2 |
 | `FuzzReadHead`, `FuzzBundleHeader`, `FuzzReceiptAndMessage` | Random bytes for every reader of foreign data |
 
-Not tested: Windows and macOS; a real relay on the internet; a workspace near the size limits over a real line; the real
-programs of other git versions than 2.43.0 (the version check is tested with stand-ins).
+Not tested: Windows and macOS; a real relay on the internet; a workspace near the size limits over a real line; git 2.32 and
+2.33, the oldest that are let in (the version check is tested with stand-ins).
