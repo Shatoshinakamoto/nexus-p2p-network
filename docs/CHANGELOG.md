@@ -27,6 +27,49 @@
 - `p2p-winbox-codex`: a command may write in the request's `writable_roots` and nowhere else. Until now a `TEMP` or `TMP` in
   the request's `env` added that folder (the runner always sets both inside the job's workspace).
 
+## 2026-12-22 - Teleport a workspace to another of my machines (SHP-N7)
+
+### Added
+- `p2pnode --teleport-op send` and `accept`: the git checkout you work in, with its unpushed commits and uncommitted changes,
+  moves to another machine of your fleet, through a relay that sees only ciphertext. `pack`, `unpack` and `confirm` do the
+  same with a signed file that you carry yourself. `status` lists what was sent and received.
+- You see the receiver, the size and the files, and nothing leaves before you type "yes". A scan stops every pack with a key
+  or a password in it. The other machine makes one new folder, or nothing. The old copy is marked as moved if nothing
+  changed in it since, and it is never deleted. The inbox is off until you start it with `--teleport-accept on`.
+- Pages: [features/teleport-workspace.md](features/teleport-workspace.md),
+  [commands/p2pnode-teleport.md](commands/p2pnode-teleport.md).
+
+### Fixed
+- `p2pnode --fleet-op ... --fleet-yes no` signed without asking: the switch takes no value, so the `no` was skipped and
+  everything behind it was ignored. A word that belongs to no argument now ends the command before anything is signed or sent
+  (exit code 2).
+
+Runs: [`2026-12-22_175108Z_teleport_cd28461`](../HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461/RUN.md) (pass, the full replay),
+[`2026-12-22_172022Z_teleport_6f0a523`](../HistoryTest/runs/2026-12-22_172022Z_teleport_6f0a523/RUN.md) (fail, the first one: a race in the gateway,
+see the next entry).
+
+## 2026-12-22 - Gateway: starting and stopping no longer use one field at the same time without a lock
+
+### Fixed
+- The gateway stored its main HTTP server without the lock that its two other servers use, so a stop in the moment of the start
+  was a data race (CWE-362). The race detector ended `TestOldUploadCopiesAreRemovedAtStart` with an error in about one of 30
+  runs; after the change it passed 400 times in a row. Found by the replay for SHP-N7: [the failed
+  run](../HistoryTest/runs/2026-12-22_172022Z_teleport_6f0a523/RUN.md) with its notes, and [the full replay after the
+  change](../HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461/RUN.md) (pass).
+
+## 2026-12-22 - Decentralized gateway: one broken request no longer stops it (please update)
+
+### Security
+- `decentralized/gateway` and `decentralized/gateway-core`: a single request without a key could end the whole gateway
+  process, either with a request path that is not one, or by breaking off in the middle of a chat request while projects
+  are on. Both are answered or dropped on their own now. Affected: `v0.1.0-alpha.1`, `.2`, `.3`, `.5` and `main` before this
+  change; the Go gateway is not concerned. **Please update**; details are in the [SECURITY-LOG](SECURITY-LOG.md) entry of
+  the same day. Runs: `HistoryTest/runs/2026-12-22_174813Z_gateway_c167669` (both suites, 164 passed) and `HistoryTest/runs/2026-12-22_174852Z_gateway_c167669` (started programs).
+
+### Changed
+- The same gateways answer 400 `invalid_request` to a path that begins with two slashes (before: 404, or the page behind
+  the second slash). This happens when an app's base address ends with a slash; remove that slash.
+
 ## 2026-12-22 - Gateways: safer calls to registered nodes, uploads leave no copies, stricter code scan (please update)
 
 ### Security

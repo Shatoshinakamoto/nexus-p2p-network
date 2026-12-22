@@ -23,7 +23,9 @@ import { OPTION_KEYS, capOutput, checkOptions } from "./options.js";
 import { loadModelCatalog, modelKey, normDigest } from "./model_catalog.js";
 import { clientRequestId, logPath, newRequestId, writeAccess } from "./logging.js";
 import { NodeRule } from "./node_dial.js";
+import { requestUrl } from "./request_target.js";
 
+export { requestUrl };
 export const VERSION = "1.0.0";
 /** Highest generation speed recorded in the latency metrics (tokens/s); a node reporting more is ignored (CWE-20). */
 const MAX_TOKEN_RATE = 100000;
@@ -210,7 +212,8 @@ export class Gateway {
 
   async listen(port?: number, host?: string): Promise<number> {
     validateConfig(this.cfg);
-    const handler = (req: http.IncomingMessage, res: http.ServerResponse) => { void this.handle(req, res); };
+    // SECURITY: a request whose handler throws is answered on its own; it never ends the process (CWE-248, NIST SC-5).
+    const handler = (req: http.IncomingMessage, res: http.ServerResponse) => { this.handle(req, res).catch((e: unknown) => this.failed(req, res, e)); };
     const [configuredHost, configuredPort] = this.parseListen(this.cfg.listen);
     const bindHost = host ?? configuredHost;
     if (!this.cfg.tlsCert && !this.cfg.allowInsecureHttp && !this.isLoopbackHost(bindHost)) {
@@ -306,19 +309,34 @@ export class Gateway {
     this.send(c.res, e.status, body, h);
   }
 
+  /**
+   * Last resort for a request whose handler threw: every listener passes a rejected `handle` here, because an unhandled
+   * rejection ends a Node.js process and with it the service for everybody (CWE-248, CWE-400).
+   * @param e what was thrown: goes to the gateway's own log, never to the client (CWE-209)
+   */
+  protected failed(req: http.IncomingMessage, res: http.ServerResponse, e: unknown): void {
+    // The client broke off in the middle of its own request (a phone that lost its connection): nobody is left to answer.
+    if (req.destroyed && !req.complete) return;
+    console.error("unhandled error", e instanceof Error ? e : "non-error thrown");
+    if (res.headersSent) res.destroy(); // half an answer cannot be mended; closing tells the client that it is not whole
+    else this.send(res, 500, { error: { message: "internal error", type: "internal", code: "internal" } });
+  }
+
   async handle(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
     const ip = req.socket.remoteAddress ?? "?";
     const t0 = performance.now();
+    const url = requestUrl(req.url); // null: refused below, after the lockout and the per-IP limit
     // SECURITY: the request id is generated here and never taken from the client; the client's own id is kept apart and
     // only when it matches a strict pattern (CWE-117, NIST AU-3). Set before any handler runs, so refusals carry it too.
     const rid = newRequestId();
-    const c: Ctx = { ip, req, res, url: new URL(req.url ?? "/", "http://x"), t0, rid, crid: clientRequestId(req.headers["x-request-id"]) };
+    const c: Ctx = { ip, req, res, url: url ?? new URL("http://x/"), t0, rid, crid: clientRequestId(req.headers["x-request-id"]) };
     res.setHeader("X-Request-Id", rid);
     try {
       const lock = this.fails.lockedFor(ip);
       if (lock > 0) throw new ApiError(429, "too many failed authentication attempts", "locked_out", lock);
       const [ok, ra] = this.ipLimit.allow(ip); // pre-auth flood protection (NIST SC-5)
       if (!ok) throw new ApiError(429, "rate limit exceeded", "rate_limit_exceeded", ra);
+      if (!url) throw new ApiError(400, "the request path must begin with exactly one slash (does the base address end with one?)", "invalid_request");
       // SECURITY: with GATEWAY_ADMIN_ALLOW_CIDRS set, other addresses are refused before the key is checked (NIST AC-3(7),
       // CWE-284); the address is the TCP peer, so a forwarded header cannot fake it.
       if (this.adminNets && isAdminPath(c.url.pathname) && !adminSourceAllowed(this.adminNets, ip)) {

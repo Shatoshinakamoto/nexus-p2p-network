@@ -754,12 +754,21 @@ func ListenLoopback(addr string) (net.Listener, error) {
 
 // clientTLS is the device's TLS configuration: its own key as the certificate, the server pinned by key.
 func (p *PortForwardClient) clientTLS() (*tls.Config, error) {
-	cert, _, err := selfCert(p.Key)
+	cfg, err := pinnedDeviceTLS(p.Key, PortForwardALPN, p.ServerKey, "reach: the serving agent's key does not match")
 	if err != nil {
 		return nil, err
 	}
-	want := p.ServerKey
-	// SECURITY: the serving agent is trusted by its own Ed25519 key alone (CWE-295). relayTLS (tunnel.go) is the
+	return sessionTLSWith(cfg, p.groups), nil
+}
+
+// pinnedDeviceTLS is the calling side of a session between two devices: key as the certificate, the other device pinned
+// by its key want. mismatch is the error text for any other key.
+func pinnedDeviceTLS(key ed25519.PrivateKey, alpn string, want ed25519.PublicKey, mismatch string) (*tls.Config, error) {
+	cert, _, err := selfCert(key)
+	if err != nil {
+		return nil, err
+	}
+	// SECURITY: the serving device is trusted by its own Ed25519 key alone (CWE-295). relayTLS (tunnel.go) is the
 	// package's one pinned-TLS configuration: with an "spki:" pin it replaces the CA chain check by a constant-time
 	// comparison of the SHA-256 of the presented public key, on every handshake, and fails closed. The pin here is
 	// computed from the key the person gave, so a relay in the middle cannot present a matching certificate.
@@ -770,17 +779,14 @@ func (p *PortForwardClient) clientTLS() (*tls.Config, error) {
 	sum := sha256.Sum256(spki)
 	cfg := relayTLS(RelayName(GatewayIDOf(want)), spkiPinPrefix+hex.EncodeToString(sum[:]), nil)
 	pinned := cfg.VerifyConnection
-	cfg.Certificates, cfg.NextProtos = []tls.Certificate{cert}, []string{PortForwardALPN}
-	sessionTLSWith(cfg, p.groups)
+	cfg.Certificates, cfg.NextProtos = []tls.Certificate{cert}, []string{alpn}
+	SessionTLS(cfg)
 	// SECURITY: after the pin, compare the raw key once more and require this protocol's ALPN, so a stream to
-	// another TLS service of the same key is not taken for a forward (CWE-295, CWE-441).
+	// another TLS service of the same key is not taken for this one (CWE-295, CWE-441).
 	cfg.VerifyConnection = func(cs tls.ConnectionState) error {
-		if err := pinned(cs); err != nil {
-			return errors.New("reach: the serving agent's key does not match")
-		}
 		got, ok := peerEd25519(cs)
-		if !ok || subtle.ConstantTimeCompare(got, want) != 1 || cs.NegotiatedProtocol != PortForwardALPN {
-			return errors.New("reach: the serving agent's key does not match")
+		if pinned(cs) != nil || !ok || subtle.ConstantTimeCompare(got, want) != 1 || cs.NegotiatedProtocol != alpn {
+			return errors.New(mismatch)
 		}
 		return nil
 	}

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash /tmp/nbs52/started.sh /home/user/nexus-p2p-network /tmp/nbs52/old
