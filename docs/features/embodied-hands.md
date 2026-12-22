@@ -150,7 +150,8 @@ would resume. An executor that does not know `resync` stops on it, and the task 
 Security: a pause extends nothing the requester was allowed (all checks run again after it, CWE-636 fail
 closed); no step and no network call happens while paused (people first); the pause is bounded at 10 minutes
 in the library and 600 s in the command (CWE-400); the value is range-checked (CWE-20). Tests:
-`TestHandsE2EYieldResume` (gateway package) and `TestProgExecResync` (`cmd/p2phands`).
+`TestHandsE2EYieldResume` (gateway package) and `TestProgExecResync` (`cmd/p2phands`). Evidence:
+`HistoryTest/runs/2026-12-22_111553Z_embodied-yield-resume_9e09de8`.
 
 ### Scored executors (ENW-22)
 

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -e; cd P2P-AI-Nodes/Go; go vet ./cmd/p2phands ./embodiedhands; GOOS=windows go vet ./cmd/p2phands ./embodiedhands; go test -race -count=1 -v ./cmd/p2phands ./embodiedhands ./embodiedscope 2>&1 | grep -E "^(=== RUN|--- |ok|FAIL|PASS)"; cd ../../P2P-AI-Gateways/Go; go vet ./internal/gateway; go test -count=1 -v -run "HandsE2E" ./internal/gateway 2>&1 | grep -E "^(--- |ok|FAIL)"; go test -count=1 ./internal/gateway
