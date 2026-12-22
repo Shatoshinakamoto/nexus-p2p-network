@@ -1,0 +1,11 @@
+id: 2026-12-22_170841Z_ci-reach-windows_fef9381
+verdict: partial
+verdict_reason: The job is red because of another area's test, and its log names failures only. For SHP-N3 it shows no failure on Windows; the check by hand (SHP-PC-N3) is still open.
+passed: not recorded
+failed: 1
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: 869.0
+commit: fef9381e06558fe5ba731da7dac3c8413d5a2a42
+machine: ci

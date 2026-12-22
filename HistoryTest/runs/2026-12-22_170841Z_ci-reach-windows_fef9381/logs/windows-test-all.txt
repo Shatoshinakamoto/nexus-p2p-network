@@ -1,0 +1,27 @@
+# Lines taken from the log of GitHub's job "scripts/test-all (windows-latest)", run 51117844768: the machine, the results
+# of the Go modules and the one failure. Left out: checkout, installing tools, and the logs of the TypeScript gateway and
+# of the conformance check, which passed.
+2026-12-22T17:08:44.1813225Z Microsoft Windows Server 2025
+2026-12-22T17:08:44.1814150Z 10.0.26100
+2026-12-22T17:08:44.1814983Z Datacenter
+2026-12-22T17:08:44.1817426Z Image: windows-2025-vs2026
+2026-12-22T17:08:44.1820461Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md
+2026-12-22T17:08:46.6348467Z git version 2.56.1.windows.2
+2026-12-22T17:09:20.8061711Z Setup go version spec 1.27.x
+2026-12-22T17:09:38.3521199Z go version go1.27.5 windows/amd64
+2026-12-22T17:10:19.6821746Z ##[group]Run ./scripts/test-all.ps1
+2026-12-22T17:18:40.8486948Z     (2345 test actions passed, 0 failures)
+2026-12-22T17:18:40.8528716Z ==> Gateway core TS (decentralized)
+2026-12-22T17:18:52.4116121Z ==> Gateway conformance
+2026-12-22T17:19:03.5152699Z Summary
+2026-12-22T17:19:03.5153014Z   go     129 passed, 0 failed, 0 skipped
+2026-12-22T17:23:07.4218935Z === FAIL OUTPUT: TestHFLicenceList ===
+2026-12-22T17:23:07.4284531Z {"Time":"2026-12-22T17:19:12.5078442Z","Action":"run","Package":"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov","Test":"TestHFLicenceList"}
+2026-12-22T17:23:07.4288952Z {"Time":"2026-12-22T17:19:12.5078442Z","Action":"output","Package":"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov","Test":"TestHFLicenceList","Output":"=== RUN   TestHFLicenceList\n","OutputType":"frame"}
+2026-12-22T17:23:07.4293614Z {"Time":"2026-12-22T17:19:12.5078442Z","Action":"output","Package":"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov","Test":"TestHFLicenceList","Output":"    hf_test.go:515: data/unx-license-flags.json is not the reviewed copy\n","OutputType":"error"}
+2026-12-22T17:23:07.4297755Z {"Time":"2026-12-22T17:19:12.5078442Z","Action":"output","Package":"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov","Test":"TestHFLicenceList","Output":"--- FAIL: TestHFLicenceList (0.00s)\n","OutputType":"frame"}
+2026-12-22T17:23:07.4301737Z {"Time":"2026-12-22T17:19:12.5078442Z","Action":"fail","Package":"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov","Test":"TestHFLicenceList","Elapsed":0}
+2026-12-22T17:23:07.5241374Z   50 |              throw "go test failed in $dir (see $report)"
+2026-12-22T17:23:07.5243725Z      | go test failed in P2P-AI-Nodes\Go (see
+2026-12-22T17:23:07.5435418Z ##[error]Process completed with exit code 1.
+2026-12-22T17:23:07.7368462Z git version 2.56.1.windows.2

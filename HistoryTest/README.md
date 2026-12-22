@@ -160,6 +160,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-22 17:20:22 | teleport | `6f0a523` | fail | [Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks](runs/2026-12-22_172022Z_teleport_6f0a523/RUN.md) |
 | 2026-12-22 17:09:12 | gateway-conformance | `6726078` | partial | [Shared API test cases on both gateways after the node address change](runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md) |
 | 2026-12-22 17:08:47 | sast | `6726078` | pass | [SAST gate with gosec v2.31.0: complete scans of all three Go modules, no finding without a review](runs/2026-12-22_170847Z_sast_6726078/RUN.md) |
+| 2026-12-22 17:08:41 | ci-reach-windows | `fef9381` | partial | [Post-quantum key exchange (SHP-N3): what GitHub's own CI showed, with the Go tests on a real Windows machine](runs/2026-12-22_170841Z_ci-reach-windows_fef9381/RUN.md) |
 | 2026-12-22 17:05:48 | node-address-guard | `6726078` | pass | [Gateways and nodes judge the address of every connection; uploads leave no copies](runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md) |
 | 2026-12-22 16:06:19 | bench | `aae0403` | pass | [p2pbench waits when Hugging Face answers too many requests: Go tests of the provider with the race detector](runs/2026-12-22_160619Z_bench_aae0403/RUN.md) |
 | 2026-12-22 15:44:34 | site | `9b05e8a` | pass | [Documentation site: every diagram draws and keeps its signs](runs/2026-12-22_154434Z_site_9b05e8a/RUN.md) |
