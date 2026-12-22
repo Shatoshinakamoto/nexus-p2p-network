@@ -173,6 +173,11 @@ def validate(block, gateway_url):
     """
     if not isinstance(block, dict):
         raise ReachError("reach must be an object")
+    # SECURITY: the Go node's reach.require_post_quantum (SHP-N3) cannot be kept here: Python's ssl module does not say
+    # which key exchange group a session has. Refuse it instead of ignoring it, so that nobody relies on a check that is
+    # not made (CWE-636, CWE-757). docs/features/reach-post-quantum.md, "The Python node".
+    if block.get("require_post_quantum", False) is not False:
+        raise ReachError("reach.require_post_quantum works in the Go node only: this node cannot tell a session's key exchange")
     b = dict(DEFAULTS, **block)
     relays, ca, allow = b["relays"], b["ca_file"], b["allow_private_relay"]
     punch, rvs, stun = b["punch"], b["rendezvous"], b["stun"]

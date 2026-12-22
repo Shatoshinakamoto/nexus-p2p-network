@@ -85,6 +85,12 @@ def test_config_rules():
     ok = config.parse(json.dumps(dict(BASE, reach={"relays": ["https://relay.example.org/"]})))
     assert ok["reach"]["relays"] == ["https://relay.example.org/"]
     assert config.parse(json.dumps(BASE))["reach"]["relays"] == []  # default: off
+    # The Go node's switch: this node says that it cannot keep it, with relays and without, and takes only a real off.
+    assert config.parse(json.dumps(dict(BASE, reach={"require_post_quantum": False})))["reach"]["relays"] == []
+    for value in (True, "off", "false", 0, None):
+        for relays in ([], ["https://r.example.org/"]):
+            with pytest.raises(config.ConfigError, match="Go node only"):
+                config.parse(json.dumps(dict(BASE, reach={"relays": relays, "require_post_quantum": value})))
     for bad, why in [
         (dict(BASE, gateway_url="https://gw.example.org:8090", reach={"relays": ["https://r.example.org/"]}), "relay"),
         (dict(BASE, gateway_dial="127.0.0.1:1", reach={"relays": ["https://r.example.org/"]}), "not both"),
