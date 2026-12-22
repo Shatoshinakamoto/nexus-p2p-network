@@ -1,0 +1,311 @@
+package gateway
+
+// bench_hf_test.go — tests for NBS-39 (bench_hf.go), the developer benchmark API for Hugging Face models. A fake
+// Hugging Face server (httptest) stands in for huggingface.co through the unexported base field, so no test reaches
+// the network. Covered: off by default (404) and config validation; revision resolve to a pinned commit; the
+// deterministic model CID and idempotent job (same commit by branch or by SHA gives the same job); derived needs;
+// pickle files kept out of the manifest; the nexus-bench-api-v1 view shape before and after a provider submits;
+// other keys get 404 (CWE-639); refusals for gated, private, pickle-only, no-weights, digest-less, oversized,
+// mismatched and redirected answers; strict body and repo-name validation (CWE-20, CWE-22, CWE-918).
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync/atomic"
+	"testing"
+)
+
+const hfCommit = "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+
+// hfModel is a fake answer in the shape of GET /api/models/{repo}/revision/{rev}?blobs=true (checked against the live
+// API on 2026-12-22: siblings[] {rfilename, blobId, size, lfs {sha256, size, pointerSize}}, gated false|"auto"|"manual").
+func hfModel(id string, gated any, siblings ...Map) Map {
+	return Map{"id": id, "sha": hfCommit, "private": false, "disabled": false, "gated": gated, "siblings": siblings}
+}
+
+func hfLFS(name string, size int64, digestByte string) Map {
+	return Map{"rfilename": name, "blobId": strings.Repeat("1", 40), "size": size,
+		"lfs": Map{"sha256": strings.Repeat(digestByte, 64), "size": size, "pointerSize": 134}}
+}
+
+// fakeHF serves fixed answers per repo path; hits counts calls.
+type fakeHF struct {
+	srv  *httptest.Server
+	hits atomic.Int64
+}
+
+func newFakeHF(t *testing.T) *fakeHF {
+	f := &fakeHF{}
+	good := hfModel("org/good", false, Map{"rfilename": "config.json", "size": 800},
+		hfLFS("model-00002-of-00002.safetensors", 3<<20, "b"), hfLFS("model-00001-of-00002.safetensors", 5<<20, "a"),
+		hfLFS("pytorch_model.bin", 8<<20, "c"))
+	f.srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		f.hits.Add(1)
+		if r.URL.Query().Get("blobs") != "true" || r.Header.Get("Authorization") != "" {
+			http.Error(w, "bad", 400)
+			return
+		}
+		var body any
+		switch r.URL.Path {
+		case "/api/models/org/good/revision/main", "/api/models/org/good/revision/" + hfCommit:
+			body = good
+		case "/api/models/org/gated/revision/main":
+			body = hfModel("org/gated", "manual", hfLFS("m.safetensors", 10, "a"))
+		case "/api/models/org/pickle/revision/main":
+			body = hfModel("org/pickle", false, hfLFS("pytorch_model.bin", 10, "a"), hfLFS("x.ckpt", 10, "b"))
+		case "/api/models/org/empty/revision/main":
+			body = hfModel("org/empty", false, Map{"rfilename": "README.md", "size": 10})
+		case "/api/models/org/nodigest/revision/main":
+			body = hfModel("org/nodigest", false, Map{"rfilename": "m.gguf", "size": 10})
+		case "/api/models/org/huge/revision/main":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"id":"org/huge","pad":"` + strings.Repeat("x", benchHFMaxBody) + `"}`))
+			return
+		case "/api/models/org/other/revision/main":
+			body = hfModel("org/notother", false, hfLFS("m.safetensors", 10, "a"))
+		case "/api/models/org/moved/revision/main":
+			http.Redirect(w, r, "http://169.254.169.254/latest/meta-data", http.StatusFound)
+			return
+		case "/api/models/org/gguf/revision/v1.0":
+			body = hfModel("org/gguf", false, hfLFS("q4/model-Q4_K_M.gguf", 2<<20, "d"))
+		default:
+			w.WriteHeader(401) // Hugging Face answers 401 for private and missing repos
+			_, _ = w.Write([]byte(`{"error":"Invalid username or password."}`))
+			return
+		}
+		_ = json.NewEncoder(w).Encode(body)
+	}))
+	t.Cleanup(f.srv.Close)
+	return f
+}
+
+func setupHF(t *testing.T) (*env, *fakeHF) {
+	e := setup(t, func(c *Config) {
+		benchOnCfg(c)
+		c.Fabric.BenchHF = "on"
+	})
+	f := newFakeHF(t)
+	e.gw.benchHFState().base = f.srv.URL
+	return e, f
+}
+
+func TestBenchHFOffByDefault(t *testing.T) {
+	if defaultFabric().BenchHF != "off" {
+		t.Fatal("GATEWAY_BENCH_HF must default to off")
+	}
+	e := setup(t, benchOnCfg) // queue on, API off
+	f := newFakeHF(t)
+	e.gw.benchHFState().base = f.srv.URL
+	key := e.userKey(-1)
+	if r := e.call("POST", "/v1/bench/hf", key, Map{"repo": "org/good", "suite": "gsm8k"}); r.status != 404 {
+		t.Fatalf("off: %d %s", r.status, r.text)
+	}
+	if r := e.call("GET", "/v1/bench/hf/bj_"+strings.Repeat("0", 32), key, nil); r.status != 404 {
+		t.Fatalf("off get: %d", r.status)
+	}
+	if f.hits.Load() != 0 {
+		t.Fatal("an off API called Hugging Face")
+	}
+	// Config: on needs the queue; unknown values are refused.
+	fc := defaultFabric()
+	fc.BenchHF = "on"
+	if fc.validate() == nil {
+		t.Fatal("GATEWAY_BENCH_HF=on without GATEWAY_BENCH=on accepted")
+	}
+	fc.Bench, fc.BenchHF = "on", "yes"
+	if fc.validate() == nil {
+		t.Fatal("GATEWAY_BENCH_HF=yes accepted")
+	}
+	fc.BenchHF = "on"
+	if err := fc.validate(); err != nil {
+		t.Fatalf("valid config refused: %v", err)
+	}
+}
+
+func TestBenchHFResolveIdempotentAndView(t *testing.T) {
+	e, f := setupHF(t)
+	dev, other, prov := e.userKey(-1), e.userKey(-1), e.userKey(-1)
+	r := e.call("POST", "/v1/bench/hf", dev, Map{"repo": "org/good", "suite": "gsm8k"})
+	if r.status != 201 {
+		t.Fatalf("submit: %d %s", r.status, r.text)
+	}
+	v := r.json
+	cid, _ := v["model_cid"].(string)
+	if v["format"] != benchHFFormat || v["repo"] != "org/good" || v["revision"] != hfCommit || v["tier"] != "quick" ||
+		v["status"] != "queued" || !strings.HasPrefix(cid, "bafkrei") || len(cid) != 59 || !benchCIDRe.MatchString(cid) {
+		t.Fatalf("view: %v", v)
+	}
+	// The manifest: weights only, sorted by path, pickle left out (CWE-502); the CID is that manifest's CID.
+	files, _ := v["files"].([]any)
+	if len(files) != 2 || files[0].(map[string]any)["path"] != "model-00001-of-00002.safetensors" {
+		t.Fatalf("files: %v", files)
+	}
+	canon := fmt.Sprintf(`{"repo":"org/good","revision":"%s","files":[{"path":"model-00001-of-00002.safetensors",`+
+		`"sha256":"%s","size":%d},{"path":"model-00002-of-00002.safetensors","sha256":"%s","size":%d}]}`,
+		hfCommit, strings.Repeat("a", 64), 5<<20, strings.Repeat("b", 64), 3<<20)
+	if cid != benchHFCID([]byte(canon)) {
+		t.Fatalf("CID is not the canonical manifest's CID: %s", cid)
+	}
+	q, _ := v["queue"].(map[string]any)
+	if _, has := q["position"]; !has || len(v["results"].([]any)) != 0 || len(v["imported"].([]any)) != 0 {
+		t.Fatalf("queue/results: %v", v)
+	}
+	job := v["job"].(string)
+	if v["records_url"] != "/v1/bench/jobs/"+job {
+		t.Fatalf("records_url: %v", v["records_url"])
+	}
+	// Needs derived from 8 MiB of weights: disk 8*2+1024, RAM ceil(8*1.2)=10, text.
+	jv := e.call("GET", "/v1/bench/jobs/"+job, dev, nil).json
+	n, _ := jv["needs"].(map[string]any)
+	if fmt.Sprint(n["disk_mb"]) != "1040" || fmt.Sprint(n["ram_mb"]) != "10" || n["modality"] != "text" {
+		t.Fatalf("needs: %v", n)
+	}
+	// Idempotent: the same request, and the same commit named by its SHA, give the same job (200).
+	for _, body := range []Map{{"repo": "org/good", "suite": "gsm8k"},
+		{"repo": "org/good", "suite": "gsm8k", "revision": hfCommit, "tier": "quick"}} {
+		r2 := e.call("POST", "/v1/bench/hf", dev, body)
+		if r2.status != 200 || r2.json["job"] != job || r2.json["model_cid"] != cid {
+			t.Fatalf("not idempotent: %d %v", r2.status, r2.json)
+		}
+	}
+	// Another suite is another job for the same model.
+	if r3 := e.call("POST", "/v1/bench/hf", dev, Map{"repo": "org/good", "suite": "bbh"}); r3.status != 201 ||
+		r3.json["job"] == job || r3.json["model_cid"] != cid {
+		t.Fatalf("second suite: %d %v", r3.status, r3.json)
+	}
+	// Owner and admin read; other keys see 404 like a missing job (CWE-639).
+	if g := e.call("GET", "/v1/bench/hf/"+job, dev, nil); g.status != 200 || g.json["job"] != job {
+		t.Fatalf("owner get: %d %s", g.status, g.text)
+	}
+	if g := e.call("GET", "/v1/bench/hf/"+job, adminKey, nil); g.status != 200 {
+		t.Fatalf("admin get: %d", g.status)
+	}
+	for _, p := range []string{"/v1/bench/hf/" + job, "/v1/bench/hf/bj_" + strings.Repeat("0", 32), "/v1/bench/hf/x"} {
+		if g := e.call("GET", p, other, nil); g.status != 404 {
+			t.Fatalf("other key %s: %d", p, g.status)
+		}
+	}
+	// A job not made by this API is not shown here.
+	plain := benchSubmit(t, e, dev, "mmlu-pro", 1)
+	if g := e.call("GET", "/v1/bench/hf/"+plain["id"].(string), dev, nil); g.status != 404 {
+		t.Fatalf("plain job via hf view: %d", g.status)
+	}
+	// A provider runs the shard; the result then appears in the answer.
+	l := benchClaim(t, e, prov)
+	if l["job"] != job { // the oldest fitting shard first: the gsm8k job was queued first
+		t.Fatalf("claimed %v, want %s", l["job"], job)
+	}
+	if s := e.call("POST", "/v1/bench/leases/submit", prov, leaseBody(l, Map{"result_sha256": strings.Repeat("e", 64),
+		"result_bytes": 321})); s.status != 200 {
+		t.Fatalf("lease submit: %d %s", s.status, s.text)
+	}
+	g := e.call("GET", "/v1/bench/hf/"+job, dev, nil).json
+	res, _ := g["results"].([]any)
+	if g["status"] != "submitted" || len(res) != 1 {
+		t.Fatalf("after submit: %v", g)
+	}
+	r0 := res[0].(map[string]any)
+	if r0["benchmark"] != "gsm8k" || r0["result_sha256"] != strings.Repeat("e", 64) || r0["verified"] != "unverified" ||
+		r0["record_url"] != "/v1/bench/jobs/"+job+"/shards/0/result" {
+		t.Fatalf("result entry: %v", r0)
+	}
+	if strings.Contains(e.call("GET", "/v1/bench/hf/"+job, dev, nil).text, dev) {
+		t.Fatal("the answer echoes the API key")
+	}
+	// Branch and tag names resolve too (other path shape on the fake).
+	if r4 := e.call("POST", "/v1/bench/hf", dev, Map{"repo": "org/gguf", "revision": "v1.0", "suite": "gsm8k",
+		"tier": "standard"}); r4.status != 201 || r4.json["tier"] != "standard" {
+		t.Fatalf("gguf: %d %s", r4.status, r4.text)
+	}
+	if f.hits.Load() < 4 {
+		t.Fatalf("fake HF hits: %d", f.hits.Load())
+	}
+}
+
+func TestBenchHFRefusals(t *testing.T) {
+	e, _ := setupHF(t)
+	dev := e.userKey(-1)
+	for _, c := range []struct {
+		repo, code string
+		status     int
+	}{
+		{"org/gated", "gated", 403},
+		{"org/private", "not_found", 404},
+		{"org/pickle", "pickle_only", 422},
+		{"org/empty", "unsupported_model", 422},
+		{"org/nodigest", "unsupported_model", 422},
+		{"org/huge", "upstream_error", 502},
+		{"org/other", "upstream_error", 502},
+		{"org/moved", "upstream_error", 502},
+	} {
+		r := e.call("POST", "/v1/bench/hf", dev, Map{"repo": c.repo, "suite": "gsm8k"})
+		if r.status != c.status || !strings.Contains(r.text, c.code) {
+			t.Fatalf("%s: %d %s", c.repo, r.status, r.text)
+		}
+	}
+	// A pinned commit that Hugging Face answers with another commit is refused.
+	if r := e.call("POST", "/v1/bench/hf", dev, Map{"repo": "org/good", "suite": "gsm8k",
+		"revision": strings.Repeat("f", 40)}); r.status != 404 {
+		t.Fatalf("unknown commit: %d %s", r.status, r.text)
+	}
+	b := e.gw.benchBook()
+	b.mu.Lock()
+	jobs := len(b.jobs)
+	b.mu.Unlock()
+	if jobs != 0 {
+		t.Fatalf("a refused model was queued (%d jobs)", jobs)
+	}
+}
+
+func TestBenchHFBadBodies(t *testing.T) {
+	e, f := setupHF(t)
+	dev := e.userKey(-1)
+	bad := []Map{
+		{"repo": "good", "suite": "gsm8k"},
+		{"repo": "org/good/extra", "suite": "gsm8k"},
+		{"repo": "../org", "suite": "gsm8k"},
+		{"repo": "org/..", "suite": "gsm8k"},
+		{"repo": "org/a..b", "suite": "gsm8k"},
+		{"repo": "-org/good", "suite": "gsm8k"},
+		{"repo": "org/go od", "suite": "gsm8k"},
+		{"repo": "org/good?x=1", "suite": "gsm8k"},
+		{"repo": "https://evil.example/x", "suite": "gsm8k"},
+		{"repo": "org/" + strings.Repeat("a", 97), "suite": "gsm8k"},
+		{"repo": 5, "suite": "gsm8k"},
+		{"repo": "org/good", "suite": "GSM8K"},
+		{"repo": "org/good"},
+		{"repo": "org/good", "suite": "gsm8k", "tier": "huge"},
+		{"repo": "org/good", "suite": "gsm8k", "revision": "refs/pr/1"},
+		{"repo": "org/good", "suite": "gsm8k", "revision": ".."},
+		{"repo": "org/good", "suite": "gsm8k", "revision": 1},
+		{"repo": "org/good", "suite": "gsm8k", "url": "http://127.0.0.1/"},
+		{"repo": "org/good", "suite": "gsm8k", "model_cid": benchCID},
+	}
+	for _, body := range bad {
+		if r := e.call("POST", "/v1/bench/hf", dev, body); r.status != 400 {
+			t.Fatalf("%v: %d %s", body, r.status, r.text)
+		}
+	}
+	if f.hits.Load() != 0 {
+		t.Fatal("a refused body reached Hugging Face")
+	}
+	if r := e.call("POST", "/v1/bench/hf", "", Map{"repo": "org/good", "suite": "gsm8k"}); r.status != 401 {
+		t.Fatalf("no key: %d", r.status)
+	}
+	if r := e.call("DELETE", "/v1/bench/hf/bj_"+strings.Repeat("0", 32), dev, nil); r.status != 405 {
+		t.Fatalf("delete: %d", r.status)
+	}
+	if r := e.call("GET", "/v1/bench/hf", dev, nil); r.status != 405 {
+		t.Fatalf("get list: %d", r.status)
+	}
+}
+
+func TestBenchHFFixedBase(t *testing.T) {
+	e := setup(t, func(c *Config) { benchOnCfg(c); c.Fabric.BenchHF = "on" })
+	if h := e.gw.benchHFState(); h.base != "https://huggingface.co" || h.client.CheckRedirect == nil {
+		t.Fatalf("base %q", h.base)
+	}
+}

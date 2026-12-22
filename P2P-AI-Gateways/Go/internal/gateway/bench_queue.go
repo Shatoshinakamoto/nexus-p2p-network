@@ -786,6 +786,11 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 	if strings.TrimSuffix(r.URL.Path, "/") == "/v1/bench/log" && r.Method == http.MethodGet {
 		return g.benchLogPage(w, r, b, k)
 	}
+	// NBS-39: the developer API for Hugging Face models (bench_hf.go). It looks the model up on huggingface.co before
+	// it takes the lock, so a slow answer never blocks the queue.
+	if hp := strings.TrimSuffix(r.URL.Path, "/"); hp == "/v1/bench/hf" || strings.HasPrefix(hp, "/v1/bench/hf/") {
+		return g.benchHFRoutes(w, r, b, k, hp)
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.sh != nil {

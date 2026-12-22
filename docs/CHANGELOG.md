@@ -1,3 +1,17 @@
+## 2026-12-22 — Developer benchmark API for Hugging Face models (NBS-39, gateway half of NBS-40)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_hf.go`: `POST /v1/bench/hf` `{repo, revision?, suite, tier?}` and
+  `GET /v1/bench/hf/{job}` answer `nexus-bench-api-v1` for public Hugging Face models (owner request 2026-12-22
+  07:24Z, engine plan 8.8). The revision is pinned to a commit on the fixed host huggingface.co; gated, private,
+  disabled and pickle-only repos are refused; the model CID is the CIDv1 of the canonical manifest of `.safetensors` /
+  `.gguf` files with their LFS SHA-256; the job is an ordinary, idempotent benchmark-queue job. New setting
+  `GATEWAY_BENCH_HF=off|on` (default off; needs `GATEWAY_BENCH=on`).
+  Docs: [features/benchmark-queue.md](features/benchmark-queue.md#developer-api-for-hugging-face-models-nbs-39),
+  [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md), [api/gateway.md](api/gateway.md),
+  [configuration/nexus-fabric.md](configuration/nexus-fabric.md), [roadmap row](roadmap/NETWORK-BENCHMARK-SCORING.md).
+  Run: [2026-12-22_073514Z_gateway_7bddb2c](../HistoryTest/runs/2026-12-22_073514Z_gateway_7bddb2c/RUN.md) (36 passed, 0 failed, 1 skipped: real-Redis test without a server)
+
 ## 2026-12-22 — Benchmarking made decentralized (roadmap)
 
 ### Changed

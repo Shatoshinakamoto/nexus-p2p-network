@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a806a6bbf86fb9b671cc3ebf5280e4be4fe56cc100dbcfbd4f4e23774b6be36f",
+   "size": 2008
+  },
+  "command.txt": {
+   "sha256": "35f9b59fc935a3ae54d672e478ac336ad28b3a5daae172cbee90f64fd588a582",
+   "size": 187
+  },
+  "environment.md": {
+   "sha256": "ed94fc6689e10414f1cc8bfc6e73b6b95bed698ad42a0727f6774a99b1bd0af8",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "f607fadda346023520a2b0a65c95a682e2d6b19b889d81fed70f192a73d5b8e3",
+   "size": 105597
+  },
+  "results/summary.txt": {
+   "sha256": "9690d4ac9f47c976300821fb36fc12ef9d9208f1bc38cdcb70ddce5ee44922b2",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "09b1810f4df7ecef91a8bc44c3d4d6642202f60b885a3faa5c9dd941a0c15237",
+  "run_id": "2026-12-22_071812Z_gateway_ee0d000"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7bddb2c4365f65e525fb2d48b59fdfc5f5a6e588",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T07:35:14Z",
+  "dirty": true,
+  "duration_s": 60.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_073514Z_gateway_7bddb2c",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 36,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "NBS-39 developer benchmark API",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NBS-39 developer benchmark API for Hugging Face models (gateway bench tests)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

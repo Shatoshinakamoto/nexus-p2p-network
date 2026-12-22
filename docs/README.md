@@ -493,6 +493,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [files/gateway-conformance-cases.md](files/gateway-conformance-cases.md) | `P2P-AI-Gateways/conformance/cases.json`: fixture format, every key, how to add or remove a case |
 | [files/federation-hub-members.md](files/federation-hub-members.md) | `GATEWAY_FEDERATION_HUB_MEMBERS_FILE`: token digests, members, approvals and the pseudonym key; every key, permissions, safe changes |
 | [files/experience-store.md](files/experience-store.md) | `GATEWAY_WORKSPACE_DIR/experience/`: the experience store's own and foreign record files, every field, load checks, caps, who may delete what |
+| [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md) | `nexus-bench-api-v1`: request allow-list, answer fields, canonical manifest and model CID, errors and the Hugging Face API shape relied on for the developer benchmark API (NBS-39) |
 | [files/flow-file.md](files/flow-file.md) | The `P2P-AI.md` flow file in its four forms (Markdown + YAML or TOML header, `.p2p-ai/flow.yaml`, `.p2p-ai/flow.json`): every key, limits, refusals, who approves changes |
 | [files/context-pool-files.md](files/context-pool-files.md) | `GATEWAY_WORKSPACE_DIR/context-pool/`: what the context pool writes, every field, load checks, who may change it |
 | [files/mcp-toolkits.md](files/mcp-toolkits.md) | `deploy/toolkits/*.json`: the MCP toolkit registry, every key, access classes, how to add or change a toolkit |

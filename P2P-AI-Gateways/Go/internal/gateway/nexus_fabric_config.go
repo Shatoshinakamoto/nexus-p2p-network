@@ -90,6 +90,10 @@ type FabricConfig struct {
 	// confirmed (verified, corrected or calibration_ok). Needs GATEWAY_CREDITS=on and GATEWAY_BENCH_VERIFY_PERMILLE > 0
 	// (only checked work earns, design 5); the credit waits out GATEWAY_CREDITS_HOLD_DAYS and a strike voids it.
 	BenchCreditTokens int
+	// BenchHF (off|on, default off; GATEWAY_BENCH_HF): NBS-39 developer benchmark API for public Hugging Face models,
+	// POST /v1/bench/hf and GET /v1/bench/hf/{job} (bench_hf.go). Needs GATEWAY_BENCH=on. The gateway then makes
+	// outbound HTTPS calls to the fixed host huggingface.co only.
+	BenchHF string
 	// CoordQueuesFederation (off|on, default off; GATEWAY_COORD_QUEUES_FEDERATION): CWF-17. On a hub: trusted members
 	// may join resources created with "shared": true. On a member: /v1/coord/hub/... reaches the hub's queues.
 	CoordQueuesFederation string
@@ -214,7 +218,7 @@ type FabricConfig struct {
 func defaultFabric() FabricConfig {
 	return FabricConfig{EngineRouting: "off", AutoClusters: "off", SizeOllama: 8, SizeNexus: 8, SizeMixed: 8, SizeTools: 8,
 		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900,
-		Bench: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional",
+		Bench: "off", BenchHF: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional",
 		BenchVerifyPermille: 0, BenchVerifyTolerance: 950, BenchMaxStrikes: 3, BenchShardItems: 100, HubRevocationsPollSec: 300}
 }
 
@@ -268,6 +272,7 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.BenchMaxStrikes = intv("BENCH_MAX_STRIKES", f.BenchMaxStrikes)
 	f.BenchShardItems = intv("BENCH_SHARD_ITEMS", f.BenchShardItems)
 	f.BenchCreditTokens = intv("BENCH_CREDIT_TOKENS", f.BenchCreditTokens)
+	f.BenchHF = strings.ToLower(strings.TrimSpace(g("BENCH_HF", "off")))
 	f.Boards = strings.ToLower(strings.TrimSpace(g("FABRIC_BOARDS", "off")))
 	f.BoardsFile = strings.TrimSpace(g("FABRIC_BOARDS_FILE", ""))
 	f.ShadowFile = strings.TrimSpace(g("ENGINE_SHADOW_FILE", ""))
@@ -345,6 +350,16 @@ func (f FabricConfig) validate() error {
 	case "", "off", "on":
 	default:
 		return errors.New("GATEWAY_BENCH must be off or on")
+	}
+	switch f.BenchHF {
+	case "", "off":
+	case "on":
+		if f.Bench != "on" {
+			// The API is a layer over the queue; on without the queue would be a silent no-op.
+			return errors.New("GATEWAY_BENCH_HF=on needs GATEWAY_BENCH=on")
+		}
+	default:
+		return errors.New("GATEWAY_BENCH_HF must be off or on")
 	}
 	switch f.BenchAssign {
 	case "", "random", "fifo":

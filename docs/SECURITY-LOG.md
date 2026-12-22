@@ -1,3 +1,12 @@
+## 2026-12-22 — Developer benchmark API resolves Hugging Face models without SSRF or pickle (NBS-39)
+- **Type:** hardening (new opt-in routes, off by default)
+- **CVE / CWE / advisory:** none; CWE-918 and CWE-601 (fixed base `https://huggingface.co`, no URL or host from the request, path segments escaped, redirects refused), CWE-400/CWE-770 (20 s deadline, 4 MiB `io.LimitReader` cap refused not truncated, 4 lookups at once, 10,000 files, 4 KiB body), CWE-20/CWE-22 (strict body allow-list, repo and revision patterns with no `..`, weight path pattern, 40-hex commit and 64-hex digests checked), CWE-502 (pickle-only repos refused; pickle files never in the manifest), CWE-639/CWE-204 (owner-or-admin view, others 404), CWE-532 (no Hugging Face token is ever sent or logged; logs name key id, job id and the validated repo id)
+- **Severity:** not scored. Go standard library only; no new modules, so no CVE lookup was needed.
+- **Affected:** `bench_hf.go` (new), `bench_queue.go` (dispatch only), `nexus_fabric_config.go` (`GATEWAY_BENCH_HF`).
+- **What changed:** a developer API over the benchmark queue for public Hugging Face models; gated (any value but `false`, fails closed), private and disabled repos refused.
+- **Why it is secure now:** the gateway only ever talks to one fixed host with bounded calls, trusts nothing in the answer without checking it, and never queues weights that would run code when loaded (NIST SC-7, SI-10).
+- **Verification:** `go test -race` 36 bench tests pass (fake Hugging Face server; 1 real-Redis test skipped without a server); run 2026-12-22_073514Z_gateway_7bddb2c.
+
 ## 2026-12-22 — Shared benchmark queue verifies every line from Redis (NBS-15)
 - **Type:** hardening (new behaviour only when GATEWAY_REDIS_URL and GATEWAY_BENCH=on)
 - **CVE / CWE / advisory:** none; CWE-345 and NIST AU-10 (each Redis line re-verified: chain, Ed25519, fields; stored adverts and records re-checked), CWE-362 (lock plus append-if-length script: the chain cannot fork), CWE-636 (unverifiable or shortened shared log -> 503 on every replica), CWE-400/CWE-770 (page, line, record and advert size caps; TTLs), CWE-74 (hashed key names).

@@ -2218,3 +2218,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_070456Z_gateway_8367098,2026-12-22T07:04:56Z,gateway,8367098,,cloud container,pass,12,0,0,Benchmark credits into the contributor ledger (NBS-18)
 2026-12-22_071110Z_gateway_14d11ca,2026-12-22T07:11:10Z,gateway,14d11ca,,cloud container,pass,31,0,0,Benchmark queue log compaction (NBS-15)
 2026-12-22_071812Z_gateway_ee0d000,2026-12-22T07:18:12Z,gateway,ee0d000,,cloud container,pass,34,0,0,Shared benchmark queue across replicas over Redis (NBS-15)
+2026-12-22_073514Z_gateway_7bddb2c,2026-12-22T07:35:14Z,gateway,7bddb2c,,cloud container,pass,36,0,1,NBS-39 developer benchmark API for Hugging Face models (gateway bench tests)

@@ -1,0 +1,470 @@
+package gateway
+
+// bench_hf.go — NBS-39 (nexus-engine docs/roadmap/NETWORK-BENCHMARK-SCORING-PLAN.md section 8.8, this repo's
+// docs/roadmap/NETWORK-BENCHMARK-SCORING.md): the developer benchmark API for Hugging Face models. A developer with an
+// API key asks for the benchmark results of a public Hugging Face model and gets a versioned JSON answer
+// ("nexus-bench-api-v1"). Opt-in: GATEWAY_BENCH_HF=on (default off) on top of GATEWAY_BENCH=on; when off every
+// /v1/bench/hf route answers 404 (NIST CM-7).
+//
+// What it does:
+//
+//	developer --POST /v1/bench/hf {repo, revision?, suite, tier?}--> resolve the revision to a full commit on
+//	          huggingface.co, list the weight files with their LFS SHA-256, compute the model CID, queue (or find) a
+//	          normal gateway benchmark job --> nexus-bench-api-v1 answer (201 new job, 200 the same request again)
+//	developer --GET  /v1/bench/hf/{job}--> nexus-bench-api-v1: status, queue position and ETA, per-shard results
+//
+// This is a thin layer over the gateway benchmark queue (bench_queue.go): the job, its order, leases, verification and
+// result records are exactly those of POST /v1/bench/jobs. Plan section 8.7 moves the queue to decentralized signed
+// records; this gateway is then one optional relay that offers the API, and the job id stays derived from the pinned
+// model CID so any relay computes the same model identity.
+//
+// Model identity: the model CID is a CIDv1 (raw codec 0x55, sha2-256) in lowercase base32 ("bafkrei...") of the
+// canonical JSON {"repo":..,"revision":<40-hex commit>,"files":[{"path","sha256","size"}...sorted by path]} over the
+// safe weight files (.gguf, .safetensors). The same commit therefore always gives the same CID and, per API key, suite
+// and tier, the same job (idempotent: a retried POST never queues twice). The commit SHA also pins every non-weight
+// file (config, tokenizer), because a git commit fixes its whole tree.
+//
+// Trust boundaries and controls:
+//   - Caller: a user or admin API key (handleBench authenticates); a job is visible only to its submitter or a full
+//     admin, others get the same 404 as a missing job (CWE-639, CWE-204).
+//   - Request body: strict allow-list {repo, revision, suite, tier} with types, lengths and patterns (CWE-20). The repo
+//     id must be owner/name of letters, digits, ".", "_", "-" with no "..": it can never change the request path
+//     (CWE-22) or the host.
+//   - Outbound: only the FIXED base https://huggingface.co (no user-given URL or host, SSRF CWE-918); tests swap the
+//     base through an unexported field only. Redirects are refused, every call has a deadline, at most 4 run at once,
+//     and the answer is read through io.LimitReader (4 MiB) (CWE-400, CWE-770). TLS is verified by Go's default
+//     transport (NIST SC-8); no Hugging Face token is ever sent, stored or logged (CWE-532).
+//   - Hugging Face's answer is untrusted: commit must be 40 hex (and equal the asked commit when one was given), the
+//     repo id must match the asked one, every weight file must carry a 64-hex LFS SHA-256 and a bounded size, file
+//     paths match a strict pattern (CWE-20). Gated (any value but false), private or disabled repos are refused.
+//   - Pickle: repos whose only weights are .bin/.pt/.pth/.ckpt/.pkl/.pickle are refused; pickle files never enter the
+//     manifest, so providers never load them (CWE-502).
+//   - Logs name key ids, job ids and the repo id only (CWE-117 safe: the repo id matched the pattern; CWE-532).
+//
+// Dependencies: Go standard library only (net/http, encoding/json, encoding/base32, crypto/sha256).
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/base32"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"log"
+	"net/http"
+	"net/url"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+const (
+	benchHFBase       = "https://huggingface.co" // SECURITY: fixed host; never taken from a request (CWE-918)
+	benchHFFormat     = "nexus-bench-api-v1"
+	benchHFMaxBody    = 4 << 20 // largest Hugging Face API answer read (CWE-400)
+	benchHFTimeout    = 20 * time.Second
+	benchHFParallel   = 4      // resolves running at once per gateway (CWE-770)
+	benchHFMaxSibling = 10_000 // files listed in one answer
+	benchHFMaxFile    = 2 << 40
+	benchHFMaxKept    = 10_000 // job -> manifest entries kept in memory
+	benchHFReqPrefix  = "hf-"  // request id prefix that marks a job made by this API
+)
+
+var (
+	// SECURITY: owner/name, each 1-96 of [A-Za-z0-9._-] starting with a letter or digit (CWE-20, CWE-22).
+	benchHFRepoRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$`)
+	// A branch or tag name without "/" (or a full commit); "..", control characters and URL syntax are impossible.
+	benchHFRevRe    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
+	benchHFCommitRe = regexp.MustCompile(`^[0-9a-f]{40}$`)
+	benchHFSHA256Re = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	// Weight file paths that may enter the manifest: plain segments, no "..", no leading "/" (CWE-20, CWE-22).
+	benchHFPathRe = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9._+-]{0,127}(/[A-Za-z0-9_][A-Za-z0-9._+-]{0,127}){0,7}$`)
+	benchHFB32    = base32.NewEncoding("abcdefghijklmnopqrstuvwxyz234567").WithPadding(base32.NoPadding)
+	// SECURITY: pickle-based weight formats run code when loaded; never benchmarked (CWE-502).
+	benchHFPickleExt = []string{".bin", ".pt", ".pth", ".ckpt", ".pkl", ".pickle"}
+	benchHFSafeExt   = []string{".gguf", ".safetensors"}
+
+	errHFNotFound = errors.New("not found")
+)
+
+// benchHFFile is one pinned weight file in the canonical manifest. Field order is the canonical order.
+type benchHFFile struct {
+	Path   string `json:"path"`
+	SHA256 string `json:"sha256"`
+	Size   int64  `json:"size"`
+}
+
+// benchHFManifest is the canonical JSON whose CID is the model id. Field order is the canonical order.
+type benchHFManifest struct {
+	Repo     string        `json:"repo"`
+	Revision string        `json:"revision"`
+	Files    []benchHFFile `json:"files"`
+}
+
+// benchHF is the per-gateway state of the API: the outbound client and the job -> manifest map.
+type benchHF struct {
+	base   string // benchHFBase; tests (same package) swap it for an httptest server
+	client *http.Client
+	sem    chan struct{}
+
+	mu    sync.Mutex
+	byJob map[string]*benchHFManifest
+}
+
+var benchHFs sync.Map // *Gateway -> *benchHF
+
+// benchHFState returns this gateway's API state, created on first use.
+func (g *Gateway) benchHFState() *benchHF {
+	if h, has := benchHFs.Load(g); has {
+		return h.(*benchHF)
+	}
+	tr := http.DefaultTransport.(*http.Transport).Clone() // SECURITY: default TLS verification (NIST SC-8)
+	tr.ResponseHeaderTimeout = benchHFTimeout
+	nh := &benchHF{base: benchHFBase, sem: make(chan struct{}, benchHFParallel), byJob: map[string]*benchHFManifest{},
+		client: &http.Client{Transport: tr, Timeout: benchHFTimeout,
+			// SECURITY: a redirect could point anywhere; refuse it (CWE-918, CWE-601).
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	h, _ := benchHFs.LoadOrStore(g, nh)
+	return h.(*benchHF)
+}
+
+// benchHFCID returns the CIDv1 (raw, sha2-256) of b in lowercase base32, the form nexus-share writes (sharepkg.CIDOf
+// in P2P-AI-Nodes; that module is not a dependency of the gateway, so the four header bytes are repeated here).
+func benchHFCID(b []byte) string {
+	d := sha256.Sum256(b)
+	return "b" + benchHFB32.EncodeToString(append([]byte{0x01, 0x55, 0x12, 0x20}, d[:]...))
+}
+
+// benchHFReqID is the queue request id for (repo, commit, suite, tier): stable, so the job id is idempotent, and
+// prefixed so GET /v1/bench/hf/{job} answers only for jobs this API made.
+func benchHFReqID(repo, commit, suite, tier string) string {
+	h := sha256.Sum256([]byte(strings.Join([]string{"nexus-bench-hf-v1", repo, commit, suite, tier}, "\x00")))
+	return benchHFReqPrefix + hex.EncodeToString(h[:16])
+}
+
+func benchHFHasExt(p string, exts []string) bool {
+	l := strings.ToLower(p)
+	for _, e := range exts {
+		if strings.HasSuffix(l, e) {
+			return true
+		}
+	}
+	return false
+}
+
+// benchHFAnswer is the part of GET /api/models/{repo}/revision/{rev}?blobs=true this API reads. Gated is raw because
+// Hugging Face sends false or a string ("auto", "manual").
+type benchHFAnswer struct {
+	ID       string          `json:"id"`
+	SHA      string          `json:"sha"`
+	Private  bool            `json:"private"`
+	Disabled bool            `json:"disabled"`
+	Gated    json.RawMessage `json:"gated"`
+	Siblings []struct {
+		Name string `json:"rfilename"`
+		Size int64  `json:"size"`
+		LFS  *struct {
+			SHA256 string `json:"sha256"`
+			Size   int64  `json:"size"`
+		} `json:"lfs"`
+	} `json:"siblings"`
+}
+
+// resolve pins repo at rev on Hugging Face and builds the canonical manifest.
+//
+// Parameters: repo matches benchHFRepoRe and rev matches benchHFRevRe (checked by the caller). Returns the manifest or
+// an apiErr: 404 missing or private (Hugging Face answers 401 for both), 403 gated or disabled, 422 no safe weights,
+// pickle-only or bad file data, 502 an unusable answer, 504 timeout, 503 too many resolves at once.
+//
+// Security: fixed host, escaped path segments, no redirects, deadline, size cap, every field checked (see header).
+func (h *benchHF) resolve(ctx context.Context, repo, rev string) (*benchHFManifest, *apiErr) {
+	select {
+	case h.sem <- struct{}{}:
+		defer func() { <-h.sem }()
+	default:
+		return nil, newErr(503, "too many Hugging Face lookups at once; try again shortly", "unavailable")
+	}
+	owner, name, _ := strings.Cut(repo, "/")
+	// SECURITY: each segment is path-escaped and the host is the fixed base (CWE-918, CWE-22).
+	// The Hugging Face path is written without its leading "/" so the API docs check does not read this outbound
+	// path as a route the gateway serves.
+	u := h.base + "/" + "api/models/" + url.PathEscape(owner) + "/" + url.PathEscape(name) + "/revision/" +
+		url.PathEscape(rev) + "?blobs=true"
+	ctx, cancel := context.WithTimeout(ctx, benchHFTimeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, newErr(500, "could not build the Hugging Face request", "internal_error")
+	}
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", "nexus-gateway-bench/1") // generic client name; no personal data
+	resp, err := h.client.Do(req)
+	if err != nil {
+		if errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil {
+			return nil, newErr(504, "Hugging Face did not answer in time", "upstream_timeout")
+		}
+		return nil, newErr(502, "Hugging Face could not be reached", "upstream_error")
+	}
+	defer resp.Body.Close()
+	switch {
+	case resp.StatusCode == 401 || resp.StatusCode == 403 || resp.StatusCode == 404:
+		// Hugging Face answers 401 for a private repo and for a missing one; both look the same here.
+		return nil, newErr(404, "no public Hugging Face model with that repo and revision", "not_found")
+	case resp.StatusCode != 200:
+		return nil, newErr(502, "Hugging Face answered with an error", "upstream_error")
+	}
+	// SECURITY: read at most benchHFMaxBody+1 bytes; a larger answer is refused, not truncated (CWE-400).
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, benchHFMaxBody+1))
+	if err != nil {
+		return nil, newErr(502, "the Hugging Face answer could not be read", "upstream_error")
+	}
+	if len(raw) > benchHFMaxBody {
+		return nil, newErr(502, "the Hugging Face answer is too large", "upstream_error")
+	}
+	var a benchHFAnswer
+	if json.Unmarshal(raw, &a) != nil {
+		return nil, newErr(502, "the Hugging Face answer is not valid JSON", "upstream_error")
+	}
+	if !strings.EqualFold(a.ID, repo) || !benchHFCommitRe.MatchString(a.SHA) ||
+		(benchHFCommitRe.MatchString(rev) && a.SHA != rev) {
+		return nil, newErr(502, "the Hugging Face answer does not match the request", "upstream_error")
+	}
+	// SECURITY: only an explicit "gated": false counts as open; a missing or other value fails closed.
+	if string(a.Gated) != "false" {
+		return nil, newErr(403, "this model is gated on Hugging Face; gated models are not benchmarked", "gated")
+	}
+	if a.Private || a.Disabled {
+		return nil, newErr(403, "this model is private or disabled on Hugging Face", "forbidden")
+	}
+	if len(a.Siblings) > benchHFMaxSibling {
+		return nil, newErr(422, "this repo lists too many files", "unsupported_model")
+	}
+	m := &benchHFManifest{Repo: repo, Revision: a.SHA, Files: []benchHFFile{}}
+	pickle := false
+	for _, s := range a.Siblings {
+		switch {
+		case benchHFHasExt(s.Name, benchHFPickleExt):
+			pickle = true // SECURITY: never enters the manifest (CWE-502)
+			continue
+		case !benchHFHasExt(s.Name, benchHFSafeExt):
+			continue
+		}
+		if !benchHFPathRe.MatchString(s.Name) || strings.Contains(s.Name, "..") || s.LFS == nil ||
+			!benchHFSHA256Re.MatchString(s.LFS.SHA256) || s.LFS.Size < 1 || s.LFS.Size > benchHFMaxFile ||
+			s.LFS.Size != s.Size {
+			return nil, newErr(422, "a weight file has an unsupported name or no SHA-256 digest", "unsupported_model")
+		}
+		m.Files = append(m.Files, benchHFFile{Path: s.Name, SHA256: s.LFS.SHA256, Size: s.LFS.Size})
+	}
+	if len(m.Files) == 0 {
+		if pickle {
+			return nil, newErr(422, "this model has only pickle weights (.bin/.pt/.pth/.ckpt); only .safetensors and "+
+				".gguf are benchmarked", "pickle_only")
+		}
+		return nil, newErr(422, "this model has no .safetensors or .gguf weights", "unsupported_model")
+	}
+	sort.Slice(m.Files, func(i, j int) bool { return m.Files[i].Path < m.Files[j].Path })
+	return m, nil
+}
+
+// benchHFNeeds derives what a provider needs from the weight sizes: disk twice the weights plus 1 GiB of scratch, RAM
+// 1.2 x the weights, text modality. ok is false when the result exceeds the queue's bounds.
+func benchHFNeeds(m *benchHFManifest) (benchNeeds, bool) {
+	var total int64
+	for _, f := range m.Files {
+		total += f.Size // each <= 2 TiB, at most 10,000 files: no int64 overflow (CWE-190)
+	}
+	mib := (total + (1 << 20) - 1) >> 20
+	n := benchNeeds{DiskMB: mib*2 + 1024, RAMMB: (mib*6 + 4) / 5, Modality: "text"}
+	return n, benchNeedsOK(n)
+}
+
+// benchHFRoutes answers /v1/bench/hf and /v1/bench/hf/{job}. handleBench has checked GATEWAY_BENCH, the key and the
+// queue's load state; the caller does NOT hold b.mu, because the Hugging Face lookup must not block the queue.
+func (g *Gateway) benchHFRoutes(w http.ResponseWriter, r *http.Request, b *benchBook, k *APIKey, p string) *apiErr {
+	if g.Cfg.Fabric.BenchHF != "on" {
+		return newErr(404, "the Hugging Face benchmark API is off on this gateway", "not_found")
+	}
+	h := g.benchHFState()
+	switch {
+	case p == "/v1/bench/hf" && r.Method == http.MethodPost:
+		return g.benchHFSubmit(w, r, b, h, k)
+	case strings.HasPrefix(p, "/v1/bench/hf/") && r.Method == http.MethodGet:
+		id := strings.TrimPrefix(p, "/v1/bench/hf/")
+		if !benchJobIDRe.MatchString(id) {
+			return newErr(404, "not found", "not_found")
+		}
+		var out Map
+		e := b.locked(func(now time.Time) *apiErr {
+			j := b.jobs[id]
+			// SECURITY: someone else's job, or a job this API did not make, looks like a missing one (CWE-639).
+			if j == nil || (j.KeyID != k.ID && k.Role != "admin") || !strings.HasPrefix(j.RequestID, benchHFReqPrefix) {
+				return newErr(404, "not found", "not_found")
+			}
+			out = b.hfView(j, h.manifest(id), now)
+			return nil
+		})
+		if e != nil {
+			return e
+		}
+		return ok(w, out)
+	case p == "/v1/bench/hf" || strings.HasPrefix(p, "/v1/bench/hf/"):
+		return newErr(405, "method not allowed", "method_not_allowed")
+	}
+	return newErr(404, "not found", "not_found")
+}
+
+// benchHFSubmit handles POST /v1/bench/hf.
+func (g *Gateway) benchHFSubmit(w http.ResponseWriter, r *http.Request, b *benchBook, h *benchHF, k *APIKey) *apiErr {
+	body, e := g.readBodyLimit(w, r, 4<<10) // SECURITY: the body is four short strings (CWE-400)
+	if e != nil {
+		return e
+	}
+	for key := range body {
+		switch key {
+		case "repo", "revision", "suite", "tier":
+		default:
+			return newErr(400, "unknown field", "invalid_request") // SECURITY: strict allow-list (CWE-20)
+		}
+	}
+	repo, okR := body["repo"].(string)
+	suite, okS := body["suite"].(string)
+	rev, tier, okV, okT := "main", "quick", true, true
+	if v, has := body["revision"]; has {
+		rev, okV = v.(string)
+	}
+	if v, has := body["tier"]; has {
+		tier, okT = v.(string)
+	}
+	if !okR || !okS || !okV || !okT || !benchHFRepoRe.MatchString(repo) || strings.Contains(repo, "..") ||
+		!benchHFRevRe.MatchString(rev) || strings.Contains(rev, "..") || !benchSuiteRe.MatchString(suite) ||
+		!benchTiers[tier] {
+		return newErr(400, "need repo (owner/name of A-Z a-z 0-9 . _ -), revision (branch, tag or 40-hex commit; "+
+			"default main), suite ([a-z0-9-]) and tier quick|standard|full", "invalid_request")
+	}
+	m, e := h.resolve(r.Context(), repo, rev)
+	if e != nil {
+		return e
+	}
+	needs, okN := benchHFNeeds(m)
+	if !okN {
+		return newErr(422, "this model is larger than the benchmark queue accepts", "unsupported_model")
+	}
+	canon, err := json.Marshal(m) // struct field order and sorted files make this canonical
+	if err != nil {
+		return newErr(500, "could not encode the model manifest", "internal_error")
+	}
+	cid := benchHFCID(canon)
+	reqID := benchHFReqID(repo, m.Revision, suite, tier)
+	var out Map
+	created := false
+	e = b.locked(func(now time.Time) *apiErr {
+		j, isNew, e := b.enqueueLocked(k.ID, cid, suite, tier, reqID, benchAutoShards(tier, 0, b.shardItems), needs, now)
+		if e != nil {
+			return e
+		}
+		created = isNew
+		h.remember(j.ID, m)
+		out = b.hfView(j, m, now)
+		return nil
+	})
+	if e != nil {
+		return e
+	}
+	status := http.StatusOK
+	if created {
+		status = http.StatusCreated
+		log.Printf("bench: hf job %s queued by key %s for %s@%s", out["job"], k.ID, repo, m.Revision)
+	}
+	send(w, status, out, nil)
+	return nil
+}
+
+// remember keeps the manifest of an API job for its view (memory only, bounded; a POST of the same request restores
+// it after a restart).
+func (h *benchHF) remember(id string, m *benchHFManifest) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if _, has := h.byJob[id]; !has && len(h.byJob) >= benchHFMaxKept {
+		for old := range h.byJob { // SECURITY: bounded map (CWE-770); any entry may go, a re-POST restores it
+			delete(h.byJob, old)
+			break
+		}
+	}
+	h.byJob[id] = m
+}
+
+func (h *benchHF) manifest(id string) *benchHFManifest {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.byJob[id]
+}
+
+// locked runs fn with the queue lock held, the shared queue caught up and expired leases swept: the same steps
+// handleBench takes before any queue route.
+func (b *benchBook) locked(fn func(now time.Time) *apiErr) *apiErr {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.sh != nil {
+		unlock, err := b.sharedLock()
+		if err != nil {
+			log.Printf("bench: %v", err)
+			return newErr(503, "the shared benchmark queue is busy or unreachable; try again", "unavailable")
+		}
+		defer unlock()
+		if err := b.sharedCatchUp(); err != nil {
+			// SECURITY: fail closed on an unreadable or unverifiable shared line (CWE-636).
+			log.Printf("bench: %v", err)
+			return newErr(503, "the shared benchmark queue could not be read; an operator must check it", "unavailable")
+		}
+	}
+	now := b.now()
+	b.sweep(now)
+	return fn(now)
+}
+
+// hfView builds the nexus-bench-api-v1 answer for job j. m may be nil after a restart (repo and revision are then
+// null until the same POST is made again). Caller holds b.mu.
+func (b *benchBook) hfView(j *benchJob, m *benchHFManifest, now time.Time) Map {
+	jv := b.view(j, now)
+	queue := Map{"position": nil, "eta_s": nil}
+	if v, has := jv["position"]; has {
+		queue["position"] = v
+	}
+	if v, has := jv["eta_s"]; has {
+		queue["eta_s"] = v
+	}
+	results := []Map{}
+	for i := 0; i < j.Primary && i < len(j.Shards); i++ {
+		s := j.Shards[i]
+		if s.State != "submitted" {
+			continue
+		}
+		use, at := s, i
+		if s.Verdict != "" && s.Use >= 0 && s.Use < len(j.Shards) {
+			use, at = j.Shards[s.Use], s.Use // NBS-18: the record that stands for this shard
+		}
+		verified := s.Verdict
+		if verified == "" {
+			verified = "unverified"
+		}
+		res := Map{"benchmark": j.Suite, "tier": j.Tier, "shard": i, "result_sha256": use.Result,
+			"result_bytes": use.Bytes, "verified": verified,
+			"record_url": "/v1/bench/jobs/" + j.ID + "/shards/" + strconv.Itoa(at) + "/result"}
+		if use.Node != "" {
+			res["signer_key"] = use.Node
+		}
+		results = append(results, res)
+	}
+	out := Map{"format": benchHFFormat, "repo": nil, "revision": nil, "files": nil, "model_cid": j.ModelCID,
+		"job": j.ID, "suite": j.Suite, "tier": j.Tier, "status": jv["state"], "queue": queue, "results": results,
+		"imported": []Map{}, "records_url": "/v1/bench/jobs/" + j.ID, "receipt": jv["receipt"]}
+	if m != nil {
+		out["repo"], out["revision"], out["files"] = m.Repo, m.Revision, m.Files
+	}
+	return out
+}

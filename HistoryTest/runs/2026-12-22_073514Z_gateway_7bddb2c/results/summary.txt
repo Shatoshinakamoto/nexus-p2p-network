@@ -1,0 +1,11 @@
+id: 2026-12-22_073514Z_gateway_7bddb2c
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 36
+failed: 0
+skipped: 1
+count_unit: tests
+exit_code: 0
+duration_s: 60.9
+commit: 7bddb2c4365f65e525fb2d48b59fdfc5f5a6e588
+machine: cloud
