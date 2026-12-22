@@ -1,3 +1,12 @@
+## 2026-12-22 — Person-first machine leases on coordinator queues (SHP-N5)
+- **Type:** hardening (new access rules for who drives a shared machine)
+- **CVE / CWE / advisory:** none (first-party). NIST AC-6 / CWE-269 (the human class is granted only to admin-listed key ids; a key can only lower its own class), NIST AC-3 / CWE-639 (disconnect and resume only for admin or listed humans, others get 404), CWE-200 (watch views carry counts, classes, flags and a version, no key ids or notes), CWE-400/CWE-770 (watch waits <= 50 s and end with the client; human_keys capped at 16), CWE-20 (strict PATCH and join fields; human_keys allow-listed; persisted values re-checked on load).
+- **Severity:** no CVSS (new feature, no known vulnerability).
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/coord_priority.go` (new), `coord_queues.go`, `coord_queues_file.go`.
+- **What changed:** see `docs/features/coordinator-queues.md` (section "Person-first machine leases").
+- **Why it is secure now:** the person's priority cannot be claimed by an agent key, and the emergency stop is limited to the person and admins. Take-over revokes foreman grants of preempted tickets so a run cannot continue without its turn. Formal compliance needs an assessment.
+- **Verification:** `go vet`, coord tests (17, 4 new) and the full gateway suite; run folder in `HistoryTest/runs/` dated 2026-12-22 (area `gateway-coord-priority`).
+
 ## 2026-12-21 — Mainline DHT (BEP-5) UDP transport hardened against spoofing, flooding and amplification (P01/P06)
 - **Type:** hardening (new transport on an untrusted network surface, designed fail-closed; no vulnerability being remediated)
 - **CVE / CWE / advisory:** none (standard library only). CWE-290/CWE-345 (a response is accepted only from the exact address queried, matching a live transaction — off-path injection needs both the 2-byte txn and the source socket), CWE-400/CWE-770 (bounded in-flight transaction table; bounded iterative lookup — rounds/total-queries/candidate-set caps; bounded, TTL-expiring peer store refusing new keys when full; fixed receive buffer), CWE-208 (constant-time token compare, `hmac.Equal`), CWE-330 (crypto/rand node id and token secret), CWE-20/CWE-129 (every id/length validated by the foundation parser before use), CWE-209 (transport errors carry no peer bytes). NIST SC-5, SC-13, SC-23, CM-7; FIPS 198-1 (HMAC), FIPS 180-4 (SHA-256); CISA Secure-by-Design.

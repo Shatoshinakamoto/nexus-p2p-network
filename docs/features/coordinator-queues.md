@@ -83,6 +83,25 @@ Routes (file `P2P-AI-Gateways/Go/internal/gateway/coord_queues.go`):
 | `GET`/`DELETE /v1/coord/hub/tickets/{ct_id}`, `GET .../wait?timeout_s=0..25`, `POST .../renew` | owner | the same ticket operations on the hub |
 | `POST /v1/member/coord` (hub listener) | member session | `{op: list\|join\|view\|wait\|renew\|release, key_id, resource?, ticket?, units?, note?, timeout_s?}` |
 
+### Person-first machine leases (SHP-N5, 2026-12-22)
+
+`coord_priority.go` adds what a machine driven by people **and** agents needs (idea from Sheprd's machine broker,
+Apache-2.0, concepts only):
+
+* **Classes Human > Agent > Automation.** Join with `"class"`; default `agent`. The class sorts the queue before
+  fifo/fair order. Only key ids the admin puts in the resource's `human_keys` may join as `human`; anyone may lower
+  itself to `automation`. Federation members always join as `agent`.
+* **Take-over** (resource `"takeover": true`): a human ticket that does not fit sends lower-class holders back to the
+  front of their class (automation first, then the newest agent grant), revokes their foreman grants and is granted
+  at once. The ticket view counts `preempted`. Nothing is taken when other humans hold the rest.
+* **Emergency disconnect:** `POST /v1/coord/resources/{cr_id}/disconnect` (admin or a listed human key) ends every
+  holder with state `disconnected` and pauses the resource; `POST .../resume` grants again. Waiters keep their place.
+* **Read-only watchers:** `GET /v1/coord/resources/{cr_id}/watch?since=<version>&timeout_s=0..50` (any user key)
+  answers the moment the resource changes. The view has `version`, `paused`, `takeover`, `holder_classes` and
+  `queue_classes` (classes in grant order), never key ids or notes.
+* **Options on a live resource:** `PATCH /v1/admin/coord/resources/{cr_id}` `{human_keys?, takeover?}`. All of it is
+  kept in `GATEWAY_COORD_QUEUES_FILE` and re-checked on load.
+
 ## 3. How it is secure
 
 | Threat | Control | Reference |
@@ -96,6 +115,9 @@ Routes (file `P2P-AI-Gateways/Go/internal/gateway/coord_queues.go`):
 | A crash leaves stale turns | in memory only by default: a restart empties every queue (fail closed); with the file, every value is re-checked and a bad file answers 503 | CWE-636 |
 | A member reaches the hub's or another member's tickets | hub-side owner `fm:<member>:<key_id>` built from the session's member id; key ids without `:`; only approved trusted members; only `shared` resources | CWE-639, NIST AC-3, AC-4, AC-6 |
 | A member that left blocks the line, or floods waits | member waiters end after 5 idle minutes; 64 live tickets and 32 concurrent waits per member; 8 KiB bodies | CWE-400, CWE-770 |
+| An agent claims the person's priority | `human` class only for admin-listed key ids (max 16, allow-listed); classes only lower otherwise | NIST AC-6, CWE-269 |
+| A stranger pulls the plug on a machine | disconnect/resume only for admin or listed humans; others get 404 | NIST AC-3, CWE-639 |
+| Watchers learn who holds or waits | watch view has counts, classes, flags and a version only; waits <= 50 s | CWE-200, CWE-400 |
 | A member leaks key secrets to the hub | only the key id travels; answers capped at 64 KiB and must be JSON | CWE-522, CWE-20 |
 
 ## 4. How to use it
@@ -112,6 +134,17 @@ T=$(curl -s -H "Authorization: Bearer $USER_KEY" -d '{"note":"DEV-11 click-throu
 curl -s -H "Authorization: Bearer $USER_KEY" "https://gateway.example/v1/coord/tickets/$T/wait?timeout_s=50"
 # done: release, the next waiter gets the PC at once
 curl -s -X DELETE -H "Authorization: Bearer $USER_KEY" https://gateway.example/v1/coord/tickets/$T
+```
+
+Person-first PC (SHP-N5): the owner's key joins as human and takes the PC back at once from an agent run.
+
+```bash
+curl -s -X PATCH -H "Authorization: Bearer $ADMIN_KEY" -d '{"human_keys":["k0123456789"],"takeover":true}' \
+  https://gateway.example/v1/admin/coord/resources/cr_0123456789ab
+curl -s -H "Authorization: Bearer $OWNER_KEY" -d '{"class":"human","note":"using the PC"}' \
+  https://gateway.example/v1/coord/resources/cr_0123456789ab/join
+curl -s -X POST -H "Authorization: Bearer $OWNER_KEY" https://gateway.example/v1/coord/resources/cr_0123456789ab/disconnect
+curl -s -H "Authorization: Bearer $USER_KEY" "https://gateway.example/v1/coord/resources/cr_0123456789ab/watch?since=7&timeout_s=50"
 ```
 
 Advanced: pass `"coord_ticket": "$T"` in `POST /v1/foreman/grants` so the tools node's loop only runs during the turn.
@@ -141,6 +174,9 @@ Go standard library only (`sync`, `context`, `net/http`, `sort`, `regexp`). No n
 | 429 on join | the key has 16 open tickets or the gateway 1024; release some |
 | 503 on every `/v1/coord/...` route | `GATEWAY_COORD_QUEUES_FILE` could not be read (not JSON, wrong format, a value out of range, a link, over 4 MiB); the log line says which. Fix or move the file and restart; it is never overwritten while broken |
 | ticket gone after a restart | no `GATEWAY_COORD_QUEUES_FILE`, the ticket had ended, or its key was deleted |
+| 403 joining as human | the key id is not in the resource's `human_keys`; the admin adds it with `PATCH` |
+| ticket went back to `waiting` with `preempted` | a listed human took the machine over; it is first in its class for the next turn |
+| ticket `disconnected`, nothing granted | emergency disconnect; an admin or listed human calls `.../resume` |
 | ticket became `expired` | the lease ran out; renew within `lease_s` while you hold it |
 
 ## 8. Test evidence
@@ -157,3 +193,7 @@ CWF-17 hub queues: `coord_federation_test.go` (two members and the hub share "Ow
 another site's release; unshared resources, other keys, public members, `:` in key ids, unknown fields refused;
 idle member waiter ended; off on either side = no hub routes) plus the full Go suite:
 `HistoryTest/runs/2026-12-07_080426Z_gateway-coord-federation_f8bce26` (13 coord tests pass, all packages ok).
+
+SHP-N5 person-first leases: `coord_priority_test.go` (4 tests: class order and the human allow-list, take-over
+and disconnect/resume, watcher wakes on change without ids, PATCH checks and file persistence) plus the full Go
+suite: see the 2026-12-22 `gateway-coord-priority` run in `HistoryTest/runs/`.

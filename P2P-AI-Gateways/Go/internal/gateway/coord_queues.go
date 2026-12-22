@@ -79,6 +79,8 @@ type coordTicket struct {
 	Ended                        time.Time
 	Grants                       []string      // foreman grant ids tied to this ticket
 	LastSeen                     time.Time     // CWF-17: member-held tickets ("fm:" owners) end when idle (coord_federation.go)
+	Class                        string        // SHP-N5: human | agent | automation (coord_priority.go); "" = agent
+	Preempted                    int           // SHP-N5: times a human take-over sent this ticket back to waiting
 	changed                      chan struct{} // closed and replaced on every state change (wakes waiters)
 }
 
@@ -93,6 +95,12 @@ type coordResource struct {
 	held            map[string]time.Duration // total held time per key (fair order)
 	skips           int                      // backfills past the current head in a row
 	skipHead        string                   // the head ticket those skips passed
+	// SHP-N5 person-first leases (coord_priority.go).
+	HumanKeys []string      // key ids allowed to join as "human" (admin sets; at most coordMaxHumanKeys)
+	Takeover  bool          // a human ticket that does not fit sends lower-class holders back to waiting
+	Paused    bool          // emergency disconnect: no grants until resumed
+	version   int64         // bumped on every change; watchers wait for it to move
+	watch     chan struct{} // closed and replaced on every change (wakes read-only watchers)
 }
 
 func (cr *coordResource) used() int {
@@ -173,7 +181,10 @@ func (t *coordTicket) touch() {
 
 func (t *coordTicket) view(now time.Time, cr *coordResource) Map {
 	v := Map{"object": "coord.ticket", "id": t.ID, "resource": t.Resource, "units": t.Units, "state": t.State,
-		"joined_at": t.Joined.Unix(), "note": t.Note}
+		"joined_at": t.Joined.Unix(), "note": t.Note, "class": coordClassName(t.Class)}
+	if t.Preempted > 0 {
+		v["preempted"] = t.Preempted
+	}
 	if cr != nil {
 		v["resource_name"] = cr.Name
 		if t.State == "waiting" {
@@ -201,8 +212,19 @@ func (t *coordTicket) view(now time.Time, cr *coordResource) Map {
 // view shows a resource. admin adds the holders' and waiters' ticket ids (never to other keys: CWE-200).
 func (cr *coordResource) view(admin bool) Map {
 	v := Map{"object": "coord.resource", "id": cr.ID, "name": cr.Name, "capacity": cr.Capacity, "used": cr.used(),
-		"waiting": len(cr.queue), "holders": len(cr.holders), "lease_s": cr.Lease, "order": cr.Order, "shared": cr.Shared}
+		"waiting": len(cr.queue), "holders": len(cr.holders), "lease_s": cr.Lease, "order": cr.Order, "shared": cr.Shared,
+		"takeover": cr.Takeover, "paused": cr.Paused, "version": cr.version}
+	// SHP-N5: the visible wait queue shows classes in grant order, never key ids or notes (CWE-200).
+	classes := func(ts []*coordTicket) []string {
+		out := make([]string, 0, len(ts))
+		for _, t := range ts {
+			out = append(out, coordClassName(t.Class))
+		}
+		return out
+	}
+	v["holder_classes"], v["queue_classes"] = classes(cr.holders), classes(cr.ordered())
 	if admin {
+		v["human_keys"] = append([]string{}, cr.HumanKeys...)
 		ids := func(ts []*coordTicket) []string {
 			out := make([]string, 0, len(ts))
 			for _, t := range ts {
@@ -221,6 +243,8 @@ func (cr *coordResource) ordered() []*coordTicket {
 	if cr.Order == "fair" {
 		sort.SliceStable(out, func(i, j int) bool { return cr.held[out[i].OwnerKey] < cr.held[out[j].OwnerKey] })
 	}
+	// SHP-N5: Human > Agent > Automation; within a class the fifo/fair order above stands (stable sort).
+	sort.SliceStable(out, func(i, j int) bool { return coordClassRank(out[i].Class) < coordClassRank(out[j].Class) })
 	return out
 }
 
@@ -242,6 +266,7 @@ func (b *coordBook) endLocked(t *coordTicket, state string, now time.Time) []str
 			return out
 		}
 		cr.holders, cr.queue = drop(cr.holders), drop(cr.queue)
+		cr.bump()
 	}
 	t.State, t.Ended = state, now
 	b.dirty = true
@@ -257,7 +282,7 @@ func (b *coordBook) grantLocked(cr *coordResource, now time.Time) {
 	for {
 		free := cr.Capacity - cr.used()
 		order := cr.ordered()
-		if len(order) == 0 || free <= 0 {
+		if cr.Paused || len(order) == 0 || free <= 0 { // SHP-N5: a disconnected resource grants nothing
 			return
 		}
 		var pick *coordTicket
@@ -287,6 +312,7 @@ func (b *coordBook) grantLocked(cr *coordResource, now time.Time) {
 		pick.State, pick.Granted, pick.Expires = "held", now, now.Add(time.Duration(cr.Lease)*time.Second)
 		b.dirty = true
 		cr.holders = append(cr.holders, pick)
+		cr.bump()
 		pick.touch()
 		log.Printf("coord: ticket %s granted %d unit(s) of %s", pick.ID, pick.Units, cr.ID)
 	}
@@ -402,6 +428,8 @@ func (g *Gateway) handleCoord(w http.ResponseWriter, r *http.Request, ip string)
 		b.mu.Unlock()
 		sort.Slice(out, func(i, j int) bool { return out[i]["name"].(string) < out[j]["name"].(string) })
 		return ok(w, Map{"object": "list", "data": out})
+	case strings.HasPrefix(p, "/v1/coord/resources/") && coordResourceAction(p) != "":
+		return g.coordResourceOp(w, r, b, k, p, now) // SHP-N5: watch, disconnect, resume (coord_priority.go)
 	case strings.HasPrefix(p, "/v1/coord/resources/") && strings.HasSuffix(p, "/join"):
 		if r.Method != http.MethodPost {
 			return newErr(405, "method not allowed", "method_not_allowed")
@@ -436,7 +464,7 @@ func (g *Gateway) coordAdmin(w http.ResponseWriter, r *http.Request, b *coordBoo
 			}
 			for key := range body {
 				switch key {
-				case "name", "capacity", "lease_s", "order", "shared":
+				case "name", "capacity", "lease_s", "order", "shared", "human_keys", "takeover":
 				default:
 					return newErr(400, "unknown field", "invalid_request") // SECURITY: strict allow-list (CWE-20)
 				}
@@ -452,8 +480,13 @@ func (g *Gateway) coordAdmin(w http.ResponseWriter, r *http.Request, b *coordBoo
 			if v, has := body["shared"]; has {
 				shared, okS = v.(bool)
 			}
-			if !okN || !okC || !okL || !okS || (order != "fifo" && order != "fair") {
-				return newErr(400, "name (1..80 printable characters), capacity 1..64, lease_s 60..86400, order fifo|fair and shared true|false", "invalid_request")
+			humans, okH := coordHumanKeys(body["human_keys"])
+			takeover, okT := false, true
+			if v, has := body["takeover"]; has {
+				takeover, okT = v.(bool)
+			}
+			if !okN || !okC || !okL || !okS || !okH || !okT || (order != "fifo" && order != "fair") {
+				return newErr(400, "name (1..80 printable characters), capacity 1..64, lease_s 60..86400, order fifo|fair, shared and takeover true|false, human_keys up to 16 key ids", "invalid_request")
 			}
 			b.mu.Lock()
 			if len(b.resources) >= coordMaxResources {
@@ -467,7 +500,7 @@ func (g *Gateway) coordAdmin(w http.ResponseWriter, r *http.Request, b *coordBoo
 				}
 			}
 			cr := &coordResource{ID: "cr_" + randHex(6), Name: name, Order: order, Capacity: capacity, Lease: lease,
-				Created: now, Shared: shared, held: map[string]time.Duration{}}
+				Created: now, Shared: shared, held: map[string]time.Duration{}, HumanKeys: humans, Takeover: takeover}
 			b.resources[cr.ID] = cr
 			b.dirty = true
 			v := cr.view(true)
@@ -481,6 +514,9 @@ func (g *Gateway) coordAdmin(w http.ResponseWriter, r *http.Request, b *coordBoo
 	id := strings.TrimPrefix(p, coordAdminRoute+"/")
 	if !coordResourceRe.MatchString(id) {
 		return newErr(404, "not found", "not_found")
+	}
+	if r.Method == http.MethodPatch {
+		return g.coordPatchResource(w, r, b, id) // SHP-N5 (coord_priority.go)
 	}
 	if r.Method != http.MethodDelete {
 		return newErr(405, "method not allowed", "method_not_allowed")
@@ -496,6 +532,7 @@ func (g *Gateway) coordAdmin(w http.ResponseWriter, r *http.Request, b *coordBoo
 		revoke = append(revoke, b.endLocked(t, "removed", now)...) // wakes every waiter with state "removed"
 	}
 	delete(b.resources, id)
+	cr.bump() // read-only watchers wake and see the resource is gone
 	b.dirty = true
 	b.mu.Unlock()
 	g.coordRevokeGrants(revoke)
@@ -514,27 +551,43 @@ func (g *Gateway) coordJoin(w http.ResponseWriter, r *http.Request, b *coordBook
 	}
 	for key := range body {
 		switch key {
-		case "units", "note":
+		case "units", "note", "class":
 		default:
 			return newErr(400, "unknown field", "invalid_request") // SECURITY: strict allow-list (CWE-20)
 		}
 	}
 	units, okU := coordWhole(body, "units", 1, 1, coordMaxCapacity)
 	note, okN := coordText(body["note"], coordMaxNote, false)
-	if !okU || !okN {
-		return newErr(400, "units 1..64 and note at most 200 printable characters", "invalid_request")
+	class, okK := "agent", true
+	if v, has := body["class"]; has {
+		class, _ = v.(string)
+		okK = coordClassRank(class) >= 0 && class != ""
+	}
+	if !okU || !okN || !okK {
+		return newErr(400, "units 1..64, note at most 200 printable characters and class human|agent|automation", "invalid_request")
 	}
 	b.mu.Lock()
-	defer b.mu.Unlock()
 	cr := b.resources[id]
 	if cr == nil {
+		b.mu.Unlock()
 		return newErr(404, "not found", "not_found")
 	}
-	t, e := b.joinLocked(cr, k.ID, units, note, now)
+	// SECURITY: only keys the admin listed may claim the human class; anyone may lower their own priority
+	// (NIST AC-6, CWE-269).
+	if class == "human" && !coordListed(cr.HumanKeys, k.ID) {
+		b.mu.Unlock()
+		return newErr(403, "this key may not join as human on this resource", "forbidden")
+	}
+	t, e := b.joinClassLocked(cr, k.ID, units, note, class, now)
 	if e != nil {
+		b.mu.Unlock()
 		return e
 	}
-	send(w, http.StatusCreated, t.view(now, cr), nil)
+	revoke := b.takeoverLocked(cr, t, now) // SHP-N5: immediate human take-over when the resource allows it
+	v := t.view(now, cr)
+	b.mu.Unlock()
+	g.coordRevokeGrants(revoke)
+	send(w, http.StatusCreated, v, nil)
 	return nil
 }
 
@@ -542,6 +595,11 @@ func (g *Gateway) coordJoin(w http.ResponseWriter, r *http.Request, b *coordBook
 // it at once when it fits. Caller holds b.mu and has checked units and note.
 // Security: per-owner and total caps (CWE-770); ids from crypto/rand (CWE-330).
 func (b *coordBook) joinLocked(cr *coordResource, owner string, units int, note string, now time.Time) (*coordTicket, *apiErr) {
+	return b.joinClassLocked(cr, owner, units, note, "agent", now)
+}
+
+// joinClassLocked is joinLocked with a priority class (SHP-N5). Caller has checked the class is allowed.
+func (b *coordBook) joinClassLocked(cr *coordResource, owner string, units int, note, class string, now time.Time) (*coordTicket, *apiErr) {
 	if units > cr.Capacity {
 		return nil, newErr(400, "units exceed the resource's capacity", "invalid_request")
 	}
@@ -564,9 +622,10 @@ func (b *coordBook) joinLocked(cr *coordResource, owner string, units int, note 
 		return nil, e
 	}
 	t := &coordTicket{ID: "ct_" + randHex(12), OwnerKey: owner, Resource: cr.ID, Note: note, Units: units,
-		State: "waiting", Joined: now, LastSeen: now, changed: make(chan struct{})}
+		State: "waiting", Joined: now, LastSeen: now, changed: make(chan struct{}), Class: class}
 	b.tickets[t.ID] = t
 	cr.queue = append(cr.queue, t)
+	cr.bump()
 	b.dirty = true
 	b.grantLocked(cr, now)
 	log.Printf("coord: ticket %s joined %s (%d unit(s))", t.ID, cr.ID, units)

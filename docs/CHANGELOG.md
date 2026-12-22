@@ -1,3 +1,12 @@
+## 2026-12-22 - Person-first machine leases on coordinator queues (SHP-N5)
+
+### Added
+- `coord_priority.go`: priority classes Human > Agent > Automation on coordinator queue tickets (human only for
+  admin-listed key ids), immediate human take-over that sends lower-class holders back to waiting, emergency
+  disconnect and resume, read-only resource watchers (long poll on a version, classes and counts only), and
+  `PATCH /v1/admin/coord/resources/{id}`. Options, pause and classes persist in `GATEWAY_COORD_QUEUES_FILE`.
+  Idea from Sheprd (Apache-2.0, concepts only). Docs: `docs/features/coordinator-queues.md`, `docs/api/gateway.md`.
+
 ## 2026-12-21 - NR-14/NR-15 PC PASS recorded; fit-card key-id doc fix
 
 ### Verified (PC, owner's Windows machine)

@@ -104,8 +104,11 @@ repository use the node port instead ([node-port.md](node-port.md)).
 | `GET` | `/v1/settings-shares/{id}` | none (`open`) or key (`keys`) | Fetch the envelope (counts one use) | |
 | `DELETE` | `/v1/settings-shares/{id}` | revoke token (+ key in `keys`) | Revoke a share (`X-Share-Revoke-Token`) | |
 | `POST` | `/v1/admin/coord/resources` | admin | Create a shared resource `{name, capacity?, lease_s?, order?}`; `GET` lists, `DELETE .../{id}` removes | `COORD_QUEUES` (off by default); [coordinator-queues.md](../features/coordinator-queues.md) |
-| `POST` | `/v1/coord/resources/{id}/join` | user | Join the queue `{units?, note?}` -> ticket (`GET /v1/coord/resources` lists counts) | |
+| `POST` | `/v1/coord/resources/{id}/join` | user | Join the queue `{units?, note?, class?}` (class human\|agent\|automation, SHP-N5) -> ticket (`GET /v1/coord/resources` lists counts) | |
 | `GET` | `/v1/coord/tickets/{id}/wait` | owner | Long poll (`timeout_s` 0..50) until the ticket is granted or ends; `GET`, `POST .../renew`, `DELETE` (release) | |
+| `PATCH` | `/v1/admin/coord/resources/{id}` | admin | Change `{human_keys?, takeover?}` of a resource (SHP-N5 person-first leases) | |
+| `POST` | `/v1/coord/resources/{id}/disconnect` | admin or listed human | Emergency disconnect: end every holder, pause; `POST .../resume` grants again (SHP-N5) | |
+| `GET` | `/v1/coord/resources/{id}/watch` | user | Read-only long poll (`since` version, `timeout_s` 0..50): resource counts and classes, no ids (SHP-N5) | |
 | `GET` | `/v1/coord/hub/resources` | user | Member gateway: the hub's shared resources; `POST .../resources/{id}/join`, `/v1/coord/hub/tickets/{id}[/wait\|/renew]` as above (wait 0..25 s) | `COORD_QUEUES_FEDERATION` on hub and member (CWF-17) |
 | `POST` | `/v1/bench/jobs` | user | NBS-15: queue a benchmark job `{model_cid, suite, tier?, shards?, needs, request_id?}` -> job + signed receipt (201 new, 200 same request again); `GET /v1/bench/jobs` lists your jobs; prefix `/v1/bench` | `GATEWAY_BENCH=on` ([benchmark queue](../features/benchmark-queue.md)) |
 | `GET` | `/v1/bench/jobs/{id}` | owner or admin | State, position, ETA, receipt; `DELETE` cancels | `GATEWAY_BENCH=on` |

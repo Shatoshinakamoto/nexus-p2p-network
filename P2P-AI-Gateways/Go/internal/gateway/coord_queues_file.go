@@ -51,6 +51,10 @@ type coordFileResource struct {
 	Created  int64            `json:"created"`
 	HeldS    map[string]int64 `json:"held_s,omitempty"`
 	Shared   bool             `json:"shared,omitempty"` // CWF-17: open to trusted federation members
+	// SHP-N5 person-first leases (coord_priority.go).
+	HumanKeys []string `json:"human_keys,omitempty"`
+	Takeover  bool     `json:"takeover,omitempty"`
+	Paused    bool     `json:"paused,omitempty"`
 }
 
 // coordFileTicket is one live ticket as saved (times in Unix seconds).
@@ -64,6 +68,8 @@ type coordFileTicket struct {
 	Joined   int64  `json:"joined"`
 	Granted  int64  `json:"granted,omitempty"`
 	Expires  int64  `json:"expires,omitempty"`
+	Class    string `json:"class,omitempty"` // SHP-N5: human | agent | automation ("" = agent)
+	Preempts int    `json:"preempted,omitempty"`
 }
 
 type coordFileDoc struct {
@@ -129,8 +135,16 @@ func (b *coordBook) loadFile(keyExists func(string) bool, now time.Time) error {
 			(fr.Order != "fifo" && fr.Order != "fair") || b.resources[fr.ID] != nil || len(fr.HeldS) > coordMaxTickets {
 			return fmt.Errorf("resource %d is invalid", i)
 		}
+		humans := make([]any, 0, len(fr.HumanKeys))
+		for _, h := range fr.HumanKeys {
+			humans = append(humans, h)
+		}
+		if _, okH := coordHumanKeys(humans); !okH { // SECURITY: same allow-list as the admin route (CWE-20)
+			return fmt.Errorf("resource %d has invalid human_keys", i)
+		}
 		cr := &coordResource{ID: fr.ID, Name: fr.Name, Order: fr.Order, Capacity: fr.Capacity, Lease: fr.Lease,
-			Created: time.Unix(fr.Created, 0), Shared: fr.Shared, held: map[string]time.Duration{}}
+			Created: time.Unix(fr.Created, 0), Shared: fr.Shared, held: map[string]time.Duration{},
+			HumanKeys: fr.HumanKeys, Takeover: fr.Takeover, Paused: fr.Paused}
 		for k, s := range fr.HeldS {
 			if k == "" || len(k) > 160 || s < 0 || s > 100*365*86400 {
 				return fmt.Errorf("resource %d has an invalid held time", i)
@@ -147,7 +161,8 @@ func (b *coordBook) loadFile(keyExists func(string) bool, now time.Time) error {
 		note, okN := coordText(ft.Note, coordMaxNote, false)
 		if !coordTicketRe.MatchString(ft.ID) || cr == nil || !okN || note != ft.Note || ft.Units < 1 ||
 			ft.Units > cr.Capacity || ft.OwnerKey == "" || len(ft.OwnerKey) > 160 || b.tickets[ft.ID] != nil ||
-			(ft.State != "waiting" && ft.State != "held") || (ft.State == "held" && (ft.Granted == 0 || ft.Expires == 0)) {
+			(ft.State != "waiting" && ft.State != "held") || (ft.State == "held" && (ft.Granted == 0 || ft.Expires == 0)) ||
+			coordClassRank(ft.Class) < 0 || ft.Preempts < 0 || ft.Preempts > 1<<20 {
 			return fmt.Errorf("ticket %d is invalid", i)
 		}
 		// Member tickets ("fm:" owners, CWF-17) are not local keys; they end on their own when the member stops asking.
@@ -159,7 +174,8 @@ func (b *coordBook) loadFile(keyExists func(string) bool, now time.Time) error {
 			return fmt.Errorf("ticket %d exceeds the per-key cap", i)
 		}
 		t := &coordTicket{ID: ft.ID, OwnerKey: ft.OwnerKey, Resource: ft.Resource, Note: ft.Note, Units: ft.Units,
-			State: ft.State, Joined: time.Unix(ft.Joined, 0), LastSeen: now, changed: make(chan struct{})}
+			State: ft.State, Joined: time.Unix(ft.Joined, 0), LastSeen: now, changed: make(chan struct{}),
+			Class: ft.Class, Preempted: ft.Preempts}
 		if ft.State == "held" {
 			t.Granted, t.Expires = time.Unix(ft.Granted, 0), time.Unix(ft.Expires, 0)
 			cr.holders = append(cr.holders, t)
@@ -194,7 +210,7 @@ func (b *coordBook) saveLocked() error {
 	doc := coordFileDoc{Format: coordFileFormat, Resources: []coordFileResource{}, Tickets: []coordFileTicket{}}
 	for _, cr := range b.resources {
 		fr := coordFileResource{ID: cr.ID, Name: cr.Name, Order: cr.Order, Capacity: cr.Capacity, Lease: cr.Lease,
-			Created: cr.Created.Unix(), Shared: cr.Shared}
+			Created: cr.Created.Unix(), Shared: cr.Shared, HumanKeys: cr.HumanKeys, Takeover: cr.Takeover, Paused: cr.Paused}
 		if len(cr.held) > 0 {
 			fr.HeldS = map[string]int64{}
 			for k, d := range cr.held {
@@ -208,7 +224,7 @@ func (b *coordBook) saveLocked() error {
 			continue
 		}
 		ft := coordFileTicket{ID: t.ID, OwnerKey: t.OwnerKey, Resource: t.Resource, Note: t.Note, Units: t.Units,
-			State: t.State, Joined: t.Joined.Unix()}
+			State: t.State, Joined: t.Joined.Unix(), Class: t.Class, Preempts: t.Preempted}
 		if t.State == "held" {
 			ft.Granted, ft.Expires = t.Granted.Unix(), t.Expires.Unix()
 		}
