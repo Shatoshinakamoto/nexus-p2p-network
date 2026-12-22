@@ -1,3 +1,33 @@
+## 2026-12-22 — Documentation bundle builds again: the bulk goal lists are linked, not copied in
+
+### Added
+- `LINK_ONLY` in `scripts/build_docs_bundle.py`: the list of pages that [DOCUMENTATION.md](../DOCUMENTATION.md)
+  links to instead of including. Today it has two patterns: `docs/roadmap/universal-100k/*.md` (the twelve generated
+  goal lists `D01.md` to `D12.md`, 8,500 rows and about 2.3 MB each) and
+  `docs/roadmap/UNIVERSAL-10K-P2P-EXPANSION-MATRIX.md` (10,200 rows, 2.3 MB). A page on the list is never opened.
+  The new last part of the bundle, "Goal lists (linked, not included)", gives each one a line with a link and its
+  size in bytes from `stat`. No goal list was changed and no row was lost. The list, the reason and date of each
+  entry and how to change it safely:
+  [commands/build-docs-bundle.md](commands/build-docs-bundle.md#pages-that-are-linked-not-included).
+- `--list` marks such a page with `(link only)`.
+- A listed page that is missing or cannot be reached does not stop the tool: it is listed with `size not available`
+  and the tool prints a warning on standard error.
+- `.gitattributes` keeps the 13 linked pages on LF line endings, so the sizes in the bundle are the same on Windows
+  and on Linux.
+- 14 unit tests in `scripts/test_build_docs_bundle.py`, 25 in all.
+
+### Changed
+- A page over the 2 MiB cap stops the tool with exit code 2 unless it is on the list. The cap itself is unchanged
+  (`MAX_FILE_BYTES` is still 2 MiB), and for a repository without listed pages the tool writes the same bytes as
+  before.
+- `docs/README.md` and `scripts/README.md` say that the bulk goal lists are linked from the bundle.
+
+### Fixed
+- `python3 scripts/build_docs_bundle.py` and its `--check` stopped with
+  `docs/roadmap/universal-100k/D01.md: larger than 2097152 bytes`, because those 13 pages, added on 2026-12-17, are
+  over the cap. The bundle was last rebuilt on 2026-12-14. It is rebuilt and `--check` exits 0: 738 pages copied in
+  and 13 linked, 9.7 MB (8.0 MB before; about 40 MB if the 13 pages were copied in).
+
 ## 2026-12-22 — NBS-36 `p2pbench swarm-work` checked again after its restore on main
 
 ### Changed

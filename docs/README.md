@@ -14,7 +14,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [../tutorial.md](../tutorial.md) | **The setup and usage tutorial**: what P2P-AI is, a one-machine run, lending a computer, a gateway without Docker, the chat website, the API, the decentralized gateway, signed releases, developer setup and developer tutorials |
 | [../dockers.md](../dockers.md) | **Every Docker setup**: peer node, peer gateway, everything bundle, both dev stacks, GPUs and the host Ollama, sandboxes, web tools, test layouts, what each container can reach |
 | [api/README.md](api/README.md) | **Developer API reference**: every HTTP route of every service, with auth and a plain description, kept complete by `scripts/check_api_docs.py` |
-| [../DOCUMENTATION.md](../DOCUMENTATION.md) | All the documentation in one generated file, in parts with a table of contents ([how it is built](commands/build-docs-bundle.md)) |
+| [../DOCUMENTATION.md](../DOCUMENTATION.md) | All the documentation in one generated file, in parts with a table of contents; the bulk goal lists are linked from it, not copied in ([how it is built](commands/build-docs-bundle.md)) |
 | [glossary.md](glossary.md) | Plain-English terms |
 | [HANDOFF.md](HANDOFF.md) | **Session handoff**: in-flight work, the ordered "Open next" list and copy-paste prompts so a new agent session (P2P-AI or P2P-AI-Private) picks up immediately |
 
@@ -498,7 +498,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [tutorials/decentralized-quickstart.md](tutorials/decentralized-quickstart.md) | Tutorial: run the decentralized gateway, attach an original node in any language, join an original Go hub, discovery, production checklist |
 | [commands/licence-review.md](commands/licence-review.md) | `scripts/licence_review.py`: per-dependency licence review of every lockfile against the licence policy (R-017) |
 | [commands/history-test.md](commands/history-test.md) | `scripts/history_test.py`: record every test run in `HistoryTest/` (description, commands, environment, results, logs, projects before and after, checksums) and verify the records |
-| [commands/build-docs-bundle.md](commands/build-docs-bundle.md) | `scripts/build_docs_bundle.py`: builds `DOCUMENTATION.md`, every documentation page in one file |
+| [commands/build-docs-bundle.md](commands/build-docs-bundle.md) | `scripts/build_docs_bundle.py`: builds `DOCUMENTATION.md`, every documentation page in one file; the bulk goal lists on its link-only list are linked, not copied in |
 | [commands/peer-agent.md](commands/peer-agent.md) | `scripts/peer-agent.mjs`: the legacy heartbeat agent for the web app's peer registry (moved from `p2p-ai-model-network/cli/`) |
 | [commands/generate-env.md](commands/generate-env.md) | `deploy/generate_env.py`: random secrets for the Docker stacks in an owner-only `deploy/.env`, and the PostgreSQL password file |
 | [../HistoryTest/README.md](../HistoryTest/README.md) | The test history archive: every test run of the project with its evidence, the rules for adding runs and how to verify them (`CLAUDE.md` Section 9). A development record, not a product feature |

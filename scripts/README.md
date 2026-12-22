@@ -127,7 +127,8 @@ python3 -I scripts/check_api_docs.py          # exit 1 lists each route missing 
 ```
 
 `scripts/build_docs_bundle.py` builds [DOCUMENTATION.md](../DOCUMENTATION.md), every documentation page in one file
-with a table of contents. Tests: `scripts/test_build_docs_bundle.py`. Every option:
+with a table of contents. The bulk goal lists on its link-only list are linked from the file, not copied in. Tests:
+`scripts/test_build_docs_bundle.py`. Every option:
 [docs/commands/build-docs-bundle.md](../docs/commands/build-docs-bundle.md).
 
 ```bash
