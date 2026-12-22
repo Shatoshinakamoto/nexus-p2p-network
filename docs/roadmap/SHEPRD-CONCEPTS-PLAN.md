@@ -257,7 +257,8 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   SHP-18. Tested with the real programs through a relay whose operator writes down every byte (nothing of the workspace
   appears), with a relay that changes or cuts bytes, a removed machine, forged lists, bundles with extra refs, names that
   lead out of the folder, huge sizes and packs that are used twice. Found on the way: `--fleet-yes no` (SHP-N1) signed
-  without asking; fixed. Open items are in the row.
+  without asking, and a race between starting and stopping the gateway; both fixed. Open items are in the row. Runs:
+  `HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461` (pass), `HistoryTest/runs/2026-12-22_172022Z_teleport_6f0a523` (fail, first replay).
 
 ## 7. PC checks
 
@@ -319,10 +320,12 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   both directions: `pack`, `unpack`, `confirm` with a file, and `accept` and `send` through `p2preach serve` and `forward`; a
   checkout with CRLF files under `core.autocrlf=true` ("files differ by Windows line ends only" is expected, no change), paths
   over 260 characters, spaces and umlauts, a file marked executable in git; Ctrl+C in the middle of a large `unpack` (no
-  `git.exe` and no `.teleport-*` folder stays). Unknown there: whether Defender or an indexer holds a new file long enough to
-  block the last rename (it is tried again for a few seconds, then the answer is `failed` and nothing is left), `taskkill` on
-  git's children, who can read the private folder and the log (no POSIX modes: they take the folder's ACL), and Windows
-  Firewall asking about the loopback listener.
+  `git.exe` and no `.teleport-*` folder stays); `status` and `confirm` again and again in one window while `accept` takes
+  workspaces in another (none of them may say that the log cannot be used or written). Unknown there: whether a sync can save
+  `fleet.json` (SHP-N1) in the moment another program reads it (Windows replaces no open file, and that save is not tried
+  again); whether Defender or an indexer holds a new file long enough to block the last rename (it is tried again for a few
+  seconds, then the answer is `failed` and nothing is left); `taskkill` on git's children; who can read the private folder
+  and the log (no POSIX modes: they take the folder's ACL); and Windows Firewall asking about the loopback listener.
 * SHP-PC-N15: port forwarding on Windows (nexus-p2p-network, `p2preach`). PC run 2026-12-22 (nexus-p2p-network
   7a1f6fa22): the by-hand part passed on loopback. `go test ./internal/reach` had one failure in an older test of the
   package, `TestPunchTCPMappedCandidate`: Windows keeps TCP ports 49697 to 49996 reserved there and all 8 tries of the

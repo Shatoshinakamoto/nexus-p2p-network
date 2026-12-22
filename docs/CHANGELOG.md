@@ -15,13 +15,18 @@
   everything behind it was ignored. A word that belongs to no argument now ends the command before anything is signed or sent
   (exit code 2).
 
+Runs: [`2026-12-22_175108Z_teleport_cd28461`](../HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461/RUN.md) (pass, the full replay),
+[`2026-12-22_172022Z_teleport_6f0a523`](../HistoryTest/runs/2026-12-22_172022Z_teleport_6f0a523/RUN.md) (fail, the first one: a race in the gateway,
+see the next entry).
+
 ## 2026-12-22 - Gateway: starting and stopping no longer use one field at the same time without a lock
 
 ### Fixed
 - The gateway stored its main HTTP server without the lock that its two other servers use, so a stop in the moment of the start
   was a data race (CWE-362). The race detector ended `TestOldUploadCopiesAreRemovedAtStart` with an error in about one of 30
-  runs; after the change it passed 400 times in a row. Found by the replay for SHP-N7, see
-  [the failed run](../HistoryTest/runs/2026-12-22_172022Z_teleport_6f0a523/RUN.md) and its note.
+  runs; after the change it passed 400 times in a row. Found by the replay for SHP-N7: [the failed
+  run](../HistoryTest/runs/2026-12-22_172022Z_teleport_6f0a523/RUN.md) with its notes, and [the full replay after the
+  change](../HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461/RUN.md) (pass).
 
 ## 2026-12-22 - Decentralized gateway: one broken request no longer stops it (please update)
 

@@ -314,6 +314,13 @@ The refusal words, on both sides and in the JSON:
 
 ## 8. Test evidence
 
+| Run | Verdict | What it holds |
+|---|---|---|
+| [`2026-12-22_175108Z_teleport_cd28461`](../../HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461/RUN.md) | pass | The workflow's Go, Python, scripts, DCO, secret scan and SAST jobs replayed locally on commit `cd28461`; the pushed commits hold the same code, they were only rebased over changes to the TypeScript gateway and the documentation (64 of 64 Go packages with the race detector, 1082 + 12 Python tests passed and 11 skipped, govulncheck without a finding, SAST gate `new: 0`); this row's tests repeated two to ten times, the three readers of foreign data fuzzed for 40 seconds each (1,784,352 inputs), the speed of the scan, and the real program with `--fleet-yes no` |
+| [`2026-12-22_172022Z_teleport_6f0a523`](../../HistoryTest/runs/2026-12-22_172022Z_teleport_6f0a523/RUN.md) | fail | The first full replay. One step failed: a data race between starting and stopping the gateway, in a package this row does not touch, corrected since. Its notes say more |
+
+What the tests cover:
+
 | Test | What it shows |
 |---|---|
 | `TestTeleportThroughARelay` | The real programs, each a process of its own, with the commands of section 4: a recorder in the relay's place finds no text, file name, branch, commit id, fleet id or protocol word, although it reads the relay's own words and as many bytes as the pack has; a changed byte and a cut line leave no folder; a removed machine is refused while its forward is still open |

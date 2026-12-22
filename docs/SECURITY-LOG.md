@@ -25,9 +25,10 @@
 - **Accepted risk:** a pack in a file is signed but not encrypted, and the program says so before it writes one. The scan knows
   known shapes only. A stolen machine is a member until it is removed, so it can fill the target folder of a running inbox, and
   a workspace may hold bad code that a person runs later. A relay learns who talks to whom, when and how much.
-- **Verification:** see the entry's run in [the feature page](features/teleport-workspace.md#8-test-evidence): hostile manifests,
-  bundles and trees, replays, two processes on one log, cut and changed lines, fuzzing, and the real programs through a relay
-  whose operator writes down every byte. The tests also found a race before the first release: the cleaning up after killed runs
+- **Verification:** full local replay of the workflow with this row's tests in `HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461`
+  (pass): hostile manifests, bundles and trees, replays, two processes on one log, cut and changed lines, fuzzing, and the real
+  programs through a relay whose operator writes down every byte. What each test shows is in
+  [the feature page](features/teleport-workspace.md#8-test-evidence). The tests also found a race before the first release: the cleaning up after killed runs
   could remove the private folder of a run in the moment it started (CWE-362; that run failed, nothing was lost). Fixed, with a
   test that failed before. Not run on Windows or macOS.
 
@@ -42,7 +43,7 @@
 - **What changed:** both `--fleet-op` and the new `--teleport-op` refuse a line with such a word (exit code 2) before a key is read.
 - **Why it is secure now:** the command does what the whole line says, or nothing (fail closed, CWE-636).
 - **Verification:** `TestStrayWords` with both commands' arguments; the real program with `--fleet-yes no` ends with 2 and signs
-  nothing.
+  nothing. Run: `HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461` (pass).
 
 ## 2026-12-22 — Decentralized gateway: one broken request no longer stops it (please update)
 - **Type:** patch
