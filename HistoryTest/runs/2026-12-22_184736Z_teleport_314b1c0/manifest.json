@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "63e39564e01450959193cf99766149f8d434f0952f88473e1f4cff30c1a15ffa",
+   "size": 3490
+  },
+  "artifacts/own-n7.sh": {
+   "sha256": "6a51dee4c5756e6d610c0553a42d639222270c2f1c88caffc2373f5b57cb0b8b",
+   "size": 2724
+  },
+  "artifacts/replay.sh": {
+   "sha256": "13b730e65becdda621809866059b5862a349133e1817759bace2e8e30e2c4984",
+   "size": 6323
+  },
+  "command.txt": {
+   "sha256": "d6a36780b17c1a101b7a2c814a6d9c0080b93beee32711584b820a7db65bfcb4",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "4ea54a616772a38000cf19d80b61f2ecf4382a35d4f528842977d531b1b93e73",
+   "size": 711
+  },
+  "logs/output.log": {
+   "sha256": "157d1e1a1ecab20621f0c2632ef4cbaba47986fa6c62c6766ce8c669342b92c6",
+   "size": 10433
+  },
+  "results/summary.txt": {
+   "sha256": "c962a2e472c97690ff927baf0a00d3d9ee8bd1fc5f8a774c03c5363f42bad465",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ae764470cfb33454a85f4d347acd9fe088f5c91ffa85ed3f32e2e162cf6b95fd",
+  "run_id": "2026-12-22_175108Z_teleport_cd28461"
+ },
+ "run": {
+  "area": "teleport",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "314b1c04402cf0d90c2f725f3f41ce25394b90f7",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T18:47:36Z",
+  "dirty": false,
+  "duration_s": 1506.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_184736Z_teleport_314b1c0",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 72,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Sheprd concepts thread (cloud), SHP-N7",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Teleport (SHP-N7), follow-up for other versions of git and for Windows: CI replay (Go, Python, scripts, DCO, SAST) and t",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

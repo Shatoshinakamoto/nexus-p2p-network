@@ -1,0 +1,11 @@
+id: 2026-12-22_184736Z_teleport_314b1c0
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 72
+failed: 0
+skipped: 14
+count_unit: packages
+exit_code: 0
+duration_s: 1506.4
+commit: 314b1c04402cf0d90c2f725f3f41ce25394b90f7
+machine: cloud
