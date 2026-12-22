@@ -4,8 +4,9 @@
 
 Static analysis of the project's own code, as NIST SP 800-218 PW.7.2 and SP 800-53 SA-11(1) ask. The CI job `sast`
 (`.github/workflows/ci-cd.yml`) runs three scanners, and this script decides: a **high-severity finding that the
-reviewed baseline does not accept fails the job**. Lower severities are reported only, in the uploaded `sast-reports`
-artifact. The baseline file is described in [files/sast-baseline.md](../files/sast-baseline.md).
+reviewed baseline does not accept fails the job**, and so does a **report of a scan that did not read all of the code**.
+Lower severities are reported only, in the uploaded `sast-reports` artifact. The baseline file is described in
+[files/sast-baseline.md](../files/sast-baseline.md).
 
 ```
 python3 scripts/sast_gate.py check    [--bandit FILE] [--gosec FILE]... [--semgrep FILE] [--baseline FILE] [--root DIR] [--out FILE]
@@ -19,12 +20,40 @@ python3 scripts/sast_gate.py baseline [same report options] --reason TEXT --by T
 | Scanner | Version (CI) | What it covers | Counted as high severity |
 |---|---|---|---|
 | Bandit | 1.9.4 | Python: nodes, gateways, NodeBridge, conformance runner, `scripts/`, `deploy/` (tests excluded) | `issue_severity` HIGH with confidence MEDIUM or HIGH |
-| gosec | v2.30.0 | Both Go modules (`P2P-AI-Gateways/Go`, `P2P-AI-Nodes/Go`) | `severity` HIGH with confidence MEDIUM or HIGH |
-| Semgrep | 1.184.0, rules `p/default` | All languages (tests, `HistoryTest`, `node_modules` excluded) | `severity` ERROR |
+| gosec | v2.31.0 | The three Go modules (`P2P-AI-Gateways/Go`, `P2P-AI-Nodes/Go`, `P2P-AI-Clients/Go`), as built for Linux | `severity` HIGH with confidence MEDIUM or HIGH |
+| Semgrep | 1.184.0, rules `p/default` | All languages (tests, `HistoryTest`, `node_modules` excluded) | `severity` ERROR, and every place it could not check (`not-checked:...`, below) |
 
 Each high finding gets a fingerprint: tool, rule, file and the SHA-256 of the flagged source line with spaces trimmed.
 Line numbers are left out, so code moving in the file keeps the fingerprint; editing the flagged line makes it new and
 it needs a fresh review. `check` prints every new finding and every baseline entry no longer found (fixed or moved).
+
+### A scan must be complete
+
+"No finding" means nothing when the scanner skipped the code. Until 2026-12-22 the gate did not look at that, and gosec
+had left out the rules that need type information on the gateway's largest package without the job turning red. So `check`
+and `baseline` stop with exit code 2, before they compare anything, when:
+
+| Report | What stops the gate |
+|---|---|
+| any | It is missing, is not valid JSON, lacks one of the parts below, says that no file was read, or names a file that is not in this repository (a report from another folder or commit). |
+| gosec | `Golang errors` is not empty: a file or package was not loaded with its types. `Golang errors`, `Stats` and `Issues` must be there. |
+| Bandit | `errors` is not empty. `errors`, `metrics` with its totals, and `results` must be there. |
+| Semgrep | An entry in `errors` of another level than `warn`. `errors`, `paths.scanned` and `results` must be there. |
+
+Semgrep reports smaller gaps as warnings. They do not stop the gate by themselves, but none is dropped silently:
+
+* **`not-checked:<kind>`**, with the rule id behind it when only one rule is concerned: Semgrep could not read a file, or a
+  rule failed on it. This counts as a high finding. Read the place by hand and accept it in the baseline with what you
+  found and what checks the file instead. The fingerprint is that of the whole file (line 0), so the entry stays valid while
+  the file changes; the reason must say when to read it again.
+* **`note: ...`**: `PartialParsing`, a few characters that Semgrep's parser skipped in a file it otherwise read. Printed,
+  not counted.
+
+**Why v2.31.0 is the minimum for gosec.** Older versions hand the files of a package to the Go tools as one list of
+absolute paths. The Go tools split a list above 16,383 characters into parts, and each part then fails to load, because it
+refers to code in the others. `P2P-AI-Gateways/Go/internal/gateway` was over that limit in CI. The next largest package,
+`P2P-AI-Nodes/Go/internal/node`, had 9,084 characters. Since v2.31.0 gosec loads the folder as one unit, and the length no
+longer matters.
 
 ## Options
 
@@ -32,22 +61,24 @@ it needs a fresh review. `check` prints every new finding and every baseline ent
 |---|---|---|
 | `check` / `baseline` | command | `check` compares; `baseline` prints new findings as baseline entries with the given reason (it writes nothing). |
 | `--bandit` | file | Bandit JSON report (`bandit -f json`). |
-| `--gosec` | file, repeatable | gosec JSON report, one per module (and per target OS). |
+| `--gosec` | file, repeatable | gosec JSON report, one per module (and per target OS). Run gosec **without `-quiet`**: with it, a module without findings gets no report, and a missing report stops the gate. |
 | `--semgrep` | file | Semgrep JSON report. |
 | `--baseline` | file, `.sast-baseline.json` | The reviewed baseline. |
-| `--root` | folder, the repository | Paths in reports are made relative to it; paths outside it are ignored (CWE-22). |
+| `--root` | folder, the repository | Paths in reports are made relative to it. A finding outside it stops the gate, and nothing outside it is read (CWE-22). |
 | `--out` | file | Comparison as JSON (`found`, `new`, `gone`). |
 | `--reason`, `--by`, `--date` | text | For `baseline`: the review reason, who reviewed (a task or thread, never a person's name), the date. All required. |
 
-**Exit codes.** 0 no new high finding; 1 new high findings; 2 bad usage, an unreadable report, or a baseline entry
-without `reason`, `reviewed_by` or `date`.
+**Exit codes.** 0 no new high finding; 1 new high findings; 2 bad usage, an unreadable report, a scan that did not read
+all of the code, or a baseline entry without `reason`, `reviewed_by` or `date`. CI treats 1 and 2 as failures.
 
 ## How it is secure
 
-* Reports and the baseline are parsed as untrusted data: 64 MiB cap (CWE-400), field types checked (CWE-20), report
-  paths outside the repository ignored rather than read (CWE-22).
-* Only rule ids, paths, line numbers and hashes are printed, never source text, so a secret a scanner flags is not
-  repeated in the CI log (CWE-532).
+* The gate fails closed: an incomplete, empty, missing or foreign report is an error, never a pass (CWE-636, CWE-754,
+  NIST SI-10, SSDF PW.7.2).
+* Reports and the baseline are parsed as untrusted data: 64 MiB cap (CWE-400), field types checked (CWE-20), files outside
+  the repository never read (CWE-22).
+* Only rule ids, paths, line numbers and hashes are printed, never source text or a scanner's own error text, so a secret
+  a scanner flags is not repeated in the CI log (CWE-532). Control characters are removed from rule ids (CWE-117).
 * Scanner versions are exact (CWE-1357); gosec is checked against sum.golang.org. `TODO(security)`: hash-lock Bandit
   and Semgrep like `deploy/requirements/`.
 * A baseline entry cannot be added without a reason and a reviewer (accepted-risk record, NIST CA-5, RA-7).
@@ -58,12 +89,12 @@ without `reason`, `reviewed_by` or `date`.
 # Basic: what CI does, after the scanners wrote their reports to sast-reports/.
 python3 scripts/sast_gate.py check --bandit sast-reports/bandit.json \
     --gosec sast-reports/gosec-P2P-AI-Gateways.json --gosec sast-reports/gosec-P2P-AI-Nodes.json \
-    --semgrep sast-reports/semgrep.json
+    --gosec sast-reports/gosec-P2P-AI-Clients.json --semgrep sast-reports/semgrep.json
 
 # Common: run the scanners locally (Windows PC: Semgrep through Docker), then the gate.
 bandit -r P2P-AI-Nodes/Python scripts deploy -x '*/tests/*,*/test_*.py' -f json -o b.json -q
-(cd P2P-AI-Gateways/Go && gosec -quiet -fmt json -out ../../g1.json ./...)
-(cd P2P-AI-Gateways/Go && GOOS=linux gosec -quiet -fmt json -out ../../g1-linux.json ./...)   # Linux-only files too
+(cd P2P-AI-Gateways/Go && gosec -fmt json -out ../../g1.json -exclude-generated ./...)            # no -quiet
+(cd P2P-AI-Gateways/Go && GOOS=linux gosec -fmt json -out ../../g1-linux.json -exclude-generated ./...)   # Linux-only files too
 docker run --rm -v "$PWD:/src:ro" -w /src semgrep/semgrep:1.184.0 semgrep scan --config p/default --metrics off --json -o s.json
 python3 scripts/sast_gate.py check --bandit b.json --gosec g1.json --gosec g1-linux.json --semgrep s.json
 
@@ -79,11 +110,14 @@ python3 scripts/sast_gate.py baseline --gosec g1.json --reason "fixed argv, no s
 
 ## Limitations
 
-* The CI job has not run on GitHub yet (Actions minutes are used up); it was checked by running the same commands on the
-  PC.
 * Rust, C++ and TypeScript are covered only by Semgrep's generic rules. Follow-ups: `cargo clippy -D warnings` with
   security lints, CodeQL for C++ and TypeScript.
-* gosec analyses one target OS per run; CI runs it for Linux. Windows-only files were checked on the PC.
+* gosec analyses one target OS per run, and CI runs it for Linux. **Files that are built only for Windows or macOS are not
+  scanned by gosec in CI**; Semgrep reads them. `TODO(security)`: a second run with `GOOS=windows`.
+* The gate trusts what a scanner says about its own gaps. A scanner that skips code without a word in its report is not
+  noticed; compare the number of files it read (`Stats.files`, `paths.scanned`) when a scanner version changes.
+* A `//line` comment decides which file name and line gosec reports. The project's Go code has none (checked 2026-12-22).
+  `#nosec` comments hide a finding from the gate; there are four, with the reason next to them or in the file's header.
 * A baseline accepts a finding at one line; it does not prove the code safe. Reviews are recorded in the baseline.
 
 ## Troubleshooting
@@ -93,4 +127,9 @@ python3 scripts/sast_gate.py baseline --gosec g1.json --reason "fixed argv, no s
 | `NEW gosec G... file:line` | Fix it, or review it and add the entry printed by `baseline` with a real reason. |
 | `FIXED or moved (remove from the baseline)` | The finding is gone, or its line changed. Remove the entry; if the line only changed, review it again. |
 | `an entry lacks ... reason` | Every entry needs `reason`, `reviewed_by` and `date`. |
+| `gosec could not read all of the code` with file names | The Go code does not build, a dependency was not downloaded, or gosec is older than v2.31.0. Run `go build ./...` in the module first. |
+| `no '...' part as this gate expects it`, `read no file`, `read no line of code` | The scanner stopped early, wrote another format, or ran in the wrong folder. Read the step above the gate in the CI log. |
+| `a finding names a file that is not in this repository` | The report belongs to another folder or commit, or `--root` is wrong. Scan again. |
+| `...gosec-....json: FileNotFoundError` | gosec wrote no report. Check that it runs without `-quiet`. |
+| `NEW semgrep not-checked:...` | Semgrep could not check that file or run that rule on it. Read the place by hand, then add an entry. |
 | Many `NEW` lines for `*_linux.go` | The baseline was made from a Windows-only gosec run; add a `GOOS=linux` run. |

@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"net"
+	"net/netip"
 	"strings"
 	"testing"
 
@@ -45,7 +46,11 @@ func TestDialerPublicOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ap, err := p.mapped(ctx, stunList{servers: []string{rv.stun}}); err != nil || !ap.IsValid() {
+	var mapped netip.AddrPort
+	for i := 0; i < 5 && !mapped.IsValid(); i++ { // on a busy machine an answer can take longer than one question waits
+		mapped, err = p.mapped(ctx, stunList{servers: []string{rv.stun}})
+	}
+	if !mapped.IsValid() {
 		t.Fatalf("STUN server on this machine: %v", err)
 	}
 
