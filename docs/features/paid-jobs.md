@@ -25,7 +25,7 @@ sequenceDiagram
   G-->>C: 402 + PAYMENT-REQUIRED (signed quote for this key + job)
   C->>C: verify quote signature, check own caps, sign payment
   C->>G: same request + PAYMENT-SIGNATURE (x402 PaymentPayload, quote echoed)
-  G->>G: quote = ours, unexpired, this key + job, option offered; take quote once
+  G->>G: quote = ours, unexpired, this key + job, option offered, take quote once
   G->>F: POST /verify, then POST /settle
   F-->>G: isValid / success + transaction
   G->>G: sign receipt, append to ledger (fsync)

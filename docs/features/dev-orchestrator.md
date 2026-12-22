@@ -215,10 +215,10 @@ keys. It is `404` on a plain gateway. The desktop slot board (M4) reads it.
 sequenceDiagram
   participant N as Go node (master_root_keys)
   participant R as Master registry
-  N->>R: GET /v1/adverts (signed adverts; operator_verified ignored)
+  N->>R: GET /v1/adverts (signed adverts, operator_verified ignored)
   N->>R: GET /v1/adverts/verified
   R-->>N: {list: verified_adverts_list, sig (online key), cert, cert_sig (root key)}
-  N->>N: root key -> cert -> online key -> list; kind, 1 h life, 40-hex ids
+  N->>N: root key -> cert -> online key -> list, kind, 1 h life, 40-hex ids
   N->>N: pick only hubs in the signed list, with a place, answering the probe
 ```
 

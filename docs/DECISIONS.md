@@ -200,7 +200,7 @@ routing whole requests to nodes that each run a full model comes first, sharded 
 ## ADR-017 — NodeBridge Lifecycle: Retire It From Deployments
 
 * **Status:** Accepted, option A (2026-11-08), by the project's default rule: the maintainer was asked and option A applies until they choose otherwise. Changing it means updating this ADR.
-* **Update 2026-11-17:** points 3 and 4 are superseded by [ADR-031](#adr-030--ship-the-go-gateway-only-retire-the-python-typescript-and-rust-gateways-and-nodebridge): the Python, TypeScript and Rust gateways and NodeBridge were removed; the Go gateway is the only gateway.
+* **Update 2026-11-17:** points 3 and 4 are superseded by [ADR-031](#adr-031--ship-the-go-gateway-only-retire-the-python-typescript-and-rust-gateways-and-nodebridge): the Python, TypeScript and Rust gateways and NodeBridge were removed; the Go gateway is the only gateway.
 * **Deciders:** the maintainer
 * **Sources:** NEXT_TODO P1.4 ("versioned protocol ownership ADR") and 8.1, `docs/MASTER-TODO.md` section 1, `P2P-AI-Gateways/NodeBridge/README.md`
 

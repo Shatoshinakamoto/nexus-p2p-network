@@ -83,7 +83,7 @@ When adding code:
 ## Dependencies
 | Name | Version | Purpose | CVE check |
 |---|---|---|---|
-| next | 16.4.6 (lockfile) | Proxy, nonce stamping | Raised from 16.4.3 on 2026-11-17: 16.3.0-16.4.4 are in GHSA-mfr8-8qww-v76h (moderate, information disclosure through `unstable_cache` with `'use cache'`; this app uses neither). `npm audit --omit=dev`: 0 vulnerabilities on 2026-11-17 ([run](../HistoryTest/runs/2026-11-17_090400Z_web_db23e15/RUN.md)). |
+| next | 16.4.6 (lockfile) | Proxy, nonce stamping | Raised from 16.4.3 on 2026-11-17: 16.3.0-16.4.4 are in GHSA-mfr8-8qww-v76h (moderate, information disclosure through `unstable_cache` with `'use cache'`; this app uses neither). `npm audit --omit=dev`: 0 vulnerabilities on 2026-11-17 ([run](../../HistoryTest/runs/2026-11-17_090400Z_web_db23e15/RUN.md)). |
 
 ## Limitations and known risks
 * `style-src-attr 'unsafe-inline'` was an accepted risk until 2026-11-17; it is now `'none'` (see the threat table).
@@ -105,5 +105,5 @@ When adding code:
 | Two `Content-Security-Policy` headers on a page | Something else (a reverse proxy) adds one; browsers enforce both. Remove the outer one or make it identical. |
 
 ## Test evidence
-* 2026-11-17, `style-src-attr 'none'`: unit 125 passed ([run](../HistoryTest/runs/2026-11-17_090302Z_web_db23e15/RUN.md)), browser suite 20 passed including the
-  no-style-attribute test ([run](../HistoryTest/runs/2026-11-17_090328Z_web_db23e15/RUN.md)), `npm audit --omit=dev` 0 vulnerabilities ([run](../HistoryTest/runs/2026-11-17_090400Z_web_db23e15/RUN.md)).
+* 2026-11-17, `style-src-attr 'none'`: unit 125 passed ([run](../../HistoryTest/runs/2026-11-17_090302Z_web_db23e15/RUN.md)), browser suite 20 passed including the
+  no-style-attribute test ([run](../../HistoryTest/runs/2026-11-17_090328Z_web_db23e15/RUN.md)), `npm audit --omit=dev` 0 vulnerabilities ([run](../../HistoryTest/runs/2026-11-17_090400Z_web_db23e15/RUN.md)).

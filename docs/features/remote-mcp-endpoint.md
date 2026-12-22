@@ -36,7 +36,7 @@ sequenceDiagram
     H->>G: tools/list
     G-->>H: the tools this session may call now
     H->>G: tools/call read_file {"path": "README.md"}
-    G->>G: membership and role again; tool allowed? arguments valid? rate limit
+    G->>G: membership and role again, tool allowed? arguments valid? rate limit
     G->>N: signed workspace_tool (only to a node at the session's trust level)
     N-->>G: result
     G-->>H: {"content": [{"type": "text", "text": "…"}], "structuredContent": {…}, "isError": false}

@@ -20,7 +20,7 @@ sequenceDiagram
   O->>PC: body cert {nodes: [pc, phone]} signed
   O->>PH: same cert
   PC->>G: POST /v1/embodied/body/signals {cert, signal "build.finished" signed by PC node key}
-  G->>G: verify cert + sender in cert + signature + freshness + nonce; queue for phone (per owner)
+  G->>G: verify cert + sender in cert + signature + freshness + nonce, queue for phone (per owner)
   PH->>G: POST /v1/embodied/hands/{hp}/signals {ts, sig (node key), owner}
   G-->>PH: queued signals
   PH->>PH: verify again, owner must be its own owner, run local rule

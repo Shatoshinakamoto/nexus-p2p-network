@@ -56,4 +56,4 @@ None new (Go standard library). CVE check: not applicable, no dependency added (
 - 429 with the message "would be exceeded": lower `max_tokens`, or raise the cap. 400 "X-P2P-Project must be one value of 32 lowercase hex characters": fix the header; keys without project caps ignore the header.
 
 ## 8. Test evidence
-[HistoryTest run 2026-12-12_141236Z_gateway-caps_9654735](../HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md) (`go test ./...`: 11 packages passed, 0 failed).
+[HistoryTest run 2026-12-12_141236Z_gateway-caps_9654735](../../HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md) (`go test ./...`: 11 packages passed, 0 failed).

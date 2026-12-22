@@ -271,7 +271,7 @@ sequenceDiagram
   D->>G: POST /v1/bench/hf {repo, revision?, suite, tier?}
   G->>H: GET /api/models/{repo}/revision/{rev}?blobs=true (no token, no redirects, 20 s, 4 MiB)
   H-->>G: commit sha, gated/private, siblings with LFS sha256
-  G->>G: refuse gated/private/pickle-only; manifest of .safetensors/.gguf; model CID
+  G->>G: refuse gated/private/pickle-only, manifest of .safetensors/.gguf, model CID
   G->>Q: enqueue (idempotent per key, repo, commit, suite, tier)
   G-->>D: nexus-bench-api-v1 (201 new / 200 same)
   D->>G: GET /v1/bench/hf/{job}

@@ -31,7 +31,7 @@ sequenceDiagram
   participant N as approved node
   participant C as contributor key
   A->>G: POST /v1/admin/nodes/approve {peer_id, contributor_key, terms_version}
-  Note over G: checks: key exists and is not admin; terms version is the one in force
+  Note over G: checks: key exists and is not admin, terms version is the one in force
   G->>N: user requests
   N-->>G: answers (token counts)
   Note over G: pending += min(node's counts, request's own bounds)

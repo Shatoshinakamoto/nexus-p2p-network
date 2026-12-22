@@ -33,7 +33,7 @@
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
 <a class="side-link" href="../../reference/features/index.html">Features (249)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (139)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (141)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
 <a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (59)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
@@ -160,7 +160,7 @@ the Docker version is <code>python scripts/p2p.py docker-sharded</code> (<a href
 npm run typecheck &amp;&amp; npm run lint &amp;&amp; npm <span class="hljs-built_in">test</span>
 npm run build
 <span class="hljs-built_in">cp</span> .env.example .<span class="hljs-built_in">env</span>        <span class="hljs-comment"># edit: ADMIN_EMAIL, ADMIN_PASSWORD (a long unique passphrase), and uncomment GATEWAY_URL plus GATEWAY_ADMIN_KEY to use a gateway</span>
-npm run dev                 <span class="hljs-comment"># http://localhost:3000</span>
+npm run dev                 <span class="hljs-comment"># http://localhost:3000, this computer only (127.0.0.1)</span>
 npm run <span class="hljs-built_in">test</span>:e2e            <span class="hljs-comment"># Playwright browser tests (run `npx playwright install` once)</span></code></pre></div>
 <p><code>ENGINE_MODE=simulated</code> (the default) needs no gateway and shows a simulated network; set the gateway variables in <code>.env</code>
 to talk to your section 3 gateway. The database is a local SQLite file (<code>DB_PATH</code>); no database server is needed. <code>.env</code>

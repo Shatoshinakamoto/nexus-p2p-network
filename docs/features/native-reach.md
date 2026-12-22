@@ -29,13 +29,13 @@ Both paths run the very same code, so one fix covers both.
 
 ```mermaid
 flowchart LR
-  subgraph Volunteer computer (no Docker needed)
+  subgraph pc ["Volunteer computer (no Docker needed)"]
     N["p2pnode\nreach dialer in-process"]
   end
-  subgraph Home gateway, behind NAT
+  subgraph home ["Home gateway, behind NAT"]
     G["Go gateway\nGATEWAY_REACH_SERVE=on\n(agent in-process)"]
   end
-  N -- "1. TLS to relay, DIAL id 8090" --> R[(relay)]
+  N -- "1. TLS to relay, DIAL id 8090" --> R[("relay")]
   R -. "outbound tunnel held by the gateway" .-> G
   N == "2. later: direct QUIC / TCP path\n(hole punch, phase 2/4b)" ==> G
   N -- "node TLS + pin, end to end inside every path" --> G

@@ -182,7 +182,7 @@ sequenceDiagram
     U->>G: chat or agent run in project P, tools: os-named toolkits
     G->>M: messages + tools (linux.filesystem.read_file, windows.filesystem.read_file, ...)
     M-->>G: tool_calls: windows.filesystem.read_file {"path": "C:/work/app.ps1"}
-    G->>G: key, role, trust, approval, schema, rate limit; route by OS prefix
+    G->>G: key, role, trust, approval, schema, rate limit, route by OS prefix
     G->>W: signed workspace_tool (Windows copy only)
     W-->>G: result
     G->>M: tool result (untrusted tool message, airlocked by Nexus when large)

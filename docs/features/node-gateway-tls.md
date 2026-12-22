@@ -14,12 +14,12 @@ The Python, TypeScript and Go nodes had this from the start. This page covers th
 ## 2. How it works
 ```mermaid
 flowchart LR
-  cfg[node.json tls{...}] --> parse[config: validate + normalise pin + resolve paths]
-  parse --> client[gateway HTTP client]
-  client -->|TLS >= 1.2, SNI| gw[Gateway https]
-  gw --> verify{verifier}
-  verify -->|chain OK, SAN matches host, then pin matches| ok[request proceeds]
-  verify -->|any check fails| fail[handshake aborted, request never sent]
+  cfg["node.json tls{...}"] --> parse["config: validate + normalise pin + resolve paths"]
+  parse --> client["gateway HTTP client"]
+  client -->|"TLS >= 1.2, SNI"| gw["Gateway https"]
+  gw --> verify{"verifier"}
+  verify -->|"chain OK, SAN matches host, then pin matches"| ok["request proceeds"]
+  verify -->|"any check fails"| fail["handshake aborted, request never sent"]
 ```
 
 Both nodes do the same four things:

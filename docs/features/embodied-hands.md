@@ -37,7 +37,7 @@ sequenceDiagram
   end
   loop between steps, every third of the lease (30 s at most)
     P->>G: GET /v1/embodied/hands/tasks/{id} (also the provider's sign of life)
-    P-->>P: Renew from newer beat, Revoke; stop if cancelled, expired or lapsed
+    P-->>P: Renew from newer beat, Revoke, stop if cancelled, expired or lapsed
   end
   R->>G: POST .../tasks/{id}/heartbeat (every < lease)
   P->>G: POST /v1/embodied/hands/{hp}/tasks/{id} {status, receipt_digest, steps}

@@ -30,4 +30,4 @@ Keyword overlap and content-word matching, not understanding. A long, multi-topi
 Log line "failed the prompt check" on every tiered request: the lower tier answers off topic on both attempts, or the prompt has few keywords; check the lower node, or set the switch off.
 
 ## 8. Test evidence
-[HistoryTest run 2026-12-12_141236Z_gateway-caps_9654735](../HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md)
+[HistoryTest run 2026-12-12_141236Z_gateway-caps_9654735](../../HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md)

@@ -25,13 +25,13 @@ All of it is **off by default**. With the default settings the gateway behaves e
 
 ```mermaid
 flowchart LR
-  N[Node capabilities<br/>engines list] --> L[engine_lanes.go<br/>bounded lanes + pool]
-  L --> R[Registry node entry]
-  R --> A[autocluster.go<br/>tier x pool x trust x shard]
-  Q[Chat request] --> P[plan(): trust, requirements,<br/>licence, federation filters]
-  P --> E[engine_routing.go<br/>policy / heavy-light reorder]
-  E --> D[route_ladder.go<br/>climb-up / climb-down / custom]
-  D --> F[failover list -> node]
+  N["Node capabilities<br/>engines list"] --> L["engine_lanes.go<br/>bounded lanes + pool"]
+  L --> R["Registry node entry"]
+  R --> A["autocluster.go<br/>tier x pool x trust x shard"]
+  Q["Chat request"] --> P["plan(): trust, requirements,<br/>licence, federation filters"]
+  P --> E["engine_routing.go<br/>policy / heavy-light reorder"]
+  E --> D["route_ladder.go<br/>climb-up / climb-down / custom"]
+  D --> F["failover list -> node"]
 ```
 
 **Lanes.** The node's `engines` list holds up to four entries `{kind, front_of?, slots?, features[]}`. Kinds are
