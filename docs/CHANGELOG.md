@@ -119,6 +119,9 @@ credits are paid for an answer (row ENW-35, the project owner's decision). Featu
 
 Runs: [workflow test](../HistoryTest/runs/2026-12-22_141150Z_ci_1d87e6a/RUN.md), [secret scan and SAST gate](../HistoryTest/runs/2026-12-22_141151Z_security_1d87e6a/RUN.md), both pass.
 
+Note, 2026-12-22 15:35 UTC: that gate run left out some checks on the largest gateway package. They are being made up
+for; see the note in the entry of the same name in `SECURITY-LOG.md`.
+
 ## 2026-12-22 - FocusQueue planning rows corrected: ideas only, no licence (FQK-1)
 
 ### Fixed
