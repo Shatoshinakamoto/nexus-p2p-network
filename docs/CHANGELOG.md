@@ -1,3 +1,13 @@
+## 2026-12-22 — NBS-36 `p2pbench swarm-work` checked again after its restore on main
+
+### Changed
+- Test evidence only, no code change. The restored tree (`9797caee6`) is identical to the version before the squash
+  for every NBS-36 file. Race tests of `sharepkg`, `internal/benchprov` and `cmd/p2pbench` and `go vet` for Windows
+  pass ([run](../HistoryTest/runs/2026-12-22_121658Z_bench_9797cae/RUN.md)), and the real end-to-end check with a
+  real runtime and the real Qwen2.5-0.5B model passes with `p2pbench` built from that commit
+  ([run](../HistoryTest/runs/2026-12-22_121724Z_bench_9797cae/RUN.md)). Linked from
+  [benchmark-swarm-work](features/benchmark-swarm-work.md) and [nbs-swarm-work-e2e](commands/nbs-swarm-work-e2e.md).
+
 ## 2026-12-22 — Restored: work that the squash of #761 removed by mistake (NBS-36 and a roadmap page)
 
 ### Fixed

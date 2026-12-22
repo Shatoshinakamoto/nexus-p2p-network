@@ -131,3 +131,8 @@ a runner (for example `scripts/bench/p2pbench-nexus-runner.sh`).
   better-ranked rival, one won, 4 real GSM8K questions answered by Qwen2.5-0.5B on the native runtime, result
   published; `nexus-bench` verified every record and named the same order and winners:
   [2026-12-22_112642Z_bench_34acd94](../../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md) (pass).
+- After the restore on main (the squash of PR 761 had removed this feature by mistake; PR 763, `9797caee6`, put it
+  back): race tests of the three packages and `go vet` for Windows
+  [2026-12-22_121658Z_bench_9797cae](../../HistoryTest/runs/2026-12-22_121658Z_bench_9797cae/RUN.md) (pass), and the
+  same real end-to-end check with `p2pbench` built from that commit
+  [2026-12-22_121724Z_bench_9797cae](../../HistoryTest/runs/2026-12-22_121724Z_bench_9797cae/RUN.md) (pass).
