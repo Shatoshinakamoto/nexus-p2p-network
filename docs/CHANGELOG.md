@@ -2,6 +2,7 @@
 ### Added
 - **People first** (ENW-20): `embodiedhands.Provider.Presence` and `p2phands serve --yield-idle-s N` (Windows input idle time) / `--presence-file PATH` (any OS). While the machine's own person is using it the provider refuses queued tasks and stops a running task before its next step with `owner_present`; the poll carries `present=0|1`, the directory shows `person_present`, and the gateway answers new submits with 409 `person_present`. Not counted in reputation. Off unless asked for.
 - Plan part 2 in `docs/roadmap/EMBODIED-NETWORK-PLAN.md` (section 5a): rows ENW-20..33 on what the community hub, benchmark scores, paid jobs, A2A, the fleet list, NXDB's network records and distillation make possible, each with a worth-it verdict; PC check ENW-PC-4.
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-22_095137Z_embodied-people-first_3bbcfc4/RUN.md) (Windows type-check, node embodied packages, full gateway package, pass).
 
 ## 2026-12-22 — Choose a peer by its benchmark score, and score your own models (NBS-45, NBS-46)
 

@@ -2245,3 +2245,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_091010Z_gateway_548337d,2026-12-22T09:10:10Z,gateway,548337d,,cloud container,pass,2,0,0,Agent guardrail data race: gateway package after the fix
 2026-12-22_091515Z_reach_548337d,2026-12-22T09:15:15Z,reach,548337d,,cloud container,pass,,,,SHP-N4 signed relay directory: real p2preach binaries over loopback TLS relays
 2026-12-22_091734Z_reach_dea5875,2026-12-22T09:17:34Z,reach,dea5875,,cloud container,pass,59,0,15,SHP-N4 signed relay directory: CI replay of both Go modules on newest main
+2026-12-22_095137Z_embodied-people-first_3bbcfc4,2026-12-22T09:51:37Z,embodied-people-first,3bbcfc4,,cloud container,pass,161,0,0,People-first remote hands (ENW-20)
