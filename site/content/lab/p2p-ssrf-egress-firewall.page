@@ -4,8 +4,6 @@ description: Blocks 127.0.0.0/8, 10/8, 169.254/16, ::1 on all outbound connector
 group: NEXUS Engine & Security
 order: 135
 scene: p2p-ssrf-egress-firewall
-status: verified
-status_note: Deterministic 3D simulation of Loopback & Private-IP SSRF Firewall.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

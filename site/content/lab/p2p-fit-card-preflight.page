@@ -4,8 +4,6 @@ description: Refuses infeasible remote dispatches before allocating KV cache.
 group: Inference & Pipelines
 order: 109
 scene: p2p-fit-card-preflight
-status: verified
-status_note: Deterministic 3D simulation of Pre-Dispatch Roofline Fit-Card Gate.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

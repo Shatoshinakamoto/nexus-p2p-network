@@ -4,8 +4,6 @@ description: Routes plan/code/test subtasks to specialized upstream engines by c
 group: Isolation & Scheduling
 order: 127
 scene: p2p-dev-orchestrator-dag
-status: verified
-status_note: Deterministic 3D simulation of Multi-Upstream Dev-Orchestrator DAG.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

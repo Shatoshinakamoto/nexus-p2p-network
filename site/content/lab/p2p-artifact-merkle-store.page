@@ -4,8 +4,6 @@ description: Exchanges build/test artifacts by SHA-256 digest with zero redundan
 group: Isolation & Scheduling
 order: 133
 scene: p2p-artifact-merkle-store
-status: verified
-status_note: Deterministic 3D simulation of Content-Addressed Artifact Exchange.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

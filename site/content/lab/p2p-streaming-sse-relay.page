@@ -4,8 +4,6 @@ description: Forwards SSE delta chunks with strict timeout, UTF-8 check, and can
 group: Inference & Pipelines
 order: 107
 scene: p2p-streaming-sse-relay
-status: verified
-status_note: Deterministic 3D simulation of Zero-Copy SSE Token Stream Relay.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

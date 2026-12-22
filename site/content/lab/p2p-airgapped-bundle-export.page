@@ -4,8 +4,6 @@ description: Transfers verified models, lessons, and configs via USB/file withou
 group: Federation & Universal Accounts
 order: 154
 scene: p2p-airgapped-bundle-export
-status: verified
-status_note: Deterministic 3D simulation of Offline Signed Bundle Export & Import.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

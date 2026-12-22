@@ -4,8 +4,6 @@ description: Caps sandbox CPU shares and wall-clock execution time per remote jo
 group: Isolation & Scheduling
 order: 134
 scene: p2p-cgroup-cpu-quota
-status: verified
-status_note: Deterministic 3D simulation of Bounded CPU Quota & Timeout Enforcer.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

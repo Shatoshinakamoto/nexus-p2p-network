@@ -4,8 +4,6 @@ description: Connects regional hub gateways while keeping leaf nodes behind loca
 group: Federation & Universal Accounts
 order: 145
 scene: p2p-hub-spoke-federation
-status: verified
-status_note: Deterministic 3D simulation of Nested Hub-and-Spoke Federation Mesh.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

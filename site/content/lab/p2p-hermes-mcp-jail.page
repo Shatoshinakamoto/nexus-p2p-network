@@ -4,8 +4,6 @@ description: Canonicalizes workspace paths and blocks symlink/traversal escapes 
 group: Isolation & Scheduling
 order: 128
 scene: p2p-hermes-mcp-jail
-status: verified
-status_note: Deterministic 3D simulation of Hermes Remote MCP Path-Jailed Bridge.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

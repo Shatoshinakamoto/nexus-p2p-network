@@ -4,8 +4,6 @@ description: Balances layer counts across mixed GPUs (e.g. 24 GB + 8 GB) without
 group: Inference & Pipelines
 order: 106
 scene: p2p-vram-budget-balancer
-status: verified
-status_note: Deterministic 3D simulation of Heterogeneous VRAM & Bandwidth Balancer.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

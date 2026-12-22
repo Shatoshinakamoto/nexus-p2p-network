@@ -329,6 +329,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/sched-replay</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/settings-shares-relay</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/shell-session-tools</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/site-visual-lab</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/split-brain-reconcile</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/split-sessions</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/support-page</loc></url>
@@ -474,6 +475,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/setup-ps1-pc-check</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/shell-session-stack-e2e</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/site-check-ecosystem</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/site-check-labs</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/site-image-smoke</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/smoke-autopilot</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/smoke-toolkits</loc></url>
@@ -582,6 +584,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/setup-bundle-list</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/site-ecosystem</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/site-image</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/files/site-lab-specs</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/stage-worker-files</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/toolcall-tasks</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/toolchain-manifest</loc></url>

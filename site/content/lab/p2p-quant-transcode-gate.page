@@ -4,8 +4,6 @@ description: Verifies Q8_0 / Q4_K / FP16 shard compatibility before stage handsh
 group: Inference & Pipelines
 order: 110
 scene: p2p-quant-transcode-gate
-status: verified
-status_note: Deterministic 3D simulation of Wire Quantization & Parity Check.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

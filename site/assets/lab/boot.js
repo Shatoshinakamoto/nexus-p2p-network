@@ -1,11 +1,11 @@
 /**
  * File: site/assets/lab/boot.js
- * Purpose: Lazy-load and mount every P2P-AI Three.js Visual Lab scene
- *          (`.lab-embed[data-lab-scene]`). Every one of the 10 P2P-AI scenes
- *          ships BOTH a Structural Visualizer (`./scenes/<id>.js`) and a
- *          deeper Gemini 3D Packet & Math Simulation (`./scenes-gemini/<id>.js`),
- *          with a live toolbar switcher so readers can compare both engines
- *          in-place with clean WebGL resource disposal.
+ * Purpose: Lazy-load and mount every Visual Lab scene of this site
+ *          (`.lab-embed[data-lab-scene]`). Every lab ships two views: one that
+ *          walks through the steps (`./scenes/<id>.js`, the "Claude view") and
+ *          one that charts the numbers (`./scenes-gemini/<id>.js`, the "Gemini
+ *          view"), with a toolbar to switch between them in place. Switching
+ *          destroys the old view first so WebGL resources are released.
  *
  * Inputs:  `data-lab-scene` (allow-listed scene ID), optional `data-lab-autoplay`,
  *          optional `?visualizer=structural|claude|gemini` URL query parameter,
@@ -234,19 +234,20 @@ async function start(host) {
   if (hasClaude && hasGemini) {
     switcher.append(el('span', 'lab-switcher-label', 'Visualizer:'));
     const grp = el('div', 'lab-switcher-group');
-    btnStructural = el('button', 'btn lab-sw-btn', 'Structural Visualizer');
+    btnStructural = el('button', 'btn lab-sw-btn', 'Claude view: the steps');
     btnStructural.type = 'button';
     btnStructural.dataset.engine = 'claude';
-    btnGemini = el('button', 'btn lab-sw-btn', 'Gemini Visualizer (3D Packet & Math Sim)');
+    btnGemini = el('button', 'btn lab-sw-btn', 'Gemini view: the numbers');
     btnGemini.type = 'button';
     btnGemini.dataset.engine = 'gemini';
     grp.append(btnStructural, btnGemini);
-    const note = el('span', 'lab-switcher-note', 'Switch live between structural flow and 3D mathematical packet simulation');
+    const note = el('span', 'lab-switcher-note', 'Two views of the same lab. Switch any time.');
     switcher.append(grp, note);
   } else if (hasGemini) {
     switcher.append(
       el('span', 'lab-switcher-label', 'Visualizer:'),
-      el('span', 'chip chip-req', 'Gemini Visualizer (3D Packet & Math Sim)'),
+      el('span', 'chip chip-req', 'Gemini view'),
+      el('span', 'lab-switcher-note', 'Interactive 3D scene. Its numbers are worked examples, not measurements.'),
     );
   }
 
@@ -274,7 +275,7 @@ async function start(host) {
       player = null;
     }
     stageHost.textContent = '';
-    stageHost.append(el('p', 'muted lab-loading', `Loading ${engine === 'gemini' ? 'Gemini 3D Packet & Math Sim' : 'Structural Visualizer'} …`));
+    stageHost.append(el('p', 'muted lab-loading', `Loading the ${engine === 'gemini' ? 'Gemini' : 'Claude'} view …`));
     try {
       // SECURITY: fixed allow-listed same-origin relative module paths only (CWE-829).
       const modPath = engine === 'gemini' ? `./scenes-gemini/${id}.js` : `./scenes/${id}.js`;

@@ -4,8 +4,6 @@ description: Assigns contiguous transformer layer ranges across tail/head worker
 group: Inference & Pipelines
 order: 101
 scene: p2p-pipeline-stage-split
-status: verified
-status_note: Deterministic 3D simulation of C++20 Split-Model Stage Worker.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

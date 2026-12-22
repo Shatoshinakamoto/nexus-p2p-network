@@ -4,8 +4,6 @@ description: Idle peers steal bounded task chunks from overloaded nodes.
 group: Isolation & Scheduling
 order: 131
 scene: p2p-foreman-work-stealing
-status: verified
-status_note: Deterministic 3D simulation of Foreman Distributed Work-Stealing Queue.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
