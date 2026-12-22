@@ -82,7 +82,8 @@ func TestHubPublisherBadge(t *testing.T) {
 	if err != nil || !p2.verified(pubHex) {
 		t.Fatalf("bindings must survive a restart: %v", err)
 	}
-	if fi, err := os.Stat(filepath.Join(dir, pubBindingsFile)); err != nil || fi.Mode().Perm()&0o077 != 0 {
+	// No Unix mode bits on Windows: there the folder's access list protects the file.
+	if fi, err := os.Stat(filepath.Join(dir, pubBindingsFile)); err != nil || (!isWindows() && fi.Mode().Perm()&0o077 != 0) {
 		t.Fatalf("bindings file must be owner-only: %v", err)
 	}
 

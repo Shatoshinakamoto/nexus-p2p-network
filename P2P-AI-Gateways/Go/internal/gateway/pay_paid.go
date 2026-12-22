@@ -176,10 +176,7 @@ func (l *payLedger) appendPaid(p PayPaid, sign func(PayPaid) string) (PayPaid, e
 	if err != nil {
 		return p, err
 	}
-	if _, err := l.f.Write(append(line, '\n')); err != nil {
-		return p, err
-	}
-	if err := l.f.Sync(); err != nil {
+	if err := l.write(line); err != nil {
 		return p, err
 	}
 	return p, l.addPaid(p)

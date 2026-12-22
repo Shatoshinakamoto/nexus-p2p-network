@@ -27,6 +27,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
 const uaclMaxBodyBytes = 64 << 10
@@ -153,7 +155,7 @@ func SaveUACLPolicyAtomic(path string, pol *UACLPolicy) error {
 		_ = os.Remove(tmpName)
 		return err
 	}
-	if err := os.Rename(tmpName, clean); err != nil {
+	if err := replacefile.Rename(tmpName, clean); err != nil {
 		_ = os.Remove(tmpName)
 		return err
 	}

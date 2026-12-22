@@ -79,6 +79,7 @@ type handsRig struct {
 	// clockOff moves the provider's clock only (nanoseconds); gwOff moves the gateway's. advance moves both.
 	clockOff atomic.Int64
 	gwOff    atomic.Int64
+	gwLast   atomic.Int64 // the last time that gwNow gave out
 }
 
 func newHandsRig(t *testing.T, ex embodiedhands.Executor) *handsRig {
@@ -97,12 +98,24 @@ func newHandsRig(t *testing.T, ex embodiedhands.Executor) *handsRig {
 		Executor:    ex, Now: func() time.Time { return time.Now().Add(time.Duration(rig.clockOff.Load())) }}
 	h := e.gw.hands
 	h.mu.Lock()
-	h.now = func() time.Time { return time.Now().Add(time.Duration(rig.gwOff.Load())) }
+	h.now = rig.gwNow
 	h.mu.Unlock()
 	if err := rig.p.Register(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	return rig
+}
+
+// gwNow is the gateway's clock. It never gives the same time twice, although the clock of Windows moves in steps of up to
+// 15 ms, so awaitSign can tell which of two things came first.
+func (r *handsRig) gwNow() time.Time {
+	for {
+		last := r.gwLast.Load()
+		now := max(time.Now().Add(time.Duration(r.gwOff.Load())).UnixNano(), last+1)
+		if r.gwLast.CompareAndSwap(last, now) {
+			return time.Unix(0, now)
+		}
+	}
 }
 
 // advance moves the provider's and the gateway's clock forward together.
@@ -125,10 +138,13 @@ func (r *handsRig) beatAndWatch(t *testing.T, id string) {
 // awaitWatch waits until the provider has read its task at the gateway after this call began.
 func (r *handsRig) awaitWatch(t *testing.T) {
 	t.Helper()
+	r.awaitSign(t, r.gwNow())
+}
+
+// awaitSign waits until the provider has shown the gateway that it is alive after mark, a time of gwNow.
+func (r *handsRig) awaitSign(t *testing.T, mark time.Time) {
+	t.Helper()
 	h := r.e.gw.hands
-	h.mu.Lock()
-	mark := h.now()
-	h.mu.Unlock()
 	for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(5 * time.Millisecond) {
 		h.mu.Lock()
 		p := h.providers[r.p.ID()]
@@ -632,8 +648,9 @@ func TestHandsE2EComesBack(t *testing.T) {
 	r.p.OnRegister = func(id string) { again <- id }
 	ctx, cancel := context.WithCancel(context.Background())
 	ended := make(chan error, 1)
+	began := r.gwNow() // before the first poll, which waits for a task and would be the last one for a while
 	go func() { ended <- r.p.Serve(ctx) }()
-	r.awaitWatch(t) // the provider is polling
+	r.awaitSign(t, began) // the provider is polling
 
 	r.advance(91 * time.Second) // the machine sleeps: no sign of life for 91 s
 	if bodies := r.e.call("GET", "/v1/embodied/bodies", r.req, nil); strings.Contains(bodies.text, first) {

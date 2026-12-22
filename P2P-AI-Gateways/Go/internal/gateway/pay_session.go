@@ -266,10 +266,7 @@ func (l *payLedger) appendSession(build func(l *payLedger) (PaySessionRec, error
 	if err != nil {
 		return rec, err
 	}
-	if _, err := l.f.Write(append(line, '\n')); err != nil {
-		return rec, err
-	}
-	if err := l.f.Sync(); err != nil {
+	if err := l.write(line); err != nil {
 		return rec, err
 	}
 	if err := l.sessionApply(rec); err != nil {

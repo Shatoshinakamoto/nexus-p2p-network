@@ -50,6 +50,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex"
 )
 
@@ -454,7 +455,7 @@ func (m *Manager) writeIndexLocked() error {
 			return ErrBusy
 		}
 	}
-	if err := os.Rename(tmp, m.index); err != nil {
+	if err := replacefile.Rename(tmp, m.index); err != nil {
 		_ = os.Remove(tmp)
 		return fmt.Errorf("replacing upload index: %w", err)
 	}
@@ -868,7 +869,7 @@ func (m *Manager) PutPart(owner, id string, n int, body io.Reader, sha string) (
 		}
 		return nil, fmt.Errorf("%w: part already received with a different digest", ErrConflict)
 	}
-	if err := os.Rename(tmpName, m.partPath(id, n)); err != nil {
+	if err := replacefile.Rename(tmpName, m.partPath(id, n)); err != nil {
 		_ = os.Remove(tmpName)
 		release()
 		return nil, fmt.Errorf("storing part: %w", err)

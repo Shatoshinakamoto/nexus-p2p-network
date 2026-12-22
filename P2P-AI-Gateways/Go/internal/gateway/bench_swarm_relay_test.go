@@ -172,13 +172,16 @@ func TestBenchSwarmToken(t *testing.T) {
 	if tok, err := benchSwarmToken(write("good", "  abcdefghijklmnop\n", 0o600)); err != nil || tok != "abcdefghijklmnop" {
 		t.Fatalf("good token: %q %v", tok, err)
 	}
-	for name, p := range map[string]string{
-		"open to others": write("open", "abcdefghijklmnop", 0o644),
-		"short":          write("short", "abc", 0o600),
-		"line break":     write("crlf", "abcdefgh\r\nX-Evil: 1ijklmnop", 0o600),
-		"missing":        filepath.Join(dir, "none"),
-		"folder":         dir,
-	} {
+	bad := map[string]string{
+		"short":      write("short", "abc", 0o600),
+		"line break": write("crlf", "abcdefgh\r\nX-Evil: 1ijklmnop", 0o600),
+		"missing":    filepath.Join(dir, "none"),
+		"folder":     dir,
+	}
+	if !isWindows() { // Windows has no Unix mode bits, so benchSwarmToken cannot ask for them there
+		bad["open to others"] = write("open", "abcdefghijklmnop", 0o644)
+	}
+	for name, p := range bad {
 		if _, err := benchSwarmToken(p); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
@@ -273,10 +276,12 @@ func TestBenchSwarmFailures(t *testing.T) {
 	rt.off, rt.token = false, "another-token-0123456789"
 	rt.mu.Unlock()
 	want("token_refused")
-	if err := os.Chmod(g.Cfg.Fabric.BenchSwarmTokenFile, 0o644); err != nil {
-		t.Fatal(err)
+	if !isWindows() { // no Unix mode bits there
+		if err := os.Chmod(g.Cfg.Fabric.BenchSwarmTokenFile, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		want("token_file_mode")
 	}
-	want("token_file_mode")
 	rt.srv.Close()
 	_ = os.Chmod(g.Cfg.Fabric.BenchSwarmTokenFile, 0o600)
 	want("unreachable")

@@ -25,6 +25,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
 const (
@@ -166,7 +168,7 @@ func writeAtomic(dir, name string, data []byte) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	if err := os.Rename(tmp.Name(), filepath.Join(dir, name)); err != nil {
+	if err := replacefile.Rename(tmp.Name(), filepath.Join(dir, name)); err != nil {
 		return err
 	}
 	ok = true
@@ -174,7 +176,7 @@ func writeAtomic(dir, name string, data []byte) error {
 }
 
 func readCapped(path string, max int64) ([]byte, error) {
-	f, err := os.Open(path)
+	f, err := replacefile.Open(path)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil, ErrNotFound

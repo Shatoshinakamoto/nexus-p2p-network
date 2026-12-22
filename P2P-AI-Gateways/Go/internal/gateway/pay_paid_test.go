@@ -94,7 +94,7 @@ func TestPayPaidLedgerRules(t *testing.T) {
 	if got := l.listPaid("other", false, 10); len(got) != 0 {
 		t.Fatalf("another key sees payments: %+v", got)
 	}
-	l.f.Close()
+	l.close()
 
 	// Reload keeps the totals; tampering with a payment, or a payment above what is owed, stops the start.
 	l2, err := openPayLedger(path, pub)
@@ -104,7 +104,7 @@ func TestPayPaidLedgerRules(t *testing.T) {
 	if tot := l2.payoutTotals(); tot[0].PaidMicroUSD != 600 || tot[0].Payments != 2 || len(l2.listPaid("", true, 10)) != 2 {
 		t.Fatalf("totals after reload: %+v", tot)
 	}
-	l2.f.Close()
+	l2.close()
 	orig, _ := os.ReadFile(path)
 	for name, edit := range map[string]func(string) string{
 		"amount raised": func(s string) string { return strings.Replace(s, `"micro_usd":400`, `"micro_usd":500`, 1) },
@@ -118,7 +118,7 @@ func TestPayPaidLedgerRules(t *testing.T) {
 	} {
 		_ = os.WriteFile(path, []byte(edit(string(orig))), 0o600)
 		if l3, err := openPayLedger(path, pub); err == nil {
-			l3.f.Close()
+			l3.close()
 			t.Fatalf("%s: tampered ledger opened", name)
 		}
 	}

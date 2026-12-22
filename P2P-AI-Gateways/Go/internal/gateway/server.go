@@ -225,9 +225,12 @@ type Gateway struct {
 	// channels is the chat channel bridge (channels.go); nil unless GATEWAY_CHANNELS=on.
 	channels *channelBridge
 	// hub is the federation hub (federation_hub.go), nil unless GATEWAY_FEDERATION_HUB=on.
-	hub  *fedHub
-	stop chan struct{}
-	ext  *extState // ADR-051 RS-1 extensions a private build registered (ext_routes.go); nil in the public build
+	hub       *fedHub
+	stop      chan struct{}
+	closeOnce sync.Once
+	benchMu   sync.Mutex // one loader of the benchmark queue at a time (bench_queue.go benchBook)
+	saveMu    sync.Mutex // one saveState at a time, so that an older record never replaces a newer one
+	ext       *extState  // ADR-051 RS-1 extensions a private build registered (ext_routes.go); nil in the public build
 	// relayOfferURL is the pinned URL of this gateway's volunteer relay ("" when off; reach_relay_offer.go).
 	relayOfferURL string
 	// reachStats counts the relay's and rendezvous's own log lines for GET /v1/admin/reach/stats (reach_stats.go);
@@ -988,8 +991,16 @@ func (g *Gateway) Serve(ln net.Listener) error {
 	if g.Cfg.TLSCert == "" && !g.Cfg.AllowInsecureHTTP && !isLoopbackListen(ln.Addr().String()) {
 		return refuse(errors.New("refusing public non-loopback HTTP listener without GATEWAY_ALLOW_INSECURE_HTTP"))
 	}
-	g.srv = &http.Server{Handler: g.handler, ReadTimeout: 30 * time.Second, ReadHeaderTimeout: 10 * time.Second,
+	srv := &http.Server{Handler: g.handler, ReadTimeout: 30 * time.Second, ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout: 60 * time.Second, MaxHeaderBytes: 64 << 10}
+	g.mu.Lock()
+	g.srv = srv
+	g.mu.Unlock()
+	select {
+	case <-g.stop:
+		return refuse(http.ErrServerClosed) // stopped during the start, when there was no server to shut down yet
+	default:
+	}
 	go g.maintainLoop()
 	if g.benchSwarm != nil {
 		go g.benchSwarmLoop() // NBS-35: optional relay to the benchmark peer network (bench_swarm_relay.go)
@@ -1032,18 +1043,21 @@ func (g *Gateway) Serve(ln net.Listener) error {
 		if err != nil {
 			return refuse(err)
 		}
-		g.srv.TLSConfig = tc
-		return g.srv.ServeTLS(ln, "", "")
+		srv.TLSConfig = tc
+		return srv.ServeTLS(ln, "", "")
 	}
-	return g.srv.Serve(ln)
+	return srv.Serve(ln)
 }
 
-func (g *Gateway) Close() {
-	select {
-	case <-g.stop:
-	default:
-		close(g.stop)
-	}
+// Close stops the gateway and returns when the stop is complete: requests in flight have ended or run out of time,
+// state is saved and the signed files are closed. Every further call waits for the first one and does nothing itself, so
+// a signal and a failing listener may both ask for the stop. A program must call Close and wait for it after Serve has
+// returned, because Serve returns as soon as the stop begins (gatewayrun/run.go).
+func (g *Gateway) Close() { g.closeOnce.Do(g.shutdown) }
+
+// shutdown is the one stop behind Close.
+func (g *Gateway) shutdown() {
+	close(g.stop)
 	defer g.heads.Close()  // stops the head driver child (nil-safe)
 	defer g.tracer.close() // last: spans of requests ended by the shutdown below are still sent
 	g.stopBuiltinSandbox() // the built-in tools node drains its jobs before the listeners close
@@ -1084,15 +1098,13 @@ func (g *Gateway) Close() {
 		g.payQuotes.book.close() // stops the exchange price refresher (pay_prices.go)
 	}
 	g.closeShadowFile() // NR-14 trace file: release the handle (engine_shadow.go)
-	g.Keys.Save()
-	g.saveAdminHistory()
-	g.flushUsageHistory()
-	if g.shared != nil {
-		_ = g.shared.Close()
-	}
+	// State is saved twice: now, in case the system ends the program during the wait below, and again after it, with the
+	// use that the last requests are billed for.
+	g.saveState()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	g.mu.Lock()
+	srv := g.srv
 	var asrv, hsrv *http.Server
 	if g.attach != nil {
 		asrv = g.attach.srv
@@ -1110,8 +1122,12 @@ func (g *Gateway) Close() {
 	if hsrv != nil {
 		_ = hsrv.Shutdown(ctx)
 	}
-	if g.srv != nil {
-		_ = g.srv.Shutdown(ctx)
+	if srv != nil {
+		_ = srv.Shutdown(ctx)
+	}
+	g.saveState()
+	if g.shared != nil {
+		_ = g.shared.Close() // after the last request, which still records its use and gives its lease back there
 	}
 	// Wait (bounded by ctx) for the upload sweep and scan workers, so nothing writes to the
 	// data directories after Close returns.
@@ -1126,6 +1142,24 @@ func (g *Gateway) Close() {
 		case <-ctx.Done():
 		}
 	}
+	// The signed files go last, after every request that could still add a line. Whoever comes later is refused.
+	g.closeBenchBook()
+	if g.pay != nil {
+		g.pay.ledger.close()
+	}
+}
+
+// saveState writes the records that changed since the last save: on every maintenance tick, and when the gateway stops.
+func (g *Gateway) saveState() {
+	g.saveMu.Lock() // the last tick may still be writing when the stop begins (CWE-362)
+	defer g.saveMu.Unlock()
+	g.Reg.SaveReputation() // reputation.go
+	if g.credits != nil {
+		g.credits.save() // credits ledger (credits.go)
+	}
+	g.Keys.Save()
+	g.saveAdminHistory()
+	g.flushUsageHistory()
 }
 
 func (g *Gateway) maintainLoop() {
@@ -1142,14 +1176,8 @@ func (g *Gateway) maintainLoop() {
 			g.Reg.SweepIdle()                        // idle-TTL unload policy (scheduler.go)
 			g.attach.slotSweep()                     // Dev-Orchestrator slot leases and promotions (orchestrator_slots.go); no-op otherwise
 			g.trainingGrantTick(time.Now())          // ADR-038 E9d training groups (nexus_swarm.go); no-op unless switched on
-			g.Reg.SaveReputation()                   // reputation records, when changed (reputation.go)
 			g.replaceExpiredPlans(time.Now().Unix()) // PRC-A-22: re-place auto plans whose lease expired (plan_place.go); no-op without a journal
-			if g.credits != nil {
-				g.credits.save() // credits ledger, when changed (credits.go)
-			}
-			g.Keys.Save()
-			g.saveAdminHistory()
-			g.flushUsageHistory()
+			g.saveState()
 			g.paySessionSweep(time.Now()) // NSR-33d: close expired pay sessions, refund_due the rest (pay_session.go)
 		}
 	}

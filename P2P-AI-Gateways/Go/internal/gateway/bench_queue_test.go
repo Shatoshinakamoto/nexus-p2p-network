@@ -37,10 +37,9 @@ func benchFileCfg(dir string) func(*Config) {
 	}
 }
 
+// restartBench ends the queue as a stop of the gateway does; the next use loads the file again.
 func restartBench(e *env) {
-	if b, has := benchBooks.Load(e.gw); has && b.(*benchBook).file != nil {
-		b.(*benchBook).file.Close()
-	}
+	e.gw.closeBenchBook()
 	benchBooks.Delete(e.gw)
 }
 

@@ -8,7 +8,12 @@ package gateway
 // <file>.to-<n>.archived); CWE-367 / CWE-362 (the new file is written under the queue lock, fsynced, replayed into a
 // scratch book and only then moved into place with an atomic rename; the old file is hard-linked first, so a crash at
 // any step leaves one complete file); CWE-20 / CWE-502 (snapshot lines are re-checked field by field like request
-// input when replayed); CWE-636 (a checkpoint without its end line refuses to load); NIST AC-6 (full admin key only).
+// input when replayed); CWE-636 (a checkpoint without its end line refuses to load; a queue file that cannot be opened
+// again after the switch stops the queue with 503); NIST AC-6 (full admin key only).
+//
+// Windows: a file cannot be replaced while it is open. The queue closes its own handle before the switch and opens the
+// file again afterwards. Somebody else's handle, for example a replica that is reading GET /v1/bench/log, makes the
+// switch fail; the queue then goes on with the old file, and the compaction can be asked for again.
 //
 // Purpose: the queue file grows by one line per submit, lease, release, result, verdict and so on, and a restart
 // replays every line. Compaction writes the state the gateway holds now (jobs kept in memory, their shards, provider
@@ -240,6 +245,9 @@ func (b *benchBook) snapshotEntries() []*benchLogEntry {
 //
 // Security: see the file header (CWE-367 ordering: write + fsync + verify, link the old file, rename the new one).
 func (b *benchBook) compact() (string, int64, error) {
+	if b.closed {
+		return "", 0, errBenchClosed
+	}
 	if b.file == nil {
 		return "", 0, errors.New("no queue file")
 	}
@@ -248,8 +256,14 @@ func (b *benchBook) compact() (string, int64, error) {
 	}
 	path := b.file.Name()
 	archive := path + ".to-" + strconv.FormatInt(b.n, 10) + ".archived"
-	if _, err := os.Lstat(archive); err == nil {
-		return "", 0, errors.New("nothing to compact since the last compaction")
+	named := false // the queue file already has its archive name as a second name
+	if old, err := os.Lstat(archive); err == nil {
+		// An earlier compaction gave the file in use this name and then stopped before the switch, so the name is
+		// right and is used now. Any other file under it is evidence and stays as it is (NIST AU-11).
+		cur, err := os.Stat(path)
+		if named = err == nil && os.SameFile(old, cur); !named {
+			return "", 0, errors.New("nothing to compact since the last compaction")
+		}
 	}
 	tmp := path + ".compact.tmp"
 	_ = os.Remove(tmp)                                                    // a leftover from a crash during an earlier compaction
@@ -295,28 +309,57 @@ func (b *benchBook) compact() (string, int64, error) {
 		return "", 0, errors.New("the compacted file does not match the queue")
 	}
 	// SECURITY: keep the old file (NIST AU-11) before the atomic switch; a crash here leaves the old file in place.
-	if err := os.Link(path, archive); err != nil {
-		os.Remove(tmp)
-		return "", 0, errors.New("cannot keep the old queue file as an archive")
+	if !named {
+		if err := os.Link(path, archive); err != nil {
+			os.Remove(tmp)
+			return "", 0, errors.New("cannot keep the old queue file as an archive")
+		}
 	}
-	if err := os.Rename(tmp, path); err != nil {
-		os.Remove(archive)
+	// Our own handle goes first, because Windows does not replace an open file. Its lines were synced one by one, so
+	// closing it loses nothing. The lock is held: no entry can arrive while there is no open file.
+	b.file.Close()
+	if err := b.rename(tmp, path); err != nil {
+		os.Remove(archive) // may fail for the same reason as the rename; the next compaction uses the name, see above
 		os.Remove(tmp)
-		return "", 0, errors.New("cannot move the compacted file into place")
+		if err := b.reopen(path, b.fileSize); err != nil {
+			return "", 0, err
+		}
+		return "", 0, errors.New("cannot move the compacted file into place; the queue goes on with the old one")
 	}
 	if d, err := os.Open(filepath.Dir(path)); err == nil {
 		d.Sync() // the rename is durable before the answer
 		d.Close()
 	}
-	nf, err := os.OpenFile(path, os.O_RDWR|os.O_APPEND, 0o600)
-	if err != nil {
-		// The file on disk is complete and correct; only this process cannot append. Fail closed until a restart.
-		b.loadErr = errors.New("the compacted queue file could not be reopened; restart the gateway")
-		return "", 0, b.loadErr
+	if err := b.reopen(path, size); err != nil {
+		return "", 0, err
 	}
-	b.file.Close()
-	b.file, b.fileSize, b.logBase, b.n, b.prev, b.snapEnd = nf, size, b.n, n, prev, n
+	b.fileSize, b.logBase, b.n, b.prev, b.snapEnd = size, b.n, n, prev, n
 	return filepath.Base(archive), size, nil
+}
+
+// reopen opens the queue file for appends again after compact closed it. want is the length the file must have; the
+// caller holds b.mu and sets the other fields that belong to the file.
+//
+// Security: the file on disk is complete in every case, but this process may append only to the very file it knows. If
+// the file does not open, is a link (CWE-59) or has another length, every route answers 503 until a restart, which
+// reads and checks the file from the start (fail closed, CWE-636). Going on without a file would take jobs and lose
+// them.
+func (b *benchBook) reopen(path string, want int64) error {
+	var fh *os.File
+	st, err := os.Lstat(path)
+	if err == nil && st.Mode().IsRegular() {
+		fh, err = os.OpenFile(path, os.O_RDWR|os.O_APPEND, 0o600)
+	}
+	if fh != nil {
+		if now, err := fh.Stat(); err == nil && os.SameFile(st, now) && now.Size() == want {
+			b.file = fh
+			return nil
+		}
+		fh.Close()
+	}
+	b.loadErr = errors.New("the queue file could not be opened again after a compaction; restart the gateway")
+	log.Printf("bench: %v", b.loadErr)
+	return b.loadErr
 }
 
 const zeroHash64 = "0000000000000000000000000000000000000000000000000000000000000000"

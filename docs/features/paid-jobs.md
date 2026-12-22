@@ -46,6 +46,10 @@ sequenceDiagram
   payer, transaction, at. The key is the same pay key that signs quotes, under a different prefix, so a receipt
   and a quote can never be swapped. Status is `settled`, or `refund_due` when the job failed before answering.
   `GET /v1/p2p/pay/receipts` lists the asking key's receipts.
+- **The ledger file** (`pay_settle.go`, `line_log.go`): one line per record, on the disk before the step goes on. If
+  the disk takes only a part of a line, the gateway cuts that part off again and refuses the step. If that fails too,
+  it takes no more records. The gateway keeps the file open and closes it when it stops; a record that comes after
+  that is refused, not lost.
 - **Co-signed served records** (NSR-33b, 2026-12-21, `pay_served.go`): for a paid job the gateway draws a 128-bit
   nonce. An attached node that lists the `job_attest_v1` feature gets it inside the signed `run_inference`
   command (`attest_nonce`) and signs its `completed` event with its identity key ([NODE-SPEC 3.3 "Job
@@ -112,6 +116,7 @@ sequenceDiagram
 | Hostile facilitator text echoed to clients | Only plain `[a-z0-9_]` reason codes are passed on, everything else becomes `payment_refused` | CWE-117, CWE-79 |
 | SSRF through the facilitator setting | URL fixed at start, https (http only to loopback, DEV ONLY), no redirects, 20 s timeout, 64 KiB answers | CWE-918, CWE-319 |
 | Lost or edited payment records | Signed receipts, fsync per line, 0600 file, symlinks refused, every line verified at start (fail closed) | NIST AU-9, AU-10 |
+| Charging for a job whose payment cannot be recorded (disk full, gateway stopping) | The ledger is asked before the quote is used and before the facilitator is called: 503 `pay_ledger_unavailable`, nothing is charged and the quote stays valid | CWE-636, NIST AU-5 |
 | Secrets in logs | Facilitator token from an owner-only file, never logged; payment signatures never logged | CWE-532 |
 | Recording a payout that was not owed, or twice | Admin key only; amount at most what is outstanding (checked under the ledger lock); one transaction per key; every line re-checked at start | NIST AC-3/AC-6, CWE-841, CWE-294 |
 | A federation member claims more than it served, or another member's job | Member signature checked with the approved member's registered key (hash = member id), over the hub's own token count and the hash of the text the hub received; one nonce per paid job; nonce only to members that advertised the feature, only in member mode | CWE-345, CWE-347, CWE-294, NIST AC-6 |
@@ -201,6 +206,7 @@ Go standard library only. No new modules.
 | 402 `quote_used_or_expired` | Quote already used or older than `GATEWAY_PAY_QUOTE_TTL`; ask for a new one |
 | 402 `option_not_offered` | The `accepted` option doesn't match the quote exactly |
 | 502 `pay_facilitator` | Facilitator unreachable; nothing was charged |
+| 503 `pay_ledger_unavailable` | The gateway is stopping, or an earlier record was written only in part and could not be taken back (log line `pay ledger stopped`). Nothing was charged. In the second case free some disk space, remove the unfinished last line of `GATEWAY_PAY_LEDGER_FILE` and restart the gateway |
 | Start error "line N does not parse or verify" | The ledger was edited or belongs to another pay key; restore it from backup |
 | Served record `co_signed: false` | Node doesn't list `job_attest_v1` (update it), isn't attached to this replica, or its signature failed (log `pay node attestation did not verify`) |
 | Start error "unknown ledger record kind" | A line with an unknown `kind`; the ledger was edited or written by a newer gateway |

@@ -32,6 +32,7 @@ import (
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
 // Clock returns seconds (monotonic-ish); injectable for tests.
@@ -699,7 +700,7 @@ func writeFileAtomic(path string, data []byte) error {
 		err = cerr
 	}
 	if err == nil {
-		err = os.Rename(tmp, path)
+		err = replacefile.Rename(tmp, path)
 	}
 	if err != nil {
 		_ = os.Remove(tmp)

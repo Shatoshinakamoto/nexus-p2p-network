@@ -176,12 +176,32 @@ func setup(t *testing.T, mod func(*Config)) *env {
 		t.Fatal(err)
 	}
 	gw := New(cfg)
+	// After Close no file of this test may still be open: Windows could not delete it, and an operator could not move
+	// it. Cleanups run last-registered first, so the check of a test's first gateway comes after every Close.
+	if _, later := openFilesChecked.LoadOrStore(filepath.Dir(tmp), true); !later {
+		t.Cleanup(func() { noOpenFiles(t, filepath.Dir(tmp)) })
+	}
 	// Close the gateway before the temp dir is removed (cleanups run last-registered first),
 	// so background workers (upload sweep, malware scans) stop writing into it first.
 	t.Cleanup(gw.Close)
 	srv := httptest.NewServer(gw.Handler())
 	t.Cleanup(srv.Close)
 	return &env{t, gw, srv}
+}
+
+var openFilesChecked sync.Map // folder of all temporary folders of a test -> its check is registered
+
+// noOpenFiles fails the test when files below dir, the folder of all temporary folders of one test, are still open.
+// A handle that is just being closed gets two seconds. Only Linux can tell (openHandles).
+func noOpenFiles(t *testing.T, dir string) {
+	t.Helper()
+	open := openHandles(t, dir)
+	for end := time.Now().Add(2 * time.Second); len(open) > 0 && time.Now().Before(end); open = openHandles(t, dir) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if len(open) > 0 {
+		t.Errorf("still open after the gateway closed: %v", open)
+	}
 }
 
 type resp struct {

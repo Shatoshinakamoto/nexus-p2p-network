@@ -246,11 +246,16 @@ func safeReason(s string) string {
 	return "payment_refused"
 }
 
+// errPayLedgerClosed refuses records that come after the gateway has stopped.
+var errPayLedgerClosed = errors.New("the payment ledger is closed: the gateway is stopping")
+
 // payLedger appends signed receipts to an owner-only JSONL file and keeps the latest in memory.
 type payLedger struct {
 	mu   sync.Mutex
 	path string
-	f    *os.File
+	f    *os.File // stays set after close, so a late record is refused and not lost
+	size int64    // bytes in f; a write that fails is cut back to it (line_log.go)
+	down error    // why no more records are taken: that did not work, or the gateway has stopped
 	ring []PayReceipt
 	// payouts is what is owed per payout key, summed over every served record in the file (pay_served.go).
 	payouts map[string]*payoutTotal
@@ -328,7 +333,49 @@ func openPayLedger(path string, pub ed25519.PublicKey) (*payLedger, error) {
 		f.Close()
 		return nil, errors.New("GATEWAY_PAY_LEDGER_FILE is unreadable")
 	}
+	if l.size, err = endLines(f); err != nil {
+		f.Close()
+		return nil, errors.New("GATEWAY_PAY_LEDGER_FILE is not writable")
+	}
 	return l, nil
+}
+
+// write adds one record to the file as one line, on the disk before it returns. Caller holds l.mu.
+//
+// Security: all or nothing (NIST AU-9, line_log.go). After half a line that could not be removed, or once the gateway
+// has stopped, every record is refused, and with it the payment step that needs the record (CWE-636).
+func (l *payLedger) write(record []byte) error {
+	if l.down != nil {
+		return l.down
+	}
+	line := append(record, '\n')
+	if err := appendLine(l.f, l.size, line); err != nil {
+		if errors.Is(err, errTornLine) {
+			l.down = err
+			log.Printf("pay ledger stopped (%v): no payment is taken until the last line of GATEWAY_PAY_LEDGER_FILE is repaired and the gateway restarted", err)
+		}
+		return err
+	}
+	l.size += int64(len(line))
+	return nil
+}
+
+// ready returns why the ledger takes no more records, or nil. A payment asks this before anything is charged.
+func (l *payLedger) ready() error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.down
+}
+
+// close ends the ledger when the gateway stops (Gateway.Close); a second call does nothing. Every record was synced
+// when it was written, so nothing is lost here. On Windows the file can be moved or deleted only after this.
+func (l *payLedger) close() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.down == nil {
+		l.down = errPayLedgerClosed
+	}
+	_ = l.f.Close()
 }
 
 func (l *payLedger) keep(r PayReceipt) {
@@ -345,7 +392,7 @@ func (l *payLedger) keep(r PayReceipt) {
 	}
 }
 
-// append writes one receipt and syncs it to disk before returning (NIST AU-9).
+// append writes one receipt, on the disk before it returns (NIST AU-9).
 func (l *payLedger) append(r PayReceipt) error {
 	line, err := json.Marshal(r)
 	if err != nil {
@@ -353,10 +400,7 @@ func (l *payLedger) append(r PayReceipt) error {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if _, err := l.f.Write(append(line, '\n')); err != nil {
-		return err
-	}
-	if err := l.f.Sync(); err != nil {
+	if err := l.write(line); err != nil {
 		return err
 	}
 	l.keep(r)
@@ -371,10 +415,7 @@ func (l *payLedger) appendServed(s PayServed) error {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if _, err := l.f.Write(append(line, '\n')); err != nil {
-		return err
-	}
-	if err := l.f.Sync(); err != nil {
+	if err := l.write(line); err != nil {
 		return err
 	}
 	l.addPayout(s)
@@ -584,6 +625,12 @@ func (g *Gateway) paySettle(parent context.Context, w http.ResponseWriter, k *AP
 	}
 	if chosen == nil {
 		return PayReceipt{}, true, refuse("option_not_offered")
+	}
+	// SECURITY: a payment that cannot be recorded is not taken (CWE-636, NIST AU-9). Asked before the quote is used and
+	// before the facilitator is called, so nothing is charged and the same quote still works later.
+	if err := g.pay.ledger.ready(); err != nil {
+		log.Printf("pay refused key=%s quote=%s: %v", k.ID, q.QuoteID, err)
+		return PayReceipt{}, true, newErr(503, "payments cannot be recorded right now; nothing was charged", "pay_ledger_unavailable")
 	}
 	// SECURITY: take the quote before calling the facilitator so two parallel requests can't both use it (CWE-294).
 	if !g.payQuotes.takeQuote(q.QuoteID, now) {

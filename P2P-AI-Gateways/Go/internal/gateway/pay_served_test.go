@@ -134,7 +134,7 @@ func TestPayServedLedgerReload(t *testing.T) {
 	if err := l.appendServed(s); err != nil {
 		t.Fatal(err)
 	}
-	l.f.Close()
+	l.close()
 	l2, err := openPayLedger(path, pub)
 	if err != nil {
 		t.Fatalf("reload of mixed ledger: %v", err)
@@ -144,7 +144,7 @@ func TestPayServedLedgerReload(t *testing.T) {
 		tot[1].PayoutKey != payPayoutOperator || tot[1].MicroUSD != 10 || len(l2.list("k1", false, 10)) != 1 {
 		t.Fatalf("totals after reload: %+v", tot)
 	}
-	l2.f.Close()
+	l2.close()
 	// Tampering: a changed payout, a broken node signature, an unknown kind -> the ledger refuses to open.
 	orig, _ := os.ReadFile(path)
 	for name, edit := range map[string]func(string) string{
@@ -158,7 +158,7 @@ func TestPayServedLedgerReload(t *testing.T) {
 	} {
 		_ = os.WriteFile(path, []byte(edit(string(orig))), 0o600)
 		if l3, err := openPayLedger(path, pub); err == nil {
-			l3.f.Close()
+			l3.close()
 			t.Fatalf("%s: tampered ledger opened", name)
 		}
 	}
