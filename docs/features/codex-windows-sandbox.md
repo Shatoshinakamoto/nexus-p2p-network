@@ -45,6 +45,7 @@ Files (source in `P2P-AI-Nodes/winbox-codex/`):
 | `src/contract.rs` | Parses and checks the request (no Windows code; tests run everywhere) and builds the result |
 | `src/run_windows.rs` | Maps a checked request to the Codex library: a workspace-write, offline `PermissionProfile`, then the elevated or restricted capture call |
 | `src/main.rs` | Entry point: serve one request, `--check`, `--setup`, `--uninstall --yes`, `--version` |
+| `testdata/env-names.json` | One list of environment names for the tests of this program and of the runner (`internal/sandbox/jobenv.go`), so that both apply the same rule |
 | `vendor/codex/` | Codex's command runner and setup programs copied unchanged from the pinned tag (they are bin targets, not library code, so we build them here; the library looks for them beside our program) |
 | `build.rs` | Embeds Codex's `asInvoker` manifest into the setup program, as Codex's own build does |
 | `Cargo.toml`, `Cargo.lock` | Own workspace and lockfile; Codex crates pinned to tag `rust-v0.172.0` (commit `3d86e43b`) |
@@ -76,9 +77,10 @@ runner that calls the helper is a local P2P-AI process; the person at the keyboa
 | Path tricks | Only `X:\` absolute paths; no `..`, UNC, `\\?\`, `\\.\`, alternate data streams, trailing dots or spaces; `cwd` must be inside a writable root | CWE-22, CWE-41, CWE-73 |
 | Argument injection through `cmd.exe` | Only `.exe` programs; `.bat`/`.cmd` refused | CWE-78, CWE-88 |
 | Environment tricks | Name allow-list; `CODEX_HOME`, `COMSPEC`, `PATHEXT`, `SystemRoot`, `windir`, `__COMPAT_LAYER`, symbol paths refused; NUL refused | CWE-426, CWE-427, CWE-454 |
+| A job's variables change the settings of the sandbox | No request can set anything: the settings are fixed in the program. Names that the library could take for settings of its own are left out of the command's environment, and the library is then asked what it would read from the rest; anything but the fixed offline settings stops the run. The helper also removes such names from its own environment when it starts, and the runner gives it none (since 2026-12-22) | CWE-15, CWE-454, NIST CM-6, CM-7 |
 | Resource exhaustion | Request ≤ 1 MiB, ≤ 256 args, ≤ 128 env entries, ≤ 16 paths per list; wall time 1 s to 1 day; output cap ≤ 64 MiB per stream | CWE-400, CWE-770 |
-| A job shows a UAC prompt | Elevated runs need `--setup` done first, else `setup_required`; only `--setup` starts the elevated setup | CWE-250 |
-| Error text leaks local paths | Library errors go to stderr (the runner's log); the JSON carries a fixed message | CWE-209, CWE-532 |
+| A job shows a UAC prompt | Elevated runs need `--setup` done first, else `setup_required`; only `--setup` starts the elevated setup. Checked before every run (since 2026-12-22): the setup's records, the settings stored with them, and that both accounts exist, are not disabled and have no expired password. One case is left, see section 6 | CWE-250, NIST AC-6 |
+| Error text leaks local paths | Library errors go to stderr; the JSON carries a fixed message. The runner writes that text to its own log file, without the step's command, and never into the job's result (since 2026-12-22; before, it was part of the step's stderr) | CWE-209, CWE-532 |
 | Unknown or loosened settings | `deny_unknown_fields`, a fixed contract version, stable refusal codes (fail closed) | NIST SI-10 |
 | Supply chain | Codex pinned by tag and commit, own `Cargo.lock`, unchanged copies of Codex files with a header, OSV scan recorded | NIST SSDF PS.3, SR-3 |
 
@@ -204,6 +206,14 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
 - Any local process of the same user could take the runner's loopback port first if the runner is not running.
   It still cannot run jobs (the node would talk to it, but the runner's answer carries nothing the gateway trusts
   and the gateway signs every job), but jobs would fail. Start the runner before the node.
+- `TODO(security)`: when another program changes the password of the sandbox accounts, the library finds out only when it
+  signs in, and then repairs its setup, which shows a UAC prompt. An installed OpenAI Codex CLI does this when it sets up
+  its own elevated sandbox, because the accounts are shared (above). A job cannot bring it about: it does not know the
+  password and cannot make the library sign in with another one. If a prompt appears that you did not start, decline it and
+  run `p2p-winbox-codex --setup` yourself.
+- The library keeps a log of its own in `%LOCALAPPDATA%\P2P-AI\winbox-codex\.sandbox\sandbox.<date>.log`, one file a day,
+  at most 90, with the first 200 bytes of every command line. It stays on this computer; delete the files when you do not
+  want them.
 - The Codex API is internal; every tag bump may need code changes here, a fresh copy of `vendor/codex/`, the PC
   tests and the dependency scan again.
 
@@ -211,11 +221,11 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
 
 | Result | Meaning and fix |
 |---|---|
-| `setup_required` | Run `p2p-winbox-codex --setup` once and accept the UAC prompt |
+| `setup_required` | Run `p2p-winbox-codex --setup` once and accept the UAC prompt. Also the answer when the setup was changed since: other settings stored with it than this version uses, or an account that is missing, disabled or has an expired password |
 | `backend_refused` | `codex-restricted` was asked for model work; use `codex-elevated` |
 | `bad_program` | Give the absolute path of an `.exe`; run `npm` as `node.exe npm-cli.js` |
 | `bad_path` | A path is relative, a UNC/device path, has `..`, or `cwd` is outside `writable_roots` |
-| `sandbox_failed` | The library failed; the reason is on the helper's stderr (the runner's log) |
+| `sandbox_failed` | The library failed; the reason is on the helper's stderr. `p2psandbox` writes it to the file in `P2P_SANDBOX_LOG_FILE`; without that setting it is dropped |
 | `unsupported_os` | The helper only works on Windows |
 | "Access is denied" writing inside the workspace | The workspace folder is owner-only (`OWNER RIGHTS`, no inherited entries, e.g. from Python's `mkdtemp`); create it normally |
 | Node: "sandbox_addr must be 127.0.0.1:<port>" | Only loopback with a port from 1024 to 65535 is accepted; use `sandbox_socket` for a Unix socket, not both |

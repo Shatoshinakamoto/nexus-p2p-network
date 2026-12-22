@@ -504,8 +504,8 @@ func (s *Session) start(body map[string]any) (map[string]any, error) {
 		return nil, opErr(500, "internal", "process could not start")
 	}
 	// SECURITY: through the confinement helper when on, so the process can write only in s.ws.
-	cmd := s.runner.jobCommand(s.ws, bin, st.Argv)
-	cmd.Dir, cmd.Env, cmd.Stdin = dir, s.env, pr
+	cmd := s.runner.jobCommand(s.ws, bin, st.Argv, s.env)
+	cmd.Dir, cmd.Stdin = dir, pr
 	out := newRing(sessionRingBytes)
 	cmd.Stdout, cmd.Stderr = out, out
 	// A daemonised grandchild that keeps the pipes open must not hold Wait forever (CWE-400).

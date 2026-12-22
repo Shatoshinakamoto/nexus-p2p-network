@@ -43,20 +43,26 @@ func base(p string) string {
 	return p
 }
 
-// jobCommand returns the command that runs bin with argv in workspace ws: directly, or through the
-// confinement helper when the runner confines jobs (confineArgv is per platform: confine_linux.go,
-// confine_windows.go).
+// jobCommand returns the command that runs bin with argv and environment env in workspace ws: directly, or
+// through the confinement helper when the runner confines jobs (confineArgv is per platform:
+// confine_linux.go, confine_windows.go). It sets the environment itself, so that no caller can leave
+// out the step that keeps a job's variables apart from the helper's settings (jobenv.go).
 //
 // SECURITY: with ConfineExe set, the command only ever starts inside the Landlock ruleset (Linux) or
-// the job object (Windows); the helper exits 126 without running it if that cannot be set up.
-func (r *Runner) jobCommand(ws, bin string, argv []string) *exec.Cmd {
+// the job object (Windows); the helper exits 126 without running it if that cannot be set up. The
+// helper gets the job's variables under a prefix and never as settings of its own (CWE-15, CWE-454).
+func (r *Runner) jobCommand(ws, bin string, argv, env []string) *exec.Cmd {
 	if r.ConfineExe == "" {
 		cmd := exec.Command(bin)
-		cmd.Args = argv
+		cmd.Args, cmd.Env = argv, env
 		return cmd
 	}
 	cmd := exec.Command(r.ConfineExe)
-	cmd.Args = r.confineArgv(ws, bin, argv)
+	cmd.Args, cmd.Env = r.confineArgv(ws, bin, argv), packJobEnv(env)
+	if r.NativeBox != "" {
+		// A program of its own, not one of the runner's helper modes: it does not know the prefix.
+		cmd.Env = nativeEnv(env)
+	}
 	return cmd
 }
 

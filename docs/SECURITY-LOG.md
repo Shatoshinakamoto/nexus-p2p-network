@@ -1,3 +1,36 @@
+## 2026-12-22 — Windows job runner with a helper program: a job's variables stay with its command (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned. (1) CWE-15, CWE-454. (2) CWE-15, CWE-400, CWE-770. (3) CWE-209, CWE-532
+- **Severity:** our own assessment; no EPSS without a CVE; KEV no.
+  (1) 5.4 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:N/I:L/A:L`.
+  (2) 6.5 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H`.
+  (3) 4.3 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N`
+- **Affected versions:** `p2psandbox.exe` and `p2p-winbox-codex.exe` built from `main` before this change, and only on a
+  Windows computer that somebody set up to run jobs with a helper program (both choices are opt-in, the default is `vm`):
+  `P2P_SANDBOX_BACKEND=codex-elevated` since 2026-11-30, all three; `windows-mxc` since 2026-12-07, (2) and (3). No
+  release, pre-release or published image contains these programs. The Windows VM and the Linux runner had a weaker form of
+  (2), which stays inside the limits of the job or of the container; it is fixed as well.
+- **What was fixed:** (1) A job could change settings of the sandbox library. The worst result known to us is an
+  administrator prompt on the screen of the computer that runs the job. We found no way to reach the network, to read other
+  files or to leave the sandbox with it. (2) A job could change settings of the runner's own helper process, which then used
+  more memory than the job may. (3) The helper's own error text, which can name folders and the account of the computer,
+  was part of the job's result.
+- **What to do:** build both programs again from this source and replace them together. Each of the two closes (1) by itself, so
+  the order does not matter. Until then use `vm`, or take jobs only from people you trust, and decline an administrator
+  prompt that you did not start.
+- **Why it is secure now:** a job's variables reach its command and nothing else
+  ([features/sandbox-runner.md](features/sandbox-runner.md#job-environment)). The runner's helper process gets them under a
+  prefix; a helper program gets an allow-list of the runner's own variables and the job's only as data in the request
+  (NIST CM-7, AC-6). The sandbox's settings are fixed in the program, and the library is asked before every run whether it
+  would read anything else; if so, nothing is started (fail closed, CWE-636, NIST CM-6). A run starts only when everything
+  that could make the library set itself up again is as the set-up left it (CWE-250). The helper's error text goes to the
+  runner's own log, without the job's command.
+- **Accepted risk:** a prompt can still appear when another program, such as an installed Codex CLI, changed the password of
+  the sandbox accounts; a job cannot bring that about ([features/codex-windows-sandbox.md](features/codex-windows-sandbox.md), section 6).
+- **Found by:** our own review of the scanner findings in files that are built for Windows only. No sign that anybody used
+  this is known.
+- **Dependencies:** none added or updated; one more feature of `windows-sys` 0.61 (names of account flags).
+
 ## 2026-12-22 — Gateways: calls to registered nodes and temporary copies of uploads (please update)
 - **Type:** patch
 - **CVE / CWE / advisory:** none assigned. (1) CWE-918, CWE-367, CWE-601. (2) CWE-459, CWE-400, CWE-770

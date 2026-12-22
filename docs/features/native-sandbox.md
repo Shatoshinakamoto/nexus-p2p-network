@@ -47,7 +47,9 @@ flowchart LR
   The helper turns it into an MXC request: read-write = the job's workspace, read-only = the read roots plus the
   program's folder, egress/ingress/host-loopback Deny, every MXC UI limit except the Win32k block (see section 6), an environment built from scratch
   (system variables, then the job's, then `LOCALAPPDATA`/`TEMP`/`TMP` pointing into the workspace because MXC
-  refuses to start without `LOCALAPPDATA`), and a wall-clock timeout. Output is read with a byte cap.
+  refuses to start without `LOCALAPPDATA`), and a wall-clock timeout. Output is read with a byte cap. The helper itself
+  runs with an allow-list of the runner's own variables, in its own folder; its messages go to the runner's log file
+  ([Job environment](sandbox-runner.md#job-environment), since 2026-12-22).
 - **Start-up proof (fail closed).** Before serving, the runner proves the sandbox end to end and exits 2 if any
   check fails: Linux `p2p-nativebox probe` (outside write, outside read, socket, ptrace, namespace creation all
   refused); Windows `p2p-nativebox check` plus probe jobs (a sibling secret cannot be read or written, loopback

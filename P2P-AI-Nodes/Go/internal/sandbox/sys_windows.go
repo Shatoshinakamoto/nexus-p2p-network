@@ -260,8 +260,19 @@ const firewallQuery = `Get-NetFirewallProfile -PolicyStore ActiveStore | ForEach
 	`@(Get-NetFirewallRule -PolicyStore RSOP -Direction Outbound -Action Allow -Enabled True -ErrorAction SilentlyContinue) | ` +
 	`ForEach-Object { 'OutboundAllow ' + $_.Name }; 'End'`
 
-// systemRootRe is the only form of %SystemRoot% used to find PowerShell (CWE-426: no search path).
+// systemRootRe is the only form of %SystemRoot% that is used (systemRoot).
 var systemRootRe = regexp.MustCompile(`^[A-Za-z]:\\[A-Za-z0-9 ._\\-]{1,200}$`)
+
+// systemRoot is Windows' own folder: %SystemRoot% of the runner when it has the usual form, else C:\Windows.
+//
+// SECURITY: the runner starts Windows' own programs (PowerShell, curl, whoami, cmd) by their full path below this
+// folder and never through a search path (CWE-426, CWE-427).
+func systemRoot() string {
+	if root := os.Getenv("SystemRoot"); systemRootRe.MatchString(root) {
+		return root
+	}
+	return `C:\Windows`
+}
 
 // CheckNoNetwork returns an error unless Windows Firewall is on in the domain, private and public profiles with
 // outbound connections blocked by default, and no outbound allow rule is enabled (in the local store or group
@@ -272,11 +283,7 @@ var systemRootRe = regexp.MustCompile(`^[A-Za-z]:\\[A-Za-z0-9 ._\\-]{1,200}$`)
 // CWE-636). PowerShell runs from its absolute path under %SystemRoot%, with no profile, a fixed command and a 30 s
 // limit.
 func CheckNoNetwork() error {
-	root := os.Getenv("SystemRoot")
-	if !systemRootRe.MatchString(root) {
-		root = `C:\Windows`
-	}
-	ps := filepath.Join(root, `System32\WindowsPowerShell\v1.0\powershell.exe`)
+	ps := filepath.Join(systemRoot(), `System32\WindowsPowerShell\v1.0\powershell.exe`)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, ps, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", firewallQuery)
@@ -412,23 +419,15 @@ const DefaultWindowsPath = `C:\Windows\System32;C:\Windows;C:\Windows\System32\W
 // platformEnv is what Windows programs expect to find: the system folders, and a home, temp and app-data folders
 // inside the workspace, so a job writes nowhere else by default.
 func platformEnv(ws string) []string {
-	root := os.Getenv("SystemRoot")
-	if !systemRootRe.MatchString(root) {
-		root = `C:\Windows`
-	}
+	root := systemRoot()
 	tmp := filepath.Join(ws, ".tmp")
 	return []string{"SystemRoot=" + root, "windir=" + root, "ComSpec=" + filepath.Join(root, `System32\cmd.exe`),
 		"PATHEXT=.COM;.EXE;.BAT;.CMD", "TEMP=" + tmp, "TMP=" + tmp, "USERPROFILE=" + ws,
 		"APPDATA=" + filepath.Join(tmp, "AppData"), "LOCALAPPDATA=" + filepath.Join(tmp, "LocalAppData")}
 }
 
-// windowsReservedEnv are the fixed names, compared without case (Windows environment names are case-insensitive,
-// and of two entries that differ only in case the last one wins).
-var windowsReservedEnv = map[string]bool{"PATH": true, "HOME": true, "TMPDIR": true, "LANG": true, "LC_ALL": true,
-	"P2P_SANDBOX": true, "SYSTEMROOT": true, "WINDIR": true, "COMSPEC": true, "PATHEXT": true, "TEMP": true, "TMP": true,
-	"USERPROFILE": true, "APPDATA": true, "LOCALAPPDATA": true, "PWD": true, "SHELL": true, "USER": true}
-
-// platformReservedEnv reports whether a job's environment entry would replace a fixed one.
+// platformReservedEnv reports whether a job's environment entry would replace a fixed one (jobenv.go
+// windowsReservedEnv; names are compared without case).
 func platformReservedEnv(k string) bool { return windowsReservedEnv[strings.ToUpper(k)] }
 
 // prepareWorkspace gives a new, empty workspace the low integrity label (confine_windows.go labelWorkspace), so a

@@ -200,7 +200,8 @@ func ConfineExec(args []string) int {
 		fmt.Fprintln(os.Stderr, "p2psandbox: confinement helper: the job could not be confined")
 		return 126
 	}
-	_ = syscall.Exec(args[1], args[2:], os.Environ()) // returns only on failure
+	// The job's variables arrived under a prefix (jobCommand); the command gets them under their own names.
+	_ = syscall.Exec(args[1], args[2:], unpackJobEnv(os.Environ())) // returns only on failure
 	fmt.Fprintln(os.Stderr, "p2psandbox: confinement helper: the command could not be started")
 	return 127
 }

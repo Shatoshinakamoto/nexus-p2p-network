@@ -24,6 +24,10 @@
 //!   - Environment names are allow-listed characters only; values have no NUL; names that would
 //!     change how Windows loads code or how the sandbox finds itself are refused (CWE-426,
 //!     CWE-427, CWE-454).
+//!   - Names that the sandbox library could read as its own settings are left out of the command's
+//!     environment ([`is_library_setting`], CWE-15, CWE-454): a request describes a command and
+//!     never configures the sandbox. run_windows.rs then asks the library itself whether it still
+//!     sees a setting, so a name that a later version adds stops the run instead of taking effect.
 //!   - Error messages name the field, never echo its value (CWE-209).
 //!
 //! Dependencies: serde/serde_json (parsing), base64 (output bytes).
@@ -35,6 +39,7 @@
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::ffi::OsString;
 
 /// The only contract version this build speaks.
 pub const CONTRACT_VERSION: u32 = 1;
@@ -138,6 +143,9 @@ pub struct Checked {
     pub deny_read: Vec<String>,
     pub wall_s: u64,
     pub max_output_bytes: usize,
+    /// How many variables were left out because the library could read them as settings
+    /// ([`is_library_setting`]). A count for the log, never the names (they come from the job).
+    pub env_left_out: usize,
 }
 
 /// Why a request was refused. `code` is stable and machine-readable; `message` names the field.
@@ -166,6 +174,41 @@ const DENIED_ENV: &[&str] = &[
     "_NT_SYMBOL_PATH",
     "_NT_ALT_SYMBOL_PATH",
 ];
+
+/// True when the Codex sandbox library could read `name` as a setting of its own: its own names
+/// (`CODEX_...`, `SBX_...`) and proxy names (`..._PROXY`). The command has no network, so a proxy
+/// is of no use to it either way.
+///
+/// Such names are left out of a request instead of refused, so that a job which happens to carry
+/// one still runs; the names in [`DENIED_ENV`] stay refused.
+///
+/// Security: matched by family instead of by a list of today's names, so that a name a later
+/// version of the library adds is covered too, and without case, as Windows compares names
+/// (CWE-15, CWE-178, CWE-454). The runner applies the same rule before it sends a request
+/// (P2P-AI-Nodes/Go/internal/sandbox/jobenv.go `sandboxSetting`); both are tested with
+/// testdata/env-names.json.
+pub fn is_library_setting(name: &str) -> bool {
+    let n = name.to_ascii_uppercase();
+    n.starts_with("CODEX_") || n.starts_with("SBX_") || n.ends_with("_PROXY")
+}
+
+/// The names in this program's own environment that the library, or a program it starts, could
+/// read as a setting. main.rs removes them before anything else runs.
+///
+/// Why: the helper's behaviour must depend on its arguments and its request only, whoever started
+/// it. Names that are not Unicode cannot be one of the library's.
+///
+/// Security: [`is_library_setting`] plus `OPENAI_...` (names of the library's cloud sign-in, read
+/// from the process only) (CWE-15, CWE-454, NIST CM-7).
+pub fn own_settings(names: impl Iterator<Item = OsString>) -> Vec<OsString> {
+    names
+        .filter(|n| {
+            n.to_str().is_some_and(|n| {
+                is_library_setting(n) || n.to_ascii_uppercase().starts_with("OPENAI_")
+            })
+        })
+        .collect()
+}
 
 /// Windows' own folder variables that the helper copies into every command's environment from
 /// its own environment (see [`system_env`]).
@@ -447,6 +490,12 @@ pub fn check(req: Request) -> Result<Checked, Refusal> {
         }
     }
 
+    // SECURITY: a request never configures the sandbox (see is_library_setting; CWE-15, CWE-454).
+    let sent = req.env.len();
+    let mut env = req.env;
+    env.retain(|k, _| !is_library_setting(k));
+    let env_left_out = sent - env.len();
+
     if req.wall_s == 0 || req.wall_s > MAX_WALL_S {
         return Err(refuse("bad_request", format!("wall_s: 1 to {MAX_WALL_S}")));
     }
@@ -460,12 +509,13 @@ pub fn check(req: Request) -> Result<Checked, Refusal> {
         program,
         args: req.args,
         cwd,
-        env: req.env,
+        env,
         writable_roots,
         read_roots,
         deny_read,
         wall_s: req.wall_s,
         max_output_bytes,
+        env_left_out,
     })
 }
 
@@ -694,6 +744,68 @@ mod tests {
             v["env"] = serde_json::json!({ k: val });
             assert_eq!(code(v), "bad_env", "{k}");
         }
+    }
+
+    /// The names both languages are tested with (testdata/env-names.json).
+    fn shared_names(key: &str) -> Vec<String> {
+        let list: serde_json::Value =
+            serde_json::from_str(include_str!("../testdata/env-names.json")).expect("valid JSON");
+        let names: Vec<String> = list[key]
+            .as_array()
+            .expect("a list")
+            .iter()
+            .map(|n| n.as_str().expect("a name").to_string())
+            .collect();
+        assert!(names.len() >= 10, "{key} is too short");
+        names
+    }
+
+    #[test]
+    fn leaves_out_what_the_library_could_read_as_a_setting() {
+        let (left_out, passed_on) = (shared_names("left_out"), shared_names("passed_on"));
+        let env: serde_json::Map<String, serde_json::Value> = left_out
+            .iter()
+            .chain(&passed_on)
+            .map(|k| (k.clone(), "v".into()))
+            .collect();
+        let mut v = base();
+        v["env"] = env.into();
+        // The request is not refused: the command runs without those names.
+        let c = run(v).expect("valid");
+        assert_eq!(c.env_left_out, left_out.len());
+        for k in &left_out {
+            assert!(is_library_setting(k), "{k}");
+            assert!(!c.env.contains_key(k), "{k} reached the command");
+        }
+        for k in &passed_on {
+            assert!(!is_library_setting(k), "{k}");
+            assert_eq!(c.env.get(k).map(String::as_str), Some("v"), "{k}");
+        }
+        // What was refused before is still refused, not left out quietly.
+        let mut v = base();
+        v["env"] = serde_json::json!({"codex_home": "C:\\x"});
+        assert_eq!(code(v), "bad_env");
+    }
+
+    #[test]
+    fn a_normal_request_leaves_nothing_out() {
+        let c = run(base()).expect("valid");
+        assert_eq!(c.env_left_out, 0);
+        assert_eq!(c.env.len(), 1);
+    }
+
+    #[test]
+    fn own_settings_names_what_main_removes() {
+        let mut names = shared_names("left_out");
+        names.push("OPENAI_ANYTHING".into());
+        names.push("openai_anything".into());
+        let expected: Vec<OsString> = names.iter().map(OsString::from).collect();
+        let all = names
+            .iter()
+            .chain(&shared_names("passed_on"))
+            .map(OsString::from)
+            .collect::<Vec<_>>();
+        assert_eq!(own_settings(all.into_iter()), expected);
     }
 
     #[test]

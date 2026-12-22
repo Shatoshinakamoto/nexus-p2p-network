@@ -53,11 +53,14 @@ import (
 // probeArg is os.Args[1] of the probe mode: the test binary, started as a job step, does one thing and reports it.
 const probeArg = "p2psandbox-test-probe"
 
-// TestMain dispatches the helper modes (the test binary is the job helper, as p2psandbox.exe is in production) and
-// the probe mode.
+// TestMain dispatches the helper modes (the test binary is the job helper, as p2psandbox.exe is in production), the
+// stand-in for p2p-winbox-codex.exe (codex_windows_test.go) and the probe mode.
 func TestMain(m *testing.M) {
 	if code, ok := ConfineMain(); ok {
 		os.Exit(code)
+	}
+	if strings.EqualFold(filepath.Base(os.Args[0]), standInName) {
+		os.Exit(standInMain())
 	}
 	if len(os.Args) > 2 && os.Args[1] == probeArg {
 		os.Exit(probe(os.Args[2:]))
@@ -595,6 +598,17 @@ func TestFixedEnvironmentIgnoresCase(t *testing.T) {
 	}
 	if !seen {
 		t.Fatal("a job's own entry is missing")
+	}
+}
+
+// TestSystemRootFallsBack: only the usual form of %SystemRoot% decides where Windows' own programs are started from.
+func TestSystemRootFallsBack(t *testing.T) {
+	for set, want := range map[string]string{`D:\Windows`: `D:\Windows`, "": `C:\Windows`, `\\host\share`: `C:\Windows`,
+		`Windows`: `C:\Windows`, "C:\\Windows\nx": `C:\Windows`, `C:\Win;C:\x`: `C:\Windows`} {
+		t.Setenv("SystemRoot", set)
+		if got := systemRoot(); got != want {
+			t.Errorf("SystemRoot=%q: %q, want %q", set, got, want)
+		}
 	}
 }
 
