@@ -115,6 +115,10 @@ repository use the node port instead ([node-port.md](node-port.md)).
 | `GET` | `/v1/bench/queue` | user | Counts by state, queued shards, mean shard time (no key ids) | `GATEWAY_BENCH=on` |
 | `POST` | `/v1/bench/adverts` | user | NBS-16: signed capability advert `{advert, signature}`; `GET` shows your advert and key id | `GATEWAY_BENCH=on` |
 | `POST` | `/v1/bench/auto` | full admin | NBS-16: automatic Quick jobs for a catalog item, ordered by `posted_at` | `GATEWAY_BENCH=on` |
+| `GET` | `/v1/bench/providers/me` | user | NBS-18: your verified-shard credits, strikes and quarantine | `GATEWAY_BENCH=on` |
+| `GET` | `/v1/bench/providers` | full admin | NBS-18: every provider key with credits or strikes | `GATEWAY_BENCH=on` |
+| `POST` | `/v1/bench/providers/{key}/reinstate` | full admin | NBS-18: clear a key's strikes (lifts quarantine; signed log line) | `GATEWAY_BENCH=on` |
+| `POST` | `/v1/bench/calibrations` | full admin | NBS-18: queue a calibration job `{model_cid, suite, needs, reference_b64}` compared against the reference record | `GATEWAY_BENCH_RESULTS_DIR` set |
 | `GET` | `/v1/artifacts` | key | The key's artifacts (run outputs, exports), `?job_id=` filter | [artifacts-and-exports.md](../features/artifacts-and-exports.md) |
 | `GET` | `/v1/artifacts/{id}` | the artifact's key | Metadata | |
 | `GET` · `HEAD` | `/v1/artifacts/{id}/download` | the artifact's key | Content (Range, ETag), same safe headers as files | |

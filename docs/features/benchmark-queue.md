@@ -1,9 +1,9 @@
-# Benchmark queue: durable first-in-first-out jobs for opt-in providers (NBS-15, NBS-16)
+# Benchmark queue: durable first-in-first-out jobs for opt-in providers (NBS-15, NBS-16, NBS-18)
 
-Status: **built 2026-12-21** (NBS-15 queue, NBS-16 scheduler), opt-in (`GATEWAY_BENCH=on`, default off). Plan: nexus-engine
+Status: **built 2026-12-21** (NBS-15 queue, NBS-16 scheduler), NBS-18 verification built 2026-12-22, opt-in (`GATEWAY_BENCH=on`, default off). Plan: nexus-engine
 `docs/roadmap/NETWORK-BENCHMARK-SCORING-PLAN.md` (NBS-15); this repo's rows: [NETWORK-BENCHMARK-SCORING](../roadmap/NETWORK-BENCHMARK-SCORING.md).
-Code: `P2P-AI-Gateways/Go/internal/gateway/bench_queue.go` and `bench_sched.go` (NBS-16), tests
-`bench_queue_test.go` and `bench_sched_test.go`.
+Code: `P2P-AI-Gateways/Go/internal/gateway/bench_queue.go`, `bench_sched.go` (NBS-16) and `bench_verify.go` (NBS-18),
+tests `bench_queue_test.go`, `bench_sched_test.go` and `bench_verify_test.go`.
 
 ## 1. Overview
 
@@ -123,6 +123,43 @@ unless the caller names `suites`.
 
 Modalities: `text`, `vision`, `image`, `video`, `audio`, `retrieval`, `omni`.
 
+### Verification (NBS-18)
+
+Off by default (`GATEWAY_BENCH_VERIFY_PERMILLE=0`: a job ends at `submitted`, as before). With a share set (the plan
+suggests 100-200, that is 10-20 %), a verified job needs result records, so `GATEWAY_BENCH_RESULTS_DIR` must be set and
+every lease of such a job carries `upload_required: true`.
+
+```mermaid
+flowchart LR
+  P[primary shard submitted] -->|crypto/rand < permille| R[re-run by a second provider]
+  P -->|otherwise| U[unsampled]
+  R -->|items agree| V[verified: both credited]
+  R -->|disagree| T[tie-break by a third provider]
+  T -->|agrees with primary| V2[verified: re-run provider struck]
+  T -->|agrees with re-run| C[corrected: primary provider struck, re-run record stands]
+  T -->|agrees with neither| N[needs_attention]
+```
+
+- **Re-runs look ordinary.** A re-run or tie-break is a new shard of the same job that runs the same item slice (the
+  lease names `item_shard` / `item_shards`; `p2pbench` passes them to the runner as `NEXUS_BENCH_SHARD` /
+  `NEXUS_BENCH_SHARDS`). The lease does not say it is a check. It never goes to the submitter or to any key that
+  already ran that slice.
+- **Tolerance.** Two records agree when benchmark, model CID and item count match and at least
+  `GATEWAY_BENCH_VERIFY_TOLERANCE` permille (default 950, the plan's 95 %) of `item_scores_micro` values are equal.
+- **States.** A job is `verifying` while a re-run or tie-break is open, then `done`, or `needs_attention` when some
+  slice has no two agreeing records. Nothing is dropped: every record stays under its digest.
+- **Calibration jobs.** A full admin posts a reference record (`POST /v1/bench/calibrations` with `model_cid`,
+  `suite`, `needs`, `reference_b64`); it becomes a one-shard job that looks like any other. A result that agrees earns
+  a credit, one that does not earns a strike. The same reference is queued once (request id `calib-<digest>`).
+- **Strikes, quarantine, credits.** `GATEWAY_BENCH_MAX_STRIKES` (default 3) strikes quarantine a key: its claims get
+  403 `quarantined` until a full admin calls `POST /v1/bench/providers/{key_id}/reinstate`. Each provider earns one
+  credit per shard confirmed by another provider or a reference. `GET /v1/bench/providers/me` shows your own
+  standing; `GET /v1/bench/providers` (full admin) lists every key with credits or strikes.
+- **Audit.** Every decision (re-run, verdict, strike, credit, reinstatement) is a signed, hash-chained line in the
+  queue log, replayed at start, so standing survives restarts.
+- **Job view.** `verification` gives counts by verdict, the number of re-runs, whether it is a calibration, and for
+  each primary slice the digest of the record that stands.
+
 ### Provider client
 
 [`p2pbench`](../commands/p2pbench.md) (NBS-17) is the provider side: it measures free disk above a floor and available
@@ -147,6 +184,10 @@ left-over workspaces at start).
 | Publisher steers its job to a friendly provider | Random assignment with crypto/rand among active capable providers; the submitter is never drawn; a lapsed offer is redrawn without that provider | CWE-330, plan 8.4 |
 | A provider hands in a record made elsewhere | A lease bound to an advert accepts only a record for the job's model signed with the advertised node key | CWE-345 |
 | Replayed or stale adverts | The advert names the posting key; issued within 5 minutes; at most 24 hours of life | CWE-294, CWE-613 |
+| A provider makes up results | Sampled re-runs by another key, item-by-item comparison, tie-break, strikes and quarantine; calibration jobs with known answers; providers cannot tell checks from normal shards | CWE-345, plan 8.4 |
+| A provider checks its own work | A re-run or tie-break never goes to the submitter or to a key that already ran that slice | CWE-345 |
+| Forged standing | Strikes and credits only come from signed log lines the gateway writes; reinstatement needs a full admin key | NIST AU-10, CWE-285 |
+| Tampered stored records | Records are read only by the digest in the signed log, re-hashed before comparison, size-capped | CWE-345, CWE-22, CWE-400 |
 | Users back-dating jobs | Only a full admin key may call `/v1/bench/auto` (it sets an order time in the past); `posted_at` must be within the last year | CWE-285 |
 
 Keys: the queue key (`GATEWAY_BENCH_KEY_FILE`, 64-hex Ed25519 seed, mode 0600, created when missing) signs only
@@ -187,12 +228,17 @@ module; `go.mod` unchanged (checked 2026-12-21).
 - Removing lines from the END of the file is not detectable from the file alone (a chain has no end marker); keep
   backups and compare the newest receipts you handed out.
 - `needs` of manual jobs and `caps` are still self-stated; automatic Quick jobs derive needs from the model size,
-  and adverts make a provider sign its caps, but nothing measures a provider's hardware (NBS-18 calibration jobs).
+  and adverts make a provider sign its caps, but nothing measures a provider's hardware.
 - Random assignment needs more than one active provider to mean anything; with a single provider it behaves like
   FIFO. A drawn provider that is asleep (idle backoff up to 5 minutes) delays its shard by up to 90 seconds per draw.
 - The catalog hub (CSH-14) does not exist yet, so `/v1/bench/auto` is called by the operator or a script for now.
-- Verification (`verifying`, `done`, re-runs, strikes) is NBS-18; for now a job ends at `submitted`.
-- A shard that crashes every provider is retried forever (it never drops); quarantine comes with NBS-18.
+- Verification compares keys, not people: one operator with several provider keys could re-run its own work. Adverts
+  (`required`) plus contributor accounts with MFA bound to node keys raise the cost; credits are not yet written to
+  the shared contributor-credits ledger (a later row).
+- Exact item agreement fits greedy text decoding. Sampled generators (image, audio, video) need a looser per-item
+  check, which comes with their adapters (NBS-5..11); keep their tolerance in mind before turning verification on.
+- A re-run needs a second capable provider, and a tie-break a third; with fewer, a sampled job stays `verifying`.
+- A shard that crashes every provider is retried forever (it never drops).
 
 ## 7. Troubleshooting
 
@@ -207,9 +253,20 @@ module; `go.mod` unchanged (checked 2026-12-21).
 | 403 `advert_required` on claim | Post a signed advert first (`p2pbench --advert-key`) |
 | 400 on advert | Wrong key id, clock off by more than 5 minutes, life over 24 hours, unsorted modalities, or bad signature |
 | 400 on submit with a record | The lease is bound to your advert key: sign the record with that key and for the job's model |
+| 403 `quarantined` on claim | Your key reached `GATEWAY_BENCH_MAX_STRIKES`; ask the operator to check and reinstate it |
+| 400 on a digest-only submit | The job is verified or a calibration: upload the record (`p2pbench` does this by itself) |
+| Job stays `verifying` | A re-run or tie-break waits for a provider that has not run that slice |
+| Gateway refuses to start with a verify share | Set `GATEWAY_BENCH_RESULTS_DIR` |
 | Claims return 204 while shards are queued | With random assignment those shards are offered to other providers for 90 s each |
 
 ## 8. Test evidence
+
+NBS-18: `go test ./internal/gateway -run 'TestBenchVerify|TestBenchCalibration'` (4 tests): an agreeing re-run credits
+both and the first provider never gets its own re-run; a lying re-run is struck and quarantined; a lying primary is
+corrected to the agreeing record; a three-way split ends in `needs_attention`; admin-only reinstatement and
+calibration; unsampled shards earn nothing; config checks; strikes, credits and verdicts survive a restart.
+`internal/benchprov` adds 1 (item slice passed to the runner, required upload with `--upload` off). Run records: see
+the NBS-18 entry in `docs/SECURITY-LOG.md`.
 
 NBS-16: `go test ./internal/gateway -run TestBench` adds 6 tests in `bench_sched_test.go` (random offers keep order
 and exclude the submitter, a lapsed offer is redrawn without that provider, crypto draws spread evenly, advert

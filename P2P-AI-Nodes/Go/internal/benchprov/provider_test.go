@@ -200,6 +200,8 @@ func TestResultLinkAndHostileLeaseRefused(t *testing.T) {
 		"bad suite":     func(l map[string]any) { l["suite"] = "a b" },
 		"shard range":   func(l map[string]any) { l["shard"] = 3 },
 		"bad token":     func(l map[string]any) { l["lease_token"] = "zz" },
+		"item shard":    func(l map[string]any) { l["item_shard"] = 2; l["item_shards"] = 2 },
+		"item shards":   func(l map[string]any) { l["item_shard"] = 0; l["item_shards"] = 999 },
 	} {
 		l := lease(1, 1)
 		mod(l)
@@ -254,5 +256,25 @@ func TestSweepAndConfigChecks(t *testing.T) {
 	loop.Gateway = "http://127.0.0.1:8080"
 	if err := loop.Check(); err != nil {
 		t.Fatalf("loopback http refused: %v", err)
+	}
+}
+
+// NBS-18: a verification re-run lease names the item slice it checks (not its own shard number) and asks for the
+// record itself; the provider runs that slice and uploads even when --upload is off.
+func TestVerifyLeaseRunsItemSliceAndUploads(t *testing.T) {
+	l := lease(1, 1)
+	l["shard"], l["shards"], l["item_shard"], l["item_shards"], l["upload_required"] = 3, 4, 1, 3, true
+	f := &fakeGW{lease: l}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	c, _ := newCfg(t, srv.URL, script(t, `test "$NEXUS_BENCH_SHARD" = 1
+test "$NEXUS_BENCH_SHARDS" = 3
+echo '{}' > result.json`))
+	c.Upload = false
+	if out := c.RunOnce(context.Background()); !out.Submitted || out.Err != nil {
+		t.Fatalf("outcome: %+v", out)
+	}
+	if f.submitted["result_b64"] == nil || f.submitted["shard"] != float64(3) {
+		t.Fatalf("required upload missing or wrong shard: %v", f.submitted)
 	}
 }

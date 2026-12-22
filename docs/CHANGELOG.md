@@ -1,3 +1,19 @@
+## 2026-12-22 - NBS-18 benchmark verification
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_verify.go`: sampled second-provider re-runs
+  (`GATEWAY_BENCH_VERIFY_PERMILLE`, crypto/rand), item-by-item tolerance (`GATEWAY_BENCH_VERIFY_TOLERANCE`, default
+  950), tie-breaks, `corrected` / `needs_attention`, calibration jobs (`POST /v1/bench/calibrations`), strikes and
+  quarantine (`GATEWAY_BENCH_MAX_STRIKES`, default 3), credits per verified shard, routes
+  `GET /v1/bench/providers/me`, `GET /v1/bench/providers`, `POST /v1/bench/providers/{key}/reinstate`. Job states
+  `verifying`, `done`, `needs_attention`; job view `verification`.
+- `p2pbench`: runs the lease's `item_shard` / `item_shards` and uploads when the lease says `upload_required`.
+- `scripts/real/nbs_provider_e2e.sh`: two real providers, verification on, both credited.
+
+### Changed
+- Random assignment no longer offers a re-run to a key that already ran that slice.
+- Docs: benchmark-queue feature page, nexus-fabric config, gateway API, p2pbench command, roadmap row NBS-18 built.
+
 ## 2026-12-21 - NR-14/NR-15 PC PASS recorded; fit-card key-id doc fix
 
 ### Verified (PC, owner's Windows machine)

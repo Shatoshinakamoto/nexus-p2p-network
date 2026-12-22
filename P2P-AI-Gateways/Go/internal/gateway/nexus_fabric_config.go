@@ -71,6 +71,16 @@ type FabricConfig struct {
 	// BenchAdverts (optional|required, default optional; GATEWAY_BENCH_ADVERTS): NBS-16. required = a provider must
 	// post a signed capability advert (POST /v1/bench/adverts) before it may claim; its claims are bounded by it.
 	BenchAdverts string
+	// BenchVerifyPermille (0..1000, default 0 = off; GATEWAY_BENCH_VERIFY_PERMILLE): NBS-18, the share of primary
+	// shards re-run by a second provider and compared item by item (150 = 15 %, the plan's 10-20 %). Needs
+	// GATEWAY_BENCH_RESULTS_DIR: verified jobs must upload their result records.
+	BenchVerifyPermille int
+	// BenchVerifyTolerance (500..1000, default 950; GATEWAY_BENCH_VERIFY_TOLERANCE): per-item agreement (permille)
+	// two runs of a shard need to count as the same result.
+	BenchVerifyTolerance int
+	// BenchMaxStrikes (1..100, default 3; GATEWAY_BENCH_MAX_STRIKES): failed verifications or calibrations that
+	// quarantine a provider key until an admin reinstates it.
+	BenchMaxStrikes int
 	// CoordQueuesFederation (off|on, default off; GATEWAY_COORD_QUEUES_FEDERATION): CWF-17. On a hub: trusted members
 	// may join resources created with "shared": true. On a member: /v1/coord/hub/... reaches the hub's queues.
 	CoordQueuesFederation string
@@ -169,7 +179,8 @@ type FabricConfig struct {
 func defaultFabric() FabricConfig {
 	return FabricConfig{EngineRouting: "off", AutoClusters: "off", SizeOllama: 8, SizeNexus: 8, SizeMixed: 8, SizeTools: 8,
 		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900,
-		Bench: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional"}
+		Bench: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional",
+		BenchVerifyPermille: 0, BenchVerifyTolerance: 950, BenchMaxStrikes: 3}
 }
 
 // fabricConfigFromEnv reads the settings with g (the GATEWAY_-prefixed getter of parseEnv). It returns the first
@@ -217,6 +228,9 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.BenchLeaseSec = intv("BENCH_LEASE_SEC", f.BenchLeaseSec)
 	f.BenchAssign = strings.ToLower(strings.TrimSpace(g("BENCH_ASSIGN", f.BenchAssign)))
 	f.BenchAdverts = strings.ToLower(strings.TrimSpace(g("BENCH_ADVERTS", f.BenchAdverts)))
+	f.BenchVerifyPermille = intv("BENCH_VERIFY_PERMILLE", f.BenchVerifyPermille)
+	f.BenchVerifyTolerance = intv("BENCH_VERIFY_TOLERANCE", f.BenchVerifyTolerance)
+	f.BenchMaxStrikes = intv("BENCH_MAX_STRIKES", f.BenchMaxStrikes)
 	f.Boards = strings.ToLower(strings.TrimSpace(g("FABRIC_BOARDS", "off")))
 	f.BoardsFile = strings.TrimSpace(g("FABRIC_BOARDS_FILE", ""))
 	f.ShadowFile = strings.TrimSpace(g("ENGINE_SHADOW_FILE", ""))
@@ -295,6 +309,14 @@ func (f FabricConfig) validate() error {
 	case "", "optional", "required":
 	default:
 		return errors.New("GATEWAY_BENCH_ADVERTS must be optional or required")
+	}
+	if f.Bench == "on" && (f.BenchVerifyPermille < 0 || f.BenchVerifyPermille > 1000 || f.BenchVerifyTolerance < 500 ||
+		f.BenchVerifyTolerance > 1000 || f.BenchMaxStrikes < 1 || f.BenchMaxStrikes > 100) {
+		return errors.New("GATEWAY_BENCH_VERIFY_PERMILLE must be 0-1000, GATEWAY_BENCH_VERIFY_TOLERANCE 500-1000 and GATEWAY_BENCH_MAX_STRIKES 1-100")
+	}
+	if f.BenchVerifyPermille > 0 && f.BenchResultsDir == "" {
+		// Verification compares records item by item, so the gateway must keep them (NBS-18).
+		return errors.New("GATEWAY_BENCH_VERIFY_PERMILLE needs GATEWAY_BENCH_RESULTS_DIR")
 	}
 	if (f.BenchQueueFile != "" && !filepath.IsAbs(f.BenchQueueFile)) || (f.BenchKeyFile != "" && !filepath.IsAbs(f.BenchKeyFile)) ||
 		(f.BenchResultsDir != "" && !filepath.IsAbs(f.BenchResultsDir)) {

@@ -108,6 +108,19 @@ type Lease struct {
 	Token  string `json:"lease_token"`
 	LeaseS int64  `json:"lease_s"`
 	Node   string `json:"node_public_key,omitempty"` // NBS-16: the advert key the gateway bound this lease to
+	// NBS-18: which slice of the suite to run (a verification re-run runs the items of the shard it checks), and
+	// whether the gateway needs the result record itself (verified and calibration jobs).
+	ItemShard      *int `json:"item_shard,omitempty"`
+	ItemShards     int  `json:"item_shards,omitempty"`
+	UploadRequired bool `json:"upload_required,omitempty"`
+}
+
+// items returns the item slice (shard, shards) the runner should run.
+func (l *Lease) items() (int, int) {
+	if l.ItemShard != nil && l.ItemShards >= 1 {
+		return *l.ItemShard, l.ItemShards
+	}
+	return l.Shard, l.Shards
 }
 
 // Outcome says what one RunOnce did.
@@ -248,7 +261,8 @@ func (c *Config) do(ctx context.Context, method, path string, body any) (int, []
 func validLease(l *Lease) bool {
 	return jobIDRe.MatchString(l.Job) && l.Shard >= 0 && l.Shards >= 1 && l.Shards <= 256 && l.Shard < l.Shards &&
 		cidRe.MatchString(l.ModelCID) && suiteRe.MatchString(l.Suite) && tiers[l.Tier] && tokenRe.MatchString(l.Token) &&
-		modalities[l.Needs.Modality] && l.Needs.DiskMB >= 0 && l.Needs.RAMMB >= 0 && l.Needs.VRAMMB >= 0
+		modalities[l.Needs.Modality] && l.Needs.DiskMB >= 0 && l.Needs.RAMMB >= 0 && l.Needs.VRAMMB >= 0 &&
+		(l.ItemShard == nil || (*l.ItemShard >= 0 && l.ItemShards >= 1 && l.ItemShards <= 256 && *l.ItemShard < l.ItemShards))
 }
 
 // RunOnce claims at most one shard, runs it and submits. It never leaves a workspace behind.
@@ -326,7 +340,7 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 	}
 	sub := map[string]any{"job": l.Job, "shard": l.Shard, "lease_token": l.Token, "result_sha256": digest,
 		"result_bytes": size}
-	if c.Upload && raw != nil {
+	if (c.Upload || l.UploadRequired) && raw != nil {
 		sub["result_b64"] = base64.StdEncoding.EncodeToString(raw)
 	}
 	code, _, err = c.post(ctx, "/v1/bench/leases/submit", sub)
@@ -386,13 +400,14 @@ func makeWorkspace(root string) (string, error) {
 func (c *Config) runRunner(ctx context.Context, ws string, l *Lease) error {
 	cmd := exec.CommandContext(ctx, c.Runner[0], c.Runner[1:]...)
 	cmd.Dir = ws
+	item, items := l.items()
 	env := []string{
 		"PATH=" + os.Getenv("PATH"),
 		"HOME=" + ws, "TMPDIR=" + ws, "TEMP=" + ws, "TMP=" + ws,
 		"NEXUS_BENCH_WORKSPACE=" + ws,
 		"NEXUS_BENCH_JOB=" + l.Job,
-		fmt.Sprintf("NEXUS_BENCH_SHARD=%d", l.Shard),
-		fmt.Sprintf("NEXUS_BENCH_SHARDS=%d", l.Shards),
+		fmt.Sprintf("NEXUS_BENCH_SHARD=%d", item),
+		fmt.Sprintf("NEXUS_BENCH_SHARDS=%d", items),
 		"NEXUS_BENCH_MODEL_CID=" + l.ModelCID,
 		"NEXUS_BENCH_SUITE=" + l.Suite,
 		"NEXUS_BENCH_TIER=" + l.Tier,
