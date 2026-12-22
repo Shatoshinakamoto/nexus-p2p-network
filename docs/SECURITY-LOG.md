@@ -1,3 +1,13 @@
+## 2026-12-22 — Main restored after a squash merge undid four commits (process fault, no vulnerability found)
+- **Type:** patch (restore of removed code and records) and a process change
+- **CVE / CWE / advisory:** none
+- **Severity:** not scored. No secret was exposed. From `fdc456a85` until this change, main lacked the NBS-36 code (`p2pbench swarm-work` and its claim rules), its tests, its docs and its entry in this log; nothing else was weakened.
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2pbench/{main.go,swarm.go,swarm_test.go}`, `P2P-AI-Nodes/Go/internal/benchprov/swarmwork{,_test}.go`, `P2P-AI-Nodes/Go/sharepkg/{sharepkg.go,benchhost.go,benchqueue.go,benchqueue_test.go,testdata/bench-claim-vectors.json}`, `scripts/real/nbs_swarm_work_e2e.sh`, eight docs pages, two archived bench runs.
+- **What changed:** the squash commit of #761 was made from a tree four commits behind main, so it reverted `c0a17345e`, `9e0590d26`, `4de818ee2` and `7a1f6fa22`. A forward commit puts 30 files back as exact copies of the tree before the squash and adds the removed entries back to `CHANGELOG.md` and this file. No history was rewritten.
+- **Why it is secure now:** main again holds the NBS-36 controls exactly as they were reviewed and merged (see the NBS-36 entry below). The repaired tree was compared with the tree before the squash: it differs only by the 37 files #761 meant to change and by what was merged later, and no line was removed from a shared file (NIST SP 800-53 CM-3, SI-7).
+- **Residual risk:** test runs recorded on main between the two commits were measured without NBS-36. The end-to-end check against a real runtime is re-run by the benchmark thread.
+- **Verification:** Go 1.27.5: `go test` of `sharepkg`, `internal/benchprov`, `cmd/p2pbench` and `GOOS=windows go vet` pass ([run](../HistoryTest/runs/2026-12-22_115725Z_node-go_42c5c3b/RUN.md)); gofmt, vet, build and race tests of the whole node module: 36 of 37 packages, the last one passes in CI conditions ([run](../HistoryTest/runs/2026-12-22_115858Z_node-go_42c5c3b/RUN.md), [re-run](../HistoryTest/runs/2026-12-22_120141Z_node-go_42c5c3b/RUN.md)); `history_test.py verify` of both restored bench runs; SAST gate (Bandit 1.9.4, gosec 2.30.0, Semgrep 1.184.0) with no new finding (not archived); full-history `gitleaks git`: no leaks ([run](../HistoryTest/runs/2026-12-22_120623Z_security-scan_42c5c3b/RUN.md)).
+
 ## 2026-12-22 — Distillation gate: row-by-row answer counts are checked in whole numbers (DST-14, Go reader)
 - **Type:** hardening (rule change in a library function that no shipped program calls yet)
 - **CVE / CWE / advisory:** none; CWE-345, CWE-190, CWE-20

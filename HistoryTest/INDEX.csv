@@ -2277,3 +2277,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_114239Z_node_26bb01c,2026-12-22T11:42:39Z,node,26bb01c,,cloud container,pass,37,0,8,"Whole node module after merging main, with the row-by-row answer gate in sharepkg (DST-14)"
 2026-12-22_114738Z_node_a1d873f,2026-12-22T11:47:38Z,node,a1d873f,,cloud container,pass,37,0,8,"Whole node module after the second merge of main, before landing the row-by-row answer gate (DST-14)"
 2026-12-22_115015Z_node_3ca13bd,2026-12-22T11:50:15Z,node,3ca13bd,,cloud container,pass,37,0,8,"Whole node module after the third merge of main, before landing the row-by-row answer gate (DST-14)"
+2026-12-22_115725Z_node-go_42c5c3b,2026-12-22T11:57:25Z,node-go,42c5c3b,,cloud container,pass,3,0,0,"Restored NBS-36 code: sharepkg, benchprov and p2pbench tests, Windows vet"
+2026-12-22_115858Z_node-go_42c5c3b,2026-12-22T11:58:58Z,node-go,42c5c3b,,cloud container,fail,0,1,0,"Whole node module after restoring NBS-36: gofmt, vet, race tests, build (CI job replay)"
+2026-12-22_120141Z_node-go_42c5c3b,2026-12-22T12:01:41Z,node-go,42c5c3b,,cloud container,pass,1,0,0,Re-run of internal/lab without a gitleaks program on PATH (as in CI)
+2026-12-22_120623Z_security-scan_42c5c3b,2026-12-22T12:06:23Z,security-scan,42c5c3b,,cloud container,pass,,,,Secret scan over full history after restoring NBS-36
