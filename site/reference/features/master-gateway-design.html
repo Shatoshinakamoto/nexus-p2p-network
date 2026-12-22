@@ -59,12 +59,12 @@ gateways, the <code>master</code> origin and the <code>serve_master</code> switc
 section 7. Decision record:
 <a href="../project/decisions.html#adr-032--a-private-master-gateway-registers-public-gateways-and-p2p-ai-stuns-gateways-and-nodes-can-opt-out">ADR-032</a>.
 Private parts (hosting, key custody, the Cloudflare setup, the copied decentralized code) live in the private
-repository <code>P2P-AI-Private</code> (<code>docs/master-gateway.md</code> there).</p>
+repository <code>master-service</code> (<code>docs/master-gateway.md</code> there).</p>
 <p>Requested by Pheonix on 2026-11-18: &quot;P2P-AI-Stuns (... our own ... stun servers responsible for helping act as public
 stun servers for us which can automatically be detected from within the applications ...) would be able to be auto
 populated through eventually our P2P-AI-Master-Gateway, which will be a separate repo which we will keep private ...
 gateways and stun servers ... speak and populate themselves over a centralized main server ... hosted ... on a domain
-through Cloudflare ... port all the existing P2P-AI decentralized folder over to this P2P-AI-Private repository ...
+through Cloudflare ... port all the existing P2P-AI decentralized folder over to this master-service repository ...
 this master-gateway to also be able to send and utilize all these gateways and their connected nodes with unrestricted
 access and unrestricted usage ... Include the ability for them to be able to opt out ... at the cost that if the usage
 of already existing public stun servers doesn't work then they wouldn't be able to work without port forwarding and
@@ -150,12 +150,12 @@ public STUN servers and the relays its operator names; if those do not work it n
 <tbody>
 <tr>
 <td>Master registry service</td>
-<td>P2P-AI-Private</td>
+<td>master-service</td>
 <td><code>POST /v1/register</code> (signed advert of a gateway or a Stuns server), <code>GET /v1/stuns</code> and <code>GET /v1/gateways</code> (signed lists, short validity), health checks</td>
 </tr>
 <tr>
 <td>Master hub deploy</td>
-<td>P2P-AI-Private</td>
+<td>master-service</td>
 <td>Go gateway as open root hub + registry + web, Compose for one server behind Cloudflare</td>
 </tr>
 <tr>
@@ -314,8 +314,8 @@ address, as the hint says.</li>
 <tr>
 <td>3</td>
 <td>Master registry service + root hub deploy, copy of decentralized code</td>
-<td>P2P-AI-Private</td>
-<td>registry, Compose deploy and local test runs built and merged 2026-11-21 (P2P-AI-Private #1, tested locally first, per the maintainer); the Cloudflare tunnel profiles are tested in phase 6</td>
+<td>master-service</td>
+<td>registry, Compose deploy and local test runs built and merged 2026-11-21 (master-service #1, tested locally first, per the maintainer); the Cloudflare tunnel profiles are tested in phase 6</td>
 </tr>
 <tr>
 <td>4</td>
@@ -332,7 +332,7 @@ address, as the hint says.</li>
 <tr>
 <td>6</td>
 <td>Cloudflare domain, first live master + 2 Stuns servers</td>
-<td>P2P-AI-Private, Pheonix</td>
+<td>master-service, Pheonix</td>
 <td>needs Pheonix's domain and server</td>
 </tr>
 </tbody>
@@ -365,13 +365,13 @@ address, as the hint says.</li>
 <tr>
 <td>M3</td>
 <td>What the master is built from</td>
-<td><strong>The Go gateway as open root hub + a small registry service, in P2P-AI-Private</strong></td>
+<td><strong>The Go gateway as open root hub + a small registry service, in master-service</strong></td>
 <td>A new master from the TypeScript decentralized gateway</td>
 </tr>
 <tr>
 <td>M4</td>
 <td>&quot;Port the decentralized folder&quot;</td>
-<td><strong>Copy</strong> <code>gateway</code>, <code>gateway-core</code>, <code>web</code>, <code>directory</code> into P2P-AI-Private; keep <code>decentralized/</code> public, because all five nodes and the Go gateway use <code>decentralized/protocol</code></td>
+<td><strong>Copy</strong> <code>gateway</code>, <code>gateway-core</code>, <code>web</code>, <code>directory</code> into master-service; keep <code>decentralized/</code> public, because all five nodes and the Go gateway use <code>decentralized/protocol</code></td>
 <td>Move it and delete it from the public repo</td>
 </tr>
 <tr>

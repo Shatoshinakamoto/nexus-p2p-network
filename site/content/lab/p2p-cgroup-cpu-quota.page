@@ -1,23 +1,11 @@
 ---
-title: Bounded CPU Quota & Timeout Enforcer
-description: Caps sandbox CPU shares and wall-clock execution time per remote job.
+title: CPU and time limits for a container test
+description: A volunteer can let the network start a small set of containers for a test. A compose file lists them, and each one is called a service. Before anything starts, the CPUs of all services are added up and compared with the volunteer's limit. A time limit ends the test.
 group: Isolation & Scheduling
 order: 134
 scene: p2p-cgroup-cpu-quota
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Bounded CPU Quota & Timeout Enforcer
+# CPU and time limits for a container test
 
-```lab p2p-cgroup-cpu-quota
+```gen lab-spec p2p-cgroup-cpu-quota
 ```
-
-:::plain In plain English
-Caps sandbox CPU shares and wall-clock execution time per remote job.
-:::
-
-:::math Core equations & invariants
-```text
-cpu_us <= quota_us per period_us
-```
-:::

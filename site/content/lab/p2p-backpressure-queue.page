@@ -1,23 +1,11 @@
 ---
-title: Gateway Inference Admission & Backpressure
-description: Drops or queues excess /v1/chat/completions requests before VRAM exhaustion.
+title: How many requests may be open at once
+description: A gateway works on only so many model requests, such as chats, at the same time. One limit covers the whole gateway. A second limit covers each API key, so one caller cannot take every place. A request over a limit does not wait in a line. It is refused at once and told to try again after 1 second.
 group: Inference & Pipelines
 order: 103
 scene: p2p-backpressure-queue
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Gateway Inference Admission & Backpressure
+# How many requests may be open at once
 
-```lab p2p-backpressure-queue
+```gen lab-spec p2p-backpressure-queue
 ```
-
-:::plain In plain English
-Drops or queues excess /v1/chat/completions requests before VRAM exhaustion.
-:::
-
-:::math Core equations & invariants
-```text
-admit iff inflight < max_inflight && ram_ok
-```
-:::

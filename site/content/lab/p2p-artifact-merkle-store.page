@@ -1,23 +1,11 @@
 ---
-title: Content-Addressed Artifact Exchange
-description: Exchanges build/test artifacts by SHA-256 digest with zero redundant transfers.
+title: A block store that checks every block
+description: A shared file is cut into blocks. Each block is named by the SHA-256 (a fingerprint) of its own content, and list blocks tie them together under one root. A copied block is stored only if its content matches its name. A block that is already there is not written again.
 group: Isolation & Scheduling
 order: 133
 scene: p2p-artifact-merkle-store
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Content-Addressed Artifact Exchange
+# A block store that checks every block
 
-```lab p2p-artifact-merkle-store
+```gen lab-spec p2p-artifact-merkle-store
 ```
-
-:::plain In plain English
-Exchanges build/test artifacts by SHA-256 digest with zero redundant transfers.
-:::
-
-:::math Core equations & invariants
-```text
-transfer iff digest not in local_store
-```
-:::

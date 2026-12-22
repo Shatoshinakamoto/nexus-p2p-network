@@ -55,7 +55,7 @@ use <code>Registry</code> methods (<code>registry_facade.go</code>) or <code>Reg
 <code>TestRegistryMutexRatchet</code> is now the hard grep guard of brainstorm 17: any new direct site fails (41 sites -&gt; 0).</li>
 <li><strong>R-2 copy-on-write routing snapshot (opt-in, <code>GATEWAY_ROUTE_SNAPSHOT=on</code>):</strong> requests rank a frozen copy of the
 routing state without the registry lock, so they rank in parallel (<code>route_snapshot.go</code>).</li>
-<li><strong>RS-1 extension package (public <code>ext</code> + <code>gatewayrun</code>):</strong> a private build (P2P-AI-Private <code>cmd/master-gateway</code>,
+<li><strong>RS-1 extension package (public <code>ext</code> + <code>gatewayrun</code>):</strong> a private build (master-service,
 RS-2) imports the public gateway module at a pinned commit, registers extra routes and read-only hooks, and runs the
 same gateway. The public binary registers nothing.</li>
 </ul>

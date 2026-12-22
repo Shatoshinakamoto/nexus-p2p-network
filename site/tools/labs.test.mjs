@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSpec, checkLabs, wrapperText, labPageData } from './labs.mjs';
-import { validateSpec, cleanParams, runModel, sampleFirstControl, panelSections, fmt, LIMITS } from '../assets/lab/studio-model.js';
+import { validateSpec, cleanParams, runModel, sampleFirstControl, panelSections, fmt, withUnit, playerParams, LIMITS } from '../assets/lab/studio-model.js';
 
 const SITE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_DIR = resolve(SITE_DIR, '..');
@@ -146,6 +146,14 @@ test('text that is too long for the page is reported instead of being cut silent
   assert.ok(validateSpec({ ...good, status: 'verified' }).length > 0);
 });
 
+test('a step row that only repeats the main number is shown once, a different number stays', () => {
+  const run = structuredClone(runModel(good, {}, good.modes[0].id));
+  const { label, value } = run.metric;
+  run.steps[0].kv = [[label, String(value)], [label.toUpperCase(), String(value + 5)], ['Something else', '1']];
+  const { kv } = panelSections(good, run, 0)[0];
+  assert.deepEqual(kv.map((row) => row[0]), [label, label.toUpperCase(), 'Something else']);
+});
+
 test('the chart samples, the panel and the page data come from the spec only', () => {
   const run = runModel(good, {}, good.modes[0].id);
   const series = sampleFirstControl(good, run.p, run.mode);
@@ -160,4 +168,12 @@ test('the chart samples, the panel and the page data come from the spec only', (
   assert.equal(page.sources[0].url, `https://example.invalid/owner/repo/blob/main/${good.sources[0].path}`);
   assert.equal(fmt(1234567), '1,234,567');
   assert.equal(fmt(NaN), 'n/a');
+  // A unit is singular for exactly one, and only when it is a plain plural word.
+  assert.equal(withUnit(1, 'slots'), '1 slot');
+  assert.equal(withUnit(1, 'entries'), '1 entry');
+  assert.equal(withUnit(0, 'slots'), '0 slots');
+  assert.equal(withUnit(1024, 'bytes'), '1,024 bytes');
+  for (const same of ['s', 'ms', 'GiB', 'tokens/s', '%', 'of 5']) assert.equal(withUnit(1, same), `1 ${same}`);
+  assert.equal(withUnit(3, ''), '3');
+  assert.deepEqual(playerParams(good).map((c) => c.id), good.controls.map((c) => c.id));
 });

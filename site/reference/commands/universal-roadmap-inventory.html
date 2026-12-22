@@ -50,7 +50,7 @@
 <p>Purpose: counts every task entry in the documents listed in the <code>## Sources</code> table of
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/UNIVERSAL-ROADMAP.md" rel="noopener noreferrer" class="src-link"><code>docs/roadmap/UNIVERSAL-ROADMAP.md</code></a> and writes the totals and a line-by-line
 checklist beside it. It gives this repository the same &quot;universal roadmap with totals&quot; that nexus-engine has
-(maintainer request, 2026-12-05). The same script, unchanged, is used in P2P-AI-IDE and P2P-AI-Private.</p>
+(maintainer request, 2026-12-05). The same script, unchanged, is used in P2P-AI-IDE and master-service.</p>
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 scripts/universal_roadmap_inventory.py          <span class="hljs-comment"># regenerate the totals and checklist</span>
 python3 scripts/universal_roadmap_inventory.py --check  <span class="hljs-comment"># exit 1 if the committed files are stale</span>
 python3 -m unittest scripts/test_universal_roadmap_inventory.py</code></pre></div>

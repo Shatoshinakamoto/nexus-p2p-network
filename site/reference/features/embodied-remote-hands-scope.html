@@ -72,10 +72,10 @@ age (default 1 h) must be held.</li>
 session for good (dead-man stop).</li>
 <li><strong>Check each step</strong>: intent and app in scope, executor-classified reversibility within the limit (unknown or
 irreversible is always refused), vault handles named in the scope, step budget left.</li>
-<li><strong>Revocation list</strong> (<code>SignRevocations</code> / <code>ParseRevocations</code>): the P2P-AI-Private master signs lists of revoked
+<li><strong>Revocation list</strong> (<code>SignRevocations</code> / <code>ParseRevocations</code>): the master-service master signs lists of revoked
 scope ids and requester keys (<code>P2P-EMBODIED-REVOCATIONS-V1\n</code>); a node pins the master keys. <code>Session.Revoke</code>
 stops a live session. On the wire the list is <code>{&quot;list&quot;: &quot;&lt;canonical text&gt;&quot;, &quot;sig&quot;: &quot;&lt;hex&gt;&quot;}</code>; the list text has sorted keys
-(<code>issued_at, keys, scopes, v</code>) so it equals the master's <code>canonicalize()</code> (P2P-AI-Private
+(<code>issued_at, keys, scopes, v</code>) so it equals the master's <code>canonicalize()</code> (master-service
 <code>GET /v1/embodied/revocations</code>, <code>MASTER_EMBODIED_REVOCATIONS=on</code>); <code>TestMasterVector</code> checks the master's vector.</li>
 </ol>
 <h2 id="3-how-it-is-secure">3. How it is secure</h2>

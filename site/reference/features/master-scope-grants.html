@@ -52,7 +52,7 @@ Purpose: feature page for master_grants.go. Built 2026-12-07 by the thread &quot
 nodes&quot;. Opt-in by the gateway owner: GATEWAY_MASTER_GRANTS=on.
 --&gt;</p>
 <h2 id="1-overview">1. Overview</h2>
-<p>The maintainer wants the master gateway to administer opted-in gateways. The P2P-AI-Private threat model
+<p>The maintainer wants the master gateway to administer opted-in gateways. The master-service threat model
 (<code>docs/features/admin-scopes-threat-model.md</code>) left one residual risk open: the opt-in must come from each <strong>gateway
 owner</strong>, not from the master's own configuration. RS-2b is that opt-in, on the gateway:</p>
 <ul>
@@ -92,7 +92,7 @@ id to the setting to keep it after a restart.</li>
 </li>
 </ul>
 <h3 id="21-owner-opt-in-signer-rs-6-master_ownergo">2.1 Owner opt-in signer (RS-6, <code>master_owner.go</code>)</h3>
-<p>The master only issues grants for a gateway whose <strong>owner</strong> signed an opt-in (P2P-AI-Private
+<p>The master only issues grants for a gateway whose <strong>owner</strong> signed an opt-in (master-service
 <code>master/registry/src/optin.ts</code>). RS-6 lets the owner make that signature on the gateway itself, so the discovery key
 never leaves it:</p>
 <ul>
@@ -211,7 +211,7 @@ master's <code>/v1/master/optins</code>. To withdraw, sign again with <code>&quo
 <p>Go standard library only (<code>crypto/ed25519</code>, <code>crypto/sha256</code>).</p>
 <h2 id="6-limitations-and-next-steps">6. Limitations and next steps</h2>
 <ul>
-<li>The master side (issuing grants, opt-in store, MFA for operators, two-person apply) lives in P2P-AI-Private
+<li>The master side (issuing grants, opt-in store, MFA for operators, two-person apply) lives in master-service
 (<code>master/registry/src/admin_route.ts</code>, built 2026-12-07). Its key ceremony belongs with the master's other keys.</li>
 <li>The verifier only checks a released document. Applying it is still a manual owner step.</li>
 <li>There is no <code>apply</code> through grants by design. Changes stay with the gateway owner (RS-2d presets plus a restart).</li>
@@ -275,11 +275,11 @@ master's <code>/v1/master/optins</code>. To withdraw, sign again with <code>&quo
 <li>off by default, and 6 bad settings are refused.</li>
 </ul>
 <p>Run: <code>HistoryTest/runs/2026-12-07_045127Z_gateway_4067a45</code> (the new tests and the full gateway suite pass).</p>
-<p>Cross-check with the master side: P2P-AI-Private <code>master/registry/src/master_grants.ts</code> (Private <code>fe672eb</code>)
+<p>Cross-check with the master side: master-service (Private <code>fe672eb</code>)
 wrote <code>testdata/master-grants/vector.json</code> (fixed test seeds, no real keys). <code>TestMasterGrantVectorFromTheMasterSide</code>
 accepts that grant and request as <code>admin_propose</code>, and refuses a replay, a changed body and an expired time.
 Run: <code>HistoryTest/runs/2026-12-07_050011Z_gateway_4d7b434</code> (go vet, the 4 master grant tests and the full gateway suite pass).</p>
-<p>RS-6 (<code>master_owner_test.go</code>): the owner opt-in and a released profile from P2P-AI-Private
+<p>RS-6 (<code>master_owner_test.go</code>): the owner opt-in and a released profile from master-service
 <code>master_owner_vector.test.ts</code> (<code>testdata/master-owner/vector.json</code>, fixed test seeds) verify on the gateway; one
 person as approver and applier is refused; the opt-in route signs only for a pinned key and a full admin key; both
 routes are off without master grants and discovery. Run: <code>HistoryTest/runs/2026-12-07_073211Z_gateway_23033c6</code>

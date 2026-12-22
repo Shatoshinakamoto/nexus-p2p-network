@@ -58,8 +58,8 @@ sister site never promised.</p>
 <p>Before this file, each site kept its own hand-written list. They had drifted apart: one site linked to sections
 another site did not have, one footer listed a private repository, and one site said its own public repository was
 private.</p>
-<p>The same three files are kept, byte for byte, in the four repositories that publish a site (<code>nexus-engine</code>,
-<code>nexus-database</code>, <code>nexus-p2p-network</code>, <code>nexus-p2p-ide</code>): <code>ecosystem.json</code>, <code>ecosystem.mjs</code> and
+<p>The same four files are kept, byte for byte, in the four repositories that publish a site (<code>nexus-engine</code>,
+<code>nexus-database</code>, <code>nexus-p2p-network</code>, <code>nexus-p2p-ide</code>): <code>ecosystem.json</code>, <code>ecosystem.mjs</code>, <code>ecosystem.test.mjs</code> and
 <code>check-ecosystem.mjs</code>, all in <code>site/tools/</code>. This repository is the site with id <code>p2p</code>.</p>
 <h2 id="format">Format</h2>
 <div class="table-wrap"><table>
@@ -330,10 +330,20 @@ against the account's repository list on 2026-12-22: all seven were public.</p>
 </table></div>
 <p>A link to any other repository of that account fails the check. This is how private repositories stay off the
 public sites without being named in public code (CWE-200; allow-list instead of deny-list, CWE-183).</p>
+<h2 id="names-of-private-repositories-in-page-text">Names of private repositories in page text</h2>
+<p>The public repositories mention a private one in their own documents, and those documents are published as reference
+pages. <code>hidePrivate(text)</code> in <code>ecosystem.mjs</code> replaces such a name, a path written inside that repository, and a path
+in code marks right after the name with the words <code>master-service</code>. Every page and data file goes through it when it is
+written, so heading ids and the links to them change together. Links to files on <code>github.com</code> are left alone, because a
+changed address would be a dead link; they are covered by the allow-list above. The check fails when a name is left
+(CWE-200). The documents in the repository itself are not changed.</p>
+<p>The pattern covers three spellings of the name. If a private repository gets a new name, add it to <code>PRIVATE_NAME</code>
+in all four copies and add a case to <code>ecosystem.test.mjs</code>.</p>
 <h2 id="how-to-change-it">How to change it</h2>
 <ol>
 <li>Edit the copy in <code>nexus-engine/site/tools/</code>.</li>
-<li>Copy the three files unchanged to <code>site/tools/</code> of the other three repositories.</li>
+<li>Copy the four files (<code>ecosystem.json</code>, <code>ecosystem.mjs</code>, <code>ecosystem.test.mjs</code>,
+<code>check-ecosystem.mjs</code>) unchanged to <code>site/tools/</code> of the other three repositories.</li>
 <li>In each repository: rebuild (<code>node site/tools/build.mjs</code>), then run <code>node site/tools/check.mjs</code> and
 <code>node site/tools/check-ecosystem.mjs --site &lt;id&gt;</code>.</li>
 <li>Update the tables on this page in all four repositories.</li>
@@ -369,7 +379,7 @@ on GitHub that it is public.</p>
 <tr>
 <td>The copies drift apart</td>
 <td>Sites disagree about each other again</td>
-<td>Compare the SHA-256 of the three files across the repositories before a release (see the command page)</td>
+<td>Compare the SHA-256 of the four files across the repositories before a release (see the command page)</td>
 </tr>
 <tr>
 <td>Markup in a text value</td>
@@ -383,7 +393,7 @@ on GitHub that it is public.</p>
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/files/site-ecosystem.md"><code>docs/files/site-ecosystem.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/files/site-lab-specs.html"><span>Previous</span>site/assets/lab/specs/&lt;id&gt;.js: the Visual Lab spec files</a><a class="pager-next" href="../../reference/files/stage-worker-files.html"><span>Next</span>Stage worker files: identity seed, trust file, plan ledger</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-it-is">What it is</a></li><li class="toc-l2"><a href="#format">Format</a></li><li class="toc-l2"><a href="#every-entry">Every entry</a></li><li class="toc-l2"><a href="#the-two-allow-lists-in-ecosystemmjs">The two allow-lists in ecosystem.mjs</a></li><li class="toc-l2"><a href="#how-to-change-it">How to change it</a></li><li class="toc-l2"><a href="#risks-of-getting-it-wrong">Risks of getting it wrong</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-it-is">What it is</a></li><li class="toc-l2"><a href="#format">Format</a></li><li class="toc-l2"><a href="#every-entry">Every entry</a></li><li class="toc-l2"><a href="#the-two-allow-lists-in-ecosystemmjs">The two allow-lists in ecosystem.mjs</a></li><li class="toc-l2"><a href="#names-of-private-repositories-in-page-text">Names of private repositories in page text</a></li><li class="toc-l2"><a href="#how-to-change-it">How to change it</a></li><li class="toc-l2"><a href="#risks-of-getting-it-wrong">Risks of getting it wrong</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

@@ -1,23 +1,11 @@
 ---
-title: Atomic Copy-on-Write Project Drafts
-description: Stages multi-file edits in isolated drafts before atomic workspace commit.
+title: Project drafts: change files without touching main
+description: A draft is a second list of a project's files. Making one copies the list, not the files. Changes go into the draft. Promoting it makes the draft the new main version in one step, but only if nobody changed main in the meantime.
 group: Isolation & Scheduling
 order: 129
 scene: p2p-cow-draft-branch
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Atomic Copy-on-Write Project Drafts
+# Project drafts: change files without touching main
 
-```lab p2p-cow-draft-branch
+```gen lab-spec p2p-cow-draft-branch
 ```
-
-:::plain In plain English
-Stages multi-file edits in isolated drafts before atomic workspace commit.
-:::
-
-:::math Core equations & invariants
-```text
-commit_ok iff all_hashes_match && tests_pass
-```
-:::

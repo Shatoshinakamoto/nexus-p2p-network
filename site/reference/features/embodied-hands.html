@@ -60,10 +60,33 @@ re-verifies it, asks its owner's local policy, runs it in a sandbox with a gate 
 <code>done | refused | failed | stopped</code> with a receipt digest.</li>
 <li><strong>Dead-man stop (ENW-6)</strong>: the requester sends heartbeats; the provider renews the lease only from a newer
 heartbeat and stops at the next step when the lease lapses, the task is cancelled or expires, or the master's
-revocation list names the scope or requester (EMB-47).</li>
+revocation list names the scope or requester (EMB-47). The provider reads the task between its steps as well, so
+the lease follows the heartbeats through a slow step or a pause (see &quot;Long tasks and long pauses&quot; below).</li>
 </ul>
 <h2 id="2-how-it-works">2. How it works</h2>
-<figure class="diagram"><a class="only-dark" href="../../diagrams/07654d663f599b9e-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/07654d663f599b9e-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/07654d663f599b9e-light.svg" title="Open the diagram at full size"><img src="../../diagrams/07654d663f599b9e-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<div class="code" data-lang="mermaid" data-title="diagram source"><pre><code class="hljs">sequenceDiagram
+  participant R as Requester
+  participant G as Gateway (relay)
+  participant P as Provider (body owner)
+  P-&gt;&gt;G: POST /v1/embodied/hands {advert}
+  R-&gt;&gt;G: GET /v1/embodied/bodies?capability=desktop.app
+  R-&gt;&gt;G: POST /v1/embodied/hands/{hp}/tasks {scope}
+  G--&gt;&gt;G: Parse scope, node key, offered capability/app/sandbox, replay, caps
+  P-&gt;&gt;G: GET /v1/embodied/hands/{hp}/tasks?wait_s=25 (long poll)
+  G-&gt;&gt;P: task + exact signed scope
+  P--&gt;&gt;P: Parse again, Admit(owner policy, revocations)
+  loop every step
+    P-&gt;&gt;G: GET /v1/embodied/hands/tasks/{id} (status, last_beat)
+    P--&gt;&gt;P: Renew from newer beat, Revoke, Check(step)
+  end
+  loop between steps, every third of the lease (30 s at most)
+    P-&gt;&gt;G: GET /v1/embodied/hands/tasks/{id} (also the provider's sign of life)
+    P--&gt;&gt;P: Renew from newer beat, Revoke; stop if cancelled, expired or lapsed
+  end
+  R-&gt;&gt;G: POST .../tasks/{id}/heartbeat (every &lt; lease)
+  P-&gt;&gt;G: POST /v1/embodied/hands/{hp}/tasks/{id} {status, receipt_digest, steps}
+  R-&gt;&gt;G: GET /v1/embodied/hands/tasks/{id}
+</code></pre></div>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -96,7 +119,7 @@ revocation list names the scope or requester (EMB-47).</li>
 <tr>
 <td><code>GET /v1/embodied/hands/{hp}/tasks?wait_s=0..30</code></td>
 <td>provider</td>
-<td>long poll; also its liveness signal</td>
+<td>long poll; also its sign of life</td>
 </tr>
 <tr>
 <td><code>POST /v1/embodied/hands/{hp}/tasks/{ht}</code></td>
@@ -111,7 +134,7 @@ revocation list names the scope or requester (EMB-47).</li>
 <tr>
 <td><code>GET /v1/embodied/hands/tasks/{ht}</code></td>
 <td>requester or provider owner</td>
-<td>status, <code>last_beat_ms</code>, <code>receipt_digest</code>, <code>steps</code></td>
+<td>status, <code>last_beat_ms</code>, <code>receipt_digest</code>, <code>steps</code>. Read by the provider's owner while that provider runs the task, it is the provider's sign of life too</td>
 </tr>
 <tr>
 <td><code>DELETE /v1/embodied/hands/tasks/{ht}</code></td>
@@ -121,8 +144,75 @@ revocation list names the scope or requester (EMB-47).</li>
 </tbody>
 </table></div>
 <p>Task states: <code>queued -&gt; running -&gt; done | refused | failed | stopped</code>, or <code>cancelled</code> / <code>expired</code> (at the scope's
-<code>not_after</code>). Providers that do not poll for 90 s, or pass their <code>ttl_s</code> (60-28,800 s, default 2 h), drop out.
+<code>not_after</code>). Providers that show no sign of life for 90 s, or pass their <code>ttl_s</code> (60-28,800 s, default 2 h), drop
+out, and their open tasks end as <code>stopped</code> / <code>provider_gone</code>. A sign of life is a poll (for tasks, witness checks
+or body signals) or the owner's read of a task the provider is running. A task is brought up to date whenever it is
+read, so a requester sees <code>provider_gone</code> as soon as it is true.
 State is in memory only, by design: a gateway restart ends every task (fail safe).</p>
+<h3 id="long-tasks-and-long-pauses-enw-pc-5">Long tasks and long pauses (ENW-PC-5)</h3>
+<p>The PC check ENW-PC-5 (Windows 11, 2026-12-22) found two faults. Both came from the provider talking to the gateway
+only at a step:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What happened on the PC</th>
+<th>Why</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A task that did all 5 steps in 171 s ended as <code>stopped</code> / <code>provider_gone</code> and did not count</td>
+<td>a provider cannot poll while it works (a poll would hand it the next task), and the gateway dropped it after 90 s without a poll</td>
+<td>the provider's reads of its running task count as its sign of life</td>
+</tr>
+<tr>
+<td>After a pause of more than 60 s the task ended as <code>lease_lapsed</code>, although a heartbeat arrived every 2 s</td>
+<td>the lease was renewed only at a step, from the newest heartbeat, which by then was past the old lease end</td>
+<td>the lease is renewed between steps too, from each new heartbeat</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every task now has a <strong>watch</strong> in the provider (<code>P2P-AI-Nodes/Go/embodiedhands/watch.go</code>). From the moment a task
+is admitted until its executor returns, the watch reads the task from the gateway every third of the lease (20 s
+for a 60 s lease, 30 s at most, so three reads fit into the gateway's 90 s). <code>Provider.WatchEvery</code> can make it more
+frequent (never below 100 ms); a longer value is ignored. Each read:</p>
+<ol>
+<li>is the provider's sign of life while it cannot poll;</li>
+<li>renews the lease from the requester's newest heartbeat, so a lease lapses when the heartbeats stop and for no
+other reason. A requester should send a heartbeat at least every third of the lease (<code>p2phands request</code> sends
+one every 15 s for its 60 s lease);</li>
+<li>ends the task when the gateway says it is over (cancelled, expired, provider dropped), when the lease has lapsed,
+when the scope has ended or when the master revoked it. A gate that is paused for the person wakes at once. An
+executor in the middle of a step learns of it at its next gate call, as before: a step in flight is never
+interrupted.</li>
+</ol>
+<p>The watch also runs during the simulator rehearsal of a physical task (ENW-15), which can take longer than a lease.</p>
+<p>What bounds a pause: it holds the lease only while heartbeats arrive, for at most <code>--yield-wait-s</code> in total (10
+minutes in the library), and never past the scope's <code>not_after</code>. A paused task whose requester cancels, goes
+silent or runs out of scope ends at once and frees the body, instead of waiting for the person to leave.</p>
+<p>A watch read waits for its answer no longer than the time between two reads (at least 2 s, at most 10 s). A
+gateway that accepts the read and then says nothing therefore counts as &quot;no answer&quot; quickly: nothing is renewed and
+the lease check ends the task when the lease is over. Without the bound such a gateway held a paused task for the
+HTTP client's 40 s.</p>
+<p>A provider that was refused a step is never reported as <code>done</code>, whatever its executor returns. A stop that only
+the watch saw after the last step was admitted (the requester cancelled while the executor wrote its receipt)
+leaves the finished task <code>done</code>; a gateway that has already ended the task refuses that report anyway.</p>
+<h3 id="coming-back-after-a-drop">Coming back after a drop</h3>
+<p>A gateway drops a provider that was silent for 90 s (the machine slept, the network was down) and forgets every
+provider when it restarts. <code>Provider.Serve</code> used to go on polling the dropped id and never got a task again. Now:</p>
+<ul>
+<li><code>PollOnce</code> returns <code>ErrGone</code> for the gateway's 404, and <code>Serve</code> registers again after one second, under a <strong>new
+provider id</strong> (<code>Provider.OnRegister</code>; <code>p2phands serve</code> prints it). Requesters find the new id in the directory;
+tasks that were queued for the old id ended as <code>provider_gone</code>.</li>
+<li>The body is offered for a set time: <code>Advert.TTLSeconds</code>, <code>p2phands serve --offer-s</code> (60 to 28,800 s, 2 hours by
+default). Registering again asks for exactly the time that is left, so coming back never extends the offer.
+With less than a minute left, <code>Serve</code> ends with <code>ErrOfferEnded</code> and <code>p2phands serve</code> exits with a line that says
+so. Offering the body again is a new decision of its owner.</li>
+<li><code>Serve</code> also ends by the provider's own clock when the offer is over (checked between two polls, never in the
+middle of a task), so a gateway that cannot be reached, or one that counts time differently, cannot keep the
+body offered.</li>
+</ul>
 <h2 id="3-how-it-is-secure">3. How it is secure</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -155,8 +245,28 @@ State is in memory only, by design: a gateway restart ends every task (fail safe
 </tr>
 <tr>
 <td>Requester disappears mid-task</td>
-<td>lease renewed only by newer heartbeats; stop at the next step</td>
+<td>lease renewed only by newer heartbeats (at every step and between steps); a heartbeat that comes after the lease lapsed does not revive it; stop at the next step, and at once when the task is paused</td>
 <td>ENW-6, CWE-613</td>
+</tr>
+<tr>
+<td>A paused or slow task holding a body past what the requester allowed</td>
+<td>the watch ends it when the requester cancels or goes silent or the scope ends; a pause is bounded by <code>--yield-wait-s</code> and the scope's <code>not_after</code>; no answer of the gateway can admit a step or move the scope's end; a watch read is bounded (10 s at most), so a silent gateway cannot put off the lease check</td>
+<td>CWE-613, CWE-636, CWE-400</td>
+</tr>
+<tr>
+<td>A dead provider kept in the directory by somebody else</td>
+<td>only the provider owner's read of a task that provider is running counts as its sign of life; a requester's read, a read of a finished task and a stranger's read (404) do not; no read moves the registration's own end (<code>ttl_s</code>)</td>
+<td>CWE-639, CWE-613</td>
+</tr>
+<tr>
+<td>A provider that offers its body for longer than its owner agreed</td>
+<td>an offer always has an end (<code>ttl_s</code>, at most 8 hours); registering again after a drop asks only for the time left; the provider ends the offer by its own clock as well, without the gateway's help</td>
+<td>CWE-613, NIST AC-12</td>
+</tr>
+<tr>
+<td>Two goroutines changing one session (the executor's gate and the watch)</td>
+<td>one lock for the session, the stop word and the step count</td>
+<td>CWE-362</td>
 </tr>
 <tr>
 <td>Remote hands acting while the machine's own person is using it</td>
@@ -216,7 +326,9 @@ curl -sS -H <span class="hljs-string">&quot;Authorization: Bearer <span class="h
   --data @signed-scope-body.json https://gw.example.org/v1/embodied/hands/hp_0123456789abcdef/tasks
 curl -sS -X POST -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$KEY</span>&quot;</span> https://gw.example.org/v1/embodied/hands/tasks/ht_0123456789abcdef/heartbeat</code></pre></div>
 <p>Command line: <a href="../commands/p2phands.html">p2phands</a> (<code>keygen</code>, <code>serve</code> with a <code>dry</code> or <code>exec</code> executor, <code>request</code>).
-Smoke test: <code>bash scripts/embodied_hands_smoke.sh</code>.</p>
+Smoke tests with the real programs: <code>bash scripts/embodied_hands_smoke.sh</code> (about 20 s) and, for long tasks, long
+pauses and reconnects, <code>bash scripts/embodied_hands_long_smoke.sh</code> (about 4 minutes); both are described on the
+command page.</p>
 <h2 id="5-dependencies">5. Dependencies</h2>
 <p>Go standard library and the sibling <code>embodiedscope</code> package. No new third-party modules (nothing to CVE-check).</p>
 <h3 id="people-first-enw-20">People first (ENW-20)</h3>
@@ -242,16 +354,19 @@ switches). A running task then <strong>pauses</strong> instead of stopping when 
 <code>resync</code>. That step was <strong>not</strong> admitted. The executor re-reads the screen, because the person may have changed
 anything, and asks the gate again, for the same step or another one.</li>
 <li>The gate then runs every check again: task status at the gateway, the requester's lease, revocations, scope
-and step budget. A task the requester cancelled, or whose lease ran out during the pause, stops here.</li>
+and step budget.</li>
 <li>The person stays longer than the budget: the task stops with <code>owner_present</code>, as without the switch.</li>
 </ol>
-<p>The requester keeps sending heartbeats during a pause; if it stops, the lease lapses and the task ends when it
-would resume. An executor that does not know <code>resync</code> stops on it, and the task is reported as <code>stopped</code> /
-<code>owner_present</code>, not as a failure. A task that has not started is still refused while the person is there.</p>
+<p>The requester keeps sending heartbeats during a pause, and the provider's watch keeps the lease following them
+(see &quot;Long tasks and long pauses&quot; above), so a pause may be longer than the lease. If the requester cancels, stops
+sending heartbeats for longer than the lease, or the scope ends, the pause ends at once and the task with it. An
+executor that does not know <code>resync</code> stops on it, and the task is reported as <code>stopped</code> / <code>owner_present</code>, not as a
+failure. A task that has not started is still refused while the person is there.</p>
 <p>Security: a pause extends nothing the requester was allowed (all checks run again after it, CWE-636 fail
-closed); no step and no network call happens while paused (people first); the pause is bounded at 10 minutes
-in the library and 600 s in the command (CWE-400); the value is range-checked (CWE-20). Tests:
-<code>TestHandsE2EYieldResume</code> (gateway package) and <code>TestProgExecResync</code> (<code>cmd/p2phands</code>). Evidence:
+closed); no step happens while paused, the provider only reads the task's status (people first); the pause is
+bounded at 10 minutes in the library and 600 s in the command (CWE-400); the value is range-checked (CWE-20). Tests:
+<code>TestHandsE2EYieldResume</code>, <code>TestHandsE2ELongPause</code>, <code>TestHandsE2EPauseEnds</code> (gateway package) and
+<code>TestProgExecResync</code> (<code>cmd/p2phands</code>). Evidence:
 <code>HistoryTest/runs/2026-12-22_111553Z_embodied-yield-resume_9e09de8</code>.</p>
 <h3 id="scored-executors-enw-22">Scored executors (ENW-22)</h3>
 <p>Needs <code>GATEWAY_BENCH_HOSTS=on</code> (see <a href="minimum-score-routing.html">minimum-score-routing.md</a>); without it an advert
@@ -280,7 +395,15 @@ or benchmark queue. The score says what the model can do; it does not prove the 
 <li>The per-step status read costs one request per step; executors should batch effects into meaningful steps.</li>
 <li>Yield and resume (ENW-31): while a task is paused the gateway still shows it as <code>running</code>, so the requester
 cannot tell a pause from a slow step. The executor must really re-read the screen after <code>resync</code>; the provider
-cannot check that it did. Not yet tried on a real Windows desktop (PC check ENW-PC-5).</li>
+cannot check that it did. The first run on a real Windows desktop (PC check ENW-PC-5, 2026-12-22) paused,
+resumed and stopped as designed and found the two faults fixed above; the recheck of the fix is still to come.</li>
+<li>Long tasks (ENW-PC-5): a step in flight is not interrupted when the task is cancelled or its lease lapses; the
+executor is told at its next gate call. The lease compares the gateway's heartbeat times with the provider's
+clock, so clocks that differ by more than a few seconds shorten or lengthen a lease by that much. An executor
+that stays inside one step for more than 90 s after the gateway has already ended the task (cancelled, expired)
+gives no sign of life in that time; the provider is then dropped and comes back under a new id.</li>
+<li>Coming back after a drop gives the provider a new id; a requester that kept the old one has to look the body up
+again. Tasks that were queued for the old id are not moved over.</li>
 <li>The real desktop executor is NEXUS's UI Automation executor; its end-to-end run is PC check ENW-PC-3.</li>
 </ul>
 <h2 id="7-troubleshooting">7. Troubleshooting</h2>
@@ -346,7 +469,23 @@ cannot check that it did. Not yet tried on a real Windows desktop (PC check ENW-
 </tr>
 <tr>
 <td>task <code>stopped</code> with <code>lease_lapsed</code></td>
-<td>the requester did not beat within the lease</td>
+<td>the requester did not beat within the lease. With a provider built before 2026-12-22 it also happened after any gap of more than a lease between two steps (a pause, a slow step); update the provider</td>
+</tr>
+<tr>
+<td>task <code>stopped</code> with <code>provider_gone</code></td>
+<td>the gateway had no sign of life from the provider for 90 s, or its offer ended. With a provider or gateway built before 2026-12-22 it also happened to every task longer than 90 s; update both</td>
+</tr>
+<tr>
+<td><code>p2phands serve</code> prints &quot;registered again as hp_…&quot;</td>
+<td>the gateway had dropped the provider (sleep, network outage, gateway restart); it is offered again under the new id for the rest of <code>--offer-s</code></td>
+</tr>
+<tr>
+<td><code>p2phands serve</code> ends with &quot;the offer has ended&quot;</td>
+<td>the time given with <code>--offer-s</code> (2 hours by default) is over; run it again to offer the body again</td>
+</tr>
+<tr>
+<td><code>p2phands serve</code> fails to register with 429 right after an earlier <code>serve</code> was killed</td>
+<td>a key may have two providers; one that was killed outright stays listed until the gateway drops it after 90 s. Stop <code>serve</code> with Ctrl-C or a stop signal, which removes the registration at once</td>
 </tr>
 <tr>
 <td>task <code>refused</code> with <code>capability_not_offered</code></td>
@@ -358,13 +497,20 @@ cannot check that it did. Not yet tried on a real Windows desktop (PC check ENW-
 <ul>
 <li><code>P2P-AI-Gateways/Go/internal/gateway/embodied_hands_test.go</code>, <code>embodied_hands_e2e_test.go</code>,
 <code>P2P-AI-Nodes/Go/embodiedhands/embodiedhands_test.go</code>; run folder listed in the plan's evidence section.</li>
+<li>Long tasks, long pauses and coming back (ENW-PC-5): <code>TestHandsE2ELongStep</code>, <code>TestHandsE2ELongPause</code>,
+<code>TestHandsE2EPauseEnds</code>, <code>TestHandsE2EComesBack</code>, <code>TestTrustE2ELongRehearsal</code>,
+<code>TestHandsWorkingProviderStaysLive</code> (gateway package); <code>watch_test.go</code>, <code>serve_test.go</code> (<code>embodiedhands</code>);
+<code>TestSessionAlive</code> (<code>embodiedscope</code>); <code>TestServeOfferRange</code>, <code>TestDryExecWaits</code> (<code>cmd/p2phands</code>); and with the
+real programs <code>scripts/embodied_hands_long_smoke.sh</code>. Evidence:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_133139Z_embodied-long-tasks_0ab6358</a> (tests) and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_133536Z_embodied-long-smoke_0ab6358</a> (real programs).</li>
 </ul>
 
 </article>
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/embodied-hands.md"><code>docs/features/embodied-hands.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/chat-connectors-design.html"><span>Previous</span>Remote connectors and GitHub for chats and agent runs (design, …</a><a class="pager-next" href="../../reference/features/embodied-remote-hands-scope.html"><span>Next</span>Remote hands scope grammar (EMB-43, EMB-47, ENW-6, ENW-12)</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l3"><a href="#people-first-enw-20">People first (ENW-20)</a></li><li class="toc-l3"><a href="#yield-and-resume-enw-31">Yield and resume (ENW-31)</a></li><li class="toc-l3"><a href="#scored-executors-enw-22">Scored executors (ENW-22)</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#long-tasks-and-long-pauses-enw-pc-5">Long tasks and long pauses (ENW-PC-5)</a></li><li class="toc-l3"><a href="#coming-back-after-a-drop">Coming back after a drop</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l3"><a href="#people-first-enw-20">People first (ENW-20)</a></li><li class="toc-l3"><a href="#yield-and-resume-enw-31">Yield and resume (ENW-31)</a></li><li class="toc-l3"><a href="#scored-executors-enw-22">Scored executors (ENW-22)</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

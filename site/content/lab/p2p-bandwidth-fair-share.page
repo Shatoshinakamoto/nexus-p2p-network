@@ -1,23 +1,11 @@
 ---
-title: Weighted Fair Queuing Across Tenants
-description: Prevents one peer from starving other federated tenants of gateway bandwidth.
+title: Sharing one node's job slots between gateways
+description: A node is a computer that runs AI jobs. It can serve more than one gateway, but it only has so many job slots. Each gateway gets a share of the slots by its weight. A gateway may go over its share only while no other gateway has jobs waiting.
 group: Federation & Universal Accounts
 order: 153
 scene: p2p-bandwidth-fair-share
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Weighted Fair Queuing Across Tenants
+# Sharing one node's job slots between gateways
 
-```lab p2p-bandwidth-fair-share
+```gen lab-spec p2p-bandwidth-fair-share
 ```
-
-:::plain In plain English
-Prevents one peer from starving other federated tenants of gateway bandwidth.
-:::
-
-:::math Core equations & invariants
-```text
-share_i = w_i / sum_j w_j
-```
-:::

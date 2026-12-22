@@ -1,23 +1,11 @@
 ---
-title: Federated share.lessons Trust Graph
-description: Accepts signed lesson bundles only from explicitly trusted publisher keys.
+title: Sharing lessons between gateways through a hub
+description: A gateway can keep short records of which tools and models worked for a kind of task. Gateways that opt in can share these lessons through a hub. The receiver decides which trust level it accepts and keeps foreign lessons apart from its own.
 group: Federation & Universal Accounts
 order: 148
 scene: p2p-lesson-bundle-federation
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Federated share.lessons Trust Graph
+# Sharing lessons between gateways through a hub
 
-```lab p2p-lesson-bundle-federation
+```gen lab-spec p2p-lesson-bundle-federation
 ```
-
-:::plain In plain English
-Accepts signed lesson bundles only from explicitly trusted publisher keys.
-:::
-
-:::math Core equations & invariants
-```text
-import iff signer in trusted_lesson_keys
-```
-:::

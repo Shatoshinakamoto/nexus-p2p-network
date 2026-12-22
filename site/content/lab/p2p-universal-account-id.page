@@ -1,23 +1,11 @@
 ---
-title: Universal Ed25519 Account Identity
-description: Maps one cryptographic identity across IDE, CLI, and gateway without passwords.
+title: One account for many gateways
+description: You sign in once at an account service. For each gateway it makes a short pass called a token. The token is signed, works at one gateway only, and ends after 5 minutes. Each gateway sees a different name for you, so two gateways cannot match their records by your account.
 group: Federation & Universal Accounts
 order: 146
 scene: p2p-universal-account-id
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Universal Ed25519 Account Identity
+# One account for many gateways
 
-```lab p2p-universal-account-id
+```gen lab-spec p2p-universal-account-id
 ```
-
-:::plain In plain English
-Maps one cryptographic identity across IDE, CLI, and gateway without passwords.
-:::
-
-:::math Core equations & invariants
-```text
-id = base32(SHA256(ed25519_pubkey)[0..20])
-```
-:::

@@ -1,23 +1,11 @@
 ---
-title: Mandatory Container Bearer Token Gate
-description: Refuses container startup without mounted CSPRNG secret token (fail closed).
+title: Keys the gateway needs before it starts
+description: The gateway needs an admin key, and a node token when nodes may connect. It checks both before it opens any port. A missing, short or doubly set secret stops the start. The setup script makes long random secrets and hands them over in files.
 group: Isolation & Scheduling
 order: 132
 scene: p2p-container-token-gate
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Mandatory Container Bearer Token Gate
+# Keys the gateway needs before it starts
 
-```lab p2p-container-token-gate
+```gen lab-spec p2p-container-token-gate
 ```
-
-:::plain In plain English
-Refuses container startup without mounted CSPRNG secret token (fail closed).
-:::
-
-:::math Core equations & invariants
-```text
-start_ok iff len(token_bytes) >= 32
-```
-:::
