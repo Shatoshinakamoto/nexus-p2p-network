@@ -42,7 +42,8 @@ const (
 
 // alertInsufficientSecurity is the TLS record a server sends instead of its hello when it "requires parameters more
 // secure than those supported by the client" (RFC 8446 section 6.2): fatal, insufficient_security. Every TLS client
-// understands it, also one that has never heard of this program.
+// understands it, also one that has never heard of this program. watchconn.go sends the same record to the serving end
+// when the dialing end refuses.
 var alertInsufficientSecurity = []byte{recordAlert, 3, 3, 0, 2, 2, insufficientSec}
 
 // helloRetryRandom marks a server hello as a HelloRetryRequest (RFC 8446 section 4.1.3).
@@ -55,7 +56,7 @@ type scanState int
 const (
 	scanMore  scanState = iota // needs more bytes
 	scanHello                  // the hello was read: see info
-	scanAlert                  // the server answered with an alert instead: see info.alert
+	scanAlert                  // an alert came instead of the hello: see info.alert
 	scanBad                    // these bytes are not a TLS hello
 )
 
@@ -76,8 +77,9 @@ type helloScan struct {
 	msg    []byte // the handshake message being collected, with its 4-byte header
 }
 
-// feed takes the next bytes of the direction. Bytes after the decision are ignored.
-func (s *helloScan) feed(p []byte) {
+// feed takes the next bytes of the direction and returns those that follow the hello or the alert that settled the scan
+// (nothing while it still waits, and nothing after bytes that are no hello).
+func (s *helloScan) feed(p []byte) []byte {
 	for len(p) > 0 && s.state == scanMore {
 		if len(s.rec) < 5 {
 			n := min(5-len(s.rec), len(p))
@@ -85,10 +87,10 @@ func (s *helloScan) feed(p []byte) {
 			p = p[n:]
 			if !s.headerOK() {
 				s.end(scanBad)
-				return
+				break
 			}
 			if len(s.rec) < 5 {
-				return
+				break
 			}
 		}
 		n := min(5+int(binary.BigEndian.Uint16(s.rec[3:5]))-len(s.rec), len(p))
@@ -99,6 +101,10 @@ func (s *helloScan) feed(p []byte) {
 			s.rec = s.rec[:0]
 		}
 	}
+	if s.state == scanBad {
+		return nil
+	}
+	return p
 }
 
 // end settles the scan and lets go of the collected bytes.
@@ -107,7 +113,7 @@ func (s *helloScan) end(st scanState) { s.state, s.rec, s.msg = st, nil, nil }
 // headerOK checks as much of the record header as is there, so plain text is recognised at its first byte.
 func (s *helloScan) headerOK() bool {
 	h := s.rec
-	if h[0] != recordHandshake && !(s.server && h[0] == recordAlert) {
+	if h[0] != recordHandshake && h[0] != recordAlert {
 		return false
 	}
 	if len(h) > 1 && h[1] != 3 { // every TLS version writes 3 here
@@ -173,7 +179,9 @@ type cursor struct {
 
 func (c *cursor) take(n int) []byte {
 	if !c.ok || n > len(c.b) { // SECURITY: never past the end (CWE-125)
-		c.ok = false
+		// SECURITY: a short read also drops what is left, so a loop over the cursor always ends. A list of odd length
+		// from the network must not keep one running (CWE-835, CWE-770; TestHelloScanHostileInput).
+		c.b, c.ok = nil, false
 		return nil
 	}
 	v := c.b[:n]

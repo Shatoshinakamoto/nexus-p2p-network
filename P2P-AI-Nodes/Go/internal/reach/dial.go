@@ -21,6 +21,7 @@ import (
 	"bufio"
 	"context"
 	"crypto/ed25519"
+	"crypto/tls"
 	"crypto/x509"
 	"errors"
 	"fmt"
@@ -124,13 +125,15 @@ type Dialer struct {
 	// not used, and on a relayed connection, where the TLS session is the caller's, nothing is forwarded until its
 	// handshake showed one. Off (the default) such sessions work and are named (KeyExchange).
 	RequirePostQuantum bool
-	// OwnTLS says that the caller ends the TLS session inside every connection itself and checks its key exchange there
-	// (the node, the port-forward client), so a relayed connection is watched but never refused here. The direct path is
-	// checked all the same.
+	// OwnTLS says that the caller ends the TLS session inside every connection itself, checks its key exchange there and
+	// tells the other end in its own protocol (the port-forward client), so a relayed connection is watched but never
+	// refused here. The direct path is checked all the same.
 	OwnTLS    bool
 	lastRelay atomic.Pointer[RelayEndpoint]
 	td        turnDialer
 	ps        punchState
+	// groups (tests only) replaces the key exchange groups of the direct paths, standing in for a peer without the hybrid.
+	groups []tls.CurveID
 	// noDirectUDP (tests only) skips QUIC from the punch socket, so a TURN path is what a punch finds.
 	noDirectUDP bool
 	// noQUIC (tests only) skips the QUIC side of the direct dial, standing in for a network that blocks UDP, so the

@@ -103,6 +103,8 @@ type TunnelConfig struct {
 	// applies the same rule there, with the device's key id in its refusal (the port-forward service). Their relayed
 	// streams are watched, not refused, here.
 	OwnTLS map[int]bool
+	// groups (tests only) replaces the key exchange groups of the direct paths, standing in for a peer without the hybrid.
+	groups []tls.CurveID
 	// Set by RunTunnels (SHP-N4, relaymulti.go) only: connect to public addresses only; one stream budget shared by the
 	// tunnels to all relays; and a context whose end also closes this relay's live streams.
 	relayPublicOnly bool
@@ -498,10 +500,6 @@ func forwardOne(ctx context.Context, cfg TunnelConfig, id string, port int, targ
 	// back when it must be post-quantum (watchconn.go). key_exchange= is one of three fixed words (CWE-117).
 	w := newWatchedConn(data, true, cfg.RequirePostQuantum && !cfg.OwnTLS[port])
 	up, down := splice(w, w, local, cfg.IdleTimeout)
-	outcome := "ok"
-	if w.keyExchangeRefusal() != nil {
-		outcome = refusedPostQuantum
-	}
-	cfg.Logf("reach tunnel kind=connect port=%d outcome=%s bytes_in=%d bytes_out=%d ms=%d key_exchange=%q", port, outcome,
+	cfg.Logf("reach tunnel kind=connect port=%d outcome=%s bytes_in=%d bytes_out=%d ms=%d key_exchange=%q", port, w.outcome(),
 		up, down, time.Since(start).Milliseconds(), w.KeyExchange())
 }

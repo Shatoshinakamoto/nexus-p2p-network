@@ -63,6 +63,16 @@ func SessionTLS(c *tls.Config) *tls.Config {
 	return c
 }
 
+// sessionTLSWith is SessionTLS with other groups when groups is not nil. Only tests set it (the groups fields of Dialer,
+// TunnelConfig and PortForwardClient), to play a peer that was built without the hybrid.
+func sessionTLSWith(c *tls.Config, groups []tls.CurveID) *tls.Config {
+	SessionTLS(c)
+	if groups != nil {
+		c.CurvePreferences = groups
+	}
+	return c
+}
+
 // KeyExchange names the key exchange of the session cs describes. Call it after the handshake, or from a
 // tls.Config.VerifyConnection hook, where the group is known already.
 func KeyExchange(cs tls.ConnectionState) string { return keyExchangeWord(cs.Version, cs.CurveID) }
@@ -89,8 +99,9 @@ func keyExchangeWord(version uint16, group tls.CurveID) string {
 // ErrPostQuantumRequired is this side's refusal of a session without a post-quantum key exchange.
 var ErrPostQuantumRequired = errors.New("reach: refused: this side requires a post-quantum key exchange and this session has none (require-post-quantum is on)")
 
-// ErrPeerRequiresPostQuantum means the other side refused for that reason.
-var ErrPeerRequiresPostQuantum = errors.New("reach: refused by the other side: it requires a post-quantum key exchange, which this side did not offer (update the program that opened this connection)")
+// ErrPeerRequiresPostQuantum means the other side refused the session as not secure enough. On a relayed or TCP path that
+// is told with a TLS alert that a TLS server may also send for a reason of its own, so the text does not claim more.
+var ErrPeerRequiresPostQuantum = errors.New("reach: refused by the other side as not secure enough: it most likely requires a post-quantum key exchange (require-post-quantum), and one of the two programs of this session has none")
 
 // refusedPostQuantum is the outcome= word of every log line about such a refusal.
 const refusedPostQuantum = "refused:post_quantum_required"

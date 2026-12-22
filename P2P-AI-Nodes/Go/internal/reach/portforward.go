@@ -732,7 +732,9 @@ type PortForwardClient struct {
 	// RequirePostQuantum refuses a serving side whose session has no post-quantum key exchange, before anything is asked
 	// of it (SHP-N3); Run then returns ErrPostQuantumRequired. Off by default.
 	RequirePostQuantum bool
-	Logf               func(format string, args ...any)
+	// groups (tests only) replaces the key exchange groups, standing in for a device without the hybrid.
+	groups []tls.CurveID
+	Logf   func(format string, args ...any)
 	// OnOpen, when set, is called once after the serving side accepted the forward, with the forward id and the key
 	// exchange word of the session (keyexchange.go).
 	OnOpen func(forwardID, keyExchange string)
@@ -769,7 +771,7 @@ func (p *PortForwardClient) clientTLS() (*tls.Config, error) {
 	cfg := relayTLS(RelayName(GatewayIDOf(want)), spkiPinPrefix+hex.EncodeToString(sum[:]), nil)
 	pinned := cfg.VerifyConnection
 	cfg.Certificates, cfg.NextProtos = []tls.Certificate{cert}, []string{PortForwardALPN}
-	SessionTLS(cfg)
+	sessionTLSWith(cfg, p.groups)
 	// SECURITY: after the pin, compare the raw key once more and require this protocol's ALPN, so a stream to
 	// another TLS service of the same key is not taken for a forward (CWE-295, CWE-441).
 	cfg.VerifyConnection = func(cs tls.ConnectionState) error {
