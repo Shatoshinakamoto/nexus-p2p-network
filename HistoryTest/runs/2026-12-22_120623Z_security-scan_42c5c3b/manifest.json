@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6e7008bfdae14bf07d7b347a904bc21ca634d127e81905cd7d3378131c6ba2f9",
+   "size": 1734
+  },
+  "artifacts/secret-scan-replay.sh": {
+   "sha256": "0e5c06467d1d893e4ae28cbf81584fb0ae16415b8093983c16a3b1958309df04",
+   "size": 235
+  },
+  "command.txt": {
+   "sha256": "10c68f3b167d20e14fdfdd084a2cf2c4d7bcd40442d8edfe668e3088ebdd0480",
+   "size": 97
+  },
+  "environment.md": {
+   "sha256": "44928db79801c07c58a7b362cfddf990ad67e131efd6922a3589e0c8e1fb460f",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "57fe9587cb3f64e2854004bfd6cad70463d41ca001d45aaad62d1ffc5920a840",
+   "size": 206
+  },
+  "results/summary.txt": {
+   "sha256": "fd83d6ea67ad67d39d7bdb38b1491a65a2d459eb61d641a1212697bd7f996d01",
+   "size": 294
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a092682cc0ba08691fb8d5ebf3ad6b2262b74277a15a5872d3f5e2ae1bd97952",
+  "run_id": "2026-12-22_120141Z_node-go_42c5c3b"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "42c5c3b03fdcfee16afed0e397fe820015a2d580",
+  "count_unit": "",
+  "date_utc": "2026-12-22T12:06:23Z",
+  "dirty": true,
+  "duration_s": 86.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_120623Z_security-scan_42c5c3b",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "artifacts/secret-scan-replay.sh": {
+    "secret": 1
+   }
+  },
+  "requested_by": "roadmap-audit thread (coordinator relay)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Secret scan over full history after restoring NBS-36",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

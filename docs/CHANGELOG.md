@@ -1,3 +1,23 @@
+## 2026-12-22 — Restored: work that the squash of #761 removed by mistake (NBS-36 and a roadmap page)
+
+### Fixed
+- The squash commit of #761 (`fdc456a85`, the test-run recorder change) was built from a tree that was four commits
+  behind main. Besides its own change it undid `c0a17345e` (NBS-36, `p2pbench swarm-work`), `9e0590d26`, `4de818ee2`
+  and `7a1f6fa22` (Sheprd plan statuses). All of that is back:
+  - 30 files are exact copies of the tree before the squash (`7a1f6fa22`); nothing had touched them since. They are
+    the NBS-36 Go code, tests and claim vectors, its two docs pages and end-to-end script, both bench run folders,
+    and `docs/roadmap/SHEPRD-CONCEPTS-PLAN.md`.
+  - The NBS-36 entries are back in this file and in `SECURITY-LOG.md`, and the two bench runs are back in the test
+    history index. No line that is on main now was removed.
+- The recorder change of #761 and everything merged after it (DST-14) are unchanged.
+- Process: a branch is collapsed into one commit only after a true merge of main, and the list of changed files is
+  compared with the intended list before and after every squash merge.
+- Evidence: [three restored packages and Windows vet](../HistoryTest/runs/2026-12-22_115725Z_node-go_42c5c3b/RUN.md)
+  (pass); [whole node module](../HistoryTest/runs/2026-12-22_115858Z_node-go_42c5c3b/RUN.md) (36 of 37 packages; the
+  one failure came from a scanner program on the recorder's PATH) and its
+  [re-run in CI conditions](../HistoryTest/runs/2026-12-22_120141Z_node-go_42c5c3b/RUN.md) (pass);
+  [secret scan](../HistoryTest/runs/2026-12-22_120623Z_security-scan_42c5c3b/RUN.md) (no leaks).
+
 ## 2026-12-22 - Distillation records: answers compared one by one (DST-14, Go reader)
 
 ### Changed
@@ -8,6 +28,19 @@
   byte. New vector `testdata/distil-result-paired.json`, signed by the Rust writer. Docs:
   [reader](features/distil-ledger-reader.md).
 
+## 2026-12-22 - Providers take benchmark jobs from the peer network, with no gateway (NBS-36)
+### Added
+- `p2pbench swarm-work` (`P2P-AI-Nodes/Go/cmd/p2pbench/swarm.go`, `internal/benchprov/swarmwork.go`): reads the signed
+  jobs a `nexus-runtime` on this machine holds, witnesses new ones, claims those for the provider's model file, runs a
+  job only when the shared rule names this provider the winner among the admitted keys, and publishes the signed
+  result. No gateway is involved. Page: [benchmark swarm work](features/benchmark-swarm-work.md).
+- `sharepkg`: claim records in Go (`VerifyBenchClaim`, `BenchClaimRank`, `BenchClaimWinner`, `BenchUnix`;
+  `SignRecord` signs `nexus-bench-claim-v1`), with `testdata/bench-claim-vectors.json` written by the real
+  `nexus-bench` (9 claims, 5 ranks, 14 winner cases).
+- `scripts/real/nbs_swarm_work_e2e.sh` ([page](commands/nbs-swarm-work-e2e.md)): real runtime, real model, records
+  checked by the real `nexus-bench`.
+- Runs: [unit](../HistoryTest/runs/2026-12-22_112518Z_bench_34acd94/RUN.md),
+  [real runtime and model](../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md).
 ## 2026-12-22 — Port forward client uses the shared pinned-TLS configuration (SHP-N15 follow-up)
 
 ### Fixed

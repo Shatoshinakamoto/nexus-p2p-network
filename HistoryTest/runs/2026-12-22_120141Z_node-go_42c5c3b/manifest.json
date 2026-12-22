@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3dd4f933bb36ef7082ab2a5bfdceec4cc26c7eeed6c9462fbc1a12d7dd2d1dfa",
+   "size": 1635
+  },
+  "artifacts/node-go-lab-rerun.sh": {
+   "sha256": "e1f7680c34dd8563bee724b13ff54dd6adbf5ea8329f5e59fdd1cb1f6e3c897d",
+   "size": 769
+  },
+  "command.txt": {
+   "sha256": "1fef457a0df673e4f7d040011ad14fb03b938eb619d0cbd7d3efeed39f7b6d64",
+   "size": 96
+  },
+  "environment.md": {
+   "sha256": "91ae601301d7c6851c144100dc41eecdb4e232b187b17d33dc3e57e5449d1675",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "b136796554cfe181f47ecc42b6c5bb374a47f65517a4cb5ad9f9ed16055863c6",
+   "size": 101
+  },
+  "results/summary.txt": {
+   "sha256": "196c02038b7e697e7eea98faa9d88fb53876e505ed63dcef6d4880df9d10152b",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5d364ec73a805b2de1f54649ae24e0ee33d5824077ccb85ed8a4fc74ec1b349c",
+  "run_id": "2026-12-22_115858Z_node-go_42c5c3b"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "42c5c3b03fdcfee16afed0e397fe820015a2d580",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T12:01:41Z",
+  "dirty": false,
+  "duration_s": 9.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_120141Z_node-go_42c5c3b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "roadmap-audit thread (coordinator relay)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Re-run of internal/lab without a gitleaks program on PATH (as in CI)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

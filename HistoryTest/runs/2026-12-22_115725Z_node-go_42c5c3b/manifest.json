@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6d6f21e5ce6f03e848987e14e97887485c2c984d15535163d097f5d42e199287",
+   "size": 1651
+  },
+  "artifacts/nbs36-restore-check.sh": {
+   "sha256": "93163e80bca64db8fd3ebba11768f823590da6b89411694f8f05cda33e64cc4a",
+   "size": 476
+  },
+  "command.txt": {
+   "sha256": "0616efe82e2531aed6af8620fc5fbf77b7658366e20d739355130e589747a40a",
+   "size": 98
+  },
+  "environment.md": {
+   "sha256": "f59db8fd95ca6164f7ae4dd7008a7d3540963bc29da57a7fcb1dde3de8f4b131",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "38c50deb28d68802324e041a73f67becc1a2a6089b072fd6448977b490e4f7b8",
+   "size": 257
+  },
+  "results/summary.txt": {
+   "sha256": "7426c5e17313510a46d53095f112b89b6f430eef7edcb71b41d2d31bd6fb4f7e",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "aa656805458a7fbe2b1809d176c29ee6fcfc80067a546522f3e602c069be6642",
+  "run_id": "2026-12-22_115015Z_node_3ca13bd"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "42c5c3b03fdcfee16afed0e397fe820015a2d580",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T11:57:25Z",
+  "dirty": false,
+  "duration_s": 29.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_115725Z_node-go_42c5c3b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "roadmap-audit thread (coordinator relay)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Restored NBS-36 code: sharepkg, benchprov and p2pbench tests, Windows vet",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
