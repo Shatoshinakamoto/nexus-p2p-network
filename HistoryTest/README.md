@@ -153,6 +153,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 15:44:34 | site | `9b05e8a` | pass | [Documentation site: every diagram draws and keeps its signs](runs/2026-12-22_154434Z_site_9b05e8a/RUN.md) |
+| 2026-12-22 15:38:01 | reach | `4b682df` | pass | [Post-quantum key exchange between two machines (SHP-N3): CI replay (Go, Python, scripts, DCO, SAST) and the row's own ch](runs/2026-12-22_153801Z_reach_4b682df/RUN.md) |
 | 2026-12-22 15:35:00 | site | `b7d3eb9` | pass | [Documentation site: every diagram draws and keeps its signs](runs/2026-12-22_153500Z_site_b7d3eb9/RUN.md) |
 | 2026-12-22 15:25:02 | embodied-signals-smoke | `64f0ae1` | pass | [ENW-26 signals between three machines with the real gateway, p2pnode and p2phands](runs/2026-12-22_152502Z_embodied-signals-smoke_64f0ae1/RUN.md) |
 | 2026-12-22 15:22:41 | embodied-signals | `64f0ae1` | pass | [ENW-26 signals between the machines on one device list, and two relay faults fixed](runs/2026-12-22_152241Z_embodied-signals_64f0ae1/RUN.md) |

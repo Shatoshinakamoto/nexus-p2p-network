@@ -22,7 +22,11 @@
   (Ed25519, ECDSA): this protects recorded traffic, not against an attacker with a quantum computer at the time of the
   connection. A relay still learns who talks to whom, when and how much. The refusal alert is not signed, so somebody on
   the path can forge a refusal (they can cut the connection anyway), never an acceptance.
-- **Verification:** RUNS_SECLOG_PLACEHOLDER
+- **Verification:** full local replay of the workflow in `HistoryTest/runs/2026-12-22_153801Z_reach_4b682df` (pass: Go
+  with the race detector, Python, govulncheck, gitleaks, bandit, gosec, semgrep, 60 s of fuzzing). The first replay,
+  `HistoryTest/runs/2026-12-22_151440Z_reach_ad10588`, failed on two gosec findings in the new hello parser, which were
+  corrected in the code, and on a test of another area that depends on the PATH. Windows and macOS were cross-compiled
+  only.
 
 ## 2026-12-22 — Body signals: strangers could block a machine, late signals were lost (ENW-9, found with ENW-26)
 - **Type:** patch

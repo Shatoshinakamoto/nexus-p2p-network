@@ -20,7 +20,8 @@
 - The Python node refuses `reach.require_post_quantum`: it cannot tell a session's key exchange. Measured: it gets the
   hybrid with OpenSSL 3.5, and a classical key exchange with OpenSSL 3.0.
 
-Runs: RUNS_CHANGELOG_PLACEHOLDER
+Runs: `HistoryTest/runs/2026-12-22_153801Z_reach_4b682df` (pass, the full replay),
+`HistoryTest/runs/2026-12-22_151440Z_reach_ad10588` (fail, the first one; both causes are explained in its note).
 
 ## 2026-12-22 - Public site: every diagram draws and says what its document says
 

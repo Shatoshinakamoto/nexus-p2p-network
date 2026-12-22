@@ -250,7 +250,8 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   is set in one place, named wherever a person looks, and required with `--require-post-quantum on`. The agents of a
   relayed path read the two TLS hellos as they pass, so they can name and refuse a session that is not their own. A
   recorder at the relay's place proves that a known text never appears there, and a relay that rewrites the hello gets no
-  session. Measured: the Python node has the hybrid with OpenSSL 3.5 and not with 3.0. Open items are in the row. RUNS_PLAN_PLACEHOLDER
+  session. Measured: the Python node has the hybrid with OpenSSL 3.5 and not with 3.0. Open items are in the row. Runs:
+  `HistoryTest/runs/2026-12-22_153801Z_reach_4b682df` (pass), `HistoryTest/runs/2026-12-22_151440Z_reach_ad10588` (fail, first replay).
 
 ## 7. PC checks
 

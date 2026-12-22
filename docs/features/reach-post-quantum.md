@@ -253,7 +253,10 @@ part of the runs in section 8.
 
 ## 8. Test evidence
 
-RUNS_PLACEHOLDER
+| Run | Verdict | What it holds |
+|---|---|---|
+| [`2026-12-22_153801Z_reach_4b682df`](../../HistoryTest/runs/2026-12-22_153801Z_reach_4b682df/RUN.md) | pass | The workflow's Go, Python, scripts, DCO, secret scan and SAST jobs replayed locally on commit `4b682df`; the pushed commits hold the same code, they were only rebased over changes to the website and the documentation (69 Go package results `ok` with the race detector where the workflow uses it, 1082 + 12 Python tests passed and 11 skipped, govulncheck without a finding, SAST gate `new: 0`), the row's own tests repeated, the hello parser fuzzed for a minute (613,371 inputs) and the measurement of the Python node |
+| [`2026-12-22_151440Z_reach_ad10588`](../../HistoryTest/runs/2026-12-22_151440Z_reach_ad10588/RUN.md) | fail | The first full replay. Two steps failed: two new integer conversion findings of gosec in the hello parser, corrected since, and a test of another area that only failed because the recorder had put gitleaks on the PATH. Its note says more |
 
 What the tests cover:
 
