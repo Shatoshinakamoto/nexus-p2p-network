@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>.github/workflows/site-live.yml: publish the site only when it changed · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content=".github/workflows/site-live.yml: publish the site only when it changed">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (248)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (138)</a>
+<details class="side-group" open><summary>Configuration <span class="count">37</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/site-live-workflow.html" aria-current="page">.github/workflows/site-live.yml</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/model-licenses.html">deploy/model-licenses.json</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/gateway-routing-setup.html">Gateway routing setup file (GATEWAYROUTINGSETUPFILE)</a></li><li><a href="../../reference/configuration/nexus-fabric.html">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-job-failover.html">Gateway settings: running-job failover</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/configuration/index.html">Configuration</a><span class="sep">/</span><span>.github/workflows/site-live.yml: publish the site only when it changed</span></p>
+<article class="content prose">
+<h1 id="githubworkflowssite-liveyml-publish-the-site-only-when-it-changed"><code>.github/workflows/site-live.yml</code>: publish the site only when it changed</h1>
+<p><em>Added 2026-12-22. The file has a comment on every setting; this page is the reference.</em></p>
+<h2 id="overview">Overview</h2>
+<p>Vercel serves this repository's public site (project <code>p2p-ai-docs</code>) and makes one deployment for every push to
+a branch it watches. The Hobby plan allows 100 deployments a day for the whole account, and a deployment that a
+build rule skips still counts. Most pushes to <code>main</code> do not touch <code>site/</code>. So Vercel watches the branch <code>site-live</code>
+instead of <code>main</code>, and this workflow moves <code>site-live</code> to a commit of <code>main</code> only when that push changed something
+under <code>site/</code>. The reasons and the numbers are in <a href="site-vercel.html">site-vercel.md</a>.</p>
+<h2 id="how-it-works">How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/346c180118fa8527-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/346c180118fa8527-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/346c180118fa8527-light.svg" title="Open the diagram at full size"><img src="../../diagrams/346c180118fa8527-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<p>The job has one step, a shell script that talks to the GitHub REST API with the <code>gh</code> command that is installed on
+GitHub's runners. It does not check out the repository.</p>
+<h2 id="location-format-and-reload">Location, format and reload</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where</td>
+<td><code>.github/workflows/site-live.yml</code></td>
+</tr>
+<tr>
+<td>Format</td>
+<td>YAML (GitHub Actions workflow), with comments</td>
+</tr>
+<tr>
+<td>Precedence</td>
+<td>GitHub reads the file from the commit that was pushed to <code>main</code>. No other file overrides it.</td>
+</tr>
+<tr>
+<td>Reload</td>
+<td>Merge a change to <code>main</code>. It applies from the next run.</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>None. The job uses the short-lived token GitHub creates for each run.</td>
+</tr>
+<tr>
+<td>Privileges</td>
+<td>The job runs on a GitHub-hosted runner as the runner's normal user. Its token may write repository contents and nothing else.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="keys">Keys</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default (GitHub)</th>
+<th>Value here</th>
+<th>Required</th>
+<th>What it does</th>
+<th>Security impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>file name</td>
+<td><code>site-live</code></td>
+<td>no</td>
+<td>Name shown in the Actions tab.</td>
+<td>None.</td>
+</tr>
+<tr>
+<td><code>on.push.branches</code></td>
+<td>list</td>
+<td>all branches</td>
+<td><code>[main]</code></td>
+<td>yes</td>
+<td>Only pushes to <code>main</code> start the workflow.</td>
+<td>Work branches cannot publish.</td>
+</tr>
+<tr>
+<td><code>on.push.paths</code></td>
+<td>list</td>
+<td>all paths</td>
+<td><code>[&quot;site/**&quot;]</code></td>
+<td>yes</td>
+<td>Only pushes that changed a file under <code>site/</code> start it.</td>
+<td>This is what keeps the number of deployments low (CWE-400, NIST SC-5). Do not widen it.</td>
+</tr>
+<tr>
+<td><code>on.workflow_dispatch</code></td>
+<td>object</td>
+<td>not set</td>
+<td><code>{}</code></td>
+<td>no</td>
+<td>Lets a maintainer start a run by hand from the Actions tab.</td>
+<td>Only people with write access can do that. The job still refuses any branch but <code>main</code>.</td>
+</tr>
+<tr>
+<td><code>permissions</code> (top level)</td>
+<td>object</td>
+<td>repository default</td>
+<td><code>{}</code></td>
+<td>yes</td>
+<td>Grants nothing to the workflow as a whole.</td>
+<td>Least privilege (NIST AC-6). Keep it empty.</td>
+</tr>
+<tr>
+<td><code>concurrency.group</code></td>
+<td>string</td>
+<td>none</td>
+<td><code>site-live</code></td>
+<td>no</td>
+<td>One run at a time.</td>
+<td>Two runs cannot move the branch at once.</td>
+</tr>
+<tr>
+<td><code>concurrency.cancel-in-progress</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td>no</td>
+<td>A newer run waits instead of cancelling the current one.</td>
+<td>A branch update is never cut off half way.</td>
+</tr>
+<tr>
+<td><code>jobs.move.if</code></td>
+<td>expression</td>
+<td>none</td>
+<td><code>github.ref == 'refs/heads/main'</code></td>
+<td>yes</td>
+<td>The job runs only for <code>main</code>, also when started by hand.</td>
+<td>A run started by hand on another branch does nothing.</td>
+</tr>
+<tr>
+<td><code>jobs.move.runs-on</code></td>
+<td>string</td>
+<td>none</td>
+<td><code>ubuntu-24.04</code></td>
+<td>yes</td>
+<td>GitHub-hosted runner image.</td>
+<td>A fixed image version instead of <code>latest</code>.</td>
+</tr>
+<tr>
+<td><code>jobs.move.timeout-minutes</code></td>
+<td>number</td>
+<td>360</td>
+<td><code>5</code></td>
+<td>no</td>
+<td>Stops a stuck run.</td>
+<td>Bounded use of runner time (CWE-400).</td>
+</tr>
+<tr>
+<td><code>jobs.move.permissions.contents</code></td>
+<td>string</td>
+<td>repository default</td>
+<td><code>write</code></td>
+<td>yes</td>
+<td>Lets the job move a branch.</td>
+<td>The only permission granted. Do not add others.</td>
+</tr>
+<tr>
+<td><code>steps[0].env.GH_TOKEN</code></td>
+<td>string</td>
+<td>none</td>
+<td>the run's own token</td>
+<td>yes</td>
+<td>Lets <code>gh</code> call the API.</td>
+<td>Never printed. It expires when the run ends.</td>
+</tr>
+<tr>
+<td><code>steps[0].env.REPO</code>, <code>SHA</code></td>
+<td>string</td>
+<td>none</td>
+<td>repository name and pushed commit id, from GitHub</td>
+<td>yes</td>
+<td>The two inputs of the script.</td>
+<td>Passed through <code>env</code>, not pasted into the script (CWE-78), and checked against a fixed pattern (CWE-20, CWE-22).</td>
+</tr>
+<tr>
+<td><code>steps[0].run</code></td>
+<td>string</td>
+<td>none</td>
+<td>the script</td>
+<td>yes</td>
+<td>Creates <code>site-live</code>, moves it forward, or stops.</td>
+<td>Refuses anything that is not a fast-forward (<code>force=false</code>), so the branch history is never rewritten (CWE-345).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-it-is-secure">How it is secure</h2>
+<p>Threat model: the workflow holds a token that can write to the repository, so the questions are what can run with
+that token and what that token is used for.</p>
+<ul>
+<li><strong>No code from the repository or from a third party runs.</strong> There is no checkout and no <code>uses:</code> step
+(CWE-829, SLSA, NIST SP 800-161). The script is in the workflow file itself, which only people with write access
+to <code>main</code> can change.</li>
+<li><strong>Least privilege.</strong> <code>permissions: {}</code> at the top, <code>contents: write</code> on the one job (NIST AC-6).</li>
+<li><strong>Inputs are fixed-shape values from GitHub.</strong> The commit id must be 40 lower-case hex digits and the repository
+name an owner/name pair without <code>..</code>. Nothing from a commit message, branch name or file is read
+(CWE-20, CWE-22, CWE-78).</li>
+<li><strong>Forward only.</strong> The branch is created or fast-forwarded. A diverged branch stops the run with an error
+(CWE-345, NIST CM-3).</li>
+<li><strong>Fails closed.</strong> If the state of <code>site-live</code> cannot be read for any reason other than &quot;not found&quot;, nothing is
+written.</li>
+<li><strong>No secrets, nothing logged but commit ids.</strong></li>
+</ul>
+<p>What it does not protect against: someone with write access to <code>main</code> can change the site, as before. Writing these
+rules does not make the project compliant with a standard; that needs an assessment.</p>
+<h2 id="how-to-use-it">How to use it</h2>
+<p>Nothing to do in normal work: merge a site change to <code>main</code> and the site is published.</p>
+<p>To publish by hand: repository, Actions, <code>site-live</code>, Run workflow, branch <code>main</code>.</p>
+<p>The Vercel project must use <code>site-live</code> as its Production Branch (project Settings, Environments, Production,
+Branch Tracking). This is a dashboard setting and is not in the repository.</p>
+<p>Test the script without the network:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">node --<span class="hljs-built_in">test</span> site/tools/site-live.test.mjs</code></pre></div>
+<p>The test runs the script from the workflow file against a stand-in for <code>gh</code> and covers: branch missing, branch
+behind, same commit, branch ahead, diverged, a read failure, a malformed answer and malformed inputs.</p>
+<h2 id="dependencies">Dependencies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Version</th>
+<th>Purpose</th>
+<th>CVE check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gh</code> (GitHub CLI)</td>
+<td>the version preinstalled on the <code>ubuntu-24.04</code> runner image</td>
+<td>Calls the REST API</td>
+<td>Maintained by GitHub with the runner image; not pinned by this repository. No advisory lookup was done for it on 2026-12-22.</td>
+</tr>
+<tr>
+<td><code>bash</code></td>
+<td>the runner image's</td>
+<td>Runs the script</td>
+<td>Same as above.</td>
+</tr>
+</tbody>
+</table></div>
+<p>No package is installed and no action is used.</p>
+<h2 id="limitations-and-known-risks">Limitations and known risks</h2>
+<ul>
+<li>A push made by a workflow token does not start other workflows, so CI does not run on <code>site-live</code>. That is
+intended: the same commit was already checked on <code>main</code>.</li>
+<li>If <code>main</code> is ever rewritten (force-pushed), <code>site-live</code> diverges and the workflow stops. Fix: a maintainer moves
+<code>site-live</code> by hand after checking the new history.</li>
+<li>The workflow relies on Vercel reacting to the branch update. If Vercel's GitHub app is removed from the
+repository, the branch moves and nothing is deployed.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The run fails with &quot;site-live is not an ancestor of this commit&quot;</td>
+<td><code>site-live</code> holds a commit that is not in <code>main</code>. Compare the two branches; if <code>main</code> is right, a maintainer resets <code>site-live</code> to <code>main</code>.</td>
+</tr>
+<tr>
+<td>The run fails with &quot;could not read site-live&quot;</td>
+<td>GitHub's API did not answer. Start the run again.</td>
+</tr>
+<tr>
+<td>The run fails with &quot;Resource not accessible by integration&quot;</td>
+<td>The repository or organisation forbids write tokens for workflows. Allow &quot;Read and write permissions&quot; for this workflow under Settings, Actions, General.</td>
+</tr>
+<tr>
+<td>The run is green and the site did not change</td>
+<td>Check the Vercel project's Production Branch, then the deployment list. See <a href="site-vercel.html">site-vercel.md</a>.</td>
+</tr>
+<tr>
+<td>No run started after a merge</td>
+<td>The push changed nothing under <code>site/</code>. Rebuild the site (<code>node site/tools/build.mjs</code>) and commit the result.</td>
+</tr>
+</tbody>
+</table></div>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/configuration/site-live-workflow.md"><code>docs/configuration/site-live-workflow.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/configuration/index.html"><span>Previous</span>Configuration: overview</a><a class="pager-next" href="../../reference/configuration/compose-egress.html"><span>Next</span>deploy/compose.egress.yml</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#overview">Overview</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l2"><a href="#location-format-and-reload">Location, format and reload</a></li><li class="toc-l2"><a href="#keys">Keys</a></li><li class="toc-l2"><a href="#how-it-is-secure">How it is secure</a></li><li class="toc-l2"><a href="#how-to-use-it">How to use it</a></li><li class="toc-l2"><a href="#dependencies">Dependencies</a></li><li class="toc-l2"><a href="#limitations-and-known-risks">Limitations and known risks</a></li><li class="toc-l2"><a href="#troubleshooting">Troubleshooting</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>
