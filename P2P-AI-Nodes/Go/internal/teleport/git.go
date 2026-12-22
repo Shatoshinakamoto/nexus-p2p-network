@@ -31,6 +31,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -248,17 +249,22 @@ func (g *git) run(ctx context.Context, stdin io.Reader, stdout io.Writer, args .
 		return refuse(RefusedFailed, "stopped, or it took too long")
 	}
 	if err != nil {
-		return &gitError{Refusal: Refusal{Word: RefusedFailed, Detail: fmt.Sprintf("git %s: %s", args[0], cleanLine(errText.buf.String()))},
-			code: cmd.ProcessState.ExitCode(), memory: g.bounded && strings.Contains(errText.buf.String(), "attempting to allocate")}
+		text := errText.buf.String()
+		return &gitError{Refusal: Refusal{Word: RefusedFailed, Detail: fmt.Sprintf("git %s: %s", args[0], cleanLine(text))},
+			code: cmd.ProcessState.ExitCode(), memory: g.bounded && slices.ContainsFunc(sizeTexts, func(s string) bool { return strings.Contains(text, s) })}
 	}
 	return nil
 }
+
+// sizeTexts are parts of what git says when it stops at an object because of its size: more than maxGitAlloc, more than this
+// system can count (git 2.55 looks at that first), or more than the machine has.
+var sizeTexts = []string{"attempting to allocate", "too large for this platform", "virtual memory space", "of memory"}
 
 // gitError is a git command that ended with an error.
 type gitError struct {
 	Refusal
 	code   int
-	memory bool // it wanted more memory than maxGitAlloc
+	memory bool // one of sizeTexts, while git was held to maxGitAlloc
 }
 
 func (e *gitError) Unwrap() error { return &e.Refusal }

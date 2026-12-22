@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 // big makes a bare "origin", a checkout with pushed and unpushed commits and every kind of uncommitted change, and a clone
@@ -94,7 +95,11 @@ func TestRoundTrip(t *testing.T) {
 
 	// 1. Without anything on the other machine: the whole history travels.
 	p, whole := pack(t, a, options(a, b, repo))
-	if m := p.Manifest; m.Commits != 4 || len(m.Base) != 0 || len(m.Files) != 7 || m.Repo != "Mein Projekt" || m.Branch != "feature/größer" || m.Remote != "" || p.RemoteKept {
+	changes := 7
+	if !haveExec {
+		changes-- // tool.sh got nothing but the mark for programs
+	}
+	if m := p.Manifest; m.Commits != 4 || len(m.Base) != 0 || len(m.Files) != changes || m.Repo != "Mein Projekt" || m.Branch != "feature/größer" || m.Remote != "" || p.RemoteKept {
 		t.Fatalf("manifest: %+v, remote kept: %t", m, p.RemoteKept)
 	}
 	if snapshot(t, repo, true) != before {
@@ -418,6 +423,28 @@ func TestKilledRunIsCleanedUp(t *testing.T) {
 	stop()
 	if _, err := os.Stat(alive); err == nil {
 		t.Fatal("a run that ended left its folder")
+	}
+}
+
+// A file that somebody has open when a run ends, as a virus scanner does, does not keep its folder: Windows does not remove
+// the file at that moment, so the run tries again.
+func TestEndOfARunWaitsForReaders(t *testing.T) {
+	parent := t.TempDir()
+	dir, done, err := privateFolder(parent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	put(t, dir, "repo/file", "x")
+	for _, n := range []string{"repo/file", readyName} {
+		f, err := os.Open(filepath.Join(dir, filepath.FromSlash(n)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		time.AfterFunc(300*time.Millisecond, func() { _ = f.Close() })
+	}
+	done()
+	if left := listing(t, parent); len(left) != 0 {
+		t.Fatalf("left behind: %q", left)
 	}
 }
 

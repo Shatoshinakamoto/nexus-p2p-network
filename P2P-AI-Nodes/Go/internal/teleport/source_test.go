@@ -21,9 +21,10 @@ func TestCheckoutsThatStay(t *testing.T) {
 	a, b := ms[0], ms[1]
 	outside := t.TempDir()
 	put(t, outside, "secret.txt", "not part of the checkout\n")
+	links := canLink(t)
 	link := func(repo, name, target string) {
 		if err := os.Symlink(target, filepath.Join(repo, name)); err != nil {
-			t.Skip("links are not allowed here")
+			t.Error(err)
 		}
 	}
 	for name, tc := range map[string]struct {
@@ -125,6 +126,9 @@ func TestCheckoutsThatStay(t *testing.T) {
 			if runtime.GOOS != "linux" && (tc.word == RefusedCaseClash || tc.word == RefusedBadName) {
 				t.Skip("this disk cannot hold such names")
 			}
+			if tc.word == RefusedLink && !links {
+				t.Skip("links are not allowed here")
+			}
 			dir := t.TempDir()
 			p, err := Prepare(context.Background(), options(a, b, tc.setup(small(t, dir))))
 			if err == nil {
@@ -139,10 +143,13 @@ func TestCheckoutsThatStay(t *testing.T) {
 	// A repository inside, and a link, can stay behind by name.
 	repo := small(t, t.TempDir())
 	small(t, filepath.Join(repo, "vendor"))
-	link(repo, "l", outside)
 	o := options(a, b, repo)
-	o.LeaveOut = []string{"vendor/project/", "l"}
-	if p, _ := pack(t, a, o); strings.Join(p.Manifest.LeftOut, "|") != "l|vendor/project/" || len(p.Manifest.Files) != 1 {
+	o.LeaveOut = []string{"vendor/project/"}
+	if links {
+		link(repo, "l", outside)
+		o.LeaveOut = []string{"l", "vendor/project/"}
+	}
+	if p, _ := pack(t, a, o); !slices.Equal(p.Manifest.LeftOut, o.LeaveOut) || len(p.Manifest.Files) != 1 {
 		t.Fatalf("manifest: %+v", p.Manifest)
 	}
 }
@@ -156,6 +163,9 @@ func sha256Repo(t *testing.T, dir string) string {
 
 // A pipe in the place of a file does not make the program wait for ever.
 func TestPipeInPlaceOfFile(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("there are no pipes in folders on Windows; the mkfifo of Git for Windows makes a file of its own kind")
+	}
 	mkfifo, err := exec.LookPath("mkfifo")
 	if err != nil {
 		t.Skip("no mkfifo here")
@@ -201,6 +211,52 @@ func TestGitVersion(t *testing.T) {
 		try(dir, tc.want)
 	}
 	try(t.TempDir(), "git was not found")
+}
+
+// A git that makes repositories with SHA-256 ids by itself (planned for git 3.0) takes in a pack with SHA-1 ids all the same.
+func TestReceiverWithAnotherDefault(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in for git is a shell script")
+	}
+	ms := newFleet(t, 2)
+	repo := small(t, ms[0].dir)
+	_, raw := pack(t, ms[0], options(ms[0], ms[1], repo))
+	real, err := exec.LookPath("git")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	put(t, dir, "git", "#!/bin/sh\nGIT_DEFAULT_HASH=sha256 exec '"+real+"' \"$@\"\n")
+	setExec(t, dir, "git", true)
+	path := os.Getenv("PATH")
+	t.Setenv("PATH", dir+":"+path)
+	arr := mustUnpack(t, ms[1].receiver(), raw)
+	t.Setenv("PATH", path)
+	if x, y := snapshot(t, repo, false), snapshot(t, arr.Folder, false); x != y {
+		t.Fatalf("differs:\n%s\n--- got\n%s", x, y)
+	}
+}
+
+// The person's list of ignored files is looked for where git looks: XDG_CONFIG_HOME, then HOME, which Go passes over on
+// Windows.
+func TestDefaultExcludes(t *testing.T) {
+	isolate(t)
+	home, other := os.Getenv("HOME"), t.TempDir()
+	put(t, home, ".config/git/ignore", "")
+	put(t, other, "git/ignore", "")
+	for _, tc := range []struct{ xdg, home, want string }{
+		{other, home, filepath.Join(other, "git", "ignore")},
+		{"", home, filepath.Join(home, ".config", "git", "ignore")},
+		{home, home, ""},       // no list there
+		{"", other, ""},        // nor here
+		{"relative", home, ""}, // git would look in the workspace itself: a list it brings along is not the person's
+	} {
+		t.Setenv("XDG_CONFIG_HOME", tc.xdg)
+		t.Setenv("HOME", tc.home)
+		if got := defaultExcludes(); got != tc.want {
+			t.Errorf("XDG_CONFIG_HOME=%q HOME=%q: %q, want %q", tc.xdg, tc.home, got, tc.want)
+		}
+	}
 }
 
 // A second working folder of the same repository (git worktree) can be packed as well.

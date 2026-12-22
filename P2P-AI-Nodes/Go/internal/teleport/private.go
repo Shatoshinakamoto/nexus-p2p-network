@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet"
 )
@@ -45,7 +46,14 @@ func privateFolder(parent string) (dir string, done func(), err error) {
 		var unlock func()
 		if unlock, err = fleet.LockFile(filepath.Join(dir, lockName), 0); err == nil {
 			if err = os.WriteFile(filepath.Join(dir, readyName), nil, 0o600); err == nil {
-				return dir, func() { unlock(); discard(dir) }, nil
+				return dir, func() {
+					unlock()
+					// Windows removes no file that somebody has open: a virus scanner, or another run that looks for a
+					// moment whether this one is still alive.
+					for try := 0; !discard(dir) && try < 60; try++ {
+						time.Sleep(50 * time.Millisecond)
+					}
+				}, nil
 			}
 			unlock()
 		}
@@ -73,9 +81,10 @@ func leftovers(parent string) []string {
 	return out
 }
 
-// discard removes a private folder. The mark goes last, and only when everything else is gone: if this run is killed here
-// too, or another program still holds a file open (Windows), the next run knows the folder and goes on.
-func discard(dir string) {
+// discard removes a private folder and reports whether it is gone. The mark goes last, and only when everything else is
+// gone: if this run is killed here too, or another program still holds a file open (Windows), the next run knows the folder
+// and goes on.
+func discard(dir string) bool {
 	entries, err := os.ReadDir(dir)
 	for _, e := range entries {
 		if e.Name() != readyName {
@@ -84,7 +93,5 @@ func discard(dir string) {
 			}
 		}
 	}
-	if err == nil {
-		_ = os.RemoveAll(dir)
-	}
+	return (err == nil || os.IsNotExist(err)) && os.RemoveAll(dir) == nil
 }

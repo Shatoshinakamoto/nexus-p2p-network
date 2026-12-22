@@ -127,6 +127,7 @@ func newFleet(t *testing.T, n int) []*machine {
 }
 
 // isolate sets HOME and the temporary folder of this process to new folders. The temporary one must be empty at the end.
+// Git for Windows turns core.autocrlf on for everybody; here it is off until a test turns it on.
 func isolate(t *testing.T) {
 	t.Helper()
 	if _, err := exec.LookPath("git"); err != nil {
@@ -135,6 +136,7 @@ func isolate(t *testing.T) {
 	home, tmp := t.TempDir(), t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	put(t, home, ".gitconfig", "[core]\n\tautocrlf = false\n")
 	for _, n := range []string{"TMPDIR", "TMP", "TEMP"} {
 		t.Setenv(n, tmp)
 	}
@@ -148,7 +150,8 @@ func isolate(t *testing.T) {
 // gitEnv is the environment of the git commands the tests themselves run.
 func gitEnv() []string {
 	env := []string{"HOME=" + os.Getenv("HOME"), "XDG_CONFIG_HOME=" + os.Getenv("XDG_CONFIG_HOME"), "GIT_CONFIG_NOSYSTEM=1", "PATH=" + os.Getenv("PATH"),
-		"GIT_AUTHOR_NAME=Test", "GIT_AUTHOR_EMAIL=test@example.invalid", "GIT_COMMITTER_NAME=Test", "GIT_COMMITTER_EMAIL=test@example.invalid", "GIT_TERMINAL_PROMPT=0", "LC_ALL=C"}
+		"GIT_AUTHOR_NAME=Test", "GIT_AUTHOR_EMAIL=test@example.invalid", "GIT_COMMITTER_NAME=Test", "GIT_COMMITTER_EMAIL=test@example.invalid", "GIT_TERMINAL_PROMPT=0", "LC_ALL=C",
+		"GIT_DEFAULT_HASH=sha1"}
 	if runtime.GOOS == "windows" {
 		env = append(env, "SystemRoot="+os.Getenv("SystemRoot"), "TEMP="+os.TempDir(), "TMP="+os.TempDir())
 	}
@@ -191,6 +194,13 @@ func remove(t testing.TB, dir, name string) {
 	if err := os.Remove(filepath.Join(dir, filepath.FromSlash(name))); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// canLink reports whether this account may make links: Windows asks for a right of its own.
+func canLink(t testing.TB) bool {
+	t.Helper()
+	d := t.TempDir()
+	return os.Symlink(d, filepath.Join(d, "l")) == nil
 }
 
 func setExec(t testing.TB, dir, name string, on bool) {

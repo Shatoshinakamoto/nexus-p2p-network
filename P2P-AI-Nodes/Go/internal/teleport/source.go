@@ -545,7 +545,11 @@ func (l *Look) candidates(ctx context.Context, inTree map[string]int, o lookOpti
 // defaultExcludes is the list of ignored files git uses when the person set none.
 func defaultExcludes() string {
 	base := os.Getenv("XDG_CONFIG_HOME")
-	if home, err := os.UserHomeDir(); base == "" && err == nil {
+	if base == "" {
+		home := os.Getenv("HOME") // git looks here first, on Windows too, where Go does not
+		if home == "" {
+			home, _ = os.UserHomeDir()
+		}
 		base = filepath.Join(home, ".config")
 	}
 	if filepath.IsAbs(base) {
