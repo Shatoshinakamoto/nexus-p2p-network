@@ -39,9 +39,22 @@ flowchart LR
 * `component-stack` builds the five images (gateway, bridge, node, web, runtime-tests). It writes a full JSON report for each image (all severities, including unfixed) to the `trivy-image-reports` artifact, then fails if any image has a fixable HIGH or CRITICAL finding. Every image is scanned before the job fails, so one run shows all findings.
 * `build-images` runs only after both `component-stack` and `compose-smoke` pass ([commands/compose-smoke.md](../commands/compose-smoke.md)). It rebuilds the images with commit-SHA tags and scans those exact images. It logs in to GHCR and pushes only after they pass, so a base image that changed between jobs cannot slip through unscanned.
 
+**Which runs are cancelled** (`concurrency` at the top of the workflow, changed 2026-12-22). There is one run per
+branch or pull request at a time.
+
+| Ref | A newer push arrives while a run is going | Why |
+|---|---|---|
+| `main` | The running run finishes. The newest push waits; an older waiting push is dropped. | `main` must keep getting results. With the old plain `true`, 76 of the 98 newest runs on `main` were cancelled and none finished after 09:09 UTC on 2026-12-22, so nobody could confirm that a red secret scan, SAST gate or Windows test was fixed. A cancel could also stop `build-images` between two image pushes. |
+| other branches and pull requests | The running run is cancelled. | Only the newest state of a branch matters, and runners stay free. |
+
+The setting is `cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}`. `scripts/test_ci_concurrency.py` (run in
+the `scripts` job) fails if it is changed back, if a job sets its own cancel rule, or if a job has no
+`timeout-minutes`: the time limits are what ends a stuck run on `main` now.
+
 ## 3. How it is secure
 | Threat | Control | Reference |
 |---|---|---|
+| A fault on `main` stays unseen because every run is cancelled by the next push | A run on `main` that has started always finishes; checked by `scripts/test_ci_concurrency.py` | NIST SA-11, SSDF PW.8 |
 | Credential committed to the repo (now or in history) | gitleaks over every commit; redacted output | CWE-798, CWE-312, NIST IA-5(7), SSDF PW.7 |
 | Publishing an image with a known, fixable vulnerability | trivy gate before `docker compose push` | NIST RA-5, SI-2, SSDF RV.1.1 |
 | Root containers, unpinned installs and other Dockerfile mistakes | `trivy config` gate | CIS Docker Benchmark 4.x, NIST CM-6 |
@@ -94,6 +107,9 @@ Rebuild, let CI run trivy, and note the bump in `docs/CHANGELOG.md`.
 | GitHub Actions | checkout v7.0.1, setup-go v7.0.0, setup-node v7.1.0, setup-python v7.1.0, upload-artifact v7.0.2, docker/login-action v4.7.0, anchore/sbom-action v0.24.3, dtolnay/rust-toolchain (stable branch) | CI steps | Pinned by commit SHA. Versions from Dependabot #26 (merged 2026-11-02). |
 
 ## 6. Limitations and known risks
+* **Not every commit on `main` gets its own run.** While one run is going, GitHub keeps one waiting run and a newer push takes its place. A red run can therefore cover several commits; find the one at fault with the job log, or push a branch at the commit in doubt (a branch has its own group, so it runs at once).
+* **A run on `main` is not stopped when a newer commit arrives.** It uses its runners to the end (a full run takes about 20 minutes), and `build-images` publishes that commit's images although a newer commit exists. The images are tagged with the commit SHA, so nothing newer is overwritten. This repository is public and uses standard GitHub-hosted runners, which GitHub does not bill for public repositories (checked 2026-12-22 in [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)).
+* **`build-images` does not wait for `secret-scan`, `sast`, `security-scans` or `test-all`.** Its `needs` are `component-stack` and `compose-smoke`, so images were published from commits whose secret scan or SAST gate was red (for example the run of 2026-12-22 08:49 UTC). TODO(security): decide whether publishing should also wait for those jobs (NIST CM-3, SSDF PS.3).
 * **Unfixed vulnerabilities do not fail the build** (`--ignore-unfixed`). They are listed in the JSON reports, which are reviewed by hand in [files/image-vulnerability-review.md](../files/image-vulnerability-review.md) (last review 2026-11-09, at every release after that). Accepted risk, recorded in SECURITY-LOG on 2026-11-02.
 * The scanner hashes were copied from each release's own checksums file, so they prove the archive has not changed since 2026-11-02 (trust on first use). Since 2026-11-23 the trivy archive must also verify with cosign against trivy's release workflow for that exact tag, which proves who built it. gitleaks publishes no signature or Sigstore bundle for its releases (checked 2026-11-23: no `.sig`, `.pem` or `.sigstore.json` next to `gitleaks_8.30.1_checksums.txt`), so gitleaks stays hash-pinned only. That is an accepted risk (SECURITY-LOG 2026-11-23); re-check when gitleaks is bumped. cosign 3.1.3 itself is hash-pinned (trust on first use).
 * The trivy vulnerability database is fetched at run time and is not pinned. A database outage or rate limit makes the scan step fail (closed), and a re-run usually fixes it.
@@ -107,6 +123,8 @@ Rebuild, let CI run trivy, and note the bump in `docs/CHANGELOG.md`.
 ## 7. Troubleshooting
 | Error | Cause and fix |
 |---|---|
+| A run on `main` shows as cancelled and none of its jobs ran | It was waiting behind a run that was still going, and a newer push took its place in line. Its commit is covered by the next run that starts; look at the newest run on `main`. |
+| No run on `main` finishes any more | Check that `cancel-in-progress` is still the expression from section 2 (`python3 -I scripts/test_ci_concurrency.py`). If one run has been going for over an hour, read its jobs: one of them is stuck and will stop at its `timeout-minutes`. |
 | `sha256sum: WARNING: 1 computed checksum did NOT match` | The downloaded archive differs from the pinned one. Do not bypass it. Check the upstream release page, and if the release was legitimately re-published, update the hash with review and a SECURITY-LOG entry. |
 | `error: only Linux x86_64 is supported` | Run on a GitHub ubuntu runner, or install the scanners from your OS packages. |
 | trivy `TOOMANYREQUESTS` or a DB download error | Registry rate limit. Re-run the job. |
@@ -114,4 +132,5 @@ Rebuild, let CI run trivy, and note the bump in `docs/CHANGELOG.md`.
 | `toolchain` input missing for rust-toolchain | Keep `with: toolchain: stable`. A SHA pin removes the toolchain name the action would read from `@stable`. |
 
 ## 8. Test evidence
+* 2026-12-22, cancel rule and time limits: `scripts/test_ci_concurrency.py`, 9 passed ([run](../../HistoryTest/runs/2026-12-22_134957Z_ci_ff13c23/RUN.md)). Against the workflow file before the change, 2 of its 5 rule tests fail.
 * 2026-11-23, trivy signature check: `ci-install-scanners.sh` in a throwaway `buildpack-deps:trixie-curl` container on the PC (no GitHub Actions run) installed gitleaks 8.30.1 and trivy 0.76.1 with "signature verified ... reusable-release.yaml@refs/tags/v0.76.1", and a copy whose allowed signer named another tag exited 1 ("no matching CertificateIdentity") and installed nothing: [run](../../HistoryTest/runs/2026-11-23_050728Z_security_2f057d8/RUN.md) (the run's overall verdict is fail for unrelated Go and tracing test faults; the scanner step passed).

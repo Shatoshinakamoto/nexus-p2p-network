@@ -1,3 +1,13 @@
+## 2026-12-22 — CI results for `main` were lost to cancelled runs; runs on `main` now finish
+- **Type:** patch (one CI setting, one missing time limit) and hardening (a test that keeps both)
+- **CVE / CWE / advisory:** none; CWE-400 (the job without a time limit); NIST SP 800-218 PW.8, NIST SP 800-53 SA-11, SI-2, CM-3, SC-5
+- **Severity:** not scored. No product code changed. The effect was a missing test signal: from 2026-12-20 11:09 UTC to 2026-12-22 13:15 UTC, 76 of 98 CI runs on `main` were cancelled and all 21 that finished were red, the last at 09:09 UTC.
+- **Affected:** `.github/workflows/ci-cd.yml` (`concurrency.cancel-in-progress`, job `desktop`, one step in job `scripts`), `docs/features/ci-security-scanning.md`
+- **What changed:** `cancel-in-progress` is `${{ github.ref != 'refs/heads/main' }}` instead of `true`. A run on `main` that has started is left to finish; one newer push waits behind it. Other branches and pull requests keep the old behaviour. `desktop` has `timeout-minutes: 30`. `scripts/test_ci_concurrency.py` fails if either is undone.
+- **Why it is secure now:** a red secret scan, SAST gate or test on `main` is reported by a finished run instead of being hidden by the next push (NIST SA-11, SSDF PW.8), and a push can no longer stop `build-images` between two image pushes. The expression only compares `github.ref`, which GitHub sets, with a fixed text; it never reaches a shell (CWE-78). Permissions, secrets, triggers and actions are unchanged (checked by loading both versions: everything except these three places is equal).
+- **Residual risk:** while a run on `main` is going, only the newest push waits, so one finished run covers several commits. `build-images` still publishes without waiting for `secret-scan`, `sast`, `security-scans` or `test-all`; that was so before this change and is recorded as an open question in the feature page.
+- **Verification:** `python3 -I scripts/test_ci_concurrency.py`: 9 passed; against the old workflow file 2 of the 5 rule tests fail, as they should (cancelled runs on `main`, `desktop` without a limit). Run: [`2026-12-22_134957Z_ci_ff13c23`](../HistoryTest/runs/2026-12-22_134957Z_ci_ff13c23/RUN.md).
+
 ## 2026-12-22 — Remote hands: the lease and the registration follow the work, not the steps (ENW-PC-5)
 - **Type:** patch
 - **CVE / CWE / advisory:** none; CWE-613, CWE-636, CWE-362, CWE-639, CWE-400

@@ -118,6 +118,15 @@ gateway, then count, mean, p50 and p95 of its latency histograms for exactly tho
 `python scripts/p2p.py docker-p2p --latency-baseline 20`; tests in `scripts/test_latency_baseline.py`.
 Every option: [docs/commands/latency-baseline.md](../docs/commands/latency-baseline.md).
 
+`scripts/test_ci_concurrency.py` checks the CI workflow itself: a run on `main` must not be cancelled by the next push,
+branches and pull requests still cancel their older run, and every job has a time limit. It reads the file as text,
+takes no options and needs nothing installed. Background:
+[docs/features/ci-security-scanning.md](../docs/features/ci-security-scanning.md).
+
+```bash
+python3 -I scripts/test_ci_concurrency.py     # exit 1 names the rule that no longer holds
+```
+
 `scripts/check_api_docs.py` checks that every HTTP route the source serves is named in the developer API
 reference ([docs/api/](../docs/api/README.md)). It reads files as text only and needs no services. Its tests are in
 `scripts/test_check_api_docs.py`. Every option: [docs/commands/check-api-docs.md](../docs/commands/check-api-docs.md).

@@ -1,3 +1,19 @@
+## 2026-12-22 — CI runs on `main` finish again instead of being cancelled by the next push
+
+### Fixed
+- `.github/workflows/ci-cd.yml`: `concurrency.cancel-in-progress` was `true` for every ref, so each push to `main`
+  cancelled the CI run before it. 76 of the 98 newest runs on `main` were cancelled and none finished after 09:09 UTC,
+  so nobody could confirm that a red secret scan, SAST gate or Windows test was fixed. The value is now
+  `${{ github.ref != 'refs/heads/main' }}`: a run on `main` that has started always finishes, the newest push waits
+  behind it, and older waiting pushes are dropped. Branches and pull requests still cancel their older run.
+- The `desktop` job had no time limit (GitHub's default is 6 hours); it now stops after 30 minutes. It takes 3 to 5.
+
+### Added
+- `scripts/test_ci_concurrency.py` (9 tests, standard library only), run in the `scripts` job: fails if a newer push
+  would cancel a run on `main` again, if a job sets its own cancel rule, or if a job has no time limit.
+- [features/ci-security-scanning.md](features/ci-security-scanning.md): which runs are cancelled and why, what that
+  costs, and an open question it showed: `build-images` publishes without waiting for the secret scan or the SAST gate.
+
 ## 2026-12-22 — Reach tests: the TCP punch helpers step off a port number that cannot be had (PC find)
 
 ### Fixed
