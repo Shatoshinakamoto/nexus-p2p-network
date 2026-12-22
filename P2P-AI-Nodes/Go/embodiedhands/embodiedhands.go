@@ -71,6 +71,9 @@ type Rehearser interface {
 	Rehearse(ctx context.Context, t Task) (embodiedwitness.Rehearsal, error)
 }
 
+// ErrOwnerPresent stops or refuses a task because the machine's own person is using it (ENW-20, people first).
+var ErrOwnerPresent = errors.New("owner_present")
+
 // ErrGateway is returned by the gate when the task status cannot be read: no status, no step (fail closed).
 var ErrGateway = errors.New("gateway_unreachable")
 
@@ -134,6 +137,12 @@ type Provider struct {
 	Witness *Witness
 	// Body, when set, joins this node to its owner's body for signals (ENW-9, see body.go).
 	Body *Body
+	// Presence, when set, reports whether the machine's own person is using it right now (ENW-20). While it
+	// returns true the provider tells the gateway so (new tasks get 409 there), refuses tasks it is handed and
+	// stops a running task before its next step, all with the word "owner_present".
+	// SECURITY: the person at the machine always wins over remote hands (safety, NIST AC-3); the check runs
+	// before every step and needs no network, so it also works when the gateway is unreachable.
+	Presence func() bool
 
 	id string
 }
@@ -239,6 +248,9 @@ type wireTask struct {
 	Task   *TaskRef        `json:"task"`
 }
 
+// presentPollS is the long-poll wait while the person is at the machine (ENW-20).
+const presentPollS = 5
+
 // PollOnce waits up to waitS seconds for tasks and handles each one in turn. It returns how many tasks it handled.
 func (p *Provider) PollOnce(ctx context.Context, waitS int) (int, error) {
 	if p.id == "" {
@@ -247,7 +259,20 @@ func (p *Provider) PollOnce(ctx context.Context, waitS int) (int, error) {
 	var out struct {
 		Data []wireTask `json:"data"`
 	}
-	if _, err := p.call(ctx, http.MethodGet, fmt.Sprintf("/v1/embodied/hands/%s/tasks?wait_s=%d", p.id, waitS), nil, &out); err != nil {
+	path := fmt.Sprintf("/v1/embodied/hands/%s/tasks?wait_s=%d", p.id, waitS)
+	if p.Presence != nil {
+		// ENW-20: tell the gateway whether the person is here, so it can turn new tasks away early. While the
+		// person is here the poll is short, so the gateway learns quickly when they leave.
+		if p.Presence() {
+			if waitS > presentPollS {
+				waitS = presentPollS
+			}
+			path = fmt.Sprintf("/v1/embodied/hands/%s/tasks?wait_s=%d&present=1", p.id, waitS)
+		} else {
+			path += "&present=0"
+		}
+	}
+	if _, err := p.call(ctx, http.MethodGet, path, nil, &out); err != nil {
 		return 0, err
 	}
 	n := 0
@@ -302,7 +327,7 @@ func word(err error) string {
 		embodiedscope.ErrNotOffered, embodiedscope.ErrAppNotAllowed, embodiedscope.ErrSandbox, embodiedscope.ErrRequester,
 		embodiedscope.ErrNotYet, embodiedscope.ErrExpired, embodiedscope.ErrRevoked, embodiedscope.ErrRevocations,
 		embodiedscope.ErrLease, embodiedscope.ErrIntent, embodiedscope.ErrIrreversible, embodiedscope.ErrReversibility,
-		embodiedscope.ErrBudget, embodiedscope.ErrHandle, ErrStopped, ErrGateway} {
+		embodiedscope.ErrBudget, embodiedscope.ErrHandle, ErrStopped, ErrGateway, ErrOwnerPresent} {
 		if errors.Is(err, e) {
 			return e.Error()
 		}
@@ -330,10 +355,21 @@ func (p *Provider) handle(ctx context.Context, wt wireTask) {
 		p.report(ctx, wt.ID, "refused", word(err), "", 0)
 		return
 	}
+	// ENW-20: the person is using the machine: no remote task starts (not counted against the provider).
+	if p.Presence != nil && p.Presence() {
+		p.report(ctx, wt.ID, "refused", ErrOwnerPresent.Error(), "", 0)
+		return
+	}
 	steps, lastBeat := 0, wt.Beat
 	var stopErr error
 	gate := func(st embodiedscope.Step) error {
 		if stopErr != nil {
+			return stopErr
+		}
+		// SECURITY: people first (ENW-20): checked before every step and before any network call, so the
+		// person taking the machine back stops remote hands within one step, gateway reachable or not.
+		if p.Presence != nil && p.Presence() {
+			stopErr = ErrOwnerPresent
 			return stopErr
 		}
 		// SECURITY: read the task before every step; no answer = no step (fail closed, CWE-636).

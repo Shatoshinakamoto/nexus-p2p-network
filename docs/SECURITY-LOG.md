@@ -1,3 +1,12 @@
+## 2026-12-22 — Remote hands yield to the person at the machine (ENW-20)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (safety control; fail-closed handling CWE-636)
+- **Severity:** not scored
+- **Affected:** `P2P-AI-Nodes/Go/embodiedhands`, `cmd/p2phands`, gateway `embodied_hands.go`
+- **What changed:** optional presence check before every step (no network call) and before a task starts; gateway keeps a `person_present` flag per provider from the poll (`present` accepts only 0 or 1) and refuses new submits with 409. Windows idle time comes from `GetLastInputInfo` in a system-folder-only `user32.dll` load (CWE-427); it returns a tick count, no input content (CWE-359). An unreadable idle time counts as "person here".
+- **Why it is secure now:** a person using their own machine can no longer have remote steps land under their hands; the owner's access wins (NIST AC-3), and failure of the check stops remote hands instead of letting them run.
+- **Verification:** `TestHandsE2EPeopleFirst` (gateway + real provider helper), `TestPresenceFrom`, `GOOS=windows go vet`; HistoryTest run linked in CHANGELOG. Windows idle reading itself: PC check ENW-PC-4 (pending).
+
 ## 2026-12-22 — Peer scores are signed, bound to one node, and never skipped (NBS-45/46)
 - **Type:** hardening (opt-in feature, off unless `GATEWAY_BENCH_HOSTS=on`), and a fix for leftover runner processes
 - **CVE / CWE / advisory:** none; CWE-347, CWE-345, CWE-294, CWE-613, CWE-636, CWE-770, CWE-367, CWE-918, CWE-526, CWE-404

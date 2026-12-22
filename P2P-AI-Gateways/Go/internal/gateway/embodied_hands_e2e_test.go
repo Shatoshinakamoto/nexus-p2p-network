@@ -237,3 +237,70 @@ func TestHandsE2ETaskRef(t *testing.T) {
 		t.Fatalf("executor must get the task reference: %+v", ex.task)
 	}
 }
+
+// TestHandsE2EPeopleFirst covers ENW-20: the person at the provider's machine always wins over remote hands.
+//   - the person takes the machine back mid-task: the task stops before the next step with "owner_present";
+//   - while they are there the gateway shows person_present and refuses new tasks with 409, and a task that
+//     was already queued is refused by the provider without a single step;
+//   - none of this counts against the provider's reputation, and when the person leaves, tasks run again;
+//   - a malformed present value is refused (CWE-20).
+func TestHandsE2EPeopleFirst(t *testing.T) {
+	present := false
+	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable"), step("click", "undoable"), step("click", "undoable")}}
+	ex.hook = func(i int) {
+		if i == 1 {
+			present = true // the person touches the mouse after the first step
+		}
+	}
+	r := newHandsRig(t, ex)
+	r.p.Presence = func() bool { return present }
+	id := r.submit(t, 21, nil)
+	r.runOnce(t)
+	if got := r.task(id); got["status"] != "stopped" || got["error"] != "owner_present" || ex.done != 1 {
+		t.Fatalf("mid-task: %v (steps run %d)", got, ex.done)
+	}
+
+	// The next poll tells the gateway; new tasks are turned away there, and the directory says why.
+	if n, err := r.p.PollOnce(context.Background(), 0); err != nil || n != 0 {
+		t.Fatalf("present poll: n=%d err=%v", n, err)
+	}
+	got := r.e.call("POST", "/v1/embodied/hands/"+r.p.ID()+"/tasks", r.req, Map{"scope": handsScope(t, r.node, 22, nil)})
+	if got.status != 409 || !strings.Contains(got.text, "person_present") {
+		t.Fatalf("submit while present: %d %s", got.status, got.text)
+	}
+	bodies := r.e.call("GET", "/v1/embodied/bodies", r.req, nil)
+	if !strings.Contains(bodies.text, `"person_present":true`) {
+		t.Fatalf("directory must show person_present: %s", bodies.text)
+	}
+	if strings.Contains(bodies.text, `"failed":1`) {
+		t.Fatalf("yielding must not count as a failure: %s", bodies.text)
+	}
+
+	// A task queued just before the person arrived is refused by the provider with no step at all.
+	present = false
+	r.p.PollOnce(context.Background(), 0)
+	ex.hook, ex.done = nil, 0
+	id2 := r.submit(t, 23, nil)
+	present = true
+	r.runOnce(t)
+	if got := r.task(id2); got["status"] != "refused" || got["error"] != "owner_present" || ex.done != 0 {
+		t.Fatalf("queued then present: %v (steps run %d)", got, ex.done)
+	}
+
+	// The person leaves: the gateway learns it on the next poll and work goes on.
+	present = false
+	r.p.PollOnce(context.Background(), 0)
+	id3 := r.submit(t, 24, nil)
+	r.runOnce(t)
+	if got := r.task(id3); got["status"] != "done" || ex.done != 3 {
+		t.Fatalf("after the person left: %v (steps run %d)", got, ex.done)
+	}
+
+	// Reputation saw one finished task (the done one): the stop and the refusal were not counted.
+	if rep := r.e.call("GET", "/v1/embodied/reputation/"+r.node, r.req, nil); rep.json["tasks"] != float64(1) {
+		t.Fatalf("yielding must not be counted: %v", rep.json)
+	}
+	if bad := r.e.call("GET", "/v1/embodied/hands/"+r.p.ID()+"/tasks?wait_s=0&present=yes", r.p.Key, nil); bad.status != 400 {
+		t.Fatalf("malformed present: %d", bad.status)
+	}
+}

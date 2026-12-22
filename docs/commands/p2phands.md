@@ -11,6 +11,7 @@ Remote hands from a terminal: create keys, run a provider (a body that offers a 
 p2phands keygen  --out FILE
 p2phands serve   --node-key FILE --apps LIST [--capability C] [--sandboxes LIST] [--os LABEL] [--requesters LIST]
                  [--executor dry --steps FILE | --executor exec --exec PROGRAM [--exec-arg A]...] [--once] [--allow-http]
+                 [--yield-idle-s N] [--presence-file PATH]
 p2phands request --requester-key FILE --provider hp_... --node HEX --apps LIST [--capability C] [--intents LIST]
                  [--max-reversibility undoable|compensable] [--sandbox S] [--max-steps N] [--lease S] [--valid MIN]
                  [--pack pk_... --skill NAME] [--beat S] [--stop-beats-after S] [--allow-http]
@@ -46,6 +47,8 @@ Privileges: an ordinary user. Never run it as root or Administrator: the executo
 | `--exec` | path | none | exec: absolute path of the executor program (no shell) |
 | `--exec-arg` | string | none | exec: one argument (repeat the flag for more) |
 | `--once` | bool | false | handle the tasks of one poll (25 s), stop the registration and exit |
+| `--yield-idle-s` | whole number | 0 (off) | people first (ENW-20): 5 to 3600. While the last keyboard or mouse input is newer than this many seconds, refuse and stop remote tasks with `owner_present`. Windows only (refused at start elsewhere). Reads a tick count, never what was typed. If the reading fails mid-run the person counts as present |
+| `--presence-file` | absolute path | empty (off) | people first: while this file exists, refuse and stop remote tasks. Only its existence is tested; it is never read. Any OS. Either switch being true is enough |
 | `--allow-http` | bool | false | **INSECURE, DEV ONLY**: allow a plain-http gateway (loopback tests) |
 
 Executor line protocol (`--executor exec`): the program reads one line `{"task_id", "pack", "skill", "scope"}`; for
