@@ -1,0 +1,4 @@
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	3.062s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.890s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	6.200s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.059s

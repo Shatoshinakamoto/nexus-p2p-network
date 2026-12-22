@@ -265,8 +265,8 @@ func (s *Server) handleDatagram(payload []byte, src *net.UDPAddr) {
 	}
 	// Any validly-shaped message from a peer is an address hint: record the
 	// sender (bounded table). It is still never dialed/trusted here (CWE-345).
-	if src.IP != nil {
-		s.rt.Add(Contact{ID: m.SenderID, IP: src.IP.To4(), Port: uint16(src.Port)})
+	if p, ok := port16(src.Port); ok && src.IP != nil {
+		s.rt.Add(Contact{ID: m.SenderID, IP: src.IP.To4(), Port: p})
 	}
 	switch m.Kind {
 	case KindResponse, KindError:
@@ -330,7 +330,11 @@ func (s *Server) handleQuery(m *Message, src *net.UDPAddr) {
 			}
 			return
 		}
-		s.peers.Put(m.InfoHash, PeerAddr{IP: src.IP.To4(), Port: uint16(m.Port)})
+		p, ok := port16(m.Port)
+		if !ok {
+			return // ParseMessage already bounds it; never store a wrapped port
+		}
+		s.peers.Put(m.InfoHash, PeerAddr{IP: src.IP.To4(), Port: p})
 		s.reply(m.Txn, map[string]any{"id": s.self[:]}, src)
 	}
 }
@@ -542,4 +546,16 @@ func encodeCompactPeer(p PeerAddr) ([]byte, error) {
 	binary.BigEndian.PutUint16(pb[:], p.Port)
 	out = append(out, pb[:]...)
 	return out, nil
+}
+
+// port16 converts a port number to uint16 only when it fits (0-65535).
+//
+// SECURITY: an explicit range check before the narrowing conversion, so a value can never wrap into a different
+// port (CWE-190, gosec G115). Both callers' values are already bounded (UDP source ports by the kernel, announce
+// ports by ParseMessage); this keeps the bound visible at the conversion.
+func port16(p int) (uint16, bool) {
+	if p < 0 || p > 65535 {
+		return 0, false
+	}
+	return uint16(p), true
 }

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+runuser -u nbsprov -- env PATH=/usr/local/go/bin:/usr/bin:/bin NBS_ENGINE=/home/user/nexus-engine NBS_PACK=/tmp/nbs4/pack/gsm8k NBS_ENDPOINT=http://127.0.0.1:11520 NBS_MODEL=qwen2.5-0.5b-instruct-q4_k_m NBS_MODEL_CID=bafybeigftn5b3wtrgftgzqmytpj3pj7ibpkpu7pk4mih6fxpd3v6pdwhfa GATEWAY_BIN=/tmp/nbs18bin/gateway P2PBENCH_BIN=/tmp/nbs18bin/p2pbench bash /home/user/nexus-p2p-network/scripts/real/nbs_provider_e2e.sh

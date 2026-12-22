@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d6e9bec96ef0bfd50d86008ceb25d2bb67261b7893137e53fb92ea2e55e33132",
+   "size": 1673
+  },
+  "command.txt": {
+   "sha256": "f239fef850925c414f8b0e1d840962cf62732d7133581209d078235e58ac6d95",
+   "size": 273
+  },
+  "environment.md": {
+   "sha256": "99b5fbd61559580b2719ccc9235ba30b0f403f64a3fe597a82adaba19dcf68e2",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "3e2853231ffe948c4946163ed3d3fe496978369215b7c7947b89d47ab26926f8",
+   "size": 107
+  },
+  "results/gosec-P2P-AI-Gateways.json": {
+   "sha256": "622daa255617c092c017d9b4037f21bd6283d297b76882c78b0944868068fb24",
+   "size": 125531
+  },
+  "results/gosec-P2P-AI-Nodes.json": {
+   "sha256": "d9c8e20cb4586fbdab5a2872ff5b9875f6acaa70d0b68fe59fecef0aaf8faa7d",
+   "size": 137522
+  },
+  "results/summary.txt": {
+   "sha256": "a1164daf6bb4d97793178ebd91a0895c2163442db32ed0ff6bacd7b05dbdf5a2",
+   "size": 284
+  }
+ },
+ "previous": {
+  "manifest_sha256": "28084b21b061463b0fcee5be2c6f60299dbc5259a6cfa57836866ff4a0d1adf1",
+  "run_id": "2026-12-22_040956Z_gateway_1b2945e"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1b2945ed6e75912b5abdc3da177c48532a5017b1",
+  "count_unit": "",
+  "date_utc": "2026-12-22T04:10:19Z",
+  "dirty": true,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_041019Z_sast_1b2945e",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "results/gosec-P2P-AI-Gateways.json": {
+    "secret": 1
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate after NBS-18 and DHT G115 fix",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

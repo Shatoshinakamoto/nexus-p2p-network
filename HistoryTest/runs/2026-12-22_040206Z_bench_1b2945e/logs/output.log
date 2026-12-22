@@ -1,0 +1,7 @@
+verification: done {'verified': 1}
+both providers credited one verified shard
+automatic Quick jobs: gsm8k,math-500,bbh,mmlu-pro,ifeval needs {'disk_mb': 1148, 'ram_mb': 1499, 'modality': 'text'}
+job state after restart: done
+downloaded record scores: gsm8k 1.0 N1
+lease bound to node key 6f47f00daecace03...
+Provider end-to-end: PASS

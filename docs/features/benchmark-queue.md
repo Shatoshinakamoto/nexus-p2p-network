@@ -265,8 +265,11 @@ NBS-18: `go test ./internal/gateway -run 'TestBenchVerify|TestBenchCalibration'`
 both and the first provider never gets its own re-run; a lying re-run is struck and quarantined; a lying primary is
 corrected to the agreeing record; a three-way split ends in `needs_attention`; admin-only reinstatement and
 calibration; unsampled shards earn nothing; config checks; strikes, credits and verdicts survive a restart.
-`internal/benchprov` adds 1 (item slice passed to the runner, required upload with `--upload` off). Run records: see
-the NBS-18 entry in `docs/SECURITY-LOG.md`.
+`internal/benchprov` adds 1 (item slice passed to the runner, required upload with `--upload` off). Real end to end with
+two providers and every shard sampled (records agreed item by item, job `done`, both credited):
+[`HistoryTest/runs/2026-12-22_040206Z_bench_1b2945e`](../../HistoryTest/runs/2026-12-22_040206Z_bench_1b2945e/RUN.md) (pass);
+race tests [`HistoryTest/runs/2026-12-22_040956Z_gateway_1b2945e`](../../HistoryTest/runs/2026-12-22_040956Z_gateway_1b2945e/RUN.md);
+SAST gate [`HistoryTest/runs/2026-12-22_041019Z_sast_1b2945e`](../../HistoryTest/runs/2026-12-22_041019Z_sast_1b2945e/RUN.md).
 
 NBS-16: `go test ./internal/gateway -run TestBench` adds 6 tests in `bench_sched_test.go` (random offers keep order
 and exclude the submitter, a lapsed offer is redrawn without that provider, crypto draws spread evenly, advert

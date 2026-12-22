@@ -10,6 +10,9 @@
 - `p2pbench`: runs the lease's `item_shard` / `item_shards` and uploads when the lease says `upload_required`.
 - `scripts/real/nbs_provider_e2e.sh`: two real providers, verification on, both credited.
 
+### Fixed
+- `internal/dht/server.go`: port conversions are range-checked before narrowing (gosec G115 flagged them on main).
+
 ### Changed
 - Random assignment no longer offers a re-run to a key that already ran that slice.
 - Docs: benchmark-queue feature page, nexus-fabric config, gateway API, p2pbench command, roadmap row NBS-18 built.

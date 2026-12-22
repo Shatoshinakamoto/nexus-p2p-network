@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ce96f6f79390a1102ea27a457aea3e5b77c4ccb348dd55692dc64acb0adcb42b",
+   "size": 1816
+  },
+  "command.txt": {
+   "sha256": "d5ea754e75f5b16cc440ec3c245cb586dbcc0cb85c8ff8c73521d0f314a344de",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "6ac57121e81386b4935b3151e6328e5faa44c04902c06872b36efb664f04981d",
+   "size": 197
+  },
+  "logs/nbs18-gw-race.log": {
+   "sha256": "66d75ec3ac908d54f33e478b705905060d48db58fc263518fefe2d2d54d512d3",
+   "size": 3388354
+  },
+  "logs/output.log": {
+   "sha256": "062b1962a1f5c6838a1eb7f550cf3e18fe4379217c50fdbdd15b8be2bddfc428",
+   "size": 282
+  },
+  "results/summary.txt": {
+   "sha256": "a75b2cd551302b8dcb0443992e7a904657d2e3d57c99d2f3f8608bd4d344e366",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c8d705635bb856c3f407495847a9eed46dfbfdab6fa58844b5033b61a81bab7b",
+  "run_id": "2026-12-22_040206Z_bench_1b2945e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1b2945ed6e75912b5abdc3da177c48532a5017b1",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T04:09:56Z",
+  "dirty": true,
+  "duration_s": 16.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_040956Z_gateway_1b2945e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {
+   "logs/nbs18-gw-race.log": {
+    "secret": 34
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NBS-18 race tests (gateway full run + changed packages)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

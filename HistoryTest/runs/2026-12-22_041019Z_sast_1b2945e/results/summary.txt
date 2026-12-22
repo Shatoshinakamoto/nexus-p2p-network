@@ -1,0 +1,11 @@
+id: 2026-12-22_041019Z_sast_1b2945e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.1
+commit: 1b2945ed6e75912b5abdc3da177c48532a5017b1
+machine: cloud

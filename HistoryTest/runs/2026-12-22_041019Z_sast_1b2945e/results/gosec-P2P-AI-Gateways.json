@@ -1,0 +1,3178 @@
+{
+	"Golang errors": {
+		"": [
+			{
+				"line": 0,
+				"column": 0,
+				"error": "# command-line-arguments\ninternal/gateway/a2a.go:99:8: undefined: apiErr\ninternal/gateway/config.go:825:10: undefined: RuntimeRouting\ninternal/gateway/config.go:828:12: undefined: ToolScoreGate\ninternal/gateway/admin_observe.go:150:18: undefined: dayTotals\ninternal/gateway/admin_observe.go:371:17: undefined: dayRow\ninternal/gateway/agent_runs.go:201:18: undefined: agentPeerTool\ninternal/gateway/agent_runs.go:206:15: undefined: agentParent\ninternal/gateway/channels.go:175:11: undefined: Gateway\ninternal/gateway/context_pool_embed.go:49:8: undefined: Trust\ninternal/gateway/context_pool_summaries.go:53:8: undefined: Trust\ninternal/gateway/context_pool_summaries.go:53:8: too many errors"
+			}
+		],
+		"/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_quotes.go": [
+			{
+				"line": 55,
+				"column": 2,
+				"error": "could not import math/bits (no metadata for math/bits)"
+			}
+		],
+		"/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/reach_relay_offer.go": [
+			{
+				"line": 35,
+				"column": 2,
+				"error": "could not import github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent (no metadata for github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent)"
+			}
+		],
+		"/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/sched_forward.go": [
+			{
+				"line": 11,
+				"column": 8,
+				"error": "could not import github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched (no metadata for github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched)"
+			}
+		],
+		"/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/shared_files.go": [
+			{
+				"line": 36,
+				"column": 2,
+				"error": "could not import math/rand/v2 (no metadata for math/rand/v2)"
+			},
+			{
+				"line": 125,
+				"column": 50,
+				"error": "undefined: rand"
+			}
+		],
+		"/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/toolchain_manifest.go": [
+			{
+				"line": 48,
+				"column": 2,
+				"error": "could not import crypto/ecdsa (no metadata for crypto/ecdsa)"
+			},
+			{
+				"line": 49,
+				"column": 2,
+				"error": "could not import crypto/elliptic (no metadata for crypto/elliptic)"
+			}
+		]
+	},
+	"Issues": [
+		{
+			"severity": "HIGH",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "190",
+				"url": "https://cwe.mitre.org/data/definitions/190.html"
+			},
+			"rule_id": "G115",
+			"details": "integer overflow conversion int8 -\u003e byte",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/contextpool/vectors.go",
+			"code": "78: \tfor i, x := range v {\n79: \t\tbuf[4+i] = byte(int8(math.Round(x / norm / peak * 127)))\n80: \t}\n",
+			"line": "79",
+			"column": "18",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "190",
+				"url": "https://cwe.mitre.org/data/definitions/190.html"
+			},
+			"rule_id": "G115",
+			"details": "integer overflow conversion int64 -\u003e uint64",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/totp.go",
+			"code": "42: \tvar msg [8]byte\n43: \tbinary.BigEndian.PutUint64(msg[:], uint64(step))\n44: \tm := hmac.New(sha1.New, secret)\n",
+			"line": "43",
+			"column": "43",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "190",
+				"url": "https://cwe.mitre.org/data/definitions/190.html"
+			},
+			"rule_id": "G115",
+			"details": "integer overflow conversion int -\u003e uint32",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/uploads/clamd.go",
+			"code": "102: \t\tif n \u003e 0 {\n103: \t\t\tbinary.BigEndian.PutUint32(hdr[:], uint32(n))\n104: \t\t\tif _, err := w.Write(hdr[:]); err != nil {\n",
+			"line": "103",
+			"column": "45",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "190",
+				"url": "https://cwe.mitre.org/data/definitions/190.html"
+			},
+			"rule_id": "G115",
+			"details": "integer overflow conversion int -\u003e uint32",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+			"code": "210: \t\tn := binary.BigEndian.Uint32(l[:])\n211: \t\tif n \u003c uint32(c.g.Overhead()) || n \u003e c.chunk+uint32(c.g.Overhead()) { // SECURITY: bound allocation\n212: \t\t\treturn 0, ErrOpen\n",
+			"line": "211",
+			"column": "54",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "190",
+				"url": "https://cwe.mitre.org/data/definitions/190.html"
+			},
+			"rule_id": "G115",
+			"details": "integer overflow conversion int -\u003e uint32",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+			"code": "210: \t\tn := binary.BigEndian.Uint32(l[:])\n211: \t\tif n \u003c uint32(c.g.Overhead()) || n \u003e c.chunk+uint32(c.g.Overhead()) { // SECURITY: bound allocation\n212: \t\t\treturn 0, ErrOpen\n",
+			"line": "211",
+			"column": "16",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "190",
+				"url": "https://cwe.mitre.org/data/definitions/190.html"
+			},
+			"rule_id": "G115",
+			"details": "integer overflow conversion int -\u003e uint32",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+			"code": "101: \tct := c.g.Seal(nil, nonce, c.buf, aad(c.h, c.idx, final))\n102: \tout := binary.BigEndian.AppendUint32(append([]byte(nil), nonce...), uint32(len(ct)))\n103: \tif _, err := c.w.Write(append(out, ct...)); err != nil {\n",
+			"line": "102",
+			"column": "76",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "190",
+				"url": "https://cwe.mitre.org/data/definitions/190.html"
+			},
+			"rule_id": "G115",
+			"details": "integer overflow conversion int -\u003e uint16",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/contextpool/index.go",
+			"code": "64: \tfor t, n := range c.TF {\n65: \t\tix.post[t] = append(ix.post[t], posting{doc: id, tf: uint16(min(n, math.MaxUint16))})\n66: \t}\n",
+			"line": "65",
+			"column": "62",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "190",
+				"url": "https://cwe.mitre.org/data/definitions/190.html"
+			},
+			"rule_id": "G115",
+			"details": "integer overflow conversion int -\u003e int32",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/contextpool/index.go",
+			"code": "60: func (ix *Index) Add(path, sha string, c Chunk) {\n61: \tid := int32(len(ix.docs))\n62: \tix.docs = append(ix.docs, DocRef{Path: path, SHA: sha, N: c.N, Start: c.Start, End: c.End, Off: c.Off, Len: c.Len, Terms: c.Terms})\n",
+			"line": "61",
+			"column": "13",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "190",
+				"url": "https://cwe.mitre.org/data/definitions/190.html"
+			},
+			"rule_id": "G115",
+			"details": "integer overflow conversion int -\u003e byte",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+			"code": "71: func header(keyID string, chunk uint32) []byte {\n72: \th := append([]byte(magic), byte(len(keyID)))\n73: \th = append(h, keyID...)\n",
+			"line": "72",
+			"column": "33",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "190",
+				"url": "https://cwe.mitre.org/data/definitions/190.html"
+			},
+			"rule_id": "G115",
+			"details": "integer overflow conversion byte -\u003e int8",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/contextpool/vectors.go",
+			"code": "97: \tfor i := range out {\n98: \t\tout[i] = float32(int8(buf[4+i])) / 127 * scale\n99: \t\tnorm += float64(out[i]) * float64(out[i])\n",
+			"line": "98",
+			"column": "24",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "338",
+				"url": "https://cwe.mitre.org/data/definitions/338.html"
+			},
+			"rule_id": "G404",
+			"details": "Use of weak random number generator (math/rand or math/rand/v2 instead of crypto/rand)",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/shared_files.go",
+			"code": "124: \t\t// Jittered retry so waiting replicas do not hammer Redis in step (non-security randomness).\n125: \t\ttime.Sleep(10*time.Millisecond + time.Duration(rand.IntN(40))*time.Millisecond)\n126: \t}\n",
+			"line": "125",
+			"column": "50",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "LOW",
+			"cwe": {
+				"id": "798",
+				"url": "https://cwe.mitre.org/data/definitions/798.html"
+			},
+			"rule_id": "G101",
+			"details": "Potential hardcoded credentials",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_quotes.go",
+			"code": "144: // paySolanaTokenPrograms maps the allowed token_program words to their program ids (CWE-20: fixed list).\n145: var paySolanaTokenPrograms = [REDACTED:secret] \t\"spl-token\":  \"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA\",\n147: \t\"token-2022\": \"TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb\",\n148: }\n149: \n",
+			"line": "145-148",
+			"column": "30",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "LOW",
+			"cwe": {
+				"id": "798",
+				"url": "https://cwe.mitre.org/data/definitions/798.html"
+			},
+			"rule_id": "G101",
+			"details": "Potential hardcoded credentials",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/compose_policy.go",
+			"code": "79: // composeWhy gives the fixed reason for the keys people most often write. Any other key gets composeWhyDefault.\n80: var composeWhy = map[string]string{\n81: \t\"privileged\":          \"gives the container full control of the node\",\n82: \t\"cap_add\":             \"raises the container's privileges on the node\",\n83: \t\"devices\":             \"gives the container a device of the node\",\n84: \t\"device_cgroup_rules\": \"gives the container devices of the node\",\n85: \t\"security_opt\":        \"can switch off the node's container confinement; no-new-privileges is always set instead\",\n86: \t\"sysctls\":             \"changes kernel settings of the node\",\n87: \t\"runtime\":             \"chooses another container runtime on the node\",\n88: \t\"gpus\":                \"gives the container a device of the node\",\n89: \t\"pid\":                 \"shares a namespace of the node\",\n90: \t\"ipc\":                 \"shares a namespace of the node\",\n91: \t\"uts\":                 \"shares a namespace of the node\",\n92: \t\"userns_mode\":         \"shares a namespace of the node\",\n93: \t\"cgroup\":              \"shares a namespace of the node\",\n94: \t\"cgroup_parent\":       \"places the container outside its limits\",\n95: \t\"ports\":               \"would publish a port on the node and its network; services reach each other by name, use expose\",\n96: \t\"extra_hosts\":         \"can point a name at the node or its network\",\n97: \t\"dns\":                 \"can use a name server of the node's network\",\n98: \t\"dns_search\":          \"can use a name server of the node's network\",\n99: \t\"dns_opt\":             \"can use a name server of the node's network\",\n100: \t\"links\":               \"can attach to containers outside this file\",\n101: \t\"external_links\":      \"attaches to containers outside this file\",\n102: \t\"mac_address\":         \"is not needed on an isolated test network\",\n103: \t\"env_file\":            \"reads a file of the node\",\n104: \t\"secrets\":             \"reads a file of the node\",\n105: \t\"configs\":             \"reads a file of the node\",\n106: \t\"extends\":             \"reads another file of the node\",\n107: \t\"volumes_from\":        \"takes the volumes of another container\",\n108: \t\"build\":               \"building an image runs arbitrary code in the node's engine; not supported yet, use an image\",\n109: \t\"container_name\":      \"a fixed name can collide with the node's own containers\",\n110: \t\"logging\":             \"can send logs to another machine\",\n111: \t\"labels\":              \"labels can steer other software on the node\",\n112: \t\"deploy\":              \"limits are set by the test runner\",\n113: \t\"ulimits\":             \"limits are set by the test runner\",\n114: \t\"include\":             \"reads another file of the node\",\n115: \t\"name\":                \"the project name is set by the test runner\",\n116: }\n117: \n",
+			"line": "80-116",
+			"column": "18",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "LOW",
+			"cwe": {
+				"id": "798",
+				"url": "https://cwe.mitre.org/data/definitions/798.html"
+			},
+			"rule_id": "G101",
+			"details": "Potential hardcoded credentials",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/passkeys.go",
+			"code": "500: // SECURITY: no inline script and no eval; values come from data attributes the server HTML-escaped.\n501: const passkeyJS = `\"use strict\";\n502: (function () {\n503:   if (!window.PublicKeyCredential || !navigator.credentials) return;\n504:   function b64u(buf) {\n505:     var s = \"\", b = new Uint8Array(buf);\n506:     for (var i = 0; i \u003c b.length; i++) s += String.fromCharCode(b[i]);\n507:     return btoa(s).replace(/\\+/g, \"-\").replace(/\\//g, \"_\").replace(/=+$/, \"\");\n508:   }\n509:   function unb64u(s) {\n510:     s = s.replace(/-/g, \"+\").replace(/_/g, \"/\");\n511:     while (s.length % 4) s += \"=\";\n512:     var r = atob(s), b = new Uint8Array(r.length);\n513:     for (var i = 0; i \u003c r.length; i++) b[i] = r.charCodeAt(i);\n514:     return b;\n515:   }\n516:   function show(el, text) { if (el) { el.textContent = text; el.hidden = false; } }\n517: \n518:   // Sign-in page: \"Sign in with a passkey\".\n519:   var form = document.getElementById(\"signin\");\n520:   var btn = document.getElementById(\"pk-signin\");\n521:   if (form \u0026\u0026 btn) {\n522:     btn.hidden = false;\n523:     var offer = document.getElementById(\"pk-offer\");\n524:     if (offer) offer.hidden = false;\n525:     btn.addEventListener(\"click\", function () {\n526:       var msg = document.getElementById(\"pk-msg\");\n527:       btn.disabled = true;\n528:       fetch(\"/authorize/passkey/options\", {method: \"POST\", headers: {\"Content-Type\": \"application/json\"},\n529:         credentials: \"same-origin\", body: JSON.stringify({csrf: form.elements.csrf.value})})\n530:         .then(function (r) { if (!r.ok) throw new Error(\"options\"); return r.json(); })\n531:         .then(function (o) {\n532:           return navigator.credentials.get({publicKey: {challenge: unb64u(o.challenge), rpId: o.rp_id,\n533:             timeout: o.timeout, userVerification: \"required\", allowCredentials: []}});\n534:         })\n535:         .then(function (c) {\n536:           form.elements.passkey.value = JSON.stringify({id: c.id, client_data: b64u(c.response.clientDataJSON),\n537:             authenticator_data: b64u(c.response.authenticatorData), signature: b64u(c.response.signature),\n538:             user_handle: c.response.userHandle ? b64u(c.response.userHandle) : \"\"});\n539:           form.elements.email.required = false;\n540:           form.elements.password.required = false;\n541:           if (form.elements.code) form.elements.code.required = false;\n542:           form.submit();\n543:         })\n544:         .catch(function () { btn.disabled = false; show(msg, \"No passkey was used. Try again or sign in with your password.\"); });\n545:     });\n546:   }\n547: \n548:   // \"Add a passkey\" page.\n549:   var add = document.getElementById(\"pk-add\");\n550:   var create = document.getElementById(\"pk-create\");\n551:   if (add \u0026\u0026 create) {\n552:     var d = add.dataset;\n553:     create.addEventListener(\"click\", function () {\n554:       create.disabled = true;\n555:       var exclude = d.exclude ? d.exclude.split(\",\").map(function (id) { return {type: \"public-key\", id: unb64u(id)}; }) : [];\n556:       navigator.credentials.create({publicKey: {challenge: unb64u(d.challenge), rp: {id: d.rpid, name: \"P2P-AI account\"},\n557:         user: {id: unb64u(d.user), name: d.email, displayName: d.display},\n558:         pubKeyCredParams: [{type: \"public-key\", alg: -7}, {type: \"public-key\", alg: -8}, {type: \"public-key\", alg: -257}],\n559:         authenticatorSelection: {residentKey: \"required\", requireResidentKey: true, userVerification: \"required\"},\n560:         attestation: \"none\", excludeCredentials: exclude, timeout: 300000}})\n561:         .then(function (c) {\n562:           return fetch(\"/authorize/passkey/register\", {method: \"POST\", headers: {\"Content-Type\": \"application/json\"},\n563:             credentials: \"same-origin\", body: JSON.stringify({reg: d.reg, id: c.id,\n564:               client_data: b64u(c.response.clientDataJSON), attestation_object: b64u(c.response.attestationObject)})});\n565:         })\n566:         .then(function (r) { if (!r.ok) throw new Error(\"register\"); return r.json(); })\n567:         .then(function (j) { window.location.assign(j.redirect); })\n568:         .catch(function () { create.disabled = false; show(document.getElementById(\"pk-msg\"), \"The passkey was not added. Try again, or choose Not now.\"); });\n569:     });\n570:   }\n571: })();\n572: `\n",
+			"line": "501-572",
+			"column": "7",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G703",
+			"details": "Path traversal via taint analysis: os.Stat",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+			"code": "28: \tif file != \"\" {\n29: \t\tst, err := os.Stat(file)\n30: \t\tif err != nil {\n",
+			"line": "29",
+			"column": "21",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G703",
+			"details": "Path traversal via taint analysis: os.Remove",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+			"code": "100: \t\tif err != nil {\n101: \t\t\tos.Remove(*out)\n102: \t\t\treturn fail(err)\n",
+			"line": "101",
+			"column": "13",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G703",
+			"details": "Path traversal via taint analysis: os.ReadFile",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+			"code": "36: \t\t}\n37: \t\tb, err := os.ReadFile(file)\n38: \t\tif err != nil {\n",
+			"line": "37",
+			"column": "24",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G703",
+			"details": "Path traversal via taint analysis: os.OpenFile",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+			"code": "89: \t\t}\n90: \t\tf, err := os.OpenFile(*out, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)\n91: \t\tif err != nil {\n",
+			"line": "90",
+			"column": "24",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G703",
+			"details": "Path traversal via taint analysis: os.OpenFile",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+			"code": "73: \t\t}\n74: \t\tf, err := os.OpenFile(*out, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)\n75: \t\tif err != nil {\n",
+			"line": "74",
+			"column": "24",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G703",
+			"details": "Path traversal via taint analysis: os.Open",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+			"code": "111: \t\t}\n112: \t\tf, err := os.Open(*in)\n113: \t\tif err != nil {\n",
+			"line": "112",
+			"column": "20",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "614",
+				"url": "https://cwe.mitre.org/data/definitions/614.html"
+			},
+			"rule_id": "G124",
+			"details": "http.Cookie missing or has insecure Secure, HttpOnly, or SameSite attribute",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/server.go",
+			"code": "494: \t// Clear the CSRF cookie: one form, one use.\n495: \thttp.SetCookie(w, \u0026http.Cookie{Name: \"p2pa_csrf\", Value: \"\", Path: \"/authorize\", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: -1})\n496: \thttp.Redirect(w, r, dest, http.StatusSeeOther)\n",
+			"line": "495",
+			"column": "32",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "614",
+				"url": "https://cwe.mitre.org/data/definitions/614.html"
+			},
+			"rule_id": "G124",
+			"details": "http.Cookie missing or has insecure Secure, HttpOnly, or SameSite attribute",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/server.go",
+			"code": "369: \t\ttok := randomToken(\"\")\n370: \t\thttp.SetCookie(w, \u0026http.Cookie{Name: \"p2pa_csrf\", Value: tok, Path: \"/authorize\", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: 900})\n371: \t\td.CSRF = tok\n",
+			"line": "370",
+			"column": "33",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "614",
+				"url": "https://cwe.mitre.org/data/definitions/614.html"
+			},
+			"rule_id": "G124",
+			"details": "http.Cookie missing or has insecure Secure, HttpOnly, or SameSite attribute",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/passkeys.go",
+			"code": "420: func clearAddCookie(w http.ResponseWriter, r *http.Request) {\n421: \thttp.SetCookie(w, \u0026http.Cookie{Name: \"p2pa_reg\", Value: \"\", Path: \"/authorize/passkey\", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: -1})\n422: }\n",
+			"line": "421",
+			"column": "32",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "614",
+				"url": "https://cwe.mitre.org/data/definitions/614.html"
+			},
+			"rule_id": "G124",
+			"details": "http.Cookie missing or has insecure Secure, HttpOnly, or SameSite attribute",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/passkeys.go",
+			"code": "389: \thttp.SetCookie(w, \u0026http.Cookie{Name: \"p2pa_reg\", Value: tok, Path: \"/authorize/passkey\", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: int(passkeyAddTTL.Seconds())})\n390: \thttp.SetCookie(w, \u0026http.Cookie{Name: \"p2pa_csrf\", Value: \"\", Path: \"/authorize\", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: -1})\n391: \trp := h.S.rp()\n",
+			"line": "390",
+			"column": "32",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "614",
+				"url": "https://cwe.mitre.org/data/definitions/614.html"
+			},
+			"rule_id": "G124",
+			"details": "http.Cookie missing or has insecure Secure, HttpOnly, or SameSite attribute",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/passkeys.go",
+			"code": "388: \t}\n389: \thttp.SetCookie(w, \u0026http.Cookie{Name: \"p2pa_reg\", Value: tok, Path: \"/authorize/passkey\", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: int(passkeyAddTTL.Seconds())})\n390: \thttp.SetCookie(w, \u0026http.Cookie{Name: \"p2pa_csrf\", Value: \"\", Path: \"/authorize\", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: -1})\n",
+			"line": "389",
+			"column": "32",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "78",
+				"url": "https://cwe.mitre.org/data/definitions/78.html"
+			},
+			"rule_id": "G204",
+			"details": "Subprocess launched with a potential tainted input or cmd arguments",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/head_driver.go",
+			"code": "568: \t}\n569: \tcmd := exec.Command(h.cfg.Bin, h.cfg.Args...)\n570: \tcmd.Env = []string{}\n",
+			"line": "569",
+			"column": "9",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/uploads/policy.go",
+			"code": "219: \t}\n220: \tf, err := os.Open(name)\n221: \tif err != nil {\n",
+			"line": "220",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/uploads/manager.go",
+			"code": "1047: \t\t_ = os.Remove(out)\n1048: \t\tf, err = os.OpenFile(out, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)\n1049: \t}\n",
+			"line": "1048",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/uploads/manager.go",
+			"code": "1042: \tout := filepath.Join(m.root, s.ID+\".assemble\")\n1043: \tf, err := os.OpenFile(out, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)\n1044: \tif errors.Is(err, os.ErrExist) \u0026\u0026 s.CompletingUntil != 0 {\n",
+			"line": "1043",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/registry/catalog.go",
+			"code": "156: \t}\n157: \tf, err := os.Open(path)\n158: \tif err != nil {\n",
+			"line": "157",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/toolchain_manifest.go",
+			"code": "121: func readBoundedFile(path string, max int, strictPerms bool) ([]byte, error) {\n122: \tf, err := os.Open(path)\n123: \tif err != nil {\n",
+			"line": "122",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/tool_score_gate.go",
+			"code": "101: func loadToolScores(path string) (map[string]float64, error) {\n102: \tf, err := os.Open(path)\n103: \tif err != nil {\n",
+			"line": "102",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/sharded_pipelines.go",
+			"code": "112: func loadPipelines(path string) (map[string]*shardedPipeline, error) {\n113: \tf, err := os.Open(path)\n114: \tif err != nil {\n",
+			"line": "113",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/settings_shares.go",
+			"code": "173: \t}\n174: \tf, err := os.Open(path)\n175: \tif err != nil {\n",
+			"line": "174",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4020: \t\t\t}\n4021: \t\t\tdata, err := os.ReadFile(path)\n4022: \t\t\tif err != nil {\n",
+			"line": "4021",
+			"column": "17",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3968: \t\t\t\t}\n3969: \t\t\t\tdata, rerr := os.ReadFile(path)\n3970: \t\t\t\tif rerr != nil || len(data) == 0 {\n",
+			"line": "3969",
+			"column": "19",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/routing_setup.go",
+			"code": "412: \tempty := \u0026RoutingSetup{Version: routingSetupVersion}\n413: \tb, err := os.ReadFile(path)\n414: \tswitch {\n",
+			"line": "413",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/routing_presets.go",
+			"code": "121: \t}\n122: \tf, err := os.Open(file)\n123: \tif errors.Is(err, os.ErrNotExist) {\n",
+			"line": "122",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/reputation.go",
+			"code": "299: \t}\n300: \tf, err := os.Open(path)\n301: \tif errors.Is(err, os.ErrNotExist) {\n",
+			"line": "300",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/reach_relay_offer.go",
+			"code": "113: func loadRelayAllowIDs(path string) (map[string]bool, error) {\n114: \tf, err := os.Open(path)\n115: \tif err != nil {\n",
+			"line": "114",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/projects.go",
+			"code": "211: \t\t}\n212: \t\tdata, err := os.ReadFile(filepath.Join(dir, name))\n213: \t\tif err != nil {\n",
+			"line": "212",
+			"column": "16",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+			"code": "288: \t}\n289: \tf, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)\n290: \tif err != nil {\n",
+			"line": "289",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_settle.go",
+			"code": "271: \t}\n272: \tf, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR|os.O_APPEND, 0o600)\n273: \tif err != nil {\n",
+			"line": "272",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_settle.go",
+			"code": "179: func readOwnerOnlySmallFile(path, label string) (string, error) {\n180: \tfh, err := os.Open(path)\n181: \tif err != nil {\n",
+			"line": "180",
+			"column": "13",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_quotes.go",
+			"code": "164: func loadPayQuotesFile(path string) (*payQuotesFile, error) {\n165: \tf, err := os.Open(path)\n166: \tif err != nil {\n",
+			"line": "165",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/output_checks.go",
+			"code": "93: func loadCanaries(path string) ([]canary, error) {\n94: \tf, err := os.Open(path)\n95: \tif err != nil {\n",
+			"line": "94",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/orchestrator_blocks.go",
+			"code": "77: \t}\n78: \tf, err := os.Open(path)\n79: \tif errors.Is(err, os.ErrNotExist) {\n",
+			"line": "78",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+			"code": "1009: \t}\n1010: \tf, err := os.Open(path)\n1011: \tif err != nil {\n",
+			"line": "1010",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
+			"code": "202: \t// SECURITY: O_EXCL never follows or overwrites an existing file (CWE-59, CWE-362).\n203: \tf, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)\n204: \tif err != nil {\n",
+			"line": "203",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
+			"code": "171: func loadOrCreateSeedKey(path, label string) (ed25519.PrivateKey, error) {\n172: \tif f, err := os.Open(path); err == nil {\n173: \t\tdefer f.Close()\n",
+			"line": "172",
+			"column": "15",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/node_approval.go",
+			"code": "168: \t}\n169: \tf, err := os.Open(path)\n170: \tif errors.Is(err, os.ErrNotExist) {\n",
+			"line": "169",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/nexus_parity.go",
+			"code": "74: \t}\n75: \tdata, err := os.ReadFile(path)\n76: \tif err != nil {\n",
+			"line": "75",
+			"column": "15",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/licence_facts.go",
+			"code": "89: func loadLicenceFacts(path string, unverified bool) (map[string]string, error) {\n90: \tfh, err := os.Open(path)\n91: \tif err != nil {\n",
+			"line": "90",
+			"column": "13",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go",
+			"code": "176: \t}\n177: \traw, err := os.ReadFile(path)\n178: \tif err != nil {\n",
+			"line": "177",
+			"column": "14",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/flow_api.go",
+			"code": "358: \t}\n359: \tf, err := os.Open(p)\n360: \tif err != nil {\n",
+			"line": "359",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
+			"code": "558: func readSecretFile(path, label string) (string, error) {\n559: \tf, err := os.Open(path)\n560: \tif err != nil {\n",
+			"line": "559",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/fabric_boards.go",
+			"code": "112: \tif file != \"\" {\n113: \t\traw, err := os.ReadFile(file)\n114: \t\tswitch {\n",
+			"line": "113",
+			"column": "15",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/engine_shadow.go",
+			"code": "63: \t\t\t// SECURITY: append-only, owner-only; an existing file keeps its lines (NIST AU-9, CWE-732).\n64: \t\t\tf, err := os.OpenFile(p, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o600)\n65: \t\t\tif err != nil {\n",
+			"line": "64",
+			"column": "14",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go",
+			"code": "223: \t}\n224: \treturn os.ReadFile(path)\n225: }\n",
+			"line": "224",
+			"column": "9",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/discovery_advertise.go",
+			"code": "678: func leafPinSHA256(certFile string) (string, error) {\n679: \traw, err := os.ReadFile(certFile)\n680: \tif err != nil {\n",
+			"line": "679",
+			"column": "14",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/context_pool.go",
+			"code": "504: func readUpTo(path string, max int64) ([]byte, error) {\n505: \tf, err := os.Open(path)\n506: \tif err != nil {\n",
+			"line": "505",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/connectors.go",
+			"code": "275: func loadConnectorKey(path string) ([]byte, error) {\n276: \tf, err := os.Open(path)\n277: \tif err != nil {\n",
+			"line": "276",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/connectors.go",
+			"code": "257: func readConnectorSecret(path string, max int64) (string, error) {\n258: \tf, err := os.Open(path)\n259: \tif err != nil {\n",
+			"line": "258",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/connectors.go",
+			"code": "147: func loadConnectorCatalog(path string, allowPrivate bool) (map[string]*connector, error) {\n148: \tf, err := os.Open(path)\n149: \tif err != nil {\n",
+			"line": "148",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/config.go",
+			"code": "1086: \t\t}\n1087: \t\tb, err := os.ReadFile(path)\n1088: \t\tif err != nil {\n",
+			"line": "1087",
+			"column": "13",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/commit_patch.go",
+			"code": "60: \t}\n61: \tb, err := os.ReadFile(path)\n62: \tif err != nil || len(b) \u003e patchMaxFileBytes || bytes.IndexByte(b, 0) \u003e= 0 || !utf8.Valid(b) {\n",
+			"line": "61",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/bench_verify.go",
+			"code": "121: \t}\n122: \traw, err := os.ReadFile(filepath.Join(b.resultsDir, digest+\".json\")) // SECURITY: name = logged digest (CWE-22)\n123: \tif err != nil || len(raw) \u003e benchMaxResult || sha256Hex(raw) != digest {\n",
+			"line": "122",
+			"column": "14",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/bench_queue.go",
+			"code": "334: \t}\n335: \tfh, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR|os.O_APPEND, 0o600) // SECURITY: owner-only (CWE-732)\n336: \tif err != nil {\n",
+			"line": "335",
+			"column": "13",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/attachments_api.go",
+			"code": "211: \t}\n212: \tf, err := os.Open(path)\n213: \tif err != nil {\n",
+			"line": "212",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+			"code": "555: \t}\n556: \treturn os.Open(filepath.Join(s.root, id))\n557: }\n",
+			"line": "556",
+			"column": "9",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+			"code": "486: \t\tdefer in.Close()\n487: \t\tout, err := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)\n488: \t\tif err != nil {\n",
+			"line": "487",
+			"column": "15",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+			"code": "481: \t\t}\n482: \t\tin, err := os.Open(src)\n483: \t\tif err != nil {\n",
+			"line": "482",
+			"column": "14",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+			"code": "366: \t\tdefer in.Close()\n367: \t\tout, err := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)\n368: \t\tif err != nil {\n",
+			"line": "367",
+			"column": "15",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+			"code": "361: \t\t}\n362: \t\tin, err := os.Open(src)\n363: \t\tif err != nil {\n",
+			"line": "362",
+			"column": "14",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/artifacts_api.go",
+			"code": "233: func readHead(name string) ([]byte, error) {\n234: \tf, err := os.Open(name)\n235: \tif err != nil {\n",
+			"line": "234",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/agent_runs.go",
+			"code": "466: func readCapped(path string, max int) ([]byte, error) {\n467: \tf, err := os.Open(path)\n468: \tif err != nil {\n",
+			"line": "467",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/admin_observe.go",
+			"code": "400: \t}\n401: \tb, err := os.ReadFile(path)\n402: \tvar f adminHistoryFile\n",
+			"line": "401",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/contextpool/store.go",
+			"code": "176: func readCapped(path string, max int64) ([]byte, error) {\n177: \tf, err := os.Open(path)\n178: \tif err != nil {\n",
+			"line": "177",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+			"code": "305: \t\tseen[hd.Name] = true\n306: \t\tf, e := os.OpenFile(filepath.Join(dest, hd.Name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)\n307: \t\tif e != nil {\n",
+			"line": "306",
+			"column": "11",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+			"code": "162: \tfor _, n := range names {\n163: \t\tf, err := os.Open(filepath.Join(dir, n))\n164: \t\tif err != nil {\n",
+			"line": "163",
+			"column": "13",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/tokens.go",
+			"code": "87: func loadOrCreateSecret(path string, n int) ([]byte, error) {\n88: \tf, err := os.Open(path)\n89: \tif errors.Is(err, os.ErrNotExist) {\n",
+			"line": "88",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/server.go",
+			"code": "74: func LoadAdminKey(path string) (string, error) {\n75: \tf, err := os.Open(path)\n76: \tif err != nil {\n",
+			"line": "75",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/feed.go",
+			"code": "50: func LoadFeedKeys(path, issuer, adminKey, hubKey string) ([]FeedKey, error) {\n51: \tf, err := os.Open(path)\n52: \tif err != nil {\n",
+			"line": "51",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/email.go",
+			"code": "444: func LoadSMTPPassword(path string) (string, error) {\n445: \tf, err := os.Open(path)\n446: \tif err != nil {\n",
+			"line": "445",
+			"column": "12",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/cmd/sched-replay/main.go",
+			"code": "26: \n27: func open(p string) (*os.File, error) { return os.Open(p) }\n28: \n",
+			"line": "27",
+			"column": "48",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G304",
+			"details": "Potential file inclusion via variable",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+			"code": "36: \t\t}\n37: \t\tb, err := os.ReadFile(file)\n38: \t\tif err != nil {\n",
+			"line": "37",
+			"column": "13",
+			"nosec": false,
+			"suppressions": null,
+			"autofix": "Consider using os.Root to scope file access under a fixed root (Go \u003e=1.24). Prefer root.Open/root.Stat over os.Open/os.Stat to prevent directory traversal."
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": null,
+			"rule_id": "G710",
+			"details": "Open redirect via taint analysis: net/http.Redirect",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/server.go",
+			"code": "495: \thttp.SetCookie(w, \u0026http.Cookie{Name: \"p2pa_csrf\", Value: \"\", Path: \"/authorize\", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: -1})\n496: \thttp.Redirect(w, r, dest, http.StatusSeeOther)\n497: }\n",
+			"line": "496",
+			"column": "15",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "MEDIUM",
+			"cwe": {
+				"id": "499",
+				"url": "https://cwe.mitre.org/data/definitions/499.html"
+			},
+			"rule_id": "G117",
+			"details": "Marshaled struct field \"AccessToken\" (JSON key \"access_token\") matches secret pattern",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/connector_store.go",
+			"code": "147: func (s *connectorStore) seal(k connectorRecordKey, t *connectorTokens) ([]byte, error) {\n148: \tplain, err := json.Marshal(t)\n149: \tif err != nil {\n",
+			"line": "148",
+			"column": "16",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "22",
+				"url": "https://cwe.mitre.org/data/definitions/22.html"
+			},
+			"rule_id": "G305",
+			"details": "File traversal when extracting zip/tar archive",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+			"code": "305: \t\tseen[hd.Name] = true\n306: \t\tf, e := os.OpenFile(filepath.Join(dest, hd.Name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)\n307: \t\tif e != nil {\n",
+			"line": "306",
+			"column": "23",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "276",
+				"url": "https://cwe.mitre.org/data/definitions/276.html"
+			},
+			"rule_id": "G302",
+			"details": "Expect file permissions to be 0600 or less",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/settings_shares.go",
+			"code": "107: \t}\n108: \t_ = os.Chmod(dir, 0o700)\n109: \ts.mu.Lock()\n",
+			"line": "108",
+			"column": "6",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "276",
+				"url": "https://cwe.mitre.org/data/definitions/276.html"
+			},
+			"rule_id": "G302",
+			"details": "Expect file permissions to be 0600 or less",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
+			"code": "231: \tif werr == nil {\n232: \t\twerr = os.Chmod(name, 0o644)\n233: \t}\n",
+			"line": "232",
+			"column": "10",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "276",
+				"url": "https://cwe.mitre.org/data/definitions/276.html"
+			},
+			"rule_id": "G302",
+			"details": "Expect file permissions to be 0600 or less",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/perms_unix.go",
+			"code": "34: // restrictDir sets a directory to 0700 (MkdirAll's mode is reduced by the umask, never widened).\n35: func restrictDir(dir string) error { return os.Chmod(dir, 0o700) }\n36: \n",
+			"line": "35",
+			"column": "45",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/uploads/manager.go",
+			"code": "1098: \tif err := f.Sync(); err != nil {\n1099: \t\tf.Close()\n1100: \t\treturn \"\", fmt.Errorf(\"syncing assembly: %w\", err)\n",
+			"line": "1099",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/uploads/manager.go",
+			"code": "1094: \t\t}\n1095: \t\tpf.Close()\n1096: \t\ttotal += copied\n",
+			"line": "1095",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/uploads/manager.go",
+			"code": "1090: \t\t\t\tpf.Close()\n1091: \t\t\t\tf.Close()\n1092: \t\t\t\treturn \"\", fmt.Errorf(\"reading part: %w\", rerr)\n",
+			"line": "1091",
+			"column": "5",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/uploads/manager.go",
+			"code": "1089: \t\t\tif rerr != nil {\n1090: \t\t\t\tpf.Close()\n1091: \t\t\t\tf.Close()\n",
+			"line": "1090",
+			"column": "5",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/uploads/manager.go",
+			"code": "1079: \t\t\t\t\tpf.Close()\n1080: \t\t\t\t\tf.Close()\n1081: \t\t\t\t\treturn \"\", fmt.Errorf(\"writing assembly: %w\", werr)\n",
+			"line": "1080",
+			"column": "6",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/uploads/manager.go",
+			"code": "1078: \t\t\t\tif _, werr := f.Write(chunk[:k]); werr != nil {\n1079: \t\t\t\t\tpf.Close()\n1080: \t\t\t\t\tf.Close()\n",
+			"line": "1079",
+			"column": "6",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/uploads/manager.go",
+			"code": "1059: \t\tif err != nil {\n1060: \t\t\tf.Close()\n1061: \t\t\treturn \"\", fmt.Errorf(\"opening part: %w\", err)\n",
+			"line": "1060",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4423: \tb, _ := json.Marshal(last)\n4424: \ts.write(string(b) + \"\\n\")\n4425: \treturn p, k\n",
+			"line": "4424",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4405: \t\t}\n4406: \t\ts.write(\"data: [DONE]\\n\\n\")\n4407: \t\treturn p, k\n",
+			"line": "4406",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4403: \t\t\t\t\"usage\": Map{\"prompt_tokens\": p, \"completion_tokens\": k, \"total_tokens\": p + k}})\n4404: \t\t\ts.write(\"data: \" + string(b) + \"\\n\\n\")\n4405: \t\t}\n",
+			"line": "4404",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4399: \t\t}\n4400: \t\ts.write(s.withEngine(s.oai(Map{}, fr))) // the last chunk carries served_model_engine (served_engine.go)\n4401: \t\tif s.c.IncludeUsage {\n",
+			"line": "4400",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4396: \t\tif len(s.calls) \u003e 0 {\n4397: \t\t\ts.write(s.oai(Map{\"tool_calls\": toOpenAICalls(s.calls)}, nil))\n4398: \t\t\tfr = \"tool_calls\"\n",
+			"line": "4397",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4387: \t\t}\n4388: \t\ts.write(\"data: [DONE]\\n\\n\")\n4389: \t\treturn p, k\n",
+			"line": "4388",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4385: \t\t\t\t\"usage\": Map{\"prompt_tokens\": p, \"completion_tokens\": k, \"total_tokens\": p + k}})\n4386: \t\t\ts.write(\"data: \" + string(b) + \"\\n\\n\")\n4387: \t\t}\n",
+			"line": "4386",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4381: \tif s.c.API == \"completions\" {\n4382: \t\ts.write(s.withEngine(s.cmplChunk(\"\", finishReason(s.final))))\n4383: \t\tif s.c.IncludeUsage {\n",
+			"line": "4382",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4364: \tb, _ := json.Marshal(m)\n4365: \ts.write(string(b) + \"\\n\")\n4366: }\n",
+			"line": "4365",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4356: \t\tb, _ := json.Marshal(Map{\"error\": Map{\"message\": e.msg, \"type\": e.code}})\n4357: \t\ts.write(\"data: \" + string(b) + \"\\n\\n\")\n4358: \t\treturn\n",
+			"line": "4357",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4260: \t} else if s.c.API == \"completions\" {\n4261: \t\ts.write(s.status())\n4262: \t}\n",
+			"line": "4261",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4258: \t\ts.write(s.status())\n4259: \t\ts.write(s.oai(Map{\"role\": \"assistant\", \"content\": \"\"}, nil))\n4260: \t} else if s.c.API == \"completions\" {\n",
+			"line": "4259",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "4257: \tif s.c.API == \"openai\" {\n4258: \t\ts.write(s.status())\n4259: \t\ts.write(s.oai(Map{\"role\": \"assistant\", \"content\": \"\"}, nil))\n",
+			"line": "4258",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3550: \t\t}\n3551: \t\tresp.Body.Close()\n3552: \t\tif serr == nil {\n",
+			"line": "3551",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3492: \t\t\tio.Copy(io.Discard, resp.Body)\n3493: \t\t\tresp.Body.Close()\n3494: \t\t\tif resp.StatusCode \u003e= 500 {\n",
+			"line": "3493",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3491: \t\t\tlost := resp.Header.Get(jobLostHeader) != \"\"\n3492: \t\t\tio.Copy(io.Discard, resp.Body)\n3493: \t\t\tresp.Body.Close()\n",
+			"line": "3492",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3483: \t\t\tio.Copy(io.Discard, io.LimitReader(resp.Body, 64\u003c\u003c10))\n3484: \t\t\tresp.Body.Close()\n3485: \t\t\tg.Reg.Release(l, Outcome{Busy: true})\n",
+			"line": "3484",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3482: \t\tif nodeBusy(resp) {\n3483: \t\t\tio.Copy(io.Discard, io.LimitReader(resp.Body, 64\u003c\u003c10))\n3484: \t\t\tresp.Body.Close()\n",
+			"line": "3483",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3418: \t\terr = json.NewDecoder(io.LimitReader(resp.Body, 64\u003c\u003c20)).Decode(\u0026out)\n3419: \t\tresp.Body.Close()\n3420: \t\tif err != nil {\n",
+			"line": "3419",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3412: \t\t\tio.Copy(io.Discard, resp.Body)\n3413: \t\t\tresp.Body.Close()\n3414: \t\t\tg.Reg.Release(l, Outcome{})\n",
+			"line": "3413",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3411: \t\tif resp.StatusCode \u003e= 400 {\n3412: \t\t\tio.Copy(io.Discard, resp.Body)\n3413: \t\t\tresp.Body.Close()\n",
+			"line": "3412",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3401: \t\t\tio.Copy(io.Discard, resp.Body)\n3402: \t\t\tresp.Body.Close()\n3403: \t\t\tg.Reg.Release(l, Outcome{Fault: true})\n",
+			"line": "3402",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3400: \t\t\tlost := resp.Header.Get(jobLostHeader) != \"\"\n3401: \t\t\tio.Copy(io.Discard, resp.Body)\n3402: \t\t\tresp.Body.Close()\n",
+			"line": "3401",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3392: \t\t\tio.Copy(io.Discard, io.LimitReader(resp.Body, 64\u003c\u003c10))\n3393: \t\t\tresp.Body.Close()\n3394: \t\t\tg.Reg.Release(l, Outcome{Busy: true})\n",
+			"line": "3393",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "3391: \t\tif nodeBusy(resp) {\n3392: \t\t\tio.Copy(io.Discard, io.LimitReader(resp.Body, 64\u003c\u003c10))\n3393: \t\t\tresp.Body.Close()\n",
+			"line": "3392",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "1168: \tw.WriteHeader(status)\n1169: \tw.Write(data)\n1170: }\n",
+			"line": "1169",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/server.go",
+			"code": "1141: \t\t\t}\n1142: \t\t\tresp.Body.Close()\n1143: \t\t}\n",
+			"line": "1142",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+			"code": "294: \tif err := j.load(); err != nil {\n295: \t\tf.Close()\n296: \t\treturn nil, err\n",
+			"line": "295",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_settle.go",
+			"code": "327: \tif err := sc.Err(); err != nil {\n328: \t\tf.Close()\n329: \t\treturn nil, errors.New(\"GATEWAY_PAY_LEDGER_FILE is unreadable\")\n",
+			"line": "328",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_settle.go",
+			"code": "322: \t\tdefault:\n323: \t\t\tf.Close()\n324: \t\t\treturn nil, fmt.Errorf(\"GATEWAY_PAY_LEDGER_FILE line %d: %w\", line, errLedgerKind)\n",
+			"line": "323",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_settle.go",
+			"code": "318: \t\t\tif err := json.Unmarshal(sc.Bytes(), \u0026rec); err != nil || !verifyPaySessionRec(rec, pub) || l.sessionApply(rec) != nil {\n319: \t\t\t\tf.Close()\n320: \t\t\t\treturn nil, fmt.Errorf(\"GATEWAY_PAY_LEDGER_FILE line %d (%s) does not parse, verify or fit its session\", line, kind.Kind)\n",
+			"line": "319",
+			"column": "5",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_settle.go",
+			"code": "311: \t\t\tif err := json.Unmarshal(sc.Bytes(), \u0026p); err != nil || !verifyPayPaid(p, pub) || l.addPaid(p) != nil {\n312: \t\t\t\tf.Close()\n313: \t\t\t\treturn nil, fmt.Errorf(\"GATEWAY_PAY_LEDGER_FILE line %d (payout_paid) does not parse, verify or fit the owed total\", line)\n",
+			"line": "312",
+			"column": "5",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_settle.go",
+			"code": "303: \t\t\tif err := json.Unmarshal(sc.Bytes(), \u0026s); err != nil || !verifyPayServed(s, pub) {\n304: \t\t\t\tf.Close()\n305: \t\t\t\treturn nil, fmt.Errorf(\"GATEWAY_PAY_LEDGER_FILE line %d (served) does not parse or verify\", line)\n",
+			"line": "304",
+			"column": "5",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_settle.go",
+			"code": "296: \t\t\tif err := json.Unmarshal(sc.Bytes(), \u0026r); err != nil || !verifyPayReceipt(r, pub) {\n297: \t\t\t\tf.Close()\n298: \t\t\t\treturn nil, fmt.Errorf(\"GATEWAY_PAY_LEDGER_FILE line %d does not parse or verify with this gateway's pay key\", line)\n",
+			"line": "297",
+			"column": "5",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/pay_settle.go",
+			"code": "289: \t\tif err := json.Unmarshal(sc.Bytes(), \u0026kind); err != nil {\n290: \t\t\tf.Close()\n291: \t\t\treturn nil, fmt.Errorf(\"GATEWAY_PAY_LEDGER_FILE line %d does not parse\", line)\n",
+			"line": "290",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+			"code": "231: \tfor _, r := range refs {\n232: \t\tio.WriteString(h, r.Path+\"\\n\"+r.SHA256+\"\\n\"+strconv.FormatInt(r.Bytes, 10)+\"\\n\")\n233: \t}\n",
+			"line": "232",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/missions_autopilot.go",
+			"code": "115: \t\tvar f float64\n116: \t\tfmt.Sscanf(m[1], \"%g\", \u0026f)\n117: \t\treturn f\n",
+			"line": "116",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/discovery_advertise.go",
+			"code": "728: \t\t\t_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, discoveryMaxAnswer)) // the answer body is never used\n729: \t\t\tresp.Body.Close()\n730: \t\t}\n",
+			"line": "729",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/core.go",
+			"code": "818: \tzw.Write(data)\n819: \tzw.Close()\n820: \tif buf.Len() \u003c len(data) {\n",
+			"line": "819",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/core.go",
+			"code": "817: \tzw, _ := gzip.NewWriterLevel(\u0026buf, 5)\n818: \tzw.Write(data)\n819: \tzw.Close()\n",
+			"line": "818",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/connector_oauth.go",
+			"code": "565: \t\t\t_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, connectorMaxMetaBytes))\n566: \t\t\tresp.Body.Close()\n567: \t\t}\n",
+			"line": "566",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go",
+			"code": "337: \t\t_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))\n338: \t\tresp.Body.Close()\n339: \t}\n",
+			"line": "338",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go",
+			"code": "312: \t_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))\n313: \tresp.Body.Close()\n314: \tif resp.StatusCode != http.StatusAccepted \u0026\u0026 resp.StatusCode != http.StatusOK {\n",
+			"line": "313",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/bench_queue.go",
+			"code": "350: \tif sc.Err() != nil {\n351: \t\tfh.Close()\n352: \t\treturn errors.New(\"unreadable (a line is too long or the file is damaged)\")\n",
+			"line": "351",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/bench_queue.go",
+			"code": "345: \t\tif err := b.replay(line); err != nil {\n346: \t\t\tfh.Close()\n347: \t\t\treturn fmt.Errorf(\"line %d: %v\", b.n+1, err)\n",
+			"line": "346",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+			"code": "491: \t\tif _, err := io.Copy(out, in); err != nil {\n492: \t\t\tout.Close()\n493: \t\t\treturn err\n",
+			"line": "492",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+			"code": "371: \t\tif _, err := io.Copy(out, in); err != nil {\n372: \t\t\tout.Close()\n373: \t\t\treturn err\n",
+			"line": "372",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/artifacts_api.go",
+			"code": "458: \tif err := f.Close(); err != nil {\n459: \t\tos.Remove(tmpName)\n460: \t\treturn \"\", 0, \"\", err\n",
+			"line": "459",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/artifacts_api.go",
+			"code": "432: \t\tn, err := io.Copy(io.MultiWriter(ew, eh), io.LimitReader(src, rec.Size+1))\n433: \t\tsrc.Close()\n434: \t\tif err != nil {\n",
+			"line": "433",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/artifacts_api.go",
+			"code": "395: \t\tf.Close()\n396: \t\tos.Remove(tmpName)\n397: \t\treturn \"\", 0, \"\", err\n",
+			"line": "396",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/artifacts_api.go",
+			"code": "394: \tfail := func(err error) (string, int64, string, error) {\n395: \t\tf.Close()\n396: \t\tos.Remove(tmpName)\n",
+			"line": "395",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_pull.go",
+			"code": "325: \t\t\t\tremoved = dresp.StatusCode == http.StatusOK\n326: \t\t\t\tdresp.Body.Close()\n327: \t\t\t}\n",
+			"line": "326",
+			"column": "5",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_pull.go",
+			"code": "300: \t\t\tderr := json.NewDecoder(io.LimitReader(resp.Body, 4\u003c\u003c20)).Decode(\u0026tags)\n301: \t\t\tresp.Body.Close()\n302: \t\t\treadable = derr == nil \u0026\u0026 resp.StatusCode == http.StatusOK\n",
+			"line": "301",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_pull.go",
+			"code": "288: \tderr := json.NewDecoder(io.LimitReader(resp.Body, 1\u003c\u003c20)).Decode(\u0026st)\n289: \tresp.Body.Close()\n290: \tif resp.StatusCode != 200 || derr != nil || st.Status != \"success\" {\n",
+			"line": "289",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "430: \t}\n431: \ts.revent(\"error\", Map{\"code\": e.code, \"message\": e.msg, \"param\": nil})\n432: }\n",
+			"line": "431",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "427: \tif s.c.API == apiAnthropic {\n428: \t\ts.event(\"error\", Map{\"type\": \"error\", \"error\": Map{\"type\": anthropicErrorType(e.status), \"message\": e.msg}})\n429: \t\treturn\n",
+			"line": "428",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "420: \t}\n421: \ts.revent(\"response.completed\", Map{\"response\": r})\n422: }\n",
+			"line": "421",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "417: \tif incomplete {\n418: \t\ts.revent(\"response.incomplete\", Map{\"response\": r})\n419: \t\treturn\n",
+			"line": "418",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "412: \t\ts.ds.items = append(s.ds.items, item)\n413: \t\ts.revent(\"response.output_item.done\", Map{\"output_index\": idx, \"item\": item})\n414: \t}\n",
+			"line": "413",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "409: \t\ts.revent(\"response.function_call_arguments.delta\", Map{\"item_id\": item[\"id\"], \"output_index\": idx, \"delta\": item[\"arguments\"]})\n410: \t\ts.revent(\"response.function_call_arguments.done\", Map{\"item_id\": item[\"id\"], \"output_index\": idx,\n411: \t\t\t\"name\": item[\"name\"], \"arguments\": item[\"arguments\"]})\n412: \t\ts.ds.items = append(s.ds.items, item)\n",
+			"line": "410-411",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "408: \t\ts.revent(\"response.output_item.added\", Map{\"output_index\": idx, \"item\": added})\n409: \t\ts.revent(\"response.function_call_arguments.delta\", Map{\"item_id\": item[\"id\"], \"output_index\": idx, \"delta\": item[\"arguments\"]})\n410: \t\ts.revent(\"response.function_call_arguments.done\", Map{\"item_id\": item[\"id\"], \"output_index\": idx,\n",
+			"line": "409",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "407: \t\tadded[\"arguments\"], added[\"status\"] = \"\", \"in_progress\"\n408: \t\ts.revent(\"response.output_item.added\", Map{\"output_index\": idx, \"item\": added})\n409: \t\ts.revent(\"response.function_call_arguments.delta\", Map{\"item_id\": item[\"id\"], \"output_index\": idx, \"delta\": item[\"arguments\"]})\n",
+			"line": "408",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "396: \t\ts.ds.items = append(s.ds.items, item)\n397: \t\ts.revent(\"response.output_item.done\", Map{\"output_index\": idx, \"item\": item})\n398: \t}\n",
+			"line": "397",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "393: \t\ts.revent(\"response.output_text.done\", Map{\"item_id\": s.ds.msgID, \"output_index\": idx, \"content_index\": 0, \"text\": txt, \"logprobs\": []any{}})\n394: \t\ts.revent(\"response.content_part.done\", Map{\"item_id\": s.ds.msgID, \"output_index\": idx, \"content_index\": 0, \"part\": part})\n395: \t\titem := responsesMessageItem(s.ds.msgID, txt, \"completed\")\n",
+			"line": "394",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "392: \t\tpart := Map{\"type\": \"output_text\", \"text\": txt, \"annotations\": []any{}, \"logprobs\": []any{}}\n393: \t\ts.revent(\"response.output_text.done\", Map{\"item_id\": s.ds.msgID, \"output_index\": idx, \"content_index\": 0, \"text\": txt, \"logprobs\": []any{}})\n394: \t\ts.revent(\"response.content_part.done\", Map{\"item_id\": s.ds.msgID, \"output_index\": idx, \"content_index\": 0, \"part\": part})\n",
+			"line": "393",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "386: \t}\n387: \ts.responsesFlushReasoning()\n388: \tif s.ds.msgID != \"\" {\n",
+			"line": "387",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "384: \tif s.ds.msgID == \"\" \u0026\u0026 len(s.calls) == 0 {\n385: \t\ts.responsesOpenMessage()\n386: \t}\n",
+			"line": "385",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "379: \t\ts.event(\"message_delta\", md)\n380: \t\ts.event(\"message_stop\", Map{\"type\": \"message_stop\"})\n381: \t\treturn\n",
+			"line": "380",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "378: \t\t}\n379: \t\ts.event(\"message_delta\", md)\n380: \t\ts.event(\"message_stop\", Map{\"type\": \"message_stop\"})\n",
+			"line": "379",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "371: \t\t\t\t\"delta\": Map{\"type\": \"input_json_delta\", \"partial_json\": string(args)}})\n372: \t\t\ts.event(\"content_block_stop\", Map{\"type\": \"content_block_stop\", \"index\": idx})\n373: \t\t}\n",
+			"line": "372",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "369: \t\t\t\t\"type\": \"tool_use\", \"id\": \"toolu_\" + randHex(12), \"name\": callName(call), \"input\": Map{}}})\n370: \t\t\ts.event(\"content_block_delta\", Map{\"type\": \"content_block_delta\", \"index\": idx,\n371: \t\t\t\t\"delta\": Map{\"type\": \"input_json_delta\", \"partial_json\": string(args)}})\n372: \t\t\ts.event(\"content_block_stop\", Map{\"type\": \"content_block_stop\", \"index\": idx})\n",
+			"line": "370-371",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "367: \t\t\ts.ds.blockIdx++\n368: \t\t\ts.event(\"content_block_start\", Map{\"type\": \"content_block_start\", \"index\": idx, \"content_block\": Map{\n369: \t\t\t\t\"type\": \"tool_use\", \"id\": \"toolu_\" + randHex(12), \"name\": callName(call), \"input\": Map{}}})\n370: \t\t\ts.event(\"content_block_delta\", Map{\"type\": \"content_block_delta\", \"index\": idx,\n",
+			"line": "368-369",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "361: \tif s.c.API == apiAnthropic {\n362: \t\ts.anthropicClose()\n363: \t\tfor _, call := range s.calls {\n",
+			"line": "362",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "260: \t\ts.revent(\"response.created\", Map{\"response\": r})\n261: \t\ts.revent(\"response.in_progress\", Map{\"response\": r})\n262: \t}\n",
+			"line": "261",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "259: \t\tr := responsesObject(s.c, s.ds.id, s.created, nil, 0, 0, 0, false, \"\") // in_progress: usage is null anyway\n260: \t\ts.revent(\"response.created\", Map{\"response\": r})\n261: \t\ts.revent(\"response.in_progress\", Map{\"response\": r})\n",
+			"line": "260",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "255: \t\t\t\"usage\": Map{\"input_tokens\": EstimateTokens(msgText(s.msgs)), \"output_tokens\": 0}}})\n256: \t\ts.event(\"ping\", Map{\"type\": \"ping\"})\n257: \tcase apiResponses:\n",
+			"line": "256",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go",
+			"code": "252: \t\t// input_tokens is an estimate here; the exact count from the node goes in message_delta at the end.\n253: \t\ts.event(\"message_start\", Map{\"type\": \"message_start\", \"message\": Map{\"id\": s.ds.id, \"type\": \"message\",\n254: \t\t\t\"role\": \"assistant\", \"model\": s.c.Model, \"content\": []any{}, \"stop_reason\": nil, \"stop_sequence\": nil,\n255: \t\t\t\"usage\": Map{\"input_tokens\": EstimateTokens(msgText(s.msgs)), \"output_tokens\": 0}}})\n256: \t\ts.event(\"ping\", Map{\"type\": \"ping\"})\n",
+			"line": "253-255",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/contextpool/store.go",
+			"code": "298: \t\t\tif !shaRe.MatchString(sha) {\n299: \t\t\t\tos.Remove(filepath.Join(d, \"files\", name)) // a leftover temporary file\n300: \t\t\t}\n",
+			"line": "299",
+			"column": "5",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/contextpool/store.go",
+			"code": "159: \t\t\ttmp.Close()\n160: \t\t\tos.Remove(tmp.Name())\n161: \t\t}\n",
+			"line": "160",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/contextpool/store.go",
+			"code": "158: \t\tif !ok {\n159: \t\t\ttmp.Close()\n160: \t\t\tos.Remove(tmp.Name())\n",
+			"line": "159",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+			"code": "287: \t\tif err != nil {\n288: \t\t\tos.RemoveAll(dest)\n289: \t\t}\n",
+			"line": "288",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+			"code": "173: \t\t}\n174: \t\tf.Close()\n175: \t\tif err != nil {\n",
+			"line": "174",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/store.go",
+			"code": "202: \tif err := tmp.Sync(); err != nil {\n203: \t\ttmp.Close()\n204: \t\treturn err\n",
+			"line": "203",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/store.go",
+			"code": "198: \tif _, err := tmp.Write(data); err != nil {\n199: \t\ttmp.Close()\n200: \t\treturn err\n",
+			"line": "199",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/perms_unix.go",
+			"code": "24: \t\tf.Close()\n25: \t\tos.Remove(f.Name())\n26: \t\treturn nil, err\n",
+			"line": "25",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/perms_unix.go",
+			"code": "23: \tif err := f.Chmod(0o600); err != nil {\n24: \t\tf.Close()\n25: \t\tos.Remove(f.Name())\n",
+			"line": "24",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/email.go",
+			"code": "433: \tif _, err := wc.Write(msg); err != nil {\n434: \t\twc.Close()\n435: \t\treturn errors.New(\"mail relay cut the message\")\n",
+			"line": "434",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/email.go",
+			"code": "398: \tif err != nil {\n399: \t\tconn.Close()\n400: \t\treturn errors.New(\"mail relay refused the connection\")\n",
+			"line": "399",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/email.go",
+			"code": "347: \tif err := f.Close(); err != nil {\n348: \t\tos.Remove(tmp)\n349: \t\treturn err\n",
+			"line": "348",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/email.go",
+			"code": "343: \t\tf.Close()\n344: \t\tos.Remove(tmp)\n345: \t\treturn err\n",
+			"line": "344",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/internal/accounts/email.go",
+			"code": "342: \tif _, err := f.Write(msg); err != nil {\n343: \t\tf.Close()\n344: \t\tos.Remove(tmp)\n",
+			"line": "343",
+			"column": "3",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "LOW",
+			"confidence": "HIGH",
+			"cwe": {
+				"id": "703",
+				"url": "https://cwe.mitre.org/data/definitions/703.html"
+			},
+			"rule_id": "G104",
+			"details": "Errors unhandled",
+			"file": "/home/user/nexus-p2p-network/P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+			"code": "100: \t\tif err != nil {\n101: \t\t\tos.Remove(*out)\n102: \t\t\treturn fail(err)\n",
+			"line": "101",
+			"column": "4",
+			"nosec": false,
+			"suppressions": null
+		}
+	],
+	"Stats": {
+		"files": 379,
+		"lines": 139398,
+		"nosec": 3,
+		"found": 191
+	},
+	"GosecVersion": "dev"
+}

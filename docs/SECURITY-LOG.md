@@ -6,7 +6,16 @@
 - **What changed:** sampled re-runs by a second provider, item-by-item tolerance comparison (default 95 %), tie-break by a third, `corrected` / `needs_attention` outcomes, admin calibration jobs against reference records, strikes and quarantine with admin reinstatement, one credit per verified shard; verified jobs require record uploads; p2pbench runs the lease's item slice and uploads when the lease requires it.
 - **Why it is secure now:** a result is trusted only when an independent key (or a reference) agrees; disputes are decided by a third key; the gateway never trusts a stored file without re-hashing it; standing cannot be forged because only the gateway writes signed log lines.
 - **Accepted / open risk:** one operator holding several provider keys could re-run its own work (adverts=required and MFA-bound contributor accounts raise the cost); exact item agreement suits greedy text, not sampled generators (their checks come with NBS-5..11); credits are not yet written to the shared contributor-credits ledger.
-- **Verification:** `go test ./internal/gateway -run 'TestBenchVerify|TestBenchCalibration'` (5 tests; the random-offer test fails with the exclusion removed), `go test ./internal/benchprov` (re-run lease test), full gateway `-race`, and the real two-provider end to end `scripts/real/nbs_provider_e2e.sh`; run folders are listed in `docs/features/benchmark-queue.md` section 8.
+- **Verification:** `go test ./internal/gateway -run 'TestBenchVerify|TestBenchCalibration'` (5 tests; the random-offer test fails with the exclusion removed), `go test ./internal/benchprov` (re-run lease test), full gateway `-race`, and the real two-provider end to end `scripts/real/nbs_provider_e2e.sh`: `HistoryTest/runs/2026-12-22_040206Z_bench_1b2945e` (pass), `HistoryTest/runs/2026-12-22_040956Z_gateway_1b2945e` (race; one unrelated load-timing failure re-run clean), `HistoryTest/runs/2026-12-22_041019Z_sast_1b2945e` (gate pass).
+
+## 2026-12-22 — DHT port conversions bounded at the conversion (gosec G115)
+- **Type:** patch
+- **CVE / CWE / advisory:** none. CWE-190 (narrowing int to uint16).
+- **Severity:** not scored; no exploitable path (both values were already bounded: kernel UDP source ports, and `ParseMessage` refuses announce ports outside 0-65535). The SAST gate on main flagged the two conversions as new high findings.
+- **Affected:** `P2P-AI-Gateways/Go/internal/dht/server.go`.
+- **What changed:** a `port16` helper range-checks before converting; an out-of-range announce port is dropped instead of stored.
+- **Why it is secure now:** the bound is enforced where the narrowing happens, so a future caller cannot wrap a port.
+- **Verification:** `go test -race ./internal/dht` pass; SAST gate `HistoryTest/runs/2026-12-22_041019Z_sast_1b2945e` (0 new).
 
 ## 2026-12-21 — Mainline DHT (BEP-5) UDP transport hardened against spoofing, flooding and amplification (P01/P06)
 - **Type:** hardening (new transport on an untrusted network surface, designed fail-closed; no vulnerability being remediated)
