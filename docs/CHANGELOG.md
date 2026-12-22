@@ -17,6 +17,11 @@
 - Random assignment no longer offers a re-run to a key that already ran that slice.
 - Docs: benchmark-queue feature page, nexus-fabric config, gateway API, p2pbench command, roadmap row NBS-18 built.
 
+## 2026-12-22 — embodiedpack: ENW-12 check pinned against NXDB (NXDB-58.W12)
+
+### Added
+- `P2P-AI-Nodes/Go/embodiedpack/enw12_vectors_test.go` + `testdata/enw12-irreversible-vectors.json` (copied from nexus-database): the Go irreversible-step check and NXDB's `body_pack::irreversible_skills` agree on 52 targets, a skills segment and malformed segments. NXDB now applies the same rule at pack import and on `nxdb serve --packs`. Run `HistoryTest/runs/2026-12-22_042755Z_embodiedpack-enw12_cbd03e2`.
+
 ## 2026-12-22 - Person-first machine leases on coordinator queues (SHP-N5)
 
 ### Added

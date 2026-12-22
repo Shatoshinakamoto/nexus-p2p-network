@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2ca2fdcbe80b46bfcd3e8f404cefeef4a3d895672be1dabee192b3f86c5ad718",
+   "size": 1495
+  },
+  "command.txt": {
+   "sha256": "e060d3fa180e551fbf41605e4a4d382125552946d2a6d1dcfc252c19972d3013",
+   "size": 110
+  },
+  "environment.md": {
+   "sha256": "c379688d46297a04cd26cdf7f368ab0a1200e40b2425a1330804f3684e22455e",
+   "size": 208
+  },
+  "logs/output.log": {
+   "sha256": "c2e755b3568d6c9f613a61e3cbe8f600773c0fa5a548fc4d158e0eb8908b9a92",
+   "size": 69
+  },
+  "results/summary.txt": {
+   "sha256": "185ee4d59cbaa1a60a9821f2855065fefd7802d6cbb25cf7bf0be48886a991c1",
+   "size": 261
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3982fa09881baf92b4d328f7e4a1f22bc4f0d1c76633218da6afb4e9798fb838",
+  "run_id": "2026-12-22_041019Z_sast_1b2945e"
+ },
+ "run": {
+  "area": "embodiedpack-enw12",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "cbd03e2b34416593f766af8f77995570606f5cfd",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T04:27:55Z",
+  "dirty": false,
+  "duration_s": 0.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_042755Z_embodiedpack-enw12_cbd03e2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NXDB-58.W12: Go irreversible-step check agrees with the NXDB shared vector",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

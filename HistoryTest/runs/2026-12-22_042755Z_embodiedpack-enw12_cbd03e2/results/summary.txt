@@ -1,0 +1,11 @@
+id: 2026-12-22_042755Z_embodiedpack-enw12_cbd03e2
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 0.4
+commit: cbd03e2b34416593f766af8f77995570606f5cfd
+machine: cloud

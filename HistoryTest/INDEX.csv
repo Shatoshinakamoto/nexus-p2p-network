@@ -2203,3 +2203,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_040309Z_docs_b52a785,2026-12-22T04:03:09Z,docs,b52a785,,cloud container,pass,47,0,1,Docs job replay for the A2A-4c status row
 2026-12-22_040956Z_gateway_1b2945e,2026-12-22T04:09:56Z,gateway,1b2945e,,cloud container,pass,4,0,0,NBS-18 race tests (gateway full run + changed packages)
 2026-12-22_041019Z_sast_1b2945e,2026-12-22T04:10:19Z,sast,1b2945e,,cloud container,pass,,,,SAST gate after NBS-18 and DHT G115 fix
+2026-12-22_042755Z_embodiedpack-enw12_cbd03e2,2026-12-22T04:27:55Z,embodiedpack-enw12,cbd03e2,,cloud container,pass,1,0,0,NXDB-58.W12: Go irreversible-step check agrees with the NXDB shared vector
