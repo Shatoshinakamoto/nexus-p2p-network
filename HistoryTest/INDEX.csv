@@ -2219,3 +2219,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_071110Z_gateway_14d11ca,2026-12-22T07:11:10Z,gateway,14d11ca,,cloud container,pass,31,0,0,Benchmark queue log compaction (NBS-15)
 2026-12-22_071812Z_gateway_ee0d000,2026-12-22T07:18:12Z,gateway,ee0d000,,cloud container,pass,34,0,0,Shared benchmark queue across replicas over Redis (NBS-15)
 2026-12-22_073031Z_hub_b8d349b,2026-12-22T07:30:31Z,hub,b8d349b,,cloud container,pass,167,0,2,CSH-14 hub package mirrors
+2026-12-22_073538Z_hub_f245ec6,2026-12-22T07:35:38Z,hub,f245ec6,,cloud container,pass,170,0,3,"CSH-14 hub mirrors: slow uploads, full gateway suite after merge"

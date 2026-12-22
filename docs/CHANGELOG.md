@@ -9,7 +9,7 @@
 - `P2P-AI-Nodes/Go/sharestore`: `WriteCAR` (CAR v1, root first, each block once, refuses incomplete DAGs).
   Docs: [features/community-hub.md](features/community-hub.md) section 14, [api/gateway.md](api/gateway.md),
   [configuration/nexus-fabric.md](configuration/nexus-fabric.md).
-  Run: [2026-12-22_073031Z_hub_b8d349b](../HistoryTest/runs/2026-12-22_073031Z_hub_b8d349b/RUN.md)
+  Run: [2026-12-22_073031Z_hub_b8d349b](../HistoryTest/runs/2026-12-22_073031Z_hub_b8d349b/RUN.md), [2026-12-22_073538Z_hub_f245ec6](../HistoryTest/runs/2026-12-22_073538Z_hub_f245ec6/RUN.md)
 
 ## 2026-12-22 — Benchmarking made decentralized (roadmap)
 
