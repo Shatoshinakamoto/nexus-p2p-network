@@ -138,8 +138,10 @@ type embodiedHands struct {
 	scopeIDs  map[string]bool
 	now       func() time.Time
 	// rep is the reputation book per node key and logKeys the pinned receipt-log keys (embodied_trust.go).
-	rep     map[string][]*repOutcome
-	logKeys []string
+	rep map[string][]*repOutcome
+	// receipts maps a logged receipt digest to the outcome it counts for (one task per receipt, CWE-294).
+	receipts map[string]*repOutcome
+	logKeys  []string
 	// body relays owner-body signals (embodied_body.go, ENW-9).
 	body *bodyRelay
 }

@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness"
 )
 
 // nxdbVector returns the NXDB pack vector named `name` ("ed25519" or "hybrid").
@@ -121,5 +122,82 @@ func TestEmbodiedFedRelaysNXDBHybridHead(t *testing.T) {
 	h := got[0].(map[string]any)
 	if vp, _, _, ok := parseFedHead(h["head"], time.Now()); !ok || !vp.Hybrid {
 		t.Fatalf("relayed hybrid head must verify with both signatures: %v", h["head"])
+	}
+}
+
+// nxdbNetwork is the shared vector of the NXDB network records (NXDB-58.W2/W3/W5), written by nexus-database
+// crates/nxdb/tests/embodied_network.rs and copied to embodiedpack/testdata/nxdb-network-vectors.json.
+type nxdbNetwork struct {
+	Witness []struct {
+		Statement embodiedwitness.Statement `json:"statement"`
+		NodeKey   string                    `json:"node_key"`
+		Sig       string                    `json:"sig"`
+	} `json:"witness"`
+	Advert struct {
+		HandsRequest Map `json:"hands_request"`
+	} `json:"advert"`
+	Consensus struct {
+		K       int               `json:"k"`
+		Packs   []json.RawMessage `json:"packs"`
+		Skills  []Map             `json:"skills"`
+		Recipes []Map             `json:"recipes"`
+	} `json:"consensus"`
+}
+
+func nxdbNetworkVector(t *testing.T) nxdbNetwork {
+	t.Helper()
+	b, err := os.ReadFile("../../../../P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-network-vectors.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v nxdbNetwork
+	if err := json.Unmarshal(b, &v); err != nil || len(v.Witness) != 2 || len(v.Consensus.Packs) == 0 {
+		t.Fatalf("network vector: %v", err)
+	}
+	return v
+}
+
+// TestNXDBWitnessAndAdvert: a verdict signed by an NXDB body verifies here byte for byte (HTML characters and U+2028
+// in the text included), a changed verdict does not (CWE-347), and an NXDB advert registers as remote hands.
+func TestNXDBWitnessAndAdvert(t *testing.T) {
+	v := nxdbNetworkVector(t)
+	for _, w := range v.Witness {
+		if err := embodiedwitness.Verify(w.Statement, w.NodeKey, w.Sig); err != nil {
+			t.Fatalf("%s: %v", w.Statement.Verdict, err)
+		}
+		w.Statement.Task = "ht_ffffffffffffffff"
+		if embodiedwitness.Verify(w.Statement, w.NodeKey, w.Sig) == nil {
+			t.Fatal("a verdict must not verify for another task")
+		}
+	}
+	e := handsEnv(t)
+	prov := e.userKey(-1)
+	if r := e.call("POST", "/v1/embodied/hands", prov, v.Advert.HandsRequest); r.status != 201 {
+		t.Fatalf("NXDB advert: %d %s", r.status, r.text)
+	}
+	d := e.call("GET", "/v1/embodied/bodies?capability=desktop.app&os=windows", prov, nil)
+	if !strings.Contains(d.text, v.Advert.HandsRequest["node_key"].(string)) {
+		t.Fatalf("directory: %s", d.text)
+	}
+}
+
+// TestNXDBConsensusParity: over the same packs the gateway gives the answers NXDB gives. The vector holds one longer
+// list next to five equal ones (still agreed) and positions that reach k although no whole list does (not agreed).
+func TestNXDBConsensusParity(t *testing.T) {
+	v := nxdbNetworkVector(t)
+	e := commonsEnv(t, "") // k = 5, as the vector
+	for i, p := range v.Consensus.Packs {
+		if r := publish(t, e, p); r.status != 201 {
+			t.Fatalf("publish %d: %d %s", i, r.status, r.text)
+		}
+	}
+	k := e.userKey(-1)
+	for kind, want := range map[string][]Map{"skills": v.Consensus.Skills, "recipes": v.Consensus.Recipes} {
+		r := e.call("GET", "/v1/embodied/consensus?kind="+kind, k, nil)
+		got, _ := json.Marshal(r.json["data"])
+		exp, _ := json.Marshal(want) // map keys are sorted by encoding/json, so equal answers are equal bytes
+		if r.status != 200 || string(got) != string(exp) {
+			t.Fatalf("%s:\n got %s\nwant %s", kind, got, exp)
+		}
 	}
 }

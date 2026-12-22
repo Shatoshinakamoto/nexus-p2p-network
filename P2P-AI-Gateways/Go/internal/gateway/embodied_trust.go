@@ -30,7 +30,8 @@ package gateway
 // (owner configuration) and Ed25519 signatures turn them into facts.
 //
 // Security controls: deny by default, only the task's requester or provider owner may attach proofs and only the
-// requester may dispute or ask a witness (CWE-639, NIST AC-3); witnesses must be independent of the provider and the
+// requester may dispute or ask a witness (CWE-639, NIST AC-3); a logged receipt counts for one task (CWE-294);
+// witnesses must be independent of the provider and the
 // requester (different key and node, CWE-284 collusion limit); Ed25519 domain-separated signatures and RFC 9162 proofs
 // (CWE-347, NIST AU-10); fixed words and strict grammars only (CWE-20, CWE-117); bounded lists: 3 witnesses per task,
 // 512 outcomes per node, 4,096 nodes (CWE-400, CWE-770); audit lines carry ids and words only (NIST AU-3, CWE-532).
@@ -95,6 +96,7 @@ type repOutcome struct {
 	Done, Logged, Disputed bool
 	WitOK, WitNo           int
 	At                     time.Time
+	Receipt                string // the digest proven in the log; "" until Logged
 }
 
 // parseReceiptLogKeys turns GATEWAY_EMBODIED_RECEIPT_LOG_KEYS into a list. Empty = nil (no proof can be attached, so
@@ -195,15 +197,26 @@ func (h *embodiedHands) recordOutcomeLocked(t *handsTask) {
 				oldK, oldT = k, last
 			}
 		}
+		h.forgetReceipts(h.rep[oldK])
 		delete(h.rep, oldK)
 	}
 	o := &repOutcome{Done: t.Status == "done", At: h.now()}
 	book = append(book, o)
 	if len(book) > trustOutcomesNode {
+		h.forgetReceipts(book[:len(book)-trustOutcomesNode])
 		book = book[len(book)-trustOutcomesNode:]
 	}
 	h.rep[t.NodeKey] = book
 	t.trust.outcome = o
+}
+
+// forgetReceipts drops the counted receipts of outcomes that leave the book (bounded with the book, CWE-770).
+func (h *embodiedHands) forgetReceipts(gone []*repOutcome) {
+	for _, o := range gone {
+		if o.Receipt != "" {
+			delete(h.receipts, o.Receipt)
+		}
+	}
 }
 
 // reputationLocked is a node's public reputation: counts and a score, never requester ids.
@@ -322,9 +335,18 @@ func (g *Gateway) handsLogged(w http.ResponseWriter, r *http.Request, k *APIKey,
 		return newErr(400, "the inclusion proof does not prove this receipt", "bad_proof")
 	}
 	if !t.trust.Logged {
+		// SECURITY: one logged receipt counts for one task, whichever machine names it (CWE-294): without this a
+		// provider could report the same logged digest for every task and raise its score.
+		if h.receipts[t.Receipt] != nil {
+			return newErr(409, "this receipt already counts for another task", "receipt_reused")
+		}
 		t.trust.Logged, t.trust.LogSize = true, sth.Size
 		if t.trust.outcome != nil {
-			t.trust.outcome.Logged = true
+			t.trust.outcome.Logged, t.trust.outcome.Receipt = true, t.Receipt
+			if h.receipts == nil {
+				h.receipts = map[string]*repOutcome{}
+			}
+			h.receipts[t.Receipt] = t.trust.outcome
 		}
 		log.Printf("embodied trust: task %s receipt proven in log (size %d) by key %s", tid, sth.Size, k.ID)
 	}
