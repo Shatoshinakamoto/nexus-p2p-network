@@ -11,6 +11,90 @@
   [configuration/nexus-fabric.md](configuration/nexus-fabric.md).
   Run: [2026-12-22_073031Z_hub_b8d349b](../HistoryTest/runs/2026-12-22_073031Z_hub_b8d349b/RUN.md), [2026-12-22_073538Z_hub_f245ec6](../HistoryTest/runs/2026-12-22_073538Z_hub_f245ec6/RUN.md)
 
+## 2026-12-22 — Developer benchmark API answers with scores (NBS-39/41, gateway half)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_hf_store.go`: `nexus-bench-api-v1` answers now carry each shard's score
+  (`results[].score`, `score_status`) from its signed record, a combined `score`, `shards` and `refusals`. Model details are
+  kept in `GATEWAY_BENCH_RESULTS_DIR` under their own SHA-256, survive restarts and compaction, and go to the provider as
+  `hf` on the lease. Models without an accepted licence are refused (422 `licence`).
+- `POST /v1/bench/leases/release` takes `refused: true`; `p2pbench` sends it for jobs it may never run (also for runner
+  exit code 3), so one such job no longer blocks a provider.
+- `sharepkg.BenchResult` also returns item scores, interval, benchmark version, item-set digest and hardware.
+  Docs: [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md), [features/benchmark-queue.md](features/benchmark-queue.md),
+  [commands/p2pbench.md](commands/p2pbench.md). Runs: 
+  [2026-12-22_081751Z_gateway_f769321](../HistoryTest/runs/2026-12-22_081751Z_gateway_f769321/RUN.md),
+  [2026-12-22_081843Z_bench_f769321](../HistoryTest/runs/2026-12-22_081843Z_bench_f769321/RUN.md)
+
+### Changed
+- `GATEWAY_BENCH_HF=on` now needs `GATEWAY_BENCH_RESULTS_DIR` (start-up refuses otherwise). Shards of these jobs finish only
+  with a valid record for the job's model and benchmark. `POST /v1/bench/jobs` refuses a `request_id` starting with `hf-`.
+
+## 2026-12-22 — Benchmark providers fetch Hugging Face models safely (NBS-41, provider half)
+
+### Added
+- `P2P-AI-Nodes/Go/internal/benchprov/hf.go`: for a lease with an `hf` object, `p2pbench` checks the manifest against the
+  model CID, downloads the commit-pinned files from huggingface.co (redirects only to `us.aws.cdn.hf.co`), verifies size and
+  SHA-256, and passes the folder to the runner as `NEXUS_BENCH_MODEL_DIR`. New flag `--hf` (default on). Needs the gateway
+  half to send `hf`.
+  Docs: [features/benchmark-hf-provider.md](features/benchmark-hf-provider.md), [files/hf-provider-lists.md](files/hf-provider-lists.md),
+  [commands/p2pbench.md](commands/p2pbench.md), [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md).
+  Runs: [2026-12-22_075440Z_bench_948f2ae](../HistoryTest/runs/2026-12-22_075440Z_bench_948f2ae/RUN.md) (87 passed, 0 failed, 1 skipped: the live test),
+  [2026-12-22_075451Z_bench_948f2ae](../HistoryTest/runs/2026-12-22_075451Z_bench_948f2ae/RUN.md) (live download, 1 passed).
+
+### Changed
+- `p2pbench` 0.2.0: SIGHUP (closed terminal) now also stops the job and deletes the workspace; a workspace that cannot be
+  deleted is logged; a claim answer may be up to 4 MiB.
+- `scripts/bench/p2pbench-nexus-runner.sh` refuses Hugging Face jobs, because it benchmarks an already served model.
+
+## 2026-12-22 — My fleet: a signed membership log (SHP-N1)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/fleet`: append-only log of Ed25519-signed `add` / `remove` / `label` ops chained by
+  SHA-256 (seq + prev); path-local membership checks, forks kept (deepest branch is the main chain), removals win on
+  any branch and void the removed device's unseen ops, removals travel first (tried first, reserved slots), label
+  allow-list, deterministic commutative merge, bounded sizes. Standard library only.
+- `P2P-AI-Gateways/Go/internal/gateway/fleet_log.go`: `GATEWAY_FLEET_LOG=off|on|bound` (default off);
+  `GET`/`POST`/`DELETE /v1/fleet/log` and `GET /v1/fleet/devices?label=` for the caller's own log only; `bound`
+  requires the genesis device to be a node bound to the caller's contributor account.
+  Docs: [features/fleet-membership-log.md](features/fleet-membership-log.md), [api/gateway.md](api/gateway.md),
+  [configuration/nexus-fabric.md](configuration/nexus-fabric.md); roadmap SHP-N1 set to partial (node signers open).
+  Runs: [2026-12-22_074002Z_gateway_e0d2c34](../HistoryTest/runs/2026-12-22_074002Z_gateway_e0d2c34/RUN.md),
+  [2026-12-22_074911Z_gateway_e9812ab](../HistoryTest/runs/2026-12-22_074911Z_gateway_e9812ab/RUN.md) (after rebase)
+
+## 2026-12-22 — Relay dial allow-list (SHP-N2)
+
+### Added
+- `P2P-AI-Nodes/Go/internal/reach/relayallow.go`: opt-in dial allow-list mode of the relay
+  (`p2preach relay --dial-allow-list on` or `P2P_REACH_RELAY_DIAL_ALLOWLIST=on`, default off). A node registers under
+  the SHA-256 of its key and sends the device keys allowed to dial it (at most 64); dialers prove their key with a
+  signed relay nonce (`DIALK`); absent routes and unlisted keys both hear `ERR offline`; removing a key closes its live
+  sessions at once; memory-only state; caps per source, per route, bandwidth and idle time; counters without
+  addresses, keys or payload. New flags: `relay --max-per-source`, `--route-bytes-per-sec`; `serve --dial-allow FILE`
+  (re-read on SIGHUP); `dial --dialer-key-file`, `--to-key`; `keygen --public-key`.
+  Docs: [features/relay-dial-allow-list.md](features/relay-dial-allow-list.md), [commands/p2preach.md](commands/p2preach.md).
+  Runs: [2026-12-22_073928Z_reach_e2915ab](../HistoryTest/runs/2026-12-22_073928Z_reach_e2915ab/RUN.md),
+  [2026-12-22_074141Z_gateway_e2915ab](../HistoryTest/runs/2026-12-22_074141Z_gateway_e2915ab/RUN.md)
+
+### Changed
+- In allow-list mode the relay answers the anonymous `DIAL` and `PUNCH` verbs as for an absent gateway; the challenge
+  carries `dial_allow: true`. Nothing changes with the mode off.
+
+## 2026-12-22 — Developer benchmark API for Hugging Face models (NBS-39, gateway half of NBS-40)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_hf.go`: `POST /v1/bench/hf` `{repo, revision?, suite, tier?}` and
+  `GET /v1/bench/hf/{job}` answer `nexus-bench-api-v1` for public Hugging Face models (owner request 2026-12-22
+  07:24Z, engine plan 8.8). The revision is pinned to a commit on the fixed host huggingface.co; gated, private,
+  disabled and pickle-only repos are refused; the model CID is the CIDv1 of the canonical manifest of `.safetensors` /
+  `.gguf` files with their LFS SHA-256; the job is an ordinary, idempotent benchmark-queue job. New setting
+  `GATEWAY_BENCH_HF=off|on` (default off; needs `GATEWAY_BENCH=on`).
+  Docs: [features/benchmark-queue.md](features/benchmark-queue.md#developer-api-for-hugging-face-models-nbs-39),
+  [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md), [api/gateway.md](api/gateway.md),
+  [configuration/nexus-fabric.md](configuration/nexus-fabric.md), [roadmap row](roadmap/NETWORK-BENCHMARK-SCORING.md).
+  Run: [2026-12-22_073514Z_gateway_7bddb2c](../HistoryTest/runs/2026-12-22_073514Z_gateway_7bddb2c/RUN.md) (36 passed, 0 failed, 1 skipped: real-Redis test without a server)
+
+
 ## 2026-12-22 — Benchmarking made decentralized (roadmap)
 
 ### Changed

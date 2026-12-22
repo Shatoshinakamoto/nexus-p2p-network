@@ -14,6 +14,56 @@
 - **Verification:** `go test -race ./...` in P2P-AI-Gateways/Go and `go test ./sharestore/` in P2P-AI-Nodes/Go
   (tamper, truncation, non-admin, pointer-only, licence and restart cases). Run: [2026-12-22_073031Z_hub_b8d349b](../HistoryTest/runs/2026-12-22_073031Z_hub_b8d349b/RUN.md), [2026-12-22_073538Z_hub_f245ec6](../HistoryTest/runs/2026-12-22_073538Z_hub_f245ec6/RUN.md)
 
+## 2026-12-22 — Scores shown to developers come only from verified records (NBS-39/41)
+- **Type:** hardening (opt-in feature, off unless `GATEWAY_BENCH_HF=on`)
+- **CVE / CWE / advisory:** none; CWE-347/CWE-345 (signature, model CID and benchmark checked on arrival and before a score is shown; manifest re-hashed against the digest inside the logged CID), CWE-22 (file names are digests), CWE-150 (provider text stripped of control characters), CWE-636 (missing manifest or licence = refused), CWE-770/CWE-400 (bounded caches; signature work for views outside the queue lock)
+- **Severity:** not scored. No new modules, so no CVE lookup was needed.
+- **Affected:** `bench_hf_store.go` (new), `bench_hf.go`, `bench_queue.go`, `bench_sched.go`, `nexus_fabric_config.go`, `sharepkg/benchrecord.go`, `benchprov/provider.go`, `benchprov/hf.go`.
+- **What changed:** the answer carries scores; model details are stored by content address; providers can refuse a job for good.
+- **Why it is secure now:** a provider cannot finish a shard with a forged, foreign or relabelled record, and nobody with write access to the results folder can swap the model behind a job (NIST SI-7, SI-10).
+- **Not covered:** a signature does not prove an honest run; only the `verified` and `corrected` verdicts mean a second provider agreed.
+- **Verification:** 
+  [2026-12-22_081751Z_gateway_f769321](../HistoryTest/runs/2026-12-22_081751Z_gateway_f769321/RUN.md),
+  [2026-12-22_081843Z_bench_f769321](../HistoryTest/runs/2026-12-22_081843Z_bench_f769321/RUN.md)
+
+## 2026-12-22 — Benchmark providers download only pinned, verified Hugging Face files (NBS-41)
+- **Type:** hardening (new outbound download in `p2pbench`; happens only for leases with an `hf` object, off with `--hf=false`)
+- **CVE / CWE / advisory:** none; CWE-345/CWE-494 (CID recomputed, weight list compared with Hugging Face, SHA-256 while streaming), CWE-918/CWE-601/CWE-319 (fixed base, https only, two exact hosts), CWE-502/CWE-829 (no pickle, no repo code), CWE-22/CWE-59 (path pattern, `os.Root`, new files only), CWE-400 (size caps, disk floor, stall limit, run timeout), CWE-459 (workspace deleted on every path), CWE-522/CWE-532 (no token sent, no URL logged), CWE-636 (unknown licence refused)
+- **Severity:** not scored. Go standard library only; no new modules, so no CVE lookup was needed.
+- **Affected:** `P2P-AI-Nodes/Go/internal/benchprov/hf.go` and `data/unx-license-flags.json` (new), `provider.go`, `cmd/p2pbench/main.go`, `scripts/bench/p2pbench-nexus-runner.sh`.
+- **What changed:** the provider fetches the model itself instead of leaving it to the runner.
+- **Why it is secure now:** neither the gateway nor the CDN can change the weights a provider benchmarks under a CID (NIST SI-7, SC-8, SI-10).
+- **Not covered:** small files without an LFS digest (such as `config.json`) are pinned only by the commit in the URL and TLS to huggingface.co, and no small file is part of the CID; verified weights are still untrusted input for the runtime; the runner is not sandboxed; the licence is the publisher's own claim; the CDN host list was checked from the United States only; `kill -9` or a power loss leaves the workspace until the next start; a refused shard may be offered to the same provider again. See [what pins each file](files/hf-provider-lists.md#what-pins-each-file-and-what-does-not).
+- **Verification:** `go test -race` 87 passed, 1 skipped, run 2026-12-22_075440Z_bench_948f2ae; live download run 2026-12-22_075451Z_bench_948f2ae; `gosec` reports nothing in `hf.go`; `go vet` clean for Linux, Windows and macOS (only Linux was run).
+
+## 2026-12-22 — Fleet membership log: signed, chained, removals win (SHP-N1)
+- **Type:** hardening (new opt-in feature; nothing changes unless GATEWAY_FLEET_LOG=on|bound)
+- **CVE / CWE / advisory:** none; CWE-347 (Ed25519 check of every op, domain-separated message), CWE-345/CWE-924/CWE-294 (SHA-256 prev chain covering the signature: no reorder, splice, cross-fleet replay; identical op is a no-op), CWE-639 and NIST AC-3 (a key reaches only its own log; no id in routes), NIST AC-2/AC-2(3) (membership only by signed ops of members; removed keys never return; removals on any branch win and void the removed device's unseen ops), NIST IA-2(1) (`bound`: genesis device must be a node bound to the caller's MFA contributor account), CWE-20 (strict allow-lists, unknown JSON fields refused), CWE-400/CWE-770 (op, member, branch, batch, body, per-gateway caps), CWE-636/CWE-1188 (off by default, bad setting stops start-up, `bound` without contributor accounts answers 503), CWE-532 (logs hold ids and counts only).
+- **Severity:** not scored. Go standard library only (crypto/ed25519, crypto/sha256); no new modules, so no CVE lookup was needed.
+- **Affected:** `internal/fleet/fleet.go` (new), `internal/gateway/fleet_log.go` (new), `server.go`, `nexus_fabric_config.go`.
+- **What changed:** a person's devices keep a signed membership log; the gateway carries a copy per key and serves label-filtered fleet views.
+- **Why it is secure now:** a carrier can only delay ops, never forge, change or reorder them; one remove from any member cuts a stolen device off on every replica that has it. Accepted risk: any member key can remove other members (a thief can lock the fleet, fail closed); documented in the feature page.
+- **Verification:** CI replay with Go 1.27.5 (gofmt clean, go vet, `go test -race -count=1 ./...` 23 packages ok / 0 failed, go build); run 2026-12-22_074002Z_gateway_e0d2c34, repeated after rebase with API-docs and DCO checks in run 2026-12-22_074911Z_gateway_e9812ab.
+
+## 2026-12-22 — Relay dial allow-list: only listed devices reach a node, everyone else hears "offline" (SHP-N2)
+- **Type:** hardening (new opt-in relay mode, off by default)
+- **CVE / CWE / advisory:** none; CWE-203 / CWE-204 / CWE-208 (absent route and unlisted key give the same answer after the same steps; no node-side work for unlisted dials; anonymous DIAL and PUNCH refused as for an absent gateway), CWE-287 / CWE-294 / CWE-347 (Ed25519 proof over a fresh relay nonce, relay name, route and port), CWE-613 and NIST AC-2(3)/AC-12 (removal closes live sessions at once; a route that leaves closes all of them), CWE-400 / CWE-770 and NIST SC-5 (per-source dial and session caps, per-route session and bandwidth caps, idle timeout, 64-key lists, 4 KiB allow message), CWE-20 (strict lines, JSON and canonical keys), CWE-532 / CWE-200 (logs and counters without address, route, key or payload), CWE-636 and NIST AC-3 (a gateway with a list refuses a relay that does not enforce one, and refuses punch, rendezvous and TURN paths around it), memory-only state (no data at rest).
+- **Severity:** not scored. Go standard library only (crypto/ed25519, crypto/sha256, crypto/rand); no new modules, so no CVE lookup was needed.
+- **Affected:** `P2P-AI-Nodes/Go/internal/reach/relayallow.go` (new), `relayserver.go`, `relayproto.go`, `tunnel.go`, `dial.go`, `cmd/p2preach/relaycmds.go`.
+- **What changed:** `p2preach relay --dial-allow-list on` / `P2P_REACH_RELAY_DIAL_ALLOWLIST=on`; `serve --dial-allow`; `dial --dialer-key-file --to-key`; `keygen --public-key`.
+- **Why it is secure now:** a node in this mode is reachable through the relay only by keys it listed, a stranger cannot tell it from an absent node, and a revoked device loses its sessions immediately; the relay keeps nothing on disk and logs nothing that identifies who talks to whom.
+- **Verification:** Nodes module CI replay (gofmt, vet, `go test -race ./...` 35 packages ok, build), `check_api_docs.py` 0 missing, `check_dco.py` 0 unsigned: run 2026-12-22_073928Z_reach_e2915ab; gateway module build, vet and relay/reach race tests 40 passed: run 2026-12-22_074141Z_gateway_e2915ab.
+
+## 2026-12-22 — Developer benchmark API resolves Hugging Face models without SSRF or pickle (NBS-39)
+- **Type:** hardening (new opt-in routes, off by default)
+- **CVE / CWE / advisory:** none; CWE-918 and CWE-601 (fixed base `https://huggingface.co`, no URL or host from the request, path segments escaped, redirects refused), CWE-400/CWE-770 (20 s deadline, 4 MiB `io.LimitReader` cap refused not truncated, 4 lookups at once, 10,000 files, 4 KiB body), CWE-20/CWE-22 (strict body allow-list, repo and revision patterns with no `..`, weight path pattern, 40-hex commit and 64-hex digests checked), CWE-502 (pickle-only repos refused; pickle files never in the manifest), CWE-639/CWE-204 (owner-or-admin view, others 404), CWE-532 (no Hugging Face token is ever sent or logged; logs name key id, job id and the validated repo id)
+- **Severity:** not scored. Go standard library only; no new modules, so no CVE lookup was needed.
+- **Affected:** `bench_hf.go` (new), `bench_queue.go` (dispatch only), `nexus_fabric_config.go` (`GATEWAY_BENCH_HF`).
+- **What changed:** a developer API over the benchmark queue for public Hugging Face models; gated (any value but `false`, fails closed), private and disabled repos refused.
+- **Why it is secure now:** the gateway only ever talks to one fixed host with bounded calls, trusts nothing in the answer without checking it, and never queues weights that would run code when loaded (NIST SC-7, SI-10).
+- **Verification:** `go test -race` 36 bench tests pass (fake Hugging Face server; 1 real-Redis test skipped without a server); run 2026-12-22_073514Z_gateway_7bddb2c.
+
+
 ## 2026-12-22 — Shared benchmark queue verifies every line from Redis (NBS-15)
 - **Type:** hardening (new behaviour only when GATEWAY_REDIS_URL and GATEWAY_BENCH=on)
 - **CVE / CWE / advisory:** none; CWE-345 and NIST AU-10 (each Redis line re-verified: chain, Ed25519, fields; stored adverts and records re-checked), CWE-362 (lock plus append-if-length script: the chain cannot fork), CWE-636 (unverifiable or shortened shared log -> 503 on every replica), CWE-400/CWE-770 (page, line, record and advert size caps; TTLs), CWE-74 (hashed key names).

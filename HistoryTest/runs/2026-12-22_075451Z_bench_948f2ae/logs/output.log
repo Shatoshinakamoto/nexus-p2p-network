@@ -1,0 +1,8 @@
+=== RUN   TestHFLive
+    provider.go:195: bench: running job bj_abababababababababababababababab shard 0 (gsm8k, quick)
+    provider.go:195: bench: job bj_abababababababababababababababab model verified: 6 files, 277063 bytes; 5 small files pinned by commit only
+    provider.go:195: bench: job bj_abababababababababababababababab shard 0 submitted (214 bytes)
+    hf_test.go:544: runner saw {"files":"./config.json ./generation_config.json ./model.safetensors ./special_tokens_map.json ./tokenizer.json ./tokenizer_config.json ","sha256":"852db1b39acb2336abc997440c6f6d6e4ab640f91e5e2aa9e2488d5794159d30"}; scratch folder empty afterwards
+--- PASS: TestHFLive (1.25s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	1.253s

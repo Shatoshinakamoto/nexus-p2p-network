@@ -118,6 +118,9 @@ An opt-in role of a public gateway or hub (decision Q5).
 | `--allow-ids` | file | empty (any gateway may register) | one 40-hex gateway id per line, `#` comments | An operator allow-list. Any other line stops the start (fail closed) |
 | `--max-gateways` | int | `256` | 1 to 10000 | Registered gateways at once (CWE-770) |
 | `--dials-per-min` | int | `120` | 1 to 6000 | Dials per minute from each source /24 (IPv4) or /56 (IPv6) (NIST SC-5). Punch requests count against the same budget |
+| `--dial-allow-list` | text | `$P2P_REACH_RELAY_DIAL_ALLOWLIST`, else `off` | `off`, `on` | (SHP-N2, 2026-12-22) Dial allow-list mode ([features/relay-dial-allow-list.md](../features/relay-dial-allow-list.md)): a registered node is reachable only by the device keys it lists (`DIALK` with a signed proof); any other dialer, and any dial to an absent node, hears `ERR offline`; anonymous `DIAL` and `PUNCH` answer as for an absent gateway. Lists are in memory only. Any other value stops the start (fail closed, NIST CM-6). **Turning it on cuts off agents and nodes that use the anonymous `DIAL`** (p2pegress, the Python node) |
+| `--max-per-source` | int | `16` | 1 to 1000 | (SHP-N2) Live allow-listed sessions per source /24 or /56 (CWE-770). Allow-list mode only |
+| `--route-bytes-per-sec` | int | `8388608` (8 MiB/s) | 65536 to 1073741824 | (SHP-N2) Bytes per second of all streams of one node, both directions, as one token bucket (CWE-770, NIST SC-5). Allow-list mode only |
 | `--stun` | bool | `true` | `--stun=false` to turn off | (0.3.0) Also answers STUN Binding requests over UDP on the `--listen` port, so agents learn their public address for hole punching. Only well-formed 20-byte requests, at most 2.2x their size, within per-source (10 per second per /24 or /56) and global (2000 per second) budgets (CWE-406, CWE-400). Open UDP on that port in the firewall |
 
 **Relay URLs** (`--relay` of `serve` and `dial`, `reach.relays` in node.json, `GATEWAY_REACH_SERVE_RELAY`,
@@ -144,8 +147,10 @@ and byte counts, never addresses (CWE-532).
 | `--punch` | bool | `true` | `--punch=false` to turn off | (0.3.0) Answers punch requests and accepts direct QUIC connections (phase 2, below). Off: dialers keep the relay path |
 | `--punch-bind` | UDP address | `:0` | `host:port` | The one UDP socket for STUN, probes and QUIC. A fixed port helps only if you also forward it; it is not needed. With `--punch-tcp` the TCP listener uses the same host and port number |
 | `--punch-tcp` | bool | off | `--punch-tcp` to turn on | (phase 4b, 2026-11-23) Also offers the direct path as TLS 1.3 over TCP on the punch socket's port number, for dialers whose network blocks UDP; with `--portmap` that TCP port is mapped on the router too. Needs `--punch`. See [features/reach-portmap.md](../features/reach-portmap.md#21-the-tcp-direct-path-phase-4b---punch-tcp) | Opt-in: one more listener (NIST CM-7). The same pinned certificate and `--forward` map as QUIC, a distinct ALPN `p2preach-tcp/1`, a 5 s handshake deadline and at most 64 TCP connections at once (CWE-295, CWE-400, CWE-770) |
+| `--dial-allow` | file | empty (off) | one canonical base64 Ed25519 public key per line, `#` comments, at most 64 keys | (SHP-N2, 2026-12-22) The devices allowed to dial this agent through an allow-list relay. The agent registers only at relays that announce the mode (else `dial_allow_unsupported`, fail closed), turns `--punch` off, and refuses `--rendezvous`, `--turn`, `--turn-peers`, `--portmap` and `--punch-tcp` (paths that would bypass the list). `kill -HUP` re-reads the file; removed devices' sessions end at once; a file that does not parse leaves the list unchanged. Public keys only, so the file need not be secret |
 
-It pings every 20 s, redials with backoff from 1 s up to 60 s with jitter, and waits 60 s after an allow-list refusal.
+It pings every 20 s, redials with backoff from 1 s up to 60 s with jitter, and waits 60 s after an allow-list refusal
+(or a `dial_allow_unsupported` refusal).
 
 ### `dial`: the node side, as a local forwarder
 
@@ -159,6 +164,8 @@ Nodes in the volunteer stack do not need it: p2pegress in mode gateway carries r
 | `--listen` | address | `127.0.0.1:18090` | a loopback address and port | Local connections are carried to the gateway. Loopback only, so it is not a relay for the LAN (CWE-441) |
 | `--ca`, `--allow-private-relay` | | | | As for `serve` |
 | `--punch` | bool | `true` | `--punch=false` to turn off | (0.3.0) After the first relayed connection, tries a direct QUIC path in the background; new connections use it once it is up. Since phase 4b it tries TLS over TCP to the same signed candidates at the same time, so a gateway agent with `--punch-tcp` is reached directly even when UDP is blocked here. Each connection's log line says `path=relay`, `path=quic` or `path=tcp` |
+| `--dialer-key-file` | file | empty (off) | 64 hex seed, mode 0600 (as `keygen` writes it) | (SHP-N2) This device's key, proved to an allow-list relay for each dial (`DIALK`). Needs `--to-key`; turns `--punch` off; refuses `--rendezvous`, `--turn` and `--turn-borrow`. A refused or absent node ends the local connection with `err="reach: target offline"` |
+| `--to-key` | base64 | empty | a canonical base64 Ed25519 public key whose gateway id equals the id in `--to` | (SHP-N2) The node's public key; the relay route is its SHA-256. A key that does not match `--to` stops the start (CWE-345) |
 
 The client must still run TLS to the gateway with the relay name as the server name (or a pin).
 
@@ -341,7 +348,8 @@ commands: 2 for a bad setting, 1 when `stuns-register` was refused or the respon
 ### `keygen`: the agent's own key (0.2.1)
 
 `p2preach keygen --out FILE` creates a new key (32-byte seed as 64 hex, `O_EXCL`, mode 0600) when FILE does not
-exist, or reads it when it does, and prints two lines: the gateway id and its relay name. It never overwrites a key
+exist, or reads it when it does, and prints two lines: the gateway id and its relay name. With `--public-key`
+(SHP-N2, 2026-12-22) it prints a third line, the base64 public key, which a node lists in its `--dial-allow` file. It never overwrites a key
 (CWE-59) and prints only public values. `deploy/volunteer/setup.sh --relay` runs it in the reach image, whose empty
 `/key` folder (owner 10008, mode 0700) gives a new named volume the right owner. Exit `1` when the file cannot be
 made or read (for example a group-readable key), `2` without `--out`.
@@ -352,6 +360,7 @@ made or read (for example a group-readable key), `2` without `--out`.
 |---|---|---|
 | `P2P_REACH_STUN_SERVERS` | `natcheck` | Server list when `--stun` is not given |
 | `STUNS_*` | `stuns`, `stuns-register` | Defaults for their flags (table above) |
+| `P2P_REACH_RELAY_DIAL_ALLOWLIST` | `relay` | `on` turns on the dial allow-list mode when `--dial-allow-list` is not given; default `off`; any other value stops the start (SHP-N2) |
 | `P2P_REACH_TEST_ALLOW_ROOT` | tests only | `1` lets the test binary run as root in a CI container. Never set it in a deployment |
 
 Exit codes: `0` success (for `natcheck`, the check ran, whatever the NAT type; for the servers, a clean stop on
@@ -375,6 +384,11 @@ p2preach stun-serve --listen :3478 --per-source 10 --global 2000
 
 # A public gateway offers a relay.
 p2preach relay --name relay.example.org --cert /certs/fullchain.pem --key /certs/key.pem
+
+# SHP-N2: a relay in dial allow-list mode; a node reachable only by its listed devices; one device dialing it.
+P2P_REACH_RELAY_DIAL_ALLOWLIST=on p2preach relay --name relay.example.org --cert /certs/fullchain.pem --key /certs/key.pem
+p2preach serve --relay https://relay.example.org/ --key-file /data/node-key --forward 8090=127.0.0.1:8090 --dial-allow /data/dial-allow
+p2preach dial --relay https://relay.example.org/ --to <node id>.reach.p2p-ai.invalid:8090 --dialer-key-file ~/.p2p/device-key --to-key <node public key>
 
 # A gateway behind NAT: tunnel to that relay, nodes may reach its node port 8090 only.
 p2preach serve --relay https://relay.example.org:8443/ --key-file /data/discovery-key --forward 8090=gateway:8090
@@ -405,6 +419,10 @@ imports quic-go v0.65.0 (with golang.org/x/crypto v0.59.0, x/net v0.62.0, x/sys 
 and checked against `go.sum`. A Windows binary: add `GOOS=windows GOARCH=amd64`.
 
 ## Test evidence
+
+- SHP-N2 dial allow-list (2026-12-22), cloud: Nodes module CI replay with the allow-list unit and command tests, 35
+  packages ok ([run](../../HistoryTest/runs/2026-12-22_073928Z_reach_e2915ab/RUN.md)); gateway module build and
+  relay/reach tests, 40 passed ([run](../../HistoryTest/runs/2026-12-22_074141Z_gateway_e2915ab/RUN.md)).
 
 - Phase 2 (0.3.0), Windows PC containers: two NATs, a direct QUIC path after the first relayed connection (punch in
   17 ms), and a clean relay fallback with a symmetric NAT, 22 of 22

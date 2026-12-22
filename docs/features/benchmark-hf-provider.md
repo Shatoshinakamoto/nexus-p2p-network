@@ -1,0 +1,109 @@
+# Hugging Face models on a benchmark provider (NBS-41)
+
+Status: **built 2026-12-22, provider half** (owner request 2026-12-22 07:24Z; nexus-engine plan section 8.8). Code:
+`P2P-AI-Nodes/Go/internal/benchprov/hf.go`, tests `hf_test.go`. Command: [p2pbench](../commands/p2pbench.md). Lists:
+[hf-provider-lists](../files/hf-provider-lists.md). Lease object: [nexus-bench-api-v1](../files/nexus-bench-api-v1.md#the-lease-object-hf-nbs-41).
+
+## 1. Overview
+
+A developer asks a gateway for the benchmark results of a public Hugging Face model
+([benchmark queue](benchmark-queue.md#developer-api-for-hugging-face-models-nbs-39)). The machine that runs the job has
+to get that exact model without trusting the gateway, run the benchmark, and keep nothing. This feature does the
+fetching part inside `p2pbench`.
+
+## 2. How it works
+
+```mermaid
+flowchart TD
+  L[lease with hf: repo, commit, files] --> C{recomputed CID = lease CID?}
+  C -->|no| R[release the shard, report why]
+  C -->|yes| A[huggingface.co: file list at that commit]
+  A --> K{open, licence accepted, same weight files?}
+  K -->|no| R
+  K -->|yes| D{fits above the disk floor?}
+  D -->|no| R
+  D -->|yes| F[stream each file: size cap, SHA-256]
+  F -->|mismatch, stall, cancel| X[delete the workspace] --> R
+  F -->|all verified| J[runner reads NEXUS_BENCH_MODEL_DIR] --> S[submit result] --> Y[delete the workspace]
+```
+
+1. The model CID is recomputed from `hf` (canonical manifest) before any folder or connection is made.
+2. The repo's file list is read at the pinned commit. The weight files there must be exactly those of the lease.
+3. Small config and tokenizer files are fetched first, then the weights, one at a time, into `<workspace>/model`.
+4. The runner starts only when every file passed. Heartbeats run during the download; a lost lease stops it.
+
+## 3. How it is secure
+
+| Threat | Control |
+|---|---|
+| Gateway swaps the model behind a CID, or leaves out weight files | CID recomputed locally; weight list must equal Hugging Face's own at that commit (CWE-345, NIST SI-7) |
+| Branch moves between lease and download | Only 40-hex commits are accepted; the commit is part of every URL |
+| Changed or cut weight file, bad CDN | Signed size is a hard cap, SHA-256 while streaming, file deleted on mismatch (CWE-494) |
+| Redirect to another host, to http, or to another path (SSRF) | Fixed base, https only, two reviewed hosts, no ports, exact resolve-cache path on huggingface.co (CWE-918, CWE-601, CWE-319) |
+| Code execution from the repo | Only `.safetensors`/`.gguf` and an exact list of small text files are ever requested; no pickle, no `.py` (CWE-502, CWE-829) |
+| Path traversal, links | Strict pattern, `filepath.IsLocal`, `os.Root`, new files only, folders 0700 and files 0600 (CWE-22, CWE-59) |
+| Filling the disk, endless downloads | Real sizes checked against free disk above `--floor-mb` before the download and before each file; 60 s without a byte stops it; `--run-timeout` covers download and run (CWE-400) |
+| Leaking credentials or signed links | No token or cookie is sent; error texts and logs never contain a URL (CWE-522, CWE-532) |
+| Model whose licence does not allow it | Licence must be named and on the project's list; gated, private and disabled repos refused (CWE-636) |
+| Leftovers | Workspace deleted after success, failure, lost lease, Ctrl+C, SIGTERM and SIGHUP; after a crash or `kill -9` at the next start (CWE-459) |
+
+**Not covered.**
+
+- **Small files without a digest.** Hugging Face gives a SHA-256 only for LFS files. Other small files (usually
+  `config.json`) are pinned by the commit in the URL and by TLS to huggingface.co, and by nothing else: they are not in
+  the model CID, and this code cannot tell if Hugging Face served other bytes. Such a file may not come from the CDN.
+- A digest proves *which* file it is, not that it is harmless: the runtime still parses untrusted `.safetensors`,
+  `.gguf`, JSON and Jinja chat templates.
+- Runners must not turn on `trust_remote_code`: a `config.json` can point to code in another repo.
+- The licence is what the publisher wrote on the card; it is not checked against the text and is not legal advice.
+- The runner itself is the operator's program and is not sandboxed by `p2pbench`.
+
+## 4. How to use it
+
+On by default for `p2pbench`; `--hf=false` refuses these jobs. The gateway puts `hf` on the lease
+(since 2026-12-22). The runner finds the model in `NEXUS_BENCH_MODEL_DIR`:
+
+```sh
+#!/bin/sh
+set -eu
+my-benchmark --model "$NEXUS_BENCH_MODEL_DIR" --suite "$NEXUS_BENCH_SUITE" --out "$NEXUS_BENCH_WORKSPACE/result.json"
+```
+
+The example runner `scripts/bench/p2pbench-nexus-runner.sh` benchmarks a model that is already being served, so it
+refuses Hugging Face jobs instead of signing a result for the wrong model.
+
+## 5. Dependencies
+
+Go standard library (Go 1.27.5) and this module's `sharepkg` for the CID text. No new modules, so there was nothing to
+look up for CVEs (2026-12-22).
+
+## 6. Limitations and known risks
+
+- **Refusals.** For a licence, access or file-list problem, `--hf=false`, or runner exit code 3, `p2pbench` tells the
+  gateway not to offer the job again (`refused: true`). Network trouble, a full disk and runner crashes only give the
+  shard back, so the same job may come again. A gateway older than 2026-12-22 does not know refusals and may offer the
+  job repeatedly.
+- The CDN host list was checked from one place in the United States. A provider elsewhere may be sent to another
+  host; the job is then refused and the log names that host.
+- No resume and no retry: a broken download gives the shard back. All weight files of a repo are fetched, also every
+  quantisation of a GGUF repo.
+- Binary tokenizers (`tokenizer.model`) are not fetched, so a repo without `tokenizer.json` may not load.
+
+## 7. Troubleshooting
+
+| Log text | Meaning and fix |
+|---|---|
+| `the model manifest does not match the lease's model CID` | The gateway sent another model than it promised. Report it to the gateway's operator |
+| `redirect to host X refused: it is not on the reviewed list` | Hugging Face uses a CDN host that was not reviewed. See [how to add one](../files/hf-provider-lists.md#changing-the-lists) |
+| `the model card names no licence` / `... is not on the accepted list` | Expected for unlicensed models and unknown licences |
+| `not enough free disk above the floor for this model` | Free disk space or lower `--floor-mb` |
+| `download stalled; stopped` | No data for 60 s. The shard went back to the queue |
+| `download stopped (cancelled, lease lost or out of time)` | The program was stopped, or `--run-timeout` is too short for this model and connection |
+
+## 8. Test evidence
+
+- Unit tests with hostile servers, race detector: [2026-12-22_075440Z_bench_948f2ae](../../HistoryTest/runs/2026-12-22_075440Z_bench_948f2ae/RUN.md)
+  (87 passed, 0 failed, 1 skipped: the live test).
+- One live download from huggingface.co: [2026-12-22_075451Z_bench_948f2ae](../../HistoryTest/runs/2026-12-22_075451Z_bench_948f2ae/RUN.md)
+  (1 passed). Repeat with `NEXUS_BENCH_HF_LIVE=1 go test -count=1 -v -run '^TestHFLive$' ./internal/benchprov`.
+- Not tested: a lease from a real gateway with `hf`, a real benchmark run on the fetched model, Windows, macOS.

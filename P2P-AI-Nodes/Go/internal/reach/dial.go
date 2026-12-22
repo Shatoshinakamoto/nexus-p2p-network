@@ -20,6 +20,7 @@ package reach
 import (
 	"bufio"
 	"context"
+	"crypto/ed25519"
 	"crypto/x509"
 	"errors"
 	"fmt"
@@ -106,8 +107,10 @@ type Dialer struct {
 	// allocates on the gateway's TURN server (TCP or TLS works where UDP is blocked). Off by default.
 	TURNBorrow  bool
 	TURNRootCAs *x509.CertPool // for lent "turns:" servers; nil = system roots
-	td          turnDialer
-	ps          punchState
+	// DialerKey (SHP-N2) is this device's Ed25519 key, used by DialDevice to prove itself to allow-list relays.
+	DialerKey ed25519.PrivateKey
+	td        turnDialer
+	ps        punchState
 	// noDirectUDP (tests only) skips QUIC from the punch socket, so a TURN path is what a punch finds.
 	noDirectUDP bool
 	// noQUIC (tests only) skips the QUIC side of the direct dial, standing in for a network that blocks UDP, so the

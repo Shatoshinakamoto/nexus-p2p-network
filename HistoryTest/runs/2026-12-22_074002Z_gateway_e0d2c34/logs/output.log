@@ -1,0 +1,35 @@
+== gofmt
+
+== vet
+== test
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	1.208s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	1.080s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	1.021s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	3.747s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	1.016s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	1.021s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	1.277s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	1.953s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	3.085s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	1.017s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/fleet	3.016s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	1.136s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	281.356s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	1.018s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	1.024s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	1.031s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	1.046s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	1.013s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	1.020s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	1.052s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	15.844s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	12.442s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	1.948s
+== build
+ALL-OK

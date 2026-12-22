@@ -19,7 +19,6 @@
 package main
 
 import (
-	"context"
 	"crypto/ed25519"
 	"crypto/x509"
 	"encoding/pem"
@@ -29,17 +28,15 @@ import (
 	"io"
 	"log"
 	"os"
-	"os/signal"
 	"runtime"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
 )
 
-const version = "0.1.0"
+const version = "0.2.0"
 
 type multi []string
 
@@ -143,6 +140,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	upload := fs.Bool("upload", false, "also upload result.json (at most 1 MiB) for the job's owner")
 	keep := fs.String("keep-dir", "", "opt-in: keep a copy of each result.json here (default: keep nothing)")
 	advKey := fs.String("advert-key", "", "owner-only Ed25519 PKCS#8 file (nexus-bench bench-ed25519.pk8): sign capability adverts with the result-signing key")
+	hf := fs.Bool("hf", true, "take Hugging Face jobs: download the pinned model from huggingface.co, delete it afterwards (false = refuse them)")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
 	}
@@ -164,7 +162,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	logger := log.New(stderr, "", log.LstdFlags)
 	c := &benchprov.Config{Gateway: *gw, APIKey: key, ScratchRoot: *scratch, FloorMB: *floor, RAMMB: *ram,
 		VRAMMB: *vram, Modalities: mods, Runner: append([]string{*runner}, runnerArgs...), PassEnv: pass,
-		RunTimeout: *timeout, Heartbeat: *beat, Upload: *upload, KeepDir: *keep, FreeRAM: node.AvailableRAM,
+		RunTimeout: *timeout, Heartbeat: *beat, Upload: *upload, KeepDir: *keep, NoHF: !*hf, FreeRAM: node.AvailableRAM,
 		Log: logger.Printf}
 	if *advKey != "" {
 		ak, err := readAdvertKey(*advKey)
@@ -185,7 +183,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if n := c.SweepStale(); n > 0 {
 		logger.Printf("bench: removed %d workspace(s) left by an earlier crash", n)
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	ctx, stop := benchprov.SignalContext()
 	defer stop()
 	if cmd == "once" {
 		out := c.RunOnce(ctx)

@@ -48,6 +48,10 @@ type FabricConfig struct {
 	// CoordQueuesFile (GATEWAY_COORD_QUEUES_FILE, optional): CWF-16, where resources and live tickets are kept across
 	// restarts (coord_queues_file.go; owner-only, atomic). Empty = in memory only.
 	CoordQueuesFile string
+	// FleetLog (off|on|bound, default off; GATEWAY_FLEET_LOG): SHP-N1 signed fleet membership log carrier
+	// (fleet_log.go, internal/fleet). bound: the fleet's first device must be a node bound to the caller's
+	// contributor account (needs GATEWAY_CONTRIBUTOR_ACCOUNTS=on|require).
+	FleetLog string
 	// Bench (off|on, default off; GATEWAY_BENCH): NBS-15 durable FIFO benchmark queue (bench_queue.go).
 	Bench string
 	// BenchQueueFile (GATEWAY_BENCH_QUEUE_FILE, optional absolute path): append-only, hash-chained, signed queue log
@@ -90,6 +94,10 @@ type FabricConfig struct {
 	// confirmed (verified, corrected or calibration_ok). Needs GATEWAY_CREDITS=on and GATEWAY_BENCH_VERIFY_PERMILLE > 0
 	// (only checked work earns, design 5); the credit waits out GATEWAY_CREDITS_HOLD_DAYS and a strike voids it.
 	BenchCreditTokens int
+	// BenchHF (off|on, default off; GATEWAY_BENCH_HF): NBS-39 developer benchmark API for public Hugging Face models,
+	// POST /v1/bench/hf and GET /v1/bench/hf/{job} (bench_hf.go). Needs GATEWAY_BENCH=on. The gateway then makes
+	// outbound HTTPS calls to the fixed host huggingface.co only.
+	BenchHF string
 	// CoordQueuesFederation (off|on, default off; GATEWAY_COORD_QUEUES_FEDERATION): CWF-17. On a hub: trusted members
 	// may join resources created with "shared": true. On a member: /v1/coord/hub/... reaches the hub's queues.
 	CoordQueuesFederation string
@@ -220,7 +228,7 @@ type FabricConfig struct {
 func defaultFabric() FabricConfig {
 	return FabricConfig{EngineRouting: "off", AutoClusters: "off", SizeOllama: 8, SizeNexus: 8, SizeMixed: 8, SizeTools: 8,
 		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900,
-		Bench: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional",
+		Bench: "off", BenchHF: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional",
 		BenchVerifyPermille: 0, BenchVerifyTolerance: 950, BenchMaxStrikes: 3, BenchShardItems: 100, HubRevocationsPollSec: 300}
 }
 
@@ -260,6 +268,7 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.Foreman = strings.ToLower(strings.TrimSpace(g("FOREMAN", "off")))
 	f.CoordQueues = strings.ToLower(strings.TrimSpace(g("COORD_QUEUES", "off")))
 	f.CoordQueuesFile = strings.TrimSpace(g("COORD_QUEUES_FILE", ""))
+	f.FleetLog = strings.ToLower(strings.TrimSpace(g("FLEET_LOG", "off")))
 	f.CoordQueuesFederation = strings.ToLower(strings.TrimSpace(g("COORD_QUEUES_FEDERATION", "off")))
 	f.Bench = strings.ToLower(strings.TrimSpace(g("BENCH", "off")))
 	f.BenchQueueFile = strings.TrimSpace(g("BENCH_QUEUE_FILE", ""))
@@ -274,6 +283,7 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.BenchMaxStrikes = intv("BENCH_MAX_STRIKES", f.BenchMaxStrikes)
 	f.BenchShardItems = intv("BENCH_SHARD_ITEMS", f.BenchShardItems)
 	f.BenchCreditTokens = intv("BENCH_CREDIT_TOKENS", f.BenchCreditTokens)
+	f.BenchHF = strings.ToLower(strings.TrimSpace(g("BENCH_HF", "off")))
 	f.Boards = strings.ToLower(strings.TrimSpace(g("FABRIC_BOARDS", "off")))
 	f.BoardsFile = strings.TrimSpace(g("FABRIC_BOARDS_FILE", ""))
 	f.ShadowFile = strings.TrimSpace(g("ENGINE_SHADOW_FILE", ""))
@@ -344,6 +354,11 @@ func (f FabricConfig) validate() error {
 	default:
 		return errors.New("GATEWAY_COORD_QUEUES must be off or on")
 	}
+	switch f.FleetLog {
+	case "", "off", "on", "bound":
+	default:
+		return errors.New("GATEWAY_FLEET_LOG must be off, on or bound") // SECURITY: unknown value fails start-up (CWE-1188)
+	}
 	switch f.CoordQueuesFederation {
 	case "", "off", "on":
 	default:
@@ -353,6 +368,21 @@ func (f FabricConfig) validate() error {
 	case "", "off", "on":
 	default:
 		return errors.New("GATEWAY_BENCH must be off or on")
+	}
+	switch f.BenchHF {
+	case "", "off":
+	case "on":
+		if f.Bench != "on" {
+			// The API is a layer over the queue; on without the queue would be a silent no-op.
+			return errors.New("GATEWAY_BENCH_HF=on needs GATEWAY_BENCH=on")
+		}
+		if f.BenchResultsDir == "" {
+			// Model details and result records live there; without it a restart would strand queued jobs and the
+			// answer could show no score.
+			return errors.New("GATEWAY_BENCH_HF=on needs GATEWAY_BENCH_RESULTS_DIR")
+		}
+	default:
+		return errors.New("GATEWAY_BENCH_HF must be off or on")
 	}
 	switch f.BenchAssign {
 	case "", "random", "fifo":

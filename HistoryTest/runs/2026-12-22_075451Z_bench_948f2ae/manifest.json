@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "bfa9200690fb8b633f1493e7c32096da768d117360bb3554c6d36020e1b326d3",
+   "size": 1669
+  },
+  "command.txt": {
+   "sha256": "b0be75a1b9752e9e54dedbbd8ea48c62980cc1c8728964cd85082f9f920cfc48",
+   "size": 162
+  },
+  "environment.md": {
+   "sha256": "7b70bc2c6e8b4c8429c11c1743af701667665d814e0ef74e6b8d49f76dd44f8a",
+   "size": 214
+  },
+  "logs/output.log": {
+   "sha256": "e1f280724b39d34acbeb80281732fcf760f5d17ba7d8f764b598025df3fdd7b3",
+   "size": 749
+  },
+  "results/summary.txt": {
+   "sha256": "d783d3c2410744cbb1586879dcc0e811ce467a121e8382e2588815fb907ec1f9",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "30287bbb4869dcd857b94b07e87532a0a3230fc739362027c2ae18bc5f2d8c62",
+  "run_id": "2026-12-22_075440Z_bench_948f2ae"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "948f2aeb352d1b4b8bd8d2e51ec56428698e2d71",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T07:54:51Z",
+  "dirty": true,
+  "duration_s": 2.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_075451Z_bench_948f2ae",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Hugging Face fetch for benchmark providers (NBS-41), live download",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

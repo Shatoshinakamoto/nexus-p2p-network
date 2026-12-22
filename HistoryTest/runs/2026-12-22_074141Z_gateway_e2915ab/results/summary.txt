@@ -1,0 +1,11 @@
+id: 2026-12-22_074141Z_gateway_e2915ab
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 40
+failed: 0
+skipped: 1
+count_unit: tests
+exit_code: 0
+duration_s: 80.5
+commit: e2915ab0b
+machine: cloud

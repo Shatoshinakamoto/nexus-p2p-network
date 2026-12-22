@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "task_id": "UNX-DOC-03",
+  "licenses": [
+    {
+      "id": "apache-2.0",
+      "spdx": "Apache-2.0",
+      "flags": [
+        "permissive",
+        "commercial-allowed",
+        "attribution"
+      ]
+    },
+    {
+      "id": "mit",
+      "spdx": "MIT",
+      "flags": [
+        "permissive",
+        "commercial-allowed",
+        "attribution"
+      ]
+    },
+    {
+      "id": "bsd-3-clause",
+      "spdx": "BSD-3-Clause",
+      "flags": [
+        "permissive",
+        "commercial-allowed",
+        "attribution"
+      ]
+    },
+    {
+      "id": "cc0-1.0",
+      "spdx": "CC0-1.0",
+      "flags": [
+        "permissive",
+        "commercial-allowed"
+      ]
+    },
+    {
+      "id": "cc-by-4.0",
+      "spdx": "CC-BY-4.0",
+      "flags": [
+        "permissive",
+        "commercial-allowed",
+        "attribution"
+      ]
+    },
+    {
+      "id": "cc-by-sa-4.0",
+      "spdx": "CC-BY-SA-4.0",
+      "flags": [
+        "commercial-allowed",
+        "attribution",
+        "share-alike"
+      ]
+    },
+    {
+      "id": "cc-by-nc-4.0",
+      "spdx": "CC-BY-NC-4.0",
+      "flags": [
+        "non-commercial",
+        "attribution"
+      ]
+    },
+    {
+      "id": "cc-by-nc-sa-4.0",
+      "spdx": "CC-BY-NC-SA-4.0",
+      "flags": [
+        "non-commercial",
+        "attribution",
+        "share-alike"
+      ]
+    },
+    {
+      "id": "creativeml-openrail-m",
+      "spdx": "LicenseRef-CreativeML-OpenRAIL-M",
+      "flags": [
+        "commercial-allowed",
+        "use-restrictions",
+        "rail"
+      ]
+    },
+    {
+      "id": "openrail++",
+      "spdx": "LicenseRef-OpenRAIL++",
+      "flags": [
+        "commercial-allowed",
+        "use-restrictions",
+        "rail"
+      ]
+    },
+    {
+      "id": "llama3.2",
+      "spdx": "LicenseRef-Llama-3.2-Community",
+      "flags": [
+        "use-restrictions",
+        "attribution",
+        "output-naming"
+      ]
+    },
+    {
+      "id": "gemma",
+      "spdx": "LicenseRef-Gemma-Terms",
+      "flags": [
+        "use-restrictions",
+        "attribution",
+        "host-is-distribution",
+        "distill-derivative"
+      ]
+    },
+    {
+      "id": "flux-1-dev-non-commercial-license",
+      "spdx": "LicenseRef-FLUX.1-dev-NC",
+      "flags": [
+        "non-commercial",
+        "use-restrictions"
+      ]
+    },
+    {
+      "id": "agpl-3.0",
+      "spdx": "AGPL-3.0-or-later",
+      "flags": [
+        "copyleft",
+        "share-alike",
+        "attribution"
+      ]
+    },
+    {
+      "id": "gpl-3.0",
+      "spdx": "GPL-3.0-or-later",
+      "flags": [
+        "copyleft",
+        "share-alike",
+        "attribution"
+      ]
+    },
+    {
+      "id": "lgpl-3.0",
+      "spdx": "LGPL-3.0-or-later",
+      "flags": [
+        "copyleft",
+        "attribution"
+      ]
+    },
+    {
+      "id": "llama3.1",
+      "spdx": "LicenseRef-Llama-3.1-Community",
+      "flags": [
+        "use-restrictions",
+        "attribution",
+        "output-naming"
+      ]
+    },
+    {
+      "id": "llama3.3",
+      "spdx": "LicenseRef-Llama-3.3-Community",
+      "flags": [
+        "use-restrictions",
+        "attribution"
+      ]
+    },
+    {
+      "id": "llama4",
+      "spdx": "LicenseRef-Llama-4-Community",
+      "flags": [
+        "use-restrictions",
+        "attribution"
+      ]
+    },
+    {
+      "id": "qwen",
+      "spdx": "LicenseRef-Qwen-License",
+      "flags": [
+        "use-restrictions",
+        "attribution",
+        "output-naming"
+      ]
+    },
+    {
+      "id": "qwen-research",
+      "spdx": "LicenseRef-Qwen-Research-License",
+      "flags": [
+        "non-commercial",
+        "use-restrictions",
+        "attribution",
+        "output-naming"
+      ]
+    },
+    {
+      "id": "stabilityai-ai-community",
+      "spdx": "LicenseRef-Stability-AI-Community",
+      "flags": [
+        "use-restrictions",
+        "attribution"
+      ]
+    },
+    {
+      "id": "deepseek",
+      "spdx": "LicenseRef-DeepSeek-License",
+      "flags": [
+        "commercial-allowed",
+        "use-restrictions",
+        "rail",
+        "attribution"
+      ]
+    },
+    {
+      "id": "mrl",
+      "spdx": "LicenseRef-Mistral-Research-License",
+      "flags": [
+        "non-commercial",
+        "use-restrictions"
+      ]
+    },
+    {
+      "id": "mnpl-0.1",
+      "spdx": "LicenseRef-MNPL-0.1",
+      "flags": [
+        "non-commercial",
+        "no-host"
+      ]
+    },
+    {
+      "id": "unknown",
+      "spdx": "NOASSERTION",
+      "flags": [
+        "unknown"
+      ]
+    }
+  ],
+  "architectures": [
+    "arch:llama",
+    "arch:qwen2",
+    "arch:qwen3",
+    "arch:mistral",
+    "arch:mixtral",
+    "arch:deepseek",
+    "arch:phi3",
+    "arch:gemma2",
+    "arch:mamba",
+    "arch:mamba2",
+    "arch:jamba",
+    "arch:rwkv",
+    "arch:bert",
+    "arch:xlm-roberta",
+    "arch:modern-bert",
+    "arch:t5",
+    "arch:clip",
+    "arch:siglip",
+    "arch:whisper",
+    "arch:vits",
+    "arch:kokoro",
+    "arch:unet-ldm",
+    "arch:dit",
+    "arch:flux",
+    "arch:sd1",
+    "arch:sd3",
+    "arch:sdxl",
+    "arch:wan",
+    "arch:unknown"
+  ],
+  "base_groups": [
+    "base:none",
+    "base:llama-3.1-8b",
+    "base:llama-3.2-1b",
+    "base:llama-3.2-3b",
+    "base:qwen2.5-0.5b",
+    "base:qwen2.5-7b",
+    "base:sd1.5",
+    "base:sd2.1",
+    "base:sdxl",
+    "base:sd3.5",
+    "base:flux.1-dev",
+    "base:flux.1-schnell",
+    "base:wan2.1",
+    "base:unknown"
+  ],
+  "flag_definitions": [
+    {
+      "id": "permissive",
+      "meaning": "allows use, redistribution and modification with minimal conditions"
+    },
+    {
+      "id": "commercial-allowed",
+      "meaning": "commercial use is allowed by the licence text"
+    },
+    {
+      "id": "attribution",
+      "meaning": "redistribution requires attributing the authors"
+    },
+    {
+      "id": "copyleft",
+      "meaning": "derived works must be licensed under the same licence"
+    },
+    {
+      "id": "share-alike",
+      "meaning": "adaptations must be distributed under the same or a compatible licence"
+    },
+    {
+      "id": "non-commercial",
+      "meaning": "commercial use is restricted or forbidden"
+    },
+    {
+      "id": "use-restrictions",
+      "meaning": "the licence restricts specific uses beyond copyright (conduct or field-of-use terms)"
+    },
+    {
+      "id": "rail",
+      "meaning": "a Responsible AI Licence with use restrictions attached to model behaviour"
+    },
+    {
+      "id": "unknown",
+      "meaning": "the licence could not be identified; treated as unusable until reviewed"
+    },
+    {
+      "id": "test-fixture",
+      "meaning": "repository exists to exercise tooling; the weights are synthetic or trivial and the corpus uses it as a fixture, not as a production base"
+    },
+    {
+      "id": "per-voice-dataset-license-varies",
+      "meaning": "the model licence is uniform but each bundled dataset or voice carries its own licence, which must be checked per item before use"
+    },
+    {
+      "id": "no-host",
+      "meaning": "the model may not be supplied as a hosted or managed service, even free of charge (MNPL 3.2); a shared network never serves it"
+    },
+    {
+      "id": "host-is-distribution",
+      "meaning": "serving the model counts as distributing it, so the licence terms pass to the people served (Gemma Terms 1.1(e))"
+    },
+    {
+      "id": "distill-derivative",
+      "meaning": "a model trained on the outputs is a derivative under the same terms (Gemma Terms 1.1(b))"
+    },
+    {
+      "id": "output-naming",
+      "meaning": "outputs used to train a distributed model oblige a name or notice (Llama 1.b.i, Qwen 4.b)"
+    }
+  ]
+}

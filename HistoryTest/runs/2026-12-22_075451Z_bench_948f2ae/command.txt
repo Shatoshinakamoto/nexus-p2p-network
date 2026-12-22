@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Go`, as an argument list (no shell)
+env NEXUS_BENCH_HF_LIVE=1 go test -count=1 -v -run ^TestHFLive$ ./internal/benchprov

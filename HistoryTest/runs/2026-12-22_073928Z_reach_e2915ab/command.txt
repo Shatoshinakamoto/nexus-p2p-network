@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Go`, as an argument list (no shell)
+bash -c set -euo pipefail; export GOTOOLCHAIN=go1.27.5; GOFMT="$(go env GOMODCACHE)/golang.org/[REDACTED:email]-amd64/bin/gofmt"; echo "== gofmt"; test -z "$("$GOFMT" -l .)"; echo "== vet"; go vet ./...; echo "== test"; go test -race -count=1 ./...; echo "== build"; go build ./...; cd ../..; echo "== api docs"; python3 scripts/check_api_docs.py; echo "== dco"; python3 scripts/check_dco.py --range origin/main..HEAD
