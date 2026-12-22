@@ -1,3 +1,30 @@
+## 2026-12-22 - Signals between your own machines, without a second enrolment (ENW-26)
+
+### Added
+- `p2phands signal --event build.finished` and `p2phands listen`: an event on one of your machines reaches the others on
+  your signed device list (`p2pnode --fleet-op`). No owner cert, no provider and no second enrolment; a machine that is
+  removed from the list is cut off as soon as the others' copies hold the removal. `listen` prints one line of JSON per
+  event and starts nothing by itself. Pages: [commands/p2phands.md](commands/p2phands.md#signal-and-listen),
+  [features/embodied-body.md](features/embodied-body.md).
+- Gateway: `POST /v1/embodied/body/pull` hands out the waiting signals of a machine that is no hands provider. The pull
+  proof is tied to the API key of the call. Go: `embodiedhands.Signals`, `embodiedbody.MemberCerts`, `NodePullProof`.
+- `scripts/embodied_signals_smoke.sh`: the whole way with the real programs in about 15 s.
+
+### Fixed
+- A signal that was fetched more than a minute after it was sent was thrown away by the receiver, although the gateway
+  keeps it for ten minutes. The receiver now takes it for as long as a gateway may keep it, and remembers it longer than
+  that, so that it still counts once.
+- Signals nobody fetched never ran out in the gateway: they kept their places until a restart. Sixteen made-up bodies
+  could block a machine for good, and a few thousand ended the relay for everyone. Everything in the relay now ends
+  after ten minutes, and a machine that listens keeps its places for the bodies it asked for.
+
+### Changed
+- `POST /v1/embodied/body/signals`: `queued_for` counts the machines the cert names, no longer the ones that had room.
+  New limit: 512 different receivers per key within ten minutes (429).
+- The answer of both pull routes has at most 128 signals and says with `more` whether others wait.
+- `docs/features/embodied-remote-hands-scope.md` said that the scope library was not used yet. It has been since
+  2026-12-12; the page now says who checks what.
+
 ## 2026-12-22 - Gateway tests: three times faster, and two that no longer fail on a busy machine
 
 ### Added

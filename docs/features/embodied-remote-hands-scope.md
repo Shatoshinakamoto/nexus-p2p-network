@@ -1,7 +1,8 @@
 # Remote hands scope grammar (EMB-43, EMB-47, ENW-6, ENW-12)
 
 Plan: [roadmap/EMBODIED-NETWORK-PLAN.md](../roadmap/EMBODIED-NETWORK-PLAN.md). Code: `P2P-AI-Nodes/Go/embodiedscope`.
-A library: the node executor and gateway dispatch that use it are the next step (plan section 6).
+A library that both sides of [remote hands](embodied-hands.md) use: the gateway checks a scope when a task is submitted,
+the node checks it again and then every step.
 
 ## 1. Overview
 
@@ -67,7 +68,9 @@ Go standard library only.
 
 - The executor (NEXUS saga journal EMB-18, receipts EMB-23) classifies reversibility; a wrong classification is the
   main residual risk, so classification defaults to irreversible when unknown.
-- Not wired into the gateway or node yet; no capability adverts on the wire yet (ENW-2).
+- The library checks a revocation list that it is given; it does not fetch one. `p2phands serve` gives it none, so there
+  a scope or requester that the master revoked is still admitted. A program built on the Go helper sets
+  `Provider.Revocations` and `RequireRevocations`. With `p2phands`, name the requesters you trust (`--requesters`).
 
 ## 7. Troubleshooting
 

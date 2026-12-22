@@ -1,3 +1,52 @@
+## 2026-12-22 — Body signals: strangers could block a machine, late signals were lost (ENW-9, found with ENW-26)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-459 (incomplete cleanup), CWE-770, CWE-400, CWE-203
+- **Severity:** not scored. No CVE; faults of our own code since 2026-12-12, found while building ENW-26. They could stop
+  signals from arriving. They could not forge, change or reveal one. Go standard library only, no dependency lookup needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_body.go`, `P2P-AI-Nodes/Go/embodiedhands/body.go`,
+  `P2P-AI-Nodes/Go/embodiedbody`. Only gateways with `GATEWAY_EMBODIED_HANDS=on`.
+- **What was wrong:** (1) the ten-minute life of a queued signal was applied only when its receiver fetched it. Queues for
+  nodes that never fetch stayed until a restart. Anyone with an API key can sign a cert that names somebody else's node,
+  so 16 made-up owners took all places of that node for good, and 4,096 such queues ended the relay for everyone.
+  (2) The receiver refused signals older than 60 s, so a machine that looked less often lost them without a word.
+  (3) `queued_for` told a sender whether a node had room.
+- **What changed:** everything in the relay runs out after ten minutes, whether or not anybody fetches it. A node that
+  pulls names the bodies it wants; for the next ten minutes only those get a place in its queues. One API key reaches at
+  most 512 receivers in ten minutes and holds at most 512 of these reservations. An answer has at most 128 signals.
+  The receiver takes a signal for as long as a gateway may keep it (12 minutes with clocks that differ) and remembers it
+  for 14, so a repeat is still refused. `queued_for` counts the nodes the cert names.
+- **Why it is secure now:** cleanup no longer depends on the victim (CWE-459); expiry alone would not have been enough,
+  because a stranger can repeat, so the places belong to the bodies the listening node asked for with a proof of its key
+  (NIST AC-3, SC-5); every table is bounded per key and in all (CWE-770).
+- **Accepted risk:** a node that has not pulled for ten minutes has 16 places that strangers can take, because only the
+  node can say which body is its own. 16 API keys together can fill the 8,192 queues for ten minutes at a time.
+- **Verification:** `TestBodySignalOutlivesAMinute` and `TestBodyQueuesOfStrangersGoAway` fail on the code before the fix
+  and pass now; `TestSignalAges`, `TestBodyStrangersCannotBlockAListeningNode`, `TestBodyKeyLimits`,
+  `TestBodyRelayBounds`.
+
+## 2026-12-22 — Signals between the machines on one device list (ENW-26)
+- **Type:** hardening (security review of a new opt-in feature)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-346, CWE-347, CWE-294, CWE-636, CWE-367, CWE-117, CWE-150, CWE-400
+- **Severity:** not scored, no vulnerability. Go standard library only, so no dependency lookup was needed.
+- **Affected:** `P2P-AI-Nodes/Go/embodiedhands/signals.go`, `cmd/p2phands/signals.go` (new), `embodiedbody`
+  (`MemberCerts`, `NodePullProof`), gateway route `POST /v1/embodied/body/pull`.
+- **What changed:** a machine signs a 15-minute cert itself that names the other machines of the person's signed device
+  list, and any machine can fetch its signals without being a hands provider.
+- **Why it is secure now:** the cert gives no right. The receiver takes a signal only from a machine on its own verified
+  copy of the list (CWE-345, NIST AC-3), and only when the sender signed the cert itself, so a member cannot bring in a
+  removed machine. The list is read again for every use and once more after the gateway's answer (CWE-367). No list, a
+  damaged one, another fleet's, or one without this machine: nothing is sent or taken (CWE-636). The pull proof contains a
+  hash of the API key of the call, so a gateway cannot use it at another gateway (CWE-346). `listen` prints words, hex,
+  labels and times from fixed lists only and starts no program (CWE-117, CWE-150). A gateway that always says "more" is
+  asked eight times (CWE-400).
+- **Accepted risk:** a removed machine is heard by a machine whose own copy lacks the removal
+  (`p2pnode --fleet-op keep` brings it). The memory against repeats ends with the program, so after a restart a dishonest
+  gateway can repeat a signal for about 12 minutes; `listen` prints an id for rules that must not run twice. The gateway
+  sees who signals whom, and the event words.
+- **Verification:** `TestFleetSignalsE2E` (real device lists), `TestPullTakesOnlyTheListsOwnSignals`,
+  `TestPullUsesTheListOfTheMoment`, `TestSignalsNeedAGoodList`, `TestNodePullProof` and others; 33 deliberate faults in the
+  new code, each noticed by a test; the real programs with `scripts/embodied_signals_smoke.sh`.
+
 ## 2026-12-22 — Accessibility gap reports: the reachability median needs k reporters of its own (ENW-30)
 - **Type:** hardening (security review of a small format change)
 - **CVE / CWE / advisory:** none; CWE-359, CWE-20

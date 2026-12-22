@@ -1,9 +1,10 @@
 # p2phands
 
 Remote hands from a terminal: create keys, run a provider (a body that offers a capability), or act as a requester
-(sign a scope, submit it, send heartbeats). Rows EMB-43 and ENW-6 of
-[EMBODIED-NETWORK-PLAN.md](../roadmap/EMBODIED-NETWORK-PLAN.md); feature page
-[embodied-hands.md](../features/embodied-hands.md). Source: `P2P-AI-Nodes/Go/cmd/p2phands/main.go`.
+(sign a scope, submit it, send heartbeats). Also signals between your own machines (`signal`, `listen`), which need no
+provider. Rows EMB-43, ENW-6 and ENW-26 of [EMBODIED-NETWORK-PLAN.md](../roadmap/EMBODIED-NETWORK-PLAN.md); feature pages
+[embodied-hands.md](../features/embodied-hands.md) and [embodied-body.md](../features/embodied-body.md) (signals).
+Source: `P2P-AI-Nodes/Go/cmd/p2phands/main.go`, `signals.go`.
 
 ## Synopsis
 
@@ -18,6 +19,10 @@ p2phands request --requester-key FILE --provider hp_... --node HEX --apps LIST [
                  [--max-reversibility undoable|compensable] [--sandbox S] [--max-steps N] [--lease S] [--valid MIN]
                  [--pack pk_... --skill NAME] [--beat S] [--stop-beats-after S] [--allow-http]
                  [--min-score BENCHMARK:LIMIT]
+p2phands signal  --node-key FILE --fleet-log FILE --fleet-id ID [--fleet-label L] --event WORD [--ref HEX64]
+                 [--allow-http]
+p2phands listen  --node-key FILE --fleet-log FILE --fleet-id ID [--fleet-label L] [--every S] [--once]
+                 [--allow-http]
 ```
 
 Privileges: an ordinary user. Never run it as root or Administrator: the executor program runs with the same rights.
@@ -110,11 +115,68 @@ listed until the gateway drops it after 90 s, and until then counts against the 
 `p2phands node-id --node-key FILE` prints the 40-hex id a benchmark host bundle names for this hands node (the
 first 20 bytes of SHA-256 of the node's public key). Only public values are printed.
 
+## signal and listen
+
+An event on one of your machines reaches the others: "when the build finishes on the PC, tell me on the laptop". Which
+machines are yours is said by your signed device list, the file that [`p2pnode --fleet-op`](p2pnode-fleet.md) keeps on
+each machine. Nothing else has to be set up: no provider, no cert, no second enrolment. The gateway needs
+`GATEWAY_EMBODIED_HANDS=on`. How it works and its limits: [embodied-body.md](../features/embodied-body.md).
+
+Flags of both:
+
+| Flag | Type | Default | Meaning |
+|---|---|---|---|
+| `--node-key` | path | required | this machine's identity key file, the key the device list names: the `identity_key_file` of `node.json`. Same format as `keygen` writes. It signs and never leaves the machine |
+| `--fleet-log` | path | required | this machine's own copy of the device list (`p2pnode --fleet-op keep --fleet-log`). Only read here, never written. Every op in it is verified each time it is read |
+| `--fleet-id` | 64 hex | required | the id of your fleet (`p2pnode --fleet-op devices` prints it). Security: with it a deleted or swapped file can never become another person's list |
+| `--fleet-label` | word | empty | only machines with this label: `work`, `personal`, `home`, `lab`, `server`, `mobile`, `shared` |
+| `--allow-http` | bool | false | **INSECURE, DEV ONLY**: allow a plain-http gateway (loopback tests) |
+
+`signal` only:
+
+| Flag | Type | Default | Meaning |
+|---|---|---|---|
+| `--event` | word | required | lowercase letters, digits, `_`, `.`, `-`, starting with a letter, at most 48 characters. The gateway can read it, so put nothing private in it |
+| `--ref` | 64 hex | empty | what the event is about, for example the SHA-256 of a file |
+
+`listen` only:
+
+| Flag | Type | Default | Meaning |
+|---|---|---|---|
+| `--every` | whole number | 15 | seconds between two looks at the gateway, 5 to 300 |
+| `--once` | bool | false | look once, print what waits and exit. For a timer. Security: a program that ended has forgotten which signals it took; see `id` below |
+
+`signal` prints `build.finished sent to 2 machine(s); the gateway keeps it for 10 minutes`. There is no notice of
+delivery. `listen` prints one line of JSON for each signal, oldest first:
+
+```
+{"event":"build.finished","ref":"9f86...0a08","from":"534170d4c3b48e9fdc78dbe82750c7dec72c9bbf","label":"home","sent":"2026-12-22T15:04:05Z","age_s":4,"id":"5f0c...91d2"}
+```
+
+| Field | Meaning |
+|---|---|
+| `event`, `ref` | as sent; `ref` is left out when there is none |
+| `from`, `label` | the device id and label of the sender, from this machine's own list; `label` is left out when it has none |
+| `sent`, `age_s` | when it was sent by the sender's clock, and how many seconds ago that is by this machine's clock. Up to 12 minutes |
+| `id` | one per signal. For a rule that must not run twice, remember it across restarts |
+
+The fields hold only words, hex, labels and times from fixed lists, never text of the gateway or of another machine, so
+a line cannot carry control characters or commands. `listen` starts no program: what happens on an event is your script.
+Compare `event` with the words you expect and do not build a command from it.
+
+If a look fails, `listen` says so once on stderr, tries again and says when it works again. It ends by itself only when
+this machine is not on the list (exit 1), because a removed machine never comes back under the same key.
+
+Both need the device list to be current. A machine that was removed is refused by the others once their own copies hold
+the removal, so leave `p2pnode --fleet-op keep` running beside `listen`.
+
 ## Exit codes and output
 
-0 done (for `serve` also: stopped with Ctrl-C or a stop signal, or the offer of `--offer-s` has ended); 1 runtime failure or the
-task ended other than `done`; 2 bad usage or configuration. Output is plain lines (provider id, task id, status
-lines, "registered again as hp_..." after a reconnect); keys and seeds are never printed.
+0 done (for `serve` also: stopped with Ctrl-C or a stop signal, or the offer of `--offer-s` has ended; for `listen`:
+stopped with Ctrl-C or a stop signal); 1 runtime failure or the task ended other than `done`; for `signal` and `listen`
+also a device list that was refused, or without this machine or any other; 2 bad usage or configuration. Output is plain
+lines (provider id, task id, status lines, "registered again as hp_..." after a reconnect) and the JSON lines of
+`listen`; keys and seeds are never printed.
 
 ## Examples
 
@@ -130,10 +192,35 @@ P2P_HANDS_GATEWAY=https://gw.example.org P2P_HANDS_KEY_FILE=~/.p2p/gw.key \
     --offer-s 28800 --yield-idle-s 30 --yield-wait-s 300
 ```
 
+Signals between your own machines. Each machine uses its own key file and its own copy of the list:
+
+```sh
+export P2P_HANDS_GATEWAY=https://gw.example.org P2P_HANDS_KEY_FILE=~/.p2p/gw.key
+mine() { c="$1"; shift; p2phands "$c" --node-key ~/.p2p/identity.key --fleet-log ~/.p2p/fleet.json --fleet-id "$FLEET" "$@"; }
+FLEET=<fleet id>
+mine listen                                       # on the laptop
+make all && mine signal --event build.finished    # on the PC
+# Only your servers hear it, with the digest of the file it is about:
+mine signal --fleet-label server --event backup.ready --ref "$(sha256sum backup.tar | cut -c1-64)"
+# Act on an event. The script decides, not the sender; events older than a minute are ignored (jq reads the lines):
+mine listen | while read -r line; do
+  if [ "$(printf '%s' "$line" | jq -r 'select(.age_s < 60) | .event')" = build.finished ]; then notify-send "The build has finished"; fi
+done
+```
+
+The same rule in PowerShell:
+
+```powershell
+p2phands listen --node-key identity.key --fleet-log fleet.json --fleet-id $Fleet | ForEach-Object {
+  $s = $_ | ConvertFrom-Json
+  if ($s.event -ceq 'build.finished' -and $s.age_s -lt 60) { Write-Host 'The build has finished' }
+}
+```
+
 ## Smoke tests
 
-Both scripts build the gateway and `p2phands`, start a gateway on `127.0.0.1` and run the real programs against
-it. They need `go`, `curl` and `python3`, no privileges, and run on Linux or macOS developer machines and in CI.
+The scripts build the gateway and `p2phands` (the third also `p2pnode`), start a gateway on `127.0.0.1` and run the real
+programs against it. They need `go`, `curl` and `python3`, no privileges, and run on Linux or macOS developer machines and in CI.
 All keys are random per run, live in a `mktemp` folder (umask 077) that is removed on exit, and are never printed.
 The gateway is reached over plain HTTP on the loopback address only (**INSECURE, DEV ONLY**).
 
@@ -141,5 +228,6 @@ The gateway is reached over plain HTTP on the loopback address only (**INSECURE,
 |---|---|---|---|
 | `bash scripts/embodied_hands_smoke.sh` | a dry run to `done`; an exec run stopped by the dead-man lease | about 20 s | `EMBODIED_SMOKE_PORT` (default 18931) |
 | `bash scripts/embodied_hands_long_smoke.sh` | ENW-PC-5: a 100 s task with steps 20 s apart and a 10 s lease ends `done`; a 25 s pause for the person resumes; a silent requester ends a paused task with `lease_lapsed`; after a gateway restart the provider registers again and runs a task; a 60 s offer ends by itself | about 4 min | `EMBODIED_SMOKE_PORT` (default 18932) |
+| `bash scripts/embodied_signals_smoke.sh` | ENW-26: three machines on one device list. `listen` and `signal` between them; each signal once; a stranger with a list of its own that names one of them is not heard; another fleet's id is refused; a removed machine is neither heard nor hears; Ctrl-C ends `listen` with exit code 0 | about 15 s | `EMBODIED_SIGNALS_PORT` (default 18933) |
 
 Exit code 0 when every case behaved as expected, 1 when one did not (the transcript says which).
