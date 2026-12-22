@@ -72,6 +72,10 @@
 <td>a link goes to a repository of the project's GitHub account that is not on the public allow-list</td>
 </tr>
 <tr>
+<td>names</td>
+<td>a published page or data file (<code>.html</code>, <code>.json</code>) names a private NEXUS repository in its text. The message names the file, not the name</td>
+</tr>
+<tr>
 <td>live (only with <code>--live</code>)</td>
 <td>another site answers anything but 200 for a page this site links to, or for a page it promises</td>
 </tr>
@@ -129,7 +133,7 @@
 </tr>
 <tr>
 <td>1</td>
-<td>at least one problem, each printed as <code>kind&lt;TAB&gt;file&lt;TAB&gt;message</code>; <code>kind</code> is <code>ecosystem</code> for the three offline rules and <code>live</code> for a network answer</td>
+<td>at least one problem, each printed as <code>kind&lt;TAB&gt;file&lt;TAB&gt;message</code>; <code>kind</code> is <code>ecosystem</code> for the four offline rules and <code>live</code> for a network answer</td>
 </tr>
 <tr>
 <td>2</td>
@@ -178,7 +182,10 @@ node site/tools/check-ecosystem.mjs --site p2p --live
 
 <span class="hljs-comment"># Advanced: machine-readable result, and proof that the shared files match the other repositories</span>
 node site/tools/check-ecosystem.mjs --site p2p --json &gt; ecosystem-check.json
-<span class="hljs-built_in">sha256sum</span> site/tools/ecosystem.json site/tools/ecosystem.mjs site/tools/check-ecosystem.mjs</code></pre></div>
+<span class="hljs-built_in">sha256sum</span> site/tools/ecosystem.json site/tools/ecosystem.mjs site/tools/ecosystem.test.mjs site/tools/check-ecosystem.mjs
+
+<span class="hljs-comment"># Tests of the four rules and of the name rule (no network, writes only to a temporary folder)</span>
+node --<span class="hljs-built_in">test</span> site/tools/ecosystem.test.mjs</code></pre></div>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -203,6 +210,10 @@ node site/tools/check-ecosystem.mjs --site p2p --json &gt; ecosystem-check.json
 <tr>
 <td><code>links to a repository that is not on the public list</code></td>
 <td>Remove the link. If the repository is public and should be linked, add it to <code>PUBLIC_REPOS</code> (see the manifest page).</td>
+</tr>
+<tr>
+<td><code>names a private repository: write this file through hidePrivate() in the builder</code></td>
+<td>A builder writes this file without the shared rule. Pass its text through <code>hidePrivate()</code> from <code>ecosystem.mjs</code>, or remove the name from a page written by hand.</td>
 </tr>
 <tr>
 <td><code>&lt;address&gt; answered 404</code></td>

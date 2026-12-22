@@ -1,23 +1,11 @@
 ---
-title: Multi-Gateway Quorum Attestation
-description: Requires k-of-n gateway signatures before publishing shared registry updates.
+title: How many publishers must agree on a shared skill
+description: People can publish signed lists of steps for using an app, called skills. The gateway compares the lists for the same app and skill. It shows an entry only when enough different publishers signed one. It calls the entry agreed only when enough of them signed exactly the same steps.
 group: Federation & Universal Accounts
 order: 152
 scene: p2p-quorum-attestation
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Multi-Gateway Quorum Attestation
+# How many publishers must agree on a shared skill
 
-```lab p2p-quorum-attestation
+```gen lab-spec p2p-quorum-attestation
 ```
-
-:::plain In plain English
-Requires k-of-n gateway signatures before publishing shared registry updates.
-:::
-
-:::math Core equations & invariants
-```text
-valid iff count(valid_sigs) >= k_threshold
-```
-:::

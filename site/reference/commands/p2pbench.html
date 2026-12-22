@@ -675,7 +675,7 @@ p2pbench swarm-work --token-file ~/.config/nexus/runtime-token --model-file /mod
 <p><code>p2pbench vault-key --out FILE</code> writes a new X25519 vault key (64 hex, created new, mode 0600) and prints
 <code>{&quot;vault_public_key&quot;: &quot;&lt;64 hex&gt;&quot;}</code>; give the public key to the master admin who releases a sealed pack to your job.
 <code>p2pbench vault-open --key FILE --envelope FILE --pack ID --job ID --out FILE</code> opens the envelope from the master's
-release (<code>POST /v1/master/admin/bench/vault/release</code> in nexus-p2p-private) and writes the sealed items (created new,
+release (<code>POST /v1/master/admin/bench/vault/release</code> in master-service) and writes the sealed items (created new,
 mode 0600). Put <code>--out</code> inside the job's workspace so it is deleted with it.</p>
 <div class="table-wrap"><table>
 <thead>

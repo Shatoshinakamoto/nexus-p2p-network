@@ -21,7 +21,6 @@ NEXUS P2P Network is **in active pre-release development**. The core Go gateway,
 <span class="stat"><b>{{tests.fail}}</b> failing runs</span>
 <span class="stat"><b>{{tests.invalid}}</b> invalidated runs</span>
 <span class="stat"><b>{{routes.total}}</b> live Go HTTP routes</span>
-<span class="stat"><b>1,652,200</b> Universal Expansion goals (<code>8,261,000</code> ecosystem)</span>
 
 </div>
 

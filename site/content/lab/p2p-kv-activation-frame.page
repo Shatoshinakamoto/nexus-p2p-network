@@ -1,23 +1,11 @@
 ---
-title: Bounded Activation Tensor Wire Frame
-description: Streams FP16/BF16 hidden states with magic header, shape check, and size cap.
+title: The frame that carries results between two model halves
+description: A model can be split so one machine runs the first layers and another runs the rest. After its layers, the first machine sends a list of numbers for each piece of text. The frame is signed, limited in size, and checked before the second machine uses it.
 group: Inference & Pipelines
 order: 102
 scene: p2p-kv-activation-frame
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Bounded Activation Tensor Wire Frame
+# The frame that carries results between two model halves
 
-```lab p2p-kv-activation-frame
+```gen lab-spec p2p-kv-activation-frame
 ```
-
-:::plain In plain English
-Streams FP16/BF16 hidden states with magic header, shape check, and size cap.
-:::
-
-:::math Core equations & invariants
-```text
-frame_bytes = seq * hidden * 2 + 32
-```
-:::

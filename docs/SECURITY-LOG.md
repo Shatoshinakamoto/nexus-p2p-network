@@ -59,6 +59,15 @@
 - **Verification:** `embodied_gap_board_test.go` (gateway) and `embodiedpack/skills_test.go` with the race detector, and
   22 deliberate faults in the new code, each of which makes a test fail.
 
+## 2026-12-22 — The name of a private repository no longer reaches the public site
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-200 (exposure of internal information), CWE-1333 (the pattern has no nested repeats), CWE-532 (the check does not print the name); NIST AC-22 (publicly accessible content)
+- **Severity:** not scored. No secret, code or data of the private repository was on the site; reference pages made from public documents showed its name and some paths inside it.
+- **Affected:** `site/tools/ecosystem.mjs`, `site/tools/build.mjs`, the built pages and data files under `site/`
+- **What changed:** `hidePrivate()` replaces the name, and a path written with it, by the words `master-service` in every file the builder writes. The site check has a fourth rule that fails when a published `.html` or `.json` file still holds the name.
+- **Why it is secure now:** the rule sits in the one place where files are written, and a page written another way is caught by the check before it is published.
+- **Residual risk:** the public repositories' own documents still mention the name; that text was already public and is not changed here. A new spelling has to be added to the pattern.
+- **Verification:** `node --test site/tools/ecosystem.test.mjs` 8 passed; `node site/tools/check.mjs` and `node site/tools/check-ecosystem.mjs --site p2p` no problems. Run: `HistoryTest/runs/2026-12-22_141844Z_site_353749b`
 ## 2026-12-22 — Container images are published only after the secret scan and the SAST gate
 - **Type:** hardening (publish gate and a test that keeps it) and one accepted false positive in the secret scan
 - **CVE / CWE / advisory:** none; CWE-798; NIST SP 800-218 PS.3 and RV.1, NIST SP 800-53 SA-11 and CM-3

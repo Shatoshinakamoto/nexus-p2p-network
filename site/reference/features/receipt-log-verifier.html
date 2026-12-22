@@ -48,7 +48,7 @@
 <article class="content prose">
 <h1 id="receipt-transparency-log-verifier-emb-46">Receipt transparency log verifier (EMB-46)</h1>
 <p>Plan: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/EMBODIED-NETWORK-PLAN.md" rel="noopener noreferrer" class="src-link">roadmap/EMBODIED-NETWORK-PLAN.md</a>. Code: <code>P2P-AI-Nodes/Go/receiptlog</code>.
-The log itself runs on the P2P-AI-Private master (<code>master/registry/src/receipt_log.ts</code>, <code>MASTER_RECEIPT_LOG=on</code>); this
+The log itself runs on the master-service master (<code>master/registry/src/receipt_log.ts</code>, <code>MASTER_RECEIPT_LOG=on</code>); this
 public verifier is what nodes and people use so nobody has to take the master's word.</p>
 <h2 id="1-overview">1. Overview</h2>
 <p>A NEXUS agent that acted for a person keeps a signed action receipt and appends only its SHA-256 to the log. With
@@ -79,7 +79,7 @@ plan ENW-13). The log proves existence and order, not that an action was right.<
 <p><code>bad_sth</code>: wrong or unpinned key, changed field, or extra field. A false proof: wrong size/root pair, or a log fork.</p>
 <h2 id="8-test-evidence">8. Test evidence</h2>
 <p><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae</a>
-(<code>receiptlog</code> tests on the shared vector); the TypeScript side is P2P-AI-Private run
+(<code>receiptlog</code> tests on the shared vector); the TypeScript side is master-service run
 <code>2026-12-12_120615Z_registry_dd6c67b</code> (91/91).</p>
 
 </article>

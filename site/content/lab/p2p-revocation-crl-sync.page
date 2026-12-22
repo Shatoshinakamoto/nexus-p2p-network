@@ -1,23 +1,11 @@
 ---
-title: Peer Certificate Revocation Sync
-description: Broadcasts signed CRL entries so compromised devices lose access immediately.
+title: How fast a revoked item leaves the sharing hub
+description: Gateways can list skills and other files that people share. If an item or its publisher turns out to be harmful, a central service puts it on a signed revocation list. Each gateway asks for that list on a timer and removes what it names. This lab shows how long the item stays listed.
 group: Federation & Universal Accounts
 order: 151
 scene: p2p-revocation-crl-sync
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Peer Certificate Revocation Sync
+# How fast a revoked item leaves the sharing hub
 
-```lab p2p-revocation-crl-sync
+```gen lab-spec p2p-revocation-crl-sync
 ```
-
-:::plain In plain English
-Broadcasts signed CRL entries so compromised devices lose access immediately.
-:::
-
-:::math Core equations & invariants
-```text
-blocked iff peer_id in crl_set
-```
-:::

@@ -1,23 +1,11 @@
 ---
-title: Wire Quantization & Parity Check
-description: Verifies Q8_0 / Q4_K / FP16 shard compatibility before stage handshake.
+title: Checking packed weights before a model loads
+description: The weights of a model are tables of numbers. To save space they are often packed in blocks. Before a machine loads its part of a model, the code works out how many bytes each table must take. A table that does not fit whole blocks, or runs past the end of the file, is refused.
 group: Inference & Pipelines
 order: 110
 scene: p2p-quant-transcode-gate
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Wire Quantization & Parity Check
+# Checking packed weights before a model loads
 
-```lab p2p-quant-transcode-gate
+```gen lab-spec p2p-quant-transcode-gate
 ```
-
-:::plain In plain English
-Verifies Q8_0 / Q4_K / FP16 shard compatibility before stage handshake.
-:::
-
-:::math Core equations & invariants
-```text
-abs_err <= tol_dtype
-```
-:::

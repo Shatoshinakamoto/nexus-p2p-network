@@ -61,6 +61,9 @@ Branch Tracking). While it is still `main`, a deployment of `site-live` is a pre
 | `/whitepaper(\.html)?` | `/learn/` | `false` | An address of an earlier version of the site. |
 | `/(api|tutorials|examples)\.html` | `/$1/` | `false` | An address of an earlier version of the site. |
 | `/example/(.*)` | `/examples/` | `false` | An address of an earlier version of the site. |
+| `/lab/p2p-nxdb-remote-snapshot(\.html)?` | `/lab/p2p-artifact-merkle-store.html` | `false` | The lab was removed on 2026-12-22: no code in this repository reads a remote database snapshot. The target shows how pieces of a package are checked. |
+| `/lab/p2p-site-bundle-federation(\.html)?` | `/lab/p2p-lesson-bundle-federation.html` | `false` | The lab was removed on 2026-12-22: no code in this repository shares learned websites. The target shows what gateways do share. |
+| `/lab/p2p-cold-slice-prefetch(\.html)?` | `/lab/p2p-pipeline-stage-split.html` | `false` | The lab was removed on 2026-12-22: no code in this repository fetches model layers ahead of time from a peer. The target shows how layers are split over computers. |
 
 `permanent: false` answers 307, so a redirect can be changed later without browsers remembering the old one.
 

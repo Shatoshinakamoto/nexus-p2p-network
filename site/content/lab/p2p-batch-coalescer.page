@@ -1,23 +1,11 @@
 ---
-title: Continuous Request Batch Coalescer
-description: Groups concurrent prompts into shared matrix-multiply waves across peers.
+title: Sharing one computer between two model engines
+description: A node can run two programs that answer with models: Ollama and a second one, the native engine. Both use the same memory. The node works out how many requests each may run at once, so it never promises the same memory twice. It does not merge requests into one batch.
 group: Inference & Pipelines
 order: 111
 scene: p2p-batch-coalescer
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Continuous Request Batch Coalescer
+# Sharing one computer between two model engines
 
-```lab p2p-batch-coalescer
+```gen lab-spec p2p-batch-coalescer
 ```
-
-:::plain In plain English
-Groups concurrent prompts into shared matrix-multiply waves across peers.
-:::
-
-:::math Core equations & invariants
-```text
-eff_bw = B * single_bw / (1 + 0.12*B)
-```
-:::

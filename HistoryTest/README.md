@@ -153,6 +153,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 14:19:02 | embodied-gap-board | `822e195` | fail | [ENW-29 gap board with reports about one intent, ENW-36 one key is one voice](runs/2026-12-22_141902Z_embodied-gap-board_822e195/RUN.md) |
+| 2026-12-22 14:18:44 | site | `353749b` | pass | [Visual Lab batch 1: 26 specs, shared site rules and site checks](runs/2026-12-22_141844Z_site_353749b/RUN.md) |
 | 2026-12-22 14:11:51 | security | `1d87e6a` | pass | [Secret scan of the whole history and SAST gate on main, as the two CI jobs run them](runs/2026-12-22_141151Z_security_1d87e6a/RUN.md) |
 | 2026-12-22 14:11:50 | ci | `1d87e6a` | pass | [Publish gate in the CI workflow: images wait for the secret scan and the SAST gate](runs/2026-12-22_141150Z_ci_1d87e6a/RUN.md) |
 | 2026-12-22 14:04:12 | docs | `2f5e46b` | pass | [Docs checks after the FocusQueue row correction (FQK-1)](runs/2026-12-22_140412Z_docs_2f5e46b/RUN.md) |

@@ -57,7 +57,6 @@ const CLAUDE_SCENES = new Set([
   'p2p-fit-card-preflight',
   'p2p-quant-transcode-gate',
   'p2p-batch-coalescer',
-  'p2p-cold-slice-prefetch',
   'p2p-quic-mtls-handshake',
   'p2p-stun-nat-mapping',
   'p2p-relay-fallback-tunnel',
@@ -94,13 +93,11 @@ const CLAUDE_SCENES = new Set([
   'p2p-universal-account-id',
   'p2p-capability-token-scope',
   'p2p-lesson-bundle-federation',
-  'p2p-site-bundle-federation',
   'p2p-diag-collector-caps',
   'p2p-revocation-crl-sync',
   'p2p-quorum-attestation',
   'p2p-bandwidth-fair-share',
   'p2p-airgapped-bundle-export',
-  'p2p-nxdb-remote-snapshot',
 ]);
 
 /** Gemini 3D Packet & Math Simulation scenes (`./scenes-gemini/<id>.js`). */
@@ -129,7 +126,6 @@ const GEMINI_SCENES = new Set([
   'p2p-fit-card-preflight',
   'p2p-quant-transcode-gate',
   'p2p-batch-coalescer',
-  'p2p-cold-slice-prefetch',
   'p2p-quic-mtls-handshake',
   'p2p-stun-nat-mapping',
   'p2p-relay-fallback-tunnel',
@@ -166,13 +162,11 @@ const GEMINI_SCENES = new Set([
   'p2p-universal-account-id',
   'p2p-capability-token-scope',
   'p2p-lesson-bundle-federation',
-  'p2p-site-bundle-federation',
   'p2p-diag-collector-caps',
   'p2p-revocation-crl-sync',
   'p2p-quorum-attestation',
   'p2p-bandwidth-fair-share',
   'p2p-airgapped-bundle-export',
-  'p2p-nxdb-remote-snapshot',
 ]);
 
 /** Read preferred visualizer engine ('claude' | 'gemini'), validated strictly. */

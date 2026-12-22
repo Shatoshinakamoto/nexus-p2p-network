@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "148f00b5450b2b28a0623434e6af7714eae2a5c052ca7b1ab506bf4feffeec07",
+   "size": 2212
+  },
+  "command.txt": {
+   "sha256": "09737f80c102524ec87a3c2b82923c76cca7fd1ca7a001282c5935b5a9ad4a76",
+   "size": 336
+  },
+  "environment.md": {
+   "sha256": "f6bb8adfb6ec255e6a796d84b80265b8b3a057958683cda8ab469b3787e1d25b",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "1d0e840676070ee1638909a4b469be0ba1af9ee92fc60614c0e992a17d4a256b",
+   "size": 9485
+  },
+  "results/summary.txt": {
+   "sha256": "8f2e2ea7ee7032db1dd80ea9b1ee509cd76412c67f2ed36ef8d012d0635fac6d",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "eb9d556a44f36c289f4acb0c68047a3637f15b6958e2da3e12d1415669fe3573",
+  "run_id": "2026-12-22_133536Z_embodied-long-smoke_0ab6358"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "claude/project-thread-y2fgpw",
+  "collected_utc": "",
+  "commit": "353749b24f67c50eda8f45054ab3c9b2d9ddcd07",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T14:18:44Z",
+  "dirty": false,
+  "duration_s": 16.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_141844Z_site_353749b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "project thread: Update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Visual Lab batch 1: 26 specs, shared site rules and site checks",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

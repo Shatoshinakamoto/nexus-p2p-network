@@ -1,23 +1,11 @@
 ---
-title: Scoped Capability Token Delegation
-description: Mints time-bounded, least-privilege tokens for sub-agents and remote runners.
+title: A signed permission for one task on another computer
+description: An agent can ask another person's computer to do a small task in an app. It must send a signed permission, called a scope. The scope names the apps, the kinds of step, a step limit and an end time. The computer's owner decides what is offered, and every step is checked again.
 group: Federation & Universal Accounts
 order: 147
 scene: p2p-capability-token-scope
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Scoped Capability Token Delegation
+# A signed permission for one task on another computer
 
-```lab p2p-capability-token-scope
+```gen lab-spec p2p-capability-token-scope
 ```
-
-:::plain In plain English
-Mints time-bounded, least-privilege tokens for sub-agents and remote runners.
-:::
-
-:::math Core equations & invariants
-```text
-allow iff scope in token.caps && now < exp
-```
-:::

@@ -30,7 +30,6 @@
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-capability-token-scope</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-cgroup-cpu-quota</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-checkpoint-failover</loc></url>
-  <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-cold-slice-prefetch</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-container-token-gate</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-cors-origin-lock</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-cow-draft-branch</loc></url>
@@ -52,7 +51,6 @@
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-moe-expert-offload</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-multi-krum-filter</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-nexus-parity-router</loc></url>
-  <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-nxdb-remote-snapshot</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-pipeline-stage-split</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-prompt-injection-fence</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-quant-transcode-gate</loc></url>
@@ -63,7 +61,6 @@
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-revocation-crl-sync</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-signed-directory-sync</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-signed-update-verify</loc></url>
-  <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-site-bundle-federation</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-speculative-peer-draft</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-split-brain-fence</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/p2p-ssrf-egress-firewall</loc></url>
