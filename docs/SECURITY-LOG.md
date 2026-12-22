@@ -1,3 +1,24 @@
+## 2026-12-22 — Embodied commons: a skill that sends or pays could be accepted (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned. CWE-184, CWE-20; OWASP LLM06
+- **Severity:** 3.0 low, `CVSS:3.1/AV:N/AC:H/PR:L/UI:R/S:C/C:N/I:L/A:N`, our own assessment; no EPSS without a CVE; KEV no
+- **Affected versions:** gateways with `GATEWAY_EMBODIED_COMMONS=on` (off by default): the pre-releases `v0.1.0-alpha.1`,
+  `v0.1.0-alpha.2`, `v0.1.0-alpha.3` and `v0.1.0-alpha.5`, and every gateway image published from `main` between 2026-12-12
+  and this change.
+- **What was fixed:** the commons promises to refuse a skill with a step that sends, pays, publishes, deletes or touches
+  credentials. It read some button names only in part and could accept such a skill.
+- **What to do:** update the gateway. Packs that it accepted before are checked again at the start, and one that would be
+  refused today is not offered any more; the log names it. If you imported skills from a commons, update nexus-database as
+  well: since 2026-12-22 it leaves such steps out, also when they were imported earlier.
+- **Why it is secure now:** a name is read whole, by the same rule as in nexus-database. One list of 61 targets is a test on
+  both sides, and both gave the same answer for 400,000 random targets. The time grows with the length of a target, not
+  with its square (CWE-407, NIST SC-5). A refusal is on record (NIST AU-2).
+- **Accepted risk:** as before, this is a check of English labels: an icon or a label in another language is not
+  recognised. An agent that replays a skill still judges each step itself, imports only from publishers its owner listed,
+  and remote hands refuse irreversible steps whatever a skill says.
+- **Found by:** the review of nexus-database on the same day. No sign that such a skill was ever published is known.
+- **Dependencies:** none added or updated.
+
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

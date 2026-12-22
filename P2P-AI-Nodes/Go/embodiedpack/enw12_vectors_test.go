@@ -30,7 +30,7 @@ func TestNXDBIrreversibleVectors(t *testing.T) {
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		t.Fatal(err)
 	}
-	if len(doc.Targets) < 50 {
+	if len(doc.Targets) < 61 { // the list only grows; fewer means an old copy of the file
 		t.Fatalf("only %d targets", len(doc.Targets))
 	}
 	for _, r := range doc.Targets {

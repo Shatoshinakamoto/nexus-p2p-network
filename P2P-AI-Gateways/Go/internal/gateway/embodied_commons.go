@@ -183,7 +183,9 @@ type commonsIndex struct {
 	Votes []commonsVote  `json:"votes"`
 }
 
-// load reads the index and re-verifies every pack file. Any mismatch is an error, never a silent drop.
+// load reads the index and re-verifies every pack file. Any mismatch is an error, never a silent drop. A pack that is
+// intact but would be refused at publish today is left out with a log line; the index forgets it at its next change, and
+// its file stays in packs/ for the operator.
 func (c *embodiedCommons) load() error {
 	b, err := commonsReadCapped(filepath.Join(c.dir, commonsIndexFile), commonsMaxIndexBytes)
 	if errors.Is(err, os.ErrNotExist) {
@@ -201,6 +203,7 @@ func (c *embodiedCommons) load() error {
 	if len(ix.Packs) > commonsMaxPacks {
 		return fmt.Errorf("embodied commons index over the pack cap")
 	}
+	leftOut := map[string]bool{}
 	for _, p := range ix.Packs {
 		if p == nil || !commonsPathRe.MatchString("/v1/embodied/packs/"+p.ID) {
 			return fmt.Errorf("embodied commons index has a bad pack id")
@@ -215,11 +218,21 @@ func (c *embodiedCommons) load() error {
 		if err != nil || "pk_"+v.ID != p.ID || v.Publisher != p.Publisher {
 			return fmt.Errorf("embodied commons pack %s failed verification", p.ID)
 		}
+		// SECURITY: an older gateway may have stored a pack under a weaker check, so what may be published decides again
+		// what is offered (OWASP LLM06, ENW-12).
+		if e := commonsSkillsRefusal(v); e != nil {
+			log.Printf("embodied commons: stored pack=%s is no longer offered (%s)", p.ID, e.code)
+			leftOut[p.ID] = true
+			continue
+		}
 		p.raw = raw
 		p.derive(v)
 		c.addLocked(p)
 	}
 	for _, v := range ix.Votes {
+		if leftOut[v.Pack] {
+			continue
+		}
 		if _, ok := c.packs[v.Pack]; !ok || !commonsVersionRe.MatchString(v.Version) {
 			return fmt.Errorf("embodied commons index has a bad vote")
 		}
@@ -256,6 +269,25 @@ func (p *commonsPack) derive(v *embodiedpack.Verified) {
 	p.cons = consensusItems(p, v)
 	p.pairs, p.badTags = packSkillPairs(v)
 	p.merkle = v.Head.MerkleRoot
+}
+
+// commonsSkillsRefusal says why the skills of the verified pack v may not be offered here, or nil when they may.
+//
+// SECURITY: ENW-12, a commons skill is replayed automatically by others, so no step may target an irreversible action
+// (send, pay, delete, credentials). Unreadable skills fail closed (CWE-20, OWASP LLM06).
+func commonsSkillsRefusal(v *embodiedpack.Verified) *apiErr {
+	seg, has := v.Pack.Segments["skills"]
+	if !has {
+		return nil
+	}
+	bad, err := embodiedpack.IrreversibleSkills(seg)
+	if err != nil {
+		return newErr(400, "the skills segment is not readable", "bad_pack")
+	}
+	if len(bad) > 0 {
+		return newErr(400, "a skill has a step that targets an irreversible action (send, pay, delete, credentials); remove it from the pack", "irreversible_step")
+	}
+	return nil
 }
 
 func (c *embodiedCommons) addLocked(p *commonsPack) {
@@ -572,22 +604,16 @@ func (g *Gateway) commonsPublish(w http.ResponseWriter, r *http.Request, k *APIK
 	if len(names) == 0 {
 		return newErr(400, "a published pack must carry at least one segment", "bad_pack")
 	}
-	// SECURITY: ENW-12, a commons skill is replayed automatically by others, so no step may target an irreversible
-	// action (send, pay, delete, credentials). Unreadable skills fail closed (CWE-20, OWASP LLM06).
-	if seg, has := v.Pack.Segments["skills"]; has {
-		bad, err := embodiedpack.IrreversibleSkills(seg)
-		if err != nil {
-			return newErr(400, "the skills segment is not readable", "bad_pack")
-		}
-		if len(bad) > 0 {
-			return newErr(400, "a skill has a step that targets an irreversible action (send, pay, delete, credentials); remove it from the pack", "irreversible_step")
-		}
+	id := "pk_" + v.ID
+	if e := commonsSkillsRefusal(v); e != nil {
+		// SECURITY: ids and a fixed word only (NIST AU-2, CWE-532).
+		log.Printf("embodied commons: refused key=%s pack=%s (%s)", k.ID, id, e.code)
+		return e
 	}
 	raw, err := v.Subset(names...)
 	if err != nil {
 		return newErr(400, "the pack is malformed", "bad_pack")
 	}
-	id := "pk_" + v.ID
 	p := &commonsPack{ID: id, Publisher: v.Publisher, Apps: v.Head.Apps, AppVersion: in.AppVersion,
 		CreatedAt: v.Head.CreatedAt, Bytes: len(raw), Segments: names, Uploader: k.ID, AddedAt: now.UnixMilli(), raw: raw,
 		AppFPs: v.Head.AppFPs}

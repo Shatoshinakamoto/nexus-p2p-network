@@ -1,3 +1,17 @@
+## 2026-12-22 - Embodied commons: names of buttons that send or pay are read whole (please update)
+
+### Security
+- The commons refuses a skill with a step that sends, pays, publishes, deletes or touches credentials. It read some button
+  names only in part, so such a skill could be accepted. Affected: gateways with `GATEWAY_EMBODIED_COMMONS=on` (off by
+  default) of `v0.1.0-alpha.1`, `.2`, `.3`, `.5` and of every image published from `main` between 2026-12-12 and this
+  change. **Please update**; severity and advice are in the [SECURITY-LOG](SECURITY-LOG.md) entry of the same day.
+- `embodiedpack.IrreversibleSkills` follows the rule of nexus-database, and both pass the same list of 61 targets.
+
+### Changed
+- At each start the gateway checks its stored packs again. A pack that would be refused today is not offered any more; the
+  log names it, and its file stays in `packs/`.
+- A refused pack leaves a log line with the key id, the pack id and the reason code.
+
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security

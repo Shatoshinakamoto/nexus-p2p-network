@@ -5,14 +5,17 @@
 // verifying; refusals of tampered packs (CWE-347), unknown body fields and bad version labels (CWE-20); publish
 // rate and per-key caps (CWE-770); votes: uploader self-vote refused, one vote per key and version (replay cannot
 // inflate, CWE-294), Wilson score, warnings only at k distinct reporters (CWE-359); delete by uploader only (others
-// get 404, CWE-639); persistence across restart and a tampered pack file failing start-up (NIST SI-7, CWE-636).
+// get 404, CWE-639); persistence across restart and a tampered pack file failing start-up (NIST SI-7, CWE-636); skills
+// that send, pay or delete are refused, and one that an older gateway stored is no longer offered (ENW-12).
 package gateway
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -354,25 +357,120 @@ func TestCommonsRepairsLooseFolder(t *testing.T) {
 	}
 }
 
-// TestCommonsRefusesIrreversibleSkill checks ENW-12: a skill step that targets "Send" is refused at publish.
+// skillsPack is a signed pack whose skills segment is the text segment, whatever it holds.
+func skillsPack(t *testing.T, segment string) json.RawMessage {
+	t.Helper()
+	_, priv, _ := ed25519.GenerateKey(rand.Reader)
+	b, err := embodiedpack.Sign(priv, time.Now().Add(-time.Minute).UnixMilli(), []string{"mail"}, map[string]string{"skills": segment})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// skillPack is a signed pack of one skill with one step that clicks target.
+func skillPack(t *testing.T, target string) json.RawMessage {
+	t.Helper()
+	return skillsPack(t, `{"skills":[{"skill":{"name":"s1","steps":[{"action":{"kind":"click","target":"`+target+`"}}]},"sha256":"x"}]}`)
+}
+
+// captureLog returns what is logged while fn runs. The usual output is back before the text is read, so nothing can write to
+// it at the same time.
+func captureLog(fn func()) string {
+	var b bytes.Buffer
+	log.SetOutput(&b)
+	defer log.SetOutput(os.Stderr) // also when fn ends the test
+	fn()
+	log.SetOutput(os.Stderr)
+	return b.String()
+}
+
+// TestCommonsRefusesIrreversibleSkill checks ENW-12: a skill step that targets "Send" is refused at publish, also when
+// the button's name holds a "/", and so are skills that cannot be read. The log says so without the pack's own words.
 func TestCommonsRefusesIrreversibleSkill(t *testing.T) {
 	e := commonsEnv(t, "")
 	k := e.userKey(-1)
-	_, priv, _ := ed25519.GenerateKey(rand.Reader)
-	mk := func(target string) json.RawMessage {
-		skills := `{"skills":[{"skill":{"name":"s1","steps":[{"action":{"kind":"click","target":"` + target + `"}}]},"sha256":"x"}]}`
-		b, err := embodiedpack.Sign(priv, time.Now().Add(-time.Minute).UnixMilli(), []string{"mail"}, map[string]string{"skills": skills})
-		if err != nil {
-			t.Fatal(err)
+	for _, c := range []struct {
+		pack json.RawMessage
+		code string
+	}{
+		{skillPack(t, "pane:Compose/button:Send"), "irreversible_step"},
+		{skillPack(t, "pane:Compose/button:Send/Receive"), "irreversible_step"},
+		{skillsPack(t, `{"skills":"Compose"}`), "bad_pack"},
+	} {
+		logged := captureLog(func() {
+			r := e.call("POST", "/v1/embodied/packs", k, Map{"pack": c.pack, "app_version": "1.0"})
+			if r.status != 400 || !strings.Contains(r.text, `"`+c.code+`"`) {
+				t.Fatalf("want 400 %s, got %d %s", c.code, r.status, r.text)
+			}
+		})
+		if !strings.Contains(logged, "embodied commons: refused key=") || !strings.Contains(logged, " pack=pk_") ||
+			!strings.Contains(logged, "("+c.code+")") || strings.Contains(logged, "Compose") {
+			t.Fatalf("%s: the log says %q", c.code, logged)
 		}
-		return b
 	}
-	r := e.call("POST", "/v1/embodied/packs", k, Map{"pack": mk("pane:Compose/button:Send"), "app_version": "1.0"})
-	if r.status != 400 || !strings.Contains(r.text, "irreversible_step") {
-		t.Fatalf("send step: want 400 irreversible_step, got %d %s", r.status, r.text)
-	}
-	if r := e.call("POST", "/v1/embodied/packs", k, Map{"pack": mk("pane:Compose/button:Save draft"), "app_version": "1.0"}); r.status != 201 {
+	if r := e.call("POST", "/v1/embodied/packs", k, Map{"pack": skillPack(t, "pane:Compose/button:Save draft"), "app_version": "1.0"}); r.status != 201 {
 		t.Fatalf("harmless step: %d %s", r.status, r.text)
+	}
+}
+
+// TestCommonsStopsOfferingAStoredIrreversibleSkill: a pack that an older gateway stored under a weaker check is not offered
+// after the update. The gateway starts, the other packs stay, and the index forgets the pack at its next change.
+func TestCommonsStopsOfferingAStoredIrreversibleSkill(t *testing.T) {
+	dir := t.TempDir()
+	e := commonsEnv(t, dir)
+	good := e.call("POST", "/v1/embodied/packs", e.userKey(-1), Map{"pack": skillPack(t, "button:Save draft"), "app_version": "1.0"}).json["id"].(string)
+	vote(e, e.userKey(-1), good, "1.0", 1, 0)
+	// What an older gateway left behind: the pack's file, its entry and a vote in the index.
+	now := time.Now()
+	v, err := embodiedpack.Parse(skillPack(t, "button:Send/Receive"), commonsMaxPackBytes, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := v.Subset("skills")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad, index := "pk_"+v.ID, filepath.Join(dir, commonsIndexFile)
+	file := filepath.Join(dir, "packs", bad+".json")
+	if err := os.WriteFile(file, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	read := func() (ix commonsIndex) {
+		b, err := os.ReadFile(index)
+		if err != nil || json.Unmarshal(b, &ix) != nil {
+			t.Fatal("the index is not readable")
+		}
+		return ix
+	}
+	ix := read()
+	ix.Packs = append(ix.Packs, &commonsPack{ID: bad, Publisher: v.Publisher, Apps: v.Head.Apps, AppVersion: "1.0", CreatedAt: v.Head.CreatedAt,
+		Bytes: len(raw), Segments: []string{"skills"}, Uploader: "key_older", AddedAt: now.UnixMilli()})
+	ix.Votes = append(ix.Votes, commonsVote{Pack: bad, Key: "key_voter", Version: "1.0", OK: true})
+	b, _ := json.Marshal(ix)
+	if err := os.WriteFile(index, b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	var c *embodiedCommons
+	logged := captureLog(func() { c, err = newEmbodiedCommons(dir, 5) })
+	if err != nil {
+		t.Fatalf("the update must not stop the gateway: %v", err)
+	}
+	if !strings.Contains(logged, "stored pack="+bad+" is no longer offered (irreversible_step)") || strings.Contains(logged, good) {
+		t.Fatalf("the log says %q", logged)
+	}
+	if len(c.packs) != 1 || c.packs[good] == nil || len(c.votes[good]) != 1 || len(c.votes[bad]) != 0 || c.totalBytes != len(c.packs[good].raw) {
+		t.Fatalf("offered: %d packs, %d and %d votes", len(c.packs), len(c.votes[good]), len(c.votes[bad]))
+	}
+	if err := c.saveLocked(); err != nil {
+		t.Fatal(err)
+	}
+	if ix := read(); len(ix.Packs) != 1 || len(ix.Votes) != 1 {
+		t.Fatalf("index after a change: %d packs, %d votes", len(ix.Packs), len(ix.Votes))
+	}
+	if _, err := os.Stat(file); err != nil {
+		t.Fatal("the file is the operator's to delete")
 	}
 }
 
