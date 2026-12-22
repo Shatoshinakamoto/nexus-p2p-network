@@ -29,12 +29,13 @@
     </div>
   </div>
 </header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (248)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (138)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
 <details class="side-group" open><summary>API Guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API Guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html" aria-current="page">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -276,6 +277,18 @@ public address.</li>
 </tr>
 <tr>
 <td><code>POST</code></td>
+<td><code>/v1/member/bench</code></td>
+<td>member session, approved member at trust <code>trusted</code></td>
+<td>NBS-27: share benchmark result records <code>{accept, records[]}</code> (at most 8 signed <code>nexus-bench-result-v1</code> records of 256 KiB, one call per minute); the hub verifies each, stamps <code>from</code> and relays them as a signed <code>fed_bench_records</code> command to accepting trusted members, storing nothing; 403 <code>not_trusted</code> for a public member, 403 <code>bench_relay_off</code> unless <code>GATEWAY_BENCH_FEDERATION_HUB=on</code> (hello feature <code>bench_v1</code>; <a href="../features/benchmark-queue.html">benchmark-queue.md</a> &quot;Federation&quot;)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/member/hub</code></td>
+<td>member session, approved member at trust <code>trusted</code></td>
+<td>Share community hub listings <code>{accept, manifests[], leases[]}</code> (at most 8 signed nexus-share manifests of 64 KiB and 16 leases, one call per minute); the hub verifies each record, stamps <code>from</code> and relays them as a signed <code>fed_hub_listings</code> command to accepting trusted members, storing nothing; 403 <code>not_trusted</code> for a public member, 403 <code>hub_relay_off</code> unless <code>GATEWAY_HUB_FEDERATION_HUB=on</code> (hello feature <code>hub_v1</code>; <a href="../features/community-hub.html">community-hub.md</a> section 9, CSH-15)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
 <td><code>/v1/member/boards</code></td>
 <td>member session, approved member at trust <code>trusted</code></td>
 <td>Exchange shared task boards <code>{boards: [{name, digest, envelope?}]}</code> (at most 8 per call, one call per 5 s); each envelope is Ed25519-signed; the hub answers with its merged boards (<code>GATEWAY_FABRIC_BOARDS=shared</code> on both sides, <a href="../features/sync-fabric.html">sync-fabric.md</a>)</td>
@@ -285,6 +298,12 @@ public address.</li>
 <td><code>/v1/member/coord</code></td>
 <td>member session, approved member at trust <code>trusted</code></td>
 <td>One coordinator-queue operation for one of the member's keys <code>{op: list|join|view|wait|renew|release, key_id, resource?, ticket?, units?, note?, timeout_s?}</code>; only resources created with <code>&quot;shared&quot;: true</code>, acting only in the member's <code>fm:&lt;member&gt;:</code> namespace; 403 <code>coord_off</code> unless <code>GATEWAY_COORD_QUEUES_FEDERATION=on</code> (<a href="../features/coordinator-queues.html">coordinator-queues.md</a>, CWF-17)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/member/a2a</code></td>
+<td>member session, approved member at trust <code>trusted</code></td>
+<td>A2A-4a: <code>{op: publish, card_url, key, card}</code> lists the member's own A2A card in the hub directory (card must verify with <code>key</code>, https, JSON-RPC on the card's host, printable name); <code>{op: withdraw}</code> removes it; 403 <code>a2a_dir_off</code> unless the hub runs <code>GATEWAY_A2A_DIRECTORY=on</code> (<a href="../features/a2a-server.html#federation-agent-directory-a2a-4a">a2a-server.md</a>)</td>
 </tr>
 <tr>
 <td><code>POST</code></td>
@@ -325,7 +344,7 @@ nodes attach to the Go gateway's node port above. The last commit with its sourc
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

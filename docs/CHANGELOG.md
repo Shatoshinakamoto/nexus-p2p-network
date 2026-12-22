@@ -20,6 +20,79 @@
 
 Run: [2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7](../HistoryTest/runs/2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7/RUN.md), pass (whole gateway package and three node packages).
 
+## 2026-12-22 — NBS-36 `p2pbench swarm-work` checked again after its restore on main
+
+### Changed
+- Test evidence only, no code change. The restored tree (`9797caee6`) is identical to the version before the squash
+  for every NBS-36 file. Race tests of `sharepkg`, `internal/benchprov` and `cmd/p2pbench` and `go vet` for Windows
+  pass ([run](../HistoryTest/runs/2026-12-22_121658Z_bench_9797cae/RUN.md)), and the real end-to-end check with a
+  real runtime and the real Qwen2.5-0.5B model passes with `p2pbench` built from that commit
+  ([run](../HistoryTest/runs/2026-12-22_121724Z_bench_9797cae/RUN.md)). Linked from
+  [benchmark-swarm-work](features/benchmark-swarm-work.md) and [nbs-swarm-work-e2e](commands/nbs-swarm-work-e2e.md).
+
+## 2026-12-22 — Public site: the NEXUS sites reference each other from one checked list
+
+### Added
+- One list of the public NEXUS sites, `site/tools/ecosystem.json`, read by `site/tools/ecosystem.mjs`. The same
+  files are kept in the four repositories that publish a site. The builder writes from it: a project bar under the
+  page header, the "NEXUS projects" row of the footer, the project cards and table on the home page and the
+  repository table on the credits page. Docs: [files/site-ecosystem.md](files/site-ecosystem.md).
+- `site/tools/check-ecosystem.mjs` and the same rules inside `site/tools/check.mjs`: this site keeps the pages it
+  promises to the other sites, links only to pages they promise, and links to no repository outside a public
+  allow-list. `--live` asks the other sites over HTTPS. Docs:
+  [commands/site-check-ecosystem.md](commands/site-check-ecosystem.md).
+- [configuration/site-vercel.md](configuration/site-vercel.md): every key of `site/vercel.json`.
+- Visual Lab index: cards for the labs on the other NEXUS sites (`gen ecosystem-labs`).
+
+### Changed
+- `site/vercel.json`: Vercel deploys only `main` and branches named `site-preview/...`, and skips a deployment
+  when nothing under `site/` changed. On 2026-12-22 the four site projects had made 76 deployments in 24 hours,
+  against an account limit of 100 a day.
+- Visual Lab (`site/assets/lab/core.js`, `site/assets/site.css`): labels are placed each frame so they do not cover
+  each other or leave the stage (a label first drops its second line, then moves a little, and is hidden only when
+  no place is free); a narrow stage fits the scene by its shape instead of its width; smaller label type on phones.
+- Site rebuilt from the current documents.
+
+### Fixed
+- A tutorial linked to this site by its full address; it is now plain text, so the page also works in a local
+  preview.
+- Phone layout: the buttons under the home page title overlapped; code blocks no longer widen the page.
+
+### Removed
+- The hand-written project lists on the home page, the credits page and in the footer.
+## 2026-12-22 - Providers take benchmark jobs from the peer network, with no gateway (NBS-36)
+### Added
+- `p2pbench swarm-work` (`P2P-AI-Nodes/Go/cmd/p2pbench/swarm.go`, `internal/benchprov/swarmwork.go`): reads the signed
+  jobs a `nexus-runtime` on this machine holds, witnesses new ones, claims those for the provider's model file, runs a
+  job only when the shared rule names this provider the winner among the admitted keys, and publishes the signed
+  result. No gateway is involved. Page: [benchmark swarm work](features/benchmark-swarm-work.md).
+- `sharepkg`: claim records in Go (`VerifyBenchClaim`, `BenchClaimRank`, `BenchClaimWinner`, `BenchUnix`;
+  `SignRecord` signs `nexus-bench-claim-v1`), with `testdata/bench-claim-vectors.json` written by the real
+  `nexus-bench` (9 claims, 5 ranks, 14 winner cases).
+- `scripts/real/nbs_swarm_work_e2e.sh` ([page](commands/nbs-swarm-work-e2e.md)): real runtime, real model, records
+  checked by the real `nexus-bench`.
+- Runs: [unit](../HistoryTest/runs/2026-12-22_112518Z_bench_34acd94/RUN.md),
+  [real runtime and model](../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md).
+## 2026-12-22 — Restored: work that the squash of #761 removed by mistake (NBS-36 and a roadmap page)
+
+### Fixed
+- The squash commit of #761 (`fdc456a85`, the test-run recorder change) was built from a tree that was four commits
+  behind main. Besides its own change it undid `c0a17345e` (NBS-36, `p2pbench swarm-work`), `9e0590d26`, `4de818ee2`
+  and `7a1f6fa22` (Sheprd plan statuses). All of that is back:
+  - 30 files are exact copies of the tree before the squash (`7a1f6fa22`); nothing had touched them since. They are
+    the NBS-36 Go code, tests and claim vectors, its two docs pages and end-to-end script, both bench run folders,
+    and `docs/roadmap/SHEPRD-CONCEPTS-PLAN.md`.
+  - The NBS-36 entries are back in this file and in `SECURITY-LOG.md`, and the two bench runs are back in the test
+    history index. No line that is on main now was removed.
+- The recorder change of #761 and everything merged after it (DST-14) are unchanged.
+- Process: a branch is collapsed into one commit only after a true merge of main, and the list of changed files is
+  compared with the intended list before and after every squash merge.
+- Evidence: [three restored packages and Windows vet](../HistoryTest/runs/2026-12-22_115725Z_node-go_42c5c3b/RUN.md)
+  (pass); [whole node module](../HistoryTest/runs/2026-12-22_115858Z_node-go_42c5c3b/RUN.md) (36 of 37 packages; the
+  one failure came from a scanner program on the recorder's PATH) and its
+  [re-run in CI conditions](../HistoryTest/runs/2026-12-22_120141Z_node-go_42c5c3b/RUN.md) (pass);
+  [secret scan](../HistoryTest/runs/2026-12-22_120623Z_security-scan_42c5c3b/RUN.md) (no leaks).
+
 ## 2026-12-22 - Distillation records: answers compared one by one (DST-14, Go reader)
 
 ### Changed
@@ -30,6 +103,19 @@ Run: [2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7](../HistoryTest/runs/2
   byte. New vector `testdata/distil-result-paired.json`, signed by the Rust writer. Docs:
   [reader](features/distil-ledger-reader.md).
 
+## 2026-12-22 - Providers take benchmark jobs from the peer network, with no gateway (NBS-36)
+### Added
+- `p2pbench swarm-work` (`P2P-AI-Nodes/Go/cmd/p2pbench/swarm.go`, `internal/benchprov/swarmwork.go`): reads the signed
+  jobs a `nexus-runtime` on this machine holds, witnesses new ones, claims those for the provider's model file, runs a
+  job only when the shared rule names this provider the winner among the admitted keys, and publishes the signed
+  result. No gateway is involved. Page: [benchmark swarm work](features/benchmark-swarm-work.md).
+- `sharepkg`: claim records in Go (`VerifyBenchClaim`, `BenchClaimRank`, `BenchClaimWinner`, `BenchUnix`;
+  `SignRecord` signs `nexus-bench-claim-v1`), with `testdata/bench-claim-vectors.json` written by the real
+  `nexus-bench` (9 claims, 5 ranks, 14 winner cases).
+- `scripts/real/nbs_swarm_work_e2e.sh` ([page](commands/nbs-swarm-work-e2e.md)): real runtime, real model, records
+  checked by the real `nexus-bench`.
+- Runs: [unit](../HistoryTest/runs/2026-12-22_112518Z_bench_34acd94/RUN.md),
+  [real runtime and model](../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md).
 ## 2026-12-22 — Port forward client uses the shared pinned-TLS configuration (SHP-N15 follow-up)
 
 ### Fixed

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "986e044b7339f91c2889ea597479fa6687cbd303cb6d9e2382a9ef3bc99674b0",
+   "size": 1620
+  },
+  "command.txt": {
+   "sha256": "acb0ca90607279ac728d14b70e3ff206b469abf1923fc4f745f732638434b969",
+   "size": 195
+  },
+  "environment.md": {
+   "sha256": "c51918c76b0c87f637ff9a882d9211ee6fbdf06b687013915ac9fddabe4d8ea0",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "7dd45bf86d939be9bbe9617c2f547b2c5b97fe0b21bc4f6b37defc5b5cf13cc9",
+   "size": 252
+  },
+  "results/summary.txt": {
+   "sha256": "3819603cf22f03c034ad03bbf2d2b91eab3982a7a6ce93ec46ad2fe00e9b5c97",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3ba2b601a6afcd48eefbfb737e9cede4206d07c3380078e6a5c3e98ecac24782",
+  "run_id": "2026-12-22_112642Z_bench_34acd94"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "PR-760",
+  "collected_utc": "",
+  "commit": "96195fb2ff9c0a899277100b24417b33bb813ba3",
+  "count_unit": "",
+  "date_utc": "2026-12-22T11:46:28Z",
+  "dirty": false,
+  "duration_s": 17.9,
+  "exit_code": 2,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_114628Z_site_96195fb",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Site checks after merging main into the site branch",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 2."
+ },
+ "schema": 1
+}

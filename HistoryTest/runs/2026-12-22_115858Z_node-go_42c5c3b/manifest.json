@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1ab6e6e34289f901bc39802f6305cd15064caa1d716a273b5a4b2be212b56601",
+   "size": 1650
+  },
+  "artifacts/node-go-ci-replay.sh": {
+   "sha256": "35671cb6ac21b3b9d0b788730f579be0d0c3d5736a80d3918c1f94ee91dc2bcc",
+   "size": 656
+  },
+  "command.txt": {
+   "sha256": "d7b768ab5a8304cbc2b4665fb4e4aa9a6d2ba5a21201f639dd844524fa3f185b",
+   "size": 96
+  },
+  "environment.md": {
+   "sha256": "c537bcd8bf1b8c655939b20b0d2dcbb0435332eb01740f74bbb0a711f6b34198",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "75b9626212b3f268ebfb9f68a7794ae5ec0f50ea4f8d05b6ecba04004f0514c5",
+   "size": 3665
+  },
+  "results/summary.txt": {
+   "sha256": "597f61b3e3e91c457386710caffaf686817a1b67375104a04e0d7f88a74ee610",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4d0faa7f19c551dad86e4d6a2ca7158a0053ff419af4b4e0a23184716534fb26",
+  "run_id": "2026-12-22_115725Z_node-go_42c5c3b"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "42c5c3b03fdcfee16afed0e397fe820015a2d580",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T11:58:58Z",
+  "dirty": false,
+  "duration_s": 107.0,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_115858Z_node-go_42c5c3b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "roadmap-audit thread (coordinator relay)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Whole node module after restoring NBS-36: gofmt, vet, race tests, build (CI job replay)",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

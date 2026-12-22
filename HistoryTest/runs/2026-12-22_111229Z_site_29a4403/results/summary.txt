@@ -1,0 +1,11 @@
+id: 2026-12-22_111229Z_site_29a4403
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 2
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 14.6
+commit: 29a440344df40890034a92635e5e7932a9f32271
+machine: cloud

@@ -153,15 +153,26 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 12:26:54 | embodied-nxdb-reputation | `ed420c7` | pass | [ENW-27: gateway reputation replayed against NXDB's shared vector; receipt taken at the report](runs/2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7/RUN.md) |
+| 2026-12-22 12:17:24 | bench | `9797cae` | pass | [NBS-36 swarm-work real end-to-end check after its restore on main (9797caee6)](runs/2026-12-22_121724Z_bench_9797cae/RUN.md) |
+| 2026-12-22 12:16:58 | bench | `9797cae` | pass | [NBS-36 swarm-work after its restore on main (9797caee6): race tests of the three packages and Windows vet](runs/2026-12-22_121658Z_bench_9797cae/RUN.md) |
+| 2026-12-22 12:06:23 | security-scan | `42c5c3b` | pass | [Secret scan over full history after restoring NBS-36](runs/2026-12-22_120623Z_security-scan_42c5c3b/RUN.md) |
+| 2026-12-22 12:01:41 | node-go | `42c5c3b` | pass | [Re-run of internal/lab without a gitleaks program on PATH (as in CI)](runs/2026-12-22_120141Z_node-go_42c5c3b/RUN.md) |
+| 2026-12-22 11:58:58 | node-go | `42c5c3b` | fail | [Whole node module after restoring NBS-36: gofmt, vet, race tests, build (CI job replay)](runs/2026-12-22_115858Z_node-go_42c5c3b/RUN.md) |
+| 2026-12-22 11:57:25 | node-go | `42c5c3b` | pass | [Restored NBS-36 code: sharepkg, benchprov and p2pbench tests, Windows vet](runs/2026-12-22_115725Z_node-go_42c5c3b/RUN.md) |
 | 2026-12-22 11:50:15 | node | `3ca13bd` | pass | [Whole node module after the third merge of main, before landing the row-by-row answer gate (DST-14)](runs/2026-12-22_115015Z_node_3ca13bd/RUN.md) |
 | 2026-12-22 11:47:38 | node | `a1d873f` | pass | [Whole node module after the second merge of main, before landing the row-by-row answer gate (DST-14)](runs/2026-12-22_114738Z_node_a1d873f/RUN.md) |
+| 2026-12-22 11:47:17 | site | `96195fb` | pass | [Site checks after merging main into the site branch (site commands only)](runs/2026-12-22_114717Z_site_96195fb/RUN.md) |
+| 2026-12-22 11:46:28 | site | `96195fb` | fail | [Site checks after merging main into the site branch](runs/2026-12-22_114628Z_site_96195fb/RUN.md) |
 | 2026-12-22 11:42:39 | node | `26bb01c` | pass | [Whole node module after merging main, with the row-by-row answer gate in sharepkg (DST-14)](runs/2026-12-22_114239Z_node_26bb01c/RUN.md) |
 | 2026-12-22 11:39:56 | security-scan | `3efa68c` | pass | [Secret scan over full history, all branches, after the last two fingerprints](runs/2026-12-22_113956Z_security-scan_3efa68c/RUN.md) |
 | 2026-12-22 11:37:47 | security-scan | `3efa68c` | fail | [Secret scan over full history with all 16 key-id fingerprints, branch as one commit](runs/2026-12-22_113747Z_security-scan_3efa68c/RUN.md) |
 | 2026-12-22 11:28:29 | security-scan | `34acd94` | pass | [Secret scan over full history after reviewing 12 key-id findings in archived reach runs](runs/2026-12-22_112829Z_security-scan_34acd94/RUN.md) |
 | 2026-12-22 11:28:12 | history-test | `34acd94` | pass | [Recorder: key-like redaction and gitleaks gate before a run is recorded](runs/2026-12-22_112812Z_history-test_34acd94/RUN.md) |
+| 2026-12-22 11:26:42 | bench | `34acd94` | pass | [p2pbench swarm-work against a real nexus-runtime and a real model (NBS-36)](runs/2026-12-22_112642Z_bench_34acd94/RUN.md) |
+| 2026-12-22 11:25:18 | bench | `34acd94` | pass | [p2pbench swarm-work: claim rules shared with the engine, work loop, command (NBS-36)](runs/2026-12-22_112518Z_bench_34acd94/RUN.md) |
 | 2026-12-22 11:22:48 | node | `eb40b4d` | pass | [sharepkg: distillation record reader with row-by-row answer counts (DST-14)](runs/2026-12-22_112248Z_node_eb40b4d/RUN.md) |
 | 2026-12-22 11:15:53 | embodied-yield-resume | `9e09de8` | pass | [Remote hands yield and resume (ENW-31)](runs/2026-12-22_111553Z_embodied-yield-resume_9e09de8/RUN.md) |
+| 2026-12-22 11:12:29 | site | `29a4403` | pass | [Site checks after linking the NEXUS sites from one list](runs/2026-12-22_111229Z_site_29a4403/RUN.md) |
 | 2026-12-22 11:09:20 | embodied-hands-benchmark | `46a42c1` | pass | [ENW-23 hands benchmark measurement (217 items, Qwen2.5 1.5B and 3B)](runs/2026-12-22_110920Z_embodied-hands-benchmark_46a42c1/RUN.md) |
 | 2026-12-22 11:00:13 | gateway | `8f152d6` | pass | [SHP-N6 fleet dispatch slice and SHP-N15 TLS follow-up: CI go job, SAST job and real-binary port forward check](runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md) |
 | 2026-12-22 10:35:49 | gateway | `5f03266` | pass | [Gateway Go module again after one timing failure in run 2026-12-22_102502Z_reach_5f03266](runs/2026-12-22_103549Z_gateway_5f03266/RUN.md) |

@@ -29,12 +29,13 @@
     </div>
   </div>
 </header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (248)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (138)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -526,6 +527,16 @@ holds what the NEXUS proxy or native runtime said about the answer in an allow-l
 day) and <code>images_deduped</code> (<code>x-nexus-vision-images-deduped</code>, whole number up to 100000). Invalid fields are dropped;
 no valid field means no receipt. Like <code>nexus_tokens</code>, the node removes the field from every backend chunk first, and
 the gateway checks it again. It never holds node identity.</p>
+<p><strong>Job attestation</strong> (optional, <code>completed</code> only; Go node, added 2026-12-21, NSR-33b; Python node the same day, <code>p2pnode/job_attest.py</code>). A node that can sign lists
+<code>job_attest_v1</code> in capabilities <code>features</code>. For a paid job the gateway puts <code>attest_nonce</code> (32 lower-case hex, random
+per job) in the signed <code>run_inference</code> command, and only for nodes that list the feature. The node then adds
+<code>node_attest</code> to its <code>completed</code> event: the lower-case hex Ed25519 signature, made with its identity key (the key of
+<code>hello</code>), over <code>&quot;NEXUS-JOB-ATTEST-v1\0&quot;</code> followed by <code>job_id</code>, <code>attest_nonce</code>, <code>model_digest</code> (all from the
+command), <code>tokens</code> (decimal) and <code>result_sha256</code> joined with <code>&quot;\n&quot;</code>. A node signs only well-formed values and never
+fails a job for this; no nonce means no signature (free jobs). The gateway verifies the signature with the key the
+session proved, never trusts any other field name for it, and writes a co-signed record that pays the node's
+contributor (gateway <code>pay_served.go</code>). Shared vector: <code>P2P-AI-Nodes/Go/internal/node/testdata/job-attest-vector.json</code>
+(same file in the gateway's testdata).</p>
 <h3 id="34-node-workspace-extension-optional-go-node-and-the-python-node-in-part">3.4 Node workspace extension (optional; Go node, and the Python node in part)</h3>
 <p>Not part of the closed set above and not in <code>spec/vectors.json</code>: a node that does not implement it never advertises
 it and answers these types <code>unknown_op</code>, and the gateway sends them only to a node that advertises them. The Go node
@@ -878,6 +889,7 @@ name, <code>^[A-Za-z0-9][A-Za-z0-9._+-]{0,199}$</code>) to the served model tag.
 bad file, a mapped name missing from the report, a mapped row without <code>predicted_tok_s</code>, a tag mapped twice or a
 speed outside (0, 100000] is a start error. Read once at start.
 Go node only (NR-15 signed cards, added 2026-12-07): fit_signed_cards (object, at most 8 entries, default empty): served model tag to a signed measured fit card file (<code>nexus-fit --card measured --sign</code>, at most 64 KiB, relative paths from the config folder). The node sends <code>fit_signed</code> for tags it reports. A missing, oversized, unsigned or non-measured card is a start error. Read once at start.
+Go node only (NBS-45, added 2026-12-22): bench_host_cards (object, at most 8 entries, default empty): served model tag to a benchmark host bundle file (<code>p2pbench host-card</code>, relative paths from the config folder). The node sends <code>bench_hosts</code> (<code>[{model, card, results, proof}]</code>, at most 1 MiB together) for tags it reports, only when the bundle verifies for its own id and that tag. A bad tag, an empty path or more than 8 entries is a start error; a missing or bad file is not sent. Files are looked at again once a minute.
 Go node only (P11-5/P11-7, added 2026-12-07): power_mode (<code>&quot;&quot;</code> default | <code>eco</code>) and draftless_spec (list of at most 4
 from <code>ngram</code>, <code>prompt_lookup</code>, <code>mtp</code>, <code>grammar_jump</code>, no repeats; sorted at start). Anything else is a start error. The
 node then sends capabilities <code>power_mode: &quot;eco&quot;</code> and <code>draftless_spec[]</code> only when set. They are routing hints only:
@@ -982,7 +994,11 @@ similar variables, with or without this key. Empty =&gt; a direct connection.</p
 (bool, default <code>false</code>; LAN and tests only). Go only (2026-12-07, ADR-026 phase 7, <code>docs/features/turn-relay.md</code>): <code>turn</code>
 (object: <code>borrow</code> bool, <code>urls</code> 0-4 <code>turn:</code>/<code>turns:</code> URLs, <code>secret_file</code> path, <code>ttl_s</code> 120-3600 or 0 = 600, <code>ca_file</code>);
 it needs relays or rendezvous (or <code>discovery</code> <code>&quot;auto&quot;</code>, where it is the one <code>reach</code> key allowed) and <code>punch</code>; <code>urls</code>
-need <code>secret_file</code>; an empty block, a bad URL or an unsafe secret file is a config error (exit 2). With relays or rendezvous set, <code>gateway_url</code> must be
+need <code>secret_file</code>; an empty block, a bad URL or an unsafe secret file is a config error (exit 2). Go only (2026-12-22,
+SHP-N2/N4, <code>docs/features/relay-dial-allow-list.md</code> section 4.3): <code>dialer_key_file</code> (path to a 64-hex Ed25519 seed,
+owner-only; relative to the config file; may be <code>identity_key_file</code>) and <code>gateway_public_key</code> (canonical base64, must
+match the id in <code>gateway_url</code>): the node proves this key to relays in dial allow-list mode. Both or neither; they need
+<code>relays</code>, make <code>punch</code> default to <code>false</code>, and are a config error with <code>punch</code> true, <code>rendezvous</code>, <code>stun</code> or <code>turn</code>. With relays or rendezvous set, <code>gateway_url</code> must be
 <code>https://&lt;gateway id&gt;.reach.p2p-ai.invalid:PORT</code>; it is a config error together with <code>gateway_proxy</code>, in <code>discovery</code>
 <code>&quot;auto&quot;</code> (Go: filled from each picked advert there), with duplicates, more than 4 entries, a private relay without
 <code>allow_private_relay</code>, rendezvous with <code>punch</code> false, or no relay and no STUN server (exit 2). The node's TLS runs end
@@ -1161,7 +1177,7 @@ file contents, tool arguments, a key or a token (CWE-532, NIST AU-3 without cont
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

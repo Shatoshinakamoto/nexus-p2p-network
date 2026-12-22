@@ -317,3 +317,6 @@ func CheckHost(card *HostCard, results []*HostResult, req MinScore, now int64) (
 	return &HostMet{ResultCID: mine.CID, ValueMicro: mine.ValueMicro, NItems: mine.NItems, Hardware: mine.Hardware,
 		ConfirmedBy: confirmed}, nil
 }
+
+// BenchUnix reads a `YYYY-MM-DDTHH:MM:SSZ` record time as seconds since 1970 (real calendar dates only).
+func BenchUnix(s string) (int64, bool) { return benchUnix(s) }

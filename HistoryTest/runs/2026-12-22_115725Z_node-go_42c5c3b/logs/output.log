@@ -1,0 +1,5 @@
+go version go1.27.5 linux/amd64
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	1.191s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	2.022s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	0.032s
+windows vet: ok
