@@ -1,0 +1,11 @@
+id: 2026-12-22_101544Z_reach_164e880
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 60
+failed: 0
+skipped: 14
+count_unit: packages
+exit_code: 0
+duration_s: 514.0
+commit: 164e880f94c6cfddd43d8190c48458ec9d66866d
+machine: cloud

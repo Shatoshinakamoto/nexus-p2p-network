@@ -157,6 +157,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-22 10:18:16 | embodied-presence-poll | `ff23d6f` | pass | [Presence poll capped at 5 s (ENW-PC-4 finding)](runs/2026-12-22_101816Z_embodied-presence-poll_ff23d6f/RUN.md) |
 | 2026-12-22 10:17:43 | bench | `27170f2` | pass | [Swarm job relay and Go job/witness reader, race detector, plus full gateway and node suites (NBS-35)](runs/2026-12-22_101743Z_bench_27170f2/RUN.md) |
 | 2026-12-22 10:17:35 | bench | `27170f2` | pass | [Benchmark swarm relay with jobs against a real nexus-runtime and nexus-bench (NBS-35)](runs/2026-12-22_101735Z_bench_27170f2/RUN.md) |
+| 2026-12-22 10:15:44 | reach | `164e880` | pass | [SHP-N15 port forwarding: CI replay and real-binary check again on newest main](runs/2026-12-22_101544Z_reach_164e880/RUN.md) |
 | 2026-12-22 10:10:05 | embodied-scored-executors | `255b2d4` | pass | [Scored executors for remote hands (ENW-22)](runs/2026-12-22_101005Z_embodied-scored-executors_255b2d4/RUN.md) |
 | 2026-12-22 10:01:51 | reach | `11c69fb` | pass | [SHP-N15 port forwarding: CI replay of both Go modules and the real-binary forward check](runs/2026-12-22_100151Z_reach_11c69fb/RUN.md) |
 | 2026-12-22 09:59:18 | bench | `1290ad8` | pass | [Full gateway and node Go test suites after the swarm relay (NBS-35/36)](runs/2026-12-22_095918Z_bench_1290ad8/RUN.md) |

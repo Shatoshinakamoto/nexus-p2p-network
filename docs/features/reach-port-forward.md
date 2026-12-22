@@ -223,6 +223,9 @@ Cloud container, Linux, Go 1.27.5, 2026-12-22. Windows and macOS were **not** te
   forward, loopback-only bind, `forwards list` with the opener's key id, port not listed, unknown key, `0.0.0.0` bind,
   a host in the port list, operator close, audit lines, no payload in the relay log, socket mode and removal).
 
+- [2026-12-22_101544Z_reach_164e880](../../HistoryTest/runs/2026-12-22_101544Z_reach_164e880/RUN.md): verdict **pass**. The same replay and
+  real-binary check again after rebasing onto newer Go changes on main: 60 packages passed, 0 failed; 14 of 14.
+
 What the Go tests cover (`internal/reach/portforward_test.go`, `cmd/p2preach/forwardcmds_test.go`):
 
 | Test | What it shows |

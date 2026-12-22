@@ -213,7 +213,8 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   the existing forward map, so it runs over the relay, allow-list relay, relay list and punch paths unchanged, with TLS
   1.3 between the two agents inside. Caps on forwards, connections and idle time; audit lines in fixed words. Open: a
   UI, the gateway's in-process agent, the Python node, p2pegress, per-device caps, UDP, Windows. Run
-  `2026-12-22_100151Z_reach_11c69fb` (60 of 60 Go packages, 14 of 14 real-binary checks).
+  `2026-12-22_100151Z_reach_11c69fb` (60 of 60 Go packages, 14 of 14 real-binary checks) and
+  `2026-12-22_101544Z_reach_164e880` (the same on newest main).
 
 ## 7. PC checks
 
