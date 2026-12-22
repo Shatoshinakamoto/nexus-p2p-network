@@ -1,3 +1,12 @@
+## 2026-12-22 — Queue log can be replicated off-site and checked line by line (NBS-19)
+- **Type:** hardening (new admin route; the queue itself is unchanged)
+- **CVE / CWE / advisory:** none; NIST AU-9 / AU-10 (an off-site replica that verifies every chain link and signature makes a rewritten history detectable), NIST AC-3 / AC-6 (full admin key only: the log names job ids, model CIDs and provider key ids), CWE-20 (allow-listed paging integers), CWE-400 (1,000 lines and 8 MiB a page; no lock held while reading the file).
+- **Severity:** not scored.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/bench_log.go` (new), `bench_queue.go` (route before the lock).
+- **What changed:** `GET /v1/bench/log`. A first version took the queue lock twice (the dispatcher already held it) and hung; caught by the new test before commit and fixed by dispatching the route before the lock.
+- **Why it is secure now:** lines are handed out exactly as signed and the replica trusts only the pinned queue key, never this route.
+- **Verification:** `go test -race -run TestBench ./internal/gateway` ok (2026-12-22_064942Z_gateway_d2a0f90); `scripts/check_api_docs.py` 536 routes, 0 missing.
+
 ## 2026-12-22 — Benchmark federation relays only verified, signed records between trusted members (NBS-27)
 - **Type:** hardening (new feature, off by default)
 - **CVE / CWE / advisory:** none; CWE-347 / CWE-345 (records verified at sender, hub and receiver; NIST SI-7), CWE-757 (`NEXUS_REQUIRE_PQ` honoured), CWE-807 (origin label from the authenticated member session), CWE-400 / CWE-770 (8 records of 256 KiB a call, one call a minute, fan-out 64, 2,000 per origin, 10,000 and 128 MiB in total), CWE-22 (records read by 64-hex digest only), NIST AC-3 (trusted members only).

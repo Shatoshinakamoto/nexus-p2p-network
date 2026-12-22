@@ -1,3 +1,12 @@
+## 2026-12-22 — Benchmark queue log pages for an off-site replica (NBS-19, gateway part)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_log.go`: `GET /v1/bench/log?from=N&limit=M` (full admin key) serves the
+  signed queue log byte-identical, 1,000 lines / 8 MiB a page, reading only complete lines without holding the queue
+  lock, so the master registry (nexus-p2p-private `bench_replica.ts`) can keep a verified copy and witness its head.
+  Docs: [features/benchmark-queue.md](features/benchmark-queue.md#queue-log-replica-nbs-19), [api/gateway.md](api/gateway.md).
+  Run: [2026-12-22_064942Z_gateway_d2a0f90](../HistoryTest/runs/2026-12-22_064942Z_gateway_d2a0f90/RUN.md)
+
 ## 2026-12-22 — Benchmark federation between trusted members (NBS-27)
 
 ### Added

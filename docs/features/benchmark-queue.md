@@ -67,6 +67,7 @@ sequenceDiagram
 | `POST /v1/bench/leases/release` | lease holder | Gives the shard back at its original place |
 | `POST /v1/bench/leases/submit` | lease holder | `result_sha256` (64 hex) + `result_bytes` (1 B..1 TiB); optional `result_b64` (the record itself, ≤ 1 MiB, needs `GATEWAY_BENCH_RESULTS_DIR`; bytes must match the digest) |
 | `GET /v1/bench/jobs/{id}/shards/{n}/result` | owner or full admin | The stored result record of a submitted shard |
+| `GET /v1/bench/log` | full admin | NBS-19: signed queue log pages for an off-site replica (below) |
 | `GET /v1/bench/queue` | any key | Counts by state, queued shards, mean shard time (no key ids) |
 | `POST /v1/bench/adverts` | any key | NBS-16: `{advert, signature}` signed capability advert (below). `GET` shows your own advert and your key id |
 | `POST /v1/bench/auto` | full admin | NBS-16: automatic Quick jobs for a catalog item (the community hub, CSH-14, calls the same path in-process when a `model` package is listed, see [community-hub.md](community-hub.md)): `model_cid`, `publisher_key_id`, `posted_at` (Unix ms, within the last year), `model_bytes`, `modality`, optional `suites` (1-16) |
@@ -188,6 +189,17 @@ sequenceDiagram
 - **Switches.** `GATEWAY_BENCH_FEDERATION` (off|share|accept|both) on members, `GATEWAY_BENCH_FEDERATION_HUB=on` on
   the hub ([nexus-fabric.md](../configuration/nexus-fabric.md)).
 
+### Queue log replica (NBS-19)
+
+`GET /v1/bench/log?from=N&limit=M` (full admin key, `bench_log.go`) hands out the signed queue file page by page:
+`public_key` (the queue key), `domain` (`NEXUS-BENCH-QUEUE-LOG-v1`), `head` (lines in the file), `from` and up to 1,000
+lines (8 MiB) exactly as written. Only bytes that were complete when the call started are read, and the queue lock is
+held only to read the head, so a replica pulling a large file never blocks claims. The master registry in
+nexus-p2p-private keeps a verified copy (`bench_replica.ts`, `MASTER_BENCH_REPLICA`): it pins the queue key, checks
+every line's chain link and Ed25519 signature (the signed text is the line with its `sig` value emptied), stores it
+owner-only and witnesses the head in its receipt transparency log. A gateway that rewrote its history would then
+disagree with a witnessed head. 409 `not_durable` when the queue has no file.
+
 ### Provider client
 
 [`p2pbench`](../commands/p2pbench.md) (NBS-17) is the provider side: it measures free disk above a floor and available
@@ -293,6 +305,10 @@ module; `go.mod` unchanged (checked 2026-12-21).
 | Claims return 204 while shards are queued | With random assignment those shards are offered to other providers for 90 s each |
 
 ## 8. Test evidence
+
+NBS-19 (queue log route): `go test ./internal/gateway -run TestBenchLog` (2 tests: admin only, paging and bad paging,
+served lines byte-identical to the file, chain and signatures checked the way a replica checks them, 409 without a
+file; writes the cross-language vector used by nexus-p2p-private `bench_replica.test.ts`): run folder in `docs/CHANGELOG.md`.
 
 NBS-27: `go test ./internal/gateway -run BenchFed` (4 tests: config checks and `bench_v1`; end to end a Rust-signed
 record reaches the accepting member byte-identical with the hub's origin, tampered and disputed records are not sent,

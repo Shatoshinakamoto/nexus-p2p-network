@@ -724,6 +724,11 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 		// SECURITY: fail closed; an empty queue would silently lose everyone's place (CWE-636).
 		return newErr(503, "benchmark queue file could not be read; fix GATEWAY_BENCH_QUEUE_FILE or GATEWAY_BENCH_KEY_FILE and restart", "unavailable")
 	}
+	// NBS-19: the signed log for an off-site replica; it takes the lock only to read the head (bench_log.go), so a
+	// long file read never blocks the queue.
+	if strings.TrimSuffix(r.URL.Path, "/") == "/v1/bench/log" && r.Method == http.MethodGet {
+		return g.benchLogPage(w, r, b, k)
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	now := b.now()
