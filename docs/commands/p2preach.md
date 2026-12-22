@@ -32,6 +32,15 @@ p2preach stuns [--listen :3478] [--public-host NAME] [--public-port 3478] [--key
 p2preach stuns-register --public-host NAME [--public-port 3478] --key-file FILE --registry URL [--ca FILE]
                [--create-key] [--allow-http]
 p2preach keygen --out FILE
+p2preach serve --relays-file FILE --relays-key KEY [--relays-seen FILE] --key-file FILE --forward PORT=HOST:PORT[,...]
+               [--dial-allow FILE | --dial-allow-fleet LOG --dial-allow-fleet-id ID] [--max-conns 64] [--allow-private-relay]
+p2preach dial --relays-file FILE --relays-key KEY [--relays-seen FILE] [--to-relays NAME[,...]]
+              --to ID.reach.p2p-ai.invalid:PORT [--dialer-key-file FILE --to-key KEY] [--listen 127.0.0.1:18090]
+              [--allow-private-relay]
+p2preach relays keygen --out FILE
+p2preach relays pin --cert FILE
+p2preach relays sign --key-file FILE --in DRAFT --out FILE [--version N] [--valid 720h] [--allow-private-relay]
+p2preach relays show --file FILE --publisher KEY [--seen FILE] [--allow-private-relay]
 p2preach version
 ```
 
@@ -358,6 +367,55 @@ exist, or reads it when it does, and prints two lines: the gateway id and its re
 `/key` folder (owner 10008, mode 0700) gives a new named volume the right owner. Exit `1` when the file cannot be
 made or read (for example a group-readable key), `2` without `--out`.
 
+## `relays` and `--relays-*`: the signed relay directory (SHP-N4, 2026-12-22)
+
+One signed file lists the relays; `serve` listens on all of them, `dial` tries the target's. How and why:
+[features/relay-directory.md](../features/relay-directory.md); the file: [files/relays-json.md](../files/relays-json.md).
+
+| Command | What it does |
+|---|---|
+| `relays keygen` | Makes a publisher key (`--out`, must be a new file, mode 0600) and prints the public key for `--relays-key` |
+| `relays pin` | Prints the `spki_sha256` of the first certificate in a PEM file. `relay` logs the same value at start |
+| `relays sign` | Checks a draft, signs it and replaces `--out` atomically |
+| `relays show` | Verifies a list and prints version, times and relays. Changes nothing |
+
+| Command | Flag | Type | Default | Allowed | Effect and security |
+|---|---|---|---|---|---|
+| `relays keygen` | `--out` | file | none, **required** | a path that does not exist | The private key. Never printed, never a flag value (CWE-214, CWE-532, CWE-732) |
+| `relays pin` | `--cert` | PEM file | none, **required** | at least one certificate, 1 MiB | Only the public certificate is read |
+| `relays sign` | `--key-file` | file | none, **required** | 64 hex seed, mode 0600 | The publisher's key |
+| `relays sign` | `--in` | file | none, **required** | `{"relays":[...]}`, 16 KiB | The draft; unknown fields are refused (CWE-20) |
+| `relays sign` | `--out` | file | none, **required** | a new file, or this publisher's list | Another publisher's list or another file is never replaced |
+| `relays sign` | `--version` | int | the version in `--out` plus 1 | above the one in `--out` | **Required** when `--out` does not exist: use a number above the last list you published (CWE-294) |
+| `relays sign` | `--valid` | duration | `720h` | `1h` to `8784h` (366 days) | After that everyone refuses the list. Longer means an old list can be passed off for longer |
+| `relays show` | `--file`, `--publisher` | file, base64 key | none, **required** | | The key the list must be signed with |
+| `relays show` | `--seen` | file | none | a seen file | Also refuse a list older than this machine has seen. Only read |
+| `serve`, `dial` | `--relays-file` | file | empty (off) | a signed list | Use its relays instead of `--relay`, accepted by pin only (CWE-295). Read again every 30 s. Hole punching is off; `--relay`, `--ca`, `--connect`, `--rendezvous`, `--stun`, `--turn*`, `--portmap` and `--punch-tcp` are refused (CWE-636) |
+| `serve`, `dial` | `--relays-key` | base64 | none, **required** with `--relays-file` | a canonical Ed25519 public key | The only publisher whose list counts (CWE-347) |
+| `serve`, `dial` | `--relays-seen` | file | `--relays-file` plus `.seen` | a file only you can write | Highest version seen; an older list is refused (CWE-294). Must be writable |
+| `dial` | `--to-relays` | names | all relays of the list | names in the list, comma separated | The relays the target listens on, when it is not on all of them |
+| `relays sign`, `relays show`, `serve`, `dial` | `--allow-private-relay` | bool | off | | Allows relays on private or loopback addresses (LAN, tests). Without it every resolved address must be public (CWE-918) |
+
+`relays` exit codes: `0` done or verified; `1` refused (bad list, version not above, file cannot be written); `2` bad
+arguments, key or draft. `serve` and `dial` exit `2` when the first list does not verify.
+
+Log lines: `reach relays kind=load outcome=ok version=<n> relays=<n> expires=<time>`, `kind=load outcome=failed err=...`
+(once per new error; the list in use stays), `kind=stop relay=<name>`, `kind=use outcome=stopped err=...` (expired).
+Tunnel lines gain ` relay=<name>` at the end. `relay` logs `p2preach relay spki_sha256=<64 hex>` at start.
+
+```bash
+# Basic: check a list someone sent you.
+p2preach relays show --file relays.json --publisher <public key>
+# Common: listen on every relay of the list, for your listed devices only.
+p2preach serve --relays-file relays.json --relays-key <public key> --key-file /data/node-key --forward 8090=127.0.0.1:8090 --dial-allow /data/dial-allow
+# Advanced: the target is only on two of the relays; the list is on a read-only mount.
+p2preach dial --relays-file /ro/relays.json --relays-key <public key> --relays-seen ~/.p2p/relays.seen --to-relays relay1.example.org,relay2.example.org \
+  --to <node id>.reach.p2p-ai.invalid:8090 --dialer-key-file ~/.p2p/device-key --to-key <node public key>
+```
+
+**Real check:** `scripts/real/relay_directory_e2e.sh BIN_DIR` (an ordinary user, bash and python3; `BIN_DIR` holds the
+built `p2preach` and `p2pnode`). Loopback only, throw-away keys, prints `PASS`/`FAIL` lines, exit 1 on any failure.
+
 ## Environment, exit codes, output
 
 | Variable | Used by | Meaning |
@@ -425,6 +483,9 @@ imports quic-go v0.65.0 (with golang.org/x/crypto v0.59.0, x/net v0.62.0, x/sys 
 and checked against `go.sum`. A Windows binary: add `GOOS=windows GOARCH=amd64`.
 
 ## Test evidence
+
+- SHP-N4 signed relay directory (2026-12-22): see
+  [features/relay-directory.md section 8](../features/relay-directory.md#8-test-evidence).
 
 - SHP-N2 dial allow-list (2026-12-22), cloud: Nodes module CI replay with the allow-list unit and command tests, 35
   packages ok ([run](../../HistoryTest/runs/2026-12-22_073928Z_reach_e2915ab/RUN.md)); gateway module build and

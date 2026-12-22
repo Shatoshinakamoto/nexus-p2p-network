@@ -30,6 +30,27 @@
 - **Why it is secure now:** one piece of logged evidence gives at most one unit of reputation, and k signatures must stand behind the exact list a client is told is agreed (NIST SI-10, AU-10). Limit: the record of used receipts lives as long as the task outcomes it belongs to and is per gateway.
 - **Verification:** `TestTrustReceiptCountsOnce` fails on the old code (200 instead of 409) and passes now; `TestNXDBConsensusParity`; CI replay of both Go modules, run 2026-12-22_080824Z_gateway_a97f09d. Three gitleaks hits in the new vector are public Ed25519 test keys, ignored by exact line ([files/gitleaks-config.md](files/gitleaks-config.md)).
 
+## 2026-12-22 — Agent guardrail summary read while it changed
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-362 (data race)
+- **Severity:** not scored. Low: only the counts and chain head shown in the run view; the guardrail's decisions and the
+  audit events have their own lock and were never affected. Opt-in feature, off by default.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/agent_guardrail.go`.
+- **What changed:** each decision stores a new summary instead of changing the one that run copies share.
+- **Why it is secure now:** a reader's copy never changes under it, so the shown count and audit head belong together (NIST AU-10).
+- **Verification:** `TestAgentGuardSummarySnapshot` fails on the old code and passes now; race found in [2026-12-22_085331Z_reach_ba5f99f](../HistoryTest/runs/2026-12-22_085331Z_reach_ba5f99f/RUN.md), package passes in [2026-12-22_091010Z_gateway_548337d](../HistoryTest/runs/2026-12-22_091010Z_gateway_548337d/RUN.md).
+
+## 2026-12-22 — Relays only from a signed list, only by pin (SHP-N4)
+- **Type:** hardening (new opt-in feature, off by default)
+- **CVE / CWE / advisory:** none; CWE-347 / CWE-345 (Ed25519 with its own domain, configured publisher only), CWE-294 (rising version, highest one remembered per publisher, conflicting lists refused), CWE-295 (public-key pin on every connection, no unpinned or CA fallback), CWE-672 (expiry enforced while running), CWE-918 / CWE-367 (every resolved address must be public), CWE-613 (a removed device or relay loses its live sessions on every relay), CWE-20 (strict, canonical values), CWE-400 / CWE-770 (16 KiB, 16 relays, one stream budget), CWE-636, CWE-732 / CWE-214 / CWE-532 (publisher key in an owner-only file, never argv or output).
+- **Severity:** not scored. Go standard library only; no new modules.
+- **Affected:** `P2P-AI-Nodes/Go/internal/reach/` (`relaylist.go`, `relayseen.go`, `relaymulti.go` new; `tunnel.go`, `dial.go`, `relayallow.go`), `cmd/p2preach/relaylistcmds.go` (new), `relaycmds.go`, `cmd/p2pegress/main.go`, `internal/node/reach_client.go`, `reach_mode.go`, `config.go`, `upstreams.go`.
+- **What changed:** see the changelog entry of the same date. `relayTLS` still sets `InsecureSkipVerify` only together with a pin check in `VerifyConnection`; it now also knows public-key pins. An empty or malformed pin fails.
+- **Why it is secure now:** a changed, old or expired list, or a server without the listed key, is never used, and there is no weaker path to fall back to (NIST SC-8, SC-13, AC-3, SI-7). Accepted risks: the first list on a new machine is trust on first use within its expiry time; whoever can delete the seen file while the agent is stopped can offer an older, unexpired list; an expired list makes the node unreachable through its relays.
+- **Verification:** CI replay with Go 1.27.5 of both Go modules [2026-12-22_085331Z_reach_ba5f99f](../HistoryTest/runs/2026-12-22_085331Z_reach_ba5f99f/RUN.md) (58 of 59 packages ok under `-race`, govulncheck v1.9.0: no
+  vulnerabilities found; the one failure was a data race in the gateway's agent guardrail that was already on main), fixed and
+  passed in [2026-12-22_091010Z_gateway_548337d](../HistoryTest/runs/2026-12-22_091010Z_gateway_548337d/RUN.md); real binaries [2026-12-22_091515Z_reach_548337d](../HistoryTest/runs/2026-12-22_091515Z_reach_548337d/RUN.md) (22 checks passed, 0 failed). gosec 2.30.0 on both modules and Semgrep 1.184.0 on the changed files: no new findings (2026-12-22).
+
 ## 2026-12-22 — Node signs fleet ops only on a log it verified; dial allow-list in the gateway (SHP-N1, SHP-N2)
 - **Type:** hardening (new opt-in command and settings, off by default)
 - **CVE / CWE / advisory:** none; CWE-345 / CWE-347 / CWE-294 (every op of a fetched or stored log re-verified, carrier's head and state ignored, pinned fleet id or own copy, ops only ever added so no rollback), NIST AU-10 (the person sees the exact signed text; no `yes`, no signature), CWE-214 / CWE-532 / CWE-732 / CWE-319 (API key from environment or owner-only file, never argv or output, only over verified TLS or loopback), CWE-117 / CWE-150 (the gateway's text is not repeated, only allow-listed codes), CWE-203 and NIST AC-3 (gateway relay and agent in dial allow-list mode), CWE-636 (a bad switch, a bad list, or any path around the relay stops the start; a bad reload changes nothing), CWE-613 (removed devices lose live sessions), CWE-770 (log size, op, batch, session and bandwidth caps).
