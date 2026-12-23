@@ -32,8 +32,12 @@ func validJob() Job {
 
 func TestDecodeStrictRejectsUnknownAndTrailingFields(t *testing.T) {
 	raw, err := json.Marshal(validJob())
-	if err != nil { t.Fatal(err) }
-	if _, err := DecodeStrict[Job](raw); err != nil { t.Fatalf("valid job rejected: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := DecodeStrict[Job](raw); err != nil {
+		t.Fatalf("valid job rejected: %v", err)
+	}
 
 	withSecret := strings.TrimSuffix(string(raw), "}") + `, "api_key":"secret"}`
 	if _, err := DecodeStrict[Job]([]byte(withSecret)); err == nil {
@@ -46,7 +50,9 @@ func TestDecodeStrictRejectsUnknownAndTrailingFields(t *testing.T) {
 
 func TestDecodeStrictRejectsNullOptionalProperties(t *testing.T) {
 	raw, err := json.Marshal(validJob())
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	withNull := strings.Replace(string(raw), `"input_artifacts":[]`, `"input_artifacts":null`, 1)
 	if _, err := DecodeStrict[Job]([]byte(withNull)); err == nil {
 		t.Fatal("null optional/required array was accepted")
@@ -57,8 +63,12 @@ func TestDecodeStrictRejectsNullOptionalProperties(t *testing.T) {
 	}
 	withScalarNull := strings.TrimSuffix(string(raw), "}") + `, "metadata":{"nullable":null}}`
 	job, err := DecodeStrict[Job]([]byte(withScalarNull))
-	if err != nil { t.Fatalf("nullable metadata scalar rejected: %v", err) }
-	if err := ValidateJob(job); err != nil { t.Fatalf("valid nullable metadata rejected: %v", err) }
+	if err != nil {
+		t.Fatalf("nullable metadata scalar rejected: %v", err)
+	}
+	if err := ValidateJob(job); err != nil {
+		t.Fatalf("valid nullable metadata rejected: %v", err)
+	}
 }
 
 func TestDecodeStrictBoundsJSONNesting(t *testing.T) {
@@ -70,9 +80,14 @@ func TestDecodeStrictBoundsJSONNesting(t *testing.T) {
 }
 
 func TestValidateJobEnforcesDAGAndBounds(t *testing.T) {
-	if err := ValidateJob(validJob()); err != nil { t.Fatalf("valid DAG rejected: %v", err) }
+	if err := ValidateJob(validJob()); err != nil {
+		t.Fatalf("valid DAG rejected: %v", err)
+	}
 
-	cases := []struct{name string; mutate func(*Job)}{
+	cases := []struct {
+		name string
+		mutate func(*Job)
+	}{
 		{"missing dependency", func(j *Job) { j.Tasks[1].DependsOn = []string{"task:missing"} }},
 		{"cycle", func(j *Job) { j.Tasks[0].DependsOn = []string{"task:b"} }},
 		{"duplicate task id", func(j *Job) { j.Tasks[1].TaskID = j.Tasks[0].TaskID }},
@@ -87,7 +102,9 @@ func TestValidateJobEnforcesDAGAndBounds(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			j := validJob()
 			tc.mutate(&j)
-			if err := ValidateJob(j); err == nil { t.Fatal("invalid job accepted") }
+			if err := ValidateJob(j); err == nil {
+				t.Fatal("invalid job accepted")
+			}
 		})
 	}
 }
@@ -98,18 +115,26 @@ func TestValidateEventLeaseApprovalAndVerification(t *testing.T) {
 		EventType: "job.queued", Sequence: 1, OccurredAt: "2026-12-23T12:00:00Z",
 		Payload: map[string]any{"source": "test"},
 	}
-	if err := ValidateEvent(event); err != nil { t.Fatalf("valid event rejected: %v", err) }
+	if err := ValidateEvent(event); err != nil {
+		t.Fatalf("valid event rejected: %v", err)
+	}
 	event.Sequence = 0
-	if err := ValidateEvent(event); err == nil { t.Fatal("zero sequence accepted") }
+	if err := ValidateEvent(event); err == nil {
+		t.Fatal("zero sequence accepted")
+	}
 
 	lease := WorkerLease{
 		LeaseID: "lease:001", JobID: "job:001", TaskID: "task:001", WorkerID: "worker:001",
 		IssuedAt: "2026-12-23T12:00:00Z", ExpiresAt: "2026-12-23T12:01:00Z",
 		CapabilityGrants: []string{"filesystem.read"}, PolicySnapshotID: "policy:001",
 	}
-	if err := ValidateLease(lease); err != nil { t.Fatalf("valid lease rejected: %v", err) }
+	if err := ValidateLease(lease); err != nil {
+		t.Fatalf("valid lease rejected: %v", err)
+	}
 	lease.ExpiresAt = lease.IssuedAt
-	if err := ValidateLease(lease); err == nil { t.Fatal("non-positive lease duration accepted") }
+	if err := ValidateLease(lease); err == nil {
+		t.Fatal("non-positive lease duration accepted")
+	}
 
 	digestA := "sha256:" + strings.Repeat("a", 64)
 	digestB := "sha256:" + strings.Repeat("b", 64)
@@ -118,18 +143,26 @@ func TestValidateEventLeaseApprovalAndVerification(t *testing.T) {
 		OperationDigest: digestA, TargetDigest: digestB, RequestedBy: "user:001",
 		ExpiresAt: "2026-12-23T12:01:00Z", Status: "pending",
 	}
-	if err := ValidateApproval(approval); err != nil { t.Fatalf("valid approval rejected: %v", err) }
+	if err := ValidateApproval(approval); err != nil {
+		t.Fatalf("valid approval rejected: %v", err)
+	}
 	approval.OperationDigest = "sha256:bad"
-	if err := ValidateApproval(approval); err == nil { t.Fatal("malformed approval digest accepted") }
+	if err := ValidateApproval(approval); err == nil {
+		t.Fatal("malformed approval digest accepted")
+	}
 
 	verification := VerificationResult{
 		VerificationID: "verify:001", JobID: "job:001", TaskID: "task:001",
 		Status: "not_run", Checks: []VerificationCheck{{CheckID: "check:001", Status: "not_run"}},
 		VerifiedAt: "2026-12-23T12:00:00Z",
 	}
-	if err := ValidateVerification(verification); err != nil { t.Fatalf("valid verification rejected: %v", err) }
+	if err := ValidateVerification(verification); err != nil {
+		t.Fatalf("valid verification rejected: %v", err)
+	}
 	verification.Checks[0].Status = "success"
-	if err := ValidateVerification(verification); err == nil { t.Fatal("unknown check status accepted") }
+	if err := ValidateVerification(verification); err == nil {
+		t.Fatal("unknown check status accepted")
+	}
 }
 
 func TestValidateArtifactDigestAndTimestampBounds(t *testing.T) {
@@ -140,8 +173,14 @@ func TestValidateArtifactDigestAndTimestampBounds(t *testing.T) {
 	}
 	// The wire contract treats filename as display metadata, not a filesystem path.
 	// Consumers must never use it as a destination path; path policy is enforced at storage.
-	if err := ValidateArtifact(a); err != nil { t.Fatalf("display filename rejected unexpectedly: %v", err) }
+	if err := ValidateArtifact(a); err != nil {
+		t.Fatalf("display filename rejected unexpectedly: %v", err)
+	}
 	a.Digest = "sha256:invalid"
-	if err := ValidateArtifact(a); err == nil { t.Fatal("malformed digest accepted") }
-	if validTimestamp("2026-02-30T12:00:00Z") { t.Fatal("impossible calendar date accepted") }
+	if err := ValidateArtifact(a); err == nil {
+		t.Fatal("malformed digest accepted")
+	}
+	if validTimestamp("2026-02-30T12:00:00Z") {
+		t.Fatal("impossible calendar date accepted")
+	}
 }
