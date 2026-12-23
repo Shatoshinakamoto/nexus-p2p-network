@@ -1,6 +1,6 @@
 # Nexus Agent Workflow Integration — P2P Network
 
-**Status:** integration plan, not implemented merely by documenting it. NEXUS Engine owns the shared job/task contract and policy schema; this repository owns worker-side enforcement and transport.
+**Status:** partial implementation (2026-12-23). A strict Go contract decoder and structural/semantic validators now exist in `P2P-AI-Gateways/Go/internal/nexusworkflow`; they are not yet wired into dispatch, leases, or worker execution. NEXUS Engine owns the shared job/task contract and policy schema; this repository owns worker-side enforcement and transport.
 
 ## Goal
 
@@ -32,13 +32,21 @@ Dispatch bounded NEXUS workflow tasks to authenticated P2P workers without turni
 
 Reuse persistent authenticated channels; stream coarse progress and batch telemetry. Use bounded artifact chunks, checksums, resumable transfer, deadlines, heartbeat jitter, and bounded retries. Never blindly retry non-idempotent work. Schedule using queue depth, VRAM/RAM, backend, throughput, temperature, and network metrics. Cancellation prevents new steps but cannot undo completed external effects.
 
+## Implementation snapshot — 2026-12-23
+
+- **Added:** `P2P-AI-Gateways/Go/internal/nexusworkflow/contract.go` defines strict typed envelopes for jobs, tasks, budgets, artifacts, events, worker leases, approvals and verification results. Unknown JSON fields and trailing values are rejected.
+- **Added:** semantic checks for identifier/digest formats, bounded budgets, unique task IDs/capabilities/dependencies, missing dependencies, DAG cycles, RFC3339 timestamps, lease expiry ordering, event sequences and verification states.
+- **Added:** standard-library Go tests in `contract_test.go` for valid envelopes and hostile/malformed inputs.
+- **Not yet proven:** no local or archived test run has been completed for this new package. The package is not yet called by the gateway's agent-run dispatch path or the Go node executor. No new remote execution capability is enabled.
+- **Existing baseline:** the gateway already has owner-scoped durable agent-run records and bounded append-only SSE event logs (`internal/gateway/agent_runs.go`); these are useful lifecycle primitives but are not the same as the NEXUS task DAG or authenticated per-task worker lease.
+
 ## Ordered implementation
 
-1. Audit the existing NEXUS network runtime plan and ADRs against the [shared NEXUS workflow contract](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/research/cross-project-agent-workflows-and-world-models.md).
-2. Map existing NODE-SPEC messages/routes to job, task, lease, event, artifact, and verification schemas.
-3. Add negative tests for wrong tenant, expired lease, stale attempt, invalid capability, oversized artifact, path traversal, replay, and cancellation.
-4. Implement only missing adapter fields/routes; do not duplicate NEXUS scheduler/policy authority.
-5. Run Go unit/race tests and Docker gateway→node→Ollama relay tests; record environment and run IDs. Mocks do not prove multi-host/GPU execution.
+1. [~] Audit the existing Go agent-run store, event stream and network runtime plan against the [shared NEXUS workflow contract](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/research/cross-project-agent-workflows-and-world-models.md); finish the NODE-SPEC/ADR field-by-field audit.
+2. [~] Add strict Go contract types and semantic validation; map them to existing NODE-SPEC messages/routes and wire them into the gateway/node boundary.
+3. [~] Add contract negative tests. Still required: wrong-tenant binding, expired lease/stale attempt, invalid capability at the worker, oversized artifact, path traversal, replay and cancellation tests at the real dispatch boundary.
+4. [ ] Implement only missing adapter fields/routes; do not duplicate NEXUS scheduler/policy authority.
+5. [ ] Run Go unit/race tests and Docker gateway→node→Ollama relay tests; record environment and run IDs. Mocks do not prove multi-host/GPU execution.
 
 ## Acceptance
 
