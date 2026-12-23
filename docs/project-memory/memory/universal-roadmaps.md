@@ -31,3 +31,5 @@ NEXUS now has typed Rust validation, a durable job/task/event ledger, and operat
 
 
 NEXUS workflow persistence update (2026-12-23): nexus-engine added a SQLite IMMEDIATE transaction primitive that couples run-state CAS with its audit event, including stale-CAS and event-insert rollback tests. This remains NEXUS-owned persistence; the Go gateway/node still must implement authenticated task leases, dispatch, local capability/budget enforcement, and artifact transfer. Do not mark the integration complete or expose workflow dispatch based on validator parity alone.
+
+NEXUS workflow ingress update (2026-12-23): duplicate workflow job-ID races now resolve as HTTP 409 from the authoritative SQLite uniqueness constraint; the API no longer misreports that collision as a generic persistence failure. This is operator-only NEXUS ingress, not worker dispatch or tenant authentication. P2P still needs authenticated leases, scheduler dispatch and worker-local policy enforcement.
