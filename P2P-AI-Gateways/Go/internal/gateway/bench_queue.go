@@ -232,6 +232,7 @@ type benchBook struct {
 	loadErr  error
 	now      func() time.Time
 }
+
 func (b *benchBook) close() error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -252,7 +253,6 @@ func (g *Gateway) closeBenchBook() error {
 	}
 	return value.(*benchBook).close()
 }
-
 
 var benchBooks sync.Map // *Gateway -> *benchBook
 
