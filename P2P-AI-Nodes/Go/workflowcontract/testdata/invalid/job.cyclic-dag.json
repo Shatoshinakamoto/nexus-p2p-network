@@ -27,6 +27,25 @@
         "filesystem.read"
       ],
       "depends_on": [
+        "task:inspect-002"
+      ],
+      "budget": {
+        "max_wall_time_ms": 10000
+      },
+      "timeout_ms": 10000,
+      "retry_policy": "idempotent_only",
+      "side_effect_class": "read_only"
+    },
+    {
+      "task_id": "task:inspect-002",
+      "kind": "repository.inspect",
+      "description": "Read-only inspection of a sample workspace.",
+      "input_artifacts": [],
+      "output_artifacts": [],
+      "required_capabilities": [
+        "filesystem.read"
+      ],
+      "depends_on": [
         "task:inspect-001"
       ],
       "budget": {
