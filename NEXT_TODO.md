@@ -618,3 +618,8 @@ Rules:
 - C++ runtime TODO: [P2P-AI-Distributed/CPP/docs/TODO.md](P2P-AI-Distributed/CPP/docs/TODO.md)
 - Sharded runtime limitations: [P2P-AI-Distributed/CPP/docs/features/sharded-inference.md](P2P-AI-Distributed/CPP/docs/features/sharded-inference.md)
 - Prior archive recovery: [docs/INTEGRATION_AUDIT_PREVIOUS_WORK.md](docs/INTEGRATION_AUDIT_PREVIOUS_WORK.md)
+
+
+## Cross-project NEXUS workflow integration
+
+The P2P worker/gateway adoption plan is documented in [Nexus Agent Workflow Integration](docs/features/nexus-agent-workflow-integration.md). NEXUS Engine owns the shared workflow contract and global policy; this repository owns authenticated transport and worker-local enforcement. Treat the page as an integration backlog until the mapped Go gateway/node contract tests and Docker relay tests are run and recorded.
