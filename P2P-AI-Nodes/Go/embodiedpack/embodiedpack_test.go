@@ -154,11 +154,11 @@ func TestCrossLanguageCanonicalHeadVectors(t *testing.T) {
 		t.Fatal(err)
 	}
 	var vectors struct {
-		Segments map[string]string `json:"segments"`
+		Segments  map[string]string `json:"segments"`
 		HeadCases []struct {
-			Name string `json:"name"`
-			Head string `json:"head"`
-			Valid bool `json:"valid"`
+			Name  string `json:"name"`
+			Head  string `json:"head"`
+			Valid bool   `json:"valid"`
 		} `json:"head_cases"`
 	}
 	if err := json.Unmarshal(raw, &vectors); err != nil {
