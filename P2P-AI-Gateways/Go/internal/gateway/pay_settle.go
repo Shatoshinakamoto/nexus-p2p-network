@@ -374,6 +374,9 @@ func (l *payLedger) appendServed(s PayServed) error {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.f == nil {
+		return errors.New("payment ledger is closed")
+	}
 	if _, err := l.f.Write(append(line, '\n')); err != nil {
 		return err
 	}
