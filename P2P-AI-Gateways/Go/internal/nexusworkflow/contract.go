@@ -20,6 +20,7 @@ const (
 	maxTasks      = 1024
 	maxArtifacts  = 256
 	maxCaps       = 64
+	maxJSONDepth  = 64
 	maxWallTimeMS = int64(24 * time.Hour / time.Millisecond)
 )
 
