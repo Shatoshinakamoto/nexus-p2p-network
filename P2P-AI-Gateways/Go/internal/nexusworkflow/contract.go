@@ -151,6 +151,12 @@ type VerificationResult struct {
 // added by a newer or hostile sender.
 func DecodeStrict[T any](raw []byte) (T, error) {
 	var out T
+	// encoding/json otherwise accepts duplicate object keys and silently keeps
+	// the last value. Reject them before decoding so every consumer sees one
+	// unambiguous representation of security-sensitive fields.
+	if err := rejectDuplicateJSONKeys(raw); err != nil {
+		return out, err
+	}
 	var rawValue any
 	if err := json.Unmarshal(raw, &rawValue); err != nil {
 		return out, err
@@ -176,6 +182,91 @@ func DecodeStrict[T any](raw []byte) (T, error) {
 // rejectNulls mirrors the schema's non-null property types. Null is
 // permitted only as a scalar metadata value or inside the free-form event
 // payload; the metadata/payload objects themselves must still be objects.
+
+ // rejectDuplicateJSONKeys rejects duplicate keys at every object depth. Token
+ // decoding compares decoded key strings, so escaped aliases (for example
+ // "job\\u005fid" and "job_id") are treated as the same key.
+ func rejectDuplicateJSONKeys(raw []byte) error {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	first, err := dec.Token()
+	if err != nil {
+		return err
+	}
+	if err := scanJSONValue(dec, first, 0); err != nil {
+		return err
+	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		if err == nil {
+			return errors.New("multiple JSON values are not allowed")
+		}
+		return err
+	}
+	return nil
+}
+
+func scanJSONValue(dec *json.Decoder, token json.Token, depth int) error {
+	if depth > maxJSONDepth {
+		return errors.New("JSON nesting exceeds contract limit")
+	}
+	delim, ok := token.(json.Delim)
+	if !ok {
+		return nil
+	}
+	switch delim {
+	case '{':
+		seen := make(map[string]struct{})
+		for dec.More() {
+			keyToken, err := dec.Token()
+			if err != nil {
+				return err
+			}
+			key, ok := keyToken.(string)
+			if !ok {
+				return errors.New("JSON object key is not a string")
+			}
+			if _, exists := seen[key]; exists {
+				return fmt.Errorf("duplicate JSON object key %q", key)
+			}
+			seen[key] = struct{}{}
+			value, err := dec.Token()
+			if err != nil {
+				return err
+			}
+			if err := scanJSONValue(dec, value, depth+1); err != nil {
+				return err
+			}
+		}
+		end, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		if end != json.Delim('}') {
+			return errors.New("unterminated JSON object")
+		}
+	case '[':
+		for dec.More() {
+			value, err := dec.Token()
+			if err != nil {
+				return err
+			}
+			if err := scanJSONValue(dec, value, depth+1); err != nil {
+				return err
+			}
+		}
+		end, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		if end != json.Delim(']') {
+			return errors.New("unterminated JSON array")
+		}
+	default:
+		return errors.New("unexpected JSON delimiter")
+	}
+	return nil
+}
+
 func rejectNulls(value any, allowNull bool, parent string) error {
 	return rejectNullsDepth(value, allowNull, parent, 0)
 }
