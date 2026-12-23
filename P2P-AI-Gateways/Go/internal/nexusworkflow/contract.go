@@ -176,17 +176,24 @@ func DecodeStrict[T any](raw []byte) (T, error) {
 // permitted only as a scalar metadata value or inside the free-form event
 // payload; the metadata/payload objects themselves must still be objects.
 func rejectNulls(value any, allowNull bool, parent string) error {
+	return rejectNullsDepth(value, allowNull, parent, 0)
+}
+
+func rejectNullsDepth(value any, allowNull bool, parent string, depth int) error {
+	if depth > maxJSONDepth {
+		return errors.New("JSON nesting exceeds contract limit")
+	}
 	switch v := value.(type) {
 	case map[string]any:
 		for key, child := range v {
 			if child == nil {
-				if allowNull && (parent == "metadata" || parent == "payload" || parent != "") {
+				if allowNull {
 					continue
 				}
 				return fmt.Errorf("null is not allowed at %s", key)
 			}
 			childAllowsNull := allowNull || key == "metadata" || key == "payload"
-			if err := rejectNulls(child, childAllowsNull, key); err != nil {
+			if err := rejectNullsDepth(child, childAllowsNull, key, depth+1); err != nil {
 				return err
 			}
 		}
@@ -195,7 +202,7 @@ func rejectNulls(value any, allowNull bool, parent string) error {
 			if child == nil && !allowNull {
 				return fmt.Errorf("null array item is not allowed at %s", parent)
 			}
-			if err := rejectNulls(child, allowNull, parent); err != nil {
+			if err := rejectNullsDepth(child, allowNull, parent, depth+1); err != nil {
 				return err
 			}
 		}
