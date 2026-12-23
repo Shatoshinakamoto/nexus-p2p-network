@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"io"
 	"regexp"
-	"strings"
+	"sort"
 	"time"
 )
 
@@ -222,6 +222,8 @@ func ValidateJob(j Job) error {
 		if _, exists := byID[task.TaskID]; exists {
 			return fmt.Errorf("duplicate task_id %q", task.TaskID)
 		}
+		if task.InputArtifacts == nil || task.RequiredCapabilities == nil || task.DependsOn == nil { return errors.New("required task arrays must be present") }
+		if len(task.Description) > 8000 { return fmt.Errorf("task description too long on task %q", task.TaskID) }
 		if len(task.InputArtifacts) > maxArtifacts || len(task.OutputArtifacts) > maxArtifacts {
 			return fmt.Errorf("too many artifacts on task %q", task.TaskID)
 		}
@@ -322,7 +324,7 @@ func ValidateArtifact(a ArtifactRef) error {
 }
 
 func ValidateEvent(e Event) error {
-	if e.SchemaVersion != SchemaVersion || !validID(e.EventID) || !validID(e.JobID) ||
+	if e.SchemaVersion != SchemaVersion || !validID(e.EventID) || !validID(e.JobID) || e.Payload == nil ||
 		!oneOf(e.EventType,
 			"job.queued", "job.validating", "job.planning", "job.waiting_for_approval", "job.running",
 			"job.verifying", "job.succeeded", "job.failed", "job.rejected", "job.cancelled", "job.expired",
@@ -360,6 +362,7 @@ func ValidateLease(l WorkerLease) error {
 	if !expires.After(issued) {
 		return errors.New("worker lease expiry must follow issue time")
 	}
+	if l.CapabilityGrants == nil { return errors.New("capability_grants must be present") }
 	if len(l.CapabilityGrants) > maxCaps {
 		return errors.New("too many lease capability grants")
 	}
@@ -396,7 +399,7 @@ func ValidateVerification(v VerificationResult) error {
 	if !validID(v.VerificationID) || !validID(v.JobID) || !validID(v.TaskID) ||
 		!oneOf(v.Status, "passed", "failed", "partial", "not_run") ||
 		!validTimestamp(v.VerifiedAt) || (v.VerifierID != "" && !validID(v.VerifierID)) ||
-		len(v.Checks) > 512 {
+		v.Checks == nil || len(v.Checks) > 512 {
 		return errors.New("invalid verification result")
 	}
 	for _, check := range v.Checks {
@@ -468,18 +471,7 @@ func oneOf(value string, options ...string) bool {
 // and comparison. Validation should run first; this helper never mutates input.
 func CanonicalCapabilities(values []string) []string {
 	out := append([]string(nil), values...)
-	for i := range out {
-		out[i] = strings.TrimSpace(out[i])
-	}
-	// Sorting only; duplicates are rejected by ValidateJob/ValidateLease.
-	sortStrings(out)
+	// Sorting only; validation rejects whitespace and duplicates before this helper is used.
+	sort.Strings(out)
 	return out
-}
-
-func sortStrings(values []string) {
-	for i := 1; i < len(values); i++ {
-		for j := i; j > 0 && values[j] < values[j-1]; j-- {
-			values[j], values[j-1] = values[j-1], values[j]
-		}
-	}
 }
