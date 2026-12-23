@@ -16,6 +16,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -312,7 +313,7 @@ func TestPaySettleConfig(t *testing.T) {
 	dir := t.TempDir()
 	loose := filepath.Join(dir, "tok")
 	_ = os.WriteFile(loose, []byte("t"), 0o644)
-	if _, err := readOwnerOnlySmallFile(loose, "x"); err == nil && os.Getenv("GOOS") != "windows" {
+	if _, err := readOwnerOnlySmallFile(loose, "x"); err == nil && runtime.GOOS != "windows" {
 		t.Fatal("group-readable token file accepted")
 	}
 }
