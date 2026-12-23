@@ -44,6 +44,23 @@ func TestDecodeStrictRejectsUnknownAndTrailingFields(t *testing.T) {
 	}
 }
 
+func TestDecodeStrictRejectsNullOptionalProperties(t *testing.T) {
+	raw, err := json.Marshal(validJob())
+	if err != nil { t.Fatal(err) }
+	withNull := strings.Replace(string(raw), `"input_artifacts":[]`, `"input_artifacts":null`, 1)
+	if _, err := DecodeStrict[Job]([]byte(withNull)); err == nil {
+		t.Fatal("null optional/required array was accepted")
+	}
+	withNullMetadata := strings.TrimSuffix(string(raw), "}") + `, "metadata":null}`
+	if _, err := DecodeStrict[Job]([]byte(withNullMetadata)); err == nil {
+		t.Fatal("null metadata object was accepted")
+	}
+	withScalarNull := strings.TrimSuffix(string(raw), "}") + `, "metadata":{"nullable":null}}`
+	job, err := DecodeStrict[Job]([]byte(withScalarNull))
+	if err != nil { t.Fatalf("nullable metadata scalar rejected: %v", err) }
+	if err := ValidateJob(job); err != nil { t.Fatalf("valid nullable metadata rejected: %v", err) }
+}
+
 func TestValidateJobEnforcesDAGAndBounds(t *testing.T) {
 	if err := ValidateJob(validJob()); err != nil { t.Fatalf("valid DAG rejected: %v", err) }
 
