@@ -232,6 +232,27 @@ type benchBook struct {
 	loadErr  error
 	now      func() time.Time
 }
+func (b *benchBook) close() error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.file == nil {
+		return nil
+	}
+	err := b.file.Close()
+	b.file = nil
+	return err
+}
+
+// closeBenchBook releases the persistent queue descriptor and removes the gateway's cache entry.
+// It runs only after HTTP listeners have drained, so no request can reopen or append during shutdown.
+func (g *Gateway) closeBenchBook() error {
+	value, ok := benchBooks.LoadAndDelete(g)
+	if !ok {
+		return nil
+	}
+	return value.(*benchBook).close()
+}
+
 
 var benchBooks sync.Map // *Gateway -> *benchBook
 
