@@ -183,7 +183,7 @@ func DecodeStrict[T any](raw []byte) (T, error) {
 // permitted only as a scalar metadata value or inside the free-form event
 // payload; the metadata/payload objects themselves must still be objects.
 
- // rejectDuplicateJSONKeys rejects duplicate keys at every object depth. Token
+// rejectDuplicateJSONKeys rejects duplicate keys at every object depth. Token
  // decoding compares decoded key strings, so escaped aliases (for example
  // "job\\u005fid" and "job_id") are treated as the same key.
  func rejectDuplicateJSONKeys(raw []byte) error {
