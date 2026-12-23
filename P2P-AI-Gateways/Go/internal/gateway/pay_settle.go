@@ -353,6 +353,9 @@ func (l *payLedger) append(r PayReceipt) error {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.f == nil {
+		return errors.New("payment ledger is closed")
+	}
 	if _, err := l.f.Write(append(line, '\n')); err != nil {
 		return err
 	}
@@ -379,6 +382,18 @@ func (l *payLedger) appendServed(s PayServed) error {
 	}
 	l.addPayout(s)
 	return nil
+}
+
+// close releases the durable ledger handle after the gateway has drained its listeners.
+func (l *payLedger) close() error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.f == nil {
+		return nil
+	}
+	err := l.f.Close()
+	l.f = nil
+	return err
 }
 
 // list returns up to limit newest receipts, only keyID's unless all is set.
