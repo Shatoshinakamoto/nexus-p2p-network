@@ -80,7 +80,16 @@ A world model must never authorize tools, infer consent, widen target scope, or 
 
 ## Current implementation status (2026-12-23)
 
-Documentation and initial schema/fixture are committed in NEXUS and repository-specific integration notes exist. Schema/fixture JSON syntax and local-reference checks were performed. Full JSON Schema validator/CI integration, Rust typed contract tests, durable orchestration, live P2P execution, and cross-repository adversarial tests remain outstanding. Do not report these as complete.
+The workflow-v1 work has moved beyond documentation and schema-only planning, but is still a staged runtime rather than distributed execution:
+
+- NEXUS now has a strict typed Rust contract validator, bounded DAG validation, and a separate operator-only API: `POST /v1/nexus/workflows`, tenant-scoped status lookup, and bounded event replay. The API requires the cluster-wide `NEXUS_MANAGEMENT_TOKEN`, rejects foreign origins, caps JSON bodies at 16 MiB, and returns `execution: persisted_only`.
+- `nexus-store` persists the immutable job, task DAG, and initial `job.queued` event in one immediate SQLite transaction. Run transitions use compare-and-swap; events are append-only and replayable.
+- `nexus-p2p-network` has Go contract validation and shared cross-language fixture coverage in progress. Its strict embodied skill reader and canonical pack-head checks were hardened; no live workflow lease scheduler or node dispatch is complete.
+- The management token is global operator authority, not a tenant credential. Tenant/owner values remain operator-selected until a verified principal-to-tenant mapper exists. Do not expose the current ingress to untrusted clients.
+- Worker leases/attempts, scheduler placement, worker-local workflow execution, artifact transfer, approval binding, independent verification, and adversarial Docker end-to-end tests remain outstanding. CI evidence is still pending; do not mark WFR-1..WFR-3 complete until the Rust/Go/schema suites pass.
+
+Track the work in NEXUS `docs/roadmap/WORKFLOW-V1-RUNTIME-PLAN.md` (WFR-1..WFR-9) and `docs/research/cross-project-workflow-runtime-audit-2026-12-23.md`. Existing local sequential tool workflows remain separate.
+
 
 ## Primary references
 
