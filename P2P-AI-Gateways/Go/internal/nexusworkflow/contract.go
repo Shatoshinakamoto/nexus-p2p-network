@@ -179,14 +179,10 @@ func DecodeStrict[T any](raw []byte) (T, error) {
 	return out, nil
 }
 
-// rejectNulls mirrors the schema's non-null property types. Null is
-// permitted only as a scalar metadata value or inside the free-form event
-// payload; the metadata/payload objects themselves must still be objects.
-
 // rejectDuplicateJSONKeys rejects duplicate keys at every object depth. Token
- // decoding compares decoded key strings, so escaped aliases (for example
- // "job\\u005fid" and "job_id") are treated as the same key.
- func rejectDuplicateJSONKeys(raw []byte) error {
+// decoding compares decoded key strings, so escaped aliases (for example
+// "job\\u005fid" and "job_id") are treated as the same key.
+func rejectDuplicateJSONKeys(raw []byte) error {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
 	first, err := dec.Token()
@@ -267,6 +263,9 @@ func scanJSONValue(dec *json.Decoder, token json.Token, depth int) error {
 	return nil
 }
 
+// rejectNulls mirrors the schema's non-null property types. Null is
+// permitted only as a scalar metadata value or inside the free-form event
+// payload; the metadata/payload objects themselves must still be objects.
 func rejectNulls(value any, allowNull bool, parent string) error {
 	return rejectNullsDepth(value, allowNull, parent, 0)
 }
