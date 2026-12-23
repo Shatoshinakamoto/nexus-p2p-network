@@ -32,118 +32,118 @@ var (
 )
 
 type ResourceBudget struct {
-	DeadlineAt        string   `json:"deadline_at,omitempty"`
-	MaxWallTimeMS     *int64   `json:"max_wall_time_ms,omitempty"`
-	MaxCPUMillis      *int64   `json:"max_cpu_millis,omitempty"`
-	MaxMemoryBytes    *int64   `json:"max_memory_bytes,omitempty"`
-	MaxVRAMBytes      *int64   `json:"max_vram_bytes,omitempty"`
-	MaxNetworkBytes   *int64   `json:"max_network_bytes,omitempty"`
-	MaxArtifactBytes  *int64   `json:"max_artifact_bytes,omitempty"`
-	MaxInputTokens    *int64   `json:"max_input_tokens,omitempty"`
-	MaxOutputTokens   *int64   `json:"max_output_tokens,omitempty"`
-	MaxCostMicrounits *int64  `json:"max_cost_microunits,omitempty"`
+	DeadlineAt        string `json:"deadline_at,omitempty"`
+	MaxWallTimeMS     *int64 `json:"max_wall_time_ms,omitempty"`
+	MaxCPUMillis      *int64 `json:"max_cpu_millis,omitempty"`
+	MaxMemoryBytes    *int64 `json:"max_memory_bytes,omitempty"`
+	MaxVRAMBytes      *int64 `json:"max_vram_bytes,omitempty"`
+	MaxNetworkBytes   *int64 `json:"max_network_bytes,omitempty"`
+	MaxArtifactBytes  *int64 `json:"max_artifact_bytes,omitempty"`
+	MaxInputTokens    *int64 `json:"max_input_tokens,omitempty"`
+	MaxOutputTokens   *int64 `json:"max_output_tokens,omitempty"`
+	MaxCostMicrounits *int64 `json:"max_cost_microunits,omitempty"`
 }
 
 type ArtifactRef struct {
-	ArtifactID     string  `json:"artifact_id"`
-	Digest         string  `json:"digest"`
-	MediaType      string  `json:"media_type"`
-	SizeBytes      int64    `json:"size_bytes"`
-	Classification string  `json:"classification"`
-	Filename       string  `json:"filename,omitempty"`
-	CreatedAt      string  `json:"created_at,omitempty"`
-	ProvenanceID   string  `json:"provenance_id,omitempty"`
+	ArtifactID     string `json:"artifact_id"`
+	Digest         string `json:"digest"`
+	MediaType      string `json:"media_type"`
+	SizeBytes      int64  `json:"size_bytes"`
+	Classification string `json:"classification"`
+	Filename       string `json:"filename,omitempty"`
+	CreatedAt      string `json:"created_at,omitempty"`
+	ProvenanceID   string `json:"provenance_id,omitempty"`
 }
 
 type Task struct {
-	TaskID               string                 `json:"task_id"`
-	Kind                 string                 `json:"kind"`
-	Description          string                 `json:"description,omitempty"`
-	InputArtifacts       []ArtifactRef   `json:"input_artifacts"`
-	OutputArtifacts      []ArtifactRef   `json:"output_artifacts,omitempty"`
-	RequiredCapabilities []string            `json:"required_capabilities"`
-	DependsOn            []string             `json:"depends_on"`
-	Budget               ResourceBudget  `json:"budget"`
-	TimeoutMS            *int64                 `json:"timeout_ms,omitempty"`
-	RetryPolicy          string                 `json:"retry_policy,omitempty"`
-	SideEffectClass      string                 `json:"side_effect_class,omitempty"`
+	TaskID               string         `json:"task_id"`
+	Kind                 string         `json:"kind"`
+	Description          string         `json:"description,omitempty"`
+	InputArtifacts       []ArtifactRef  `json:"input_artifacts"`
+	OutputArtifacts      []ArtifactRef  `json:"output_artifacts,omitempty"`
+	RequiredCapabilities []string       `json:"required_capabilities"`
+	DependsOn            []string       `json:"depends_on"`
+	Budget               ResourceBudget `json:"budget"`
+	TimeoutMS            *int64         `json:"timeout_ms,omitempty"`
+	RetryPolicy          string         `json:"retry_policy,omitempty"`
+	SideEffectClass      string         `json:"side_effect_class,omitempty"`
 }
 
 type Job struct {
-	SchemaVersion    string                  `json:"schema_version"`
-	JobID            string                  `json:"job_id"`
-	TenantID         string                  `json:"tenant_id"`
-	OwnerID          string                  `json:"owner_id"`
-	ProjectID        string                  `json:"project_id"`
-	CreatedAt        string                  `json:"created_at"`
-	CorrelationID    string                  `json:"correlation_id,omitempty"`
-	PolicySnapshotID string                  `json:"policy_snapshot_id"`
-	RequestedEgress  string                  `json:"requested_egress"`
-	Budget           ResourceBudget  `json:"budget"`
-	Tasks            []Task                  `json:"tasks"`
-	InputArtifacts   []ArtifactRef    `json:"input_artifacts,omitempty"`
-	Metadata         map[string]any  `json:"metadata,omitempty"`
+	SchemaVersion    string         `json:"schema_version"`
+	JobID            string         `json:"job_id"`
+	TenantID         string         `json:"tenant_id"`
+	OwnerID          string         `json:"owner_id"`
+	ProjectID        string         `json:"project_id"`
+	CreatedAt        string         `json:"created_at"`
+	CorrelationID    string         `json:"correlation_id,omitempty"`
+	PolicySnapshotID string         `json:"policy_snapshot_id"`
+	RequestedEgress  string         `json:"requested_egress"`
+	Budget           ResourceBudget `json:"budget"`
+	Tasks            []Task         `json:"tasks"`
+	InputArtifacts   []ArtifactRef  `json:"input_artifacts,omitempty"`
+	Metadata         map[string]any `json:"metadata,omitempty"`
 }
 
 type Event struct {
-	SchemaVersion string                  `json:"schema_version"`
-	EventID       string                  `json:"event_id"`
-	JobID         string                  `json:"job_id"`
-	TaskID        string                  `json:"task_id,omitempty"`
-	AttemptID     string                  `json:"attempt_id,omitempty"`
-	TenantID      string                  `json:"tenant_id,omitempty"`
-	ActorID       string                  `json:"actor_id,omitempty"`
-	WorkerID      string                  `json:"worker_id,omitempty"`
-	EventType     string                  `json:"event_type"`
-	Sequence      int64                    `json:"sequence"`
-	OccurredAt    string                  `json:"occurred_at"`
-	CorrelationID string                  `json:"correlation_id,omitempty"`
-	CausationID   string                  `json:"causation_id,omitempty"`
-	Payload       map[string]any  `json:"payload"`
-	ArtifactRefs  []ArtifactRef    `json:"artifact_refs,omitempty"`
+	SchemaVersion string         `json:"schema_version"`
+	EventID       string         `json:"event_id"`
+	JobID         string         `json:"job_id"`
+	TaskID        string         `json:"task_id,omitempty"`
+	AttemptID     string         `json:"attempt_id,omitempty"`
+	TenantID      string         `json:"tenant_id,omitempty"`
+	ActorID       string         `json:"actor_id,omitempty"`
+	WorkerID      string         `json:"worker_id,omitempty"`
+	EventType     string         `json:"event_type"`
+	Sequence      int64          `json:"sequence"`
+	OccurredAt    string         `json:"occurred_at"`
+	CorrelationID string         `json:"correlation_id,omitempty"`
+	CausationID   string         `json:"causation_id,omitempty"`
+	Payload       map[string]any `json:"payload"`
+	ArtifactRefs  []ArtifactRef  `json:"artifact_refs,omitempty"`
 }
 
 type WorkerLease struct {
-	LeaseID          string                   `json:"lease_id"`
-	JobID            string                   `json:"job_id"`
-	TaskID           string                   `json:"task_id"`
-	WorkerID         string                   `json:"worker_id"`
-	IssuedAt         string                   `json:"issued_at"`
-	ExpiresAt        string                   `json:"expires_at"`
-	CapabilityGrants []string               `json:"capability_grants"`
-	PolicySnapshotID string                   `json:"policy_snapshot_id"`
-	Budget           *ResourceBudget  `json:"budget,omitempty"`
-	AttemptID        string                   `json:"attempt_id,omitempty"`
+	LeaseID          string          `json:"lease_id"`
+	JobID            string          `json:"job_id"`
+	TaskID           string          `json:"task_id"`
+	WorkerID         string          `json:"worker_id"`
+	IssuedAt         string          `json:"issued_at"`
+	ExpiresAt        string          `json:"expires_at"`
+	CapabilityGrants []string        `json:"capability_grants"`
+	PolicySnapshotID string          `json:"policy_snapshot_id"`
+	Budget           *ResourceBudget `json:"budget,omitempty"`
+	AttemptID        string          `json:"attempt_id,omitempty"`
 }
 
 type Approval struct {
-	ApprovalID      string  `json:"approval_id"`
-	JobID           string  `json:"job_id"`
-	TaskID          string  `json:"task_id"`
-	OperationDigest string  `json:"operation_digest"`
-	TargetDigest    string  `json:"target_digest"`
-	RequestedBy     string  `json:"requested_by"`
-	DecidedBy       string  `json:"decided_by,omitempty"`
-	ExpiresAt       string  `json:"expires_at"`
-	Status          string  `json:"status"`
-	DecisionAt      string  `json:"decision_at,omitempty"`
+	ApprovalID      string `json:"approval_id"`
+	JobID           string `json:"job_id"`
+	TaskID          string `json:"task_id"`
+	OperationDigest string `json:"operation_digest"`
+	TargetDigest    string `json:"target_digest"`
+	RequestedBy     string `json:"requested_by"`
+	DecidedBy       string `json:"decided_by,omitempty"`
+	ExpiresAt       string `json:"expires_at"`
+	Status          string `json:"status"`
+	DecisionAt      string `json:"decision_at,omitempty"`
 }
 
 type VerificationCheck struct {
-	CheckID  string                `json:"check_id"`
-	Status   string                `json:"status"`
-	Evidence []ArtifactRef  `json:"evidence,omitempty"`
-	Message  string                `json:"message,omitempty"`
+	CheckID  string        `json:"check_id"`
+	Status   string        `json:"status"`
+	Evidence []ArtifactRef `json:"evidence,omitempty"`
+	Message  string        `json:"message,omitempty"`
 }
 
 type VerificationResult struct {
-	VerificationID string                             `json:"verification_id"`
-	JobID          string                             `json:"job_id"`
-	TaskID         string                             `json:"task_id"`
-	Status         string                             `json:"status"`
-	Checks         []VerificationCheck   `json:"checks"`
-	VerifiedAt     string                             `json:"verified_at"`
-	VerifierID     string                             `json:"verifier_id,omitempty"`
+	VerificationID string              `json:"verification_id"`
+	JobID          string              `json:"job_id"`
+	TaskID         string              `json:"task_id"`
+	Status         string              `json:"status"`
+	Checks         []VerificationCheck `json:"checks"`
+	VerifiedAt     string              `json:"verified_at"`
+	VerifierID     string              `json:"verifier_id,omitempty"`
 }
 
 // DecodeStrict rejects unknown fields and trailing JSON values. Do not use
@@ -362,8 +362,12 @@ func ValidateJob(j Job) error {
 		if _, exists := byID[task.TaskID]; exists {
 			return fmt.Errorf("duplicate task_id %q", task.TaskID)
 		}
-		if task.InputArtifacts == nil || task.RequiredCapabilities == nil || task.DependsOn == nil { return errors.New("required task arrays must be present") }
-		if len(task.Description) > 8000 { return fmt.Errorf("task description too long on task %q", task.TaskID) }
+		if task.InputArtifacts == nil || task.RequiredCapabilities == nil || task.DependsOn == nil {
+			return errors.New("required task arrays must be present")
+		}
+		if len(task.Description) > 8000 {
+			return fmt.Errorf("task description too long on task %q", task.TaskID)
+		}
 		if len(task.InputArtifacts) > maxArtifacts || len(task.OutputArtifacts) > maxArtifacts {
 			return fmt.Errorf("too many artifacts on task %q", task.TaskID)
 		}
@@ -502,7 +506,9 @@ func ValidateLease(l WorkerLease) error {
 	if !expires.After(issued) {
 		return errors.New("worker lease expiry must follow issue time")
 	}
-	if l.CapabilityGrants == nil { return errors.New("capability_grants must be present") }
+	if l.CapabilityGrants == nil {
+		return errors.New("capability_grants must be present")
+	}
 	if len(l.CapabilityGrants) > maxCaps {
 		return errors.New("too many lease capability grants")
 	}
