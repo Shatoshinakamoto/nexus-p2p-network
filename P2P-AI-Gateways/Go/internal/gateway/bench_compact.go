@@ -299,7 +299,7 @@ func (b *benchBook) compact() (string, int64, error) {
 		os.Remove(tmp)
 		return "", 0, errors.New("cannot keep the old queue file as an archive")
 	}
-	if err := os.Rename(tmp, path); err != nil {
+	if err := replaceFileAtomic(tmp, path); err != nil {
 		os.Remove(archive)
 		os.Remove(tmp)
 		return "", 0, errors.New("cannot move the compacted file into place")
