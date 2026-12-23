@@ -52,3 +52,17 @@ Reuse persistent authenticated channels; stream coarse progress and batch teleme
 ## Acceptance
 
 Workers reject tasks disallowed by local policy; duplicate delivery cannot duplicate protected writes; expired leases/stale attempts fail; malicious artifacts cannot escape workspace or exhaust resources; progress/cancellation are observable end-to-end; existing Go suites remain green.
+
+
+## Specialist model and world-model worker support
+
+The gateway/node contract should also support specialist inference workers for connectome-inspired language/graph models and JEPA/world models, without changing the existing trust boundary.
+
+- Advertise model/profile digest, architecture family, modality, precision, backend, memory requirements, maximum input dimensions/frame count, supported operation (embedding, latent prediction, classification, action-candidate scoring), and local/offline capability.
+- Treat latent predictions and candidate actions as untrusted artifacts. A worker may return a typed prediction result; it may not issue device commands or change a job's permissions.
+- Keep whole-model inference as the v1 scheduling unit. Do not split model tensors, KV state, or predictor state across peers.
+- For training, distribute signed experiment manifests and keep raw video, sensor, robot trajectory and connectome data local by default. Return only bounded, digest-bound update artifacts and evaluation records under an explicit sharing policy.
+- Verify base-model digest, update schema/tensor shapes, finite values, resource budget, signer identity, replay/duplicate submission and held-out evaluation before accepting any update. Aggregation is a separate promotion decision, never an implicit worker action.
+- Node-local policy must bound frame decode size/count, input/output bytes, runtime, memory/VRAM and egress. Remote code execution is prohibited.
+
+This is an integration requirement only; no JEPA or connectome model is currently loaded or executed by the Go gateway/node.
