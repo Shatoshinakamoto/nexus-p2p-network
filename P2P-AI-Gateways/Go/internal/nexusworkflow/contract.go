@@ -331,7 +331,7 @@ func ValidateEvent(e Event) error {
 			"task.ready", "task.claimed", "task.started", "task.progress", "task.completed", "task.failed",
 			"task.cancelled", "lease.renewed", "lease.expired", "artifact.created", "approval.requested",
 			"approval.granted", "approval.denied", "verification.completed") ||
-		e.Sequence < 1 || !validTimestamp(e.OccurredAt) || e.Payload == nil || len(e.Payload) > 64 {
+		e.Sequence < 1 || !validTimestamp(e.OccurredAt) || len(e.Payload) > 64 {
 		return errors.New("invalid event envelope")
 	}
 	for _, value := range []string{e.TaskID, e.AttemptID, e.TenantID, e.ActorID, e.WorkerID, e.CorrelationID, e.CausationID} {
@@ -467,7 +467,7 @@ func oneOf(value string, options ...string) bool {
 	return false
 }
 
-// CanonicalCapabilities returns a sorted, de-duplicated copy for stable audit
+// CanonicalCapabilities returns a sorted copy for stable audit
 // and comparison. Validation should run first; this helper never mutates input.
 func CanonicalCapabilities(values []string) []string {
 	out := append([]string(nil), values...)
