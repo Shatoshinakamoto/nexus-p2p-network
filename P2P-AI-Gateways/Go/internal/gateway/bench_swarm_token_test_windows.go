@@ -3,7 +3,6 @@
 package gateway
 
 import (
-	"unsafe"
 
 	"golang.org/x/sys/windows"
 )
@@ -21,7 +20,6 @@ func benchSwarmTokenTestSetPrivate(path string) error {
 	if err != nil {
 		return err
 	}
-	_ = unsafe.Pointer(dacl)
 	return windows.SetNamedSecurityInfo(path, windows.SE_FILE_OBJECT,
 		windows.DACL_SECURITY_INFORMATION|windows.PROTECTED_DACL_SECURITY_INFORMATION, nil, nil, dacl, nil)
 }
