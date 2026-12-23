@@ -150,7 +150,9 @@ func TestGoMadePack(t *testing.T) {
 
 func TestCrossLanguageCanonicalHeadVectors(t *testing.T) {
 	raw, err := os.ReadFile("testdata/embodied-pack-cross-language-vectors.json")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var vectors struct {
 		Segments map[string]string `json:"segments"`
 		HeadCases []struct {
@@ -159,7 +161,9 @@ func TestCrossLanguageCanonicalHeadVectors(t *testing.T) {
 			Valid bool `json:"valid"`
 		} `json:"head_cases"`
 	}
-	if err := json.Unmarshal(raw, &vectors); err != nil { t.Fatal(err) }
+	if err := json.Unmarshal(raw, &vectors); err != nil {
+		t.Fatal(err)
+	}
 	now := time.UnixMilli(1800000000000)
 	for _, tc := range vectors.HeadCases {
 		_, err := Parse(signed(tc.Head, vectors.Segments), 0, now)
