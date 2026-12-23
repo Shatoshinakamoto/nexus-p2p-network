@@ -150,6 +150,13 @@ type VerificationResult struct {
 // added by a newer or hostile sender.
 func DecodeStrict[T any](raw []byte) (T, error) {
 	var out T
+	var rawValue any
+	if err := json.Unmarshal(raw, &rawValue); err != nil {
+		return out, err
+	}
+	if err := rejectNulls(rawValue, false, ""); err != nil {
+		return out, err
+	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&out); err != nil {
@@ -163,6 +170,41 @@ func DecodeStrict[T any](raw []byte) (T, error) {
 		return out, err
 	}
 	return out, nil
+}
+
+// rejectNulls mirrors the schema's non-null property types. Null is
+// permitted only as a scalar metadata value or inside the free-form event
+// payload; the metadata/payload objects themselves must still be objects.
+func rejectNulls(value any, allowNull bool, parent string) error {
+	switch v := value.(type) {
+	case map[string]any:
+		for key, child := range v {
+			if child == nil {
+				if allowNull && (parent == "metadata" || parent == "payload" || parent != "") {
+					continue
+				}
+				return fmt.Errorf("null is not allowed at %s", key)
+			}
+			childAllowsNull := allowNull || key == "metadata" || key == "payload"
+			if err := rejectNulls(child, childAllowsNull, key); err != nil {
+				return err
+			}
+		}
+	case []any:
+		for _, child := range v {
+			if child == nil && !allowNull {
+				return fmt.Errorf("null array item is not allowed at %s", parent)
+			}
+			if err := rejectNulls(child, allowNull, parent); err != nil {
+				return err
+			}
+		}
+	case nil:
+		if !allowNull {
+			return fmt.Errorf("null is not allowed at %s", parent)
+		}
+	}
+	return nil
 }
 
 func ValidateJob(j Job) error {
