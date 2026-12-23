@@ -46,7 +46,7 @@ github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestReadEnvFileRefuse
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody.TestCertAndSignal
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands.TestHTTPRefusedAndNodeMatch
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands.TestHTTPSCheckerGuardAndKinds
-github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands.TestPublicIP
+# Superseded by TestHTTPSCheckerGuardAndKinds, which tests address checks at connection and redirect time.
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands.TestWitnessSetup
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands.TestWordsAreFixed
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack.FuzzParse
