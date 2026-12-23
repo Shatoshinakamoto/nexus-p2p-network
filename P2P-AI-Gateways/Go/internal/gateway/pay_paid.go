@@ -161,6 +161,9 @@ func (l *payLedger) addPaid(p PayPaid) error {
 func (l *payLedger) appendPaid(p PayPaid, sign func(PayPaid) string) (PayPaid, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.f == nil {
+		return p, errPayLedgerClosed
+	}
 	t := l.payouts[p.PayoutKey]
 	if t == nil {
 		return p, errPaidUnknownKey
