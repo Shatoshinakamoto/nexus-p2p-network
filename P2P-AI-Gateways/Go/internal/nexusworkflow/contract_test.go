@@ -2,6 +2,7 @@ package nexusworkflow
 
 import (
 	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 )
@@ -27,6 +28,24 @@ func validJob() Job {
 		OwnerID: "user:001", ProjectID: "project:001", CreatedAt: "2026-12-23T12:00:00Z",
 		PolicySnapshotID: "policy:001", RequestedEgress: "none", Budget: validBudget(),
 		Tasks: []Task{validTask("task:a"), validTask("task:b", "task:a")},
+	}
+}
+
+
+func TestSharedWorkflowV1ReadOnlyFixture(t *testing.T) {
+	raw, err := os.ReadFile("testdata/job.read-only.example.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	job, err := DecodeStrict[Job](raw)
+	if err != nil {
+		t.Fatalf("shared workflow-v1 fixture rejected: %v", err)
+	}
+	if err := ValidateJob(job); err != nil {
+		t.Fatalf("shared workflow-v1 fixture failed semantic validation: %v", err)
+	}
+	if job.SchemaVersion != SchemaVersion || job.RequestedEgress != "none" || len(job.Tasks) != 1 {
+		t.Fatalf("fixture contract drifted: version=%q egress=%q tasks=%d", job.SchemaVersion, job.RequestedEgress, len(job.Tasks))
 	}
 }
 
