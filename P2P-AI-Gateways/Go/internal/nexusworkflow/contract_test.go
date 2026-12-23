@@ -85,7 +85,7 @@ func TestValidateJobEnforcesDAGAndBounds(t *testing.T) {
 	}
 
 	cases := []struct {
-		name string
+		name   string
 		mutate func(*Job)
 	}{
 		{"missing dependency", func(j *Job) { j.Tasks[1].DependsOn = []string{"task:missing"} }},
