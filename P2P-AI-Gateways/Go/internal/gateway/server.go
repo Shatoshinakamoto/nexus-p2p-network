@@ -1133,6 +1133,9 @@ func (g *Gateway) Close() {
 			log.Printf("pay ledger close failed: %v", err)
 		}
 	}
+	if err := g.closeBenchBook(); err != nil {
+		log.Printf("bench queue close failed: %v", err)
+	}
 	// Wait (bounded by ctx) for the upload sweep and scan workers, so nothing writes to the
 	// data directories after Close returns.
 	if g.uploads != nil {
