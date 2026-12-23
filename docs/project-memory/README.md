@@ -54,3 +54,8 @@ gitleaks detect --no-git --source docs/project-memory
 ```
 
 See `docs/commands/sync-project-memory.md` for every option.
+
+
+## Latest cross-project context
+
+See [cross-project-agent-workflows](memory/cross-project-agent-workflows.md) for shared workflow contracts, security boundaries, repository ownership, and RSCode, connectome, and JEPA research. Existing topic files are retained.
