@@ -250,8 +250,12 @@ func TestPaidChatFlow(t *testing.T) {
 	}
 
 	// The ledger file reloads and verifies; a tampered line stops the start.
-	if _, err := openPayLedger(ledger, e.gw.payQuotes.pub); err != nil {
+	reloaded, err := openPayLedger(ledger, e.gw.payQuotes.pub)
+	if err != nil {
 		t.Fatalf("reload: %v", err)
+	}
+	if err := reloaded.close(); err != nil {
+		t.Fatalf("close reloaded ledger: %v", err)
 	}
 	raw, _ := os.ReadFile(ledger)
 	bad := filepath.Join(t.TempDir(), "bad.jsonl")
