@@ -16,7 +16,7 @@ func validTask(id string, deps ...string) Task {
 	return Task{
 		TaskID: id, Kind: "repository.inspect",
 		InputArtifacts: []ArtifactRef{}, RequiredCapabilities: []string{"filesystem.read"},
-		DependsOn: deps, Budget: validBudget(), RetryPolicy: "idempotent_only",
+		DependsOn: append([]string{}, deps...), Budget: validBudget(), RetryPolicy: "idempotent_only",
 		SideEffectClass: "read_only",
 	}
 }
@@ -107,7 +107,7 @@ func TestValidateEventLeaseApprovalAndVerification(t *testing.T) {
 	if err := ValidateVerification(verification); err == nil { t.Fatal("unknown check status accepted") }
 }
 
-func TestValidateArtifactAndTimestampRejectTraversalAndImpossibleDates(t *testing.T) {
+func TestValidateArtifactDigestAndTimestampBounds(t *testing.T) {
 	a := ArtifactRef{
 		ArtifactID: "artifact:001", Digest: "sha256:" + strings.Repeat("c", 64),
 		MediaType: "text/plain", SizeBytes: 4, Classification: "internal",
