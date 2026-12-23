@@ -49,6 +49,32 @@ func TestSharedWorkflowV1ReadOnlyFixture(t *testing.T) {
 	}
 }
 
+
+func TestSharedWorkflowV1RejectsInvalidFixtures(t *testing.T) {
+	names := []string{
+		"job.duplicate-key.json",
+		"job.unknown-field.json",
+		"job.null-task-array.json",
+		"job.invalid-timestamp.json",
+		"job.invalid-digest.json",
+		"job.cyclic-dag.json",
+	}
+	for _, name := range names {
+		t.Run(name, func(t *testing.T) {
+			raw, err := os.ReadFile("testdata/invalid/" + name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			job, decodeErr := DecodeStrict[Job](raw)
+			if decodeErr == nil {
+				if validateErr := ValidateJob(job); validateErr == nil {
+					t.Fatal("invalid shared fixture was accepted")
+				}
+			}
+		})
+	}
+}
+
 func TestDecodeStrictRejectsUnknownAndTrailingFields(t *testing.T) {
 	raw, err := json.Marshal(validJob())
 	if err != nil {
