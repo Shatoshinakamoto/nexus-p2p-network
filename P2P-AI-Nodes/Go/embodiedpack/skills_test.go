@@ -219,15 +219,50 @@ func TestSkillTagTamper(t *testing.T) {
 			t.Fatalf("%s: got %v, want %v", c.name, err, c.want)
 		}
 	}
-	// 64 steps is the bound and passes; an extra key inside an action is ignored and not signed (as in NXDB).
+	// 64 steps is the bound and passes; action fields are strict just like Rust.
 	if _, err := VerifySkillExport(resigned(t, tagged, manySteps(64))); err != nil {
 		t.Fatalf("64 steps: %v", err)
 	}
 	extra := changed(t, tagged, func(s map[string]any) {
 		s["steps"].([]any)[0].(map[string]any)["action"].(map[string]any)["hint"] = "x"
 	})
-	if tag, err := VerifySkillExport(extra); err != nil || tag.Intent != "create_file" {
-		t.Fatalf("extra key in an action: %+v %v", tag, err)
+	if _, err := VerifySkillExport(extra); !errors.Is(err, ErrSkills) {
+		t.Fatalf("unknown action field must be refused, got %v", err)
+	}
+	actionArray := changed(t, tagged, func(s map[string]any) {
+		s["steps"].([]any)[0].(map[string]any)["action"] = []any{"click", "button:Save"}
+	})
+	if _, err := VerifySkillExport(actionArray); !errors.Is(err, ErrSkills) {
+		t.Fatalf("action array must be refused, got %v", err)
+	}
+	targetNull := changed(t, tagged, func(s map[string]any) {
+		s["steps"].([]any)[0].(map[string]any)["action"].(map[string]any)["target"] = nil
+	})
+	if _, err := VerifySkillExport(targetNull); !errors.Is(err, ErrSkills) {
+		t.Fatalf("null action target must be refused, got %v", err)
+	}
+}
+
+func TestCrossLanguageSkillBodyShapeVectors(t *testing.T) {
+	raw, err := os.ReadFile("testdata/embodied-pack-cross-language-vectors.json")
+	if err != nil { t.Fatal(err) }
+	var vectors struct {
+		Cases []struct {
+			Name string `json:"name"`
+			Body string `json:"body"`
+			Valid bool `json:"valid"`
+		} `json:"skill_body_cases"`
+	}
+	if err := json.Unmarshal(raw, &vectors); err != nil { t.Fatal(err) }
+	for _, tc := range vectors.Cases {
+		var body skillBody
+		dec := json.NewDecoder(strings.NewReader(tc.Body))
+		dec.DisallowUnknownFields()
+		err := dec.Decode(&body)
+		if err == nil && !body.complete() { err = ErrSkills }
+		if (err == nil) != tc.Valid {
+			t.Errorf("%s: expected valid=%v, got err=%v", tc.Name, tc.Valid, err)
+		}
 	}
 }
 
