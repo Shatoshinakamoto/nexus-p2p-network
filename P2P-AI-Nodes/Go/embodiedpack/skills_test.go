@@ -245,7 +245,9 @@ func TestSkillTagTamper(t *testing.T) {
 
 func TestCrossLanguageSkillBodyShapeVectors(t *testing.T) {
 	raw, err := os.ReadFile("testdata/embodied-pack-cross-language-vectors.json")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var vectors struct {
 		Cases []struct {
 			Name string `json:"name"`
@@ -253,13 +255,17 @@ func TestCrossLanguageSkillBodyShapeVectors(t *testing.T) {
 			Valid bool `json:"valid"`
 		} `json:"skill_body_cases"`
 	}
-	if err := json.Unmarshal(raw, &vectors); err != nil { t.Fatal(err) }
+	if err := json.Unmarshal(raw, &vectors); err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range vectors.Cases {
 		var body skillBody
 		dec := json.NewDecoder(strings.NewReader(tc.Body))
 		dec.DisallowUnknownFields()
 		err := dec.Decode(&body)
-		if err == nil && !body.complete() { err = ErrSkills }
+		if err == nil && !body.complete() {
+			err = ErrSkills
+		}
 		if (err == nil) != tc.Valid {
 			t.Errorf("%s: expected valid=%v, got err=%v", tc.Name, tc.Valid, err)
 		}
