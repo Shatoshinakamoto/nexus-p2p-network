@@ -56,7 +56,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "1e1af7530f84ff17f02a9d3e245b09082806b78f079939fb5e630a91bea5afb4",
+      "sha256": "3f26d56f293ecd72c4649bbbc8b6d0dccbbfe54b85b7f2dadd492523f2a2d8a1",
       "bytes": 3431
     },
     {
@@ -66,7 +66,7 @@
     },
     {
       "path": "memory/MEMORY.md",
-      "sha256": "bdf9b614165c651d92e4eb829641bf56e584f3e7b4156a881d54d2e982a4ed83",
+      "sha256": "500a0016b0f9fcbd41555ccd36d901e38ac9f3a0ed6872d40f9c068d595f1a4d",
       "bytes": 9023
     },
     {
@@ -271,7 +271,7 @@
     },
     {
       "path": "memory/universal-roadmaps.md",
-      "sha256": "4ab46e43fb161643c310e7448c179cf1beeb8e86a16bb3fad0730634b83bf609",
+      "sha256": "c28667a2ca23adea36feaaa019231f34581aa575f44414d71e9156245415d051",
       "bytes": 2403
     },
     {
@@ -291,7 +291,7 @@
     },
     {
       "path": "memory/cross-project-agent-workflows.md",
-      "sha256": "371fff77b19f098360ef07d1bdc86bc32a53a07cd932bbd5005676c34b2ec74f",
+      "sha256": "295ba8e680c523092976776032a29c908857c8214803592be2ab22c57aff19b3",
       "bytes": 8231
     }
   ]
