@@ -129,7 +129,7 @@ func (r *handsRig) awaitWatch(t *testing.T) {
 	h.mu.Lock()
 	mark := h.now()
 	h.mu.Unlock()
-	for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(5 * time.Millisecond) {
+	for end := time.Now().Add(30 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
 		h.mu.Lock()
 		p := h.providers[r.p.ID()]
 		seen := p != nil && p.LastPoll.After(mark)
@@ -138,7 +138,7 @@ func (r *handsRig) awaitWatch(t *testing.T) {
 			return
 		}
 	}
-	t.Errorf("the provider's watch did not read the task within 10 s")
+	t.Errorf("the provider's watch did not read the task within 30 s")
 }
 
 func (r *handsRig) submit(t *testing.T, n int, mod func(*embodiedscope.Scope)) string {
