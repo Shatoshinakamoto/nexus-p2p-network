@@ -1,6 +1,6 @@
 # Nexus Agent Workflow Integration — P2P Network
 
-**Status:** partial implementation (2026-12-23). A strict Go contract decoder and structural/semantic validators now exist in `P2P-AI-Gateways/Go/internal/nexusworkflow`; they are not yet wired into dispatch, leases, or worker execution. NEXUS Engine owns the shared job/task contract and policy schema; this repository owns worker-side enforcement and transport.
+**Status:** partial implementation (2026-12-23). A strict Go contract decoder and structural/semantic validators now live in the shared public package `P2P-AI-Nodes/Go/workflowcontract`; the gateway's `internal/nexusworkflow` package delegates to that implementation. The validator is available to workers but is not yet wired into dispatch, leases, or the node executor. NEXUS Engine owns the shared job/task contract and policy schema; this repository owns worker-side enforcement and transport.
 
 ## Goal
 
@@ -34,11 +34,12 @@ Reuse persistent authenticated channels; stream coarse progress and batch teleme
 
 ## Implementation snapshot — 2026-12-23
 
-- **Added:** `P2P-AI-Gateways/Go/internal/nexusworkflow/contract.go` defines strict typed envelopes for jobs, tasks, budgets, artifacts, events, worker leases, approvals and verification results. Unknown JSON fields, trailing values, duplicate object keys (including escaped aliases), and excessive nesting are rejected.
+- **Added:** `P2P-AI-Nodes/Go/workflowcontract/contract.go` is the single shared Go implementation for strict typed job, task, budget, artifact, event, worker-lease, approval and verification envelopes. `P2P-AI-Gateways/Go/internal/nexusworkflow` is now a compatibility facade that imports this package; the gateway and node no longer need separate validator implementations.
+- **Added:** shared positive and negative JSON fixtures are mirrored from `nexus-engine/registry/examples/workflow-v1` into the Go package testdata. Rust and Go tests consume the same cases for duplicate keys, unknown fields, nulls, invalid timestamps/digests and cyclic DAGs.
 - **Added:** semantic checks for identifier/digest formats, bounded budgets, unique task IDs/capabilities/dependencies, missing dependencies, DAG cycles, RFC3339 timestamps, lease expiry ordering, event sequences and verification states.
-- **Added:** standard-library Go tests in `contract_test.go` and `contract_duplicate_keys_test.go` for valid envelopes, hostile/malformed inputs, duplicate keys at every nesting level, and escaped-key aliases.
+- **Added:** standard-library Go tests in `P2P-AI-Nodes/Go/workflowcontract/contract_test.go` for the shared fixture corpus, duplicate keys at every nesting level, escaped-key aliases, bounds and semantic validation; the gateway facade has a smoke test proving it delegates to the same package.
 - **Pending verification:** CI has been triggered for the decoder hardening; no passing run is claimed until the current main-branch run completes.
-- **Not yet proven:** no local or archived test run has been completed for this new package. The package is not yet called by the gateway's agent-run dispatch path or the Go node executor. No new remote execution capability is enabled.
+- **Not yet proven:** no local test run has been completed in this environment; GitHub CI for the latest shared-package commit is pending. The package is not yet called by the gateway's agent-run dispatch path or the Go node executor. No new remote execution capability is enabled.
 - **Existing baseline:** the gateway already has owner-scoped durable agent-run records and bounded append-only SSE event logs (`internal/gateway/agent_runs.go`); these are useful lifecycle primitives but are not the same as the NEXUS task DAG or authenticated per-task worker lease.
 
 ## Ordered implementation
