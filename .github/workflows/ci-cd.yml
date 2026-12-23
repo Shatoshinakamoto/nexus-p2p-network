@@ -69,6 +69,8 @@ jobs:
           if [ -n "$unformatted" ]; then
             echo "Unformatted Go files:"
             printf '%s\n' "$unformatted"
+            echo "gofmt diff:"
+            gofmt -d $unformatted
             exit 1
           fi
       - run: go vet ./...
