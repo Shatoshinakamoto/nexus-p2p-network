@@ -441,3 +441,13 @@ func TestNothingIsRun(t *testing.T) {
 		t.Fatalf("log: %s %v", logText, err)
 	}
 }
+
+func TestBrokenClassifiesPlatformObjectSizeAsTooLarge(t *testing.T) {
+	err := &gitError{Refusal: Refusal{
+		Word: RefusedFailed,
+		Detail: "git index-pack: fatal: object size too large for this platform",
+	}}
+	if got := Word(broken(err)); got != RefusedTooLarge {
+		t.Fatalf("platform object-size refusal = %s, want %s", got, RefusedTooLarge)
+	}
+}
