@@ -61,6 +61,14 @@ func TestDecodeStrictRejectsNullOptionalProperties(t *testing.T) {
 	if err := ValidateJob(job); err != nil { t.Fatalf("valid nullable metadata rejected: %v", err) }
 }
 
+func TestDecodeStrictBoundsJSONNesting(t *testing.T) {
+	nested := strings.Repeat(`{"x":`, maxJSONDepth+2) + `null` + strings.Repeat("}", maxJSONDepth+2)
+	raw := []byte(`{"schema_version":"1.0","event_id":"event:001","job_id":"job:001","event_type":"job.queued","sequence":1,"occurred_at":"2026-12-23T12:00:00Z","payload":` + nested + `}`)
+	if _, err := DecodeStrict[Event](raw); err == nil {
+		t.Fatal("excessively nested event payload was accepted")
+	}
+}
+
 func TestValidateJobEnforcesDAGAndBounds(t *testing.T) {
 	if err := ValidateJob(validJob()); err != nil { t.Fatalf("valid DAG rejected: %v", err) }
 
