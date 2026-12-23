@@ -1126,6 +1126,13 @@ func (g *Gateway) Close() {
 	if srv != nil {
 		_ = srv.Shutdown(ctx)
 	}
+	// The ledger is append-only and fsynced per record. Close it only after request handlers have drained,
+	// so Windows can remove the temporary data directory and Unix never leaves a stale descriptor behind.
+	if g.pay != nil && g.pay.ledger != nil {
+		if err := g.pay.ledger.close(); err != nil {
+			log.Printf("pay ledger close failed: %v", err)
+		}
+	}
 	// Wait (bounded by ctx) for the upload sweep and scan workers, so nothing writes to the
 	// data directories after Close returns.
 	if g.uploads != nil {
