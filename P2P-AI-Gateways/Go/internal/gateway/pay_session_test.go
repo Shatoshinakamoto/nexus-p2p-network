@@ -178,7 +178,7 @@ func TestPaySessionFlow(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reload: %v", err)
 	}
-	defer l2.f.Close()
+	defer l2.close()
 	if v := l2.sessionView(sid, time.Now().Unix()); v.State != "closed" || v.SpentUSD != 4*cost || v.RefundDue != deposit-4*cost {
 		t.Fatalf("after reload: %+v", v)
 	}
@@ -258,7 +258,7 @@ func TestPaySessionLedgerTamper(t *testing.T) {
 	if err := draw(4000); err != nil {
 		t.Fatal(err)
 	}
-	l.f.Close()
+	l.close()
 	if _, err := openPayLedger(path, pub); err != nil {
 		t.Fatalf("clean reload: %v", err)
 	}
@@ -273,7 +273,7 @@ func TestPaySessionLedgerTamper(t *testing.T) {
 	} {
 		_ = os.WriteFile(path, []byte(edit(string(orig))), 0o600)
 		if l3, err := openPayLedger(path, pub); err == nil {
-			l3.f.Close()
+			l3.close()
 			t.Fatalf("%s: tampered ledger opened", name)
 		}
 	}
