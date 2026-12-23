@@ -265,6 +265,9 @@ func TestBenchSwarmFailures(t *testing.T) {
 	rt := newFakeBenchRuntime(t)
 	e := benchSwarmEnv(t, rt, "import")
 	g := e.gw
+	if err := benchSwarmTokenTestSetPrivate(g.Cfg.Fabric.BenchSwarmTokenFile); err != nil {
+		t.Fatalf("secure token test fixture: %v", err)
+	}
 	rt.offer(benchFedVector(t), "")
 	want := func(code string) {
 		t.Helper()
