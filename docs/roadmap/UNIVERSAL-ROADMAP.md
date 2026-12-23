@@ -85,7 +85,7 @@ The following active plans were added after the original 2026-12-05 source regis
 | [network-selection-and-9router-plan.md](../features/network-selection-and-9router-plan.md) | Network/model/provider selection and 9Router paid/free routing | Implementation is distributed across gateway and 9router code; each NSR milestone still needs its own evidence review. |
 | [pay-quotes.md](../features/pay-quotes.md) | Signed price quotes for paid jobs | Quote/pricing surface only; does not itself settle payment. |
 | [paid-jobs.md](../features/paid-jobs.md) | x402 payment verification, settlement and receipts | Partial/opt-in; verify every chain/facilitator path and replay/refund behavior before production claims. |
-| [nexus-agent-workflow-integration.md](../features/nexus-agent-workflow-integration.md) | NEXUS workflow contract at the P2P gateway/node boundary | Partial: strict Go contract validator added; it is not yet wired into dispatch or worker lease enforcement. |
+| [nexus-agent-workflow-integration.md](../features/nexus-agent-workflow-integration.md) | NEXUS workflow contract at the P2P gateway/node boundary | Partial: shared strict Go validator now lives in `P2P-AI-Nodes/Go/workflowcontract` and the gateway delegates to it; common positive/negative fixtures are consumed by Rust and Go. Dispatch, signed leases and worker-local policy enforcement remain open. |
 
 ## Related repositories
 
