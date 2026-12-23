@@ -250,9 +250,9 @@ func TestCrossLanguageSkillBodyShapeVectors(t *testing.T) {
 	}
 	var vectors struct {
 		Cases []struct {
-			Name string `json:"name"`
-			Body string `json:"body"`
-			Valid bool `json:"valid"`
+			Name  string `json:"name"`
+			Body  string `json:"body"`
+			Valid bool   `json:"valid"`
 		} `json:"skill_body_cases"`
 	}
 	if err := json.Unmarshal(raw, &vectors); err != nil {
