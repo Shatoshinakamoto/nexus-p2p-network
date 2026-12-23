@@ -28,3 +28,6 @@ Shared architecture: [NEXUS cross-project workflow and world-model research](htt
 ## Workflow-v1 runtime status (2026-12-23)
 
 NEXUS now has typed Rust validation, a durable job/task/event ledger, and operator-only persisted ingress/status/event replay. The P2P Go contract validator and shared fixture tests are in progress; no worker dispatch, leases, scheduler or artifact transfer is complete. The current management token is global operator authority, not tenant authentication. Follow [WFR-1..WFR-9](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/roadmap/WORKFLOW-V1-RUNTIME-PLAN.md) and keep the API unavailable to untrusted clients until principal-to-tenant binding exists.
+
+
+NEXUS workflow persistence update (2026-12-23): nexus-engine added a SQLite IMMEDIATE transaction primitive that couples run-state CAS with its audit event, including stale-CAS and event-insert rollback tests. This remains NEXUS-owned persistence; the Go gateway/node still must implement authenticated task leases, dispatch, local capability/budget enforcement, and artifact transfer. Do not mark the integration complete or expose workflow dispatch based on validator parity alone.
