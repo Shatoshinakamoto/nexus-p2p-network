@@ -18,3 +18,8 @@ Thread "Finish open roadmap goals across repos", 2026-12-05. Owner asked for dir
 - IDE clone at /home/user/P2P-AI-IDE stays dirty from CRLF; work in a fresh clone (fixed upstream by 76391f0 .gitattributes).
 - Thread ownership 2026-12-05: restructure thread owns P2P-AI gateway routing NR-*; licence thread owns D29-D31; a
   NEXUS Develop tab/CLI thread owns G-18..G-22. I8a needs the gateway to report which engine served (restructure thread).
+
+
+## Cross-project agent workflows and world models (2026-12-23)
+
+Shared architecture: [NEXUS cross-project workflow and world-model research](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/research/cross-project-agent-workflows-and-world-models.md). Initial contract: [workflow-v1.schema.json](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/registry/schemas/workflow-v1.schema.json). This is a design contract and initial schema, not a completed runtime. Follow the repository-specific integration plan; preserve existing project authorization and security boundaries.
