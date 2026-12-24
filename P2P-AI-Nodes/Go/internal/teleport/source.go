@@ -202,6 +202,9 @@ func look(ctx context.Context, g *git, o lookOptions) (*Look, error) {
 
 // readTree lists the files of a commit and refuses what cannot be carried to every system.
 func readTree(ctx context.Context, g *git, commit string) ([]treeFile, error) {
+	if err := checkTreeLimit(ctx, g, commit); err != nil {
+		return nil, err
+	}
 	out, err := g.out(ctx, "ls-tree", "-r", "-l", "-z", "--full-tree", commit)
 	if err != nil {
 		return nil, err
@@ -247,6 +250,138 @@ func readTree(ctx context.Context, g *git, commit string) ([]treeFile, error) {
 		files = append(files, treeFile{path: p, exec: f[0] == "100755", id: f[2], size: size})
 	}
 	return files, nil
+}
+
+// checkTreeLimit bounds expanded file count across shared tree DAG entries before git ls-tree -r traverses every path.
+// Security: CWE-400; ten nested folders pointing ten times to the same subtree would expand to 10^10 entries in ls-tree.
+func checkTreeLimit(ctx context.Context, g *git, commit string) error {
+	runCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	inR, inW := io.Pipe()
+	outR, outW := io.Pipe()
+	done := make(chan error, 1)
+	go func() {
+		err := g.run(runCtx, inR, outW, "cat-file", "--batch")
+		_ = inR.Close()
+		_ = outW.CloseWithError(io.EOF)
+		done <- err
+	}()
+	abort := func(err error) error {
+		cancel()
+		_ = inW.Close()
+		_ = outR.Close()
+		if gerr := <-done; err == nil && gerr != nil {
+			return gerr
+		}
+		return err
+	}
+	br := bufio.NewReaderSize(outR, 64<<10)
+	readTreeObj := func(query string) (string, []byte, error) {
+		if _, err := fmt.Fprintf(inW, "%s\n", query); err != nil {
+			return "", nil, refuse(RefusedFailed, "git could not read the tree")
+		}
+		head, err := br.ReadString('\n')
+		if err != nil {
+			return "", nil, refuse(RefusedBundle, "git's list of files cannot be read")
+		}
+		f := strings.Fields(head)
+		if len(f) != 3 || !isHex(f[0], 40) || f[1] != "tree" {
+			return "", nil, refuse(RefusedBundle, "git's list of files cannot be read")
+		}
+		sz, err := strconv.ParseInt(f[2], 10, 64)
+		if err != nil || sz < 0 {
+			return "", nil, refuse(RefusedBundle, "git's list of files cannot be read")
+		}
+		if sz > maxGitOutput {
+			return "", nil, refuse(RefusedTooLarge, "the repository has more entries than can be handled")
+		}
+		raw := make([]byte, sz)
+		if _, err := io.ReadFull(br, raw); err != nil {
+			return "", nil, refuse(RefusedBundle, "git's list of files cannot be read")
+		}
+		if nl, err := br.ReadByte(); err != nil || nl != '\n' {
+			return "", nil, refuse(RefusedBundle, "git's list of files cannot be read")
+		}
+		return f[0], raw, nil
+	}
+
+	rootID, rootRaw, err := readTreeObj(commit + "^{tree}")
+	if err != nil {
+		return abort(err)
+	}
+	memo := make(map[string]int)
+	visiting := make(map[string]bool)
+
+	var count func(id string, preloaded []byte) (int, error)
+	count = func(id string, preloaded []byte) (int, error) {
+		if n, ok := memo[id]; ok {
+			return n, nil
+		}
+		if visiting[id] {
+			return 0, refuse(RefusedBundle, "git's list of files contains a cycle")
+		}
+		if len(memo)+len(visiting) >= maxTreeFiles {
+			return 0, refuse(RefusedTooLarge, "the workspace has more than %d files or %d GiB", maxTreeFiles, maxTreeBytes>>30)
+		}
+		visiting[id] = true
+		raw := preloaded
+		if raw == nil {
+			var gotID string
+			var rerr error
+			gotID, raw, rerr = readTreeObj(id)
+			if rerr != nil {
+				return 0, rerr
+			}
+			id = gotID
+		}
+		total := 0
+		var subs []string
+		for off := 0; off < len(raw); {
+			sp := bytes.IndexByte(raw[off:], ' ')
+			if sp <= 0 {
+				return 0, refuse(RefusedBundle, "git's list of files cannot be read")
+			}
+			modeStr := string(raw[off : off+sp])
+			off += sp + 1
+			nul := bytes.IndexByte(raw[off:], 0)
+			if nul < 0 || off+nul+1+20 > len(raw) {
+				return 0, refuse(RefusedBundle, "git's list of files cannot be read")
+			}
+			oidStart := off + nul + 1
+			subID := hex.EncodeToString(raw[oidStart : oidStart+20])
+			off = oidStart + 20
+			if modeStr == "40000" || modeStr == "040000" {
+				subs = append(subs, subID)
+			} else {
+				total++
+				if total > maxTreeFiles {
+					return 0, refuse(RefusedTooLarge, "the workspace has more than %d files or %d GiB", maxTreeFiles, maxTreeBytes>>30)
+				}
+			}
+		}
+		for _, sub := range subs {
+			n, cerr := count(sub, nil)
+			if cerr != nil {
+				return 0, cerr
+			}
+			total += n
+			if total > maxTreeFiles {
+				return 0, refuse(RefusedTooLarge, "the workspace has more than %d files or %d GiB", maxTreeFiles, maxTreeBytes>>30)
+			}
+		}
+		delete(visiting, id)
+		memo[id] = total
+		return total, nil
+	}
+
+	if _, err := count(rootID, rootRaw); err != nil {
+		return abort(err)
+	}
+	if err := inW.Close(); err != nil {
+		return abort(err)
+	}
+	_, _ = io.Copy(io.Discard, br)
+	return <-done
 }
 
 // named puts the path into a refusal about its name.
