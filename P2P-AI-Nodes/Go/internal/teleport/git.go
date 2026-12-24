@@ -191,16 +191,20 @@ func (g *git) args(args []string) []string {
 // Security: CWE-770; the buffer is a field and not embedded. An embedded one would bring its method ReadFrom along, which
 // io.Copy prefers to Write, and nothing would count the bytes.
 type capWriter struct {
-	buf  bytes.Buffer
-	max  int
-	stop bool
-	over bool
+	buf    bytes.Buffer
+	max    int
+	stop   bool
+	over   bool
+	onOver func()
 }
 
 func (w *capWriter) Write(p []byte) (int, error) {
 	if room := w.max - w.buf.Len(); len(p) > room {
 		w.over = true
 		if w.stop {
+			if w.onOver != nil {
+				w.onOver()
+			}
 			return 0, errors.New("too much output")
 		}
 		w.buf.Write(p[:room])
@@ -280,8 +284,10 @@ func (g *git) out(ctx context.Context, args ...string) ([]byte, error) {
 // Security: CWE-400 / CWE-770; a command that prints more is ended there. A few nested folders can stand for more files than
 // git could list in a day.
 func (g *git) outIn(ctx context.Context, stdin io.Reader, args ...string) ([]byte, error) {
-	w := &capWriter{max: maxGitOutput, stop: true}
-	err := g.run(ctx, stdin, w, args...)
+	runCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	w := &capWriter{max: maxGitOutput, stop: true, onOver: cancel}
+	err := g.run(runCtx, stdin, w, args...)
 	if w.over && ctx.Err() == nil {
 		return nil, refuse(RefusedTooLarge, "the repository has more entries than can be handled")
 	}

@@ -295,7 +295,7 @@ func TestOldHistory(t *testing.T) {
 	old := rawCommit(t, repo, rawTree(t, repo, treeEntry("040000", "dir", sub))) // the zero in front is what some old tools wrote
 	tgit(t, repo, "reset", "-q", "--hard", old)
 	clone := filepath.Join(b.dir, "clone")
-	tgit(t, b.dir, "clone", "-q", repo, clone)
+	tgit(t, b.dir, "clone", "-q", "--no-hardlinks", repo, clone)
 	put(t, repo, "new.txt", "1\n")
 	commit(t, repo, "on top")
 	put(t, repo, "dir/x.txt", "changed\n")
