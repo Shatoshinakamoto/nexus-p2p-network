@@ -162,9 +162,13 @@ func TestPipeInPlaceOfFile(t *testing.T) {
 	}
 	ms := newFleet(t, 2)
 	repo := small(t, ms[0].dir)
+	fifo := filepath.Join(repo, "README.md")
 	remove(t, repo, "README.md")
-	if err := exec.Command(mkfifo, filepath.Join(repo, "README.md")).Run(); err != nil {
+	if err := exec.Command(mkfifo, fifo).Run(); err != nil {
 		t.Skip("pipes are not allowed here")
+	}
+	if st, err := os.Lstat(fifo); err != nil || st.Mode()&os.ModeNamedPipe == 0 {
+		t.Skip("filesystem/OS does not create named pipes")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
