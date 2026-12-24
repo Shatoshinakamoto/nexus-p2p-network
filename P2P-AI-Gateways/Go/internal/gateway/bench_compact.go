@@ -299,9 +299,16 @@ func (b *benchBook) compact() (string, int64, error) {
 		os.Remove(tmp)
 		return "", 0, errors.New("cannot keep the old queue file as an archive")
 	}
+	b.file.Close()
 	if err := replaceFileAtomic(tmp, path); err != nil {
 		os.Remove(archive)
 		os.Remove(tmp)
+		if rf, rerr := os.OpenFile(path, os.O_RDWR|os.O_APPEND, 0o600); rerr == nil {
+			b.file = rf
+		} else {
+			b.file = nil
+			b.loadErr = errors.New("cannot move the compacted file into place and failed to reopen the queue file")
+		}
 		return "", 0, errors.New("cannot move the compacted file into place")
 	}
 	if d, err := os.Open(filepath.Dir(path)); err == nil {
@@ -311,10 +318,10 @@ func (b *benchBook) compact() (string, int64, error) {
 	nf, err := os.OpenFile(path, os.O_RDWR|os.O_APPEND, 0o600)
 	if err != nil {
 		// The file on disk is complete and correct; only this process cannot append. Fail closed until a restart.
+		b.file = nil
 		b.loadErr = errors.New("the compacted queue file could not be reopened; restart the gateway")
 		return "", 0, b.loadErr
 	}
-	b.file.Close()
 	b.file, b.fileSize, b.logBase, b.n, b.prev, b.snapEnd = nf, size, b.n, n, prev, n
 	return filepath.Base(archive), size, nil
 }
