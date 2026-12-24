@@ -165,12 +165,16 @@ type SubthreadDispatchResult struct {
 
 // SubthreadBoard tracks dispatched subthreads and their returned summaries/diffs for Sync & Merge.
 type SubthreadBoard struct {
-	mu      sync.Mutex
-	results map[string]SubthreadDispatchResult
+	mu       sync.Mutex
+	results  map[string]SubthreadDispatchResult
+	messages map[string][]SubthreadMessage
 }
 
 func NewSubthreadBoard() *SubthreadBoard {
-	return &SubthreadBoard{results: make(map[string]SubthreadDispatchResult)}
+	return &SubthreadBoard{
+		results:  make(map[string]SubthreadDispatchResult),
+		messages: make(map[string][]SubthreadMessage),
+	}
 }
 
 // Dispatch validates req, routes to the best peer, and records the active subthread entry.
