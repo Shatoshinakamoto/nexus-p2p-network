@@ -31,7 +31,6 @@ func validJob() Job {
 	}
 }
 
-
 func TestSharedWorkflowV1ReadOnlyFixture(t *testing.T) {
 	raw, err := os.ReadFile("testdata/job.read-only.example.json")
 	if err != nil {
@@ -48,7 +47,6 @@ func TestSharedWorkflowV1ReadOnlyFixture(t *testing.T) {
 		t.Fatalf("fixture contract drifted: version=%q egress=%q tasks=%d", job.SchemaVersion, job.RequestedEgress, len(job.Tasks))
 	}
 }
-
 
 func TestSharedWorkflowV1RejectsInvalidFixtures(t *testing.T) {
 	names := []string{

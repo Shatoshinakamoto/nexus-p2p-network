@@ -17,12 +17,12 @@ type Approval = shared.Approval
 type VerificationCheck = shared.VerificationCheck
 type VerificationResult = shared.VerificationResult
 
-func DecodeStrict[T any](raw []byte) (T, error) { return shared.DecodeStrict[T](raw) }
-func ValidateJob(j Job) error { return shared.ValidateJob(j) }
-func ValidateBudget(b ResourceBudget) error { return shared.ValidateBudget(b) }
-func ValidateArtifact(a ArtifactRef) error { return shared.ValidateArtifact(a) }
-func ValidateEvent(e Event) error { return shared.ValidateEvent(e) }
-func ValidateLease(l WorkerLease) error { return shared.ValidateLease(l) }
-func ValidateApproval(a Approval) error { return shared.ValidateApproval(a) }
+func DecodeStrict[T any](raw []byte) (T, error)       { return shared.DecodeStrict[T](raw) }
+func ValidateJob(j Job) error                         { return shared.ValidateJob(j) }
+func ValidateBudget(b ResourceBudget) error           { return shared.ValidateBudget(b) }
+func ValidateArtifact(a ArtifactRef) error            { return shared.ValidateArtifact(a) }
+func ValidateEvent(e Event) error                     { return shared.ValidateEvent(e) }
+func ValidateLease(l WorkerLease) error               { return shared.ValidateLease(l) }
+func ValidateApproval(a Approval) error               { return shared.ValidateApproval(a) }
 func ValidateVerification(v VerificationResult) error { return shared.ValidateVerification(v) }
-func CanonicalCapabilities(values []string) []string { return shared.CanonicalCapabilities(values) }
+func CanonicalCapabilities(values []string) []string  { return shared.CanonicalCapabilities(values) }

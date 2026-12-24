@@ -3,7 +3,6 @@
 package gateway
 
 import (
-
 	"golang.org/x/sys/windows"
 )
 
