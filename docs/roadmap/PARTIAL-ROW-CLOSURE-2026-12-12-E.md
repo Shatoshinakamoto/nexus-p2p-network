@@ -26,7 +26,7 @@ Live GPU run: PRC-E-01.
 ## New items
 
 - [ ] PRC-E-01 (PC) Live `docker-p2p --backend gpu` run on the owner's Windows PC under the GPU safety rules (watch the display, archive in `HistoryTest/`). Nothing runs GPU work in the cloud.
-- [ ] PRC-E-02 (BUILD) AMD ROCm in containers: `--backend gpu` uses a device reservation, which the engine supports for NVIDIA; ROCm needs `/dev/kfd` and `/dev/dri` mapping on Linux (then a PC or HW run).
+- [x] PRC-E-02 (BUILD) AMD ROCm in containers: `--gpu-vendor rocm` in `scripts/p2p.py` (`gpu_compose_override(count, vendor="rocm")`) maps `/dev/kfd` and `/dev/dri` with `group_add: [video, render]` on Linux while preserving Ollama job bounds; validated in `scripts/test_p2p_runner.py` (87 tests in 3.422s, OK, skipped=4; incl. `GpuBackendTests.test_rocm_override_maps_kfd_and_dri_and_bounds_jobs`). Live ROCm run on Linux hardware remains required.
 - [ ] PRC-E-03 (BUILD, optional) Queues and events fully in Redis with no home replica (row: durable state; sessions and VRAM are done, PRC-A-06).
 - [ ] PRC-E-04 (PC) Real run of the AMD probes (`amd-smi`, DXGI) on the owner's PC (RX 7900 XT), recorded as hardware evidence (row: CapabilityAgent).
 - [ ] PRC-E-05 (HW) Intel GPU probe on real hardware.
