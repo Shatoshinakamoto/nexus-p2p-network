@@ -685,6 +685,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/scorecard_tools_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/scratch_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/scratch_tools_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/sec_scan_tools.go
+644 P2P-AI-Gateways/Go/internal/gateway/sec_scan_tools_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/selftrain.go
 644 P2P-AI-Gateways/Go/internal/gateway/selftrain_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/selftrain_test.go
@@ -1783,6 +1785,7 @@
 644 deploy/toolkits/os-linux.json
 644 deploy/toolkits/os-windows.json
 644 deploy/toolkits/quality.json
+644 deploy/toolkits/sec-scan.json
 644 deploy/toolkits/shell-session.json
 644 deploy/toolkits/task-board.json
 644 deploy/toolkits/web-search.json
