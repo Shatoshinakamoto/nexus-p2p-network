@@ -109,6 +109,8 @@
 644 P2P-AI-Gateways/Go/internal/dht/server_test.go
 644 P2P-AI-Gateways/Go/internal/dht/token.go
 644 P2P-AI-Gateways/Go/internal/dht/token_peerstore_test.go
+644 P2P-AI-Gateways/Go/internal/federation/hub_helpers.go
+644 P2P-AI-Gateways/Go/internal/federation/hub_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/federation/nested.go
 644 P2P-AI-Gateways/Go/internal/federation/nested_test.go
 644 P2P-AI-Gateways/Go/internal/federation/wire.go
@@ -909,6 +911,8 @@
 644 P2P-AI-Gateways/Go/internal/licence/licence_test.go
 644 P2P-AI-Gateways/Go/internal/licence/license_matrix_test.go
 644 P2P-AI-Gateways/Go/internal/licence/or_accepted_test.go
+644 P2P-AI-Gateways/Go/internal/master/grants_helpers.go
+644 P2P-AI-Gateways/Go/internal/master/grants_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/master/owner.go
 644 P2P-AI-Gateways/Go/internal/master/owner_test.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/contract.go
