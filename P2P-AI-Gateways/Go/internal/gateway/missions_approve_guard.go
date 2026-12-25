@@ -88,7 +88,7 @@ func autoApproveGuard(tool string, args Map) string {
 			return "the patch could not be read"
 		}
 		for _, f := range files {
-			if why := guardProtectedPath(f.path()); why != "" {
+			if why := guardProtectedPath(f.Path()); why != "" {
 				return "protected path (" + why + ")"
 			}
 		}

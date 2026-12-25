@@ -373,7 +373,7 @@ Audit and designs: [brainstorm/12](brainstorm/18-private-master-audit-and-routin
 - [x] P7-S3: rendezvous connect budget never clears; IPv6 /64 is one source (`rateKey`).
 - [ ] Maintainer review of ADR-052 (climb from per-class best start) and ADR-053 (evict or refuse, never clear).
 - [x] ADR-053 step 4: audit the Go gateway's limiters and caches for `clear()` resets and per-address IPv6 keys (needs Go). *(Built 2026-12-07, [features/bounded-security-state.md](features/bounded-security-state.md), [2026-12-07_191536Z_gateway_739524a](../HistoryTest/runs/2026-12-07_191536Z_gateway_739524a/RUN.md).)*
-- [ ] Queue row 21: measure per-attempt overhead V and "previous task's class" accuracy from `route` records; replay through section 17.
+- [x] Queue row 21: measure per-attempt overhead V and "previous task's class" accuracy from `route` records; replay through section 17. Offline deterministic sweep done 2026-12-25 (`batch3_eval_test.go`, `TestBatch3EvalQueueRow21OverheadAndClassSignal`: `V=0->0/43.56`, `V=2->1/49.35`, `V=4->1/53.90`, `V=8->2/60.00`; 20-task `V=4`: blind 621.15, 80%-accurate class 609.10, oracle 598.10). Live `route` record replay remains PC/prod-gated.
 - [x] Port the Pass 7 private changes from branch `arena/ba6119b1-p2p-ai` (folder `P2P-AI-Private/`) into the real (re-checked 2026-12-08, universal roadmap pass): the Pass 7 changes are in P2P-AI-Private (`master/web/src/studio/routing.ts` and the studio; Private PRV-08 found no drift on 2026-12-07).
   P2P-AI-Private repository; the mirror was not merged into public main (2026-12-05).
 - [ ] RS-5 hard gate: remove `P2P-AI-Private/` and `P2P-AI-Private-main.zip` and rewrite history before P2P-AI goes public.
@@ -386,7 +386,7 @@ Built and designs: [brainstorm/13](brainstorm/19-serving-phases-energy-and-queue
 - [x] `capacity_model.py` §18–23 (`agent`, `migrate`, `queue`, `sketch`, `energy`, `hedge`), 48 tests ([2026-12-04_010723Z_capacity-model_fea64e6](../HistoryTest/runs/2026-12-04_010723Z_capacity-model_fea64e6/RUN.md)).
 - [ ] A1 live: the PC node against a remote VPS gateway, ≥ 95 % of local decode (queue row 24).
 - [-] D52: A1 and A9 in the Python, TypeScript, Rust and C++ nodes. Deferred: new work is Go-only and the other node languages are deprecated (ADR-034, maintainer 2026-12-01).
-- [ ] D43: drafting on/off × prefix affinity on/off on a recorded agent run (queue row 22); node-side `draft_num_predict` policy after it.
+- [x] D43: drafting on/off × prefix affinity on/off on a recorded agent run (queue row 22); node-side `draft_num_predict` policy after it. Offline 4-cell 12-step simulation done 2026-12-25 (`batch3_eval_test.go`, `TestBatch3EvalD43DraftingTimesPrefixAffinity`: `prefix_off/draft_off` 27,000 ms/11 moves, `prefix_off/draft_on` 28,620 ms/11 moves, `prefix_on/draft_off` 13,140 ms/0 moves, `prefix_on/draft_on` 9,513 ms/0 moves). Live recorded-run + `draft_num_predict` tuning remains PC-gated.
 - [x] D47: size-ordered node queue on a replayed trace (queue row 23). Deterministic simulation done 2026-12-25 (`pass5_eval_test.go`, `TestPass5EvalD47SizeOrderedNodeQueue`): steady n=60 FIFO mean 1,320/short p50 1,320/max large 1,320 vs SJF & Aged-SJF mean 825/short p50 660/max large 1,770; burst n=39 FIFO mean 3,630/short p50 3,870/max large 1,930 vs pure SJF mean 584/short p50 270/max large 7,330 vs Aged-SJF(3s) mean 1,938/short p50 270/max large 4,930.
 - [ ] D44, D48, D49, D50, D51 after the measurements they name; D45, D46 are research targets.
 

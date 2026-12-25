@@ -1361,7 +1361,7 @@ func writesTestFile(t workspaceTool, args Map) bool {
 		patch, _ := args["patch"].(string)
 		if files, problem := parsePatch(patch); problem == "" {
 			for _, f := range files {
-				if testFileName(f.path()) {
+				if testFileName(f.Path()) {
 					return true
 				}
 			}

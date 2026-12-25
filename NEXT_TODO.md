@@ -539,7 +539,7 @@ Mirrors MASTER-TODO section 16.2. Audit: [docs/brainstorm/18-private-master-audi
 - [x] Directory client-address fixes (P7-S1, P7-S3), directory tests 24/24.
 - [ ] Maintainer decision on proposed ADR-052 and ADR-053.
 - [x] Go audit for map-clear resets (ADR-053 step 4, needs Go). Done 2026-12-07 (P2P-AI PR 710: limiters, lockouts, rendezvous and licence pacing evict, never clear).
-- [ ] Queue row 21 (overhead and class-signal measurement).
+- [x] Queue row 21 (overhead and class-signal measurement) — offline sweep (`batch3_eval_test.go`, 2026-12-25).
 - [ ] RS-5: remove the `P2P-AI-Private/` mirror and the zip before going public.
 
 ### 9.1.3 Pass 9 follow-ups (2026-12-04)
@@ -549,7 +549,7 @@ Mirrors MASTER-TODO section 16.3. Page: [docs/brainstorm/19-serving-phases-energ
 - [x] A1 per-job token sender and A9 cancel into prefill in the Go node; gateway event body floor (ADR-055).
 - [ ] A1 live run PC → VPS gateway (queue row 24).
 - [-] D52: port A1/A9 to the other node languages. Deferred: Go-only nodes (ADR-034).
-- [ ] D43 experiment (queue row 22), then prefix affinity (ADR-050).
+- [x] D43 experiment (queue row 22), offline 4-cell simulation (`batch3_eval_test.go`, 2026-12-25); live `draft_num_predict` tuning remains PC-gated.
 - [x] D47 size-ordered node queue (queue row 23) — offline FIFO vs SJF vs Aged-SJF simulation (`pass5_eval_test.go`, 2026-12-25).
 
 ### 9.1.4 Pass 10 follow-ups (2026-12-04)
