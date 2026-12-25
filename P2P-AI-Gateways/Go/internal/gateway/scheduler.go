@@ -168,28 +168,12 @@ type nodeSched struct {
 	laneInflight map[string]int
 }
 
-// SchedulerConfig holds the scheduling knobs (GATEWAY_* env, see config.go).
-type SchedulerConfig struct {
-	IdleTTLSec    float64 // GATEWAY_MODEL_IDLE_TTL_SEC: unload a model idle this long; 0 = never
-	QuarantineSec float64 // GATEWAY_NODE_QUARANTINE_SEC: how long a failing node is skipped
-	MaxInflight   int     // GATEWAY_NODE_MAX_INFLIGHT: per-node cap on concurrent requests; 0 = none
-	KVRatio       float64 // GATEWAY_KV_CACHE_RATIO: GB per 1,000 extra context tokens per GB of model; 0 = off
-	DefaultCtx    int     // GATEWAY_DEFAULT_CONTEXT_TOKENS: context the model estimates already cover
-}
+// SchedulerConfig holds the scheduling knobs (GATEWAY_* env, see config.go), aliased from internal/registry (ADR-051 R-3).
+type SchedulerConfig = registry.SchedulerConfig
 
-// KVExtraGB is the context memory (KV cache) a request for ctx tokens of context needs on top
-// of a model estimate of need GB: KVRatio GB per 1,000 tokens above DefaultCtx, per GB of
-// model. 0 when ctx is unset (0) or within the default, or when the ratio is 0 (off).
-//
-// The ratio is a conservative rule of thumb, not a model-specific figure: with the default
-// 0.025, an 8B model (estimate 5.8 GB) gets about 0.15 GB per 1,000 extra tokens, a little
-// above its real fp16 KV cache. ctx is bounded by checkOptions (1..131072, options.go) before
-// it gets here, so the result is bounded too (CWE-190 not reachable).
+// KVExtraGB forwards to SchedulerConfig.KVExtraGB (internal/registry).
 func (r *Registry) KVExtraGB(need float64, ctx int) float64 {
-	if r.sched.KVRatio <= 0 || need <= 0 || ctx <= r.sched.DefaultCtx {
-		return 0
-	}
-	return r.sched.KVRatio * need * float64(ctx-r.sched.DefaultCtx) / 1000
+	return r.sched.KVExtraGB(need, ctx)
 }
 
 // NodeLease is one request's hold on a node. Release it exactly once.
