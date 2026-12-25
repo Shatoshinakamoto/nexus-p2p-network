@@ -32,7 +32,7 @@ Code built in this pass: one (A7, `setup.sh` / entrypoint `P2P_NODE_CONCURRENCY_
 
 ### Workspaces (lines 145, 146)
 - [x] PRC-F-06 (BUILD) Slice D2: failover of a running job to another node. Built 2026-12-12: see PRC-E-26 ([E](PARTIAL-ROW-CLOSURE-2026-12-12-E.md)): `internal/gateway/job_failover.go`, `GATEWAY_JOB_FAILOVER` (default off); `go test ./internal/gateway -run 'JobFailover|JobMover'` pass; [feature](../features/job-failover.md). Real two-node run: PRC-E-27.
-- [ ] PRC-F-07 (BUILD) Slice E2: session history.
+- [x] PRC-F-07 (BUILD) Slice E2: session history. Done 2026-12-25: `P2P-AI-Gateways/Go/internal/gateway/session_history.go` + `session_history_test.go` add bounded, owner-only persisted session message history (`POST/GET /v1/sessions/{id}/messages`, 200 msgs / 32 KiB per msg / 1 MiB per session, atomic `<dir>/<pid>.sessions/<sid>.json` purged on project `Delete`/`PurgeOwner`, strict role & field allow-lists, pagination, viewer/editor/outsider checks).
 - [ ] PRC-F-08 (BUILD) Slice E2: workspace changes during inference (comes with write tools in agent runs).
 
 ### Protocol in the C++ runtime (line 222, row stays open)
@@ -54,7 +54,7 @@ The row text was stale: E4 (Nexus stage worker) and E5 (gateway `engine`) were b
 - [ ] PRC-F-17a (PC) NEXUS Desktop P2P-AI Network screen check in the real shell and signed installers with sidecars.
 - [ ] PRC-F-18 (BUILD, PC) E8: dynamic re-slicing between sessions, more than two stages, two machines (S4).
 - [ ] PRC-F-19 (BUILD) E9d: shared `.nxu` training (X4 choice, OWNER).
-- [ ] PRC-F-20 (BUILD) E10: Nexus swarm protocol, gateway swarm grants, `nexus-swarm` engine, MoE expert slices across nodes.
+- [ ] PRC-F-20 (BUILD) E10: Nexus swarm protocol, gateway swarm grants, `nexus-swarm` engine, MoE expert slices across nodes. Progress 2026-12-25: v1 Ed25519 gateway swarm grants exist in `P2P-AI-Gateways/Go/internal/gateway/nexus_swarm.go` (`POST /v1/nexus/swarm` + 12 h training groups); `nexus-engine` (`#574`, `#577`) carries `nexus-swarm` engine + v2 hybrid Ed25519/ML-DSA-65 grant verifier and Desktop PQ grant switches. Remaining: Go gateway v2 hybrid PQ grant issuer, MoE expert slices across nodes, and live multi-node E10 check.
 - [ ] PRC-F-21 (BUILD) E11: NEXUS automatic peering and model sharing on its own network, opt-in.
 - [ ] PRC-F-22 (OWNER) Upstream asks U1 to U3 in nexus-engine.
 

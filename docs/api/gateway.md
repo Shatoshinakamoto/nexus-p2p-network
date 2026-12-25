@@ -205,6 +205,8 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 | `POST` | `/v1/projects/{id}/sessions` | editor | Start a chat session `{title?}` | |
 | `GET` | `/v1/projects/{id}/sessions` | viewer | List sessions | |
 | `GET` | `/v1/sessions/{id}` | viewer of its project | One session and its project id | |
+| `POST` | `/v1/sessions/{id}/messages` | editor of its project | Append a persisted message `{role, content, model?, job_id?}` to the session history (bounded: 200 messages, 32 KiB/message, 1 MiB/session) | |
+| `GET` | `/v1/sessions/{id}/messages` | viewer of its project | List session history messages in sequence order (`?after=<seq>&limit=<1..200>`) | |
 | `POST` | `/v1/projects/{id}/mcp` | viewer; `?access=write` needs editor; `?access=exec` needs editor, `MCP_EXEC` and the exec policy | Remote MCP endpoint (Streamable HTTP, JSON-RPC 2.0): `initialize`, `tools/list`, `tools/call` on the project's workspace tools. Requests with an `Origin` header are refused | `MCP_ENDPOINT`; [remote-mcp-endpoint.md](../features/remote-mcp-endpoint.md) |
 | `DELETE` | `/v1/projects/{id}/mcp` | the session's key | End the MCP session named by `Mcp-Session-Id` | `MCP_ENDPOINT` |
 | `GET` | `/v1/projects/{id}/mcp/approvals` | the exec session's key (`Mcp-Session-Id`) | Pending calls of an `?access=exec` session that wait for approval, with their arguments and `arguments_sha256` | `MCP_EXEC`; [remote-mcp-endpoint.md](../features/remote-mcp-endpoint.md#exec-sessions-sandbox-tools-with-approvals) |
