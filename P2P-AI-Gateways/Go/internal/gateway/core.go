@@ -89,36 +89,11 @@ const maxAuthFailKeys = api.MaxAuthFailKeys
 
 // ---- keys & metering
 
-type APIKey struct {
-	ID, Name, Role, Hash string
-	MonthlyCap           *int64
-	RPS                  *float64
-	// Models, when not empty, is the allow-list of models this key may list and use
-	// (model_scope.go). Empty means every model. Admin keys are never limited.
-	Models []string `json:"Models,omitempty"`
-	// MinTrust is the lowest node level this key's requests may use ("private", "trusted" or
-	// "public"; trust.go). Empty means GATEWAY_DEFAULT_MIN_TRUST. It is stored in the state
-	// file and in Redis with the rest of the record; read it through KeyStore.TrustOf, which
-	// also maps an unknown stored value to the default (never to public, CWE-1188).
-	MinTrust string `json:"MinTrust,omitempty"`
-	// Issuer is the id of the key_issuer key that created this user key, or empty (created by an
-	// admin). A key_issuer key may delete only keys whose Issuer is its own id (key_issuer.go).
-	Issuer string `json:"Issuer,omitempty"`
-	// MonthlyRequests, ProjectTokens and ProjectRequests are opt-in caps (nil = off; caps.go, PRC-F-35): requests per
-	// UTC month for the key, and tokens / requests per UTC month for each X-P2P-Project of the key.
-	MonthlyRequests *int64 `json:"MonthlyRequests,omitempty"`
-	ProjectTokens   *int64 `json:"ProjectTokens,omitempty"`
-	ProjectRequests *int64 `json:"ProjectRequests,omitempty"`
-	// Licence is an optional operator-set policy ceiling on this API key (ADR-056 P2);
-	// request headers and bodies can only narrow it, never widen (CWE-863, NIST AC-6).
-	Licence *flow.LicenceSettings `json:"Licence,omitempty"`
-}
-
-type Usage struct {
-	Prompt   int64 `json:"prompt_tokens"`
-	Compl    int64 `json:"completion_tokens"`
-	Requests int64 `json:"requests"`
-}
+// APIKey and Usage are aliased from internal/api/keys.go (ADR-051 R-3, PRC-F-28c).
+type (
+	APIKey = api.APIKey
+	Usage  = api.Usage
+)
 
 // KeyStore keeps only SHA-256 key hashes (CWE-256) and monthly usage.
 type KeyStore struct {

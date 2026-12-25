@@ -46,6 +46,8 @@
 644 P2P-AI-Gateways/Go/internal/agent/agent_environment.go
 644 P2P-AI-Gateways/Go/internal/agent/agent_repair.go
 644 P2P-AI-Gateways/Go/internal/agent/agent_test.go
+644 P2P-AI-Gateways/Go/internal/agent/approval_types.go
+644 P2P-AI-Gateways/Go/internal/agent/approval_types_test.go
 644 P2P-AI-Gateways/Go/internal/agent/approve_guard.go
 644 P2P-AI-Gateways/Go/internal/agent/approve_guard_test.go
 644 P2P-AI-Gateways/Go/internal/agent/clean_text.go

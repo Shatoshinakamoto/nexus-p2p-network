@@ -102,34 +102,7 @@ func validModelScope(models []string) error {
 // modelBase drops a ":latest" tag, which Ollama treats as the same model.
 func modelBase(m string) string { return strings.TrimSuffix(m, ":latest") }
 
-// MayUse reports whether key k may list and use model.
-//
-// Admin keys and keys without an allow-list may use every model. Otherwise the model must
-// equal an entry (":latest" ignored on both sides) or start with an entry's prefix ("x*").
-//
-// Security: the single entitlement check for the catalog, inference, embeddings and
-// /api/show (OWASP API5, CWE-639). Deny by default once a list is set.
-func (k *APIKey) MayUse(model string) bool {
-	if k == nil {
-		return false
-	}
-	if k.Role == "admin" || len(k.Models) == 0 {
-		return true
-	}
-	b := modelBase(model)
-	for _, e := range k.Models {
-		if strings.HasSuffix(e, "*") {
-			if strings.HasPrefix(model, strings.TrimSuffix(e, "*")) {
-				return true
-			}
-			continue
-		}
-		if modelBase(e) == b {
-			return true
-		}
-	}
-	return false
-}
+// MayUse lives on api.APIKey (internal/api/keys.go, ADR-051 R-3, PRC-F-28c).
 
 // errModelNotFound is the answer for a model that is unknown, not served, or not allowed
 // for the key. One answer for all three, so allow-lists cannot be probed (CWE-204).
