@@ -2,15 +2,15 @@ P2P-AI UNIVERSAL ROADMAP - NUMERICAL CENSUS
 Index: docs/roadmap/UNIVERSAL-ROADMAP.md; generator: scripts/universal_roadmap_inventory.py
 Source documents: 40; problems: 0
 
-ENTRIES_TOTAL = 1236
-DONE = 864
+ENTRIES_TOTAL = 1238
+DONE = 869
 PARTIAL = 14
-OPEN = 307
+OPEN = 304
 DEFERRED = 11
 UNMARKED = 40
-NOT_DONE = 372
-DONE_PERCENT_OF_ENTRIES = 69.9
-CHECKBOX_ENTRIES = 847
+NOT_DONE = 369
+DONE_PERCENT_OF_ENTRIES = 70.2
+CHECKBOX_ENTRIES = 849
 TABLE_STATUS_ROWS = 389
 
 These numbers count source entries, NOT distinct engineering work.
@@ -26,21 +26,21 @@ Distributed (sharded) runtime: total=43; done=37; partial=0; open=6; deferred=0;
 Embodied network: total=48; done=37; partial=1; open=1; deferred=5; unmarked=4
 Feature designs: total=71; done=59; partial=0; open=2; deferred=0; unmarked=10
 Historical: total=10; done=3; partial=0; open=7; deferred=0; unmarked=0
-Master to-do: total=227; done=178; partial=1; open=47; deferred=1; unmarked=0
+Master to-do: total=228; done=181; partial=1; open=45; deferred=1; unmarked=0
 Owner goals 2026-12-05: total=30; done=22; partial=3; open=4; deferred=1; unmarked=0
 Partial-row closure: total=256; done=112; partial=0; open=143; deferred=1; unmarked=0
 Release: total=25; done=19; partial=5; open=0; deferred=0; unmarked=1
 Requirements: total=54; done=50; partial=1; open=1; deferred=0; unmarked=2
 Restructure: total=35; done=28; partial=0; open=1; deferred=1; unmarked=5
 Security: total=62; done=50; partial=0; open=9; deferred=0; unmarked=3
-Test ladder and release gates: total=260; done=219; partial=2; open=38; deferred=1; unmarked=0
+Test ladder and release gates: total=261; done=221; partial=2; open=37; deferred=1; unmarked=0
 Test plans: total=3; done=1; partial=0; open=0; deferred=0; unmarked=2
 
 BY SOURCE DOCUMENT
-NEXT_TODO.md: total=260; done=219; partial=2; open=38; deferred=1; unmarked=0
+NEXT_TODO.md: total=261; done=221; partial=2; open=37; deferred=1; unmarked=0
 P2P-AI-Distributed/CPP/docs/THREAT-MODEL.md: total=16; done=16; partial=0; open=0; deferred=0; unmarked=0
 P2P-AI-Distributed/CPP/docs/TODO.md: total=43; done=37; partial=0; open=6; deferred=0; unmarked=0
-docs/MASTER-TODO.md: total=227; done=178; partial=1; open=47; deferred=1; unmarked=0
+docs/MASTER-TODO.md: total=228; done=181; partial=1; open=45; deferred=1; unmarked=0
 docs/REQUIREMENTS_TRACEABILITY.md: total=54; done=50; partial=1; open=1; deferred=0; unmarked=2
 docs/SECURITY.md: total=33; done=15; partial=0; open=18; deferred=0; unmarked=0
 docs/architecture.md: total=10; done=7; partial=0; open=1; deferred=0; unmarked=2

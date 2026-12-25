@@ -557,8 +557,9 @@ Mirrors MASTER-TODO section 16.3. Page: [docs/brainstorm/19-serving-phases-energ
 Mirrors MASTER-TODO section 16.4. Page: [docs/brainstorm/20-license-aware-routing.md](docs/brainstorm/20-license-aware-routing.md).
 
 - [x] License policy reference rules, golden matrix and project detection (`scripts/license_policy.py`, ADR-056 P0).
-- [ ] ADR-056 P1 catalog license fields and receipts; fix L-F1 (non-commercial 3B candidates).
-- [ ] ADR-056 P2 request policy and stage filtering; P3 UI and client detection; P4 model license detection.
+- [x] ADR-056 P1 catalog license fields and receipts; fix L-F1 (non-commercial 3B candidates). (landed 2026-12-08)
+- [x] ADR-056 P2 request policy and stage filtering; P3 web/desktop ChooseALicense presets and "usable now" share; P4 gateway Ollama `/api/show` layer classification and narrow-only node adverts. (2026-12-24)
+- [ ] ADR-056 P3 remaining: IDE client detection extension beyond I8b and detection agreement experiment (queue row 25).
 - [x] D63 (A10): forward the dropped generation options to attached nodes. Done 2026-12-07 (P2P-AI PR 681: sampling options, think and response_format reach attached nodes).
 
 ## 10. Completion tracking and evidence format

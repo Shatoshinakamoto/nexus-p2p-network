@@ -394,14 +394,18 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 	// flags, ids, uses or oversized lists are a 400 -- CWE-20, CWE-400, CWE-863), so the
 	// stored value is canonical and the constraint cannot be widened after start. An absent or
 	// empty object is a no-op and is not stored.
+	mergedPol, le := resolveRequestLicence(r, k, body, parsedLicencePolicy{})
+	if le != nil {
+		return nil, le
+	}
 	var runLicence any
-	if v, present := body["licence"]; present {
-		_, _, licE := parseLicenceConstraint(v)
-		if licE != nil {
-			return nil, licE
-		}
-		if m, isMap := v.(Map); isMap && len(m) > 0 {
-			runLicence = v
+	if m := policyToMap(mergedPol); len(m) > 0 {
+		runLicence = m
+	} else if mergedPol.Active {
+		// Conflict / strict empty intersection still needs a non-empty fail-closed block.
+		runLicence = Map{"unknown": "stop", "accepted": []any{}}
+		if mergedPol.ForbidNonCommercial {
+			runLicence.(Map)["required"] = []any{"commercial-allowed"}
 		}
 	}
 	switch {

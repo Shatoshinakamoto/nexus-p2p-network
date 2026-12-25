@@ -249,18 +249,23 @@ func relayCert(t *testing.T, dir string) (certFile, keyFile string, pair tls.Cer
 // freeTCP returns a port that was free a moment ago, on TCP and on UDP (the relay takes both).
 func freeTCP(t *testing.T) string {
 	t.Helper()
-	for i := 0; i < 64; i++ {
-		ln, err := net.Listen("tcp", "127.0.0.1:0")
+	for i := 0; i < 256; i++ {
+		// Reserve UDP first so Windows Hyper-V/WinNAT excluded UDP port ranges do not repeatedly reject TCP picks.
+		pc, err := net.ListenPacket("udp", "127.0.0.1:0")
 		if err != nil {
-			t.Fatal(err)
+			time.Sleep(10 * time.Millisecond)
+			continue
 		}
-		addr := ln.Addr().String()
-		pc, err := net.ListenPacket("udp", addr)
-		_ = ln.Close()
+		addr := pc.LocalAddr().String()
+		ln, err := net.Listen("tcp", addr)
+		_ = pc.Close()
 		if err == nil {
-			_ = pc.Close()
+			_ = ln.Close()
 			_, port, _ := net.SplitHostPort(addr)
 			return port
+		}
+		if i%32 == 31 {
+			time.Sleep(25 * time.Millisecond)
 		}
 	}
 	t.Fatal("no free port")

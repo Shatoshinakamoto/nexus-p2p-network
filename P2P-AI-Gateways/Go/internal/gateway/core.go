@@ -30,6 +30,7 @@ import (
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow"
 )
 
 // Clock returns seconds (monotonic-ish); injectable for tests.
@@ -108,6 +109,9 @@ type APIKey struct {
 	MonthlyRequests *int64 `json:"MonthlyRequests,omitempty"`
 	ProjectTokens   *int64 `json:"ProjectTokens,omitempty"`
 	ProjectRequests *int64 `json:"ProjectRequests,omitempty"`
+	// Licence is an optional operator-set policy ceiling on this API key (ADR-056 P2);
+	// request headers and bodies can only narrow it, never widen (CWE-863, NIST AC-6).
+	Licence *flow.LicenceSettings `json:"Licence,omitempty"`
 }
 
 type Usage struct {
@@ -241,6 +245,37 @@ func (k *KeyStore) Create(name, role string, cap *int64, rps *float64, models ..
 // public-network.md 2.3: the web app warns the user before it asks for one).
 func (k *KeyStore) CreateWithTrust(name, role string, cap *int64, rps *float64, minTrust string, models ...string) (*APIKey, string, error) {
 	return k.create("", name, role, cap, rps, minTrust, models...)
+}
+
+// SetKeyLicence updates a user key's licence policy ceiling in place (nil clears it).
+func (k *KeyStore) SetKeyLicence(id string, ls *flow.LicenceSettings) (*APIKey, error) {
+	if id == "admin-root" {
+		return nil, errKeyNotUser
+	}
+	cur := k.lookup(id)
+	if cur == nil {
+		return nil, errKeyNotFound
+	}
+	if cur.Role != "user" {
+		return nil, errKeyNotUser
+	}
+	next := *cur
+	next.Licence = ls.CloneLicenceSettings()
+	k.mu.Lock()
+	s := k.shared
+	k.mu.Unlock()
+	if s != nil {
+		if err := s.PutKey(&next, false); err != nil {
+			return nil, errors.New("could not store key in shared state")
+		}
+	}
+	k.mu.Lock()
+	if _, here := k.keys[id]; here || s == nil {
+		k.keys[id] = &next
+		k.dirty = true
+	}
+	k.mu.Unlock()
+	return &next, nil
 }
 
 // CreateIssued creates a role "user" key on behalf of a key_issuer key and records issuer as
@@ -574,6 +609,9 @@ func (k *KeyStore) Public(key *APIKey) Map {
 	if key.Issuer != "" {
 		m["issuer"] = key.Issuer // the key_issuer key that created it
 	}
+	if key.Licence != nil {
+		m["licence"] = key.Licence
+	}
 	return m
 }
 
@@ -742,6 +780,11 @@ func (k *KeyStore) load() error {
 			// SECURITY: a malformed allow-list must not turn into "every model" (fail
 			// closed, CWE-636): the record is refused, so the key does not authenticate.
 			log.Printf("gateway: skipping key %s in GATEWAY_STATE_FILE: invalid model allow-list", key.ID)
+			continue
+		}
+		if !validateStoredKeyLicence(key.Licence) {
+			// SECURITY: malformed stored licence ceiling fails closed (CWE-636).
+			log.Printf("gateway: skipping key %s in GATEWAY_STATE_FILE: invalid licence ceiling", key.ID)
 			continue
 		}
 		if _, ok := ParseTrust(key.MinTrust); key.MinTrust != "" && !ok {
@@ -992,6 +1035,10 @@ type Node struct {
 	// the node's authenticated capabilities report; the key decides which marks media_mark.go accepts (CWE-347).
 	MediaKinds []string
 	MediaKey   []byte
+	// ADR-056 P4: per-model licence declarations advertised by the node (modelKey -> registry id or
+	// expression). Validate at enrollment/attach; routing uses this narrow-only (may add
+	// restrictions or refuse this node, never widen a declared or unknown model licence).
+	ModelLicences map[string]string
 	// Attached marks a node connected to this replica's node attachment listener
 	// (node_attach.go). Such nodes are replica-local (never written to Redis) and are called
 	// in-process through attachPeer instead of over HTTP at Endpoint.
@@ -1226,6 +1273,13 @@ func (r *Registry) mergeShared(sn *sharedNode, now float64) *Node {
 	}
 	if lastSeen > n.LastSeen {
 		n.LastSeen = lastSeen
+	}
+	if sn.rec.ModelLicences != nil {
+		cp := make(map[string]string, len(sn.rec.ModelLicences))
+		for k, v := range sn.rec.ModelLicences {
+			cp[k] = v
+		}
+		n.ModelLicences = cp
 	}
 	n.Models = sn.models
 	// The level is refreshed on every sync, so an admin change made through another replica

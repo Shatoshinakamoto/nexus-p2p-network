@@ -1349,6 +1349,9 @@ func (a *nodeAttach) syncNode(p *attachedPeer, full bool) error {
 	n.Embeds = nodeFeature(caps["features"], embedFeature)
 	n.ModelInfo = nodeFeature(caps["features"], modelInfoFeature)
 	n.LicencePools = nodeFeature(caps["features"], licencePoolFeature) // LIC-10 (licence thread)
+	if ml, mlErr := parseNodeModelLicences(caps["model_licences"]); mlErr == nil {
+		n.ModelLicences = ml // ADR-056 P4: narrow-only node adverts; malformed map fails closed (ignored)
+	}
 	n.ModelEngine, n.NexusVersion = modelEngineOf(caps)
 	n.InjectRelay = n.ModelEngine == "nexus-proxy" && caps["inject_relay_v1"] == true // ADR-039 M9
 	// NX-1 engine lanes and the ADR-037 role: bounded node claims used only to order/narrow eligible nodes and to

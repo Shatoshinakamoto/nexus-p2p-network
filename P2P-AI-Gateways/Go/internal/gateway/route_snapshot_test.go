@@ -176,7 +176,7 @@ func TestCloneNodeCoversEveryField(t *testing.T) {
 	known := map[string]bool{}
 	for _, f := range strings.Fields(`ID Name Kind Endpoint TokenHash Cluster VRAMGB RAMGB CPUCores Models AcceptsGzip
 		IsStatic StageEngines ServesPublic ServesMaster Embeds ModelInfo LicencePools ModelEngine NexusVersion NexusParity
-		Lanes Role Shard NexusFeatures MediaKinds MediaKey Attached attachPeer relayHome fedMember Platform LastSeen
+		Lanes Role Shard NexusFeatures MediaKinds MediaKey ModelLicences Attached attachPeer relayHome fedMember Platform LastSeen
 		Inflight Failures seenAt Devices MaxLoaded JobLimit RatePerMin upKnown upStandby upQueued upSlotLimit orchHold
 		orchOverflow openEnrolled InjectRelay Digests sched trust Fit FitHost PowerEco Draftless fitSeen BenchHosts`) {
 		known[f] = true
