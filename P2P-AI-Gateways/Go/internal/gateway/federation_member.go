@@ -80,7 +80,6 @@ import (
 	"runtime"
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -225,92 +224,13 @@ func validFederationConfig(c *Config) error {
 //
 // SECURITY: no plaintext option (CWE-319); userinfo would put a password in configuration that
 // logs and the admin wizard show (CWE-522); a path is allowed so a hub can sit behind a prefix.
-func validHubURL(raw string) error {
-	bad := errors.New("GATEWAY_FEDERATION_URL must be an https:// URL with a host (no user info, query or fragment)")
-	if raw == "" || len(raw) > 2048 {
-		return bad
-	}
-	u, err := url.Parse(raw)
-	if err != nil || u.Scheme != "https" || u.Host == "" || u.Hostname() == "" || u.User != nil ||
-		u.RawQuery != "" || u.Fragment != "" || u.Opaque != "" || strings.ContainsAny(raw, " \t\r\n") {
-		return bad
-	}
-	return nil
-}
+func validHubURL(raw string) error { return federation.ValidHubURL(raw) }
 
-// parseFedProxy checks GATEWAY_FEDERATION_PROXY: http://host:port with nothing else (ADR-026 phase 3).
-//
-// The proxy is a CONNECT tunnel (the reach sidecar, p2pegress in gateway mode), so the hop to it is plain HTTP on the
-// private network while the hub's own TLS runs inside the tunnel and is verified as usual.
-//
-// SECURITY: no user info (a password in a setting the admin wizard shows, CWE-522), no path, query or fragment, and
-// an explicit port, so the value can only mean one proxy (CWE-20). https:// proxies are not offered: the tunnel
-// already carries verified TLS to the hub, and a second TLS layer would need its own trust settings.
-func parseFedProxy(raw string) (*url.URL, error) {
-	bad := errors.New("GATEWAY_FEDERATION_PROXY must be http://host:port (a CONNECT proxy such as the reach sidecar; no user info, path or query)")
-	if len(raw) > 512 || strings.ContainsAny(raw, " \t\r\n") {
-		return nil, bad
-	}
-	u, err := url.Parse(raw)
-	if err != nil || u.Scheme != "http" || u.User != nil || u.Hostname() == "" || u.Port() == "" ||
-		(u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" || u.Opaque != "" {
-		return nil, bad
-	}
-	if p, err := strconv.Atoi(u.Port()); err != nil || p < 1 || p > 65535 {
-		return nil, bad
-	}
-	return &url.URL{Scheme: "http", Host: u.Host}, nil
-}
+func parseFedProxy(raw string) (*url.URL, error) { return federation.ParseFedProxy(raw) }
 
-// fedEnvelope is a signed hub command in the NODE-SPEC 3.1 layout. GatewayID holds the hub id.
-type fedEnvelope struct {
-	PayloadB64, SignatureHex, GatewayID, NonceHex, CommandID string
-	IssuedAtUnix, ExpiresAtUnix                              int64
-}
+type fedEnvelope = federation.Envelope
 
-// parseFedEnvelope decodes one envelope strictly.
-//
-// SECURITY: every required field must be present, not null and of the right type, and unknown
-// fields are refused (CWE-20, CWE-1287). Keys match exactly (encoding/json would also accept
-// "Payload_B64" for a struct field).
-func parseFedEnvelope(raw []byte) (*fedEnvelope, bool) {
-	var fields map[string]json.RawMessage
-	if json.Unmarshal(raw, &fields) != nil || fields == nil {
-		return nil, false
-	}
-	e := &fedEnvelope{}
-	spec := []struct {
-		key      string
-		dst      any
-		required bool
-	}{
-		{"payload_b64", &e.PayloadB64, true},
-		{"signature_hex", &e.SignatureHex, true},
-		{"gateway_id", &e.GatewayID, true},
-		{"issued_at_unix", &e.IssuedAtUnix, true},
-		{"expires_at_unix", &e.ExpiresAtUnix, true},
-		{"nonce_hex", &e.NonceHex, true},
-		{"command_id", &e.CommandID, false},
-	}
-	known := 0
-	for _, f := range spec {
-		v, ok := fields[f.key]
-		if !ok || string(v) == "null" {
-			if f.required {
-				return nil, false
-			}
-			continue
-		}
-		known++
-		if json.Unmarshal(v, f.dst) != nil {
-			return nil, false
-		}
-	}
-	if known != len(fields) {
-		return nil, false // an unknown field, or a null command_id (absent is the way to omit it)
-	}
-	return e, true
-}
+func parseFedEnvelope(raw []byte) (*fedEnvelope, bool) { return federation.ParseEnvelope(raw) }
 
 // fedVerifier checks hub command envelopes against the pinned hub keys.
 type fedVerifier struct {
