@@ -902,6 +902,8 @@
 644 P2P-AI-Gateways/Go/internal/registry/platform_test.go
 644 P2P-AI-Gateways/Go/internal/registry/recommend.go
 644 P2P-AI-Gateways/Go/internal/registry/reputation.go
+644 P2P-AI-Gateways/Go/internal/registry/sched_state.go
+644 P2P-AI-Gateways/Go/internal/registry/sched_state_test.go
 644 P2P-AI-Gateways/Go/internal/registry/trust.go
 644 P2P-AI-Gateways/Go/internal/registry/umd.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel.go
@@ -1218,6 +1220,8 @@
 644 P2P-AI-Nodes/Go/internal/node/job_attest_test.go
 644 P2P-AI-Nodes/Go/internal/node/joblog.go
 644 P2P-AI-Nodes/Go/internal/node/joblog_test.go
+644 P2P-AI-Nodes/Go/internal/node/jobstream.go
+644 P2P-AI-Nodes/Go/internal/node/jobstream_test.go
 644 P2P-AI-Nodes/Go/internal/node/joinfile.go
 644 P2P-AI-Nodes/Go/internal/node/joinfile_test.go
 644 P2P-AI-Nodes/Go/internal/node/key_exchange.go

@@ -101,6 +101,9 @@ type nodeRecord struct {
 	// records written before trust levels; Registry.mergeShared then uses this replica's
 	// GATEWAY_NODE_TRUST.
 	Trust string `json:"trust,omitempty"`
+	// JobLimit and RatePerMin carry the HTTP-registered node's own limits across Redis replicas (PRC-F-30).
+	JobLimit   int     `json:"job_limit,omitempty"`
+	RatePerMin float64 `json:"rate_per_min,omitempty"`
 	// StageEngines is the head's advertised split-session engines (ADR-038 E5); empty in older records = C++.
 	StageEngines []string `json:"stage_engines,omitempty"`
 	// ModelLicences carries node-advertised licence terms (ADR-056 P4, narrow-only).
@@ -163,13 +166,25 @@ redis.call('ZADD', KEYS[5], string.format('%.6f', t), ARGV[1])
 return {1, string.format('%.6f', t)}
 `)
 
-// nodeHeartbeatLua marks a node alive. ARGV: [1] id, [2] "1" to replace the model list,
-// [3] models JSON. Returns {1, seen}, or {0, ""} when the node no longer exists.
+// nodeHeartbeatLua marks a node alive and optionally updates models and the node's own limits (PRC-F-30).
+// ARGV: [1] id, [2] "1" to replace the model list, [3] models JSON, [4] job_limit (0 = keep),
+// [5] rate_per_min (0 = keep). Returns {1, seen}, or {0, ""} when the node no longer exists.
 var nodeHeartbeatLua = redis.NewScript(nodeLuaPrelude + `
-if redis.call('HEXISTS', KEYS[1], ARGV[1]) == 0 then return {0, ''} end
+local rec = redis.call('HGET', KEYS[1], ARGV[1])
+if not rec then return {0, ''} end
 local t = now()
 redis.call('ZADD', KEYS[5], string.format('%.6f', t), ARGV[1])
 if ARGV[2] == '1' then redis.call('HSET', KEYS[4], ARGV[1], ARGV[3]) end
+local jl = tonumber(ARGV[4]) or 0
+local rpm = tonumber(ARGV[5]) or 0
+if jl > 0 or rpm > 0 then
+  local ok, d = pcall(cjson.decode, rec)
+  if ok and type(d) == 'table' then
+    if jl > 0 then d.job_limit = jl end
+    if rpm > 0 then d.rate_per_min = rpm end
+    redis.call('HSET', KEYS[1], ARGV[1], cjson.encode(d))
+  end
+end
 return {1, string.format('%.6f', t)}
 `)
 
@@ -226,7 +241,7 @@ func parseSeen(res []any) (bool, float64, error) {
 func (s *SharedState) RegisterNode(n *Node, capacity int) (float64, error) {
 	rec, err := json.Marshal(nodeRecord{ID: n.ID, Name: n.Name, Kind: n.Kind, Endpoint: n.Endpoint, TokenHash: n.TokenHash,
 		VRAMGB: n.VRAMGB, RAMGB: n.RAMGB, CPUCores: n.CPUCores, AcceptsGzip: n.AcceptsGzip, Trust: n.Trust().String(),
-		StageEngines: n.StageEngines, ModelLicences: n.ModelLicences})
+		JobLimit: n.JobLimit, RatePerMin: n.RatePerMin, StageEngines: n.StageEngines, ModelLicences: n.ModelLicences})
 	if err != nil {
 		return 0, err
 	}
@@ -265,6 +280,12 @@ func (s *SharedState) SetNodeTrust(id string, t Trust) (found bool, err error) {
 // HeartbeatNode records a heartbeat for id. models == nil keeps the stored list.
 // alive is false when the node no longer exists in Redis.
 func (s *SharedState) HeartbeatNode(id string, models []string) (seen float64, alive bool, err error) {
+	return s.HeartbeatNodeLimits(id, models, 0, 0)
+}
+
+// HeartbeatNodeLimits records a heartbeat and optionally updates the node's own job limits (PRC-F-30).
+// Values <= 0 leave the stored limit unchanged.
+func (s *SharedState) HeartbeatNodeLimits(id string, models []string, jobLimit int, ratePerMin float64) (seen float64, alive bool, err error) {
 	flag, payload := "0", []byte("[]")
 	if models != nil {
 		flag = "1"
@@ -272,9 +293,15 @@ func (s *SharedState) HeartbeatNode(id string, models []string) (seen float64, a
 			return 0, false, err
 		}
 	}
+	if jobLimit < 0 || jobLimit > maxNodeJobLimit {
+		return 0, false, errors.New("job_limit out of range")
+	}
+	if math.IsNaN(ratePerMin) || math.IsInf(ratePerMin, 0) || ratePerMin < 0 || ratePerMin > maxNodeRatePerMin || ratePerMin != math.Trunc(ratePerMin) {
+		return 0, false, errors.New("rate_per_min out of range")
+	}
 	ctx, cancel := s.ctx()
 	defer cancel()
-	res, err := nodeHeartbeatLua.Run(ctx, s.c, s.nodeKeys(), id, flag, payload).Slice()
+	res, err := nodeHeartbeatLua.Run(ctx, s.c, s.nodeKeys(), id, flag, payload, jobLimit, int(ratePerMin)).Slice()
 	if err != nil {
 		return 0, false, err
 	}
@@ -403,6 +430,10 @@ func decodeSharedNode(id, raw, modelsRaw string, seen float64, override string, 
 		return nil, errors.New("invalid token digest in Redis")
 	case !(rec.VRAMGB >= 0 && rec.VRAMGB <= 4096) || !(rec.RAMGB >= 0 && rec.RAMGB <= 65536) || rec.CPUCores < 0 || rec.CPUCores > 4096:
 		return nil, errors.New("node hardware values out of range in Redis")
+	case rec.JobLimit < 0 || rec.JobLimit > maxNodeJobLimit:
+		return nil, errors.New("node job_limit out of range in Redis")
+	case rec.RatePerMin < 0 || rec.RatePerMin > maxNodeRatePerMin || math.IsNaN(rec.RatePerMin) || math.IsInf(rec.RatePerMin, 0) || rec.RatePerMin != math.Trunc(rec.RatePerMin):
+		return nil, errors.New("node rate_per_min out of range in Redis")
 	}
 	// SECURITY: a level that is not exactly one of the allow-listed names makes the whole
 	// record invalid, so the node gets no traffic (fail closed, CWE-20, CWE-636). Mapping it

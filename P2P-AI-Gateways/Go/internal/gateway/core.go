@@ -1265,8 +1265,16 @@ func (r *Registry) mergeShared(sn *sharedNode, now float64) *Node {
 		rec := sn.rec
 		n = &Node{ID: rec.ID, Name: rec.Name, Kind: rec.Kind, Endpoint: rec.Endpoint, TokenHash: rec.TokenHash,
 			VRAMGB: rec.VRAMGB, RAMGB: rec.RAMGB, CPUCores: rec.CPUCores, AcceptsGzip: rec.AcceptsGzip,
+			JobLimit: rec.JobLimit, RatePerMin: rec.RatePerMin,
 			StageEngines: rec.StageEngines, Cluster: r.assign(rec.Kind, rec.VRAMGB), LastSeen: lastSeen, seenAt: sn.seen}
 		r.Nodes[n.ID] = n
+	} else {
+		if sn.rec.JobLimit > 0 {
+			n.JobLimit = sn.rec.JobLimit
+		}
+		if sn.rec.RatePerMin > 0 {
+			n.RatePerMin = sn.rec.RatePerMin
+		}
 	}
 	if sn.seen > n.seenAt {
 		n.seenAt, n.Failures = sn.seen, 0
@@ -1431,12 +1439,13 @@ func (r *Registry) Remove(id string) error {
 func (r *Registry) Heartbeat(n *Node, models []string) error {
 	r.mu.Lock()
 	s := r.shared
+	jobLimit, ratePerMin := n.JobLimit, n.RatePerMin
 	r.mu.Unlock()
 	seen := 0.0
 	if s != nil && !n.IsStatic && !n.Attached {
 		var alive bool
 		var err error
-		if seen, alive, err = s.HeartbeatNode(n.ID, models); err != nil {
+		if seen, alive, err = s.HeartbeatNodeLimits(n.ID, models, jobLimit, ratePerMin); err != nil {
 			return err
 		}
 		if !alive {
