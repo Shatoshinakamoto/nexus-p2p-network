@@ -1786,6 +1786,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.handleCoord(w, r, ip) // CWF-11 shared-resource queues (coord_queues.go); GATEWAY_COORD_QUEUES=on only
 	case p == "/v1/foreman/grants" || strings.HasPrefix(p, "/v1/foreman/grants/"):
 		return g.handleForeman(w, r, ip) // NR-10 run grants for tools nodes (foreman.go); GATEWAY_FOREMAN=on only
+	case p == "/v1/workflows/dispatch" || strings.HasPrefix(p, "/v1/workflows/dispatch/"):
+		return g.handleWorkflowDispatch(w, r, ip) // WFR-8 signed workflow-v1 task dispatch; GATEWAY_WORKFLOW_DISPATCH=on only
 	case isAdminDataRoute(p):
 		return g.handleAdminData(w, r, ip)
 	case m == "POST" && p == "/v1/files":

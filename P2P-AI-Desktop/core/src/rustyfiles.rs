@@ -103,15 +103,16 @@ impl RustyFilesPolicy {
         let mut best_mode = AccessMode::Denied;
         for rule in &self.rules {
             let r_norm = normalize_lexical(Path::new(&rule.path))?;
-            let matched = if norm == r_norm || (rule.recursive && norm.starts_with(&r_norm)) {
-                Some(r_norm.components().count())
-            } else if !rule.recursive && norm.parent() == Some(r_norm.as_path()) {
+            let matched = if norm == r_norm
+                || (rule.recursive && norm.starts_with(&r_norm))
+                || (!rule.recursive && norm.parent() == Some(r_norm.as_path()))
+            {
                 Some(r_norm.components().count())
             } else {
                 None
             };
             if let Some(depth) = matched {
-                if best_depth.map_or(true, |prev| {
+                if best_depth.is_none_or(|prev| {
                     depth > prev || (depth == prev && rule.mode == AccessMode::Denied)
                 }) {
                     best_depth = Some(depth);
@@ -133,8 +134,10 @@ mod tests {
 
     #[test]
     fn resolves_recursive_and_blocks_traversal() {
-        let mut policy = RustyFilesPolicy::default();
-        policy.enabled = true;
+        let mut policy = RustyFilesPolicy {
+            enabled: true,
+            ..Default::default()
+        };
         policy.rules.push(FolderRule {
             path: "/workspace".into(),
             recursive: true,
