@@ -140,7 +140,7 @@ func TestNativeModelEmbeds(t *testing.T) {
 		}
 		ae.gw.Reg.mu.Lock()
 		defer ae.gw.Reg.mu.Unlock()
-		return ns[0].HasLane(laneNexusNative) && contains(ns[0].Models, "nexus/qwen2.5-0.5b-q8")
+		return ns[0].HasLane(laneNexusNative) && ns[0].Embeds && contains(ns[0].Models, "nexus/qwen2.5-0.5b-q8") && ae.gw.Reg.stateLocked(ns[0], ae.gw.Reg.clock()) == StateReady
 	}, "node routed with native embed model")
 	user := ae.userKey(-1)
 	r := ae.call("POST", "/v1/embeddings", user, Map{"model": "nexus/qwen2.5-0.5b-q8", "input": []string{"abc", "de"}})
