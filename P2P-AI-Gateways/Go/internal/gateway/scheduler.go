@@ -68,17 +68,14 @@ import (
 	"fmt"
 	"log"
 	"math"
-	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched"
 )
 
-// explainModelRe is the allow-list for model names on the admin explain route: Ollama tags such
-// as "llama3.2:1b", "org/model:tag" or "model@sha256:<hex>" (CWE-20). Kept separate from any
-// other model-name pattern so this file does not depend on the API-route files.
-var explainModelRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$`)
+var explainModelRe = sched.ExplainModelRe
 
 // Node states. Strings are part of the admin API (status, explain, state route).
 const (
@@ -161,21 +158,7 @@ type NodeLease struct {
 }
 
 // Outcome is what happened to a leased request.
-type Outcome struct {
-	Fault bool // the node failed (unreachable, 5xx, broken stream): counts toward quarantine
-	// Busy: the node refused the job for capacity (its job queue, concurrency or rate limit was
-	// full) and did no work. It is not a fault, so a full but healthy node is never quarantined
-	// (load test 2026-11-12: two nodes at their rate limit were both quarantined and the model
-	// answered 503 for 30 s at a time). It still lowers the node's health score a little, so the
-	// planner prefers nodes with room, and a node that always says busy sinks to the end of the
-	// order instead of being asked first every time (NIST SC-5).
-	Busy       bool
-	Tokens     int     // generated tokens (eval_count); 0 = unknown
-	GenSeconds float64 // generation time (eval_duration); 0 = use wall-clock time
-	// StartSeconds is how long the node took to start answering: a stream's time to its first chunk, measured by
-	// the gateway. 0 = derive it for a whole answer as the lease's wall time minus GenSeconds (when known).
-	StartSeconds float64
-}
+type Outcome = sched.Outcome
 
 // devices returns the per-device memory sizes routing uses for n.
 func (n *Node) devices() []float64 {
@@ -511,9 +494,9 @@ func (r *Registry) scoreLocked(n *Node, f fit, maxTPS, minStart float64, now flo
 	return total, why
 }
 
-func round2(f float64) float64 { return math.Round(f*100) / 100 }
+func round2(f float64) float64 { return sched.Round2(f) }
 
-func round3(f float64) float64 { return math.Round(f*1000) / 1000 }
+func round3(f float64) float64 { return sched.Round3(f) }
 
 // minStartLocked is the shortest measured start latency of any online node: the reference the latency
 // score is relative to, the same for planning and for the explanation stored with a job. 0 = none measured.
@@ -936,10 +919,7 @@ func (r *Registry) Release(l *NodeLease, o Outcome) {
 // node's (minStart) faded by the time since the newest sample (at), with half-life startHalfLife. s itself is
 // returned when nothing is measured, when the node is already the quickest, or when no time has passed.
 func effectiveStart(s, at, minStart, now float64) float64 {
-	if s <= 0 || minStart <= 0 || s <= minStart || at <= 0 || now <= at {
-		return s
-	}
-	return minStart + (s-minStart)*math.Exp2(-(now-at)/startHalfLife)
+	return sched.EffectiveStart(s, at, minStart, now, startHalfLife)
 }
 
 // jobTokensLocked refills and returns the mirror of n's job bucket (n.RatePerMin > 0). Caller holds r.mu.

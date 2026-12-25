@@ -46,7 +46,6 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
-	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -56,13 +55,14 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"sort"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/attach"
 )
 
 const (
@@ -92,42 +92,20 @@ const (
 )
 
 var (
-	authTag = []byte("P2PNODE-AUTH-V1")
-	cmdTag  = []byte("P2PNODE-CMD-V1")
-	// peerIDRe is the NODE-SPEC peer id: the first 40 hex characters of sha256(public key).
-	peerIDRe = regexp.MustCompile(`^[0-9a-f]{40}$`)
-	// nodeNameBad replaces characters the registry name pattern (nameRe) does not allow.
-	nodeNameBad = regexp.MustCompile(`[^\w .@-]`)
+	authTag     = attach.AuthTag
+	cmdTag      = attach.CmdTag
+	peerIDRe    = attach.PeerIDRe
+	nodeNameBad = attach.NodeNameBad
 )
 
-// authBytes is the transcript a node signs in /v1/node/auth (NODE-SPEC section 3).
-func authBytes(cn, sn []byte, gatewayID string) []byte {
-	out := append(append([]byte{}, authTag...), cn...)
-	out = append(out, sn...)
-	return append(out, gatewayID...)
-}
+func authBytes(cn, sn []byte, gatewayID string) []byte { return attach.AuthBytes(cn, sn, gatewayID) }
 
-// envelopeBytes is the byte string a command signature covers (NODE-SPEC section 3.2):
-// tag || u16 len(gid) || gid || i64 issued || i64 expires || u16 len(nonce) || nonce || payload.
 func envelopeBytes(gid string, issued, expires int64, nonce, payload []byte) []byte {
-	return taggedEnvelopeBytes(cmdTag, gid, issued, expires, nonce, payload)
+	return attach.EnvelopeBytes(gid, issued, expires, nonce, payload)
 }
 
-// taggedEnvelopeBytes is envelopeBytes with the domain tag as a parameter. Federation commands
-// (federation_member.go) use the same layout with their own tag, so a signature made for a node
-// can never verify as a hub command or the other way round (NIST SP 800-57 key and domain
-// separation).
 func taggedEnvelopeBytes(tag []byte, gid string, issued, expires int64, nonce, payload []byte) []byte {
-	var b bytes.Buffer
-	b.Write(tag)
-	_ = binary.Write(&b, binary.BigEndian, uint16(len(gid)))
-	b.WriteString(gid)
-	_ = binary.Write(&b, binary.BigEndian, issued)
-	_ = binary.Write(&b, binary.BigEndian, expires)
-	_ = binary.Write(&b, binary.BigEndian, uint16(len(nonce)))
-	b.Write(nonce)
-	b.Write(payload)
-	return b.Bytes()
+	return attach.TaggedEnvelopeBytes(tag, gid, issued, expires, nonce, payload)
 }
 
 // NodeIdentity is the gateway's Ed25519 key for signing node commands.
@@ -1194,55 +1172,17 @@ func (a *nodeAttach) commandResult(w http.ResponseWriter, r *http.Request, ip st
 	return nil
 }
 
-// registryName is the name the node is routed under: its node_name plus 6 hex of its peer id
-// (the same pattern NodeBridge used, so dashboards and smoke checks keep matching).
-func registryName(nodeName, peerID string) string {
-	if nodeName == "" {
-		nodeName = "node"
-	}
-	name := nodeNameBad.ReplaceAllString(nodeName+"-"+peerID[:6], "_")
-	if len(name) > 64 {
-		name = name[len(name)-64:]
-	}
-	return name
-}
+func registryName(nodeName, peerID string) string { return attach.RegistryName(nodeName, peerID) }
 
 // nodeTimingFields are the backend timings an attached node may send in its completed event
 // (NODE-SPEC 3.3): Ollama's model load, prompt evaluation and generation times, in nanoseconds.
 var nodeTimingFields = [...]string{"load_duration", "prompt_eval_duration", "eval_duration"}
 
-// maxNodeTimingNs is 2^53-1, the largest whole number every node language holds exactly.
-const maxNodeTimingNs = 1<<53 - 1
+const maxNodeTimingNs = attach.MaxNodeTimingNs
 
-// nodeTiming returns a node-reported backend timing as whole nanoseconds; ok is false for
-// anything that is not a whole number in [0, 2^53-1].
-//
-// SECURITY: the value comes from the node, so it is untrusted. A bad value is dropped, not
-// clamped (a clamped 0 would be a false sample), and observeNodeStats checks it against the
-// node timeout on top (CWE-20).
-func nodeTiming(v any) (int64, bool) {
-	f, ok := v.(float64)
-	if !ok || math.IsNaN(f) || f < 0 || f > maxNodeTimingNs || f != math.Trunc(f) {
-		return 0, false
-	}
-	return int64(f), true
-}
+func nodeTiming(v any) (int64, bool) { return attach.NodeTiming(v) }
 
-// clampNum keeps a node-reported number finite and inside [0, max] (CWE-20).
-// jobLimitsOf reads capabilities "limits" {max_concurrent_jobs, rate_limit_per_min} (NODE-SPEC 7). A missing,
-// non-integer or out-of-range value is 0 (not reported), so the gateway then routes as before.
-// SECURITY: strict whole numbers in fixed ranges (1-1024 jobs, 1-100000 a minute), nothing else is read (CWE-20).
-func jobLimitsOf(v any) (int, float64) {
-	m, _ := v.(Map)
-	whole := func(k string, max float64) float64 {
-		f, ok := m[k].(float64)
-		if !ok || f != math.Trunc(f) || f < 1 || f > max {
-			return 0
-		}
-		return f
-	}
-	return int(whole("max_concurrent_jobs", 1024)), whole("rate_limit_per_min", 100000)
-}
+func jobLimitsOf(v any) (int, float64) { return attach.JobLimitsOf(v) }
 
 // loadedRuntime is a loaded model's reported context and KV bytes per token (0 = not reported).
 type loadedRuntime struct {
@@ -1250,22 +1190,9 @@ type loadedRuntime struct {
 	kv  int64
 }
 
-// wholeUpTo is v when it is a whole number in [1, max], else 0 (CWE-20).
-func wholeUpTo(v any, max float64) float64 {
-	f, _ := v.(float64)
-	if math.IsNaN(f) || f < 1 || f > max || f != math.Trunc(f) {
-		return 0
-	}
-	return f
-}
+func wholeUpTo(v any, max float64) float64 { return attach.WholeUpTo(v, max) }
 
-func clampNum(v any, max float64) float64 {
-	f, _ := v.(float64)
-	if math.IsNaN(f) || f < 0 {
-		return 0
-	}
-	return math.Min(f, max)
-}
+func clampNum(v any, max float64) float64 { return attach.ClampNum(v, max) }
 
 // syncNode adds or refreshes the routing entry of p. full=true (capabilities) rebuilds the
 // entry from the latest capabilities; otherwise only liveness and models are refreshed,
@@ -2042,28 +1969,9 @@ func (a *nodeAttach) collect(ctx context.Context, job *attachJob, deadline time.
 	}
 }
 
-// resultHashMatches reports whether got (the hex SHA-256 of the text received) equals the
-// completed event's result_sha256. A node that sends no result_sha256 (it is optional in
-// NODE-SPEC 3.3; all five nodes in this repository send it) is not checked.
-func resultHashMatches(ev Map, got string) bool {
-	want, _ := ev["result_sha256"].(string)
-	return want == "" || SafeEqual(got, strings.ToLower(want))
-}
+func resultHashMatches(ev Map, got string) bool { return attach.ResultHashMatches(ev, got) }
 
-// tokenEventsMatch reports whether received equals the completed event's token_events, the
-// number of token events the node sent (NODE-SPEC 3.3, optional; added 2026-11-12). Without
-// the field there is nothing to compare. A value that is not a whole number in range never
-// matches (CWE-20).
-func tokenEventsMatch(ev Map, received int) bool {
-	v, present := ev["token_events"]
-	if !present {
-		return true
-	}
-	n, ok := v.(float64)
-	// The buffer (maxJobEvents) is drained while the job runs, so a long answer may send more events
-	// than it holds; 1e9 only keeps the conversion to int safe.
-	return ok && n >= 0 && n <= 1e9 && n == math.Trunc(n) && int(n) == received
-}
+func tokenEventsMatch(ev Map, received int) bool { return attach.TokenEventsMatch(ev, received) }
 
 // decodeResult unpacks a completed event's result_gzip_b64, bounded (CWE-409) and checked
 // against result_sha256 (CWE-345).
