@@ -94,6 +94,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
 
 const (
@@ -1225,50 +1226,9 @@ func fedPlain(c *Canon) bool {
 	return okMsgs
 }
 
-// fedMessages copies messages as exactly {role, content}, or reports false when one has
-// anything else (images, tool calls, another role, non-text content).
-func fedMessages(msgs []Map) ([]any, bool) {
-	if len(msgs) < 1 || len(msgs) > fedMaxMessages {
-		return nil, false
-	}
-	out := make([]any, 0, len(msgs))
-	for _, m := range msgs {
-		role, _ := m["role"].(string)
-		content, okC := m["content"].(string)
-		if (role != "system" && role != "user" && role != "assistant") || !okC {
-			return nil, false
-		}
-		for k, v := range m {
-			if k == "role" || k == "content" {
-				continue
-			}
-			if !emptyValue(v) {
-				return nil, false
-			}
-		}
-		out = append(out, Map{"role": role, "content": content})
-	}
-	return out, true
-}
+func fedMessages(msgs []Map) ([]any, bool) { return federation.PlainMessages(msgs, fedMaxMessages) }
 
-// emptyValue reports whether v is null, "", false, an empty list or an empty object.
-func emptyValue(v any) bool {
-	switch x := v.(type) {
-	case nil:
-		return true
-	case string:
-		return x == ""
-	case bool:
-		return !x
-	case []any:
-		return len(x) == 0
-	case []Map:
-		return len(x) == 0
-	case Map:
-		return len(x) == 0
-	}
-	return false
-}
+func emptyValue(v any) bool { return federation.EmptyValue(v) }
 
 // withoutMembers drops federation member entries from a candidate list.
 func withoutMembers(ns []*Node) []*Node {
@@ -1592,16 +1552,7 @@ func hubCode(m Map, k string) string {
 }
 
 // promptBytes is the size of the messages' text, the bound for a member's prompt token count.
-func promptBytes(msgs []any) int {
-	n := 0
-	for _, m := range msgs {
-		if mm, _ := m.(Map); mm != nil {
-			s, _ := mm["content"].(string)
-			n += len(s)
-		}
-	}
-	return n
-}
+func promptBytes(msgs []any) int { return federation.PromptBytes(msgs) }
 
 // hubAns is a validated member answer.
 type hubAns struct {
