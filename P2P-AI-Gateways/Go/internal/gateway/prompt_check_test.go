@@ -131,7 +131,7 @@ func TestMeasuredTPSMedian(t *testing.T) {
 	e.gw.Reg.mu.Lock()
 	i := 0
 	for _, n := range e.gw.Reg.Nodes {
-		n.sched.tps = []float64{10, 40, math.NaN()}[i%3]
+		n.sched.TPS = []float64{10, 40, math.NaN()}[i%3]
 		i++
 	}
 	e.gw.Reg.mu.Unlock()
@@ -140,7 +140,7 @@ func TestMeasuredTPSMedian(t *testing.T) {
 	}
 	e.gw.Reg.mu.Lock()
 	for _, n := range e.gw.Reg.Nodes {
-		n.sched.tps = 0
+		n.sched.TPS = 0
 	}
 	e.gw.Reg.mu.Unlock()
 	eq(t, e.gw.Reg.measuredTPS("m"), 0.0, "none measured")
@@ -153,7 +153,7 @@ func TestStreamStatusETA(t *testing.T) {
 	_ = n
 	e.gw.Reg.mu.Lock()
 	for _, x := range e.gw.Reg.Nodes {
-		x.sched.tps = 20
+		x.sched.TPS = 20
 	}
 	e.gw.Reg.mu.Unlock()
 	j := &job{ID: "job-x", Stage: "final", EtaS: 9}
@@ -166,7 +166,7 @@ func TestStreamStatusETA(t *testing.T) {
 	}
 	e.gw.Reg.mu.Lock()
 	for _, x := range e.gw.Reg.Nodes {
-		x.sched.tps = 0
+		x.sched.TPS = 0
 	}
 	e.gw.Reg.mu.Unlock()
 	st = s.status()

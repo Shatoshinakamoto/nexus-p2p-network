@@ -365,7 +365,7 @@ func (r *Registry) modelKVLocked(model string) int64 {
 	k := modelKey(model)
 	var best int64
 	for _, n := range r.Nodes {
-		for _, x := range n.sched.residents {
+		for _, x := range n.sched.Residents {
 			if modelKey(x.Name) == k && x.KVBPT > best {
 				best = x.KVBPT // the largest report is the safe one (CWE-770)
 			}
@@ -400,14 +400,14 @@ func (r *Registry) KVExtraGBFor(model string, need float64, ctx int) float64 {
 // expectedWaitLocked estimates how long a new job waits on n: its average job time x in-flight jobs / job slots
 // (JobLimit, or 1 when unknown). 0 when nothing is measured or nothing runs. Caller holds r.mu.
 func expectedWaitLocked(n *Node) float64 {
-	if n.Inflight <= 0 || n.sched.jobS <= 0 {
+	if n.Inflight <= 0 || n.sched.JobS <= 0 {
 		return 0
 	}
 	slots := n.JobLimit
 	if slots < 1 {
 		slots = 1
 	}
-	return n.sched.jobS * float64(n.Inflight) / float64(slots)
+	return n.sched.JobS * float64(n.Inflight) / float64(slots)
 }
 
 // spillLocked applies tier spill to a ranked list (ADR-049 point 2): when the first candidate's expected wait is above
@@ -476,10 +476,10 @@ func observeBandwidthLocked(n *Node, res *resident, tps float64) {
 	if math.IsNaN(b) || math.IsInf(b, 0) || b > maxBandwidthGB {
 		return
 	}
-	if n.sched.beff == 0 {
-		n.sched.beff = b
+	if n.sched.Beff == 0 {
+		n.sched.Beff = b
 	} else {
-		n.sched.beff = (1-ewmaAlpha)*n.sched.beff + ewmaAlpha*b
+		n.sched.Beff = (1-ewmaAlpha)*n.sched.Beff + ewmaAlpha*b
 	}
 }
 
@@ -487,7 +487,7 @@ func observeBandwidthLocked(n *Node, res *resident, tps float64) {
 // tokens/s EWMA (the behaviour before ADR-049). 0 = not measured yet. Caller holds r.mu.
 func (r *Registry) speedOfLocked(n *Node) float64 {
 	if r.rt.SpeedBandwidth {
-		return n.sched.beff
+		return n.sched.Beff
 	}
-	return n.sched.tps
+	return n.sched.TPS
 }

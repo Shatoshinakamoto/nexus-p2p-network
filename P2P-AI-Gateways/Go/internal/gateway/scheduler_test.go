@@ -112,8 +112,8 @@ func TestSchedulerSharingAndEviction(t *testing.T) {
 	if !ok {
 		t.Fatal("idle model a should be evicted for b")
 	}
-	if len(n.sched.residents) != 1 || n.sched.residents[0].Name != "b" {
-		t.Fatalf("residents after eviction: %+v", n.sched.residents)
+	if len(n.sched.Residents) != 1 || n.sched.Residents[0].Name != "b" {
+		t.Fatalf("residents after eviction: %+v", n.sched.Residents)
 	}
 	if ev, _ := b.Why["evicts"].([]string); len(ev) != 1 || ev[0] != "a" {
 		t.Fatalf("explanation should name the evicted model: %v", b.Why)
@@ -211,7 +211,7 @@ func TestSchedulerAdminStates(t *testing.T) {
 	eq(t, r.State(again), StateProvisioning, "provisioning")
 	r.SetProvisioning(again, -1)
 	r.SetProvisioning(again, -1) // never below zero
-	eq(t, again.sched.provisioning, 0, "provisioning floor")
+	eq(t, again.sched.Provisioning, 0, "provisioning floor")
 }
 
 func TestSchedulerMaxInflight(t *testing.T) {
@@ -289,7 +289,7 @@ func TestSchedulerIdleTTL(t *testing.T) {
 	att := addTestNode(t, r, &Node{Name: "att", VRAMGB: 24, Attached: true, attachPeer: strings.Repeat("a", 40),
 		Models: []string{"m1", "m2"}, Devices: []float64{24}})
 	r.SetLoaded(att, []LoadedModel{{Name: "m1", Digest: "d1", GB: 3}, {Name: "m2", Digest: "d2"}}, func(string) float64 { return 5 })
-	eq(t, len(att.sched.residents), 2, "reported models become residents")
+	eq(t, len(att.sched.Residents), 2, "reported models become residents")
 	l, _ := r.Acquire(httpNode, "h", 4)
 	r.Release(l, Outcome{})
 
@@ -315,7 +315,7 @@ func TestSchedulerIdleTTL(t *testing.T) {
 	if !strings.Contains(got, "att/m2") || !strings.Contains(got, "http/h") {
 		t.Fatalf("unload hook calls: %s", got)
 	}
-	eq(t, len(httpNode.sched.residents), 0, "HTTP node accounting released")
+	eq(t, len(httpNode.sched.Residents), 0, "HTTP node accounting released")
 	if err := r.Heartbeat(httpNode, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -324,7 +324,7 @@ func TestSchedulerIdleTTL(t *testing.T) {
 	}
 	// The node unloads m2 and stops reporting it.
 	r.SetLoaded(att, []LoadedModel{{Name: "m1", Digest: "d1", GB: 3}}, func(string) float64 { return 5 })
-	eq(t, len(att.sched.residents), 1, "unloaded model dropped")
+	eq(t, len(att.sched.Residents), 1, "unloaded model dropped")
 
 	*now += 700 // m1 idle again, but it is the last loaded model
 	eq(t, r.SweepIdle(), 0, "last model kept warm")
@@ -371,16 +371,16 @@ func TestSchedulerSpeedAndHealthLearning(t *testing.T) {
 	n := addTestNode(t, r, &Node{Name: "n", VRAMGB: 24})
 	l, _ := r.Acquire(n, "m", 4)
 	r.Release(l, genStats(Map{"eval_count": 50.0, "eval_duration": 1e9}))
-	eq(t, n.sched.tps, 50.0, "first sample")
+	eq(t, n.sched.TPS, 50.0, "first sample")
 	l, _ = r.Acquire(n, "m", 4)
 	r.Release(l, genStats(Map{"eval_count": 100.0, "eval_duration": 1e9}))
-	eq(t, n.sched.tps, 60.0, "EWMA")
+	eq(t, n.sched.TPS, 60.0, "EWMA")
 	l, _ = r.Acquire(n, "m", 4)
 	r.Release(l, Outcome{Fault: true})
-	if n.sched.failRate <= 0 || n.sched.failRate > 0.25 {
-		t.Fatalf("failure rate: %v", n.sched.failRate)
+	if n.sched.FailRate <= 0 || n.sched.FailRate > 0.25 {
+		t.Fatalf("failure rate: %v", n.sched.FailRate)
 	}
-	eq(t, n.sched.served, 2, "served")
+	eq(t, n.sched.Served, 2, "served")
 }
 
 // The device list from a capabilities message is clamped, capped by the approval, and bounded.
@@ -503,7 +503,7 @@ func TestSchedulerAttachedNodeDevicesAndUnload(t *testing.T) {
 	ae.gw.Reg.mu.Lock()
 	devs, maxLoaded := append([]float64{}, n.Devices...), n.MaxLoaded
 	res := map[string]float64{}
-	for _, x := range n.sched.residents {
+	for _, x := range n.sched.Residents {
 		res[x.Name] = x.GB
 	}
 	ae.gw.Reg.mu.Unlock()
@@ -521,7 +521,7 @@ func TestSchedulerAttachedNodeDevicesAndUnload(t *testing.T) {
 	// Make "old" idle past a tiny TTL while "m" stays fresh.
 	ae.gw.Reg.mu.Lock()
 	ae.gw.Reg.sched.IdleTTLSec = 0.05
-	for _, x := range n.sched.residents {
+	for _, x := range n.sched.Residents {
 		if x.Name == "old" {
 			x.LastUsed -= 10
 		}
@@ -529,7 +529,7 @@ func TestSchedulerAttachedNodeDevicesAndUnload(t *testing.T) {
 	ae.gw.Reg.mu.Unlock()
 	time.Sleep(60 * time.Millisecond)
 	ae.gw.Reg.mu.Lock()
-	for _, x := range n.sched.residents {
+	for _, x := range n.sched.Residents {
 		if x.Name == "m" {
 			x.LastUsed = ae.gw.Reg.clock()
 		}

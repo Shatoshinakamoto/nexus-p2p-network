@@ -174,18 +174,7 @@ func cloneNodeLocked(n *Node) *Node {
 			}
 		}
 	}
-	c.sched = n.sched
-	c.sched.residents = make([]*resident, 0, len(n.sched.residents))
-	for _, x := range n.sched.residents {
-		cp := *x
-		c.sched.residents = append(c.sched.residents, &cp)
-	}
-	if n.sched.laneInflight != nil {
-		c.sched.laneInflight = make(map[string]int, len(n.sched.laneInflight))
-		for k, v := range n.sched.laneInflight {
-			c.sched.laneInflight[k] = v
-		}
-	}
+	c.sched = n.sched.Clone()
 	c.trust.Store(n.trust.Load())
 	return c
 }
