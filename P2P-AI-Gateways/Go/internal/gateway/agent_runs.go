@@ -43,22 +43,22 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail"
 )
 
-// Run states. queued and running are active; the other three are terminal.
+// Run states. queued and running are active; the other three are terminal (internal/agent/run_types.go).
 const (
-	agentQueued    = "queued"
-	agentRunning   = "running"
-	agentCompleted = "completed"
-	agentFailed    = "failed"
-	agentCancelled = "cancelled"
+	agentQueued    = agent.RunQueued
+	agentRunning   = agent.RunRunning
+	agentCompleted = agent.RunCompleted
+	agentFailed    = agent.RunFailed
+	agentCancelled = agent.RunCancelled
 )
 
 // Limits of agent runs. Variables so tests can lower them.
@@ -91,27 +91,9 @@ var (
 	agentMaxResultBytes = 64 << 10
 )
 
-// agentRunIDRe is the form of a run id: "run_" and 32 lowercase hex digits (128 random bits).
-var agentRunIDRe = regexp.MustCompile(`^run_[0-9a-f]{32}$`)
+var agentRunIDRe = agent.RunIDRe
 
-// agentEventTypes lists the event types this gateway writes (spec section 9 names).
-var agentEventTypes = map[string]bool{
-	"run.created": true, "run.queued": true, "inference.started": true, "inference.completed": true,
-	"tool.proposed": true, "tool.approval_required": true, "tool.started": true, "tool.completed": true, "tool.failed": true,
-	"artifact.created": true, "tool.text_calls": true, "run.nudged": true, "context.condensed": true, "context.injected": true, "run.completed": true, "run.failed": true, "run.cancelled": true,
-	// Small-model helpers and environment awareness (agent_args.go, agent_shortlist.go, agent_examples.go,
-	// agent_repair.go, agent_environment.go). TestAgentEventTypesCoverEveryEmit keeps this list complete: a type
-	// that is emitted but not listed here would be dropped without a trace.
-	// Approval window and run trees (approval_window.go, run_tree.go; ADR-060).
-	"tool.window_approved": true, "tool.window_held": true, "run.child_started": true, "run.child_finished": true, "run.child_waiting": true,
-	"run.small_model": true, "run.environment": true, "run.os_baseline": true, "run.experience_hint": true, "tools.shortlisted": true, "tool.cleaned": true, "tool.repair": true,
-	// Autopilot auto-test (GATEWAY_AUTOPILOT_AUTO_TEST): the executor ran the tests after a step that changed a file.
-	"tool.auto_test": true,
-	// NR-5 until-solved / ladder-bounce (run_route.go): the run moved to another tier rung after a test result.
-	"route.climbed": true,
-	// Agent guardrail (agent_guardrail.go, GATEWAY_AGENT_GUARDRAIL=on): one hash-chained decision per call.
-	"tool.guard": true,
-}
+var agentEventTypes = agent.EventTypes
 
 // agentRun is a run's record. The JSON form is the file on disk; view builds the API answer.
 type agentRun struct {
@@ -215,38 +197,12 @@ func (r *agentRun) terminal() bool {
 
 // view is the API form of a run; withResult adds the final answer of a completed run (lists
 // leave it out to stay small).
-// agentRunBundle records the bundle a run named: its name, version and the tools it left out.
-type agentRunBundle struct {
-	Name    string             `json:"name"`
-	Version string             `json:"version"`
-	Skipped []agentSkippedTool `json:"skipped,omitempty"`
-}
+type (
+	agentRunBundle   = agent.RunBundle
+	agentSkippedTool = agent.SkippedTool
+)
 
-// agentSkippedTool is a bundle tool a run did not get, with the fixed reason code.
-type agentSkippedTool struct {
-	Tool   string `json:"tool"`
-	Reason string `json:"reason"`
-}
-
-// skippedTools converts bundleTools' skipped list for the stored run.
-func skippedTools(l []Map) []agentSkippedTool {
-	out := make([]agentSkippedTool, 0, len(l))
-	for _, m := range l {
-		t, _ := m["tool"].(string)
-		r, _ := m["reason"].(string)
-		out = append(out, agentSkippedTool{Tool: t, Reason: r})
-	}
-	return out
-}
-
-// view is the bundle as the run view shows it (a copy, so callers cannot change the stored run).
-func (b *agentRunBundle) view() Map {
-	sk := make([]Map, 0, len(b.Skipped))
-	for _, s := range b.Skipped {
-		sk = append(sk, Map{"tool": s.Tool, "reason": s.Reason})
-	}
-	return Map{"name": b.Name, "version": b.Version, "skipped": sk}
-}
+func skippedTools(l []Map) []agentSkippedTool { return agent.SkippedTools(l) }
 
 func (r *agentRun) view(withResult bool) Map {
 	m := Map{"object": "agent.run", "id": r.ID, "project_id": r.ProjectID, "model": r.Model,
@@ -267,7 +223,7 @@ func (r *agentRun) view(withResult bool) Map {
 		m["served_model_engine"] = r.ServedEngine // engine kind only, never node names (CWE-200)
 	}
 	if r.Bundle != nil {
-		m["bundle"] = r.Bundle.view()
+		m["bundle"] = r.Bundle.View()
 	}
 	if r.Guard != nil {
 		m["guardrail"] = r.Guard.view()
@@ -330,19 +286,7 @@ func (r *agentRun) view(withResult bool) Map {
 	return m
 }
 
-// agentEvent is one line of a run's event log (spec section 9 envelope, without the fields
-// this gateway has no value for yet).
-type agentEvent struct {
-	EventID  string `json:"event_id"`
-	RunID    string `json:"run_id"`
-	Sequence int    `json:"sequence"`
-	// Timestamp is unix milliseconds.
-	Timestamp int64  `json:"timestamp"`
-	Type      string `json:"type"`
-	JobID     string `json:"job_id,omitempty"`
-	ModelID   string `json:"model_id,omitempty"`
-	Payload   Map    `json:"payload"`
-}
+type agentEvent = agent.Event
 
 // agentLive is the in-memory part of an active run.
 type agentLive struct {
