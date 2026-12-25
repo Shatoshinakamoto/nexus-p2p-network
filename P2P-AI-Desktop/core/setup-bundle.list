@@ -80,6 +80,8 @@
 644 P2P-AI-Gateways/Go/internal/api/model_scope_test.go
 644 P2P-AI-Gateways/Go/internal/api/ratelimit.go
 644 P2P-AI-Gateways/Go/internal/api/ratelimit_test.go
+644 P2P-AI-Gateways/Go/internal/attach/payload.go
+644 P2P-AI-Gateways/Go/internal/attach/payload_test.go
 644 P2P-AI-Gateways/Go/internal/attach/wire.go
 644 P2P-AI-Gateways/Go/internal/attach/wire_test.go
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go
