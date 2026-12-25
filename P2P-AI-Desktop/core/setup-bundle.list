@@ -719,6 +719,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/served_engine.go
 644 P2P-AI-Gateways/Go/internal/gateway/served_engine_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/server.go
+644 P2P-AI-Gateways/Go/internal/gateway/session_history.go
+644 P2P-AI-Gateways/Go/internal/gateway/session_history_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/settings_shares.go
 644 P2P-AI-Gateways/Go/internal/gateway/settings_shares_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/shard_drift.go
