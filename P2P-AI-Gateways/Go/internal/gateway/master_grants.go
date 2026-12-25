@@ -55,6 +55,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/master"
 )
 
 const (
@@ -113,24 +115,8 @@ type nonceRec struct {
 // masterGrantsOn reports whether GATEWAY_MASTER_GRANTS=on.
 func (f FabricConfig) masterGrantsOn() bool { return f.MasterGrants == "on" }
 
-// parseMasterGrantKeys turns the comma-separated setting into one or two distinct keys.
 func parseMasterGrantKeys(raw string) ([]ed25519.PublicKey, error) {
-	out := []ed25519.PublicKey{}
-	for _, k := range strings.Split(raw, ",") {
-		k = strings.ToLower(strings.TrimSpace(k))
-		if k == "" {
-			continue
-		}
-		b, err := hex.DecodeString(k)
-		if !hex64Re.MatchString(k) || err != nil {
-			return nil, errors.New("GATEWAY_MASTER_GRANT_KEYS must be one or two 64-hex Ed25519 public keys")
-		}
-		out = append(out, ed25519.PublicKey(b))
-	}
-	if len(out) == 0 || len(out) > 2 || (len(out) == 2 && bytes.Equal(out[0], out[1])) {
-		return nil, errors.New("GATEWAY_MASTER_GRANT_KEYS must be one or two different 64-hex Ed25519 public keys")
-	}
-	return out, nil
+	return master.ParseGrantKeys(raw)
 }
 
 // validateMasterGrants is called from FabricConfig.validate.

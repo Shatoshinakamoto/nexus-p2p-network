@@ -46,6 +46,8 @@
 644 P2P-AI-Gateways/Go/internal/agent/agent_environment.go
 644 P2P-AI-Gateways/Go/internal/agent/agent_repair.go
 644 P2P-AI-Gateways/Go/internal/agent/agent_test.go
+644 P2P-AI-Gateways/Go/internal/agent/api_helpers.go
+644 P2P-AI-Gateways/Go/internal/agent/api_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/agent/approval_types.go
 644 P2P-AI-Gateways/Go/internal/agent/approval_types_test.go
 644 P2P-AI-Gateways/Go/internal/agent/approve_guard.go
@@ -109,6 +111,8 @@
 644 P2P-AI-Gateways/Go/internal/dht/token_peerstore_test.go
 644 P2P-AI-Gateways/Go/internal/federation/nested.go
 644 P2P-AI-Gateways/Go/internal/federation/nested_test.go
+644 P2P-AI-Gateways/Go/internal/federation/wire.go
+644 P2P-AI-Gateways/Go/internal/federation/wire_test.go
 644 P2P-AI-Gateways/Go/internal/fleet/ask.go
 644 P2P-AI-Gateways/Go/internal/fleet/ask_test.go
 644 P2P-AI-Gateways/Go/internal/fleet/fleet.go
