@@ -1,0 +1,19 @@
+{
+  "registry_version": 1,
+  "name": "sec-scan",
+  "version": "0.1.0",
+  "kind": "gateway",
+  "status": "available",
+  "description": "Offline read-only security scanner (`sec_scan`): scans workspace files for hard-coded secrets (values always omitted), common static-analysis risks across Go/Python/JS/TS/Rust/Shell, and dependency manifest pinning/transport issues. Uses only list_files and read_file.",
+  "tools": [
+    {
+      "name": "sec_scan",
+      "access": "read"
+    }
+  ],
+  "images": [],
+  "docs": "docs/features/sec-scan.md",
+  "owner": "thread: Prebundle dev MCP tools and context pooling",
+  "added": "2026-12-25",
+  "requested_by": "tool-capability-plan item 11"
+}
