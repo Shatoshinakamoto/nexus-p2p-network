@@ -80,6 +80,8 @@
 644 P2P-AI-Gateways/Go/internal/api/model_scope_test.go
 644 P2P-AI-Gateways/Go/internal/api/ratelimit.go
 644 P2P-AI-Gateways/Go/internal/api/ratelimit_test.go
+644 P2P-AI-Gateways/Go/internal/attach/wire.go
+644 P2P-AI-Gateways/Go/internal/attach/wire_test.go
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt_test.go
 644 P2P-AI-Gateways/Go/internal/contextpool/build.go
@@ -948,6 +950,8 @@
 644 P2P-AI-Gateways/Go/internal/sched/evict/evict.go
 644 P2P-AI-Gateways/Go/internal/sched/evict/evict_test.go
 644 P2P-AI-Gateways/Go/internal/sched/evict/sort.go
+644 P2P-AI-Gateways/Go/internal/sched/helpers.go
+644 P2P-AI-Gateways/Go/internal/sched/helpers_test.go
 644 P2P-AI-Gateways/Go/internal/sched/ladder_index.go
 644 P2P-AI-Gateways/Go/internal/sched/ladder_index_test.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/es.go
