@@ -441,6 +441,10 @@
 644 P2P-AI-Gateways/Go/internal/gateway/licence_facts_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/licence_flow_bridge.go
 644 P2P-AI-Gateways/Go/internal/gateway/licence_flow_bridge_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/licence_headers.go
+644 P2P-AI-Gateways/Go/internal/gateway/licence_headers_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/licence_ollama.go
+644 P2P-AI-Gateways/Go/internal/gateway/licence_ollama_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/licence_pool_route_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/licence_request.go
 644 P2P-AI-Gateways/Go/internal/gateway/licence_request_test.go
@@ -854,6 +858,8 @@
 644 P2P-AI-Gateways/Go/internal/guardrail/guardrail.go
 644 P2P-AI-Gateways/Go/internal/guardrail/guardrail_test.go
 644 P2P-AI-Gateways/Go/internal/licence/adr056_test.go
+644 P2P-AI-Gateways/Go/internal/licence/classify.go
+644 P2P-AI-Gateways/Go/internal/licence/classify_test.go
 644 P2P-AI-Gateways/Go/internal/licence/detect.go
 644 P2P-AI-Gateways/Go/internal/licence/detect_test.go
 644 P2P-AI-Gateways/Go/internal/licence/licence.go
@@ -1655,6 +1661,7 @@
 644 P2P-AI-Web/TypeScript/src/lib/gateway.ts
 644 P2P-AI-Web/TypeScript/src/lib/http.ts
 644 P2P-AI-Web/TypeScript/src/lib/licence-detect.ts
+644 P2P-AI-Web/TypeScript/src/lib/licence-presets.ts
 644 P2P-AI-Web/TypeScript/src/lib/licence.ts
 644 P2P-AI-Web/TypeScript/src/lib/log.ts
 644 P2P-AI-Web/TypeScript/src/lib/mfa.ts
@@ -1691,6 +1698,7 @@
 644 P2P-AI-Web/TypeScript/tests/unit/gateway-credentials.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/gateway-licence-body.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/licence-detect.test.ts
+644 P2P-AI-Web/TypeScript/tests/unit/licence-presets.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/log.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/mfa.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/network-view.test.ts
