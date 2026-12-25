@@ -519,7 +519,7 @@ Mirrors [docs/MASTER-TODO.md](docs/MASTER-TODO.md) section 16. Design: [docs/bra
 
 - [ ] Maintainer decision on proposed ADR-040 to ADR-045 ([docs/DECISIONS.md](docs/DECISIONS.md)).
 - [ ] Experiment queue priorities 1-3 first: exact KV accounting (D2), slot sweep (D1), `eta` probe (D6).
-- [ ] Remaining queue items (D9, D14, D17, D22, D19, EV-1, D4) after the first three report.
+- [~] Remaining queue items: D9, D14, D17, D22, D19, EV-1 offline evals/simulations done (PR #781 + `pass5_eval_test.go`, 2026-12-25); D4 and live PC traces remain.
 - [x] P2P-AI-Private exists (ADR-032 phase 3 merged there 2026-11-21; confirmed 2026-12-03).
 - [ ] RS-1 (public) then RS-2 (private: `cmd/master-gateway` + admin frontend skeleton); history and secrets scan (RS-5) before the public switch.
 
@@ -550,7 +550,7 @@ Mirrors MASTER-TODO section 16.3. Page: [docs/brainstorm/19-serving-phases-energ
 - [ ] A1 live run PC → VPS gateway (queue row 24).
 - [-] D52: port A1/A9 to the other node languages. Deferred: Go-only nodes (ADR-034).
 - [ ] D43 experiment (queue row 22), then prefix affinity (ADR-050).
-- [ ] D47 size-ordered node queue (queue row 23).
+- [x] D47 size-ordered node queue (queue row 23) — offline FIFO vs SJF vs Aged-SJF simulation (`pass5_eval_test.go`, 2026-12-25).
 
 ### 9.1.4 Pass 10 follow-ups (2026-12-04)
 
