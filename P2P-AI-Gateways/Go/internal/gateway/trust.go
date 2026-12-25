@@ -38,58 +38,24 @@ package gateway
 import (
 	"log"
 	"net/http"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry"
 )
 
-// Trust is a trust level. The zero value is TrustPublic (the least trusted level), so a node
-// whose level was never set cannot meet a stricter requirement (fail closed).
-type Trust uint32
+// Trust is a trust level, aliased from internal/registry (ADR-051 R-3).
+type Trust = registry.Trust
 
 const (
-	TrustPublic  Trust = iota // anyone who enrolled; prompts may be read by strangers
-	TrustTrusted              // a contributor the operator knows
-	TrustPrivate              // the gateway operator's own node
+	TrustPublic  = registry.TrustPublic
+	TrustTrusted = registry.TrustTrusted
+	TrustPrivate = registry.TrustPrivate
 )
 
-// trustNames is the exact allow-list, in ascending order of trust.
-var trustNames = [...]string{TrustPublic: "public", TrustTrusted: "trusted", TrustPrivate: "private"}
+// ParseTrust forwards to registry.ParseTrust.
+func ParseTrust(s string) (Trust, bool) { return registry.ParseTrust(s) }
 
-// String returns the level's wire name. An out-of-range value prints as "public", the level
-// it is treated as everywhere else.
-func (t Trust) String() string {
-	if t > TrustPrivate {
-		return trustNames[TrustPublic]
-	}
-	return trustNames[t]
-}
-
-// ParseTrust maps an exact level name to its Trust. ok is false for anything else, including
-// different letter case and surrounding spaces.
-//
-// SECURITY: exact allow-list (CWE-20); a typo must be an error, never a weaker level.
-func ParseTrust(s string) (t Trust, ok bool) {
-	for i, n := range trustNames {
-		if s == n {
-			return Trust(i), true
-		}
-	}
-	return TrustPublic, false
-}
-
-// Meets reports whether a node at level t may serve a request that needs required.
-func (t Trust) Meets(required Trust) bool {
-	if t > TrustPrivate { // never produced by SetTrust; treat as public (fail closed)
-		t = TrustPublic
-	}
-	return t >= required
-}
-
-// stricterTrust returns the higher of two levels (used so a header can raise, never lower).
-func stricterTrust(a, b Trust) Trust {
-	if b > a && b <= TrustPrivate {
-		return b
-	}
-	return a
-}
+// stricterTrust forwards to registry.StricterTrust.
+func stricterTrust(a, b Trust) Trust { return registry.StricterTrust(a, b) }
 
 // Trust returns the node's level. The level is an atomic value, so callers do not need the
 // registry lock (it is read by routing under Registry.mu and by the workspace copy under the
