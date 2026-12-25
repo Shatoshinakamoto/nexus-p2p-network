@@ -159,6 +159,12 @@ func cloneNodeLocked(n *Node) *Node {
 			c.Digests[k] = v
 		}
 	}
+	if n.ModelLicences != nil {
+		c.ModelLicences = make(map[string]string, len(n.ModelLicences))
+		for k, v := range n.ModelLicences {
+			c.ModelLicences[k] = v
+		}
+	}
 	if n.fitSeen != nil {
 		c.fitSeen = make(map[string]*fitObs, len(n.fitSeen))
 		for k, o := range n.fitSeen {

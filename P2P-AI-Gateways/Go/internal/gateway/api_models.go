@@ -287,9 +287,12 @@ func (g *Gateway) catalogEntry(k *APIKey, model string) (catalogModel, bool) {
 
 // openAIModel is one OpenAI model object with the namespaced p2p extension.
 func (g *Gateway) openAIModel(c catalogModel) Map {
-	return Map{"id": c.ID, "object": "model", "created": g.started.Unix(), "owned_by": "p2p-network",
-		"p2p": Map{"providers": c.Providers, "clusters": c.Clusters, "digests": c.Digests, "embeddings": c.EmbedNodes > 0,
-			"engine": c.Engine, "engines": c.Engines}}
+	p2p := Map{"providers": c.Providers, "clusters": c.Clusters, "digests": c.Digests, "embeddings": c.EmbedNodes > 0,
+		"engine": c.Engine, "engines": c.Engines}
+	if lic := g.declaredLicence(c.ID); lic != "" {
+		p2p["licence"] = lic
+	}
+	return Map{"id": c.ID, "object": "model", "created": g.started.Unix(), "owned_by": "p2p-network", "p2p": p2p}
 }
 
 // sendCacheable sends a JSON body with an ETag and answers 304 when the client already has it.

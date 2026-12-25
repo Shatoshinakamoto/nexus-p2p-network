@@ -830,11 +830,21 @@ func (g *Gateway) completeOnceEngine(ctx context.Context, key *APIKey, need Trus
 	}
 	defer release()
 	c := &Canon{Model: model, Messages: msgs, Tools: tools, Options: o, API: "ollama", Format: format}
-	// SECURITY: the project's licence constraint is what routes this call; plan() refuses to
-	// fall back to an incompatible node and records the refusal on c.LicenceOutcome (page 12,
-	// ADR-047; CWE-863).
-	c.Licence = licReq
-	c.LicenceAccepted = licAcc
+	// SECURITY: the project's licence constraint and the key's licence ceiling intersect
+	// narrow-only before routing; plan() refuses to fall back to an incompatible node (CWE-863).
+	if key != nil && key.Licence != nil {
+		merged := intersectPolicies(policyFromKeyCeiling(key.Licence), policyFromReqAcc(licReq, licAcc, licReq != nil))
+		rReq, rAcc, forbidNC, conflictEmpty, active := toReqAcc(merged)
+		if active {
+			c.Licence = rReq
+			c.LicenceAccepted = rAcc
+			c.LicenceForbidNC = forbidNC
+			c.LicenceConflictEmpty = conflictEmpty
+		}
+	} else {
+		c.Licence = licReq
+		c.LicenceAccepted = licAcc
+	}
 	finals, _ := g.plan(c, g.Cfg.RoutingMode, "", need) // lower tiers are not used by agent runs
 	if len(finals) == 0 {
 		// SECURITY: fail closed, never a lower level (NIST SC-24, CWE-636). As in infer, the

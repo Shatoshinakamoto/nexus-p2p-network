@@ -103,6 +103,8 @@ type nodeRecord struct {
 	Trust string `json:"trust,omitempty"`
 	// StageEngines is the head's advertised split-session engines (ADR-038 E5); empty in older records = C++.
 	StageEngines []string `json:"stage_engines,omitempty"`
+	// ModelLicences carries node-advertised licence terms (ADR-056 P4, narrow-only).
+	ModelLicences map[string]string `json:"model_licences,omitempty"`
 }
 
 // sharedNode is one node as read from Redis.
@@ -224,7 +226,7 @@ func parseSeen(res []any) (bool, float64, error) {
 func (s *SharedState) RegisterNode(n *Node, capacity int) (float64, error) {
 	rec, err := json.Marshal(nodeRecord{ID: n.ID, Name: n.Name, Kind: n.Kind, Endpoint: n.Endpoint, TokenHash: n.TokenHash,
 		VRAMGB: n.VRAMGB, RAMGB: n.RAMGB, CPUCores: n.CPUCores, AcceptsGzip: n.AcceptsGzip, Trust: n.Trust().String(),
-		StageEngines: n.StageEngines})
+		StageEngines: n.StageEngines, ModelLicences: n.ModelLicences})
 	if err != nil {
 		return 0, err
 	}
@@ -434,6 +436,17 @@ func decodeSharedNode(id, raw, modelsRaw string, seen float64, override string, 
 			}
 		}
 		models = l
+	}
+	if rec.ModelLicences != nil {
+		rawML := make(Map, len(rec.ModelLicences))
+		for k, v := range rec.ModelLicences {
+			rawML[k] = v
+		}
+		normML, mlErr := parseNodeModelLicences(rawML)
+		if mlErr != nil {
+			return nil, errors.New("invalid model_licences in Redis")
+		}
+		rec.ModelLicences = normML
 	}
 	if math.IsNaN(seen) || math.IsInf(seen, 0) || seen < 0 {
 		seen = 0

@@ -173,6 +173,8 @@ type Gateway struct {
 	attach *nodeAttach
 	// licenceAttest holds LIC-7b licence attestations from GATEWAY_LICENCE_ATTESTERS nodes (licence_attest.go).
 	licenceAttest licenceAttestStore
+	// localLicences caches ADR-056 P4 classified Ollama /api/show licences below catalog & facts.
+	localLicences localLicenceCache
 	// sandbox is the built-in tools node (GATEWAY_SANDBOX=local, gateway_sandbox.go); nil when off.
 	sandbox *builtinSandbox
 	// relay is the replica relay (shared_relay.go), nil unless GATEWAY_REPLICA_RELAY is on with Redis.
@@ -1233,6 +1235,7 @@ func (g *Gateway) RefreshLocal() {
 				}
 				_ = g.Reg.Heartbeat(n, names) // static node: local only, cannot fail
 				g.Reg.SetDigests(n, digests)
+				g.localLicences.invalidateExcept(digests)
 			}
 			resp.Body.Close()
 		}
@@ -1999,6 +2002,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 			}
 			minTrust = str
 		}
+		licSet, keyLic, licE := parseKeyLicence(b)
+		if licE != nil {
+			return licE
+		}
 		var key *APIKey
 		var secret string
 		var err error
@@ -2018,6 +2025,14 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		}
 		if err != nil {
 			return newErr(400, err.Error(), "invalid_request")
+		}
+		if licSet && keyLic != nil {
+			updated, lerr := g.Keys.SetKeyLicence(key.ID, keyLic)
+			if lerr != nil {
+				g.Keys.Delete(key.ID)
+				return newErr(400, lerr.Error(), "invalid_request")
+			}
+			key = updated
 		}
 		out := g.Keys.Public(key)
 		out["key"] = secret
@@ -2040,9 +2055,9 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 			return e
 		}
 		for f := range b {
-			// SECURITY: only these two fields; a role or models change is refused, not ignored (CWE-915).
-			if f != "monthly_token_cap" && f != "min_trust" && !capFieldNames[f] {
-				return newErr(400, "only monthly_token_cap, min_trust and the request/project caps can be changed", "invalid_request")
+			// SECURITY: only these fields; a role or models change is refused, not ignored (CWE-915).
+			if f != "monthly_token_cap" && f != "min_trust" && f != "licence" && !capFieldNames[f] {
+				return newErr(400, "only monthly_token_cap, min_trust, licence and the request/project caps can be changed", "invalid_request")
 			}
 		}
 		setCap, cap := false, (*int64)(nil)
@@ -2069,7 +2084,11 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		if xe != nil {
 			return newErr(400, xe.Error(), "invalid_request")
 		}
-		if !setCap && minTrust == nil && !extra.any() {
+		licSet, keyLic, licE := parseKeyLicence(b)
+		if licE != nil {
+			return licE
+		}
+		if !setCap && minTrust == nil && !extra.any() && !licSet {
 			return newErr(400, "nothing to change", "invalid_request")
 		}
 		keyID := keyIDRe.FindStringSubmatch(p)[1]
@@ -2080,6 +2099,9 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		}
 		if err == nil && extra.any() {
 			key, err = g.Keys.SetExtraCaps(keyID, extra)
+		}
+		if err == nil && licSet {
+			key, err = g.Keys.SetKeyLicence(keyID, keyLic)
 		}
 		switch {
 		case errors.Is(err, errKeyNotFound):
@@ -2365,7 +2387,12 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		if e != nil {
 			return e
 		}
-		// Inline tool use (chat_tools.go): the "p2p" field turns the request into a bounded agent run.
+		// Inline tool use (chat_tools.go): extract p2p.license first so requests sending only
+		// `p2p.license` use normal chat/streaming routing rather than tool execution.
+		p2pPol, le := extractP2PLicense(b)
+		if le != nil {
+			return le
+		}
 		if _, withTools := b["p2p"]; withTools {
 			// SECURITY: tool runs do not carry requirements, so a minimum score must not be dropped unseen (CWE-636).
 			if minScoreAsked(b) {
@@ -2375,7 +2402,7 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 			if len(r.Header.Values(payHeaderOptIn)) > 0 {
 				return newErr(400, "paid capacity is not available for tool runs yet", "invalid_request")
 			}
-			return g.chatWithTools(w, r, k, p, b)
+			return g.chatWithTools(w, r, k, p, b, p2pPol)
 		}
 		var c *Canon
 		if p == "/v1/chat/completions" {
@@ -2393,11 +2420,9 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		if e := g.scoreRequirementOK(c.Requirements); e != nil { // NBS-45
 			return e
 		}
-		// SECURITY: licence is an authorization constraint (CWE-863, NIST AC-3). The request may
-		// only name a licence block that parses against the registry and it can only narrow an
-		// effective flow/policy ceiling; unknown keys/values are refused (CWE-20). The parsed
-		// requirement is applied in plan() as a fail-closed filter before any node is selected.
-		if c.Licence, c.LicenceAccepted, e = parseLicenceConstraint(b["licence"]); e != nil {
+		// SECURITY: licence is an authorization constraint (CWE-863, NIST AC-3). Key ceiling,
+		// headers, body `licence`, and `p2p.license` intersect narrow-only before node selection.
+		if e := g.applyRequestLicence(r, k, b, p2pPol, c); e != nil {
 			return e
 		}
 		// ADR-039 M9: only a boolean true counts; it is used only by a nexus combo with the relay on.
@@ -2599,7 +2624,11 @@ func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string
 		return newErr(400, "invalid max_concurrent_jobs or rate_limit_per_min", "invalid_request")
 	}
 	gz, _ := b["accepts_gzip"].(bool)
-	n := &Node{Name: name, JobLimit: jobs, RatePerMin: rate, Kind: kind, VRAMGB: vram, RAMGB: ram, CPUCores: int(cores), Endpoint: ep, Models: models, AcceptsGzip: gz}
+	ml, mlErr := parseNodeModelLicences(b["model_licences"])
+	if mlErr != nil {
+		return newErr(400, mlErr.Error(), "invalid_request")
+	}
+	n := &Node{Name: name, JobLimit: jobs, RatePerMin: rate, Kind: kind, VRAMGB: vram, RAMGB: ram, CPUCores: int(cores), Endpoint: ep, Models: models, AcceptsGzip: gz, ModelLicences: ml}
 	if v, has := b["stage_engines"]; has && v != nil {
 		// ADR-038 E5: split-session engines of a head node. SECURITY: distributed nodes only, closed allow-list,
 		// at most two entries (CWE-20); a claim that only narrows or orders configured pipeline heads.
@@ -2668,6 +2697,10 @@ type Canon struct {
 	// (empty when a model was chosen or no licence filter was applied). It is why-line text
 	// from internal/licence.go, never prompt text and never node names.
 	LicenceOutcome string
+	// LicenceForbidNC and LicenceConflictEmpty enforce commercial-use conflicts and empty
+	// narrow-only intersections as 403 licence_conflict (ADR-056 P2).
+	LicenceForbidNC      bool
+	LicenceConflictEmpty bool
 	// routeFilter and onUsage are set only by routing_combos.go (ADR-039 M9) for one try of a combo: routeFilter
 	// narrows the planned nodes to the combo's pool and tiers, onUsage counts tokens against its budget. SECURITY:
 	// gateway-built, never read from a client body; the filter can only drop or reorder nodes (NIST AC-4).
@@ -3055,15 +3088,27 @@ func (g *Gateway) plan(c *Canon, mode, clusterHdr string, trust Trust) (finals, 
 	// The refusal text is recorded on c.LicenceOutcome for the 503 path below.
 	if c.Licence != nil {
 		kept, refused := g.licenceFilterLocked(c, cands)
-		c.LicenceOutcome = refused
 		cands = kept
-		if c.LicenceOutcome != "" {
-			return nil, nil // no node meets the licence requirement: fail closed, no lower-level fallback
+		if len(cands) == 0 {
+			c.LicenceOutcome = refused
+			if c.LicenceOutcome != "" {
+				return nil, nil // no node meets the licence requirement: fail closed, no lower-level fallback
+			}
+		} else {
+			c.LicenceOutcome = ""
 		}
-	} else if r := g.licenceServingReason(c.Model); r != "" {
-		// ADR-056 L0 for requests without a licence constraint: a no-host model is never served on a shared network.
-		c.LicenceOutcome = r
-		return nil, nil
+	} else {
+		if r := g.licenceServingReason(c.Model); r != "" {
+			// ADR-056 L0 for requests without a licence constraint: a no-host model is never served on a shared network.
+			c.LicenceOutcome = r
+			return nil, nil
+		}
+		kept, refused := g.licenceFilterLocked(c, cands)
+		cands = kept
+		if len(cands) == 0 && refused != "" {
+			c.LicenceOutcome = refused
+			return nil, nil
+		}
 	}
 	if len(c.Tools) > 0 {
 		// SECURITY: a request with tools goes to a NEXUS Engine node only when its proxy declared tool-calls-out, so
@@ -3087,7 +3132,15 @@ func (g *Gateway) plan(c *Canon, mode, clusterHdr string, trust Trust) (finals, 
 		dist := g.eligible(g.Reg.Distributed(c.Model, trust), c)
 		if c.Licence != nil {
 			kept, refused := g.licenceFilterLocked(c, dist)
-			c.LicenceOutcome = refused
+			if len(kept) == 0 {
+				c.LicenceOutcome = refused
+			}
+			dist = kept
+		} else {
+			kept, refused := g.licenceFilterLocked(c, dist)
+			if len(kept) == 0 && refused != "" {
+				c.LicenceOutcome = refused
+			}
 			dist = kept
 		}
 		return g.pipelineHeads(c.Model, dist), nil
@@ -3141,6 +3194,9 @@ func (g *Gateway) licenceFilterLocked(c *Canon, ns []*Node) ([]*Node, string) {
 			strongest = reason
 		}
 	}
+	if len(kept) > 0 {
+		strongest = ""
+	}
 	return kept, strongest
 }
 
@@ -3149,10 +3205,16 @@ func (g *Gateway) licenceFilterLocked(c *Canon, ns []*Node) ([]*Node, string) {
 // declaration means "unknown". SECURITY: unknown is never defaulted to permissive (CWE-863).
 func (g *Gateway) licenceReasonLocked(c *Canon, n *Node) string {
 	if c.Licence == nil {
-		return g.licenceServingReason(c.Model) // ADR-056 L0 only (licence_facts.go)
+		if r := g.licenceServingReason(c.Model); r != "" {
+			return r // ADR-056 L0 only (licence_facts.go)
+		}
+		return g.licenceNodeServingReason(c.Model, n)
 	}
 	// ADR-056 P1: catalogue first, then the reviewed facts file (licence_facts.go); the manifest is catalogue-only.
 	declared := g.declaredLicence(c.Model)
+	if c.LicenceConflictEmpty {
+		return "node's model licence conflicts with the request's requirements"
+	}
 	var manifest []licence.ManifestUnit
 	if m, ok := g.Reg.catalog.Lookup(c.Model); ok {
 		manifest = m.Manifest
@@ -3165,6 +3227,9 @@ func (g *Gateway) licenceReasonLocked(c *Canon, n *Node) string {
 			g.startLicenceAttestation(c.Model)
 		}
 	}
+	if c.LicenceForbidNC && (hasNonCommercialFlag(declared) || hasNonCommercialFlag(nodeModelAdvert(n, c.Model))) {
+		return "node's model licence conflicts with the request's requirements"
+	}
 	// D31: evaluate the base model AND every runtime manifest unit as a
 	// conjunction. The manifest is catalogue/operator metadata bound to the
 	// model entry (not node-supplied /api/show, CWE-863). Empty manifest keeps
@@ -3176,7 +3241,7 @@ func (g *Gateway) licenceReasonLocked(c *Canon, n *Node) string {
 	// ADR-056 L0: the gateway, not the request, says whether this is a shared network (no request field reaches it).
 	req := *c.Licence
 	req.SharedNetwork = g.Cfg.LicenceFacts.SharedNetwork
-	d, refused := licence.EvaluateLaneOnePool(c.Model, declared, "", manifest, req, c.LicenceAccepted, allowPartial)
+	d, refused := evalWithNodeAdvert(c.Model, declared, nodeModelAdvert(n, c.Model), manifest, req, c.LicenceAccepted, allowPartial)
 	if !refused && d.Outcome == licence.Routed && len(d.ExcludedUnits) > 0 {
 		// The list depends only on the catalogue and the request, so every pool node gets the same one.
 		c.LicencePoolExclude = d.ExcludedUnits
@@ -3233,7 +3298,8 @@ func rankLicenceReason(reason string) int {
 // D31 adds licence_pool_denied (model ok, runtime unit not acceptable); other licence
 // refusals keep the existing licence_denied code for backward compatibility.
 func licenceErrorCode(reason string) string {
-	if reason == licence.ServingReason(licence.LicenceMNPL, true) { // ADR-056 L0
+	if reason == licence.ServingReason(licence.LicenceMNPL, true) ||
+		reason == "node's model licence conflicts with the request's requirements" { // ADR-056 L0 / P2 conflict
 		return "licence_conflict"
 	}
 	if strings.HasPrefix(reason, "runtime manifest unit ") || reason == "a required runtime dataset/component/pool unit is not licence-compatible" || reason == "runtime licence manifest exceeds the size limit" {
@@ -4005,7 +4071,7 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 	}
 	finals = g.fitRoute(c, finals)   // NR-15 fit-card order inside each tier, GATEWAY_FIT_ROUTING=on only (fit_routing.go)
 	finals = g.phaseRoute(c, finals) // P11-5 / P11-7 decode hints inside each tier, GATEWAY_PHASE_ROUTING=on only
-	if c.routeFilter != nil {
+	if c.routeFilter != nil && !(len(finals) == 0 && c.LicenceOutcome != "") {
 		// ADR-039 M9: a combo try keeps only its pool and tiers (routing_combos.go); narrowing only (NIST AC-4).
 		finals, pre = c.routeFilter(finals), c.routeFilter(pre)
 		if len(finals) == 0 {
@@ -4045,8 +4111,7 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		// manifest unit (dataset/index/component/pool member) was not (page 12 §2.5).
 		code := licenceErrorCode(c.LicenceOutcome)
 		if code == "licence_conflict" {
-			// ADR-056 L0: this model can never be served here, so it is a refusal, not a capacity answer.
-			return newErr(403, "this model's licence forbids serving it on a shared network", code)
+			return licenceReasonToErr(c.LicenceOutcome)
 		}
 		e := newErr(503, "no model in this request's licence set can run on this network: "+c.LicenceOutcome, code)
 		e.retry = 0
