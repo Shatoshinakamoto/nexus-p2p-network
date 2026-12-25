@@ -48,6 +48,8 @@
 644 P2P-AI-Gateways/Go/internal/agent/agent_test.go
 644 P2P-AI-Gateways/Go/internal/agent/examples.go
 644 P2P-AI-Gateways/Go/internal/agent/helpers.go
+644 P2P-AI-Gateways/Go/internal/agent/patch_parse.go
+644 P2P-AI-Gateways/Go/internal/agent/patch_parse_test.go
 644 P2P-AI-Gateways/Go/internal/agent/texttools.go
 644 P2P-AI-Gateways/Go/internal/agent/workspace_tool.go
 644 P2P-AI-Gateways/Go/internal/api/ratelimit.go
@@ -171,6 +173,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/autocluster_sim_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker.go
 644 P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/batch3_eval_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_replace_unix.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_replace_windows.go
@@ -886,6 +889,8 @@
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/job.read-only.example.json
 644 P2P-AI-Gateways/Go/internal/registry/catalog.go
 644 P2P-AI-Gateways/Go/internal/registry/catalog_test.go
+644 P2P-AI-Gateways/Go/internal/registry/platform.go
+644 P2P-AI-Gateways/Go/internal/registry/platform_test.go
 644 P2P-AI-Gateways/Go/internal/registry/recommend.go
 644 P2P-AI-Gateways/Go/internal/registry/umd.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel.go

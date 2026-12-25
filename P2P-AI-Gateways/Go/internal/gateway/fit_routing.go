@@ -23,72 +23,28 @@ import (
 	"math"
 	"net/http"
 	"sort"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry"
 )
 
 const (
-	fitMaxModels   = 64
-	fitMinSamples  = 3    // measured jobs before the gateway's own rate replaces the card
-	fitDiscountAt  = 0.8  // a card claiming more than measured / 0.8 is discounted
-	fitDefaultOut  = 256  // assumed output tokens when the request sets no limit
-	fitMaxDecode   = 1e5  // tokens per second
-	fitMaxPrefill  = 1e7  // tokens per second
-	fitMaxObserved = 1024 // (node, model) pairs measured per node
+	fitMaxModels   = registry.FitMaxModels
+	fitMinSamples  = registry.FitMinSamples
+	fitDiscountAt  = registry.FitDiscountAt
+	fitDefaultOut  = registry.FitDefaultOut
+	fitMaxDecode   = registry.FitMaxDecode
+	fitMaxPrefill  = registry.FitMaxPrefill
+	fitMaxObserved = registry.FitMaxObserved
 )
 
-// fitClaim is one model's rates from the node's card.
-type fitClaim struct {
-	DecodeTPS  float64
-	PrefillTPS float64
-	// SignedBy is the pinned key id of a verified signed measured card (fit_signed.go); "" = the node's own claim.
-	SignedBy string
-	// ModelMatch is the signed card's model hash vs the node's digest: match, mismatch, unknown ("" = not compared).
-	ModelMatch string
-}
+type (
+	fitClaim = registry.FitClaim
+	fitCard  = registry.FitCard
+	fitObs   = registry.FitObs
+)
 
-// fitCard is the parsed card: model name -> claim.
-type fitCard struct {
-	Models map[string]fitClaim
-}
-
-// fitObs is the gateway's own measurement of one (node, model) pair.
-type fitObs struct {
-	DecodeTPS float64
-	Samples   int
-}
-
-// parseFitCard reads caps["fit_card"] = {"models": [{"model", "decode_tps", "prefill_tps"}]}. Anything malformed
-// gives nil (no card), never an error to the node: the card is optional.
 func parseFitCard(v any) *fitCard {
-	m, ok := v.(map[string]any)
-	if !ok {
-		return nil
-	}
-	list, ok := m["models"].([]any)
-	if !ok || len(list) == 0 || len(list) > fitMaxModels {
-		return nil
-	}
-	c := &fitCard{Models: map[string]fitClaim{}}
-	for _, x := range list {
-		e, ok := x.(map[string]any)
-		if !ok {
-			return nil
-		}
-		name, _ := e["model"].(string)
-		dec, okD := e["decode_tps"].(float64)
-		pre, hasP := e["prefill_tps"].(float64)
-		// SECURITY: allow-listed shape and ranges; a single bad entry drops the whole card (CWE-20).
-		if name == "" || len(name) > 200 || !okD || !(dec > 0 && dec <= fitMaxDecode) ||
-			(hasP && !(pre > 0 && pre <= fitMaxPrefill)) {
-			return nil
-		}
-		for k := range e {
-			if k != "model" && k != "decode_tps" && k != "prefill_tps" {
-				return nil
-			}
-		}
-		c.Models[name] = fitClaim{DecodeTPS: dec, PrefillTPS: pre}
-	}
-	return c
+	return registry.ParseFitCard(v)
 }
 
 // fitRoutingOn reports whether GATEWAY_FIT_ROUTING=on.
