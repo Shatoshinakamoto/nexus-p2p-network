@@ -64,6 +64,8 @@
 644 P2P-AI-Gateways/Go/internal/agent/run_types.go
 644 P2P-AI-Gateways/Go/internal/agent/shortlist.go
 644 P2P-AI-Gateways/Go/internal/agent/shortlist_test.go
+644 P2P-AI-Gateways/Go/internal/agent/store_helpers.go
+644 P2P-AI-Gateways/Go/internal/agent/store_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/agent/texttools.go
 644 P2P-AI-Gateways/Go/internal/agent/workspace_tool.go
 644 P2P-AI-Gateways/Go/internal/agent/write_guard.go

@@ -689,17 +689,7 @@ func (g *Gateway) agentComplete(ctx context.Context, key *APIKey, need Trust, mo
 
 // recordRunEngine aggregates the engine kind across steps of a run (ADR-038 E2):
 // "nexus-proxy", "ollama", or "mixed" if different steps ran on different engine kinds.
-func recordRunEngine(prev, got string) string {
-	switch got {
-	case "nexus-proxy", "ollama":
-	default:
-		return prev
-	}
-	if prev == "" || prev == got {
-		return got
-	}
-	return "mixed"
-}
+func recordRunEngine(prev, got string) string { return agent.RecordRunEngine(prev, got) }
 
 // preferNexusInCluster stably moves nexus-proxy nodes ahead of plain Ollama nodes within each
 // contiguous cluster tier of finals (ADR-038 E2), so tool-bearing runs automatically benefit from
@@ -1313,41 +1303,10 @@ func agentCapArgs(t workspaceTool, args Map) Map {
 //
 // SECURITY: results are marked untrusted (OWASP LLM01) and bounded (CWE-400).
 func agentToolContent(name string, res Map) (string, int, bool) {
-	isErr, _ := res["is_error"].(bool)
-	out := Map{"tool": name, "is_error": isErr, "untrusted": true}
-	if s, ok := res["structured"].(Map); ok {
-		out["result"] = s
-	} else {
-		out["result"], _ = res["text"].(string)
-	}
-	b, err := json.Marshal(out)
-	if err != nil || len(b) > agentMaxToolResultBytes {
-		return agentToolError(name, "result_too_large",
-			"the result is too large; ask for less, for example with a smaller length, max_chars, max_entries or max_results"), len(b), true
-	}
-	return string(b), len(b), false
+	return agent.ToolContent(name, res, agentMaxToolResultBytes)
 }
 
-// testFileName reports whether a project path names a test file by the usual conventions: test_*.py, *_test.py,
-// conftest.py, *_test.go, *.test.* and *.spec.* (JavaScript/TypeScript). Names only; folders such as tests/ may hold
-// fixtures and are not matched.
-func testFileName(p string) bool {
-	base := strings.ToLower(p[strings.LastIndex(p, "/")+1:])
-	switch {
-	case strings.HasPrefix(base, "test_") && strings.HasSuffix(base, ".py"), strings.HasSuffix(base, "_test.py"),
-		base == "conftest.py", strings.HasSuffix(base, "_test.go"):
-		return true
-	}
-	for _, mid := range []string{".test.", ".spec."} {
-		if i := strings.Index(base, mid); i > 0 {
-			switch base[i+len(mid):] {
-			case "js", "jsx", "ts", "tsx", "mjs", "cjs":
-				return true
-			}
-		}
-	}
-	return false
-}
+func testFileName(p string) bool { return agent.TestFileName(p) }
 
 // writesTestFile reports whether a write call names a test file in a path argument or, for apply_patch, in its patch.
 // A patch that cannot be read is left to the tool, which refuses it.
@@ -1371,16 +1330,10 @@ func writesTestFile(t workspaceTool, args Map) bool {
 }
 
 // agentToolError is the tool message content for a call that did not run or failed.
-func agentToolError(name, code, msg string) string {
-	b, _ := json.Marshal(Map{"tool": name, "is_error": true, "untrusted": true, "error": Map{"code": code, "message": msg}})
-	return string(b)
-}
+func agentToolError(name, code, msg string) string { return agent.ToolError(name, code, msg) }
 
-// agentToolErrorHint is agentToolError with a hint for the next try (field, allowed values, signature). The hint
-// comes from the gateway's schema only, never from the model's values (agent_args.go).
 func agentToolErrorHint(name, code, msg string, hint Map) string {
-	b, _ := json.Marshal(Map{"tool": name, "is_error": true, "untrusted": true, "error": Map{"code": code, "message": msg, "hint": hint}})
-	return string(b)
+	return agent.ToolErrorHint(name, code, msg, hint)
 }
 
 // capUTF8 cuts s to at most n bytes on a character boundary.

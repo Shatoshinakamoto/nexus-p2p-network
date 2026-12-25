@@ -26,17 +26,17 @@
 // Dependencies: standard library only.
 package gateway
 
-import "regexp"
+import "github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
 
 // roleKeyIssuer is the stored role name.
-const roleKeyIssuer = "key_issuer"
+const roleKeyIssuer = api.RoleKeyIssuer
 
 // Rate limit for a key_issuer key: 5 requests per second with bursts of 20. A sign-up wave on a
 // busy web app stays well under this; a stolen key cannot mint keys faster.
 const issuerRPS, issuerBurst = 5.0, 20.0
 
 // keyIDOnlyRe matches a key id as KeyStore.create makes it ("k" and 10 hex) or a short word id.
-var keyIDOnlyRe = regexp.MustCompile(`^[\w-]{1,64}$`)
+var keyIDOnlyRe = api.KeyIDOnlyRe
 
 // validRole reports whether role is one of the four roles a key may have.
 func validRole(role string) bool {
