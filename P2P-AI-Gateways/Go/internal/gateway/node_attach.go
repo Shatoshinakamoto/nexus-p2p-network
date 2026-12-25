@@ -1319,7 +1319,7 @@ func (a *nodeAttach) syncNode(p *attachedPeer, full bool) error {
 	if a.approvals != nil {
 		// SECURITY: believe no more hardware than the operator approved (CWE-345).
 		var over bool
-		if h, over = h.limit(appr); over {
+		if h, over = h.Limit(appr.MaxVRAMGB, appr.MaxRAMGB, appr.MaxCPUCores); over {
 			a.mu.Lock()
 			if q := a.peers[peerID]; q != nil && !q.overClaimLogged {
 				q.overClaimLogged = true

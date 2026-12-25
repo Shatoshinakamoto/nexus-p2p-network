@@ -54,6 +54,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry"
 )
 
 const (
@@ -63,9 +65,9 @@ const (
 	// maxApprovalsFileBytes caps how much of GATEWAY_NODE_APPROVALS_FILE is read (CWE-400).
 	maxApprovalsFileBytes = 4 << 20
 	// Upper bounds for approved limits; they match the clamps applied to node claims.
-	maxApprovedVRAMGB = 1 << 20
-	maxApprovedRAMGB  = 1 << 20
-	maxApprovedCores  = 4096
+	maxApprovedVRAMGB = registry.MaxApprovedVRAMGB
+	maxApprovedRAMGB  = registry.MaxApprovedRAMGB
+	maxApprovedCores  = registry.MaxApprovedCores
 	// approvalSyncInterval is how often a replica checks the shared approvals' version (shared_nodes.go): an
 	// approval or a revocation on another replica takes effect here within about this time.
 	approvalSyncInterval = 2 * time.Second
@@ -425,26 +427,9 @@ func (s *approvalStore) applySharedLocked(ver int64, change func(map[string]node
 // operator states the values and no TPM or GPU attestation has been built. The field
 // is exposed in GET /v1/admin/nodes/attached so operators can see the attestation level
 // without reading source (PRC-H-06, R-067).
-type claimedHardware struct {
-	VRAMGB            float64
-	RAMGB             float64
-	CPUCores          int
-	AttestationStatus string // "self-reported" | "tpm-attested" | "gpu-attested"
-}
+type claimedHardware = registry.ClaimedHardware
 
-// attestationStatusOf reads the optional "attestation_status" field from a capabilities
-// message. The value must be an exact allow-list entry; any other value (missing, empty,
-// unknown string) falls back to "self-reported" (CWE-20, NIST AC-6: deny by default, no
-// attestation claim is believed unless the node operator explicitly states it and the
-// operator has not overridden it in the approval).
-func attestationStatusOf(caps Map) string {
-	s, _ := caps["attestation_status"].(string)
-	switch s {
-	case "self-reported", "tpm-attested", "gpu-attested":
-		return s
-	}
-	return "self-reported"
-}
+func attestationStatusOf(caps Map) string { return registry.AttestationStatusOf(caps) }
 
 // claimsOf extracts and clamps the hardware in a capabilities message (CWE-20).
 // AttestationStatus is taken from the optional "attestation_status" field; a missing or
@@ -464,23 +449,6 @@ func claimsOf(caps Map) claimedHardware {
 		RAMGB:             math.Round(clampNum(caps["system_ram_bytes"], 1<<50)/(1<<30)*100) / 100,
 		CPUCores:          int(clampNum(caps["cpu_cores"], maxApprovedCores)),
 	}
-}
-
-// limit returns the hardware the gateway believes: the claim, capped by the approval.
-// over=true when the node claimed more than it was approved for.
-func (h claimedHardware) limit(a nodeApproval) (claimedHardware, bool) {
-	out := h
-	over := false
-	if out.VRAMGB > a.MaxVRAMGB {
-		out.VRAMGB, over = a.MaxVRAMGB, true
-	}
-	if out.RAMGB > a.MaxRAMGB {
-		out.RAMGB, over = a.MaxRAMGB, true
-	}
-	if out.CPUCores > a.MaxCPUCores {
-		out.CPUCores, over = a.MaxCPUCores, true
-	}
-	return out, over
 }
 
 // isOpen reports whether peerID enrolled without the token (open enrollment).
