@@ -341,9 +341,9 @@ Planning record only (no runtime code change in this pass): [brainstorm/14-runti
 - [ ] D6 / ADR-040: `eta` probe with three engines on the PC; predicted vs measured within ±20 %.
 - [ ] D9 / MP-1: working-set budget against `CompressMessages` on the project eval set.
 - [ ] D14 / NX-2: heaviness classifier on a replayed mixed trace.
-- [ ] D17 / ADR-042: shard algorithm simulation (500 attach/leave events).
+- [x] D17 / ADR-042: shard algorithm simulation (500 attach/leave events). Done 2026-12-25 (`autocluster_sim_test.go`, `TestAutoCluster500EventSimulation`: engine 20 final shards / 51 opened / 12 merged / 31 retired; total 18 final shards / 39 opened / 10 merged / 21 retired; trust isolation, shard caps, no in-flight moves, no retired-number reuse verified).
 - [ ] D22 / ADR-045: compare `ladder_updown`, `climb` and apex-only on the project eval set.
-- [ ] D19 / ADR-044: CRDT board property fuzz.
+- [x] D19 / ADR-044: CRDT board property fuzz. Done 2026-12-25 (`internal/syncfabric/board_fuzz_test.go`: `TestBoardCRDTAlgebraicProperties` 60 seeded 3-replica schedules + `FuzzBoardCRDTConvergence` 127,408 execs / 0 failures verifying idempotence, commutativity, associativity, merge-order convergence, `MaxFieldsPerTask`, and hostile ID rejection).
 - [ ] EV-1: offline evolved scheduler weights against a held-out replay (proposal only).
 - [x] P2P-AI-Private repository exists (holds ADR-032 phase 3, P2P-AI-Private #1, 2026-11-21; confirmed by the maintainer 2026-12-03).
 - [x] RS-1 done 2026-12-08 (public `ext` + `gatewayrun`). RS-2 done 2026-12-08 in P2P-AI-Private PR 32: `master/gateway` (`cmd/master-gateway`) runs this gateway at a pinned commit through `ext` + `gatewayrun`, with an admin observe summary route; the admin frontend already lives in Private `master/web`.

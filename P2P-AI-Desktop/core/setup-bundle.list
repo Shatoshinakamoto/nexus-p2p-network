@@ -61,6 +61,7 @@
 644 P2P-AI-Gateways/Go/internal/contextpool/fuzz_test.go
 644 P2P-AI-Gateways/Go/internal/contextpool/index.go
 644 P2P-AI-Gateways/Go/internal/contextpool/large_repo_test.go
+644 P2P-AI-Gateways/Go/internal/contextpool/memory.go
 644 P2P-AI-Gateways/Go/internal/contextpool/sizes.go
 644 P2P-AI-Gateways/Go/internal/contextpool/sizes_test.go
 644 P2P-AI-Gateways/Go/internal/contextpool/store.go
@@ -167,6 +168,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/attachments_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/attachments_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/autocluster.go
+644 P2P-AI-Gateways/Go/internal/gateway/autocluster_sim_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker.go
 644 P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact.go
@@ -610,6 +612,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/portable_names.go
 644 P2P-AI-Gateways/Go/internal/gateway/probe.go
 644 P2P-AI-Gateways/Go/internal/gateway/probe_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/project_memory_tools.go
+644 P2P-AI-Gateways/Go/internal/gateway/project_memory_tools_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/projects.go
 644 P2P-AI-Gateways/Go/internal/gateway/projects_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/projects_api_test.go
@@ -899,6 +903,7 @@
 644 P2P-AI-Gateways/Go/internal/syncfabric/board.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board_checked.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board_checked_test.go
+644 P2P-AI-Gateways/Go/internal/syncfabric/board_fuzz_test.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/crdt.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/doc.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/envelope.go
@@ -1784,6 +1789,7 @@
 644 deploy/toolkits/orchestration.json
 644 deploy/toolkits/os-linux.json
 644 deploy/toolkits/os-windows.json
+644 deploy/toolkits/project-memory.json
 644 deploy/toolkits/quality.json
 644 deploy/toolkits/sec-scan.json
 644 deploy/toolkits/shell-session.json
