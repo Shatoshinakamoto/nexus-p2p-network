@@ -133,7 +133,15 @@ func TestNativeModelEmbeds(t *testing.T) {
 	f.attach(enroll)
 	f.run()
 	t.Cleanup(f.shutdown)
-	waitFor(t, func() bool { return len(attachedNodes(ae.gw)) == 1 }, "node routed")
+	waitFor(t, func() bool {
+		ns := attachedNodes(ae.gw)
+		if len(ns) != 1 {
+			return false
+		}
+		ae.gw.Reg.mu.Lock()
+		defer ae.gw.Reg.mu.Unlock()
+		return ns[0].HasLane(laneNexusNative) && contains(ns[0].Models, "nexus/qwen2.5-0.5b-q8")
+	}, "node routed with native embed model")
 	user := ae.userKey(-1)
 	r := ae.call("POST", "/v1/embeddings", user, Map{"model": "nexus/qwen2.5-0.5b-q8", "input": []string{"abc", "de"}})
 	eq(t, r.status, 200, "native embeddings: "+r.text)
