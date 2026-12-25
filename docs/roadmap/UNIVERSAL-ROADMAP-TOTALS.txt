@@ -3,13 +3,13 @@ Index: docs/roadmap/UNIVERSAL-ROADMAP.md; generator: scripts/universal_roadmap_i
 Source documents: 40; problems: 0
 
 ENTRIES_TOTAL = 1236
-DONE = 862
+DONE = 864
 PARTIAL = 14
-OPEN = 309
+OPEN = 307
 DEFERRED = 11
 UNMARKED = 40
-NOT_DONE = 374
-DONE_PERCENT_OF_ENTRIES = 69.7
+NOT_DONE = 372
+DONE_PERCENT_OF_ENTRIES = 69.9
 CHECKBOX_ENTRIES = 847
 TABLE_STATUS_ROWS = 389
 
@@ -33,11 +33,11 @@ Release: total=25; done=19; partial=5; open=0; deferred=0; unmarked=1
 Requirements: total=54; done=50; partial=1; open=1; deferred=0; unmarked=2
 Restructure: total=35; done=28; partial=0; open=1; deferred=1; unmarked=5
 Security: total=62; done=50; partial=0; open=9; deferred=0; unmarked=3
-Test ladder and release gates: total=260; done=217; partial=2; open=40; deferred=1; unmarked=0
+Test ladder and release gates: total=260; done=219; partial=2; open=38; deferred=1; unmarked=0
 Test plans: total=3; done=1; partial=0; open=0; deferred=0; unmarked=2
 
 BY SOURCE DOCUMENT
-NEXT_TODO.md: total=260; done=217; partial=2; open=40; deferred=1; unmarked=0
+NEXT_TODO.md: total=260; done=219; partial=2; open=38; deferred=1; unmarked=0
 P2P-AI-Distributed/CPP/docs/THREAT-MODEL.md: total=16; done=16; partial=0; open=0; deferred=0; unmarked=0
 P2P-AI-Distributed/CPP/docs/TODO.md: total=43; done=37; partial=0; open=6; deferred=0; unmarked=0
 docs/MASTER-TODO.md: total=227; done=178; partial=1; open=47; deferred=1; unmarked=0

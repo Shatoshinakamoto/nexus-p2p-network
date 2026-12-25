@@ -327,6 +327,9 @@ type Config struct {
 	// (ngram, prompt_lookup, mtp, grammar_jump). Sent as capabilities; a gateway only reorders inside a tier on them.
 	PowerMode     string   `json:"power_mode"`
 	DraftlessSpec []string `json:"draftless_spec"`
+	// WorkflowWorker (WFR-8, default nil/off): opt-in configuration allowing this node to accept signed
+	// workflow-v1 leased task commands (`run_workflow_task`, `cancel_workflow_task`) with local policy ceilings.
+	WorkflowWorker *WorkflowWorkerConfig `json:"workflow_worker,omitempty"`
 }
 
 var ErrConfig = errors.New("config error")
@@ -624,6 +627,9 @@ func ParseConfig(data []byte) (Config, error) {
 		return c, err
 	}
 	if err := validateSelfTraining(c.SelfTraining); err != nil {
+		return c, err
+	}
+	if err := validateWorkflowWorkerConfig(c.WorkflowWorker); err != nil {
 		return c, err
 	}
 	return c, nil

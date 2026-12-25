@@ -273,6 +273,9 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 | `POST` | `/v1/tool-shares/{id}/calls/{call_id}` | sharer | Answer a call `{result, is_error?, denied?}` (result at most 48 KiB) | `TOOL_SHARES=on` |
 | `GET` | `/v1/foreman/grants/{id}` | the grant's key or admin | The grant's use so far (calls, tokens, state, report); another key's grant answers 404 | `FOREMAN=on` |
 | `DELETE` | `/v1/foreman/grants/{id}` | the grant's key or admin | Revoke the grant at once | `FOREMAN=on` |
+| `POST` | `/v1/workflows/dispatch` | user or admin key | WFR-8: validate a workflow-v1 task/lease strictly, bind caller tenant identity, and dispatch a signed `run_workflow_task` command to an approved `workflow_v1` worker node (`202` dispatch record) | `WORKFLOW_DISPATCH=on`; [nexus-agent-workflow-integration.md](../features/nexus-agent-workflow-integration.md) |
+| `GET` | `/v1/workflows/dispatch/{id}` | owner key or admin | Dispatch state, error code, and verified SHA-256 `WorkflowArtifactReceipt`; another key answers 404 | `WORKFLOW_DISPATCH=on` |
+| `POST` | `/v1/workflows/dispatch/{id}/cancel` | owner key or admin | Mark a pending/running workflow dispatch cancelled and queue `cancel_workflow_task` to the assigned node | `WORKFLOW_DISPATCH=on` |
 
 ## A2A protocol 1.0 (Go gateway only, `GATEWAY_A2A`)
 

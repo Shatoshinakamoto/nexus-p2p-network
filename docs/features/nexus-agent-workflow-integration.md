@@ -44,11 +44,11 @@ Reuse persistent authenticated channels; stream coarse progress and batch teleme
 
 ## Ordered implementation
 
-1. [~] Audit the existing Go agent-run store, event stream and network runtime plan against the [shared NEXUS workflow contract](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/research/cross-project-agent-workflows-and-world-models.md); finish the NODE-SPEC/ADR field-by-field audit.
-2. [~] Add strict Go contract types and semantic validation; map them to existing NODE-SPEC messages/routes and wire them into the gateway/node boundary.
-3. [~] Add contract negative tests. Still required: wrong-tenant binding, expired lease/stale attempt, invalid capability at the worker, oversized artifact, path traversal, replay and cancellation tests at the real dispatch boundary.
-4. [ ] Implement only missing adapter fields/routes; do not duplicate NEXUS scheduler/policy authority.
-5. [ ] Run Go unit/race tests and Docker gateway→node→Ollama relay tests; record environment and run IDs. Mocks do not prove multi-host/GPU execution.
+1. [x] Audit the existing Go agent-run store, event stream and network runtime plan against the [shared NEXUS workflow contract](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/research/cross-project-agent-workflows-and-world-models.md); finish the NODE-SPEC/ADR field-by-field audit.
+2. [x] Add strict Go contract types and semantic validation; wire `workflowcontract.DecodeStrict`, `ValidateLease`, `ValidateWorkflowLease`, and `SealWorkflowReceipt` into the live gateway `/v1/workflows/dispatch` routes (`P2P-AI-Gateways/Go/internal/gateway/workflow_dispatch.go`) and Go node `run_workflow_task` / `cancel_workflow_task` handlers (`P2P-AI-Nodes/Go/internal/node/workflow_task.go`, opt-in via `GATEWAY_WORKFLOW_DISPATCH=on` & `workflow_worker.enabled`).
+3. [x] Add contract negative tests at both dispatch and worker boundaries: wrong-tenant binding, wrong worker identity, expired lease, disallowed capability escalation, arbitrary shell refusal, egress refusal, duplicate JSON keys, oversized artifact, path traversal, lease replay, tampered receipt SHA-256 digest, and cancellation (`workflow_dispatch_test.go`, `workflow_task_test.go`).
+4. [x] Implement only missing adapter fields/routes; do not duplicate NEXUS scheduler/policy authority.
+5. [~] Run Go unit/race tests on CI/Linux and Docker gateway→node→Ollama relay tests (`go test -v ./internal/node/... -run TestWorkflowWorker` and `go test -v ./internal/gateway/... -run TestWorkflowDispatch` verified locally on Windows; Docker relay and CI race suite run on push). Mocks do not prove multi-host/GPU execution.
 
 ## Acceptance
 
