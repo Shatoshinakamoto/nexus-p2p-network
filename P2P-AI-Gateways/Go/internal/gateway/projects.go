@@ -398,6 +398,7 @@ func (s *ProjectStore) Delete(keyID, id string) (*Project, error) {
 		return nil, err
 	}
 	_ = os.RemoveAll(filepath.Join(s.dir, id+".snapshots"))
+	_ = os.RemoveAll(filepath.Join(s.dir, id+".sessions"))
 	delete(s.projects, id)
 	for _, ss := range p.Sessions {
 		delete(s.sessions, ss.ID)
@@ -493,6 +494,7 @@ func (s *ProjectStore) PurgeOwner(owner string) ([]*Project, int, error) {
 			return deleted, 0, err
 		}
 		_ = os.RemoveAll(filepath.Join(s.dir, id+".snapshots"))
+		_ = os.RemoveAll(filepath.Join(s.dir, id+".sessions"))
 		delete(s.projects, id)
 		for _, ss := range p.Sessions {
 			delete(s.sessions, ss.ID)
