@@ -296,7 +296,7 @@ func (g *Gateway) execAgentRun(ctx context.Context, run *agentRun, in *agentInpu
 		if in.bundleNote != "" {
 			note += " " + in.bundleNote
 		}
-		if shortlist != nil && shortlist.pin["suggest_tools"] {
+		if shortlist != nil && shortlist.pinned("suggest_tools") {
 			note += agentShortlistNote
 		}
 		// A run that can run code is told where that code runs and whether another OS exists (agent_environment.go).

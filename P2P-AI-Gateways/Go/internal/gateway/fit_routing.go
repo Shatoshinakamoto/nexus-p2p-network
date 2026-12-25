@@ -92,8 +92,8 @@ func fitRates(n *Node, model string) (decode, prefill float64, source string, di
 		decode, source = claim.DecodeTPS, "signed" // a pinned signer's measured card (fit_signed.go)
 	case hasClaim:
 		decode, source = claim.DecodeTPS, "card"
-	case n.sched.tps > 0:
-		decode, source = n.sched.tps, "node"
+	case n.sched.TPS > 0:
+		decode, source = n.sched.TPS, "node"
 	}
 	if hasClaim {
 		prefill = claim.PrefillTPS
