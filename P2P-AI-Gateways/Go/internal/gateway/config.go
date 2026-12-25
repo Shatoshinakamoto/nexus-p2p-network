@@ -20,14 +20,12 @@ import (
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads"
 )
 
-// Cluster is one routing tier.
-type Cluster struct {
-	Name  string
-	MinGB float64
-}
+// Cluster is one routing tier, aliased from internal/registry (ADR-051 R-3).
+type Cluster = registry.Cluster
 
 // Config holds all gateway settings (GATEWAY_* env vars).
 type Config struct {
@@ -982,7 +980,7 @@ type Config struct {
 func DefaultConfig() Config {
 	return Config{
 		Listen: "127.0.0.1:8080", GatewayID: "gw-1", LocalVRAMGB: 24,
-		Clusters:    []Cluster{{"edge", 0}, {"mid", 16}, {"apex", 64}},
+		Clusters:    []Cluster{{Name: "edge", MinGB: 0}, {Name: "mid", MinGB: 16}, {Name: "apex", MinGB: 64}},
 		RoutingMode: "climb", MaxBodyBytes: 4194304, IPRateRPS: 20, IPRateBurst: 40, KeyRateRPS: 5, KeyRateBurst: 10,
 		MaxConcurrentPerKey: 4, MaxConcurrentGlobal: 256, AuthFailLimit: 10, DefaultMonthlyTokens: 1000000,
 		HeartbeatTimeoutSec: 30, RebalanceIntervalSec: 15, NodeTimeoutSec: 300, CompressMinBytes: 1024,
@@ -1012,48 +1010,9 @@ func DefaultConfig() Config {
 	}
 }
 
-var clusterName = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
-
-// ParseClusters parses "name:minvram,..." ; apex>=0 overrides the last cluster's minimum.
+// ParseClusters forwards to registry.ParseClusters (ADR-051 R-3).
 func ParseClusters(spec string, apex float64) ([]Cluster, error) {
-	var out []Cluster
-	for _, raw := range strings.Split(spec, ",") {
-		part := strings.TrimSpace(raw)
-		if part == "" {
-			continue
-		}
-		name, v, _ := strings.Cut(part, ":")
-		name = strings.TrimSpace(name)
-		if !clusterName.MatchString(name) {
-			return nil, fmt.Errorf("invalid cluster name %q", name)
-		}
-		n := 0.0
-		if v != "" {
-			f, err := strconv.ParseFloat(v, 64)
-			if err != nil || f < 0 {
-				return nil, fmt.Errorf("invalid cluster vram in %q", part)
-			}
-			n = f
-		}
-		out = append(out, Cluster{name, n})
-	}
-	if len(out) == 0 {
-		return nil, errors.New("at least one cluster is required")
-	}
-	if apex >= 0 {
-		out[len(out)-1].MinGB = apex
-	}
-	seen := map[string]bool{}
-	for i, c := range out {
-		if i > 0 && c.MinGB <= out[i-1].MinGB {
-			return nil, errors.New("cluster min_vram_gb must be strictly ascending")
-		}
-		if seen[c.Name] || c.Name == "distributed" {
-			return nil, errors.New("cluster names must be unique and not 'distributed'")
-		}
-		seen[c.Name] = true
-	}
-	return out, nil
+	return registry.ParseClusters(spec, apex)
 }
 
 // ConfigFromEnv reads and validates configuration from a lookup function.
