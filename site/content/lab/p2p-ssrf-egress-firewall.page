@@ -1,23 +1,11 @@
 ---
-title: Loopback & Private-IP SSRF Firewall
-description: Blocks 127.0.0.0/8, 10/8, 169.254/16, ::1 on all outbound connector fetches.
-group: NEXUS Engine & Security
-order: 135
+title: Where the gateway may connect when a node gives an address
+description: A node can register with an address, and the gateway then sends its work there. A bad node could name a machine inside your own network instead. This trick is called server-side request forgery. So the gateway sorts every address into a class, and checks it again each time it connects.
+group: Connections between computers
+order: 405
 scene: p2p-ssrf-egress-firewall
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Loopback & Private-IP SSRF Firewall
+# Where the gateway may connect when a node gives an address
 
-```lab p2p-ssrf-egress-firewall
+```gen lab-spec p2p-ssrf-egress-firewall
 ```
-
-:::plain In plain English
-Blocks 127.0.0.0/8, 10/8, 169.254/16, ::1 on all outbound connector fetches.
-:::
-
-:::math Core equations & invariants
-```text
-allow iff ip.is_global() && scheme == https
-```
-:::
