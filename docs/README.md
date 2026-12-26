@@ -13,6 +13,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/site-browse.md](commands/site-browse.md) | `site/tools/browse.mjs`: opens every page and every Visual Lab in a real browser, desktop and phone, and reports what does not work or does not fit |
 | [commands/site-check-ecosystem.md](commands/site-check-ecosystem.md) | `site/tools/check-ecosystem.mjs`: checks the links between the NEXUS sites, offline or with `--live` |
 | [configuration/site-vercel.md](configuration/site-vercel.md) | `site/vercel.json`: which branches deploy, when a deployment is skipped, redirects and every security header |
+| [configuration/fuzz-workflow.md](configuration/fuzz-workflow.md) | `.github/workflows/fuzz.yml`: the weekly fuzz job, every key, and why it keeps findings out of the public log |
 | [configuration/site-live-workflow.md](configuration/site-live-workflow.md) | `.github/workflows/site-live.yml`: moves the branch Vercel deploys, only when `site/` changed on `main` |
 | [features/site-visual-lab.md](features/site-visual-lab.md) | Visual Lab on the public site: labs that run a model taken from the code, with source links, an honest status and a checker |
 | [files/site-lab-specs.md](files/site-lab-specs.md) | `site/assets/lab/specs/<id>.js`: the lab spec format, every field and limit, and every lab that has a spec |
@@ -22,7 +23,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [../tutorial.md](../tutorial.md) | **The setup and usage tutorial**: what P2P-AI is, a one-machine run, lending a computer, a gateway without Docker, the chat website, the API, the decentralized gateway, signed releases, developer setup and developer tutorials |
 | [../dockers.md](../dockers.md) | **Every Docker setup**: peer node, peer gateway, everything bundle, both dev stacks, GPUs and the host Ollama, sandboxes, web tools, test layouts, what each container can reach |
 | [api/README.md](api/README.md) | **Developer API reference**: every HTTP route of every service, with auth and a plain description, kept complete by `scripts/check_api_docs.py` |
-| [../DOCUMENTATION.md](../DOCUMENTATION.md) | All the documentation in one generated file, in parts with a table of contents ([how it is built](commands/build-docs-bundle.md)) |
+| [../DOCUMENTATION.md](../DOCUMENTATION.md) | All the documentation in one generated file, in parts with a table of contents; the bulk goal lists are linked from it, not copied in ([how it is built](commands/build-docs-bundle.md)) |
 | [glossary.md](glossary.md) | Plain-English terms |
 | [HANDOFF.md](HANDOFF.md) | **Session handoff**: in-flight work, the ordered "Open next" list and copy-paste prompts so a new agent session (P2P-AI or P2P-AI-Private) picks up immediately |
 
@@ -36,6 +37,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [api/web.md](api/web.md) | The web app's routes: sign-in and MFA, chat and models, conversations and projects, the legacy peer registry, administration and health |
 | [api/decentralized.md](api/decentralized.md) | The decentralized gateway's added routes (projects, accounts, operator, federation) and the discovery directory |
 | [api/node-local.md](api/node-local.md) | Services on a volunteer's machine: node status port, Node Manager, sandbox runner, web runner, egress proxy, the node's Ollama calls, the Ollama guard, ingress, mock Ollama |
+| [commands/fuzz-all.md](commands/fuzz-all.md) | `scripts/fuzz_all.py`: every Go fuzz test for a fixed time each, options, exit codes, what to do with a finding |
 | [commands/go-test-parts.md](commands/go-test-parts.md) | `scripts/go_test_parts.py`: the tests of one slow Go package in several processes; the gateway package in about 55 s instead of 190 s |
 | [commands/check-api-docs.md](commands/check-api-docs.md) | `scripts/check_api_docs.py`: fails when a route in the source is missing from `docs/api/` |
 
@@ -97,6 +99,9 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/setup-bundle.md](commands/setup-bundle.md) | `scripts/setup_bundle.py update` and `check`: keep the embedded file list current |
 | [features/desktop-app.md](features/desktop-app.md) | The desktop app's Node view (phase 1): one window to set up, start and watch the volunteer Docker setup; Gateway, Node and Connectivity pages (NAT check, relays, punch state) |
 | [commands/desktop-app.md](commands/desktop-app.md) | npm scripts of the desktop app |
+| [features/desktop-file-tool.md](features/desktop-file-tool.md) | Desktop app: folders for AI apps. The file tool that Claude Code, Cursor and others can use, with a rule per folder |
+| [commands/files-mcp.md](commands/files-mcp.md) | `p2p-desktop files-mcp`: starts that file tool for an AI app; option, exit codes, examples |
+| [configuration/file-tool.md](configuration/file-tool.md) | `file-tool.json`: the switch and the folder rules, key by key |
 | [configuration/desktop-app.md](configuration/desktop-app.md) | The desktop app's Tauri settings and capability, key by key |
 | [features/desktop-app-core.md](features/desktop-app-core.md) | The desktop app's Rust core: reads the options list, checks every choice and builds the setup argument list |
 | [restructure/desktop-app.md](restructure/desktop-app.md) | Plan: the desktop app's Node and Gateway views, Docker control limited to our containers, keys, TLS certificates and join files, security controls |
@@ -416,6 +421,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/nexus-engine-integration-design.md](features/nexus-engine-integration-design.md) | Design (accepted 2026-11-23, ADR-033): Nexus Engine models as a Go node backend (proxy first, native runtime after a parity gate), the P2P-AI profile inside Nexus Engine, developer API groups, gateway-run tool loops, OS-named toolkits (`linux:filesystem`), the tool share connector for coding agents, threat model, phases N0-N10 and choices N1-N8 |
 | [features/nexus-agent-workflow-integration.md](features/nexus-agent-workflow-integration.md) | Partial implementation (2026-12-23): strict Go workflow contract validator added; dispatch, authenticated leases, worker-local task enforcement and Docker relay evidence remain open |
 | [features/nexus-network-runtime-plan.md](features/nexus-network-runtime-plan.md) | Plan (accepted 2026-12-01, ADR-038): Nexus Engine preferred on nodes when found, a Nexus stage worker for split sessions with the C++ runtime as fallback, Nexus capabilities across the network, P2P-AI node and gateway inside NEXUS Desktop, advert-field catch-up, choices X1-X5 |
+| [features/client-selection.md](features/client-selection.md) | What a client can choose: `GET /v1/tiers`, `GET /v1/combos`, one tier (`X-P2P-Cluster`), one peer (`X-P2P-Peer`), the model `auto`, and the `served` record on every answer (NSR-9 to 14) |
 | [features/network-selection-and-9router-plan.md](features/network-selection-and-9router-plan.md) | Plan (NSR ids, 2026-12-19): how every client picks model, tier, engine, trust, peer, orchestration and budget; 9Router support; free/paid on 13 chains; pooled small-device tiers |
 | [features/pay-quotes.md](features/pay-quotes.md) | Gateway-signed x402 price quotes for paid network jobs (NSR-31, opt-in): price list, 13 chains, signature format, controls |
 | [features/paid-jobs.md](features/paid-jobs.md) | Paid chat jobs (NSR-33, opt-in): 402 challenge, x402 facilitator verify/settle, signed receipts and refund_due ledger |
@@ -517,7 +523,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [tutorials/decentralized-quickstart.md](tutorials/decentralized-quickstart.md) | Tutorial: run the decentralized gateway, attach an original node in any language, join an original Go hub, discovery, production checklist |
 | [commands/licence-review.md](commands/licence-review.md) | `scripts/licence_review.py`: per-dependency licence review of every lockfile against the licence policy (R-017) |
 | [commands/history-test.md](commands/history-test.md) | `scripts/history_test.py`: record every test run in `HistoryTest/` (description, commands, environment, results, logs, projects before and after, checksums) and verify the records |
-| [commands/build-docs-bundle.md](commands/build-docs-bundle.md) | `scripts/build_docs_bundle.py`: builds `DOCUMENTATION.md`, every documentation page in one file |
+| [commands/build-docs-bundle.md](commands/build-docs-bundle.md) | `scripts/build_docs_bundle.py`: builds `DOCUMENTATION.md`, every documentation page in one file; the bulk goal lists on its link-only list are linked, not copied in |
 | [commands/peer-agent.md](commands/peer-agent.md) | `scripts/peer-agent.mjs`: the legacy heartbeat agent for the web app's peer registry (moved from `p2p-ai-model-network/cli/`) |
 | [commands/generate-env.md](commands/generate-env.md) | `deploy/generate_env.py`: random secrets for the Docker stacks in an owner-only `deploy/.env`, and the PostgreSQL password file |
 | [../HistoryTest/README.md](../HistoryTest/README.md) | The test history archive: every test run of the project with its evidence, the rules for adding runs and how to verify them (`CLAUDE.md` Section 9). A development record, not a product feature |

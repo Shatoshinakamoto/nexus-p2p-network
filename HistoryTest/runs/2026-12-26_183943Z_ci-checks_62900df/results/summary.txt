@@ -1,0 +1,11 @@
+id: 2026-12-26_183943Z_ci-checks_62900df
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 44
+failed: 0
+skipped: 1
+count_unit: tests
+exit_code: 0
+duration_s: 3.1
+commit: 62900df92ac5949ae5c99e1d9e998106f6040f97
+machine: cloud

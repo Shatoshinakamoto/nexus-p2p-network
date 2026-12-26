@@ -77,21 +77,24 @@ For security concerns, contact the project maintainers directly. Do not disclose
 
 ## Security Checklist for Contributors
 
-- [ ] Threat model reviewed
-- [ ] Input validation at trust boundaries
-- [ ] Size limits enforced
-- [ ] Bounded framing with length-before-allocation
-- [ ] Replay protection (sequence numbers, nonces, expiry)
-- [ ] Model digest identity (SHA-256, not name)
-- [ ] Worker-side authorization (deny-by-default)
-- [ ] No arbitrary execution (typed operations only)
-- [ ] Fail-closed crypto (reject until verified)
-- [ ] Error handling without leaking internals
-- [ ] Memory safety (hardened compiler flags)
-- [ ] mTLS/AEAD transport for data plane
-- [ ] Real signatures (Ed25519 via libsodium)
-- [ ] Model digest verification
-- [ ] Rate limiting
-- [ ] Usage tracking
-- [ ] Dependency/SBOM scanning
-- [ ] Reproducible releases
+Go through this list for every change that touches a trust boundary. It is a list to use again and again, not open work, so it
+has no boxes to tick.
+
+- Threat model reviewed
+- Input validation at trust boundaries
+- Size limits enforced
+- Bounded framing with length-before-allocation
+- Replay protection (sequence numbers, nonces, expiry)
+- Model digest identity (SHA-256, not name)
+- Worker-side authorization (deny-by-default)
+- No arbitrary execution (typed operations only)
+- Fail-closed crypto (reject until verified)
+- Error handling without leaking internals
+- Memory safety (hardened compiler flags)
+- mTLS/AEAD transport for data plane
+- Real signatures (Ed25519 via libsodium)
+- Model digest verification
+- Rate limiting
+- Usage tracking
+- Dependency/SBOM scanning
+- Reproducible releases

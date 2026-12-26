@@ -5,8 +5,8 @@ package main
 // with the engine programs in scripts/real/train_board_e2e.sh).
 //
 // Covers: the claim folder layout, new files only (CWE-59), changed bytes refused (CWE-345), names that are no content
-// ids (CWE-22), plain data never sent (CWE-200), ledger push and pull, and the provider's loop: offer, jobs, claim, data,
-// result, clean-up, refusals, a lost offer, the inbox limit (CWE-770).
+// ids (CWE-22), plain data never sent (CWE-200), ledger push and pull, the provider's loop: offer, jobs, claim, data,
+// result, clean-up, refusals, a lost offer, the inbox limit (CWE-770); and the requester's loop for NEXUS Desktop.
 
 import (
 	"encoding/json"
@@ -93,7 +93,9 @@ func (b *fakeBoard) serve(w http.ResponseWriter, r *http.Request) {
 			w.Write(rec.raw)
 		}
 	case strings.HasPrefix(r.URL.Path, "/v1/training/files/"):
-		if r.Method == "PUT" {
+		if r.Method == "PUT" && b.recs[id] != nil && b.files[id] != nil {
+			fail(409, "conflict") // the data of a claim is sent once
+		} else if r.Method == "PUT" {
 			b.files[id], _ = io.ReadAll(r.Body)
 			w.Write([]byte(`{}`))
 		} else if f := b.files[id]; f != nil {
@@ -279,25 +281,31 @@ func TestTrainLedgerPushAndPull(t *testing.T) {
 	put(doc("plan", map[string]any{"n": 1}))
 	put(doc("lesson", map[string]any{"n": 2}))
 	put(doc("job", map[string]any{"n": 3})) // concerns two people: stays here
+	put(doc("repeat", map[string]any{"n": 5}))
+	put(doc("effect", map[string]any{"n": 6}))
 	write(t, filepath.Join(dir, "ledger [1]", "notes.json"), []byte(`{}`))
 	b.put(doc("check", map[string]any{"n": 4}), nil)
-	if out := b.ok("push", "--ledger", filepath.Join(dir, "ledger [1]")); !strings.HasPrefix(out, "posted 2, refused 0") {
+	if out := b.ok("push", "--ledger", filepath.Join(dir, "ledger [1]")); !strings.HasPrefix(out, "posted 3, refused 0") {
 		t.Fatalf("push: %s", out)
 	}
-	if len(b.recs) != 3 {
+	if len(b.recs) != 4 {
 		t.Fatalf("the board holds %d records", len(b.recs))
 	}
 	if out := b.ok("push", "--ledger", filepath.Join(dir, "ledger [1]")); !strings.HasPrefix(out, "posted 0") {
 		t.Fatalf("second push: %s", out)
 	}
-	for _, want := range []string{"fetched 3 of 3\n", "fetched 0 of 3\n"} {
+	for _, want := range []string{"fetched 4 of 4\n", "fetched 0 of 4\n"} {
 		if out := b.ok("pull", "--out", dir+"/all"); out != want {
 			t.Fatalf("pull: %q", out)
 		}
 	}
 	files, _ := filepath.Glob(dir + "/all/*.json")
-	if len(files) != 3 {
+	if len(files) != 4 {
 		t.Fatalf("pulled %v", files)
+	}
+	b.put(doc("repeat", nil), map[string]any{"agrees": true, "distance_micro": 3_100, "second": "x\x1b[2J"})
+	if out := b.ok("list", "--kind", "repeat"); !strings.Contains(out, "agrees true, 0.31 % apart") || strings.Contains(out, "\x1b") {
+		t.Fatalf("list: %q", out)
 	}
 }
 
@@ -444,6 +452,125 @@ func TestTrainProvideRefusalsAndLimits(t *testing.T) {
 		t.Fatalf("bad state: %d %s", code, errs)
 	}
 	for _, bad := range [][]string{{"provide"}, {"provide", "--inbox", in, "--outbox", out, "--every", "1s"}} {
+		if code, _, _ := b.run(bad...); code != 2 {
+			t.Fatalf("%v accepted", bad)
+		}
+	}
+}
+
+func TestTrainCarryServesTheExchangeFolder(t *testing.T) {
+	b, dir := newFakeBoard(t), filepath.Join(t.TempDir(), "exchange")
+	out, in := filepath.Join(dir, "out"), filepath.Join(dir, "in")
+	carry := []string{"carry", "--folder", dir, "--once"}
+	if code, _, errs := b.run(carry...); code != 2 || !strings.Contains(errs, `no folder "out"`) {
+		t.Fatalf("a wrong folder: %d %s", code, errs)
+	}
+
+	// A job is posted once; a file under a wrong name is refused and does not stop the others (CWE-345).
+	job := doc("job", map[string]any{"n": 1})
+	id := contentIDOf(job)
+	write(t, filepath.Join(out, id+".json"), job)
+	write(t, out+"/notes.json", job)
+	other := contentIDOf([]byte("other"))
+	write(t, filepath.Join(out, other+".json"), job)
+	if code, _, errs := b.run(carry...); code != 1 || !strings.Contains(errs, "does not hold the job of its name") {
+		t.Fatalf("a wrong name: %d %s", code, errs)
+	}
+	if len(b.recs) != 1 || b.recs[id] == nil {
+		t.Fatalf("the board holds %d records", len(b.recs))
+	}
+	os.Remove(filepath.Join(out, other+".json"))
+
+	// Two claims arrive. Nothing is sent before the person released the data.
+	var claims []string
+	for n := range 2 {
+		c := doc("claim", map[string]any{"job_cid": id, "valid_until": soon(), "n": n})
+		b.put(c, nil)
+		claims = append(claims, contentIDOf(c))
+	}
+	b.ok(carry...)
+	for _, c := range claims {
+		if !exists(filepath.Join(in, id, c, "claim.json")) {
+			t.Fatal("a claim did not arrive")
+		}
+	}
+	if len(b.files) != 0 {
+		t.Fatal("data left before it was released")
+	}
+
+	// SECURITY: data goes to a claim of this job only, and never unsealed (CWE-200).
+	data, note := filepath.Join(out, id+".nxl"), filepath.Join(out, id+".claim")
+	write(t, data, []byte(sealedMagic+"one"))
+	for _, bad := range []string{"../../x", other} {
+		write(t, note, []byte(bad))
+		if code, _, _ := b.run(carry...); code != 1 {
+			t.Fatalf("claim %q accepted", bad)
+		}
+	}
+	write(t, note, []byte(claims[0]+"\n"))
+	write(t, data, []byte(`{"prompt":"secret"}`))
+	if code, _, errs := b.run(carry...); code == 0 || !strings.Contains(errs, "not a sealed package") {
+		t.Fatalf("plain rows: %d %s", code, errs)
+	}
+	if len(b.files) != 0 {
+		t.Fatal("refused data left this machine")
+	}
+	write(t, data, []byte(sealedMagic+"one"))
+	b.ok(carry...)
+	b.files[claims[0]] = []byte("kept")
+	b.ok(carry...)
+	if string(b.files[claims[0]]) != "kept" {
+		t.Fatal("the data was sent twice")
+	}
+	// Without its notes the loop asks again, and what the board has already is no error.
+	os.Remove(dir + "/carry-state.json")
+	b.ok(carry...)
+
+	// The first machine stays silent: the person releases the data to the next one.
+	write(t, data, []byte(sealedMagic+"two"))
+	write(t, note, []byte(claims[1]))
+	b.ok(carry...)
+	if string(b.files[claims[1]]) != sealedMagic+"two" {
+		t.Fatal("the second machine got nothing")
+	}
+	result := doc("result", map[string]any{"job_cid": id, "claim_cid": claims[1], "kept": true,
+		"adapter_cid": contentIDOf([]byte("A")), "receipt_cid": contentIDOf([]byte("R"))})
+	b.put(result, nil)
+	b.files[contentIDOf([]byte("A"))], b.files[contentIDOf([]byte("R"))] = []byte("A"), []byte("R")
+	b.ok(carry...)
+	if read(t, filepath.Join(in, id, claims[1], "adapter.nxu")) != "A" {
+		t.Fatal("the adapter did not arrive")
+	}
+
+	// The verdict ends it; removing the files afterwards takes nothing back.
+	verdict := doc("verdict", map[string]any{"result_cid": contentIDOf(result)})
+	write(t, filepath.Join(out, id+".verdict.json"), verdict)
+	b.ok(carry...)
+	if b.recs[contentIDOf(verdict)] == nil {
+		t.Fatal("the verdict was not posted")
+	}
+	os.RemoveAll(out)
+	os.Mkdir(out, 0o700)
+	b.ok(carry...)
+	if b.recs[id] == nil {
+		t.Fatal("a finished job was withdrawn")
+	}
+
+	// A job that the person removes before its data went is withdrawn.
+	second := doc("job", map[string]any{"n": 2})
+	write(t, filepath.Join(out, contentIDOf(second)+".json"), second)
+	b.ok(carry...)
+	os.Remove(filepath.Join(out, contentIDOf(second)+".json"))
+	b.ok(carry...)
+	if b.recs[contentIDOf(second)] != nil {
+		t.Fatal("a removed job stayed on the board")
+	}
+
+	write(t, dir+"/carry-state.json", []byte(`{"jobs":{"../x":{}}}`))
+	if code, _, errs := b.run(carry...); code != 1 || !strings.Contains(errs, "bad entry") {
+		t.Fatalf("bad state: %d %s", code, errs)
+	}
+	for _, bad := range [][]string{{"carry"}, {"carry", "--folder", dir, "--every", "1s"}} {
 		if code, _, _ := b.run(bad...); code != 2 {
 			t.Fatalf("%v accepted", bad)
 		}

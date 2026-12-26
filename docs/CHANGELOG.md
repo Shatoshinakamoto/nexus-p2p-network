@@ -108,6 +108,99 @@
 - An app-update warning names the newest version on which a pack fails: 10.0 is newer than 9.0. The versions of a pack are
   listed oldest first by the same rule.
 
+## 2026-12-26 - Folder rules for AI apps; 9Router can sign in with an account; a weekly search for inputs that break the parsers
+
+### Added
+- P2P-AI Desktop: **Folders for AI apps** on the page Files and history. AI apps such as Claude Code or Cursor can read and
+  change files through the new command `p2p-desktop files-mcp`, only in the folders that the person adds, each with its own
+  rule: read only, read and change, only add new files, or no access. The page shows the last calls. The tool can't delete
+  files or run programs ([page](features/desktop-file-tool.md), rows P2P-NEXT-FS-01 and FS-04). The rules existed in the code
+  since 2026-12-18, but nothing used them.
+- `GET /v1/sign-in` on the gateway: its id, the account services it accepts and the scopes, so that an app can sign a person
+  in from the gateway's address alone. The account service knows the client `9router`
+  ([features/gateway-universal-accounts.md](features/gateway-universal-accounts.md) section 4). With the other half in
+  [9router-nexus PR 12](https://github.com/Shatoshinakamoto/9router-nexus/pull/12) this finishes NSR-4, 6, 7 and 8.
+- A weekly job that gives each of the 36 Go fuzz tests two minutes ([configuration/fuzz-workflow.md](configuration/fuzz-workflow.md)),
+  and `scripts/fuzz_all.py`, which does the same by hand ([commands/fuzz-all.md](commands/fuzz-all.md)). PRC-B-06 is closed.
+  Test record: `HistoryTest/runs/2026-12-26_162254Z_fuzz_dd9ccf1`; gateway tests: `HistoryTest/runs/2026-12-26_162155Z_gateway_dd9ccf1`.
+
+## 2026-12-26 - Clients choose tier, peer or "auto" and see what answered; policy file guard, safer test records
+
+### Added
+- `GET /v1/tiers` and `GET /v1/combos` for every key, the model name `auto`, and an opt-in choice of one peer
+  (`X-P2P-Peer`, `GATEWAY_PEER_PICK`, off by default) ([features/client-selection.md](features/client-selection.md);
+  NSR-9 to NSR-12).
+- Every chat answer has `served` (model, tier, engine, paid, cost) and the headers `X-P2P-Served-Model` and
+  `X-P2P-Served-Tier` (NSR-13).
+- Two test records of the PC pass of 2026-12-22: the reach tests on Windows (90 passed, 2 skipped) and the remote-hands recheck
+  (3 cases passed, 4 not run, so its check ENW-PC-5 stays open).
+
+### Changed
+- `X-P2P-Cluster` with a tier name keeps a chat request on that tier (NSR-14). Until now it was ignored unless it said
+  `distributed`. An unknown name is refused with 400.
+- Optional Desktop Commander image: `unzipper` 0.12.5, `hono` 4.13.26 and `semver` 7.8.6
+  ([files/desktop-commander-pin.md](files/desktop-commander-pin.md)). The server and its list of tools are the same.
+- Roadmap rows PRC-A-25, PRC-B-02, PRC-B-49, PRC-C-12b, PRC-D-10 and A8 are closed: GitHub Actions run again, and the run of
+  2026-12-26 on `main` passed every job. PRC-B-06 (a fuzz job) waited only for that and can be built now.
+- The list for contributors in [SECURITY.md](SECURITY.md) has bullets instead of boxes, because it is a list to use again and
+  again and was counted as 18 open tasks.
+- The old to-do list in `docs/history/p2p-ai-model-network/` is no longer counted: its 7 open rows are for removed code.
+- The universal totals now count two plans that they left out: network selection (NSR rows) and the RustyFiles, loop and payment
+  plan. The 14 NSR rows without a status were checked in the code: 13 were open and one partly built; six of them are built in this same change.
+
+### Fixed
+- The network policy's file setting (`persist_file`) could name a file that is not a policy, such as the gateway's own state
+  file, and the next save replaced it. The gateway now refuses its state file, links, folders that lead out, anything that is not a regular file, and
+  any existing file that does not hold a saved policy. The answer does not show the path.
+- The test recorder missed two forms of key-like values that the CI secret scan reports, and one very long line without a
+  break could keep it busy for minutes. Both are repaired, and a gitleaks that fails counts as a finding
+  ([commands/history-test.md](commands/history-test.md)).
+
+## 2026-12-26 - Documentation bundle builds again: the bulk goal lists are linked, not copied in
+
+### Added
+- `LINK_ONLY` in `scripts/build_docs_bundle.py`: the list of pages that [DOCUMENTATION.md](../DOCUMENTATION.md)
+  links to instead of including. Today it has two patterns: `docs/roadmap/universal-100k/*.md` (the twelve generated
+  goal lists `D01.md` to `D12.md`, 8,500 rows and about 2.3 MB each) and
+  `docs/roadmap/UNIVERSAL-10K-P2P-EXPANSION-MATRIX.md` (10,200 rows, 2.3 MB). A page on the list is never opened.
+  The new last part of the bundle, "Goal lists (linked, not included)", gives each one a line with a link and its
+  size in bytes from `stat`. No goal list was changed and no row was lost. The list, the reason and date of each
+  entry and how to change it safely:
+  [commands/build-docs-bundle.md](commands/build-docs-bundle.md#pages-that-are-linked-not-included).
+- `--list` marks such a page with `(link only)`.
+- A listed page that is missing or cannot be reached does not stop the tool: it is listed with `size not available`
+  and the tool prints a warning on standard error.
+- `.gitattributes` keeps the 13 linked pages on LF line endings, so the sizes in the bundle are the same on Windows
+  and on Linux.
+- 14 unit tests in `scripts/test_build_docs_bundle.py`, 25 in all.
+
+### Changed
+- A page over the 2 MiB cap stops the tool with exit code 2 unless it is on the list. The cap itself is unchanged
+  (`MAX_FILE_BYTES` is still 2 MiB), and for a repository without listed pages the tool writes the same bytes as
+  before.
+- `docs/README.md` and `scripts/README.md` say that the bulk goal lists are linked from the bundle.
+
+### Fixed
+- `python3 scripts/build_docs_bundle.py` and its `--check` stopped with
+  `docs/roadmap/universal-100k/D01.md: larger than 2097152 bytes`, because those 13 pages, added on 2026-12-17, are
+  over the cap. The bundle was last rebuilt on 2026-12-14. It is rebuilt and `--check` exits 0: 771 pages copied in
+  and 13 linked, 10.1 MB (8.0 MB before; about 40 MB if the 13 pages were copied in).
+
+## 2026-12-26 - Training board: do two machines agree, does an adapter help, and jobs from NEXUS Desktop (LTS-7, LTS-8, DST-8)
+
+### Added
+- `p2pai train carry --folder DIR` moves the LoRA jobs that you make in NEXUS Desktop over a gateway: it posts jobs and
+  verdicts, fetches offers and adapters, and sends the encrypted data to the machine you confirmed.
+- The training board, `p2pai train` and the Go ledger reader know two more signed records of nexus-engine.
+  `nexus-lora-replay-v1`: the requester had two machines do the same LoRA training and says how far the adapters are apart.
+  `nexus-distil-effect-v1`: benchmark answers without and with an adapter, on the taught skill and on others.
+- Only the one who posted both jobs can post a comparison, once per pair of results, and it cannot be taken back.
+- `p2pai train list --kind repeat` and `--kind effect`; `push` and `pull` include effects.
+
+### Changed
+- Update nexus-engine to the version of the same day before you `pull` a ledger with effects: older versions refuse the
+  new kind.
+
 ## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
 
 ### Security

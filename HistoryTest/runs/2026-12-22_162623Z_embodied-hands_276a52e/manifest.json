@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "44bb90171ace0d60847ad70f4306b0aff5e1362b5761bfe65467d2178e7bf0fc",
+   "size": 2137
+  },
+  "command.txt": {
+   "sha256": "543e0863575f093ac47af503d882e584bc1b5f21c613603f6c01aa8907376ecb",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "35fbda7a568803e9d1bf7db9e7d7a5f43c7bd7d89213ec1adabc3c7eb27d527c",
+   "size": 135
+  },
+  "logs/enw5d-a.txt": {
+   "sha256": "fa81b4e20c966b82ce5c513d6a5a85508f933b9a14180deb192f3f5d2d93d84d",
+   "size": 3271
+  },
+  "results/summary.txt": {
+   "sha256": "d658546d140f8a8cf0fb1f1c84a4cef354ba0bc07d49a35e9ced3cb44b5e01e9",
+   "size": 317
+  }
+ },
+ "previous": {
+  "manifest_sha256": "11682d5a2611977d7a550937a644a7f6178188c83dbf2dc7a6c303018e6f2351",
+  "run_id": "2026-12-26_141638Z_ci-replay_12ac6df"
+ },
+ "run": {
+  "area": "embodied-hands",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T14:50:24Z",
+  "commit": "276a52e08d7cb8c2b16befffef483d82d63b82e1",
+  "count_unit": "",
+  "date_utc": "2026-12-22T16:26:23Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_162623Z_embodied-hands_276a52e",
+  "kind": "other",
+  "machine": "pc",
+  "passed": 3,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "PC test pass, archived by the thread Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 4,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-PC-5 recheck without the mouse: long task, gateway restart, stop",
+  "verdict": "partial",
+  "verdict_reason": "What ran is right; the cases with a person at the mouse are still open."
+ },
+ "schema": 1
+}
