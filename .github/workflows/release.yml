@@ -60,6 +60,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # SECURITY: the build needs no git credentials
+      # The desktop installer carries a copy of the sources, and this list names every file of that copy. A list that
+      # lags behind the code makes an installer whose gateway does not build, so nothing is published then.
+      # SECURITY: what is shipped is exactly the reviewed list (CWE-829, NIST SSDF PS.3.1, SI-7); -I keeps files in the
+      # checkout from replacing Python's own modules (CWE-427). Only reads, needs no token.
+      - name: The list of files in the desktop installer matches the sources
+        run: python3 -I scripts/setup_bundle.py check
       - name: Compute lower-case image name
         id: names
         env:
@@ -180,6 +186,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # SECURITY: the build needs no git credentials
+      # The desktop installer carries a copy of the sources, and this list names every file of that copy. A list that
+      # lags behind the code makes an installer whose gateway does not build, so nothing is published then.
+      # SECURITY: what is shipped is exactly the reviewed list (CWE-829, NIST SSDF PS.3.1, SI-7); -I keeps files in the
+      # checkout from replacing Python's own modules (CWE-427). Only reads, needs no token.
+      - name: The list of files in the desktop installer matches the sources
+        run: python3 -I scripts/setup_bundle.py check
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0 (same pin as ci-cd.yml)
         with:
           # The Go line that CI tests with. Until 2026-12-22 this said 1.24, and that Go then fetched the version named in

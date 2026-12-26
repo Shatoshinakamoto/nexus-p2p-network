@@ -252,6 +252,9 @@ and `.5`, each in 8 to 16 minutes. It publishes:
    gh api "repos/Shatoshinakamoto/P2P-AI/actions/workflows/ci-cd.yml/runs?head_sha=<full commit>&status=success" --jq .total_count
    ```
 
+   On that commit `python3 -I scripts/setup_bundle.py check` must say that the list is current. The release workflow asks the
+   same first and publishes nothing otherwise, but the tag is used up by then.
+
 2. Write the notes: what is new, which versions have a fault that this one fixes, and the advice to update.
 3. Create the GitHub Release as a pre-release on that commit. This makes the tag, and the tag starts the workflow. In this order,
    because the program files are attached to the Release:

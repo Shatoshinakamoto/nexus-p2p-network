@@ -22,7 +22,7 @@
 ```bash
 git add deploy/volunteer/new-overlay.yml
 python3 -I scripts/setup_bundle.py update   # setup_bundle: wrote 783 files to P2P-AI-Desktop/core/setup-bundle.list
-python3 -I scripts/setup_bundle.py check    # in local CI (desktop check)
+python3 -I scripts/setup_bundle.py check    # in local CI (desktop check) and first in release.yml
 ```
 
 After `update`, rebuild the app (`npm run release` in `P2P-AI-Desktop/app`); `build.rs` embeds the listed files.

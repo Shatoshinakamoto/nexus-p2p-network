@@ -9,7 +9,8 @@ build failed. These tests fail in CI when one of these rules is broken:
 - every job has a time limit (a job that calls another workflow cannot have one, GitHub does not accept it there);
 - nothing is allowed by default, a job that checks out the repository keeps no git credentials, and a job that may change
   the GitHub Release does not check it out;
-- Go is the line that CI tests with.
+- Go is the line that CI tests with;
+- a job that builds from the sources first checks that the list of files in the desktop installer matches them.
 
 Inputs: the two workflow files of this checkout, read as text. No network, no GitHub account, nothing is executed.
 Output: unittest results, exit code 0 or 1. Run: python3 -I scripts/test_release_workflow.py
@@ -27,6 +28,16 @@ WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
 
 # The one reference that has to be a tag (see the header of release.yml).
 BY_TAG = "slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml"
+
+# Two pieces of release.yml that the tests take out again.
+KEEPS_NONE = "        with:\n          persist-credentials: false # SECURITY: the build needs no git credentials\n"
+BUNDLE = """      # The desktop installer carries a copy of the sources, and this list names every file of that copy. A list that
+      # lags behind the code makes an installer whose gateway does not build, so nothing is published then.
+      # SECURITY: what is shipped is exactly the reviewed list (CWE-829, NIST SSDF PS.3.1, SI-7); -I keeps files in the
+      # checkout from replacing Python's own modules (CWE-427). Only reads, needs no token.
+      - name: The list of files in the desktop installer matches the sources
+        run: python3 -I scripts/setup_bundle.py check
+"""
 
 
 def without_comments(text):
@@ -79,6 +90,8 @@ def problems(release, ci):
         checkouts = job.count("uses: actions/checkout@")
         if checkouts != job.count("persist-credentials: false"):
             found.append("%s keeps git credentials" % name)
+        if checkouts != len(re.findall(r"^        run: python3 -I scripts/setup_bundle\.py check$", job, flags=re.M)):
+            found.append("%s does not check the list of the desktop installer" % name)
         if checkouts and re.search(r"^      contents: write$", job, flags=re.M):
             found.append("%s checks out the repository and may change the release" % name)
     go, tested = (set(re.findall(r'go-version: "([^"]+)"', without_comments(t))) for t in (release, ci))
@@ -107,8 +120,10 @@ class ReleaseWorkflow(unittest.TestCase):
             ("    timeout-minutes: 20\n", "    timeout-minutes: 20\n    continue-on-error: true\n", "hides a failure"),
             ("    timeout-minutes: 20\n", "", "no time limit"),
             ("          set -euo pipefail\n          cd release-bins\n", "          cd release-bins\n", "first error"),
-            ("persist-credentials: false # SECURITY: the build needs no git credentials\n      - uses: actions/setup-go",
-             "fetch-depth: 1\n      - uses: actions/setup-go", "keeps git credentials"),
+            # Both jobs that check out have the same lines, so the text names the step before or after them as well.
+            (KEEPS_NONE + BUNDLE + "      - uses: actions/setup-go", BUNDLE + "      - uses: actions/setup-go",
+             "keeps git credentials"),
+            (BUNDLE + "      - uses: actions/setup-go", "      - uses: actions/setup-go", "list of the desktop installer"),
             ("contents: read # SECURITY: this job works", "contents: write # this job works", "may change the release"),
             ("permissions: {}", "permissions: write-all", "by default"),
         ):

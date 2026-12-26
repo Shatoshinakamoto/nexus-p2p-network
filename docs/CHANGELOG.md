@@ -60,6 +60,8 @@
   the release then lacked that file without a word. A failed build now stops the job, and nothing is attached. The four pre-releases
   so far are not affected: `v0.1.0-alpha.3` and `.5` have all five programs, `.1` and `.2` were made before the job existed.
 - Each program must name its system and the released commit, unchanged, in its own build record before it is attached.
+- Nothing is published either when `P2P-AI-Desktop/core/setup-bundle.list` lags behind the sources: the desktop installer carries
+  exactly the files of that list, and CI did not check it (`python3 -I scripts/setup_bundle.py check`).
 
 ### Changed
 - The job names the Go line that CI tests with (1.27) instead of 1.24, and every action is pinned by commit. The job that builds

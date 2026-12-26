@@ -2374,3 +2374,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
 2026-12-26_163020Z_fleet-signals-windows_ad3b94a,2026-12-26T16:30:20Z,fleet-signals-windows,ad3b94a,,user PC (Windows),partial,4,1,0,"ENW-PC-7: signals between own machines, raw log"
 2026-12-26_163020Z_shared-api-windows_ad3b94a,2026-12-26T16:30:20Z,shared-api-windows,ad3b94a,,user PC (Windows),partial,256,2,0,Shared API cases against both gateways on Windows
+2026-12-26_163024Z_ci-replay_9097911,2026-12-26T16:30:24Z,ci-replay,9097911,,cloud container,pass,10,0,0,The affected CI steps with pull requests 817 and 827 merged in
