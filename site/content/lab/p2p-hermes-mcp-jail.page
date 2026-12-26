@@ -1,23 +1,11 @@
 ---
-title: Hermes Remote MCP Path-Jailed Bridge
-description: Canonicalizes workspace paths and blocks symlink/traversal escapes (CWE-22).
+title: File tools that cannot leave the project folder
+description: An outside AI program can read project files through the gateway. The path it sends could try to leave the project, with two dots (one folder up) or with a link (a file that points somewhere else). The gateway checks the text of the path. Then the computer that holds the files checks each folder.
 group: Isolation & Scheduling
 order: 128
 scene: p2p-hermes-mcp-jail
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Hermes Remote MCP Path-Jailed Bridge
+# File tools that cannot leave the project folder
 
-```lab p2p-hermes-mcp-jail
+```gen lab-spec p2p-hermes-mcp-jail
 ```
-
-:::plain In plain English
-Canonicalizes workspace paths and blocks symlink/traversal escapes (CWE-22).
-:::
-
-:::math Core equations & invariants
-```text
-realpath(target).starts_with(realpath(root))
-```
-:::

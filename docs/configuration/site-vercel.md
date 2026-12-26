@@ -64,6 +64,7 @@ Branch Tracking). While it is still `main`, a deployment of `site-live` is a pre
 | `/lab/p2p-nxdb-remote-snapshot(\.html\|/)?` | `/lab/p2p-artifact-merkle-store.html` | `false` | The lab was removed on 2026-12-22: no code in this repository reads a remote database snapshot. The target shows how pieces of a package are checked. |
 | `/lab/p2p-site-bundle-federation(\.html\|/)?` | `/lab/p2p-lesson-bundle-federation.html` | `false` | The lab was removed on 2026-12-22: no code in this repository shares learned websites. The target shows what gateways do share. |
 | `/lab/p2p-cold-slice-prefetch(\.html\|/)?` | `/lab/p2p-pipeline-stage-split.html` | `false` | The lab was removed on 2026-12-22: no code in this repository fetches model layers ahead of time from a peer. The target shows how layers are split over computers. |
+| `/lab/p2p-dp-clip-noise(\.html\|/)?` | `/lab/p2p-multi-krum-filter.html` | `false` | The lab was removed on 2026-12-26: no code in this repository limits updates and adds noise to them (differential privacy). The target shows the checks on an update that do exist. |
 
 Vercel does the slash step of `trailingSlash` first: `/wiki` becomes `/wiki/`, and only then the redirects are looked at.
 A pattern must therefore allow the slash at the end, `(\.html|/)?`. Until 2026-12-26 it did not, and every old address

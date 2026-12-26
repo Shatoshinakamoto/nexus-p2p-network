@@ -1,23 +1,11 @@
 ---
-title: Strict Loopback CORS Origin Allow-List
-description: Allows browser calls only from http://127.0.0.1:<port> or http://localhost:<port>.
+title: Which web pages may change your node settings
+description: The Node Manager shows a small website on your own computer. Other web pages in the same browser could try to send it orders. Each order must pass six checks. One of them compares the origin of the page, which is its address and port, with a short list of two.
 group: NEXUS Engine & Security
 order: 140
 scene: p2p-cors-origin-lock
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Strict Loopback CORS Origin Allow-List
+# Which web pages may change your node settings
 
-```lab p2p-cors-origin-lock
+```gen lab-spec p2p-cors-origin-lock
 ```
-
-:::plain In plain English
-Allows browser calls only from http://127.0.0.1:<port> or http://localhost:<port>.
-:::
-
-:::math Core equations & invariants
-```text
-cors_ok iff origin in {localhost, 127.0.0.1}
-```
-:::

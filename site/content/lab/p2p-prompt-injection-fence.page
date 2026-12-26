@@ -1,23 +1,11 @@
 ---
-title: OWASP LLM01 Context Delimiter Fence
-description: Isolates untrusted peer/web passages in dedicated system/reference envelopes.
+title: Marking outside text as data, not orders
+description: A model that works with tools reads files, web pages and program output. Such text can hide orders for the model. The gateway wraps every tool answer, marks it as untrusted and limits its size. After a web page was read, only a person may approve what the model wants to change.
 group: NEXUS Engine & Security
 order: 141
 scene: p2p-prompt-injection-fence
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# OWASP LLM01 Context Delimiter Fence
+# Marking outside text as data, not orders
 
-```lab p2p-prompt-injection-fence
+```gen lab-spec p2p-prompt-injection-fence
 ```
-
-:::plain In plain English
-Isolates untrusted peer/web passages in dedicated system/reference envelopes.
-:::
-
-:::math Core equations & invariants
-```text
-trust_level(context) == UNTRUSTED_DATA
-```
-:::

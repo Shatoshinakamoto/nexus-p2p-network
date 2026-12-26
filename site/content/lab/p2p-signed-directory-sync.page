@@ -1,23 +1,11 @@
 ---
-title: Signed Gateway Directory Verification
-description: Verifies Ed25519 signatures on public gateway directories before listing.
+title: Checking a signed entry in the gateway directory
+description: A gateway can list itself in a public directory. It sends a short record that it signs with its own key. The directory checks the format, the signature, the times and the order number before it stores the record. Every reader repeats the checks, so a directory cannot slip in a false record.
 group: Networking & Consensus
 order: 121
 scene: p2p-signed-directory-sync
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Signed Gateway Directory Verification
+# Checking a signed entry in the gateway directory
 
-```lab p2p-signed-directory-sync
+```gen lab-spec p2p-signed-directory-sync
 ```
-
-:::plain In plain English
-Verifies Ed25519 signatures on public gateway directories before listing.
-:::
-
-:::math Core equations & invariants
-```text
-trusted iff verify(dir_pk, manifest) == OK
-```
-:::

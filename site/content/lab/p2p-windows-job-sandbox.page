@@ -1,23 +1,11 @@
 ---
-title: Windows Job Object & Restricted Token
-description: Enforces active-process memory caps and kill-on-close on Windows workers.
+title: Limits for test code on Windows
+description: On Windows each test command runs inside a job object. A job object is a Windows group. A program in it cannot leave, and the programs it starts join it too. The group limits the number of processes and their memory. When the command is over, Windows ends every process that is still in the group.
 group: Isolation & Scheduling
 order: 125
 scene: p2p-windows-job-sandbox
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Windows Job Object & Restricted Token
+# Limits for test code on Windows
 
-```lab p2p-windows-job-sandbox
+```gen lab-spec p2p-windows-job-sandbox
 ```
-
-:::plain In plain English
-Enforces active-process memory caps and kill-on-close on Windows workers.
-:::
-
-:::math Core equations & invariants
-```text
-JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 1
-```
-:::

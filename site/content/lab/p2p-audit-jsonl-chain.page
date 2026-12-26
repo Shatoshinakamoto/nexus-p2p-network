@@ -1,23 +1,11 @@
 ---
-title: Tamper-Evident SHA-256 Audit Chain
-description: Links every gateway dispatch and approval into an append-only hash chain.
+title: An audit trail that shows later changes
+description: An agent is an AI that uses tools. Before each tool call a guard decides if the call is allowed and writes the decision down. Each entry also has a hash, a short fingerprint made from the entry and the hash before it. If someone changes an old entry later, the hashes no longer fit.
 group: NEXUS Engine & Security
 order: 139
 scene: p2p-audit-jsonl-chain
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Tamper-Evident SHA-256 Audit Chain
+# An audit trail that shows later changes
 
-```lab p2p-audit-jsonl-chain
+```gen lab-spec p2p-audit-jsonl-chain
 ```
-
-:::plain In plain English
-Links every gateway dispatch and approval into an append-only hash chain.
-:::
-
-:::math Core equations & invariants
-```text
-entry_hash = SHA256(prev_hash || canonical_json)
-```
-:::

@@ -154,7 +154,7 @@ const SCRUB = [
   { name: 'Windows user folder', re: /[A-Z]:\\Users\\[A-Za-z0-9._-]+/g, allow: [/\\Users\\(me|you|user|alice|bob|name|USERNAME|<[^>]*>|%USERNAME%|Public)$/i] },
   { name: 'home folder with a user name', re: /\/(?:home|Users)\/[A-Za-z][A-Za-z0-9._-]+/g, allow: [/\/(home|Users)\/(user|me|you|alice|bob|name|nexus|runner|username|USER|linuxbrew|vscode|node|ubuntu)$/] },
   { name: 'private network address', re: /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/g,
-    allow: [/^10\.20\.0\.1[25]$/ /* example addresses in a design note */, /^192\.168\.[01]\.\d+$/ /* textbook examples */, /^10\.0\.0\.\d+$/ /* textbook examples */] },
+    allow: [/^10\.20\.0\.1[25]$/ /* example addresses in a design note */, /^192\.168\.[01]\.\d+$/ /* textbook examples */, /^10\.0\.0\.\d+$/ /* textbook examples */, /^172\.16\.0\.0$/ /* name of the reserved range in a rule (RFC 1918) */] },
   { name: 'private key block', re: /-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----/g, allow: [] },
   { name: 'GitHub token', re: /\bgh[pousr]_[A-Za-z0-9]{30,}\b/g, allow: [] },
   { name: 'AWS access key id', re: /\bAKIA[0-9A-Z]{16}\b/g, allow: [] },

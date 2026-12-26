@@ -16,7 +16,8 @@
     { "source": "/example/(.*)", "destination": "/examples/", "permanent": false },
     { "source": "/lab/p2p-nxdb-remote-snapshot(\\.html|/)?", "destination": "/lab/p2p-artifact-merkle-store.html", "permanent": false },
     { "source": "/lab/p2p-site-bundle-federation(\\.html|/)?", "destination": "/lab/p2p-lesson-bundle-federation.html", "permanent": false },
-    { "source": "/lab/p2p-cold-slice-prefetch(\\.html|/)?", "destination": "/lab/p2p-pipeline-stage-split.html", "permanent": false }
+    { "source": "/lab/p2p-cold-slice-prefetch(\\.html|/)?", "destination": "/lab/p2p-pipeline-stage-split.html", "permanent": false },
+    { "source": "/lab/p2p-dp-clip-noise(\\.html|/)?", "destination": "/lab/p2p-multi-krum-filter.html", "permanent": false }
   ],
   "headers": [
     {

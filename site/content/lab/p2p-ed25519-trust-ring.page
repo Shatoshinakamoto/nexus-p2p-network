@@ -1,23 +1,11 @@
 ---
-title: Ed25519 Key Rotation & Revocation Ring
-description: Propagates signed key revocations across the mesh within one gossip round.
+title: Cutting off a stolen device with one signed removal
+description: A person's computers share one list of the devices that belong together. Each entry is signed with a secret key that only the signing device has. When a device is stolen, one signed removal takes it off the list for good, and undoes what it signed behind the owner's back.
 group: Networking & Consensus
 order: 116
 scene: p2p-ed25519-trust-ring
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Ed25519 Key Rotation & Revocation Ring
+# Cutting off a stolen device with one signed removal
 
-```lab p2p-ed25519-trust-ring
+```gen lab-spec p2p-ed25519-trust-ring
 ```
-
-:::plain In plain English
-Propagates signed key revocations across the mesh within one gossip round.
-:::
-
-:::math Core equations & invariants
-```text
-revoked(pk) => reject_all_future_frames
-```
-:::
