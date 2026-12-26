@@ -75,7 +75,8 @@ var skipDir = map[string]bool{".git": true, "node_modules": true, "vendor": true
 // first is outside the target, the second is not source.
 func scanTree(target string, max int, rep *Report) {
 	_ = filepath.Walk(target, func(path string, info os.FileInfo, err error) error {
-		rel := relOrDot(target, path)
+		// Report names use "/" on every system, as the tool findings do (lab.go): filepath.Rel gives "\\" on Windows.
+		rel := filepath.ToSlash(relOrDot(target, path))
 		if err != nil {
 			rep.skip(rel, "cannot be read")
 			return nil
