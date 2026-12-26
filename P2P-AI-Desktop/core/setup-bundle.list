@@ -1254,10 +1254,6 @@
 644 P2P-AI-Nodes/Go/internal/lab/coverage_test.go
 644 P2P-AI-Nodes/Go/internal/lab/external.go
 644 P2P-AI-Nodes/Go/internal/lab/lab.go
-644 P2P-AI-Nodes/Go/internal/lab/lab.go
-644 P2P-AI-Nodes/Go/internal/lab/lab.go
-644 P2P-AI-Nodes/Go/internal/lab/lab_test.go
-644 P2P-AI-Nodes/Go/internal/lab/lab_test.go
 644 P2P-AI-Nodes/Go/internal/lab/lab_test.go
 644 P2P-AI-Nodes/Go/internal/lab/network.go
 644 P2P-AI-Nodes/Go/internal/lab/parsers_b5.go
@@ -1265,8 +1261,6 @@
 644 P2P-AI-Nodes/Go/internal/lab/redact.go
 644 P2P-AI-Nodes/Go/internal/lab/replica_run.go
 644 P2P-AI-Nodes/Go/internal/lab/report.go
-644 P2P-AI-Nodes/Go/internal/lab/scan.go
-644 P2P-AI-Nodes/Go/internal/lab/scan.go
 644 P2P-AI-Nodes/Go/internal/lab/scan.go
 644 P2P-AI-Nodes/Go/internal/lab/select.go
 644 P2P-AI-Nodes/Go/internal/lab/testdata/b5/app.har
