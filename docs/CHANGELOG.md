@@ -1,3 +1,15 @@
+## 2026-12-26 - Documentation site: the site map names addresses that answer
+
+### Fixed
+- `site/sitemap.xml` listed 684 pages without `.html`. The public host takes such an address for a folder and answers "not
+  found", so search engines could reach almost none of the pages. The site map names each page as it is served now.
+- The description of the lab list showed a placeholder instead of the number of labs. Titles and descriptions of pages can
+  name counted facts now, and quotation marks around a value in the head of a `.page` file are not part of the text.
+
+### Added
+- `site/robots.txt` names the site map. Two tests check that every address in it is a page and that every page has a title and a
+  description that are filled in ([commands/site-tools.md](commands/site-tools.md)).
+
 ## 2026-12-26 - Documentation site: every Visual Lab follows the code
 
 ### Changed
