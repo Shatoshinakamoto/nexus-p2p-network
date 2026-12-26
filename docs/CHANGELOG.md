@@ -107,6 +107,8 @@
 - A chat without a project no longer answers with an empty `X-P2P-Workspace-Id` header.
 - Documents corrected where they promised something else than the programs do: split models, desktop app, compose files, workflow
   jobs, licence count and codes, sources of a licence, extractor, node README, quick start.
+- The desktop app's built-in copy of the project has the new source files again. Main had 34 files that its list did not name,
+  so a set-up from a desktop app built in between could have failed to compile.
 - `scripts/test-all.sh` and `scripts/test-all.ps1` stop at once when Pillow is missing, with the command that installs it.
   Before, three required icon tests were skipped and the run failed only at its end. The local CI runner says in each log when
   its own list of checks differs from the one in the tested commit ([commands/local-ci.md](commands/local-ci.md)).
