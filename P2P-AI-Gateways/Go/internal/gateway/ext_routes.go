@@ -2,7 +2,7 @@ package gateway
 
 // ext_routes.go — ADR-051 RS-1: mounts the routes and hooks a private build registered in package ext.
 //
-// Purpose: the public gateway stays the single source of truth; a private build (P2P-AI-Private cmd/master-gateway)
+// Purpose: the public gateway stays the single source of truth; a private build (the private master repository, cmd/master-gateway)
 // adds its own routes and read-only hooks through the public `ext` package and runs this gateway unchanged. The
 // public binary registers nothing, so every path here is a no-op for it (404 on /v1/ext/ and /v1/admin/ext/).
 //

@@ -65,7 +65,8 @@ State is in memory only, by design: a gateway restart ends every task (fail safe
 
 ### Long tasks and long pauses (ENW-PC-5)
 
-The PC check ENW-PC-5 (Windows 11, 2026-12-22) found two faults. Both came from the provider talking to the gateway
+The PC check ENW-PC-5 (Windows 11, 2026-12-22; its raw output was not archived, the two repeats of the faults in
+SECURITY-LOG were) found two faults. Both came from the provider talking to the gateway
 only at a step:
 
 | What happened on the PC | Why | Now |

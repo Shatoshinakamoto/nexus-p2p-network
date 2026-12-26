@@ -122,7 +122,7 @@ Every write call the model proposes waits for a decision of the key that started
    `{"approval_id": "apr_…", "decision": "reject"}`.
 5. Approved: the key, its project access, its editor role and its rate limit are checked again, then the call runs
    (`tool.started` with `approval: "approved"`). Rejected: the model gets the error `approval_rejected` and the run
-   goes on. No decision before `approval_timeout_s` (default 600 s): the model gets `approval_timeout`.
+   goes on. No decision before `approval_timeout_s` (default half of the run's time, at most 600 s): the model gets `approval_timeout`.
 
 Only one call waits at a time (a run's calls are made one after another). The wait counts against the run's
 deadline; cancel, the deadline or a gateway stop end the wait and the run. Only the run's own key sees and decides
@@ -341,7 +341,7 @@ Start body:
 | `tools` | list of strings | no | up to 16 distinct tools of the toolkit: the read tools `list_files`, `stat_file`, `read_file`, `search_text`, `find_files`, `file_info`, `extract_text` (any member), and the write tools `write_file`, `make_directory`, `move_path`, `delete_path` (editor or owner; each call needs an approval) | none |
 | `bundle` | string | no | a bundle name from `GET /v1/agents/bundles` (`dev-core`, `dev-services`, `dev-multi-os`, `review`, `desktop-commander`): its tools this key may use in this project are added before `tools`, at most 16 together; the run view shows `bundle` with the skipped tools ([tool-bundles.md](tool-bundles.md)) | none |
 | `os` | string | no | `linux`, `windows` or `macos` (added 2026-11-12; `macos` later the same day): the operating system the run's work needs. The run starts only when the project's copy is on that system: `windows` needs a copy made with `POST /v1/projects/{id}/workspace/sync` `{"os": "windows"}` on a probe-confirmed Windows runner, `linux` a copy anywhere else; otherwise 409 `copy_os_mismatch` with the request that moves the copy. There is no macOS environment, so `macos` runs on the same copy as `linux` as a **labelled baseline** (see "Where the code runs"). The run view shows `os`, and for `macos` also `os_baseline` ([volunteer-windows-vm.md](volunteer-windows-vm.md)) | none |
-| `approval_timeout_s` | whole number | no | 10-3600; only with a tool that can wait for an approval (a write tool, `run_command`, `web_fetch`) | 600 |
+| `approval_timeout_s` | whole number | no | 10-3600; only with a tool that can wait for an approval (a write tool, `run_command`, `web_fetch`) | half of `timeout_s`, at most 600 (300 for a run with the default time), so that an unanswered question ends as `approval_timeout` and not with the run |
 | `keep_artifacts` | boolean | no | `true` only with `write_file` in `tools` | `true` when `tools` has `write_file` |
 | `context` | object | no | exactly `{"pool": "auto"}`; needs the context pool on | none |
 | `max_steps` | whole number | no | 1-32 | 8 |
@@ -438,8 +438,11 @@ curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' "$G
 - On a gateway run natively on Windows (not in a container), the run folder and files get no POSIX modes (0700 and
   0600 elsewhere): protect the gateway's data folder with an owner-only ACL (`icacls <dir> /inheritance:r /grant:r
   "%USERNAME%":(OI)(CI)F`), as for the gateway's key files.
-- Every write call needs an approval; there is no rule to approve some writes automatically, and only the run's own
-  key can decide (no hand-over to another project member).
+- By default every write call needs an approval, and only the run's own key can decide (no hand-over to another
+  project member). Three opt-in features approve without a question: approval windows
+  ([approval-window-run-trees.md](approval-window-run-trees.md)), Autopilot
+  ([autopilot-and-auto-improve.md](autopilot-and-auto-improve.md)) and scheduled automatic runs
+  ([gateway-scheduler.md](gateway-scheduler.md)).
 - Approved writes change the node copy only. The project gets them when an editor runs the delta
   (`POST /v1/projects/{id}/workspace/sync/delta`); copying the project to the node again throws them away.
 - An approval shows the arguments as they are, file text included (up to the tool argument cap); a client should

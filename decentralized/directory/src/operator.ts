@@ -1,4 +1,4 @@
-// File: operator.ts (identical in P2P-AI decentralized/directory/src and P2P-AI-Private master/registry/src)
+// File: operator.ts (identical in P2P-AI decentralized/directory/src and the private master repository, master/registry/src)
 // Purpose: NR-16 (docs/brainstorm/21-public-gateway-identity-limits-and-master-hosting.md): checks the signed-in
 //   identity of the person who runs a gateway. With DIRECTORY_OPERATOR=on a publisher sends, next to its signed advert,
 //   the header `X-P2P-Operator: <access token>` from the universal account service (ADR-030) with scope "operate" and

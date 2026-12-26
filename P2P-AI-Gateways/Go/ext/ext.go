@@ -1,6 +1,6 @@
 // Package ext is the public gateway's compile-time extension point (ADR-051 RS-1, brainstorm 06 section 3).
 //
-// Purpose: a separate build (the private master gateway in P2P-AI-Private, `cmd/master-gateway`) imports this module
+// Purpose: a separate build (the private master gateway in its own repository, `cmd/master-gateway`) imports this module
 // at a pinned version, registers extra HTTP routes and read-only event hooks here, and then starts the normal gateway
 // with gatewayrun.Main. The public binary registers nothing, so it contains no master-only code, and the private
 // build does not fork the gateway (no copied files that drift).

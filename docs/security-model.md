@@ -19,7 +19,7 @@ Standards followed as design targets (not a compliance claim): NIST SP 800-218 S
 | Decompression bomb | size limits before inflate | done |
 | Flooding / abuse | gateway-only entry, rate limits, caps, body limit | done; closed 2026-12-12, remaining work: PRC-F-35, PRC-F-36 |
 | Malicious node output | canary and duplicate checks of public nodes' output (`output_checks.go`); prompt/response drift check and redundant sampling (future) | done for public nodes; closed 2026-12-12, remaining work: PRC-F-37 |
-| Privacy of prompts on volunteer nodes | **Known risk:** nodes see their shard of data. Trust levels (private/trusted/public) with a required level per request, so sensitive prompts never reach public nodes: designed in [public-network.md](public-network.md), not built yet. | open (design 2026-11-08) |
+| Privacy of prompts on volunteer nodes | **Known risk:** nodes see their shard of data. Trust levels (private/trusted/public) with a required level per request, so sensitive prompts never reach public nodes: built ([gateway-trust-levels.md](features/gateway-trust-levels.md)). A node that serves a prompt can still read it. | trust levels done; accepted risk for nodes at the asked level |
 
 ## Known vulnerabilities in current code
 

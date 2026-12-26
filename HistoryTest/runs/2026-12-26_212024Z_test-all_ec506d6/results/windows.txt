@@ -1,0 +1,6 @@
+Report of the Windows job run on the owner's PC for commit ec506d634, passed on by the project's coordinator. The raw logs are not in this folder.
+Go gateway 2647 and Go node 1749 pass events, 0 failed. Gateway core TypeScript 75, gateway conformance 129 of 129, its unit tests 10, Go client library passed.
+Clients TypeScript 12, clients Python 12. Node Rust 192. Node Python 1041 passed, 53 skipped. Node TypeScript 333 passed, 17 skipped. Node C++ 1 of 1, runtime C++ 15 of 15.
+Web: typecheck, lint, build ok, 191 passed, 2 skipped. Launcher 6 of 6. Required-tests gate passed (1112 patterns). Exit 0, 22 minutes.
+Failed: TestTrainProvideCarriesAJobThrough (P2P-AI-Clients/Go/cmd/p2pai), about half the time. It comes from code that was on main before this branch; pull request 834 repairs it.
+Differences from GitHub: Python 3.12.0, Node 22.24.0, Go 1.27.3, Rust 1.100.1, gcc 16.2.0 (MSYS2). The script was a copy of test-all.ps1 that notes a failed stage and goes on.

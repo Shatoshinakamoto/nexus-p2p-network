@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "81631fde0000d5bdd825498115ed4e9cf7df2e7a022d044cd244cb32e7c4d453",
+   "size": 1906
+  },
+  "command.txt": {
+   "sha256": "b0302a0daf3b8fed6d06c145d4386423acb3a4981a7672bcf59e667f5f8b3ac7",
+   "size": 74
+  },
+  "environment.md": {
+   "sha256": "d13776ca4022a4ba1073e767430bdc67030630c4ddb3f99e6bde5aef60252b0c",
+   "size": 126
+  },
+  "results/sum.txt": {
+   "sha256": "281c7c6781f6b3ba8d233c63239c03fbaee66c96565762e52ef1f98f35247f21",
+   "size": 332
+  },
+  "results/summary.txt": {
+   "sha256": "2bc9fec771b8a890b4956649a0dacfd8e43dd29118fd82453d44beb895b6af56",
+   "size": 264
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b20d5dfd3b4fe0d46693f4a1eb8d60bbd08c94e0da4a7575fe21fc29cdcd4c86",
+  "run_id": "2026-12-26_164205Z_gateway_afd3dca"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "PR 829",
+  "collected_utc": "2026-12-26T16:55:18Z",
+  "commit": "74c250eb3",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:55:18Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_165518Z_gateway_74c250e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2132,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 18,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Context pool vectors after a passing read error, and the lab's gosec test",
+  "verdict": "pass",
+  "verdict_reason": "Both tests fail without the change and pass with it."
+ },
+ "schema": 1
+}

@@ -147,16 +147,25 @@ func TestSharedNodeSessionsForwardedCallsAreChecked(t *testing.T) {
 	p := newSessPair(t)
 	p.f.attach(enroll)
 	a, b := p.a.gw.attach.ns, p.b.gw.attach.ns
-	outLen := func() int {
+	// answers counts the records for the given calls. The attach above was forwarded as well, and its last record can
+	// still arrive, so the length of the whole stream says nothing about these calls.
+	answers := func(jobs ...string) int {
 		n := 0
 		for _, k := range p.mr.Keys() {
-			if strings.Contains(k, ":relay:out:"+b.rl.id) {
-				n = len(mustStream(p.mr, k))
+			if !strings.Contains(k, ":relay:out:"+b.rl.id) {
+				continue
+			}
+			for _, e := range mustStream(p.mr, k) {
+				for _, job := range jobs {
+					if strings.Contains(strings.Join(e.Values, " "), job) {
+						n++
+						break
+					}
+				}
 			}
 		}
 		return n
 	}
-	base := outLen() // the attach's own forwarded auth already answered on B's stream
 	req := nodeCallReq{V: 1, Job: randHex(16), From: b.rl.id, Method: "POST", Path: "/v1/node/heartbeat", IP: "127.0.0.1",
 		Session: sha256Hex([]byte(p.f.token)), At: time.Now().UnixMilli(), Body: []byte(`{"status":{}}`)}
 	raw := ncallJSON(t, req)
@@ -174,17 +183,17 @@ func TestSharedNodeSessionsForwardedCallsAreChecked(t *testing.T) {
 	re := ncallJSON(t, evil)
 	a.take(b.rl.mac([]byte("ncall"), []byte(a.rl.id), re) + "." + string(re))
 	time.Sleep(100 * time.Millisecond)
-	if n := outLen() - base; n != 0 {
+	if n := answers(req.Job, stale.Job, evil.Job); n != 0 {
 		t.Fatalf("a rejected forwarded call produced %d answer records", n)
 	}
 	// The good call runs once; a replay of it does not run again (CWE-294).
 	a.take(good)
-	waitFor(t, func() bool { return outLen() > base }, "answer to the good call")
+	waitFor(t, func() bool { return answers(req.Job) > 0 }, "answer to the good call")
 	time.Sleep(100 * time.Millisecond)
-	before := outLen()
+	before := answers(req.Job)
 	a.take(good)
 	time.Sleep(200 * time.Millisecond)
-	if outLen() != before {
+	if answers(req.Job) != before {
 		t.Fatal("a replayed forwarded call ran again")
 	}
 }

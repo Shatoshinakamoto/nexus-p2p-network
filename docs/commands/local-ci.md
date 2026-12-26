@@ -95,5 +95,7 @@ python scripts\local_ci.py print-task --every-min 15
 
 | Symptom | Cause and fix |
 |---|---|
+| A log starts with `note: scripts/local-ci.json of this commit differs`; for example three `test_manager_control` icon tests are skipped and the gate fails | The runner uses the check list of its own checkout, and that is older than main. Review the change, then run `git pull` in the runner's checkout. The icon tests need Pillow, which the list installs since 2026-12-25 |
+| `test-all needs Pillow in the Python it uses` | The same cause, or `test-all` started by hand. Run the command it prints |
 | Every pass exits 1 and `local-ci.log` gets no new lines; a manual `once` ends in `UnicodeDecodeError: 'charmap' codec` then `'NoneType' object has no attribute 'strip'` | Before 2026-12-05 the script decoded `gh` and `git` output with the Windows code page, so a PR title with a character such as an en dash (`–`) stopped every pass. Fixed by decoding as UTF-8 (unreadable bytes become `�`). Update the runner clone to main (`git fetch --depth 1 origin main && git reset --hard origin/main` in `runner`) |
 | `another local-ci pass is running` | A pass holds `lock`; wait, or after a reboot check the PID in `lock` is gone and delete it |

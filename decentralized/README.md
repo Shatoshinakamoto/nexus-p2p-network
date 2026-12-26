@@ -31,7 +31,7 @@ flowchart LR
 
 ## Run it (all commands from the repository root)
 
-One script does everything: [`run.mjs`](run.mjs). It needs Node.js 20 or newer and runs the same on Linux, macOS and Windows.
+One script does everything: [`run.mjs`](run.mjs). It needs Node.js 22.22.2 or newer (the web tools set this) and runs the same on Linux, macOS and Windows.
 
 ```bash
 node decentralized/run.mjs setup          # install and build all parts (once, and after every pull)
