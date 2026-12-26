@@ -1,3 +1,44 @@
+## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
+
+### Security
+- **Please update every gateway, node and web app.** 14 faults that we found in our own review are fixed. What each one meant,
+  which versions have it and how severe it is: [SECURITY-LOG](SECURITY-LOG.md), entry of the same day.
+- Gateway: only the project owner can change the files that steer later runs, whichever way main is written.
+- Gateway: servers that register over HTTP wait for the operator's approval like attached nodes.
+- Gateway: nodes and API clients no longer share one count of failed sign-ins, and an approval works with the trust level a
+  node really gets.
+- Account service: sign-in answers the same for an address with and without an account, also when it is locked.
+- Web app: the database file can be read by the app's own user only.
+- Nodes: a second gateway cannot unload the main gateway's model while that one is busy (Go), and load limits that could never
+  trigger are corrected with a message (all five).
+- `p2phands serve`: `--revocations` fetches the master's signed list of withdrawn keys and scopes. `p2preach serve`: one device
+  can no longer take every port forward.
+- Offline security lab: a missing target is an error, files that were not scanned are listed, and the report says what was
+  seen of the network instead of assuming that there was none.
+
+### Changed (breaking)
+- `P2P-AI.md`, `AGENTS.md`, `.p2p-ai/` and the file a flow names under `instructions`: a commit, a snapshot restore and a
+  collection from a node's copy now need the project owner and `"confirm_flow_change": true`, as a promote already did.
+  Others get 403 `flow_change_needs_owner`; the owner without the field gets 409 `flow_change_needs_confirmation`. The owner's
+  first commit into an empty project needs no field. A program that uploads such files must send it
+  ([features/project-drafts.md](features/project-drafts.md)).
+- With `GATEWAY_NODE_REQUIRE_APPROVAL=true`: approve LAN servers and split-model heads once after the update; until then they get
+  no work. `GET /v1/admin/nodes/attached` lists them with their id ([features/node-approval.md](features/node-approval.md)).
+  Without that setting nothing changes.
+- Web app: the database, `-wal`, `-shm` and `-journal` files are set to 0600 at start. A backup that runs as another user or
+  through a group must run as the app's user. The mode of an existing folder is not changed.
+- `p2preach serve`: with more than one allowed device, one device may open half of `--port-forward-max`. Set
+  `--port-forward-max-per-device` for another number.
+- Nodes: `max_cpu_util_pct` and `max_gpu_util_pct` above 100 count as 100, `max_temp_c` above 110 as 110. Negative values and
+  values that are not numbers stop the node.
+- `p2plab`: exit code 1 without a report when the target does not exist or is a link.
+- `GATEWAY_CONTRIBUTOR_ACCOUNTS=require` refuses the approval of an open-enrolled node without an account, also when a higher
+  trust level is named.
+
+### Added
+- `p2phands serve`: `--revocations`, `--revocations-key`, `--revocations-max-age-s`. `p2preach serve`: `--port-forward-max-per-device`.
+- Approval answers have `effective_trust`; lab reports have `network`, `skipped_files` and `skipped_count`.
+
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security

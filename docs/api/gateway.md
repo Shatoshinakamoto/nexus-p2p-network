@@ -82,8 +82,8 @@ repository use the node port instead ([node-port.md](node-port.md)).
 
 | Method | Path | Auth | What it does | Needs / more |
 |---|---|---|---|---|
-| `POST` | `/v1/nodes/register` | enroll token | Register a node `{name, kind, vram_gb, ram_gb, cpu_cores, endpoint, models}`; answers `{node_id, node_token, cluster}`. `endpoint` is scheme, host and port only (400 otherwise), and the gateway calls it only at an allowed address | SPEC.md section 3; [node-endpoint-guard.md](../features/node-endpoint-guard.md) |
-| `POST` | `/v1/nodes/heartbeat` | node token | Keep the registration alive, update the model list | |
+| `POST` | `/v1/nodes/register` | enroll token | Register a node `{name, kind, vram_gb, ram_gb, cpu_cores, endpoint, models}`; answers `{node_id, node_token, cluster}`, plus `state: "awaiting_approval"` and `approval_id` while `NODE_REQUIRE_APPROVAL` holds the server back ([node-approval.md](../features/node-approval.md)); 409 `name_in_use` when another address would replace a working node. `endpoint` is scheme, host and port only (400 otherwise), and the gateway calls it only at an allowed address | SPEC.md section 3; [node-endpoint-guard.md](../features/node-endpoint-guard.md) |
+| `POST` | `/v1/nodes/heartbeat` | node token | Keep the registration alive, update the model list; answers `state` and `approval_id` while the server waits for approval | |
 | `DELETE` | `/v1/nodes/{id}` | the node's token or admin | Deregister a node | |
 
 ## Files, uploads, artifacts and exports
@@ -165,11 +165,11 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 | `GET` | `/v1/projects/{id}/workspace/versions[/{n}]` | viewer | Version history (counts, key id, source; paths in the detail), `?limit=` | [projects-and-workspaces.md](../features/projects-and-workspaces.md#workspace-version-history) |
 | `GET` | `/v1/projects/{id}/workspace/files` | viewer | Manifest entries, `?prefix=` | |
 | `GET` · `HEAD` | `/v1/projects/{id}/workspace/files/{path}` | viewer | Entry metadata; `?download=1` returns the content | |
-| `POST` | `/v1/projects/{id}/workspace/commit` | editor | Commit changes `{base_version, changes[]}`; each change adds a file id, copies a path or deletes | |
+| `POST` | `/v1/projects/{id}/workspace/commit` | editor | Commit changes `{base_version, changes[], confirm_flow_change?}`; each change adds a file id, copies a path or deletes. Flow and instruction files: owner only, with `confirm_flow_change: true` (403 `flow_change_needs_owner`, 409 `flow_change_needs_confirmation`) | |
 | `POST` | `/v1/projects/{id}/workspace/sync` | editor | Copy the current version to an attached Go node; optional body `{"os": "windows"}` puts it on a confirmed Windows sandbox runner (only then); `{"draft_id"}` copies a draft instead of main | `WORKSPACE_SYNC`; [node-workspace-sync.md](../features/node-workspace-sync.md) |
 | `GET` | `/v1/projects/{id}/workspace/sync` | viewer | State of the copy and its delta; `?os=windows` names the Windows copy | `WORKSPACE_SYNC` |
 | `GET` | `/v1/projects/{id}/copies` | viewer | Every node copy of the project, one per kind (default, windows), with state, version and `behind_main` | `WORKSPACE_SYNC`; [node-workspace-sync.md](../features/node-workspace-sync.md#one-copy-per-kind-adr-035-u1b-2026-11-24) |
-| `POST` | `/v1/projects/{id}/workspace/sync/delta` | editor | Bring the node copy's changes back as the next version, when nothing conflicts; optional `{"os": "windows"}`; a copy made from a draft commits into that draft (`draft_id` may name it) | `WORKSPACE_SYNC` |
+| `POST` | `/v1/projects/{id}/workspace/sync/delta` | editor | Bring the node copy's changes back as the next version, when nothing conflicts; optional `{"os": "windows"}`; a copy made from a draft commits into that draft (`draft_id` may name it); `confirm_flow_change: true` lets the owner bring changed flow and instruction files into main | `WORKSPACE_SYNC` |
 | `GET` | `/v1/projects/{id}/workspace/tools` | viewer | The workspace tools of the node copy; `?names=os` lists OS-named tools for every ready copy | `WORKSPACE_TOOLS`; [node-workspace-tools.md](../features/node-workspace-tools.md) |
 | `POST` | `/v1/projects/{id}/workspace/tools/{tool}` | viewer (read tools), editor (write and exec tools) | Run one tool on the node copy `{arguments?, timeout_ms?, os?}` (`os: "windows"` picks the Windows copy); `{tool}` may be OS-named (`linux.filesystem.read_file`, `windows.exec.run_command`), which picks the copy strictly (`copy_os_unavailable`, `os_prefix_required`); exec tools also need `EXEC` for the key | `WORKSPACE_TOOLS`; [sandbox-workspace-tools.md](../features/sandbox-workspace-tools.md) |
 | `GET` | `/v1/projects/{id}/context` | viewer | Context pool state: index version, staleness, build progress | `CONTEXT_POOL`; [context-pool.md](../features/context-pool.md) |
@@ -197,7 +197,7 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 | `POST` | `/v1/projects/{id}/snapshots` | editor | Take a snapshot `{label?}` | [workspace-snapshots.md](../features/workspace-snapshots.md) |
 | `GET` | `/v1/projects/{id}/snapshots` | viewer | List snapshots | |
 | `DELETE` | `/v1/projects/{id}/snapshots/{snapshot_id}` | editor | Delete a snapshot | |
-| `POST` | `/v1/projects/{id}/restore` | editor | Restore `{snapshot_id, base_version}` as the next version | |
+| `POST` | `/v1/projects/{id}/restore` | editor | Restore `{snapshot_id, base_version, confirm_flow_change?}` as the next version; flow and instruction files as for a commit | |
 | `GET` | `/v1/projects/{id}/checkpoints` | viewer | `git_commit` checkpoints, newest first; `?local=pending` lists only those waiting for the person's own app to commit | [git-commit-tool.md](../features/git-commit-tool.md) |
 | `GET` | `/v1/projects/{id}/checkpoints/{checkpoint_id}/patch` | viewer | The checkpoint's change as a `text/plain` patch, for review before it is applied | |
 | `POST` | `/v1/projects/{id}/checkpoints/{checkpoint_id}/local` | editor | The app's outcome `{state: committed\|rejected\|failed, commit?, note?}`; accepted once, only for a pending checkpoint | |
@@ -507,8 +507,8 @@ also limit them to listed networks. Every change is written to the audit log.
 | `GET` | `/v1/admin/orchestrator/slots` | admin | Dev-Orchestrator slot board: caps, places used, open slots, slot nodes, recent refusals, blocked keys (`blocked` list) (404 on a plain gateway) | `ROLE=dev-orchestrator`; [dev-orchestrator.md](../features/dev-orchestrator.md) |
 | `POST` | `/v1/admin/orchestrator/slots/unblock` | admin (full key only) | `{"peer_id": "<40 hex>"}`: lift a blocked node key; 404 when not blocked | `ROLE=dev-orchestrator`; [dev-orchestrator.md](../features/dev-orchestrator.md) section 2.8 |
 | `POST` | `/v1/admin/orchestrator/slots/release` | admin (full key only) | `{"peer_id": "<40 hex>"}`: free a slot node's place, end its session, hold it back 10 minutes; 404 when not on the board | `ROLE=dev-orchestrator`; [dev-orchestrator.md](../features/dev-orchestrator.md) section 2.8 |
-| `GET` | `/v1/admin/nodes/attached` | admin | Nodes on the node port: peer id, name, claimed hardware, approval | `NODE_LISTEN`; [node-approval.md](../features/node-approval.md) |
-| `POST` | `/v1/admin/nodes/approve` | admin | Approve a node with hardware limits `{peer_id, max_vram_gb?, max_ram_gb?, max_cpu_cores?}` | `NODE_REQUIRE_APPROVAL` |
+| `GET` | `/v1/admin/nodes/attached` | admin | Nodes on the node port and, with approval on, servers registered over HTTP (`transport: "http"`, `node_id`, `endpoint`): peer or approval id, name, claimed hardware, approval | `NODE_LISTEN`; [node-approval.md](../features/node-approval.md) |
+| `POST` | `/v1/admin/nodes/approve` | admin | Approve a node with hardware limits `{peer_id, max_vram_gb?, max_ram_gb?, max_cpu_cores?}` (`peer_id` = the `approval_id` of an HTTP server); the answer's `effective_trust` is the level the node really gets | `NODE_REQUIRE_APPROVAL` |
 | `DELETE` | `/v1/admin/nodes/approved/{peer_id}` | admin | Revoke an approval; the node leaves routing at once | |
 | `GET` | `/v1/admin/models/catalog` | admin | The operator's model allow-list and provisioning in progress | `MODEL_CATALOG_FILE`; [model-catalog.md](../features/model-catalog.md) |
 | `POST` | `/v1/admin/plans` | admin | Sign a sharded-inference plan (stages over layers) for stage workers | `PLAN_KEY_FILE`; [gateway-plan-signing.md](../features/gateway-plan-signing.md) |

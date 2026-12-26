@@ -37,11 +37,22 @@ sequenceDiagram
 * **Persistence.** With `GATEWAY_NODE_APPROVALS_FILE` set, approvals are written to that file, atomically and owner-only, and read once at start. Without it they live in memory and are lost on restart, so nodes wait for approval again (fail closed).
 * `GET /v1/status` shows each routed node's `vram_gb`, `ram_gb` and `cpu_cores` as routing uses them, which means after clamping.
 
+### Servers that register over HTTP (since 2026-12-26)
+A server that registers with `POST /v1/nodes/register` (a LAN server, the head of a split model) is held in the same way
+(`node_approval_http.go`). Its answer carries `state: "awaiting_approval"` and `approval_id`, 40 hex characters made from
+its name and address, because such a server has no key of its own. The gateway logs the id and lists the server in
+`GET /v1/admin/nodes/attached` with `transport: "http"`, `node_id` and `endpoint`. Approve and revoke it with that id, as
+any node. The approval survives a restart of the server under the same name and address; another name or address waits
+again. A registration from another address cannot push out a working node of the same name (409 `name_in_use`).
+`contributor_key` is refused for these servers. The static node (`GATEWAY_OLLAMA_URL`) and federation members have their own rules.
+
+**Upgrading:** a gateway that already runs with approval on must approve its HTTP servers once; until then they get no work.
+
 ### Admin endpoints (API port, admin key)
 | Method and path | Body | Answer |
 |---|---|---|
 | `GET /v1/admin/nodes/attached` | none | `{approval_required, nodes:[{peer_id, node_name, capabilities_received, routed, approved?, claimed:{vram_gb, ram_gb, cpu_cores}, models, last_seen_s}], approvals?:[...]}`. Works with approval off too (lists attached nodes and their claims). |
-| `POST /v1/admin/nodes/approve` | `{peer_id, max_vram_gb?, max_ram_gb?, max_cpu_cores?, trust?, contributor_key?, terms_version?}` | 200 `{approved:{peer_id, node_name, max_vram_gb, max_ram_gb, max_cpu_cores, approved_at, approved_by, trust?, contributor_key?, terms_version?}}`. `contributor_key` (id of an existing non-admin key) earns credits for the node's work, and `terms_version` must equal `GATEWAY_CONTRIBUTOR_TERMS_VERSION` when that is set; an approval under another version gives no work and is listed with `terms_outdated: true` ([contributor-credits.md](contributor-credits.md), added 2026-11-23). Approving again replaces the limits and the level. `trust` (`private`, `trusted` or `public`, exact) is the node's trust level while the approval stands; without it the node gets `GATEWAY_NODE_TRUST` ([gateway-trust-levels.md](gateway-trust-levels.md)). |
+| `POST /v1/admin/nodes/approve` | `{peer_id, max_vram_gb?, max_ram_gb?, max_cpu_cores?, trust?, contributor_key?, terms_version?}` | 200 `{approved:{peer_id, node_name, max_vram_gb, max_ram_gb, max_cpu_cores, approved_at, approved_by, trust?, contributor_key?, terms_version?, effective_trust?}}`. `effective_trust` is the level the node really gets: a node that came in without the token (open enrollment) stays `public` whatever `trust` says. `contributor_key` (id of an existing non-admin key) earns credits for the node's work, and `terms_version` must equal `GATEWAY_CONTRIBUTOR_TERMS_VERSION` when that is set; an approval under another version gives no work and is listed with `terms_outdated: true` ([contributor-credits.md](contributor-credits.md), added 2026-11-23). Approving again replaces the limits and the level. `trust` (`private`, `trusted` or `public`, exact) is the node's trust level while the approval stands; without it the node gets `GATEWAY_NODE_TRUST` ([gateway-trust-levels.md](gateway-trust-levels.md)). |
 | `DELETE /v1/admin/nodes/approved/{peer_id}` | none | 200 `{revoked:true}`; 404 when there is no approval. |
 
 Errors: 401/403 without a valid admin key; 400 for a bad peer id (it must be 40 lowercase hex), limit or `trust`; 409 when approval is off; 503 when the approvals file cannot be written (nothing changes then); 404 "node attachment is off" when `GATEWAY_NODE_LISTEN` is not set; 400 for an unknown or admin `contributor_key` or a `terms_version` other than the one in force.
@@ -112,6 +123,8 @@ Go standard library only (`encoding/json`, `os`, `sync`, `math`). No new third-p
 | Gateway exits: `GATEWAY_NODE_APPROVALS_FILE is set but GATEWAY_NODE_REQUIRE_APPROVAL is not true` | Set both, or neither. |
 | Gateway exits: `... must not be writable by group or others (chmod 600)` | `chmod 600` the file (owned by the gateway user, UID 10001 in the images). |
 | Gateway exits: `... holds an invalid approval record` or `is not valid JSON` | The file was edited by hand or damaged. Fix or remove the bad record; restore from backup. |
+| A LAN server or split-model head gets no work after the update of 2026-12-26; its log or answer says `awaiting_approval` | Approval now covers servers registered over HTTP. List them (step 2) and approve the `approval_id` once. |
+| `POST /v1/nodes/register` answers 409 `name_in_use` | A working node of that name has another address. Give the server its own name, or stop the other one first. |
 | Node attached but gets no work, `routed: false` | It is awaiting approval. Approve it (step 3). |
 | `POST /v1/admin/nodes/approve` answers 409 | Approval is off on this gateway. |
 | Answers 400 `node is not attached: give max_vram_gb, max_ram_gb and max_cpu_cores` | Pre-approval needs all three limits. |

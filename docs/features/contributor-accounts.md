@@ -74,7 +74,7 @@ Signed message: `"P2P-AI-CONTRIBUTOR-BIND-v1" 0x00 gateway_id 0x00 challenge 0x0
 | Mode | Bound node | Unbound node |
 |---|---|---|
 | `on` | approval books credits to the account; naming another `contributor_key` is 409 | as before (admin may name a key) |
-| `require` | same | public-level approval refused (409); trusted/private as before; at serve time an unbound public node earns nothing |
+| `require` | same | public-level approval refused (409), by the level the node really gets (since 2026-12-26 also an open-enrolled node approved with a higher `trust`); trusted/private as before; at serve time an unbound public node earns nothing |
 
 At serve time the gateway looks up the binding first, so after an unbind the node earns for the approval's key
 again (`on`) or for nobody (`require`, public nodes).

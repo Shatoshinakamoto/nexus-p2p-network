@@ -24,7 +24,7 @@ P2P-AI-Web/TypeScript/
 ```
 
 ## Data storage
-The app stores everything in **SQLite** through Node's built-in `node:sqlite` module, at `DB_PATH` (default `./data/p2p.sqlite`; the Docker image uses `/data/p2p.db`). Tables: `users`, `sessions`, `api_keys`, `projects`, `conversations`, `messages`, `usage_events`, `settings`, `audit_log`, plus `clusters`, `models`, `peers` and `peer_models` for the simulated network. The schema is created on first start. There is no PostgreSQL dependency, and `DATABASE_URL` is not read.
+The app stores everything in **SQLite** through Node's built-in `node:sqlite` module, at `DB_PATH` (default `./data/p2p.sqlite`; the Docker image uses `/data/p2p.db`). The file is readable by the app's user only (0600, set at every start). Tables: `users`, `sessions`, `api_keys`, `projects`, `conversations`, `messages`, `usage_events`, `settings`, `audit_log`, plus `clusters`, `models`, `peers` and `peer_models` for the simulated network. The schema is created on first start. There is no PostgreSQL dependency, and `DATABASE_URL` is not read.
 
 Run one instance per database file. SQLite on a local volume does not support several writers on different hosts, and the rate limiter and quotas are per process (see [docs/SECURITY.md](docs/SECURITY.md)).
 

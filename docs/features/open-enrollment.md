@@ -10,7 +10,8 @@ default and bounded.
 ## 2. How it works
 `GATEWAY_NODE_OPEN_ENROLLMENT=true` makes `POST /v1/node/hello` accept a missing or wrong token. The rest of the handshake
 (Ed25519 proof of key possession) is unchanged. Such a peer is marked `open`:
-- It is always routed at trust level `public`, whatever `GATEWAY_NODE_TRUST` or an approval says.
+- It is always routed at trust level `public`, whatever `GATEWAY_NODE_TRUST` or an approval says. Since 2026-12-26 the approval
+  answer (`effective_trust`), the audit line, credits and the contributor-account rule use that level as well.
 - At most `GATEWAY_NODE_OPEN_MAX` (default 20, 1..1000) open peers exist at once, counting unfinished hellos. Past that, hello returns 503 `registry_full`.
 - A peer that attached with the token cannot be replaced by a tokenless hello for the same key (no downgrade or hijack of its session slot).
 - `GATEWAY_NODE_REQUIRE_APPROVAL` still applies if on.

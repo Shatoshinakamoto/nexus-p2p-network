@@ -1,3 +1,42 @@
+## 2026-12-26 — Safety and trust fixes in the gateway, the nodes and the web app (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned; the CWE ids are in the table.
+- **Severity:** our own assessment with CVSS 3.1; no EPSS without a CVE; KEV no.
+- **Affected versions:** the pre-releases v0.1.0-alpha.1, .2, .3 and .5 and builds from `main` before this change, as far as they
+  contain the part named; (13) only builds from `main`.
+
+| No. | Part | What was wrong | Severity | CWE |
+|---|---|---|---|---|
+| 1 | Gateway, project files | The owner's say over the files that steer later runs held for a draft's promote, not for the other ways to write main | 6.5 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N` | 862, 269, 15 |
+| 2 | Account service | Sign-in answers differed between addresses with and without an account | 5.3 medium `AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N` | 204, 208 |
+| 3 | Gateway, `GATEWAY_NODE_REQUIRE_APPROVAL` | The approval covered attached nodes only, not servers registered over HTTP with the enrollment token | 8.1 high `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N` | 862, 284 |
+| 4 | Web app | The database file had the default file mode, so other users of the computer could read it | 5.5 medium `AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` | 732, 276 |
+| 5 | Gateway | Nodes and API clients shared one count of failed sign-ins per address | 4.3 medium `AV:A/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L` | 645 |
+| 6 | Gateway, approvals | The approval's trust level was used for credits and the audit line where the node really had a lower one | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N` | 863 |
+| 7 | Go node, several gateways | A second gateway could unload a model while the main one was busy | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L` | 400 |
+| 8 | All five nodes | A load or temperature limit that no reading can reach was accepted without a word | not scored | 1284 |
+| 9-12 | Offline security lab (`p2plab`) | A missing target, unread files, files with very long lines and an unchecked network looked like a clean, offline result (four faults) | not scored | 636, 754 |
+| 13 | `p2preach serve` | One allowed device could hold every port forward | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L` | 770 |
+| 14 | `p2phands serve` | It had no way to learn that the master withdrew a key or a scope | 5.4 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N` | 299, 613 |
+
+- **What to do:** update. If you run with approval on, approve your LAN servers once ([features/node-approval.md](features/node-approval.md)).
+  Look at the history of `P2P-AI.md`, `AGENTS.md` and `.p2p-ai/` in projects that have editors. Start `p2phands serve` with
+  `--revocations`. Where other people use the web app's computer, treat the sealed secrets and sessions in its database as seen:
+  change passwords and provider keys. Until the update: give the enrollment token only to people you would approve, make
+  people viewers instead of editors, and set the database file to 0600 by hand.
+- **Why it is secure now:** (1) one check inside the store's lock serves every writer of main and refuses when a flow file cannot
+  be read (NIST AC-3, AC-6, CM-5). (2) Unknown addresses pass the same counter, lock and password hash. (3) A server starts
+  held, and ranking, reservation and dispatch all refuse a held one (deny by default, NIST AC-3, IA-3). (4) Owner-only mode
+  at every start (NIST SC-28). (5) Separate counters with the same limit (NIST AC-7, SC-5). (6) One function gives the level for
+  every use. (14) Lists are verified with the pinned master keys, must be fresh and cannot go backwards (CWE-294, CWE-347).
+- **Accepted risk:** with open sign-up (off by default) the account service still says that an address is taken. An HTTP server
+  has no key of its own, so its approval is bound to its name and address; use HTTPS or a trusted network for it. Without
+  `--revocations` a withdrawn scope stays valid until it expires, and `p2phands` says so at start.
+- **Dependencies:** none added or changed.
+- **Found by:** our own review. We know of no use of any of these faults.
+- **Verification:** tests for every fix and the checks of the GitHub workflow, run locally:
+RUNLINKS
+
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

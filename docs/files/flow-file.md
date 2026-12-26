@@ -144,9 +144,11 @@ key blocks, bearer tokens) in the header or the body are refused with the line n
 
 ## How to change it safely, who approves
 
-- The file is edited like any project file, but a draft that changes `P2P-AI.md`, `AGENTS.md` or anything under
-  `.p2p-ai/` can be promoted only by the **project owner** with `confirm_flow_change: true`
-  ([project-drafts.md](../features/project-drafts.md)). A model cannot widen its own next run.
+- The file is edited like any project file, but only the **project owner** can change `P2P-AI.md`, `AGENTS.md`, anything
+  under `.p2p-ai/` or the file a flow names under `instructions`, and only with `confirm_flow_change: true` in the request
+  ([project-drafts.md](../features/project-drafts.md)). Since 2026-12-26 this holds for a promote, a direct commit, a snapshot
+  restore and the changes collected from a node's copy; the owner's first commit into an empty project needs no
+  confirmation. The `git_commit` tool can never confirm, so a model cannot widen its own next run.
 - The file can only **narrow** what the owner and the gateway allow; it can never add a right.
 
 ## Risks of misconfiguring it

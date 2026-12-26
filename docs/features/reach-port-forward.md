@@ -93,7 +93,7 @@ reach portfwd kind=close reason=operator forward=<32 hex> key=<40 hex> port=3000
 |---|---|---|
 | `unknown_key` | The device's key is not on the serving side's key list | Add the device's public key to the list, then `kill -HUP` the agent |
 | `port_not_allowed` | The port is not on `--port-forward-ports` | The operator adds the port and restarts the agent |
-| `too_many_forwards` | `--port-forward-max` forwards are open | Close one (`forwards close`) or raise the cap |
+| `too_many_forwards` | `--port-forward-max` forwards are open, or this device has its share open (`--port-forward-max-per-device`) | Close one (`forwards close`) or raise the cap |
 | `too_many_conns` | The forward has `--port-forward-max-conns` connections open | Wait, or raise the cap |
 | `unknown_forward` | The forward was closed, or the id belongs to another key | Start `p2preach forward` again |
 | `target_down` | Nothing listens on that loopback port right now | Start the dev server |
@@ -181,8 +181,9 @@ as part of the run in section 8.
   yet. No UI shows the list yet; `forwards list --json` is the data a UI would read.
 * **TCP only.** No UDP, so no HTTP/3 to the dev server.
 * **The port list needs a restart to change.** Only the key list is re-read on SIGHUP.
-* **Caps are global, not per device.** One listed device can use all forwards. Mitigation: list only your own devices;
-  raise `--port-forward-max` if needed.
+* **Fair share of forwards.** Since 2026-12-26 one device can use half of `--port-forward-max` when more than one device is
+  allowed (`--port-forward-max-per-device` sets another number). Two devices together can still use all of them; raise
+  `--port-forward-max` if needed.
 * **Local processes can reach the service listener** on the serving machine (it is on loopback). They still need a
   listed key, but they can hold handshake slots for up to 10 s each. Mitigation: the stream cap; do not run the agent
   on a machine shared with users you do not trust.
