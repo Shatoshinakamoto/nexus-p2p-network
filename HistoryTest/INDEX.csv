@@ -2400,3 +2400,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_212559Z_gateway_413c012,2026-12-26T21:25:59Z,gateway,413c012,third fault branch,cloud container,pass,4650,0,39,Third fault branch on main 2d880ac4c
 2026-12-26_214627Z_node-go_166146a,2026-12-26T21:46:27Z,node-go,166146a,PR 837,cloud container,pass,42,0,0,Lab package after the Windows path repair
 2026-12-26_215737Z_test-all_43f552a,2026-12-26T21:57:37Z,test-all,43f552a,PR 837,user PC (Windows),partial,,,,Windows job of PR 837 on the owner's PC (report)
+2026-12-26_220314Z_node-go_ee29e62,2026-12-26T22:03:14Z,node-go,ee29e62,windows command fix,cloud container,partial,,,,Shard package and syntax checks after the command text change
