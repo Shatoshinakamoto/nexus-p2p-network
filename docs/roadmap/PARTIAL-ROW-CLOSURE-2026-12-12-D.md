@@ -40,8 +40,8 @@ folders was checked; results were not re-run).
   history, so treat those values as known.
 - [ ] PRC-D-09 (OWNER) Ship the security logs to an append-only store if tamper evidence is wanted (logs are not
   tamper-evident today).
-- [ ] PRC-D-10 (OWNER) Restore CI scans (`govulncheck`, `pip-audit`, `npm audit`, trivy) when GitHub Actions minutes are
-  available again; until then scans run by hand per PR.
+- [x] PRC-D-10 (OWNER) Restore CI scans (`govulncheck`, `pip-audit`, `npm audit`, trivy). Closed 2026-12-26: all four and
+  `cargo audit` passed in the job "Dependency scans and SBOM" of [run 51941691355](https://github.com/Shatoshinakamoto/nexus-p2p-network/actions/runs/51941691355) of 2026-12-26 on `main` (f66277201).
 
 ## Left partial (not built, so not closed)
 

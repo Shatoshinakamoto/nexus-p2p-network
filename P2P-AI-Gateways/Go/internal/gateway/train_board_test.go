@@ -462,6 +462,55 @@ func TestTrainBoardJobsForNamedMachinesStayPrivate(t *testing.T) {
 		"price_cap": int64(0), "expires_at": b.time(time.Hour)})), 400, "bad_record")
 }
 
+// TestTrainBoardComparesTwoTrainings: the same training on two machines, and who may say whether they agree (LTS-7).
+func TestTrainBoardComparesTwoTrainings(t *testing.T) {
+	const asker, worker, other = 4, 5, 6
+	dir := t.TempDir()
+	b := newBoardTest(t, dir, nil)
+	ask, work, second := b.userKey(-1), b.userKey(-1), b.userKey(-1)
+	b.want(b.post(work, b.offer(worker, b.id(work), nil)), 201, "")
+	b.want(b.post(second, b.offer(other, b.id(second), nil)), 201, "")
+	train := func(poster string, signer byte, provider string, by byte, adapter []byte) (job, result string) {
+		t.Helper()
+		j := b.job(signer, 0)
+		b.want(b.post(poster, j), 201, "")
+		c := b.claim(by, sharepkg.CIDOf(j))
+		b.want(b.post(provider, c), 201, "")
+		r := b.result(by, sharepkg.CIDOf(j), sharepkg.CIDOf(c), adapter, []byte("receipt"))
+		b.want(b.post(provider, r), 201, "")
+		return sharepkg.CIDOf(j), sharepkg.CIDOf(r)
+	}
+	compare := func(signer byte, one, two string, distance int64, agrees bool) []byte {
+		return b.record(signer, sharepkg.LoraReplayFormat, map[string]any{"result_cid": one, "second_cid": two,
+			"same_weights": distance == 0, "distance_micro": distance, "agrees": agrees})
+	}
+	job, first := train(ask, asker, work, worker, []byte("adapter 1"))
+	_, again := train(ask, asker, second, other, []byte("adapter 2"))
+	_, failed := train(ask, asker, second, other, nil)
+	_, foreign := train(work, worker, second, other, []byte("adapter 3"))
+
+	good := compare(asker, first, again, 3_100, true)
+	b.want(b.post(work, good), 403, "forbidden")                                           // a copy by another key
+	b.want(b.post(work, compare(worker, first, again, 900_000, false)), 403, "forbidden")  // not the one who asked
+	b.want(b.post(ask, compare(asker, first, foreign, 0, true)), 409, "unknown_reference") // somebody else's training
+	b.want(b.post(ask, compare(asker, first, cidOf("nothing"), 0, true)), 409, "unknown_reference")
+	b.want(b.post(ask, compare(asker, first, job, 0, true)), 409, "unknown_reference") // no result
+	b.want(b.post(ask, compare(asker, first, failed, 0, true)), 409, "conflict")       // it has no adapter
+	b.want(b.post(ask, compare(asker, first, again, 900_000, true)), 400, "bad_record")
+	b.want(b.post(ask, good), 201, "")
+	b.want(b.post(ask, compare(asker, first, again, 0, true)), 409, "conflict") // said once
+	v := b.call("GET", "/v1/training/records?job="+job+"&kind="+sharepkg.LoraReplayFormat, second, nil)
+	for _, want := range []string{`"agrees":true`, `"distance_micro":3100`, `"second":"` + again + `"`} {
+		if !strings.Contains(v.text, want) {
+			t.Fatalf("summary without %s: %s", want, v.text)
+		}
+	}
+	b.want(b.call("DELETE", "/v1/training/records/"+sharepkg.CIDOf(good), ask, nil), 409, "conflict") // it stays
+	if again, err := newTrainBoard(dir, 1, 2, nil); err != nil || again.recs[sharepkg.CIDOf(good)] == nil {
+		t.Fatalf("restart: %v", err)
+	}
+}
+
 // TestTrainBoardCarriesTheLedger posts the records that the Rust writer signed (sharepkg/testdata).
 func TestTrainBoardCarriesTheLedger(t *testing.T) {
 	dir := t.TempDir()
@@ -474,7 +523,7 @@ func TestTrainBoardCarriesTheLedger(t *testing.T) {
 		}
 		return raw
 	}
-	names := []string{"plan", "result", "check", "plan-hybrid", "result-paired"}
+	names := []string{"plan", "result", "check", "plan-hybrid", "result-paired", "effect"}
 	for _, n := range names {
 		b.want(b.post(k, vec(n)), 201, "")
 	}
@@ -483,6 +532,11 @@ func TestTrainBoardCarriesTheLedger(t *testing.T) {
 	b.want(b.post(k, bytes.Repeat([]byte("x"), trainMaxRecord+1)), 413, "too_large")
 	b.want(b.post(k, vec("job-heldout")), 409, "not_valid_now") // its time is over
 	b.want(b.post(k, vec("claim")), 409, "unknown_reference")
+	b.want(b.post(k, vec("replay")), 409, "unknown_reference")
+	if v := b.call("GET", "/v1/training/records?kind=nexus-distil-effect-v1", reader, nil); !strings.Contains(v.text, `"improved":true`) ||
+		!strings.Contains(v.text, `"axis":"math"`) {
+		t.Fatalf("effect summary: %s", v.text)
+	}
 	// Pages follow the order of arrival.
 	seen, after := []string{}, "0"
 	for i := 0; i < 10; i++ {
@@ -512,7 +566,7 @@ func TestTrainBoardCarriesTheLedger(t *testing.T) {
 		t.Fatal(err)
 	}
 	again, err := newTrainBoard(dir, 1, 2, nil)
-	if err != nil || again.id != b.gw.train.id || len(again.recs) != 4 || again.next != b.gw.train.next {
+	if err != nil || again.id != b.gw.train.id || len(again.recs) != 5 || again.next != b.gw.train.next {
 		t.Fatalf("restart: %v", err)
 	}
 	if _, err := os.Stat(stray); !os.IsNotExist(err) {
