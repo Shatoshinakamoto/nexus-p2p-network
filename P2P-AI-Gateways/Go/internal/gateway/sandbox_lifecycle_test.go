@@ -103,3 +103,53 @@ func TestSandboxLifecycleSnapshotIsStableAndBounded(t *testing.T) {
 		t.Fatal("snapshot leaked capability token")
 	}
 }
+
+func TestSandboxLifecyclePauseResumeAndWorkspaceQuota(t *testing.T) {
+	m := NewSandboxLifecycleManager()
+	spec := SandboxLifecycleSpec{
+		SessionID: "session-q", WorkspaceID: "ws-q", TenantID: "tenant-a", CapabilityToken: "capability-secret",
+		Template:          SandboxTemplateSpec{TemplateID: "node", Kind: SandboxKindLanguage, Runtime: "node22", ReqRAMMB: 512},
+		MaxWorkspaceBytes: 10,
+	}
+	if _, err := m.Create(spec); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	auth := SandboxLifecycleAuth{SessionID: spec.SessionID, TenantID: spec.TenantID, CapabilityToken: spec.CapabilityToken}
+	if err := m.PutFile(SandboxFileRequest{SandboxLifecycleAuth: auth, Path: "a.txt"}, []byte("123456")); err != nil {
+		t.Fatalf("PutFile initial: %v", err)
+	}
+	if err := m.PutFile(SandboxFileRequest{SandboxLifecycleAuth: auth, Path: "b.txt"}, []byte("12345")); err == nil {
+		t.Fatal("expected workspace quota rejection")
+	}
+	if err := m.PutFile(SandboxFileRequest{SandboxLifecycleAuth: auth, Path: "a.txt"}, []byte("12345678")); err != nil {
+		t.Fatalf("PutFile overwrite: %v", err)
+	}
+	sess, err := m.Inspect(auth)
+	if err != nil || sess.UsedBytes != 8 {
+		t.Fatalf("expected UsedBytes=8, got %+v err=%v", sess, err)
+	}
+	if _, err := m.Exec(SandboxExecRequest{SandboxLifecycleAuth: auth, Command: []string{"echo", "run"}}); err != nil {
+		t.Fatalf("Exec: %v", err)
+	}
+	paused, err := m.Pause(auth)
+	if err != nil || paused.Status != SandboxLifecyclePaused {
+		t.Fatalf("Pause: %+v err=%v", paused, err)
+	}
+	if _, err := m.Exec(SandboxExecRequest{SandboxLifecycleAuth: auth, Command: []string{"echo", "blocked"}}); err == nil {
+		t.Fatal("expected exec blocked while paused")
+	}
+	if err := m.PutFile(SandboxFileRequest{SandboxLifecycleAuth: auth, Path: "c.txt"}, []byte("x")); err == nil {
+		t.Fatal("expected write blocked while paused")
+	}
+	resumed, err := m.Resume(auth)
+	if err != nil || resumed.Status != SandboxLifecycleRunning {
+		t.Fatalf("Resume: %+v err=%v", resumed, err)
+	}
+	destroyed, err := m.Destroy(auth)
+	if err != nil || destroyed.UsedBytes != 0 {
+		t.Fatalf("Destroy: %+v err=%v", destroyed, err)
+	}
+	if _, err := m.Pause(auth); err == nil {
+		t.Fatal("expected pause rejected after destroy")
+	}
+}
