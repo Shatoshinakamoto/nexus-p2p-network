@@ -203,7 +203,7 @@ func TestAccountTokenRefusals(t *testing.T) {
 	eq(t, f.call("POST", "/v1/projects", projOnly, Map{"name": "p"}).status, 403, "write without projects:write")
 	// Route table (the agent-runs routes answer 503 here before auth because runs are off).
 	for _, c := range []struct{ m, p, want string }{
-		{"POST", "/v1/chat/completions", "chat"}, {"POST", "/api/generate", "chat"}, {"GET", "/v1/models/m", "chat"},
+		{"POST", "/v1/chat/completions", "chat"}, {"POST", "/api/generate", "chat"}, {"GET", "/v1/models/m", "chat"}, {"GET", "/v1/tiers", "chat"}, {"GET", "/v1/combos", "chat"}, {"POST", "/v1/tiers", ""},
 		{"POST", "/v1/agents/runs", "missions"}, {"GET", "/v1/agents/runs/r1", "missions"}, {"POST", "/v1/runs", "missions"},
 		{"GET", "/v1/projects/p1", "projects:read"}, {"DELETE", "/v1/projects/p1", "projects:write"}, {"POST", "/v1/uploads", "projects:write"},
 		{"POST", "/v1/models", ""}, {"GET", "/v1/admin/keys", ""}, {"POST", "/v1/nodes/register", ""}, {"GET", "/v1/status", ""},

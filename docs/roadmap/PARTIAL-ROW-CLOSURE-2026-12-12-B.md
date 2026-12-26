@@ -25,7 +25,7 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 ### Manual test procedure (MASTER-TODO line 103)
 
-- [ ] PRC-B-02 (OWNER) Turn GitHub Actions CI back on when minutes return (owner billing decision).
+- [x] PRC-B-02 (OWNER) Turn GitHub Actions CI back on. Closed 2026-12-26: it runs; [run 51941691355](https://github.com/Shatoshinakamoto/nexus-p2p-network/actions/runs/51941691355) of 2026-12-26 on `main` (f66277201) passed.
 
 ### Streaming/generate/cancel in the Docker test (MASTER-TODO line 107)
 
@@ -41,7 +41,7 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 - [x] PRC-B-05 (BUILD) Fuzz tests for the five nodes' decoders.
   Built 2026-12-12: Go fuzz targets in P2P-AI-Nodes/Go/{embodiedpack,embodiedscope,receiptlog,labattest}/fuzz_test.go and internal/node/fuzz_decoders_test.go (join file); gateway internal/gateway/fuzz_decoders_test.go, internal/syncfabric/fuzz_test.go, internal/contextpool/fuzz_test.go. Each run `go test <pkg> -run='^$' -fuzz=^FuzzX$ -fuzztime=20s`: 12 targets, all PASS, no crash found. Not archived in HistoryTest yet. Coverage-guided CI job stays PRC-A-25/B-06.
-- [ ] PRC-B-06 (OWNER) Coverage-guided fuzz CI job once Actions is back (same decision as the CI item).
+- [ ] PRC-B-06 (BUILD) Coverage-guided fuzz CI job. Actions is back (PRC-B-02), so this can be built now; a scheduled job, so that it does not slow down every pull request.
 
 ### Missing API routes (MASTER-TODO line 120)
 
@@ -209,7 +209,7 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 All 11 checklist rows stay 🟡: each row is a requirement before public launch and none is met in full. Their missing pieces:
 
-- [ ] PRC-B-49 (OWNER) Build: Clean independent CI machine: turn Actions back on (see PRC-B-02); until then builds are checked by hand.
+- [x] PRC-B-49 (OWNER) Build: Clean independent CI machine. Closed 2026-12-26: GitHub's machines build and test every change; [run 51941691355](https://github.com/Shatoshinakamoto/nexus-p2p-network/actions/runs/51941691355) of 2026-12-26 on `main` (f66277201) passed.
 - [ ] PRC-B-50 (PC) Tests: Full 24 h soak on a stable host; any test across two machines or a WAN.
 - [x] PRC-B-51 (BUILD) AuthN/Z: Apps signing in through universal accounts (A3 remainder, see PRC-B-39). (Owner 2026-12-12: separate thread "contributor accounts with MFA".) Done 2026-12-12: every app signs in through universal accounts (website, desktop, IDE, TandemForge; see PRC-B-39); nothing left to build.
 - [x] PRC-B-52 (BUILD) Limits: Gateway does not yet know a node's own job and rate limits.

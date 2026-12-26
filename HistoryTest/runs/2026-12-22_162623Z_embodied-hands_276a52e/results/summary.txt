@@ -1,0 +1,11 @@
+id: 2026-12-22_162623Z_embodied-hands_276a52e
+verdict: partial
+verdict_reason: What ran is right; the cases with a person at the mouse are still open.
+passed: 3
+failed: 0
+skipped: 4
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 276a52e08d7cb8c2b16befffef483d82d63b82e1
+machine: pc
