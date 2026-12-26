@@ -9455,7 +9455,7 @@ repository use the node port instead ([node-port.md](docs/api/node-port.md)).
 | `GET` | `/v1/bench/hf/{job}` | owner or admin | NBS-39: `nexus-bench-api-v1` answer for a job made by `POST /v1/bench/hf`: status, queue `{position, eta_s}`, `results[]` per finished shard with score, verdict and record link, and the combined `score`; other keys get 404 | `GATEWAY_BENCH_HF=on` |
 | `POST` | `/v1/bench/calibrations` | full admin | NBS-18: queue a calibration job `{model_cid, suite, needs, reference_b64}` compared against the reference record | `GATEWAY_BENCH_RESULTS_DIR` set |
 | `GET` | `/v1/training` | key | LTS-6: the board's id, your account id, limits, and your open jobs, claims and held credits. The two ids belong in a provider's signed offer | `GATEWAY_TRAIN_BOARD=on` ([training board](docs/features/training-board.md)) |
-| `POST` | `/v1/training/records` | key | One signed record as the body, byte for byte, 256 KiB at most: an offer, a LoRA job, claim, result or verdict, a data key or benchmark proof (with `?claim=CID`), or a record of the distillation ledger -> its summary (201 new, 200 same record again). 400 `bad_record` names the check that failed | `GATEWAY_TRAIN_BOARD=on` |
+| `POST` | `/v1/training/records` | key | One signed record as the body, byte for byte, 256 KiB at most: an offer, a LoRA job, claim, result, verdict or comparison of two results (from the one who posted both jobs), a data key or benchmark proof (with `?claim=CID`), or a record of the distillation ledger -> its summary (201 new, 200 same record again). 400 `bad_record` names the check that failed | `GATEWAY_TRAIN_BOARD=on` |
 | `GET` | `/v1/training/records` | key | Summaries in order of arrival, filters `?kind=`, `?job=`, `?signer=`, `?after=CID`, `?limit=`. Jobs for named machines and what belongs to them are listed for the parties only | as above |
 | `GET` | `/v1/training/records/{cid}` | key that may see it | The exact signed bytes; an offer's bytes for its own key only | as above |
 | `DELETE` | `/v1/training/records/{cid}` | poster or admin | Takes back an offer, a ledger record, or a job or claim whose data was not sent; held credits return | as above |
@@ -24666,7 +24666,7 @@ commit `bfb5d13`, all pass:
 
 <!-- source: docs/features/distil-ledger-reader.md -->
 
-## Distillation ledger reader (DST-10a, LTS-6)
+## Distillation ledger reader (DST-10a, LTS-6, LTS-7, DST-8)
 
 Plan: [roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md](docs/roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md).
 Code: `P2P-AI-Nodes/Go/sharepkg/distilrecord.go` (ledger records) and `loraservice.go` (offer, data key, package header). They
@@ -24691,6 +24691,8 @@ node or gateway check such a record before it passes it on, without the Rust cod
 | `nexus-lora-claim-v1` | a provider holds a job for at most 7 days and names its data key |
 | `nexus-lora-result-v1` | what the provider's training did: losses, adapter and receipt, or a reason |
 | `nexus-lora-verdict-v1` | what the requester measured on rows the provider never saw: accepted or not |
+| `nexus-lora-replay-v1` | the requester had two machines do the same training: how far the two adapters are apart, and whether they agree |
+| `nexus-distil-effect-v1` | the same benchmark questions without and with an adapter: better, worse or no clear difference on the taught skill and on others |
 
 Three statements around a LoRA job are signed but stand outside the ledger chain. Each has its own function:
 
@@ -24710,6 +24712,11 @@ bound above one half. One answer fewer of twenty passes; four lost and none won 
 older records, `after` may not be below `before`. The Rust reader (`crates/nexus-distil/src/answers.rs` in nexus-engine)
 uses the same whole-number rule.
 
+Two adapters **agree** when they are at most 2 % apart (`distance_micro` up to 20,000 millionths of their size), which leaves
+room for the rounding of different processors. An effect is `improved` only when the taught skill is `better` and no other
+measured skill is `worse`. `better` needs 100 questions, 6 of them decided differently, 2 % more right answers, and more won
+than lost questions by the whole-number rule above. The reader computes each of these words again from the signed numbers.
+
 Each record holds its number in the signer's chain (`Seq`) and the CID of the record before it (`Prev`). A relay that keeps
 the summaries can see a gap or a rewritten past: two records with one signer and one `Seq`.
 
@@ -24724,6 +24731,7 @@ the summaries can see a gap or a rewritten past: two records with one signer and
 | Licence that allows local use only | A network plan with that scope is refused |
 | "Kept" claimed over bad numbers | The gate is computed again: held-out loss at least 1 % lower and answers not worse (CWE-345) |
 | Row-by-row counts that hide a loss | `wins` and `losses` must add up to the two totals and fit inside them, both or neither must be present, and every count fits in 32 bits (CWE-345, CWE-190) |
+| A provider called dishonest, or an adapter called better, against the numbers | `agrees`, `change` and `improved` must follow from the signed distance and counts; no benchmark and no skill counts twice (CWE-345) |
 | Oversized or odd input | 64 KiB cap before parsing (32 KiB for the statements), whole numbers only, exact field names (CWE-20, CWE-400) |
 | An offer used elsewhere | It names one board and one account; the caller compares both (CWE-294, CWE-863) |
 | Bytes hidden behind a sealed package | The exact file size follows from the signed header; the caller compares it (CWE-345) |
@@ -24747,6 +24755,8 @@ Go standard library only, so there was no CVE lookup.
 
 - It proves who wrote a record. It does **not** prove that the teacher is better. Run `nexus-distil audit` with the cited
   benchmark records before acting on a plan.
+- For a repeat it does not check that the two jobs are the same training, and for an effect not that the cited benchmark
+  results hold those counts. `nexus-distil` does both with the records at hand (`audit --effect`).
 - Some range checks (training settings, memory needs, evidence rows) are left to the Rust reader.
 - It checks one record at a time. Forks between records are for the caller to find.
 
@@ -24759,6 +24769,9 @@ Go standard library only, so there was no CVE lookup.
 | `data_may_not_leave` | the job is local, or its data class forbids where it wants to run |
 | `gate_not_passed` | the result says "kept" but its own numbers fail the gate |
 | `bad_answers` | the answer counts do not fit together: a total above `n`, `wins` and `losses` that do not add up to the totals, or only one of the two |
+| `bad_agrees`, `bad_distance` | the two adapters are not as far apart, or as close, as the record says |
+| `bad_change`, `bad_improved` | the counts do not say what the word says |
+| `items_mismatch` | the questions of the runs do not add up to the total |
 | `licence_local_only` | the licence does not allow a plan for other peers |
 | `claim_too_long` | a claim may hold a job for 7 days at most |
 | `bad_validity` | an offer or data key ends before it starts, or lives too long |
@@ -58066,6 +58079,11 @@ sequenceDiagram
 **States of a job.** `open`, `claimed`, `sent` (data is here or with the provider), `trained`, `done` (accepted) or `expired`.
 An accepted adapter ends the job and every claim that got no data. A failed training or a rejected adapter puts the job back to `open`, so another provider can still take it.
 
+**Two machines, one training.** A requester can let another provider do the same training again (`nexus-distil repeat`) and
+sign whether the two adapters agree (`nexus-runtime lora-compare`). The board takes that record only from the one who posted
+both jobs, only when it holds both results and both were kept, and once per pair. Everybody who may see the job sees the
+record, and it stays like a verdict. No credits depend on it.
+
 **Who chooses.** The requester's own program, by accepted earlier work and, when the job asks for one, a benchmark score proven
 on that machine. Up to 64 providers may claim one job.
 
@@ -58085,7 +58103,9 @@ cap of 0.
 #### Demand
 
 `GET /v1/training/demand` lists the task classes that this gateway has at least 50 checked results for, their share, and how
-often each tier passes, rounded to a hundredth. It is a hint for the order of lessons; it never starts or allows one.
+often each tier passes, rounded to a hundredth. It is a hint for the order of lessons; it never starts or allows one. Name the file of
+`p2pai train demand > demand.json` as `demand_file` in the `distil-auto.json` of nexus-engine, and the skill asked for most is
+trained first.
 
 ### 3. How it is secure
 
@@ -58100,6 +58120,7 @@ often each tier passes, rounded to a hundredth. It is a hint for the order of le
 | An old, cheap or dear offer is brought back | Only a newer offer replaces an offer | CWE-294 |
 | Jobs for named machines become known | Shown to the machines they name and their poster only; a wrong key gets the answer for a job that does not exist | NIST AC-3; CWE-204 |
 | Other bytes under a name | Adapter and receipt must have the content id in the signed result; a package's signed header must fit the claim, and its length must be exact | CWE-345 |
+| A provider is called dishonest by a stranger | Only the one who asked for both trainings may post a comparison, and `agrees` must follow from the signed distance | CWE-863, CWE-345 |
 | Credits from nothing, or paid twice | Transfers only; each claim is settled once under one lock | CWE-362 |
 | Flooding | 256 KiB per record, 600 posts an hour, 1,024 records and 16 open jobs per key, 16 open claims per key, 8,192 records in all, 4 uploads at once, a cap per file and a quota for all files, counted before the bytes arrive | NIST SC-5; CWE-400, CWE-770 |
 | File names from outside | Content ids only, in an owner-only folder; new files get their name when complete | CWE-22, CWE-732, CWE-367 |
@@ -58118,7 +58139,9 @@ GATEWAY_TRAIN_BOARD=on
 GATEWAY_TRAIN_BOARD_DIR=/var/lib/p2p-ai/training
 ```
 
-**Provider and requester**: step by step on the page of [`p2pai train`](docs/commands/p2pai-train.md#examples).
+**Requester with NEXUS Desktop**: make the job in the window and let `p2pai train carry` move the files.
+
+**Provider and requester** on the command line: step by step on the page of [`p2pai train`](docs/commands/p2pai-train.md#examples).
 
 ### 5. Dependencies
 
@@ -58133,6 +58156,8 @@ Go standard library and this repository's own packages, so there was no CVE look
 | A provider whose claim was not chosen waits until its claim runs out (24 hours unless set) | Lower `claim_hours` in the provider file |
 | Jobs and claims are visible to every key when the placement is `open` | Name the machines (`trusted`) |
 | Benchmark proof is checked by the requester's program, not by the board | `nexus-distil claims` |
+| The board does not check that two compared jobs asked for the same training | `nexus-distil` does, before it counts the record |
+| A requester could sign a false distance to harm a provider | Its signature stands under it, and whoever holds the data can replay the training from the provider's receipt |
 
 ### 7. Troubleshooting
 
@@ -58155,6 +58180,8 @@ Go standard library and this repository's own packages, so there was no CVE look
 |---|---|---|
 | [`2026-12-26_154544Z_train-board_9b5c8eb`](HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb/RUN.md) | One job over a real board with the real programs and Qwen2.5-0.5B: two offers, choice, sealed data, training, a restart of the gateway, the requester's own check, credits, the ledger on a third machine | pass |
 | [`2026-12-26_155349Z_go_53d5fe2`](HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2/RUN.md) | All Go tests of the gateway, node and client modules with the race detector | pass |
+| [`2026-12-26_182305Z_train-board_8d1ee0c`](HistoryTest/runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md) | The same job from the side of NEXUS Desktop (LTS-8): the runtime server's order, offers, release and check, with `p2pai train carry` moving the files | pass; the same held-out loss as with the commands (0.9254 before, 0.6616 after) |
+| [`2026-12-26_181341Z_go_8d1ee0c`](HistoryTest/runs/2026-12-26_181341Z_go_8d1ee0c/RUN.md) | All Go tests again, with the carry command and the records of a repeat and of a benchmark effect | pass, 70 packages |
 
 
 <!-- source: docs/features/turn-relay.md -->
@@ -69453,7 +69480,7 @@ prompt.
 > Security: CWE-22, CWE-59, CWE-345, CWE-200, CWE-459, NIST AC-4, CM-7.
 
 Uses the training board of a gateway: posts and fetches signed records, sends sealed data, and carries files for a machine that
-trains for others. It signs, decrypts and judges nothing: the programs of nexus-engine do that, on the same folders. Runs as
+trains for others and for the jobs of NEXUS Desktop. It signs, decrypts and judges nothing: the programs of nexus-engine do that, on the same folders. Runs as
 an ordinary user; needs an API key of a gateway with `GATEWAY_TRAIN_BOARD=on`.
 
 ```text
@@ -69463,20 +69490,21 @@ p2pai [global flags] train SUBCOMMAND ...
 | Subcommand | What it does |
 |---|---|
 | `status` | Board id, your account id, limits, your open jobs, claims and held credits. The two ids go into the provider file of nexus-engine |
-| `demand` | Which kinds of tasks fail most on this gateway (JSON) |
-| `list [--kind K] [--job CID] [--signer HEX]` | Summaries in order of arrival. `K`: `offer`, `job`, `claim`, `result`, `verdict`, `plan`, `lesson` (what a distillation did), `check`. With the global `--json` all fields |
+| `demand` | Which kinds of tasks this gateway checks most and how often each tier passes (JSON). `demand_file` of `distil-auto` in nexus-engine reads it |
+| `list [--kind K] [--job CID] [--signer HEX]` | Summaries in order of arrival. `K`: `offer`, `job`, `claim`, `result`, `verdict`, `repeat` (two machines did the same training: do they agree), `plan`, `lesson` (what a distillation did), `check`, `effect` (benchmarks without and with an adapter). With the global `--json` all fields |
 | `post FILE...` | Posts signed records byte for byte and prints their ids. Posting again is harmless |
 | `get CID -o FILE` | The exact bytes of one record, into a new file |
 | `withdraw CID` | Takes back your offer, a ledger record, or a job or claim whose data was not sent. Held credits come back |
 | `fetch JOB --out DIR` | Everything about a job for its requester: one folder per claim with `claim.json`, `data-key.json` and the benchmark proof, and after the training `result.json`, `adapter.nxu`, `adapter.nxr`. Prints the folders. Files that are there stay, so call it again later |
 | `send CLAIM PACKAGE` | Sends the sealed data of `nexus-distil release` for the chosen claim |
-| `push --ledger DIR` | Posts the plans, results and checks of your distillation ledger that the board does not have. LoRA records in the same folder are left alone |
+| `push --ledger DIR` | Posts the plans, results, checks and effects of your distillation ledger that the board does not have. LoRA records in the same folder are left alone |
 | `pull --out DIR` | Fetches those of everybody, for `nexus-distil import` |
-| `provide --inbox DIR --outbox DIR [--every DUR] [--once]` | Works for the board together with `nexus-runtime lora-provider`, see below |
+| `provide --inbox DIR --outbox DIR [--every DUR] [--once]` | Works for the board together with `nexus-runtime lora-provider`, see [below](docs/commands/p2pai-train.md#provide) |
+| `carry --folder DIR [--every DUR] [--once]` | Carries the jobs that you made in NEXUS Desktop, see [below](docs/commands/p2pai-train.md#carry) |
 
 | Flag | Default | Allowed | Security effect |
 |---|---|---|---|
-| `--every` | `30s` | at least `5s` | Pace of `provide`; a failed round is not repeated faster (CWE-400) |
+| `--every` | `30s` | at least `5s` | Pace of `provide` and `carry`; a failed round is not repeated faster (CWE-400) |
 | `--once` | off | | One round, then exit; for a timer or a test |
 | `--out`, `-o` | required | | New files only, readable by you only (0600); an existing file is never replaced (CWE-59) |
 
@@ -69484,6 +69512,7 @@ Environment, exit codes and the API key: as for [`p2pai`](docs/commands/p2pai.md
 file and by the global `--timeout` (5 minutes unless set; raise it on a slow line).
 
 **Do not fetch an adapter you will not judge.** Once you have fetched it, the provider is paid after seven days of silence.
+`carry` fetches every adapter of your jobs, so answer them in NEXUS Desktop.
 
 ### `provide`
 
@@ -69499,6 +69528,22 @@ Run it beside `nexus-runtime lora-provider --every-minutes 1` with the same `inb
 It works only while there is an offer, so the switch in the provider file (`"level": "off"`) also stops new work here. What it
 brought is noted in `outbox/board-state.json`; it removes nothing else. Delete that file only while the program is stopped: jobs
 it brought then stay in the inbox until you remove them.
+
+### `carry`
+
+NEXUS Desktop (Model Workshop › Train LoRA › *Machines I trust* or *The network*) signs jobs and seals data, but opens no
+connection for it. This command moves the files between its exchange folder, which the card shows, and the board. One round:
+
+1. Posts every signed job in `out/<job>.json`.
+2. Fetches claims, results and adapters into `in/<job>/<claim>/`.
+3. Sends `out/<job>.nxl` to the claim named in `out/<job>.claim`, once. Both files exist only after you pressed *Send the data*.
+4. Posts `out/<job>.verdict.json` after your check. That ends the job here.
+5. Withdraws a job from the board when you removed it in the desktop before its data was sent. Held credits come back.
+
+It decides nothing: which machine gets the data is chosen and confirmed in the desktop, and this command refuses a package
+that is not sealed, a claim that the board does not show for the job, and a job file whose name is not its content id. At
+most 200 jobs. What it did is noted in `carry-state.json` in the same folder; without that file it posts and sends again,
+which the board answers without harm. A job that the board refused for good is not posted again.
 
 ### Examples
 
@@ -69528,6 +69573,21 @@ nexus-runtime lora-accept --job ledger/<job_cid>.json --from offers/<claim_cid> 
 p2pai train post ledger/<verdict_cid>.json                             # the provider is paid, or not
 ```
 
+**Requester with NEXUS Desktop**, everything else in the window:
+
+```bash
+p2pai train carry --folder ~/.config/nexus/lora-orders/exchange        # Windows: %APPDATA%\nexus\lora-orders\exchange
+```
+
+**The same training on a second machine**, to find a provider that cheats:
+
+```bash
+nexus-distil repeat --help                                             # draws whether, and signs the second job
+p2pai train post ledger/<second_job_cid>.json                          # then as above, with another provider
+nexus-runtime lora-compare --help                                      # measures the distance and signs it
+p2pai train post ledger/<replay_cid>.json                              # both providers and the job's readers see it
+```
+
 **Shared ledger**:
 
 ```bash
@@ -69544,6 +69604,9 @@ p2pai train pull --out others && nexus-distil import others/*.json --ledger ledg
 | `does not match its SHA-256` | The gateway sent other bytes than the signed record names. Do not use the file; try again |
 | `adapter.nxu is missing in the outbox` | Somebody removed it before it was sent. The job cannot be finished |
 | `board-state.json ... holds a bad entry` | The file was edited. Move it away and look at the inbox by hand |
+| `... has no folder "out"` | `--folder` is the exchange folder shown in NEXUS Desktop, not the folder above or below it. It exists after the first job |
+| `the chosen claim is not on this board` | The files of that machine came another way, or its claim ran out before the data was sent. Look at the job in NEXUS Desktop again |
+| `carry-state.json ... bad entry` | The file was edited. Move it away; the next round makes a new one |
 | Codes of the gateway | [Feature page](docs/features/training-board.md#7-troubleshooting) |
 
 The commands were tried with the real programs of nexus-engine by
@@ -76995,7 +77058,7 @@ python3 scripts/history_test.py run --area tracing --kind e2e \
 
 <!-- source: docs/commands/train-board-e2e.md -->
 
-## `train_board_e2e.sh`: the training board with the real programs and a real model (DST-10b, LTS-6)
+## `train_board_e2e.sh`: the training board with the real programs and a real model (DST-10b, LTS-6, LTS-8)
 
 `scripts/real/train_board_e2e.sh` starts a real gateway with `GATEWAY_TRAIN_BOARD=on` and moves one LoRA job over it, with
 [`p2pai train`](docs/commands/p2pai-train.md) and the built programs of nexus-engine. Feature:
@@ -77012,6 +77075,12 @@ python3 scripts/history_test.py run --area tracing --kind e2e \
 7. the public distillation ledger goes over the board to a third machine, which verifies it;
 8. no row and no key appears in any output or in the gateway's log.
 
+With `TRAIN_VIA=desktop` the requester works the way NEXUS Desktop does: a runtime server signs the order, shows the offers,
+releases the data only after a confirmed yes and checks the adapter, all through `/v1/nexus/training/orders`, and
+`p2pai train carry` moves the files. All checks above stay the same. In addition: no answer without the management token, no data
+leaves before the yes, the accepted adapter is stored but not switched on, and removing the finished job in the window leaves
+its records on the board.
+
 | Variable | Required | Meaning |
 |---|---|---|
 | `GATEWAY_BIN`, `P2PAI_BIN` | yes | built programs of this repository |
@@ -77020,10 +77089,12 @@ python3 scripts/history_test.py run --area tracing --kind e2e \
 | `TRAIN_DATA`, `TRAIN_HELDOUT` | yes | rows to train on and rows of the requester's own, JSON lines with `prompt` and `completion`; for example from nexus-engine's `scripts/real/dst_rows_gsm8k.py` |
 | `TRAIN_ROWS`, `TRAIN_ROWS_HELD`, `TRAIN_ROWS_CHECK` | no (160, 24, 24) | rows sent, how many of them the provider holds out, rows the requester measures on |
 | `TRAIN_STEPS`, `TRAIN_LR_NANO` | no (40, 200000) | length and learning rate (billionths). With too few steps the loss does not fall enough, the adapter is not accepted, and the script stops there |
+| `TRAIN_VIA` | no (`commands`) | `commands` or `desktop`, see above |
 | `TRAIN_OUT` | no | a folder that receives the signed records of the run |
 
 Privileges: an ordinary user. Network: loopback only. Keys are random, live in an owner-only temporary folder and are deleted at
-the end, also after a failure (CWE-459). The script stops only the gateway it started. Exit code 0: pass; otherwise the last
+the end, also after a failure (CWE-459). The script stops only the gateway and the runtime
+server it started. That server gets its own settings folders, so your settings are neither read nor changed. Exit code 0: pass; otherwise the last
 lines name the check that failed.
 
 ```bash
@@ -105006,8 +105077,10 @@ only data its owner marked public may go to strangers.
 | DST-10a | Go reader for the four record kinds with vectors signed by the Rust writer ([page](docs/features/distil-ledger-reader.md)) | `sharepkg` | **Done 2026-12-22** |
 | DST-14 (Go half) | The reader accepts the row-by-row answer counts and applies the same whole-number gate as the Rust reader | DST-10a | **Done 2026-12-22** |
 | DST-10b | Gateway as an optional carrier of records between peers, off by default, caps per key; never a trust anchor ([training board](docs/features/training-board.md)) | DST-10a | **Done 2026-12-26** |
-| DST-10c | Demand per task class and tier (ADR-052 counters of `climb_best.go`) at `GET /v1/training/demand`, so the engine can train the skill that fails most. Reading it in `distil-auto` is the engine's part | `climb_best.go` | **Done 2026-12-26** |
-| LTS-6 | Provider offers with their own switch and caps, LoRA jobs, claims, sealed data and adapters over the board, credits when the requester accepts; [`p2pai train`](docs/commands/p2pai-train.md) for both sides. A click-through in the web and desktop apps is row LTS-8 | nexus-engine LTS-3, `credits.go` | **Done 2026-12-26** |
+| DST-10c | Demand per task class and tier (ADR-052 counters of `climb_best.go`) at `GET /v1/training/demand`, so the engine can train the skill that fails most. `distil-auto` and the lessons of the engine's server read it from a file (`demand_file`) | `climb_best.go` | **Done 2026-12-26** |
+| LTS-6 | Provider offers with their own switch and caps, LoRA jobs, claims, sealed data and adapters over the board, credits when the requester accepts; [`p2pai train`](docs/commands/p2pai-train.md) for both sides. The click-through in the desktop is row LTS-8 | nexus-engine LTS-3, `credits.go` | **Done 2026-12-26** |
+| LTS-7, DST-8 (Go half) | The reader, the training board and `p2pai train` carry two more record kinds: whether two machines that did the same training agree, and benchmarks without and with an adapter | nexus-engine LTS-7 and DST-8 | **Done 2026-12-26** |
+| LTS-8 (Go half) | [`p2pai train carry`](docs/commands/p2pai-train.md#carry): the jobs, sealed data, adapters and verdicts of NEXUS Desktop over a gateway | nexus-engine LTS-8 | **Done 2026-12-26** |
 
 ### What this changes in ADR-023 (network self-training)
 

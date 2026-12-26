@@ -2364,4 +2364,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
 2026-12-26_164205Z_gateway_afd3dca,2026-12-26T16:42:05Z,gateway,afd3dca,claude/project-thread-asvsel,cloud container,pass,5785,0,45,All local checks of the second fault branch on main d1981e10a
 2026-12-26_165518Z_gateway_74c250e,2026-12-26T16:55:18Z,gateway,74c250e,PR 829,cloud container,pass,2132,0,18,"Context pool vectors after a passing read error, and the lab's gosec test"
+2026-12-26_181341Z_go_8d1ee0c,2026-12-26T18:13:41Z,go,8d1ee0c,,cloud container,pass,70,0,13,"All three Go modules with the race detector: carry command, repeat and effect records"
+2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
+2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
 2026-12-26_184828Z_gateway_ae1b7ea,2026-12-26T18:48:28Z,gateway,ae1b7ea,PR 829,cloud container,fail,2133,1,18,"GitHub's Windows job on PR 829, and the gateway suite with the fix"

@@ -1,0 +1,11 @@
+id: 2026-12-26_182305Z_train-board_8d1ee0c
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 657.9
+commit: 8d1ee0cbe62ef730449177034a5213fe67e91aa2
+machine: cloud
