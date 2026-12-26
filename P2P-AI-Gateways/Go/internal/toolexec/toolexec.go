@@ -44,7 +44,6 @@ const (
 	MaxOutput   = 2 << 20 // bytes of one answer
 	MaxWall     = 10 * time.Second
 	maxCPUSec   = 10
-	maxDataMem  = 512 << 20 // hard limit on the child's private memory
 	softMem     = 256 << 20 // the Go runtime collects harder above this
 	maxChildren = 4
 	maxProcs    = 2

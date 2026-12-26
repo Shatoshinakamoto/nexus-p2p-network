@@ -38,7 +38,7 @@ sequenceDiagram
 |---|---|---|
 | A parser fault runs code in the gateway | Separate process per job; a system call allow-list without open, socket, exec, fork or executable memory; `no_new_privs` | CWE-693, CWE-250, NIST SC-39, AC-6 |
 | The child reads the gateway's secrets | Empty environment, no file access, not readable by other processes, no core dump | CWE-526, CWE-200 |
-| A hostile file uses up the machine | 512 MiB of memory, 10 s of CPU time, 10 s in all, 32 open files, no file writes, 2 MiB in and out, 4 children at a time, 2 processors per child | CWE-400, CWE-770, NIST SC-5 |
+| A hostile file uses up the machine | 512 MiB of memory (1 GiB in race-detector test builds), 10 s of CPU time, 10 s in all, 32 open files, no file writes, 2 MiB in and out, 4 children at a time, 2 processors per child | CWE-400, CWE-770, NIST SC-5 |
 | The child lies about the file | Its answer counts as untrusted; the policy checks it like any other compose document | CWE-20 |
 | The confinement is missing on a system | The gateway refuses to start; a failed call is an error and never runs in the gateway instead | CWE-636 |
 | Another process sends jobs | There is no socket. Only the parent holds the pipes | CWE-862 |
