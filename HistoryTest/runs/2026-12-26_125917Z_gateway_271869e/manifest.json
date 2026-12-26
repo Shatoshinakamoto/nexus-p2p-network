@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a9f6cfdd9fe3bed6a6c82f6ff86fd0f0fca87a306d5987e27f48c83fb8cf9f15",
+   "size": 2539
+  },
+  "artifacts/record_linux.sh": {
+   "sha256": "c18428271c9ec742a400968c8893f6c6243973c6e5c6780a7e72e6ec2f101823",
+   "size": 1066
+  },
+  "command.txt": {
+   "sha256": "c483235cdc8cb55db744177635d7dd514b993ff92dbeac894dfc7092a61b129f",
+   "size": 21
+  },
+  "environment.md": {
+   "sha256": "bcd153ff4c48500b47650018b55cc869e7d4ca708d1ec15ca1363d550c2f8a78",
+   "size": 116
+  },
+  "logs/both.linux.log": {
+   "sha256": "485a2d4ceb8db6f1f7e68cb641554d5e98893f69c379d89008b33f4454b8fb09",
+   "size": 105042
+  },
+  "results/summary.txt": {
+   "sha256": "f0e20496a640e79a1671d97c5bc08340476ff818447114d3d8524d9c200767f2",
+   "size": 217
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9e554474dd6077e9f31093622bcf0b30ca14a16d1e7e7355b130cee20f2ee0c0",
+  "run_id": "2026-12-26_125300Z_sast_271869e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-windows-gateway-files-1797948600",
+  "collected_utc": "2026-12-26T13:05:32Z",
+  "commit": "271869ed1",
+  "count_unit": "",
+  "date_utc": "2026-12-26T12:59:17Z",
+  "dirty": false,
+  "duration_s": 177.0,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_125917Z_gateway_271869e",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 2169,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 20,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway module on Linux with the race detector, with main of 2026-12-26 merged in (pull request 773)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

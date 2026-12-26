@@ -1,4 +1,4 @@
-## 2026-12-22 - The gateway saves its last answers when it stops, and works on Windows with its queue and payment files
+## 2026-12-26 - The gateway saves its last answers when it stops, and nobody is charged without a record
 
 ### Fixed
 - **A gateway that was stopped lost the end of its work.** The program ended as soon as the stop began, so requests in
@@ -16,20 +16,26 @@
 - Two gateways on the same files, for example when the new one starts before the old one has ended, no longer make them
   unusable. On the payment ledger they take turns, and each knows what the other has recorded. On the queue file the one
   that writes second stops using it.
-- **Windows: the benchmark queue could not be compacted, moved or deleted.** The gateway kept
-  `GATEWAY_BENCH_QUEUE_FILE` and `GATEWAY_PAY_LEDGER_FILE` open after it had stopped, and it tried to replace the queue
-  file while it had it open itself, which Windows refuses. It closes both files when it stops, and the queue file before a
-  compaction replaces it. When the replacement fails, the queue goes on with the old file.
+- **The queue file and the payment ledger at a stop.** Since 2026-12-23 the gateway closes both when it stops, and the queue
+  file before a compaction replaces it, which Windows needs. New now: a request that is still going after that gets an
+  error; before, its job was accepted and lost. When the replacement of the queue file fails, the queue goes on with the
+  old one only if it is still the same file with the same length.
 - **Windows: a file could not be replaced while somebody read it.** An index build of the context pool ended as `failed`
   when its state was asked for at the same moment, and a virus scanner could stop a save of the gateway's state. Every
-  place that replaces a file now tries again for up to two seconds (new package `internal/replacefile`).
-- After a stop, a benchmark job, a result or a payment record is refused with a clear error. Before, a job could be
-  accepted and then lost.
+  place that replaces a file now tries again for up to two seconds, and waits until Windows has written the change to the
+  disk (new package `internal/replacefile`; it takes the place of the helper that only the queue had).
 - `GET /v1/bench/log` could give lines a wrong number when a compaction ran at the same moment.
 - A disk that takes only a part of a line no longer leaves a broken line in the queue file or the payment ledger. The
   gateway takes that part back; if it cannot, it stops using the file.
 - The gateway loads the benchmark queue once, also when several first requests arrive together.
 - A replica that cannot write its own copy of the shared benchmark queue no longer adds later lines to it.
+- A request with a wrong list of connectors (`run_connectors` with an unknown or repeated id) now always gets 400. Before,
+  the gateway asked the first service for its tools before it looked at the rest of the list, so the same request got 502
+  when that service was slow or down. The `windows-latest` job was red for this reason.
+- When a connector's service cannot be reached, the gateway's log now says why. The answer to the caller stays the same
+  and names no address.
+- Two helpers of the gateway's tests were built into the gateway program because of their file names. One of them opens a
+  token file to everybody. Nothing in the gateway called them; they are test files now.
 
 ### Added
 - 503 `pay_ledger_unavailable`: a payment that could not be recorded is refused before anything is charged
@@ -40,19 +46,19 @@
   default would end the gateway after 10. If you run it in another way, give it a minute as well.
 
 ### Tests
-- All 35 gateway tests that failed on Windows in GitHub Actions (CI run 51073537715) pass in a Windows build under Wine:
-  `HistoryTest/runs/2026-12-22_165808Z_gateway_7666d32`. Wine is not Windows; the `windows-latest` job after the merge is the real
-  check. Five of the 35 asked for things that Windows does not have (Unix file modes, a clock with fine steps) and now ask
-  for them on Unix only or in another way; the others found the faults above.
+- The Windows build under Wine: `HistoryTest/runs/2026-12-26_130214Z_gateway_271869e`. Of the 35 gateway tests that failed
+  on Windows in GitHub Actions on 2026-12-22 (CI run 51073537715), 33 pass there. The other two and twelve more need things
+  that Wine does not have, such as owner-only files; they passed on GitHub's `windows-latest` with main of 2026-12-26 (CI
+  run 51941691355). Five of the 35 asked for things that Windows does not have (Unix file modes, a clock with fine steps)
+  and now ask for them on Unix only or in another way; the others found real faults.
 - On Linux, every gateway test now also checks that no file stays open after the gateway has stopped. The whole module with
-  the race detector: `HistoryTest/runs/2026-12-22_165630Z_gateway_7666d32` (1,985 passed, 0 failed).
+  the race detector: `HistoryTest/runs/2026-12-26_125917Z_gateway_271869e` (2,169 passed, 0 failed, 20 skipped).
 - New tests for slow clients, attached nodes, payments and refunds at a stop, a client that leaves while it is charged, a
   full disk, two gateways on one file and a replica without its copy. Each was run with the old behaviour put back and
-  failed there.
+  failed there (`HistoryTest/runs/2026-12-26_130500Z_gateway_271869e`).
 - `TestNexusSweepRoute` no longer depends on how fast the test computer is.
-- `scripts/test-all.ps1` stopped at the gateway until now, so the Go tests after it had not run on Windows. The configuration
-  test of the benchmark provider (`P2P-AI-Nodes/Go/internal/benchprov`) used `/bin/true`, which is not an absolute path
-  there; it uses its own program now.
+- `scripts/test-all.sh` prints the last lines of a failed Go test, as `scripts/test-all.ps1` does. Until now the log of the
+  Linux and macOS jobs said only that a test had failed.
 
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 

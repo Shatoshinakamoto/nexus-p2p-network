@@ -139,7 +139,7 @@ edit it by hand; write it again with those commands when the record format chang
 - A valid record from an unknown signer is still only a claim; decide whom to trust before you rely on it.
 - Everything a gateway exports is public to every peer that shares benchmark records.
 - Checked against one real runtime on one machine. Two computers on different networks are a PC check (engine plan).
-- Windows now has explicit DACL validation for the gateway's swarm token file and `MoveFileEx(REPLACE_EXISTING | WRITE_THROUGH)` for queue compaction. The Windows CI regression tests were added 2026-12-23; their first green run is still pending.
+- Windows: the gateway checks the access list of its swarm token file, and a compaction of the queue replaces the file with `MoveFileEx(REPLACE_EXISTING | WRITE_THROUGH)` (`internal/replacefile`). The regression tests of 2026-12-23 were green on GitHub's `windows-latest` in CI run 51941691355 (2026-12-26).
 - `p2pbench swarm-publish` was not run on Windows or macOS.
 
 ## 7. Troubleshooting

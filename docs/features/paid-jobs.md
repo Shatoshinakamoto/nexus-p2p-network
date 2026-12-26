@@ -255,9 +255,10 @@ Go standard library only. No new modules.
 
 ## 8. Test evidence
 
-Ledger closed at a stop, a payment that cannot be recorded, a half written line (2026-12-22, `pay_ledger_close_test.go`,
-`line_log_test.go`). Runs: Linux with `-race` [HistoryTest/runs/2026-12-22_165630Z_gateway_7666d32](../../HistoryTest/runs/2026-12-22_165630Z_gateway_7666d32/RUN.md);
-Windows build under Wine [HistoryTest/runs/2026-12-22_165808Z_gateway_7666d32](../../HistoryTest/runs/2026-12-22_165808Z_gateway_7666d32/RUN.md).
+Payments at a stop, payments that cannot be recorded, two gateways on one ledger, half written lines (2026-12-26,
+`pay_stop_test.go`, `pay_ledger_close_test.go`, `pay_ledger_turns_test.go`, `line_log_test.go`). Runs: Linux with `-race`
+[HistoryTest/runs/2026-12-26_125917Z_gateway_271869e](../../HistoryTest/runs/2026-12-26_125917Z_gateway_271869e/RUN.md);
+Windows build under Wine [HistoryTest/runs/2026-12-26_130214Z_gateway_271869e](../../HistoryTest/runs/2026-12-26_130214Z_gateway_271869e/RUN.md).
 
 `pay_settle_test.go`, run against a fake facilitator. It covers: free path unchanged, 402 challenge, pay and run
 with a verified receipt, edited and replayed payments, another key's quote, facilitator refusals with hostile
