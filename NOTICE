@@ -23,10 +23,18 @@ The CycloneDX SBOM produced by the CI
 P2P-AI works with NEXUS Engine (github.com/Shatoshinakamoto/nexus-engine,
 MIT OR Apache-2.0, "NEXUS Engine Contributors"; cite it with its CITATION.cff).
 Nodes can use NEXUS Engine's nexus-proxy and nexus-runtime as a model backend
-through its P2P-AI profile (ADR-033, ADR-038). No NEXUS Engine source code is
-copied into this repository (checked 2026-12-01); when its code, binaries or
-test data are added, this notice and docs/features/nexus-network-runtime-plan.md
-section 11 name them.
+through its P2P-AI profile (ADR-033, ADR-038). These parts of this repository come
+from NEXUS Engine (checked 2026-12-26):
+  - P2P-AI-Gateways/Go/internal/guardrail and P2P-AI-Nodes/Go/internal/guardrail:
+    a Go port of its agent guardrail, with its test vectors;
+  - the licence list in P2P-AI-Nodes/Go/internal/benchprov (hf.go) and the
+    benchmark registry in P2P-AI-Nodes/Go/sharepkg (benchhost.go): byte-identical
+    copies of its data files;
+  - test vectors for the swarm grant, share and score formats.
+
+site/vendor/three holds unmodified copies of three.js 0.187.0
+(https://github.com/mrdoob/three.js, MIT, Copyright (c) 2010-2026 three.js authors)
+for the public site; the licence text is in site/vendor/three/LICENSE.
 
 Projects and papers whose ideas (not code) inspired designs are credited in
 CREDITS.md; an entry there does not mean any of their code is included.
