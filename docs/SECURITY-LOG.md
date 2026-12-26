@@ -16,7 +16,8 @@
 - **Accepted risk:** checkpoints use XChaCha20-Poly1305, which is not FIPS-approved. They are off by default; do not use them
   where FIPS is required. A sample on `check_stages` shows the prompt to those machines, which the operator chooses.
 - **Dependencies:** none added.
-- **Verification:** `HistoryTest/runs/2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e` (24 of 24 with ASan and UBSan; the
+- **Verification:** `HistoryTest/runs/2026-12-26_164047Z_cpp-distributed-windows_65abad2` (19 of 19, Windows build under Wine);
+  `HistoryTest/runs/2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e` (24 of 24 with ASan and UBSan; the
   two runs before it show the lz4 fault), `HistoryTest/runs/2026-12-26_135844Z_gateway_2b10267`,
   `HistoryTest/runs/2026-12-26_135343Z_split-sessions_bec0678`
 

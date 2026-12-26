@@ -2380,3 +2380,10 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
 2026-12-26_155718Z_sast_1ae939f,2026-12-26T15:57:18Z,sast,1ae939f,,cloud container,pass,,,,"SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0"
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
+2026-12-26_164047Z_cpp-distributed-windows_65abad2,2026-12-26T16:40:47Z,cpp-distributed-windows,65abad2,,cloud container,pass,,,,"Windows (MinGW, msvcrt) build of the C++ runtime under Wine 9: full ctest"
+2026-12-26_164205Z_cpp-distributed_65abad2,2026-12-26T16:42:05Z,cpp-distributed,65abad2,,cloud container,pass,,,,"C++ runtime, CI configuration on Linux: full ctest after the checkpoint and TicketLock test change"
+2026-12-26_164411Z_node-go_65abad2,2026-12-26T16:44:11Z,node-go,65abad2,,cloud container,fail,0,1,0,Go node: full suite after merging main 817 and 827
+2026-12-26_164622Z_client-go_65abad2,2026-12-26T16:46:22Z,client-go,65abad2,,cloud container,pass,2,0,0,Go client: full suite after merging main 817 and 827
+2026-12-26_164624Z_gateway_65abad2,2026-12-26T16:46:24Z,gateway,65abad2,,cloud container,pass,2605,0,20,Gateway: full Go suite after merging main 817 and 827
+2026-12-26_164637Z_sast_65abad2,2026-12-26T16:46:37Z,sast,65abad2,,cloud container,pass,,,,SAST gate after merging main 817 and 827: 0 new findings
+2026-12-26_164849Z_node-go_65abad2,2026-12-26T16:48:49Z,node-go,65abad2,,cloud container,pass,1,0,0,"Go node: lab package again without scanners on PATH, as in CI"

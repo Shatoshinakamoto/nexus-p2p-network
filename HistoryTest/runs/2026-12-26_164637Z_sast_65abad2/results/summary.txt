@@ -1,0 +1,11 @@
+id: 2026-12-26_164637Z_sast_65abad2
+verdict: pass
+verdict_reason: not recorded
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 65abad21bdc7f735fb39ba925a846d23cb202f21
+machine: cloud

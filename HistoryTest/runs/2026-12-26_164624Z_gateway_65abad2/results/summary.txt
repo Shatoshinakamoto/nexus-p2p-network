@@ -1,0 +1,11 @@
+id: 2026-12-26_164624Z_gateway_65abad2
+verdict: pass
+verdict_reason: not recorded
+passed: 2605
+failed: 0
+skipped: 20
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 65abad21bdc7f735fb39ba925a846d23cb202f21
+machine: cloud
