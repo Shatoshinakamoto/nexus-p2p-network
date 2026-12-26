@@ -1,0 +1,11 @@
+id: 2026-12-26_133131Z_gateway_687b0be
+verdict: pass
+verdict_reason: not recorded
+passed: 180
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: 129.0
+commit: 687b0bec1
+machine: cloud
