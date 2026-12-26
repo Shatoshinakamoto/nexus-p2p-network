@@ -16,7 +16,8 @@
   requester can reject a good adapter without paying.
 - **Verification:** `go vet` and `go test -race ./...` in the gateway, node and client modules (`HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2`, pass);
   `scripts/real/train_board_e2e.sh` with the real programs, two providers and a stranger's key (`HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb`, pass);
-  gosec for Linux and Windows, Bandit and Semgrep: no new high finding.
+  gosec for three systems, Bandit and Semgrep:
+  no new high finding (`HistoryTest/runs/2026-12-26_155718Z_sast_1ae939f`, pass).
 
 ## 2026-12-26 — CI: the secret scan decides on the change under test and warns about the other branches
 - **Type:** hardening of a gate, with one accepted change of what it blocks
