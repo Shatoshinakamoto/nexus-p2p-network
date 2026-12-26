@@ -27,13 +27,14 @@ package gateway
 //   - robots.txt is followed by everything that chooses pages itself (map, crawl, watch, research); one address that a
 //     person names (read, extract) is read like a browser would. One pace for each site over all jobs and nodes, so that
 //     many volunteers together do not overload a site (CWE-406).
-//   - Pages for each key and day, pages for each job, jobs, bytes and time are bounded (CWE-770, CWE-400).
+//   - Pages for each key and day, pages for each job, jobs, bytes (of a job, a watch and all together) and time are bounded,
+//     and free disk space is left (CWE-770, CWE-400).
 //   - Text from the web is marked untrusted. A model that reads it gets no tools, and its answer counts only with words that
 //     are on the page (OWASP LLM01, LLM09). Which pages are read is never decided by a page's text.
 //   - Files are owner-only and named by a random id of a fixed form (CWE-22, CWE-732). Logs name ids and counts, never an
 //     address or a question (CWE-532).
 //
-// Dependencies: Go standard library and internal/webread.
+// Dependencies: Go standard library, internal/webread, and bucketstore for the free space of a disk.
 
 import (
 	"bufio"
@@ -54,6 +55,7 @@ import (
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/webread"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/bucketstore"
 )
 
 const (
@@ -74,7 +76,11 @@ const (
 	webBodyBytes   = 64 << 10
 	webFetchTime   = 45 * time.Second
 	webEvents      = 50
-	webMinWatch    = 15 // minutes
+	webEventBytes  = 64 << 10  // one event of a watch as JSON
+	webWatchBytes  = 128 << 10 // all events of a watch: the oldest go first
+	webStoreBytes  = 5 << 30   // what the pages files of all jobs take together
+	webKeepFree    = 5 << 30   // free space that the jobs leave on the disk
+	webMinWatch    = 15        // minutes
 	webMaxWatch    = 7 * 24 * 60
 )
 
@@ -152,6 +158,10 @@ type webJobs struct {
 	sites  map[string]*webSite
 	day    string
 	used   map[string]int // pages of each key today (UTC)
+	stored int64          // bytes of all pages files
+
+	maxStore, keepFree int64 // webStoreBytes and webKeepFree; tests change them
+	free               func(dir string) int64
 }
 
 // webSite is what is remembered about a host.
@@ -191,7 +201,8 @@ func (g *Gateway) initWebJobs() error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
-	s := &webJobs{g: g, dir: dir, jobs: map[string]*webJob{}, sites: map[string]*webSite{}, used: map[string]int{}, looks: make(chan struct{}, 4), tick: 15 * time.Second}
+	s := &webJobs{g: g, dir: dir, jobs: map[string]*webJob{}, sites: map[string]*webSite{}, used: map[string]int{}, looks: make(chan struct{}, 4), tick: 15 * time.Second,
+		maxStore: webStoreBytes, keepFree: webKeepFree, free: bucketstore.DiskFree}
 	s.ctx, s.cancel = context.WithCancel(context.Background())
 	names, err := os.ReadDir(dir)
 	if err != nil {
@@ -208,6 +219,10 @@ func (g *Gateway) initWebJobs() error {
 			log.Printf("web jobs: the file of %s cannot be read and is left out", id)
 			continue
 		}
+		if st, err := os.Stat(s.file(id, "pages")); err == nil {
+			j.Bytes = st.Size() // the file may have more than the last saved count
+		}
+		s.stored += j.Bytes
 		s.jobs[id] = &j
 		if j.State == "running" {
 			j.State, j.Error, j.Updated = "failed", "gateway_restart", time.Now().Unix()
@@ -317,8 +332,11 @@ func (s *webJobs) remove(id string) {
 	s.mu.Lock()
 	j := s.jobs[id]
 	delete(s.jobs, id)
-	if j != nil && j.cancel != nil {
-		j.cancel()
+	if j != nil {
+		s.stored -= j.Bytes
+		if j.cancel != nil {
+			j.cancel()
+		}
 	}
 	s.mu.Unlock()
 	for _, part := range []string{"json", "pages", "text"} {
@@ -454,7 +472,7 @@ func (s *webJobs) turn(ctx context.Context, key, host string, wait time.Duration
 	s.used[key]++
 	s.mu.Unlock()
 	if !webSleep(ctx, at.Sub(now)) {
-		return newErr(499, "the work was stopped", "cancelled")
+		return errStopped()
 	}
 	return nil
 }
@@ -499,7 +517,7 @@ func (s *webJobs) patient(ctx context.Context, c webCaller, addr, format string,
 			return p, e
 		}
 		if !webSleep(ctx, time.Duration(2<<try)*time.Second) {
-			return nil, newErr(499, "the work was stopped", "cancelled")
+			return nil, errStopped()
 		}
 	}
 }
@@ -714,17 +732,33 @@ func (s *webJobs) pagesRoute(w http.ResponseWriter, r *http.Request, j *webJob) 
 	return ok(w, Map{"object": "list", "data": data, "next": next, "more": next < total || state == "running", "untrusted": true, "notice": netNotice})
 }
 
-// add appends an entry to the job's pages. false: the job is full.
+// full says whether the disk has no room for n more bytes of the jobs. Caller holds mu.
+//
+// SECURITY: many jobs of many keys together must not fill the operator's disk (CWE-770, NIST SC-5). When the free space
+// cannot be read, there is none.
+func (s *webJobs) full(n int64) bool {
+	return s.stored+n > s.maxStore || s.free(s.dir) < s.keepFree+n
+}
+
+// add appends an entry to the job's pages. false: the job or the disk is full.
 func (s *webJobs) add(j *webJob, entry any) bool {
 	b, err := json.Marshal(entry)
 	if err != nil {
 		return false
 	}
+	size, why := int64(len(b))+1, ""
 	s.mu.Lock()
-	full := j.Bytes+int64(len(b)) > webJobBytes || s.jobs[j.ID] != j
+	switch {
+	case j.Bytes+size > webJobBytes || s.jobs[j.ID] != j:
+		why = "size"
+	case s.full(size):
+		why = "storage"
+	default:
+		s.stored += size // before the write, so that jobs that write together count each other (CWE-362)
+	}
 	s.mu.Unlock()
-	if full {
-		s.limit(j, "size")
+	if why != "" {
+		s.limit(j, why)
 		return false
 	}
 	f, err := os.OpenFile(s.file(j.ID, "pages"), os.O_APPEND|os.O_WRONLY, 0) // made at the start, owner-only
@@ -733,13 +767,20 @@ func (s *webJobs) add(j *webJob, entry any) bool {
 		err = errors.Join(err, f.Close())
 	}
 	if err != nil {
+		s.mu.Lock()
+		s.stored -= size
+		s.mu.Unlock()
 		log.Printf("web jobs: job %s cannot write: %v", j.ID, err)
 		s.limit(j, "storage")
 		return false
 	}
 	s.mu.Lock()
-	j.Pages, j.Bytes, j.Updated = j.Pages+1, j.Bytes+int64(len(b))+1, time.Now().Unix()
-	s.mu.Unlock()
+	defer s.mu.Unlock()
+	if s.jobs[j.ID] != j { // deleted in the meantime, with what it had until then
+		s.stored -= size
+		return false
+	}
+	j.Pages, j.Bytes, j.Updated = j.Pages+1, j.Bytes+size, time.Now().Unix()
 	return true
 }
 
@@ -937,6 +978,8 @@ func (s *webJobs) place(j *webJob, cancel context.CancelFunc) *apiErr {
 		return newErr(429, "this key has "+strconv.Itoa(mine)+" jobs of this sort already", "web_job_limit")
 	case all >= allMax || len(s.jobs) >= webAllJobs:
 		return newErr(503, "this gateway has too many web jobs now; retry later", "busy")
+	case s.full(0):
+		return newErr(503, "this gateway has no room for web jobs now; delete old ones or retry later", "storage")
 	}
 	s.jobs[j.ID] = j
 	if !watch {

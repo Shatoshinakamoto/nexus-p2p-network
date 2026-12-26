@@ -8,7 +8,7 @@
  * every change again.
  * Dependencies: react, the app's ui components, ipc.ts, canvas.ts, table.ts (one helper).
  */
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type * as ipc from "../ipc.ts";
 import {
   boxOf, COLORS, fit, inside, inverse, join, LINE, moved, newLine, newShape, num, paint, pathOf, put, renamed, resized, shapeName, SIZES, textLook, toolName, TOOLS,
@@ -25,8 +25,8 @@ type Drag =
   | { do: "move"; ids: string[]; from: Point } | { do: "resize"; id: string; from: Point } | { do: "make"; from: Point; line: Point[] }
   | { do: "area"; from: Point; keep: string[] } | { do: "pan"; x: number; y: number; look: Look };
 
-/** One shape, drawn by the same rules as shareddoc/canvas.go. */
-function Shape({ f }: { f: Fields }) {
+/** One shape, drawn by the same rules as shareddoc/canvas.go. It is worked out again only when its fields change, not when the view moves. */
+const Shape = memo(function Shape({ f }: { f: Fields }) {
   const b = boxOf(f);
   const pen = { stroke: paint(f.stroke, COLORS.black), strokeWidth: num(f.width || "2") };
   const rect = { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 };
@@ -50,7 +50,7 @@ function Shape({ f }: { f: Fields }) {
       </text>}
     </>
   );
-}
+});
 
 function Colours({ label, value, none, pick }: { label: string; value: string | undefined; none?: boolean; pick: (c: string) => void }) {
   return (

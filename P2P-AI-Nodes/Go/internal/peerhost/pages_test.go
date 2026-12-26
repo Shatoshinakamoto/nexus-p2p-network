@@ -201,7 +201,7 @@ func TestPageRoles(t *testing.T) {
 	}
 	s, _ := cat.connect(f, noRelay)
 	defer s.close()
-	if _, _, err := cat.store1(t.Context(), s.door[0], f.Copies[keyID(f.myKey())].Head); err != nil {
+	if _, _, err := cat.store1(t.Context(), f, s.door[0], f.Copies[keyID(f.myKey())].Head); err != nil {
 		t.Fatal(err)
 	}
 	ann.sync(t)
@@ -304,7 +304,7 @@ func TestOneMemberOnTwoComputers(t *testing.T) {
 		if err := b.publish(f, keys[0], text, textHash(text)); err != nil {
 			t.Fatal(err)
 		}
-		if _, _, err := b.store1(t.Context(), clients(t, b, f)[0], f.Copies[keyID(f.myKey())].Head); err != nil {
+		if _, _, err := b.store1(t.Context(), f, clients(t, b, f)[0], f.Copies[keyID(f.myKey())].Head); err != nil {
 			t.Fatal(err)
 		}
 		f.List.Peers = keep
@@ -347,7 +347,7 @@ func TestPageHostile(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, _, err := bob.store1(t.Context(), door, head); err != nil {
+		if _, _, err := bob.store1(t.Context(), f, door, head); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -384,7 +384,7 @@ func TestPageHostile(t *testing.T) {
 	if _, h, _ := newestHead(t.Context(), f.ID, []*Client{door}, 0); h.ID != f.ID {
 		t.Fatal(h)
 	}
-	if err := door.Hold(t.Context(), f.ID, head, nil); code(err) != "wrong_id" {
+	if err := door.Hold(t.Context(), f.ID, head, nil, nil); code(err) != "wrong_id" {
 		t.Errorf("Bob's signature on the member list: %v", err)
 	}
 	// Codes.

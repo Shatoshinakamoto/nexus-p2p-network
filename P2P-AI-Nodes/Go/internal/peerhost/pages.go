@@ -24,8 +24,9 @@ package peerhost
 //   - CWE-294: a member list or a copy with a lower number than a known one is ignored.
 //   - CWE-345: the page and the writer are named inside the seal, so a copy cannot be shown as part of another page.
 //   - CWE-532: codes and keys are never logged; an invite code is printed once, on request.
-//   - Known limits, told to people on the feature page: a removed member keeps what they could read before, and still has the
-//     door secret, so they can delete the stored copies until the page is moved; the others then store them again.
+//   - Known limits, told to people on the feature page: every member has the door secret, so also a reader can delete the stored
+//     copies; the others then store them again. The secret never changes: a removed member keeps what they could read before,
+//     can still do that, and can open new member lists (names, roles, providers), but no new text.
 //
 // Dependencies: Go standard library, shareddoc, sharestore, fleet (file locks).
 
@@ -203,6 +204,17 @@ func (s *Secret) UnmarshalText(b []byte) error {
 }
 
 func (f *pageFile) myKey() ed25519.PrivateKey { return f.Me.signer("page-member") }
+
+// keyFor is the key that signs the list or the copy named id, or nil when it belongs to another member.
+func (f *pageFile) keyFor(id string) ed25519.PrivateKey {
+	if id == f.ID && f.Owner != nil {
+		return f.Owner.signer("page")
+	}
+	if k := f.myKey(); id == keyID(k) {
+		return k
+	}
+	return nil
+}
 
 // readKeys opens the reading keys that the list has for this member.
 func (f *pageFile) readKeys() ([]Secret, error) {
@@ -1091,7 +1103,7 @@ func (p *SharedPage) syncOnce(ctx context.Context, f *pageFile, reachBy func([]s
 	for i, c := range s.door {
 		if rep := &r.Providers[i]; rep.OK {
 			for _, head := range send {
-				n, late, err := p.store1(ctx, c, head)
+				n, late, err := p.store1(ctx, f, c, head)
 				again = again || late
 				rep.Sent += n
 				if err != nil {
@@ -1170,7 +1182,7 @@ func (p *SharedPage) publish(f *pageFile, key Secret, text []byte, hash string) 
 }
 
 // store1 makes provider c keep what head points at. late says that the provider has something newer.
-func (p *SharedPage) store1(ctx context.Context, c *Client, raw []byte) (sent int, late bool, err error) {
+func (p *SharedPage) store1(ctx context.Context, f *pageFile, c *Client, raw []byte) (sent int, late bool, err error) {
 	head, err := OpenHead(raw, 0)
 	if err != nil {
 		return 0, false, err
@@ -1199,7 +1211,7 @@ func (p *SharedPage) store1(ctx context.Context, c *Client, raw []byte) (sent in
 		}
 		sent++
 	}
-	err = c.Hold(ctx, head.ID, raw, nil)
+	err = c.Hold(ctx, head.ID, raw, nil, f.keyFor(head.ID))
 	var no *RefusedError
 	if errors.As(err, &no) && (no.Code == "older_release" || no.Code == "same_number_other_release") {
 		return sent, true, nil

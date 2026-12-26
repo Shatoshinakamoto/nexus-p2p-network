@@ -9,7 +9,7 @@ package peerhost
 // Inputs / trust boundaries: the provider's own settings (checked, fail closed). Outputs: yes or no, a wait, and a small
 // state file with today's count, so a restart does not give the day's budget again.
 //
-// Security controls: CWE-770 / CWE-400 (NIST SC-5) daily budget and speed; CWE-20 strict reading of hours; the state file
+// Security controls: CWE-770 / CWE-400 (NIST SC-5) daily budget and speed, and a time limit for a reader that stops; CWE-20 strict reading of hours; the state file
 // is written with a new name and a rename (CWE-367).
 //
 // Dependencies: Go standard library, internal/lendlimits.
@@ -35,6 +35,7 @@ type Meter struct {
 	Lend      *lendlimits.Guard   // the limits of the whole computer; nil = none
 	file      string
 	now       func() time.Time
+	stall     time.Duration // stallTime; shorter in tests
 
 	mu    sync.Mutex
 	day   string
@@ -53,7 +54,7 @@ func NewMeter(file string, perDay, perSecond int64, hours []lendlimits.Window, n
 	if now == nil {
 		now = time.Now
 	}
-	m := &Meter{PerDay: perDay, PerSecond: perSecond, Hours: hours, file: file, now: now}
+	m := &Meter{PerDay: perDay, PerSecond: perSecond, Hours: hours, file: file, now: now, stall: stallTime}
 	var st meterState
 	if b, err := os.ReadFile(file); err == nil && len(b) < 1024 && strictJSON(b, &st) == nil && st.Sent >= 0 {
 		m.day, m.sent, m.saved = st.Day, st.Sent, st.Sent
@@ -133,7 +134,8 @@ func (m *Meter) save() {
 
 var errBudget = errors.New("the provider's budget for today is used up")
 
-// meteredWriter is a ResponseWriter whose body bytes pass the meter in small steps.
+// meteredWriter is a ResponseWriter whose body bytes pass the meter in small steps. SECURITY: every step has a time limit of its
+// own, so a long file may take as long as it needs, but a reader that stops is cut off (CWE-400).
 type meteredWriter struct {
 	http.ResponseWriter
 	m    *Meter
@@ -148,6 +150,7 @@ func (w meteredWriter) Write(b []byte) (int, error) {
 		if !ok {
 			return total, errBudget
 		}
+		answerWithin(w.ResponseWriter, wait+w.m.stall) // before the wait: HTTP/2 ends a stream the moment its time is over
 		if wait > 0 {
 			t := time.NewTimer(wait)
 			select {

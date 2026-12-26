@@ -1,3 +1,18 @@
+## 2026-12-26 — Repairs after a security review of peer hosting, buckets, web research and the canvas
+- **Type:** patch and hardening, before the first release of these parts (DSV batches 1 to 5)
+- **CVE / CWE / advisory:** none; CWE-400, CWE-407, CWE-441, CWE-613, CWE-639, CWE-770, CWE-772
+- **Severity:** not scored; the code was not in a release. KEV: no
+- **Affected:** `internal/peerhost`, `internal/shareddoc` (nodes); `buckets_http.go`, `web_jobs.go`, `web_jobs_run.go`, `internal/webread`,
+  `provider_capacity.go` (gateway); desktop `canvas.ts`, `SharedCanvas.tsx`, `hosting_cmds.rs`
+- **What changed:** answers have a time limit, and places and lists have a share for each owner. The key of a site decides whose it is.
+  Uploads end with the permission that started them. A crawl reads lists of pages from its own site only. Work on foreign rules and
+  texts, and what jobs store, is bounded. Short runs of the desktop app end with it.
+- **Why it is secure now:** one person's use has a limit below that of all (NIST SC-5), a permission ends everywhere at once (CWE-613,
+  NIST AC-3), and time grows in line with the size of foreign input (CWE-407).
+- **Accepted risk:** many visitors with many keys can use up the visitors' places; every member of a shared page can delete its stored
+  copies, and a removed member can open new member lists; who owns a `provider_id` is forgotten at a restart of the gateway.
+- **Verification:** RUNS
+
 ## 2026-12-26 — Shared tables, sealed forms, inboxes at a provider, shared canvas
 - **Type:** hardening of new features (DSV-16, 31, 32, 35, 38)
 - **CVE / CWE / advisory:** none

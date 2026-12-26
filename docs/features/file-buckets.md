@@ -28,7 +28,8 @@ flowchart LR
 3. **Copies.** A background task sends new blocks and the encrypted list of files to the providers, as many copies as
    `p2phost provider copies` says. It drops what was deleted, and it asks for random blocks to see that they are there.
 4. **Resumable upload.** The routes speak [tus 1.0.0](https://tus.io/protocols/resumable-upload), so existing upload libraries
-   work. After a broken connection or a restart of the gateway the upload goes on where it was, for 24 hours.
+   work. After a broken connection or a restart of the gateway the upload goes on where it was, for 24 hours. An upload that a
+   signed link started ends with the link.
 5. **Signed link.** One address that allows one thing with one file until a time: read it, or upload it once.
 6. **Folders** are a view of names with `/`, as in other bucket stores.
 
@@ -40,11 +41,11 @@ flowchart LR
 | A provider reads a file or its name | AES-256-GCM, one random key per file; the list of names is encrypted too | CWE-311, NIST SC-28 |
 | A provider changes a block | Its hash and its tag must be right, or the block is fetched elsewhere | CWE-345, NIST SI-7 |
 | Someone makes or changes a link | A link is an AES-256-GCM token with a key only the gateway has; it ends after at most 7 days | CWE-345, NIST SC-13 |
-| A link stays alive too long | It ends with its time, with the API key that made it, or all at once with `DELETE .../links` | CWE-613 |
+| A link stays alive too long | It ends with its time, with the API key that made it, or all at once with `DELETE .../links`. Uploads that it started end with it, also in the middle, and their space is free again | CWE-613 |
 | A token leaks through a log | It travels in the query, which the gateway's access log leaves out; answers say `Referrer-Policy: no-referrer`; upload tokens are stored as hashes | CWE-532, CWE-598 |
 | An uploaded page runs scripts on the gateway's address | Only pictures, sound, video and plain text are shown, all else is a download; `nosniff` and a sandbox policy without scripts | CWE-79, CWE-434 |
 | Another site uses a visitor's rights | Only routes without a key answer other origins, and never with credentials | CWE-942 |
-| Storage or connections run out | Limits per file, key and gateway, 5 GiB of free disk, 100 open uploads per key, 256 transfers at once, 60 s without a byte ends a transfer | CWE-400, CWE-770 |
+| Storage or connections run out | Limits per file, key and gateway, 5 GiB of free disk, 100 open uploads per key, one per link and 1,000 for all links of a key, 256 transfers at once (128 for one key, 2 for one link), 60 s without a byte ends a transfer | CWE-400, CWE-770 |
 | Uploads with malware | With `GATEWAY_SCAN_CLAMD_ADDR`, a file appears only after a clean result; no result means refused | NIST SI-3, CWE-636 |
 
 **The gateway's operator can read the files,** because the gateway has the keys. For files that not even an operator may read,
@@ -82,7 +83,7 @@ curl -sS -H "$AUTH" -d '{"file":"in/1.jpg","method":"PUT","max_bytes":5000000}' 
 ```
 
 An upload link takes a `PUT` with the file, or a `POST` that starts a resumable upload. It never replaces a file unless the
-link was made with `"replace": true`.
+link was made with `"replace": true`. A link has one unfinished upload at a time: a new start takes the place of one that nobody sends now.
 
 ## 5. Dependencies
 
@@ -108,6 +109,8 @@ No new one. The engine is `P2P-AI-Nodes/Go/bucketstore`, used by the gateway as 
 | The gateway does not start, "buckets" in the message | The folder is missing, belongs to somebody else, or another program holds it |
 | 403 `public_buckets_off` | Use a signed link, or ask the operator for `GATEWAY_BUCKETS_PUBLIC` |
 | 403 `link_not_valid` | The link has ended, its API key was deleted, or a character is missing |
+| 403 `permission_ended` | The link or the API key ended while the file was on its way. Ask for a new link and start again |
+| 423 `upload_busy` | This link has an upload that is being sent right now |
 | 409 `wrong_offset` | Ask with `HEAD` where the upload is, and go on there |
 | 422 `file_refused`, 503 `file_not_checked` | The malware scanner refused the file, or it did not answer |
 | 507 `storage_quota`, `storage_full` | The key's or the gateway's storage is used up |

@@ -35,10 +35,11 @@ flowchart LR
    the site is left alone. Read and extract take one address that you name, as a browser does, and do not ask it.
 4. **Quotes.** For extract and research a model must copy the words that show each value or statement. The gateway looks for
    those words on the page. A value without them comes back empty with a reason; a sentence without them is dropped.
-5. **Crawling** starts at your address and stays on that host. Pages with the same text are kept once (`same_as`).
+5. **Crawling** starts at your address and stays on that host, and so do the site's own lists of pages (sitemaps): a list on another
+   host is not read. Pages with the same text are kept once (`same_as`).
 6. **Watching** compares the page's text line by line with the last time. The first look is the starting point.
 7. **Research:** the model proposes up to 3 searches (or you give your own), the gateway reads the pages found, notes statements
-   with quotes, and writes the answer from these notes only.
+   with quotes, and writes the answer from the first 16,000 bytes of these notes only. The notes are marked as data, like a page.
 
 ## 3. How it is secure
 
@@ -48,8 +49,9 @@ flowchart LR
 | A page tells the model what to do | The model that reads pages has no tools. Which pages are read is not decided by a page's text. Text from pages is marked `untrusted` | OWASP LLM01 |
 | A model invents a fact | Only values and sentences with words that are on the page count | OWASP LLM09 |
 | Somebody sees another key's job | A job is found by key and id together; otherwise "not found" | CWE-639, OWASP API1 |
-| The network is used to overload a site | One pace per site, a cap of pages per key and day, robots.txt | CWE-406, CWE-770 |
-| Jobs fill the memory or disk | Caps on jobs, pages, bytes, time and age | CWE-400 |
+| The network is used to overload a site | One pace per site, a cap of pages per key and day, robots.txt; a site cannot send a job to another site | CWE-406, CWE-441, CWE-770 |
+| A robots.txt that is made to be slow | At most 2,000 rules are used, 400 of them with `*`, and 8 `*` in one. Beyond that a "disallow" forbids more than it says and an "allow" does not count | CWE-407 |
+| Jobs fill the memory or disk | Caps on jobs, pages, bytes, time and age, for each job and for all together; 5 GiB of the disk stay free | CWE-400, CWE-770 |
 | Files are read by others | Owner-only folder; names are random ids of a fixed form | CWE-732, CWE-22 |
 | Questions or addresses end up in a log | The log names job ids and counts only | CWE-532 |
 | It is on by accident | Two switches, both off by default; the key's permission is checked again for every page | NIST CM-7, AC-3 |
@@ -113,7 +115,8 @@ States: `running`, `watching`, `done`, `stopped`, `failed`. When a finished job 
 `size`, `storage`, `payment`, `day`, `time` or `long_sitemap`.
 
 **Fixed limits:** 2 running jobs per key and 32 in all; 20 watches per key; 2 hours and 20 MB per job; 64 KB of text per page; the
-last 50 changes of a watch; finished jobs are kept 7 days, at most 20 per key. A deleted key takes its jobs with it.
+last 50 changes of a watch, 64 KB for one and 128 KB for all (the oldest go first, `more` counts lines that are left out); 5 GiB for the
+pages of all jobs; finished jobs are kept 7 days, at most 20 per key. A deleted key takes its jobs with it.
 
 ### Paying
 
@@ -149,6 +152,7 @@ None new: Go standard library and `internal/webread` of the gateway. Vulnerabili
 | 422 `page_unreadable` | Not text, not there, or an error page |
 | 429 `site_busy` | Other work reads this site now; try again shortly |
 | 429 `web_day_limit`, `web_job_limit` | Your pages for today, or your jobs, are used up |
+| 503 `storage`, or the limit `storage` | The operator's space for web jobs is used up. Delete old jobs |
 | 502 `model_answer_invalid` | The model did not keep the form; try a larger one |
 | job error `robots_refused` | The site asks programs not to read this address |
 

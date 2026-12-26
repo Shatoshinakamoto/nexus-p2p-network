@@ -9,7 +9,7 @@
 //!
 //! Security controls: the program comes from `<setup>/native-bin/` only (CWE-426) and was checked against the installer's
 //! SHA-256 list; no shell (CWE-78); time and output limits (CWE-400); both long-running programs end when the app closes or
-//! dies, because they watch their standard input (CWE-404); messages are masked and cut (CWE-532); only a checked address on
+//! dies, because they watch their standard input, and short runs are stopped when it closes (CWE-404); messages are masked and cut (CWE-532); only a checked address on
 //! this computer is given to the browser (CWE-601).
 //!
 //! Dependencies: tauri (commands), serde, serde_json, the core crate.
@@ -20,6 +20,7 @@ use serde_json::Value;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -61,8 +62,37 @@ fn end(slot: &Mutex<Option<Running>>) {
     }
 }
 
-/// Ends lending and the preview; called when the app closes.
+/// Set once, when the app closes: short runs end and no new one starts.
+static CLOSING: AtomicBool = AtomicBool::new(false);
+/// Short runs that are under way.
+static SHORT: AtomicUsize = AtomicUsize::new(0);
+
+/// Counts a short run while it lives.
+struct Short;
+
+impl Short {
+    /// `None` when the app closes. The count comes first, so that `stop_all` sees every run that passed the check (CWE-362).
+    fn begin() -> Option<Short> {
+        SHORT.fetch_add(1, SeqCst);
+        let s = Short;
+        (!CLOSING.load(SeqCst)).then_some(s)
+    }
+}
+
+impl Drop for Short {
+    fn drop(&mut self) {
+        SHORT.fetch_sub(1, SeqCst);
+    }
+}
+
+/// Ends lending, the preview and all short runs (a push can take long); called when the app closes.
+/// SECURITY: nothing goes on sending the person's files after they closed the window (CWE-404).
 pub fn stop_all() {
+    CLOSING.store(true, SeqCst);
+    let until = Instant::now() + Duration::from_secs(3);
+    while SHORT.load(SeqCst) > 0 && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(10));
+    }
     end(&PREVIEW);
     end(&LENDING);
 }
@@ -130,6 +160,8 @@ fn run_with(
     input: Option<Vec<u8>>,
     limit: Duration,
 ) -> Result<Done, String> {
+    const CLOSED: &str = "the app is closing";
+    let _short = Short::begin().ok_or(CLOSED)?;
     let mut cmd = command(setup, args)?;
     if input.is_some() {
         cmd.stdin(Stdio::piped());
@@ -149,11 +181,19 @@ fn run_with(
     let ok = loop {
         match child.try_wait() {
             Ok(Some(s)) => break s.success(),
-            Ok(None) if Instant::now() < until => std::thread::sleep(Duration::from_millis(30)),
+            Ok(None) if Instant::now() < until && !CLOSING.load(SeqCst) => {
+                std::thread::sleep(Duration::from_millis(30))
+            }
             _ => {
                 let _ = child.kill();
                 let _ = child.wait();
-                return Err("p2phost took too long and was stopped".into());
+                let closed = CLOSING.load(SeqCst);
+                return Err(if closed {
+                    CLOSED
+                } else {
+                    "p2phost took too long and was stopped"
+                }
+                .into());
             }
         }
     };
@@ -520,11 +560,41 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    /// `CLOSING` belongs to the whole process, so tests that close the app run one after the other.
+    static ONE: Mutex<()> = Mutex::new(());
+
+    /// SECURITY: a long push ends with the app, and nothing new starts after that (CWE-404).
+    #[cfg(unix)]
+    #[test]
+    fn short_runs_end_when_the_app_closes() {
+        use std::os::unix::fs::PermissionsExt;
+        let _one = lock(&ONE);
+        let d = std::env::temp_dir().join(format!("hosting-close-{}", std::process::id()));
+        std::fs::create_dir_all(d.join("native-bin")).unwrap();
+        let prog = builtin::program(&d, hosting::PROGRAM);
+        std::fs::write(&prog, "#!/bin/sh\necho x > started\nexec sleep 60\n").unwrap();
+        std::fs::set_permissions(&prog, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let dir = d.clone();
+        let push = std::thread::spawn(move || run(&dir, &[], Duration::from_secs(50)));
+        let begun = Instant::now();
+        while !d.join("started").exists() && begun.elapsed() < Duration::from_secs(10) {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(SHORT.load(SeqCst) == 1 && !push.is_finished());
+        stop_all();
+        assert_eq!(SHORT.load(SeqCst), 0);
+        assert!(push.join().unwrap().err().unwrap().contains("closing"));
+        assert!(run(&d, &[], Duration::from_secs(50)).is_err());
+        CLOSING.store(false, SeqCst); // for the other tests of this process
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     /// The real program through the same functions the commands use: save, lend, publish, send, preview, stop.
     /// Run: build p2phost, then `P2PHOST_TEST_PROGRAM=/path/to/p2phost cargo test -- --ignored`.
     #[test]
     #[ignore = "needs a built p2phost, see the comment"]
     fn lend_publish_send_and_preview_with_the_real_program() {
+        let _one = lock(&ONE);
         let src = std::env::var_os("P2PHOST_TEST_PROGRAM").expect("P2PHOST_TEST_PROGRAM");
         let d = std::env::temp_dir().join(format!("hosting-e2e-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
@@ -677,6 +747,7 @@ mod tests {
         // Both ended because their input closed, not by force after 8 s.
         assert!(!busy() && t.elapsed() < Duration::from_secs(7));
         assert!(std::net::TcpStream::connect(format!("127.0.0.1:{port}")).is_err());
+        CLOSING.store(false, SeqCst); // the app is open again
         let r = act(json!({"do": "push"}));
         assert!(
             !r.ok && r.data[0]["ok"] == false,

@@ -305,3 +305,59 @@ func TestBucketsAdmin(t *testing.T) {
 	b.do(200, b.g.Cfg.AdminKey, "DELETE", "/v1/admin/buckets/"+id, nil)
 	b.do(404, key, "GET", "/v1/buckets/a", nil)
 }
+
+// SECURITY: what a link or a key began ends with it (CWE-613), and a link has a small share of the transfers (CWE-400).
+func TestBucketUploadsEndWithLinkAndKey(t *testing.T) {
+	b := startBuckets(t, nil)
+	keyID, key := b.key("u")
+	id := b.json(201, key, "POST", "/v1/buckets", `{"name":"in"}`)["id"].(string)
+	link := func() string {
+		return b.json(200, key, "POST", "/v1/buckets/in/links", `{"file":"a","method":"PUT","max_bytes":5}`)["path"].(string)
+	}
+	start := func(want int, key, path string) string {
+		r, _ := b.do(want, key, "POST", path, nil, "Tus-Resumable", "1.0.0", "Upload-Length", "3", "Upload-Metadata", "name "+base64.StdEncoding.EncodeToString([]byte("k")))
+		return r.Header.Get("Location")
+	}
+	patch := func(want int, loc string) {
+		b.do(want, "", "PATCH", loc, []byte("abc"), "Tus-Resumable", "1.0.0", "Upload-Offset", "0", "Content-Type", "application/offset+octet-stream")
+	}
+	l := link()
+	first := start(201, "", l)
+	second := start(201, "", l) // the page was loaded again: the newest start counts
+	patch(404, first)
+	b.do(200, key, "DELETE", "/v1/buckets/in/links", nil)
+	patch(404, second)
+	b.do(403, "", "POST", l, nil, "Tus-Resumable", "1.0.0", "Upload-Length", "3")
+	byLink, byKey := start(201, "", link()), start(201, key, "/v1/buckets/in/uploads")
+	b.g.Keys.Delete(keyID)
+	patch(404, byLink)
+	patch(404, byKey)
+	if p, err := b.g.buckets.store.Files(id, "", "", false, 10); err != nil || len(p.Files) != 0 {
+		t.Fatalf("%+v %v", p, err)
+	}
+
+	s := b.g.buckets
+	var free []func()
+	take := func(owner, link string, n, want int) {
+		t.Helper()
+		got := 0
+		for range n {
+			if f, e := s.slot(owner, link); e == nil {
+				got, free = got+1, append(free, f)
+			}
+		}
+		if got != want {
+			t.Errorf("%s %q got %d places, want %d", owner, link, got, want)
+		}
+	}
+	take("a", "x", 10, bucketLinkMax)
+	take("a", "", 999, bucketOwnerMax-bucketLinkMax)
+	take("b", "", 999, bucketOwnerMax)
+	take("c", "", 1, 0)
+	for _, f := range free {
+		f()
+	}
+	if s.all != 0 || len(s.by) != 0 {
+		t.Errorf("%d %v", s.all, s.by)
+	}
+}

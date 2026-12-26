@@ -179,6 +179,40 @@ func TestSignedProviderCapacityRegistryAndReservations(t *testing.T) {
 }
 
 // TestReservationsBelongToATenantAndEnd covers DSV-01: owner, overflow, limit per tenant, and the automatic end.
+// TestProviderIDStaysWithItsKey: a provider that was away for a day keeps its name (CWE-345), and the table is bounded.
+func TestProviderIDStaysWithItsKey(t *testing.T) {
+	reg, now := NewProviderCapacityRegistry(), int64(1_800_000_000)
+	offer := func(id string, priv ed25519.PrivateKey, at int64) error {
+		ad, err := SignProviderCapacityOffer(ProviderCapacityOffer{Schema: ProviderCapacitySchema, ProviderID: id, IssuedAt: at, ExpiresAt: at + 3600,
+			StorageBytes: 1, CPUMillis: 1, MaxConcurrentJobs: 1, LowPriorityBackground: true,
+			Reachability: ProviderReachability{RelayURLs: []string{"https://relay.example.com/"}}}, randHex(16), priv, at)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return reg.Register(ad, at)
+	}
+	_, first, _ := ed25519.GenerateKey(nil)
+	_, other, _ := ed25519.GenerateKey(nil)
+	if err := offer("p", first, now); err != nil {
+		t.Fatal(err)
+	}
+	if offer("p", other, now+2*86400) == nil {
+		t.Error("another key took the name of a provider that is away")
+	}
+	if err := offer("p", first, now+2*86400); err != nil {
+		t.Errorf("the owner came back: %v", err)
+	}
+	if err := offer("p", other, now+2*86400+3600+capacityOwnerKeepSec+1); err != nil {
+		t.Errorf("a name that nobody used for a month: %v", err)
+	}
+	for i := len(reg.owners); i < maxCapacityOwners; i++ {
+		reg.owners["x"+strconv.Itoa(i)] = capacityOwner{"k", now + int64(i)}
+	}
+	if err := offer("new", first, now+2*86400); err != nil || len(reg.owners) != maxCapacityOwners || reg.owners["x1"].key != "" || reg.owners["p"].key == "" {
+		t.Errorf("a full table: %v, %d owners", err, len(reg.owners))
+	}
+}
+
 func TestReservationsBelongToATenantAndEnd(t *testing.T) {
 	now := int64(1_800_000_000)
 	_, priv, _ := ed25519.GenerateKey(rand.Reader)

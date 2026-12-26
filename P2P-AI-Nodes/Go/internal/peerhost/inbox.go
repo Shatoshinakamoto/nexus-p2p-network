@@ -182,13 +182,13 @@ func (p *Provider) putAnswer(w http.ResponseWriter, r *http.Request) {
 		refuse(w, http.StatusServiceUnavailable, "closed")
 		return
 	}
-	select {
-	case p.slots <- struct{}{}:
-		defer func() { <-p.slots }()
-	default:
+	// SECURITY: people who fill in forms have the places of visitors, not those of the owners (CWE-400).
+	leave, ok := p.visitors.enter(peerOf(r))
+	if !ok {
 		refuse(w, http.StatusServiceUnavailable, "busy")
 		return
 	}
+	defer leave()
 	// SECURITY: the place is booked before the bytes are read, so many answers at once cannot pass the caps (CWE-367, CWE-770).
 	if status, code := p.bookAnswer(token); code != "" {
 		refuse(w, status, code)

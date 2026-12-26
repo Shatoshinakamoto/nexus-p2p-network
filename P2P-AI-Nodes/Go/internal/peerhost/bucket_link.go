@@ -31,6 +31,9 @@ const (
 // ErrLink is the one answer for every link that does not work (CWE-204).
 var ErrLink = &BucketError{403, "link_not_valid", "this link is wrong or has ended"}
 
+// ErrEnded is for a file whose permission ended while it was sent.
+var ErrEnded = &BucketError{403, "permission_ended", "the key or the link that allowed this upload has ended"}
+
 // Link is what a signed link allows.
 type Link struct {
 	Bucket   string `json:"b"`
@@ -42,6 +45,8 @@ type Link struct {
 	Max      int64  `json:"m,omitempty"` // most bytes to send
 	Replace  bool   `json:"r,omitempty"` // a file with this name may be replaced
 	Download bool   `json:"d,omitempty"` // save as a file instead of showing it
+
+	ID string `json:"-"` // names the link, without giving it away; set by OpenLink
 }
 
 // MakeLink returns the token of l, for a bucket that is there.
@@ -97,5 +102,6 @@ func (b *Buckets) OpenLink(token string) (Link, error) {
 	if m, err := b.ByID(l.Bucket); err != nil || m.Links != l.Count {
 		return Link{}, ErrLink
 	}
+	l.ID = tokenID(token) // one text for each link: the decoding above is strict
 	return l, nil
 }

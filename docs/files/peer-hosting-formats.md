@@ -40,6 +40,11 @@ last one shorter. A path is relative, has no `..`, `\`, `:`, control or invisibl
 - **A link** is the base64url text of an AES-256-GCM token: bucket, file, what it allows, until when, the id of the API key that
   made it, and the bucket's link counter. Ending all links raises the counter. The format is the gateway's own and may change.
 
+- **A claim** (`PUT` of a site to a provider) may carry `proof`: base64 of an Ed25519 signature with the site's key over
+  `NEXUS-HOLD-CLAIM-v1`, a zero byte, the provider's key, a zero byte, the key of the session, a zero byte and the site id (keys in small
+  hex). With it the site's owner takes over a claim that somebody else made with a copy. An older provider refuses the unknown field:
+  bring the provider up to date first.
+
 ## In the owner's folder
 
 | File | Content |
@@ -63,6 +68,7 @@ last one shorter. A path is relative, has no `..`, `\`, `:`, control or invisibl
 | `STATE/provider.key` | The provider's Ed25519 key, mode 0600 |
 | `STATE/holds/` | One file per claim: who, head, blocks |
 | `STATE/seen.json` | The highest release number per site, kept after the site is gone |
+| `STATE/seen_by.json` | How many of these came from each owner, for the shares of the list. A missing file counts from zero |
 | `STATE/guests.json` | [Page keys](shared-page-formats.md#guests-of-an-owner-stateguestsjson) that may use an owner's space |
 | `STATE/sent.json` | Bytes sent today |
 | `FOLDER/nexus-blocks/` | One file per block, named by its CID |

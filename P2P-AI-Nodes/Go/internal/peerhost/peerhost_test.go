@@ -216,7 +216,7 @@ func TestSitePublishedServedAndRolledBack(t *testing.T) {
 	r.p = p2
 	c := h.Connector(nil).NewClient(r.peer)
 	defer c.Close()
-	if err := c.Hold(ctx, s.ID, s.Head, nil); code(err) != "older_release" {
+	if err := c.Hold(ctx, s.ID, s.Head, nil, nil); code(err) != "older_release" {
 		t.Errorf("old release accepted: %v", err)
 	}
 	if w := browse(p2.WebHandler("localhost", 8), "GET", s.ID+".localhost:7744", "/"); w.Body.String() != "<h1>one</h1>" {
@@ -439,21 +439,21 @@ func TestWhoMayDoWhat(t *testing.T) {
 	if err := cs.Put(ctx, private, block); code(err) != "not_an_owner" {
 		t.Errorf("a stranger stored a block: %v", err)
 	}
-	if err := cs.Hold(ctx, s.ID, s.Head, nil); code(err) != "not_an_owner" {
+	if err := cs.Hold(ctx, s.ID, s.Head, nil, nil); code(err) != "not_an_owner" {
 		t.Errorf("a stranger made a hold: %v", err)
 	}
-	if err := co.Hold(ctx, s.ID, s.Head, nil); code(err) != "held_for_another_key" {
+	if err := co.Hold(ctx, s.ID, s.Head, nil, nil); code(err) != "held_for_another_key" {
 		t.Errorf("another owner took over a site: %v", err)
 	}
 	// An owner who only knows the hash of another person's block gets no claim on it.
 	mine, _ := SignHead(other.secret.Vault(), Head{Kind: KindVault, Seq: 1, At: time.Now().Unix(), Until: time.Now().Unix() + 1000, List: []string{private.String()}})
-	if err := co.Hold(ctx, SiteID(other.secret.Vault().Public().(ed25519.PublicKey)), mine, nil); code(err) != "blocks_missing" {
+	if err := co.Hold(ctx, SiteID(other.secret.Vault().Public().(ed25519.PublicKey)), mine, nil, nil); code(err) != "blocks_missing" {
 		t.Errorf("a hash was enough to claim a block: %v", err)
 	}
 	if err := co.Put(ctx, private, []byte("something else")); code(err) != "bad_block" {
 		t.Errorf("wrong content accepted: %v", err)
 	}
-	if err := co.Hold(ctx, "../../x", s.Head, nil); err == nil {
+	if err := co.Hold(ctx, "../../x", s.Head, nil, nil); err == nil {
 		t.Error("a path was accepted as an id")
 	}
 	// A vault is never shown on the web.

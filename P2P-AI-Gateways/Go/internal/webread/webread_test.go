@@ -55,13 +55,41 @@ Sitemap: https://a.example/map.xml
 	if r.Allowed(addr("https://a/example/page/disallowed.gif")) || !r.Allowed(addr("https://a/example/page/x")) {
 		t.Error("the longest rule does not win")
 	}
-	if !fits("/a*b*c$", "/axxbyybzzc") || fits("/a*b*c$", "/axxbyybzz") || !fits("/a*", "/a") || fits("/a$", "/ab") {
+	fits := func(pattern, p string) bool { x, ok := newRule(pattern, false, maxStars); return ok && x.fits(p) }
+	if !fits("/a*b*c$", "/axxbyybzzc") || fits("/a*b*c$", "/axxbyybzz") || !fits("/a*", "/a") || fits("/a$", "/ab") || !fits("/a***b", "/axb") {
 		t.Error("wildcards")
 	}
-	start := time.Now()
-	fits(strings.Repeat("*a", 500), strings.Repeat("a", 2000)+"b") // no going back
-	if time.Since(start) > time.Second {
-		t.Error("a rule can stall the reader")
+}
+
+// TestHostileRobots: rules that are made to be slow are cut, and only ever become stricter (CWE-407).
+func TestHostileRobots(t *testing.T) {
+	path := "https://a.example/" + strings.Repeat("a", 2000)
+	for name, line := range map[string]string{
+		"many stars":     "Disallow: /" + strings.Repeat("*a", 100) + "b\n",
+		"many rules":     "Disallow: /*" + strings.Repeat("a", 100) + "b\n",
+		"many beginning": "Disallow: /" + strings.Repeat("a", 200) + "b\n",
+	} {
+		r := ParseRobots("User-agent: *\n"+strings.Repeat(line, 490<<10/len(line)), "x")
+		start := time.Now()
+		for range 1000 { // a sitemap can name 20,000 addresses
+			r.Allowed(addr(path))
+		}
+		if d := time.Since(start); d > 3*time.Second {
+			t.Errorf("%s: 1000 addresses took %v", name, d)
+		}
+	}
+	long := "/a" + strings.Repeat("*b", maxStars) + "*never$"
+	r := ParseRobots("User-agent: *\nDisallow: "+long, "x")
+	if r.Allowed(addr("https://a.example/a" + strings.Repeat("b", maxStars))) {
+		t.Error("a cut rule allows what it should forbid")
+	}
+	r = ParseRobots("User-agent: *\nDisallow: /a\nAllow: "+long, "x")
+	if r.Allowed(addr("https://a.example/a" + strings.Repeat("b", maxStars))) {
+		t.Error("an allow with too many stars was cut instead of left out")
+	}
+	r = ParseRobots("User-agent: *\n"+strings.Repeat("Disallow: /x*y\n", maxWild)+"Disallow: /q*z\nAllow: /q*1\n", "x")
+	if r.Allowed(addr("https://a.example/q1")) || !r.Allowed(addr("https://a.example/x1")) {
+		t.Error("rules beyond the limit are not stricter")
 	}
 }
 
@@ -113,6 +141,11 @@ func TestDiffAndSections(t *testing.T) {
 	}
 	if Diff("a\n b", "b\na\n", 5) != nil {
 		t.Error("moved lines are no change")
+	}
+	big := Diff("", strings.Repeat("\x01", 400)+"\n"+strings.Repeat("<", 400)+"\nshort", 9)
+	big.Trim(2500) // the first line alone takes 2400 bytes as JSON
+	if len(big.Added) != 1 || big.More != 2 {
+		t.Errorf("%+v", big)
 	}
 	got := Sections("intro\n# A\ntext\n```\n# no heading\n```\n## B\n")
 	if len(got) != 3 || got[0].Text != "intro" || got[1].Heading != "A" || !strings.Contains(got[1].Text, "# no heading") || got[2].Level != 2 {

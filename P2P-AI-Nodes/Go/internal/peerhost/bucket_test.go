@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"testing/iotest"
 	"time"
@@ -482,5 +483,216 @@ func TestBucketsAtProviders(t *testing.T) {
 		if len(r.p.holds) != 1 { // the main list
 			t.Fatalf("%d holds stay", len(r.p.holds))
 		}
+	}
+}
+
+// startLinked makes a link for name and begins an upload with it.
+func startLinked(t *testing.T, b *Buckets, id, name string) (Link, string) {
+	t.Helper()
+	tok, err := b.MakeLink(Link{Bucket: id, Name: name, Put: true, Until: b.h.now().Unix() + 600, By: owner1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, err := b.OpenLink(tok)
+	if err != nil {
+		t.Fatal(err)
+	}
+	up, st, err := b.StartUpload(t.Context(), id, name, PutOptions{Length: 3 * sealPlain, NewOnly: true, Link: &l})
+	if err != nil || st.Until > l.Until {
+		t.Fatalf("%+v %v", st, err)
+	}
+	return l, up
+}
+
+// SECURITY: an upload does not outlive the link or the key that allowed it (CWE-613).
+func TestUploadsEndWithTheirLinkAndKey(t *testing.T) {
+	var gone atomic.Bool
+	h := newHome(t)
+	b := openBuckets(t, h, func(o *BucketOptions) { o.OwnerOK = func(string) bool { return !gone.Load() } })
+	id := mustBucket(t, b, "a").ID
+	piece := func(b *Buckets, up string, n int64) (UploadState, error) {
+		return b.Append(t.Context(), up, n*sealPlain, sealPlain, bytes.NewReader(make([]byte, sealPlain)))
+	}
+
+	// Between two pieces.
+	_, up := startLinked(t, b, id, "f")
+	if _, err := piece(b, up, 0); err != nil {
+		t.Fatal(err)
+	}
+	mine, _, err := b.StartUpload(t.Context(), id, "g", PutOptions{Length: sealPlain}) // with the key, not a link
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.EndLinks(id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := piece(b, up, 1); !errors.Is(err, ErrNoUpload) || b.Used(owner1) != 0 {
+		t.Errorf("%v, %d bytes", err, b.Used(owner1))
+	}
+	if st, err := piece(b, mine, 0); err != nil || !st.Done {
+		t.Errorf("an upload of the key ended with the links: %v", err)
+	}
+
+	// While a piece arrives, and while a whole file arrives in one request.
+	used := b.Used(owner1)
+	l, up := startLinked(t, b, id, "f")
+	for name, send := range map[string]func(io.Reader) error{
+		"piece": func(r io.Reader) error { _, err := b.Append(context.Background(), up, 0, -1, r); return err },
+		"file": func(r io.Reader) error {
+			_, err := b.Put(context.Background(), id, "h", r, PutOptions{Length: -1, Link: &l})
+			return err
+		},
+	} {
+		if name == "file" {
+			if l, err = b.OpenLink(mustLink(t, b, id, "h")); err != nil {
+				t.Fatal(err)
+			}
+		} else {
+			l, up = startLinked(t, b, id, "f")
+		}
+		pr, pw := io.Pipe()
+		done := make(chan error)
+		go func() { done <- send(pr) }()
+		if _, err := pw.Write(make([]byte, 10)); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := b.EndLinks(id); err != nil {
+			t.Fatal(err)
+		}
+		go func() { _, _ = pw.Write(make([]byte, 3*sealPlain-10)); _ = pw.Close() }()
+		err := <-done
+		_ = pr.Close()
+		if err == nil || b.Used(owner1) != used {
+			t.Errorf("%s: %v, %d bytes, want %d", name, err, b.Used(owner1), used)
+		}
+	}
+
+	// A start that raced with the end of the links, and a restart after it.
+	if _, _, err := b.StartUpload(t.Context(), id, "f", PutOptions{Length: 5, Link: &l}); !errors.Is(err, ErrLink) {
+		t.Errorf("%v", err)
+	}
+
+	// The key goes: also what it started itself ends.
+	_, up = startLinked(t, b, id, "f")
+	mine, _, err = b.StartUpload(t.Context(), id, "k", PutOptions{Length: sealPlain})
+	if err != nil {
+		t.Fatal(err)
+	}
+	gone.Store(true)
+	for _, x := range []string{up, mine} {
+		if _, err := piece(b, x, 0); !errors.Is(err, ErrNoUpload) {
+			t.Errorf("%v", err)
+		}
+	}
+	if _, err := b.Put(t.Context(), id, "z", strings.NewReader("x"), PutOptions{Length: 1}); !errors.Is(err, ErrEnded) {
+		t.Errorf("%v", err)
+	}
+	if len(b.uploads) != 0 || b.Used(owner1) != used {
+		t.Errorf("%d uploads, %d bytes", len(b.uploads), b.Used(owner1))
+	}
+}
+
+func mustLink(t *testing.T, b *Buckets, id, name string) string {
+	t.Helper()
+	tok, err := b.MakeLink(Link{Bucket: id, Name: name, Put: true, Until: b.h.now().Unix() + 600, By: owner1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return tok
+}
+
+// SECURITY: one link does not use up the places or the space of its owner (CWE-770).
+func TestOneLinkHasOneUpload(t *testing.T) {
+	h := newHome(t)
+	b := openBuckets(t, h, nil)
+	id := mustBucket(t, b, "a").ID
+	l, up := startLinked(t, b, id, "f")
+	var used int64
+	for i := range 2 * ownerUploads {
+		if i < 5 { // enough to see that the space comes back
+			if _, err := b.Append(t.Context(), up, 0, sealPlain, bytes.NewReader(make([]byte, sealPlain))); err != nil {
+				t.Fatal(err)
+			}
+			if used == 0 {
+				used = b.Used(owner1)
+			}
+			if b.Used(owner1) != used {
+				t.Fatalf("%d bytes after start %d", b.Used(owner1), i)
+			}
+		}
+		var err error
+		if up, _, err = b.StartUpload(t.Context(), id, "f", PutOptions{Length: 3 * sealPlain, Link: &l}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(b.uploads) != 1 || b.Used(owner1) != 0 {
+		t.Fatalf("%d uploads, %d bytes", len(b.uploads), b.Used(owner1))
+	}
+	// One that is being sent now is not pushed out.
+	pr, pw := io.Pipe()
+	done := make(chan error)
+	go func() { _, err := b.Append(context.Background(), up, 0, -1, pr); done <- err }()
+	if _, err := pw.Write([]byte("x")); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := b.StartUpload(t.Context(), id, "f", PutOptions{Length: 5, Link: &l}); !errors.Is(err, ErrUploadBusy) {
+		t.Errorf("%v", err)
+	}
+	_ = pw.Close()
+	if err := <-done; err != nil {
+		t.Error(err)
+	}
+	// Uploads by links do not take the owner's own places, and the other way round.
+	for i := range ownerUploads {
+		startLinked(t, b, id, fmt.Sprintf("l%d", i))
+	}
+	for i := range ownerUploads {
+		if _, _, err := b.StartUpload(t.Context(), id, fmt.Sprintf("m%d", i), PutOptions{Length: 5}); err != nil {
+			t.Fatal(i, err)
+		}
+	}
+	if _, _, err := b.StartUpload(t.Context(), id, "n", PutOptions{Length: 5}); !errors.Is(err, ErrManyUploads) {
+		t.Errorf("%v", err)
+	}
+	startLinked(t, b, id, "last")
+	// After a restart the count of links that ended meanwhile still decides.
+	b.byID[id].Links++
+	b.mu.Lock()
+	x := b.uploads[tokenID(up)]
+	b.mu.Unlock()
+	if x == nil || x.Link != l.ID || x.Count == b.byID[id].Links {
+		t.Fatalf("%+v", x)
+	}
+	if err := h.changeVault(func(v *vault) error { v.Buckets[0].Links++; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	b.Close()
+	b = openBuckets(t, h, nil)
+	if n := len(b.uploads); n != ownerUploads {
+		t.Errorf("%d uploads after the restart, want those of the key: %d", n, ownerUploads)
+	}
+}
+
+// SECURITY: whoever is last at an ended upload removes its blocks (CWE-772).
+func TestAnEndedUploadIsNotCounted(t *testing.T) {
+	b := openBuckets(t, newHome(t), nil)
+	id := mustBucket(t, b, "a").ID
+	up, _, err := b.StartUpload(t.Context(), id, "f", PutOptions{Length: 5 << 20})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.Append(t.Context(), up, 0, sealPlain, bytes.NewReader(make([]byte, sealPlain))); err != nil {
+		t.Fatal(err)
+	}
+	u, err := b.take(up) // as Upload does, at the moment the bucket goes
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := b.Remove(id, true); err != nil {
+		t.Fatal(err)
+	}
+	b.letGo(u)
+	if b.Used(owner1) != 0 || b.total != 0 {
+		t.Errorf("%d bytes still counted", b.Used(owner1))
 	}
 }

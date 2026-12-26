@@ -41,7 +41,7 @@ flowchart LR
 | Somebody else writes in it | Every copy is signed by its member. It counts only when the owner's signed list says that this member may write | CWE-862, NIST AC-3 |
 | A provider shows an old copy | A copy or list with a lower number than a known one is ignored | CWE-294 |
 | A copy is shown as part of another page | Page and writer are named inside the seal | CWE-345 |
-| A removed member reads on | A new reading key, which that person does not get | CWE-613 |
+| A removed member reads new text | A new reading key, which that person does not get. See the limits in section 6 | CWE-613 |
 | A member sends a huge or broken copy | Closed format, one accepted spelling, caps on blocks, versions and sizes; a bad copy is left out and named | CWE-20, CWE-770 |
 | A wrong clock wins every time | A copy with a time more than 10 minutes ahead is refused | CWE-345 |
 | Text that acts as code | The app shows text as text. The exported web page has no script and encodes everything; links may only be `http`, `https` and `mailto` | CWE-79 |
@@ -83,8 +83,10 @@ No new one: Go standard library and packages of this module; the desktop app use
 
 - **An invite code is a key.** Whoever has it is that member. A code from a stranger also makes your computer contact the addresses
   in it. Take codes only from people you know.
-- **A removed member** keeps what they could read before. They can also still delete the stored copies of the page at the
-  providers; the others then store theirs again at the next sync. Start a new page when that matters.
+- **Every member can delete the stored copies** of the page at the providers, also one who may only read, because all members open the
+  same door there. The others then store theirs again at the next sync.
+- **A removed member** keeps what they could read before, and still has the key of that door. They cannot read new text, but they can
+  still delete stored copies and open new member lists: names, roles and providers. Start a new page when that matters.
 - **The owner** knows the secrets of the members of this page and could write in their name. Members have to trust the owner.
 - **No history and no undo** of older texts yet, and no cursors of the others: changes arrive with a sync, not letter by letter.
 - **Backup:** `owner.secret` alone does not bring pages back. Copy the folder `pages/` too, or keep an invite code for yourself.

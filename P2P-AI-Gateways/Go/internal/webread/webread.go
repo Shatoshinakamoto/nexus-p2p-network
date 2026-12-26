@@ -18,6 +18,7 @@
 package webread
 
 import (
+	"encoding/json"
 	"html"
 	"net/url"
 	"path"
@@ -32,6 +33,8 @@ const (
 	maxRules    = 2000
 	maxPattern  = 1024
 	maxSitemaps = 20
+	maxStars    = 8   // "*" of one rule that are read
+	maxWild     = 400 // rules with a "*"; both limits bound the time for one address (CWE-407)
 	// MaxDelay is the longest pause a robots.txt can ask for; a site that asks for more is read at this pace.
 	MaxDelay = 60 * time.Second
 )
@@ -39,19 +42,42 @@ const (
 // Robots are the rules of one site for one program name (RFC 9309).
 type Robots struct {
 	rules    []rule
+	wild     int           // rules with a "*"
 	Delay    time.Duration // "Crawl-delay", not in the RFC but widely used; 0 when absent
 	Sitemaps []string
 }
 
+// rule is one line, cut at its stars when it is read, so that an address is compared without work on the rule.
 type rule struct {
-	pattern string
-	allow   bool
+	parts []string // the first is the beginning of the path; the others follow in this order
+	end   bool     // the last part is the end of the path
+	size  int      // length of the line: the longest that fits decides
+	allow bool
+}
+
+// newRule reads a pattern: a beginning, with "*" for anything and "$" for the end. ok is false when the rule is left out.
+//
+// SECURITY: a site chooses its rules, so their stars have a limit (CWE-407). What is beyond it makes the rules stricter,
+// never looser: a "disallow" is cut there and forbids more, an "allow" is left out.
+func newRule(pattern string, allow bool, stars int) (r rule, ok bool) {
+	p, end := strings.CutSuffix(pattern, "$")
+	for strings.Contains(p, "**") {
+		p = strings.ReplaceAll(p, "**", "*")
+	}
+	r = rule{strings.Split(p, "*"), end, len(pattern), allow}
+	if len(r.parts)-1 > stars {
+		if allow {
+			return r, false
+		}
+		r.parts, r.end = r.parts[:stars+1], false
+	}
+	return r, true
 }
 
 // AllowAll is a site without rules, and DenyAll one whose rules cannot be read (RFC 9309, 2.3.1.4).
 var (
 	AllowAll = &Robots{}
-	DenyAll  = &Robots{rules: []rule{{"/", false}}}
+	DenyAll  = &Robots{rules: []rule{{parts: []string{"/"}, size: 1}}}
 )
 
 // ParseRobots reads the group for agent (a lower-case product name), else the group for "*".
@@ -84,8 +110,18 @@ func ParseRobots(text, agent string) *Robots {
 		case "allow", "disallow":
 			starting = false
 			for _, r := range group {
-				if val != "" && len(r.rules) < maxRules { // an empty rule says nothing
-					r.rules = append(r.rules, rule{val, key == "allow"})
+				if val == "" || len(r.rules) >= maxRules { // an empty rule says nothing
+					continue
+				}
+				stars := maxStars
+				if r.wild >= maxWild {
+					stars = 0
+				}
+				if x, ok := newRule(val, key == "allow", stars); ok {
+					r.rules = append(r.rules, x)
+					if len(x.parts) > 1 {
+						r.wild++
+					}
 				}
 			}
 		case "crawl-delay":
@@ -124,23 +160,21 @@ func (r *Robots) Allowed(u *url.URL) bool {
 	}
 	best, allow := -1, true
 	for _, x := range r.rules {
-		if n := len(x.pattern); (n > best || n == best && x.allow) && fits(x.pattern, p) {
-			best, allow = n, x.allow
+		if (x.size > best || x.size == best && x.allow) && x.fits(p) {
+			best, allow = x.size, x.allow
 		}
 	}
 	return allow
 }
 
-// fits matches a path against a rule: a beginning, with "*" for anything and "$" for the end.
-func fits(pattern, p string) bool {
-	end := strings.HasSuffix(pattern, "$")
-	parts := strings.Split(strings.TrimSuffix(pattern, "$"), "*")
-	if !strings.HasPrefix(p, parts[0]) {
+// fits matches a path against a rule.
+func (r rule) fits(p string) bool {
+	p, ok := strings.CutPrefix(p, r.parts[0])
+	if !ok {
 		return false
 	}
-	p = p[len(parts[0]):]
-	for i, s := range parts[1:] {
-		if end && i == len(parts)-2 {
+	for i, s := range r.parts[1:] {
+		if r.end && i == len(r.parts)-2 {
 			return strings.HasSuffix(p, s)
 		}
 		k := strings.Index(p, s) // the first place is always the best one, so there is no going back (CWE-1333)
@@ -149,7 +183,7 @@ func fits(pattern, p string) bool {
 		}
 		p = p[k+len(s):]
 	}
-	return !end || p == ""
+	return !r.end || p == ""
 }
 
 // Sitemap lists the addresses in a sitemap. nested is true when they are sitemaps themselves. A plain text sitemap has one
@@ -370,4 +404,20 @@ func Diff(old, now string, max int) *Change {
 		return nil
 	}
 	return &c
+}
+
+// Trim leaves lines out, from the end of the longer list, until the change takes at most max bytes as JSON. They are
+// counted in More.
+func (c *Change) Trim(max int) {
+	for len(c.Added)+len(c.Removed) > 0 {
+		if b, err := json.Marshal(c); err == nil && len(b) <= max {
+			return
+		}
+		l := &c.Added
+		if len(c.Removed) > len(c.Added) {
+			l = &c.Removed
+		}
+		*l = (*l)[:len(*l)-1]
+		c.More++
+	}
 }

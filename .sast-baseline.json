@@ -2207,7 +2207,7 @@
       "file": "P2P-AI-Nodes/Go/internal/peerhost/limits.go",
       "line_sha256": "b170592e7204c1cd",
       "line_at_review": 242,
-      "reason": "writeFile renames a temporary file it made itself (os.CreateTemp, mode 0600) onto a path of the program's own state folder: a fixed name, a site id checked by ParseSiteID, or a site name checked by siteNameRe.",
+      "reason": "writeFile renames a temporary file it made itself (os.CreateTemp, mode 0600) onto a path of the program's own state folder: a fixed name, a site id checked by ParseSiteID, a site name checked by siteNameRe, or an inbox name checked by tokenOK.",
       "reviewed_by": "Build decentralized versions of popular services thread",
       "date": "2026-12-26"
     },
@@ -2257,7 +2257,7 @@
       "file": "P2P-AI-Nodes/Go/internal/peerhost/client.go",
       "line_at_review": 74,
       "line_sha256": "836744afeea0ddf8",
-      "reason": "The host is the constant peer.invalid, and the session goes only to the provider whose key the person entered or got in an invite code and which proves that key. The path is a constant and a content id, page id or hex key in a checked format; redirects are not followed.",
+      "reason": "The host is the constant peer.invalid. The ADDRESS of the provider comes from the person, an invite code, a form code or a later member list, so a TCP connection can open to it before a key is proven; nothing is sent until the other side proves the expected key. The path is a constant and a content id, page id or hex key in a checked format; redirects are not followed.",
       "reviewed_by": "Build decentralized versions of popular services thread",
       "date": "2026-12-26"
     },
@@ -2267,7 +2267,7 @@
       "file": "P2P-AI-Nodes/Go/internal/peerhost/client.go",
       "line_at_review": 78,
       "line_sha256": "c66cda8807cb863c",
-      "reason": "The host is the constant peer.invalid, and the session goes only to the provider whose key the person entered or got in an invite code and which proves that key. The path is a constant and a content id, page id or hex key in a checked format; redirects are not followed.",
+      "reason": "The host is the constant peer.invalid. The ADDRESS of the provider comes from the person, an invite code, a form code or a later member list, so a TCP connection can open to it before a key is proven; nothing is sent until the other side proves the expected key. The path is a constant and a content id, page id or hex key in a checked format; redirects are not followed.",
       "reviewed_by": "Build decentralized versions of popular services thread",
       "date": "2026-12-26"
     },

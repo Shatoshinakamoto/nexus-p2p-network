@@ -1,3 +1,22 @@
+## 2026-12-26 - Repairs after the security review of the DSV batches 1 to 5
+
+### Changed
+- **Hosting provider:** places for requests and on the lists of sites are shared out between owners; visitors have places of their own; a
+  reader that takes nothing for 30 seconds loses its place ([features/peer-hosting.md](features/peer-hosting.md)).
+- **The owner of a site goes first:** `p2phost` shows the provider that it has the site's key. Bring providers up to date before the
+  owners ([files/peer-hosting-formats.md](files/peer-hosting-formats.md)).
+- **File buckets:** an upload that a signed link started ends with the link or the API key; one unfinished upload for each link
+  ([features/file-buckets.md](features/file-buckets.md)).
+- **Web research:** sitemaps only from the site itself, limits for robots.txt rules, for what a watch keeps and for all jobs together
+  ([features/web-research.md](features/web-research.md)).
+- **Shared canvas:** long texts are broken into lines quickly, and drawn with at most 200 lines.
+- Desktop app: closing it also stops a push or check that is under way.
+- A `provider_id` of the capacity directory stays with its key for 30 days after the last offer.
+
+### Fixed
+- The space of an upload that was removed while it was being sent is free at once.
+- [features/shared-pages.md](features/shared-pages.md) says exactly what readers and removed members can still do.
+
 ## 2026-12-26 - Shared tables, forms and a canvas (DSV batch 5)
 
 ### Added

@@ -235,6 +235,9 @@ type webRun struct {
 	seen   map[string]bool
 }
 
+// errStopped is the end of work that its owner, its time or the gateway ended.
+func errStopped() *apiErr { return newErr(499, "the work was stopped", "cancelled") }
+
 // errWebLimit ends a job that keeps what it has; the reason is in job.Limit.
 var errWebLimit = newErr(429, "a limit was reached", "limit")
 
@@ -361,14 +364,22 @@ func (r *webRun) wanted(raw string) (string, bool) {
 }
 
 // sitemaps reads the site's own lists of pages and gives each address to found, until that says no.
+//
+// SECURITY: a list is read only from the job's own host, so that a site cannot send this network to other sites (CWE-441,
+// CWE-406). Lists that robots.txt does not name itself must be allowed by it.
 func (r *webRun) sitemaps(ctx context.Context, start *url.URL, found func(addr string) bool) *apiErr {
 	lists := slices.Clone(r.robots.Sitemaps)
+	invited := len(lists) // these may be read whatever the other rules say
 	if len(lists) == 0 {
 		lists = []string{start.Scheme + "://" + start.Host + "/sitemap.xml"}
 	}
 	done := map[string]bool{}
 	for i := 0; i < len(lists) && r.left > 0; i++ {
-		addr, _, e := netCheckURL(lists[i])
+		u, okU := webread.Clean(lists[i])
+		if !okU || u.Host != start.Host || i >= invited && !r.robots.Allowed(u) {
+			continue
+		}
+		addr, _, e := netCheckURL(u.String())
 		if e != nil || done[addr] {
 			continue
 		}
@@ -385,10 +396,13 @@ func (r *webRun) sitemaps(ctx context.Context, start *url.URL, found func(addr s
 		}
 		urls, nested := webread.Sitemap(p.Text, 20_000)
 		if nested {
-			lists = append(lists, urls[:min(len(urls), 200)]...)
+			lists = append(lists, urls[:min(len(urls), 200, max(0, 5000-len(lists)))]...)
 			continue
 		}
 		for _, x := range urls {
+			if ctx.Err() != nil {
+				return errStopped()
+			}
 			if !found(x) {
 				return nil
 			}
@@ -529,6 +543,7 @@ func (s *webJobs) look(ctx context.Context, j *webJob) {
 			ev.Kind = "first"
 		} else if ev.Change = webread.Diff(string(old), text, 40); ev.Change != nil {
 			ev.Kind = "changed"
+			ev.Change.Trim(webEventBytes)
 		}
 		if ev.Kind != "" {
 			s.saveMu.Lock() // not after remove
@@ -547,6 +562,15 @@ func (s *webJobs) look(ctx context.Context, j *webJob) {
 	note := func(e webEvent) {
 		j.Events = append(j.Events, e)
 		j.Events = slices.Clone(j.Events[max(0, len(j.Events)-webEvents):])
+		// SECURITY: a page that changes much at every look must not fill the memory and the disk (CWE-770).
+		size := 0
+		for i := len(j.Events) - 1; i >= 0; i-- {
+			b, _ := json.Marshal(j.Events[i])
+			if size += len(b); size > webWatchBytes {
+				j.Events = slices.Clone(j.Events[i+1:])
+				break
+			}
+		}
 	}
 	if fail != "" && j.LastFail == "" {
 		note(webEvent{At: now, Kind: "failed", Reason: fail})
@@ -789,21 +813,29 @@ func (r *webRun) research(ctx context.Context) *apiErr {
 	}
 	if len(f.Sources) > 0 {
 		var b strings.Builder
+		shown := 0
 		for _, x := range f.Sources {
-			fmt.Fprintf(&b, "[%d] %s\n", x.N, x.Statement)
+			line := fmt.Sprintf("[%d] %s\n", x.N, x.Statement)
+			if b.Len()+len(line) > webModelBytes {
+				break
+			}
+			b.WriteString(line)
+			shown = x.N
 		}
 		var a struct {
 			Sentences []webSentence
 		}
 		if e := ask("Question: "+q.Question+"\n\nAnswer it with these notes and nothing else. Each sentence names the numbers of the notes that it rests on. "+
-			"When notes contradict each other, say so. When they do not answer the question, give an empty list.\n\n"+b.String(), nil,
+			"When notes contradict each other, say so. When they do not answer the question, give an empty list.",
+			// SECURITY: a model wrote the notes from foreign pages, so they stand between the marks like a page (OWASP LLM01).
+			&webPage{Title: "notes", Text: b.String()},
 			jsonList("sentences", jsonObject(map[string]any{"text": jsonText, "sources": map[string]any{"type": "array", "items": map[string]any{"type": "integer"}}})),
 			func(b []byte) error { return json.Unmarshal(b, &a) }); e != nil {
 			return e
 		}
 		for _, x := range a.Sentences[:min(len(a.Sentences), 60)] {
 			x.Text = netPlainText(x.Text, 1500)
-			x.Sources = slices.DeleteFunc(x.Sources, func(n int) bool { return n < 1 || n > len(f.Sources) })
+			x.Sources = slices.DeleteFunc(x.Sources, func(n int) bool { return n < 1 || n > shown })
 			slices.Sort(x.Sources)
 			if x.Sources = slices.Compact(x.Sources); x.Text == "" || len(x.Sources) == 0 {
 				f.Dropped++

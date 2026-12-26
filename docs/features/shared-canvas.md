@@ -53,6 +53,7 @@ No new one: Go standard library; the desktop app draws with React's own SVG elem
 
 ## 6. Limitations and known risks
 
+- One text is drawn with at most 200 lines; `…` stands for the rest. The text itself stays whole.
 - No PNG or PDF file: the app's security policy allows no pictures made in the page. Open the SVG in a browser or a drawing program and
   save it from there.
 - No pictures on the canvas yet, no arrows that hold on to a shape, no turning, no cursors of the others.

@@ -9,7 +9,8 @@ package peerhost
 //
 // Security controls:
 //   - CWE-862 / NIST AC-3: only a key on the provider's own list may invite; a guest may not, so access does not spread.
-//   - CWE-639: an owner sees and ends only guests of their own; a key that somebody else uses is refused.
+//   - CWE-639: an owner sees and ends only guests of their own; a key that somebody else uses is refused. A guest that the
+//     provider puts on its own list is a guest no more: nobody else can end or is charged for what it stores.
 //   - CWE-770: at most 64 guests for each owner, and their bytes count against the owner's space.
 //   - No free ride: a provider that asks for money takes no guests, because the bill names the owner's key only (money.go).
 //
@@ -21,6 +22,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -45,7 +47,21 @@ func (p *Provider) loadGuests() error {
 	if err != nil || strictJSON(b, &p.guests) != nil || p.guests == nil {
 		return errors.New("guests.json in the state folder is damaged")
 	}
+	// SECURITY: the provider's own list wins over an older invitation (CWE-639).
+	n := len(p.guests)
+	maps.DeleteFunc(p.guests, func(key string, _ Guest) bool { return p.owners[key] > 0 })
+	if len(p.guests) != n {
+		return p.saveGuests()
+	}
 	return nil
+}
+
+// payer is the owner whose space key uses: the key itself, or the owner who invited it. Callers hold p.mu.
+func (p *Provider) payer(key string) string {
+	if g, ok := p.guests[key]; ok && p.owners[key] == 0 {
+		return g.Owner
+	}
+	return key
 }
 
 func (p *Provider) saveGuests() error {
@@ -134,7 +150,7 @@ func (p *Provider) dropGuest(w http.ResponseWriter, r *http.Request) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	old, ok := p.guests[key]
-	if !ok || old.Owner != peerOf(r) { // SECURITY: the same answer for "no such guest" and "not yours" (CWE-204)
+	if !ok || old.Owner != peerOf(r) || p.owners[key] > 0 { // SECURITY: the same answer for "no such guest" and "not yours" (CWE-204)
 		refuse(w, http.StatusNotFound, "no_guest")
 		return
 	}

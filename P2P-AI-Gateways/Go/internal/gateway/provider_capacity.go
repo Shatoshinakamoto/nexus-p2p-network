@@ -54,6 +54,8 @@ const (
 	maxReservationsPerTenant  = 100
 	defaultReservationTTLSec  = 3_600
 	maxReservationTTLSec      = 86_400
+	capacityOwnerKeepSec      = 30 * 86_400 // a provider_id stays with its key so long after its last offer
+	maxCapacityOwners         = 100_000
 )
 
 var (
@@ -391,6 +393,13 @@ type ProviderCapacityRegistry struct {
 	seenNonces   map[string]int64               // nonce -> expires_at
 	reservations map[string]capacityReservation // tenant + "/" + reservation_id ('/' is not allowed in an id)
 	usage        map[string]providerCapacityUsage
+	owners       map[string]capacityOwner // provider_id -> whose it is, also for a while after its last offer
+}
+
+// capacityOwner is the key that a provider_id belongs to, until a time.
+type capacityOwner struct {
+	key   string // lower case
+	until int64
 }
 
 func NewProviderCapacityRegistry() *ProviderCapacityRegistry {
@@ -399,6 +408,7 @@ func NewProviderCapacityRegistry() *ProviderCapacityRegistry {
 		seenNonces:   make(map[string]int64),
 		reservations: make(map[string]capacityReservation),
 		usage:        make(map[string]providerCapacityUsage),
+		owners:       make(map[string]capacityOwner),
 	}
 }
 
@@ -430,7 +440,11 @@ func (r *ProviderCapacityRegistry) SignedBy(providerID, publicKeyHex string, now
 	return ok && strings.EqualFold(strings.TrimSpace(ad.PublicKeyHex), strings.TrimSpace(publicKeyHex))
 }
 
-// Register verifies and stores a signed advert, refusing replayed nonces or key takeover for a live provider_id.
+// Register verifies and stores a signed advert, refusing replayed nonces. A provider_id belongs to the key that used it first,
+// until 30 days after its last offer.
+//
+// SECURITY: a provider that is off for a day must not lose its name, and its chain of receipts, to another key (CWE-345).
+// The table is kept in memory: after a restart of the gateway the first key counts again.
 func (r *ProviderCapacityRegistry) Register(ad SignedProviderCapacityAdvert, now int64) error {
 	if err := VerifySignedProviderCapacityAdvert(&ad, now); err != nil {
 		return err
@@ -442,19 +456,36 @@ func (r *ProviderCapacityRegistry) Register(ad SignedProviderCapacityAdvert, now
 	if _, seen := r.seenNonces[nonceKey]; seen {
 		return errors.New("replayed provider capacity advert nonce")
 	}
+	key := strings.ToLower(strings.TrimSpace(ad.PublicKeyHex))
+	if own, ok := r.owners[ad.Offer.ProviderID]; ok && now <= own.until && own.key != key {
+		return errors.New("provider_id is already bound to a different signing key")
+	}
 	if prev, ok := r.adverts[ad.Offer.ProviderID]; ok {
-		if !strings.EqualFold(prev.PublicKeyHex, ad.PublicKeyHex) {
-			return errors.New("provider_id is already bound to a different signing key")
-		}
 		if ad.Offer.IssuedAt < prev.Offer.IssuedAt {
 			return errors.New("stale provider capacity advert")
 		}
 	} else if len(r.adverts) >= maxCapacityRegistryOffers {
 		return errors.New("provider capacity registry full")
 	}
+	if _, known := r.owners[ad.Offer.ProviderID]; !known && len(r.owners) >= maxCapacityOwners {
+		r.forgetOwnerLocked()
+	}
+	r.owners[ad.Offer.ProviderID] = capacityOwner{key, ad.Offer.ExpiresAt + capacityOwnerKeepSec}
 	r.adverts[ad.Offer.ProviderID] = ad
 	r.seenNonces[nonceKey] = ad.Offer.ExpiresAt
 	return nil
+}
+
+// forgetOwnerLocked drops the entry of owners that ends first among those without an offer (CWE-770). There is always one,
+// because far fewer offers than owners are kept.
+func (r *ProviderCapacityRegistry) forgetOwnerLocked() {
+	first, until := "", int64(0)
+	for id, own := range r.owners {
+		if _, live := r.adverts[id]; !live && (first == "" || own.until < until) {
+			first, until = id, own.until
+		}
+	}
+	delete(r.owners, first)
 }
 
 // Reserve allocates capacity for tenant against an active offer without exceeding its declared idle budgets. It returns the

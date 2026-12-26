@@ -27,7 +27,8 @@ package gateway
 //   - Uploaded content never runs on this gateway's address: only pictures, sound, video and plain text are shown, everything is
 //     sandboxed and nosniff, the rest is a download (CWE-79, CWE-434). Other sites may read only the routes that take no key,
 //     and no cookie or key is ever sent by the browser for them (CWE-942).
-//   - Links of a deleted key stop working (CWE-613). Transfers at once and stalled connections are bounded (CWE-400).
+//   - Links of a deleted key stop working, and so does every upload that the key or a link began (CWE-613). Transfers at once, for
+//     all and for each owner and link, and stalled connections are bounded (CWE-400).
 //   - With a file scanner set (GATEWAY_SCAN_CLAMD_ADDR), a file is stored only after a clean result (NIST SI-3).
 //
 // Dependencies: package bucketstore of this repository's Go node module.
@@ -48,6 +49,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads"
@@ -58,6 +60,8 @@ const (
 	bucketsPerKey   = 100
 	bucketKeepFree  = int64(5) << 30
 	bucketTransfers = 256 // at once, over all callers
+	bucketOwnerMax  = 128 // of these for the buckets of one key
+	bucketLinkMax   = 2   // of these sending with one link
 	bucketChangeRPS = 50  // changes a second for one key, and at once
 	bucketChangeMax = 200
 	bucketStall     = 60 * time.Second // longest silence of a sender or reader
@@ -75,10 +79,13 @@ var (
 type bucketService struct {
 	store    *bucketstore.Store
 	ownerKey string
-	slots    chan struct{}
 	changes  *RateLimiter
 	cancel   context.CancelFunc
 	done     chan struct{} // closed when Run ended
+
+	mu  sync.Mutex
+	all int            // transfers now
+	by  map[string]int // the same for each owner and link
 }
 
 // validBucketsConfig checks the GATEWAY_BUCKETS* settings.
@@ -105,12 +112,13 @@ func (g *Gateway) initBuckets() error {
 	c := &g.Cfg
 	st, key, err := bucketstore.Open(c.BucketsDir, bucketstore.Options{
 		FileBytes: int64(c.BucketsFileMaxMB) << 20, OwnerBytes: int64(c.BucketsKeyMaxGB) << 30, TotalBytes: int64(c.BucketsMaxGB) << 30,
-		OwnerBuckets: bucketsPerKey, KeepFree: bucketKeepFree, Check: g.bucketScan, Logf: log.Printf})
+		OwnerBuckets: bucketsPerKey, KeepFree: bucketKeepFree, Check: g.bucketScan, Logf: log.Printf,
+		OwnerOK: func(id string) bool { return g.Keys.lookup(id) != nil }})
 	if err != nil {
 		return err
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	s := &bucketService{store: st, ownerKey: key, slots: make(chan struct{}, bucketTransfers),
+	s := &bucketService{store: st, ownerKey: key, by: map[string]int{},
 		changes: NewRateLimiter(bucketChangeRPS, bucketChangeMax, MonoClock, 50000), cancel: cancel, done: make(chan struct{})}
 	go func() { defer close(s.done); st.Run(ctx) }() // brings the providers up to date
 	g.buckets = s
@@ -201,16 +209,36 @@ func (s *bucketService) mayChange(k *APIKey) *apiErr {
 	return nil
 }
 
-// slot bounds the transfers at once.
-func (s *bucketService) slot() (func(), *apiErr) {
-	select {
-	case s.slots <- struct{}{}:
-		return func() { <-s.slots }, nil
-	default:
+// slot bounds the transfers at once: all of them, those of one owner's buckets, and those that send with one link. owner is the id
+// of the key that owns the bucket; link is Link.ID, or empty.
+//
+// SECURITY: slow transfers of one customer, or of somebody who has a link of theirs, leave places for all others (CWE-400).
+func (s *bucketService) slot(owner, link string) (func(), *apiErr) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.all >= bucketTransfers || s.by[owner] >= bucketOwnerMax || (link != "" && s.by["link "+link] >= bucketLinkMax) {
 		e := newErr(503, "too many transfers at once", "busy")
 		e.retry = 5
 		return nil, e
 	}
+	names := []string{owner}
+	if link != "" {
+		names = append(names, "link "+link) // a key id has no space, so the two cannot be mixed up
+	}
+	s.all++
+	for _, n := range names {
+		s.by[n]++
+	}
+	return func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.all--
+		for _, n := range names {
+			if s.by[n]--; s.by[n] == 0 {
+				delete(s.by, n)
+			}
+		}
+	}, nil
 }
 
 func bucketView(b bucketstore.Bucket) Map {
@@ -265,9 +293,9 @@ func (g *Gateway) bucketKeyed(w http.ResponseWriter, r *http.Request, k *APIKey)
 		}
 		switch m {
 		case http.MethodGet, http.MethodHead:
-			return g.bucketServe(w, r, b.ID, x[2], r.URL.Query().Get("download") == "true", "private, no-store")
+			return g.bucketServe(w, r, b, x[2], r.URL.Query().Get("download") == "true", "private, no-store")
 		case http.MethodPut:
-			return g.bucketPut(w, r, b.ID, x[2], bucketstore.Put{NewOnly: r.Header.Get("If-None-Match") == "*"})
+			return g.bucketPut(w, r, b, x[2], bucketstore.Put{NewOnly: r.Header.Get("If-None-Match") == "*"})
 		case http.MethodDelete:
 			if err := s.Delete(b.ID, x[2]); err != nil {
 				return bucketErr(err)
@@ -362,14 +390,18 @@ func (b patientBody) Read(p []byte) (int, error) {
 	return b.r.Read(p)
 }
 
-func (g *Gateway) bucketPut(w http.ResponseWriter, r *http.Request, id, name string, o bucketstore.Put) *apiErr {
-	free, e := g.buckets.slot()
+func (g *Gateway) bucketPut(w http.ResponseWriter, r *http.Request, b bucketstore.Bucket, name string, o bucketstore.Put) *apiErr {
+	link := ""
+	if o.Link != nil {
+		link = o.Link.ID
+	}
+	free, e := g.buckets.slot(b.Owner, link)
 	if e != nil {
 		return e
 	}
 	defer free()
 	o.Type, o.Length = r.Header.Get("Content-Type"), r.ContentLength
-	f, err := g.buckets.store.Put(r.Context(), id, name, patientBody{r.Body, http.NewResponseController(w)}, o)
+	f, err := g.buckets.store.Put(r.Context(), b.ID, name, patientBody{r.Body, http.NewResponseController(w)}, o)
 	if err != nil {
 		return bucketErr(err)
 	}
@@ -399,13 +431,13 @@ func (s stallWriter) Write(p []byte) (int, error) {
 }
 
 // bucketServe sends a file, with ranges and ETag.
-func (g *Gateway) bucketServe(w http.ResponseWriter, r *http.Request, id, name string, download bool, cache string) *apiErr {
-	free, e := g.buckets.slot()
+func (g *Gateway) bucketServe(w http.ResponseWriter, r *http.Request, b bucketstore.Bucket, name string, download bool, cache string) *apiErr {
+	free, e := g.buckets.slot(b.Owner, "")
 	if e != nil {
 		return e
 	}
 	defer free()
-	rd, f, err := g.buckets.store.Open(r.Context(), id, name)
+	rd, f, err := g.buckets.store.Open(r.Context(), b.ID, name)
 	if err != nil {
 		return bucketErr(err)
 	}
@@ -494,7 +526,7 @@ func (g *Gateway) bucketOpen(w http.ResponseWriter, r *http.Request) *apiErr {
 		if err != nil || !b.Public || !g.Cfg.BucketsPublic { // SECURITY: the same answer in all cases (CWE-204)
 			return bucketErr(bucketstore.ErrNoFile)
 		}
-		return g.bucketServe(w, r, b.ID, x[2], r.URL.Query().Get("download") == "true", "public, max-age=60")
+		return g.bucketServe(w, r, b, x[2], r.URL.Query().Get("download") == "true", "public, max-age=60")
 	}
 	if r.URL.Path != "/v1/bucket-links" {
 		return newErr(404, "not found", "not_found")
@@ -506,12 +538,16 @@ func (g *Gateway) bucketOpen(w http.ResponseWriter, r *http.Request) *apiErr {
 	if g.Keys.lookup(l.By) == nil { // SECURITY: the key that gave this permission is gone (CWE-613)
 		return bucketErr(bucketstore.ErrLink)
 	}
-	o := bucketstore.Put{Max: l.Max, NewOnly: !l.Replace}
+	b, err := s.ByID(l.Bucket)
+	if err != nil {
+		return bucketErr(bucketstore.ErrLink)
+	}
+	o := bucketstore.Put{Max: l.Max, NewOnly: !l.Replace, Link: &l}
 	switch {
 	case !l.Put && read:
-		return g.bucketServe(w, r, l.Bucket, l.Name, l.Download, "private, no-store")
+		return g.bucketServe(w, r, b, l.Name, l.Download, "private, no-store")
 	case l.Put && r.Method == http.MethodPut:
-		return g.bucketPut(w, r, l.Bucket, l.Name, o)
+		return g.bucketPut(w, r, b, l.Name, o)
 	case l.Put && r.Method == http.MethodPost:
 		return g.tusStart(w, r, l.Bucket, l.Name, o)
 	}
@@ -612,12 +648,16 @@ func (g *Gateway) tusContinue(w http.ResponseWriter, r *http.Request) *apiErr {
 		if err != nil || off < 0 {
 			return newErr(400, "Upload-Offset is needed", "invalid_request")
 		}
-		free, e := g.buckets.slot()
+		st, err := s.Upload(tok) // whose it is; Append checks again
+		if err != nil {
+			return bucketErr(err)
+		}
+		free, e := g.buckets.slot(st.Owner, "")
 		if e != nil {
 			return e
 		}
 		defer free()
-		st, err := s.Append(r.Context(), tok, off, r.ContentLength, patientBody{r.Body, http.NewResponseController(w)})
+		st, err = s.Append(r.Context(), tok, off, r.ContentLength, patientBody{r.Body, http.NewResponseController(w)})
 		if err != nil {
 			return bucketErr(err)
 		}

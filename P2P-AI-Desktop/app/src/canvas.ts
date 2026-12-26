@@ -48,24 +48,39 @@ export function boxOf(f: Fields): Box {
 }
 export const join = (bs: readonly Box[]): Box | null => bs.length === 0 ? null : bs.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }));
 
-/** Cuts a text into lines of about `width` pixels: a letter counts as 0.56 of the size, a wide one as the whole size. */
+/** The most lines of one text that are drawn; "…" stands for the rest. */
+const MAX_LINES = 200;
+/**
+ * Cuts a text into lines of about `width` pixels: a letter counts as 0.56 of the size, a wide one as the whole size.
+ * SECURITY: the text comes from any member. Every letter is measured at most twice, and the lines have a limit (CWE-407, CWE-400).
+ */
 export function wrap(s: string, width: number, size: number): string[] {
-  const wide = (w: string) => { let n = 0; for (const c of w) n += (c.codePointAt(0) ?? 0) >= 0x1100 ? size : 0.56 * size; return n; };
+  const wide = (c: string) => ((c.codePointAt(0) ?? 0) >= 0x1100 ? size : 0.56 * size);
   const max = width + 0.01; // sums of 0.56 are not exact
   const out: string[] = [];
   for (const para of s.split("\n")) {
-    let cur = "";
-    for (let w of para.split(" ")) {
-      if (cur !== "" && wide(`${cur} ${w}`) > max) { out.push(cur); cur = ""; } else if (cur !== "") w = `${cur} ${w}`;
-      cur = w;
-      for (let r = [...cur]; wide(cur) > max && r.length > 1; r = [...cur]) {
-        let i = 1;
-        while (i < r.length - 1 && wide(r.slice(0, i + 1).join("")) <= max) i++;
-        out.push(r.slice(0, i).join(""));
-        cur = r.slice(i).join("");
+    const r = [...para];
+    // The line so far is r[from..to), w wide. It is always one piece of the text, because words keep the space between them.
+    let [from, to, w] = [0, 0, 0];
+    const line = (end: number) => out.push(r.slice(from, end).join(""));
+    for (let i = 0; i <= r.length && out.length <= MAX_LINES; i = to + 1) {
+      let [end, word] = [i, 0];
+      for (; end < r.length && r[end] !== " "; end++) word += wide(r[end]);
+      if (to > from && w + wide(" ") + word <= max) w += wide(" ") + word;
+      else {
+        if (to > from) line(to);
+        [from, w] = [i, word];
+      }
+      to = end;
+      while (w > max && to - from > 1 && out.length <= MAX_LINES) { // one word that is longer than the line
+        let [k, part] = [1, wide(r[from])];
+        for (; k < to - from - 1 && part + wide(r[from + k]) <= max; k++) part += wide(r[from + k]);
+        line(from + k);
+        [from, w] = [from + k, w - part];
       }
     }
-    out.push(cur);
+    line(to);
+    if (out.length > MAX_LINES) return [...out.slice(0, MAX_LINES - 1), "…"];
   }
   return out;
 }

@@ -132,7 +132,10 @@ func RelayDialer(urls []string, caFile string, punch bool) (*reach.Dialer, error
 
 func relays(urls []string, caFile string) (eps []reach.RelayEndpoint, roots *x509.CertPool, err error) {
 	for _, u := range urls {
-		// The person typed these, so a relay at home is allowed; a cloud metadata address never is (internal/reach).
+		// The addresses come from a settings file, a command, or a code of another person (an invite to a shared page, a form),
+		// and from the later member lists of such a page. A relay at home is allowed, because people run them there.
+		// SECURITY: a cloud metadata address never is (internal/reach). A TCP connection to the address opens before the other
+		// side has proved a key; nothing of the person is sent before that, and no answer is shown (CWE-918).
 		ep, err := reach.ParseRelayURL(u, true)
 		if err != nil {
 			return nil, nil, err

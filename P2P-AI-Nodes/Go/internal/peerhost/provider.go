@@ -11,8 +11,10 @@ package peerhost
 //
 // Security controls:
 //   - CWE-862 / CWE-639 / NIST AC-3: storing needs a place on the owner list; a private block is shown only to its owner, and
-//     to others it looks like a block that is not here (CWE-204); a hold belongs to the key that made it.
-//   - CWE-770 / CWE-400: space per owner, blocks and bytes per request, requests at once, and the limits of limits.go.
+//     to others it looks like a block that is not here (CWE-204); a hold belongs to the key that made it, until the
+//     key that signed the release asks for it (claim.go).
+//   - CWE-770 / CWE-400: space per owner, blocks and bytes per request, requests at once and places on the lists with a share for
+//     each owner (gate.go), a time limit for slow readers, and the limits of limits.go.
 //   - CWE-294: the highest release number seen is kept on disk, also after a hold ends, and a lower one is refused.
 //   - CWE-345: blocks by hash, heads by signature, and a hold only when every block is really here.
 //   - CWE-918: a provider connects only to the peers in its own settings, never to an address from a request.
@@ -26,9 +28,11 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -68,7 +72,7 @@ type ProviderOptions struct {
 	Follows []Follow
 	Connect Connector
 	Prices  Prices // what owners are asked for storage and traffic; zero: free (money.go)
-	Uploads int    // block uploads and downloads at once (default 16)
+	Uploads int    // block uploads and downloads at once (default 16), and as many again for people who are no owners
 	Logf    func(format string, args ...any)
 	Now     func() time.Time
 }
@@ -95,16 +99,21 @@ type Provider struct {
 	opt     ProviderOptions
 	owners  map[string]int64
 	refused *refusals
-	slots   chan struct{}
+	// SECURITY: people without space here have places of their own, so new keys, which cost nothing, cannot take those of the
+	// owners (CWE-400).
+	members, visitors *gate
 
 	mu      sync.Mutex
 	holds   map[string]*hold
 	seen    map[string]int64                      // site or vault id -> highest release number
+	firsts  map[string]int                        // owner -> how many ids of seen came from them
 	readers map[sharestore.CID]map[string]int     // block -> owner (or "" for public) -> holds that need it
 	pending map[string]map[sharestore.CID]waiting // owner -> blocks that wait for a hold
 	guests  map[string]Guest                      // key -> who lets it in and how much (guests.go)
 	inboxes map[string]*inbox                     // name -> what waits in it (inbox.go)
 	making  sync.Mutex                            // one change of holds at a time
+
+	maxHolds, maxSeen int // the constants; smaller in tests
 }
 
 // NewProvider checks opt and loads the state.
@@ -121,9 +130,10 @@ func NewProvider(opt ProviderOptions) (*Provider, error) {
 	if opt.Pool == nil || opt.Meter == nil || opt.Uploads < 1 || opt.Uploads > 256 || len(opt.Owners) > 10_000 || len(opt.Follows) > 1000 || !opt.Prices.valid() {
 		return nil, errors.New("bad provider settings")
 	}
-	p := &Provider{opt: opt, owners: map[string]int64{}, refused: &refusals{fixed: map[string]bool{}, file: refusalsFile(opt.Dir)}, slots: make(chan struct{}, opt.Uploads),
-		holds: map[string]*hold{}, seen: map[string]int64{}, readers: map[sharestore.CID]map[string]int{},
-		pending: map[string]map[sharestore.CID]waiting{}, guests: map[string]Guest{}, inboxes: map[string]*inbox{}}
+	p := &Provider{opt: opt, owners: map[string]int64{}, refused: &refusals{fixed: map[string]bool{}, file: refusalsFile(opt.Dir)}, members: newGate(opt.Uploads), visitors: newGate(opt.Uploads),
+		holds: map[string]*hold{}, seen: map[string]int64{}, firsts: map[string]int{}, readers: map[sharestore.CID]map[string]int{},
+		pending: map[string]map[sharestore.CID]waiting{}, guests: map[string]Guest{}, inboxes: map[string]*inbox{},
+		maxHolds: maxHolds, maxSeen: maxSeen}
 	if err := p.people(); err != nil {
 		return nil, err
 	}
@@ -170,6 +180,8 @@ func (p *Provider) people() error {
 
 func (p *Provider) holdDir() string { return filepath.Join(p.opt.Dir, "holds") }
 
+func (p *Provider) firstsFile() string { return filepath.Join(p.opt.Dir, "seen_by.json") }
+
 // load reads the holds and release numbers of the last run. A file that does not check is left on disk and not used.
 func (p *Provider) load() error {
 	if b, err := os.ReadFile(filepath.Join(p.opt.Dir, "seen.json")); err == nil {
@@ -179,6 +191,13 @@ func (p *Provider) load() error {
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return errors.New("seen.json in the state folder cannot be read")
+	}
+	if b, err := os.ReadFile(p.firstsFile()); err == nil {
+		if strictJSON(b, &p.firsts) != nil || p.firsts == nil {
+			return errors.New("seen_by.json in the state folder is damaged")
+		}
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return errors.New("seen_by.json in the state folder cannot be read")
 	}
 	if err := errors.Join(p.loadGuests(), p.loadInboxes()); err != nil {
 		return err
@@ -318,6 +337,7 @@ func (p *Provider) Handler() http.Handler {
 			refuse(w, http.StatusForbidden, "no_key")
 			return
 		}
+		answerWithin(w, peerAnswerIn)
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		mux.ServeHTTP(w, r)
@@ -331,24 +351,33 @@ func (p *Provider) exchange(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	access := sharestore.Busy
-	select {
-	case p.slots <- struct{}{}:
-		defer func() { <-p.slots }()
+	if leave, ok := p.enter(peerOf(r)); ok {
+		defer leave()
 		if p.opt.Meter.OpenFor(lendlimits.Storage) {
 			access = sharestore.Allow
 		}
-	default:
 	}
 	ans := sharestore.Serve(view{p, peerOf(r)}, body, access)
 	w.Header().Set("Content-Type", defaultType)
 	_, _ = meteredWriter{w, p.opt.Meter, r.Context().Done()}.Write(ans)
 }
 
+// enter takes one of the places for requests at once. The guests of an owner use the owner's share.
+func (p *Provider) enter(key string) (leave func(), ok bool) {
+	p.mu.Lock()
+	known, payer := p.limit(key) > 0, p.payer(key)
+	p.mu.Unlock()
+	if known {
+		return p.members.enter(payer)
+	}
+	return p.visitors.enter(key)
+}
+
 // used is what the holds, inboxes and waiting blocks of owner and of owner's guests take. Two holds that share a block count it twice:
 // simple, and never too little. Callers hold p.mu.
 func (p *Provider) used(owner string) (n int64) {
 	for _, h := range p.holds {
-		if h.Owner == owner || p.guests[h.Owner].Owner == owner {
+		if h.Owner == owner || p.payer(h.Owner) == owner {
 			n += h.Bytes
 		}
 	}
@@ -358,7 +387,7 @@ func (p *Provider) used(owner string) (n int64) {
 		}
 	}
 	for k, m := range p.pending {
-		if k == owner || p.guests[k].Owner == owner {
+		if k == owner || p.payer(k) == owner {
 			for _, x := range m {
 				n += x.size
 			}
@@ -398,13 +427,12 @@ func (p *Provider) putBlock(w http.ResponseWriter, r *http.Request) {
 		refuse(w, http.StatusRequestEntityTooLarge, "too_big")
 		return
 	}
-	select {
-	case p.slots <- struct{}{}:
-		defer func() { <-p.slots }()
-	default:
+	leave, ok := p.enter(owner)
+	if !ok {
 		refuse(w, http.StatusServiceUnavailable, "busy")
 		return
 	}
+	defer leave()
 	// SECURITY: the space is booked before the bytes are read, so many uploads at once cannot pass the cap (CWE-367, CWE-770).
 	p.mu.Lock()
 	_, again := p.pending[owner][c]
@@ -458,6 +486,12 @@ func (p *Provider) putHold(w http.ResponseWriter, r *http.Request) {
 		refuse(w, http.StatusForbidden, "not_an_owner")
 		return
 	}
+	leave, ok := p.enter(owner) // SECURITY: a request can be 16 MiB, so these are counted too (CWE-770)
+	if !ok {
+		refuse(w, http.StatusServiceUnavailable, "busy")
+		return
+	}
+	defer leave()
 	var req holdRequest
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxHoldBody))
 	if err != nil || strictJSON(body, &req) != nil || len(req.Blocks) > maxVaultBlocks {
@@ -487,12 +521,14 @@ func (p *Provider) keep(owner, id string, req holdRequest) (int, string) {
 		return http.StatusForbidden, "site_refused"
 	}
 	p.mu.Lock()
-	old, seen, full := p.holds[id], p.seen[id], len(p.holds) >= maxHolds || len(p.seen) >= maxSeen
+	old, seen, full := p.holds[id], p.seen[id], p.full(owner, id)
 	p.mu.Unlock()
 	switch {
-	case old == nil && seen == 0 && full:
+	case full:
 		return http.StatusInsufficientStorage, "too_many_holds"
-	case old != nil && old.Owner != owner: // SECURITY: a hold belongs to the key that made it (CWE-639)
+	// SECURITY: a hold belongs to the key that made it (CWE-639). Anybody can copy the signed head of a public site, so the one
+	// who holds the key of the site itself goes first.
+	case old != nil && old.Owner != owner && !p.claimed(owner, head, req.Proof):
 		return http.StatusConflict, "held_for_another_key"
 	case head.Seq < seen: // SECURITY: never back to an older release (CWE-294)
 		return http.StatusConflict, "older_release"
@@ -546,7 +582,7 @@ func (p *Provider) keep(owner, id string, req holdRequest) (int, string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	more := h.Bytes
-	if old != nil {
+	if old != nil && old.Owner == owner { // the space of another key does not become free for this one
 		more -= old.Bytes
 	}
 	for _, c := range h.cids { // these stop waiting now
@@ -560,6 +596,9 @@ func (p *Provider) keep(owner, id string, req holdRequest) (int, string) {
 		return http.StatusInternalServerError, "write_failed"
 	}
 	// The number goes to the disk first: after a crash between the two writes an older release is still refused.
+	if p.seen[id] == 0 {
+		p.firsts[p.payer(owner)]++
+	}
 	p.seen[id] = head.Seq
 	if p.saveSeen() != nil || writeFile(filepath.Join(p.holdDir(), id+".json"), text) != nil {
 		return http.StatusInternalServerError, "write_failed"
@@ -567,14 +606,44 @@ func (p *Provider) keep(owner, id string, req holdRequest) (int, string) {
 	for _, c := range h.cids {
 		delete(p.pending[owner], c)
 	}
+	if old != nil && old.Owner != owner {
+		p.opt.Logf("peerhost hold=%s from=%s to=%s outcome=claimed", id, old.Owner, owner)
+	}
 	p.put(id, h)
 	p.opt.Logf("peerhost hold=%s kind=%s release=%d bytes=%d outcome=kept", id, head.Kind, head.Seq, h.Bytes)
 	return 0, ""
 }
 
+// full says whether the lists of the provider have no place for one more hold, or one more id, of owner. Callers hold p.mu.
+func (p *Provider) full(owner, id string) bool {
+	if p.holds[id] != nil {
+		return false
+	}
+	names := slices.Collect(maps.Keys(p.owners))
+	if len(p.opt.Follows) > 0 {
+		names = append(names, followed)
+	}
+	owner = p.payer(owner)
+	if p.seen[id] == 0 && !fair(owner, p.firsts, names, len(p.seen), p.maxSeen) {
+		return true
+	}
+	by := map[string]int{}
+	for _, h := range p.holds {
+		by[p.payer(h.Owner)]++
+	}
+	return !fair(owner, by, names, len(p.holds), p.maxHolds)
+}
+
+// saveSeen writes who added how many ids, then the ids with their numbers. Callers hold p.mu.
 func (p *Provider) saveSeen() error {
-	b, err := json.Marshal(p.seen)
+	b, err := json.Marshal(p.firsts)
 	if err != nil {
+		return err
+	}
+	if err := writeFile(p.firstsFile(), b); err != nil {
+		return err
+	}
+	if b, err = json.Marshal(p.seen); err != nil {
 		return err
 	}
 	return writeFile(filepath.Join(p.opt.Dir, "seen.json"), b)

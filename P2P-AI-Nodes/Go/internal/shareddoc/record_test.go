@@ -379,6 +379,70 @@ func FuzzParseCSV(f *testing.F) {
 	})
 }
 
+// slowWrap is the plain rule that wrap must follow: every line is measured again from its beginning.
+func slowWrap(s string, width, size float64) (out []string) {
+	wide := func(w string) (n float64) {
+		for _, c := range w {
+			if c >= 0x1100 {
+				n += size
+			} else {
+				n += 0.56 * size
+			}
+		}
+		return n
+	}
+	width += 0.01
+	for _, para := range strings.Split(s, "\n") {
+		cur := ""
+		for _, w := range strings.Split(para, " ") {
+			if cur != "" && wide(cur+" "+w) > width {
+				out = append(out, cur)
+				cur = ""
+			} else if cur != "" {
+				w = cur + " " + w
+			}
+			for cur = w; wide(cur) > width && len([]rune(cur)) > 1; {
+				r, i := []rune(cur), 1
+				for i < len(r)-1 && wide(string(r[:i+1])) <= width {
+					i++
+				}
+				out = append(out, string(r[:i]))
+				cur = string(r[i:])
+			}
+		}
+		out = append(out, cur)
+	}
+	if len(out) > maxLines {
+		out = append(out[:maxLines-1], "…")
+	}
+	return out
+}
+
+func TestWrapIsFastAndRight(t *testing.T) {
+	rnd := rand.New(rand.NewPCG(1, 2)) // #nosec G404 -- test texts
+	for range 3000 {
+		var b strings.Builder
+		for range rnd.IntN(60) {
+			b.WriteString([]string{"a", "b", " ", " ", "\n", "漢", "🙂", "wwww"}[rnd.IntN(8)])
+		}
+		s, w, z := b.String(), float64(rnd.IntN(200)), float64([]int{14, 18, 28, 44}[rnd.IntN(4)])
+		if got, want := wrap(s, w, z), slowWrap(s, w, z); !slices.Equal(got, want) {
+			t.Fatalf("%q %v %v: %q, want %q", s, w, z, got, want)
+		}
+	}
+	// SECURITY: one member's text must not hold up the others (CWE-407). A million letters, 200 times the most of a shape.
+	for _, s := range []string{strings.Repeat("x", 1<<20), strings.Repeat("x ", 1<<19), strings.Repeat(" ", 1<<20), strings.Repeat("\n", 1<<20)} {
+		at := time.Now()
+		if n := len(wrap(s, 1e6, 14)); n > maxLines {
+			t.Errorf("%d lines", n)
+		}
+		_ = wrap(s, 14, 14)
+		if d := time.Since(at); d > 3*time.Second {
+			t.Errorf("%v for %q…", d, s[:2])
+		}
+	}
+}
+
 // TestCanvasTextVectors keeps the picture and the screen the same: P2P-AI-Desktop/app/tests/shared-canvas.test.ts reads the same
 // file. After a change of wrap, Colors or textSizes, run with UPDATE_VECTORS=1 and change canvas.ts until its test passes.
 func TestCanvasTextVectors(t *testing.T) {
@@ -398,6 +462,7 @@ func TestCanvasTextVectors(t *testing.T) {
 		{Text: "", Width: 100, Size: 18}, {Text: "one two three", Width: 80, Size: 18}, {Text: "a\n\nb", Width: 80, Size: 14},
 		{Text: "Donaudampfschifffahrtsgesellschaft", Width: 100, Size: 18}, {Text: "  two  spaces ", Width: 60, Size: 14}, {Text: "漢字かな交じり文 text", Width: 90, Size: 18},
 		{Text: "narrow", Width: 5, Size: 44}, {Text: "exact fit", Width: 0.56 * 14 * 9, Size: 14}, {Text: "🙂🙂🙂 é", Width: 40, Size: 18},
+		{Text: strings.Repeat("ab ", 5) + "\n" + strings.Repeat("x", maxLines), Width: 5, Size: 44},
 	} {
 		r.Lines = wrap(r.Text, r.Width, r.Size)
 		now.Wrap = append(now.Wrap, r)

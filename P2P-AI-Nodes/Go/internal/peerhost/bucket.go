@@ -103,6 +103,8 @@ type BucketOptions struct {
 	// Check, when set, reads every new file before it can be opened; ErrRefused or ErrNotChecked stops it.
 	Check func(ctx context.Context, r io.Reader) error
 	Logf  func(string, ...any)
+	// OwnerOK, when set, says whether an owner may still store. It must answer from memory and not call the store.
+	OwnerOK func(owner string) bool
 }
 
 type object struct {
@@ -547,7 +549,13 @@ func (b *Buckets) SetPublic(id string, public bool) (Bucket, error) {
 
 // EndLinks makes every signed link of the bucket that was given out so far stop working.
 func (b *Buckets) EndLinks(id string) (Bucket, error) {
-	return b.change(id, func(m *Bucket) { m.Links++ })
+	m, err := b.change(id, func(m *Bucket) { m.Links++ })
+	if err == nil {
+		b.mu.Lock()
+		defer b.mu.Unlock()
+		b.dropLinked(id) // and what they started (CWE-613)
+	}
+	return m, err
 }
 
 // Remove deletes a bucket; with its files only when force is set. Providers let go of it at the next Sync.
@@ -668,6 +676,7 @@ type PutOptions struct {
 	Length  int64  // bytes to come, or -1 when unknown
 	Max     int64  // a limit below the operator's; 0 for none
 	NewOnly bool   // never replace a file
+	Link    *Link  // the signed link that allows it; nil for the owner's key
 }
 
 func (o PutOptions) limit(b *Buckets) int64 {
@@ -770,11 +779,11 @@ func (b *Buckets) Put(ctx context.Context, id, name string, r io.Reader, o PutOp
 		return VaultFile{}, err
 	}
 	f.Type, f.SHA256 = cleanType(o.Type, name), hex.EncodeToString(sum.Sum(nil))
-	return b.commit(ctx, id, owner, f, o.NewOnly)
+	return b.commit(ctx, id, owner, f, o.NewOnly, o.Link)
 }
 
 // commit makes a stored file visible, after the operator's file check. On an error its blocks are removed.
-func (b *Buckets) commit(ctx context.Context, id, owner string, f VaultFile, newOnly bool) (VaultFile, error) {
+func (b *Buckets) commit(ctx context.Context, id, owner string, f VaultFile, newOnly bool, link *Link) (VaultFile, error) {
 	fail := func(err error) (VaultFile, error) { b.discard(owner, f); return VaultFile{}, err }
 	f.Added = b.h.now().Unix()
 	if b.opt.Check != nil {
@@ -786,12 +795,19 @@ func (b *Buckets) commit(ctx context.Context, id, owner string, f VaultFile, new
 			return fail(err)
 		}
 	}
+	// SECURITY: sending and checking can take long, so the permission is looked at again: the key and, in the same lock that
+	// makes the file visible, the count that ends links (CWE-613, CWE-367).
+	if !b.ownerOK(owner) {
+		return fail(ErrEnded)
+	}
 	b.mu.Lock()
 	x := b.byID[id]
 	err := error(nil)
 	var old *object
 	if x == nil {
 		err = ErrNoBucket // deleted meanwhile
+	} else if link != nil && link.Count != x.Links {
+		err = ErrEnded
 	} else {
 		more, blocks := jsonLen(f), x.blocks+len(f.Blocks)
 		if old = x.files[f.Name]; old != nil {

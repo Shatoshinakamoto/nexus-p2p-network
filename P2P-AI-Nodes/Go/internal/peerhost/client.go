@@ -13,6 +13,8 @@ package peerhost
 import (
 	"bytes"
 	"context"
+	"crypto/ed25519"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -40,13 +42,14 @@ const (
 // Client talks to one provider.
 type Client struct {
 	Peer Peer
+	own  string // the key this side shows, as small hex
 	http *http.Client
 	got  atomic.Int64 // bytes of right blocks received, for the statement (money.go)
 }
 
 // NewClient returns a client; no connection is made yet.
 func (d Connector) NewClient(p Peer) *Client {
-	return &Client{Peer: p, http: &http.Client{Timeout: 5 * time.Minute,
+	return &Client{Peer: p, own: hex.EncodeToString(d.Key.Public().(ed25519.PublicKey)), http: &http.Client{Timeout: 5 * time.Minute,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		Transport: &http.Transport{MaxConnsPerHost: parallel, MaxIdleConnsPerHost: parallel, IdleConnTimeout: 30 * time.Second,
 			ResponseHeaderTimeout: 60 * time.Second, DisableCompression: true,
@@ -155,11 +158,17 @@ func (c *Client) Put(ctx context.Context, cid sharestore.CID, b []byte) error {
 type holdRequest struct {
 	Head   json.RawMessage `json:"head"`
 	Blocks []string        `json:"blocks,omitempty"`
+	Proof  string          `json:"proof,omitempty"` // that the sender has the key of the site or vault (claim.go)
 }
 
-// Hold makes the provider keep the release that head points at.
-func (c *Client) Hold(ctx context.Context, id string, head []byte, blocks []sharestore.CID) error {
-	b, err := json.Marshal(holdRequest{head, cidTexts(blocks)})
+// Hold makes the provider keep the release that head points at. key is the key that signed head, or nil when the caller does not
+// have it; with it the caller gets the hold also when somebody else stored a copy of the release first.
+func (c *Client) Hold(ctx context.Context, id string, head []byte, blocks []sharestore.CID, key ed25519.PrivateKey) error {
+	req := holdRequest{Head: head, Blocks: cidTexts(blocks)}
+	if key != nil {
+		req.Proof = signClaim(key, c.Peer.KeyHex(), c.own, id)
+	}
+	b, err := json.Marshal(req)
 	if err != nil {
 		return err
 	}

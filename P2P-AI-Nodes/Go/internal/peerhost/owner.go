@@ -650,6 +650,7 @@ type item struct {
 	head  []byte
 	all   []sharestore.CID
 	extra []sharestore.CID // named in the request (vault only)
+	key   ed25519.PrivateKey
 }
 
 // pick chooses the providers that keep a block: the copies highest hashes of provider key and block. Every computer comes to
@@ -695,22 +696,22 @@ func (h *Home) share(p Peer, peers []Peer, copies int) ([]item, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, item{id: s.ID, head: s.Head, all: unique(append(list, rel.blocks()...))})
+		out = append(out, item{id: s.ID, head: s.Head, all: unique(append(list, rel.blocks()...)), key: h.secret.Site(s.Name)})
 	}
 	v, err := h.vault()
 	if err != nil {
 		return nil, err
 	}
-	lists := []vault{v}
+	lists, keys := []vault{v}, []ed25519.PrivateKey{h.secret.Vault()}
 	for _, b := range v.Buckets {
 		// A bucket's files can change while this runs, so the list its head points at decides, not the newest records.
 		x, err := h.bucketList(b.ID)
 		if err != nil {
 			return nil, err
 		}
-		lists = append(lists, x)
+		lists, keys = append(lists, x), append(keys, h.secret.Bucket(b.ID))
 	}
-	for _, v := range lists {
+	for i, v := range lists {
 		if v.Head == nil {
 			continue
 		}
@@ -718,6 +719,7 @@ func (h *Home) share(p Peer, peers []Peer, copies int) ([]item, error) {
 		if err != nil {
 			return nil, err
 		}
+		it.key = keys[i]
 		out = append(out, it)
 	}
 	return out, nil
@@ -819,7 +821,7 @@ func (h *Home) Push(ctx context.Context, d Connector) ([]Report, error) {
 				})
 			}
 			if err == nil {
-				err = c.Hold(ctx, it.id, it.head, it.extra)
+				err = c.Hold(ctx, it.id, it.head, it.extra, it.key)
 			}
 			if err != nil {
 				r.Error = err.Error()

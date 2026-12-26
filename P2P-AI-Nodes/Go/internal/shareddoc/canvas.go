@@ -76,39 +76,59 @@ func (r Record) box() box {
 	return b
 }
 
+// maxLines is the most lines of one text that are drawn; "…" stands for the rest.
+const maxLines = 200
+
 // wrap cuts a text into lines of about width pixels. There are no font tables here: a letter counts as 0.56 of the size, a wide
 // one (East Asian and most pictographs) as the whole size. canvas.ts has the same rule, so screen and picture match.
+//
+// SECURITY: the text comes from any member. Every letter is measured at most twice, and the number of lines has a limit
+// (CWE-407, CWE-400).
 func wrap(s string, width, size float64) (out []string) {
-	wide := func(w string) (n float64) {
-		for _, c := range w {
-			if c >= 0x1100 {
-				n += size
-			} else {
-				n += 0.56 * size
-			}
+	wide := func(c rune) float64 {
+		if c >= 0x1100 {
+			return size
 		}
-		return n
+		return 0.56 * size
 	}
 	width += 0.01 // sums of 0.56 are not exact
 	for _, para := range strings.Split(s, "\n") {
-		cur := ""
-		for _, w := range strings.Split(para, " ") {
-			if cur != "" && wide(cur+" "+w) > width {
-				out = append(out, cur)
-				cur = ""
-			} else if cur != "" {
-				w = cur + " " + w
+		r := []rune(para)
+		// The line so far is r[from:to], w wide. It is always one piece of the text, because words keep the space between them.
+		from, to, w := 0, 0, 0.0
+		for i := 0; i <= len(r); i = to + 1 {
+			end, word := i, 0.0
+			for ; end < len(r) && r[end] != ' '; end++ {
+				word += wide(r[end])
 			}
-			for cur = w; wide(cur) > width && len([]rune(cur)) > 1; { // one word that is longer than the line
-				r, i := []rune(cur), 1
-				for i < len(r)-1 && wide(string(r[:i+1])) <= width {
-					i++
+			switch {
+			case to > from && w+wide(' ')+word <= width:
+				w += wide(' ') + word
+			case to > from:
+				out = append(out, string(r[from:to]))
+				fallthrough
+			default:
+				from, w = i, word
+			}
+			to = end
+			for w > width && to-from > 1 { // one word that is longer than the line
+				k, part := 1, wide(r[from])
+				for k < to-from-1 && part+wide(r[from+k]) <= width {
+					part += wide(r[from+k])
+					k++
 				}
-				out = append(out, string(r[:i]))
-				cur = string(r[i:])
+				if out = append(out, string(r[from:from+k])); len(out) > maxLines {
+					break
+				}
+				from, w = from+k, w-part
+			}
+			if len(out) > maxLines {
+				break
 			}
 		}
-		out = append(out, cur)
+		if out = append(out, string(r[from:to])); len(out) > maxLines {
+			return append(out[:maxLines-1], "…")
+		}
 	}
 	return out
 }

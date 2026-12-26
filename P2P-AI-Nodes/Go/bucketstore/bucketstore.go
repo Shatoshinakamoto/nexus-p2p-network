@@ -6,12 +6,13 @@
 //
 // Security controls: see internal/peerhost/bucket.go, bucket_upload.go and bucket_link.go (CWE-639, CWE-311, CWE-22, CWE-770).
 //
-// Dependencies: internal/peerhost.
+// Dependencies: internal/peerhost, internal/diskfree.
 package bucketstore
 
 import (
 	"errors"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/diskfree"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/peerhost"
 )
 
@@ -57,3 +58,6 @@ func Open(dir string, o Options) (s *Store, ownerKey string, err error) {
 	s, err = h.OpenBuckets(o)
 	return s, h.DeviceKey(), err
 }
+
+// DiskFree returns the bytes that this user may still write under dir, or -1 when that is not known.
+func DiskFree(dir string) int64 { return diskfree.Bytes(dir) }

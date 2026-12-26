@@ -297,6 +297,118 @@ func TestWebMapAndCrawl(t *testing.T) {
 	}
 }
 
+// TestWebSitemapsStayOnTheSite: a site cannot send the network to other sites with its lists of pages (CWE-441).
+func TestWebSitemapsStayOnTheSite(t *testing.T) {
+	ae, _, web, key := webJobsEnv(t, nil)
+	list := func(tag string, addrs ...string) Map {
+		return Map{"status": 200.0, "content_type": "application/xml", "text": "<" + tag + "><loc>" + strings.Join(addrs, "</loc><loc>") + "</loc></" + tag + ">"}
+	}
+	rules, nested := "User-agent: *\nDisallow: /no/\nSitemap: "+site+"/no/named.xml\n", []string{site + "/no/nested.xml", site + "/ok.xml"}
+	for i := range 15 {
+		rules += fmt.Sprintf("Sitemap: https://victim.example.net/%d.xml\n", i)
+		nested = append(nested, fmt.Sprintf("https://victim.example.net/n%d", i))
+	}
+	web.set(site+"/robots.txt", Map{"status": 200.0, "content_type": "text/plain", "text": rules})
+	web.set(site+"/", htmlPage("Home", "home"))
+	web.set(site+"/no/named.xml", list("sitemapindex", nested...))
+	web.set(site+"/no/nested.xml", list("urlset", site+"/wrong"))
+	web.set(site+"/ok.xml", list("urlset", site+"/right"))
+	for _, kind := range []string{"map", "crawl"} {
+		body := Map{"kind": kind, "url": site}
+		if kind == "crawl" {
+			body["sitemap"] = true
+		}
+		if j, pages := endWeb(t, ae, key, startWeb(t, ae, key, body)); j["state"] != "done" || urlsOf(pages) != "/ /right" {
+			t.Errorf("%s: %v %s", kind, j, urlsOf(pages))
+		}
+	}
+	web.mu.Lock()
+	defer web.mu.Unlock()
+	for _, x := range web.asked {
+		if !strings.HasPrefix(x, site+"/") || x == site+"/no/nested.xml" {
+			t.Errorf("asked for %s", x)
+		}
+	}
+}
+
+// TestWebJobsLeaveRoom: all jobs together have a limit, and so has the free space of the disk (CWE-770).
+func TestWebJobsLeaveRoom(t *testing.T) {
+	ae, _, web, key := webJobsEnv(t, nil)
+	web.set(site+"/", htmlPage("Home", strings.Repeat("home ", 400), site+"/a"))
+	web.set(site+"/a", htmlPage("A", strings.Repeat("other ", 400)))
+	s := ae.gw.web
+	set := func(store, free int64) {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.maxStore, s.free = store, func(string) int64 { return free }
+	}
+	crawl := Map{"kind": "crawl", "url": site}
+	set(3000, 1<<40) // room for one page
+	a := startWeb(t, ae, key, crawl)
+	if j, pages := endWeb(t, ae, key, a); j["limit"] != "storage" || len(pages) != 1 {
+		t.Errorf("%v, %d pages", j, len(pages))
+	}
+	used := func() int64 { s.mu.Lock(); defer s.mu.Unlock(); return s.stored }
+	st, err := os.Stat(s.file(a, "pages"))
+	if err != nil || used() != st.Size() {
+		t.Errorf("counted %d, the file has %v %v", used(), st, err)
+	}
+	before := used()
+	set(before-1, 1<<40)
+	if r := ae.call("POST", "/v1/web/jobs", key, crawl); r.status != 503 || !strings.Contains(r.text, `"storage"`) {
+		t.Errorf("a job without room: %d %s", r.status, r.text)
+	}
+	s.close() // the count is right after a restart, too
+	if err := ae.gw.initWebJobs(); err != nil {
+		t.Fatal(err)
+	}
+	s = ae.gw.web
+	defer s.close()
+	if used() != before {
+		t.Errorf("after a restart %d, before %d", used(), before)
+	}
+	ae.call("DELETE", "/v1/web/jobs/"+a, key, nil)
+	if used() != 0 {
+		t.Errorf("%d bytes left after the job was deleted", used())
+	}
+	for _, free := range []int64{webKeepFree - 1, -1} { // -1: not known
+		set(webStoreBytes, free)
+		if r := ae.call("POST", "/v1/web/jobs", key, Map{"kind": "watch", "url": site}); r.status != 503 {
+			t.Errorf("free space %d: %d", free, r.status)
+		}
+	}
+	if left, _ := os.ReadDir(s.dir); len(left) != 0 {
+		t.Errorf("refused jobs left files: %v", left)
+	}
+}
+
+// TestWebWatchKeepsLittle: a page that is new at every look does not fill the disk (CWE-770).
+func TestWebWatchKeepsLittle(t *testing.T) {
+	ae, _, web, key := webJobsEnv(t, nil)
+	id := startWeb(t, ae, key, Map{"kind": "watch", "url": site + "/", "interval_minutes": 15})
+	s := ae.gw.web
+	for i := range 12 {
+		var b strings.Builder
+		for n := range 100 {
+			fmt.Fprintf(&b, "%d %d %s\n", i, n, strings.Repeat("<", 480)) // six bytes each as JSON
+		}
+		web.set(site+"/", htmlPage("P", b.String()))
+		s.step(time.Now().Add(time.Duration(i+1) * 16 * time.Minute))
+		waitUntil(t, "the look", func() bool { return webJobOf(t, ae, key, id)["fetched"] == float64(i+1) })
+	}
+	waitUntil(t, "the last save", func() bool { s.mu.Lock(); defer s.mu.Unlock(); return !s.jobs[id].busy })
+	s.saveMu.Lock()
+	b, err := os.ReadFile(s.file(id, "json"))
+	s.saveMu.Unlock()
+	if err != nil || len(b) > webWatchBytes+4096 {
+		t.Errorf("the watch takes %d bytes, %v", len(b), err)
+	}
+	ev := webJobOf(t, ae, key, id)["events"].([]any)
+	if last := ev[len(ev)-1].(Map); len(ev) < 2 || last["kind"] != "changed" || last["change"].(Map)["more"].(float64) < 100 {
+		t.Errorf("%d events, the last: %.300v", len(ev), last)
+	}
+}
+
 func TestWebJobStopAndLimits(t *testing.T) {
 	ae, wn, web, key := webJobsEnv(t, nil)
 	web.set(site+"/", htmlPage("Home", "home", site+"/slow"))
@@ -451,6 +563,11 @@ func TestWebResearch(t *testing.T) {
 	}
 	if src := res["sources"].([]any); len(src) != 2 || src[0].(Map)["url"] != "https://a.example.org/lamp" || src[1].(Map)["url"] != "https://b.example.org/" {
 		t.Errorf("sources: %v", src)
+	}
+	// SECURITY: the notes come from pages, so they stand between the marks (OWASP LLM01).
+	last := fmt.Sprint(m.body(m.count() - 1))
+	if i, k := strings.Index(last, "PAGE-"), strings.LastIndex(last, "PAGE-"); i < 0 || !strings.Contains(last[i:k], "It costs 10 euros.") || strings.Contains(last[:i], "It costs 10 euros.") {
+		t.Errorf("the notes are not marked as data: %s", last)
 	}
 	if un := res["unreadable"].([]any); len(un) != 1 || un[0].(Map)["reason"] != "robots_refused" {
 		t.Errorf("unreadable: %v", un)

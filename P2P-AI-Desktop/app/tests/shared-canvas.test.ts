@@ -22,6 +22,13 @@ test("colours, sizes and lines of text are those of the exported picture", () =>
   for (const w of both.wrap) assert.deepEqual(wrap(w.text, w.width, w.size), w.lines, w.text);
 });
 
+// SECURITY: one member's text must not freeze the window of the others (CWE-407); 100 times the most letters of a shape.
+test("a hostile text is cut into lines quickly", () => {
+  const at = performance.now();
+  for (const s of ["x", "x ", " ", "\n"]) for (const width of [14, 1e6]) assert.ok(wrap(s.repeat(500_000), width, 14).length <= 200);
+  assert.ok(performance.now() - at < 5000);
+});
+
 test("numbers have the form that the program takes", () => {
   assert.deepEqual([put(1), put(-0.001), put(1e9), put(12.345), put(1e-7)], ["1", "0", "900000", "12.35", "0"]);
   for (const n of [0.1 + 0.2, -3.14159, 1e21, -5e-9]) assert.match(put(n), /^-?[0-9]{1,6}(\.[0-9]{1,2})?$/);

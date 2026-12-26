@@ -12,8 +12,9 @@ package peerhost
 // it, like the address of a tus upload; it is random, works for one upload only and ends after a day.
 //
 // Security controls: CWE-330 (256-bit random token), CWE-522 (the disk has only the hash of a token), CWE-323 (an upload whose
-// program ended in the middle of a piece is thrown away, so no block number is ever sealed twice), CWE-613 (end time), CWE-770
-// (limits of bucket.go plus a number of open uploads per owner).
+// program ended in the middle of a piece is thrown away, so no block number is ever sealed twice), CWE-613 (end time; an upload
+// ends with the API key and with the signed link that started it), CWE-770 (limits of bucket.go plus a number of open uploads per
+// owner and one per link), CWE-772 (whoever is last at an ended upload removes its blocks).
 //
 // Dependencies: Go standard library.
 
@@ -30,11 +31,14 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
 )
 
 const (
 	uploadSeconds = 86_400
 	ownerUploads  = 100
+	linkUploads   = 1000 // of all links of one owner together; they do not use the owner's own 100
 
 	// UploadStep is the smallest useful piece of an upload, unless the piece ends the file.
 	UploadStep = sealPlain
@@ -57,23 +61,26 @@ type upload struct {
 	Length  int64     `json:"length"`
 	NewOnly bool      `json:"new_only,omitempty"`
 	Until   int64     `json:"until"`
-	Hash    []byte    `json:"hash"` // state of the SHA-256 over the bytes so far
-	Open    bool      `json:"open"` // a request is writing
+	Hash    []byte    `json:"hash"`            // state of the SHA-256 over the bytes so far
+	Open    bool      `json:"open"`            // a request is writing
+	Link    string    `json:"link,omitempty"`  // Link.ID when a signed link started it
+	Count   int64     `json:"count,omitempty"` // Bucket.Links at that time
 
 	id    string // hash of the token
 	owner string
 	busy  sync.Mutex
+	freed bool // its blocks are removed, or belong to a file now; guarded by Buckets.mu
 }
 
 // UploadState says how far an upload is.
 type UploadState struct {
-	Bucket, Name          string
+	Bucket, Name, Owner   string
 	Offset, Length, Until int64
 	Done                  bool
 }
 
 func (u *upload) state() UploadState {
-	return UploadState{Bucket: u.Bucket, Name: u.File.Name, Offset: u.File.Size, Length: u.Length, Until: u.Until}
+	return UploadState{Bucket: u.Bucket, Name: u.File.Name, Owner: u.owner, Offset: u.File.Size, Length: u.Length, Until: u.Until}
 }
 
 func uploadFile(id string) string { return filepath.Join("uploads", id+".json") }
@@ -108,7 +115,8 @@ func (b *Buckets) readUploads() error {
 	}
 	for _, u := range us {
 		x := b.byID[u.Bucket]
-		if x == nil || u.Open || u.Until <= b.h.now().Unix() { // Tidy removes its blocks
+		// Tidy removes the blocks of one that has ended.
+		if x == nil || u.Open || u.Until <= b.h.now().Unix() || (u.Link != "" && u.Count != x.Links) {
 			if err := os.Remove(filepath.Join(b.h.dir, uploadFile(u.id))); err != nil {
 				return errors.New("write_failed")
 			}
@@ -122,7 +130,7 @@ func (b *Buckets) readUploads() error {
 	return nil
 }
 
-// dropUpload ends an upload. The caller holds mu. While a request writes to it, that request removes the blocks.
+// dropUpload ends an upload. The caller holds mu. While a request uses it, that request removes the blocks (letGo).
 func (b *Buckets) dropUpload(u *upload) {
 	if b.uploads[u.id] == nil {
 		return
@@ -130,8 +138,39 @@ func (b *Buckets) dropUpload(u *upload) {
 	delete(b.uploads, u.id)
 	_ = os.Remove(filepath.Join(b.h.dir, uploadFile(u.id))) // read removes what stays
 	if u.busy.TryLock() {
-		b.remove(u.owner, u.File)
+		b.free1(u)
 		u.busy.Unlock()
+	}
+}
+
+// free1 removes the blocks of an ended upload once. The caller holds mu, and nobody writes to u.
+func (b *Buckets) free1(u *upload) {
+	if !u.freed {
+		u.freed = true
+		b.remove(u.owner, u.File)
+	}
+}
+
+// letGo ends the use of an upload that take returned. SECURITY: when the upload was ended meanwhile, its blocks go now; else
+// they would count against the owner until the next start (CWE-772).
+func (b *Buckets) letGo(u *upload) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	u.busy.Unlock()
+	if b.uploads[u.id] == nil {
+		b.free1(u)
+	}
+}
+
+// ownerOK says whether the API key that owns a bucket still exists.
+func (b *Buckets) ownerOK(owner string) bool { return b.opt.OwnerOK == nil || b.opt.OwnerOK(owner) }
+
+// dropLinked ends the uploads that signed links of bucket id started. The caller holds mu.
+func (b *Buckets) dropLinked(id string) {
+	for _, u := range b.uploads {
+		if u.Bucket == id && u.Link != "" {
+			b.dropUpload(u)
+		}
 	}
 }
 
@@ -140,7 +179,7 @@ func (b *Buckets) sweepUploads() {
 	defer b.mu.Unlock()
 	now := b.h.now().Unix()
 	for _, u := range b.uploads {
-		if u.Until <= now {
+		if u.Until <= now || !b.ownerOK(u.owner) {
 			b.dropUpload(u)
 		}
 	}
@@ -171,18 +210,42 @@ func (b *Buckets) StartUpload(ctx context.Context, id, name string, o PutOptions
 	u := &upload{Bucket: id, File: s.file(name), Length: o.Length, NewOnly: o.NewOnly, Until: b.h.now().Unix() + uploadSeconds, Hash: state,
 		id: tokenID(token), owner: owner}
 	u.File.Type = cleanType(o.Type, name)
+	most := ownerUploads
+	if l := o.Link; l != nil {
+		// SECURITY: an upload by a link lives no longer than the link (CWE-613).
+		u.Link, u.Count, u.Until, most = l.ID, l.Count, min(u.Until, l.Until), linkUploads
+	}
+	if !b.ownerOK(owner) {
+		return "", st, ErrEnded
+	}
 	b.mu.Lock()
 	n := 0
+	var before *upload // by the same link
 	for _, v := range b.uploads {
-		if v.owner == owner {
+		if v.owner == owner && (v.Link != "") == (u.Link != "") {
 			n++
 		}
+		if u.Link != "" && v.Link == u.Link {
+			before = v
+		}
 	}
-	switch {
-	case n >= ownerUploads:
+	// SECURITY: a link has one unfinished upload. A new start, such as after a reload of the page, takes the place of one that
+	// nobody sends now, so who has a link cannot use up the space or the places of its owner (CWE-770).
+	if before != nil && before.busy.TryLock() {
+		before.busy.Unlock() // nobody can take it again: that needs mu
+		b.dropUpload(before)
+		before = nil
+		n--
+	}
+	switch x := b.byID[id]; {
+	case before != nil:
+		err = ErrUploadBusy
+	case n >= most:
 		err = ErrManyUploads
-	case b.byID[id] == nil:
+	case x == nil:
 		err = ErrNoBucket
+	case u.Link != "" && x.Links != u.Count: // ended since the link was opened
+		err = ErrLink
 	default:
 		if err = b.h.save(uploadFile(u.id), u); err == nil {
 			b.uploads[u.id] = u
@@ -204,12 +267,16 @@ func tokenID(token string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// take finds an upload and keeps other requests away from it.
+// take finds an upload and keeps other requests away from it, until letGo.
 func (b *Buckets) take(token string) (*upload, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	u := b.uploads[tokenID(token)] // SECURITY: compared as a hash, so timing says nothing about the token (CWE-208)
 	if u == nil || u.Until <= b.h.now().Unix() {
+		return nil, ErrNoUpload
+	}
+	if !b.ownerOK(u.owner) { // SECURITY: the key that gave this permission is gone (CWE-613)
+		b.dropUpload(u)
 		return nil, ErrNoUpload
 	}
 	if !u.busy.TryLock() {
@@ -224,7 +291,7 @@ func (b *Buckets) Upload(token string) (UploadState, error) {
 	if err != nil {
 		return UploadState{}, err
 	}
-	defer u.busy.Unlock()
+	defer b.letGo(u)
 	return u.state(), nil
 }
 
@@ -234,10 +301,10 @@ func (b *Buckets) CancelUpload(token string) error {
 	if err != nil {
 		return err
 	}
-	u.busy.Unlock()
 	b.mu.Lock()
-	defer b.mu.Unlock()
 	b.dropUpload(u)
+	b.mu.Unlock()
+	b.letGo(u)
 	return nil
 }
 
@@ -248,7 +315,7 @@ func (b *Buckets) Append(ctx context.Context, token string, offset, length int64
 	if err != nil {
 		return UploadState{}, err
 	}
-	defer u.busy.Unlock()
+	defer b.letGo(u)
 	left := u.Length - u.File.Size
 	switch {
 	case offset != u.File.Size:
@@ -271,21 +338,35 @@ func (b *Buckets) Append(ctx context.Context, token string, offset, length int64
 		return u.state(), err
 	}
 	s := &sealing{Key: u.File.Key, Blocks: cs, Size: u.File.Size}
-	err = s.feed(r, u.Length, b.sink(u.owner, s, u.Length, sum))
+	keep := b.sink(u.owner, s, u.Length, sum)
+	err = s.feed(r, u.Length, func(c sharestore.CID, sealed, plain []byte) error {
+		b.mu.Lock()
+		gone := b.uploads[u.id] == nil
+		b.mu.Unlock()
+		if gone { // no more space for an upload that was ended
+			return ErrNoUpload
+		}
+		return keep(c, sealed, plain)
+	})
 	u.File.Size, u.File.Blocks, u.Open = s.Size, cidTexts(s.Blocks), false
 	if err == nil {
 		b.mu.Lock()
 		gone := b.uploads[u.id] == nil
 		delete(b.uploads, u.id)
 		_ = os.Remove(filepath.Join(b.h.dir, uploadFile(u.id)))
+		u.freed = !gone // from here on commit has the blocks
 		b.mu.Unlock()
-		if gone { // cancelled, or its bucket was deleted, while the last bytes came in
-			b.discard(u.owner, u.File)
+		// SECURITY: cancelled, or its bucket, link or key ended, while the last bytes came in (CWE-613). letGo removes the blocks.
+		if gone {
 			return UploadState{}, ErrNoUpload
 		}
 		f := u.File
 		f.SHA256 = hex.EncodeToString(sum.Sum(nil))
-		if _, err := b.commit(ctx, u.Bucket, u.owner, f, u.NewOnly); err != nil {
+		var link *Link
+		if u.Link != "" {
+			link = &Link{Count: u.Count}
+		}
+		if _, err := b.commit(ctx, u.Bucket, u.owner, f, u.NewOnly, link); err != nil {
 			return UploadState{}, err
 		}
 		st := u.state()
@@ -304,8 +385,7 @@ func (b *Buckets) Append(ctx context.Context, token string, offset, length int64
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	delete(b.uploads, u.id)
-	_ = os.Remove(filepath.Join(b.h.dir, uploadFile(u.id)))
-	b.remove(u.owner, u.File)
+	_ = os.Remove(filepath.Join(b.h.dir, uploadFile(u.id))) // letGo removes the blocks
 	return UploadState{}, err
 }
 

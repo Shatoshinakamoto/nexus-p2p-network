@@ -57,6 +57,8 @@ flowchart LR
 | A site is harmful | Visitors report it on `/report` of the web domain; the provider stops it with one command | NIST IR-6 |
 | Reports are used to flood or attack a provider | Slow total rate, 50 per site and 1000 in all, closed reasons, cleaned text, a strict page policy; no address of the reporter is kept | CWE-770, CWE-79, CWE-117, CWE-359 |
 | A provider asks more than agreed | Prices are signed for one owner; above the owner's limit nothing new is sent. The limit starts at zero | CWE-345, CWE-294 |
+| One customer or a slow reader uses up the provider | An owner gets at most half of the places for requests at once, people without space have places of their own, and half of the lists of sites is shared out evenly. Whoever takes no bytes for 30 seconds loses the place | CWE-400, CWE-770, NIST SC-5 |
+| Somebody who has space stores a copy of your public site first | `p2phost` proves with the site's key that the site is yours, and the claim changes to you | CWE-639, CWE-862 |
 | A provider claims payment for data it lost | Only days on which the owner's own checks all passed are owed | CWE-345 |
 
 **In the gateway (A-10 routes).** The tenant of a request now comes from the API key; see the
@@ -124,6 +126,10 @@ all of this module. CVE status of the module: see the security log of 2026-12-26
 
 ## 6. Limitations and known risks
 
+- **Many visitors with many keys** who read slowly but steadily can still use up the places for visitors, and the day's upload. The
+  owners' places stay free. The upload budget limits the harm.
+- **The proof of a site's owner** covers your own sites, vaults and pages. A member of a shared page can still be the first to store a
+  copy of another member's page data at a provider where both have space.
 - **Static content only.** Programs that run on a server belong to the sandbox work.
 - **A provider sees** the size, number and times of blocks and the owner's key, and everything in a *site*, which is public.
 - **`check` shows that a provider can deliver blocks now,** not that it stores them itself.
@@ -143,9 +149,9 @@ all of this module. CVE status of the module: see the security log of 2026-12-26
 |---|---|
 | `not_an_owner` | The provider has not entered your `owner_key` in `owners` |
 | `owner_full` | Your space there is used up. Forget files, or ask for more |
-| `busy` | Outside the provider's hours, or its upload for today is used. Try later |
+| `busy` | Outside the provider's hours, its upload for today is used, or all places for requests at once are taken. Try later |
 | `older_release` | The provider saw a higher number, usually from another copy of your folder. Publish again there |
-| `held_for_another_key` | Another owner of this provider already keeps this site |
+| `held_for_another_key` | Another owner of this provider already keeps this site, and your computer did not show the key of the site |
 | `the provider has another release; push again` | A push did not finish. Run `p2phost push` |
 | `the provider asks ... your limit is ...` | Raise the limit with `p2phost provider limit`, or choose another provider |
 | The site answers 451 | This provider refuses it |

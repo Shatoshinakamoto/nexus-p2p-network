@@ -11,7 +11,7 @@ package peerhost
 // Security controls: CWE-22 (files are looked up in a map, never on the disk), CWE-346 (one origin per site; an address without
 // a site name gets nothing), CWE-345 (hash check on every read), CWE-613 (a release past its end date is not shown), CWE-116 /
 // CWE-693 (fixed content types, nosniff, a policy against framing and plug-ins), CWE-601 (redirects stay on the same path),
-// CWE-770 (requests at once, daily budget, speed), CWE-532 (no visitor addresses in logs).
+// CWE-770 (requests at once, daily budget, speed), CWE-400 (a time limit for a visitor who stops reading), CWE-532 (no visitor addresses in logs).
 //
 // Dependencies: Go standard library.
 
@@ -130,6 +130,7 @@ func (p *Provider) WebHandler(domain string, maxOpen int) http.Handler {
 	reports := &reporter{state: p.opt.Dir, held: func(id string) bool { return lookup(id) != nil }, now: p.opt.Now, logf: p.opt.Logf,
 		tokens: reportBurst, last: p.opt.Now()}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		answerWithin(w, webAnswerIn)
 		host := hostOf(r)
 		if host == domain {
 			reports.ServeHTTP(w, r)
@@ -150,6 +151,7 @@ func serveSites(domain string, maxOpen int, lookup func(string) *siteIndex, src 
 	slots := make(chan struct{}, maxOpen)
 	domain = "." + strings.ToLower(domain)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		answerWithin(w, webAnswerIn)
 		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Content-Security-Policy", SitePolicy)
