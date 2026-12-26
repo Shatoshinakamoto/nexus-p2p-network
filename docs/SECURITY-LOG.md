@@ -44,6 +44,29 @@
   [code scan after its review](../HistoryTest/runs/2026-12-26_133441Z_sast_23597fd/RUN.md);
   [scripts, web app, component stack, protocol, secret scan](../HistoryTest/runs/2026-12-26_133442Z_ci-checks_23597fd/RUN.md).
 
+## 2026-12-26 — Owner limits and licence rules in the remaining places
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned; the CWE ids are in the table.
+- **Severity:** our own assessment with CVSS 3.1; no EPSS without a CVE; KEV no.
+
+| No. | Part | What was wrong | Severity | CWE | Affected |
+|---|---|---|---|---|---|
+| 1 | Go node, workflow steps (`workflow_worker`, off by default) | A step did not pass the owner's mode, allowed models, load limits and number of jobs | 5.4 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:L` | 863, 770 | builds from `main` |
+| 2 | Gateway, media jobs and missions | The licence rule of a key (media) or of a project (planning calls) did not hold | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N` | 863 | the pre-releases v0.1.0-alpha.1, .2, .3 and .5 and builds from `main` |
+| 3 | Gateway, workflow steps (off by default) | Their tokens did not count toward the key's monthly cap | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L` | 770 | builds from `main` |
+| 4 | Gateway, capacity offers (off by default) | Some private addresses passed the address check, and the list of one-time numbers had no limit | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L` | 918, 770 | builds from `main` |
+| 5 | Gateway, MoE plan (off by default) | The plan believed the trust level in the request; nothing runs by this plan | not scored | 807 | builds from `main` |
+| 6 | Gateway | A misspelled `license` field was ignored, so a caller believed in a rule that did not hold | not scored | 636 | all pre-releases |
+
+- **What to do:** update the gateway and the nodes. Where a licence rule and media jobs are used together, see the changelog.
+- **Why it is secure now:** (1) the step passes the same check as an ordinary run and holds a slot until it ends (NIST AC-3, SC-5).
+  (2) The rule is applied before a node is chosen, and a project rule that cannot be read stops the call (NIST SC-24). (3) The
+  node's number is bounded by what the step was allowed. (4) Allowed is only an address or name that is public by its form; a program
+  that opens it must still check the resolved address. (5) An unknown node counts as public.
+- **Dependencies:** none added or changed.
+- **Found by:** our own review. We know of no use of any of these faults.
+- **Verification:** RUNLINKS
+
 ## 2026-12-26 — Safer defaults and answers that say what happened
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-1188 (default of `serve_master`), CWE-20 (ignored key fields), CWE-645 and CWE-703 (stopped Redis)

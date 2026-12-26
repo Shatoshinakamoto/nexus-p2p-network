@@ -1,6 +1,6 @@
 # Nexus Agent Workflow Integration — P2P Network
 
-**Status:** partial implementation (2026-12-23). A strict Go contract decoder and structural/semantic validators now live in the shared public package `P2P-AI-Nodes/Go/workflowcontract`; the gateway's `internal/nexusworkflow` package delegates to that implementation. The validator is available to workers but is not yet wired into dispatch, leases, or the node executor. NEXUS Engine owns the shared job/task contract and policy schema; this repository owns worker-side enforcement and transport.
+**Status:** partial implementation (2026-12-26). A strict Go contract decoder and structural/semantic validators now live in the shared public package `P2P-AI-Nodes/Go/workflowcontract`; the gateway's `internal/nexusworkflow` package delegates to that implementation. Since 2026-12-24 the gateway's `/v1/workflows/dispatch` and the Go node's `run_workflow_task` use it; both are off by default (`GATEWAY_WORKFLOW_DISPATCH`, `workflow_worker.enabled`). NEXUS Engine owns the shared job/task contract and policy schema; this repository owns worker-side enforcement and transport.
 
 ## Goal
 
@@ -39,7 +39,7 @@ Reuse persistent authenticated channels; stream coarse progress and batch teleme
 - **Added:** semantic checks for identifier/digest formats, bounded budgets, unique task IDs/capabilities/dependencies, missing dependencies, DAG cycles, RFC3339 timestamps, lease expiry ordering, event sequences and verification states.
 - **Added:** standard-library Go tests in `P2P-AI-Nodes/Go/workflowcontract/contract_test.go` for the shared fixture corpus, duplicate keys at every nesting level, escaped-key aliases, bounds and semantic validation; the gateway facade has a smoke test proving it delegates to the same package.
 - **Pending verification:** CI has been triggered for the decoder hardening; no passing run is claimed until the current main-branch run completes.
-- **Not yet proven:** no local test run has been completed in this environment; GitHub CI for the latest shared-package commit is pending. The package is not yet called by the gateway's agent-run dispatch path or the Go node executor. No new remote execution capability is enabled.
+- **Not yet proven:** no local test run has been completed in this environment; GitHub CI for the latest shared-package commit is pending. Agent runs do not use it.
 - **Existing baseline:** the gateway already has owner-scoped durable agent-run records and bounded append-only SSE event logs (`internal/gateway/agent_runs.go`); these are useful lifecycle primitives but are not the same as the NEXUS task DAG or authenticated per-task worker lease.
 
 ## Ordered implementation
@@ -49,6 +49,18 @@ Reuse persistent authenticated channels; stream coarse progress and batch teleme
 3. [x] Add contract negative tests at both dispatch and worker boundaries: wrong-tenant binding, wrong worker identity, expired lease, disallowed capability escalation, arbitrary shell refusal, egress refusal, duplicate JSON keys, oversized artifact, path traversal, lease replay, tampered receipt SHA-256 digest, and cancellation (`workflow_dispatch_test.go`, `workflow_task_test.go`).
 4. [x] Implement only missing adapter fields/routes; do not duplicate NEXUS scheduler/policy authority.
 5. [~] Run Go unit/race tests on CI/Linux and Docker gateway→node→Ollama relay tests (`go test -v ./internal/node/... -run TestWorkflowWorker` and `go test -v ./internal/gateway/... -run TestWorkflowDispatch` verified locally on Windows; Docker relay and CI race suite run on push). Mocks do not prove multi-host/GPU execution.
+
+## What a step may do (since 2026-12-26)
+
+- **At the gateway** the key's lowest trust level, model list and licence rule hold. `model` and `prompt` come together or not at
+  all (400 otherwise). The output tokens count in `/v1/usage` and toward the monthly caps.
+- **At the node** a step with a model passes the checks of an ordinary run: the owner's mode, `allowed_models`, loaded models and
+  load limits, and it holds one of `max_concurrent_jobs`. The model must be loaded already; a step never loads one.
+  `workflow_worker.allowed_models` can only narrow that further.
+- An answer longer than `max_artifact_bytes` fails with `resource_exhausted`; a cut answer is never sealed as complete.
+- `tokens_used` is the engine's own count when it gives one within the budget, else the number of pieces.
+- **Double JSON fields** are refused by the gateway, which reads the caller's text. The node gets a signed command that is already
+  decoded, so a double field cannot be seen there; it refuses unknown fields and nulls.
 
 ## Acceptance
 

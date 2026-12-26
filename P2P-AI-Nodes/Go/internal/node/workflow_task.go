@@ -3,7 +3,8 @@
 //
 // Security controls (NIST AC-3, AC-6, CM-7, AU-9, SI-10; CWE-20, CWE-22, CWE-284, CWE-345, CWE-770):
 //   - Deny by default: disabled unless WorkflowWorker.Enabled is true in node config.
-//   - Strict envelope decoding via workflowcontract.DecodeStrict (no duplicate keys, nulls, or unknown fields).
+//   - Strict envelope decoding via workflowcontract.DecodeStrict (no nulls or unknown fields). Double keys are refused by
+//     the gateway: the signed command is already decoded when it gets here, so a double key can no longer be seen.
 //   - Worker validates its own clock against lease expiry, binds WorkerID/JobID/TaskID, enforces capability
 //     subsets, forbids arbitrary shell execution, enforces local network egress policy, and caps tokens/wall/bytes.
 //   - Replay protection: bounded FIFO cache of seen lease IDs prevents stale or duplicated lease replay.

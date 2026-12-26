@@ -30,7 +30,7 @@ The registry mirrors nexus-engine UNX-CMP-12 (`registry/unx-license-flags.json`)
 | `test-fixture` | Test-only artefact |
 | `per-voice-dataset-license-varies` | Licence varies per voice or dataset |
 
-Detection returns one of the 17 ids or `unknown`. It never infers a permissive licence from the absence of a copyleft flag, and never maps an unrecognised string to a permissive default (CWE-116, NIST CM-7). The resolver (`internal/licence/detect.go`, §3.1 below) takes ordered evidence (signed UMD > NEXUS component > weight metadata) and keeps the whole SPDX expression as evidence; callers must not pass a raw `/api/show` `license` string.
+Detection returns one of the 25 registry ids or `unknown`. It never infers a permissive licence from the absence of a copyleft flag, and never maps an unrecognised string to a permissive default (CWE-116, NIST CM-7). The resolver (`internal/licence/detect.go`, §3.1 below) takes ordered evidence (signed UMD > NEXUS component > weight metadata) and keeps the whole SPDX expression as evidence; callers must not pass a raw `/api/show` `license` string.
 
 ## 3. The flow file `licence` block
 
@@ -132,7 +132,7 @@ precedence, and profile/flow validator agreement.
 
 ADR-046 needs a model's licence resolved before it can be checked: the flow-file and
 `routing_profile` validators accept ids/SPDX, but a model the operator has only met with a
-declaration string needs that string resolved to one of the 17 registry ids (or `unknown`)
+declaration string needs that string resolved to one of the 25 registry ids (or `unknown`)
 before the gate can reason about flags. `internal/licence/detect.go` provides
 `Detect`/`DetectOne`, which take **ordered evidence** — signed UMD descriptor first, NEXUS
 component record second, normalised weight metadata (catalogue/GGUF/safetensors keys or a
@@ -140,7 +140,7 @@ descriptor field) third — and return the first resolvable item:
 
 | Result | Meaning |
 |---|---|
-| `ID` one of the 17 ids | a single known licence resolved |
+| `ID` one of the 25 ids | a single known licence resolved |
 | `ID` `unknown`, `Unknown` false, `IDs` set | a known **SPDX expression** resolved to several ids; no single id is asserted (fail-closed single-id answer) |
 | `ID` `unknown`, `Unknown` true | no evidence, unrecognised, malformed, or oversized — never mapped to a permissive default |
 
@@ -178,14 +178,22 @@ When the lane selector runs (open), each candidate model produces one of:
 | `licence_unknown` | Model's licence resolved to `unknown` and the project did not allow unknown |
 | `no_licence_compatible` | No model in the lane passes the constraint |
 
+These are the names inside the decision. An API answer carries `licence_denied` (also for an unknown licence), `licence_conflict`
+or `licence_pool_denied`; an agent run ends with `licence_unsatisfied`, `licence_pool_denied` or `licence_unresolved`.
+
 A refusal records model id, descriptor id, aggregated flags, the accepted set used, and the outcome. It does not retry with a different model (CWE-532, NIST AU-12).
 
 **Agent runs.** Since 2026-12-26 a run, its helper runs, a chat with gateway tools, a foreman's model calls and context-pool
 summaries follow the same rules as a chat. The key's rule, the project's `licence` block, the request's `licence` field and the
 licence headers each hold by themselves, and together the strictest one holds (`stepLicence`, `licence_flow_bridge.go`). A run
 whose model does not meet them fails with `licence_unsatisfied`, or `licence_pool_denied` for a part of the model; a rule that
-cannot be read stops it with `licence_unresolved` (CWE-863, NIST AC-3, SC-24). Media jobs and the planning call of a mission do
-not apply these rules yet.
+cannot be read stops it with `licence_unresolved` (CWE-863, NIST AC-3, SC-24). The planning
+and improving calls of a mission follow the project's block too. A media job follows the rule of the key and of the request's
+licence headers: a media node does not name its model, so its licence is unknown and the job is refused with
+`licence_denied` unless the rule says `"unknown": "allow-this-request"`.
+
+The field is spelled `licence`. `license` at the top level of a chat or agent run is refused with 400 since 2026-12-26; it used to
+be ignored, so the caller believed in a rule that did not hold. Inside `p2p` both spellings work.
 
 ### 4.1 Reading a project's accepted set (built 2026-12-08)
 

@@ -2476,7 +2476,7 @@ def main() -> int:
     m.add_argument("--nodes", default="all", help="python,ts,go,rust,cpp or all")
     m.add_argument("--model", default="granite4:3b")
     m.add_argument("--ollama-url", default=os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
-    sub.add_parser("stack-up", help="start the root web + Go gateway + Ollama development stack")
+    sub.add_parser("stack-up", help="start the root web + Go gateway + Ollama development stack (the gateway asks Ollama directly; no node runs)")
     sub.add_parser("stack-down", help="stop the root development stack")
     dv = sub.add_parser("dev", help="dev up|down|status: Windows+Linux dev stack with one shared project store (NX-5)")
     dv.add_argument("dev_action", choices=("up", "down", "status", "debug", "exec"))

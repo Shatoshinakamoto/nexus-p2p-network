@@ -372,6 +372,9 @@ None added: Go standard library only.
   the answer time. The class is a routing aid, not a guarantee. Mitigation: pin digests in the operator catalog.
 - **Blocks are kept only with `GATEWAY_ORCH_BLOCKS_FILE`** (set by the volunteer setup); without it they end at a
   restart. A node with a new key is a new node: blocks are per key, not per person.
+- **A node on `nexus-runtime` stays unmeasured.** The first step asks the node for `model_info`, which reads the engine's
+  `/api/show`. That engine does not answer it (checked 2026-12-26), so the measurement fails and the node waits out the 10
+  minutes again and again. Nodes on Ollama are not affected.
 - **Swarm entry places and sliced big Nexus nodes** (`nexus.swarm`, `stage_engines`) are not detected yet: `swarm_*`
   places always show free and Nexus nodes are classed by their own model until ADR-038 E4/E10.
 - **A model without a reported size or a size in its name** (an older node) counts as small until measured; a bigger

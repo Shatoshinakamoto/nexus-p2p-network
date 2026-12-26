@@ -66,6 +66,15 @@
   time that is 5 minutes. Before, the run ended first and the model never heard that nobody had answered.
 - With Redis stopped, a key that this gateway cannot check gets 503 `unavailable` with `Retry-After`, not 401. The request is
   still refused, and it no longer counts as a wrong key.
+- Media jobs follow the licence rule of the key and of the request's licence headers. A media node does not name its model, so
+  a rule without `"unknown": "allow-this-request"` refuses the job. The planning and improving calls of a mission follow the
+  project's `licence` block, as its agent runs do ([features/licence-routing.md](features/licence-routing.md)).
+- `license` at the top level of a chat or agent run is refused with 400. The field is `licence`; the other spelling was ignored.
+- Workflow steps (off by default): the node applies the owner's mode, allowed models, load limits and `max_concurrent_jobs`, and
+  the model must be loaded. A model without a prompt, or the reverse, is refused. An answer over `max_artifact_bytes` fails.
+- The MoE plan (`/v1/nexus/swarm/moe-plan`, off by default) uses the trust this gateway gave a node, not the one in the request.
+- Capacity offers (off by default) are refused for more kinds of private address, and when 100,000 one-time numbers are open.
+- `p2preach`: a relay written as `localhost` needs `--allow-private-relay`, like `127.0.0.1`.
 
 ### Fixed
 - Cut answers say so: `finish_reason`, `stop_reason` and `done_reason` are `length` when the output limit ended an answer of an
@@ -88,10 +97,21 @@
   `GATEWAY_SIGNING_KEY`, which only HTTP-registered nodes need.
 - The web app reads the model list with a `key_issuer` key alone (new right of that role: `GET /v1/models`), and its Join page
   prints the right path of the peer agent.
+- Tokens of workflow steps count in `/v1/usage` and toward the monthly caps, with the engine's own number.
+- `POST /v1/admin/config/validate` knows every setting that the gateway reads. It called about 120 real ones unknown.
+- The licence preset "Open & share-alike" accepts GPL, LGPL and AGPL models; it refused all of them. The licence panels say that
+  an empty list accepts nothing, and count the usable models that way.
+- A request that only the caller's own engine or route header leaves without a node gets 503 `no_eligible_node` with that reason.
+- A chat without a project no longer answers with an empty `X-P2P-Workspace-Id` header.
+- Documents corrected where they promised something else than the programs do: split models, desktop app, compose files, workflow
+  jobs, licence count and codes, sources of a licence, extractor, node README, quick start.
 - `decentralized/run.mjs` stops its directory on SIGTERM too. The lab's JavaScript rules no longer read Python files.
 
 ### Added
 - At start the gateway names every `GATEWAY_*` variable that is set but that nothing reads, such as a misspelled one.
+- A Go node says at start when `gateway_url` is plain `http` to another computer. On Windows the gateway warns when other users may
+  be able to read a token file. Both keep working.
+- Page [features/service-lists.md](features/service-lists.md) for `GATEWAY_A10_MARKETPLACE`.
 - `p2preach serve` warns when an allow-list relay would let nobody in.
 - `/v1/admin/uacl/policy` lists the settings that have an effect (`enforced_scopes`); `/v1/admin/mesh/discovery` says that it is
   informational.
