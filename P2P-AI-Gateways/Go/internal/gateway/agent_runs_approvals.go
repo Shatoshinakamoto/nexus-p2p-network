@@ -285,29 +285,12 @@ func (g *Gateway) agentRunApprovals(w http.ResponseWriter, r *http.Request, k *A
 		return e
 	}
 	bad := func(msg string) *apiErr { return newErr(400, msg, "invalid_request") }
-	for key := range body {
-		switch key {
-		case "approval_id", "decision", "arguments_sha256":
-		default:
-			return bad("unknown field " + safeField(key))
-		}
+	id, decision, digest, unknownKey, errMsg := agent.ParseApprovalDecision(body, agentApprovalIDRe, agentDigestRe)
+	if unknownKey != "" {
+		return bad("unknown field " + safeField(unknownKey))
 	}
-	id, _ := body["approval_id"].(string)
-	if !agentApprovalIDRe.MatchString(id) {
-		return bad("approval_id must be an approval id")
-	}
-	digest, _ := body["arguments_sha256"].(string)
-	var decision string
-	switch body["decision"] {
-	case "approve":
-		decision = approvalApproved
-		if !agentDigestRe.MatchString(digest) {
-			return bad("arguments_sha256 (64 lowercase hex digits, from the GET) is required to approve")
-		}
-	case "reject":
-		decision = approvalRejected
-	default:
-		return bad(`decision must be "approve" or "reject"`)
+	if errMsg != "" {
+		return bad(errMsg)
 	}
 	a, err := g.agents.decide(run.ID, id, decision, digest)
 	switch {
