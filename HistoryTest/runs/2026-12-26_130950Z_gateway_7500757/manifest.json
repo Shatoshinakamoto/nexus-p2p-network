@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4e3b29943cbf4c001c71dfd96b1a58bb14a4aecdbbb72974b2d052f05ff89914",
+   "size": 1596
+  },
+  "command.txt": {
+   "sha256": "2bae69037e94c232a0454e35f5609f405c6bdc4dfbfa82056d9bc3d438041762",
+   "size": 194
+  },
+  "environment.md": {
+   "sha256": "623f7912ed897444130aac0f34d0af2b66f6538e3ed26d281c79cbe797745736",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "910e3e77b5fad94dd17e5fc8746485ce915d8d14ef97e41068ac51ba806d03dc",
+   "size": 9891
+  },
+  "results/summary.txt": {
+   "sha256": "2ab2914752125c01045a3043eedd3c8429d66c5c060cdc34a93f4f8d055857b0",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7dc51d00c2a24dce20500927243d40819aefb35a8bcadec9cc29200e5d6d95cb",
+  "run_id": "2026-12-26_130944Z_node-go_7500757"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "7500757cd3e7c16e0fa21ac5731bb9aa8c87f94f",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T13:09:50Z",
+  "dirty": false,
+  "duration_s": 40.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_130950Z_gateway_7500757",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 12,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "decentralized-services-thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "A-10 routes: the API key decides the tenant",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

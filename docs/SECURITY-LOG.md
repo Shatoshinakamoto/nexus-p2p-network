@@ -19,7 +19,7 @@
 - **Residual risk:** `secret_scan_ok` and `license_gate_ok` are still the publisher's word, because the gateway never sees the
   files; every answer now says so. The preview address is a record: the gateway serves nothing there.
 - **Verification:** `TestA10MarketplaceHTTPRoutesAuthGateAndLifecycle` with a second key that attacks the first, and
-  `TestReservationsBelongToATenantAndEnd` ([run](RUNGW)).
+  `TestReservationsBelongToATenantAndEnd` ([run](../HistoryTest/runs/2026-12-26_130950Z_gateway_7500757/RUN.md)).
 
 ## 2026-12-26 — Peer hosting: new listener and stored data of other people
 - **Type:** hardening of a new feature (`p2phost`, DSV-02, 03, 05, 10 to 13, 71)
@@ -34,7 +34,7 @@
 - **Residual risk:** a visitor's browser does not check the signed release itself; signatures are Ed25519 and not
   post-quantum; a changed provider program may keep blocks it was asked to delete.
 - **Verification:** hostile records, a hostile provider, strangers and other owners, restart, a relay in between
-  ([run](RUNNODE)).
+  ([run](../HistoryTest/runs/2026-12-26_130944Z_node-go_7500757/RUN.md)).
 
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings

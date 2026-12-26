@@ -1,0 +1,371 @@
+=== RUN   TestSitePublishedServedAndRolledBack
+    provider.go:517: peerhost hold=si35etmwfiaa4yha6jugaamlmeluerwtgawvbgtlumau62idenaga kind=site release=1 bytes=263309 outcome=kept
+    provider.go:517: peerhost hold=si35etmwfiaa4yha6jugaamlmeluerwtgawvbgtlumau62idenaga kind=site release=2 bytes=177 outcome=kept
+    provider.go:517: peerhost hold=si35etmwfiaa4yha6jugaamlmeluerwtgawvbgtlumau62idenaga kind=site release=3 bytes=263309 outcome=kept
+--- PASS: TestSitePublishedServedAndRolledBack (0.18s)
+=== RUN   TestOnePageAppFallback
+--- PASS: TestOnePageAppFallback (0.01s)
+=== RUN   TestPublishStopsOnSecretsAndLinks
+--- PASS: TestPublishStopsOnSecretsAndLinks (0.01s)
+=== RUN   TestPrivateFilesAcrossProviders
+    provider.go:517: peerhost hold=syszf62k3aldu4sm4x7moz5n7ioxntn7lhimlnwhzykmskaqpepda kind=vault release=2 bytes=4195049 outcome=kept
+    provider.go:517: peerhost hold=syszf62k3aldu4sm4x7moz5n7ioxntn7lhimlnwhzykmskaqpepda kind=vault release=2 bytes=5600841 outcome=kept
+    provider.go:517: peerhost hold=syszf62k3aldu4sm4x7moz5n7ioxntn7lhimlnwhzykmskaqpepda kind=vault release=2 bytes=1406521 outcome=kept
+    provider.go:517: peerhost hold=syszf62k3aldu4sm4x7moz5n7ioxntn7lhimlnwhzykmskaqpepda kind=vault release=2 bytes=4195049 outcome=kept
+    provider.go:517: peerhost hold=syszf62k3aldu4sm4x7moz5n7ioxntn7lhimlnwhzykmskaqpepda kind=vault release=2 bytes=3503673 outcome=kept
+    provider.go:517: peerhost hold=syszf62k3aldu4sm4x7moz5n7ioxntn7lhimlnwhzykmskaqpepda kind=vault release=2 bytes=3503689 outcome=kept
+    provider.go:517: peerhost hold=syszf62k3aldu4sm4x7moz5n7ioxntn7lhimlnwhzykmskaqpepda kind=vault release=3 bytes=254 outcome=kept
+    provider.go:517: peerhost hold=syszf62k3aldu4sm4x7moz5n7ioxntn7lhimlnwhzykmskaqpepda kind=vault release=3 bytes=238 outcome=kept
+    provider.go:517: peerhost hold=syszf62k3aldu4sm4x7moz5n7ioxntn7lhimlnwhzykmskaqpepda kind=vault release=3 bytes=254 outcome=kept
+--- PASS: TestPrivateFilesAcrossProviders (1.45s)
+=== RUN   TestCheckFindsAProviderThatLostOrChangedBlocks
+    provider.go:517: peerhost hold=steimm2fl46wa3zecitgzq4cwjjyt4bxe2ux5idt25kuxvolix2yq kind=vault release=1 bytes=3146218 outcome=kept
+    provider.go:517: peerhost hold=steimm2fl46wa3zecitgzq4cwjjyt4bxe2ux5idt25kuxvolix2yq kind=vault release=1 bytes=3146218 outcome=kept
+--- PASS: TestCheckFindsAProviderThatLostOrChangedBlocks (0.46s)
+=== RUN   TestWhoMayDoWhat
+    provider.go:517: peerhost hold=swhgzegm2jvfwi5g3okrpiukg3rtcwv2ycfgf7geflch4gyummcia kind=site release=1 bytes=179 outcome=kept
+    provider.go:517: peerhost hold=squij4efvebfzp2epcldsw4oxxtd4seo5jil5blmbyvxpzc3jhaga kind=vault release=1 bytes=254 outcome=kept
+--- PASS: TestWhoMayDoWhat (0.07s)
+=== RUN   TestSpacePerOwner
+    provider.go:517: peerhost hold=smgrunbqx3e6frycvbqdel3jjmm7ruetew4tq67yb2ga3gwzeha5a kind=vault release=1 bytes=2097456 outcome=kept
+--- PASS: TestSpacePerOwner (0.14s)
+=== RUN   TestFollowKeepsASiteOnline
+    provider.go:517: peerhost hold=slmwd3qfkdsuumvizfn3a5z5t7yrq4jyqszitptebxa2c6zrgcnaa kind=site release=1 bytes=176 outcome=kept
+    provider.go:517: peerhost hold=slmwd3qfkdsuumvizfn3a5z5t7yrq4jyqszitptebxa2c6zrgcnaa kind=site release=1 bytes=176 outcome=kept
+    provider.go:517: peerhost hold=slmwd3qfkdsuumvizfn3a5z5t7yrq4jyqszitptebxa2c6zrgcnaa kind=site release=2 bytes=176 outcome=kept
+    provider.go:517: peerhost hold=slmwd3qfkdsuumvizfn3a5z5t7yrq4jyqszitptebxa2c6zrgcnaa kind=site release=2 bytes=176 outcome=kept
+    provider.go:606: peerhost follow=slmwd3qfkdsuumvizfn3a5z5t7yrq4jyqszitptebxa2c6zrgcnaa outcome=failed reason="no provider has this"
+    provider.go:606: peerhost follow=slmwd3qfkdsuumvizfn3a5z5t7yrq4jyqszitptebxa2c6zrgcnaa outcome=failed reason="site_too_big"
+    provider.go:606: peerhost follow=slmwd3qfkdsuumvizfn3a5z5t7yrq4jyqszitptebxa2c6zrgcnaa outcome=failed reason="site_refused"
+--- PASS: TestFollowKeepsASiteOnline (0.09s)
+=== RUN   TestFollowedSiteCannotExposePrivateBlocks
+    provider.go:517: peerhost hold=sl7sfhztykrs3xwvbwvc5ah4kmgcx3tuyi6pzrwhhbt2jbidut33q kind=vault release=1 bytes=251 outcome=kept
+    provider.go:606: peerhost follow=syjk2lwczrkeybuuqyuyf2bjohdkcbr3id3tyqrlckpctpame5fza outcome=failed reason="the provider does not have the block"
+--- PASS: TestFollowedSiteCannotExposePrivateBlocks (0.04s)
+=== RUN   TestHostileProvider
+--- PASS: TestHostileProvider (0.05s)
+=== RUN   TestThroughARelayFromSettings
+    peerhost_test.go:655: first reach tunnel kind=register outcome=ok gateway=bae4cc4e8eaf053acb27815ea150df80f899c3ab
+    peerhost_test.go:655: first peerhost hold=sur4htgml55uwo2jek7ytshk2z6yqk2lgqdfjwkv5my3eduaojp5a kind=site release=1 bytes=183 outcome=kept
+    peerhost_test.go:655: first peerhost hold=sekgb7z3iatkwkpcuo34v2obcsoxpbxp6x3t6mhvswqznen2s364q kind=vault release=1 bytes=2097568 outcome=kept
+    peerhost_test.go:655: first reach tunnel kind=connect port=7743 outcome=ok bytes_in=1054871 bytes_out=3408 ms=108 key_exchange="post-quantum hybrid"
+    peerhost_test.go:655: first reach tunnel kind=connect port=7743 outcome=ok bytes_in=2269 bytes_out=2060 ms=56 key_exchange="post-quantum hybrid"
+    peerhost_test.go:655: first reach tunnel kind=connect port=7743 outcome=ok bytes_in=1053346 bytes_out=2370 ms=80 key_exchange="post-quantum hybrid"
+    peerhost_test.go:655: first reach tunnel kind=connect port=7743 outcome=ok bytes_in=3595 bytes_out=2106934 ms=113 key_exchange="post-quantum hybrid"
+    peerhost_test.go:655: edge reach tunnel kind=register outcome=ok gateway=db3447ab631d9489d8dd475a901ddf1b015a5a93
+    peerhost_test.go:655: edge peerhost hold=sur4htgml55uwo2jek7ytshk2z6yqk2lgqdfjwkv5my3eduaojp5a kind=site release=1 bytes=183 outcome=kept
+    peerhost_test.go:655: first reach tunnel kind=connect port=7743 outcome=ok bytes_in=2764 bytes_out=3212 ms=22 key_exchange="post-quantum hybrid"
+--- PASS: TestThroughARelayFromSettings (0.49s)
+=== RUN   TestHeadReaderIsStrict
+--- PASS: TestHeadReaderIsStrict (0.01s)
+=== RUN   TestReleaseReaderIsStrict
+--- PASS: TestReleaseReaderIsStrict (0.00s)
+=== RUN   TestSealedFileRefusesEveryChange
+--- PASS: TestSealedFileRefusesEveryChange (0.15s)
+=== RUN   TestHours
+--- PASS: TestHours (0.00s)
+=== RUN   TestMeterBudgetSpeedAndRestart
+--- PASS: TestMeterBudgetSpeedAndRestart (0.00s)
+=== RUN   TestDailyBudgetClosesTheProvider
+    provider.go:517: peerhost hold=salssghinwzlb2ouhsdqrxwxdjdowgnz3flnrlvjl24fa4jupxcaa kind=site release=1 bytes=1177 outcome=kept
+--- PASS: TestDailyBudgetClosesTheProvider (0.02s)
+=== RUN   TestPoolKeepsSpaceFree
+--- PASS: TestPoolKeepsSpaceFree (0.01s)
+=== RUN   TestSettingsFailClosed
+--- PASS: TestSettingsFailClosed (0.00s)
+=== RUN   TestVectors
+--- PASS: TestVectors (0.00s)
+=== RUN   FuzzForeignRecords
+=== RUN   FuzzForeignRecords/seed#0
+=== RUN   FuzzForeignRecords/seed#1
+--- PASS: FuzzForeignRecords (0.00s)
+    --- PASS: FuzzForeignRecords/seed#0 (0.00s)
+    --- PASS: FuzzForeignRecords/seed#1 (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/peerhost	4.212s
+=== RUN   TestOwnerAndProvider
+2026/12/26 13:09:45 peerhost hold=sstwv7kwcaxvrzqmkf2isuy6l3dc2adqw5hy2sbfzkwc4domozbbq kind=site release=1 bytes=179 outcome=kept
+2026/12/26 13:09:45 peerhost hold=sxgc2a5iow7pdrfv2blletql5npgbz7ta6c3iogmf4h3cb3r37oha kind=vault release=1 bytes=272 outcome=kept
+--- PASS: TestOwnerAndProvider (0.13s)
+=== RUN   TestWrongUseStops
+flag provided but not defined: -homes
+Usage of p2phost push:
+  -days int
+    	days until the release ends (1-400) (default 180)
+  -dir string
+    	folder to publish
+  -fallback string
+    	file that answers every unknown address (one-page apps)
+  -file string
+    	file to encrypt and keep
+  -home string
+    	folder with the owner's secret (default "/root/.config/nexus-p2phost")
+  -listen string
+    	address of the preview, on this computer (default "127.0.0.1:7745")
+  -name string
+    	name in the list of private files
+  -not-found string
+    	file for unknown addresses (default 404.html when there is one)
+  -note string
+    	a note for your own history
+  -out string
+    	new file to write
+  -relay-ca string
+    	certificate file of a relay with a private CA
+  -reviewed value
+    	a file you looked at and want to publish although the scan stopped it (repeat)
+  -samples int
+    	blocks to ask each provider for (1-1000) (default 16)
+  -site string
+    	name of the site
+  -to int
+    	release number to go back to
+--- PASS: TestWrongUseStops (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phost	1.161s
+=== RUN   TestFileCID
+--- PASS: TestFileCID (1.43s)
+=== RUN   TestListAndSize
+--- PASS: TestListAndSize (0.00s)
+=== RUN   TestImportMatchesRustStore
+--- PASS: TestImportMatchesRustStore (0.00s)
+=== RUN   TestCIDTextRefusals
+--- PASS: TestCIDTextRefusals (0.00s)
+=== RUN   TestImportRefusals
+--- PASS: TestImportRefusals (0.00s)
+=== RUN   TestChangedBlockDroppedAndMissing
+--- PASS: TestChangedBlockDroppedAndMissing (0.00s)
+=== RUN   TestServeExchange
+--- PASS: TestServeExchange (0.00s)
+=== RUN   TestPlanAndSignLeases
+--- PASS: TestPlanAndSignLeases (0.02s)
+=== RUN   TestWriteCARRoundTrip
+--- PASS: TestWriteCARRoundTrip (0.01s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	2.497s
+=== RUN   TestAdvertVectorMatchesGateway
+--- PASS: TestAdvertVectorMatchesGateway (0.00s)
+=== RUN   TestAdvertPostedBeforeClaimAndBoundLease
+--- PASS: TestAdvertPostedBeforeClaimAndBoundLease (0.01s)
+=== RUN   TestHFTooManyRequests
+=== RUN   TestHFTooManyRequests/no_usable_figure
+=== RUN   TestHFTooManyRequests/a_date
+=== RUN   TestHFTooManyRequests/overflow
+=== RUN   TestHFTooManyRequests/reset_time
+=== RUN   TestHFTooManyRequests/retry_after
+=== RUN   TestHFTooManyRequests/never_ends
+=== RUN   TestHFTooManyRequests/a_day_is_cut
+--- PASS: TestHFTooManyRequests (0.33s)
+    --- PASS: TestHFTooManyRequests/no_usable_figure (0.06s)
+    --- PASS: TestHFTooManyRequests/a_date (0.05s)
+    --- PASS: TestHFTooManyRequests/overflow (0.04s)
+    --- PASS: TestHFTooManyRequests/reset_time (0.03s)
+    --- PASS: TestHFTooManyRequests/retry_after (0.03s)
+    --- PASS: TestHFTooManyRequests/never_ends (0.03s)
+    --- PASS: TestHFTooManyRequests/a_day_is_cut (0.05s)
+=== RUN   TestHFJobDownloadsVerifiesAndKeepsNothing
+--- PASS: TestHFJobDownloadsVerifiesAndKeepsNothing (0.05s)
+=== RUN   TestHFHostileDownloadsRefused
+=== RUN   TestHFHostileDownloadsRefused/file_scheme
+=== RUN   TestHFHostileDownloadsRefused/no_licence
+=== RUN   TestHFHostileDownloadsRefused/wrong_hash
+=== RUN   TestHFHostileDownloadsRefused/small_file,_CDN
+=== RUN   TestHFHostileDownloadsRefused/licence_list
+=== RUN   TestHFHostileDownloadsRefused/oversize_declared
+=== RUN   TestHFHostileDownloadsRefused/server_error
+=== RUN   TestHFHostileDownloadsRefused/branch
+=== RUN   TestHFHostileDownloadsRefused/extra_weight_listed
+=== RUN   TestHFHostileDownloadsRefused/case_collision
+=== RUN   TestHFHostileDownloadsRefused/other_repo
+=== RUN   TestHFHostileDownloadsRefused/huge_listing
+=== RUN   TestHFHostileDownloadsRefused/short
+=== RUN   TestHFHostileDownloadsRefused/redirect_loop
+=== RUN   TestHFHostileDownloadsRefused/other_digest_listed
+=== RUN   TestHFHostileDownloadsRefused/weight_without_LFS
+=== RUN   TestHFHostileDownloadsRefused/other_commit
+=== RUN   TestHFHostileDownloadsRefused/gated
+=== RUN   TestHFHostileDownloadsRefused/user_info
+=== RUN   TestHFHostileDownloadsRefused/licence_no-host
+=== RUN   TestHFHostileDownloadsRefused/http
+=== RUN   TestHFHostileDownloadsRefused/pickle_only_in_listing
+=== RUN   TestHFHostileDownloadsRefused/private
+=== RUN   TestHFHostileDownloadsRefused/licence_other
+=== RUN   TestHFHostileDownloadsRefused/licence_unlisted
+=== RUN   TestHFHostileDownloadsRefused/oversize
+=== RUN   TestHFHostileDownloadsRefused/encoded
+=== RUN   TestHFHostileDownloadsRefused/no_card
+=== RUN   TestHFHostileDownloadsRefused/other_host
+=== RUN   TestHFHostileDownloadsRefused/traversal_listed
+--- PASS: TestHFHostileDownloadsRefused (0.93s)
+    --- PASS: TestHFHostileDownloadsRefused/file_scheme (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/no_licence (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/wrong_hash (0.05s)
+    --- PASS: TestHFHostileDownloadsRefused/small_file,_CDN (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_list (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/oversize_declared (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/server_error (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/branch (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/extra_weight_listed (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/case_collision (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/other_repo (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/huge_listing (0.24s)
+    --- PASS: TestHFHostileDownloadsRefused/short (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/redirect_loop (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/other_digest_listed (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/weight_without_LFS (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/other_commit (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/gated (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/user_info (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_no-host (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/http (0.05s)
+    --- PASS: TestHFHostileDownloadsRefused/pickle_only_in_listing (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/private (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_other (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_unlisted (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/oversize (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/encoded (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/no_card (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/other_host (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/traversal_listed (0.02s)
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/traversal
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/pickle
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/config
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/branch
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/bad_digest
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/zero_size
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/inner_traversal
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/absolute
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/trailing_dot
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/dots
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/no_files
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/unsorted
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/backslash
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/drive
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/code
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/host_in_repo
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/duplicate
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/case_twins
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/short_commit
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/huge
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_repo
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_commit
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_digest
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_size
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_path
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_fewer
+--- PASS: TestHFHostileLeaseRefusedWithoutNetwork (0.16s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/traversal (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/pickle (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/config (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/branch (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/bad_digest (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/zero_size (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/inner_traversal (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/absolute (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/trailing_dot (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/dots (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/no_files (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/unsorted (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/backslash (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/drive (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/code (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/host_in_repo (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/duplicate (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/case_twins (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/short_commit (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/huge (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_repo (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_commit (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_digest (0.02s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_size (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_path (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_fewer (0.00s)
+=== RUN   TestHFDiskFloor
+--- PASS: TestHFDiskFloor (0.04s)
+=== RUN   TestHFStopMidDownloadLeavesNothing
+=== RUN   TestHFStopMidDownloadLeavesNothing/cancelled
+=== RUN   TestHFStopMidDownloadLeavesNothing/stalled
+=== RUN   TestHFStopMidDownloadLeavesNothing/lease_lost
+--- PASS: TestHFStopMidDownloadLeavesNothing (0.46s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/cancelled (0.03s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/stalled (0.33s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/lease_lost (0.11s)
+=== RUN   TestHFRunnerFailureLeavesNothing
+--- PASS: TestHFRunnerFailureLeavesNothing (0.03s)
+=== RUN   TestHFRefuseOrRelease
+=== RUN   TestHFRefuseOrRelease/network
+=== RUN   TestHFRefuseOrRelease/runner_declines
+=== RUN   TestHFRefuseOrRelease/runner_crashes
+=== RUN   TestHFRefuseOrRelease/licence
+=== RUN   TestHFRefuseOrRelease/gated
+=== RUN   TestHFRefuseOrRelease/switched_off
+--- PASS: TestHFRefuseOrRelease (0.11s)
+    --- PASS: TestHFRefuseOrRelease/network (0.02s)
+    --- PASS: TestHFRefuseOrRelease/runner_declines (0.03s)
+    --- PASS: TestHFRefuseOrRelease/runner_crashes (0.03s)
+    --- PASS: TestHFRefuseOrRelease/licence (0.01s)
+    --- PASS: TestHFRefuseOrRelease/gated (0.01s)
+    --- PASS: TestHFRefuseOrRelease/switched_off (0.01s)
+=== RUN   TestHFLicenceList
+--- PASS: TestHFLicenceList (0.01s)
+=== RUN   TestHFManifestVector
+--- PASS: TestHFManifestVector (0.00s)
+=== RUN   TestHFProductionHosts
+--- PASS: TestHFProductionHosts (0.00s)
+=== RUN   TestHFSigtermMidDownload
+--- PASS: TestHFSigtermMidDownload (1.06s)
+=== RUN   TestHFLive
+    hf_test.go:626: set NEXUS_BENCH_HF_LIVE=1 to download a small model from huggingface.co
+--- SKIP: TestHFLive (0.00s)
+=== RUN   TestOwnScoresAndPublishes
+--- PASS: TestOwnScoresAndPublishes (0.12s)
+=== RUN   TestOwnWaitsForAnIdleNode
+--- PASS: TestOwnWaitsForAnIdleNode (0.01s)
+=== RUN   TestOwnStopsWhenAJobArrives
+=== RUN   TestOwnStopsWhenAJobArrives/running_job
+=== RUN   TestOwnStopsWhenAJobArrives/short_job
+=== RUN   TestOwnStopsWhenAJobArrives/node_gone
+--- PASS: TestOwnStopsWhenAJobArrives (0.07s)
+    --- PASS: TestOwnStopsWhenAJobArrives/running_job (0.02s)
+    --- PASS: TestOwnStopsWhenAJobArrives/short_job (0.02s)
+    --- PASS: TestOwnStopsWhenAJobArrives/node_gone (0.02s)
+=== RUN   TestOwnRefusesBadResults
+--- PASS: TestOwnRefusesBadResults (0.04s)
+=== RUN   TestOwnCheck
+--- PASS: TestOwnCheck (0.01s)
+=== RUN   TestRunOnceSubmitsAndKeepsNothing
+--- PASS: TestRunOnceSubmitsAndKeepsNothing (0.01s)
+=== RUN   TestShardThatDoesNotFitIsReleasedBeforeRunning
+--- PASS: TestShardThatDoesNotFitIsReleasedBeforeRunning (0.00s)
+=== RUN   TestRunnerFailureAndLostLeaseKeepNothing
+--- PASS: TestRunnerFailureAndLostLeaseKeepNothing (0.11s)
+=== RUN   TestResultLinkAndHostileLeaseRefused
+--- PASS: TestResultLinkAndHostileLeaseRefused (0.02s)
+=== RUN   TestSweepAndConfigChecks
+--- PASS: TestSweepAndConfigChecks (0.00s)
+=== RUN   TestVerifyLeaseRunsItemSliceAndUploads
+--- PASS: TestVerifyLeaseRunsItemSliceAndUploads (0.00s)
+=== RUN   TestSwarmRuntimeOK
+--- PASS: TestSwarmRuntimeOK (0.00s)
+=== RUN   TestSwarmPublish
+--- PASS: TestSwarmPublish (0.01s)
+=== RUN   TestSwarmWorkOneProviderRunsAJob
+--- PASS: TestSwarmWorkOneProviderRunsAJob (0.03s)
+=== RUN   TestSwarmWorkRetriesUnderTheSameClaim
+--- PASS: TestSwarmWorkRetriesUnderTheSameClaim (0.03s)
+=== RUN   TestSwarmWorkOnlyTheWinnerRuns
+--- PASS: TestSwarmWorkOnlyTheWinnerRuns (0.35s)
+=== RUN   TestSwarmWorkSkipsWhatItMustNotRun
+--- PASS: TestSwarmWorkSkipsWhatItMustNotRun (0.05s)
+=== RUN   TestSwarmWorkWitnessOrderAndForeignClaims
+--- PASS: TestSwarmWorkWitnessOrderAndForeignClaims (0.04s)
+=== RUN   TestSwarmWorkRefusesBadResultsAndSettings
+--- PASS: TestSwarmWorkRefusesBadResultsAndSettings (0.07s)
+=== RUN   TestVaultOpensMasterEnvelope
+--- PASS: TestVaultOpensMasterEnvelope (0.01s)
+=== RUN   TestVaultKeyFile
+--- PASS: TestVaultKeyFile (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	5.206s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/diskfree	[no test files]
