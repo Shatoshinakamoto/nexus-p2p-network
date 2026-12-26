@@ -125,4 +125,5 @@ vulnerabilities.
 
 ## 8. Test evidence
 
-The tests are written and not run yet. The archived run is linked here once it is recorded (RUNLINK).
+Archived runs: [2026-12-26_191633Z_fleet_020dea0](../../HistoryTest/runs/2026-12-26_191633Z_fleet_020dea0/RUN.md) (the whole workflow; two tests and the scanner step failed there) and
+[2026-12-26_202336Z_fleet_3d14fe2](../../HistoryTest/runs/2026-12-26_202336Z_fleet_3d14fe2/RUN.md) (the failed steps after the repairs and after joining main: pass).
