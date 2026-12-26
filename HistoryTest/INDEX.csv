@@ -2330,3 +2330,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_175108Z_teleport_cd28461,2026-12-22T17:51:08Z,teleport,cd28461,,cloud container,pass,68,0,14,"Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks"
 2026-12-22_184220Z_sandbox-job-env_be37089,2026-12-22T18:42:20Z,sandbox-job-env,be37089,,cloud container,pass,150,0,9,"Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)"
 2026-12-22_184731Z_sast_be37089,2026-12-22T18:47:31Z,sast,be37089,,cloud container,pass,4,0,0,"SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps"
+2026-12-22_191531Z_gateway_bec3b7e,2026-12-22T19:15:31Z,gateway,bec3b7e,claude/net-windows-gateway-files-1797948600,cloud container,pass,2029,0,20,"Go gateway module on Linux with the race detector, after the review of the Windows repair (pull request 773)"
