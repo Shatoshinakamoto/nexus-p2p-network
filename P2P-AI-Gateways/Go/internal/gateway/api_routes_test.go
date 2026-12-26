@@ -44,13 +44,15 @@ type ollamaMock struct {
 	embedShort bool  // /api/embed returns one vector too few
 	embedHits  int
 	embedFn    func(text string) []float64 // when set, the vector of each input
-	badSig     int
-	lastEmbed  Map
-	pulls      []Map
-	deletes    int
-	pullDigest string // digest /api/tags reports for a pulled model
-	deleteCode int    // non-zero: /api/delete answers this status
-	tagsCode   int    // non-zero: /api/tags answers this status
+	// embedTokens is the prompt_eval_count of an /api/embed answer (node_counts_test.go); nil: 7
+	embedTokens any
+	badSig      int
+	lastEmbed   Map
+	pulls       []Map
+	deletes     int
+	pullDigest  string // digest /api/tags reports for a pulled model
+	deleteCode  int    // non-zero: /api/delete answers this status
+	tagsCode    int    // non-zero: /api/tags answers this status
 }
 
 func newOllamaMock(t *testing.T, models ...string) *ollamaMock {
@@ -104,7 +106,11 @@ func newOllamaMock(t *testing.T, models ...string) *ollamaMock {
 				}
 				vecs = append(vecs, []float64{float64(i), 0.5, -1})
 			}
-			enc.Encode(Map{"model": b["model"], "embeddings": vecs, "prompt_eval_count": 7})
+			count := o.embedTokens
+			if count == nil {
+				count = 7
+			}
+			enc.Encode(Map{"model": b["model"], "embeddings": vecs, "prompt_eval_count": count})
 		case "/api/pull":
 			o.pulls = append(o.pulls, b)
 			o.tags = append(o.tags, Map{"name": b["model"], "digest": o.pullDigest})

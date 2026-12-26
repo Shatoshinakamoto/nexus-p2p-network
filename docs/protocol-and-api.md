@@ -38,8 +38,8 @@ Normative spec shared by all languages. Legend: **[impl]** exists in code, **[pa
 | Auth | `Authorization: Bearer <api-key>` (keys hashed at rest, shown once, scoped, revocable); web users use signed, HttpOnly, SameSite session cookies. | [impl] gateways: hash-only keys; web: opaque server-side sessions + CSRF (R-032, R-054). |
 | Roles | `admin` unrestricted; `user` restricted; `disabled`. | [impl] web and gateways |
 | Rate limits | Per key and per IP: requests/min and tokens/min, token-bucket; reply `429` with `Retry-After`. Fail **closed**. | [impl] gateways (per-key/IP, lockout) and web `lib/ratelimit.ts`; in-memory, single process |
-| Caps | Monthly tokens/requests per user/project. | [impl] per-key monthly token caps in the Go gateway (`DEFAULT_MONTHLY_TOKENS`) and web `api/usage`; closed 2026-12-12, remaining work: PRC-F-35 (monthly request and per-project caps) |
-| Metering | Tokens as reported by the model tokenizer (`prompt_eval_count`, `eval_count` in Ollama; `usage` in OpenAI). Pre-check with estimate, reconcile after completion. | [impl] reported counts with an estimate fallback (`EstimateTokens`); closed 2026-12-12, remaining work: PRC-F-38 (pre-check with an estimate) |
+| Caps | Monthly tokens/requests per user/project. | [impl] per-key monthly token caps in both gateways (`DEFAULT_MONTHLY_TOKENS`) and web `api/usage`; monthly request and per-project caps in the Go gateway (PRC-F-35, [request-and-project-caps.md](features/request-and-project-caps.md)) |
+| Metering | Tokens as reported by the model tokenizer (`prompt_eval_count`, `eval_count` in Ollama; `usage` in OpenAI). Pre-check with estimate, reconcile after completion. | [impl] reported counts, limited to what the request can have, with an estimate fallback (`EstimateTokens`); check with an estimate before a node works on the request (PRC-F-38), in both gateways since 2026-12-26 |
 
 ## 5. Status codes
 

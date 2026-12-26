@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7eb74a77796758101999c73571b39b9cf7484f6f4255a0dd83e5dee55f5b72b9",
+   "size": 2581
+  },
+  "artifacts/faults.py": {
+   "sha256": "ae564a6a04275e839622660fea8eee62a5418946ea42f2a04a67414e36238f7d",
+   "size": 7977
+  },
+  "artifacts/replay.sh": {
+   "sha256": "c0fc8352746df1012b96abc3b3976cd770a2234ae3f13380cda4eb87390e0e51",
+   "size": 2904
+  },
+  "artifacts/replay_ci.py": {
+   "sha256": "7495d726a987473ddda4ca5f60d1034f7faad185068f3b5a32bad865294a8c40",
+   "size": 3477
+  },
+  "command.txt": {
+   "sha256": "eeed20621a47e2cfe1a784528208c372a8ca3437d1bc2906e4eb4545fd3d71e0",
+   "size": 95
+  },
+  "environment.md": {
+   "sha256": "29d5197fc1884c991d7c36c8183588cda5700a793a9bd8ea6747d1ca06bc3fe4",
+   "size": 279
+  },
+  "logs/output.log": {
+   "sha256": "a0b70dfda22dee601fe4a6dbcbed2b69f4f30ad8cc1204d5419c047df3f1bef0",
+   "size": 7880
+  },
+  "results/summary.txt": {
+   "sha256": "dfacec153f95d60348920ae05c5faaf3696602281097774fd1fcbb6e62e62d11",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e3568cc790e379204d906bd8ef52f06009c52b8f106e91a73dc72dcb84472ea8",
+  "run_id": "2026-12-26_132601Z_site_5ab818c"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e2a4b95da7a55453225656aac965bc6d99793f36",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T13:34:27Z",
+  "dirty": false,
+  "duration_s": 1011.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_133427Z_ci-replay_e2a4b95",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Token counts of nodes limited, monthly cap in the TypeScript gateway: the affected parts of the CI workflow, run before ",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

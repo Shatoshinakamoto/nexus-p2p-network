@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0801db8f3b88089c637a5089e1ea629294737ee7613432f3f94e1f346abef324",
+   "size": 2045
+  },
+  "artifacts/replay.sh": {
+   "sha256": "ded81d0b3f5020749b826844b93287e0a6e2bed01857bccfd08facceb56cc8fc",
+   "size": 2671
+  },
+  "artifacts/replay_ci.py": {
+   "sha256": "7495d726a987473ddda4ca5f60d1034f7faad185068f3b5a32bad865294a8c40",
+   "size": 3477
+  },
+  "command.txt": {
+   "sha256": "315e084f2196528d96bc4e5515d408265804b024e971f4f430ded77dcb960632",
+   "size": 95
+  },
+  "environment.md": {
+   "sha256": "9776b6618181a52f2fe29acb683d38d152790d063bb4abd2117209f27069b05c",
+   "size": 279
+  },
+  "logs/output.log": {
+   "sha256": "f2ece51a0b629e9c3f25c75b5c118a2712bdafa7a00caf8a29d50468b3a9832f",
+   "size": 4293
+  },
+  "results/summary.txt": {
+   "sha256": "50a8ad812ee571784de6661e875136e601655d2360ad9c62f9591b428f0b87bd",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3a41b8a42b5ac6d051b03d9fa4272852e4a63e1b7e994825f74335402c33bee7",
+  "run_id": "2026-12-26_195759Z_ci-checks_7b7dfcc"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "09cef36bc7ab637a0421bcb71c25b51965b4146a",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T20:21:42Z",
+  "dirty": false,
+  "duration_s": 797.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_202142Z_ci-replay_09cef36",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The affected CI steps with pull requests 825, 831 and 832 merged in",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
