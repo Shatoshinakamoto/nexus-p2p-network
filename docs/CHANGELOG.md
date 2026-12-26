@@ -1,3 +1,29 @@
+## 2026-12-26 - A project's check commands belong to its owner; messages and documents that were wrong
+
+### Security
+- Approval windows (`GATEWAY_APPROVAL_WINDOW`, off by default): only the project's owner can change the list of check commands,
+  and a window keeps to the list it was opened with. Please update: [SECURITY-LOG](SECURITY-LOG.md), entry of the same day.
+
+### Changed (breaking)
+- `.p2p/checks.json` is now one of the files that need the project's owner and `"confirm_flow_change": true`, whichever way main is
+  written. Others get 403 `flow_change_needs_owner`; the owner without the field gets 409 `flow_change_needs_confirmation`. A list
+  that is in a project already stays in force ([files/project-checks.md](files/project-checks.md)).
+- When the check commands of a project change, open approval windows hold them for a person. The event `tool.window_held` has the new
+  reason `checks_changed`. Open a new window to accept the new list.
+- `p2plab`: folders that the built-in rules pass over by their name (`node_modules`, `build`, `.git` and six more) are in
+  `skipped_files`, with `/` at the end, and count once each in `skipped_count` ([commands/p2plab.md](commands/p2plab.md)).
+
+### Fixed
+- `POST /v1/admin/config/validate` knows the settings that secrets may come from (`GATEWAY_ADMIN_KEY_FILE` and eight more),
+  `GATEWAY_COMPRESS_ZSTD`, `GATEWAY_UACL_POLICY_FILE` and `GATEWAY_FEDERATION_HUB`. It called them unknown. It reads no files and
+  says so in its answer.
+- Go node: a setting of the wrong type is named with the type it needs, such as `max_temp_c must be a number without quotes`, and
+  broken JSON with its line. Both used to be `invalid json`.
+- `p2preach`: the message for `too_many_forwards` says that the share of this device can be used up, not only the cap for all.
+- `p2plab`: empty lists in `findings.json` are `[]`. `tools` and `findings` were `null`.
+- Documents: where `effective_trust` stands in the answer to an approval, and who serves the revocation list of `p2phands`.
+- Three tests that depended on the speed of the computer.
+
 ## 2026-12-26 - Folder rules for AI apps; 9Router can sign in with an account; a weekly search for inputs that break the parsers
 
 ### Added

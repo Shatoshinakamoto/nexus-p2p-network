@@ -1,3 +1,24 @@
+## 2026-12-26 — A project's check commands belong to its owner
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned; CWE-269, CWE-862, CWE-367
+- **Severity:** our own assessment with CVSS 3.1: 5.4 medium `AV:N/AC:H/PR:L/UI:R/S:U/C:L/I:H/A:N`; no EPSS without a CVE; KEV no
+- **Affected:** gateways with `GATEWAY_APPROVAL_WINDOW` on (off by default): pre-releases and builds from `main` that have approval
+  windows (since 2026-12-07), before this change. Files: `drafts.go`, `flow_guard.go`, `approval_window.go`
+- **What was wrong:** the list of commands that an approval window approves by itself, `.p2p/checks.json`, was not one of the files
+  that only the project's owner may change.
+- **What changed:** the file has the same rule as the flow file on every way to write main. A window remembers a SHA-256 of the
+  commands it was opened with; when the list differs at a decision, the command goes to a person.
+- **Why it is secure now:** one check inside the store's lock serves every writer of main (NIST AC-3, AC-6, CM-5), and what a person
+  agreed to when they opened the window is what the window approves (CWE-367).
+- **What to do:** update, then let the owner of each project with editors read `.p2p/checks.json` once: a list that is there already
+  stays in force. Until the update, turn approval windows off or use the mode `writes_only`.
+- **Accepted risk:** a command such as `make test` runs what the workspace copy says, and a run may edit that copy. The sandbox is the
+  barrier there ([files/project-checks.md](files/project-checks.md)).
+- **Dependencies:** none added or changed.
+- **Found by:** our own review. We know of no use of this fault.
+- **Verification:** `TestWindowKeepsTheCheckListItWasOpenedWith`, `TestWindowHoldRules` and
+  `TestDirectCommitKeepsFlowFilesForTheOwner`; run: RUNLINK
+
 ## 2026-12-26 — Files for AI apps only in chosen folders
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; design against CWE-22, CWE-59, CWE-67, CWE-269, CWE-367, CWE-400, CWE-532

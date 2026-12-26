@@ -3,6 +3,7 @@
 package node
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -411,14 +413,45 @@ func parsePins(raw string) ([]string, error) {
 	return pins, nil
 }
 
-// ParseConfig decodes and validates a JSON config. Unknown keys are ignored.
+// jsonProblem says what is wrong with a config that cannot be decoded: the setting and the type it needs, or the line
+// where the JSON breaks. SECURITY: never the value, which may be a secret on the wrong line (CWE-532).
+func jsonProblem(data []byte, err error) string {
+	var wrong *json.UnmarshalTypeError
+	if errors.As(err, &wrong) && wrong.Field != "" {
+		want := "another type"
+		switch wrong.Type.Kind() {
+		case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+			reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+			want = "a whole number without quotes"
+		case reflect.Float32, reflect.Float64:
+			want = "a number without quotes"
+		case reflect.Bool:
+			want = "true or false without quotes"
+		case reflect.String:
+			want = "text in quotes"
+		case reflect.Slice:
+			want = "a list in [ ]"
+		case reflect.Struct, reflect.Map:
+			want = "an object in { }"
+		}
+		return wrong.Field + " must be " + want
+	}
+	var syntax *json.SyntaxError
+	if errors.As(err, &syntax) {
+		at := min(max(int(syntax.Offset), 0), len(data))
+		return fmt.Sprintf("invalid json near line %d", 1+bytes.Count(data[:at], []byte("\n")))
+	}
+	return "invalid json"
+}
+
 // labModelRe is the allow-list for lab_infer_model (ADR-063). RE2, anchored (CWE-1333).
 var labModelRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$`)
 
+// ParseConfig decodes and validates a JSON config. Unknown keys are ignored.
 func ParseConfig(data []byte) (Config, error) {
 	c := Defaults()
 	if err := json.Unmarshal(data, &c); err != nil {
-		return c, cfgErr("invalid json")
+		return c, cfgErr("%s", jsonProblem(data, err))
 	}
 	c.GatewayPublicKeyHex = strings.ToLower(c.GatewayPublicKeyHex)
 	// SECURITY: reach mode first, so every later check sees only the reach settings it allows (reach_mode.go, CM-7).
