@@ -24,33 +24,27 @@ package gateway
 // Dependencies: standard library only.
 
 import (
-	"regexp"
 	"sort"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
 
 const (
 	// fedShardsFeature is the hello answer feature of a hub that takes the "shards" capacity field.
-	fedShardsFeature = "shards_v1"
+	fedShardsFeature = federation.ShardsFeature
 	// fedMaxShardFamilies caps the entries of one record (tiers x 5 pools x 2 classes is far below this).
-	fedMaxShardFamilies = 64
+	fedMaxShardFamilies = federation.MaxShardFamilies
 	// maxShardsCap and maxShardSize are the largest GATEWAY_CLUSTER_MAX_SHARDS and CLUSTER_SIZE_* values
 	// (nexus_fabric_config.go validate), used to bound a member's reported counts.
-	maxShardsCap = 1024
-	maxShardSize = 256
+	maxShardsCap = federation.MaxShardsCap
+	maxShardSize = federation.MaxShardSize
 )
 
 // shardTierRe is the tier-name pattern (the same shape as GATEWAY_CLUSTERS names).
-var shardTierRe = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,31}$`)
+var shardTierRe = federation.ShardTierRe
 
 // shardAdvert is one shard family as a member reports it.
-type shardAdvert struct {
-	Tier, Pool, Trust     string
-	Shards, Members, Free int
-}
-
-func (s shardAdvert) view() Map {
-	return Map{"tier": s.Tier, "pool": s.Pool, "trust_class": s.Trust, "shards": s.Shards, "members": s.Members, "free": s.Free}
-}
+type shardAdvert = federation.ShardAdvert
 
 // ShardAdverts summarises this gateway's shards per family (nil when automatic clusters are off).
 func (r *Registry) ShardAdverts() []shardAdvert {
@@ -108,60 +102,13 @@ func (m *fedMember) addShardAdverts(rec Map) {
 	list := m.g.Reg.ShardAdverts()
 	views := make([]any, 0, len(list))
 	for _, s := range list {
-		views = append(views, s.view())
+		views = append(views, s.View())
 	}
 	rec["shards"] = views
 }
 
-// parseShardAdverts validates the optional "shards" field of a capacity record.
-//
-// SECURITY: strict allow-list (CWE-20): exactly six keys per entry, known pools and trust classes only, a tier name
-// pattern, whole counts in range, free and members bounded by shards x the largest allowed shard size, no duplicate
-// families, at most fedMaxShardFamilies entries.
-func parseShardAdverts(v any) ([]shardAdvert, bool) {
-	list, ok := v.([]any)
-	if !ok || len(list) > fedMaxShardFamilies {
-		return nil, false
-	}
-	pools := map[string]bool{"ollama": true, "nexus": true, "mixed": true, "tools": true, "any": true}
-	whole := func(x any, hi float64) (int, bool) {
-		f, ok := x.(float64)
-		return int(f), ok && f >= 0 && f <= hi && f == float64(int(f))
-	}
-	seen := map[shardKey]bool{}
-	out := make([]shardAdvert, 0, len(list))
-	for _, x := range list {
-		e, ok := x.(Map)
-		if !ok || len(e) != 6 {
-			return nil, false
-		}
-		tier, _ := e["tier"].(string)
-		pool, _ := e["pool"].(string)
-		trust, _ := e["trust_class"].(string)
-		if !shardTierRe.MatchString(tier) || !pools[pool] || (trust != "public" && trust != "private") {
-			return nil, false
-		}
-		k := shardKey{tier, pool, trust}
-		if seen[k] {
-			return nil, false
-		}
-		seen[k] = true
-		sh, ok1 := whole(e["shards"], maxShardsCap)
-		mem, ok2 := whole(e["members"], float64(maxShardsCap*maxShardSize))
-		free, ok3 := whole(e["free"], float64(maxShardsCap*maxShardSize))
-		if !ok1 || !ok2 || !ok3 || sh < 1 || mem+free > sh*maxShardSize {
-			return nil, false
-		}
-		out = append(out, shardAdvert{Tier: tier, Pool: pool, Trust: trust, Shards: sh, Members: mem, Free: free})
-	}
-	return out, true
-}
+// parseShardAdverts validates the optional "shards" field of a capacity record (forwarded to internal/federation).
+var parseShardAdverts = federation.ParseShardAdverts
 
-// shardAdvertViews is the admin view of a member's reported shards.
-func shardAdvertViews(list []shardAdvert) []Map {
-	out := make([]Map, 0, len(list))
-	for _, s := range list {
-		out = append(out, s.view())
-	}
-	return out
-}
+// shardAdvertViews is the admin view of a member's reported shards (forwarded to internal/federation).
+var shardAdvertViews = federation.ShardAdvertViews
