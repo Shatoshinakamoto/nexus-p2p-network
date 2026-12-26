@@ -1446,7 +1446,8 @@ func (b *benchBook) recordBytes(digest string) []byte {
 	if b.resultsDir == "" || !benchTokenRe.MatchString(digest) {
 		return nil
 	}
-	raw, err := os.ReadFile(filepath.Join(b.resultsDir, digest+".json")) // SECURITY: name = logged digest (CWE-22)
+	// SECURITY: benchTokenRe above allows only 64 hex digits, so the name cannot leave resultsDir (CWE-22).
+	raw, err := os.ReadFile(filepath.Join(b.resultsDir, digest+".json")) // #nosec G703 -- digest is 64 hex digits
 	if (err != nil || int64(len(raw)) > benchMaxResult) && b.sh != nil {
 		raw, err = b.sharedGetRecord(digest), nil
 	}
