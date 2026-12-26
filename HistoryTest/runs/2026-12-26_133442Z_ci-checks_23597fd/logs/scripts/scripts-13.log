@@ -1,0 +1,35 @@
+test_accounts_off_by_default (__main__.Roles.test_accounts_off_by_default) ... ok
+test_accounts_overlay_and_key (__main__.Roles.test_accounts_overlay_and_key) ... ok
+test_accounts_refusals (__main__.Roles.test_accounts_refusals) ... ok
+test_both_is_default (__main__.Roles.test_both_is_default) ... ok
+test_fetch_toolkits_refuses_bad_lists (__main__.Roles.test_fetch_toolkits_refuses_bad_lists)
+fetch-toolkits.sh: allow-listed names only, each once, and only names in the lock (CWE-20). ... ok
+test_gateway_accepts_linux_off (__main__.Roles.test_gateway_accepts_linux_off) ... ok
+test_gateway_needs_public_host (__main__.Roles.test_gateway_needs_public_host) ... ok
+test_gateway_only (__main__.Roles.test_gateway_only) ... ok
+test_gateway_only_dev_tools (__main__.Roles.test_gateway_only_dev_tools) ... ok
+test_gateway_refuses_node_options (__main__.Roles.test_gateway_refuses_node_options) ... ok
+test_gateway_url_needs_role_node (__main__.Roles.test_gateway_url_needs_role_node) ... ok
+test_nexus_bad_kept_token_is_replaced (__main__.Roles.test_nexus_bad_kept_token_is_replaced) ... ok
+test_nexus_off_by_default (__main__.Roles.test_nexus_off_by_default) ... ok
+test_nexus_overlay_token_and_ref (__main__.Roles.test_nexus_overlay_token_and_ref) ... ok
+test_nexus_refusals (__main__.Roles.test_nexus_refusals) ... ok
+test_node_is_default_with_gateway_url (__main__.Roles.test_node_is_default_with_gateway_url) ... ok
+test_node_needs_gateway_url (__main__.Roles.test_node_needs_gateway_url) ... ok
+test_toolkits_lock_shape (__main__.Roles.test_toolkits_lock_shape)
+Every lock line: a known name, a file name, 64 hex and an https URL whose last part is the file. ... ok
+test_tracing_off_by_default (__main__.Roles.test_tracing_off_by_default) ... ok
+test_tracing_overlay (__main__.Roles.test_tracing_overlay) ... ok
+test_tracing_refused_for_role_node (__main__.Roles.test_tracing_refused_for_role_node) ... ok
+test_universal_off_by_default (__main__.Roles.test_universal_off_by_default) ... ok
+test_universal_overlay (__main__.Roles.test_universal_overlay) ... ok
+test_unknown_role (__main__.Roles.test_unknown_role) ... ok
+test_website_off_by_default (__main__.Roles.test_website_off_by_default) ... ok
+test_website_overlay_and_secrets (__main__.Roles.test_website_overlay_and_secrets) ... ok
+test_website_refusals (__main__.Roles.test_website_refusals) ... ok
+test_windows_toolkits_need_windows (__main__.Roles.test_windows_toolkits_need_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 33.606s
+
+OK

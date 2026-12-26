@@ -25,6 +25,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode/utf8"
 )
 
@@ -70,17 +71,25 @@ func derive(pw string, salt []byte, n int) ([]byte, error) {
 }
 
 // dummyHash is checked for unknown emails so that answer time does not reveal which emails exist.
-var dummyHash string
+var (
+	dummyHash string
+	dummyOnce sync.Once
+)
+
+// warmDummyHash makes dummyHash once. Safe for concurrent use (sign-ins run in parallel; CWE-362).
+func warmDummyHash() {
+	dummyOnce.Do(func() { dummyHash, _ = HashPassword("dummy-password-for-timing") })
+}
 
 // VerifyPassword reports whether pw matches encoded. An empty or malformed encoded value is
 // checked against a dummy hash and returns false (fail closed, CWE-204).
 func VerifyPassword(pw, encoded string) bool {
 	parts := strings.Split(encoded, "$")
 	if len(parts) != 4 || parts[0] != "pbkdf2-sha256" {
-		if dummyHash == "" {
-			dummyHash, _ = HashPassword("dummy-password-for-timing")
+		warmDummyHash()
+		if dummyHash != "" { // "" only if the hash could not be made; never recurse on it
+			_ = VerifyPassword(pw, dummyHash)
 		}
-		_ = VerifyPassword(pw, dummyHash)
 		return false
 	}
 	n, err := strconv.Atoi(parts[1])

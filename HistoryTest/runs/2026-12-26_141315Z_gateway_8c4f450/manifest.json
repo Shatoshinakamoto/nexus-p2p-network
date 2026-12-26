@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "101b44121640647474e8553f09de3afac5ea1675c835bf573c5f9182488ccbf1",
+   "size": 2198
+  },
+  "command.txt": {
+   "sha256": "86476e2090c16b15f30df6f1d8ea5bc77af0468eba2427c34989d107282c7db8",
+   "size": 60
+  },
+  "environment.md": {
+   "sha256": "7b6533c1d35524c404ba5ac83cd0a22b576d037466252dca84d682b35a4ab37f",
+   "size": 126
+  },
+  "logs/sast.log": {
+   "sha256": "dc939ad3b703b69809bcaf833ff8e8a71e56de4ac2147ef756f7b11dcb08a6ad",
+   "size": 1198
+  },
+  "logs/scripts.log": {
+   "sha256": "1c197cc457f30df16c1a3d6d389e6a823bcba937c1aeb227a830ea1f27d131d8",
+   "size": 955
+  },
+  "logs/secret-scan.log": {
+   "sha256": "5783023c0ad86e09d9994c605900b1ae60a19ac455645d9321867033a0cd06a4",
+   "size": 194
+  },
+  "results/gateway-tests.txt": {
+   "sha256": "2cc3c2a1ccc28e000f45cfd3290881120d380b5d3cbed5aaa58e0f48643b18e8",
+   "size": 124936
+  },
+  "results/summary.txt": {
+   "sha256": "b6bbcae876d1232373126700698785fdda673a75e76fad5571e90d20844d0093",
+   "size": 270
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3516906b5065c881548b70fc9acdc4d49c4f36b18ff30370e62f09baa541a7b2",
+  "run_id": "2026-12-26_135543Z_ci-secret-scan_bced16d"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "PR 817",
+  "collected_utc": "2026-12-26T14:13:16Z",
+  "commit": "8c4f450cdfb3dc189e15200618f8435edf63a685",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:13:15Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_141315Z_gateway_8c4f450",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2576,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 20,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway race tests, code scan, script checks and secret scan after merging main 1c9a22df5",
+  "verdict": "pass",
+  "verdict_reason": "Everything that ran passed."
+ },
+ "schema": 1
+}
