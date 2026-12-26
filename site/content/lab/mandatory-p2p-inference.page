@@ -1,66 +1,11 @@
 ---
-title: Mandatory P2P Inference Routing
-description: Interactive 3D scene showing P2P-AI's mandatory outbound-only inference path from client and web app through fixed-upstream ingress, Go Gateway (:8080/:8090), Ed25519-authenticated P2P node, and isolated provider Ollama — with fail-closed 503 behavior and zero direct fallback.
-group: Inference & Pipelines
-order: 10
+title: Every answer comes from a node you trust, or there is no answer
+description: A node is a computer that runs models for the gateway. With one setting the gateway may not run a model itself, so every answer must come from a node. Each node has a trust level: public, trusted or private. Nodes below the level a request needs are left out. If no node is left, you get an error.
+group: Asking for an answer
+order: 101
 scene: mandatory-p2p-inference
 ---
-# Mandatory P2P Inference Routing
+# Every answer comes from a node you trust, or there is no answer
 
-```lab mandatory-p2p-inference
-```
-
-:::plain In plain English
-In P2P-AI's canonical mode (`GATEWAY_P2P_ONLY=true`), the gateway is **forbidden** from talking directly to Ollama — even if a volunteer's node drops offline. Instead:
-1. Your browser or API client hits the loopback **ingress** (`:3000` / `:8080`), which forwards only to the Go Gateway.
-2. The Go Gateway signs a typed `run_inference` job with its **Ed25519** private key and queues it for an attached node.
-3. The **P2P Node** (which initiated the outbound connection to port `:8090`) collects the job on its long-poll heartbeat, checks the signature and local policy, and calls its own private **provider Ollama** on `provider_backend`.
-4. If the node disconnects or provider Ollama stops, the gateway **fails closed with HTTP `503`** rather than silently routing to a local canary Ollama.
-:::
-
-## Exact request &amp; failure flow
-
-```mermaid alt="Mandatory P2P inference path and fail-closed outage behavior"
-flowchart LR
-  Client["Browser / API Client"] -->|"127.0.0.1:8080 / :3000"| Ingress["Fixed-Upstream Ingress"]
-  Ingress -->|"web_control (internal)"| GW["Go Gateway\nGATEWAY_P2P_ONLY=true\nAPI :8080 | Node :8090"]
-  Node["P2P Node\n(Go/Py/TS/Rust/C++)"] -->|"Outbound heartbeat\nprovider_control"| GW
-  GW -.->|"Ed25519 signed run_inference"| Node
-  Node -->|"provider_backend (internal)"| Ollama[("Provider Ollama\n:11434")]
-  Canary[("Legacy Ollama Canary\ndirect_ollama")] -.-x|"Network Denied (0 shared nets)"| GW
-  GW -.->|"Node or Ollama down"| Fail["503 no_capacity / 502\nZero fallback"]
-```
-
-## Availability &amp; fail-closed probability model
-
-:::math End-to-end mandatory P2P path availability
-With $K$ independent online P2P nodes serving model $M$ at required trust level $R_{\text{req}}$, where node $i$ and its private provider Ollama have joint availability $a_i = a_{\text{node}, i} \cdot a_{\text{ollama}, i}$, the probability that at least one eligible peer can complete an inference request (without ever falling back to a forbidden direct path) is:
-
-$$
-A_{\text{P2P}}(M, R_{\text{req}}) = A_{\text{ingress}} \cdot A_{\text{gw}} \cdot \left(1 - \prod_{i=1}^{K} \bigl(1 - a_i\bigr)\right)
-$$
-
-When $K = 0$ (all eligible nodes offline, quarantined, or below $R_{\text{req}}$), the product equals $1$ and $A_{\text{P2P}} = 0$ — the gateway **must** return HTTP `503` (`no_capacity` or `no_eligible_node`) with `Retry-After`, never leaking traffic to `direct_ollama`.
-:::
-
-## What the scene proves against real Docker tests
-
-Every path highlighted in this 3D topology maps 1-to-1 to the `189 PASS / 0 FAIL` acceptance run executed by `python scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang <lang>` across all five node languages (`python`, `go`, `rust`, `typescript`, `cpp`):
-
-| Assertion in Scene | Real Enforcement Layer | Verified Negative Test |
-|---|---|---|
-| Gateway cannot reach `p2p-ollama` | Segmented Docker networks (`provider_backend` excludes gateway) | Live canary on `direct_ollama` + `p2p-network-check.py` (14 probes) |
-| Node port `:8090` unreachable from host | Ingress only proxies `:8080` API &amp; `:3000` web | Direct `/v1/node/*` probe through ingress returns `404` |
-| Forged or replayed command dropped | Ed25519 signature + `gateway_id` + expiry + replay nonce cache | `scripts/p2p.py docker-negative` (`35/35` pass) |
-| Node offline / Ollama stopped | Zero static Ollama fallback (`GATEWAY_OLLAMA_URL=""`) | Both API and web `/api/chat` return `5xx`, then recover cleanly |
-
-:::secure Security controls demonstrated
-- **CWE-636 (Fail Closed)**: startup aborts if `GATEWAY_P2P_ONLY=true` and `GATEWAY_OLLAMA_URL` is non-empty.
-- **CWE-345 / CWE-294**: every command envelope is Ed25519-signed with expiry and single-use nonce.
-- **NIST AC-4 / SC-7**: network-layer segmentation prevents bypass even under gateway misconfiguration.
-:::
-
-## Explore more scenes
-
-```gen lab-list
+```gen lab-spec mandatory-p2p-inference
 ```

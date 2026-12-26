@@ -153,6 +153,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-26 14:21:33 | sandbox-windows | `ad3b94a` | pass | [Windows job runner after the job-variable fix: Go and Rust halves, long paths, refusals (PC)](runs/2026-12-26_142133Z_sandbox-windows_ad3b94a/RUN.md) |
+| 2026-12-26 14:16:38 | ci-replay | `12ac6df` | pass | [CI job 'Script and Compose validation', replayed before the push](runs/2026-12-26_141638Z_ci-replay_12ac6df/RUN.md) |
+| 2026-12-26 14:14:17 | site | `12ac6df` | pass | [Public site: all 64 Visual Labs, page checks and a browser check of every lab](runs/2026-12-26_141417Z_site_12ac6df/RUN.md) |
 | 2026-12-26 14:03:31 | ci-replay | `0bf3f7e` | pass | [The affected parts of the CI workflow once more after merging main (gateway stop and file locks, pull request 773)](runs/2026-12-26_140331Z_ci-replay_0bf3f7e/RUN.md) |
 | 2026-12-26 13:55:43 | ci-secret-scan | `bced16d` | pass | [The secret scan judges the change under test and warns about other branches](runs/2026-12-26_135543Z_ci-secret-scan_bced16d/RUN.md) |
 | 2026-12-26 13:53:35 | sandbox-label | `303b039` | pass | [Windows job runner: a refused workspace label says which right is missing](runs/2026-12-26_135335Z_sandbox-label_303b039/RUN.md) |
