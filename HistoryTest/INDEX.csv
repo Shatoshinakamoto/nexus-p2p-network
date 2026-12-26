@@ -2395,3 +2395,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
 2026-12-26_182419Z_gateway_dd8f0e1,2026-12-26T18:24:19Z,gateway,dd8f0e1,,cloud container,pass,29,0,5,Gateway: full Go suite with the race detector after the community hub test fix
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
+2026-12-26_192735Z_node-go_c1a33ff,2026-12-26T19:27:35Z,node-go,c1a33ff,,cloud container,pass,40,0,8,Go node: full suite with the race detector after the p2preach test fix and merge of main
+2026-12-26_193156Z_gateway_c1a33ff,2026-12-26T19:31:56Z,gateway,c1a33ff,,cloud container,pass,29,0,5,Gateway: full suite with the race detector after merging main 825 and 831
+2026-12-26_193742Z_client-go_c1a33ff,2026-12-26T19:37:42Z,client-go,c1a33ff,,cloud container,pass,2,0,0,Go client: full suite with the race detector after merging main 825 and 831
