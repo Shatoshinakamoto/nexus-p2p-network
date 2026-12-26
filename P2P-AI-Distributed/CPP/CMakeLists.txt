@@ -222,7 +222,7 @@ set(P2PGPU_SOURCES
   runtime/src/cluster_planner.cpp runtime/src/cluster_runtime.cpp runtime/src/prompt_verifier.cpp runtime/src/compression.cpp
   runtime/src/ed25519_verifier.cpp runtime/src/control_plane.cpp runtime/src/gguf_cpu_backend.cpp
   runtime/src/backend_registry.cpp runtime/src/verified_model.cpp runtime/src/gguf_inference.cpp
-  runtime/src/stage_protocol.cpp runtime/src/ggml_stage.cpp)
+  runtime/src/stage_protocol.cpp runtime/src/session_checkpoint.cpp runtime/src/ggml_stage.cpp)
 if(P2PGPU_MTLS)
   # mTLS transport, tail-stage worker and head-side driver building blocks. POSIX and Windows (Winsock and
   # Windows ACL checks since 2026-11-23, so the stage programs run natively on Windows GPUs).
@@ -334,7 +334,8 @@ target_link_libraries(test_runtime PRIVATE p2pgpu_runtime)
 # Shared plan vector written by the Go gateway's plan signer test (protocol/examples/plan-v1.txt);
 # test_runtime also looks in ./protocol/examples, where the runtime image keeps it.
 target_compile_definitions(test_runtime PRIVATE
-  P2PGPU_PLAN_VECTOR_SRC="${CMAKE_CURRENT_SOURCE_DIR}/protocol/examples/plan-v1.txt")
+  P2PGPU_PLAN_VECTOR_SRC="${CMAKE_CURRENT_SOURCE_DIR}/protocol/examples/plan-v1.txt"
+  P2PGPU_CONTROL_VECTOR_SRC="${CMAKE_CURRENT_SOURCE_DIR}/protocol/examples/control-v1.txt")
 p2pgpu_harden(test_runtime)
 
 add_executable(test_integration runtime/tests/test_integration.cpp)
@@ -392,6 +393,19 @@ add_executable(test_sharded runtime/tests/test_sharded.cpp)
 target_link_libraries(test_sharded PRIVATE p2pgpu_runtime)
 p2pgpu_harden(test_sharded)
 add_test(NAME sharded_inference COMMAND test_sharded)
+# Chains of three and more stages, link probes, f16 activations, fair scheduling, checkpoints and recovery, the link
+# planner and the ring collectives (runtime/tests/test_pipeline.cpp). Mock stages; a real model with P2PGPU_TEST_MODEL.
+add_executable(test_pipeline runtime/tests/test_pipeline.cpp)
+target_link_libraries(test_pipeline PRIVATE p2pgpu_runtime)
+p2pgpu_harden(test_pipeline)
+add_test(NAME stage_pipeline COMMAND test_pipeline)
+set_tests_properties(stage_pipeline PROPERTIES TIMEOUT 120)
+# Benchmark tool (docs/commands/p2p-stage-bench.md): loopback only, plaintext, DEV ONLY; never part of an image.
+add_executable(p2p_stage_bench runtime/src/stage_bench_main.cpp)
+target_link_libraries(p2p_stage_bench PRIVATE p2pgpu_runtime)
+p2pgpu_harden(p2p_stage_bench)
+add_test(NAME stage_bench_collectives COMMAND p2p_stage_bench --mode collectives --ranks 2 --rounds 3)
+set_tests_properties(stage_bench_collectives PROPERTIES PASS_REGULAR_EXPRESSION "\"kind\":\"tensor_parallel_estimate\"" TIMEOUT 60)
 # The real-model smoke runs inside test_inference when P2PGPU_TEST_MODEL (and optionally P2PGPU_TEST_BACKEND,
 # P2PGPU_TEST_MODEL_SHA256) are set in the environment; otherwise it reports SKIPPED. The build never fetches models.
 add_test(NAME smoke_two_stage COMMAND smoke)
@@ -436,6 +450,7 @@ endif()
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
   add_test(NAME interop_python COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/interop_test.py $<TARGET_FILE:interop_tool>)
+  add_test(NAME control_vectors_python COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/control_vectors.py)
 endif()
 
 # ---- Fuzz targets (runtime/fuzz) --------------------------------------------------------

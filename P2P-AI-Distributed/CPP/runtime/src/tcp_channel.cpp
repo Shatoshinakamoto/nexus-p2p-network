@@ -273,6 +273,21 @@ void PlainTcpTransport::close() {
 
 std::string PlainTcpTransport::remote_address() const { return remote_addr_; }
 
+std::optional<TcpLossSample> tcp_loss_sample(int fd) {
+#ifdef __linux__
+  if (fd < 0) return std::nullopt;
+  tcp_info ti{};
+  socklen_t len = sizeof(ti);
+  if (getsockopt(fd, IPPROTO_TCP, TCP_INFO, &ti, &len) != 0) return std::nullopt;
+  // SECURITY: an old kernel may fill less than the struct; use the fields only when they were written (CWE-908).
+  if (len < offsetof(tcp_info, tcpi_total_retrans) + sizeof(ti.tcpi_total_retrans)) return std::nullopt;
+  return TcpLossSample{ti.tcpi_total_retrans, ti.tcpi_snd_mss};
+#else
+  (void)fd;
+  return std::nullopt;
+#endif
+}
+
 // ---------- PlainTcpListener ----------
 
 Result<uint16_t> PlainTcpListener::listen(const std::string& host, uint16_t port, int backlog) {

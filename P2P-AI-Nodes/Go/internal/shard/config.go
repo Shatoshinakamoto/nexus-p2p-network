@@ -31,6 +31,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"net/url"
 	"os"
 	"regexp"
@@ -48,6 +49,8 @@ const (
 	MaxOutputBytes   = 4 << 20  // stdout of one head run
 	MaxStderrBytes   = 64 << 10 // kept for the log summary only
 	MaxTurns         = 512
+	MaxWaiting       = 8   // requests that may wait for the busy head
+	MaxNextPeers     = 64  // entries of head.next (the head's own cap)
 	SignatureWindowS = 300 // accepted clock difference to the gateway, seconds
 )
 
@@ -91,6 +94,13 @@ type Head struct {
 	// "nexus" (NEXUS Engine `nexus-runtime stage head`, same flags and protocol). p2pshard advertises it to the
 	// gateway as stage_engines. `p2pshard serve --engine` overrides it.
 	Engine string `json:"engine"`
+	// Next is the head's address book for stage 1: peer id -> "IPV4:PORT". The signed plan names the peer, this file
+	// says where it is, so one head can use more than one second stage (a spare, or the pipeline's check_stages).
+	// Connect may then be empty. cpp engine only.
+	Next map[string]string `json:"next"`
+	// ActivationCodec is how hidden states travel: "" or "none", "lz4", "zstd", "adaptive" or "f16" (half size, tiny
+	// rounding; every stage must be a version that speaks stage protocol 2). cpp engine only.
+	ActivationCodec string `json:"activation_codec"`
 }
 
 // Stage engines (closed allow-list, CWE-20).
@@ -117,21 +127,24 @@ type Model struct {
 
 // Config is the p2pshard configuration file (docs/configuration/p2pshard.md).
 type Config struct {
-	Name            string  `json:"name"`
-	Listen          string  `json:"listen"`
-	Endpoint        string  `json:"endpoint"`
-	TLSCert         string  `json:"tls_cert"`
-	TLSKey          string  `json:"tls_key"`
-	GatewayURL      string  `json:"gateway_url"`
-	GatewayCA       string  `json:"gateway_ca"`
-	EnrollTokenFile string  `json:"enroll_token_file"`
-	SigningKeyFile  string  `json:"signing_key_file"`
-	Model           Model   `json:"model"`
-	Head            Head    `json:"head"`
-	MaxNewTokens    int     `json:"max_new_tokens"`
-	RunTimeoutS     int     `json:"run_timeout_s"`
-	VRAMGB          float64 `json:"vram_gb"`
-	RAMGB           float64 `json:"ram_gb"`
+	Name            string `json:"name"`
+	Listen          string `json:"listen"`
+	Endpoint        string `json:"endpoint"`
+	TLSCert         string `json:"tls_cert"`
+	TLSKey          string `json:"tls_key"`
+	GatewayURL      string `json:"gateway_url"`
+	GatewayCA       string `json:"gateway_ca"`
+	EnrollTokenFile string `json:"enroll_token_file"`
+	SigningKeyFile  string `json:"signing_key_file"`
+	Model           Model  `json:"model"`
+	Head            Head   `json:"head"`
+	MaxNewTokens    int    `json:"max_new_tokens"`
+	RunTimeoutS     int    `json:"run_timeout_s"`
+	// QueueWaitS is how long a request waits for the one head when it is busy, seconds (0-300, default 30, 0 = refuse
+	// at once so the gateway tries another head). At most MaxWaiting requests wait, first come, first served.
+	QueueWaitS *int    `json:"queue_wait_s"`
+	VRAMGB     float64 `json:"vram_gb"`
+	RAMGB      float64 `json:"ram_gb"`
 }
 
 // LoadConfig reads and validates the config file at path.
@@ -197,6 +210,10 @@ func parseConfig(raw []byte, engine string) (*Config, error) {
 	if c.MaxNewTokens == 0 {
 		c.MaxNewTokens = 512
 	}
+	if c.QueueWaitS == nil {
+		wait := 30
+		c.QueueWaitS = &wait
+	}
 	if c.RunTimeoutS == 0 {
 		c.RunTimeoutS = 900
 	}
@@ -222,6 +239,8 @@ func (c *Config) validate() error {
 		return bad("max_new_tokens", "must be 1-4096")
 	case c.RunTimeoutS < 10 || c.RunTimeoutS > 3600:
 		return bad("run_timeout_s", "must be 10-3600")
+	case *c.QueueWaitS < 0 || *c.QueueWaitS > 300:
+		return bad("queue_wait_s", "must be 0-300")
 	case c.VRAMGB < 0 || c.VRAMGB > 4096 || c.RAMGB < 0 || c.RAMGB > 65536:
 		return bad("vram_gb/ram_gb", "out of range")
 	}
@@ -239,8 +258,12 @@ func (c *Config) validate() error {
 	switch {
 	case h.Binary == "":
 		return bad("head.binary", "is required")
-	case h.Connect == "":
-		return bad("head.connect", "is required (the tail's IPV4:PORT)")
+	case h.Connect == "" && len(h.Next) == 0:
+		return bad("head.connect", "or head.next is required (the next stage's IPV4:PORT)")
+	case len(h.Next) > MaxNextPeers:
+		return bad("head.next", "must list at most 64 peers")
+	case h.Engine == EngineNexus && (len(h.Next) > 0 || h.ActivationCodec != ""):
+		return bad("head.next and head.activation_codec", "need head.engine cpp")
 	case h.CA == "" || h.Cert == "" || h.Key == "" || h.IdentitySeed == "" || h.Trust == "":
 		return bad("head.ca/cert/key/identity_seed/trust", "are required")
 	case !peerRe.MatchString(h.PeerID):
@@ -273,6 +296,17 @@ func (c *Config) validate() error {
 	case "cpu", "vulkan", "rocm", "hip", "cuda", "metal":
 	default:
 		return bad("head.backend", "must be cpu, vulkan, rocm, hip, cuda or metal")
+	}
+	switch h.ActivationCodec {
+	case "", "none", "lz4", "zstd", "adaptive", "f16":
+	default:
+		return bad("head.activation_codec", "must be none, lz4, zstd, adaptive or f16")
+	}
+	for peer, addr := range h.Next {
+		// SECURITY: an operator's address book of literal IPv4 addresses, no names to resolve (CWE-918, CWE-350).
+		if ap, err := netip.ParseAddrPort(addr); !peerRe.MatchString(peer) || peer == h.PeerID || err != nil || !ap.Addr().Is4() || ap.Port() == 0 {
+			return bad("head.next", "must map other peer ids to IPV4:PORT")
+		}
 	}
 	for _, g := range h.TrustedGateways {
 		if !gwIDRe.MatchString(g) {

@@ -7,9 +7,10 @@
  * Trust boundary: the webview and the Rust core (Tauri IPC, limited by capabilities/default.json to these commands).
  * Security: no secret ever comes back through these calls. The join file's token and new API keys stay in Rust and in
  * owner-only files (CWE-522, CWE-532); errors from Rust name the problem, never a secret.
- * Dependencies: @tauri-apps/api (pinned in package.json) for invoke and Channel.
+ * The host that runs the commands is set in host.ts: Tauri in the desktop app, the caller's own in the page package.
+ * Dependencies: none (host-tauri.ts has the Tauri ones).
  */
-import { Channel, invoke } from "@tauri-apps/api/core";
+import { hostCall } from "./host.ts";
 import type { Facts, RequestDto, Value } from "./model.ts";
 import type { RunResult } from "./view.ts";
 
@@ -17,9 +18,9 @@ import type { RunResult } from "./view.ts";
 export type Outcome<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /** Runs one command and turns a thrown error into an Outcome, so views never see an unhandled rejection. */
-async function call<T>(cmd: string, args: Record<string, unknown>): Promise<Outcome<T>> {
+async function call<T>(cmd: string, args: Record<string, unknown>, onLine?: (line: string) => void): Promise<Outcome<T>> {
   try {
-    return { ok: true, value: await invoke<T>(cmd, args) };
+    return { ok: true, value: (await hostCall(cmd, args, onLine)) as T };
   } catch (e) {
     return { ok: false, error: String(e) };
   }
@@ -162,9 +163,7 @@ export const status = (dir: string) => call<RunResult>("status", { dir });
  * Security: lines are shown as React text only (CWE-79); the caller keeps a bounded number (CWE-400).
  */
 export function compose(dir: string, action: "start" | "stop", onLine: (line: string) => void): Promise<Outcome<RunResult>> {
-  const lines = new Channel<string>();
-  lines.onmessage = onLine;
-  return call<RunResult>("compose", { dir, action, onLine: lines });
+  return call<RunResult>("compose", { dir, action }, onLine);
 }
 
 /** One container of this setup (`docker compose ps`), names allow-listed in Rust. */
@@ -231,9 +230,7 @@ export const containerLogs = (dir: string, service: string, lines: number) =>
  * Rust). One stream at a time; it stops on `stopLogs`, a new `followLogs`, the container's end or after 30 minutes.
  */
 export function followLogs(dir: string, service: string, onLine: (line: string) => void): Promise<Outcome<number>> {
-  const lines = new Channel<string>();
-  lines.onmessage = onLine;
-  return call<number>("follow_logs", { dir, service, onLine: lines });
+  return call<number>("follow_logs", { dir, service }, onLine);
 }
 /** Stops the running log stream, if any. */
 export const stopLogs = () => call<null>("stop_logs", {});
@@ -492,9 +489,7 @@ export const saveGatewaySettings = (dir: string, pairs: [string, string][]) =>
  * Security: the lines are shown as React text only (CWE-79); the view keeps a bounded number (CWE-400).
  */
 export function runSetup(dir: string, request: RequestDto, onLine: (line: string) => void): Promise<Outcome<RunResult>> {
-  const lines = new Channel<string>();
-  lines.onmessage = onLine;
-  return call<RunResult>("run_setup", { dir, request, onLine: lines });
+  return call<RunResult>("run_setup", { dir, request }, onLine);
 }
 /** One line of "Sign-ins and keys": a plain value, or a secret named by `secret` (never its value). */
 export interface InfoItem { label: string; value: string; note: string; secret: string; present: boolean; showable: boolean }

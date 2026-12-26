@@ -12,9 +12,14 @@ Purpose:
     request is a fresh plan, so this also shows plans are single use without breaking the next request), the
     gateway's audit line for each signed plan, and that p2pshard refuses an unsigned request.
 
+    With --second-split the model runs on THREE machines' worth of processes (head, middle, tail) plus a spare tail:
+    the same checks, then the gateway's redundant samples on the spare (GATEWAY_SHARD_SAMPLE_SHARE), a head that is
+    killed in the middle of an answer and resumes it from its sealed checkpoint, and a failover to the spare after
+    the tail is gone.
+
 Usage:
     python3 scripts/split_session_e2e.py --gateway BIN --p2pshard BIN --head BIN --worker BIN \
-        --model MODEL.gguf --layers 24 --split 12 [--backend cpu|vulkan] [--head-gpu 0] [--tail-gpu 0] \
+        --model MODEL.gguf --layers 24 --split 12 [--second-split 18] [--activation-codec f16] [--backend cpu|vulkan] [--head-gpu 0] [--tail-gpu 0] \
         [--model-sha256 HEX] [--tokens 12] [--out DIR] [--keep]
     Exit 0 when every check passed, 1 when one failed, 2 on a setup problem.
 
@@ -56,6 +61,8 @@ from pathlib import Path
 GATEWAY_ID = "gw-split-e2e"
 HEAD_ID = "split-head"
 TAIL_ID = "split-tail"
+MIDDLE_ID = "split-middle"
+SPARE_ID = "split-spare"
 HEAD_NODE = "shard-head-e2e"
 TRUST_DOMAIN = "p2p-ai-split.test"
 MODEL_NAME = "split-e2e-model"
@@ -91,14 +98,14 @@ def openssl(cwd: Path, *args: str) -> None:
         raise SystemExit(f"setup: openssl {args[0]} failed: {(r.stderr.strip().splitlines() or ['?'])[-1]}")
 
 
-def make_pki(work: Path) -> None:
+def make_pki(work: Path, nodes: tuple[str, ...]) -> None:
     """Disposable P-256 CA and one certificate per stage (URI SAN = SPIFFE peer id, IP SAN 127.0.0.1)."""
     ca = work / "ca-tmp"
     ca.mkdir(mode=0o700)
     openssl(ca, "req", "-x509", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-noenc",
             "-keyout", "ca.key", "-out", "ca.pem", "-days", "1", "-sha256", "-subj", "/CN=split e2e CA (disposable)",
             "-addext", "basicConstraints=critical,CA:TRUE,pathlen:0", "-addext", "keyUsage=critical,keyCertSign,cRLSign")
-    for node in (HEAD_ID, TAIL_ID):
+    for node in nodes:
         openssl(ca, "req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-noenc",
                 "-keyout", f"{node}.key", "-out", f"{node}.csr", "-subj", f"/CN={node}")
         (ca / f"{node}.ext").write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
@@ -149,12 +156,78 @@ class Checks:
         return ok
 
 
+def chain_checks(a, c: Checks, work: Path, logs, start, http_json, ask, metrics, model, stages, common, digest,
+                 first_port: int, tail: subprocess.Popen, wire: list[str]) -> None:
+    """Three-stage extras: redundant samples on the spare, a resumed answer, a failover to the spare."""
+    def count(result: str) -> int:
+        m = re.search(r'p2p_gateway_shard_checks_total\{kind="sample",result="' + result + r'"\} (\d+)', metrics())
+        return int(m.group(1)) if m else -1
+
+    # Each answer is sampled with chance one half; 14 answers without a sample happen once in 16,000 runs.
+    for _ in range(14):
+        ask()
+        if wait_for("a redundant sample", lambda: count("identical") + count("mismatch") > 0, 2):
+            break
+    c.check("a redundant sample ran on the spare machine", count("done") > 0 and
+            "event=session_ok" in logs["spare"].read_text(errors="replace"))
+    c.check("both pipelines gave the same text", count("identical") > 0 and count("mismatch") == 0)
+
+    def plan(name: str, tail_id: str) -> Path:
+        st, raw = http_json({"model": model, "stages": stages(tail_id), "ttl_s": 600})
+        p = work / f"{name}.plan"
+        write_private(p, json.loads(raw)["plan_b64"] if st in (200, 201) else "")
+        return p
+
+    prompt = work / "prompt.txt"
+    write_private(prompt, PROMPT)
+    write_private(work / "ckpt.key", secrets.token_hex(32))
+
+    def head(name: str, out: Path, *extra: str) -> tuple[subprocess.Popen, Path]:
+        p = start(name, [str(a.head), "--connect", f"127.0.0.1:{first_port}", *common, *wire,
+                         "--cert", str(work / f"{HEAD_ID}.pem"), "--key", str(work / f"{HEAD_ID}.key"),
+                         "--peer-id", HEAD_ID, "--identity-seed", str(work / f"{HEAD_ID}.seed"),
+                         "--trust", str(work / f"{HEAD_ID}.trust"), "--model", str(a.model), "--model-sha256", digest,
+                         "--n-ctx", str(a.n_ctx), "--backend", a.backend, "--gpu-device", str(a.head_gpu),
+                         "--activation-codec", a.activation_codec, "--max-new-tokens", "48", *extra], None, out)
+        return p, logs[name]
+
+    def answer(log: Path) -> str:
+        return log.read_text(errors="replace")
+
+    out = {n: work / f"{n}.answer" for n in ("whole", "killed", "resumed", "moved")}
+    p, log = head("head-whole", out["whole"], "--plan", str(plan("whole", TAIL_ID)), "--prompt-file", str(prompt))
+    p.wait(timeout=600)
+    whole = out["whole"].read_text()
+    c.check("a direct three-stage run answers", p.returncode == 0 and whole != "", answer(log)[-300:])
+    ck = ["--checkpoint", str(work / "s.ckpt"), "--checkpoint-key", str(work / "ckpt.key"), "--checkpoint-every", "1"]
+    p, log = head("head-killed", out["killed"], "--plan", str(plan("killed", TAIL_ID)), "--prompt-file", str(prompt), *ck)
+    wait_for("the first checkpoint", lambda: (work / "s.ckpt").exists() or p.poll() is not None, 300)
+    p.kill()
+    p.wait(timeout=30)
+    c.check("the head was killed in the middle of its answer", (work / "s.ckpt").exists() and p.returncode != 0)
+    c.check("the checkpoint file does not show the prompt", PROMPT.encode() not in (work / "s.ckpt").read_bytes())
+    p, log = head("head-resumed", out["resumed"], "--plan", str(plan("resumed", TAIL_ID)), "--resume", "on", "--replay", "exact", *ck)
+    p.wait(timeout=600)
+    c.check("the resumed answer equals the whole one", p.returncode == 0 and whole != "" and
+            out["resumed"].read_text() == whole, answer(log)[-300:])
+    tail.terminate()
+    tail.wait(timeout=30)
+    p, log = head("head-moved", out["moved"], "--plan", str(plan("lost", TAIL_ID)), "--failover-plan", str(plan("moved", SPARE_ID)),
+                  "--prompt-file", str(prompt))
+    p.wait(timeout=600)
+    c.check("with the tail gone the answer moves to the spare and is the same", p.returncode == 0 and whole != "" and
+            out["moved"].read_text() == whole, answer(log)[-300:])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     for b in ("gateway", "p2pshard", "head", "worker", "model"):
         ap.add_argument("--" + b, required=True, type=Path)
     ap.add_argument("--layers", type=int, required=True, help="the model's transformer layer count")
     ap.add_argument("--split", type=int, required=True, help="first tail layer (head runs [0, split))")
+    ap.add_argument("--second-split", type=int, default=0,
+                    help="first layer of the third stage; the middle stage runs [split, second-split) (0 = two stages)")
+    ap.add_argument("--activation-codec", default="none", choices=["none", "lz4", "zstd", "adaptive", "f16"])
     ap.add_argument("--backend", default="cpu", choices=["cpu", "vulkan", "rocm", "hip", "cuda", "metal"])
     ap.add_argument("--head-gpu", type=int, default=0)
     ap.add_argument("--tail-gpu", type=int, default=0)
@@ -171,6 +244,12 @@ def main() -> int:
     if not (0 < a.split < a.layers <= 4096) or not (1 <= a.tokens <= 512):
         print("setup: need 0 < --split < --layers and 1 <= --tokens <= 512", file=sys.stderr)
         return 2
+    if a.second_split and not a.split < a.second_split < a.layers:
+        print("setup: need --split < --second-split < --layers", file=sys.stderr)
+        return 2
+    chain = a.second_split > 0
+    nodes = (HEAD_ID, MIDDLE_ID, TAIL_ID, SPARE_ID) if chain else (HEAD_ID, TAIL_ID)
+    tail_begin = a.second_split or a.split
     os.umask(0o077)
     digest = a.model_sha256.lower() or sha256_file(a.model)
     if not re.fullmatch(r"[0-9a-f]{64}", digest):
@@ -182,11 +261,11 @@ def main() -> int:
     c = Checks()
     timings: dict[str, float] = {}
     try:
-        make_pki(work)
-        for node in (HEAD_ID, TAIL_ID):
+        make_pki(work, nodes)
+        for node in nodes:
             write_private(work / f"{node}.seed", secrets.token_hex(32) + "\n")
         pubs = {}
-        for node in (HEAD_ID, TAIL_ID):
+        for node in nodes:
             r = subprocess.run([str(a.worker), "--print-public-key", str(work / f"{node}.seed")],
                                capture_output=True, text=True, timeout=30, check=False)
             if r.returncode or not re.fullmatch(r"[0-9a-f]{64}", r.stdout.strip()):
@@ -194,22 +273,32 @@ def main() -> int:
                 return 2
             pubs[node] = r.stdout.strip()
         admin, enroll, signing = secrets.token_hex(24), secrets.token_hex(24), secrets.token_hex(32)
+        metrics = secrets.token_hex(24)
         write_private(work / "enroll.token", enroll)
         write_private(work / "signing.key", signing)
-        gw_port, shard_port, tail_port = free_port(), free_port(), free_port()
-        pipelines = {"pipelines": [{"head_node": HEAD_NODE, "ttl_s": 600,
-                                    "model": {"name": MODEL_NAME, "digest": digest, "layer_count": a.layers},
-                                    "stages": [{"peer_id": HEAD_ID, "device_index": 0, "layer_begin": 0, "layer_end": a.split},
-                                               {"peer_id": TAIL_ID, "device_index": 0, "layer_begin": a.split,
-                                                "layer_end": a.layers}]}]}
+        gw_port, shard_port = free_port(), free_port()
+        ports = {n: free_port() for n in nodes[1:]}
+        def stages(tail_id: str) -> list[dict]:
+            cut = [0, a.split, *([a.second_split] if chain else []), a.layers]
+            ids = [HEAD_ID, *([MIDDLE_ID] if chain else []), tail_id]
+            return [{"peer_id": p, "device_index": 0, "layer_begin": cut[i], "layer_end": cut[i + 1]} for i, p in enumerate(ids)]
+
+        model = {"name": MODEL_NAME, "digest": digest, "layer_count": a.layers}
+        pipeline = {"head_node": HEAD_NODE, "ttl_s": 600, "model": model, "stages": stages(TAIL_ID)}
+        if chain:
+            pipeline["check_stages"] = stages(SPARE_ID)
+        pipelines = {"pipelines": [pipeline]}
         write_private(work / "pipelines.json", json.dumps(pipelines, indent=2), 0o644)
 
-        def start(name: str, argv: list[str], env: dict | None = None) -> subprocess.Popen:
+        def start(name: str, argv: list[str], env: dict | None = None, out: Path | None = None) -> subprocess.Popen:
             logs[name] = work / f"{name}.log"
             f = open(logs[name], "wb")
             flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
-            p = subprocess.Popen(argv, cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT,
-                                 creationflags=flags)
+            # out: keep standard output (an answer) apart from the log.
+            o = open(out, "wb") if out else f
+            p = subprocess.Popen(argv, cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=o,
+                                 stderr=f if out else subprocess.STDOUT, creationflags=flags)
+            o.close()
             f.close()
             procs.append(p)
             return p
@@ -221,7 +310,8 @@ def main() -> int:
                     "GATEWAY_SHARDED_PIPELINES_FILE": str(work / "pipelines.json"),
                     "GATEWAY_P2P_ONLY": "true", "GATEWAY_ALLOW_INSECURE_HTTP": "true",
                     "GATEWAY_ALLOW_PRIVATE_NODES": "true", "GATEWAY_LOG_FORMAT": "json",
-                    "GATEWAY_NODE_TIMEOUT_SEC": "1200",
+                    "GATEWAY_NODE_TIMEOUT_SEC": "1200", "GATEWAY_METRICS_TOKEN": metrics,
+                    "GATEWAY_SHARD_SAMPLE_SHARE": "0.5" if chain else "0",
                     "GATEWAY_ATTACHMENT_DIR": str(work / "attachments"), "GATEWAY_WORKSPACE_DIR": str(work / "workspaces")})
         gw = start("gateway", [str(a.gateway)], env)
         gw_url = f"http://127.0.0.1:{gw_port}"
@@ -234,8 +324,9 @@ def main() -> int:
         if key.get("gateway_id") != GATEWAY_ID or not re.fullmatch(r"[0-9a-f]{64}", str(key.get("public_key_hex"))):
             print(f"setup: GET /v1/admin/plans/key answered {st}", file=sys.stderr)
             return 2
-        for node, other in ((HEAD_ID, TAIL_ID), (TAIL_ID, HEAD_ID)):
-            write_private(work / f"{node}.trust", f"{GATEWAY_ID} {key['public_key_hex']}\n{other} {pubs[other]}\n", 0o644)
+        for node in nodes:
+            write_private(work / f"{node}.trust", f"{GATEWAY_ID} {key['public_key_hex']}\n" +
+                          "".join(f"{o} {pubs[o]}\n" for o in nodes if o != node), 0o644)
 
         # The stages refuse files over 8 GiB unless told otherwise (CWE-770); raise the cap to exactly this file's
         # size, the way p2pshard does for the head (internal/shard/runner.go).
@@ -243,28 +334,41 @@ def main() -> int:
         big_model = ["--max-model-bytes", str(size)] if size > (8 << 30) else []
         common = ["--ca", str(work / "ca.pem"), "--trust-domain", TRUST_DOMAIN, "--trusted-gateway", GATEWAY_ID]
         t0 = time.monotonic()
-        tail = start("tail", [str(a.worker), "--listen", f"127.0.0.1:{tail_port}", *common,
-                              "--cert", str(work / f"{TAIL_ID}.pem"), "--key", str(work / f"{TAIL_ID}.key"),
-                              "--peer-id", TAIL_ID, "--identity-seed", str(work / f"{TAIL_ID}.seed"),
-                              "--trust", str(work / f"{TAIL_ID}.trust"), "--model", str(a.model), "--model-sha256", digest,
-                              "--layers", f"{a.split}:{a.layers}", "--ledger", str(work / "ledger"),
-                              "--n-ctx", str(a.n_ctx), "--backend", a.backend, "--gpu-device", str(a.tail_gpu),
-                              "--recv-timeout-ms", "600000", *big_model])
 
-        def tail_up() -> bool:
-            # The tail logs event=listening after it hashed the file and loaded its layers.
-            return tail.poll() is not None or "event=listening" in logs["tail"].read_text(errors="replace")
+        def worker(name: str, node: str, begin: int, end: int, extra: list[str]) -> subprocess.Popen:
+            return start(name, [str(a.worker), "--listen", f"127.0.0.1:{ports[node]}", *common,
+                                "--cert", str(work / f"{node}.pem"), "--key", str(work / f"{node}.key"),
+                                "--peer-id", node, "--identity-seed", str(work / f"{node}.seed"),
+                                "--trust", str(work / f"{node}.trust"), "--model", str(a.model), "--model-sha256", digest,
+                                "--layers", f"{begin}:{end}", "--ledger", str(work / f"ledger-{name}"),
+                                "--n-ctx", str(a.n_ctx), "--backend", a.backend, "--gpu-device", str(a.tail_gpu),
+                                "--recv-timeout-ms", "600000", *wire, *big_model, *extra])
 
-        if not wait_for("tail stage", tail_up, 1200) or tail.poll() is not None:
-            print("setup: the tail did not start:\n" + logs["tail"].read_text(errors="replace")[-1500:], file=sys.stderr)
-            return 2
+        # Half-size activations need stage protocol 2; every codec but none must be allowed by the receiving stage.
+        wire = ["--protocol-range", "1:2"] if a.activation_codec == "f16" else []
+        if a.activation_codec not in ("none", "f16"):
+            wire += ["--accept-compressed", "on"]
+        tail = worker("tail", TAIL_ID, tail_begin, a.layers, [])
+        workers = {"tail": tail}
+        if chain:
+            workers["spare"] = worker("spare", SPARE_ID, tail_begin, a.layers, [])
+            workers["middle"] = worker("middle", MIDDLE_ID, a.split, a.second_split,
+                                       ["--next", f"{TAIL_ID}=127.0.0.1:{ports[TAIL_ID]}",
+                                        "--next", f"{SPARE_ID}=127.0.0.1:{ports[SPARE_ID]}",
+                                        "--next-codec", a.activation_codec])
+        for name, p in workers.items():
+            # A worker logs event=listening after it hashed the file and loaded its layers.
+            if not wait_for(name + " stage", lambda: p.poll() is not None or
+                            "event=listening" in logs[name].read_text(errors="replace"), 1200) or p.poll() is not None:
+                print(f"setup: the {name} did not start:\n" + logs[name].read_text(errors="replace")[-1500:], file=sys.stderr)
+                return 2
         timings["tail_load_s"] = round(time.monotonic() - t0, 1)
 
         shard_cfg = {"name": HEAD_NODE, "listen": f"127.0.0.1:{shard_port}", "endpoint": f"http://127.0.0.1:{shard_port}",
                      "gateway_url": gw_url, "enroll_token_file": str(work / "enroll.token"),
                      "signing_key_file": str(work / "signing.key"),
                      "model": {"name": MODEL_NAME, "path": str(a.model), "sha256": digest},
-                     "head": {"binary": str(a.head), "connect": f"127.0.0.1:{tail_port}", "ca": str(work / "ca.pem"),
+                     "head": {"binary": str(a.head), "connect": f"127.0.0.1:{ports[nodes[1]]}", "activation_codec": a.activation_codec, "ca": str(work / "ca.pem"),
                               "cert": str(work / f"{HEAD_ID}.pem"), "key": str(work / f"{HEAD_ID}.key"),
                               "trust_domain": TRUST_DOMAIN, "peer_id": HEAD_ID,
                               "identity_seed": str(work / f"{HEAD_ID}.seed"), "trust": str(work / f"{HEAD_ID}.trust"),
@@ -310,8 +414,9 @@ def main() -> int:
         c.check("greedy text is the same for both requests (two fresh plans)", text1 == text2,
                 f"{text1[:80]!r} vs {text2[:80]!r}")
 
+        # The gateway's own redundant samples (job ids check-...) have plans too; count the client's requests only.
         glog = logs["gateway"].read_text(errors="replace")
-        signed = [l for l in glog.splitlines() if "plan signed for request" in l]
+        signed = [l for l in glog.splitlines() if "plan signed for request" in l and '"job_id":"check-' not in l]
         ids = {m.group(1) for l in signed for m in [re.search(r'"plan_id":"(\d+)"', l)] if m}
         c.check("the gateway logged a signed plan per request, each with its own id", len(signed) == 2 and len(ids) == 2,
                 f"{len(signed)} lines, {len(ids)} ids")
@@ -321,6 +426,12 @@ def main() -> int:
                  lambda: logs["tail"].read_text(errors="replace").count("event=session_ok") >= 2, 15)
         tlog = logs["tail"].read_text(errors="replace")
         c.check("the tail served two sessions", tlog.count("event=session_ok") == 2, tlog[-300:])
+        if chain:
+            chain_checks(a, c, work, logs, start, http_json=lambda b: http("POST", gw_url + "/v1/admin/plans",
+                         json.dumps(b).encode(), hdr), ask=lambda: http("POST", gw_url + "/api/chat",
+                         json.dumps({**chat, "stream": False}).encode(), hdr, timeout=1800),
+                         metrics=lambda: http("GET", gw_url + "/metrics", headers={"Authorization": "Bearer " + metrics})[1].decode(),
+                         model=model, stages=stages, common=common, digest=digest, first_port=ports[MIDDLE_ID], tail=tail, wire=wire)
 
         # SECURITY: p2pshard refuses a request without the gateway's signature (NIST IA-3).
         st, _ = http("POST", f"http://127.0.0.1:{shard_port}/api/chat", json.dumps(chat).encode(),

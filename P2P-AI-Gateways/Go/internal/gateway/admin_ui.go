@@ -513,8 +513,11 @@ var configSchema = []configSetting{
 	{"PLAN_KEY_FILE", "agents", "string", "", nil, nil, nil, "Ed25519 seed file for signing execution plans (0600). Empty = off. Must differ from NODE_KEY_FILE."},
 	{"PLAN_JOURNAL_FILE", "agents", "string", "", nil, nil, nil, "Append-only journal of every signed plan (0600, created if missing) so a restarted gateway still knows its live leases. A corrupt file stops the start. Needs PLAN_KEY_FILE. Empty = no journal."},
 	{"NEXUS_PARITY_LIST_FILE", "agents", "string", "", nil, nil, nil, "NEXUS Engine parity pass list (ADR-038 E3). A node's parity-passed models count only when this list confirms them; shown in the status. Empty = off. A bad file stops the start."},
+	{"SHARD_DRIFT", "agents", "boolean", "true", nil, nil, nil, "Look at every answer of a split model for broken output (empty, control characters, loops); logged and counted, and a strike for a public head node."},
+	{"SHARD_SAMPLE_SHARE", "agents", "number", "0", fp(0), fp(0.5), nil, "Share of split-model answers that are computed a second time on the pipeline's check_stages machines and compared; 0 = off. Uses their capacity. Needs SHARDED_PIPELINES_FILE."},
 	{"SHARDED_PIPELINES_FILE", "agents", "string", "", nil, nil, nil, "JSON file of split (sharded) models: head node, model digest and stage layers. The gateway signs a one-time plan for each request to the head. Needs PLAN_KEY_FILE. Empty = off."},
 	// SECURITY: runs execute code on volunteer peers; off by default (docs/features/sandbox-runner.md).
+	{"EXEC_GATEWAY", "agents", "enum", "off", nil, nil, []string{"off", "readonly"}, "readonly = compose files are read in a separate process without files, network or programs, so a bug in the reader cannot reach the gateway. Linux only; the gateway does not start when the system cannot confine it."},
 	{"EXEC", "agents", "enum", "off", nil, nil, []string{"off", "admin", "all"}, "POST /v1/runs: jobs in an attached peer's sandbox runner. off = 404, admin = admin key only, all = any key. Needs NODE_LISTEN."},
 	{"RUN_MAX_REQUEST_BYTES", "agents", "integer", "12582912", fp(65536), fp(33554432), nil, "Largest POST /v1/runs body."},
 	{"RUN_MAX_RESULT_BYTES", "agents", "integer", "25165824", fp(1048576), fp(67108864), nil, "Largest result a peer may return for a run it was sent."},
