@@ -2368,3 +2368,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
 2026-12-26_183952Z_sast_62900df,2026-12-26T18:39:52Z,sast,62900df,,cloud container,pass,,,,SAST gate for the training board batch
 2026-12-26_200412Z_train-board_e4438ed,2026-12-26T20:04:12Z,train-board,e4438ed,,cloud container,fail,,,,"Training board: one provider, one data key, two jobs"
+2026-12-26_201144Z_train-board_1cbd66a,2026-12-26T20:11:44Z,train-board,1cbd66a,,cloud container,pass,,,,"Training board: two jobs, the same providers and data keys (part before the training)"
