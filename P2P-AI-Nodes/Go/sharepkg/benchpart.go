@@ -137,11 +137,19 @@ func BenchDrawWins(nodeKey, resultCID, ticket string, permille int64) bool {
 	return (int64(d[0])<<8|int64(d[1]))*1000 < min(max(permille, 0), 1000)*65536
 }
 
-// BenchSameTest says whether b is a run of the same items of the same test as a. Another number of items is another
-// selection of them.
+// Settings is how the result was measured, as one text: benchmark version, digest of the item data, and the settings
+// of the run as canonical JSON. Only runs with equal texts can be put together or compared.
+func (r *BenchResult) Settings() string {
+	return r.BenchmarkVersion + "\n" + r.DataSHA256 + "\n" + r.Config
+}
+
+// BenchSameTest says whether b is a run of the same items of the same test as a, with the same settings. Another
+// number of items or another seed is another selection of them.
+//
+// Security: a run with other settings may honestly score other items right, so it is no evidence against a (CWE-345).
 func BenchSameTest(a, b *BenchResult) bool {
-	return a.ModelCID == b.ModelCID && a.Benchmark == b.Benchmark && a.BenchmarkVersion == b.BenchmarkVersion &&
-		a.DataSHA256 == b.DataSHA256 && len(a.ItemScoresMicro) == len(b.ItemScoresMicro)
+	return a.ModelCID == b.ModelCID && a.Benchmark == b.Benchmark && a.Settings() == b.Settings() &&
+		len(a.ItemScoresMicro) == len(b.ItemScoresMicro)
 }
 
 // BenchAgree says whether two runs gave the same score on at least tolPermille / 1000 of the items.
@@ -427,7 +435,7 @@ func (x *BenchIndex) Runs(job string, trusted []string, tolPermille int64) []Ben
 	if j == nil {
 		return nil
 	}
-	groups := map[[3]string][]BenchRun{}
+	groups := map[string][]BenchRun{} // by settings
 	for _, p := range x.byJob[job] {
 		if p.Role != "primary" {
 			continue
@@ -443,12 +451,12 @@ func (x *BenchIndex) Runs(job string, trusted []string, tolPermille int64) []Ben
 		if m, ok := benchMean(r.ItemScoresMicro); !ok || m-r.ValueMicro > 1 || r.ValueMicro-m > 1 {
 			continue
 		}
-		k := [3]string{r.BenchmarkVersion, r.DataSHA256, r.Config}
+		k := r.Settings()
 		groups[k] = append(groups[k], BenchRun{p.Shard, cid, r, trusted == nil || contains(trusted, r.ProducerKey)})
 	}
 	var best []BenchRun
 	var bestSize [3]int64
-	var bestKey [3]string
+	var bestKey string
 	for k, runs := range groups {
 		chosen := benchChoose(j, runs)
 		var size [3]int64 // shards by trusted keys, shards, items
@@ -461,7 +469,7 @@ func (x *BenchIndex) Runs(job string, trusted []string, tolPermille int64) []Ben
 		}
 		c := slices.Compare(size[:], bestSize[:])
 		// Of equally large groups the one with the smaller text, so every reader picks the same.
-		if len(chosen) > 0 && (best == nil || c > 0 || (c == 0 && slices.Compare(k[:], bestKey[:]) < 0)) {
+		if len(chosen) > 0 && (best == nil || c > 0 || (c == 0 && k < bestKey)) {
 			best, bestSize, bestKey = chosen, size, k
 		}
 	}

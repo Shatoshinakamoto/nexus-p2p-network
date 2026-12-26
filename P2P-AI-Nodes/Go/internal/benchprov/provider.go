@@ -123,6 +123,7 @@ type Lease struct {
 	// NBS-41: the pinned Hugging Face model behind ModelCID; nil for other jobs (the runner then finds the model).
 	HF       *HFModel `json:"hf,omitempty"`
 	modelDir string   // verified download inside the workspace, set by RunOnce
+	packCID  string   // NBS-36: the item pack a job from the peer network names (swarmwork.go), else empty
 }
 
 // items returns the item slice (shard, shards) the runner should run.
@@ -484,6 +485,9 @@ func (c *Config) runRunner(ctx context.Context, ws string, l *Lease) error {
 		"NEXUS_BENCH_MODEL_CID=" + l.ModelCID,
 		"NEXUS_BENCH_SUITE=" + l.Suite,
 		"NEXUS_BENCH_TIER=" + l.Tier,
+	}
+	if l.packCID != "" { // checked by sharepkg.ValidCID when the job was verified
+		env = append(env, "NEXUS_BENCH_PACK_CID="+l.packCID)
 	}
 	if l.HF != nil { // values checked by pattern in HFModel.check
 		env = append(env, "NEXUS_BENCH_MODEL_DIR="+l.modelDir, "NEXUS_BENCH_HF_REPO="+l.HF.Repo,

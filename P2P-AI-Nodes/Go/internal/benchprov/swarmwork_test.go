@@ -42,24 +42,6 @@ type fakeRuntime struct {
 	url string
 }
 
-func swarmKind(raw []byte) string {
-	var m struct {
-		Format string `json:"format"`
-	}
-	_ = json.Unmarshal(raw, &m)
-	switch m.Format {
-	case sharepkg.BenchJobFormat:
-		return "job"
-	case sharepkg.BenchWitnessFormat:
-		return "witness"
-	case sharepkg.BenchClaimFormat:
-		return "claim"
-	case sharepkg.BenchResultFormat:
-		return "result"
-	}
-	return ""
-}
-
 func (f *fakeRuntime) add(raw []byte) bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -138,30 +120,10 @@ func newFakeRuntime(t *testing.T) *fakeRuntime {
 	return f
 }
 
-// swarmSign signs any record the v1 way (Ed25519 over the canonical bytes without sig).
-func swarmSign(key ed25519.PrivateKey, o map[string]any) []byte {
-	p, _ := sharepkg.Canonical(o)
-	o["sig"] = map[string]any{"public_key": hex.EncodeToString(key.Public().(ed25519.PublicKey)), "signature": hex.EncodeToString(ed25519.Sign(key, p))}
-	b, _ := sharepkg.Canonical(o)
-	return b
-}
-
-const swarmModel = "weights of the shared model"
-
-func swarmJob(key ed25519.PrivateKey, content, suite string, shards int64, at time.Time) []byte {
-	cid, _, _ := sharestore.FileCID(context.Background(), strings.NewReader(content))
-	return swarmSign(key, map[string]any{"format": sharepkg.BenchJobFormat, "model_cid": cid.String(),
-		"pack_cid": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku", "benchmark": suite, "tier": "quick",
-		"shards": shards, "needs": map[string]any{"disk_mb": int64(1), "ram_mb": int64(100), "vram_mb": int64(0), "modality": "text"},
-		"verify_permille": int64(0), "posted_at": at.UTC().Format("2006-01-02T15:04:05Z")})
-}
-
 type swarmProv struct {
 	*SwarmWork
 	dir string
 }
-
-func pubHex(k ed25519.PrivateKey) string { return hex.EncodeToString(k.Public().(ed25519.PublicKey)) }
 
 // newSwarmProv makes a provider whose runner hands over a result signed with its own key for the job's suite.
 func newSwarmProv(t *testing.T, rt *fakeRuntime, seed string, admitted ...ed25519.PrivateKey) *swarmProv {

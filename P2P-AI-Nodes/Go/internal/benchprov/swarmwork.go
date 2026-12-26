@@ -2,26 +2,29 @@
 // File: internal/benchprov/swarmwork.go
 // Purpose: a provider takes benchmark jobs straight from the peer network, with NO gateway (network benchmark
 //
-//	scoring NBS-36, plan section 8.7). One pass: read the signed jobs, witnesses, claims and results that this
-//	machine's own nexus-runtime collected from community peers; say with our key when we first saw each job
-//	(witness); for the first job in queue order that we can run, publish a short claim; wait; and only if the
-//	claim rule every peer computes names us the winner, run the operator's runner and publish the signed result.
-//	This first part runs jobs for a model whose weights file this provider already holds, and jobs of one shard.
+//	scoring NBS-36, plan section 8.7). One pass: read the signed records that this machine's own nexus-runtime
+//	collected from community peers (swarmrecords.go); say with our key when we first saw each job (witness); work
+//	out what is open and for us (swarmplan.go): shards nobody ran, results a draw picked for a second run, and
+//	runs that contradict each other; publish a short claim; wait; and only if the claim rule every peer computes
+//	names us the winner, run the operator's runner and publish the signed result with a signed statement which
+//	shard it is, or which result it checks. The model is a weights file this provider already holds.
 //
 // Inputs / trust boundaries: records from the runtime came from OTHER PEERS and are untrusted until verified here;
 //
 //	the runtime itself is local (loopback only) and gets the management token; the runner is the operator's program.
 //
-// Outputs: witness, claim and result records posted to the local runtime, which passes them on to peers.
+// Outputs: witness, claim, result and part records posted to the local runtime, which passes them on to peers.
 // Security controls:
-//   - CWE-345 / CWE-347: every record is verified (signature, canonical form, field rules) and its id recomputed
-//     before use; a claim counts only when signed by the key it names; the result must be signed by our key, for the
-//     job's model and benchmark, and the weights file is hashed again after the run (CWE-367).
+//   - CWE-345 / CWE-347: every record is verified and its id recomputed before use; a claim counts only when signed by
+//     the key it names; the result must be signed by our key, for the job's model and benchmark, and the weights file
+//     is hashed again after the run (CWE-367). A check that is no run of the same items with the same settings is
+//     not published, so it can't harm an honest result.
 //   - CWE-362: no lock and no server: the winner is the pure function sharepkg.BenchClaimWinner over public records.
 //     CWE-345 (Sybil): only keys on the operator's admitted list can win; our own key must be on it.
-//   - CWE-636: fail closed: not the winner, a need we can't meet, an unknown benchmark, a job from ourselves, a
-//     sharded job or any error means the job is not run.
-//   - CWE-400 / CWE-770: page, record, job and time caps; one job per pass by default; GPU jobs are never taken here.
+//   - CWE-636: fail closed: not the winner, a need we can't meet, an unknown benchmark, a job from ourselves or any
+//     error means the job is not run. A provider whose own runs others contradict stops.
+//   - CWE-400 / CWE-770: page, record, claim, witness, job and time caps; one job per pass by default; a job that
+//     fails here three times in a day is left to others; GPU jobs are never taken here.
 //   - CWE-918: the runtime address is loopback only; no redirects, no proxy. CWE-209: errors carry no URL or token.
 //   - CWE-459: the workspace is removed on every path.
 //
@@ -30,19 +33,16 @@
 package benchprov
 
 import (
+	"cmp"
 	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 	"time"
 
@@ -51,22 +51,31 @@ import (
 )
 
 const (
-	swarmGetPath   = "/v1/nexus/swarm/bench/record"
-	swarmPageSize  = 200
-	swarmMaxPages  = 25 // 5,000 records of one kind per pass
-	swarmJobMaxAge = 30 * 24 * time.Hour
-	swarmSkew      = 5 * time.Minute
+	swarmExtraClaims = 4 // claims a pass may sign beyond its number of jobs, for runs that others win
+	// A runtime holds at most 5,000 records of one key. Witnesses for other people's models may not use up the room
+	// that this provider needs for its results (CWE-770).
+	swarmMaxWitness = 2000 // our witnesses in the network beyond which only jobs we could run are witnessed
+	swarmOwnWitness = 1000 // more of them for jobs we could run
+	swarmNewWitness = 500  // new ones per pass
+	swarmMaxFails   = 3    // failed runs of one job within a day after which it is left to others
+	swarmMaxPending = 16   // finished runs that wait for the runtime before no new ones are started
 )
 
-// SwarmWork is the setting of the gatewayless provider. All paths must be absolute.
+// errNotComparable: our run of a result to check used other items or settings.
+var errNotComparable = errors.New("our run is not the same test as the result to check (other items or settings)")
+
+// SwarmWork is the setting of the gatewayless provider, and what it remembers between passes. All paths must be
+// absolute. Not for use from several goroutines at once.
 type SwarmWork struct {
 	Runtime    string             // http://127.0.0.1:port of this machine's nexus-runtime
 	TokenFile  string             // its management token, owner-only
 	ModelFile  string             // the weights file this provider offers to benchmark
 	Suites     []string           // benchmarks it is willing to run
-	Key        ed25519.PrivateKey // signs witnesses, claims and (through the runner) results
-	Admitted   []string           // provider keys that may win a claim; must contain our own key
-	Witnesses  int                // witnesses a job needs before it is in the queue (1..64)
+	Key        ed25519.PrivateKey // signs witnesses, claims, part records and (through the runner) results
+	Admitted   []string           // provider keys whose records count and that may win a claim; must contain our own key
+	Witnesses  int                // admitted witnesses a job needs before it is in the queue (1..64)
+	MaxStrikes int                // admitted keys contradicted this often are left out (0..1000; 0 = never)
+	Reuse      time.Duration      // a score of the same test made at most this long before a job was posted answers it
 	Runner     []string
 	PassEnv    []string
 	Scratch    string
@@ -75,20 +84,71 @@ type SwarmWork struct {
 	RunTimeout time.Duration // at most ClaimFor
 	ClaimFor   time.Duration // life of our claim, 1 minute to 1 hour
 	Settle     time.Duration // wait between our claim and the winner check, so other claims can arrive
-	MaxJobs    int           // jobs run per pass, 1..16
+	MaxJobs    int           // runs per pass, 1..16
 	Log        func(string, ...any)
 	Now        func() time.Time   // injectable for tests
 	FreeDisk   func(string) int64 // injectable for tests
+
+	net     *swarmNet
+	learned map[string]string      // test -> settings of our last run (swarmplan.go)
+	fails   map[string][]time.Time // job -> failed runs
+	pending []*swarmDone
+	again   time.Duration // pause before a record is sent again (0: 3 seconds); shorter in tests
+	file    struct { // the model file as it was hashed last
+		cid  string
+		size int64
+		mod  time.Time
+	}
+}
+
+// SwarmRun is one published run.
+type SwarmRun struct {
+	Job       string `json:"job"`
+	Shard     int64  `json:"shard"`
+	Role      string `json:"role"` // primary, verify (a sample check) or tiebreak
+	ResultCID string `json:"result_cid"`
 }
 
 // SwarmWorkReport says what one pass did.
 type SwarmWorkReport struct {
-	Jobs      int               `json:"jobs"`      // verified jobs seen
-	Witnessed int               `json:"witnessed"` // jobs we newly said we saw
-	Ran       []string          `json:"ran"`       // job ids we ran and published a result for
-	Lost      []string          `json:"lost"`      // job ids another admitted provider won
-	Skipped   map[string]string `json:"skipped"`   // job id -> why we did not consider it
-	Refused   int               `json:"refused"`   // records that did not verify
+	Jobs      int               `json:"jobs"`             // verified jobs seen
+	Witnessed int               `json:"witnessed"`        // jobs we newly said we saw
+	Ran       []string          `json:"ran"`              // job ids we published a run for
+	Runs      []SwarmRun        `json:"runs"`             // the same runs with their shard and role
+	Lost      []string          `json:"lost"`             // job ids whose open runs other admitted providers hold
+	Skipped   map[string]string `json:"skipped"`          // job id -> why we did nothing for it
+	Struck    []string          `json:"struck,omitempty"` // admitted keys left out because others contradicted them
+	Refused   int               `json:"refused"`          // records that did not verify
+}
+
+func (r *SwarmWorkReport) add(run SwarmRun) {
+	r.Runs = append(r.Runs, run)
+	if !containsStr(r.Ran, run.Job) {
+		r.Ran = append(r.Ran, run.Job)
+	}
+}
+
+// swarmDone is a finished run whose records the runtime does not have yet. They are public records, held in memory
+// only; the workspace is gone.
+type swarmDone struct {
+	task  string // swarmTask.id
+	run   SwarmRun
+	alone bool     // the result says enough without its part record: the first run of a one-shard job
+	recs  [][]byte // still to be published: the result, then its part record
+	since time.Time
+}
+
+// publish hands the records over. done is true when nothing is left to do: they are published, or (with an error) the
+// runtime will never take them.
+func (d *swarmDone) publish(ctx context.Context, s *swarmClient) (done bool, err error) {
+	d.recs, err = s.send(ctx, d.recs...)
+	if errors.Is(err, errSwarmRefused) {
+		if d.alone && len(d.recs) == 1 {
+			return true, nil // the result is out, only the statement was refused
+		}
+		return true, err
+	}
+	return err == nil, err
 }
 
 // Check validates the settings (fail closed, NIST CM-6).
@@ -146,6 +206,12 @@ func (w *SwarmWork) Check() error {
 	if w.Witnesses < 1 || w.Witnesses > 64 {
 		return errors.New("witnesses must be 1 to 64")
 	}
+	if w.MaxStrikes < 0 || w.MaxStrikes > 1000 {
+		return errors.New("max strikes must be 0 to 1000")
+	}
+	if w.Reuse < 0 || w.Reuse > 90*24*time.Hour { // results live 90 days in the network
+		return errors.New("scores can be reused for 0 to 90 days")
+	}
 	if w.ClaimFor < time.Minute || w.ClaimFor > sharepkg.BenchMaxClaimSecs*time.Second {
 		return errors.New("the claim must last 1 minute to 1 hour")
 	}
@@ -174,124 +240,58 @@ func (w *SwarmWork) now() time.Time {
 	return time.Now()
 }
 
-// swarmClient talks to the local runtime.
-type swarmClient struct {
-	c    *http.Client
-	base string
-	tok  string
+// failed says whether the job failed here so often within a day that others should do it.
+func (w *SwarmWork) failed(job string) bool {
+	day := w.now().Add(-24 * time.Hour)
+	w.fails[job] = slices.DeleteFunc(w.fails[job], func(t time.Time) bool { return t.Before(day) })
+	return len(w.fails[job]) >= swarmMaxFails
 }
 
-// get returns the body of a GET (at most max bytes) and the status code.
-func (s *swarmClient) get(ctx context.Context, pathAndQuery string, max int64) ([]byte, int, error) {
-	ctx, cancel := context.WithTimeout(ctx, swarmCallTime)
-	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.base+pathAndQuery, nil)
-	if err != nil {
-		return nil, 0, errors.New("cannot build the request")
-	}
-	req.Header.Set("Authorization", "Bearer "+s.tok)
-	res, err := s.c.Do(req)
-	if err != nil {
-		return nil, 0, errors.New("cannot reach the runtime") // SECURITY: no URL or token in the text (CWE-209)
-	}
-	defer res.Body.Close()
-	// SECURITY: bounded read; one byte more than allowed shows an oversized answer (CWE-400).
-	b, err := io.ReadAll(io.LimitReader(res.Body, max+1))
-	if err != nil || int64(len(b)) > max {
-		return nil, res.StatusCode, errors.New("the runtime's answer is too long")
-	}
-	return b, res.StatusCode, nil
-}
-
-// records returns the bytes of every held record of one kind whose id matches its content.
-func (s *swarmClient) records(ctx context.Context, kind string) ([][]byte, error) {
-	var out [][]byte
-	after, epoch := int64(0), ""
-	for page := 0; page < swarmMaxPages; page++ {
-		q := fmt.Sprintf("%s?kind=%s&limit=%d&after=%d", swarmPath, kind, swarmPageSize, after)
-		if epoch != "" {
-			q += "&epoch=" + url.QueryEscape(epoch)
-		}
-		body, code, err := s.get(ctx, q, 1<<20)
-		if err != nil {
-			return nil, err
-		}
-		switch code {
-		case http.StatusOK:
-		case http.StatusUnauthorized, http.StatusForbidden:
-			return nil, errors.New("the runtime refused the token")
-		case http.StatusConflict:
-			return nil, errors.New("the runtime does not share benchmark records (nexus-runtime swarm set share_bench on)")
-		default:
-			return nil, errors.New("the runtime could not list records")
-		}
-		var list struct {
-			Epoch   string `json:"epoch"`
-			Next    int64  `json:"next"`
-			Records []struct {
-				CID string `json:"cid"`
-			} `json:"records"`
-		}
-		if json.Unmarshal(body, &list) != nil || len(list.Records) > swarmPageSize {
-			return nil, errors.New("the runtime's list is malformed")
-		}
-		for _, r := range list.Records {
-			if !sharepkg.ValidCID(r.CID) {
-				continue
-			}
-			raw, code, err := s.get(ctx, swarmGetPath+"?cid="+url.QueryEscape(r.CID), swarmMaxRecord)
-			// SECURITY: the bytes must hash to the id that was listed (CWE-345).
-			if err == nil && code == http.StatusOK && sharepkg.CIDOf(raw) == r.CID {
-				out = append(out, raw)
-			}
-		}
-		if len(list.Records) < swarmPageSize || list.Next <= after {
-			break
-		}
-		after, epoch = list.Next, list.Epoch
-	}
-	return out, nil
-}
-
-func (s *swarmClient) post(ctx context.Context, raw []byte) error {
-	code, err := swarmPost(ctx, s.c, s.base+swarmPath, s.tok, raw)
-	if err != nil {
-		return err
-	}
-	if code != http.StatusOK {
-		return fmt.Errorf("the runtime refused a record (HTTP %d)", code)
-	}
-	return nil
-}
-
-func swarmStamp(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05Z") }
-
-// swarmOrderTime is the time a job takes its place in the queue: the k-th earliest sighting among witnesses from
-// distinct keys other than the submitter, never earlier than the job's own time. ok is false until k exist.
+// modelCID returns the content id of the model file. Unless again is set, a file with the same size and time as when
+// it was hashed last is not read again: a pass every minute would otherwise read gigabytes each time.
 //
-// Security: one key (the submitter included) can't move a job ahead; the same rule as Rust `order_time` (CWE-345).
-func swarmOrderTime(j *sharepkg.BenchJob, wits []*sharepkg.BenchWitness, k int) (int64, bool) {
-	first := map[string]int64{}
-	for _, x := range wits {
-		if x.JobCID != j.CID || x.Key == j.Key {
-			continue
-		}
-		if t, seen := first[x.Key]; !seen || x.SeenAt < t {
-			first[x.Key] = x.SeenAt
-		}
+// Security: a file changed with its old time is still noticed, because run hashes it again after every run (CWE-367).
+func (w *SwarmWork) modelCID(ctx context.Context, again bool) (string, error) {
+	f, err := os.Open(w.ModelFile)
+	if err != nil {
+		return "", errors.New("cannot read the model file")
 	}
-	if len(first) < k {
-		return 0, false
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return "", errors.New("cannot read the model file")
 	}
-	ts := make([]int64, 0, len(first))
-	for _, t := range first {
-		ts = append(ts, t)
+	if !again && w.file.cid != "" && st.Size() == w.file.size && st.ModTime().Equal(w.file.mod) {
+		return w.file.cid, nil
 	}
-	sort.Slice(ts, func(a, b int) bool { return ts[a] < ts[b] })
-	if ts[k-1] < j.PostedAt {
-		return j.PostedAt, true
+	cid, _, err := sharestore.FileCID(ctx, f)
+	if err != nil {
+		return "", errors.New("cannot hash the model file")
 	}
-	return ts[k-1], true
+	w.file.cid, w.file.size, w.file.mod = cid.String(), st.Size(), st.ModTime()
+	return w.file.cid, nil
+}
+
+// look reads the network and prepares the plan.
+func (w *SwarmWork) look(ctx context.Context, s *swarmClient, admits func(string) bool) (*swarmPlanner, error) {
+	suite := func(b string) bool { return containsStr(w.Suites, b) }
+	if err := w.net.read(ctx, s, admits, suite, w.own(), sharepkg.PolicyFromEnv()); err != nil {
+		return nil, err
+	}
+	free := w.FreeDisk
+	if free == nil {
+		free = freeDiskBytes
+	}
+	p := &swarmPlanner{own: w.own(), key: w.Key, suites: w.Suites, admitted: w.Admitted, witnesses: w.Witnesses,
+		ramMB: w.RAMMB, diskMB: free(w.Scratch)/mib - w.FloorMB, reuse: w.Reuse, maxStrikes: w.MaxStrikes,
+		settle: w.Settle, now: w.now(), net: w.net, learned: w.learned, failed: w.failed}
+	p.prepare()
+	// SECURITY: a machine whose results at least two others contradict again and again must not go on (CWE-636).
+	if containsStr(p.struck, p.own) {
+		return p, fmt.Errorf("other admitted providers contradicted at least %d runs of this provider: check the model file, "+
+			"the runner and its settings before you go on (or raise the number of strikes)", w.MaxStrikes)
+	}
+	return p, nil
 }
 
 // Pass does one round. An error means the round could not be done at all; per-job outcomes are in the report.
@@ -301,274 +301,423 @@ func (w *SwarmWork) Pass(ctx context.Context) (SwarmWorkReport, error) {
 	if err != nil {
 		return rep, err
 	}
-	s := &swarmClient{base: strings.TrimRight(w.Runtime, "/"), tok: tok,
-		c: &http.Client{Timeout: swarmCallTime, Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true},
-			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
-	pol, own, now := sharepkg.PolicyFromEnv(), w.own(), w.now()
+	s := newSwarmClient(w.Runtime, tok)
+	defer s.c.CloseIdleConnections()
+	if w.learned == nil {
+		w.learned, w.fails = map[string]string{}, map[string][]time.Time{}
+	}
+	tried := w.deliver(ctx, s, &rep)
+	if len(w.pending) >= swarmMaxPending {
+		return rep, errors.New("the runtime does not take the records of finished runs; no new run is started")
+	}
+	model, err := w.modelCID(ctx, false)
+	if err != nil {
+		return rep, err
+	}
+	if w.net == nil || w.net.model != model {
+		w.net = &swarmNet{model: model}
+	}
+	set := make(map[string]bool, len(w.Admitted))
+	for _, k := range w.Admitted {
+		set[k] = true
+	}
+	admits := func(k string) bool { return set[k] }
 
-	rawJobs, err := s.records(ctx, "job")
-	if err != nil {
-		return rep, err
-	}
-	var jobs []*sharepkg.BenchJob
-	for _, raw := range rawJobs {
-		if j, err := sharepkg.VerifyBenchJob(raw, pol); err == nil {
-			jobs = append(jobs, j)
-		} else {
-			rep.Refused++
+	why, lost := map[string]string{}, map[string]bool{}
+	var plan swarmPlan
+	ran, signed := 0, 0
+	for first := true; ctx.Err() == nil; first = false {
+		p, err := w.look(ctx, s, admits)
+		if err != nil && first {
+			return rep, err
 		}
-	}
-	rep.Jobs = len(jobs)
-	if len(jobs) == 0 {
-		return rep, nil
-	}
-	rawWits, err := s.records(ctx, "witness")
-	if err != nil {
-		return rep, err
-	}
-	var wits []*sharepkg.BenchWitness
-	saw := map[string]bool{} // jobs we already witnessed
-	for _, raw := range rawWits {
-		x, err := sharepkg.VerifyBenchWitness(raw, pol)
 		if err != nil {
-			rep.Refused++
-			continue
-		}
-		wits = append(wits, x)
-		saw[x.JobCID] = saw[x.JobCID] || x.Key == own
-	}
-	// Say when we first saw each job: this is what orders the queue without a server.
-	for _, j := range jobs {
-		if saw[j.CID] || j.Key == own {
-			continue
-		}
-		raw, err := sharepkg.SignRecord(map[string]any{"format": sharepkg.BenchWitnessFormat, "job_cid": j.CID,
-			"seen_at": swarmStamp(now)}, w.Key, now.Unix())
-		if err != nil || s.post(ctx, raw) != nil {
-			continue
-		}
-		if x, err := sharepkg.VerifyBenchWitness(raw, pol); err == nil {
-			wits = append(wits, x)
-			rep.Witnessed++
-		}
-	}
-
-	f, err := os.Open(w.ModelFile)
-	if err != nil {
-		return rep, errors.New("cannot read the model file")
-	}
-	cid, _, err := sharestore.FileCID(ctx, f)
-	f.Close()
-	if err != nil {
-		return rep, errors.New("cannot hash the model file")
-	}
-	model := cid.String()
-
-	rawResults, err := s.records(ctx, "result")
-	if err != nil {
-		return rep, err
-	}
-	type done struct{ at int64 }
-	finished := map[string][]done{} // model + "\n" + benchmark -> results by admitted keys
-	for _, raw := range rawResults {
-		r, err := sharepkg.VerifyBenchResult(raw, pol)
-		if err != nil {
-			rep.Refused++
-			continue
-		}
-		if t, ok := sharepkg.BenchUnix(r.CreatedAt); ok && containsStr(w.Admitted, r.ProducerKey) {
-			k := r.ModelCID + "\n" + r.Benchmark
-			finished[k] = append(finished[k], done{t})
-		}
-	}
-
-	free := w.FreeDisk
-	if free == nil {
-		free = freeDiskBytes
-	}
-	type cand struct {
-		j  *sharepkg.BenchJob
-		at int64
-	}
-	var queue []cand
-	for _, j := range jobs {
-		why := ""
-		at, ordered := swarmOrderTime(j, wits, w.Witnesses)
-		switch {
-		case j.Key == own:
-			why = "own_job" // SECURITY: the submitter never runs its own job (CWE-345)
-		case j.ModelCID != model:
-			why = "other_model"
-		case !containsStr(w.Suites, j.Benchmark):
-			why = "suite_not_offered"
-		case j.Shards != 1:
-			why = "sharded"
-		case j.PostedAt > now.Add(swarmSkew).Unix() || now.Unix()-j.PostedAt > int64(swarmJobMaxAge/time.Second):
-			why = "bad_age"
-		case j.VRAMMB > 0 || j.Modality != "text":
-			why = "needs_gpu_or_other_modality" // GPU work needs the person's yes; not taken here
-		case w.RAMMB > 0 && j.RAMMB > w.RAMMB:
-			why = "needs_more_memory"
-		case free(w.Scratch)/mib < j.DiskMB+w.FloorMB:
-			why = "needs_more_disk"
-		case !ordered:
-			why = "waiting_for_witnesses"
-		}
-		for _, d := range finished[j.ModelCID+"\n"+j.Benchmark] {
-			if why == "" && d.at >= j.PostedAt-int64(swarmSkew/time.Second) {
-				why = "already_done"
-			}
-		}
-		if why != "" {
-			rep.Skipped[j.CID] = why
-			continue
-		}
-		queue = append(queue, cand{j, at})
-	}
-	// Queue order: order time, then id, so every peer walks the same line.
-	sort.Slice(queue, func(a, b int) bool {
-		if queue[a].at != queue[b].at {
-			return queue[a].at < queue[b].at
-		}
-		return queue[a].j.CID < queue[b].j.CID
-	})
-
-	for _, c := range queue {
-		if len(rep.Ran) >= w.MaxJobs || ctx.Err() != nil {
+			w.logf("swarm-work: %v", err)
 			break
 		}
-		won, err := w.claim(ctx, s, c.j, pol)
-		if err != nil {
-			rep.Skipped[c.j.CID] = "claim_failed"
-			w.logf("swarm-work: claim for %s failed: %v", c.j.CID, err)
-			continue
+		if first {
+			w.witness(ctx, s, p, &rep)
 		}
-		if !won {
-			rep.Lost = append(rep.Lost, c.j.CID)
-			continue
+		rep.Struck = p.struck
+		plan = p.plan(min(w.MaxJobs-ran, w.MaxJobs+swarmExtraClaims-signed), tried)
+		if len(plan.tasks) == 0 {
+			break
 		}
-		if err := w.run(ctx, s, c.j, model); err != nil {
-			rep.Skipped[c.j.CID] = "run_failed"
-			w.logf("swarm-work: job %s: %v", c.j.CID, err)
-			continue
+		won, n := w.contest(ctx, s, p, admits, plan.tasks, why, lost)
+		signed += n
+		for i := range plan.tasks {
+			tried[plan.tasks[i].id()] = true
 		}
-		rep.Ran = append(rep.Ran, c.j.CID)
+		for i := range won {
+			if ctx.Err() != nil {
+				break
+			}
+			t := &won[i]
+			// The runs before this one took time: another provider may hold it now.
+			if i > 0 && !w.renew(ctx, s, p, admits, t) {
+				lost[t.job.CID] = true
+				continue
+			}
+			if w.work(ctx, s, p, t, why, &rep) {
+				ran++
+			}
+		}
+		if ran >= w.MaxJobs || signed >= w.MaxJobs+swarmExtraClaims {
+			break
+		}
 	}
+	for _, j := range w.net.jobs.recs {
+		if j != nil {
+			rep.Jobs++
+		}
+	}
+	rep.Refused = w.net.refused()
+	for cid, reason := range plan.skipped {
+		rep.Skipped[cid] = reason
+	}
+	for cid, reason := range why {
+		rep.Skipped[cid] = reason
+	}
+	for _, cid := range plan.lost {
+		lost[cid] = true
+	}
+	for cid := range lost {
+		if !containsStr(rep.Ran, cid) {
+			rep.Lost = append(rep.Lost, cid)
+			delete(rep.Skipped, cid)
+		}
+	}
+	slices.Sort(rep.Lost)
 	return rep, nil
 }
 
-// claim says whether this provider may run the job now. It reads the claims the network holds, signs a claim of
-// its own only when that can still change the outcome, waits the settle time and asks the shared rule
-// (sharepkg.BenchClaimWinner, the same answer as nexus-bench decentral.rs claim_winner) who won.
-//
-// No new claim is signed when an admitted provider with a better rank already holds a live claim (we cannot win),
-// or when our own live claim still covers a whole run: a provider that passes a job every minute must not fill the
-// network with claims (CWE-770).
-// SECURITY: claims that do not verify are ignored (CWE-347); only admitted keys count and the job's submitter never
-// does (CWE-345); the winner is decided after the settle time, from what the runtime holds then (CWE-362).
-func (w *SwarmWork) claim(ctx context.Context, s *swarmClient, j *sharepkg.BenchJob, pol sharepkg.Policy) (bool, error) {
-	own := w.own()
-	winner := func() (*sharepkg.BenchClaim, bool, error) { // current winner; whether our live claim covers a run
-		rawClaims, err := s.records(ctx, "claim")
-		if err != nil {
-			return nil, false, err
+// deliver hands over the records of finished runs that the runtime did not take in an earlier pass. It returns the
+// ids of these runs, which must not be done again.
+func (w *SwarmWork) deliver(ctx context.Context, s *swarmClient, rep *SwarmWorkReport) map[string]bool {
+	tried := map[string]bool{}
+	var keep []*swarmDone
+	for _, d := range w.pending {
+		tried[d.task] = true
+		var done bool
+		err := errors.New("the runtime takes no records")
+		if len(keep) == 0 { // one failure says enough about this pass
+			done, err = d.publish(ctx, s)
 		}
-		now := w.now()
-		var claims []*sharepkg.BenchClaim
-		covered := false
-		for _, r := range rawClaims {
-			c, err := sharepkg.VerifyBenchClaim(r, pol)
-			if err != nil {
-				continue
-			}
-			claims = append(claims, c)
-			if c.JobCID == j.CID && c.Shard == 0 && c.Role == "primary" && c.NodeKey == own && c.Key == own && // SECURITY: signed by us, not only naming us
-
-				c.ClaimedAt <= now.Unix() && c.ExpiresAt >= now.Add(w.RunTimeout+w.Settle).Unix() {
-				covered = true
-			}
-		}
-		return sharepkg.BenchClaimWinner(claims, sharepkg.BenchClaimQuery{JobCID: j.CID, Role: "primary",
-			Now: now.Unix(), Exclude: []string{j.Key}, Admitted: w.Admitted}), covered, nil
-	}
-	win, covered, err := winner()
-	if err != nil {
-		return false, err
-	}
-	if win != nil && win.NodeKey != own &&
-		sharepkg.BenchClaimRank(j.CID, 0, "primary", win.NodeKey) < sharepkg.BenchClaimRank(j.CID, 0, "primary", own) {
-		return false, nil // a better-ranked provider holds it; our claim could not change that
-	}
-	if !covered {
-		now := w.now()
-		raw, err := sharepkg.SignRecord(map[string]any{"format": sharepkg.BenchClaimFormat, "job_cid": j.CID,
-			"shard": int64(0), "role": "primary", "node_key": own, "claimed_at": swarmStamp(now),
-			"expires_at": swarmStamp(now.Add(w.ClaimFor))}, w.Key, now.Unix())
-		if err != nil {
-			return false, err
-		}
-		if err := s.post(ctx, raw); err != nil {
-			return false, err
+		switch {
+		case done && err == nil:
+			rep.add(d.run)
+		case done || w.now().Sub(d.since) > 24*time.Hour:
+			w.logf("swarm-work: the run for job %s, shard %d is lost: %v", d.run.Job, d.run.Shard, err)
+		default:
+			keep = append(keep, d)
 		}
 	}
-	select { // give other providers' claims time to arrive
-	case <-ctx.Done():
-		return false, ctx.Err()
-	case <-time.After(w.Settle):
-	}
-	if win, _, err = winner(); err != nil {
-		return false, err
-	}
-	return win != nil && win.NodeKey == own, nil
+	w.pending = keep
+	return tried
 }
 
-// run executes the runner for the job and publishes the signed result.
-func (w *SwarmWork) run(ctx context.Context, s *swarmClient, j *sharepkg.BenchJob, model string) error {
-	ws, err := makeWorkspace(w.Scratch)
+// witness says with our key when we first saw each job: this is what orders the queue without a server. Jobs this
+// provider could run come first.
+//
+// Security: never for our own job (CWE-345). The number of our witnesses in the network is capped, so a flood of jobs
+// can't use up the room for our results (CWE-770).
+func (w *SwarmWork) witness(ctx context.Context, s *swarmClient, p *swarmPlanner, rep *SwarmWorkReport) {
+	mine, saw := 0, map[string]bool{}
+	for _, x := range w.net.witnesses.recs {
+		if x != nil && x.Key == p.own {
+			mine++
+			saw[x.JobCID] = true
+		}
+	}
+	type seen struct {
+		job  *sharepkg.BenchJob
+		ours bool
+	}
+	var todo []seen
+	for _, j := range w.net.jobs.recs {
+		if j == nil || saw[j.CID] || j.Key == p.own {
+			continue
+		}
+		ours := j.ModelCID == w.net.model && containsStr(w.Suites, j.Benchmark)
+		if ours && !p.state(j).complete && p.answered(j) {
+			continue // it needs no place in the queue
+		}
+		todo = append(todo, seen{j, ours})
+	}
+	slices.SortFunc(todo, func(a, b seen) int {
+		if a.ours != b.ours {
+			if a.ours {
+				return -1
+			}
+			return 1
+		}
+		return cmp.Compare(a.job.CID, b.job.CID)
+	})
+	now := p.now
+	for _, t := range todo {
+		limit := swarmMaxWitness
+		if t.ours {
+			limit += swarmOwnWitness
+		}
+		if mine >= limit || rep.Witnessed >= swarmNewWitness {
+			return
+		}
+		raw, err := sharepkg.SignRecord(map[string]any{"format": sharepkg.BenchWitnessFormat, "job_cid": t.job.CID,
+			"seen_at": swarmStamp(now)}, w.Key, now.Unix())
+		if err != nil {
+			continue
+		}
+		if _, err := s.send(ctx, raw); err != nil {
+			w.logf("swarm-work: witness not published: %v", err)
+			return
+		}
+		if x, err := sharepkg.VerifyBenchWitness(raw, sharepkg.Policy{}); err == nil {
+			w.net.witnesses.recs[x.CID] = x
+			p.wits[x.JobCID] = append(p.wits[x.JobCID], x)
+			mine++
+			rep.Witnessed++
+		}
+	}
+}
+
+// claim signs and publishes a claim for t.
+func (w *SwarmWork) claim(ctx context.Context, s *swarmClient, t *swarmTask) error {
+	now := w.now()
+	o := map[string]any{"format": sharepkg.BenchClaimFormat, "job_cid": t.job.CID, "shard": t.shard, "role": t.role,
+		"node_key": w.own(), "claimed_at": swarmStamp(now), "expires_at": swarmStamp(now.Add(w.ClaimFor))}
+	if t.target != "" {
+		o["result_cid"] = t.target
+	}
+	if t.ticket != "" {
+		o["ticket"] = t.ticket
+	}
+	raw, err := sharepkg.SignRecord(o, w.Key, now.Unix())
 	if err != nil {
 		return err
 	}
+	_, err = s.send(ctx, raw)
+	return err
+}
+
+// held returns when our newest live claim for t was made and when it ends (seconds since 1970), or zeros.
+func (p *swarmPlanner) held(t *swarmTask, now time.Time) (at, until int64) {
+	for _, c := range p.claims[t.job.CID] {
+		// SECURITY: signed by us, not only naming us (CWE-345).
+		if c.Key == p.own && c.NodeKey == p.own && c.Shard == t.shard && c.Role == t.role && c.ResultCID == t.target &&
+			c.ClaimedAt <= now.Unix() && c.ExpiresAt > until && c.ExpiresAt > now.Unix() {
+			at, until = c.ClaimedAt, c.ExpiresAt
+		}
+	}
+	return at, until
+}
+
+// wins asks the shared rule (sharepkg.BenchClaimWinner, the same answer as nexus-bench decentral.rs claim_winner)
+// whether t is ours, from the claims the runtime holds now.
+func (w *SwarmWork) wins(ctx context.Context, s *swarmClient, p *swarmPlanner, admits func(string) bool) (func(t *swarmTask) bool, error) {
+	if err := w.net.readClaims(ctx, s, admits, sharepkg.PolicyFromEnv()); err != nil {
+		return nil, err
+	}
+	p.setClaims()
+	return func(t *swarmTask) bool {
+		win := sharepkg.BenchClaimWinner(p.claims[t.job.CID], t.query(p.trusted, w.now()))
+		return win != nil && win.NodeKey == p.own
+	}, nil
+}
+
+// contest claims the tasks, gives other providers' claims time to arrive and returns the tasks that this provider won
+// and the number of claims it signed.
+//
+// No new claim is signed when our own live claim still covers a whole run: a provider that passes a job every minute
+// must not fill the network with claims (CWE-770).
+//
+// Security: claims that do not verify are ignored (CWE-347); only admitted keys count and the job's submitter never
+// does (CWE-345); the winner is decided after the settle time, from what the runtime holds then (CWE-362).
+func (w *SwarmWork) contest(ctx context.Context, s *swarmClient, p *swarmPlanner, admits func(string) bool,
+	tasks []swarmTask, why map[string]string, lost map[string]bool) ([]swarmTask, int) {
+	signed, wait := 0, false
+	var claimed []swarmTask
+	for i := range tasks {
+		t, now := &tasks[i], w.now()
+		at, until := p.held(t, now)
+		if until >= now.Add(w.RunTimeout+w.Settle).Unix() {
+			wait = wait || now.Unix()-at <= int64(w.Settle/time.Second)
+		} else if err := w.claim(ctx, s, t); err != nil {
+			why[t.job.CID] = "claim_failed"
+			w.logf("swarm-work: claim for %s failed: %v", t.job.CID, err)
+			continue
+		} else {
+			signed, wait = signed+1, true
+		}
+		claimed = append(claimed, *t)
+	}
+	if wait && !pause(ctx, w.Settle) {
+		return nil, signed
+	}
+	wins, err := w.wins(ctx, s, p, admits)
+	if err != nil {
+		w.logf("swarm-work: %v", err)
+		return nil, signed
+	}
+	var won []swarmTask
+	for i := range claimed {
+		if wins(&claimed[i]) {
+			won = append(won, claimed[i])
+		} else {
+			lost[claimed[i].job.CID] = true
+		}
+	}
+	return won, signed
+}
+
+// renew makes sure that t is still ours and that our claim covers another whole run.
+func (w *SwarmWork) renew(ctx context.Context, s *swarmClient, p *swarmPlanner, admits func(string) bool, t *swarmTask) bool {
+	wins, err := w.wins(ctx, s, p, admits)
+	if err != nil || !wins(t) {
+		return false
+	}
+	now := w.now()
+	if _, until := p.held(t, now); until < now.Add(w.RunTimeout).Unix() {
+		return w.claim(ctx, s, t) == nil
+	}
+	return true
+}
+
+// work runs t and publishes its records. It says whether a run was done, published or not.
+func (w *SwarmWork) work(ctx context.Context, s *swarmClient, p *swarmPlanner, t *swarmTask, why map[string]string,
+	rep *SwarmWorkReport) bool {
+	d, err := w.run(ctx, p, t)
+	switch {
+	case err != nil && ctx.Err() != nil:
+		return false // the program is being stopped; that is no failure of the job
+	case errors.Is(err, errNotComparable):
+		why[t.job.CID] = "not_comparable"
+	case err != nil:
+		why[t.job.CID] = "run_failed"
+		w.fails[t.job.CID] = append(w.fails[t.job.CID], w.now())
+	}
+	if err != nil {
+		w.logf("swarm-work: job %s, shard %d: %v", t.job.CID, t.shard, err)
+		return false
+	}
+	// A finished run is not thrown away because the program is being stopped or the runtime starts again.
+	out, stop := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
+	defer stop()
+	done := false
+	again := cmp.Or(w.again, 3*time.Second)
+	for i := 0; !done && i < 3 && pause(out, time.Duration(i)*again); i++ {
+		done, err = d.publish(out, s)
+	}
+	switch {
+	case done && err == nil:
+		rep.add(d.run)
+		return true
+	case done: // the runtime will never take it
+		why[t.job.CID] = "run_failed"
+		w.fails[t.job.CID] = append(w.fails[t.job.CID], w.now())
+	default:
+		why[t.job.CID] = "not_published_yet"
+		w.pending = append(w.pending, d)
+	}
+	w.logf("swarm-work: job %s, shard %d: %v", t.job.CID, t.shard, err)
+	return true
+}
+
+// run executes the runner for t and returns the signed result with the statement which shard it is or what it checks.
+//
+// The runner is not told that its run is a check.
+func (w *SwarmWork) run(ctx context.Context, p *swarmPlanner, t *swarmTask) (*swarmDone, error) {
+	ws, err := makeWorkspace(w.Scratch)
+	if err != nil {
+		return nil, err
+	}
 	defer os.RemoveAll(ws) // SECURITY: on every path (CWE-459)
+	j := t.job
 	id := sha256.Sum256([]byte(j.CID))
 	run, stop := context.WithTimeout(ctx, w.RunTimeout)
 	defer stop()
-	w.logf("swarm-work: running %s for job %s", j.Benchmark, j.CID)
+	w.logf("swarm-work: running %s for job %s, shard %d of %d (%s)", j.Benchmark, j.CID, t.shard, j.Shards, t.role)
 	c := &Config{Runner: w.Runner, PassEnv: w.PassEnv}
-	lease := &Lease{Job: "bj_" + hex.EncodeToString(id[:16]), Shards: 1, ModelCID: j.ModelCID, Suite: j.Benchmark, Tier: j.Tier}
+	lease := &Lease{Job: "bj_" + hex.EncodeToString(id[:16]), Shard: int(t.shard), Shards: int(j.Shards),
+		ModelCID: j.ModelCID, Suite: j.Benchmark, Tier: j.Tier, packCID: j.PackCID}
 	if err := c.runRunner(run, ws, lease); err != nil {
-		return fmt.Errorf("runner failed (%v)", err)
+		return nil, fmt.Errorf("runner failed (%v)", err)
 	}
 	_, _, raw, err := readResult(ws)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	r, err := sharepkg.VerifyBenchResult(raw, sharepkg.Policy{})
 	switch {
 	case err != nil:
-		return fmt.Errorf("the result was refused (%v)", err)
+		return nil, fmt.Errorf("the result was refused (%v)", err)
 	case r.ProducerKey != w.own():
-		return errors.New("the result is signed with another key")
+		return nil, errors.New("the result is signed with another key")
 	case r.ModelCID != j.ModelCID || r.Benchmark != j.Benchmark:
-		return errors.New("the result is for another model or benchmark")
+		return nil, errors.New("the result is for another model or benchmark")
 	}
-	// SECURITY: a model swapped during the run must not get the other one's score (CWE-367).
-	f, err := os.Open(w.ModelFile)
-	if err != nil {
-		return errors.New("cannot read the model file")
-	}
-	again, _, err := sharestore.FileCID(ctx, f)
-	f.Close()
-	if err != nil || again.String() != model {
-		return errors.New("the model file changed during the run")
-	}
-	return s.post(ctx, raw)
-}
-
-func containsStr(l []string, s string) bool {
-	for _, x := range l {
-		if x == s {
-			return true
+	if j.Shards > 1 {
+		// Without item scores that make up the value nobody can put the shards together.
+		if v, _, ok := sharepkg.BenchCombine([]sharepkg.BenchRun{{Result: r}}); !ok || v-r.ValueMicro > 1 || r.ValueMicro-v > 1 {
+			return nil, errors.New("the result of a shard needs item scores whose mean is its value")
 		}
 	}
-	return false
+	w.learned[swarmTest(j)] = r.Settings()
+	if t.target != "" {
+		// SECURITY: a run of other items or with other settings is no evidence against a result (CWE-345).
+		target := p.index.Result(t.target)
+		made, ok1 := sharepkg.BenchUnix(r.CreatedAt)
+		checked, ok2 := int64(0), false
+		if target != nil {
+			checked, ok2 = sharepkg.BenchUnix(target.CreatedAt)
+		}
+		if !ok1 || !ok2 || made+int64(swarmSkew/time.Second) < checked || !sharepkg.BenchSameTest(target, r) {
+			return nil, errNotComparable
+		}
+	}
+	// SECURITY: a model swapped during the run must not get the other one's score (CWE-367).
+	if again, err := w.modelCID(ctx, true); err != nil || again != p.net.model {
+		return nil, errors.New("the model file changed during the run")
+	}
+	d := &swarmDone{task: t.id(), recs: [][]byte{raw}, since: w.now(), alone: j.Shards == 1 && t.role == "primary",
+		run: SwarmRun{Job: j.CID, Shard: t.shard, Role: t.role, ResultCID: sharepkg.CIDOf(raw)}}
+	// SECURITY: one result filed for two shards would void both. A runner that hands over an old file does that
+	// (CWE-345).
+	if w.net.results.recs[d.run.ResultCID] != nil {
+		return nil, errors.New("the runner handed over a result that is published already")
+	}
+	w.net.results.recs[d.run.ResultCID] = r
+	if p.net.noParts {
+		return d, nil // an older runtime; the plan offers only first runs of one-shard jobs then
+	}
+	o := map[string]any{"format": sharepkg.BenchPartFormat, "job_cid": j.CID, "shard": t.shard, "role": t.role,
+		"result_cid": d.run.ResultCID, "created_at": swarmStamp(d.since)}
+	if t.target != "" {
+		o["checks"] = t.target
+	}
+	if t.ticket != "" {
+		o["ticket"] = t.ticket
+	}
+	part, err := sharepkg.SignRecord(o, w.Key, d.since.Unix())
+	if err != nil {
+		return nil, fmt.Errorf("cannot sign the part record (%v)", err)
+	}
+	d.recs = append(d.recs, part)
+	return d, nil
 }
+
+// pause waits; false when the context ended first.
+func pause(ctx context.Context, d time.Duration) bool {
+	if d <= 0 {
+		return ctx.Err() == nil
+	}
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return false
+	case <-t.C:
+		return true
+	}
+}
+
+func containsStr(l []string, s string) bool { return slices.Contains(l, s) }
