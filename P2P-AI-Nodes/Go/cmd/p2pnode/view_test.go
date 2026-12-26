@@ -92,10 +92,10 @@ func serving(t *testing.T, args ...string) string {
 			t.Errorf("serve ended with %d: %s", code, text.String())
 		}
 	})
-	return listening(t, &out, &text)
+	return viewListening(t, &out, &text)
 }
 
-func listening(t *testing.T, out, text *syncBuffer) string {
+func viewListening(t *testing.T, out, text *syncBuffer) string {
 	t.Helper()
 	var hello struct {
 		Listening string `json:"listening"`
@@ -304,7 +304,7 @@ func TestViewsThroughARelay(t *testing.T) {
 	relayArgs := []string{"--relay", "https://" + seat.addr + "/", "--ca", certFile, "--allow-private-relay", "--require-post-quantum", "on"}
 
 	server := start(t, nodeProg, b.view("serve", "--view-share", "layout,usage", "--view-changes", "--view-listen", "127.0.0.1:0")...)
-	_, port, err := net.SplitHostPort(listening(t, &server.out, &server.err))
+	_, port, err := net.SplitHostPort(viewListening(t, &server.out, &server.err))
 	if err != nil {
 		t.Fatal(err)
 	}
