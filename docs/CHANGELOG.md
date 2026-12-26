@@ -14,7 +14,7 @@
 
 ### Changed
 - `scripts/real/train_board_e2e.sh` checks a second job for the same providers, and `TRAIN_SKIP=1` runs only the part before the
-  training, in under a minute.
+  training, in under a minute. `TRAIN_SECOND=1` trains the second job as well.
 - The page of the training board says that the finished adapter is not sealed on the gateway's disk, that an admin key sees
   jobs for named machines, and how long credits stay held after a failed training.
 
