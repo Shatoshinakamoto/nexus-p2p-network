@@ -1,6 +1,6 @@
 // session_checkpoint.cpp -- implementation of session_checkpoint.hpp (sealed checkpoints and recovery loop).
 // Trust boundaries and controls: see the header; SECURITY comments mark where each one is applied.
-// Dependencies: libsodium (AEAD, CSPRNG, wiping); POSIX open/fsync/rename or the C runtime plus MoveFileEx on Windows.
+// Dependencies: libsodium (AEAD, CSPRNG, wiping); POSIX open/fsync/rename, or CreateFile/MoveFileEx on Windows.
 #include "p2pgpu/session_checkpoint.hpp"
 
 #include <sodium.h>
@@ -106,12 +106,25 @@ Status write_checkpoint_file(const std::string& path, const std::vector<uint8_t>
   // temporary file is ever written through (CWE-59, CWE-377).
   const std::string tmp = path + "." + std::to_string(randombytes_random()) + ".tmp";
 #ifdef _WIN32
-  // The content is encrypted; the file inherits the directory's ACL.
-  std::FILE* f = nullptr;
-  if (fopen_s(&f, tmp.c_str(), "wbx") != 0 || !f) return Err(ErrorCode::InvalidArgument, "checkpoint file not writable");
-  const bool ok = std::fwrite(sealed.data(), 1, sealed.size(), f) == sealed.size();
-  if (std::fclose(f) != 0 || !ok || !MoveFileExA(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
-    std::remove(tmp.c_str());
+  // The content is encrypted; the file inherits the directory's ACL. The Win32 calls are used, not fopen's exclusive
+  // mode "x": msvcrt.dll, the C library of many MinGW builds, refuses that mode, so every save would fail there.
+  // SECURITY: CREATE_NEW fails when the name exists, and FILE_FLAG_OPEN_REPARSE_POINT makes a planted link count as
+  // existing instead of being followed (CWE-59, CWE-377). No sharing, and no handle inheritance (null attributes).
+  const HANDLE h = CreateFileA(tmp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW,
+                               FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+  if (h == INVALID_HANDLE_VALUE) return Err(ErrorCode::InvalidArgument, "checkpoint file not writable");
+  size_t off = 0;
+  while (off < sealed.size()) {
+    // WriteFile takes a 32-bit length, so a larger buffer goes in parts (CWE-190).
+    const DWORD part = static_cast<DWORD>(std::min<size_t>(sealed.size() - off, size_t{1} << 30));
+    DWORD n = 0;
+    if (!WriteFile(h, sealed.data() + off, part, &n, nullptr) || n == 0) break;
+    off += n;
+  }
+  // On disk before the rename, like fsync below: a power cut leaves the old checkpoint or the new one, never half.
+  const bool ok = off == sealed.size() && FlushFileBuffers(h) != 0;
+  if (!CloseHandle(h) || !ok || !MoveFileExA(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+    (void)DeleteFileA(tmp.c_str());
     return Err(ErrorCode::InvalidArgument, "checkpoint file not written");
   }
 #else

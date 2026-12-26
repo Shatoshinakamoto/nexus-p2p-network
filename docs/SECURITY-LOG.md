@@ -8,6 +8,9 @@
   (2) Split-model answers are scanned, and a share can be repeated on other machines. (3) The C++ runtime passed a null
   pointer to lz4 for an empty input and for a frame that declares size 0, which a peer could send where compressed frames
   are accepted. (4) New stage options take addresses only from the operator's list, never from a plan.
+  (5) On Windows the temporary checkpoint file is created with `CREATE_NEW` and without following links. The exclusive
+  mode of `fopen` did this job before, but MinGW builds with msvcrt.dll refuse it, so no checkpoint was saved at all
+  there (it failed closed: nothing was written in the clear).
 - **Why it is secure now:** least privilege and process separation (NIST SC-39, AC-6); output integrity (NIST SI-7); no
   undefined arithmetic on values from a peer (NIST SI-10, SSDF PW.8). Start-up fails when the confinement does not work.
 - **Accepted risk:** checkpoints use XChaCha20-Poly1305, which is not FIPS-approved. They are off by default; do not use them

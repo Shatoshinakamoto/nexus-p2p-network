@@ -38,8 +38,14 @@ class TicketLock {
     { std::lock_guard<std::mutex> lk(m_); ++serving_; }
     cv_.notify_all();  // at most 16 slots wait, so waking all of them is cheap
   }
+  // Threads that hold a ticket and still wait. Only the holder of the lock may rely on it: the count can grow while
+  // the lock is held, but not shrink. For tests and measurements; it takes no part in who goes next.
+  uint64_t waiting() const {
+    std::lock_guard<std::mutex> lk(m_);
+    return next_ > serving_ ? next_ - serving_ - 1 : 0;
+  }
  private:
-  std::mutex m_;
+  mutable std::mutex m_;
   std::condition_variable cv_;
   uint64_t next_ = 0, serving_ = 0;  // 64-bit: cannot wrap in practice (CWE-190)
 };

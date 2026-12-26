@@ -9,6 +9,7 @@
 //   same chain over mTLS through the real worker loop is in test_mtls.cpp.
 // Security: regression cases for CWE-345, CWE-294, CWE-20, CWE-770, CWE-918 (unconfigured next stage) and CWE-354.
 #include <sodium.h>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -359,29 +360,25 @@ static void test_scheduler() {
     S none({0, 0, 100});
     CHECK(none.admit(1, "a", 0) == S::Admission::QueueFull);
   }
-  {  // TicketLock: two threads that both want the lock all the time alternate strictly once both are waiting
+  {  // TicketLock: two threads that both want the lock all the time take strict turns
     TicketLock m;
     std::vector<int> order;
-    std::atomic<int> ready{0};
+    std::array<std::atomic<bool>, 2> done{};
     auto work = [&](int id) {
-      ++ready;
-      while (ready < 2) std::this_thread::yield();
       for (int i = 0; i < 200; ++i) {
         std::lock_guard<TicketLock> lk(m);
         order.push_back(id);
-        std::this_thread::sleep_for(std::chrono::microseconds(100));  // the other one queues up meanwhile
+        // Keep the lock until the other thread waits for it. The result then depends on the lock alone, not on how
+        // long a short sleep takes on this system (on Windows it can be none at all).
+        while (m.waiting() == 0 && !done[1 - id]) std::this_thread::yield();
       }
+      done[id] = true;
     };
     std::thread a(work, 0), b(work, 1);
     a.join(); b.join();
-    int longest = 0, run = 0;
-    size_t first_other = 0;
-    while (first_other < order.size() && order[first_other] == order[0]) ++first_other;
-    for (size_t i = first_other + 1; i < order.size() && i < 300; ++i) {
-      run = order[i] == order[i - 1] ? run + 1 : 0;
-      longest = std::max(longest, run);
-    }
-    CHECK(order.size() == 400 && longest <= 3);  // a plain mutex gives runs of dozens; a few allow for a paused thread
+    bool turns = order.size() == 400;
+    for (size_t i = 1; i < order.size(); ++i) turns = turns && order[i] != order[i - 1];
+    CHECK(turns);
   }
 }
 
