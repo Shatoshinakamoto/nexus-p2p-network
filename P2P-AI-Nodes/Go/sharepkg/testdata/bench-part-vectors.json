@@ -72,10 +72,10 @@
         "cid": "bafkreihu7kwcuco2xtn3dnqox2cwhvkyoeqn3ajdthhp6vzwb72zvn2yk4",
         "created_at": 1798279200,
         "job_cid": "bafkreicym52vifjjgfpbml4qgl63ijnkvmpuwqetfjiz7hrenu4asizybe",
-        "key": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
         "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
         "role": "primary",
         "shard": 0,
+        "signer": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
         "ticket": null
       }
     },
@@ -87,10 +87,10 @@
         "cid": "bafkreiguv2zfmlwkey4p22vx5olipti7vlxudovyzusde5dct4x5ceqmqm",
         "created_at": 1798279200,
         "job_cid": "bafkreicym52vifjjgfpbml4qgl63ijnkvmpuwqetfjiz7hrenu4asizybe",
-        "key": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
         "result_cid": "bafkreifo4pj7kz35xuf3wppp25x47tdlwegfrufwn3j7mtiov6ptbgfs5i",
         "role": "verify",
         "shard": 0,
+        "signer": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
         "ticket": "8ab835189b4db58153b4dd947fd12dd81b32f6175c3b47ee5918f96a355cf3246759cdbec97b46bb5f79f214477bc2d85b76b1e6552d94c9029c5c0904d09904"
       }
     },
@@ -102,10 +102,10 @@
         "cid": "bafkreidcbe2d3xmrwcpevajwvjkvdkeh6s4qma3xu4kvl7q6yb4jbywzh4",
         "created_at": 1798279200,
         "job_cid": "bafkreicym52vifjjgfpbml4qgl63ijnkvmpuwqetfjiz7hrenu4asizybe",
-        "key": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
         "result_cid": "bafkreigqvhqvruqden4avrcisc2p7nz4hin66dqiatnubsedzvrmbugrny",
         "role": "tiebreak",
         "shard": 1,
+        "signer": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
         "ticket": null
       }
     },
@@ -203,114 +203,114 @@
   ],
   "draws": [
     {
-      "key": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
       "permille": 0,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
       "ticket": "0fc826915aa98ef5016954d17efb0b6ea4a2bbd18e4382048eb22f6f8ea602d8ba8a3b569893780de5d8a092aefe33079803deaac10f98ce203dd7ed5ca8f30e",
       "wins": false
     },
     {
-      "key": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
       "permille": 500,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
       "ticket": "0fc826915aa98ef5016954d17efb0b6ea4a2bbd18e4382048eb22f6f8ea602d8ba8a3b569893780de5d8a092aefe33079803deaac10f98ce203dd7ed5ca8f30e",
       "wins": false
     },
     {
-      "key": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
       "permille": 1000,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
       "ticket": "0fc826915aa98ef5016954d17efb0b6ea4a2bbd18e4382048eb22f6f8ea602d8ba8a3b569893780de5d8a092aefe33079803deaac10f98ce203dd7ed5ca8f30e",
       "wins": true
     },
     {
-      "key": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
       "permille": 0,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
       "ticket": "db7dd8225f6c8edd772a5f7121698e9c3cec0bd3fc87e7dfb9c15edcead9a4c1635edb87be0a55b0bc4b1222ffe267e05971e15f1884754deaf0beab054b5600",
       "wins": false
     },
     {
-      "key": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
       "permille": 500,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
       "ticket": "db7dd8225f6c8edd772a5f7121698e9c3cec0bd3fc87e7dfb9c15edcead9a4c1635edb87be0a55b0bc4b1222ffe267e05971e15f1884754deaf0beab054b5600",
       "wins": true
     },
     {
-      "key": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
       "permille": 1000,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
       "ticket": "db7dd8225f6c8edd772a5f7121698e9c3cec0bd3fc87e7dfb9c15edcead9a4c1635edb87be0a55b0bc4b1222ffe267e05971e15f1884754deaf0beab054b5600",
       "wins": true
     },
     {
-      "key": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
       "permille": 0,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
       "ticket": "f0d665d461e34efecab14ce3f5d66e2558580aa8a492217140c442c909877a7b3237e95712d2cec33630d4eeb0e1528d26a568f2048d4354f653dd487a9d1900",
       "wins": false
     },
     {
-      "key": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
       "permille": 500,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
       "ticket": "f0d665d461e34efecab14ce3f5d66e2558580aa8a492217140c442c909877a7b3237e95712d2cec33630d4eeb0e1528d26a568f2048d4354f653dd487a9d1900",
       "wins": true
     },
     {
-      "key": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
       "permille": 1000,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
       "ticket": "f0d665d461e34efecab14ce3f5d66e2558580aa8a492217140c442c909877a7b3237e95712d2cec33630d4eeb0e1528d26a568f2048d4354f653dd487a9d1900",
       "wins": true
     },
     {
-      "key": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
       "permille": 0,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
       "ticket": "8ab835189b4db58153b4dd947fd12dd81b32f6175c3b47ee5918f96a355cf3246759cdbec97b46bb5f79f214477bc2d85b76b1e6552d94c9029c5c0904d09904",
       "wins": false
     },
     {
-      "key": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
       "permille": 500,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
       "ticket": "8ab835189b4db58153b4dd947fd12dd81b32f6175c3b47ee5918f96a355cf3246759cdbec97b46bb5f79f214477bc2d85b76b1e6552d94c9029c5c0904d09904",
       "wins": true
     },
     {
-      "key": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
       "permille": 1000,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
       "ticket": "8ab835189b4db58153b4dd947fd12dd81b32f6175c3b47ee5918f96a355cf3246759cdbec97b46bb5f79f214477bc2d85b76b1e6552d94c9029c5c0904d09904",
       "wins": true
     },
     {
-      "key": "8a875fff1eb38451577acd5afee405456568dd7c89e090863a0557bc7af49f17",
       "permille": 0,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "8a875fff1eb38451577acd5afee405456568dd7c89e090863a0557bc7af49f17",
       "ticket": "bc6e5e2a0247a206741cb83e43772d0aba511b1c9b3a97ae4ce9cbcc85c59ad8df9944ff4745c118fb35b75fc65a0740d09af93b583ec6d99131ec81d853af04",
       "wins": false
     },
     {
-      "key": "8a875fff1eb38451577acd5afee405456568dd7c89e090863a0557bc7af49f17",
       "permille": 500,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "8a875fff1eb38451577acd5afee405456568dd7c89e090863a0557bc7af49f17",
       "ticket": "bc6e5e2a0247a206741cb83e43772d0aba511b1c9b3a97ae4ce9cbcc85c59ad8df9944ff4745c118fb35b75fc65a0740d09af93b583ec6d99131ec81d853af04",
       "wins": true
     },
     {
-      "key": "8a875fff1eb38451577acd5afee405456568dd7c89e090863a0557bc7af49f17",
       "permille": 1000,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "8a875fff1eb38451577acd5afee405456568dd7c89e090863a0557bc7af49f17",
       "ticket": "bc6e5e2a0247a206741cb83e43772d0aba511b1c9b3a97ae4ce9cbcc85c59ad8df9944ff4745c118fb35b75fc65a0740d09af93b583ec6d99131ec81d853af04",
       "wins": true
     },
     {
-      "key": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
       "permille": 1000,
       "result_cid": "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+      "signer": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
       "ticket": "045c9ed74059ac8f169c52a16efe1846c69d62eea8d581b390a7ee60b4afcf708d3b14347b5238639f01f36550679c6e5d748ccc10f3ccb3f6da1c059355a404",
       "wins": false
     }

@@ -18,19 +18,19 @@ type benchPartVectors struct {
 	Cases []struct {
 		Name, Record string
 		Said         struct {
-			Error     string
-			CID, Key  string
-			JobCID    string `json:"job_cid"`
-			Shard     int64
-			Role      string
-			ResultCID string `json:"result_cid"`
-			CreatedAt int64  `json:"created_at"`
-			Checks    string
-			Ticket    string
+			Error       string
+			CID, Signer string
+			JobCID      string `json:"job_cid"`
+			Shard       int64
+			Role        string
+			ResultCID   string `json:"result_cid"`
+			CreatedAt   int64  `json:"created_at"`
+			Checks      string
+			Ticket      string
 		}
 	}
 	Draws []struct {
-		Key       string
+		Signer    string
 		ResultCID string `json:"result_cid"`
 		Ticket    string
 		Permille  int64
@@ -136,7 +136,7 @@ func TestBenchPartRecordsAsRustReadsThem(t *testing.T) {
 			continue
 		}
 		s := c.Said
-		if want := (BenchPart{s.CID, s.Key, false, s.JobCID, s.Shard, s.Role, s.ResultCID, s.CreatedAt, s.Checks, s.Ticket}); *p != want {
+		if want := (BenchPart{s.CID, s.Signer, false, s.JobCID, s.Shard, s.Role, s.ResultCID, s.CreatedAt, s.Checks, s.Ticket}); *p != want {
 			t.Errorf("%s: read as %+v, Rust says %+v", c.Name, *p, want)
 		}
 	}
@@ -152,7 +152,7 @@ func TestBenchDrawsAndAgreementAsInRust(t *testing.T) {
 	v := loadBenchPartVectors(t)
 	won := 0
 	for i, d := range v.Draws {
-		if got := BenchDrawWins(d.Key, d.ResultCID, d.Ticket, d.Permille); got != d.Wins {
+		if got := BenchDrawWins(d.Signer, d.ResultCID, d.Ticket, d.Permille); got != d.Wins {
 			t.Errorf("draw %d: %v, Rust says %v", i, got, d.Wins)
 		} else if got {
 			won++
@@ -173,16 +173,16 @@ func TestBenchDrawsAndAgreementAsInRust(t *testing.T) {
 	}
 	k := ed25519.NewKeyFromSeed(seed)
 	d := v.Draws[0]
-	if hex.EncodeToString(k.Public().(ed25519.PublicKey)) != d.Key || BenchDraw(k, d.ResultCID) != d.Ticket {
+	if hex.EncodeToString(k.Public().(ed25519.PublicKey)) != d.Signer || BenchDraw(k, d.ResultCID) != d.Ticket {
 		t.Error("Go draws another ticket than Rust")
 	}
 	// SECURITY: nothing that is not a full signature by this key wins, at any rate (CWE-347).
 	for _, bad := range []string{"", "00", d.Ticket[:126], "zz" + d.Ticket[2:], d.Ticket + "00"} {
-		if BenchDrawWins(d.Key, d.ResultCID, bad, 1000) {
+		if BenchDrawWins(d.Signer, d.ResultCID, bad, 1000) {
 			t.Errorf("ticket %q won", bad)
 		}
 	}
-	if BenchDrawWins(d.Key, d.ResultCID, d.Ticket, -1) || BenchDrawWins(d.Key[:62], d.ResultCID, d.Ticket, 1000) {
+	if BenchDrawWins(d.Signer, d.ResultCID, d.Ticket, -1) || BenchDrawWins(d.Signer[:62], d.ResultCID, d.Ticket, 1000) {
 		t.Error("a bad rate or key won")
 	}
 }
