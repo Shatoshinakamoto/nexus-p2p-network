@@ -33,6 +33,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/ownfile"
 )
 
 // Upstream kinds (the advert `role` values of ADR-039 M0).
@@ -246,7 +248,7 @@ func loadUpstreamsFile(c *Config, baseDir string) error {
 	if err != nil || len(data) > maxUpstreamsFileBytes {
 		return cfgErr("upstreams_file must be at most 64 KiB")
 	}
-	dec := json.NewDecoder(bytes.NewReader(data))
+	dec := json.NewDecoder(bytes.NewReader(ownfile.NoBOM(data)))
 	dec.DisallowUnknownFields()
 	var list []UpstreamConfig
 	if err := dec.Decode(&list); err != nil || dec.More() {

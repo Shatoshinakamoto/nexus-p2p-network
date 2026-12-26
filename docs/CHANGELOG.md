@@ -1,3 +1,14 @@
+## 2026-12-26 - Teleport and hand-edited files on Windows
+
+### Fixed
+- `p2pnode --teleport-op` no longer fails with "an object of the repository ends early" or "git cat-file: no message" for a
+  checkout with a changed file and much new content (about 90 MiB or more on the PC that found it).
+- A run that is stopped right at its start says "stopped", not "git could not be started".
+- A changed `.bat` or `.cmd` file keeps its Windows line ends. On Windows the receiving side now says that the other files
+  have the line ends of the last commit ([features/teleport-workspace.md](features/teleport-workspace.md), section 6).
+- A share draft, a checks file, an access file, an upstreams file and a shard config saved with a UTF-8 byte-order mark
+  (Notepad, Windows PowerShell 5.1) are read.
+
 ## 2026-12-26 - Shared folders keep away from what the machine runs
 
 ### Security

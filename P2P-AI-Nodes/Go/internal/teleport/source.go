@@ -30,6 +30,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -531,7 +532,7 @@ func (l *Look) changes(ctx context.Context, o lookOptions) error {
 		}
 		if c.tree >= 0 {
 			f.State, f.Added = StateChanged, false
-			if windowsEnds {
+			if windowsEnds && !batchFile(c.path) {
 				if as, ok := asCommitted(committed, b); ok {
 					if b = as; bytes.Equal(b, committed) && c.exec == l.tree[c.tree].exec {
 						l.Notes.LineEnds++
@@ -746,6 +747,12 @@ func readFile(root *os.Root, p string) ([]byte, error) {
 		return nil, refuse(RefusedTooLarge, "%s is larger than %d MiB", p, maxFileBytes>>20)
 	}
 	return b, nil
+}
+
+// batchFile reports whether cmd.exe runs the file: such a file can break without its Windows line ends, so it travels as it is.
+func batchFile(p string) bool {
+	e := strings.ToLower(path.Ext(p))
+	return e == ".bat" || e == ".cmd"
 }
 
 // asCommitted returns work with plain line ends when every line of it ends the Windows way and the committed version has

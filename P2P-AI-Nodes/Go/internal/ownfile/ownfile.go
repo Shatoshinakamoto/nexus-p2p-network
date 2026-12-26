@@ -80,7 +80,7 @@ func (f File) Read(v any) (bool, error) {
 	}
 	defer h.Close()
 	b, err := io.ReadAll(io.LimitReader(h, int64(f.max)+1))
-	if err != nil || len(b) > f.max || Strict(b, v) != nil {
+	if err != nil || len(b) > f.max || Strict(NoBOM(b), v) != nil {
 		return false, errors.New(filepath.Base(f.path) + " is damaged: move it away to start a new one")
 	}
 	return true, nil
@@ -122,6 +122,10 @@ func Replace(src, dst string) error {
 		time.Sleep(250 * time.Millisecond)
 	}
 }
+
+// NoBOM returns b without a leading UTF-8 byte-order mark, which Notepad and Windows PowerShell put into files that people
+// edit by hand. A reader that judges such a file by its content must use it too, or the mark hides the content.
+func NoBOM(b []byte) []byte { return bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")) }
 
 // Strict reads exactly one JSON value into v.
 //

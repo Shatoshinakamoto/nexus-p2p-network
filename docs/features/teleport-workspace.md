@@ -249,6 +249,10 @@ everything else on your machine uses it too. The tests ran on Linux with git 2.3
 
 ## 6. Limitations and known risks
 
+* **Line ends.** The receiving side writes tracked files as the last commit stores them, without the Windows line ends that
+  Git for Windows adds at checkout (`core.autocrlf`). A changed text file that had Windows line ends on a sender with
+  `core.autocrlf` on travels with plain ones. A changed `.bat` or `.cmd` file travels as it is, but one you did not change
+  arrives as committed. To keep them everywhere, put `*.bat text eol=crlf` and `*.cmd text eol=crlf` into `.gitattributes`.
 **What does not travel**
 
 * Files that git ignores (build results, `.env` in `.gitignore`), stashes, other branches, tags, hooks and the repository's
@@ -329,7 +333,8 @@ What the tests cover:
 |---|---|
 | `TestTeleportThroughARelay` | The real programs, each a process of its own, with the commands of section 4: a recorder in the relay's place finds no text, file name, branch, commit id, fleet id or protocol word, although it reads the relay's own words and as many bytes as the pack has; a changed byte and a cut line leave no folder; a removed machine is refused while its forward is still open |
 | `TestTeleportThroughFiles`, `TestTeleportSendAndAccept` | Both ways at the command line: the question, "yes" and everything that is no "yes", exit codes, JSON, receipt, note, status |
-| `TestRoundTrip` and its neighbours | Changed, new, deleted, added and executable files, odd names, line ends, a file that became a folder, a linked worktree: the copy is the same |
+| `TestRoundTrip` and its neighbours | Changed, new, deleted, added and executable files, odd names, line ends, a file that became a folder, a linked worktree: the copy has the same content (line ends: section 6) |
+| `TestObjectsSlowReader`, `TestStoppedBeforeStart`, `TestBatchFilesKeepLineEnds` | A slow reader of git's answer loses nothing; a stopped run says so; batch files keep their line ends |
 | `TestHostileManifest`, `TestChangedAndCutPacks` | 140 forged or altered manifests: a wrong receiver, another fleet, dates, sizes up to 4 EiB, names, options in place of ids. A pack changed or cut at more than 50 places |
 | `TestHostileBundle`, `TestHostileTree`, `TestCompressedGiants`, `TestOldHistory` | Extra refs, other commits, missing objects, bytes behind the end; names such as `../x`, `.git/hooks/...`, `C:\x`, `nul`, links, submodules, two names that differ by case; small objects that become huge; objects that `git fsck --strict` objects to |
 | `TestMemoryBombs`, `TestTreeBomb`, `TestCapWriter` | A few bytes that ask git for a terabyte of memory, and eleven small folders that stand for ten thousand million files: refused at once as `too_large` |
