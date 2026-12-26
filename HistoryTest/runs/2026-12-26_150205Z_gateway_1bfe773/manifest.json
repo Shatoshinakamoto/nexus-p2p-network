@@ -1,0 +1,74 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "789d940b57c2e17334fe38bef0be98ea63731194a3c197f3bee595c2f7d0d5c4",
+   "size": 2334
+  },
+  "command.txt": {
+   "sha256": "51c59c9d3aca0aa2f8f0257cace16fadc8ce8cb616f6e785ac2ac7b426f89100",
+   "size": 245
+  },
+  "environment.md": {
+   "sha256": "3e0116cb69997754e46ec4c9b1bb469ef32bf2f7212d790eb0e9311ab718dbff",
+   "size": 126
+  },
+  "logs/net2-gw.log": {
+   "sha256": "209260f6b86214dc3325c31158c8b882cb8562f0902c83829bba795865919a86",
+   "size": 2403
+  },
+  "logs/net2-gw2.log": {
+   "sha256": "8fabdcdbd3afcb569d4689c59e286d4a564465dede367c60aa1cc9fc8e18e886",
+   "size": 73
+  },
+  "logs/net2-scripts.log": {
+   "sha256": "ea42fab818ef6113c99f2e9b5653cde64e89a2df4452b1438fc5b5bb9e4d24fe",
+   "size": 377
+  },
+  "logs/sast-gate-final.txt": {
+   "sha256": "f264b4cbc74676818dbc7a49bf56fcd6f585a3d446ab2ec045e1ac07cf69538a",
+   "size": 436
+  },
+  "logs/sast-net2.log": {
+   "sha256": "50cb57686d10c826347f6636aa1a6c59e9a58470bd5e7682a03fbe4284a3c1b9",
+   "size": 2733
+  },
+  "results/summary.txt": {
+   "sha256": "d58667de004959481ed1e43695c613f726a84180955c65c7dc3cf706ffc45a15",
+   "size": 275
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4e59c48f0025968aa04c3be7b30d83c213330cb6a15561561ad42a1477cacf70",
+  "run_id": "2026-12-26_143528Z_site_b95c441"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T15:02:05Z",
+  "commit": "1bfe773fa9cee8100845903d28d0978c338cd5f1",
+  "count_unit": "",
+  "date_utc": "2026-12-26T15:02:05Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_150205Z_gateway_1bfe773",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 31,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Policy file guard, package updates and test recorder: checks before the pull request",
+  "verdict": "pass",
+  "verdict_reason": "Every check ended without a failure"
+ },
+ "schema": 1
+}

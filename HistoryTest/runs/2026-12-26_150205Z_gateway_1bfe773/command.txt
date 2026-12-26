@@ -1,0 +1,1 @@
+cd P2P-AI-Gateways/Go && go test ./... ; go test ./internal/gateway ; python3 -I scripts/test_history_test.py ; python3 -I scripts/test_build_docs_bundle.py ; python3 -I scripts/test_universal_roadmap_inventory.py ; the steps of the CI job sast
