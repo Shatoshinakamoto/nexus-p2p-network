@@ -7,7 +7,8 @@
 // Security controls:
 //   - Same answer for an unknown email, a wrong password and a disabled account, with a dummy hash
 //     for unknown emails (CWE-204, CWE-208).
-//   - 5 failures in 15 minutes lock that account for 15 minutes (CWE-307, NIST AC-7).
+//   - 5 failures in 15 minutes lock that account for 15 minutes (CWE-307, NIST AC-7). An address without an account
+//     is counted and locked by the same rule, so the lock answer does not tell which addresses exist (CWE-204).
 //   - Refresh tokens rotate on every use; presenting an already-rotated token ends the whole
 //     session, because only a thief can hold it (OAuth 2.0 Security BCP, RFC 9700 4.14; CWE-294).
 //   - Sessions capped per account; all ended on password change, disable and delete, and a
@@ -21,6 +22,10 @@ package accounts
 
 import (
 	"crypto/ed25519"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"log/slog"
 	"sort"
@@ -60,8 +65,11 @@ type Service struct {
 	Audit *slog.Logger
 
 	fmu   sync.Mutex
-	fails map[string][]time.Time // account id -> recent failures
-	locks map[string]time.Time   // account id -> locked until
+	fails map[string][]time.Time // account id, or unknownKey of an address without one -> recent failures
+	locks map[string]time.Time   // the same keys -> locked until
+
+	// unknownSecret keys unknownKey; random per process and never stored.
+	unknownSecret [32]byte
 
 	// hubAud is the audience list the federation hub pushed (hub.go, phase A2b).
 	hubAud hubAudiences
@@ -72,7 +80,35 @@ type Service struct {
 
 // NewService builds a Service.
 func NewService(cfg Config, st *Store, k *Keys, audit *slog.Logger) *Service {
-	return &Service{Cfg: cfg, Store: st, Keys: k, Now: time.Now, Audit: audit, fails: map[string][]time.Time{}, locks: map[string]time.Time{}}
+	s := &Service{Cfg: cfg, Store: st, Keys: k, Now: time.Now, Audit: audit, fails: map[string][]time.Time{}, locks: map[string]time.Time{}}
+	// SECURITY: crypto/rand.Read never fails on supported systems (it stops the program instead), so the secret is
+	// never left at zero (CWE-330).
+	_, _ = rand.Read(s.unknownSecret[:])
+	warmDummyHash() // SECURITY: the first sign-in for an unknown address must not take longer than later ones (CWE-208)
+	return s
+}
+
+// unknownPrefix starts every unknownKey; account ids start with "acct_", so the two never meet.
+const unknownPrefix = "unknown:"
+
+// unknownKey is the failure counter of a normalized address e that has no account.
+//
+// SECURITY: without it only real accounts would ever answer "locked", which told a stranger which addresses exist
+// (CWE-204). The address is reduced to one of 65,536 counters, so a flood of made-up addresses cannot grow the maps
+// (CWE-770) or push another address's count out. Two addresses may share a counter, which only makes an address
+// without an account lock earlier; the keyed hash keeps a stranger from choosing such pairs (CWE-407).
+func (s *Service) unknownKey(e string) string {
+	m := hmac.New(sha256.New, s.unknownSecret[:])
+	m.Write([]byte(e))
+	return unknownPrefix + hex.EncodeToString(m.Sum(nil)[:2])
+}
+
+// auditID is the account id written to the audit trail for a failure counter: never a counter name.
+func auditID(key string) string {
+	if strings.HasPrefix(key, unknownPrefix) {
+		return "unknown"
+	}
+	return key
 }
 
 func (s *Service) audit(event string, attrs ...any) {
@@ -149,7 +185,7 @@ func (s *Service) create(email, password, name string, mustChange bool, ip strin
 	return a, nil
 }
 
-// locked reports whether an account is locked and for how many seconds.
+// locked reports whether an account id (or unknownKey) is locked and for how many seconds.
 func (s *Service) locked(id string) int {
 	s.fmu.Lock()
 	defer s.fmu.Unlock()
@@ -162,6 +198,7 @@ func (s *Service) locked(id string) int {
 	return 0
 }
 
+// fail counts one failed sign-in for an account id (or unknownKey) and locks it at maxFailures.
 func (s *Service) fail(id, ip string) {
 	s.fmu.Lock()
 	defer s.fmu.Unlock()
@@ -177,11 +214,14 @@ func (s *Service) fail(id, ip string) {
 	if len(keep) >= maxFailures {
 		s.locks[id] = now.Add(lockFor)
 		delete(s.fails, id)
-		s.audit("account_locked", "account", id, "ip", ip)
+		s.audit("account_locked", "account", auditID(id), "ip", ip)
 	}
 }
 
 // Authenticate checks email, password and (when enabled) the TOTP code.
+//
+// SECURITY: an address without an account takes the same path as one with an account (counter, lock, one password
+// hash), so status, text, Retry-After and time are the same for both (CWE-204, CWE-208, ASVS V2.2).
 func (s *Service) Authenticate(email, password, code, ip string) (*Account, *Error) {
 	e := NormalizeEmail(email)
 	s.Store.mu.Lock()
@@ -192,22 +232,20 @@ func (s *Service) Authenticate(email, password, code, ip string) (*Account, *Err
 		hash, disabled = a.Hash, a.Disabled // copied under the lock (no data race)
 	}
 	s.Store.mu.Unlock()
+	key := s.unknownKey(e) // computed for every address, so that it adds no time difference
 	if a != nil {
-		if sec := s.locked(a.ID); sec > 0 {
-			// Still run a hash so a locked account answers in the same time (CWE-208).
-			VerifyPassword(password, "")
-			s.audit("sign_in_refused", "account", a.ID, "reason", "locked", "ip", ip)
-			return nil, &Error{Status: 429, Code: "locked", Msg: "too many failed sign-ins; try again later", RetryAfter: sec}
-		}
+		key = a.ID
+	}
+	if sec := s.locked(key); sec > 0 {
+		// Still run a hash so a locked account answers in the same time (CWE-208).
+		VerifyPassword(password, "")
+		s.audit("sign_in_refused", "account", auditID(key), "reason", "locked", "ip", ip)
+		return nil, &Error{Status: 429, Code: "locked", Msg: "too many failed sign-ins; try again later", RetryAfter: sec}
 	}
 	ok := VerifyPassword(password, hash) // hash "" runs the dummy hash
 	if a == nil || !ok || disabled {
-		if a != nil {
-			s.fail(a.ID, ip)
-			s.audit("sign_in_failed", "account", a.ID, "ip", ip)
-		} else {
-			s.audit("sign_in_failed", "account", "unknown", "ip", ip)
-		}
+		s.fail(key, ip)
+		s.audit("sign_in_failed", "account", auditID(key), "ip", ip)
 		return nil, errBadLogin
 	}
 	s.Store.mu.Lock()

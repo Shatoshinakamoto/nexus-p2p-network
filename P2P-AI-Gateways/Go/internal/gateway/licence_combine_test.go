@@ -1,6 +1,6 @@
 package gateway
 
-// licence_combine_test.go -- tests for combineLicence, the narrow-only intersection of a
+// licence_combine_test.go -- tests for the narrow-only merge (storedLicencePolicy + intersectPolicies) of a
 // project-side licence constraint with the run's stored request-level constraint.
 //
 // Security focus (CWE-863 / NIST AC-3, AC-6): a run may only narrow the owner's ceiling --
@@ -11,6 +11,8 @@ package gateway
 // here we cover the merge that feeds it from the flow + agent-run paths.
 
 import (
+	"encoding/json"
+	"fmt"
 	"testing"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence"
@@ -29,7 +31,14 @@ func reqWith(required, requiredLicences []string, allowUnknown bool) *licence.Re
 	}
 }
 
-// combineCases runs combineLicence over a table of (project req, project acc, stored map) and
+// combineLicence merges the way stepLicence does. ok is false when the stored value is damaged (the step then stops).
+func combineLicence(req *licence.Requirement, acc licence.Accepted, stored any) (*licence.Requirement, licence.Accepted, bool, bool) {
+	own, ok := storedLicencePolicy(stored)
+	r, a, _, _, active := toReqAcc(intersectPolicies(policyFromReqAcc(req, acc, req != nil), own))
+	return r, a, active, ok
+}
+
+// TestCombineLicence runs the merge over a table of (project req, project acc, stored map) and
 // asserts the exact merged result. Each case names the merge rule it exercises.
 func TestCombineLicence(t *testing.T) {
 	projReq := &licence.Requirement{
@@ -112,24 +121,13 @@ func TestCombineLicence(t *testing.T) {
 			wantUnknown: false,
 		},
 		{
-			// Project was already stop; run tries to loosen to allow-this-request. Narrow-only:
-			// stop wins, AllowUnknown stays false, has=true (project had no non-trivial content
-			// but projectAllowedUnknown=false and mergedEmpty=true → has=false is fine here
-			// because the project itself was stop).
+			// Project was already stop; run tries to loosen to allow-this-request. Narrow-only: stop wins.
 			name:        "run cannot loosen unknown from stop to allow (narrow-only)",
-			projReq:     reqWith(nil, nil, false),
+			projReq:     &licence.Requirement{MaxEntries: maxLicenceList},
 			projAcc:     licence.Accepted{MaxEntries: maxLicenceList},
 			stored:      Map{"unknown": "allow-this-request"},
-			wantHas:     false, // project was stop, run cannot widen: no active constraint
+			wantHas:     true,
 			wantUnknown: false,
-		},
-		{
-			name:       "unknown flag dropped when value is not a known registry flag",
-			projReq:    reqWith(nil, []string{"mit"}, false),
-			projAcc:    licence.Accepted{MaxEntries: maxLicenceList},
-			stored:     Map{"required": []any{"definitely-not-a-flag"}},
-			wantHas:    true,
-			wantReqLic: []string{"mit"}, // the fake flag is dropped, project flag kept
 		},
 	}
 
@@ -138,8 +136,8 @@ func TestCombineLicence(t *testing.T) {
 			// A stored value must already be validated; here we build the Map directly because
 			// combineLicence is the merge unit under test and parseLicenceConstraint is covered
 			// separately (licence_request_test.go).
-			gotReq, gotAcc, has := combineLicence(c.projReq, c.projAcc, c.stored)
-			if has != c.wantHas {
+			gotReq, gotAcc, has, ok := combineLicence(c.projReq, c.projAcc, c.stored)
+			if !ok || has != c.wantHas {
 				t.Fatalf("has = %v, want %v (req=%v acc=%+v)", has, c.wantHas, gotReq, gotAcc)
 			}
 			if len(c.wantReqFlag) > 0 {
@@ -178,26 +176,41 @@ func TestCombineLicence(t *testing.T) {
 	}
 }
 
-// TestCombineLicenceUnknownValueFailsClosed: a stored "required_licences" entry that does not
-// resolve through the registry (an unresolvable expression or a bogus id) must be dropped, not
-// honoured, so a record-level tamper cannot inject a required licence (CWE-863 / NIST AC-6).
-func TestCombineLicenceUnknownValueFailsClosed(t *testing.T) {
-	projReq := reqWith(nil, []string{"mit"}, false)
-	projAcc := licence.Accepted{MaxEntries: maxLicenceList}
-	stored := Map{"required_licences": []any{"totally-bogus-id", "mit"}}
-	gotReq, _, has := combineLicence(projReq, projAcc, stored)
-	if !has {
-		t.Fatal("the project constraint must survive a tampered stored value")
-	}
-	// "totally-bogus-id" must NOT be present; "mit" is already in the project side so it stays
-	// but is not double-added.
-	for _, l := range gotReq.RequiredLicences {
-		if l == "totally-bogus-id" {
-			t.Fatalf("unresolvable id %q was honoured: %v", l, gotReq.RequiredLicences)
+// TestDamagedStoredLicenceStopsTheStep: a stored value that the request parser would refuse is an error, so a damaged
+// record can neither drop a rule nor add one (CWE-863 / NIST AC-6, SC-24).
+func TestDamagedStoredLicenceStopsTheStep(t *testing.T) {
+	g := &Gateway{Cfg: *flowLicencePolicy()}
+	for _, bad := range []any{Map{"required_licences": []any{"totally-bogus-id", "mit"}}, Map{"required": []any{"no-such-flag"}},
+		Map{"unknown": "garbage"}, Map{"accepted": "mit"}, Map{"other": true}, "mit", []any{"mit"}} {
+		if _, e := g.stepLicence(&agentRun{ID: "r", Licence: bad}, nil); e == nil || e.code != "licence_unresolved" {
+			t.Errorf("%v was taken: %v", bad, e)
 		}
 	}
-	if !contains(gotReq.RequiredLicences, "mit") {
-		t.Fatalf("project required licence lost: %v", gotReq.RequiredLicences)
+}
+
+// TestStoredLicenceKeepsEveryPart: what policyToMap writes, storedLicencePolicy reads back unchanged, from memory and
+// after a trip through JSON (a restart). Lists of the wrong Go type used to be dropped here without a word.
+func TestStoredLicenceKeepsEveryPart(t *testing.T) {
+	for _, p := range []parsedLicencePolicy{
+		{Active: true, Required: []string{"commercial-allowed"}, RequiredLicences: []string{"mit"}, Redistribute: true,
+			HasAcceptedFilter: true, Accepted: []string{"apache-2.0", "mit"}, Uses: []string{"train"}, UnknownSet: true, AllowUnknown: true},
+		{Active: true, HasAcceptedFilter: true, EmptyAcceptedConflict: true, UnknownSet: true},
+		{Active: true, UnknownSet: true},
+	} {
+		m := policyToMap(p)
+		b, _ := json.Marshal(m)
+		var reloaded Map
+		_ = json.Unmarshal(b, &reloaded)
+		for _, v := range []any{m, reloaded} {
+			got, ok := storedLicencePolicy(v)
+			if !ok || fmt.Sprintf("%+v", got) != fmt.Sprintf("%+v", p) {
+				t.Errorf("stored %v\n got %+v\nwant %+v", v, got, p)
+			}
+		}
+	}
+	nc, ok := storedLicencePolicy(policyToMap(parsedLicencePolicy{Active: true, ForbidNonCommercial: true}))
+	if !ok || !contains(nc.Accepted, "mit") || contains(nc.Accepted, "cc-by-nc-4.0") {
+		t.Errorf("no non-commercial licences: %v %+v", ok, nc)
 	}
 }
 
@@ -220,13 +233,13 @@ func TestStricterUnknownTable(t *testing.T) {
 		{"allow against project allow keeps allow", Map{"unknown": "allow-this-request"}, true, true, true},
 		{"on_unresolved stop beats allow", Map{"on_unresolved": "stop"}, true, false, false},
 		{"both keys, stricter wins", Map{"unknown": "ask", "on_unresolved": "stop"}, true, false, false},
-		{"tampered unknown value fails to stop", Map{"unknown": "garbage"}, true, false, false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			r, a := stricterUnknown(c.m, c.projAllow)
-			if r != c.wantReq || a != c.wantAcc {
-				t.Fatalf("stricterUnknown(%v, %v) = (%v,%v), want (%v,%v)", c.m, c.projAllow, r, a, c.wantReq, c.wantAcc)
+			req, acc, _, ok := combineLicence(&licence.Requirement{AllowUnknown: c.projAllow}, licence.Accepted{AllowUnknown: c.projAllow}, c.m)
+			r, a := req.AllowUnknown, acc.AllowUnknown
+			if !ok || r != c.wantReq || a != c.wantAcc {
+				t.Fatalf("unknown rule(%v, %v) = (%v,%v), want (%v,%v)", c.m, c.projAllow, r, a, c.wantReq, c.wantAcc)
 			}
 		})
 	}

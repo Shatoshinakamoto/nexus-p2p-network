@@ -153,8 +153,8 @@ var registry = map[string]entry{
 	// `license: other` + `license_name:`). Flags follow the published texts; a licence with a
 	// user-count or revenue threshold is NOT commercial-allowed here (same rule as llama3.2).
 	LicenceLlama31:            {spdxOf[LicenceLlama31], []string{FlagUseRestrictions, FlagAttribution, FlagOutputNaming}, "model licence, weights only"},
-	LicenceLlama33:            {spdxOf[LicenceLlama33], []string{FlagUseRestrictions, FlagAttribution}, "model licence, weights only"},
-	LicenceLlama4:             {spdxOf[LicenceLlama4], []string{FlagUseRestrictions, FlagAttribution}, "model licence, weights only"},
+	LicenceLlama33:            {spdxOf[LicenceLlama33], []string{FlagUseRestrictions, FlagAttribution, FlagOutputNaming}, "model licence, weights only"},
+	LicenceLlama4:             {spdxOf[LicenceLlama4], []string{FlagUseRestrictions, FlagAttribution, FlagOutputNaming}, "model licence, weights only"},
 	LicenceQwen:               {spdxOf[LicenceQwen], []string{FlagUseRestrictions, FlagAttribution, FlagOutputNaming}, "model licence, weights only"},
 	LicenceQwenResearch:       {spdxOf[LicenceQwenResearch], []string{FlagNonCommercial, FlagUseRestrictions, FlagAttribution, FlagOutputNaming}, "model licence, weights only"},
 	LicenceStabilityCommunity: {spdxOf[LicenceStabilityCommunity], []string{FlagUseRestrictions, FlagAttribution}, "model licence, weights only"},

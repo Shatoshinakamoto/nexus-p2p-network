@@ -55,8 +55,6 @@ import (
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
-
-	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence"
 )
 
 // Executor limits. Variables so tests can lower them.
@@ -353,13 +351,13 @@ func (g *Gateway) execAgentRun(ctx context.Context, run *agentRun, in *agentInpu
 		// a fixed code -- the model call must never run without a constraint the project's flow
 		// could not produce (CWE-863, NIST AC-3): agentStop records it exactly like every other
 		// step failure.
-		licReq, licAcc, licErr := g.stepLicence(run, stepPr)
+		lic, licErr := g.stepLicence(run, stepPr)
 		if licErr != nil {
 			g.agentStop(ctx, id, licErr.code)
 			return
 		}
 		g.agents.emit(id, "inference.started", "", Map{"step": step}, nil)
-		res, jobID, servedEngine, pt, ct, e := g.loggedAgentComplete(ctx, run, step, key, msgs, defs, stepOptions, format, licReq, licAcc)
+		res, jobID, servedEngine, pt, ct, e := g.loggedAgentComplete(ctx, run, step, key, msgs, defs, stepOptions, format, lic)
 		if e != nil {
 			g.agentStop(ctx, id, e.code)
 			return
@@ -718,8 +716,8 @@ func filterNodesByEngine(finals []*Node, want string) []*Node {
 // one when the call starts, one every agentSlowLog while it waits, one when it ends (with its
 // duration and error code). SECURITY: the lines hold the run id, step, model name, counts and
 // codes only: never prompts, answers, tool arguments or keys (CWE-532).
-// licReq/licAcc are the project's licence constraint (nil = no filter) routed into plan().
-func (g *Gateway) loggedAgentComplete(ctx context.Context, run *agentRun, step int, key *APIKey, msgs, defs []Map, opts, format Map, licReq *licence.Requirement, licAcc licence.Accepted) (Map, string, string, int, int, *apiErr) {
+// lic is the licence policy of the project and the run (the zero value = no rule) routed into plan().
+func (g *Gateway) loggedAgentComplete(ctx context.Context, run *agentRun, step int, key *APIKey, msgs, defs []Map, opts, format Map, lic parsedLicencePolicy) (Map, string, string, int, int, *apiErr) {
 	started := time.Now()
 	log.Printf("agent runs: %s step %d: model call started (model %s, %d messages)", run.ID, step, run.Model, len(msgs))
 	done := make(chan struct{})
@@ -738,7 +736,7 @@ func (g *Gateway) loggedAgentComplete(ctx context.Context, run *agentRun, step i
 		}
 	}()
 	// withRunID lets completeOnceEngine apply the run's NR-5 route (run_route.go); it carries only the run id.
-	res, jobID, servedEngine, pt, ct, e := g.completeOnceEngine(withRunID(ctx, run.ID), key, g.agentTrust(run, key), run.Model, run.ModelEngine, msgs, defs, opts, format, true, licReq, licAcc)
+	res, jobID, servedEngine, pt, ct, e := g.completeOnceEngine(withRunID(ctx, run.ID), key, g.agentTrust(run, key), run.Model, run.ModelEngine, msgs, defs, opts, format, true, lic)
 	close(done)
 	code := "ok"
 	if e != nil {
@@ -760,18 +758,18 @@ func (g *Gateway) completeOnce(ctx context.Context, key *APIKey, need Trust, mod
 func (g *Gateway) completeOnceFormat(ctx context.Context, key *APIKey, need Trust, model string, msgs, tools []Map, opts, format Map, wait bool) (Map, string, int, int, *apiErr) {
 	// SECURITY: this entry point (missions, agent repair) carries no licence constraint, so the
 	// filter stays nil; agent steps add theirs through loggedAgentComplete/completeOnceEngine.
-	res, jid, _, pt, ct, e := g.completeOnceEngine(ctx, key, need, model, "", msgs, tools, opts, format, wait, nil, licence.Accepted{})
+	res, jid, _, pt, ct, e := g.completeOnceEngine(ctx, key, need, model, "", msgs, tools, opts, format, wait, parsedLicencePolicy{})
 	return res, jid, pt, ct, e
 }
 
 // completeOnceEngine is completeOnceFormat with ADR-038 E2 model_engine filtering ("nexus-proxy",
 // "ollama", or "" for any) and automatic nexus-proxy preference within each cluster tier when
 // tools are present. Returns the winning node's engine kind ("nexus-proxy" or "ollama").
-// licReq/licAcc are the project's licence constraint (nil = no filter), routed through plan()
-// the same way the chat request's constraint is (server.go, page 12 / ADR-047). SECURITY: they
-// can only narrow candidate selection; they never widen trust or origin boundaries (CWE-863,
+// lic is the licence policy of the project and the run (the zero value = no rule), routed through plan()
+// the same way the chat request's constraint is (server.go, page 12 / ADR-047). SECURITY: it
+// can only narrow candidate selection; it never widens trust or origin boundaries (CWE-863,
 // NIST AC-4).
-func (g *Gateway) completeOnceEngine(ctx context.Context, key *APIKey, need Trust, model, enginePref string, msgs, tools []Map, opts, format Map, wait bool, licReq *licence.Requirement, licAcc licence.Accepted) (Map, string, string, int, int, *apiErr) {
+func (g *Gateway) completeOnceEngine(ctx context.Context, key *APIKey, need Trust, model, enginePref string, msgs, tools []Map, opts, format Map, wait bool, lic parsedLicencePolicy) (Map, string, string, int, int, *apiErr) {
 	// SECURITY: the key's model allow-list (CWE-639) and the gateway's output cap (CWE-770).
 	if !key.MayUse(model) {
 		return nil, "", "", 0, 0, errModelNotFound()
@@ -799,17 +797,10 @@ func (g *Gateway) completeOnceEngine(ctx context.Context, key *APIKey, need Trus
 	// SECURITY: the project's licence constraint and the key's licence ceiling intersect
 	// narrow-only before routing; plan() refuses to fall back to an incompatible node (CWE-863).
 	if key != nil && key.Licence != nil {
-		merged := intersectPolicies(policyFromKeyCeiling(key.Licence), policyFromReqAcc(licReq, licAcc, licReq != nil))
-		rReq, rAcc, forbidNC, conflictEmpty, active := toReqAcc(merged)
-		if active {
-			c.Licence = rReq
-			c.LicenceAccepted = rAcc
-			c.LicenceForbidNC = forbidNC
-			c.LicenceConflictEmpty = conflictEmpty
-		}
-	} else {
-		c.Licence = licReq
-		c.LicenceAccepted = licAcc
+		lic = intersectPolicies(policyFromKeyCeiling(key.Licence), lic)
+	}
+	if req, acc, forbidNC, conflictEmpty, active := toReqAcc(lic); active {
+		c.Licence, c.LicenceAccepted, c.LicenceForbidNC, c.LicenceConflictEmpty = req, acc, forbidNC, conflictEmpty
 	}
 	finals, _ := g.plan(c, g.Cfg.RoutingMode, "", need) // lower tiers are not used by agent runs
 	if len(finals) == 0 {

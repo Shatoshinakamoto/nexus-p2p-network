@@ -160,6 +160,21 @@ func (a *nodeAttach) trustFor(appr nodeApproval) Trust {
 	return a.g.Cfg.nodeTrustLevel()
 }
 
+// levelOf is the level the node peerID really works at under appr: trustFor, except for the two kinds of node whose
+// level no approval changes (syncNode, node_attach.go).
+//
+// SECURITY: audit lines, contributor rules and credits must use this, not trustFor: a node that joined without the
+// enrollment token is public whatever its approval says (ADR-021, CWE-269, NIST AU-3). Must not be called with a.mu held.
+func (a *nodeAttach) levelOf(peerID string, appr nodeApproval) Trust {
+	switch {
+	case a.isOpen(peerID):
+		return TrustPublic
+	case localToolPeer(&a.g.Cfg, peerID):
+		return TrustPrivate
+	}
+	return a.trustFor(appr)
+}
+
 // loadNodeApprovals reads path once at start-up. An empty path keeps approvals in memory
 // only (they are lost on restart, so nodes wait for approval again: fail closed). A missing
 // file is a fresh start. Anything else wrong is an error, so the gateway refuses to start.
@@ -219,6 +234,14 @@ func (s *approvalStore) get(peerID string) (nodeApproval, bool) {
 	m := s.currentLocked()
 	a, ok := m[peerID]
 	return a, ok
+}
+
+// recheck makes the next read ask Redis for a newer table instead of waiting for approvalSyncInterval. A no-op in
+// local mode, where the table is always current.
+func (s *approvalStore) recheck() {
+	s.mu.Lock()
+	s.checkedAt = time.Time{}
+	s.mu.Unlock()
 }
 
 func (s *approvalStore) list() []nodeApproval {
@@ -508,6 +531,7 @@ func (a *nodeAttach) adminNodes() Map {
 		nodes = append(nodes, e)
 	}
 	a.mu.Unlock()
+	nodes = append(nodes, a.g.httpAdminNodes()...) // servers registered over HTTP, only while approval is on
 	sort.Slice(nodes, func(i, j int) bool { return nodes[i]["peer_id"].(string) < nodes[j]["peer_id"].(string) })
 	out := Map{"approval_required": a.approvals != nil, "nodes": nodes}
 	if a.approvals != nil {
@@ -544,6 +568,14 @@ func (a *nodeAttach) approve(b Map, adminID string) (Map, *apiErr) {
 		claim, name = &h, registryName(p.nodeName, p.peerID)
 	}
 	a.mu.Unlock()
+	http, isHTTP := a.g.Reg.httpNodeOf(pid) // a server registered over HTTP (node_approval_http.go)
+	if isHTTP {
+		claim, name = &http.claimed, http.name
+		if v := b["contributor_key"]; v != nil {
+			// Credits are booked per attached peer; do not let the admin think this server earns any.
+			return nil, newErr(400, "contributor_key is only for attached nodes", "invalid_request")
+		}
+	}
 	limit := func(key string, def float64, max float64) (float64, bool) {
 		v, has := b[key]
 		if !has || v == nil {
@@ -593,7 +625,7 @@ func (a *nodeAttach) approve(b Map, adminID string) (Map, *apiErr) {
 	}
 	// PRC-B-31 (contributor_accounts.go): a node bound to a contributor account books credits to that account only;
 	// with GATEWAY_CONTRIBUTOR_ACCOUNTS=require a public-level node must be bound first.
-	contributor, ce := a.g.contribApproval(pid, contributor, a.trustFor(nodeApproval{Trust: trust}))
+	contributor, ce := a.g.contribApproval(pid, contributor, a.levelOf(pid, nodeApproval{Trust: trust}))
 	if ce != nil {
 		return nil, ce
 	}
@@ -609,13 +641,20 @@ func (a *nodeAttach) approve(b Map, adminID string) (Map, *apiErr) {
 	if !validApproval(rec) {
 		return nil, newErr(400, "invalid approval", "invalid_request")
 	}
+	if isHTTP {
+		// SECURITY: the level first, then the approval, so the server never gets work at another level than the
+		// approved one, also when the second step fails (fail closed, CWE-636).
+		if _, _, _, err := a.g.Reg.SetNodeTrust(http.nodeID, a.trustFor(rec)); err != nil {
+			return nil, sharedUnavailable(err)
+		}
+	}
 	if err := a.approvals.put(rec); err != nil {
 		log.Printf("node approval: storing approval for peer %s failed: %v", pid, err)
 		return nil, newErr(503, "approval could not be stored", "unavailable")
 	}
 	// SECURITY: audit record (NIST AU-2): who approved which node with which limits.
 	log.Printf("node approval: peer %s approved by key %s (max_vram_gb=%g max_ram_gb=%g max_cpu_cores=%d trust=%s contributor=%s terms=%s)",
-		pid, adminID, rec.MaxVRAMGB, rec.MaxRAMGB, rec.MaxCPUCores, a.trustFor(rec), rec.ContributorKey, rec.TermsVersion)
+		pid, adminID, rec.MaxVRAMGB, rec.MaxRAMGB, rec.MaxCPUCores, a.levelOf(pid, rec), rec.ContributorKey, rec.TermsVersion)
 	a.mu.Lock()
 	p := a.peers[pid]
 	a.mu.Unlock()
@@ -624,7 +663,9 @@ func (a *nodeAttach) approve(b Map, adminID string) (Map, *apiErr) {
 			log.Printf("node approval: routing peer %s failed: %v", pid, err)
 		}
 	}
-	return Map{"approved": rec}, nil
+	a.g.syncHTTPApprovals()
+	// effective_trust: the level the node works at, which can be lower than the approval's (levelOf).
+	return Map{"approved": rec, "effective_trust": a.levelOf(pid, rec).String()}, nil
 }
 
 // revoke handles DELETE /v1/admin/nodes/approved/{peer_id}: the approval is deleted and the
@@ -644,6 +685,7 @@ func (a *nodeAttach) revoke(pid, adminID string) (Map, *apiErr) {
 	}
 	log.Printf("node approval: peer %s revoked by key %s", pid, adminID)
 	a.unroute(pid)
+	a.g.syncHTTPApprovals() // a server registered over HTTP is held again at once
 	return Map{"revoked": true}, nil
 }
 

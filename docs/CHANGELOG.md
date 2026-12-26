@@ -93,6 +93,105 @@
   log names it, and its file stays in `packs/`.
 - A refused pack leaves a log line with the key id, the pack id and the reason code.
 
+## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
+
+### Security
+- **Please update every gateway, node and web app.** 16 faults that we found in our own review are fixed. What each one meant,
+  which versions have it and how severe it is: [SECURITY-LOG](SECURITY-LOG.md), entry of the same day.
+- Gateway: only the project owner can change the files that steer later runs, whichever way main is written.
+- Gateway: servers that register over HTTP wait for the operator's approval like attached nodes.
+- Gateway: nodes and API clients no longer share one count of failed sign-ins, and an approval works with the trust level a
+  node really gets.
+- Account service: sign-in answers the same for an address with and without an account, also when it is locked.
+- Web app: the database file can be read by the app's own user only.
+- Nodes: a second gateway cannot unload the main gateway's model while that one is busy (Go), and load limits that could never
+  trigger are corrected with a message (all five).
+- Gateway: licence rules hold in agent runs, helpers, foreman calls, context-pool summaries and chats with gateway tools. The
+  project's `licence` block, the request's `licence` field and the licence headers each hold by themselves and together.
+- Gateway, `GATEWAY_WORKFLOW_DISPATCH` (off by default): a workflow step keeps the key's lowest trust level, its model list and
+  its licence rule. `X-P2P-Trust` can only ask for more, as in a chat.
+- `p2phands serve`: `--revocations` fetches the master's signed list of withdrawn keys and scopes. `p2preach serve`: one device
+  can no longer take every port forward.
+- Offline security lab: a missing target is an error, files that were not scanned are listed, and the report says what was
+  seen of the network instead of assuming that there was none.
+
+### Changed (breaking)
+- `P2P-AI.md`, `AGENTS.md`, `.p2p-ai/` and the file a flow names under `instructions`: a commit, a snapshot restore and a
+  collection from a node's copy now need the project owner and `"confirm_flow_change": true`, as a promote already did.
+  Others get 403 `flow_change_needs_owner`; the owner without the field gets 409 `flow_change_needs_confirmation`. The owner's
+  first commit into an empty project needs no field. A program that uploads such files must send it
+  ([features/project-drafts.md](features/project-drafts.md)).
+- With `GATEWAY_NODE_REQUIRE_APPROVAL=true`: approve LAN servers and split-model heads once after the update; until then they get
+  no work. `GET /v1/admin/nodes/attached` lists them with their id ([features/node-approval.md](features/node-approval.md)).
+  Without that setting nothing changes.
+- Agent runs whose model does not meet a licence rule now fail with `licence_unsatisfied`; they used to run. A run whose
+  stored rule or project flow cannot be read stops with `licence_unresolved`. A model without a known licence does not meet a
+  rule: name it in the catalogue or in the licence facts file, or set `"unknown": "allow-this-request"`
+  ([features/licence-routing.md](features/licence-routing.md)).
+- Web app: the database, `-wal`, `-shm` and `-journal` files are set to 0600 at start. A backup that runs as another user or
+  through a group must run as the app's user. The mode of an existing folder is not changed.
+- `p2preach serve`: with more than one allowed device, one device may open half of `--port-forward-max`. Set
+  `--port-forward-max-per-device` for another number.
+- Nodes: `max_cpu_util_pct` and `max_gpu_util_pct` above 100 count as 100, `max_temp_c` above 110 as 110. Negative values and
+  values that are not numbers stop the node.
+- `p2plab`: exit code 1 without a report when the target does not exist or is a link.
+- `GATEWAY_CONTRIBUTOR_ACCOUNTS=require` refuses the approval of an open-enrolled node without an account, also when a higher
+  trust level is named.
+
+### Fixed
+- A chat with gateway tools (`p2p.tools`) and a licence rule no longer answers 400 "accepted must be a list".
+
+### Removed
+- CI: the schedule that started the whole workflow every 5 minutes. Pushes, pull requests and a start by hand are as before.
+
+### Added
+- `p2phands serve`: `--revocations`, `--revocations-key`, `--revocations-max-age-s`. `p2preach serve`: `--port-forward-max-per-device`.
+- Approval answers have `effective_trust`; lab reports have `network`, `skipped_files` and `skipped_count`.
+
+## 2026-12-26 - Training board: LoRA training on other machines, and the shared distillation ledger
+
+### Added
+- Gateway: a training board, `/v1/training/*`, off by default (`GATEWAY_TRAIN_BOARD`). Providers post signed offers, requesters
+  post signed LoRA jobs; claims, sealed training data, adapters and verdicts travel over it. It decides nothing and cannot read
+  the data. It also carries the records of the distillation ledger (rows LTS-6, DST-10b). Page:
+  [features/training-board.md](features/training-board.md).
+- Credits for training: a job may hold credits of its poster, and an accepted adapter moves the provider's price to the
+  provider. Nothing is created. Shown as `train` in `/v1/usage`.
+- `GET /v1/training/demand`: which kinds of tasks fail most on this gateway (row DST-10c).
+- `p2pai train` with eleven subcommands for both sides, among them `provide`, which works together with nexus-engine's
+  `nexus-runtime lora-provider`. Page: [commands/p2pai-train.md](commands/p2pai-train.md). The Go client library has the same
+  calls as methods.
+- `sharepkg` reads LoRA claims, results, verdicts, offers, data keys and the front of sealed packages, tested with files signed
+  by the Rust programs.
+- `scripts/real/train_board_e2e.sh` runs one job over a real board with the real programs and a real model. Page:
+  [commands/train-board-e2e.md](commands/train-board-e2e.md).
+
+### Changed
+- `llama3.3` and `llama4` are marked `output-naming` in the gateway, the web app, the desktop app, `p2pai` and the benchmark
+  provider's list: a model improved with their outputs must have "Llama" at the start of its name (row DST-13).
+- The credits file is written by one writer at a time, and at once after a booking of the training board.
+
+### Tests
+- End to end with a real model: `HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb` (pass). Go suites with the race detector:
+  `HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2` (pass). Web and desktop: `HistoryTest/runs/2026-12-26_155403Z_web_53d5fe2` (pass).
+
+## 2026-12-26 - Documentation site: the site map names addresses that answer
+
+### Fixed
+- `site/sitemap.xml` listed 684 pages without `.html`. The public host takes such an address for a folder and answers "not
+  found", so search engines could reach almost none of the pages. The site map names each page as it is served now.
+- The description of the lab list showed a placeholder instead of the number of labs. Titles and descriptions of pages can
+  name counted facts now, and quotation marks around a value in the head of a `.page` file are not part of the text.
+
+### Added
+- `site/robots.txt` names the site map. Two tests check that every address in it is a page and that every page has a title and a
+  description that are filled in ([commands/site-tools.md](commands/site-tools.md)).
+
+### Changed
+- `site/tools/browse.mjs --live` opens one page at a time with a pause of two seconds, and stops after the host of the
+  site refused three pages in a row. A refused page is reported as `refused` instead of as three faults of the page
+  ([commands/site-browse.md](commands/site-browse.md)).
+
 ## 2026-12-26 - Documentation site: every Visual Lab follows the code
 
 ### Changed

@@ -7,6 +7,9 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main]
+  # A person can start a run by hand. There is no schedule: from 23 to 26 December 2026 a cron line, added for one
+  # regression run, started the whole workflow every 5 minutes on a main that had not changed. A scheduled run also
+  # took the one waiting place of the group below, so it could push out the run of a newer commit.
   workflow_dispatch:
 
 permissions:

@@ -85,7 +85,7 @@ func TestLinuxCopyBackends(t *testing.T) {
 		t.Helper()
 		ver := int(mustStatus(t, ae.call("GET", "/v1/projects/"+pid, owner, nil), 200, "project").json["version"].(float64))
 		fid := simpleUpload(t, ae.env, owner, "P2P-AI.md", []byte(text))
-		mustStatus(t, commitTo(ae.env, owner, pid, ver, Map{"path": "P2P-AI.md", "file_id": fid}), 200, "commit flow")
+		mustStatus(t, commitFlowTo(ae.env, owner, pid, ver, Map{"path": "P2P-AI.md", "file_id": fid}), 200, "commit flow")
 	}
 	// SECURITY: a flow file wider than the owner stops the copy (narrow only, NIST AC-6).
 	commitFlow("---\np2p_flow: 1\nlinux:\n  backends: [container]\n---\n")

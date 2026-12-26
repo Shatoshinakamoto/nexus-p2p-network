@@ -78,7 +78,8 @@ def commit(gw: str, key: str, pid: str, base: int, files: dict[str, bytes]) -> t
             return st, up
         changes.append({"path": path, "file_id": up["id"]})
     return http(f"{gw}/v1/projects/{pid}/workspace/commit", "POST", key, 30,
-                {"base_version": base, "changes": changes})
+                # The script's key owns the project and changes P2P-AI.md on purpose (docs/files/flow-file.md).
+                {"base_version": base, "changes": changes, "confirm_flow_change": True})
 
 
 def runner_env(extra: dict) -> dict:

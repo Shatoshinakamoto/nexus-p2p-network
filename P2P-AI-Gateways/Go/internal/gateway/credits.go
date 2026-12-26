@@ -89,7 +89,10 @@ type contribRecord struct {
 	NexusSaved int64 `json:"nexus_saved,omitempty"`
 	// Bench is all-time tokens credited for benchmark shards the gateway confirmed (GATEWAY_BENCH_CREDIT_TOKENS,
 	// bench_credits.go, NBS-18), pending or not; kept apart from Bonus so each source stays visible.
-	Bench   int64            `json:"bench,omitempty"`
+	Bench int64 `json:"bench,omitempty"`
+	// Train is all-time tokens this key was paid by requesters whose LoRA jobs it trained (train_credits.go, LTS-6),
+	// pending or not. They come out of the requester's balance, so nothing is created.
+	Train   int64            `json:"train,omitempty"`
 	Charged map[string]int64 `json:"charged"` // overage already taken from the balance, by month
 }
 
@@ -101,6 +104,7 @@ type contribMonth struct {
 // creditLedger holds every contributor's record.
 type creditLedger struct {
 	mu      sync.Mutex
+	saveMu  sync.Mutex // one writer of the file at a time, so an older copy never lands on a newer one (CWE-362)
 	holdSec int64
 	file    string
 	recs    map[string]*contribRecord
@@ -198,6 +202,53 @@ func (l *creditLedger) benchWork(key, node string, tokens int64) {
 		l.matureLocked(r, now)
 		r.Bench += tokens
 		l.addPendingLocked(r, node, tokens, now)
+	})
+}
+
+// training adds tokens of pending credit that a requester paid key for training its LoRA job (train_credits.go), out of
+// credits that reserve took before. It reports whether the ledger booked it.
+func (l *creditLedger) training(key, node string, tokens int64) bool {
+	if tokens <= 0 || !contributorKeyRe.MatchString(key) {
+		return false
+	}
+	return l.update(key, true, []string{node}, func(r *contribRecord, now int64) {
+		l.matureLocked(r, now)
+		r.Train += tokens
+		l.addPendingLocked(r, node, tokens, now)
+	})
+}
+
+// reserve takes tokens out of key's balance and reports true, or changes nothing and reports false when the balance is
+// too small or the ledger cannot be reached.
+//
+// SECURITY: check and change are one step under the ledger's lock or Redis transaction, so two jobs cannot spend the
+// same credits (CWE-362); fail closed (CWE-636).
+func (l *creditLedger) reserve(key string, tokens int64) bool {
+	if tokens <= 0 {
+		return false
+	}
+	taken := false
+	booked := l.update(key, false, nil, func(r *contribRecord, now int64) {
+		l.matureLocked(r, now)
+		if taken = r.Balance >= tokens; taken { // assigned on every run: a transaction may run fn again
+			r.Balance -= tokens
+			r.Spent += tokens
+			l.dirty = true
+		}
+	})
+	return booked && taken
+}
+
+// refund gives tokens that reserve took back to key's balance and reports whether the ledger booked it.
+func (l *creditLedger) refund(key string, tokens int64) bool {
+	if tokens <= 0 || !contributorKeyRe.MatchString(key) {
+		return false
+	}
+	return l.update(key, true, nil, func(r *contribRecord, now int64) {
+		l.matureLocked(r, now)
+		r.Balance += tokens
+		r.Spent = max(0, r.Spent-tokens)
+		l.dirty = true
 	})
 }
 
@@ -326,7 +377,7 @@ func (l *creditLedger) view(key string) Map {
 		served = Map{"tokens": m.Tokens, "requests": m.Requests}
 	}
 	return Map{"balance": r.Balance, "pending": pending, "earned": r.Earned, "spent": r.Spent, "voided": r.Voided, "bonus": r.Bonus,
-		"nexus_saved": r.NexusSaved, "bench": r.Bench,
+		"nexus_saved": r.NexusSaved, "bench": r.Bench, "train": r.Train,
 		"served_this_month": served, "hold_days": round2(float64(l.holdSec) / 86400)}
 }
 
@@ -441,7 +492,9 @@ func (g *Gateway) contributorOf(n *Node) string {
 		return ""
 	}
 	// PRC-B-31: a node bound to a contributor account earns for that account (contributor_accounts.go).
-	return g.contribCreditKey(n.attachPeer, appr, g.attach.trustFor(appr))
+	// SECURITY: the level the node was routed at, not the one in its approval: a node that joined without the token is
+	// public whatever the approval says, and "require" gives an unbound public node nothing (CWE-863).
+	return g.contribCreditKey(n.attachPeer, appr, n.Trust())
 }
 
 // creditsView is key id's credits for the usage reports, or nil when credits are off or it has none.
@@ -511,11 +564,13 @@ func (l *creditLedger) load() error {
 	return nil
 }
 
-// save writes the ledger when it changed (the maintenance loop calls it); errors are logged.
+// save writes the ledger when it changed (the maintenance loop and the training board call it); errors are logged.
 func (l *creditLedger) save() {
 	if l.file == "" {
 		return
 	}
+	l.saveMu.Lock()
+	defer l.saveMu.Unlock()
 	l.mu.Lock()
 	if !l.dirty {
 		l.mu.Unlock()
