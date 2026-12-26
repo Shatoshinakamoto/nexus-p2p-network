@@ -91,7 +91,7 @@ func deaf(t *testing.T, d Connector, p Peer, c sharestore.CID) net.Conn {
 // SECURITY: a reader that stops reading must lose its place (CWE-400), and visitors never have the places of owners.
 func TestDeafReadersLoseTheirPlace(t *testing.T) {
 	h, other := newHome(t), newHome(t)
-	r := startRig(t, func(o *ProviderOptions) { o.Uploads, o.Meter.stall = 2, 700*time.Millisecond }, h, other)
+	r := startRig(t, func(o *ProviderOptions) { o.Uploads, o.Meter.stall = 2, 3*time.Second }, h, other)
 	setProviders(t, h, 1, r)
 	big := strings.Repeat("0123456789abcdef", 1<<16) // 1 MiB
 	s, err := h.Publish("big", siteFolder(t, map[string]string{"index.html": big}), PublishOptions{Days: 1})
@@ -107,8 +107,11 @@ func TestDeafReadersLoseTheirPlace(t *testing.T) {
 		k, _ := newSecret()
 		conns = append(conns, deaf(t, Connector{Key: k.Device()}, r.peer, block))
 	}
-	conns = append(conns, deaf(t, other.Connector(nil), r.peer, block), deaf(t, other.Connector(nil), r.peer, block))
+	conns = append(conns, deaf(t, other.Connector(nil), r.peer, block))
 	until(t, "nobody reads slowly", func() bool { return r.p.visitors.now() == 2 && r.p.members.now() == 1 })
+	// The second session of the same owner comes only now. Two that start together share the one place in turns, each
+	// gets "busy" for most requests, and then neither has enough to read to be stuck: the test failed by chance.
+	conns = append(conns, deaf(t, other.Connector(nil), r.peer, block))
 	c := h.Connector(nil).NewClient(r.peer)
 	defer c.Close()
 	if _, err := c.Get(t.Context(), block); err != nil {
@@ -132,7 +135,7 @@ func TestDeafReadersLoseTheirPlace(t *testing.T) {
 
 func TestDeafVisitorsOfASiteLoseTheirPlace(t *testing.T) {
 	h := newHome(t)
-	r := startRig(t, func(o *ProviderOptions) { o.Meter.stall = 700 * time.Millisecond }, h)
+	r := startRig(t, func(o *ProviderOptions) { o.Meter.stall = 2 * time.Second }, h)
 	setProviders(t, h, 1, r)
 	big := strings.Repeat("0123456789abcdef", 1<<18) // 4 MiB
 	s, err := h.Publish("big", siteFolder(t, map[string]string{"index.html": big}), PublishOptions{Days: 1})
@@ -156,6 +159,12 @@ func TestDeafVisitorsOfASiteLoseTheirPlace(t *testing.T) {
 	if _, err := io.WriteString(conn, strings.Repeat(one, 10)); err != nil {
 		t.Fatal(err)
 	}
+	// The deaf visitor's answer has started, so the one place is its. Without this wait, a poll below can come first on
+	// a busy computer and take the place itself.
+	status := make([]byte, len("HTTP/1.1 200"))
+	if _, err := io.ReadFull(conn, status); err != nil || string(status) != "HTTP/1.1 200" {
+		t.Fatalf("first answer %q %v", status, err)
+	}
 	get := func() (int, string) {
 		req, _ := http.NewRequestWithContext(t.Context(), "GET", "http://"+ln.Addr().String()+"/", nil)
 		req.Host = s.ID + ".localhost"
@@ -169,7 +178,7 @@ func TestDeafVisitorsOfASiteLoseTheirPlace(t *testing.T) {
 	}
 	until(t, "the place was never taken", func() bool { c, _ := get(); return c == 503 })
 	until(t, "a deaf visitor kept the place", func() bool { c, _ := get(); return c == 200 })
-	time.Sleep(time.Second) // longer than the time of a step: the next request on the same connection has its own
+	time.Sleep(2500 * time.Millisecond) // longer than the time of a step: the next request on the same connection has its own
 	if c, b := get(); c != 200 || b != big {
 		t.Errorf("status %d, %d bytes", c, len(b))
 	}

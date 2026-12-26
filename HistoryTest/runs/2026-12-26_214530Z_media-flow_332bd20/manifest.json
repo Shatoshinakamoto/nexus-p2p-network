@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2d729040592a5f7e7a49ac942d31d1ae86521fd3d09bbad404a56e3bb4ca9423",
+   "size": 1474
+  },
+  "command.txt": {
+   "sha256": "3051fcad075ed22f46a1ddec118fc21df6e79082b829ff933718ef7be482748c",
+   "size": 192
+  },
+  "environment.md": {
+   "sha256": "f52508bd3725ea338f8b273572753e3ec41831c37d275f3ad53e6aef081ffc9f",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "3ff7a3f2093b738ea724bbcfbf6bc7cc8bba25668bdc91e2295d8a3b603a63fb",
+   "size": 7226
+  },
+  "results/summary.txt": {
+   "sha256": "c9c2c4b25fdec0e37d767abfc58122ac60c73f841ee3c205a84c56b79b9efd78",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "48cd795e08c9f9b3bb1badda3201256105b548c767b50f5315f0a51ae435ed19",
+  "run_id": "2026-12-26_214504Z_media-flow_029e9b3"
+ },
+ "run": {
+  "area": "media-flow",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "332bd2069033a4d83c07a2a5fd3e154380b8577c",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T21:45:30Z",
+  "dirty": false,
+  "duration_s": 350.3,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_214530Z_media-flow_332bd20",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway and node tests after the snapshot list fix",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}
