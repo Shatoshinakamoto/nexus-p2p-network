@@ -762,7 +762,7 @@ func (b *benchBook) position(j *benchJob) int {
 		if o == j {
 			break
 		}
-		if o.Cancelled {
+		if o.Cancelled || o.paused {
 			continue
 		}
 		for _, s := range o.Shards {
@@ -790,6 +790,9 @@ func (b *benchBook) view(j *benchJob, now time.Time) Map {
 	}
 	if cid := j.networkJob(); cid != "" {
 		m["network_job"] = cid
+	}
+	if j.paused {
+		m["paused"] = true
 	}
 	b.verifyView(j, m) // NBS-18: verdicts, re-runs, the record that stands per shard
 	if st == "queued" || st == "running" {
@@ -979,9 +982,14 @@ func (g *Gateway) benchRoute(w http.ResponseWriter, r *http.Request, b *benchBoo
 	case p == "/v1/bench/jobs" && r.Method == http.MethodPost:
 		return g.benchSubmit(w, r, b, k, now)
 	case p == "/v1/bench/jobs" && r.Method == http.MethodGet:
+		// SECURITY: the jobs of other keys and gateways are for a full admin alone (CWE-639).
+		all := r.URL.Query().Get("all") == "true"
+		if all && k.Role != "admin" {
+			return newErr(403, "a full admin key is required", "forbidden")
+		}
 		out := []Map{}
 		for i := len(b.order) - 1; i >= 0 && len(out) < 100; i-- {
-			if j := b.order[i]; j.KeyID == k.ID {
+			if j := b.order[i]; all || j.KeyID == k.ID {
 				out = append(out, b.view(j, now))
 			}
 		}

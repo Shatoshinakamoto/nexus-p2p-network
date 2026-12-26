@@ -1,3 +1,30 @@
+## 2026-12-26 — A benchmark queue shared by the gateways of a federation (NBS-27)
+
+- **Type:** hardening (new feature with its controls), off by default
+- **CVE / CWE / advisory:** none; CWE-285, CWE-345, CWE-347, CWE-400, CWE-613, CWE-770, CWE-807
+- **Severity:** not applicable
+- **Affected:** `internal/gateway/bench_fed_queue.go`, `bench_swarm_*.go`, `benchnet/store.go`
+- **What changed:** trusted members exchange signed job, claim, part and result records through the hub. A run that waits
+  for a check is shown as a statement of its digest first, so a second provider can't copy it. Trust taken away at the hub
+  removes that gateway's records and pauses its jobs elsewhere. Accepted jobs end after 30 days.
+- **Why it is secure now:** records are verified at the hub and at each gateway, the hub's answer is signed and bound to
+  the request, the origin comes from the member's session, and records, calls and jobs are capped (NIST AC-3, SC-5, SI-7).
+- **Accepted risks:** a trusted gateway vouches for its providers and its clock; a shared job can't be taken back.
+- **Verification:** @@VERIFYFED@@
+
+## 2026-12-26 — Compaction of the benchmark queue on Windows: the archive is a copy
+
+- **Type:** patch (reliability of an audit log)
+- **CVE / CWE / advisory:** none; CWE-362
+- **Severity:** low; no data is lost, the queue file may only never shrink
+- **Affected:** `internal/gateway/bench_compact.go`
+- **What changed:** on Windows a file with a second name (hard link) was seen to refuse, now and then, to be replaced.
+  That was seen in another program on the owner's PC and was not reproduced for the gateway. The archive is now a copy
+  there, written under a temporary name, synced and then renamed; a disk without hard links gets the same.
+- **Why it is secure now:** the old lines are kept complete and owner-only before anything is replaced (NIST AU-9, AU-11);
+  a file under the archive name that is not the same content is never touched.
+- **Verification:** @@VERIFYCOMPACT@@
+
 ## 2026-12-26 — Desktop app: a benchmark provider with its own programs and an API key (NBS-40, NBS-42)
 - **Type:** hardening (controls of a new feature)
 - **CVE / CWE / advisory:** none. CWE-494, CWE-426, CWE-78, CWE-526, CWE-522, CWE-295, CWE-404.

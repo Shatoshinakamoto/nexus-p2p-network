@@ -1,3 +1,22 @@
+## 2026-12-26 - One benchmark queue across a federation (NBS-27)
+
+### Added
+- Gateways of a federation can run each other's waiting benchmark jobs. The hub keeps signed records and decides nothing
+  (`GATEWAY_BENCH_FEDERATION_HUB=queue`, `GATEWAY_BENCH_SWARM_URL=federation`,
+  [rules](features/benchmark-queue.md#one-queue-across-a-federation-nbs-27)). Off by default.
+- `GET /v1/bench/jobs?all=true` for a full admin, and `paused` on a job that rests.
+- `GET /v1/bench/swarm` says `jobs_waiting`, `jobs_paused`, `yielded`, `via` and `records`.
+
+### Changed
+- A job accepted from the peer network now waits, instead of being dropped, while its model is not listed or its submitter
+  has too many jobs. It ends after 30 days.
+- A shard of a job with several shards goes to the peers only with its provider's statement which shard it is.
+
+### Fixed
+- Windows: compacting the benchmark queue could be refused, so the file never got shorter. The archive is a copy there now.
+
+Runs: @@RUNSFED@@
+
 ## 2026-12-26 - Desktop app: this computer as a benchmark provider (NBS-40, NBS-42)
 
 ### Added

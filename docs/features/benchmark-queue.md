@@ -212,6 +212,8 @@ sequenceDiagram
   Note over B: GET /v1/bench/federated, /v1/bench/federated/{sha256}
 ```
 
+- **One queue for the federation.** The gateways can also work on each other's waiting jobs
+  ([below](#one-queue-across-a-federation-nbs-27)).
 - **What is sent.** The stored record of each primary shard of a finished job (not calibrations) whose verdict is not
   `pending`, `disputed`, `needs_attention` or `calibration_failed`; a `corrected` shard sends the agreeing re-run's
   record. Records that are not valid signed `nexus-bench-result-v1` records (or are over 256 KiB) are never sent.
@@ -221,6 +223,89 @@ sequenceDiagram
   still happens in `nexus-bench`, which decides N1/N2 from the producer keys.
 - **Switches.** `GATEWAY_BENCH_FEDERATION` (off|share|accept|both) on members, `GATEWAY_BENCH_FEDERATION_HUB=on` on
   the hub ([nexus-fabric.md](../configuration/nexus-fabric.md)).
+
+### One queue across a federation (NBS-27)
+
+The gateways of a [federation](federation-hub.md) can share their waiting work, so a benchmark posted at a busy gateway
+is run by the providers of another one. There is no central queue: every gateway keeps its own, and they tell each
+other through signed records, the same ones that [peers without a gateway](benchmark-swarm-work.md) use. The hub only
+keeps those records and passes them on. Without the hub every gateway goes on with its own jobs.
+
+```mermaid
+sequenceDiagram
+  participant A as Gateway A
+  participant H as Hub (GATEWAY_BENCH_FEDERATION_HUB=queue)
+  participant B as Gateway B
+  Note over A: a job has waited GATEWAY_BENCH_SWARM_OFFER_MIN minutes
+  A->>H: POST /v1/member/bench/sync {signed job, claims, part records, results}
+  B->>H: POST /v1/member/bench/sync
+  H-->>B: the records of A
+  Note over B: queues the job at A's posting time; its providers run shards nobody has claimed
+  B->>H: claim, part record, result
+  H-->>A: the records of B
+  Note over A: verifies them and finishes the shard
+```
+
+**Settings.**
+
+| Gateway | Settings |
+|---|---|
+| Hub | `GATEWAY_FEDERATION_HUB=on`, `GATEWAY_BENCH_FEDERATION_HUB=queue` |
+| Each member | `GATEWAY_FEDERATION=on` (with a hub that you chose, not one found by itself), `GATEWAY_MAX_BODY_BYTES` of at least 1048576, `GATEWAY_BENCH=on`, `GATEWAY_BENCH_KEY_FILE`, `GATEWAY_BENCH_RESULTS_DIR`, `GATEWAY_HUB=on`, `GATEWAY_BENCH_SWARM=both`, `GATEWAY_BENCH_SWARM_URL=federation`, `GATEWAY_BENCH_SWARM_POLL_SEC=15` |
+| Member that runs the jobs of others | `GATEWAY_BENCH_SWARM_JOBS=accept` |
+| Member whose jobs others may run | `GATEWAY_BENCH_SWARM_OFFER_MIN=1` (minutes), `GATEWAY_BENCH_SWARM_PACKS=gsm8k=<pack id>,...` |
+
+The hub can take part with the same settings as a member; it then works on its own store. `GATEWAY_HUB_FEDERATION=both`
+is useful, so that a gateway also knows the models that others list. A gateway runs a job of another one only for a
+model that its own hub knows as a model. No witnesses are needed, and no list of submitters or providers: the hub's
+operator decides with the trust level. `GATEWAY_BENCH_SWARM_JOB_KEYS` and `GATEWAY_BENCH_SWARM_PROVIDERS` can narrow it
+further. A gateway works with a federation or with a `nexus-runtime`, not with both.
+
+**Rules.**
+
+- **Order.** A job takes the place in the other queues that it has at home, by the time at which it was posted.
+- **Own providers first.** A lease already carries the signed job, so their claims and part records exist from the
+  beginning. Nothing leaves the gateway before the job has waited.
+- **No shard twice.** A claimed shard is left alone while the claim lasts (at most an hour). When two gateways began
+  one shard at the same moment, the rule of the network picks one, and the other takes its shard back unless its
+  provider has worked for 10 minutes.
+- **Checks across gateways.** A run that waits for a check is told as its part record alone. The answers follow when a
+  second run of the same items has been stated, so nobody can copy them. So a gateway with one provider gets its runs
+  checked by another one. A run whose answers never arrive is waited for 30 minutes.
+- **Ends.** An accepted job is cancelled 30 days after it was posted. When the operator of the hub ends the trust in a
+  gateway, its records leave the hub, and its jobs rest at the others (`paused` in `GET /v1/bench/jobs?all=true`,
+  `jobs_paused` in `GET /v1/bench/swarm`).
+- **Limits.** Each other gateway has at most `GATEWAY_BENCH_MAX_JOBS_PER_KEY` unfinished jobs here (default 50); the
+  rest wait. The hub keeps at most 32 MiB of records per gateway and 128 MiB in all.
+
+**Threats and controls.** Only approved members at trust `trusted` take part, checked at every call (NIST AC-3,
+CWE-285). Every record is verified at the hub and again at each gateway, and the hub's answer is signed and bound to the
+request (CWE-345, CWE-347, CWE-294). Who brought a record comes from the member's session, never from the record
+(CWE-807). Records and calls are capped per member (CWE-770). Providers of another gateway count here, so trust in a
+gateway is trust in its providers and in its clock.
+
+**Limits and risks.**
+
+- A job that was shared can't be taken back: cancelling ends it at home, but others may finish it.
+- Two equal jobs posted at two gateways may both be run.
+- A claim can be lost when a gateway restarts before it has handed it on; a run longer than two hours is no longer
+  protected by claims. Then a shard may be run twice.
+- A run drawn for a check waits until a second provider of the federation has run the shard. With only one provider in
+  the whole federation, set the check rate to 0.
+- Jobs of the Hugging Face API and jobs without a pack stay at home. A hub that is also a member of another hub keeps its
+  own store.
+- The way from a member to the hub rests on TLS and the member's session.
+
+| `last_error` in `GET /v1/bench/swarm` | Meaning |
+|---|---|
+| `not_connected` | The link to the hub is not up (yet) |
+| `hub_has_no_queue` | The hub does not have `GATEWAY_BENCH_FEDERATION_HUB=queue` |
+| `not_trusted` | The hub's operator did not give this gateway the level `trusted` |
+| `hub_busy`, `hub_unreachable`, `out_of_time`, `sync_unfinished` | Tried again in the next round |
+| `hub_refused`, `bad_hub_answer`, `hub_answer_too_large` | The hub's answer is not what this gateway expects; compare the versions |
+
+`jobs_waiting` counts accepted jobs that are not queued yet, because the model is not listed here or the other gateway
+has too many unfinished jobs.
 
 ### One queue across replicas (NBS-15)
 
@@ -250,7 +335,7 @@ lease token hash, result digest, verification fields), one `snap_tally` per prov
 shards, and `checkpoint_end` with the same counts. The checkpoint's first line continues the hash chain of the old
 file (`n` = old head + 1, `prev` = old head hash), so the archive and the new file form one unbroken chain and an
 up-to-date replica just reads the checkpoint lines next. Steps: write a temporary file (0600) and fsync it, replay it
-into a scratch queue and compare, hard-link the old file to `<file>.to-<n>.archived` (nothing is deleted), close the
+into a scratch queue and compare, keep the old file as `<file>.to-<n>.archived` (a second name of the same file; on Windows a copy, see below) (nothing is deleted), close the
 old file, rename the new file into place and fsync the folder. The gateway closes the old file first because Windows
 does not replace an open file. When the rename still fails after two seconds of trying, for example because another
 program has the file open, the gateway removes the new file and the archive name, opens the old file again, checks that
@@ -432,8 +517,8 @@ module; `go.mod` unchanged (checked 2026-12-21).
 
 ## 6. Limitations and known risks
 
-- One gateway only for the queue itself: the shared Redis stream across replicas and sharing queued jobs between
-  gateways are later rows. Finished results are shared between trusted members (NBS-27, "Federation").
+- A queue belongs to one gateway (with Redis, to its replicas). Gateways of a federation help with each other's jobs
+  ([above](#one-queue-across-a-federation-nbs-27)).
 - Federated records are kept in memory only: after a restart they come back as senders rotate (every 10 minutes,
   8 records a call), so a large backlog takes a while to reach a new member.
 - The file only grows; at 512 MiB new jobs are refused until an operator compacts it (compaction is a later row).

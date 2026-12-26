@@ -9,6 +9,9 @@ Signed benchmark result records can pass from computer to computer without any g
   peers produced (`GATEWAY_BENCH_SWARM`);
 - a **provider** can hand its own result records to it with `p2pbench swarm-publish`.
 
+With `GATEWAY_BENCH_SWARM_URL=federation` the same relay works with the gateways of a federation instead of a runtime:
+see [one queue across a federation](benchmark-queue.md#one-queue-across-a-federation-nbs-27).
+
 Both are off by default, and neither is needed by the peer network: a gateway is one more reader and writer. Results
 that were handed over stay available when the gateway is gone.
 
@@ -62,7 +65,8 @@ One round (every `GATEWAY_BENCH_SWARM_POLL_SEC` seconds):
 
 4. **Offers** (`GATEWAY_BENCH_SWARM_OFFER_MIN` above 0): the next section.
 
-`GET /v1/bench/swarm` shows the mode, the job mode with `witnessed`, `jobs_queued`, `jobs_skipped` and
+`GET /v1/bench/swarm` shows the mode, the job mode with `witnessed`, `jobs_queued`, `jobs_waiting` (accepted, not queued yet), `jobs_paused`, `jobs_skipped` (too
+many shards, too many waiting, or too old) and
 `jobs_refused`, the counters `sent`, `learned` (fetched and verified) and `refused`, for offers `offer_after_min`,
 `offered` (job records signed) and `taken` (runs of peers taken over), the time of the last good round and a fixed code
 for the last failure.
@@ -260,7 +264,7 @@ edit it by hand; write it again with those commands when the record format chang
 | `offered` grows, `taken` stays 0 | No listed provider has the model and the pack, or its runtime does not follow this hub | Look at the provider's `skipped` reasons ([troubleshooting](benchmark-swarm-work.md#7-troubleshooting)) |
 | start fails with `GATEWAY_BENCH_SWARM_OFFER_MIN needs ...` | Offers need the relay, a key file, a results folder, the hub, providers and packs, and can't be used with `NEXUS_REQUIRE_PQ` | Set what the message names |
 | `queue_unavailable` | The benchmark queue could not load (key or queue file) | See the gateway log line that starts with `bench:` |
-| `jobs_skipped` grows | Allowed jobs whose model is not a model listing here, or the queue's caps were reached | List the model on this hub, or wait |
+| `jobs_waiting` stays above 0 | Allowed jobs whose model is not a model listing here, or the queue's caps were reached | List the model on this hub, or wait |
 | start fails with `GATEWAY_BENCH_SWARM_URL must be ...` | Not a literal loopback address | Use `http://127.0.0.1:<port>` |
 
 ## 8. Test evidence

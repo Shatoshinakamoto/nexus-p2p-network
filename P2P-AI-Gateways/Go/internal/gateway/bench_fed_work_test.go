@@ -959,6 +959,30 @@ func TestBenchFedWorkOwnFirst(t *testing.T) {
 	}
 }
 
+// The only provider of a gateway is done before the job is offered. The check still waits, so the others hear of it.
+func TestBenchFedWorkOnlyTheCheckWaits(t *testing.T) {
+	f, a, b, _, _ := checkedNet(t)
+	pa, pb := a.own(5), b.own(6)
+	j := a.post("gsm8k", 1)
+	f.rounds()
+	pa.finish(pa.begin(), truth(0))
+	if a.states(j) != "pending" || pa.begin() != nil {
+		t.Fatalf("after the first run: %s", a.states(j))
+	}
+	f.later(time.Minute)
+	l := pb.begin()
+	if l == nil {
+		t.Fatal("nobody hears that a check waits")
+	}
+	pb.finish(l, truth(0))
+	for range 4 {
+		f.later(time.Second)
+	}
+	if got := f.verdicts(j, a); slices.ContainsFunc(got, func(v string) bool { return v != "verified" }) {
+		t.Fatalf("verdicts: %q", got)
+	}
+}
+
 // The answers of a run that waits for a check come after the check. When they never come, the others count the check
 // alone after half an hour.
 func TestBenchFedWorkRunNeverComes(t *testing.T) {
@@ -1037,6 +1061,25 @@ func TestBenchFedWorkTrustEnds(t *testing.T) {
 	}
 	if s := b.status(); s["jobs_waiting"] != 0.0 || s["jobs_paused"] != 2.0 {
 		t.Fatalf("status: %v", s)
+	}
+	// The operator sees which jobs rest, and whose they are. Nobody has to wait for them.
+	theirs := 0
+	list, _ := b.call("GET", "/v1/bench/jobs?all=true", adminKey, nil).json["data"].([]any)
+	for _, x := range list {
+		j := x.(Map)
+		if from := j["receipt"].(Map)["key_id"] == benchPeerPrefix+a.name(); from != (j["paused"] == true) {
+			t.Fatalf("shown as %v", j)
+		} else if from {
+			theirs++
+		} else if j["id"] != mine.ID || j["position"] != 0.0 {
+			t.Fatalf("gw-b's own job: %v", j)
+		}
+	}
+	if len(list) != 3 || theirs != 2 {
+		t.Fatalf("%d jobs, %d of them of gw-a", len(list), theirs)
+	}
+	if r := b.call("GET", "/v1/bench/jobs?all=true", b.userKey(-1), nil); r.status != 403 {
+		t.Fatalf("a user lists the jobs of all keys: %d", r.status)
 	}
 	pb.finish(l, truth(0)) // what runs already may end
 	if l := pb.begin(); l == nil || l["suite"] != "gsm8k" || l["item_shards"] != 2.0 {

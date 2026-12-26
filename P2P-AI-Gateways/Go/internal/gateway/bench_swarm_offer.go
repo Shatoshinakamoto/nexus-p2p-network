@@ -190,7 +190,7 @@ type benchOffer struct {
 	from    string   // the network's job that j came from, or "" for one of this gateway's own
 	pack    string   // the questions that a run must have answered
 	trusted []string // providers whose runs count for this job; shared between offers, so never changed in place
-	ask     bool     // so much of it waits that the network is asked for it
+	ask     bool     // worth asking the network for it
 
 	net   *sharepkg.BenchJob // the network's job whose runs count for j, or nil
 	state sharepkg.BenchState
@@ -353,17 +353,14 @@ func (g *Gateway) benchWaiting(b *benchBook, peers []string, now time.Time) ([]*
 			if (peer && came == benchFollowOpen) || (!peer && (own == benchOfferOpen || !mayOffer(j))) || !j.live() {
 				continue
 			}
-			first, wait, begun := 0, false, false
-			for i, s := range j.Shards {
+			wait, begun := 0, false // shards and checks that nobody has begun; is one begun that may still be given to a peer?
+			for _, s := range j.Shards {
 				if s.State == "queued" {
-					wait = true
-					if i < j.Primary {
-						first++
-					}
+					wait++
 				}
 				begun = begun || benchMayYield(s, at)
 			}
-			if (!wait && !begun) || (!peer && open[j.KeyID] == benchOfferPerKey) {
+			if (wait == 0 && !begun) || (!peer && open[j.KeyID] == benchOfferPerKey) {
 				continue
 			}
 			o := &benchOffer{j: j, pack: packs[j.Suite]}
@@ -387,8 +384,8 @@ func (g *Gateway) benchWaiting(b *benchBook, peers []string, now time.Time) ([]*
 			}
 			o.trusted = benchWithout(sound, not...)
 			// When own providers have done most of it already, they also finish it: peers would run all of it. In a federation
-			// nobody may have shown up yet.
-			o.ask = !peer && first*2 >= j.Primary && (len(o.trusted) > 0 || fed)
+			// they would not, because each gateway says which shards were run there. And nobody may have shown up there yet.
+			o.ask = !peer && ((fed && wait > 0) || (wait*2 >= j.Primary && len(o.trusted) > 0))
 			out = append(out, o)
 		}
 		return nil
