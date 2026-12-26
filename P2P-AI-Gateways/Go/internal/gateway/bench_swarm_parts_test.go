@@ -261,10 +261,10 @@ func TestBenchClaimsThatCount(t *testing.T) {
 	// The list is capped; the newest ones stay.
 	s := n.gw.benchSwarm
 	for i := range benchClaimsHeld + 5 {
-		s.addClaim([]byte(fmt.Sprint(i)))
+		s.addClaim(&benchOwnClaim{raw: []byte(fmt.Sprint(i))})
 	}
-	if n.claimsHeld() != benchClaimsHeld || string(s.claims[len(s.claims)-1]) != fmt.Sprint(benchClaimsHeld+4) || string(s.claims[0]) != "5" {
-		t.Errorf("%d claims, first %s", n.claimsHeld(), s.claims[0])
+	if n.claimsHeld() != benchClaimsHeld || string(s.claims[len(s.claims)-1].raw) != fmt.Sprint(benchClaimsHeld+4) || string(s.claims[0].raw) != "5" {
+		t.Errorf("%d claims, first %s", n.claimsHeld(), s.claims[0].raw)
 	}
 }
 
@@ -501,7 +501,7 @@ func TestBenchClaimsWaitForTheRuntime(t *testing.T) {
 	// A claim that the runtime doesn't want is not tried again.
 	p.beat(l, p.running(x, 0, func(o map[string]any) { o["expires_at"] = benchnet.Stamp(n.now.Add(time.Minute)) }))
 	n.rt.unknown = "claim"
-	if err := n.gw.benchSwarmExportStep(context.Background(), n.rt.srv.URL+benchSwarmBasePath, n.rt.token); err != nil || n.claimsHeld() != 0 {
+	if err := n.gw.benchSwarmExportStep(context.Background(), n.rt.srv.URL+benchSwarmBasePath, n.rt.token, n.now); err != nil || n.claimsHeld() != 0 {
 		t.Fatalf("%v, %d claims", err, n.claimsHeld())
 	}
 }
@@ -532,5 +532,48 @@ func TestBenchJobFromTheNetworkHere(t *testing.T) {
 	}
 	if s := n.network(x).State(x.CID, []string{peerPub(5)}, sharepkg.BenchTolerance, n.now.Unix()); !s.Complete {
 		t.Fatalf("the submitter's view: %+v", s)
+	}
+}
+
+// TestBenchAcceptedJobFinishedElsewhere: a gateway that takes jobs from the peer network, and offers none, also learns
+// what peers on the operator's list have done of them already. Without a list only its own providers finish them.
+func TestBenchAcceptedJobFinishedElsewhere(t *testing.T) {
+	for _, listed := range []bool{true, false} {
+		n := newOfferNet(t, 0)
+		c := &n.gw.Cfg.Fabric
+		c.BenchSwarmJobs, c.BenchSwarmJobKeys, c.BenchSwarmOfferMin, c.BenchSwarmPacks = "accept", peerPub(8), 0, ""
+		if !listed {
+			c.BenchSwarmProviders = ""
+		}
+		if err := n.gw.Cfg.Validate(); err != nil {
+			t.Fatal(err)
+		}
+		p := n.own(5)
+		x := n.job(8, func(o map[string]any) { o["shards"] = int64(3) })
+		n.job(9, nil) // of somebody who isn't on the list of submitters
+		n.later(time.Minute)
+		if len(n.b.order) != 1 || n.b.order[0].networkJob() != x.CID {
+			t.Fatalf("%d jobs queued", len(n.b.order))
+		}
+		j := n.b.order[0]
+		n.run(1, x, 0, "primary", "", honest)
+		n.run(9, x, 1, "primary", "", honest) // not on the list of providers
+		n.claim(2, x, 2, "", time.Hour)
+		n.later(time.Minute)
+		if s := n.shard(j, 0); (s.State == "submitted" && s.Node == peerPub(1)) != listed || n.shard(j, 1).State != "queued" {
+			t.Fatalf("with a list: %v; shard 0: %+v", listed, s)
+		}
+		ran := map[any]bool{}
+		for status, l := n.claimHere(p.key); status == 200; status, l = n.claimHere(p.key) {
+			ran[l["item_shard"]] = true
+		}
+		if want := map[bool]int{true: 1, false: 3}[listed]; len(ran) != want || !ran[1.0] {
+			t.Fatalf("with a list: %v; own providers run %v", listed, ran)
+		}
+		// Nobody waits for ever: after 30 days the gateway ends the job.
+		n.later(30 * 24 * time.Hour)
+		if !j.Cancelled {
+			t.Fatal("an old job goes on")
+		}
 	}
 }

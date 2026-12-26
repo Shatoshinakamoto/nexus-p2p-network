@@ -81,18 +81,25 @@ func benchSmallRecord(v any) []byte {
 	return raw
 }
 
+// benchOwnClaim is a claim of an own provider for the peer network.
+type benchOwnClaim struct {
+	job   string // content id of the job there
+	until int64  // Unix time of its end
+	raw   []byte
+}
+
 // readClaim returns the claim record in v when it says that the holder of leased shard i of j runs it now, else nil.
 // Caller holds b.mu.
 //
 // Security: only the node key that this lease is bound to can claim, for the leased shard alone (CWE-345).
-func (b *benchBook) readClaim(v any, j *benchJob, i int, now time.Time) []byte {
+func (b *benchBook) readClaim(v any, j *benchJob, i int, now time.Time) *benchOwnClaim {
 	raw := benchSmallRecord(v)
 	c, err := sharepkg.VerifyBenchClaim(raw, sharepkg.PolicyFromEnv())
 	if err != nil || c.Key != j.Shards[i].Node || c.NodeKey != c.Key || c.Role != "primary" || c.Shard != j.itemShard(i) ||
 		c.ClaimedAt > now.Add(benchSwarmJobSkew).Unix() || c.ExpiresAt <= now.Unix() || !b.answers(j, c.JobCID) {
 		return nil
 	}
-	return raw
+	return &benchOwnClaim{c.JobCID, c.ExpiresAt, raw}
 }
 
 // readPart returns the part record in v when it says that result is the run of shard i of j, else nil. Caller holds b.mu.
@@ -135,13 +142,13 @@ func (b *benchBook) keepPart(v, resultB64 any, digest string, j *benchJob, i int
 }
 
 // addClaim keeps a claim for the next round. The oldest one gives way when there are too many.
-func (s *benchSwarmRelay) addClaim(raw []byte) {
+func (s *benchSwarmRelay) addClaim(c *benchOwnClaim) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if len(s.claims) >= benchClaimsHeld {
 		s.claims = s.claims[1:]
 	}
-	s.claims = append(s.claims, raw)
+	s.claims = append(s.claims, c)
 }
 
 // benchOwn is one run of this gateway's providers for the peer network.
@@ -158,6 +165,27 @@ func (o benchOwn) name() string {
 		return o.digest + ".part"
 	}
 	return o.digest
+}
+
+// ranHere says whether the own provider with this node key has handed in a run of item shard n. Caller holds b.mu.
+func (j *benchJob) ranHere(n int64, node string) bool {
+	for i, s := range j.Shards {
+		if s.State == "submitted" && s.Node == node && j.itemShard(i) == n && !strings.HasPrefix(s.Provider, benchPeerPrefix) {
+			return true
+		}
+	}
+	return false
+}
+
+// lastRun is when the last run of item shard n was handed in or taken over here, or the zero time when that is not known
+// (any more). Caller holds b.mu.
+func (j *benchJob) lastRun(n int64) (last time.Time) {
+	for i, s := range j.Shards {
+		if s.State == "submitted" && j.itemShard(i) == n && s.done.After(last) {
+			last = s.done
+		}
+	}
+	return last
 }
 
 // lastCheck returns the run that settled the verdict on primary shard i of j. It agrees with the record that stands. Nil
@@ -222,8 +250,9 @@ func (b *benchBook) benchForPeers(fed bool) []benchOwn {
 // benchSwarmExportStep hands claims, then results with their part records, to the runtime. New results go first: somebody
 // may be waiting for them, or be about to run the same shard. Those from before go round: each round continues behind the
 // last one, so a runtime that lost some gets them again. The queue of a federation loses none.
-func (g *Gateway) benchSwarmExportStep(ctx context.Context, base, tok string) error {
+func (g *Gateway) benchSwarmExportStep(ctx context.Context, base, tok string, now time.Time) error {
 	s, b := g.benchSwarm, g.benchBook()
+	fed := s.store != nil
 	// send says false when the runtime doesn't want this record, now or ever.
 	send := func(raw []byte) (bool, error) {
 		code, _, err := s.call(ctx, http.MethodPost, base+"/records", tok, raw, 4096)
@@ -237,25 +266,23 @@ func (g *Gateway) benchSwarmExportStep(ctx context.Context, base, tok string) er
 		}
 		return code == http.StatusOK, nil
 	}
-	for {
-		s.mu.Lock()
-		if len(s.claims) == 0 {
-			s.mu.Unlock()
-			break
+	s.mu.Lock()
+	claims := slices.Clone(s.claims)
+	s.mu.Unlock()
+	for _, c := range claims {
+		if fed && s.store.Get(c.job) == nil && now.Unix() < c.until {
+			continue // the job is not known there yet, see jobForLease
 		}
-		raw := s.claims[0]
-		s.mu.Unlock()
-		if _, err := send(raw); err != nil {
+		if _, err := send(c.raw); err != nil {
 			return err // it stays for the next round
 		}
 		s.mu.Lock()
-		s.claims = slices.DeleteFunc(s.claims, func(x []byte) bool { return &x[0] == &raw[0] })
+		s.claims = slices.DeleteFunc(s.claims, func(x *benchOwnClaim) bool { return x == c })
 		s.mu.Unlock()
 	}
 	if b.down() != nil || b.resultsDir == "" {
 		return nil
 	}
-	fed := s.store != nil
 	// give hands over one run, and says false when it isn't fit for the network or not wanted there.
 	give := func(o benchOwn) (bool, error) {
 		raw := b.ownRecord(o.digest)

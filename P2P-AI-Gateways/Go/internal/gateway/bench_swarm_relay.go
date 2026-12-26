@@ -80,11 +80,12 @@ type benchSwarmRelay struct {
 	jobAfter                                        uint64
 	witnessed, jobsQueued, jobsSkipped, jobsRefused int
 	jobsWaiting                                     int // accepted ones that are not in the queue yet
+	jobsPaused                                      int // accepted ones in the queue that rest, because the hub took them away
 	sent                                            int
 	learned                                         int
 	refused                                         int
-	offered, taken, yielded                         int      // bench_swarm_offer.go: job records signed, runs taken over, shards given back
-	claims                                          [][]byte // of own providers, for the next round (bench_swarm_parts.go)
+	offered, taken, yielded                         int              // bench_swarm_offer.go: job records signed, runs taken over, shards given back
+	claims                                          []*benchOwnClaim // of own providers, for the next round (bench_swarm_parts.go)
 	lastOK                                          time.Time
 	lastErr                                         string // fixed code, never runtime text
 
@@ -238,6 +239,9 @@ func (g *Gateway) benchSwarmRound(ctx context.Context, now time.Time) error {
 		return g.benchSwarmSteps(ctx, c, strings.TrimRight(f.BenchSwarmURL, "/")+benchSwarmBasePath, tok, now)
 	}
 	if err := g.benchFedSync(ctx); err != nil {
+		if b := g.benchBook(); err.Error() == "not_trusted" && b.down() == nil {
+			_ = g.benchSwarmReview(b, now) // the other gateways would never see what is run for them here
+		}
 		return err
 	}
 	if err := g.benchSwarmSteps(ctx, g.benchSwarm.store.Client(), benchnet.StoreAddr+benchSwarmBasePath, "", now); err != nil {
@@ -257,7 +261,7 @@ func (g *Gateway) benchSwarmSteps(ctx context.Context, c *benchnet.Client, base,
 		if !f.benchSwarmExport() {
 			return nil
 		}
-		return g.benchSwarmExportStep(ctx, base, tok)
+		return g.benchSwarmExportStep(ctx, base, tok, now)
 	}
 	// First, so that this gateway's records also reach a runtime that can't do the other steps. In a federation last: what
 	// this round settled then goes out at its end, and the others needn't wait another round for it.
@@ -480,7 +484,7 @@ func (g *Gateway) benchSwarmStatus(w http.ResponseWriter, r *http.Request) *apiE
 	out := Map{"object": "bench.swarm_relay", "mode": g.Cfg.Fabric.BenchSwarm, "sent": s.sent, "learned": s.learned,
 		"via": via, "records": records,
 		"refused": s.refused, "last_error": s.lastErr, "last_ok_at": nil, "jobs": jobsMode,
-		"witnessed": s.witnessed, "jobs_queued": s.jobsQueued, "jobs_waiting": s.jobsWaiting,
+		"witnessed": s.witnessed, "jobs_queued": s.jobsQueued, "jobs_waiting": s.jobsWaiting, "jobs_paused": s.jobsPaused,
 		"jobs_skipped": s.jobsSkipped, "jobs_refused": s.jobsRefused,
 		"offer_after_min": g.Cfg.Fabric.BenchSwarmOfferMin, "offered": s.offered, "taken": s.taken, "yielded": s.yielded}
 	if !s.lastOK.IsZero() {

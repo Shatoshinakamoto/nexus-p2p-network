@@ -12,6 +12,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/hex"
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"testing"
@@ -33,14 +34,39 @@ type fedNet struct {
 // used here.
 type fedGW struct {
 	*offerNet
-	mg *memberGW
+	mg *memberGW // nil: it is the hub
+}
+
+func (g *fedGW) name() string {
+	if g.mg == nil {
+		return "hub"
+	}
+	return g.mg.label()
 }
 
 func newFedNet(t *testing.T) *fedNet {
 	t.Helper()
-	f := &fedNet{t: t, he: queueHub(t, nil), now: time.Date(2026, 12, 26, 12, 0, 0, 0, time.UTC)}
+	f := &fedNet{t: t, now: time.Date(2026, 12, 26, 12, 0, 0, 0, time.UTC)}
+	dir := t.TempDir()
+	f.he = queueHub(t, func(c *Config) { // what the hub needs to take part itself, see withHub
+		benchVerifyCfg(dir, 0, 3)(c) // begins with the defaults
+		c.Fabric.BenchFederationHub = "queue"
+		c.Fabric.Hub, c.Fabric.HubDir = "on", dir+"/hub"
+		c.KeyRateRPS, c.KeyRateBurst = 1000, 1000
+		fedWorkCfg(&c.Fabric)
+	})
+	if err := f.he.gw.Cfg.Validate(); err != nil {
+		t.Fatal(err)
+	}
 	f.newHub()
 	return f
+}
+
+// fedWorkCfg are the settings of a gateway that offers its own jobs after a minute and runs those of the others.
+func fedWorkCfg(c *FabricConfig) {
+	c.BenchSwarm, c.BenchSwarmURL, c.BenchSwarmPollSec = "both", "federation", 10
+	c.BenchSwarmJobs, c.BenchSwarmOfferMin = "accept", 1
+	c.BenchSwarmPacks = "gsm8k=" + benchTestPack + ",bbh=" + benchTestPack + ",ifeval=" + benchTestPack
 }
 
 func (f *fedNet) clock() time.Time { return f.now }
@@ -54,20 +80,30 @@ func (f *fedNet) newHub() {
 
 // newRelay is a start of the gateway g, whose queue file is still there.
 func (f *fedNet) newRelay(g *fedGW) {
-	g.gw.benchSwarm = newBenchSwarmRelay(benchnet.NewStore(sharepkg.Policy{}, f.clock))
+	store := benchnet.NewStore(sharepkg.Policy{}, f.clock)
+	if g.mg == nil {
+		store = f.he.gw.benchQ.store
+	}
+	g.gw.benchSwarm = newBenchSwarmRelay(store)
 }
 
-// gateway adds a gateway that offers its own jobs after a minute and runs those of the others.
+// gateway adds a member of the federation.
 func (f *fedNet) gateway(label string, change func(*Config)) *fedGW {
 	f.t.Helper()
 	mg := queueMember(f.t, f.he, label, func(c *Config) {
-		c.Fabric.BenchSwarmJobs, c.Fabric.BenchSwarmOfferMin = "accept", 1
-		c.Fabric.BenchSwarmPacks = "gsm8k=" + benchTestPack + ",bbh=" + benchTestPack + ",ifeval=" + benchTestPack
+		fedWorkCfg(&c.Fabric)
 		if change != nil {
 			change(c)
 		}
 	})
-	g := &fedGW{&offerNet{env: mg.env, t: f.t, b: mg.gw.benchBook(), now: f.now}, mg}
+	return f.add(mg.env, mg)
+}
+
+// withHub makes the hub one of the gateways.
+func (f *fedNet) withHub() *fedGW { return f.add(f.he.env, nil) }
+
+func (f *fedNet) add(e *env, mg *memberGW) *fedGW {
+	g := &fedGW{&offerNet{env: e, t: f.t, b: e.gw.benchBook(), now: f.now}, mg}
 	f.newRelay(g)
 	g.b.now = f.clock
 	g.list(benchCID, "model", "")
@@ -83,7 +119,7 @@ func (f *fedNet) rounds(gws ...*fedGW) {
 	}
 	for _, g := range gws {
 		if err := g.gw.benchSwarmRound(context.Background(), f.now); err != nil {
-			f.t.Fatalf("round of %s: %v", g.mg.label(), err)
+			f.t.Fatalf("round of %s: %v", g.name(), err)
 		}
 	}
 }
@@ -198,7 +234,8 @@ func netJob(t *testing.T, l Map) *sharepkg.BenchJob {
 
 func itemShard(l Map) int64 { return int64(l["item_shard"].(float64)) }
 
-// begin gets a shard and says so to the network at once, as p2pbench does. Nil: there is no work.
+// begin gets a shard and says so to the network at once, as p2pbench does when the lease names a job there. Nil: there is
+// no work.
 func (p *ownProv) begin() Map {
 	p.t.Helper()
 	status, l := p.claimHere(p.key)
@@ -207,7 +244,9 @@ func (p *ownProv) begin() Map {
 	} else if status != 200 {
 		p.t.Fatalf("claim: %d %v", status, l)
 	}
-	p.beat(l, p.running(netJob(p.t, l), itemShard(l)))
+	if l["network_job_b64"] != nil {
+		p.beat(l, p.running(netJob(p.t, l), itemShard(l)))
+	}
 	return l
 }
 
@@ -319,7 +358,7 @@ func TestBenchFedWorkTogether(t *testing.T) {
 	}
 	x := offers[0].CID
 	jb, jc := b.from(x), c.from(x)
-	if jb == nil || jc == nil || jb.KeyID != benchPeerPrefix+a.mg.label() || jb.OrderAt != posted.UnixMilli() || a.from(x) != nil {
+	if jb == nil || jc == nil || jb.KeyID != benchPeerPrefix+a.name() || jb.OrderAt != posted.UnixMilli() || a.from(x) != nil {
 		t.Fatalf("accepted: %+v, %+v", jb, jc)
 	}
 	ran := map[int64]string{}
@@ -358,7 +397,7 @@ func TestBenchFedWorkTogether(t *testing.T) {
 		j *benchJob
 	}{{b, jb}, {c, jc}} {
 		if got := x.g.results(x.j); !slices.Equal(got, want) || x.j.state() != "submitted" {
-			t.Fatalf("%s: %s, results %q, want %q", x.g.mg.label(), x.j.state(), got, want)
+			t.Fatalf("%s: %s, results %q, want %q", x.g.name(), x.j.state(), got, want)
 		}
 	}
 	for i, s := range j.Shards { // the asking gateway knows whose run each one is
@@ -458,7 +497,7 @@ func TestBenchFedWorkClock(t *testing.T) {
 	if js == nil || jo == nil || js.OrderAt != f.now.UnixMilli() || jo.OrderAt != f.now.Add(-29*24*time.Hour).UnixMilli() {
 		t.Fatalf("queued: %+v, %+v", js, jo)
 	}
-	if want := benchPeerPrefix + a.mg.label(); js.KeyID != want || jo.KeyID != want {
+	if want := benchPeerPrefix + a.name(); js.KeyID != want || jo.KeyID != want {
 		t.Fatalf("submitters: %q, %q, want %q", js.KeyID, jo.KeyID, want)
 	}
 }
@@ -600,6 +639,51 @@ func TestBenchFedWorkGivesWay(t *testing.T) {
 		t.Fatalf("a: %s, b: %s", a.states(j), b.states(b.from(x)))
 	}
 
+	// The same holds for a check: a second provider of gw-a and the one of gw-b begin it at the same moment.
+	a.b.verifyPermille = 1000
+	pc := a.own(7)
+	gw[pc] = a
+	j = a.post("gsm8k", 2)
+	f.later(time.Minute)
+	x = j.networkJob()
+	for range 2 {
+		l := pa.begin()
+		pa.finish(l, truth(itemShard(l)))
+	}
+	f.later(time.Second)
+	f.rounds()
+	lc, lb := pc.begin(), pb.begin()
+	for lc != nil && lb != nil && itemShard(lc) != itemShard(lb) { // where gw-b begins depends on its key
+		pb.release(pb.key, lb)
+		f.tick(time.Second)
+		pc.finish(lc, truth(itemShard(lc)))
+		lc, lb = pc.begin(), pb.begin()
+	}
+	if lc == nil || lb == nil {
+		t.Fatalf("leases: %v, %v", lc, lb)
+	}
+	f.later(time.Second)
+	f.rounds()
+	on, off, leases = pc, pb, map[*ownProv]Map{pc: lc, pb: lb}
+	if n := itemShard(lc); sharepkg.BenchClaimRank(x, n, "primary", peerPub(6)) < sharepkg.BenchClaimRank(x, n, "primary", peerPub(7)) {
+		on, off = pb, pc
+	}
+	if on.lost(leases[on]) || !off.lost(leases[off]) {
+		t.Fatal("the check: the wrong one goes on, or both or none")
+	}
+	on.finish(leases[on], truth(itemShard(leases[on])))
+	for l := on.begin(); l != nil; l = on.begin() {
+		on.finish(l, truth(itemShard(l)))
+	}
+	f.later(time.Second)
+	for range 4 {
+		f.rounds()
+	}
+	if a.states(j) != "verified verified" || b.states(b.from(x)) != "verified verified" {
+		t.Fatalf("a: %s, b: %s", a.states(j), b.states(b.from(x)))
+	}
+	a.b.verifyPermille = 0
+
 	// A provider without a node key can't say that it is at work, so it gives way to everybody who can.
 	j = a.post("ifeval", 1)
 	f.later(time.Minute)
@@ -721,8 +805,15 @@ func TestBenchFedWorkCheckedElsewhere(t *testing.T) {
 		t.Fatal("nobody may check the run")
 	}
 	p2.finish(l, truth(0))
+	p3 := c.own(8)
+	if p3.begin() != nil {
+		t.Fatal("a third run, although the first one is about to come")
+	}
 	f.later(time.Second) // gw-c shows its run, because somebody else has one too
-	f.rounds()           // so gw-b shows the first one
+	if p3.begin() != nil {
+		t.Fatal("a third run after a round, although the first one is about to come")
+	}
+	f.rounds() // so gw-b shows the first one
 	if got := f.verdicts(j, a); !slices.Equal(got, []string{"queued", "verified", "verified", "pending"}) {
 		t.Fatalf("verdicts after two rounds: %q", got)
 	}
@@ -796,11 +887,11 @@ func TestBenchFedWorkDisputed(t *testing.T) {
 				h = g.from(j.networkJob())
 			}
 			if s := g.states(h); s != "verified" && s != "corrected" {
-				t.Fatalf("case %d: %s says %s", n, g.mg.label(), s)
+				t.Fatalf("case %d: %s says %s", n, g.name(), s)
 			}
 			r := g.b.readRecord(g.results(h)[0])
 			if r == nil || !slices.Equal(r.ItemScoresMicro, truth(0)) {
-				t.Fatalf("case %d: at %s a wrong run stands", n, g.mg.label())
+				t.Fatalf("case %d: at %s a wrong run stands", n, g.name())
 			}
 		}
 		if n := strikesOf(a, wrong); n != 1 {
@@ -814,5 +905,423 @@ func TestBenchFedWorkDisputed(t *testing.T) {
 	}
 	if standing(b.env, p1.key)["strikes"] != 1.0 || standing(c.env, p2.key)["strikes"] != 1.0 || standing(d.env, p3.key)["strikes"] != 0.0 {
 		t.Fatal("strikes at the gateways of the providers")
+	}
+}
+
+// Own providers come first. They get the signed job already before it is offered, so the others know from the beginning
+// which shards they run. Until then nothing of it leaves the gateway.
+func TestBenchFedWorkOwnFirst(t *testing.T) {
+	f := newFedNet(t)
+	a, b := f.gateway("gw-a", nil), f.gateway("gw-b", nil)
+	pa, pb := a.own(5), b.own(6)
+	j := a.post("gsm8k", 4)
+	f.rounds()
+	la := pa.begin()
+	x := netJob(t, la)
+	if x.PostedAt != f.now.Unix() || itemShard(la) != 0 || j.networkJob() != "" {
+		t.Fatalf("lease: %v", la)
+	}
+	f.later(20 * time.Second)
+	pa.finish(la, truth(0))
+	la = pa.begin()
+	f.later(39 * time.Second)
+	if n := f.he.gw.benchQ.store.Len(); n != 0 || a.claimsHeld() != 2 {
+		t.Fatalf("%d records left gw-a before the time, %d claims wait", n, a.claimsHeld())
+	}
+	f.later(time.Second)
+	if j.networkJob() != x.CID || a.claimsHeld() != 0 {
+		t.Fatalf("offered as %q, own providers know it as %q; %d claims wait", j.networkJob(), x.CID, a.claimsHeld())
+	}
+	var ran []int64
+	for l := pb.begin(); l != nil; l = pb.begin() {
+		ran = append(ran, itemShard(l))
+		pb.finish(l, truth(itemShard(l)))
+	}
+	if slices.Sort(ran); !slices.Equal(ran, []int64{2, 3}) {
+		t.Fatalf("gw-b ran the shards %d, although gw-a runs 0 and 1", ran)
+	}
+	pa.finish(la, truth(1))
+	f.later(time.Second)
+	f.rounds()
+	if a.states(j) != "done done done done" || b.states(b.from(x.CID)) != "done done done done" {
+		t.Fatalf("a: %s, b: %s", a.states(j), b.states(b.from(x.CID)))
+	}
+
+	// With half of the shards at work or done, own providers do the rest too, and nobody hears of the job.
+	n := f.he.gw.benchQ.store.Len()
+	a.post("bbh", 1)
+	la = pa.begin()
+	f.later(time.Minute)
+	pa.finish(la, truth(0))
+	f.later(time.Minute)
+	if got := f.he.gw.benchQ.store.Len(); got != n || len(b.line()) != 1 {
+		t.Fatalf("%d records more", got-n)
+	}
+}
+
+// The answers of a run that waits for a check come after the check. When they never come, the others count the check
+// alone after half an hour.
+func TestBenchFedWorkRunNeverComes(t *testing.T) {
+	f, a, b, c, d := checkedNet(t)
+	p1, p2 := b.own(5), c.own(6)
+	j := a.post("gsm8k", 1)
+	f.later(time.Minute)
+	x := j.networkJob()
+	p1.finish(p1.begin(), truth(0))
+	f.later(time.Second)
+	f.gws = []*fedGW{a, c, d} // gw-b is gone
+	p2.finish(p2.begin(), truth(0))
+	f.later(time.Second)
+	f.rounds()
+	p3 := c.own(8)
+	f.later(benchOfferHold - 2*time.Second)
+	if p3.begin() != nil {
+		t.Fatal("gw-c doesn't wait for the run of gw-b")
+	}
+	f.later(2 * time.Second)
+	if l := p3.begin(); l == nil { // it stops again soon, or this test would end here
+		t.Fatal("gw-c waits for ever")
+	} else {
+		p3.release(p3.key, l)
+	}
+	f.later(benchOfferCheckWait - benchOfferHold - time.Minute)
+	if status, _ := d.claimHere(d.own(7).key); a.states(j) != "queued" || status != 204 {
+		t.Fatalf("a: %s, work at gw-d: %d", a.states(j), status)
+	}
+	f.later(2 * time.Minute)
+	if a.states(j) != "unsampled" || d.states(d.from(x)) != "unsampled" || c.states(c.from(x)) != "pending" {
+		t.Fatalf("a: %s, c: %s, d: %s", a.states(j), c.states(c.from(x)), d.states(d.from(x)))
+	}
+	// gw-c still wants its check. gw-b can give it when it is back.
+	f.gws = []*fedGW{a, b, c, d}
+	f.rounds()
+	f.rounds()
+	if c.states(c.from(x)) != "verified" || b.states(b.from(x)) != "verified" {
+		t.Fatalf("b: %s, c: %s", b.states(b.from(x)), c.states(c.from(x)))
+	}
+}
+
+// SECURITY: when the hub's operator ends the trust in a gateway, all others stop working for it, and its providers' runs
+// no longer count (CWE-613). When it is trusted again, everything goes on.
+func TestBenchFedWorkTrustEnds(t *testing.T) {
+	f := newFedNet(t)
+	a := f.gateway("gw-a", nil)
+	b := f.gateway("gw-b", func(c *Config) { c.Fabric.BenchMaxJobsPerKey = 2 })
+	pa, pb := a.own(5), b.own(6)
+	first, second, third := a.post("gsm8k", 1), a.post("bbh", 1), a.post("ifeval", 1)
+	f.tick(time.Second)
+	mine := b.post("gsm8k", 2)
+	f.later(time.Minute)
+	f.rounds()
+	if s := b.status(); s["jobs_queued"] != 2.0 || s["jobs_waiting"] != 1.0 || s["jobs_paused"] != 0.0 {
+		t.Fatalf("status: %v", s)
+	}
+	l := pb.begin()
+	if l["network_job_b64"] == nil || b.from(netJob(t, l).CID) == nil {
+		t.Fatalf("gw-b works for gw-a first: %v", l)
+	}
+	f.rounds()
+
+	f.he.approve(t, a.mg.m.memberID, "public")
+	round := func(g *fedGW) string {
+		if err := g.gw.benchSwarmRound(context.Background(), f.now); err != nil {
+			return err.Error()
+		}
+		return ""
+	}
+	for _, g := range []*fedGW{a, b} {
+		f.tick(time.Second)
+		if code := round(g); code != map[*fedGW]string{a: "not_trusted"}[g] {
+			t.Fatalf("round of %s: %q", g.name(), code)
+		}
+	}
+	if s := b.status(); s["jobs_waiting"] != 0.0 || s["jobs_paused"] != 2.0 {
+		t.Fatalf("status: %v", s)
+	}
+	pb.finish(l, truth(0)) // what runs already may end
+	if l := pb.begin(); l == nil || l["suite"] != "gsm8k" || l["item_shards"] != 2.0 {
+		t.Fatalf("gw-b works on, only for itself: %v", l)
+	} else {
+		pb.release(pb.key, l)
+	}
+	// What gw-a does now stays there, and it does no more for gw-b.
+	for l := pa.begin(); l != nil; l = pa.begin() {
+		if l["item_shards"] != 1.0 {
+			t.Fatalf("gw-a works for gw-b: %v", l)
+		}
+		pa.finish(l, truth(0))
+	}
+	f.tick(time.Second)
+	if round(a) != "not_trusted" || round(b) != "" {
+		t.Fatal("rounds")
+	}
+	if a.states(first)+a.states(second)+a.states(third) != "donedonedone" || b.states(b.from(second.networkJob())) != "queued" {
+		t.Fatalf("a: %s %s %s", a.states(first), a.states(second), a.states(third))
+	}
+
+	f.he.approve(t, a.mg.m.memberID, "trusted")
+	for range 3 {
+		f.later(time.Second)
+	}
+	if s := b.status(); s["jobs_waiting"] != 0.0 || s["jobs_paused"] != 0.0 || s["jobs_queued"] != 3.0 {
+		t.Fatalf("status: %v", s)
+	}
+	for _, j := range []*benchJob{first, second, third} {
+		if b.states(b.from(j.networkJob())) != "done" {
+			t.Fatalf("b: %s", b.states(b.from(j.networkJob())))
+		}
+	}
+	if a.from(mine.networkJob()) == nil || pa.begin() == nil {
+		t.Fatal("gw-a does nothing for gw-b")
+	}
+}
+
+// Work that nobody can do doesn't stay for ever: after 30 days a gateway ends the jobs that it accepted.
+func TestBenchFedWorkEnds(t *testing.T) {
+	f := newFedNet(t)
+	a := f.gateway("gw-a", nil)
+	b := f.gateway("gw-b", func(c *Config) { c.Fabric.BenchMaxJobsPerKey = 1 })
+	j := a.post("gsm8k", 1)
+	f.tick(time.Hour)
+	next := a.post("bbh", 1)
+	f.later(time.Minute)
+	copy := b.from(j.networkJob())
+	f.gws = []*fedGW{b} // gw-a is gone
+	f.later(29 * 24 * time.Hour)
+	if copy.Cancelled || b.status()["jobs_waiting"] != 1.0 {
+		t.Fatalf("after 29 days: %+v, %v", copy, b.status())
+	}
+	f.later(24 * time.Hour)
+	if !copy.Cancelled || len(b.line()) != 1 || b.from(next.networkJob()) != nil {
+		t.Fatalf("after 30 days: %+v, %v", copy, b.status())
+	}
+}
+
+// SECURITY: nobody fills another gateway's queue or memory (CWE-770).
+func TestBenchFedWorkFlood(t *testing.T) {
+	f := newFedNet(t)
+	a := f.gateway("gw-a", nil)
+	b := f.gateway("gw-b", func(c *Config) { c.Fabric.BenchMaxJobsPerKey = 1000 })
+	f.rounds()
+	var want []string
+	for n := range 150 { // in another order than that of their times
+		j, err := sharepkg.SignRecord(map[string]any{"format": sharepkg.BenchJobFormat, "model_cid": benchCID, "pack_cid": benchTestPack,
+			"benchmark": "gsm8k", "tier": "quick", "shards": int64(1), "verify_permille": int64(0),
+			"posted_at": benchnet.Stamp(f.now.Add(-time.Duration(n*77%150) * time.Minute)),
+			"needs":     map[string]any{"disk_mb": int64(0), "ram_mb": int64(0), "vram_mb": int64(0), "modality": "text"}}, peerKey(3), f.now.Unix())
+		if err != nil {
+			t.Fatal(err)
+		}
+		bring(t, a.gw.benchSwarm.store, j)
+		want = append(want, sharepkg.CIDOf(j))
+	}
+	for _, n := range []int{64, 128, 150, 150} {
+		f.rounds()
+		if got := len(b.line()); got != n {
+			t.Fatalf("%d jobs queued, want %d", got, n)
+		}
+	}
+	slices.SortFunc(want, func(x, y string) int { return cmp.Compare(b.from(x).OrderAt, b.from(y).OrderAt) })
+	if !slices.Equal(b.line(), want) {
+		t.Fatal("not in the order of posting")
+	}
+
+	s := newBenchSwarmRelay(benchnet.NewStore(sharepkg.Policy{}, f.clock))
+	for n := range benchSwarmWaitMax + 6 { // the later ones were posted earlier
+		s.hold(&benchHeldJob{job: &sharepkg.BenchJob{CID: strings.Repeat("x", n+1)}, at: f.now.Add(-time.Duration(n) * time.Second)})
+	}
+	if len(s.waiting) != benchSwarmWaitMax || s.waiting["xxxxxx"] != nil || s.waiting["xxxxxxx"] == nil || s.jobsSkipped != 6 {
+		t.Fatalf("%d wait, %d were skipped", len(s.waiting), s.jobsSkipped)
+	}
+}
+
+// The hub works on the shared queue like the others.
+func TestBenchFedWorkHub(t *testing.T) {
+	f := newFedNet(t)
+	h, a := f.withHub(), f.gateway("gw-a", nil)
+	ph, pa := h.own(5), a.own(6)
+	j := h.post("gsm8k", 1)
+	f.tick(time.Second)
+	k := a.post("bbh", 1)
+	f.later(time.Minute)
+	f.rounds()
+	jx, kx := j.networkJob(), k.networkJob()
+	if jx == "" || kx == "" || a.from(jx).KeyID != "swarm:hub" || h.from(kx).KeyID != "swarm:"+a.name() {
+		t.Fatalf("a: %+v, hub: %+v", a.from(jx), h.from(kx))
+	}
+	for _, p := range []*ownProv{pa, ph} { // each runs the oldest that nobody runs
+		l := p.begin()
+		f.rounds()
+		if want := map[*ownProv]string{pa: jx, ph: kx}[p]; netJob(t, l).CID != want {
+			t.Fatalf("a lease for %s, want %s", netJob(t, l).CID, want)
+		}
+		p.finish(l, truth(0))
+		f.later(time.Second)
+		f.rounds()
+	}
+	if h.states(j) != "done" || a.states(k) != "done" || a.states(a.from(jx)) != "done" || h.states(h.from(kx)) != "done" {
+		t.Fatalf("hub: %s %s, a: %s %s", h.states(j), h.states(h.from(kx)), a.states(k), a.states(a.from(jx)))
+	}
+	if s := h.status(); s["via"] != "federation" || s["offered"] != 1.0 || s["taken"] != 1.0 || s["last_error"] != "" {
+		t.Fatalf("status: %v", s)
+	}
+}
+
+// Runs of jobs that the others don't know stay here. And who can't sign which shard a result is, gets no shard of a job of
+// others with several.
+func TestBenchFedWorkOnlyWhatOthersKnow(t *testing.T) {
+	f := newFedNet(t)
+	a, b := f.gateway("gw-a", nil), f.gateway("gw-b", nil)
+	pa := a.own(5)
+	private := sharepkg.CIDOf([]byte("a model that is not listed"))
+	j := a.post("gsm8k", 1, private)
+	f.later(2 * time.Minute)
+	status, l := pa.claimHere(pa.key)
+	if status != 200 || l["model_cid"] != private || l["network_job_b64"] != nil {
+		t.Fatalf("lease: %d %v", status, l)
+	}
+	rec := hfRecord(t, private, "gsm8k", 5, truth(0), func(o map[string]any) { o["created_at"] = benchnet.Stamp(f.now) })
+	pa.submit(l, rec, nil)
+	f.later(time.Minute)
+	f.rounds()
+	if n := f.he.gw.benchQ.store.Len(); n != 0 || a.states(j) != "done" || len(b.line()) != 0 {
+		t.Fatalf("SECURITY: %d records left gw-a (CWE-200)", n)
+	}
+
+	plain := b.userKey(-1)
+	a.post("gsm8k", 2)
+	f.later(time.Minute)
+	if status, l := b.claimHere(plain); status != 204 || len(b.line()) != 1 {
+		t.Fatalf("a shard for a provider without a node key: %d %v", status, l)
+	}
+	a.post("bbh", 1)
+	f.later(time.Minute)
+	if status, l := b.claimHere(plain); status != 200 || l["suite"] != "bbh" {
+		t.Fatalf("the whole test, for a provider without a node key: %d %v", status, l)
+	}
+}
+
+// A day of three gateways with two providers each. Jobs come at random times to random gateways, providers stop in the
+// middle of their work, and gateways and the hub start again. In the end every job is finished at every gateway, with
+// honest runs only, and little was done twice.
+func TestBenchFedWorkSimulation(t *testing.T) {
+	const seed = 20261226
+	r := rand.New(rand.NewPCG(seed, 1))
+	f := newFedNet(t)
+	var provs []*ownProv
+	for i, label := range []string{"gw-a", "gw-b", "gw-c"} {
+		g := f.gateway(label, func(c *Config) { c.Fabric.BenchVerifyPermille = []int{0, 300, 1000}[i] })
+		provs = append(provs, g.own(byte(10+2*i)), g.own(byte(11+2*i)))
+	}
+	type work struct {
+		lease Map
+		until time.Time
+		beat  time.Time
+	}
+	at := map[*ownProv]*work{}
+	type posted struct {
+		g *fedGW
+		j *benchJob
+	}
+	var jobs []posted
+	type items struct {
+		model string // each job has another one
+		shard int64
+	}
+	runs := map[items]int{}
+	shards, stops, starts, step := 0, 0, 0, 0
+	open := func() (n int) { // jobs that are not finished, at all gateways together
+		for _, g := range f.gws {
+			g.b.mu.Lock()
+			for _, j := range g.b.order {
+				if j.live() {
+					n++
+				}
+			}
+			g.b.mu.Unlock()
+			n += len(g.gw.benchSwarm.waiting)
+		}
+		return n
+	}
+	for ; step < 40 || open() > 0; step++ {
+		if step == 700 {
+			for _, x := range jobs {
+				t.Logf("%s: %s: %q", x.g.name(), x.j.Suite, f.verdicts(x.j, x.g))
+			}
+			t.Fatalf("%d jobs are not finished", open())
+		}
+		f.tick(time.Duration(20+r.IntN(40)) * time.Second)
+		if step < 40 && r.IntN(3) == 0 {
+			g, n := f.gws[r.IntN(3)], 1+r.IntN(4)
+			// Another model for each job, so that no job answers another one.
+			model := sharepkg.CIDOf([]byte{byte(step)})
+			for _, h := range f.gws {
+				h.list(model, "model", "")
+			}
+			jobs = append(jobs, posted{g, g.post([]string{"gsm8k", "bbh"}[r.IntN(2)], n, model)})
+			shards += n
+		}
+		for _, p := range provs {
+			w := at[p]
+			switch {
+			case w == nil:
+				if l := p.begin(); l != nil {
+					at[p] = &work{l, f.now.Add(time.Duration(1+r.IntN(20)) * time.Minute), f.now}
+				}
+			case step < 80 && r.IntN(60) == 0:
+				at[p], stops = nil, stops+1 // it says nothing and forgets what it did
+			case p.lost(w.lease): // also the heartbeat
+				at[p] = nil
+			case !f.now.Before(w.until):
+				rec := hfRecord(t, w.lease["model_cid"].(string), w.lease["suite"].(string), p.seed, truth(itemShard(w.lease)),
+					func(o map[string]any) { o["created_at"] = benchnet.Stamp(f.now) })
+				p.submit(w.lease, rec, p.ran(netJob(t, w.lease), itemShard(w.lease), rec))
+				at[p] = nil
+				runs[items{w.lease["model_cid"].(string), itemShard(w.lease)}]++
+			}
+		}
+		for _, i := range r.Perm(3) {
+			if step < 80 && r.IntN(50) == 0 {
+				f.newRelay(f.gws[i])
+				starts++
+			}
+			f.rounds(f.gws[i])
+		}
+		if step < 80 && r.IntN(50) == 0 {
+			f.newHub()
+			starts++
+		}
+	}
+	checked := map[items]bool{}
+	for _, x := range jobs {
+		for _, g := range f.gws {
+			h := x.j
+			if g != x.g {
+				if h = g.from(x.j.networkJob()); h == nil && x.j.networkJob() == "" {
+					continue // its own gateway did it before it was offered
+				}
+			}
+			for i, d := range g.results(h) {
+				if rec := g.b.readRecord(d); rec == nil || !slices.Equal(rec.ItemScoresMicro, truth(int64(i))) {
+					t.Fatalf("%s has no honest run of shard %d of %s", g.name(), i, x.j.networkJob())
+				}
+			}
+			for i := range h.Shards[h.Primary:] {
+				checked[items{h.ModelCID, h.itemShard(h.Primary + i)}] = true
+			}
+		}
+	}
+	all, extra := 0, 0
+	for i, n := range runs {
+		all, extra = all+n, extra+n-1
+		if checked[i] {
+			extra--
+		}
+	}
+	t.Logf("%d jobs with %d shards, %d of them checked: %d runs, %d of them not needed; %d stops, %d starts, %d steps", len(jobs),
+		shards, len(checked), all, extra, stops, starts, step)
+	// A provider that stopped three times during a shard no longer keeps it, and a gateway that starts may lose a claim.
+	if extra > stops+starts {
+		t.Fatalf("%d runs that nobody needed", extra)
 	}
 }

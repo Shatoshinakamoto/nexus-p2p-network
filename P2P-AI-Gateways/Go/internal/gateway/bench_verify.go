@@ -211,6 +211,9 @@ func (b *benchBook) rerun(j *benchJob, of int, role string) bool {
 		log.Printf("bench: could not queue a re-run for job %s (%v)", j.ID, err)
 		return false
 	}
+	if j.Shards[of].rival {
+		j.Shards[len(j.Shards)-1].peerUntil = b.now().Add(benchOfferHold) // the peer's run may be the check, see peerRuns
+	}
 	return true
 }
 

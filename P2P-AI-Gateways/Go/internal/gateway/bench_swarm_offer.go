@@ -80,6 +80,17 @@ func (f FabricConfig) benchSwarmOffers() bool {
 	return f.BenchSwarm != "" && f.BenchSwarm != "off" && f.BenchSwarmOfferMin > 0
 }
 
+// benchMayOffer says whether j, a job of this gateway, may be offered to the network at all, with the questions of pack; l
+// is the listing of its model, or nil.
+//
+// Security: only jobs for models that the gateway's hub lists, whose content ids are public already, or known in the
+// federation (CWE-200). Calibration jobs stay here, because their reference would no longer be a secret test, and so do
+// jobs of the Hugging Face API, whose model details only a lease carries.
+func (f FabricConfig) benchMayOffer(j *benchJob, pack string, l *hubListing) bool {
+	return f.benchSwarmOffers() && pack != "" && j.Reference == "" && !j.isHF() &&
+		l != nil && l.Kind == "model" && (l.Origin == "" || f.benchSwarmFederated())
+}
+
 // benchSwarmFollows says whether runs of the network finish shards here: those of jobs that were offered, and those of
 // jobs that were accepted, when it is said whose runs count.
 func (f FabricConfig) benchSwarmFollows() bool {
@@ -241,10 +252,7 @@ func (g *Gateway) benchSwarmOffer(ctx context.Context, c *benchnet.Client, now t
 		st.asked[o.j.ID] = now
 		posted := now
 		if fed {
-			// The other gateways put the job where it stands in this queue. A record that got lost is signed again as it was, so
-			// it is still the same job for them.
-			posted = time.UnixMilli(o.j.OrderAt)
-			posted = posted.Add(now.Sub(posted) / benchOfferRenew * benchOfferRenew)
+			posted = o.j.offerTime(now)
 		}
 		if o.net, err = b.offerJob(ctx, c, o, posted, now); err != nil {
 			return benchNetErr(ctx, err)
@@ -306,9 +314,7 @@ func benchNetErr(ctx context.Context, err error) error {
 // benchWaiting lists the jobs that runs of peers can finish, oldest first: those of this gateway that have waited long
 // enough and may be offered, and those that came from the network.
 //
-// Security: of this gateway's own jobs only those for models that its hub lists, whose content ids are public already, or
-// known in the federation (CWE-200). Calibration jobs stay here, because their reference would no longer be a secret test,
-// and so do jobs of the Hugging Face API, whose model details only a lease carries.
+// Security: of this gateway's own jobs only those that benchMayOffer allows (CWE-200).
 func (g *Gateway) benchWaiting(b *benchBook, peers []string, now time.Time) ([]*benchOffer, error) {
 	f, h, fed := g.Cfg.Fabric, g.share, g.benchSwarm.store != nil
 	packs, _ := benchSwarmPacks(f.BenchSwarmPacks) // checked at start
@@ -324,10 +330,7 @@ func (g *Gateway) benchWaiting(b *benchBook, peers []string, now time.Time) ([]*
 	}
 	before := now.Add(-time.Duration(f.BenchSwarmOfferMin) * time.Minute).UnixMilli()
 	mayOffer := func(j *benchJob) bool {
-		l := listed[j.ModelCID]
-		return f.benchSwarmOffers() && j.OrderAt <= before && packs[j.Suite] != "" &&
-			l != nil && (l.Origin == "" || fed) && // what a federation member shared with this gateway is for the federation
-			j.Reference == "" && !j.isHF()
+		return j.OrderAt <= before && f.benchMayOffer(j, packs[j.Suite], listed[j.ModelCID])
 	}
 	var out []*benchOffer
 	ae := b.locked(func(at time.Time) *apiErr {
@@ -498,21 +501,42 @@ func (o *benchOffer) choose(jobs []*sharepkg.BenchJob, x *sharepkg.BenchIndex, o
 	}
 }
 
-// offerJob signs the record of job o for the peer network and hands it to the runtime. posted is the time that the record
-// says.
+// offerTime is the time of posting that the record of j says in a federation: the one of j, so the other gateways put the
+// job where it stands in this queue. After benchOfferRenew another record takes over, with that much later a time.
+//
+// So the record is the same whenever it is signed. One that got lost comes back as the same job for the others.
+func (j *benchJob) offerTime(now time.Time) time.Time {
+	posted := time.UnixMilli(j.OrderAt)
+	return posted.Add(now.Sub(posted) / benchOfferRenew * benchOfferRenew)
+}
+
+// signJob makes the record of j for the peer network, with the questions of pack. posted is the time that it says. The
+// record is kept: own providers get it with their lease (bench_swarm_parts.go). Caller holds b.mu.
 //
 // Security: everything in it becomes public: the model (already listed in public), the benchmark, the size, what a
 // provider needs, and this gateway's benchmark key. The submitter is not named (CWE-200).
-func (b *benchBook) offerJob(ctx context.Context, c *benchnet.Client, o *benchOffer, posted, now time.Time) (*sharepkg.BenchJob, error) {
-	j, permille := o.j, 0
+func (b *benchBook) signJob(j *benchJob, pack string, posted, now time.Time) ([]byte, error) {
+	permille := 0
 	if j.Verify {
 		permille = b.verifyPermille // peers check each other at the rate at which this gateway checks its own providers
 	}
 	raw, err := sharepkg.SignRecord(map[string]any{"format": sharepkg.BenchJobFormat, "model_cid": j.ModelCID,
-		"pack_cid": o.pack, "benchmark": j.Suite, "tier": j.Tier, "shards": int64(j.Primary),
+		"pack_cid": pack, "benchmark": j.Suite, "tier": j.Tier, "shards": int64(j.Primary),
 		"needs": map[string]any{"disk_mb": j.Needs.DiskMB, "ram_mb": j.Needs.RAMMB, "vram_mb": j.Needs.VRAMMB,
 			"modality": j.Needs.Modality},
 		"verify_permille": int64(permille), "posted_at": benchnet.Stamp(posted)}, b.priv, now.Unix())
+	if err == nil {
+		_ = b.keepRecord(sha256Hex(raw), raw) // a failure is logged; then own providers get their lease without it
+	}
+	return raw, err
+}
+
+// offerJob signs the record of job o for the peer network and hands it to the runtime. posted is the time that the record
+// says.
+func (b *benchBook) offerJob(ctx context.Context, c *benchnet.Client, o *benchOffer, posted, now time.Time) (*sharepkg.BenchJob, error) {
+	b.mu.Lock()
+	raw, err := b.signJob(o.j, o.pack, posted, now)
+	b.mu.Unlock()
 	if err != nil {
 		return nil, err
 	}
@@ -520,14 +544,38 @@ func (b *benchBook) offerJob(ctx context.Context, c *benchnet.Client, o *benchOf
 	if err != nil {
 		return nil, err
 	}
-	b.mu.Lock()
-	_ = b.keepRecord(sha256Hex(raw), raw) // own providers get it with their lease (bench_swarm_parts.go); a failure is logged
-	b.mu.Unlock()
 	if _, err := c.Send(ctx, raw); err != nil {
 		return nil, err
 	}
-	log.Printf("bench swarm relay: job %s offered to peers as %s", j.ID, rec.CID)
+	log.Printf("bench swarm relay: job %s offered to peers as %s", o.j.ID, rec.CID)
 	return rec, nil
+}
+
+// jobForLease is the signed job of the peer network that the lease of a shard of j carries, or nil.
+//
+// In a federation also a job that waits for its time to be offered has one. So own providers, who come first, sign from
+// the beginning which shard they run, and nobody at another gateway runs it again when the job gets there. Caller holds
+// b.mu.
+func (g *Gateway) jobForLease(b *benchBook, j *benchJob, now time.Time) []byte {
+	if rec := b.networkRecord(j); rec != nil {
+		return rec
+	}
+	f := g.Cfg.Fabric
+	if !f.benchSwarmFederated() || g.share == nil || strings.HasPrefix(j.KeyID, benchPeerPrefix) {
+		return nil
+	}
+	packs, _ := benchSwarmPacks(f.BenchSwarmPacks) // checked at start
+	g.share.mu.Lock()
+	l := g.share.listings[j.ModelCID] // the fields that are read never change
+	g.share.mu.Unlock()
+	if !f.benchMayOffer(j, packs[j.Suite], l) {
+		return nil
+	}
+	raw, err := b.signJob(j, packs[j.Suite], j.offerTime(now), now)
+	if err != nil {
+		return nil // the lease is as good without
+	}
+	return raw
 }
 
 // benchMayYield says whether shard s could still be given to a peer that began it too: an own provider has it, and not for
@@ -606,17 +654,20 @@ func (b *benchBook) peerRuns(st *benchOffers, offers []*benchOffer, x *sharepkg.
 		}
 		for i, s := range j.Shards {
 			n := j.itemShard(i)
-			var ran, hidden []string // who is done with these items, whatever their claims say; those whose result is not here
+			var ran, hidden []string // who is done with these items, whatever their claims say; peers whose result is not here
 			for _, p := range said[items{o.net.CID, n}] {
 				if !slices.Contains(o.trusted, p.Key) {
 					continue
 				}
 				ran = append(ran, p.Key)
+				if j.ranHere(n, p.Key) {
+					continue
+				}
+				s.rival = true
 				if x.Result(p.ResultCID) == nil {
 					hidden = append(hidden, p.Key)
 				}
 			}
-			s.rival = len(ran) > 0
 			if s.Role == "" && !fed {
 				ran = nil // among peers without a gateway a result comes soon after its part record
 			}
@@ -637,6 +688,10 @@ func (b *benchBook) peerRuns(st *benchOffers, offers []*benchOffer, x *sharepkg.
 			switch {
 			case s.Role != "":
 				if t.cid = b.peerCheck(o, s, x, at); t.cid != "" {
+					break
+				}
+				if until := j.lastRun(n).Add(benchOfferHold); len(hidden) > 0 && at.Before(until) {
+					s.peerUntil = until // the peer shows its run now that there is one here (benchForPeers)
 					break
 				}
 				fallthrough // somebody may be at it: a run of the same items is the check
@@ -768,9 +823,7 @@ func (b *benchBook) takePeerRun(t benchTake, raw []byte, at time.Time) (bool, *a
 	case s.Role != "":
 		b.afterResult(j, t.shard) // it is the check that this queue asked for
 	case t.verdict == "pending":
-		if b.askCheck(j, t.shard) {
-			j.Shards[len(j.Shards)-1].peerUntil = at.Add(benchOfferHold) // the next round takes the other run for it
-		}
+		b.askCheck(j, t.shard) // the next round takes the other run for it
 	case j.Verify:
 		b.setVerdict(j, t.shard, t.verdict, t.shard, t.strike)
 	}

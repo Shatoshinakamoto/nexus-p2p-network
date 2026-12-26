@@ -14,7 +14,8 @@
 //	and witnesses are not needed.
 //
 //	A job that can't be queued yet, because its model is not listed here or its submitter has too many unfinished jobs,
-//	keeps its place and is tried again in every round.
+//	keeps its place and is tried again in every round. A queued one ends after 30 days. In a federation it rests while the
+//	hub doesn't have it, for example because the gateway that asked is no longer trusted.
 //
 // Inputs / trust boundaries: job records from the runtime are UNTRUSTED (anyone on the peer network wrote them). The hub
 //
@@ -182,7 +183,45 @@ func (g *Gateway) benchSwarmJobs(ctx context.Context, c *benchnet.Client, base, 
 	if err := g.benchSwarmRead(ctx, c, base, tok, b, now); err != nil {
 		return err
 	}
+	if err := g.benchSwarmReview(b, now); err != nil {
+		return err
+	}
 	return g.benchSwarmQueue(b, now)
+}
+
+// benchSwarmReview goes through the unfinished jobs that came from the network. One that is older than the network keeps
+// jobs is cancelled: whoever asked has asked again by now, or no longer waits. In a federation, one that the hub took away
+// rests until it is back. The error means that the queue is not available now.
+//
+// SECURITY: so when an operator ends the trust in a gateway, the other gateways stop working for it (CWE-613, NIST
+// AC-2(3)). And jobs that nobody can run don't take up the places of their submitter for ever (CWE-770).
+func (g *Gateway) benchSwarmReview(b *benchBook, now time.Time) error {
+	s, paused := g.benchSwarm, 0
+	ae := b.locked(func(time.Time) *apiErr {
+		for _, j := range b.order {
+			if !strings.HasPrefix(j.KeyID, benchPeerPrefix) || !j.live() {
+				continue
+			}
+			if now.Sub(time.UnixMilli(j.OrderAt)) > benchSwarmJobMaxAge {
+				if err := b.append(&benchLogEntry{Op: "cancel", Job: j.ID}); err != nil {
+					return newErr(503, "the benchmark queue could not record a cancellation", "unavailable")
+				}
+				log.Printf("bench swarm relay: job %s of %s cancelled after 30 days", j.ID, j.KeyID)
+				continue
+			}
+			if j.paused = s.store != nil && s.store.Get(j.networkJob()) == nil; j.paused {
+				paused++
+			}
+		}
+		return nil
+	})
+	if ae != nil {
+		return errors.New("queue_unavailable")
+	}
+	s.mu.Lock()
+	s.jobsPaused = paused
+	s.mu.Unlock()
+	return nil
 }
 
 // benchSwarmRead looks at the job records that are new since the last round.

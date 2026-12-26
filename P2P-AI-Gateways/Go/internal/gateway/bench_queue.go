@@ -157,6 +157,7 @@ type benchJob struct {
 	Reference                                   string          // NBS-18: SHA-256 of the reference record of a calibration job
 	refused                                     map[string]bool // NBS-41: provider keys that said they will never run it (memory only)
 	netJob                                      string          // CID of the peer network's job whose runs count for it (memory only)
+	paused                                      bool            // it came from the network, which no longer has it: nobody waits for it now (memory only)
 }
 
 // benchLogEntry is one line of the queue file. Sig covers benchLogDomain + the line marshalled with Sig empty.
@@ -1175,7 +1176,7 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 	for _, j := range b.order {
 		// SECURITY: a key never benchmarks its own submission (CWE-345); a shard only goes to a provider whose free
 		// resources cover it (owner rule: only peers with enough storage and memory run a job).
-		if j.Cancelled || j.KeyID == k.ID || !caps.fits(j.Needs) || j.refused[k.ID] {
+		if j.Cancelled || j.paused || j.KeyID == k.ID || !caps.fits(j.Needs) || j.refused[k.ID] {
 			continue
 		}
 		net := j.networkJob()
@@ -1257,7 +1258,7 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 			if node != "" {
 				out["node_public_key"] = node
 			}
-			if rec := b.networkRecord(j); rec != nil {
+			if rec := g.jobForLease(b, j, now); rec != nil {
 				// The provider checks it, passes the item pack to its runner, and signs which part its result is. Peers need
 				// the result record itself.
 				out["network_job_b64"], out["upload_required"] = base64.StdEncoding.EncodeToString(rec), true
@@ -1328,8 +1329,8 @@ func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBoo
 			b.sharedHeartbeat(j.ID, int(idx), s.Expires) // other replicas must not expire this lease
 		}
 		if v, has := body["claim_b64"]; has && g.Cfg.Fabric.benchSwarmExport() {
-			if raw := b.readClaim(v, j, int(idx), now); raw != nil {
-				g.benchSwarm.addClaim(raw)
+			if c := b.readClaim(v, j, int(idx), now); c != nil {
+				g.benchSwarm.addClaim(c)
 			} else { // it costs the provider nothing: the lease goes on
 				log.Printf("bench: job %s shard %d: the claim for the peer network does not fit and was left out", j.ID, idx)
 			}
