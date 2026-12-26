@@ -2416,6 +2416,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_203830Z_train-board_fac2b22,2026-12-26T20:38:30Z,train-board,fac2b22,,cloud container,pass,1,0,,Training board: one provider trains two jobs with one data key
 2026-12-26_205649Z_go_1f3be89,2026-12-26T20:56:49Z,go,1f3be89,,cloud container,pass,2,0,0,Go client: the state file of p2pai train without a hard link
 2026-12-26_205800Z_go_d8b823f,2026-12-26T20:58:00Z,go,d8b823f,,user PC (Windows),pass,80,0,,The state file of p2pai train on Windows
+2026-12-26_205858Z_fleet_709f06d,2026-12-26T20:58:58Z,fleet,709f06d,,cloud container,pass,3,0,0,"Shared folders keep away from what the machine runs: changed packages, three systems, bundle, DCO, secrets, SAST gate"
 2026-12-26_210024Z_gateway-go_cc68ddd,2026-12-26T21:00:24Z,gateway-go,cc68ddd,claude/project-thread-1v2ag8,cloud container,pass,28,0,5,"Gateway: vet, build, all tests with race detection after the merge with #836"
 2026-12-26_210025Z_node-go_cc68ddd,2026-12-26T21:00:25Z,node-go,cc68ddd,claude/project-thread-1v2ag8,cloud container,pass,46,0,9,"Node: vet, build, all tests with race detection after the merge with #836"
 2026-12-26_210026Z_ci-checks_cc68ddd,2026-12-26T21:00:26Z,ci-checks,cc68ddd,claude/project-thread-1v2ag8,cloud container,pass,73,0,0,"Docs, DCO, contract and script checks after the merge with #836"
@@ -2425,12 +2426,14 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_214627Z_node-go_166146a,2026-12-26T21:46:27Z,node-go,166146a,PR 837,cloud container,pass,42,0,0,Lab package after the Windows path repair
 2026-12-26_215737Z_test-all_43f552a,2026-12-26T21:57:37Z,test-all,43f552a,PR 837,user PC (Windows),partial,,,,Windows job of PR 837 on the owner's PC (report)
 2026-12-26_220140Z_go_593fe71,2026-12-26T22:01:40Z,go,593fe71,,cloud container,pass,76,0,14,All Go tests with the race detector after merging main 9eac6e7c
+2026-12-26_220248Z_fleet_058f6f4,2026-12-26T22:02:48Z,fleet,058f6f4,,cloud container,fail,4,0,0,"Node: Windows repairs and shared folders on main with 837; changed packages, three systems, bundle, DCO, secrets, SAST g"
 2026-12-26_220314Z_node-go_ee29e62,2026-12-26T22:03:14Z,node-go,ee29e62,windows command fix,cloud container,partial,,,,Shard package and syntax checks after the command text change
 2026-12-26_220653Z_node-go_0fe2211,2026-12-26T22:06:53Z,node-go,0fe2211,PR 838,cloud container,partial,,,,Shard package and the PC report after the two-shell commands
 2026-12-26_220910Z_scripts_34b5258,2026-12-26T22:09:10Z,scripts,34b5258,PR 838,cloud container,partial,,,,Script tests after the access-list repair
 2026-12-26_221025Z_ci-checks_593fe71,2026-12-26T22:10:25Z,ci-checks,593fe71,,cloud container,pass,69,0,1,"Script checks, API docs, licence mirrors and secret scan for the training board repair"
 2026-12-26_221036Z_sast_593fe71,2026-12-26T22:10:36Z,sast,593fe71,,cloud container,pass,,,,Code scan and its gate after merging main 9eac6e7c
 2026-12-26_221923Z_train-board_593fe71,2026-12-26T22:19:23Z,train-board,593fe71,,cloud container,pass,,,,"Training board up to the training, after merging main 9eac6e7c"
+2026-12-26_222408Z_ci_9003c61,2026-12-26T22:24:08Z,ci,9003c61,,cloud container,pass,76,0,14,Workflow replay: node folder repair merged with main
 2026-12-26_222520Z_desktop_c11837f,2026-12-26T22:25:20Z,desktop,c11837f,claude/project-thread-1v2ag8,cloud container,pass,77,0,0,Desktop job of ci-cd.yml: view and Tauri shell after the merge with #837
 2026-12-26_222520Z_gateway-go_c11837f,2026-12-26T22:25:20Z,gateway-go,c11837f,claude/project-thread-1v2ag8,cloud container,pass,28,0,5,"Gateway: vet, build, all tests with race detection after the merge with #837"
 2026-12-26_222521Z_node-go_c11837f,2026-12-26T22:25:21Z,node-go,c11837f,claude/project-thread-1v2ag8,cloud container,fail,0,2,0,"Node: vet, build, all tests with race detection after the merge with #837"

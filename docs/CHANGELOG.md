@@ -40,6 +40,17 @@ After the merge with #828 and #838:
 [node](../HistoryTest/runs/2026-12-26_223551Z_node-go_8ee7290/RUN.md),
 [docs and script checks](../HistoryTest/runs/2026-12-26_223552Z_ci-checks_8ee7290/RUN.md).
 
+## 2026-12-26 - Shared folders keep away from what the machine runs
+
+### Security
+- On Windows a folder is also recognised by its other names (junction, short 8.3 name, capital letters). Reading a small state file while
+  another program replaces it is tried again instead of failing; the CI job list could come up empty for a moment.
+- `p2pnode --host-op serve` refuses a folder that holds the checks file or the jobs of a CI runner on the same machine, also through a link or a
+  parent folder, and a folder for writing that holds a program the runner or the terminal starts. It never replaces a file with the content of a
+  checks file, a node's config or an access file, and writes nothing into a bare git repository
+  ([features/fleet-host-access.md](features/fleet-host-access.md)). `p2pnode --ci-op offer` notes what it uses in `<fleet log>.control`.
+  **What you may have to do:** when `serve` now names a folder, share one beside it, or move the runner's files.
+
 ## 2026-12-26 - The gap board gives the same answers as NXDB's own server
 
 ### Added
