@@ -130,7 +130,7 @@ func commitTool(g *Gateway, c *toolCall) (Map, bool, *apiErr) {
 	if e := g.commitStartingPoint(c.keyID, pid); e != nil {
 		return nil, false, e
 	}
-	ds, _, e := g.startDelta(c.key, pid, c.os, "") // the copy the call ran on (ADR-035 U1b)
+	ds, _, e := g.startDelta(c.key, pid, c.os, "", false) // the copy the call ran on (ADR-035 U1b)
 	if e != nil {
 		return nil, false, e
 	}
@@ -155,6 +155,12 @@ func commitTool(g *Gateway, c *toolCall) (Map, bool, *apiErr) {
 		return commitRefusal(pid, "conflict", "the project changed the same files since the copy was made; nothing was saved. "+
 			"Copy the project again and redo the change", counts)
 	default:
+		if reason == codeFlowNeedsOwner || reason == codeFlowNeedsConfirm {
+			// SECURITY: a tool call never carries the owner's confirmation (flow_guard.go; OWASP LLM06).
+			return commitRefusal(pid, reason, "the changes touch the project's flow or instruction files (P2P-AI.md, AGENTS.md, "+
+				".p2p-ai/ or the flow's instructions file); nothing was saved. Undo those edits, or ask the project owner to collect "+
+				"the copy with confirm_flow_change: true", counts)
+		}
 		if reason == "" {
 			reason = "failed"
 		}

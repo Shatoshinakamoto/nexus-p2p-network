@@ -1,8 +1,8 @@
 ---
 title: Sharing lessons between gateways through a hub
 description: A gateway can keep short records of which tools and models worked for a kind of task. Gateways that opt in can share these lessons through a hub. The receiver decides which trust level it accepts and keeps foreign lessons apart from its own.
-group: Federation & Universal Accounts
-order: 148
+group: Several gateways and hubs
+order: 509
 scene: p2p-lesson-bundle-federation
 ---
 # Sharing lessons between gateways through a hub

@@ -1,8 +1,8 @@
 ---
 title: A signed permission for one task on another computer
 description: An agent can ask another person's computer to do a small task in an app. It must send a signed permission, called a scope. The scope names the apps, the kinds of step, a step limit and an end time. The computer's owner decides what is offered, and every step is checked again.
-group: Federation & Universal Accounts
-order: 147
+group: Accounts, keys and protection
+order: 602
 scene: p2p-capability-token-scope
 ---
 # A signed permission for one task on another computer

@@ -1,75 +1,11 @@
 ---
-title: Segmented Docker & Windows WFP Sandbox Isolation
-description: Interactive 3D scene illustrating P2P-AI's multi-ring container and host isolation — inhibit_ipv4 internal Docker bridges, zero-NIC p2psandbox Unix-socket runners, egress allowlist proxies, and Windows p2p-winbox-codex top-sublayer WFP loopback/outbound blocks.
-group: Isolation & Scheduling
-order: 10
+title: The one way out for a volunteer's web tools
+description: A volunteer computer can fetch web pages for a model. The container that does this has no direct way to the internet or to the home network. It can only talk to a small proxy, which checks the site, the volunteer's limits and the real address before it lets a request out.
+group: Tests in a closed box
+order: 804
 scene: segmented-docker-sandbox
 ---
-# Segmented Docker &amp; Windows WFP Sandbox Isolation
+# The one way out for a volunteer's web tools
 
-```lab segmented-docker-sandbox
-```
-
-:::plain In plain English
-Running AI-generated code or letting a volunteer node serve strangers' prompts is dangerous if a compromised container can scan your home router, call cloud metadata IPs, or touch your personal files on Windows. P2P-AI builds **concentric blast walls** so even a fully compromised model or job runner hits brick walls in every direction:
-- **Linux containers (`deploy/volunteer`)**: internal networks have `inhibit_ipv4: true` (removing even the Docker host bridge IP), code runners have **`network_mode: none`** (zero network cards, Unix socket only), and `isolation_probe.py` aborts startup if any forbidden IP responds.
-- **Windows hosts (`p2p-winbox-codex`)**: jobs run as a separate locked-down local Windows account (`CodexSandboxOffline`) with **P2P-AI Windows Filtering Platform (WFP)** kernel filters blocking both outbound internet **and `127.0.0.1` loopback**, verified by a live start-up escape probe before accepting a single job.
-:::
-
-## Dual-platform isolation rings
-
-```mermaid alt="Concentric isolation architecture across Linux Docker internal networks and Windows WFP sandbox"
-flowchart TB
-  subgraph LinuxVolunteer["Linux / Docker Volunteer Stack"]
-    direction LR
-    GW["Volunteer Gateway\nTLS :8080 / :8090"] ---|"gw_internal\n(internal + inhibit_ipv4)"| Node["p2p-node\nNon-root, cap_drop ALL"]
-    Node ---|"backend\n(internal + inhibit_ipv4)"| Ollama["Ollama / ollama-guard\n(host Ollama only)"]
-    Node -.->|"Mounted Unix Socket\nRe-verifies Ed25519 sig"| Box["p2psandbox\nnetwork_mode: none\nRead-only root, cgroups"]
-    Node -.->|"Unix Socket"| WebRun["web-runner"]
-    WebRun ---|"web_internal\n(inhibit_ipv4)"| Egress["p2pegress :3128\nPublic 80/443 only"]
-  end
-
-  subgraph WinHost["Windows Host Runner (ADR-036)"]
-    direction LR
-    Bridge["windows-host-bridge\n(Docker Desktop)"] -->|"127.0.0.1:7400"| Runner["p2psandbox.exe\nStartup probe:\nblocks loopback & Everyone-write"]
-    Runner -->|"JSON stdin/stdout"| Helper["p2p-winbox-codex.exe\n.exe only, X:\\ paths only"]
-    Helper -->|"CodexSandboxOffline\n+ P2P-AI WFP Hard Block"| Job["Untrusted Job\n0 outbound, 0 loopback,\nprofile unreadable"]
-  end
-```
-
-## Reachability matrix &amp; attack-surface reduction math
-
-:::math Pairwise reachability invariant across $N$ isolation zones
-Represent container/host zones as a directed adjacency matrix $A \in \{0,1\}^{N \times N}$ where $A_{u,v} = 1$ iff zone $u$ can initiate a TCP/UDP connection to zone $v$. P2P-AI's `isolation_probe.py` and `p2p-network-check.py` enforce exact matrix equality $A_{\text{observed}} = A_{\text{policy}}$:
-
-$$
-\forall u \in \{\text{node}, \text{ollama}, \text{sandbox}, \text{web-runner}\}, \quad \forall v \in \{\text{LAN}, \text{router}, \text{169.254.169.254}, \text{bridge-gw}, \text{direct-canary}\}: \quad A_{u,v} = 0
-$$
-
-And for `sandbox` specifically:
-
-$$
-\sum_{v} A_{\text{sandbox}, v} = 0 \quad (\text{Linux } \texttt{network\_mode: none} \text{ and Windows WFP top-sublayer block})
-$$
-
-If any single entry violates $A_{u,v} = 0$, setup exits with code `5` and tears down the stack immediately (fail closed).
-:::
-
-## Hardening controls enforced across every runner
-
-| Control | Linux `p2psandbox` | Windows `p2p-winbox-codex` (`codex-elevated`) |
-|---|---|---|
-| **Signature re-verification** | Verifies gateway Ed25519 signature + nonce independently of node | Same via `p2psandbox.exe` before invoking `p2p-winbox-codex.exe` |
-| **Network egress** | `network_mode: none` (zero NICs) | Windows Firewall + **P2P-AI top-sublayer WFP hard block** (blocks internet **and** `127.0.0.1`) |
-| **Filesystem confinement** | Read-only root FS, ephemeral job tmpdir, `cap_drop: ALL` | Separate account `CodexSandboxOffline`, write ACLs only on `writable_roots`, read-only `.git`/`.codex`, user profile unreadable |
-| **Process &amp; resource caps** | cgroup v2 CPU/RAM/PID limits, wall-clock timeout | Request $\le 1\text{ MiB}$, $\le 256$ args, output $\le 64\text{ MiB}$, `.exe`-only allow-list |
-| **Start-up self-proof** | `isolation_probe.py` verifies `ENETUNREACH` on `inhibit_ipv4` bridges | Refuses start if a probe job reaches `127.0.0.1` OR if work root allows `Everyone` write |
-
-:::secure Gateway isolation-tier gating (`docs/features/tandemforge-interop.md`)
-Nodes declare `sandbox.isolation` (`container`, `host-os`, or `policy-only`) and `sandbox.backends` (`vm`, `appcontainer`, `codex-elevated`, `codex-restricted`). By default, the Go Gateway sends code jobs **only** to `container` peers (`GATEWAY_ACCEPT_HOST_RUNNERS=false`, `GATEWAY_PUBLIC_HOST_CODE=false`), and **always refuses** `codex-restricted` for model, agent, workspace, or public jobs (`NIST AC-4`, `AC-6`).
-:::
-
-## Explore more scenes
-
-```gen lab-list
+```gen lab-spec segmented-docker-sandbox
 ```

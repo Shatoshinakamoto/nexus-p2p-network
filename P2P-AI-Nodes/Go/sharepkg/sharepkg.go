@@ -133,6 +133,15 @@ func CIDOf(b []byte) string {
 	return cidText(codecRaw, d[:])
 }
 
+// CIDOfDigest is the CID of the bytes whose SHA-256 is digest (64 lowercase hex), for content too large to hold.
+func CIDOfDigest(digest string) (string, error) {
+	d, err := hex.DecodeString(digest)
+	if err != nil || !lowerHex(digest, 64) {
+		return "", errors.New("bad_digest")
+	}
+	return cidText(codecRaw, d), nil
+}
+
 var b32 = base32.NewEncoding("abcdefghijklmnopqrstuvwxyz234567").WithPadding(base32.NoPadding)
 
 func cidText(codec byte, digest []byte) string {

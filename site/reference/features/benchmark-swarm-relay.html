@@ -207,7 +207,7 @@ fetched. Jobs for models this gateway's hub does not list are witnessed but not 
 <li>A valid record from an unknown signer is still only a claim; decide whom to trust before you rely on it.</li>
 <li>Everything a gateway exports is public to every peer that shares benchmark records.</li>
 <li>Checked against one real runtime on one machine. Two computers on different networks are a PC check (engine plan).</li>
-<li>Windows now has explicit DACL validation for the gateway's swarm token file and <code>MoveFileEx(REPLACE_EXISTING | WRITE_THROUGH)</code> for queue compaction. The Windows CI regression tests were added 2026-12-23; their first green run is still pending.</li>
+<li>Windows: the gateway checks the access list of its swarm token file, and a compaction of the queue replaces the file with <code>MoveFileEx(REPLACE_EXISTING | WRITE_THROUGH)</code> (<code>internal/replacefile</code>). The regression tests of 2026-12-23 were green on GitHub's <code>windows-latest</code> in CI run 51941691355 (2026-12-26).</li>
 <li><code>p2pbench swarm-publish</code> was not run on Windows or macOS.</li>
 </ul>
 <h2 id="7-troubleshooting">7. Troubleshooting</h2>

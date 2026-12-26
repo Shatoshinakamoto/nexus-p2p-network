@@ -94,6 +94,15 @@ type FabricConfig struct {
 	// confirmed (verified, corrected or calibration_ok). Needs GATEWAY_CREDITS=on and GATEWAY_BENCH_VERIFY_PERMILLE > 0
 	// (only checked work earns, design 5); the credit waits out GATEWAY_CREDITS_HOLD_DAYS and a strike voids it.
 	BenchCreditTokens int
+	// TrainBoard (off|on, default off; GATEWAY_TRAIN_BOARD): the training board of rows DST-10b and LTS-6,
+	// /v1/training/* (train_board.go). Off: the routes answer 404. TrainBoardDir (GATEWAY_TRAIN_BOARD_DIR, required
+	// when on) keeps records, sealed data and adapters, owner-only. TrainBoardFileMB (GATEWAY_TRAIN_BOARD_FILE_MB,
+	// default 256, 1-65536) is the largest file; TrainBoardQuotaMB (GATEWAY_TRAIN_BOARD_QUOTA_MB, default 4096) all
+	// files together.
+	TrainBoard        string
+	TrainBoardDir     string
+	TrainBoardFileMB  int
+	TrainBoardQuotaMB int
 	// BenchHF (off|on, default off; GATEWAY_BENCH_HF): NBS-39 developer benchmark API for public Hugging Face models,
 	// POST /v1/bench/hf and GET /v1/bench/hf/{job} (bench_hf.go). Needs GATEWAY_BENCH=on. The gateway then makes
 	// outbound HTTPS calls to the fixed host huggingface.co only.
@@ -306,6 +315,10 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.BenchMaxStrikes = intv("BENCH_MAX_STRIKES", f.BenchMaxStrikes)
 	f.BenchShardItems = intv("BENCH_SHARD_ITEMS", f.BenchShardItems)
 	f.BenchCreditTokens = intv("BENCH_CREDIT_TOKENS", f.BenchCreditTokens)
+	f.TrainBoard = strings.ToLower(strings.TrimSpace(g("TRAIN_BOARD", "off")))
+	f.TrainBoardDir = strings.TrimSpace(g("TRAIN_BOARD_DIR", ""))
+	f.TrainBoardFileMB = intv("TRAIN_BOARD_FILE_MB", 256)
+	f.TrainBoardQuotaMB = intv("TRAIN_BOARD_QUOTA_MB", 4096)
 	f.BenchHF = strings.ToLower(strings.TrimSpace(g("BENCH_HF", "off")))
 	f.BenchHosts = strings.ToLower(strings.TrimSpace(g("BENCH_HOSTS", "off")))
 	f.BenchHostKeys = strings.TrimSpace(g("BENCH_HOST_KEYS", ""))
@@ -515,6 +528,9 @@ func (f FabricConfig) validate() error {
 	default:
 		// SECURITY: fail closed at start on an unknown word (CWE-20).
 		return errors.New("GATEWAY_TOOL_SHARES must be off or on")
+	}
+	if err := f.validateTrainBoard(); err != nil {
+		return err
 	}
 	switch f.EmbodiedCommons {
 	case "", "off", "on":
