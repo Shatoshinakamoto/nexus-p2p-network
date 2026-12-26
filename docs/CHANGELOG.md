@@ -23,6 +23,8 @@
 - Media job kind `flow`: edit your uploaded recordings and pictures with NEXUS media tools on a node
   ([features/media-jobs.md](features/media-jobs.md)). WAV and MP3 (with an ID3 header) can be uploaded.
 - `scripts/media_flow_e2e.py`: a whole run with real programs ([commands/media-flow-e2e.md](commands/media-flow-e2e.md)).
+- Web research: one key has at most a sixteenth of the space of all web jobs (DSV-93,
+  [features/web-research.md](features/web-research.md)).
 
 ### Fixed
 - Picture, speech and music jobs could not work with a real NEXUS runtime, which hid their routes from nodes. Start the
