@@ -1,149 +1,56 @@
 <!doctype html>
 <!--
-  File: site/examples/apps/accounts-and-federation/index.html
-  Purpose: Live zero-mock operator inspector for P2P-AI's three Go control-plane
-           services on loopback:
-             1. Go Gateway (:8080): GET /health, GET /v1/status (admin key),
-                GET /v1/admin/federation/{hub,members,clusters} (admin or monitor key)
-             2. Universal Accounts p2p-accounts (:8081): GET /healthz,
-                GET /.well-known/oauth-authorization-server, GET /v1/keys,
-                GET /v1/config, optional GET /v1/admin/accounts & /v1/admin/revocations
-             3. Federation Hub listener (:8082): GET /health, GET /v1/member/identity
-  Inputs:  Loopback URLs for Gateway, Accounts, and Federation Hub plus optional
-           memory-only Gateway admin/monitor key and Accounts admin key.
-  Outputs: Live KPI summary, OIDC/JWKS metadata table, Ed25519 hub identity,
-           federation members/clusters tables, gateway node reputation/parity rows,
-           and bounded pretty-printed JSON diagnostics.
-  Trust boundary: Local operator browser -> local loopback Go services only.
-  Security controls:
-    - CSP script-src 'self'; style-src 'self' (OWASP ASVS V14.4): zero inline
-      scripts, zero inline styles, zero event-handler attributes.
-    - CWE-79: every table cell, badge, and JSON payload rendered via textContent.
-    - CWE-918 / NIST SC-7: strict loopback regex blocks all non-loopback URLs.
-    - CWE-522 / CWE-798 / NIST IA-5: credentials remain strictly in memory,
-      never written to browser storage or logs, clearable in one click.
-    - CWE-601 / CWE-400: fetch uses redirect: 'error', credentials: 'omit',
-      15 s AbortController timeouts, and a 40,000-character raw JSON cap.
-  Dependencies: None (vanilla HTML5 + ES2022 + style.css + app.js).
+  File:     site/examples/apps/accounts-and-federation/index.html
+  Purpose:  Shows how an account service is set up and which gateways have joined a hub. app.js does the work.
+  Inputs:   for the hub a key with the role "monitor", which may read four things and change nothing.
+  Outputs:  two tables with what the account service and the hub answer.
+  Trust boundary: the page comes from site/examples/files/local-page-server.py (with --operator and --accounts-port) on
+            this computer. Names of gateways and models come from other people, so they are untrusted text.
+  Security controls: no script and no style inside the page (CWE-79). The page only reads (NIST AC-6). It never asks for
+            the password of an account. The key field has no name and no autofill (CWE-522).
+  Dependencies: none.
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P2P-AI Example: Accounts, Federation &amp; Hub Inspector</title>
-  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <title>Accounts and hub</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>P2P-AI Accounts, Federation &amp; Hub Inspector</h1>
-  <p class="lead">
-    Inspect live loopback health and cryptographic discovery across the Go Gateway (<code>:8080</code>),
-    Universal Accounts service <code>p2p-accounts</code> (<code>:8081</code>), and Federation Hub listener
-    (<code>:8082</code>) with zero mocks and memory-only keys.
-  </p>
+  <h1>Accounts and hub</h1>
 
-  <fieldset>
-    <legend>Loopback Endpoints &amp; Memory-Only Keys</legend>
+  <section>
+    <h2>Account service</h2>
+    <p>What anybody may read, without a key.</p>
+    <div class="actions"><button id="accounts" type="button">Show the account service</button></div>
+    <p id="accounts-state" class="state" role="status"></p>
+    <div class="wide"><table><tbody id="service"></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Gateways that joined the hub</h2>
     <div class="row">
       <div>
-        <label for="gwBase">Go Gateway URL (<code>:8080</code>)</label>
-        <input id="gwBase" type="text" value="http://127.0.0.1:8080" autocomplete="off" spellcheck="false">
+        <label for="key">Key with the role "monitor" (stays in this page)</label>
+        <input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="512">
       </div>
-      <div>
-        <label for="acctBase">Accounts <code>p2p-accounts</code> URL (<code>:8081</code>)</label>
-        <input id="acctBase" type="text" value="http://127.0.0.1:8081" autocomplete="off" spellcheck="false">
-      </div>
-      <div>
-        <label for="fedBase">Federation Hub URL (<code>:8082</code>)</label>
-        <input id="fedBase" type="text" value="http://127.0.0.1:8082" autocomplete="off" spellcheck="false">
-      </div>
+      <button id="hub" type="button">Show the gateways</button>
+      <button id="forget" type="button" class="quiet">Forget the key</button>
     </div>
-    <div class="row">
-      <div>
-        <label for="gwKey">Gateway admin or <code>monitor</code> key (optional, memory only)</label>
-        <input id="gwKey" type="password" placeholder="GATEWAY_ADMIN_KEY or monitor key" autocomplete="off" spellcheck="false">
-      </div>
-      <div>
-        <label for="acctKey">Accounts admin key (optional, memory only)</label>
-        <input id="acctKey" type="password" placeholder="ACCOUNTS_ADMIN_KEY (never stored)" autocomplete="off" spellcheck="false">
-      </div>
-    </div>
-    <div class="actions">
-      <button id="probeAll" type="button">Probe All 3 Services</button>
-      <button id="probeAccounts" type="button" class="secondary">Accounts OIDC &amp; JWKS (:8081)</button>
-      <button id="probeFed" type="button" class="secondary">Federation Hub &amp; Clusters (:8082 / :8080)</button>
-      <button id="probeGateway" type="button" class="secondary">Gateway Status &amp; Parity (:8080)</button>
-      <button id="wipeKeys" type="button" class="secondary">Clear Keys</button>
-    </div>
-    <p id="statusLine" class="status" role="status" aria-live="polite"></p>
-    <div id="kpis" class="kpi-grid"></div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Universal Accounts Discovery &amp; Ed25519 JWKS (<code>p2p-accounts :8081</code>)</legend>
-    <p class="muted">
-      Queries <code>GET /healthz</code>, <code>GET /.well-known/oauth-authorization-server</code>,
-      <code>GET /v1/config</code>, and <code>GET /v1/keys</code> (plus <code>/v1/admin/accounts</code> and
-      <code>/v1/admin/revocations</code> when an Accounts admin key is entered in memory).
-    </p>
-    <div class="table-wrap">
+    <p id="hub-state" class="state" role="status"></p>
+    <div class="wide">
       <table>
-        <thead>
-          <tr>
-            <th>Field / Key ID</th>
-            <th>Observed Value</th>
-          </tr>
-        </thead>
-        <tbody id="accountsBody"></tbody>
+        <thead><tr>
+          <th>Gateway</th><th>Approval</th><th>Trust</th><th>Connected</th><th>Models it offers</th>
+          <th>Free places</th><th>Questions answered</th>
+        </tr></thead>
+        <tbody id="members"></tbody>
       </table>
     </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Federation Hub Identity, Members &amp; Clusters (<code>:8082</code> &amp; <code>:8080</code>)</legend>
-    <p class="muted">
-      Queries <code>GET /health</code> and <code>GET /v1/member/identity</code> on the Federation Hub listener
-      (note: production hubs require HTTPS; loopback HTTP works behind a local dev proxy), and queries
-      <code>GET /v1/admin/federation/{hub,members,clusters}</code> on <code>:8080</code> using either a
-      read-only <code>monitor</code> key or <code>GATEWAY_ADMIN_KEY</code>.
-    </p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Member / Hub ID</th>
-            <th>Status &amp; Trust</th>
-            <th>Cluster &amp; Kind</th>
-            <th>Gateways / Depth</th>
-            <th>24h Reliability</th>
-          </tr>
-        </thead>
-        <tbody id="fedBody"></tbody>
-      </table>
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Gateway Nodes, Reputation &amp; Confirmed NEXUS Parity (<code>GET /v1/status</code>)</legend>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Node</th>
-            <th>State &amp; Trust</th>
-            <th>Engine</th>
-            <th>Reputation Score</th>
-            <th>Confirmed NEXUS Parity Models</th>
-          </tr>
-        </thead>
-        <tbody id="gwNodesBody"></tbody>
-      </table>
-    </div>
-
-    <h2>Raw Loopback Response Snapshot</h2>
-    <pre id="rawJson" class="out"></pre>
-  </fieldset>
+  </section>
 </main>
 <script src="app.js"></script>
 </body>

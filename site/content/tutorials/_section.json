@@ -1,8 +1,8 @@
 {
   "title": "Tutorials",
   "groups": [
-    "Getting Started",
-    "Web & API Development",
-    "Operations, C++ & Agents"
+    "First steps",
+    "The network",
+    "Work on the network"
   ]
 }
