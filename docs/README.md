@@ -99,6 +99,9 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/setup-bundle.md](commands/setup-bundle.md) | `scripts/setup_bundle.py update` and `check`: keep the embedded file list current |
 | [features/desktop-app.md](features/desktop-app.md) | The desktop app's Node view (phase 1): one window to set up, start and watch the volunteer Docker setup; Gateway, Node and Connectivity pages (NAT check, relays, punch state) |
 | [commands/desktop-app.md](commands/desktop-app.md) | npm scripts of the desktop app |
+| [features/desktop-file-tool.md](features/desktop-file-tool.md) | Desktop app: folders for AI apps. The file tool that Claude Code, Cursor and others can use, with a rule per folder |
+| [commands/files-mcp.md](commands/files-mcp.md) | `p2p-desktop files-mcp`: starts that file tool for an AI app; option, exit codes, examples |
+| [configuration/file-tool.md](configuration/file-tool.md) | `file-tool.json`: the switch and the folder rules, key by key |
 | [configuration/desktop-app.md](configuration/desktop-app.md) | The desktop app's Tauri settings and capability, key by key |
 | [features/desktop-app-core.md](features/desktop-app-core.md) | The desktop app's Rust core: reads the options list, checks every choice and builds the setup argument list |
 | [restructure/desktop-app.md](restructure/desktop-app.md) | Plan: the desktop app's Node and Gateway views, Docker control limited to our containers, keys, TLS certificates and join files, security controls |
