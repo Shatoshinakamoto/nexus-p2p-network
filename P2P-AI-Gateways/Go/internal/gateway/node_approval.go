@@ -160,6 +160,21 @@ func (a *nodeAttach) trustFor(appr nodeApproval) Trust {
 	return a.g.Cfg.nodeTrustLevel()
 }
 
+// levelOf is the level the node peerID really works at under appr: trustFor, except for the two kinds of node whose
+// level no approval changes (syncNode, node_attach.go).
+//
+// SECURITY: audit lines, contributor rules and credits must use this, not trustFor: a node that joined without the
+// enrollment token is public whatever its approval says (ADR-021, CWE-269, NIST AU-3). Must not be called with a.mu held.
+func (a *nodeAttach) levelOf(peerID string, appr nodeApproval) Trust {
+	switch {
+	case a.isOpen(peerID):
+		return TrustPublic
+	case localToolPeer(&a.g.Cfg, peerID):
+		return TrustPrivate
+	}
+	return a.trustFor(appr)
+}
+
 // loadNodeApprovals reads path once at start-up. An empty path keeps approvals in memory
 // only (they are lost on restart, so nodes wait for approval again: fail closed). A missing
 // file is a fresh start. Anything else wrong is an error, so the gateway refuses to start.
@@ -610,7 +625,7 @@ func (a *nodeAttach) approve(b Map, adminID string) (Map, *apiErr) {
 	}
 	// PRC-B-31 (contributor_accounts.go): a node bound to a contributor account books credits to that account only;
 	// with GATEWAY_CONTRIBUTOR_ACCOUNTS=require a public-level node must be bound first.
-	contributor, ce := a.g.contribApproval(pid, contributor, a.trustFor(nodeApproval{Trust: trust}))
+	contributor, ce := a.g.contribApproval(pid, contributor, a.levelOf(pid, nodeApproval{Trust: trust}))
 	if ce != nil {
 		return nil, ce
 	}
@@ -639,7 +654,7 @@ func (a *nodeAttach) approve(b Map, adminID string) (Map, *apiErr) {
 	}
 	// SECURITY: audit record (NIST AU-2): who approved which node with which limits.
 	log.Printf("node approval: peer %s approved by key %s (max_vram_gb=%g max_ram_gb=%g max_cpu_cores=%d trust=%s contributor=%s terms=%s)",
-		pid, adminID, rec.MaxVRAMGB, rec.MaxRAMGB, rec.MaxCPUCores, a.trustFor(rec), rec.ContributorKey, rec.TermsVersion)
+		pid, adminID, rec.MaxVRAMGB, rec.MaxRAMGB, rec.MaxCPUCores, a.levelOf(pid, rec), rec.ContributorKey, rec.TermsVersion)
 	a.mu.Lock()
 	p := a.peers[pid]
 	a.mu.Unlock()
@@ -649,7 +664,8 @@ func (a *nodeAttach) approve(b Map, adminID string) (Map, *apiErr) {
 		}
 	}
 	a.g.syncHTTPApprovals()
-	return Map{"approved": rec}, nil
+	// effective_trust: the level the node works at, which can be lower than the approval's (levelOf).
+	return Map{"approved": rec, "effective_trust": a.levelOf(pid, rec).String()}, nil
 }
 
 // revoke handles DELETE /v1/admin/nodes/approved/{peer_id}: the approval is deleted and the

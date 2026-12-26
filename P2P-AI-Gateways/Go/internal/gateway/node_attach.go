@@ -462,7 +462,8 @@ func (g *Gateway) NodePQPublicKeyHex() string {
 }
 
 // ServeHTTP routes the attachment protocol. Pre-auth controls match the main API listener:
-// per-IP lockout after repeated failures (CWE-307) and a per-IP token bucket (NIST SC-5).
+// per-IP lockout after repeated failures (CWE-307) and a per-IP token bucket (NIST SC-5). The lockout counts node
+// sign-ins only (Gateway.nodeFails): wrong API keys from the same address do not lock its nodes out.
 //
 // A request with a live session token is charged to its peer's own bucket instead of the
 // per-IP one (added 2026-11-12). Before, a node shared its address's bucket with every API
@@ -490,7 +491,7 @@ func (a *nodeAttach) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ip := a.g.clientIP(r)
-	if l := a.g.fails.LockedFor(ip); l > 0 {
+	if l := a.g.nodeFails.LockedFor(ip); l > 0 {
 		e := newErr(429, "too many failed authentication attempts", "locked_out")
 		e.retry = l
 		sendErr(w, r, e)
@@ -587,7 +588,7 @@ func (a *nodeAttach) hello(w http.ResponseWriter, r *http.Request, ip string) *a
 	if a.g.Cfg.EnrollToken == "" || !SafeEqual(bearer(r), a.g.Cfg.EnrollToken) {
 		// ADR-039 M3b: a Dev-Orchestrator lets tokenless nodes in through its slots (orchestrator_slots.go).
 		if !a.g.Cfg.NodeOpenEnrollment && !a.slotMode() {
-			a.g.fails.Failure(ip)
+			a.g.nodeFails.Failure(ip)
 			log.Printf("node attach: hello refused (bad enrollment token) from %s", ip)
 			return newErr(401, "invalid enrollment token", "unauthenticated")
 		}
@@ -710,11 +711,11 @@ func (a *nodeAttach) auth(w http.ResponseWriter, r *http.Request, ip string) *ap
 	delete(a.pending, pid)
 	a.mu.Unlock()
 	if p == nil || a.now().Sub(p.at) > pendingHelloTTL {
-		a.g.fails.Failure(ip)
+		a.g.nodeFails.Failure(ip)
 		return newErr(401, "no pending hello", "unauthenticated")
 	}
 	if !okSig || !ed25519.Verify(ed25519.PublicKey(p.pub), authBytes(p.cn, p.sn, a.g.Cfg.GatewayID), sig) {
-		a.g.fails.Failure(ip)
+		a.g.nodeFails.Failure(ip)
 		log.Printf("node attach: bad auth signature for peer %s from %s", pid, ip)
 		return newErr(401, "bad signature", "unauthenticated")
 	}
@@ -743,7 +744,7 @@ func (a *nodeAttach) auth(w http.ResponseWriter, r *http.Request, ip string) *ap
 	if a.ns != nil {
 		a.ns.noteSession(peer.tokenHash, oldHash, pid) // digest only (CWE-256)
 	}
-	a.g.fails.Success(ip)
+	a.g.nodeFails.Success(ip)
 	log.Printf("node attach: peer %s authenticated from %s", pid, ip)
 	// event_seq_v1 (PRC-B-01a): this gateway drops a job event whose "seq" it already saw, so a node may send an
 	// event again after a lost answer without corrupting the job.
@@ -794,7 +795,7 @@ func (a *nodeAttach) session(r *http.Request, ip string) (*attachedPeer, *apiErr
 	}
 	a.mu.Unlock()
 	if digest == "" || p == nil {
-		a.g.fails.Failure(ip)
+		a.g.nodeFails.Failure(ip)
 		return nil, newErr(401, "unauthenticated", "unauthenticated")
 	}
 	if a.ns != nil {

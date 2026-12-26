@@ -441,7 +441,9 @@ func (g *Gateway) contributorOf(n *Node) string {
 		return ""
 	}
 	// PRC-B-31: a node bound to a contributor account earns for that account (contributor_accounts.go).
-	return g.contribCreditKey(n.attachPeer, appr, g.attach.trustFor(appr))
+	// SECURITY: the level the node was routed at, not the one in its approval: a node that joined without the token is
+	// public whatever the approval says, and "require" gives an unbound public node nothing (CWE-863).
+	return g.contribCreditKey(n.attachPeer, appr, n.Trust())
 }
 
 // creditsView is key id's credits for the usage reports, or nil when credits are off or it has none.

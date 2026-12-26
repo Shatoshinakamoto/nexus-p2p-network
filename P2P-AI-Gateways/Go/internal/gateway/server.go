@@ -96,35 +96,40 @@ func (j *job) pub() Map {
 
 // Gateway is the server.
 type Gateway struct {
-	Cfg             Config
-	acctHomes       []acctHome       // trusted account services (accounts_accept.go); empty unless GATEWAY_ACCOUNTS_ACCEPT=on
-	acctFeed        *acctFeed        // PRC-B-39 revocation feed of pinned homes (accounts_feed.go); nil = off
-	acct            acctLive         // the hub-announced home and revocations (accounts_accept.go, phase A2b)
-	rv              *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
-	commons         *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
-	share           *communityHub    // /v1/hub/* (community_hub.go, CSH-14); nil unless GATEWAY_HUB=on
-	pubs            *hubPublishers   // CSH-17 publisher keys bound to MFA contributor accounts (hub_publishers.go)
-	hubRev          *hubRevocations  // CSH-18 master hub revocation list reader (hub_revocations.go); nil = off
-	hubFed          *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
-	benchSwarm      *benchSwarmRelay // NBS-35 relay to the benchmark peer network (bench_swarm_relay.go); nil when off
-	benchFed        *benchFederation // NBS-27 benchmark federation state (bench_federation.go); nil unless a switch is on
-	benchHostOnce   sync.Once        // NBS-45 parsed settings (bench_hosts.go hostRules)
-	benchHostRules  *benchHostRules
-	hands           *embodiedHands  // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
-	gaps            *embodiedGaps   // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
-	embFed          *embodiedFed    // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
-	toolShares      *shareStore     // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
-	shares          *settingsShares // /v1/settings-shares/* (settings_shares.go); nil unless GATEWAY_SETTINGS_SHARES is open or keys
-	audit           auditLog        // admin changes and refused admin requests (admin_observe.go)
-	adminLogAt      atomic.Int64    // last Redis admin-history log line (shared_admin.go)
-	usageHist       *usageHistory   // hourly token totals for the admin charts (admin_observe.go)
-	Keys            *KeyStore
-	Reg             *Registry
-	ipLimit         Limiter // *RateLimiter, or *SharedLimiter when GATEWAY_REDIS_URL is set
-	keyLimit        Limiter
-	shared          *SharedState
-	initErr         error // set when the state file or the configured shared state could not be loaded
-	fails           *AuthFailTracker
+	Cfg            Config
+	acctHomes      []acctHome       // trusted account services (accounts_accept.go); empty unless GATEWAY_ACCOUNTS_ACCEPT=on
+	acctFeed       *acctFeed        // PRC-B-39 revocation feed of pinned homes (accounts_feed.go); nil = off
+	acct           acctLive         // the hub-announced home and revocations (accounts_accept.go, phase A2b)
+	rv             *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
+	commons        *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
+	share          *communityHub    // /v1/hub/* (community_hub.go, CSH-14); nil unless GATEWAY_HUB=on
+	pubs           *hubPublishers   // CSH-17 publisher keys bound to MFA contributor accounts (hub_publishers.go)
+	hubRev         *hubRevocations  // CSH-18 master hub revocation list reader (hub_revocations.go); nil = off
+	hubFed         *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
+	benchSwarm     *benchSwarmRelay // NBS-35 relay to the benchmark peer network (bench_swarm_relay.go); nil when off
+	benchFed       *benchFederation // NBS-27 benchmark federation state (bench_federation.go); nil unless a switch is on
+	benchHostOnce  sync.Once        // NBS-45 parsed settings (bench_hosts.go hostRules)
+	benchHostRules *benchHostRules
+	hands          *embodiedHands  // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
+	gaps           *embodiedGaps   // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
+	embFed         *embodiedFed    // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
+	toolShares     *shareStore     // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
+	shares         *settingsShares // /v1/settings-shares/* (settings_shares.go); nil unless GATEWAY_SETTINGS_SHARES is open or keys
+	audit          auditLog        // admin changes and refused admin requests (admin_observe.go)
+	adminLogAt     atomic.Int64    // last Redis admin-history log line (shared_admin.go)
+	usageHist      *usageHistory   // hourly token totals for the admin charts (admin_observe.go)
+	Keys           *KeyStore
+	Reg            *Registry
+	ipLimit        Limiter // *RateLimiter, or *SharedLimiter when GATEWAY_REDIS_URL is set
+	keyLimit       Limiter
+	shared         *SharedState
+	initErr        error // set when the state file or the configured shared state could not be loaded
+	fails          *AuthFailTracker
+	// nodeFails counts failed node sign-ins (enrollment token, node signature, node or session token) per address,
+	// apart from fails, which counts API keys and the other client credentials.
+	// SECURITY: with one counter, ten wrong API keys locked out every node behind the same address (CWE-645), and a
+	// node that signed in cleared the count of wrong API keys (CWE-307). Both counters use GATEWAY_AUTH_FAIL_LIMIT.
+	nodeFails       *AuthFailTracker
 	AttachmentStore *AttachmentStore
 	Workspaces      *WorkspaceStore
 	uploads         *uploadState       // resumable upload sessions and scan queue (uploads_api.go)
@@ -460,6 +465,7 @@ func New(cfg Config) *Gateway {
 	g.ipLimit = NewRateLimiter(cfg.IPRateRPS, cfg.IPRateBurst, MonoClock, 50000)
 	g.keyLimit = NewRateLimiter(cfg.KeyRateRPS, cfg.KeyRateBurst, MonoClock, 50000)
 	g.fails = NewAuthFailTracker(cfg.AuthFailLimit, 60, 60, MonoClock)
+	g.nodeFails = NewAuthFailTracker(cfg.AuthFailLimit, 60, 60, MonoClock)
 	if cfg.SigningKey != "" {
 		g.signKey = []byte(cfg.SigningKey)
 	} else {
@@ -1409,7 +1415,7 @@ func (g *Gateway) handle(rw http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	ip := g.clientIP(r)
-	if l := g.fails.LockedFor(ip); l > 0 {
+	if l := g.failsFor(r.URL.Path).LockedFor(ip); l > 0 {
 		e := newErr(429, "too many failed authentication attempts", "locked_out")
 		e.retry = l
 		fail(e)
@@ -1446,6 +1452,18 @@ func (g *Gateway) handle(rw http.ResponseWriter, r *http.Request) {
 	keyID := ri.keyID
 	ri.mu.Unlock()
 	g.recordAdmin(r.Method, r.URL.Path, ip, keyID, status)
+}
+
+// failsFor is the failure counter that decides whether a request for path from a locked address is refused: node
+// sign-ins for the two routes that take only an enrollment or node token, client credentials for everything else.
+//
+// SECURITY: DELETE /v1/nodes/{id} also takes an admin key, so it stays with the client counter; otherwise it would be
+// a second budget for guessing keys (CWE-307, NIST AC-7).
+func (g *Gateway) failsFor(path string) *AuthFailTracker {
+	if path == "/v1/nodes/register" || path == "/v1/nodes/heartbeat" {
+		return g.nodeFails
+	}
+	return g.fails
 }
 
 func (g *Gateway) auth(ip string, r *http.Request, admin bool) (*APIKey, *apiErr) {
@@ -1705,7 +1723,7 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 			return sharedUnavailable(err)
 		}
 		if n == nil {
-			g.fails.Failure(ip)
+			g.nodeFails.Failure(ip)
 			return newErr(401, "invalid node token", "unauthenticated")
 		}
 		b, e := g.readBody(w, r)
@@ -2620,7 +2638,7 @@ func num(m Map, k string, d float64) (float64, bool) {
 
 func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string) *apiErr {
 	if g.Cfg.EnrollToken == "" || !SafeEqual(bearer(r), g.Cfg.EnrollToken) {
-		g.fails.Failure(ip)
+		g.nodeFails.Failure(ip)
 		return newErr(401, "invalid enrollment token", "unauthenticated")
 	}
 	b, e := g.readBody(w, r)
