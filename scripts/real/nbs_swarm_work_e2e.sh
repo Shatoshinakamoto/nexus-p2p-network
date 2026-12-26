@@ -88,7 +88,7 @@ rival() { # rival JOB ahead|behind -> prints a rival's public key; its signed cl
   # that gives the wanted answer.
   local n d k w
   claim "$W/key" "$OWN" "$1" "$W/try/own-$1.json"
-  for n in $(seq 40); do
+  for n in $(seq 400); do # our own rank is chance: 40 tries found no rival about once in 40 runs (seen 2026-12-26)
     d="$W/try/r-$1-$n"; k="$(pub "$d")"; claim "$d" "$k" "$1" "$W/try/c-$1-$n.json"
     w="$("$B" queue winner "$W/try/own-$1.json" "$W/try/c-$1-$n.json" --job "$1" --shard 0 --admitted "$OWN,$k" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["winner"])')"
     if { [[ "$2" == ahead && "$w" == "$k" ]] || [[ "$2" == behind && "$w" == "$OWN" ]]; }; then
