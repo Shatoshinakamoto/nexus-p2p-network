@@ -132,22 +132,6 @@ func TestRefusedRequestIsA400(t *testing.T) {
 	}
 }
 
-func TestUnknownModelIs404OnlyWhenNodesAreOnline(t *testing.T) {
-	e, _ := withLog(t, nil)
-	k := e.userKey(-1)
-	ask := func() resp {
-		return e.call("POST", "/v1/chat/completions", k, chat("hi", Map{"model": "no-such:1b"}))
-	}
-	eq(t, ask().status, 503, "no node yet: it may still come")
-	e.addNode("a", 24, nil)
-	r := ask()
-	eq(t, r.status, 404, r.text)
-	eq(t, errCode(r), "model_not_found", "code")
-	eq(t, e.call("POST", "/v1/chat/completions", k, chat("hi", nil)).status, 200, "a known model")
-	e.gw.Cfg.ModelVRAMGB = map[string]float64{"no-such:1b": 1}
-	eq(t, ask().status, 503, "a model the operator sized is expected")
-}
-
 func TestNativeModelNamesItsEngine(t *testing.T) {
 	e, _ := withLog(t, nil)
 	n := &Node{Name: "n", ModelEngine: "ollama"}
@@ -176,7 +160,11 @@ func TestIssuerKeyReadsTheModelListOnly(t *testing.T) {
 // With Redis stopped nobody can say whether a key is good: 503, and no address is locked out for asking.
 func TestStoppedRedisIsNotAWrongKey(t *testing.T) {
 	mr := miniredis.RunT(t)
-	e, _ := withLog(t, func(c *Config) { c.RedisURL = "redis://" + mr.Addr() + "/0"; c.RedisPrefix = "p2p"; c.AuthFailLimit = 3 })
+	e, _ := withLog(t, func(c *Config) {
+		c.RedisURL = "redis://" + mr.Addr() + "/0"
+		c.RedisPrefix = "p2p"
+		c.AuthFailLimit = 3
+	})
 	k := e.userKey(-1)
 	eq(t, e.call("GET", "/v1/models", k, nil).status, 200, "with Redis")
 	eq(t, e.call("GET", "/v1/models", "wrong", nil).status, 401, "a wrong key")

@@ -277,7 +277,7 @@ func TestNodeEventSeqDropsCopies(t *testing.T) {
 	if st != 200 {
 		t.Fatal(st)
 	}
-	if fs, _ := m["features"].([]any); len(fs) != 1 || fs[0] != "event_seq_v1" {
+	if fs, _ := m["features"].([]any); len(fs) != 2 || fs[0] != "event_seq_v1" || fs[1] != "slot_update_v1" {
 		t.Fatalf("auth answer features = %v", m["features"])
 	}
 	f.token = m["session_token"].(string)

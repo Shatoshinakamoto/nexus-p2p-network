@@ -4254,9 +4254,6 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		if _, pinned := g.Reg.catalog.PinnedDigest(c.Model); !pinned {
 			return newErr(404, "model not found", "model_not_found")
 		}
-		if g.unknownModel(c.Model) { // waiting cannot help: not a 503 that asks for a retry
-			return errModelNotFound()
-		}
 		// SECURITY: only a node at the request's level is asked to load it (NIST AC-4).
 		if g.provision(c.Model, trust) {
 			e := newErr(503, "model is being provisioned; retry shortly", "model_provisioning")

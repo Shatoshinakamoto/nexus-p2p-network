@@ -42,7 +42,7 @@ def test_register_and_capabilities(env):
     assert gw.auth_ok and gw.capabilities["peer_id"] == n.ident.peer_id
     assert gw.capabilities["max_loaded_models"] == 2 and gw.capabilities["recommended_models"] == ["llama3.1:8b", "llama3.2:3b"]
     assert gw.capabilities["serve_public_network"] is False  # default: the node did not opt in
-    assert gw.capabilities["serve_master"] is True  # ADR-032: master work is opt-out
+    assert gw.capabilities["serve_master"] is False  # ADR-037: master work is opt-in
     assert len(gw.heartbeats) == 1
 
 
@@ -283,8 +283,9 @@ def test_public_network_origin_refused_unless_opted_in(env):
 
 
 def test_master_origin_refused_when_opted_out(env):
-    """ADR-032 phase 2: serve_master (default true) gates origin "master"; public opt-in is separate."""
+    """ADR-032 phase 2: serve_master (default false) gates origin "master"; public opt-in is separate."""
     gw, ol, n = env
+    n.cfg["serve_master"] = True
     n.cycle()
     ol.loaded.add("llama3.2:1b")
     gw.send(cmd("m1", "run_inference", job_id="jm1", model_digest=D1, prompt="a b", origin="master"))
@@ -303,8 +304,8 @@ def test_master_origin_refused_when_opted_out(env):
 
 def test_serve_master_config_is_strict():
     base = {"node_name": "t", "gateway_url": "http://127.0.0.1:1", "gateway_id": "g", "gateway_public_key_hex": "ab" * 32}
-    assert config.parse(json.dumps(base))["serve_master"] is True
-    assert config.parse(json.dumps({**base, "serve_master": False}))["serve_master"] is False
+    assert config.parse(json.dumps(base))["serve_master"] is False
+    assert config.parse(json.dumps({**base, "serve_master": True}))["serve_master"] is True
     with pytest.raises(config.ConfigError):
         config.parse(json.dumps({**base, "serve_master": "false"}))
 

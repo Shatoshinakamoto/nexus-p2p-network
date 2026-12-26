@@ -374,7 +374,7 @@ class Node:
         body = cmd.get(ctype) if isinstance(cmd.get(ctype), dict) else {}
         # Every verified command is recorded once; _result ends it with its outcome (metadata only, CWE-200).
         self.act.begin(str(cmd.get("command_id", "")), ctype, body)
-        # ADR-032: the same gate for the master gateway's origin "master" and serve_master (opt-out).
+        # ADR-032: the same gate for the master gateway's origin "master" and serve_master (opt-in).
         origin = body.get("origin")
         refused = (origin == "public_network" and not self.cfg["serve_public_network"]) or \
             (origin == "master" and not self.cfg["serve_master"])

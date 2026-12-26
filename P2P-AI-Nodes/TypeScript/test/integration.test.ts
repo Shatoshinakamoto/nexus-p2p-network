@@ -48,7 +48,7 @@ test("register and capabilities", () => env(async (gw, ol, n) => {
   assert.ok(gw.authOk); assert.equal(gw.capabilities.peer_id, n.ident.peerId);
   assert.equal(gw.capabilities.max_loaded_models, 2);
   assert.equal(gw.capabilities.serve_public_network, false);
-  assert.equal(gw.capabilities.serve_master, true); // ADR-032: master work is opt-out
+  assert.equal(gw.capabilities.serve_master, false); // ADR-037: master work is opt-in
   assert.deepEqual(gw.capabilities.recommended_models, ["llama3.1:8b", "llama3.2:3b"]);
   assert.equal(gw.heartbeats.length, 1);
 }));
@@ -253,7 +253,8 @@ test("public-network origin is refused unless the node opted in", () => env(asyn
   assert.equal(gw.results.pn4.ok, true);
 }));
 
-test("master origin is refused when the node opted out (ADR-032)", () => env(async (gw, ol, n) => {
+test("master origin is refused unless the node opted in (ADR-032, ADR-037)", () => env(async (gw, ol, n) => {
+  n.cfg.serve_master = true;
   await n.cycle(); ol.loaded.add("llama3.2:1b");
   gw.send(cmd("m1", "run_inference", { job_id: "jm1", model_digest: D1, prompt: "a b", origin: "master" }));
   await n.cycle();

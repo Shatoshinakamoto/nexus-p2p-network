@@ -311,7 +311,7 @@ export class Node implements EvalHost {
     const cbody = cmd?.[ctype] && typeof cmd[ctype] === "object" ? cmd[ctype] : {};
     // Every verified command is recorded once; result() ends it with its outcome (metadata only, CWE-200).
     this.act.begin(String(cmd?.command_id ?? ""), ctype, cbody);
-    // ADR-032: the same gate for the master gateway's origin "master" and serve_master (opt-out).
+    // ADR-032: the same gate for the master gateway's origin "master" and serve_master (opt-in).
     const refused = (cbody.origin === "public_network" && !this.cfg.serve_public_network) || (cbody.origin === "master" && !this.cfg.serve_master);
     if (refused && ctype !== "health_check" && ctype !== "cancel_job" && ctype !== "cancel_run") {
       if (ctype === "run_inference") { this.executor.counters.jobs_rejected++; await this.postEvent(String(cbody.job_id ?? ""), { type: "error", error: { code: "permission_denied", message: "origin_denied" } }); }

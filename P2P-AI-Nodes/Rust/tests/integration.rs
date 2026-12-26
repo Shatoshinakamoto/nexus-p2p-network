@@ -751,7 +751,7 @@ fn register_and_capabilities() {
     assert_eq!(g.caps["peer_id"], n.ident.peer_id.as_str());
     assert_eq!(g.caps["max_loaded_models"], 2);
     assert_eq!(g.caps["serve_public_network"], false);
-    assert_eq!(g.caps["serve_master"], true); // ADR-032: master work is opt-out
+    assert_eq!(g.caps["serve_master"], false); // ADR-037: master work is opt-in
     assert_eq!(
         g.caps["recommended_models"],
         json!(["llama3.1:8b", "llama3.2:3b"])
@@ -1041,16 +1041,18 @@ fn public_network_origin_served_when_opted_in() {
     assert_eq!(gw.events("jpn2").last().unwrap()["type"], "completed");
 }
 
-/// ADR-032 phase 2: serve_master (default true) gates origin "master"; a public opt-in is not a master opt-in.
+/// ADR-032 phase 2: serve_master (default false) gates origin "master"; a public opt-in is not a master opt-in.
 #[test]
 fn master_origin_refused_when_opted_out() {
     let gw = MockGateway::new();
     let ol = MockOllama::new(&[("llama3.2:1b", d('1'))]);
     let mut j = cfg_json(&gw, &ol);
-    assert!(config::parse(&j.to_string()).unwrap().serve_master);
+    assert!(!config::parse(&j.to_string()).unwrap().serve_master);
     j["serve_master"] = json!("false");
     assert!(config::parse(&j.to_string()).is_err());
-    j["serve_master"] = json!(false);
+    j["serve_master"] = json!(true);
+    assert!(config::parse(&j.to_string()).unwrap().serve_master);
+    j.as_object_mut().unwrap().remove("serve_master"); // the default refuses
     j["serve_public_network"] = json!(true);
     let n = Node::new(config::parse(&j.to_string()).unwrap()).unwrap();
     n.cycle().unwrap();

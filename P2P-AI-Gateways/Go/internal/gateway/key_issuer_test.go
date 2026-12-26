@@ -51,7 +51,7 @@ func TestKeyIssuerCreatesAndDeletesOnlyItsOwnUserKeys(t *testing.T) {
 	for _, c := range []struct{ m, p string }{
 		{"GET", "/v1/admin/keys"}, {"PATCH", "/v1/admin/keys/" + userID}, {"GET", "/v1/admin/keys/" + userID + "/data"},
 		{"DELETE", "/v1/admin/keys/" + userID + "/data"}, {"GET", "/v1/status"}, {"GET", "/v1/admin/usage"},
-		{"GET", "/v1/admin/audit"}, {"POST", "/v1/admin/rebalance"}, {"GET", "/v1/models"}, {"GET", "/v1/usage"},
+		{"GET", "/v1/admin/audit"}, {"POST", "/v1/admin/rebalance"}, {"GET", "/v1/models/m"}, {"GET", "/v1/usage"},
 		{"POST", "/v1/chat/completions"}, {"POST", "/api/chat"}, {"GET", "/v1/admin/federation/hub"},
 	} {
 		mustStatus(t, e.call(c.m, c.p, iss, Map{"model": "m", "messages": []any{}}), 403, "issuer refused on "+c.m+" "+c.p)
