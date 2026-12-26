@@ -122,6 +122,8 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 
 ## 8. Test evidence
 
+- [HistoryTest/runs/2026-12-26_182144Z_ci-replay_f236262](../../HistoryTest/runs/2026-12-26_182144Z_ci-replay_f236262/RUN.md):
+  the gateway suite and the other affected CI steps with the screen map check and the order of app versions.
 - [HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae](../../HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae/RUN.md):
   full gateway suite pass (incl. `embodied_commons_test.go`: switch, Rust vector publish/fetch/subset, refusals,
   caps, votes, warnings at k, delete, persistence, tamper) and `embodiedpack` tests.
