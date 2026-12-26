@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fcf7ec02f981d0f504b62254fe956a3aa9d1f5426f097e63945ed0283df43f7e",
+   "size": 1385
+  },
+  "command.txt": {
+   "sha256": "c5d2d3aaf858f644623edab39e4506d5cde5219c75854a76b32c4e1313086fd6",
+   "size": 86
+  },
+  "environment.md": {
+   "sha256": "6ce6320ba741fb34df55c33a85de3a38d580a86a53d86eb018d82d95e6cf9b2f",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "d19098a51d0e06ffb26933004a4d72c6290a775c7d0f2ed051d152af55ddf8cb",
+   "size": 6128
+  },
+  "results/summary.txt": {
+   "sha256": "071cfe6975fc7b8a19df1a0cd0c55293b110d57d66ea543379984e704237a7ff",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3dde9e8b4c697f2c5558fa2783136de98af0bcc0b98ba36d2ffb64e077d49cc9",
+  "run_id": "2026-12-26_201144Z_train-board_1cbd66a"
+ },
+ "run": {
+  "area": "go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c30cba99351763ddd52ed7253d260a47dbdf01ec",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T20:15:18Z",
+  "dirty": false,
+  "duration_s": 458.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_201518Z_go_c30cba9",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 70,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "distillation-thread",
+  "shortened_logs": [],
+  "skipped": 13,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "All Go tests with the race detector",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -2374,3 +2374,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_195759Z_ci-checks_7b7dfcc,2026-12-26T19:57:59Z,ci-checks,7b7dfcc,,cloud container,pass,4,0,,SAST gate replay and script checks of the 9router sign-in branch
 2026-12-26_200412Z_train-board_e4438ed,2026-12-26T20:04:12Z,train-board,e4438ed,,cloud container,fail,,,,"Training board: one provider, one data key, two jobs"
 2026-12-26_201144Z_train-board_1cbd66a,2026-12-26T20:11:44Z,train-board,1cbd66a,,cloud container,pass,,,,"Training board: two jobs, the same providers and data keys (part before the training)"
+2026-12-26_201518Z_go_c30cba9,2026-12-26T20:15:18Z,go,c30cba9,,cloud container,pass,70,0,13,All Go tests with the race detector
+2026-12-26_202257Z_sast_c30cba9,2026-12-26T20:22:57Z,sast,c30cba9,,cloud container,pass,,,,Static analysis as in CI
