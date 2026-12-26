@@ -20,6 +20,31 @@
 
 Tests: [`2026-12-26_143459Z_gateway_1251931`](../HistoryTest/runs/2026-12-26_143459Z_gateway_1251931/RUN.md).
 
+## 2026-12-26 - Documentation site: every Visual Lab follows the code
+
+### Changed
+- The last 38 labs that were drawn by the two old engines are written new: each has a small model that follows named
+  functions and constants of this repository, worked examples that the site check runs, links to the files, and a mark that
+  says whether the part is on, off until it is switched on, or an experiment. All 64 labs have this form now. A second
+  reader compared every lab with the source. List: [files/site-lab-specs.md](files/site-lab-specs.md).
+- The lab list is in eight groups named in plain words, and says what a lab shows and what it does not.
+- The site check fails for a lab that has no spec (`LAB_STRICT` in `site/tools/check.mjs`).
+
+### Removed
+- The two old lab engines, whose numbers were made up (`_claude_studio.js`, `_gemini_studio.js`).
+- The lab about limits and noise on shared updates (differential privacy): no code in this repository does that. Its old
+  address leads to the lab about the checks that exist ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+## 2026-12-26 - Documentation site: old addresses work again
+
+### Fixed
+- Old addresses without `.html`, such as `/architecture` or `/wiki`, ended at "not found": the host adds a slash before it
+  looks at the redirects, and the redirects did not allow it. They lead to the new pages again
+  ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+### Changed
+- `site/tools/serve.mjs` does the slash step before the redirects, as the public host does, and a test follows every old
+  address in `site/vercel.json` to a page.
 ## 2026-12-26 - CI: the secret scan judges the change itself, not other people's unfinished branches
 
 ### Changed

@@ -153,6 +153,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-26 14:34:59 | gateway | `1251931` | pass | [Exact money, run-to-run spread, node quantities and the network status report (OMS-N1 to N4)](runs/2026-12-26_143459Z_gateway_1251931/RUN.md) |
+| 2026-12-26 14:16:38 | ci-replay | `12ac6df` | pass | [CI job 'Script and Compose validation', replayed before the push](runs/2026-12-26_141638Z_ci-replay_12ac6df/RUN.md) |
+| 2026-12-26 14:14:17 | site | `12ac6df` | pass | [Public site: all 64 Visual Labs, page checks and a browser check of every lab](runs/2026-12-26_141417Z_site_12ac6df/RUN.md) |
 | 2026-12-26 13:55:43 | ci-secret-scan | `bced16d` | pass | [The secret scan judges the change under test and warns about other branches](runs/2026-12-26_135543Z_ci-secret-scan_bced16d/RUN.md) |
 | 2026-12-26 13:31:31 | gateway | `687b0be` | pass | [The test of the queue log no longer depends on how busy the computer is (pull request 773)](runs/2026-12-26_133131Z_gateway_687b0be/RUN.md) |
 | 2026-12-26 13:26:01 | site | `5ab818c` | pass | [Documentation site: guides, tutorials, examples and API pages in a real browser](runs/2026-12-26_132601Z_site_5ab818c/RUN.md) |

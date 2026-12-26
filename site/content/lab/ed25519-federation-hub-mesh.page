@@ -1,65 +1,11 @@
 ---
-title: Ed25519 Federation Hub Mesh & Universal Accounts
-description: Interactive 3D scene illustrating nested Federation Hubs (ADR-021/ADR-024), Ed25519 signed P2PFED-CMD-V1 envelopes, Universal Accounts (p2p-accounts :8081 OAuth PKCE/Passkeys/TOTP + encrypted memory-keyed visited copies, ADR-030), and opt-in Master Gateway / P2P-AI-Stuns (ADR-032/ADR-037).
-group: Networking & Consensus
-order: 30
+title: How much work a hub may send to your gateway
+description: A hub joins the networks of several owners, so a request can run on a computer of someone else. Your gateway decides how much it takes. It has a few places for work from the hub. One user of the hub gets at most half of them. A monthly limit in tokens stops everything when it is used up.
+group: Several gateways and hubs
+order: 502
 scene: ed25519-federation-hub-mesh
 ---
-# Ed25519 Federation Hub Mesh &amp; Universal Accounts
+# How much work a hub may send to your gateway
 
-```lab ed25519-federation-hub-mesh
-```
-
-:::plain In plain English
-P2P-AI scales beyond a single operator's gateway without creating a mandatory central cloud:
-1. **Nested Federation Hubs (`:8082` HTTPS-only, ADR-024):** independent member gateways dial outbound to a hub using an enrollment token and Ed25519 challenge (`P2PFED-AUTH-V1`), report model capacity per trust tier, and execute only allow-listed signed commands (`fed_infer`, `fed_cancel`, opt-in `fed_experience`). A hub can itself join a parent hub.
-2. **Universal Accounts (`p2p-accounts` `:8081`, ADR-030):** sign in once with OAuth 2.0 PKCE S256 + Passkeys/TOTP at your chosen home. Visited member gateways receive 5-minute single-audience tokens with **pairwise subject IDs**, store temporary project copies encrypted with an **in-memory AES-256-GCM copy key**, and crypto-shred them immediately on session end or revocation (~4 s heartbeat fan-out).
-3. **Opt-in Master Gateway &amp; `P2P-AI-Stuns` (ADR-032 / ADR-037):** sharing with the project master is **off by default** (`GATEWAY_MASTER=off`, node `serve_master=false`). Gateways that opt in can fetch signed `GET /v1/stuns` lists probed over UDP 3478.
-:::
-
-## Nested federation, accounts &amp; opt-in master topology
-
-```mermaid alt="Nested Federation Hubs, p2p-accounts OAuth PKCE home, and opt-in Master Gateway / P2P-AI-Stuns"
-flowchart LR
-  Acct["p2p-accounts :8081\nPKCE S256 · Passkeys · TOTP\nJWKS /v1/keys"] -->|"5m aud token + 4s revoke"| Root["Root Federation Hub :8082\nHTTPS-only · P2PFED-CMD-V1"]
-  Root -->|"Signed fed_infer"| Child["Nested Child Hub\nClusters + 24h reliability"]
-  Child -->|"T_eff >= trusted"| MA["Member Gateway A\n(trusted · RAM copy key)"]
-  Child -->|"T_eff = public"| MB["Member Gateway B\n(public · open cluster)"]
-  MA -.->|"Opt-in only (ADR-037)\nGATEWAY_MASTER=on"| Master["Master Registry &\nP2P-AI-Stuns (UDP 3478)"]
-```
-
-## Effective trust floor &amp; 24-hour reliability math
-
-:::math Effective trust and member reliability scoring
-When a hub routes a federated prompt through a member gateway $m$ to one of that member's compute nodes $n$, the effective trust level is bounded by the weakest hop in the chain — and `private` requests are **never** federated:
-
-$$
-T_{\text{eff}}(m, n) = \min\bigl(T_{\text{hub}}(m),\; T_{\text{member}}(n)\bigr), \qquad T_{\text{req}} = \text{private} \implies \text{local nodes only}
-$$
-
-Each hub tracks member reliability over a rolling 24-hour bucket window (`hubRel` in `federation_hub_clusters.go`) using Laplace smoothing so fresh members start neutrally at $0.5$:
-
-$$
-R_{24\text{h}}(m) = \frac{N_{\text{ok}, 24\text{h}} + 1}{N_{\text{ok}, 24\text{h}} + N_{\text{fail}, 24\text{h}} + 2} \in (0, 1)
-$$
-:::
-
-## Key protocol invariants verified in Go
-
-| Layer | Protocol / Route | Verified Security Property |
-|---|---|---|
-| Hub member auth | `POST /v1/member/hello`, `/v1/member/auth` | HTTPS-only (TLS 1.2+); SHA-256 token lookup; Ed25519 challenge (`P2PFED-AUTH-V1`); pending until admin approval |
-| Read-only site view | `GET /v1/admin/federation/{hub,members,clusters,placement}` | `monitor` key role allow-listed to exactly 4 `GET` routes; every other admin route returns `403` |
-| Universal accounts | `GET /.well-known/oauth-authorization-server`, `/v1/keys` | PKCE S256 mandatory; RFC 8252 loopback redirects only (`127.0.0.1`/`[::1]`); 5-min single-audience EdDSA tokens |
-| Master &amp; Stuns | `GATEWAY_MASTER=off`, `serve_master=false` | Opt-in since ADR-037; master STUN lists signed by pinned key (1 h TTL) after live UDP 3478 Binding probes |
-
-:::secure Security controls demonstrated
-- **CWE-319 / CWE-345 / NIST SC-8**: the Federation Hub listener enforces HTTPS with no plaintext fallback and signs every command (`P2PFED-CMD-V1`, 120 s TTL, 16-byte nonce) using a key strictly separated from node and plan keys (`NIST SP 800-57`).
-- **NIST AC-4 / CWE-200 / CWE-359**: hub users are pseudonymized via `HMAC-SHA256` (`P2PFED-USER-V1`); universal accounts issue pairwise subjects per gateway so visited operators cannot join logs across networks.
-- **NIST SP 800-88 / CWE-312**: visited gateway temporary copies encrypt files under a 256-bit RAM-only copy key; forgetting the key on logout or revocation crypto-shreds disk ciphertext immediately ahead of the 24 h purge timer.
-:::
-
-## Explore more scenes
-
-```gen lab-list
+```gen lab-spec ed25519-federation-hub-mesh
 ```

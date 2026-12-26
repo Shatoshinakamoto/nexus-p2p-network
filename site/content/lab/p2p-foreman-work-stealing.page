@@ -1,23 +1,11 @@
 ---
-title: Foreman Distributed Work-Stealing Queue
-description: Idle peers steal bounded task chunks from overloaded nodes.
-group: Isolation & Scheduling
-order: 131
+title: How far one agent grant can go
+description: A foreman grant lets one computer work on a task by itself. An agent there asks an AI model what to do, uses a tool, and asks again. The grant limits the number of model calls and the number of tokens. A token is a small piece of text. The gateway checks both limits before each call.
+group: Projects and agent work
+order: 706
 scene: p2p-foreman-work-stealing
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Foreman Distributed Work-Stealing Queue
+# How far one agent grant can go
 
-```lab p2p-foreman-work-stealing
+```gen lab-spec p2p-foreman-work-stealing
 ```
-
-:::plain In plain English
-Idle peers steal bounded task chunks from overloaded nodes.
-:::
-
-:::math Core equations & invariants
-```text
-util = busy_workers / total_workers
-```
-:::

@@ -78,7 +78,7 @@ committed in this repository, so Vercel runs no build step and installs nothing.
 </tr>
 <tr>
 <td>Local preview</td>
-<td>A local preview serves the files in <code>site/</code> and does not apply <code>redirects</code>. The header rules below are tested by <code>node site/tools/check.mjs</code>.</td>
+<td><code>node site/tools/serve.mjs</code> serves the files in <code>site/</code> with these redirects, slashes and headers. <code>node site/tools/check.mjs</code> tests the header rules, and <code>node --test site/tools/browse.test.mjs</code> follows every old address to a page.</td>
 </tr>
 <tr>
 <td>Secrets</td>
@@ -184,46 +184,46 @@ Branch Tracking). While it is still <code>main</code>, a deployment of <code>sit
 </thead>
 <tbody>
 <tr>
-<td><code>/wiki(\.html)?</code></td>
+<td><code>/wiki(\.html|/)?</code></td>
 <td><code>/reference/</code></td>
 <td><code>false</code></td>
 <td>An address of an earlier version of the site.</td>
 </tr>
 <tr>
-<td><code>/visuals(\.html)?</code></td>
+<td><code>/visuals(\.html|/)?</code></td>
 <td><code>/lab/</code></td>
 <td><code>false</code></td>
 <td>An address of an earlier version of the site.</td>
 </tr>
 <tr>
-<td><code>/status(\.html)?</code></td>
+<td><code>/status(\.html|/)?</code></td>
 <td><code>/roadmap/</code></td>
 <td><code>false</code></td>
 <td>An address of an earlier version of the site.</td>
 </tr>
 <tr>
-<td><code>/screenshots(\.html)?</code></td>
+<td><code>/screenshots(\.html|/)?</code></td>
 <td><code>/gallery/</code></td>
 <td><code>false</code></td>
 <td>An address of an earlier version of the site.</td>
 </tr>
 <tr>
-<td><code>/architecture(\.html)?</code></td>
+<td><code>/architecture(\.html|/)?</code></td>
 <td><code>/learn/full-stack-architecture.html</code></td>
 <td><code>false</code></td>
 <td>An address of an earlier version of the site. Until 2026-12-22 it led to a page that does not exist.</td>
 </tr>
 <tr>
-<td><code>/whitepaper(\.html)?</code></td>
+<td><code>/whitepaper(\.html|/)?</code></td>
 <td><code>/learn/</code></td>
 <td><code>false</code></td>
 <td>An address of an earlier version of the site.</td>
 </tr>
 <tr>
-<td>`/(api</td>
-<td>tutorials</td>
-<td>examples).html`</td>
+<td><code>/(api|tutorials|examples)\.html</code></td>
 <td><code>/$1/</code></td>
+<td><code>false</code></td>
+<td>An address of an earlier version of the site.</td>
 </tr>
 <tr>
 <td><code>/example/(.*)</code></td>
@@ -232,25 +232,34 @@ Branch Tracking). While it is still <code>main</code>, a deployment of <code>sit
 <td>An address of an earlier version of the site.</td>
 </tr>
 <tr>
-<td><code>/lab/p2p-nxdb-remote-snapshot(\.html)?</code></td>
+<td><code>/lab/p2p-nxdb-remote-snapshot(\.html|/)?</code></td>
 <td><code>/lab/p2p-artifact-merkle-store.html</code></td>
 <td><code>false</code></td>
 <td>The lab was removed on 2026-12-22: no code in this repository reads a remote database snapshot. The target shows how pieces of a package are checked.</td>
 </tr>
 <tr>
-<td><code>/lab/p2p-site-bundle-federation(\.html)?</code></td>
+<td><code>/lab/p2p-site-bundle-federation(\.html|/)?</code></td>
 <td><code>/lab/p2p-lesson-bundle-federation.html</code></td>
 <td><code>false</code></td>
 <td>The lab was removed on 2026-12-22: no code in this repository shares learned websites. The target shows what gateways do share.</td>
 </tr>
 <tr>
-<td><code>/lab/p2p-cold-slice-prefetch(\.html)?</code></td>
+<td><code>/lab/p2p-cold-slice-prefetch(\.html|/)?</code></td>
 <td><code>/lab/p2p-pipeline-stage-split.html</code></td>
 <td><code>false</code></td>
 <td>The lab was removed on 2026-12-22: no code in this repository fetches model layers ahead of time from a peer. The target shows how layers are split over computers.</td>
 </tr>
+<tr>
+<td><code>/lab/p2p-dp-clip-noise(\.html|/)?</code></td>
+<td><code>/lab/p2p-multi-krum-filter.html</code></td>
+<td><code>false</code></td>
+<td>The lab was removed on 2026-12-26: no code in this repository limits updates and adds noise to them (differential privacy). The target shows the checks on an update that do exist.</td>
+</tr>
 </tbody>
 </table></div>
+<p>Vercel does the slash step of <code>trailingSlash</code> first: <code>/wiki</code> becomes <code>/wiki/</code>, and only then the redirects are looked at.
+A pattern must therefore allow the slash at the end, <code>(\.html|/)?</code>. Until 2026-12-26 it did not, and every old address
+without <code>.html</code> ended at &quot;not found&quot;.</p>
 <p><code>permanent: false</code> answers 307, so a redirect can be changed later without browsers remembering the old one.</p>
 <h3 id="headers"><code>headers</code></h3>
 <div class="table-wrap"><table>
@@ -352,7 +361,7 @@ reader's computer even if a mistake let foreign text into it.</p>
   <span class="hljs-attr">&quot;cleanUrls&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span>            <span class="hljs-comment">// keep .html in addresses</span>
   <span class="hljs-attr">&quot;trailingSlash&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>         <span class="hljs-comment">// folder addresses end in /</span>
   <span class="hljs-attr">&quot;git&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;deploymentEnabled&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;**&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;site-live&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;site-preview/**&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">// deploy site-live and asked-for previews only</span>
-  <span class="hljs-attr">&quot;redirects&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/old(\\.html)?&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;destination&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/new/&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;permanent&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;redirects&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/old(\\.html|/)?&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;destination&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/new/&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;permanent&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;headers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/(.*)&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;headers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
     <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Content-Security-Policy&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27;; object-src &#x27;none&#x27;; frame-ancestors &#x27;none&#x27;&quot;</span> <span class="hljs-punctuation">}</span>
   <span class="hljs-punctuation">]</span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">]</span>

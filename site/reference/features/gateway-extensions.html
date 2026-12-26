@@ -81,6 +81,11 @@ next candidate, as before. So the order can be up to <code>GATEWAY_ROUTE_SNAPSHO
 <li><code>ext.OnAttach(func(ext.NodeEvent))</code> and <code>ext.OnJobDone(func(ext.JobEvent))</code>: value copies (node name, kind, cluster,
 trust, models; job id, model, state, trust level, engine). At most 16 of each.</li>
 <li><code>gatewayrun.Main(name)</code> is the old body of <code>cmd/gateway</code> (configuration, logging, listeners, SIGTERM).</li>
+<li><code>gatewayrun.Serve(gw)</code> is its last part, for a program that builds the gateway itself (<code>cmd/federation-hub</code>): it
+serves until SIGTERM or Ctrl+C, lets the requests in flight finish, saves the state files and closes the logs, and
+only then returns. A program must not leave before that, because <code>http.Server</code> stops serving as soon as the stop
+begins. That usually takes a few seconds, and up to 45 while a payment is being settled
+(<a href="paid-jobs.html">paid-jobs.md</a>). A second Ctrl+C ends the program at once.</li>
 <li>The gateway calls <code>ext.Freeze()</code> in <code>gateway.New</code>; registration after that returns <code>ext.ErrFrozen</code>.</li>
 </ul>
 <h2 id="3-how-it-is-secure">3. How it is secure</h2>

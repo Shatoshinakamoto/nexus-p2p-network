@@ -231,6 +231,18 @@ group was reviewed against the code; the reason in every entry says what makes i
 <td>4 entries removed, 1 reason corrected</td>
 <td>No longer found with gosec v2.31.0: G115 in <code>accounts/totp.go</code> and twice in <code>internal/node/crypto.go</code>, G118 in <code>labartex/serve.go</code>. The reason for G704 in <code>internal/egress/proxy.go</code> also spoke of the gateway's calls to nodes, which it does not cover; it now names the proxy's own check.</td>
 </tr>
+<tr>
+<td>2026-12-22</td>
+<td>Audit and finish all roadmaps thread (Windows gateway repair, pull request 773)</td>
+<td>4 entries for 7 gosec findings in <code>P2P-AI-Gateways/Go/internal/gateway</code>, 1 removed</td>
+<td>The flagged code is older than the change. gosec follows data through the calls of a package, and the new calls led it to these places. <strong>G704 (2), <code>bench_hf.go</code>:</strong> the constant host <code>https://huggingface.co</code>, names checked by pattern and escaped, no redirects. <strong>G703 (2 entries, 5 lines), <code>SaveUACLPolicyAtomic</code>:</strong> the operator's policy file, or an admin's path that must lie in the gateway's state folder. Removed: G703 at the rename in <code>core.go</code>, which now goes through <code>internal/replacefile</code>.</td>
+</tr>
+<tr>
+<td>2026-12-22</td>
+<td>same</td>
+<td>Semgrep missing-unlock-before-return x1, <code>pay_settle.go</code> (<code>payLedger.begin</code>)</td>
+<td><code>begin</code> takes the ledger's lock for its caller, and all four callers give it back with <code>defer end()</code> on the next line.</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="changing-it">Changing it</h2>
