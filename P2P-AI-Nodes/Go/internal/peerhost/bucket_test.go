@@ -272,7 +272,8 @@ func TestUploadBreaksAndRestarts(t *testing.T) {
 	if err != nil || st.Offset != sealPlain || st.Done {
 		t.Fatalf("%+v %v", st, err)
 	}
-	// Nothing in the home folder gives the token away.
+	// Nothing in the home folder gives the token away. Closed first: Windows lets nobody read the lock file while it is held.
+	b.Close()
 	if err := filepath.WalkDir(h.dir, func(p string, d os.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
@@ -286,7 +287,6 @@ func TestUploadBreaksAndRestarts(t *testing.T) {
 		t.Fatal(err)
 	}
 	// A new start of the program goes on at the same place, and the hash covers both parts.
-	b.Close()
 	b = openBuckets(t, h, nil)
 	if st, err = b.Upload(token); err != nil || st.Offset != sealPlain {
 		t.Fatalf("%+v %v", st, err)

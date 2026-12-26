@@ -35,7 +35,7 @@ A copy whose text is not exactly what this program would write for the same cont
 
 ### Tables and canvases
 
-`page.json` and the member list name the kind (`page`, `table`, `canvas`); without it, it is a page. In a table and a canvas an item has
+`page.json` and the member list name the kind (`page`, `table`, `canvas`); one without a kind is refused. In a table and a canvas an item has
 `is` and named fields instead of `kind` and `text`: `{"is":"row","f":{"COLUMN":{"v":"Bob"}}}`. All values are texts. A field that was
 written by an earlier change than its item carries that change (`t`, `b`), so two people's changes of different fields join. A field that is
 not in these lists, or whose value does not check, is left out.
