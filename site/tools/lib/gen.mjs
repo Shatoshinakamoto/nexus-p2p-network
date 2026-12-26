@@ -207,6 +207,8 @@ export function makeGenerators(ctx) {
       for (const n of names) need(all.some((f) => f.name === n), `${info.program} has no option "${n.slice(0, 60)}"`);
       const list = all.filter((f) => (!info.cmd || f.cmd.trim() === (info.cmd === 'shared' ? '' : info.cmd)) && (!names.length || names.includes(f.name)));
       need(list.length, `no options of ${info.program} match cmd "${info.cmd || ''}"`);
+      // A named option that belongs to another command group must stop the build. It used to vanish from the page unseen.
+      for (const n of names) need(list.some((f) => f.name === n), `option "${n.slice(0, 60)}" of ${info.program} is not under cmd "${info.cmd || ''}"`);
       if (names.length) list.sort((a, b) => names.indexOf(a.name) - names.indexOf(b.name));
       // The help text can hold a plan row id in brackets, which says nothing to a reader of the site.
       const clean = (t) => scrubText(t).replace(/ ?\((?:[A-Z]{2,}[A-Z0-9-]*-[A-Z]?\d+[a-z]?(?:, )?)+\)/g, '').replace(/%%/g, '%');

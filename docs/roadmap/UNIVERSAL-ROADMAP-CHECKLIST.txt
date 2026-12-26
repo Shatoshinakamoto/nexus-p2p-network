@@ -626,8 +626,8 @@ Format: [state] source:line (kind) text
 [x] docs/architecture.md:175 (table) `internal/api` | token bucket, keyed rate limiter, auth-failure lockout, bounded-map helpers (`ratelimit.go`); endpoints and auth still in gateway (PRC-F-28c)
 [x] docs/architecture.md:176 (table) `internal/agent` | `WorkspaceTool`, tool-argument cleaning/checking, repair format, text tool-call reader, environment note, examples; run loop and missions st…
 [x] docs/architecture.md:206 (table) `replica` | Route to single worker serving the model
-[?] docs/architecture.md:207 (table) `map_reduce` | Shard context across workers; synthesize on apex peer
-[?] docs/architecture.md:208 (table) `pipeline` | Route through Project A's distributed runtime
+[~] docs/architecture.md:207 (table) `map_reduce` | Shard context across workers; synthesize on apex peer
+[x] docs/architecture.md:208 (table) `pipeline` | Route through Project A's distributed runtime
 [?] docs/brainstorm/01-runtime-math-and-throughput.md:266 (table) **Moving line**: work flows past fixed stations | Pipeline parallelism: layer stages on different GPUs (C++ runtime, NEXUS cube slices RCR-1)
 [ ] docs/brainstorm/01-runtime-math-and-throughput.md:267 (table) **Line balancing**: equal time per station | Choose the layer split by *measured* stage time, not memory alone. See the table below.
 [?] docs/brainstorm/01-runtime-math-and-throughput.md:268 (table) **Takt time**: pace = slowest station | Pipelined throughput = 1 / max(stage time)

@@ -1,8 +1,8 @@
 /**
  * File: site/assets/lab/specs/multi-upstream-dev-orchestrator.js
  * Purpose: Visual Lab spec for a node that works for two gateways. It follows `AllowLoad` and `mainIdle` in
- *          P2P-AI-Nodes/Go/internal/node/scheduler.go: the second gateway may make the node load a model only
- *          when the main gateway has no work there and has been quiet long enough.
+ *          P2P-AI-Nodes/Go/internal/node/scheduler.go: the second gateway may make the node load or unload a
+ *          model only when the main gateway has no work there and has been quiet long enough.
  * Inputs:  slider values (seconds since the last job, quiet time needed, jobs of the main gateway) cleaned by
  *          ../studio-model.js.
  * Outputs: plain numbers and text for the two lab views. No page access, no network, no imports.
@@ -11,8 +11,9 @@
  * Source of every constant: the defaults in P2P-AI-Nodes/Go/internal/node/config.go: `MainIdleS` = 30 seconds
  *          and `MaxConcurrentJobs` = 2, with `QueueDepth` = 2 waiting jobs, so the third slider stops at 4 jobs.
  *          `UpstreamMainFirst` is the default mode. The code allows a quiet time of
- *          0 to `MaxMainIdleS` = 3600 seconds; the slider stops at 120. A refused load is answered with
- *          resource_exhausted, "main upstream busy" (node.go).
+ *          0 to `MaxMainIdleS` = 3600 seconds; the slider stops at 120. A refused `load_model` or `unload_model`
+ *          is answered with resource_exhausted, "main upstream busy" (node.go). The node asks `AllowLoad` when
+ *          either command arrives, and for `unload_model` once more when it runs.
  */
 
 /** Jobs that run at the same time on the node: `MaxConcurrentJobs` in config.go. More jobs wait. */
@@ -23,13 +24,13 @@ const jobs = (n) => `${n} job${n === 1 ? '' : 's'}`;
 
 export default {
   id: 'multi-upstream-dev-orchestrator',
-  title: 'When a second gateway may make your node load a model',
-  summary: 'A node can work for more than one gateway. The first one is the main gateway. Loading a model takes memory and can push out another model. So a second gateway may ask for it only when the main gateway has no job on the node and has sent none for a while. Otherwise the node says no.',
+  title: 'When a second gateway may make your node load or unload a model',
+  summary: 'A node can work for several gateways. The first one is the main gateway. Loading a model can push out another one, and unloading can take away the model that the main gateway uses. So a second gateway may ask for either only when the main gateway has no job on the node and has sent none for a while.',
   status: 'opt-in',
   statusNote: 'Used only when the node has a second gateway, for example under "upstreams" in its config. "main_idle_s" sets the quiet time (default 30 seconds). "upstream_mode" is main-first by default; "parallel" turns this rule off.',
   sources: [
     { path: 'P2P-AI-Nodes/Go/internal/node/scheduler.go', symbols: ['AllowLoad', 'mainIdle', 'lastMain', 'MainIdle', 'MaxMainIdleS', 'UpstreamMainFirst', 'UpstreamParallel', 'SetOnline'] },
-    { path: 'P2P-AI-Nodes/Go/internal/node/node.go', symbols: ['AllowLoad', 'load_model', 'resource_exhausted'] },
+    { path: 'P2P-AI-Nodes/Go/internal/node/node.go', symbols: ['AllowLoad', 'load_model', 'unload_model', 'resource_exhausted'] },
     { path: 'P2P-AI-Nodes/Go/internal/node/config.go', symbols: ['MainIdleS', 'main_idle_s', 'upstream_mode', 'MaxConcurrentJobs'] },
   ],
   formula: 'allow if no main job is running, and (main is offline, or no main job waits and seconds since its last job ≥ quiet time);  parallel mode: always allow',
@@ -79,16 +80,16 @@ export default {
           kv: [['Main gateway', offline ? 'offline' : 'connected'], ['Running', `${running}`], ['Waiting', `${waiting}`]],
         },
         {
-          title: 'The second gateway wants a model',
-          text: 'It asks the node to load a model into memory. The main gateway may always do this. A second gateway has to pass a check first, so the two cannot push out each other\'s models again and again.',
+          title: 'The second gateway wants to change the memory',
+          text: 'It asks the node to load a model into memory, or to unload one. The main gateway may always do this. A second gateway has to pass a check first, so the two cannot push out each other\'s models again and again.',
           node: 1,
           state: 'ok',
-          kv: [['Request', 'load a model'], ['Rule in use', parallel ? 'parallel' : 'main-first', 'hot']],
+          kv: [['Request', 'load or unload a model'], ['Rule in use', parallel ? 'parallel' : 'main-first', 'hot']],
         },
         {
           title: parallel ? 'No check in parallel mode' : 'The node checks for quiet',
           text: parallel
-            ? 'In parallel mode every gateway may ask for a model at any time. The node does not look at the work of the main gateway.'
+            ? 'In parallel mode every gateway may load and unload models at any time. The node does not look at the work of the main gateway.'
             : (offline
               ? 'The main gateway is offline. Then only its running jobs count. The node does not wait for quiet time.'
               : 'All three answers must be fine. The quiet time starts when the main gateway sends a job, not when the job ends.'),
@@ -97,15 +98,15 @@ export default {
           table: { title: 'What the node looks at', head: ['Question', 'Now', 'Answer'], rows },
         },
         {
-          title: allowed ? 'The node may load the model' : 'The node says no',
+          title: allowed ? 'The node may change the memory' : 'The node says no',
           text: allowed
-            ? 'The request passes this check. The other rules of the node follow, such as which models are allowed and how much memory is free. Then the model is loaded.'
+            ? 'The request passes this check. Before it unloads a model, the node checks the same once more. Before it loads one, its other rules follow, such as which models are allowed and how much memory is free.'
             : (running > 0
               ? 'A job of the main gateway is running, so the node answers "main upstream busy". This holds even if the quiet time is long enough. The second gateway can ask again later.'
               : `The node answers "main upstream busy". The main gateway was active a short time ago. If it sends nothing for ${missing} s more, a new request passes.`),
           node: 3,
           state: allowed ? 'ok' : 'bad',
-          kv: [['Load a model', allowed ? 'allowed' : 'refused', allowed ? 'good' : 'bad'], ['Quiet time missing', `${missing} s`, missing > 0 ? 'warn' : 'good']],
+          kv: [['Load or unload', allowed ? 'allowed' : 'refused', allowed ? 'good' : 'bad'], ['Quiet time missing', `${missing} s`, missing > 0 ? 'warn' : 'good']],
           meter: {
             title: 'Quiet time',
             total: Math.max(1, p.need, p.quiet),

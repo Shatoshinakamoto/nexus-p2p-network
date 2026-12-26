@@ -153,8 +153,13 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-26 20:30:20 | gateway | `95a45be` | pass | [Check commands of a project, settings check, node messages, lab report](runs/2026-12-26_203020Z_gateway_95a45be/RUN.md) |
+| 2026-12-26 20:30:15 | sast | `8388b18` | pass | [Static scan of the long text branch](runs/2026-12-26_203015Z_sast_8388b18/RUN.md) |
+| 2026-12-26 20:30:14 | desktop | `8388b18` | pass | [File tool tests with the plain path form](runs/2026-12-26_203014Z_desktop_8388b18/RUN.md) |
+| 2026-12-26 20:30:13 | gateway | `8388b18` | pass | [Gateway tests with the long text mode](runs/2026-12-26_203013Z_gateway_8388b18/RUN.md) |
+| 2026-12-26 20:23:29 | site | `6cfcd0e` | pass | [Whole P2P site after the comparison with main of 26 December, 20:30 UTC](runs/2026-12-26_202329Z_site_6cfcd0e/RUN.md) |
 | 2026-12-26 20:14:45 | gateway | `a195a9d` | pass | [The second fault branch with main 52c2b70c3](runs/2026-12-26_201445Z_gateway_a195a9d/RUN.md) |
 | 2026-12-26 20:07:37 | gateway | `2eb600f` | pass | [The second fault branch with main 6b7836c25](runs/2026-12-26_200737Z_gateway_2eb600f/RUN.md) |
+| 2026-12-26 20:07:20 | site | `0e4da15` | pass | [Whole P2P site after the comparison with main of 26 December, 20:00 UTC](runs/2026-12-26_200720Z_site_0e4da15/RUN.md) |
 | 2026-12-26 19:57:59 | ci-checks | `7b7dfcc` | pass | [SAST gate replay and script checks of the 9router sign-in branch](runs/2026-12-26_195759Z_ci-checks_7b7dfcc/RUN.md) |
 | 2026-12-26 19:57:58 | go | `7b7dfcc` | pass | [Both Go modules of the 9router sign-in branch after merging main](runs/2026-12-26_195758Z_go_7b7dfcc/RUN.md) |
 | 2026-12-26 19:47:42 | desktop | `7b7dfcc` | pass | [Desktop file tool for AI apps: core, page, real program](runs/2026-12-26_194742Z_desktop_7b7dfcc/RUN.md) |

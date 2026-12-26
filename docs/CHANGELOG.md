@@ -24,6 +24,42 @@
 - Documents: where `effective_trust` stands in the answer to an approval, and who serves the revocation list of `p2phands`.
 - Three tests that depended on the speed of the computer.
 
+## 2026-12-26 - A question about a text longer than one model can hold
+
+### Added
+- `/v1/chat/completions` takes a long text: `"p2p": {"mode": "map_reduce", "text": ...}`. The gateway cuts it into parts, has
+  every part read by the free peers, and answers from the notes. If one part can't be read, the request fails instead of
+  giving an answer that looks complete. A larger model can write the answer while a small one reads. New setting
+  `GATEWAY_LONG_TEXT_MAX_PARTS` (32; 0 = off). API only so far, and not yet tried with a real model
+  ([page](features/long-text.md)).
+
+### Changed
+- [architecture.md](architecture.md) said that the mode `pipeline` was not built. It is, as split models. The seven open steps
+  of an [old plan](history/p2p-ai-model-network/TODO.md) now name what was built instead or which newer row carries them.
+
+### Fixed
+- P2P-AI Desktop: the tests of the file tool failed on Windows, because their set-up used a path form that the tool refuses on
+  purpose. The tool itself passed 31 of 31 checks on a Windows PC and is unchanged.
+
+## 2026-12-26 - Documentation site: three new guides, and the pages follow the safety changes of the evening
+
+### Added
+- Guide "Training board" (`site/content/learn/training-board.page`): post a training job, offer a computer, collect the result.
+  The whole way was run with the real programs and a small model on one Linux computer.
+- Guide "Choose where a question runs" (`site/content/learn/choose-tier-and-peer.page`): one memory class, one computer or
+  `"model": "auto"`, and the receipt `served` that says what answered. Every answer on the page comes from a run with the gateway,
+  two nodes and a small model ([features/client-selection.md](features/client-selection.md)).
+- Guide "Folders for AI apps" (`site/content/learn/folders-for-ai-apps.page`): the four rules of the desktop's file tool, set-up, and
+  what it answered in a run with the real tool code ([features/desktop-file-tool.md](features/desktop-file-tool.md)).
+
+### Changed
+- About 30 guides, two tutorials and four Visual Labs follow the main branch of 26 December: approval of nodes, owner-only
+  flow files, licence rules in agent runs and chats with tools, sign-in counters, load limits of a node, the reports of
+  `p2plab`, the revocation list of `p2phands`, and shares of port forwards. A second reader tried the changed statements with programs built from main.
+
+### Fixed
+- `gen flags` in a page: a named option that belongs to another command of the program now stops the build. It used to vanish from
+  the page without a message ([features/site-pages.md](features/site-pages.md)). Test in `site/tools/page-checks.test.mjs`.
 ## 2026-12-26 - Folder rules for AI apps; 9Router can sign in with an account; a weekly search for inputs that break the parsers
 
 ### Added
