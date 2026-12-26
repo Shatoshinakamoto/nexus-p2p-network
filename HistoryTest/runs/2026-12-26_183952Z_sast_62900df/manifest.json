@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7705bb4003c476f312be33b899fae811d204a4410f4353caf1bb6fcedaafe543",
+   "size": 1508
+  },
+  "command.txt": {
+   "sha256": "f0b04ff3e6b7334ec6873db990881f757884aad25523de5da2d40bb5189b317a",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "a04741168c577b00d4242cae178012eeaae53d21c214368f8bb7c734c43ec3df",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "dcbd1943cb25cdfcd8b0f912c2871b765590f498ef1947d06bfba3a8d4693106",
+   "size": 302
+  },
+  "results/summary.txt": {
+   "sha256": "d359030aee54f4928a74770b7f1df490882d4754ef6ccfebdab13a0286c1a08d",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a0d0f2999f097c7489f4da4968555555ffe330f995dd20482f6a6efaf3b2ecc8",
+  "run_id": "2026-12-26_183943Z_ci-checks_62900df"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "62900df92ac5949ae5c99e1d9e998106f6040f97",
+  "count_unit": "",
+  "date_utc": "2026-12-26T18:39:52Z",
+  "dirty": false,
+  "duration_s": 540.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_183952Z_sast_62900df",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate for the training board batch",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
