@@ -2190,6 +2190,16 @@
       "reason": "payLedger.begin takes the lock for its caller and returns the function that gives it back. All four callers (add, ready, appendPaid, appendSession) have 'defer end()' on the next line, also when begin returns an error.",
       "reviewed_by": "Audit and finish all roadmaps thread",
       "date": "2026-12-22"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-cmd.dangerous-exec-cmd",
+      "file": "P2P-AI-Nodes/Go/internal/fleetci/exec.go",
+      "line_sha256": "008060ea257b9d87",
+      "line_at_review": 215,
+      "reason": "The CI runner starts its own program again as the supervisor of one check: the path is os.Executable (the operating system's answer), the only argument is a fixed word, there is no shell and no PATH search. The order goes over a pipe and is checked again by the supervisor (CWE-78, CWE-426).",
+      "reviewed_by": "Brainstorm Sheprd ideas thread (approved by the project owner on 2026-12-26)",
+      "date": "2026-12-26"
     }
   ]
 }
