@@ -313,7 +313,8 @@ func TestWayOverTheRelays(t *testing.T) {
 	if !bytes.Contains(seen, []byte("DIALK")) {
 		t.Fatal("the recorder is blind")
 	}
-	for _, s := range []string{marker, "nexus-host", "nexus-fleet-view", "files_read"} { // SECURITY: CWE-319, NIST SC-8
+	// The name of the service ("nexus-host") is in the first message of TLS and can be read; docs/features/fleet-way.md says so.
+	for _, s := range []string{marker, "files_read", "entries", `"t":"`} { // SECURITY: CWE-319, NIST SC-8
 		if bytes.Contains(seen, []byte(s)) {
 			t.Errorf("the relay can read %q", s)
 		}

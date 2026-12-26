@@ -74,7 +74,7 @@ func TestFiles(t *testing.T) {
 	refusedAs(t, a.put(b, "work/none/x", "", "x"), RefusedNotFound)
 	_, err = a.get(b, "work/none")
 	refusedAs(t, err, RefusedNotFound)
-	_, err = a.client(b).Conversations(background)
+	_, _, err = a.client(b).Conversations(background)
 	refusedAs(t, err, RefusedNotAllowed)
 	left, _ := filepath.Glob(filepath.Join(b.work, "src", ".nexus-host-*"))
 	if len(left) > 0 {
@@ -265,12 +265,12 @@ func TestUploadsAtTheSameMoment(t *testing.T) {
 	a, b := ms[0], ms[1]
 	b.allow(nil, Device{Device: a.pub, FilesRead: true, FilesWrite: true})
 	b.serve(false)
-	race := func(expect string, word string) {
+	race := func(first rune, expect string, word string) {
 		t.Helper()
 		var wg sync.WaitGroup
 		errs := make([]error, maxPerDevice)
 		for i := range errs {
-			wg.Go(func() { errs[i] = a.put(b, "work/f", expect, strings.Repeat(string(rune('a'+i)), 100_000)) })
+			wg.Go(func() { errs[i] = a.put(b, "work/f", expect, strings.Repeat(string(first+rune(i)), 100_000)) })
 		}
 		wg.Wait()
 		won := 0
@@ -286,13 +286,14 @@ func TestUploadsAtTheSameMoment(t *testing.T) {
 			t.Fatalf("%d won, %d bytes, %v", won, len(got), err)
 		}
 	}
-	race("", RefusedExists)
+	race('a', "", RefusedExists)
 	now, _ := os.ReadFile(filepath.Join(b.work, "f"))
 	b.mu.Lock()
 	b.said = nil
 	b.mu.Unlock()
 	eventually(t, "the sessions are closed", func() bool { l, _, _ := b.list.Open(); return len(l) == 0 })
-	race(sumOf(string(now)), RefusedChanged)
+	// Other letters: an upload of what is there already would leave the expected version in place, and a second one could win.
+	race('A', sumOf(string(now)), RefusedChanged)
 }
 
 func TestChats(t *testing.T) {
