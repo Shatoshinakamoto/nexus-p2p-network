@@ -34,7 +34,6 @@ package gateway
 
 import (
 	"bufio"
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -546,13 +545,9 @@ func (g *Gateway) parseRunTools(v any) ([]workspaceTool, []string, *apiErr) {
 // listAgentRuns serves GET /v1/agents/runs: the key's own runs (admins too see only theirs
 // here), newest first, without the answers.
 func (g *Gateway) listAgentRuns(w http.ResponseWriter, r *http.Request, k *APIKey) *apiErr {
-	limit := 50
-	if q := r.URL.Query().Get("limit"); q != "" {
-		n, err := strconv.Atoi(q)
-		if err != nil || n < 1 || n > agentMaxStoredPerKey {
-			return newErr(400, fmt.Sprintf("limit must be a whole number from 1 to %d", agentMaxStoredPerKey), "invalid_request")
-		}
-		limit = n
+	limit, err := agent.ParseBoundedInt(r.URL.Query().Get("limit"), 1, agentMaxStoredPerKey, 50)
+	if err != nil {
+		return newErr(400, fmt.Sprintf("limit must be a whole number from 1 to %d", agentMaxStoredPerKey), "invalid_request")
 	}
 	runs := g.agents.list(k, limit)
 	// ?parent=<run or mission id>: only the key's runs under that parent (run trees, ADR-060 BW2).
@@ -575,30 +570,9 @@ func (g *Gateway) listAgentRuns(w http.ResponseWriter, r *http.Request, k *APIKe
 	return ok(w, Map{"object": "list", "data": data})
 }
 
-// readAgentEvents reads up to n whole lines of a run's event log.
-//
-// SECURITY: lines are read with a fixed buffer, so a damaged log cannot make the gateway
-// buffer without bound (CWE-400).
+// readAgentEvents reads up to n whole lines of a run's event log (forwarded to internal/agent).
 func readAgentEvents(br *bufio.Reader, n int, fn func(line []byte, seq int, typ string) error) (int, error) {
-	read := 0
-	for read < n {
-		line, err := br.ReadSlice('\n')
-		if err != nil {
-			return read, err
-		}
-		read++
-		var ev struct {
-			Sequence int    `json:"sequence"`
-			Type     string `json:"type"`
-		}
-		if json.Unmarshal(line, &ev) != nil || !agentEventTypes[ev.Type] {
-			continue
-		}
-		if err := fn(bytes.TrimRight(line, "\n"), ev.Sequence, ev.Type); err != nil {
-			return read, err
-		}
-	}
-	return read, nil
+	return agent.ReadAgentEvents(br, n, agentEventTypes, fn)
 }
 
 // streamAgentEvents serves GET /v1/agents/runs/{id}/events: the events after Last-Event-ID

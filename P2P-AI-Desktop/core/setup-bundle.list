@@ -66,6 +66,8 @@
 644 P2P-AI-Gateways/Go/internal/agent/helpers.go
 644 P2P-AI-Gateways/Go/internal/agent/improve_quality.go
 644 P2P-AI-Gateways/Go/internal/agent/improve_quality_test.go
+644 P2P-AI-Gateways/Go/internal/agent/io_helpers.go
+644 P2P-AI-Gateways/Go/internal/agent/io_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/agent/patch_parse.go
 644 P2P-AI-Gateways/Go/internal/agent/patch_parse_test.go
 644 P2P-AI-Gateways/Go/internal/agent/py_quick.go
@@ -127,6 +129,8 @@
 644 P2P-AI-Gateways/Go/internal/dht/token_peerstore_test.go
 644 P2P-AI-Gateways/Go/internal/federation/accounts.go
 644 P2P-AI-Gateways/Go/internal/federation/accounts_test.go
+644 P2P-AI-Gateways/Go/internal/federation/boards.go
+644 P2P-AI-Gateways/Go/internal/federation/boards_test.go
 644 P2P-AI-Gateways/Go/internal/federation/clusters.go
 644 P2P-AI-Gateways/Go/internal/federation/clusters_test.go
 644 P2P-AI-Gateways/Go/internal/federation/hub_helpers.go
@@ -971,6 +975,8 @@
 644 P2P-AI-Gateways/Go/internal/licence/or_accepted_test.go
 644 P2P-AI-Gateways/Go/internal/master/grants_helpers.go
 644 P2P-AI-Gateways/Go/internal/master/grants_helpers_test.go
+644 P2P-AI-Gateways/Go/internal/master/grants_state.go
+644 P2P-AI-Gateways/Go/internal/master/grants_state_test.go
 644 P2P-AI-Gateways/Go/internal/master/owner.go
 644 P2P-AI-Gateways/Go/internal/master/owner_test.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/contract.go
