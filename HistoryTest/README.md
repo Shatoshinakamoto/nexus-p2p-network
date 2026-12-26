@@ -158,6 +158,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 15:16:41 | node-go | `4a2783a` | pass | [Go node module: all packages, with the limits file, takedown and signed prices](runs/2026-12-26_151641Z_node-go_4a2783a/RUN.md) |
 | 2026-12-26 15:11:43 | gateway | `4a2783a` | pass | [Go gateway: all packages, with unit prices, web research and the provider directory](runs/2026-12-26_151143Z_gateway_4a2783a/RUN.md) |
 | 2026-12-26 14:43:10 | gateway | `8f94341` | pass | [Bucket and hosting tests as Windows programs](runs/2026-12-26_144310Z_gateway_8f94341/RUN.md) |
+| 2026-12-26 14:35:28 | site | `b95c441` | pass | [Public site: site map, page heads and all pages in a browser](runs/2026-12-26_143528Z_site_b95c441/RUN.md) |
 | 2026-12-26 14:19:35 | gateway | `aba6619` | pass | [All gateway packages after the merge with main](runs/2026-12-26_141935Z_gateway_aba6619/RUN.md) |
 | 2026-12-26 14:16:38 | ci-replay | `12ac6df` | pass | [CI job 'Script and Compose validation', replayed before the push](runs/2026-12-26_141638Z_ci-replay_12ac6df/RUN.md) |
 | 2026-12-26 14:14:17 | site | `12ac6df` | pass | [Public site: all 64 Visual Labs, page checks and a browser check of every lab](runs/2026-12-26_141417Z_site_12ac6df/RUN.md) |
