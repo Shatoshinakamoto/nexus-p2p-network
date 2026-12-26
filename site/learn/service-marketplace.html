@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Services, capacity and receipts · NEXUS P2P Network</title>
+<meta name="description" content="A first set of routes to offer spare computer time, note a built web page and record use. Switched off by default, kept in memory, and nothing runs behind them yet.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Services, capacity and receipts">
+<meta property="og:description" content="A first set of routes to offer spare computer time, note a built web page and record use. Switched off by default, kept in memory, and nothing runs behind them yet.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">7</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/licence-rules.html">Only models whose licence fits</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">10</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html" aria-current="page">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Work on the network</span><span class="sep">/</span><span>Services, capacity and receipts</span></p>
+<article class="content prose">
+<h1 id="services-capacity-and-receipts">Services, capacity and receipts</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it was tested. The note says what was not.">partly tested</span> <span class="meta-note">The routes keep their lists, pass their tests and answered as described on one Linux computer; no program acts on the lists yet, and no archived run covers them.</span></p></div>
+
+<aside class="callout plain"><p class="callout-title">A notice board with a careful clerk</p><div class="callout-body">
+<p>In the hall hangs a notice board. A neighbour pins up a signed card: &quot;my workshop is free tonight, four hours&quot;. You tell the clerk that you take one hour, and he crosses it off the card. Nobody opens the workshop because of that. And when the hall is cleaned, the board is empty again.</p>
+</div></aside>
+<p>The <a href="full-stack-architecture.html">gateway</a> is the server that passes questions to volunteers' computers. It also has addresses for programs, called routes. Seven of them, all beginning with <code>/v1/p2p/</code>, are first building blocks for sharing more than AI answers: spare storage, computer time, small web pages. Today they <strong>check and note things down</strong>. They do not start programs, move files or pay anybody.</p>
+<h2 id="which-part-does-what">Which part does what</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List of service ideas</td>
+<td>A fixed list of 20 entries. None of them is a running service</td>
+<td><code>GET /v1/p2p/marketplace/catalog</code></td>
+</tr>
+<tr>
+<td>Offers of spare capacity</td>
+<td>Checked and kept in memory. Needs a signature, and we ship no program that makes one</td>
+<td><code>POST /v1/p2p/capacity/offers</code></td>
+</tr>
+<tr>
+<td>Reservations</td>
+<td>Counted against an offer. The offering computer is not told</td>
+<td><code>POST /v1/p2p/capacity/reserve</code> and <code>/release</code></td>
+</tr>
+<tr>
+<td>Notes about built web pages</td>
+<td>Kept in memory. The page itself is not uploaded</td>
+<td><code>POST /v1/p2p/deploy-previews</code> and <code>/rollback</code></td>
+</tr>
+<tr>
+<td>Signed records of use</td>
+<td>Checked and kept in memory. No route reads them back</td>
+<td><code>POST /v1/p2p/usage-receipts</code></td>
+</tr>
+<tr>
+<td>Three cards in the desktop app</td>
+<td>They work on their own and do not ask the gateway</td>
+<td>Page Network</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="switch-it-on">Switch it on</h2>
+<p>The operator starts the gateway with <code>GATEWAY_A10_MARKETPLACE=true</code>. Without that, all seven answer 404 with the code <code>a10_marketplace_off</code>. Each request needs a <a href="gateway-keys-and-limits.html">key of the gateway</a>.</p>
+<p>All keys share the same lists. Switch it on only where everybody with a key trusts each other, for example in your own test network.</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/p2p/marketplace/catalog -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span></code></pre></div>
+<p>The first of the 20 entries:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;static-deploy-preview&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;category&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;deploy&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;reference_open&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Dokku/Kamal/Hugo/Astro&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;license_class&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;permissive&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;isolated_worker_only&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;requires_consent_gate&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;sandbox_backend&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;podman&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p><code>reference_open</code> names open programs that do such a job. The other fields note the kind of licence and how carefully such a service should be run.</p>
+<h2 id="offer-and-reserve-capacity">Offer and reserve capacity</h2>
+<p>An <strong>offer</strong> says how much a computer can spare: storage, processor time, graphics cards, jobs at the same time. It also gives at least one public address where the computer can be reached, directly or through a relay. It ends after 24 hours at the latest.</p>
+<p>The offer carries a digital signature, a proof made with a secret key that only the sender has. For our test we wrote a small script that signs in the format of the code linked below. Without such a script you cannot try this part: with no offer on the list, the next command answers 409.</p>
+<p>Everybody with a key can reserve a part of an offer. The processor is counted in thousandths of a core, so 600 is a bit more than half of one:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/p2p/capacity/reserve -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;reservation_id&quot;:&quot;r-1&quot;,&quot;provider_id&quot;:&quot;my-computer&quot;,&quot;cpu_millis&quot;:600,&quot;jobs&quot;:1}&#x27;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;ok&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;reachability&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;path&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;relay&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;endpoint&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;wss://relay.example.org&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>The answer repeats an address from the offer: a direct one if there is one, otherwise a meeting point, otherwise a relay. The gateway does not try whether it works. Our offer had one core and one job at a time, so a second reservation like this was refused with status 409. A reservation has no end time. It stays until it is released or the gateway restarts.</p>
+<p>An offer may name prices, but only as a note. None of these seven routes takes, holds or sends money, and a reservation costs nothing. <a href="../reference/features/paid-jobs.html">Paid jobs</a> are a separate part, also off by default.</p>
+<h2 id="note-a-built-web-page">Note a built web page</h2>
+<p>You send the size and the SHA-256 value of your packed page, a fingerprint that changes when the file changes. You also state that you looked for secrets and checked the licences. The gateway runs neither check; it only refuses a note without these statements.</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/p2p/deploy-previews -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{
+    &quot;schema&quot;: &quot;nexus-deploy-preview/v1&quot;,
+    &quot;deployment_id&quot;: &quot;page-v1&quot;, &quot;project_id&quot;: &quot;my-page&quot;, &quot;tenant_id&quot;: &quot;me&quot;,
+    &quot;provider_id&quot;: &quot;my-computer&quot;, &quot;artifact_bytes&quot;: 10240,
+    &quot;artifact_sha256&quot;: &quot;12dfcb37fbf83c75e273095cab8a74843cef0720dc8e1de5bc9b08b0aea8af5d&quot;,
+    &quot;relay_base_url&quot;: &quot;https://relay.example.org&quot;, &quot;health_path&quot;: &quot;/&quot;,
+    &quot;secret_scan_ok&quot;: true, &quot;license_gate_ok&quot;: true}&#x27;</span></code></pre></div>
+<p>The answer contains an address, here <code>https://relay.example.org/preview/me/page-v1/</code>. The gateway only puts this text together. No program here shows a page there, so you cannot open it yet.</p>
+<p>Send the same note with <code>page-v2</code> as <code>deployment_id</code>, and that version is the active one. This makes the first one active again:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/p2p/deploy-previews/rollback \
+  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;tenant_id&quot;:&quot;me&quot;,&quot;project_id&quot;:&quot;my-page&quot;,&quot;deployment_id&quot;:&quot;page-v1&quot;}&#x27;</span></code></pre></div>
+<h2 id="records-of-use">Records of use</h2>
+<p>A <strong>usage receipt</strong> says how much somebody computed, stored or sent. It is signed too, and meant to come from the side that offered. Each receipt also names the fingerprint of the one before, so a missing one is noticed. When we sent the same receipt twice, the second answer said <code>&quot;duplicate&quot;:true</code> and it was not noted again.</p>
+<p>The numbers come from the signer. The gateway does not measure them. Points for answered questions are something else, see <a href="accounts-federation-and-reputation.html">Accounts for your network</a>.</p>
+<h2 id="the-cards-in-the-desktop-app">The cards in the desktop app</h2>
+<p>They stand on the page Network, once you have opened a setup folder:</p>
+<ul>
+<li><strong>Provider capacity</strong>: you fill in what you would share, and it says whether the draft is complete. It sends nothing.</li>
+<li><strong>Service marketplace catalog</strong>: shows and filters its own copy of the 20 entries.</li>
+<li><strong>Sandbox lifecycle timeline</strong>: buttons step through the states of a <a href="sandboxes.html">sandbox</a>, and you can export the steps as text. No sandbox is started.</li>
+</ul>
+<p>We ran the automated tests of these cards and did not open the app.</p>
+<aside class="callout secure"><p class="callout-title">What the routes check</p><div class="callout-body">
+<ul>
+<li>The key is checked before anything else, also when the routes are off (CWE-306).</li>
+<li>Offers and receipts with a changed number or a wrong signature are refused (CWE-347).</li>
+<li>The same offer sent a second time is refused, as long as the gateway was not restarted in between (CWE-294).</li>
+<li>Addresses must begin with <code>https</code> or <code>wss</code>. <code>localhost</code>, <code>127.0.0.1</code> and the usual private number ranges are refused (CWE-918). The gateway looks only at how the address is written and never opens it.</li>
+<li>The lists of offers, reservations, page notes and receipts have an upper limit, for example 10,000 offers (CWE-770).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What this is not</p><div class="callout-body">
+<ul>
+<li>It is no shop and no hosting service. These routes start no program, copy no file and show no page.</li>
+<li>Everything is in the memory of one gateway. After a restart our offer, reservation, page note and receipt were gone.</li>
+<li>There is no route to list offers or to read back page notes and receipts.</li>
+<li>A signature shows that a text was not changed after it was signed. It does not prove the name in it, or that the computer exists and has that much to spare.</li>
+<li>We tried it with one gateway on one Linux computer, not over the internet and not on Windows or macOS.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/a10_http.go" rel="noopener noreferrer" class="src-link">The seven routes</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/service_marketplace.go" rel="noopener noreferrer" class="src-link">The list of ideas</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/provider_capacity.go" rel="noopener noreferrer" class="src-link">Offers and reservations</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/deploy_preview.go" rel="noopener noreferrer" class="src-link">page notes</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/usage_receipt.go" rel="noopener noreferrer" class="src-link">records of use</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Desktop/app/src/pages/Network.tsx" rel="noopener noreferrer" class="src-link">The page Network of the desktop app</a></li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="built-not-connected.html">Built, but not connected</a></li>
+<li><a href="port-forwards-and-signals.html">Port forwards and signals</a>: reach a program on another of your computers today</li>
+<li><a href="../api/gateway.html">All routes of the gateway</a></li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/remote-hands.html"><span>Previous</span>Remote hands</a><a class="pager-next" href="../learn/split-models.html"><span>Next</span>One model over two graphics cards or computers</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#which-part-does-what">Which part does what</a></li><li class="toc-l2"><a href="#switch-it-on">Switch it on</a></li><li class="toc-l2"><a href="#offer-and-reserve-capacity">Offer and reserve capacity</a></li><li class="toc-l2"><a href="#note-a-built-web-page">Note a built web page</a></li><li class="toc-l2"><a href="#records-of-use">Records of use</a></li><li class="toc-l2"><a href="#the-cards-in-the-desktop-app">The cards in the desktop app</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>
