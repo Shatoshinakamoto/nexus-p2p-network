@@ -351,6 +351,9 @@ services:
     cpus: 2
     pids_limit: 256
     restart: unless-stopped
+    # The gateway's stop lets the last requests end, writes their records and closes the signed files. That usually
+    # takes a few seconds, and up to 45 while a payment is being settled. Docker would kill it after 10 (CWE-404).
+    stop_grace_period: 1m
     # web_control: web and ingress reach the API. provider_control: nodes reach the node port.
     # gateway_bridge: Redis only (the name predates the removal of NodeBridge). No Ollama network.
     networks: [web_control, gateway_bridge, provider_control]
