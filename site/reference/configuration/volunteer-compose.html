@@ -2374,6 +2374,7 @@ computers needs a TLS front end (deploy/gateway's <code>web-tls</code>), which t
 <p>Fixed in <code>compose.yml</code> (not settable): TLS files <code>/tls/tls.crt</code> and <code>/tls/tls.key</code>; the three <code>*_FILE</code> secrets;
 <code>GATEWAY_P2P_ONLY=true</code>; <code>GATEWAY_ALLOW_PRIVATE_NODES=false</code>; <code>GATEWAY_MAX_BODY_BYTES=16777216</code>;
 <code>P2P_NODE_REQUIRE_HTTPS=1</code>. The gateway's <code>/tmp</code> is in memory, 64 MiB, <code>noexec</code>, <code>nosuid</code>, <code>nodev</code> (2026-12-22, CWE-400).
+<code>stop_grace_period: 1m</code> gives the gateway time to end its last requests and write their records (2026-12-22, CWE-404).
 To let a node with a private address register over HTTP, put its <code>host:port</code> into <code>GATEWAY_NODE_PRIVATE_HOSTS</code> in
 <code>gateway-settings.env</code> (<a href="../features/node-endpoint-guard.html">features/node-endpoint-guard.md</a>); the split overlay above
 sets that name itself and wins over the file.</p>

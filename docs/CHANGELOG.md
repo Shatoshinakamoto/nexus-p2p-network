@@ -20,6 +20,103 @@
 - `llama3.3` and `llama4` are marked `output-naming` in the gateway, the web app, the desktop app, `p2pai` and the benchmark
   provider's list: a model improved with their outputs must have "Llama" at the start of its name (row DST-13).
 - The credits file is written by one writer at a time, and at once after a booking of the training board.
+## 2026-12-26 - Documentation site: every Visual Lab follows the code
+
+### Changed
+- The last 38 labs that were drawn by the two old engines are written new: each has a small model that follows named
+  functions and constants of this repository, worked examples that the site check runs, links to the files, and a mark that
+  says whether the part is on, off until it is switched on, or an experiment. All 64 labs have this form now. A second
+  reader compared every lab with the source. List: [files/site-lab-specs.md](files/site-lab-specs.md).
+- The lab list is in eight groups named in plain words, and says what a lab shows and what it does not.
+- The site check fails for a lab that has no spec (`LAB_STRICT` in `site/tools/check.mjs`).
+
+### Removed
+- The two old lab engines, whose numbers were made up (`_claude_studio.js`, `_gemini_studio.js`).
+- The lab about limits and noise on shared updates (differential privacy): no code in this repository does that. Its old
+  address leads to the lab about the checks that exist ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+## 2026-12-26 - Documentation site: old addresses work again
+
+### Fixed
+- Old addresses without `.html`, such as `/architecture` or `/wiki`, ended at "not found": the host adds a slash before it
+  looks at the redirects, and the redirects did not allow it. They lead to the new pages again
+  ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+### Changed
+- `site/tools/serve.mjs` does the slash step before the redirects, as the public host does, and a test follows every old
+  address in `site/vercel.json` to a page.
+## 2026-12-26 - CI: the secret scan judges the change itself, not other people's unfinished branches
+
+### Changed
+- The job "Secret scan (gitleaks, full history)" fails only on a finding in the history of the commit under test. On a pull
+  request that is the change and `main`, with every old commit. Other branches are still read in every run, but a finding
+  there is a warning ([features/ci-security-scanning.md](features/ci-security-scanning.md)). Before, test values on three
+  unfinished branches turned an unrelated pull request red, and the same would have stopped `main` from publishing images.
+- `scripts/test_ci_concurrency.py` checks both scans. It fails if the scan that decides reads less than the whole history,
+  if it judges other branches again, or if the warning is dropped.
+
+## 2026-12-26 - The gateway saves its last answers when it stops, and nobody is charged without a record
+
+### Fixed
+- **A gateway that was stopped lost the end of its work.** The program ended as soon as the stop began, so requests in
+  flight were cut off, and the use, credits and strikes of the last seconds were never saved. `gateway` and
+  `federation-hub` now wait until the stop is complete: requests get up to five seconds, also those that an attached node
+  is still answering, then state is saved and the signed files are closed. A second Ctrl+C ends the program at once.
+- **A slow client could block the benchmark queue for everybody.** A client with a user key that sent its request or read
+  its answer very slowly kept the queue's lock for that time, and the gateway could not be stopped either. The queue no
+  longer waits for a client, and a stop closes the connections that are left.
+- **Paid jobs: a charge could be left without a record.** That happened when the client went away or the gateway stopped
+  while the payment was settled, and while the disk was full. A charge that has begun is now finished and recorded. A
+  paid job that fails, or that the stop cuts off before its answer has begun, gets its refund record. Before every charge
+  the gateway tests whether the disk has room for the records ([features/paid-jobs.md](features/paid-jobs.md)).
+- A payment that ended with "nothing was charged" can be sent again with the same quote.
+- Two gateways on the same files, for example when the new one starts before the old one has ended, no longer make them
+  unusable. On the payment ledger they take turns, and each knows what the other has recorded. On the queue file the one
+  that writes second stops using it.
+- **The queue file and the payment ledger at a stop.** Since 2026-12-23 the gateway closes both when it stops, and the queue
+  file before a compaction replaces it, which Windows needs. New now: a request that is still going after that gets an
+  error; before, its job was accepted and lost. When the replacement of the queue file fails, the queue goes on with the
+  old one only if it is still the same file with the same length.
+- **Windows: a file could not be replaced while somebody read it.** An index build of the context pool ended as `failed`
+  when its state was asked for at the same moment, and a virus scanner could stop a save of the gateway's state. Every
+  place that replaces a file now tries again for up to two seconds, and waits until Windows has written the change to the
+  disk (new package `internal/replacefile`; it takes the place of the helper that only the queue had).
+- `GET /v1/bench/log` could give lines a wrong number when a compaction ran at the same moment.
+- A disk that takes only a part of a line no longer leaves a broken line in the queue file or the payment ledger. The
+  gateway takes that part back; if it cannot, it stops using the file.
+- The gateway loads the benchmark queue once, also when several first requests arrive together.
+- A replica that cannot write its own copy of the shared benchmark queue no longer adds later lines to it.
+- A request with a wrong list of connectors (`run_connectors` with an unknown or repeated id) now always gets 400. Before,
+  the gateway asked the first service for its tools before it looked at the rest of the list, so the same request got 502
+  when that service was slow or down. The `windows-latest` job was red for this reason.
+- When a connector's service cannot be reached, the gateway's log now says why. The answer to the caller stays the same
+  and names no address.
+- Two helpers of the gateway's tests were built into the gateway program because of their file names. One of them opens a
+  token file to everybody. Nothing in the gateway called them; they are test files now.
+
+### Added
+- 503 `pay_ledger_unavailable`: a payment that could not be recorded is refused before anything is charged
+  ([features/paid-jobs.md](features/paid-jobs.md)).
+- `gatewayrun.Serve(gw)` for programs that build the gateway themselves ([features/gateway-extensions.md](features/gateway-extensions.md)).
+- `stop_grace_period: 1m` for the gateway in `docker-compose.yml`, `deploy/gateway/compose.yml` and
+  `deploy/volunteer/compose.yml`. A stop usually takes a few seconds, and up to 45 while a payment is settled; Docker's
+  default would end the gateway after 10. If you run it in another way, give it a minute as well.
+
+### Tests
+- The Windows build under Wine: `HistoryTest/runs/2026-12-26_130214Z_gateway_271869e`. Of the 35 gateway tests that failed
+  on Windows in GitHub Actions on 2026-12-22 (CI run 51073537715), 33 pass there. The other two and twelve more need things
+  that Wine does not have, such as owner-only files; they passed on GitHub's `windows-latest` with main of 2026-12-26 (CI
+  run 51941691355). Five of the 35 asked for things that Windows does not have (Unix file modes, a clock with fine steps)
+  and now ask for them on Unix only or in another way; the others found real faults.
+- On Linux, every gateway test now also checks that no file stays open after the gateway has stopped. The whole module with
+  the race detector: `HistoryTest/runs/2026-12-26_125917Z_gateway_271869e` (2,169 passed, 0 failed, 20 skipped).
+- New tests for slow clients, attached nodes, payments and refunds at a stop, a client that leaves while it is charged, a
+  full disk, two gateways on one file and a replica without its copy. Each was run with the old behaviour put back and
+  failed there (`HistoryTest/runs/2026-12-26_130500Z_gateway_271869e`).
+- `TestNexusSweepRoute` no longer depends on how fast the test computer is.
+- `scripts/test-all.sh` prints the last lines of a failed Go test, as `scripts/test-all.ps1` does. Until now the log of the
+  Linux and macOS jobs said only that a test had failed.
+
 ## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
 
 ### Added

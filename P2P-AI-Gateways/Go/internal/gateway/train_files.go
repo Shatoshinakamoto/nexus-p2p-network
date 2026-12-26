@@ -37,6 +37,7 @@ import (
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 )
 
@@ -151,7 +152,7 @@ func (b *trainBoard) upload(w http.ResponseWriter, r *http.Request, k *APIKey, c
 		return e
 	}
 	if b.files[cid] == nil {
-		if err := os.Rename(tmp.Name(), b.path("files", cid)); err != nil {
+		if err := replacefile.Rename(tmp.Name(), b.path("files", cid)); err != nil { // waits for a virus scanner on Windows
 			return newErr(500, "could not store the file", "internal_error")
 		}
 		now := b.now().UnixMilli()

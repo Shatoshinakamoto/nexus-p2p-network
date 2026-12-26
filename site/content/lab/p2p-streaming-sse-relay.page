@@ -1,8 +1,8 @@
 ---
 title: Streaming an answer from a node to the caller
 description: A node sends its answer while the model is still writing. A token is a small piece of text. Tokens that come out while one message is on its way are sent together in the next one, so a slow link means bigger messages, not a slower answer. The gateway checks that every message arrived.
-group: Inference & Pipelines
-order: 107
+group: Asking for an answer
+order: 106
 scene: p2p-streaming-sse-relay
 ---
 # Streaming an answer from a node to the caller
