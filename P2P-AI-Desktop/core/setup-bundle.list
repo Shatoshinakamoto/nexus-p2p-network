@@ -125,12 +125,16 @@
 644 P2P-AI-Gateways/Go/internal/dht/server_test.go
 644 P2P-AI-Gateways/Go/internal/dht/token.go
 644 P2P-AI-Gateways/Go/internal/dht/token_peerstore_test.go
+644 P2P-AI-Gateways/Go/internal/federation/clusters.go
+644 P2P-AI-Gateways/Go/internal/federation/clusters_test.go
 644 P2P-AI-Gateways/Go/internal/federation/hub_helpers.go
 644 P2P-AI-Gateways/Go/internal/federation/hub_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/federation/member_helpers.go
 644 P2P-AI-Gateways/Go/internal/federation/member_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/federation/nested.go
 644 P2P-AI-Gateways/Go/internal/federation/nested_test.go
+644 P2P-AI-Gateways/Go/internal/federation/place.go
+644 P2P-AI-Gateways/Go/internal/federation/place_test.go
 644 P2P-AI-Gateways/Go/internal/federation/shards.go
 644 P2P-AI-Gateways/Go/internal/federation/shards_test.go
 644 P2P-AI-Gateways/Go/internal/federation/wire.go
