@@ -10147,8 +10147,8 @@ plain Ollama ([features/nexus-native-lane.md](docs/features/nexus-native-lane.md
 
 A Go node with `media_kinds` set (ADR-062 MJ1, `P2P-AI-Nodes/Go/internal/node/media_job.go`) calls its local
 `nexus-runtime` for a signed `media_job`: `GET /v1/nexus/production/signing-key` after each good handshake (the key
-it reports in capabilities `media`), and `POST /v1/nexus/image/generate`, `POST /v1/audio/speech` or
-`POST /v1/nexus/audio/generate` per job. Answers are read through 24 MiB and the file must carry a NEXUS mark signed
+it reports in capabilities `media`), and `POST /v1/nexus/image/generate`, `POST /v1/audio/speech`,
+`POST /v1/nexus/audio/generate` or `POST /v1/nexus/video/generate` per job. Answers are read through 24 MiB and the file must carry a NEXUS mark signed
 by that key ([features/media-jobs.md](docs/features/media-jobs.md)). With `flow` in `media_kinds` (2026-12-26) it also
 calls `GET /v1/nexus/media/tools`, `POST /v1/nexus/media/flow/run`, `GET /v1/nexus/media/flow/jobs/{id}` and
 `POST /v1/nexus/media/flow/cancel`. The runtime serves these in the P2P-AI profile only with `--p2p-media`.
