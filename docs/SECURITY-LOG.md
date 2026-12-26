@@ -25,6 +25,18 @@
   attachments, embeddings, swarm runs and a hub's answers, the 129 shared API cases with both gateways, and 24 deliberate faults, each noticed by a
   test ([run](../HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md)).
 
+## 2026-12-26 — Device list file on Windows: rights, and older copies
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-732, CWE-276, CWE-294
+- **Severity:** low, own estimate: needs a second account on the same computer that may write to the folder. Not in CISA KEV (no CVE).
+- **Affected:** Windows only, `p2pnode --fleet-log` files, versions before this change. The entries of the list are signed, so no
+  machine could be added; an older valid copy could be put back until the next sync.
+- **What changed:** the file is created with rights for the user and SYSTEM only, an open file of the user's own is closed when it is
+  opened, and one that another account owns is refused (`internal/fleet/keeper_windows.go`). Long-running programs that decide by the
+  list refuse a copy that lost entries (`Keeper.Follow`).
+- **Why it is secure now:** least privilege on the file (NIST AC-3, AC-6), and the list never goes back while a program runs (SI-7).
+- **Verification:** FINDRUN. Found by the PC check of 2026-12-26.
+
 ## 2026-12-26 — Offline security lab: gosec v2.31.0 in the lab images
 - **Type:** update of a scanner
 - **CVE / CWE / advisory:** none; CWE-754

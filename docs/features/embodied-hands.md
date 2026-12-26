@@ -267,6 +267,8 @@ somebody remembers.
   refused from then on. A task of it that runs is stopped before its next step, and at once while it is paused for the person.
   The word is `requester_not_allowed`; it does not count against the provider's reputation.
 - A removal counts here when this machine's copy has it. Leave `p2pnode --fleet-op keep` running next to `serve`.
+- A copy of the list that lacks entries `serve` has already seen is refused, so an older copy that is put back never brings a
+  removed machine back. Between two starts the file's owner and rights count: only your account may change it.
 - `--fleet-label work` narrows it to the machines with that label. `--requesters` still counts when it is given as well.
 - `serve` does not start with half of the flags, with another fleet's list, with an unreadable list or when this machine is
   not on it. When the list becomes unusable later, no task is taken and `serve` says so once.

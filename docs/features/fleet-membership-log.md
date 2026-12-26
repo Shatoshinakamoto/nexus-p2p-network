@@ -285,8 +285,11 @@ are the whole library.
 * **Deleting the log file forgets everything it held**, including removals and the pin. Keep `--fleet-id` in the
   service's command line so that a deleted file cannot be replaced by another fleet; the removals come back with the
   next sync from any carrier that has them. A person with write access to the file's folder can do this.
-* **Windows**: the keeper's file lock and file checks compile for Windows but were not run there (plan check
-  SHP-PC-N1). There are no POSIX modes; keep the log in a folder only your account can read.
+* **Windows**: checked on a PC on 2026-12-26: a keeper and a listener shared one file for five minutes without an error. That
+  check also found that the file took over the rights of its folder; on a second drive every signed-in account could change it.
+  Since then the file is created for your account and SYSTEM only, a file that an older version left open is closed when it is
+  opened, and one that another account owns is refused. A drive without file rights (FAT, exFAT) is refused too. Another account
+  that may write to the folder can still hold the lock file, so that a sync gives up; it cannot change the list.
 * **A longer branch signed by a member decides add and label ops** (rule 2). A thief holding a member key can so undo
   another member's `add` or `label` until the thief is removed; it cannot undo a removal.
 * **The node port does not carry the fleet routes.** `gateway_url` in node.json usually names that port, so

@@ -1231,6 +1231,7 @@
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_test.go
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_unix.go
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_windows.go
+644 P2P-AI-Nodes/Go/internal/fleet/keeper_windows_test.go
 644 P2P-AI-Nodes/Go/internal/guardrail/copy_test.go
 644 P2P-AI-Nodes/Go/internal/guardrail/guardrail.go
 644 P2P-AI-Nodes/Go/internal/guardrail/guardrail_test.go

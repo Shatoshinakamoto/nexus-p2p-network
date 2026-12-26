@@ -73,6 +73,10 @@ func TestOwnMachinesFollowTheList(t *testing.T) {
 	}
 
 	// The laptop is removed on another machine, and `keep` stores that here.
+	older, err := os.ReadFile(pc.list)
+	if err != nil {
+		t.Fatal(err)
+	}
 	gone := signOp(pc, &last, fleet.KindRemove, laptop.pub, "")
 	pc.store(t, id, gone)
 	if has(all, laptop) || has(work, laptop) || !has(all, phone) {
@@ -98,12 +102,25 @@ func TestOwnMachinesFollowTheList(t *testing.T) {
 	if !has(all, phone) || !has(all, phone) {
 		t.Fatal("the list works again, but nobody is allowed")
 	}
+	// The copy from before the removal is put back. Every entry in it verifies, but it allows nobody (CWE-294).
+	if err := os.WriteFile(pc.list, older, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if keys, err := all(); err == nil || len(keys) != 0 {
+		t.Fatalf("an older copy of the list allows %d machines", len(keys))
+	}
+	if err := os.WriteFile(pc.list, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if !has(all, phone) || has(all, laptop) {
+		t.Fatal("the newest copy is back, and is not used")
+	}
 	// This machine itself is removed: it stops working for the others.
 	pc.store(t, id, signOp(phone, &gone, fleet.KindRemove, pc.pub, ""))
 	if keys, err := all(); !errors.Is(err, errNotOnList) || keys != nil {
 		t.Fatalf("a removed provider goes on: %v %v", keys, err)
 	}
-	if len(said) != 4 {
+	if len(said) != 6 {
 		t.Fatalf("want one line at the start, and one per change: %q", said)
 	}
 	for _, m := range said {

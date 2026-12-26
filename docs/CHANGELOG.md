@@ -6,6 +6,11 @@
   stopped. Off by default ([features/embodied-hands.md](features/embodied-hands.md), "Only your own machines").
 - Go package `embodiedhands`: `Provider.Requesters`, a list of allowed requesters that may change while the provider runs.
 
+### Security
+- Windows: the device list file (`p2pnode --fleet-log`) is created for your account and SYSTEM only. Until now it took over the
+  rights of its folder. A file from before is closed to other accounts when it is opened the next time.
+- `p2phands serve`, `signal` and `listen` refuse a device list that lost entries they have already seen (an older copy).
+
 ## 2026-12-26 - Monthly limits of API keys: a node's token counts are checked (please update)
 
 ### Security
