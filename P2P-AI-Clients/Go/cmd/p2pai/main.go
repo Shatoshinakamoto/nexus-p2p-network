@@ -92,6 +92,8 @@ Commands:
      mission start -p PROJECT -m MODEL --goal TEXT [--kind autopilot|improve] [--acceptance FILE.json]
                    [--max-cycles N] [--max-hours N] [--max-minutes N] [--interval-s N] [--follow]
      mission events ID [--after N] [--follow] [--follow-max DUR]
+  train status|demand|list|post|get|withdraw|fetch|send|push|pull|provide ...   LoRA training on other
+     machines and the shared distillation ledger (the gateway's training board); p2pai train for details
   version                         the client version
 
 Global flags (before the command):
@@ -181,6 +183,8 @@ func (c *cli) main(ctx context.Context, args []string) error {
 		return c.runCmd(ctx, rest)
 	case "mission", "missions":
 		return c.mission(ctx, rest) // Autopilot / Auto Improve missions (mission.go)
+	case "train":
+		return c.train(ctx, rest) // the training board (train.go)
 	}
 	return usagef("unknown command %q", sanitize(cmd))
 }
