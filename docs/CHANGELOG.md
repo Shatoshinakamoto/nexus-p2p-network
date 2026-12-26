@@ -18,7 +18,7 @@
 - The bonus for a solved run could pay out a few tokens less than its pool, because each share was rounded down. The
   shares now always add up to the pool.
 
-Tests: [`@RUN@`](../HistoryTest/runs/@RUN@/RUN.md).
+Tests: [`2026-12-26_143459Z_gateway_1251931`](../HistoryTest/runs/2026-12-26_143459Z_gateway_1251931/RUN.md).
 
 ## 2026-12-26 - CI: the secret scan judges the change itself, not other people's unfinished branches
 

@@ -68,4 +68,4 @@ Go standard library only. Nothing to check for known vulnerabilities.
 
 ## 8. Test evidence
 
-[`@RUN@`](../../HistoryTest/runs/@RUN@/RUN.md): `quantity` tests and fuzz target, `node_quantities_test.go` (gateway), `quantities_test.go` (node).
+[`2026-12-26_143459Z_gateway_1251931`](../../HistoryTest/runs/2026-12-26_143459Z_gateway_1251931/RUN.md): `quantity` tests and fuzz target, `node_quantities_test.go` (gateway), `quantities_test.go` (node).

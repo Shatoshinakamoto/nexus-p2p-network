@@ -58,4 +58,4 @@ Text from the test index and the status answer enters a cell only if it matches 
 become a formula (CWE-94, CWE-1236; NIST SI-10). Node names, addresses and keys are never copied (CWE-200). The renderer
 gets an argument list, an empty environment and 60 seconds (CWE-78, CWE-400). Files are replaced in one step (CWE-367).
 
-Tests: `python3 -I scripts/test_network_status.py` (11 tests, in CI). Evidence: [`@RUN@`](../../HistoryTest/runs/@RUN@/RUN.md).
+Tests: `python3 -I scripts/test_network_status.py` (11 tests, in CI). Evidence: [`2026-12-26_143459Z_gateway_1251931`](../../HistoryTest/runs/2026-12-26_143459Z_gateway_1251931/RUN.md).

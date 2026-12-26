@@ -1,0 +1,74 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7642643622ffafae8f7e641a7f66632d395fd9ea9b0fa44b18a7e0ba38493abb",
+   "size": 2265
+  },
+  "command.txt": {
+   "sha256": "a4377b5da9abf21479013b9fba8d333f34809a10f1e52377ad498b911dec7bdf",
+   "size": 1105
+  },
+  "environment.md": {
+   "sha256": "712f2cfe1177e09c37a43e181bacb99aa53cb5bb17a5b81725afcd3e1891a355",
+   "size": 126
+  },
+  "logs/net-gw.log": {
+   "sha256": "d9c01105d4e1a540f4998b3d7902933d671da4c68600428f9f96568ae7d4f087",
+   "size": 4443048
+  },
+  "logs/net-node.log": {
+   "sha256": "9feaee6e5a62a6fa69a0ec98a7b4e2df80a8affb7967bc4108c6d36ec1c7c439",
+   "size": 216694
+  },
+  "logs/netcheck2.log": {
+   "sha256": "ebeb42b6090591ec5efcc4dce12d21fc89c52927a6b9055257d7280e8776bc0c",
+   "size": 414
+  },
+  "results/summary.txt": {
+   "sha256": "ee0b0971f5023daf163e61cd3e56acc2af7b3461ef545cc25366d5d3813abaa7",
+   "size": 274
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3516906b5065c881548b70fc9acdc4d49c4f36b18ff30370e62f09baa541a7b2",
+  "run_id": "2026-12-26_135543Z_ci-secret-scan_bced16d"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T14:35:07Z",
+  "commit": "1251931fe88b4fd04d17d502807bd2b0b08a3c82",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:34:59Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_143459Z_gateway_1251931",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 3368,
+  "record": "imported",
+  "redactions": {
+   "logs/net-gw.log": {
+    "keylike": 1,
+    "secret": 40
+   },
+   "logs/net-node.log": {
+    "email": 2
+   }
+  },
+  "requested_by": "Finish the spreadsheet feature rows",
+  "shortened_logs": [],
+  "skipped": 37,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Exact money, run-to-run spread, node quantities and the network status report (OMS-N1 to N4)",
+  "verdict": "pass",
+  "verdict_reason": "Every check of this run passed."
+ },
+ "schema": 1
+}
