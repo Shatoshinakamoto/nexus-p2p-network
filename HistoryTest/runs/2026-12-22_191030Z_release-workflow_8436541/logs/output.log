@@ -1,0 +1,51 @@
+== rules for release.yml and for the runs on main
+test_each_mistake_is_noticed (__main__.ReleaseWorkflow.test_each_mistake_is_noticed) ... ok
+test_the_rules_hold (__main__.ReleaseWorkflow.test_the_rules_hold) ... ok
+Ran 2 tests in 0.008s
+OK
+test_a_missing_or_doubled_block_is_refused (__main__.CheckerItself.test_a_missing_or_doubled_block_is_refused) ... ok
+test_a_publish_job_that_misses_a_gate_is_found (__main__.CheckerItself.test_a_publish_job_that_misses_a_gate_is_found) ... ok
+test_a_renamed_gate_or_no_publisher_is_found (__main__.CheckerItself.test_a_renamed_gate_or_no_publisher_is_found) ... ok
+test_a_status_function_or_an_ignored_failure_is_found (__main__.CheckerItself.test_a_status_function_or_an_ignored_failure_is_found) ... ok
+test_a_workflow_that_follows_the_publish_rules_passes (__main__.CheckerItself.test_a_workflow_that_follows_the_publish_rules_passes) ... ok
+test_an_unknown_expression_is_refused (__main__.CheckerItself.test_an_unknown_expression_is_refused) ... ok
+test_an_unknown_needs_form_is_refused (__main__.CheckerItself.test_an_unknown_needs_form_is_refused) ... ok
+test_comments_do_not_count_as_settings (__main__.CheckerItself.test_comments_do_not_count_as_settings) ... ok
+test_the_old_setting_is_recognised_as_cancelling_main (__main__.CheckerItself.test_the_old_setting_is_recognised_as_cancelling_main) ... ok
+test_a_running_run_on_main_is_left_to_finish (__main__.WorkflowRules.test_a_running_run_on_main_is_left_to_finish) ... ok
+test_branches_and_pull_requests_still_cancel_the_older_run (__main__.WorkflowRules.test_branches_and_pull_requests_still_cancel_the_older_run) ... ok
+test_every_job_has_a_time_limit (__main__.WorkflowRules.test_every_job_has_a_time_limit) ... ok
+test_images_are_published_only_after_the_security_gates (__main__.WorkflowRules.test_images_are_published_only_after_the_security_gates) ... ok
+test_no_job_brings_its_own_cancel_rule (__main__.WorkflowRules.test_no_job_brings_its_own_cancel_rule) ... ok
+test_runs_are_grouped_per_ref (__main__.WorkflowRules.test_runs_are_grouped_per_ref) ... ok
+test_the_secret_scan_and_the_sast_gate_run_on_every_push (__main__.WorkflowRules.test_the_secret_scan_and_the_sast_gate_run_on_every_push) ... ok
+Ran 16 tests in 0.004s
+OK
+== the scripts of the jobs binaries-multi-os and binaries-upload
+commit 84365415108ca24470859e65d1e3acf82aa07e33 | go go version go1.27.5 linux/amd64
+ok    build all five programs: exit 0, 10 s
+total 183440
+-rw-r--r-- 1 root root      473 Dec 22 19:11 SHA256SUMS-binaries.txt
+-rwxr-xr-x 1 root root 38983504 Dec 22 19:11 p2p-ai-gateway-darwin-amd64
+-rwxr-xr-x 1 root root 36481106 Dec 22 19:11 p2p-ai-gateway-darwin-arm64
+-rwxr-xr-x 1 root root 38249628 Dec 22 19:10 p2p-ai-gateway-linux-amd64
+-rwxr-xr-x 1 root root 35375629 Dec 22 19:10 p2p-ai-gateway-linux-arm64
+-rwxr-xr-x 1 root root 38736896 Dec 22 19:11 p2p-ai-gateway-windows-amd64.exe
+   Mach-O 64-bit x86_64 executable | p2p-ai-gateway-darwin-amd64
+   Mach-O 64-bit arm64 executable | p2p-ai-gateway-darwin-arm64
+   ELF 64-bit LSB executable | p2p-ai-gateway-linux-amd64
+   ELF 64-bit LSB executable | p2p-ai-gateway-linux-arm64
+   PE32+ executable (console) x86-64 | p2p-ai-gateway-windows-amd64.exe
+   the Linux program starts and refuses a wrong setting: exit 2, 'configuration error: GATEWAY_ADMIN_KEY is required and must be at least 16 characters'
+ok    a program that does not build stops the job: exit 1, 1 s; cmd/gateway/broken.go:3:13: cannot use "no" (untyped string constant) as int value in variable declaration
+   no checksum file: True
+ok    a checkout with a change stops the job: exit 1, 2 s; ::error::p2p-ai-gateway-linux-amd64: the build record does not say vcs.modified=false
+ok    the six files are attached: exit 0, 0 s
+   gh release upload v0.0.0-test ./SHA256SUMS-binaries.txt ./p2p-ai-gateway-darwin-amd64 ./p2p-ai-gateway-darwin-arm64 ./p2p-ai-gateway-linux-amd64 ./p2p-ai-gateway-linux-arm64 ./p2p-ai-gateway-windows-amd64.exe --clobber --repo owner/repo
+ok    a changed file stops the upload: exit 1, 0 s; sha256sum: WARNING: 1 computed checksum did NOT match
+ok    a missing file stops the upload: exit 1, 0 s; sha256sum: WARNING: 1 listed file could not be read
+ok    four programs with matching checksums stop the upload: exit 1, 0 s; ::error::expected five programs and their checksums
+ok    a file nobody expects stops the upload: exit 1, 0 s; ::error::expected five programs and their checksums
+ok    an upload that fails says what to look at: exit 1, 0 s; ::error::Upload failed. Is there a GitHub Release for this tag? docs/features/release-process.md, section 4.5d
+RESULT: as expected
+== RESULT pass

@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "75a284faa634cc6ef0994ef3371c6d722f5b1da236237a63ddc277ab869cf366",
+   "size": 1969
+  },
+  "artifacts/replay.sh": {
+   "sha256": "939eeacacf3f15b583d47a9a137cf1627a3cba4d3abff2f93bc9c3ce6aed309a",
+   "size": 1543
+  },
+  "artifacts/replay_ci.py": {
+   "sha256": "7495d726a987473ddda4ca5f60d1034f7faad185068f3b5a32bad865294a8c40",
+   "size": 3477
+  },
+  "command.txt": {
+   "sha256": "a0e4db365880b2bb7f5f18c08f6c3e051f8f78faea43a2b365897c822bc7bfe7",
+   "size": 95
+  },
+  "environment.md": {
+   "sha256": "9019ed01dc09e22803567590913eac33e90c64b9978a20d17d8119f55f0b2ce8",
+   "size": 279
+  },
+  "logs/output.log": {
+   "sha256": "46b08e4bb922576aa8ace517f68b913d14c3b3973d4d10a6f1b9d18cae21a3af",
+   "size": 2348
+  },
+  "results/summary.txt": {
+   "sha256": "386d35b41a20cbaaa22e6ddd83d41a1493f09eb2536f74cc6f7b39fda70cac2e",
+   "size": 291
+  }
+ },
+ "previous": {
+  "manifest_sha256": "727351c732c4c6b4d815545b89654285d31e1357d535224df27fb80d189221bb",
+  "run_id": "2026-12-26_142146Z_embodied-own-machines_6fb645c"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ba30c5c9901a3d86dbbd0c6eb7576e02b9310c16",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:23:24Z",
+  "dirty": false,
+  "duration_s": 367.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_142324Z_ci-replay_ba30c5c",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CI steps for the Go node, the scripts and the code scan with ENW-37 merged in",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
