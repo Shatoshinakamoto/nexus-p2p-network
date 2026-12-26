@@ -59,10 +59,12 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
 )
 
 const (
-	benchRoutePrefix   = "/v1/bench/"
+	benchRoutePrefix   = api.BenchRoutePrefix
 	benchReceiptDomain = "NEXUS-BENCH-RECEIPT-v1\x00"
 	benchLogDomain     = "NEXUS-BENCH-QUEUE-LOG-v1\x00"
 	benchLineLimit     = 8 << 10   // one log line is far below 8 KiB
@@ -233,11 +235,32 @@ type benchBook struct {
 	now      func() time.Time
 }
 
+func (b *benchBook) close() error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.file == nil {
+		return nil
+	}
+	err := b.file.Close()
+	b.file = nil
+	return err
+}
+
+// closeBenchBook releases the persistent queue descriptor and removes the gateway's cache entry.
+// It runs only after HTTP listeners have drained, so no request can reopen or append during shutdown.
+func (g *Gateway) closeBenchBook() error {
+	value, ok := benchBooks.LoadAndDelete(g)
+	if !ok {
+		return nil
+	}
+	return value.(*benchBook).close()
+}
+
 var benchBooks sync.Map // *Gateway -> *benchBook
 
 func (g *Gateway) benchOn() bool { return g.Cfg.Fabric.Bench == "on" }
 
-func isBenchRoute(p string) bool { return strings.HasPrefix(p, benchRoutePrefix) || p == "/v1/bench" }
+func isBenchRoute(p string) bool { return api.IsBenchRoute(p) }
 
 func (g *Gateway) benchBook() *benchBook {
 	if b, has := benchBooks.Load(g); has {
@@ -336,11 +359,9 @@ func VerifyBenchReceipt(pub ed25519.PublicKey, gatewayID, jobID, keyID, model, s
 	return ed25519.Verify(pub, benchReceiptCanonical(gatewayID, j), sig)
 }
 
-// benchJobID makes the idempotent job id: the same key asking for the same model, suite, tier and request id always
-// gets the same job (a retried POST never queues twice).
+// benchJobID delegates to internal/api.BenchJobID (PRC-F-28c).
 func benchJobID(keyID, model, suite, tier, reqID string) string {
-	h := sha256.Sum256([]byte(strings.Join([]string{"nexus-bench-job-v1", keyID, model, suite, tier, reqID}, "\x00")))
-	return "bj_" + hex.EncodeToString(h[:16])
+	return api.BenchJobID(keyID, model, suite, tier, reqID)
 }
 
 // ---- the log ----
@@ -887,13 +908,9 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 	return newErr(404, "not found", "not_found")
 }
 
+// benchWhole delegates to internal/api.BenchWhole (PRC-F-28c).
 func benchWhole(body Map, name string, lo, hi int64) (int64, bool) {
-	v, has := body[name]
-	if !has {
-		return 0, lo <= 0
-	}
-	f, isNum := v.(float64)
-	return int64(f), isNum && f == float64(int64(f)) && int64(f) >= lo && int64(f) <= hi
+	return api.BenchWhole(body, name, lo, hi)
 }
 
 // benchReadNeeds reads {disk_mb, ram_mb, vram_mb, modality} (strict keys, CWE-20).

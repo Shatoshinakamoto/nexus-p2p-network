@@ -296,7 +296,7 @@ func (r *Registry) applyAdminLocked(marks map[string]adminMark) {
 			if !first && m.at > r.adminCleared[name] {
 				for _, n := range r.Nodes {
 					if n.Name == name {
-						n.sched.quarantinedUntil, n.Failures = 0, 0
+						n.sched.QuarantinedUntil, n.Failures = 0, 0
 					}
 				}
 				r.repClearLocked(name) // an admin cleared it on another replica: its record starts again (rank 9a)

@@ -30,9 +30,9 @@ func snapRegistry(t testing.TB, n int, now *float64) *Registry {
 			t.Fatal(err)
 		}
 		r.mu.Lock()
-		nd.sched.tps = float64(10 + i%50)
-		nd.sched.failRate = float64(i%7) / 10
-		nd.sched.residents = []*resident{{Name: "m:7b", GB: 5, Device: 0, LastUsed: float64(i)}}
+		nd.sched.TPS = float64(10 + i%50)
+		nd.sched.FailRate = float64(i%7) / 10
+		nd.sched.Residents = []*resident{{Name: "m:7b", GB: 5, Device: 0, LastUsed: float64(i)}}
 		r.mu.Unlock()
 	}
 	return r
@@ -157,10 +157,10 @@ func TestSnapshotCopyIsIndependent(t *testing.T) {
 	}
 	r.mu.Lock()
 	live.Models = append(live.Models[:0], "changed")
-	live.sched.residents[0].Refs = 9
+	live.sched.Residents[0].Refs = 9
 	live.Inflight = 5
 	r.mu.Unlock()
-	if cp.sched.residents[0].Refs == 9 || cp.Inflight == 5 || (len(cp.Models) > 0 && cp.Models[0] == "changed") {
+	if cp.sched.Residents[0].Refs == 9 || cp.Inflight == 5 || (len(cp.Models) > 0 && cp.Models[0] == "changed") {
 		t.Fatal("the snapshot shares mutable state with the live node")
 	}
 	if cp.TokenHash != "" || cp.MediaKey != nil {
@@ -176,7 +176,7 @@ func TestCloneNodeCoversEveryField(t *testing.T) {
 	known := map[string]bool{}
 	for _, f := range strings.Fields(`ID Name Kind Endpoint TokenHash Cluster VRAMGB RAMGB CPUCores Models AcceptsGzip
 		IsStatic StageEngines ServesPublic ServesMaster Embeds ModelInfo LicencePools ModelEngine NexusVersion NexusParity
-		Lanes Role Shard NexusFeatures MediaKinds MediaKey Attached attachPeer relayHome fedMember Platform LastSeen
+		Lanes Role Shard NexusFeatures MediaKinds MediaKey ModelLicences Attached attachPeer relayHome fedMember Platform LastSeen
 		Inflight Failures seenAt Devices MaxLoaded JobLimit RatePerMin upKnown upStandby upQueued upSlotLimit orchHold
 		orchOverflow openEnrolled InjectRelay Digests sched trust Fit FitHost PowerEco Draftless fitSeen BenchHosts`) {
 		known[f] = true

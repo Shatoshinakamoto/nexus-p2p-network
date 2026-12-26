@@ -50,17 +50,23 @@ func negotiateNodeProtocol(b Map) (int, *apiErr) {
 	return v, nil
 }
 
+const (
+	// Max bounds for a node's own job limits (NODE-SPEC 7.1, PRC-B-52, PRC-F-30).
+	maxNodeJobLimit   = 1024
+	maxNodeRatePerMin = 100000
+)
+
 // nodeOwnLimits reads the node's own max_concurrent_jobs (1..1024) and rate_limit_per_min (1..100000) from a
 // register or heartbeat body, the same bounds as the attach path (jobLimitsOf). Absent or null fields are "not
 // reported" (0); a present but out-of-range or non-whole value is refused with ok=false.
 func nodeOwnLimits(b Map) (jobs int, rate float64, ok bool) {
 	if v, has := b["max_concurrent_jobs"]; has && v != nil {
-		if jobs, ok = enrolWhole(v, 1, 1024); !ok {
+		if jobs, ok = enrolWhole(v, 1, maxNodeJobLimit); !ok {
 			return 0, 0, false
 		}
 	}
 	if v, has := b["rate_limit_per_min"]; has && v != nil {
-		r, ok2 := enrolWhole(v, 1, 100000)
+		r, ok2 := enrolWhole(v, 1, maxNodeRatePerMin)
 		if !ok2 {
 			return 0, 0, false
 		}

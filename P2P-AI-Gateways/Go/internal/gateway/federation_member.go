@@ -64,7 +64,6 @@ import (
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -77,14 +76,11 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf8"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
@@ -143,9 +139,7 @@ var (
 // fedAuthBytes is the transcript the member signs in auth: tag || client nonce || server nonce ||
 // hub id, the node attachment layout (authBytes) with the federation tag.
 func fedAuthBytes(cn, sn []byte, hubID string) []byte {
-	out := append(append([]byte{}, fedAuthTag...), cn...)
-	out = append(out, sn...)
-	return append(out, hubID...)
+	return federation.AuthBytes(fedAuthTag, cn, sn, hubID)
 }
 
 // validFederationConfig checks the GATEWAY_FEDERATION_* settings. It does no I/O (the admin
@@ -225,185 +219,36 @@ func validFederationConfig(c *Config) error {
 //
 // SECURITY: no plaintext option (CWE-319); userinfo would put a password in configuration that
 // logs and the admin wizard show (CWE-522); a path is allowed so a hub can sit behind a prefix.
-func validHubURL(raw string) error {
-	bad := errors.New("GATEWAY_FEDERATION_URL must be an https:// URL with a host (no user info, query or fragment)")
-	if raw == "" || len(raw) > 2048 {
-		return bad
-	}
-	u, err := url.Parse(raw)
-	if err != nil || u.Scheme != "https" || u.Host == "" || u.Hostname() == "" || u.User != nil ||
-		u.RawQuery != "" || u.Fragment != "" || u.Opaque != "" || strings.ContainsAny(raw, " \t\r\n") {
-		return bad
-	}
-	return nil
-}
+func validHubURL(raw string) error { return federation.ValidHubURL(raw) }
 
-// parseFedProxy checks GATEWAY_FEDERATION_PROXY: http://host:port with nothing else (ADR-026 phase 3).
-//
-// The proxy is a CONNECT tunnel (the reach sidecar, p2pegress in gateway mode), so the hop to it is plain HTTP on the
-// private network while the hub's own TLS runs inside the tunnel and is verified as usual.
-//
-// SECURITY: no user info (a password in a setting the admin wizard shows, CWE-522), no path, query or fragment, and
-// an explicit port, so the value can only mean one proxy (CWE-20). https:// proxies are not offered: the tunnel
-// already carries verified TLS to the hub, and a second TLS layer would need its own trust settings.
-func parseFedProxy(raw string) (*url.URL, error) {
-	bad := errors.New("GATEWAY_FEDERATION_PROXY must be http://host:port (a CONNECT proxy such as the reach sidecar; no user info, path or query)")
-	if len(raw) > 512 || strings.ContainsAny(raw, " \t\r\n") {
-		return nil, bad
-	}
-	u, err := url.Parse(raw)
-	if err != nil || u.Scheme != "http" || u.User != nil || u.Hostname() == "" || u.Port() == "" ||
-		(u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" || u.Opaque != "" {
-		return nil, bad
-	}
-	if p, err := strconv.Atoi(u.Port()); err != nil || p < 1 || p > 65535 {
-		return nil, bad
-	}
-	return &url.URL{Scheme: "http", Host: u.Host}, nil
-}
+func parseFedProxy(raw string) (*url.URL, error) { return federation.ParseFedProxy(raw) }
 
-// fedEnvelope is a signed hub command in the NODE-SPEC 3.1 layout. GatewayID holds the hub id.
-type fedEnvelope struct {
-	PayloadB64, SignatureHex, GatewayID, NonceHex, CommandID string
-	IssuedAtUnix, ExpiresAtUnix                              int64
-}
+type fedEnvelope = federation.Envelope
 
-// parseFedEnvelope decodes one envelope strictly.
-//
-// SECURITY: every required field must be present, not null and of the right type, and unknown
-// fields are refused (CWE-20, CWE-1287). Keys match exactly (encoding/json would also accept
-// "Payload_B64" for a struct field).
-func parseFedEnvelope(raw []byte) (*fedEnvelope, bool) {
-	var fields map[string]json.RawMessage
-	if json.Unmarshal(raw, &fields) != nil || fields == nil {
-		return nil, false
-	}
-	e := &fedEnvelope{}
-	spec := []struct {
-		key      string
-		dst      any
-		required bool
-	}{
-		{"payload_b64", &e.PayloadB64, true},
-		{"signature_hex", &e.SignatureHex, true},
-		{"gateway_id", &e.GatewayID, true},
-		{"issued_at_unix", &e.IssuedAtUnix, true},
-		{"expires_at_unix", &e.ExpiresAtUnix, true},
-		{"nonce_hex", &e.NonceHex, true},
-		{"command_id", &e.CommandID, false},
-	}
-	known := 0
-	for _, f := range spec {
-		v, ok := fields[f.key]
-		if !ok || string(v) == "null" {
-			if f.required {
-				return nil, false
-			}
-			continue
-		}
-		known++
-		if json.Unmarshal(v, f.dst) != nil {
-			return nil, false
-		}
-	}
-	if known != len(fields) {
-		return nil, false // an unknown field, or a null command_id (absent is the way to omit it)
-	}
-	return e, true
-}
+func parseFedEnvelope(raw []byte) (*fedEnvelope, bool) { return federation.ParseEnvelope(raw) }
 
-// fedVerifier checks hub command envelopes against the pinned hub keys.
+// fedVerifier checks hub command envelopes against the pinned hub keys (forwarded to internal/federation).
 type fedVerifier struct {
-	keys     []ed25519.PublicKey
-	maxBytes int
-	mu       sync.Mutex
-	// seen maps a decoded nonce (hex) to its envelope's expiry; entries live until then.
-	seen map[string]int64
+	*federation.Verifier
 }
 
 func newFedVerifier(hexKeys []string, maxBytes int) (*fedVerifier, error) {
-	v := &fedVerifier{maxBytes: maxBytes, seen: map[string]int64{}}
-	for _, k := range hexKeys {
-		b, err := hex.DecodeString(k)
-		if err != nil || len(b) != ed25519.PublicKeySize {
-			return nil, errors.New("bad hub key")
-		}
-		v.keys = append(v.keys, ed25519.PublicKey(b))
+	v, err := federation.NewVerifier(hexKeys, federation.VerifierConfig{
+		MaxBytes:     maxBytes,
+		MaxTTL:       fedMaxTTL,
+		MaxSkew:      fedMaxSkew,
+		ReplayCap:    fedReplayCap,
+		CmdTag:       fedCmdTag,
+		BuildMessage: taggedEnvelopeBytes,
+	})
+	if err != nil {
+		return nil, err
 	}
-	return v, nil
+	return &fedVerifier{Verifier: v}, nil
 }
 
-// verify returns the command payload of raw, or a fixed error code. The checks run in the
-// NODE-SPEC order (invalid_argument, untrusted_hub, ttl_too_long, from_future, expired,
-// bad_signature, replay), plus too_large before the signature and replay_cache_full.
 func (v *fedVerifier) verify(raw []byte, hubID string, now int64) (Map, string) {
-	e, ok := parseFedEnvelope(raw)
-	if !ok {
-		return nil, "invalid_argument"
-	}
-	nonce, err1 := hex.DecodeString(e.NonceHex)
-	sig, err2 := hex.DecodeString(e.SignatureHex)
-	payload, err3 := base64.StdEncoding.Strict().DecodeString(e.PayloadB64)
-	// SECURITY: Go's decoder skips CR and LF even in strict mode; the nodes refuse them (CWE-20).
-	if err1 != nil || err2 != nil || err3 != nil || strings.ContainsAny(e.PayloadB64, "\r\n") ||
-		len(nonce) < 16 || len(nonce) > 64 || len(sig) != ed25519.SignatureSize {
-		return nil, "invalid_argument"
-	}
-	if hubID == "" || e.GatewayID != hubID {
-		return nil, "untrusted_hub"
-	}
-	// SECURITY: the envelope is not authenticated yet, so the difference must not wrap (CWE-190).
-	if e.ExpiresAtUnix <= e.IssuedAtUnix || uint64(e.ExpiresAtUnix)-uint64(e.IssuedAtUnix) > fedMaxTTL {
-		return nil, "ttl_too_long"
-	}
-	if e.IssuedAtUnix > now+fedMaxSkew {
-		return nil, "from_future"
-	}
-	if now >= e.ExpiresAtUnix {
-		return nil, "expired"
-	}
-	if len(payload) > v.maxBytes {
-		return nil, "too_large" // CWE-770: before any further work on it
-	}
-	msg := taggedEnvelopeBytes(fedCmdTag, e.GatewayID, e.IssuedAtUnix, e.ExpiresAtUnix, nonce, payload)
-	good := false
-	for _, k := range v.keys { // one or two pinned keys (a rotation)
-		good = good || ed25519.Verify(k, msg, sig)
-	}
-	if !good {
-		return nil, "bad_signature"
-	}
-	// SECURITY: the replay key is the decoded nonce, so a re-cased hex copy is the same nonce
-	// (CWE-294). Entries are kept until the envelope expires, so a burst of commands cannot push
-	// a live nonce out of the cache.
-	key := hex.EncodeToString(nonce)
-	v.mu.Lock()
-	if _, dup := v.seen[key]; dup {
-		v.mu.Unlock()
-		return nil, "replay"
-	}
-	if len(v.seen) >= fedReplayCap {
-		for n, exp := range v.seen {
-			if exp <= now {
-				delete(v.seen, n)
-			}
-		}
-	}
-	if len(v.seen) >= fedReplayCap {
-		v.mu.Unlock()
-		return nil, "replay_cache_full" // fail closed (CWE-770, CWE-294)
-	}
-	v.seen[key] = e.ExpiresAtUnix
-	v.mu.Unlock()
-	var cmd Map
-	if json.Unmarshal(payload, &cmd) != nil || cmd == nil {
-		return nil, "invalid_argument"
-	}
-	// The optional outer command_id only labels the envelope; when present it must match.
-	if e.CommandID != "" && cmd["command_id"] != e.CommandID {
-		return nil, "invalid_argument"
-	}
-	return cmd, ""
+	return v.Verify(raw, hubID, now)
 }
 
 // fedJob is one federated request in flight.
@@ -553,26 +398,9 @@ func newFedMember(g *Gateway) (*fedMember, error) {
 	return m, nil
 }
 
-// readSecretFile reads a short secret from path: a regular file of at most 4 KiB that group and
-// others cannot read (POSIX). The value is trimmed. Errors never contain the content.
+// readSecretFile reads a short secret from path (forwarded to internal/federation).
 func readSecretFile(path, label string) (string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return "", errors.New("cannot read " + label)
-	}
-	defer f.Close()
-	st, err := f.Stat() // SECURITY: Stat on the open handle: the file checked is the file read (CWE-367)
-	if err != nil || !st.Mode().IsRegular() {
-		return "", errors.New(label + " must be a regular file")
-	}
-	if runtime.GOOS != "windows" && st.Mode().Perm()&0o077 != 0 {
-		return "", errors.New(label + " must not be readable by group or others (chmod 600)") // CWE-732
-	}
-	b, err := io.ReadAll(io.LimitReader(f, fedMaxTokenFile+1))
-	if err != nil || len(b) > fedMaxTokenFile {
-		return "", errors.New(label + " must be at most 4096 bytes")
-	}
-	return strings.TrimSpace(string(b)), nil
+	return federation.ReadSecretFile(path, label, fedMaxTokenFile)
 }
 
 // fedHTTPClient builds the TLS client for the hub link.
@@ -986,35 +814,17 @@ func parseFedInfer(v any, maxBytes int64) (*fedInferReq, string, string) {
 	default:
 		return nil, "invalid_request", "min_trust must be trusted or public"
 	}
-	l, ok := b["messages"].([]any)
-	if !ok || len(l) == 0 || len(l) > fedMaxMessages {
-		return nil, "invalid_request", "messages must be a list of 1-256 messages"
+	msgs, code, msg := federation.ParseFedMessages(b["messages"], fedMaxMessages, maxBytes)
+	if code != "" {
+		return nil, code, msg
 	}
-	total := int64(0)
-	for _, x := range l {
-		msg, ok := x.(Map)
-		role, _ := msg["role"].(string)
-		content, okc := msg["content"].(string)
-		if !ok || len(msg) != 2 || !okc || (role != "system" && role != "user" && role != "assistant") {
-			return nil, "invalid_request", "each message holds exactly a role (system, user or assistant) and a string content"
-		}
-		if total += int64(len(content)); total > maxBytes {
-			return nil, "too_large", "messages are too large"
-		}
-		r.msgs = append(r.msgs, Map{"role": role, "content": content})
+	r.msgs = msgs
+	opts, code, msg := federation.FilterFedOptions(b["options"], optionKeys)
+	if code != "" {
+		return nil, code, msg
 	}
-	r.opts = Map{}
-	if o, has := b["options"]; has && o != nil {
-		om, ok := o.(Map)
-		if !ok {
-			return nil, "invalid_request", "options must be an object"
-		}
-		for k, val := range om {
-			if !slices.Contains(optionKeys, k) {
-				return nil, "invalid_request", "options has an unknown key"
-			}
-			r.opts[k] = val
-		}
+	r.opts = opts
+	if len(r.opts) > 0 {
 		if msg := checkOptions(r.opts); msg != "" {
 			return nil, "invalid_request", msg
 		}
@@ -1162,21 +972,7 @@ func (m *fedMember) runInfer(ctx context.Context, cid string, req *fedInferReq, 
 // done reason and the token counts the member charged go back, with the text cut to 4 MiB at a
 // character boundary (CWE-770).
 func fedAnswer(res Map, model string, p, k int) Map {
-	msg, _ := res["message"].(Map)
-	content, _ := msg["content"].(string)
-	reason, _ := res["done_reason"].(string)
-	if reason != "length" {
-		reason = "stop"
-	}
-	truncated := false
-	if len(content) > fedMaxAnswerBytes {
-		content, truncated, reason = strings.ToValidUTF8(content[:fedMaxAnswerBytes], ""), true, "length"
-	}
-	if !utf8.ValidString(content) {
-		content = strings.ToValidUTF8(content, "�")
-	}
-	return Map{"model": model, "message": Map{"role": "assistant", "content": content}, "done_reason": reason,
-		"truncated": truncated, "usage": Map{"prompt_tokens": p, "completion_tokens": k}}
+	return federation.FormatAnswer(res, model, p, k, fedMaxAnswerBytes)
 }
 
 // cancelRequest handles fed_cancel: it stops the named request if it is running.

@@ -166,7 +166,10 @@ func (g *Gateway) declaredLicence(model string) string {
 			return m.Licence
 		}
 	}
-	return g.Cfg.LicenceFacts.Models[model]
+	if f := g.Cfg.LicenceFacts.Models[model]; f != "" {
+		return f
+	}
+	return g.ollamaShowLicence(model)
 }
 
 // licenceServingReason applies ADR-056 L0 to a request without a licence constraint: "" = the model may be served.

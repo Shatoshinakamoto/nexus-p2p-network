@@ -67,6 +67,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/attach"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow"
 )
 
@@ -90,9 +91,7 @@ var (
 	nodeFileRe   = regexp.MustCompile(`^/v1/node/files/([0-9a-f]{32})$`)
 	grantTokenRe = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	// syncErrorCodes are the node error codes shown to users; anything else is "node_error".
-	syncErrorCodes = map[string]bool{"invalid_argument": true, "resource_exhausted": true, "permission_denied": true,
-		"data_loss": true, "unavailable": true, "aborted": true, "internal": true, "not_found": true,
-		"failed_precondition": true}
+	syncErrorCodes = attach.SyncErrorCodes
 )
 
 // syncRef is one file of a materialize command.
@@ -219,9 +218,8 @@ func (a *nodeAttach) revokeGrant(hash string) {
 	delete(a.wsync.grants, hash)
 }
 
-// nodeWorkspaceID is the workspace id a project gets on every node (stable, so a node can
-// reuse unchanged files on the next copy).
-func nodeWorkspaceID(projectID string) string { return "prj-" + projectID }
+// nodeWorkspaceID delegates to internal/attach.NodeWorkspaceID (PRC-F-28b).
+func nodeWorkspaceID(projectID string) string { return attach.NodeWorkspaceID(projectID) }
 
 // manifestDigest is the digest both sides compute over a sorted file list: for each file,
 // path, sha256 and decimal size, each followed by a newline. Paths never contain newlines
@@ -273,14 +271,8 @@ const (
 // runner is not Windows), syncOSWindows the Windows copy. Order is the order of GET .../copies.
 var nodeCopyOS = []string{"", syncOSWindows, syncOSUniversal}
 
-// copyKey is the slot of project pid's copy for osName in workspaceSyncState: the project id for
-// the default copy (unchanged from one copy per project), "<id>/windows" for the Windows copy.
-func copyKey(pid, osName string) string {
-	if osName == "" {
-		return pid
-	}
-	return pid + "/" + osName
-}
+// copyKey delegates to internal/attach.CopyKey (PRC-F-28b).
+func copyKey(pid, osName string) string { return attach.CopyKey(pid, osName) }
 
 // resolveLocked picks the copy a request means. With osWant set, that kind's slot. Without it,
 // the default copy when one exists, else the Windows copy when one exists (so a project that
@@ -897,21 +889,8 @@ func checkSyncResult(res Map, st *projectSync) string {
 	return ""
 }
 
-// nodeFailure returns "" when a node result reports success, else its error code when the
-// code is on the fixed list, else "node_error".
-//
-// SECURITY: free text from the node is never shown to users (CWE-209).
-func nodeFailure(res Map) string {
-	if okv, _ := res["ok"].(bool); okv {
-		return ""
-	}
-	e, _ := res["error"].(Map)
-	code, _ := e["code"].(string)
-	if !syncErrorCodes[code] {
-		code = "node_error"
-	}
-	return code
-}
+// nodeFailure delegates to internal/attach.NodeFailure (PRC-F-28b).
+func nodeFailure(res Map) string { return attach.NodeFailure(res) }
 
 // forgetProjectSync drops a deleted project's copy state and asks the node that held the
 // copy to delete it (best effort: the node may be offline).
@@ -1070,16 +1049,8 @@ func peerSandboxBackend(p *attachedPeer) string {
 	return p.sandbox.Backend
 }
 
-// linuxBackendName maps a runner's reported backend to its linux.backends name: linux-native for
-// the built-in native sandbox, codex-linux for the Codex sandbox (ADR-039 M11), container for every
-// other Linux runner (the container runner or an
-// older host runner that GATEWAY_ACCEPT_HOST_RUNNERS let in; ADR-057).
-func linuxBackendName(reported string) string {
-	if reported == flow.BackendLinuxNative || reported == flow.BackendCodexLinux {
-		return reported
-	}
-	return flow.BackendContainer
-}
+// linuxBackendName delegates to internal/attach.LinuxBackendName (PRC-F-28b).
+func linuxBackendName(reported string) string { return attach.LinuxBackendName(reported) }
 
 // peerUniversal reports whether a peer's runner is the universal sandbox container. Takes a.mu.
 func (a *nodeAttach) peerUniversal(peerID string) bool {

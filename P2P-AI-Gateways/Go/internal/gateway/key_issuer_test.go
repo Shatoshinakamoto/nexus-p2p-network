@@ -85,6 +85,8 @@ func TestKeyIssuerCreatesAndDeletesOnlyItsOwnUserKeys(t *testing.T) {
 
 func TestKeyIssuerRateLimit(t *testing.T) {
 	e := setup(t, nil)
+	// Freeze the limiter clock so slow runners cannot refill the bucket between sequential calls.
+	e.gw.keyLimit = NewRateLimiter(issuerRPS, issuerBurst, func() float64 { return 0 }, 1000)
 	_, iss := issuerKey(t, e, "web-app")
 	limited := 0
 	for i := 0; i < int(issuerBurst)+10; i++ {

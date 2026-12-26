@@ -439,7 +439,7 @@ export function CatalogPage() {
           )}
         </Panel>
       )}
-      <LicencePanel />
+      <LicencePanel models={c?.models.map((m) => ({ id: m.name, licence: m.licence_detection?.id || m.licence || "" }))} />
     </>
   );
 }

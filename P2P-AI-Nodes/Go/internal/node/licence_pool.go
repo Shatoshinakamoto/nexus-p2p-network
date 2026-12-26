@@ -155,5 +155,8 @@ func (n *Node) featuresWire() []string {
 	if n.servesModels() && n.Ol.LicencePoolReady() {
 		f = append(f, licencePoolFeature)
 	}
+	if n.Cfg.WorkflowWorker != nil && n.Cfg.WorkflowWorker.Enabled {
+		f = append(f, workflowFeature)
+	}
 	return f
 }

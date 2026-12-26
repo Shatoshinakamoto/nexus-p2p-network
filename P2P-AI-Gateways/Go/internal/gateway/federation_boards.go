@@ -24,7 +24,6 @@ package gateway
 // Go standard library.
 
 import (
-	"bytes"
 	"context"
 	"crypto/ed25519"
 	"encoding/base64"
@@ -37,33 +36,24 @@ import (
 	"sort"
 	"time"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric"
 )
 
 const (
-	fedBoardsFeature = "boards_v1"
-	fedBoardsEvery   = 15 * time.Second
-	hubBoardsMinGap  = 5 * time.Second
-	maxBoardsPerCall = 8
-	fedBoardsMaxBody = 3 << 20 // 8 boards of 256 KiB in base64 plus framing
-	boardTopicPrefix = "board/"
+	fedBoardsFeature = federation.BoardsFeature
+	fedBoardsEvery   = federation.BoardsEvery
+	hubBoardsMinGap  = federation.HubBoardsMinGap
+	maxBoardsPerCall = federation.MaxBoardsPerCall
+	fedBoardsMaxBody = federation.BoardsMaxBody
+	boardTopicPrefix = federation.BoardTopicPrefix
 )
 
-// boardEnvWire is an envelope on the wire: payload in standard base64, signature in hex.
-type boardEnvWire struct {
-	Writer  string `json:"writer"`
-	Seq     uint64 `json:"seq"`
-	Topic   string `json:"topic"`
-	Payload string `json:"payload_b64"`
-	Sig     string `json:"sig_hex"`
-}
+// boardEnvWire is an envelope on the wire (forwarded to internal/federation).
+type boardEnvWire = federation.BoardEnvWire
 
-// boardItemWire is one board in a request or an answer.
-type boardItemWire struct {
-	Name     string        `json:"name"`
-	Digest   string        `json:"digest"`
-	Envelope *boardEnvWire `json:"envelope,omitempty"`
-}
+// boardItemWire is one board in a request or an answer (forwarded to internal/federation).
+type boardItemWire = federation.BoardItemWire
 
 // sealBoard encodes b and signs it as writer with priv.
 func sealBoard(b *syncfabric.Board, name, writer string, seq uint64, priv ed25519.PrivateKey) (*boardEnvWire, error) {
@@ -113,27 +103,12 @@ func openBoard(w *boardEnvWire, name, writer string, keys []ed25519.PublicKey) (
 
 // nextSeq returns a sequence number above last that also stays above earlier runs (wall milliseconds).
 func nextSeq(last uint64) uint64 {
-	return max(last+1, uint64(time.Now().UnixMilli()))
+	return federation.NextBoardSeq(last, uint64(time.Now().UnixMilli()))
 }
 
 // parseBoardItems reads the closed {boards: [...]} shape with unique, allow-listed names.
 func parseBoardItems(raw []byte) ([]boardItemWire, bool) {
-	var body struct {
-		Boards []boardItemWire `json:"boards"`
-	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields() // SECURITY: closed shape in both directions (CWE-20)
-	if dec.Decode(&body) != nil || dec.More() || len(body.Boards) > maxBoardsPerCall {
-		return nil, false
-	}
-	seen := map[string]bool{}
-	for _, it := range body.Boards {
-		if !boardNameRe.MatchString(it.Name) || seen[it.Name] || len(it.Digest) > 64 {
-			return nil, false
-		}
-		seen[it.Name] = true
-	}
-	return body.Boards, true
+	return federation.ParseBoardItems(raw, boardNameRe, maxBoardsPerCall)
 }
 
 // ---- hub: POST /v1/member/boards
@@ -346,7 +321,7 @@ func (m *fedMember) syncBoards(ctx context.Context, tok string) {
 	}
 	keys := []ed25519.PublicKey{}
 	if v := m.hubVerifier(); v != nil {
-		keys = v.keys
+		keys = v.Keys()
 	}
 	maxWall := time.Now().UnixMilli() + boardClockDrift
 	s.mu.Lock()

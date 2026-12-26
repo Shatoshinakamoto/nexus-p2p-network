@@ -10,7 +10,11 @@ package gateway
 
 import (
 	"crypto/ed25519"
+	"crypto/mldsa"
+	"crypto/sha256"
 	"encoding/hex"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -66,6 +70,92 @@ func TestSwarmGrantMatchesRustVector(t *testing.T) {
 		if _, _, err := signSwarmGrant(iss, bad); err == nil {
 			t.Fatalf("signed %+v", bad)
 		}
+	}
+}
+
+// TestSwarmGrantV2Hybrid checks v2 hybrid Ed25519 + ML-DSA-65 grant signing matches
+// nexus-engine crates/nexus-pq-sign/src/hybrid.rs (domain "p2p-ai-nexus-grant") and refuses downgrade/tamper.
+func TestSwarmGrantV2Hybrid(t *testing.T) {
+	iss := seedKey(1)
+	pq, err := mldsa.NewPrivateKey(mldsa.MLDSA65(), make32(9))
+	if err != nil {
+		t.Fatalf("NewPrivateKey: %v", err)
+	}
+	sg := &swarmGrant{
+		Kind: "inference", GrantID: strings.Repeat("01", 16), GatewayID: "gw-1", IssuerKey: pubHex(iss),
+		ModelSHA256: strings.Repeat("02", 32), SwarmID: strings.Repeat("03", 32), Trust: "public", Nonce: strings.Repeat("04", 16),
+		NotBefore: 1000, Expires: 2000, SingleUse: true,
+		Members: []swarmMember{
+			{Key: pubHex(seedKey(2)), Role: "head", Layers: &[2]int{0, 12}},
+			{Key: pubHex(seedKey(3)), Role: "stage", Layers: &[2]int{12, 24}},
+		},
+	}
+	env, err := signSwarmGrantEnvelope(iss, pq, sg)
+	if err != nil {
+		t.Fatalf("signSwarmGrantEnvelope v2: %v", err)
+	}
+	grantText, _ := env["grant"].(string)
+	edSigHex, _ := env["sig"].(string)
+	pqAlg, _ := env["pq_alg"].(string)
+	pqPubHex, _ := env["pq_issuer_key"].(string)
+	pqSigHex, _ := env["pq_sig"].(string)
+	if pqAlg != swarmGrantPQAlg || len(pqPubHex) != swarmPQPubHexLen || len(pqSigHex) != swarmPQSigHexLen {
+		t.Fatalf("bad v2 envelope field lengths: alg=%q pub=%d sig=%d", pqAlg, len(pqPubHex), len(pqSigHex))
+	}
+	msg := []byte("NEXUS-HYBRID-SIG-V2\np2p-ai-nexus-grant\n" + pubHex(iss) + "\nml-dsa-65\n" + pqPubHex + "\nP2P-AI-NEXUS-GRANT-V1\n" + grantText)
+	edSig, _ := hex.DecodeString(edSigHex)
+	if !ed25519.Verify(iss.Public().(ed25519.PublicKey), msg, edSig) {
+		t.Fatal("v2 Ed25519 signature failed")
+	}
+	pqSig, _ := hex.DecodeString(pqSigHex)
+	if err := mldsa.Verify(pq.PublicKey(), msg, pqSig, nil); err != nil {
+		t.Fatalf("v2 ML-DSA-65 signature failed: %v", err)
+	}
+	// Downgrade resistance: stripping pq fields must NOT verify as a v1 grant.
+	if ed25519.Verify(iss.Public().(ed25519.PublicKey), append([]byte(swarmGrantDomain), grantText...), edSig) {
+		t.Fatal("v2 Ed25519 signature downgraded to v1")
+	}
+	// Tampering a single byte fails ML-DSA-65 verification.
+	badSig := append([]byte(nil), pqSig...)
+	badSig[0] ^= 1
+	if err := mldsa.Verify(pq.PublicKey(), msg, badSig, nil); err == nil {
+		t.Fatal("tampered ML-DSA-65 signature verified")
+	}
+	// Nil PQ key emits v1 envelope without pq_* fields.
+	v1, err := signSwarmGrantEnvelope(iss, nil, sg)
+	if err != nil {
+		t.Fatalf("v1 envelope: %v", err)
+	}
+	if _, ok := v1["pq_alg"]; ok || len(v1) != 2 {
+		t.Fatalf("unexpected v1 fields: %v", v1)
+	}
+}
+
+func TestLoadOrCreateNodePQKeyAndKeyID(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "node-pq.seed")
+	priv1, err := LoadOrCreateNodePQKey(p)
+	if err != nil {
+		t.Fatalf("create PQ key: %v", err)
+	}
+	priv2, err := LoadOrCreateNodePQKey(p)
+	if err != nil {
+		t.Fatalf("reload PQ key: %v", err)
+	}
+	pub1, pub2 := priv1.PublicKey(), priv2.PublicKey()
+	if !priv1.Equal(priv2) || hex.EncodeToString(pub1.Bytes()) != hex.EncodeToString(pub2.Bytes()) {
+		t.Fatal("reloaded PQ key mismatch")
+	}
+	id := &NodeIdentity{priv: seedKey(1), Pub: seedKey(1).Public().(ed25519.PublicKey)}
+	id.SetPQKey(priv1)
+	sum := sha256.Sum256(pub1.Bytes())
+	if got, want := id.PQKeyIDHex(), hex.EncodeToString(sum[:])[:16]; got != want {
+		t.Fatalf("PQKeyIDHex = %q, want %q", got, want)
+	}
+	bad := filepath.Join(dir, "bad.seed")
+	_ = os.WriteFile(bad, []byte("not-hex"), 0o600)
+	if _, err := LoadOrCreateNodePQKey(bad); err == nil {
+		t.Fatal("bad PQ seed accepted")
 	}
 }
 

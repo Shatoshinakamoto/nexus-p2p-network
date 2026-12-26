@@ -47,21 +47,21 @@ import (
 	"encoding/base64"
 	"errors"
 	"net/http"
-	"net/url"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
 
 const (
 	// hubOperatorMaxKeys bounds the pinned account-service keys (one service, room for rotation).
-	hubOperatorMaxKeys = 8
+	hubOperatorMaxKeys = federation.HubOperatorMaxKeys
 	// hubOperatorMaxSeen bounds the replay list; tokens live at most 10 minutes, so this allows ~7 hellos a second.
-	hubOperatorMaxSeen = 4096
+	hubOperatorMaxSeen = federation.HubOperatorMaxSeen
 	// hubOperatorDefaultMax is the default member gateways per person.
-	hubOperatorDefaultMax = 3
+	hubOperatorDefaultMax = federation.HubOperatorDefaultMax
 )
 
 // hubOperatorConfigFromEnv reads the hub and member settings of this file. g is ConfigFromEnv's GATEWAY_ getter.
@@ -121,10 +121,7 @@ func validHubOperatorConfig(c *Config) error {
 }
 
 // httpsIssuer reports whether s is an https URL with a host and no user info, query or fragment (CWE-319, CWE-918).
-func httpsIssuer(s string) bool {
-	u, err := url.Parse(s)
-	return err == nil && u.Scheme == "https" && u.Host != "" && u.User == nil && u.RawQuery == "" && u.Fragment == "" && len(s) <= 256
-}
+func httpsIssuer(s string) bool { return federation.HTTPSIssuer(s) }
 
 // parseHubOperatorKeys turns the pinned base64url keys into the kid map accounts.Verify takes.
 func parseHubOperatorKeys(list []string) (map[string]ed25519.PublicKey, error) {
@@ -149,7 +146,7 @@ type hubOperatorGate struct {
 	keys             map[string]ed25519.PublicKey
 	max              int
 	mu               sync.Mutex
-	seen             map[string]int64 // jti -> expiry (unix seconds)
+	seen             *federation.OperatorSeen
 }
 
 // newHubOperatorGate returns nil when the setting is off; the config was already validated.
@@ -162,7 +159,7 @@ func newHubOperatorGate(c *Config) (*hubOperatorGate, error) {
 		return nil, err
 	}
 	return &hubOperatorGate{issuer: c.FederationHubOperatorIssuer, audience: c.FederationHubOperatorAudience, keys: keys,
-		max: c.FederationHubOperatorMax, seen: map[string]int64{}}, nil
+		max: c.FederationHubOperatorMax, seen: federation.NewOperatorSeen(hubOperatorMaxSeen)}, nil
 }
 
 // check verifies the X-P2P-Operator header of an open hello and spends its token id.
@@ -182,25 +179,17 @@ func (o *hubOperatorGate) check(r *http.Request, now time.Time) (string, *apiErr
 	}
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	t := now.Unix()
-	if _, used := o.seen[c.Jti]; used {
+	replay, full := o.seen.Claim(c.Jti, c.Exp, now.Unix())
+	if replay {
 		// SECURITY: one hello per token (CWE-294). Counted as a failure: only a copied token is ever sent twice.
 		return "", newErr(401, "operator token already used", "unauthenticated"), true
 	}
-	if len(o.seen) >= hubOperatorMaxSeen {
-		for id, exp := range o.seen {
-			if exp <= t {
-				delete(o.seen, id)
-			}
-		}
-	}
-	if len(o.seen) >= hubOperatorMaxSeen {
+	if full {
 		// SECURITY: refuse rather than forget unexpired ids, so a flood cannot reopen replay (ADR-053, CWE-770).
 		e := newErr(503, "too many operator sign-ins right now", "registry_full")
 		e.retry = 60
 		return "", e, false
 	}
-	o.seen[c.Jti] = c.Exp
 	return c.Sub, nil, false
 }
 

@@ -235,6 +235,9 @@ type FabricConfig struct {
 	AgentGuardrailMaxSideEffects int
 	AgentGuardrailApprovalAt     string
 	AgentGuardrailHosts          string
+	// WorkflowDispatch (off|on, default off; GATEWAY_WORKFLOW_DISPATCH): WFR-8 opt-in gateway routes
+	// (/v1/workflows/dispatch) that bind tenant identity and dispatch signed workflow-v1 leases to workflow_v1 nodes.
+	WorkflowDispatch string
 }
 
 // defaultFabric returns the documented defaults (all features off). SizeMixed equals SizeNexus, as when read from the
@@ -351,6 +354,7 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.AgentGuardrailMaxSideEffects = intv("AGENT_GUARDRAIL_MAX_SIDE_EFFECTS", 0)
 	f.AgentGuardrailApprovalAt = strings.ToLower(strings.TrimSpace(g("AGENT_GUARDRAIL_APPROVAL_AT", "")))
 	f.AgentGuardrailHosts = strings.ToLower(strings.TrimSpace(g("AGENT_GUARDRAIL_HOSTS", "")))
+	f.WorkflowDispatch = strings.ToLower(strings.TrimSpace(g("WORKFLOW_DISPATCH", "off")))
 	return f, firstErr
 }
 
@@ -371,6 +375,11 @@ func (f FabricConfig) validate() error {
 	case "", "off", "on":
 	default:
 		return errors.New("GATEWAY_FOREMAN must be off or on")
+	}
+	switch f.WorkflowDispatch {
+	case "", "off", "on":
+	default:
+		return errors.New("GATEWAY_WORKFLOW_DISPATCH must be off or on")
 	}
 	switch f.CoordQueues {
 	case "", "off", "on":

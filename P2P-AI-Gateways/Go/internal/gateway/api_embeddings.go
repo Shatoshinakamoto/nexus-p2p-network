@@ -148,9 +148,20 @@ func (g *Gateway) embeddings(w http.ResponseWriter, r *http.Request, ip string) 
 	if e != nil {
 		return e
 	}
+	p2pPol, le := extractP2PLicense(b)
+	if le != nil {
+		return le
+	}
 	q, e := parseEmbed(b, r.URL.Path)
 	if e != nil {
 		return e
+	}
+	licCanon := &Canon{Model: q.Model}
+	if le := g.applyRequestLicence(r, k, b, p2pPol, licCanon); le != nil {
+		return le
+	}
+	if le := g.checkModelLicence(licCanon, q.Model); le != nil {
+		return le
 	}
 	// The access log (logging.go) names the model, never the input text (CWE-532).
 	infoOf(r.Context()).update(func(x *reqInfo) { x.model = cutModel(q.Model) })
@@ -191,6 +202,7 @@ func (g *Gateway) embeddings(w http.ResponseWriter, r *http.Request, ip string) 
 		}
 	}
 	g.Keys.RecordModel(k.ID, q.Model, pt, 0)
+	g.setLicenceReceipt(w.Header(), q.Model)
 	switch q.API {
 	case "legacy":
 		return ok(w, Map{"embedding": vecs[0]})

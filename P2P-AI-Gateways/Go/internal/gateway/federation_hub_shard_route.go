@@ -27,22 +27,14 @@ package gateway
 //   - No new state and no data leaves the hub (data minimisation, NIST AC-21).
 // Dependencies: standard library only.
 
-import "sort"
+import (
+	"sort"
 
-// hubShardRank returns the 0/1/2 rank above for one member's summaries and trust class class.
-func hubShardRank(adverts []shardAdvert, class string) int {
-	rank := 2
-	for _, a := range adverts {
-		if a.Trust != class {
-			continue
-		}
-		if a.Free > 0 {
-			return 0
-		}
-		rank = 1
-	}
-	return rank
-}
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
+)
+
+// hubShardRank returns the 0/1/2 rank above for one member's summaries and trust class class (forwarded to internal/federation).
+var hubShardRank = federation.HubShardRank
 
 // preferMemberShards reorders the member entries of cands inside each tier by hubShardRank. The hub's own nodes keep
 // their positions. Returns a new slice; cands is not changed.

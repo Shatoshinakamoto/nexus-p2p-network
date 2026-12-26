@@ -568,6 +568,13 @@ func TestWorkspaceToolsNodeRestart(t *testing.T) {
 	ae := toolsEnv(t, nil)
 	f, tn := newToolNode(t, ae, toolCaps(false))
 	owner, _, pid := copiedProject(t, ae)
+	// Stop the old fake node's heartbeat loop (same convention as restartNode in node_workspace_test.go)
+	// so its superseded session token does not rack up 401s and trigger 429 locked_out on 127.0.0.1.
+	select {
+	case <-f.stop:
+	default:
+		close(f.stop)
+	}
 	n := &fakeNode{t: t, url: f.url, gwPub: f.gwPub, gwID: f.gwID, priv: f.priv, pub: f.pub, peer: f.peer,
 		reply: f.reply, stop: make(chan struct{}), done: make(chan struct{})}
 	tn2 := &toolNode{m: &materializer{f: n}}

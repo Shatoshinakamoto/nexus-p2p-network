@@ -727,7 +727,7 @@ func (r *Registry) repRecord(name string) (good, bad float64, strikes int, quara
 		return 0, 0, 0, false, false
 	}
 	c := *e
-	c.decay(r.clock(), r.repCfg.HalfLifeSec)
+	c.Decay(r.clock(), r.repCfg.HalfLifeSec)
 	return c.Good, c.Bad, c.Strikes, c.QuarantinedAt > 0, true
 }
 

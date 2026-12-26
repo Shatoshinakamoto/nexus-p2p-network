@@ -178,7 +178,7 @@ func TestMCPEndpointFlow(t *testing.T) {
 		t.Fatalf("ping: %v", r)
 	}
 	list := c.request("tools/list", nil)
-	eq(t, strings.Join(toolNames(t, list), ","), "compose_check,extract_text,file_info,find_definition,find_files,list_files,read_file,search_text,stat_file,workspace_diff,workspace_snapshots", "read tools")
+	eq(t, strings.Join(toolNames(t, list), ","), "compose_check,extract_text,file_info,find_definition,find_files,list_files,read_file,search_text,sec_scan,stat_file,workspace_diff,workspace_snapshots", "read tools")
 	for _, x := range rpcResult(t, list, "tools/list")["tools"].([]any) {
 		tool := x.(map[string]any)
 		ann, _ := tool["annotations"].(map[string]any)
@@ -204,7 +204,7 @@ func TestMCPEndpointFlow(t *testing.T) {
 	probe.Name, probe.Kind = "sandbox_probe", toolKindSandbox
 	workspaceTools["sandbox_probe"] = probe
 	t.Cleanup(func() { delete(workspaceTools, "sandbox_probe") })
-	eq(t, strings.Join(toolNames(t, c.request("tools/list", nil)), ","), "compose_check,extract_text,file_info,find_definition,find_files,list_files,read_file,search_text,stat_file,workspace_diff,workspace_snapshots", "tools with another kind present")
+	eq(t, strings.Join(toolNames(t, c.request("tools/list", nil)), ","), "compose_check,extract_text,file_info,find_definition,find_files,list_files,read_file,search_text,sec_scan,stat_file,workspace_diff,workspace_snapshots", "tools with another kind present")
 	wantRPCError(t, c.request("tools/call", Map{"name": "sandbox_probe"}), 200, rpcInvalidParams, "tool of another kind")
 	eq(t, tn.count(), 1, "node calls after refusals")
 
@@ -217,7 +217,7 @@ func TestMCPEndpointFlow(t *testing.T) {
 	wc := newMCP(t, ae, owner, pid, "?access=write")
 	wc.initialize("2025-06-18")
 	wl := wc.request("tools/list", nil)
-	eq(t, strings.Join(toolNames(t, wl), ","), "apply_patch,compose_check,delete_path,extract_text,file_info,find_definition,find_files,git_commit,list_files,make_directory,move_path,read_file,replace_in_file,search_text,stat_file,workspace_diff,workspace_restore,workspace_snapshot,workspace_snapshot_drop,workspace_snapshots,write_file", "write session tools")
+	eq(t, strings.Join(toolNames(t, wl), ","), "apply_patch,compose_check,delete_path,extract_text,file_info,find_definition,find_files,git_commit,list_files,make_directory,move_path,read_file,replace_in_file,search_text,sec_scan,stat_file,workspace_diff,workspace_restore,workspace_snapshot,workspace_snapshot_drop,workspace_snapshots,write_file", "write session tools")
 	for _, x := range rpcResult(t, wl, "tools/list")["tools"].([]any) {
 		tool := x.(map[string]any)
 		ann := tool["annotations"].(map[string]any)
@@ -399,7 +399,7 @@ func TestMCPEndpointAccessChanges(t *testing.T) {
 
 	// Downgraded to viewer: write tools leave the list and a write call is refused (CWE-613).
 	mustStatus(t, ae.call("PATCH", "/v1/projects/"+pid, owner, Map{"members": Map{editorID: "viewer"}}), 200, "downgrade")
-	eq(t, strings.Join(toolNames(t, c.request("tools/list", nil)), ","), "compose_check,extract_text,file_info,find_definition,find_files,list_files,read_file,search_text,stat_file,workspace_diff,workspace_snapshots", "tools after downgrade")
+	eq(t, strings.Join(toolNames(t, c.request("tools/list", nil)), ","), "compose_check,extract_text,file_info,find_definition,find_files,list_files,read_file,search_text,sec_scan,stat_file,workspace_diff,workspace_snapshots", "tools after downgrade")
 	isErr, body, _ := toolResult(t, c.request("tools/call", Map{"name": "write_file", "arguments": Map{"path": "b.txt", "text": "x"}}), "write after downgrade")
 	if e, _ := body["error"].(map[string]any); !isErr || e["code"] != "forbidden_role" || tn.count() != 0 {
 		t.Fatalf("write after downgrade: %v (node calls %d)", body, tn.count())

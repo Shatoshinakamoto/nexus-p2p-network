@@ -159,6 +159,12 @@ func cloneNodeLocked(n *Node) *Node {
 			c.Digests[k] = v
 		}
 	}
+	if n.ModelLicences != nil {
+		c.ModelLicences = make(map[string]string, len(n.ModelLicences))
+		for k, v := range n.ModelLicences {
+			c.ModelLicences[k] = v
+		}
+	}
 	if n.fitSeen != nil {
 		c.fitSeen = make(map[string]*fitObs, len(n.fitSeen))
 		for k, o := range n.fitSeen {
@@ -168,18 +174,7 @@ func cloneNodeLocked(n *Node) *Node {
 			}
 		}
 	}
-	c.sched = n.sched
-	c.sched.residents = make([]*resident, 0, len(n.sched.residents))
-	for _, x := range n.sched.residents {
-		cp := *x
-		c.sched.residents = append(c.sched.residents, &cp)
-	}
-	if n.sched.laneInflight != nil {
-		c.sched.laneInflight = make(map[string]int, len(n.sched.laneInflight))
-		for k, v := range n.sched.laneInflight {
-			c.sched.laneInflight[k] = v
-		}
-	}
+	c.sched = n.sched.Clone()
 	c.trust.Store(n.trust.Load())
 	return c
 }

@@ -33,11 +33,12 @@ package gateway
 //   - CWE-200: responses never name nodes or keys; logs carry grant ids and counts only (CWE-532).
 //   - CWE-400 / CWE-770: at most 4 stages, 256 tokens, 64 messages, 16 KiB of text; bounded waits.
 //
-// Dependencies: Go standard library only (crypto/ed25519 via the node-command identity).
+// Dependencies: Go standard library only (crypto/ed25519 and crypto/mldsa via the node-command identity).
 
 import (
 	"context"
 	"crypto/ed25519"
+	"crypto/mldsa"
 	"encoding/hex"
 	"fmt"
 	"log"
@@ -51,6 +52,11 @@ import (
 
 const (
 	swarmGrantDomain         = "P2P-AI-NEXUS-GRANT-V1\n"
+	swarmGrantHybridPrefix   = "NEXUS-HYBRID-SIG-V2\n"
+	swarmGrantHybridDomain   = "p2p-ai-nexus-grant"
+	swarmGrantPQAlg          = "ml-dsa-65"
+	swarmPQPubHexLen         = 3904
+	swarmPQSigHexLen         = 6618
 	swarmMaxStages           = 4
 	swarmMaxTokens           = 256
 	swarmMaxMessages         = 64
@@ -340,8 +346,69 @@ func (a *nodeAttach) swarmCandidates(model string, need Trust) map[string][]swar
 	return out
 }
 
+// swarmGrantHybridMessage returns the exact byte sequence covered by both Ed25519 and ML-DSA-65
+// signatures in a v2 hybrid grant envelope, matching nexus-pq-sign::hybrid::message.
+func swarmGrantHybridMessage(edPubHex, pqPubHex, grantText string) []byte {
+	payload := append([]byte(swarmGrantDomain), grantText...)
+	msg := make([]byte, 0, len(swarmGrantHybridPrefix)+len(swarmGrantHybridDomain)+len(edPubHex)+len(swarmGrantPQAlg)+len(pqPubHex)+len(payload)+8)
+	msg = append(msg, swarmGrantHybridPrefix...)
+	msg = append(msg, swarmGrantHybridDomain...)
+	msg = append(msg, '\n')
+	msg = append(msg, edPubHex...)
+	msg = append(msg, '\n')
+	msg = append(msg, swarmGrantPQAlg...)
+	msg = append(msg, '\n')
+	msg = append(msg, pqPubHex...)
+	msg = append(msg, '\n')
+	msg = append(msg, payload...)
+	return msg
+}
+
+// signSwarmGrantEnvelope signs sg as a v1 Ed25519 envelope when pqPriv is nil, or a v2 hybrid
+// Ed25519 + ML-DSA-65 envelope matching nexus-engine crates/nexus-pq-sign/src/hybrid.rs when pqPriv is set.
+//
+// Security:
+//   - CWE-347: hybrid message binds both public keys and the format domain (`p2p-ai-nexus-grant`), so stripping
+//     pq fields breaks the v2 Ed25519 signature (downgrade-proof).
+//   - Pure ML-DSA-65 (FIPS 204) with empty context matches aws-lc-rs and sharepkg.go.
+func signSwarmGrantEnvelope(edPriv ed25519.PrivateKey, pqPriv *mldsa.PrivateKey, sg *swarmGrant) (Map, error) {
+	if pqPriv == nil {
+		text, sig, err := signSwarmGrant(edPriv, sg)
+		if err != nil {
+			return nil, err
+		}
+		return Map{"grant": text, "sig": sig}, nil
+	}
+	if !swarmGwIDRe.MatchString(sg.GatewayID) || !swarmTrustRe.MatchString(sg.Trust) {
+		return nil, fmt.Errorf("gateway id or trust level cannot go into a grant")
+	}
+	text := sg.canonical()
+	edPubHex := hex.EncodeToString(edPriv.Public().(ed25519.PublicKey))
+	pqPubHex := hex.EncodeToString(pqPriv.PublicKey().Bytes())
+	if len(pqPubHex) != swarmPQPubHexLen {
+		return nil, fmt.Errorf("unexpected ML-DSA-65 public key length")
+	}
+	msg := swarmGrantHybridMessage(edPubHex, pqPubHex, text)
+	edSig := ed25519.Sign(edPriv, msg)
+	pqSig, err := pqPriv.SignDeterministic(msg, nil)
+	if err != nil {
+		return nil, fmt.Errorf("ML-DSA-65 grant signing failed: %w", err)
+	}
+	pqSigHex := hex.EncodeToString(pqSig)
+	if len(pqSigHex) != swarmPQSigHexLen {
+		return nil, fmt.Errorf("unexpected ML-DSA-65 signature length")
+	}
+	return Map{
+		"grant":         text,
+		"sig":           hex.EncodeToString(edSig),
+		"pq_alg":        swarmGrantPQAlg,
+		"pq_issuer_key": pqPubHex,
+		"pq_sig":        pqSigHex,
+	}, nil
+}
+
 // sendGrant queues signed grant commands to peers and waits for each answer. Returns the peers that accepted.
-func (a *nodeAttach) sendGrant(ctx context.Context, peers []string, text, sig string) ([]string, string) {
+func (a *nodeAttach) sendGrant(ctx context.Context, peers []string, env Map) ([]string, string) {
 	type waiting struct {
 		peer, cid string
 		ch        chan Map
@@ -354,7 +421,7 @@ func (a *nodeAttach) sendGrant(ctx context.Context, peers []string, text, sig st
 			a.mu.Unlock()
 			return nil, "node_gone"
 		}
-		cid, ch, ok := a.enqueueLocked(p, swarmGrantCommand, Map{"grant": text, "sig": sig}, true)
+		cid, ch, ok := a.enqueueLocked(p, swarmGrantCommand, env, true)
 		if !ok {
 			a.mu.Unlock()
 			return nil, "busy"
@@ -531,13 +598,13 @@ func (g *Gateway) nexusSwarm(w http.ResponseWriter, r *http.Request, ip string) 
 		sg.Members = append(sg.Members, swarmMember{Key: c.key, Role: "stage", Layers: &rg})
 		peers = append(peers, c.peerID)
 	}
-	text, sig, err := signSwarmGrant(a.ident.priv, sg)
+	env, err := signSwarmGrantEnvelope(a.ident.priv, a.ident.pqPriv, sg)
 	if err != nil {
 		return newErr(503, "this gateway's id cannot be used in a swarm grant", "unavailable")
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Minute)
 	defer cancel()
-	accepted, failed := a.sendGrant(ctx, peers, text, sig)
+	accepted, failed := a.sendGrant(ctx, peers, env)
 	defer a.revokeSwarmGrant(accepted, sg.GrantID)
 	if failed != "" {
 		log.Printf("nexus swarm: grant %s refused by %d of %d members (%s)", sg.GrantID, len(peers)-len(accepted), len(peers), failed)
@@ -738,14 +805,14 @@ func (g *Gateway) trainingGrantRound(now time.Time) int {
 			sg.Members = append(sg.Members, swarmMember{Key: m.key, Role: "peer"})
 			peers = append(peers, m.peerID)
 		}
-		text, sig, err := signSwarmGrant(a.ident.priv, sg)
+		env, err := signSwarmGrantEnvelope(a.ident.priv, a.ident.pqPriv, sg)
 		if err != nil {
 			continue
 		}
 		a.mu.Lock()
 		for _, id := range peers {
 			if p := a.peers[id]; p != nil {
-				_, _, _ = a.enqueueLocked(p, swarmGrantCommand, Map{"grant": text, "sig": sig}, false)
+				_, _, _ = a.enqueueLocked(p, swarmGrantCommand, env, false)
 			}
 		}
 		a.mu.Unlock()

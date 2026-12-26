@@ -18,5 +18,10 @@ func OpenOwnerOnly(path string) (*os.File, error) { return openOwnerOnly(path) }
 // LockFile takes the lock file at path, creating it when needed, and returns the function that gives it back. wait bounds
 // the time another program may hold it; 0 tries once.
 func LockFile(path string, wait time.Duration) (unlock func(), err error) {
-	return lockFile(path, wait)
+	return lockFileMode(path, wait, true)
+}
+
+// TryLockExisting takes the lock file at path without creating it when missing, returning immediately if locked.
+func TryLockExisting(path string) (unlock func(), err error) {
+	return lockFileMode(path, 0, false)
 }

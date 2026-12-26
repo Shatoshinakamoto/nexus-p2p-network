@@ -25,6 +25,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"time"
 )
@@ -160,6 +161,18 @@ func (l *Log) SaveFile(path string) (err error) {
 		return err
 	}
 	if err = f.Close(); err != nil {
+		return err
+	}
+	// Windows readers can momentarily hold the target file open during atomic replacement;
+	// retry briefly before failing (CWE-362 / ERROR_ACCESS_DENIED).
+	if runtime.GOOS == "windows" {
+		for i := 0; i < 10; i++ {
+			err = os.Rename(f.Name(), path)
+			if err == nil {
+				return nil
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
 		return err
 	}
 	return os.Rename(f.Name(), path)

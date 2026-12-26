@@ -47,6 +47,8 @@ var ToolExamples = map[string]Map{
 	"plan_step":               {"step": float64(1), "total": float64(3), "thought": "Read src/calc.py to see how add is written (read_file)."},
 	"task_add":                {"title": "Add a test for the parser"},
 	"task_update":             {"id": "t3", "status": "done"},
+	"memory_put":              {"key": "api.auth", "kind": "decision", "note": "Use bearer tokens for API calls"},
+	"memory_delete":           {"key": "api.auth"},
 	"web_fetch":               {"url": "https://docs.python.org/3/library/json.html"},
 	"web_browse":              {"url": "https://docs.python.org/3/search.html", "steps": []any{Map{"action": "click", "target": "e12"}}},
 	"web_search":              {"query": "python json dump indent"},

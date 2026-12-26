@@ -121,6 +121,10 @@ func (g *Gateway) routeDialects(w http.ResponseWriter, r *http.Request, ip strin
 	if minScoreAsked(b) {
 		return newErr(400, "requirements.min_score works with /v1/chat/completions, /api/chat and /api/generate", "invalid_request"), true
 	}
+	p2pPol, le := extractP2PLicense(b)
+	if le != nil {
+		return le, true
+	}
 	var chat Map
 	var dropped int
 	if dialect == apiAnthropic {
@@ -139,6 +143,9 @@ func (g *Gateway) routeDialects(w http.ResponseWriter, r *http.Request, ip strin
 	c, e := parseOpenAI(chat)
 	if e != nil {
 		return e, true
+	}
+	if le := g.applyRequestLicence(r, k, b, p2pPol, c); le != nil {
+		return le, true
 	}
 	// top_k is an Anthropic sampling option the OpenAI parser does not copy; it is range-checked here the same way
 	// the Ollama path checks it (checkOptions, options.go; CWE-20).

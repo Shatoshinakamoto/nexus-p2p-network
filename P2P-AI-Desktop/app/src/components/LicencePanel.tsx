@@ -35,6 +35,7 @@ import {
   type LicenceBlock,
   type UnknownPolicy,
 } from "../licence.ts";
+import { computeUsableShare, LICENCE_PRESET_DOORS, type DesktopCatalogModel, type PresetDoor } from "../licencePresets.ts";
 import { detectProjectLicence, readPickedFiles, type ProjectLicence } from "../licenceDetect.ts";
 import {
   listProfiles,
@@ -101,12 +102,14 @@ function storage(): StorageLike | null {
 export interface LicencePanelProps {
   /** Initial profile/project name (local per-project store key). Defaults to "default". */
   profile?: string;
+  /** Optional catalog model list with declared licences for the live "Usable now" share bar. */
+  models?: readonly DesktopCatalogModel[];
   /** Called whenever the produced block changes, so a host page can wire it into a flow. */
   onBlockChange?: (block: LicenceBlock, json: string) => void;
 }
 
 /** Build the licence acceptance block. The block is JSON the gateway's licence validator accepts. */
-export function LicencePanel({ profile = "default", onBlockChange }: LicencePanelProps) {
+export function LicencePanel({ profile = "default", models, onBlockChange }: LicencePanelProps) {
   // Default: accept common permissive licences; require commercial-allowed; unknown = ask (fail-closed).
   const [profileName, setProfileName] = useState<string>(profile);
   const [accepted, setAccepted] = useState<string[]>(DEFAULT_ACCEPTED);
@@ -166,6 +169,18 @@ export function LicencePanel({ profile = "default", onBlockChange }: LicencePane
     [required, accepted, unknown, denyUse, onUnresolved],
   );
   const json = useMemo(() => formatLicenceBlock(block), [block]);
+  const usableShare = useMemo(
+    () => (models && models.length > 0 ? computeUsableShare(models, { required, accepted, denyUse, unknown, onUnresolved }) : null),
+    [models, required, accepted, denyUse, unknown, onUnresolved],
+  );
+
+  function applyDoor(d: PresetDoor) {
+    setAccepted([...d.accepted]);
+    setRequired([...d.required]);
+    setDenyUse([...d.denyUse]);
+    setUnknown(d.unknown);
+    setOnUnresolved(d.onUnresolved);
+  }
 
   // Persist the operator's choices per profile so a reload keeps the same policy. Only the
   // selection is stored (no secret, no credential); the gateway still re-validates every block.
@@ -234,6 +249,21 @@ export function LicencePanel({ profile = "default", onBlockChange }: LicencePane
           {saved.length > 1 ? `${saved.length} projects saved; pick one from the list. ` : ""}
           The gateway validates and enforces the block; this panel never grants access.
         </p>
+      </div>
+      <div className="rounded border border-line p-2 text-xs text-muted">
+        <p className="m-0 mb-1.5 font-semibold text-fg">Quick presets (ChooseALicense-style)</p>
+        <div className="flex flex-wrap gap-1.5">
+          {LICENCE_PRESET_DOORS.map((d) => (
+            <Button key={d.id} title={d.summary} onClick={() => applyDoor(d)}>
+              {d.title}
+            </Button>
+          ))}
+        </div>
+        {usableShare && (
+          <p className="m-0 mt-2 text-fg" aria-live="polite">
+            Usable now: <strong>{usableShare.pct}%</strong> ({usableShare.usable} of {usableShare.total} listed models)
+          </p>
+        )}
       </div>
       <div className="rounded border border-line p-2 text-xs text-muted">
         <label className="flex flex-col gap-1">

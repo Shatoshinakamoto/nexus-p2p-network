@@ -44,10 +44,21 @@ func openOwnerOnly(path string) (*os.File, error) {
 	return f, nil
 }
 
-// lockFile takes an exclusive lock on the lock file at path, waiting at most wait, and returns the unlock function.
 func lockFile(path string, wait time.Duration) (func(), error) {
-	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|unix.O_NOFOLLOW, 0o600)
+	return lockFileMode(path, wait, true)
+}
+
+// lockFileMode takes an exclusive lock on path (creating it when create is true), waiting at most wait.
+func lockFileMode(path string, wait time.Duration, create bool) (func(), error) {
+	flags := os.O_RDWR | unix.O_NOFOLLOW
+	if create {
+		flags |= os.O_CREATE
+	}
+	f, err := os.OpenFile(path, flags, 0o600)
 	if err != nil {
+		if !create && os.IsNotExist(err) {
+			return nil, err
+		}
 		return nil, errors.New("cannot open the fleet log lock file")
 	}
 	deadline := time.Now().Add(wait)

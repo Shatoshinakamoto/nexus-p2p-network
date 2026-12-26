@@ -165,6 +165,9 @@ func TestOrchSlotRelease(t *testing.T) {
 	if x.why != orchNoteReleased || x.until == orchBlockForever || session {
 		t.Fatalf("release: block %+v, session %v", x, session)
 	}
+	// Stop the released node's background heartbeat loop before re-helloing so
+	// superseded heartbeats cannot rack up 401s on 127.0.0.1 and trip 429 lockout.
+	f.shutdown()
 	if st, _, _ := f.hello(""); st != 403 {
 		t.Fatalf("a released node took its place straight back: %d", st)
 	}

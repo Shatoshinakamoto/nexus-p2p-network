@@ -45,3 +45,5 @@
 - Owner 2026-12-06 rule for idea lists (arena ideas, latency items): implement ONLY items whose benchmarks show a real improvement; list first, test, then build.
 - Owner 2026-12-06 STANDING PROCEDURE: threads must NOT poll/background-check or give up while waiting on another thread or PC run. When a thread finishes something another thread waits on, it messages that thread (or the coordinator, who relays). Coordinator: tell every new/waiting thread this in instructions/messages.
 - Owner 2026-12-07 STANDING RULE: the COORDINATOR decides PC run order (not the owner); threads never wait on owner "go". Coordinator sets the queue, runs light jobs in parallel where safe, gives fair PC time, and tells waiting threads to keep coding in the cloud meanwhile. Each thread messages the next in queue when it frees the PC.
+
+- [cross-project-agent-workflows](cross-project-agent-workflows.md): shared workflow contract, P2P trust boundaries, RSCode/editor benchmarks, connectome and JEPA research, repository ownership and exclusions (2026-12-23)

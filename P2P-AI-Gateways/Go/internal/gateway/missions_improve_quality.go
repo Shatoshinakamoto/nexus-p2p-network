@@ -22,10 +22,7 @@
 // Dependencies: standard library only.
 package gateway
 
-import (
-	"strings"
-	"unicode"
-)
+import "github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
 
 // improveFormat is the JSON Schema of an Auto Improve answer: the shape improveSystem asks for and parseProposals
 // reads. Only keywords every structured-output grammar handles; counts and lengths are enforced by parseProposals.
@@ -53,62 +50,14 @@ var improveFormat = Map{
 
 const (
 	// rejectedInPrompt and knownInPrompt cap the titles listed back to the model (newest first).
-	rejectedInPrompt = 20
-	knownInPrompt    = 40
-	// similarMin is the share of words two titles must have in common (Jaccard) to count as the same idea.
-	// 0.75 keeps "Add unit tests for the parser" and "Add unit tests for the lexer" apart (3 of 5 words).
-	similarMin = 0.75
+	rejectedInPrompt = agent.RejectedInPrompt
+	knownInPrompt    = agent.KnownInPrompt
 )
 
-// titleStop are words that carry no meaning in a short title.
-var titleStop = map[string]bool{"a": true, "an": true, "the": true, "to": true, "for": true, "of": true, "and": true,
-	"in": true, "on": true, "with": true, "into": true, "from": true, "by": true, "its": true, "our": true, "new": true}
-
-// titleWords returns the set of meaningful words of a title: lower-cased letter and digit runs, without stop words,
-// with a light stem (a trailing "ing", "ed", "es" or "s" is removed when at least three characters stay), so
-// "limiting" and "limits" both count as "limit".
-func titleWords(title string) map[string]bool {
-	out := map[string]bool{}
-	for _, w := range strings.FieldsFunc(strings.ToLower(title), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }) {
-		if titleStop[w] {
-			continue
-		}
-		for _, suf := range []string{"ing", "ed", "es", "s"} {
-			if strings.HasSuffix(w, suf) && len(w)-len(suf) >= 3 {
-				w = w[:len(w)-len(suf)]
-				break
-			}
-		}
-		out[w] = true
-	}
-	return out
-}
-
-// similarTitles reports whether two word sets name the same idea: at least two shared words and a Jaccard
-// similarity of similarMin or more. Titles with fewer than two meaningful words are only equal when identical
-// (the exact check in addProposalsLocked covers that).
-func similarTitles(a, b map[string]bool) bool {
-	if len(a) < 2 || len(b) < 2 {
-		return false
-	}
-	shared := 0
-	for w := range a {
-		if b[w] {
-			shared++
-		}
-	}
-	union := len(a) + len(b) - shared
-	return shared >= 2 && float64(shared) >= similarMin*float64(union)
-}
-
-// similarToAny reports whether w is similar to one of the known word sets.
+func titleWords(title string) map[string]bool { return agent.TitleWords(title) }
+func similarTitles(a, b map[string]bool) bool { return agent.SimilarTitles(a, b) }
 func similarToAny(w map[string]bool, known []map[string]bool) bool {
-	for _, k := range known {
-		if similarTitles(w, k) {
-			return true
-		}
-	}
-	return false
+	return agent.SimilarToAny(w, known)
 }
 
 // knownIdeas splits a project's proposals into the titles the owner dismissed and all other titles, newest first and

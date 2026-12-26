@@ -199,7 +199,7 @@ func TestTierSpill(t *testing.T) {
 	addTestNode(t, r, &Node{Name: "big", VRAMGB: 80})
 	r.mu.Lock()
 	small.Inflight, small.JobLimit = 1, 4
-	small.sched.jobS = 120
+	small.sched.JobS = 120
 	r.mu.Unlock()
 	if got := r.CandidatesHint("m:7b", 5, 0, TrustPublic, &routeHints{})[0].Name; got != "small" {
 		t.Fatalf("spill off: first %s, want small (smallest tier first)", got)
@@ -226,16 +226,16 @@ func TestBandwidthSpeedScore(t *testing.T) {
 		gb  float64
 		tps float64
 	}{{fast, 1, 100}, {big, 8, 40}} {
-		x.n.sched.tps = x.tps
+		x.n.sched.TPS = x.tps
 		observeBandwidthLocked(x.n, &resident{Name: "m", GB: x.gb}, x.tps)
 	}
 	// Hostile or unusable samples are dropped: no size, NaN, absurd bandwidth.
-	before := big.sched.beff
+	before := big.sched.Beff
 	observeBandwidthLocked(big, nil, 50)
 	observeBandwidthLocked(big, &resident{GB: 8}, math.NaN())
 	observeBandwidthLocked(big, &resident{GB: 1e6}, 1e6)
-	if big.sched.beff != before || before != 320 {
-		t.Fatalf("beff %v (before %v)", big.sched.beff, before)
+	if big.sched.Beff != before || before != 320 {
+		t.Fatalf("beff %v (before %v)", big.sched.Beff, before)
 	}
 	r.mu.Unlock()
 	if got := r.CandidatesHint("m:7b", 5, 0, TrustPublic, &routeHints{})[0].Name; got != "fast-small" {

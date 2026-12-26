@@ -167,31 +167,7 @@ const agentKeepResults = 3
 // condenseMsgs folds the oldest tool results in place until the messages fit limit bytes or only the newest
 // agentKeepResults are left whole; it returns how many it folded. Folded text keeps its first 300 bytes.
 func condenseMsgs(msgs []Map, limit int) int {
-	size := 0
-	var tools []int
-	for i, m := range msgs {
-		c, _ := m["content"].(string)
-		size += len(c)
-		if m["role"] == "tool" {
-			tools = append(tools, i)
-		}
-	}
-	folded := 0
-	for k, i := range tools {
-		if size <= limit || len(tools)-k <= agentKeepResults {
-			break
-		}
-		c, _ := msgs[i]["content"].(string)
-		head, _ := capUTF8(c, 300)
-		short := "[folded older result, first 300 bytes; call the tool again if you need it] " + head
-		if strings.HasPrefix(c, "[folded") || len(short) >= len(c) {
-			continue // already folded, or too short to gain anything
-		}
-		size -= len(c) - len(short)
-		msgs[i]["content"] = short
-		folded++
-	}
-	return folded
+	return agent.CondenseMsgs(msgs, limit, agentKeepResults)
 }
 
 // agentMaxNudges bounds the finish-guard reminders of one run (CWE-770).
@@ -296,7 +272,7 @@ func (g *Gateway) execAgentRun(ctx context.Context, run *agentRun, in *agentInpu
 		if in.bundleNote != "" {
 			note += " " + in.bundleNote
 		}
-		if shortlist != nil && shortlist.pin["suggest_tools"] {
+		if shortlist != nil && shortlist.pinned("suggest_tools") {
 			note += agentShortlistNote
 		}
 		// A run that can run code is told where that code runs and whether another OS exists (agent_environment.go).
@@ -689,17 +665,7 @@ func (g *Gateway) agentComplete(ctx context.Context, key *APIKey, need Trust, mo
 
 // recordRunEngine aggregates the engine kind across steps of a run (ADR-038 E2):
 // "nexus-proxy", "ollama", or "mixed" if different steps ran on different engine kinds.
-func recordRunEngine(prev, got string) string {
-	switch got {
-	case "nexus-proxy", "ollama":
-	default:
-		return prev
-	}
-	if prev == "" || prev == got {
-		return got
-	}
-	return "mixed"
-}
+func recordRunEngine(prev, got string) string { return agent.RecordRunEngine(prev, got) }
 
 // preferNexusInCluster stably moves nexus-proxy nodes ahead of plain Ollama nodes within each
 // contiguous cluster tier of finals (ADR-038 E2), so tool-bearing runs automatically benefit from
@@ -830,11 +796,21 @@ func (g *Gateway) completeOnceEngine(ctx context.Context, key *APIKey, need Trus
 	}
 	defer release()
 	c := &Canon{Model: model, Messages: msgs, Tools: tools, Options: o, API: "ollama", Format: format}
-	// SECURITY: the project's licence constraint is what routes this call; plan() refuses to
-	// fall back to an incompatible node and records the refusal on c.LicenceOutcome (page 12,
-	// ADR-047; CWE-863).
-	c.Licence = licReq
-	c.LicenceAccepted = licAcc
+	// SECURITY: the project's licence constraint and the key's licence ceiling intersect
+	// narrow-only before routing; plan() refuses to fall back to an incompatible node (CWE-863).
+	if key != nil && key.Licence != nil {
+		merged := intersectPolicies(policyFromKeyCeiling(key.Licence), policyFromReqAcc(licReq, licAcc, licReq != nil))
+		rReq, rAcc, forbidNC, conflictEmpty, active := toReqAcc(merged)
+		if active {
+			c.Licence = rReq
+			c.LicenceAccepted = rAcc
+			c.LicenceForbidNC = forbidNC
+			c.LicenceConflictEmpty = conflictEmpty
+		}
+	} else {
+		c.Licence = licReq
+		c.LicenceAccepted = licAcc
+	}
 	finals, _ := g.plan(c, g.Cfg.RoutingMode, "", need) // lower tiers are not used by agent runs
 	if len(finals) == 0 {
 		// SECURITY: fail closed, never a lower level (NIST SC-24, CWE-636). As in infer, the
@@ -970,25 +946,8 @@ func (c agentCall) echoArgs() Map {
 // SECURITY: model output is untrusted: the name must match the tool name pattern, string
 // arguments are decoded only up to maxToolArgBytes (CWE-20, CWE-400).
 func parseAgentCall(raw any) agentCall {
-	rc, _ := raw.(Map)
-	fn, _ := rc["function"].(Map)
-	name, _ := fn["name"].(string)
-	c := agentCall{name: "invalid"}
-	if toolNameRe.MatchString(name) {
-		c.name = name
-	}
-	switch a := fn["arguments"].(type) {
-	case Map:
-		c.args = a
-	case nil:
-		c.args = Map{}
-	case string:
-		var m Map
-		if len(a) <= maxToolArgBytes && json.Unmarshal([]byte(a), &m) == nil && m != nil {
-			c.args = m
-		}
-	}
-	return c
+	tc := agent.ParseCall(raw, toolNameRe, maxToolArgBytes)
+	return agentCall{name: tc.Name, args: tc.Args}
 }
 
 // agentToolCall checks and runs one proposed call and returns the tool message content for
@@ -1303,41 +1262,10 @@ func agentCapArgs(t workspaceTool, args Map) Map {
 //
 // SECURITY: results are marked untrusted (OWASP LLM01) and bounded (CWE-400).
 func agentToolContent(name string, res Map) (string, int, bool) {
-	isErr, _ := res["is_error"].(bool)
-	out := Map{"tool": name, "is_error": isErr, "untrusted": true}
-	if s, ok := res["structured"].(Map); ok {
-		out["result"] = s
-	} else {
-		out["result"], _ = res["text"].(string)
-	}
-	b, err := json.Marshal(out)
-	if err != nil || len(b) > agentMaxToolResultBytes {
-		return agentToolError(name, "result_too_large",
-			"the result is too large; ask for less, for example with a smaller length, max_chars, max_entries or max_results"), len(b), true
-	}
-	return string(b), len(b), false
+	return agent.ToolContent(name, res, agentMaxToolResultBytes)
 }
 
-// testFileName reports whether a project path names a test file by the usual conventions: test_*.py, *_test.py,
-// conftest.py, *_test.go, *.test.* and *.spec.* (JavaScript/TypeScript). Names only; folders such as tests/ may hold
-// fixtures and are not matched.
-func testFileName(p string) bool {
-	base := strings.ToLower(p[strings.LastIndex(p, "/")+1:])
-	switch {
-	case strings.HasPrefix(base, "test_") && strings.HasSuffix(base, ".py"), strings.HasSuffix(base, "_test.py"),
-		base == "conftest.py", strings.HasSuffix(base, "_test.go"):
-		return true
-	}
-	for _, mid := range []string{".test.", ".spec."} {
-		if i := strings.Index(base, mid); i > 0 {
-			switch base[i+len(mid):] {
-			case "js", "jsx", "ts", "tsx", "mjs", "cjs":
-				return true
-			}
-		}
-	}
-	return false
-}
+func testFileName(p string) bool { return agent.TestFileName(p) }
 
 // writesTestFile reports whether a write call names a test file in a path argument or, for apply_patch, in its patch.
 // A patch that cannot be read is left to the tool, which refuses it.
@@ -1351,7 +1279,7 @@ func writesTestFile(t workspaceTool, args Map) bool {
 		patch, _ := args["patch"].(string)
 		if files, problem := parsePatch(patch); problem == "" {
 			for _, f := range files {
-				if testFileName(f.path()) {
+				if testFileName(f.Path()) {
 					return true
 				}
 			}
@@ -1361,16 +1289,10 @@ func writesTestFile(t workspaceTool, args Map) bool {
 }
 
 // agentToolError is the tool message content for a call that did not run or failed.
-func agentToolError(name, code, msg string) string {
-	b, _ := json.Marshal(Map{"tool": name, "is_error": true, "untrusted": true, "error": Map{"code": code, "message": msg}})
-	return string(b)
-}
+func agentToolError(name, code, msg string) string { return agent.ToolError(name, code, msg) }
 
-// agentToolErrorHint is agentToolError with a hint for the next try (field, allowed values, signature). The hint
-// comes from the gateway's schema only, never from the model's values (agent_args.go).
 func agentToolErrorHint(name, code, msg string, hint Map) string {
-	b, _ := json.Marshal(Map{"tool": name, "is_error": true, "untrusted": true, "error": Map{"code": code, "message": msg, "hint": hint}})
-	return string(b)
+	return agent.ToolErrorHint(name, code, msg, hint)
 }
 
 // capUTF8 cuts s to at most n bytes on a character boundary.

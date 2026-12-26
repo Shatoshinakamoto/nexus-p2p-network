@@ -37,14 +37,12 @@ package gateway
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/hex"
 	"errors"
 	"log"
 	"net/http"
 	"path"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads"
 )
 
@@ -57,34 +55,9 @@ var agentMaxArtifacts = 64
 // is recorded on the run.
 var agentArtifactStored func(runID string)
 
-// agentArtifact is one kept file in the run record: the artifact id and where the run wrote
-// it. The content is in the artifact store, never in the record.
-type agentArtifact struct {
-	ID        string `json:"id"`
-	Path      string `json:"path"`
-	Step      int    `json:"step"`
-	Call      int    `json:"call"`
-	Bytes     int64  `json:"bytes"`
-	SHA256    string `json:"sha256"`
-	CreatedAt int64  `json:"created_at"`
-}
+type agentArtifact = agent.Artifact
 
-// writtenContent returns the bytes a write_file call writes: its "text" as UTF-8 or its
-// "base64" decoded (parseToolRequest already allowed exactly the toolkit's fields).
-//
-// SECURITY: the toolkit accepts only padded standard base64 without line breaks; anything it
-// would read differently fails the digest comparison in keepRunArtifact, so a disagreement
-// between the two decoders can only skip an artifact, never keep wrong bytes (CWE-436).
-func writtenContent(args Map) ([]byte, bool) {
-	if s, isText := args["text"].(string); isText {
-		return []byte(s), true
-	}
-	if s, isB64 := args["base64"].(string); isB64 {
-		b, err := base64.StdEncoding.DecodeString(s)
-		return b, err == nil
-	}
-	return nil, false
-}
+func writtenContent(args Map) ([]byte, bool) { return agent.WrittenContent(args) }
 
 // artifactSkipCode maps a registerArtifact error to the fixed code shown in the tool event.
 func artifactSkipCode(err error) string {
@@ -113,14 +86,10 @@ func (g *Gateway) keepRunArtifact(run *agentRun, step, call int, args, res Map) 
 	data, decoded := writtenContent(args)
 	wpath, _ := args["path"].(string)
 	got, _ := res["structured"].(Map)
-	sum := sha256.Sum256(data)
-	digest := hex.EncodeToString(sum[:])
-	gotPath, _ := got["path"].(string)
-	gotBytes, isNum := got["bytes"].(float64)
-	gotSum, _ := got["sha256"].(string)
+	digest, matched := agent.VerifyArtifactMatch(wpath, data, got)
 	// SECURITY: keep only what the node reports it wrote: same path, length and SHA-256 as
 	// the bytes the gateway sent (NIST SI-7, CWE-345).
-	if !decoded || wpath == "" || gotPath != wpath || !isNum || gotBytes != float64(len(data)) || gotSum != digest {
+	if !decoded || !matched {
 		log.Printf("agent runs: %s did not keep the file of call %d.%d: the node's answer does not match the call", run.ID, step, call)
 		return nil, "content_mismatch"
 	}

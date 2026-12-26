@@ -33,7 +33,7 @@ const (
 )
 
 // chatWithTools serves a chat request that carries a "p2p" field. p is the request path.
-func (g *Gateway) chatWithTools(w http.ResponseWriter, r *http.Request, k *APIKey, p string, b Map) *apiErr {
+func (g *Gateway) chatWithTools(w http.ResponseWriter, r *http.Request, k *APIKey, p string, b Map, p2pPol parsedLicencePolicy) *apiErr {
 	bad := func(msg string) *apiErr { return newErr(400, msg, "invalid_request") }
 	if g.agents == nil || g.projects == nil {
 		return newErr(503, "tool use needs agent runs, which are not enabled on this gateway", "service_unavailable")
@@ -87,6 +87,13 @@ func (g *Gateway) chatWithTools(w http.ResponseWriter, r *http.Request, k *APIKe
 	}
 	if v, present := opt["model_engine"]; present {
 		run["model_engine"] = v // validated by startRunFromBody (ADR-038 E2)
+	}
+	if mergedPol, le := resolveRequestLicence(r, k, b, p2pPol); le != nil {
+		return le
+	} else if m := policyToMap(mergedPol); len(m) > 0 {
+		run["licence"] = m
+	} else if mergedPol.Active {
+		run["licence"] = Map{"unknown": "stop", "accepted": []any{}}
 	}
 	if v, present := b["temperature"]; present {
 		run["temperature"] = v

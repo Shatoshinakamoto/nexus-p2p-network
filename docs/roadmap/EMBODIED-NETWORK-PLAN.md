@@ -151,6 +151,30 @@ Order: ENW-20 (done), then ENW-27 and ENW-22 (own files only), ENW-21 and ENW-26
 ENW-23 and ENW-28 as measurements, the rest as listed. On 2026-12-22 all of these but ENW-28 were built, measured or
 decided.
 
+### 5a.1 Cross-language pack acceptance (NXDB-100/101) — partial, 2026-12-23
+
+The shared acceptance boundary is now represented by the byte-identical
+`embodied-pack-cross-language-vectors.json` in:
+
+- `nexus-engine/crates/nexus-embodb/tests/data/`
+- `nexus-database/crates/nxdb/tests/data/`
+- `nexus-p2p-network/P2P-AI-Nodes/Go/embodiedpack/testdata/`
+
+The vectors cover canonical/non-canonical signed heads, zero/negative creation times,
+object-vs-array shapes, unknown body/step/action fields, and optional-vs-null action targets.
+Both Rust readers now round-trip the signed head through canonical JSON and reject
+non-positive `created_at`; their skill importers require object-shaped bodies, steps and
+actions and reject unknown fields. The Go reader's head checks already enforced canonical
+head text and positive timestamps; its skill action decoder now rejects unknown fields,
+arrays and null targets.
+
+**Evidence status:** matching vector tests have been added to NXDB, nexus-embodb and the Go
+reader, but these new test runs have not yet been completed. Do not treat the older
+2026-12-12 interoperability runs as evidence for this change. Remaining gate: run
+`cargo test -p nxdb`, `cargo test -p nexus-embodb`, and
+`go test ./...` from `P2P-AI-Nodes/Go`; then run the seven NXDB-92 regression cases
+against all three readers and archive the results before closing NXDB-100/101.
+
 ## 6. Build order
 
 1. EMB-40/41/42 commons, votes, warnings in the gateway (done 2026-12-12).

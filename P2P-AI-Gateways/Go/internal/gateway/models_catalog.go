@@ -89,7 +89,7 @@ func normDigest(d string) string                        { return registry.NormDi
 // model, or the local Ollama's /api/tags digest. "" when n reports none. Caller holds r.mu.
 func (n *Node) nodeDigestLocked(model string) string {
 	k := modelKey(model)
-	for _, x := range n.sched.residents {
+	for _, x := range n.sched.Residents {
 		if x.Reported && x.Digest != "" && modelKey(x.Name) == k {
 			return normDigest(x.Digest)
 		}
@@ -176,7 +176,7 @@ func (r *Registry) pickProvisionTarget(model string, need float64, minTrust Trus
 	var best *Node
 	bestScore := math.Inf(-1)
 	for _, n := range r.Nodes {
-		if !n.Attached || n.relayHome != "" || n.Cluster == "distributed" || !n.Trust().Meets(minTrust) || !r.routableLocked(n) || n.sched.provisioning > 0 || skip(n) {
+		if !n.Attached || n.relayHome != "" || n.Cluster == "distributed" || !n.Trust().Meets(minTrust) || !r.routableLocked(n) || n.sched.Provisioning > 0 || skip(n) {
 			continue
 		}
 		f := r.fitLocked(n, model, need, 0, now) // placing a model: no request context yet

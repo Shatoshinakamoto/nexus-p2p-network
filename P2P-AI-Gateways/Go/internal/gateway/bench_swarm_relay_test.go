@@ -169,11 +169,19 @@ func TestBenchSwarmToken(t *testing.T) {
 		}
 		return p
 	}
-	if tok, err := benchSwarmToken(write("good", "  abcdefghijklmnop\n", 0o600)); err != nil || tok != "abcdefghijklmnop" {
+	good := write("good", "  abcdefghijklmnop\n", 0o600)
+	if err := benchSwarmTokenTestSetPrivate(good); err != nil {
+		t.Fatalf("secure good token ACL: %v", err)
+	}
+	if tok, err := benchSwarmToken(good); err != nil || tok != "abcdefghijklmnop" {
 		t.Fatalf("good token: %q %v", tok, err)
 	}
+	open := write("open", "abcdefghijklmnop", 0o644)
+	if err := benchSwarmTokenTestSetPublic(open); err != nil {
+		t.Fatalf("make token ACL public: %v", err)
+	}
 	for name, p := range map[string]string{
-		"open to others": write("open", "abcdefghijklmnop", 0o644),
+		"open to others": open,
 		"short":          write("short", "abc", 0o600),
 		"line break":     write("crlf", "abcdefgh\r\nX-Evil: 1ijklmnop", 0o600),
 		"missing":        filepath.Join(dir, "none"),
@@ -257,6 +265,9 @@ func TestBenchSwarmFailures(t *testing.T) {
 	rt := newFakeBenchRuntime(t)
 	e := benchSwarmEnv(t, rt, "import")
 	g := e.gw
+	if err := benchSwarmTokenTestSetPrivate(g.Cfg.Fabric.BenchSwarmTokenFile); err != nil {
+		t.Fatalf("secure token test fixture: %v", err)
+	}
 	rt.offer(benchFedVector(t), "")
 	want := func(code string) {
 		t.Helper()
@@ -273,12 +284,14 @@ func TestBenchSwarmFailures(t *testing.T) {
 	rt.off, rt.token = false, "another-token-0123456789"
 	rt.mu.Unlock()
 	want("token_refused")
-	if err := os.Chmod(g.Cfg.Fabric.BenchSwarmTokenFile, 0o644); err != nil {
+	if err := benchSwarmTokenTestSetPublic(g.Cfg.Fabric.BenchSwarmTokenFile); err != nil {
 		t.Fatal(err)
 	}
 	want("token_file_mode")
+	if err := benchSwarmTokenTestSetPrivate(g.Cfg.Fabric.BenchSwarmTokenFile); err != nil {
+		t.Fatal(err)
+	}
 	rt.srv.Close()
-	_ = os.Chmod(g.Cfg.Fabric.BenchSwarmTokenFile, 0o600)
 	want("unreachable")
 	f := g.benchFed
 	f.mu.Lock()

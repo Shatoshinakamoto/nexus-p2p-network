@@ -1429,11 +1429,8 @@ fn shutdown_ends_running_jobs_with_unavailable() {
         beats,
         "no heartbeat after shutdown"
     );
-    std::thread::sleep(Duration::from_millis(100)); // the status thread notices the stop flag within 50 ms
-    assert!(
-        std::net::TcpStream::connect(("127.0.0.1", port)).is_err(),
-        "status server closed"
-    );
+    // Poll for the status thread to notice the stop flag instead of sleeping a fixed 100 ms (avoids CI flake).
+    wait_for(|| std::net::TcpStream::connect(("127.0.0.1", port)).is_err());
     // A command still being handled after shutdown began starts no job.
     let env = gw.envelope(
         &cmd(

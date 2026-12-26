@@ -1673,16 +1673,6 @@
     },
     {
       "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
-      "line_sha256": "9ce19fbb797ac992",
-      "line_at_review": 356,
-      "reason": "Intended: the check to its left makes sure that expires is greater than issued, and for two's complement numbers the unsigned difference is then exact even where the signed one would overflow. That is why it is written this way (CWE-190). Two findings on one line.",
-      "reviewed_by": "Build embodied AI network in P2P-AI thread",
-      "date": "2026-12-22"
-    },
-    {
-      "tool": "gosec",
       "rule": "G123",
       "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
       "line_sha256": "67efe542b0460488",
@@ -1744,9 +1734,9 @@
     {
       "tool": "gosec",
       "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
+      "file": "P2P-AI-Gateways/Go/internal/attach/wire.go",
       "line_sha256": "3b2194f2fe96d99d",
-      "line_at_review": 123,
+      "line_at_review": 47,
       "reason": "gid is this gateway's own id from GATEWAY_ID, or the pinned hub's id (checked by fedIDRe); it is no request text, and an id of 64 KiB is not a usable setting.",
       "reviewed_by": "Build embodied AI network in P2P-AI thread",
       "date": "2026-12-22"
@@ -1754,9 +1744,9 @@
     {
       "tool": "gosec",
       "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
+      "file": "P2P-AI-Gateways/Go/internal/attach/wire.go",
       "line_sha256": "2fead2d34b88233d",
-      "line_at_review": 127,
+      "line_at_review": 51,
       "reason": "The nonce is 16 random bytes made here, or 16 to 64 bytes checked before the call (federation_member.go).",
       "reviewed_by": "Build embodied AI network in P2P-AI thread",
       "date": "2026-12-22"

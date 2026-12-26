@@ -655,20 +655,18 @@ func TestFederationVerifierReplayCache(t *testing.T) {
 	now := time.Now().Unix()
 	// Fill the cache with live nonces: the next command is refused, not let through.
 	for i := 0; i < fedReplayCap; i++ {
-		v.seen[fmt.Sprintf("%032x", i)] = now + 100
+		v.SetSeenExpiry(fmt.Sprintf("%032x", i), now+100)
 	}
 	if _, code := v.verify(sign(now, now+60), "hub-test", now); code != "replay_cache_full" {
 		t.Fatalf("full cache: %q", code)
 	}
 	// Expired entries are pruned to make room.
-	for k := range v.seen {
-		v.seen[k] = now - 1
-	}
+	v.SetAllSeenExpiry(now - 1)
 	if _, code := v.verify(sign(now, now+60), "hub-test", now); code != "" {
 		t.Fatalf("after expiry: %q", code)
 	}
-	if len(v.seen) != 1 {
-		t.Fatalf("cache not pruned: %d", len(v.seen))
+	if n := v.SeenCount(); n != 1 {
+		t.Fatalf("cache not pruned: %d", n)
 	}
 	// Two pinned keys (a rotation): either verifies; an empty hub id never does.
 	_, priv2, _ := ed25519.GenerateKey(rand.Reader)

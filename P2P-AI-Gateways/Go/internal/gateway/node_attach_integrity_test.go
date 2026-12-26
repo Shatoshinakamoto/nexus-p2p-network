@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 )
 
 func hexSum(s string) string {
@@ -31,6 +32,18 @@ func integrityNode(t *testing.T, events func() []Map) (*attachEnv, string) {
 	f.onRun = func(Map) []Map { return events() }
 	f.attach(enroll)
 	f.run()
+	// Wait until the fake node's capabilities/heartbeat route it before issuing requests (avoids Windows CI no_capacity flake).
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		ae.gw.attach.mu.Lock()
+		p := ae.gw.attach.peers[f.peer]
+		routed := p != nil && p.node != nil
+		ae.gw.attach.mu.Unlock()
+		if routed {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 	t.Cleanup(f.shutdown)
 	return ae, ae.userKey(-1)
 }

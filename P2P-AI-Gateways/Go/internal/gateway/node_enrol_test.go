@@ -2,7 +2,11 @@
 // (PRC-B-54, PRC-B-52; added 2026-12-12). Security: malformed or out-of-range claims are refused (CWE-20).
 package gateway
 
-import "testing"
+import (
+	"encoding/hex"
+	"strings"
+	"testing"
+)
 
 func TestNegotiateNodeProtocol(t *testing.T) {
 	for _, c := range []struct {
@@ -85,4 +89,72 @@ func TestEffectiveCapIsTheSmaller(t *testing.T) {
 		t.Fatal("gateway cap 1 must beat node limit 4")
 	}
 	r.Release(a, Outcome{})
+}
+
+func TestCrossVersionNodeAttachCompatibilityMatrix(t *testing.T) {
+	ae := setupAttach(t, nil)
+	fn := newFakeNode(t, ae)
+	cn := strings.Repeat("aa", 32)
+	ident := Map{
+		"peer_id":        fn.peer,
+		"public_key_hex": hex.EncodeToString(fn.pub),
+		"key_algorithm":  "ed25519",
+	}
+
+	cases := []struct {
+		name       string
+		payload    Map
+		wantStatus int
+		wantProto  float64
+		wantCode   string
+	}{
+		{
+			name:       "legacy v1 hello without range",
+			payload:    Map{"protocol_version": 1, "client_nonce_hex": cn, "identity": ident},
+			wantStatus: 200,
+			wantProto:  1,
+		},
+		{
+			name:       "v1 + future upper range negotiates down to v1",
+			payload:    Map{"protocol_version": 1, "protocol_min": 1, "protocol_max": 3, "client_nonce_hex": cn, "identity": ident},
+			wantStatus: 200,
+			wantProto:  1,
+		},
+		{
+			name:       "unknown higher major range [2,3] fails closed with 426 unsupported_protocol_version",
+			payload:    Map{"protocol_version": 2, "protocol_min": 2, "protocol_max": 3, "client_nonce_hex": cn, "identity": ident},
+			wantStatus: 426,
+			wantCode:   errUnsupportedProtocol,
+		},
+		{
+			name:       "unnegotiated major version 2 without range fails closed with 400",
+			payload:    Map{"protocol_version": 2, "client_nonce_hex": cn, "identity": ident},
+			wantStatus: 400,
+			wantCode:   "invalid_request",
+		},
+		{
+			name:       "inverted range [3,1] fails closed with 400",
+			payload:    Map{"protocol_version": 1, "protocol_min": 3, "protocol_max": 1, "client_nonce_hex": cn, "identity": ident},
+			wantStatus: 400,
+			wantCode:   "invalid_request",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			st, out := fn.post("/v1/node/hello", enroll, tc.payload)
+			if st != tc.wantStatus {
+				t.Fatalf("status=%d (%v), want %d", st, out, tc.wantStatus)
+			}
+			if tc.wantStatus == 200 && out["protocol_version"] != tc.wantProto {
+				t.Fatalf("protocol_version=%v, want %v", out["protocol_version"], tc.wantProto)
+			}
+			if tc.wantCode != "" {
+				errObj, _ := out["error"].(Map)
+				if errObj == nil || errObj["code"] != tc.wantCode {
+					t.Fatalf("error=%v, want code %q", out["error"], tc.wantCode)
+				}
+			}
+		})
+	}
 }

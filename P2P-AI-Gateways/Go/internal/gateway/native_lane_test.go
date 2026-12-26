@@ -130,10 +130,16 @@ func TestNativeModelEmbeds(t *testing.T) {
 		c["features"] = []any{"embed_v1"}
 		c["loaded"] = append(c["loaded"].([]any), Map{"name": "nexus/fake", "digest": strings.Repeat("33", 32)})
 	})
+	// Keep the periodic heartbeat reporting the native model instead of fakeNode's default "m",
+	// which otherwise wipes p.loaded right after waitFor succeeds (Windows CI no_capacity flake).
+	f.hbExtra = Map{"loaded": []Map{{"name": "nexus/qwen2.5-0.5b-q8", "digest": nativeDigest, "vram_bytes": 0}}}
 	f.attach(enroll)
 	f.run()
 	t.Cleanup(f.shutdown)
-	waitFor(t, func() bool { return len(attachedNodes(ae.gw)) == 1 }, "node routed")
+	waitFor(t, func() bool {
+		nodes, err := ae.gw.embedNodes("nexus/qwen2.5-0.5b-q8", TrustPublic)
+		return err == nil && len(nodes) == 1 && nodes[0].HasLane(laneNexusNative)
+	}, "node routed with native embed model")
 	user := ae.userKey(-1)
 	r := ae.call("POST", "/v1/embeddings", user, Map{"model": "nexus/qwen2.5-0.5b-q8", "input": []string{"abc", "de"}})
 	eq(t, r.status, 200, "native embeddings: "+r.text)

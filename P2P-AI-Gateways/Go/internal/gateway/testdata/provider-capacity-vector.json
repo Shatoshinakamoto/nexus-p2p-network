@@ -1,0 +1,46 @@
+{
+  "schema": "nexus-provider-capacity-vector/v1",
+  "now_unix": 1800000000,
+  "valid_offer": {
+    "schema": "nexus-provider-capacity/v1",
+    "provider_id": "vector-node-01",
+    "issued_at": 1800000000,
+    "expires_at": 1800003600,
+    "storage_bytes": 107374182400,
+    "workspace_bytes": 21474836480,
+    "cpu_millis": 4000,
+    "gpu_count": 1,
+    "gpu_vram_bytes": 12884901888,
+    "network_egress_mbps": 200,
+    "max_concurrent_jobs": 4,
+    "max_sandboxes": 2,
+    "low_priority_background": true,
+    "pricing": {
+      "asset": "nexus-credit",
+      "compute_micro_per_minute": 100,
+      "storage_micro_per_gib_day": 50,
+      "egress_micro_per_gib": 25,
+      "quote_ttl_seconds": 600
+    },
+    "reachability": {
+      "direct_urls": [],
+      "rendezvous_urls": ["https://rv.example.org"],
+      "relay_urls": ["wss://relay.example.org"]
+    }
+  },
+  "expected_reach": {
+    "path": "rendezvous",
+    "endpoint": "https://rv.example.org"
+  },
+  "rejected_urls": [
+    "http://relay.example.org",
+    "https://127.0.0.1:8443",
+    "https://10.0.0.5",
+    "https://192.168.1.20",
+    "https://169.254.169.254/latest",
+    "https://metadata.google.internal",
+    "https://user:pass@relay.example.org",
+    "https://relay.example.org?token=secret",
+    "https://[::1]/r"
+  ]
+}

@@ -64,7 +64,7 @@ of the last good round and a fixed code for the last failure.
 | A peer sends a forged or altered record | Bytes must hash to the listed id; `sharepkg.VerifyBenchResult` checks canonical form and signature (`NEXUS_REQUIRE_PQ` honoured) before storage | CWE-345, CWE-347, NIST SI-7 |
 | A peer floods the gateway | 5 pages and 64 fetches per round, 256 KiB per record, 1 MiB per list answer, 20 s per call; the store keeps 2,000 records for the origin `swarm`, 10,000 and 128 MiB in total | CWE-400, CWE-770 |
 | A bad record is fetched again and again | Ids already fetched or refused are remembered (50,000 at most) | CWE-400 |
-| Token leak | Read on every round from an owner-only file (refused when group or others can read it), 16 to 512 printable characters, never logged or shown by the status route | CWE-522, CWE-532, CWE-113 |
+| Token leak / path replacement | Read on every round from the opened regular file; symlinks, path swaps, oversized reads and unsafe permissions are refused. Unix checks group/other mode bits. Windows checks the file owner and every effective allow ACE; only the current user, SYSTEM and local Administrators are trusted. Tokens are 16–512 printable characters and are never logged or shown by the status route. | CWE-59, CWE-367, CWE-522, CWE-532, CWE-113 |
 | Log injection through runtime answers | Only fixed codes are logged | CWE-117 |
 | Anyone on the peer network puts work on this gateway's providers | `accept` is deny by default: it needs a list of submitter keys, the model must be a model listing of this gateway's own hub, and the queue's caps per key and in total apply | CWE-285, NIST AC-3 |
 | A submitter jumps the queue with an early `posted_at` | The order time is this gateway's own sighting; `posted_at` is only checked to be recent | CWE-345 |
@@ -93,7 +93,7 @@ GATEWAY_BENCH=on
 GATEWAY_BENCH_RESULTS_DIR=/var/lib/p2p-gateway/bench-results
 GATEWAY_BENCH_SWARM=both                       # off | export | import | both
 GATEWAY_BENCH_SWARM_URL=http://127.0.0.1:11436
-GATEWAY_BENCH_SWARM_TOKEN_FILE=/etc/p2p-gateway/runtime-token   # chmod 600
+GATEWAY_BENCH_SWARM_TOKEN_FILE=/etc/p2p-gateway/runtime-token   # Unix: chmod 600; Windows: owner-only DACL
 GATEWAY_BENCH_SWARM_POLL_SEC=60
 ```
 
@@ -139,6 +139,7 @@ edit it by hand; write it again with those commands when the record format chang
 - A valid record from an unknown signer is still only a claim; decide whom to trust before you rely on it.
 - Everything a gateway exports is public to every peer that shares benchmark records.
 - Checked against one real runtime on one machine. Two computers on different networks are a PC check (engine plan).
+- Windows now has explicit DACL validation for the gateway's swarm token file and `MoveFileEx(REPLACE_EXISTING | WRITE_THROUGH)` for queue compaction. The Windows CI regression tests were added 2026-12-23; their first green run is still pending.
 - `p2pbench swarm-publish` was not run on Windows or macOS.
 
 ## 7. Troubleshooting
@@ -147,7 +148,7 @@ edit it by hand; write it again with those commands when the record format chang
 |---|---|---|
 | `unreachable` | No runtime answers at the address | Start `nexus-runtime serve`, check the port |
 | `token_refused` | The runtime did not accept the token | Put the runtime's current management token in the file |
-| `token_file`, `token_file_mode` | The file is missing, empty, too long, or readable by others | `chmod 600`, one line, 16 to 512 characters |
+| `token_file`, `token_file_mode` | The file is missing, non-regular, too long, path-swapped, or grants access to an untrusted principal | Unix: `chmod 600`; Windows: restrict the DACL to the current user, SYSTEM and local Administrators; one line, 16 to 512 characters |
 | `runtime_sharing_off` | The runtime does not share benchmark records | `nexus-runtime swarm set share_bench on` (needs `share_community`) |
 | `list_invalid`, `list_refused` | The runtime's answer is not what NBS-34 defines | Update the runtime |
 | `queue_unavailable` | The benchmark queue could not load (key or queue file) | See the gateway log line that starts with `bench:` |

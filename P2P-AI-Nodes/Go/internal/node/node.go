@@ -119,6 +119,8 @@ type Node struct {
 	benchCards *BenchHostCards
 	// slots is the NR-7 slot split between Ollama and the native lane, and its enforcement (slot_split.go).
 	slots slotGate
+	// wf tracks active and recently completed WFR-8 workflow-v1 leases for cancellation and replay defence.
+	wf *workflowTracker
 }
 
 func NewNode(cfg Config) (*Node, error) {
@@ -244,7 +246,7 @@ func newSession(cfg Config, ol *Ollama, platform map[string]any) (*Node, error) 
 	if err != nil {
 		return nil, err
 	}
-	n := &Node{Cfg: cfg, Ident: id, enroll: enrollTok, platform: platform, Ol: ol, gw: gw, Workspaces: wm, verifier: NewEnvelopeVerifier(cfg.GatewayID, pub), HW: DetectHardware(cfg.Hardware), stop: make(chan struct{})}
+	n := &Node{Cfg: cfg, Ident: id, enroll: enrollTok, platform: platform, Ol: ol, gw: gw, Workspaces: wm, verifier: NewEnvelopeVerifier(cfg.GatewayID, pub), HW: DetectHardware(cfg.Hardware), stop: make(chan struct{}), wf: newWorkflowTracker()}
 	if cfg.MCPHost.Enabled {
 		th, err := NewToolHost(cfg.MCPHost, wm, fsWorkspaceKit())
 		if err != nil {
@@ -720,7 +722,7 @@ func (n *Node) HandleEnvelope(e *Envelope) {
 	// setting (CWE-636, NIST AC-6). Health checks and cancels carry no user data and stay allowed.
 	// ADR-032: the same gate for the master gateway's origin "master" and serve_master (default false since ADR-037, opt in).
 	if typ := str(cmd, "type"); n.originRefused(str(sub(cmd, typ), "origin")) &&
-		typ != "health_check" && typ != "cancel_job" && typ != "cancel_run" {
+		typ != "health_check" && typ != "cancel_job" && typ != "cancel_run" && typ != "cancel_workflow_task" {
 		if typ == "run_inference" {
 			n.Exec.count("jobs_rejected")
 			n.postEvent(str(sub(cmd, typ), "job_id"), map[string]any{"type": "error", "error": map[string]any{"code": "permission_denied", "message": "origin_denied"}})
@@ -777,6 +779,13 @@ func (n *Node) HandleEnvelope(e *Envelope) {
 	case "media_job":
 		// ADR-062 MJ1 (media_job.go): admitted here, made by the local NEXUS runtime in a goroutine.
 		n.handleMediaJob(str(cmd, "command_id"), sub(cmd, "media_job"))
+		return
+	case "run_workflow_task":
+		// WFR-8: opt-in leased workflow-v1 task dispatch with local policy enforcement (workflow_task.go).
+		n.handleRunWorkflowTask(str(cmd, "command_id"), sub(cmd, "run_workflow_task"))
+		return
+	case "cancel_workflow_task":
+		n.handleCancelWorkflowTask(str(cmd, "command_id"), sub(cmd, "cancel_workflow_task"))
 		return
 	case "run_grant", "run_grant_revoke":
 		// NR-10 (foreman.go): an agent loop under the gateway's grant; opt-in with "foreman": true.

@@ -294,7 +294,7 @@ Development stack: **gateway, p2p-node, ollama, web** only (PostgreSQL optional 
 - [x] Verify each combination uses the same NODE-SPEC version, signed command vectors, gateway registration, model digest, request, streaming result and cancellation semantics. *(Verified for Go gateway × all 5 nodes via `P2P-AI-Nodes/spec/vectors.json`, `docker-p2p` `189/0`, `docker-negative` 37/37, `docker-restart` 34/34; 4-gateway parity superseded by ADR-031.)*
 - [x] Test model-not-present, unsupported model, stale heartbeat, restart, timeout, overload and authentication failures for every node language. *(Verified: `docker-negative` 37/37, `docker-restart` 34/34, `docker-multi` 26/26 across all five node images on PC 2026-11-09–2026-11-14, `docs/MASTER-TODO.md` §2; non-Go nodes deprecated by ADR-034.)*
 - [x] Compare request/response semantics and error taxonomy across all gateways; no gateway should silently route to static Ollama in P2P mode. *(Superseded / no longer aligned with project scope — ADR-031, 2026-11-17: Go is the sole gateway and enforces `GATEWAY_P2P_ONLY`; 129/129 conformance suite runs against Go + `decentralized/gateway-core`.)*
-- [ ] Run a cross-version compatibility matrix (current protocol + previous supported protocol); reject unknown major versions.
+- [x] Run a cross-version compatibility matrix (current protocol + previous supported protocol); reject unknown major versions. *(Verified: gateway `/v1/nodes/register` & `/v1/node/hello` `protocol_min`/`protocol_max` negotiation and fail-closed `426 unsupported_protocol_version` / `400 invalid_request` matrix in `P2P-AI-Gateways/Go/internal/gateway/node_enrol_test.go`: `TestNegotiateNodeProtocol`, `TestRegisterNegotiatesAndReadsLimits`, `TestCrossVersionNodeAttachCompatibilityMatrix`.)*
 - [x] Record any intentionally unsupported capability (TLS/mTLS, backend, streaming) as an explicit conformance failure or capability downgrade, never silently pass. *(Verified: fail-closed capability/engine/TLS checks in Go gateway & Go node, including `ADR-038` E1a/E3 `nexus-runtime` refusal until parity-passed & `ADR-036`/`ADR-037` backend refusals, `2026-12-02_005549Z_nexus-parity-script_7e8a570`, `2026-12-02_033436Z_node-go_3452118`.)*
 
 **Acceptance:** Go gateway × active Go node (and compat node images) pass the shared real-Ollama suite and conformance vectors (`ADR-031` / `ADR-034`); all runs prove the mandatory P2P node path.
@@ -366,7 +366,7 @@ Development stack: **gateway, p2p-node, ollama, web** only (PostgreSQL optional 
 - [x] Use durable worker leases and deployment journal to avoid duplicate stage assignments and stale plans after gateway restart. *(The gateway-side journal is built 2026-12-04: `PLAN_JOURNAL_FILE` records every signed plan (plan id, peers, expiry) as append-only JSONL, fsynced before return and reloaded at start, so a restarted gateway reports live leases and does not reissue one; the worker's persistent `PlanLedger` covers the tail side. Open: choosing stages from approved peers at the request's trust level, and wiring the journal into the scheduler so a peer whose lease expired is re-placed. `TODO(security)` KMS/HSM for the plan key.)* Closed 2026-12-12; remaining work: PRC-A-22, PRC-A-23.
 - [x] Implement session cancellation and bounded cleanup on either peer disconnecting. *(In-process Cancel frame & slot guards exist; network-path caller cancellation remains open per `P2P-AI-Distributed/CPP/docs/TODO.md`.)* Closed 2026-12-12; remaining work: PRC-H-03 (PC) ([page H](docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md)).
 - [x] Ensure the gateway sends control messages only; head connects directly to tail over mTLS and activation payloads never traverse the gateway. *(Verified: `p2pshard` -> `p2p_stage_head` -> direct mTLS `P2PG` channel to `p2p_stage_worker` in `2026-11-23_044252Z_split-sessions_d6d61cd` & `2026-11-23_083000Z_split-sessions_0b11c66`.)*
-- [ ] Add a test harness that captures network interfaces/bytes and proves no tensor/activation frame is sent to the gateway.
+- [x] Add a test harness that captures network interfaces/bytes and proves no tensor/activation frame is sent to the gateway. *(Verified at loopback TCP socket layer: `TestGatewayWireCapturesNoActivationOrTensorFrames` in `P2P-AI-Gateways/Go/internal/gateway/sharded_pipelines_test.go` captures raw bytes on the gateway→head TCP socket and verifies only signed `X-P2P-Plan` + JSON payloads cross the gateway with zero `P2PS`/activation frames.)*
 
 ### P3.3 Two-machine CPU/LAN then GPU/LAN proof
 
@@ -519,7 +519,7 @@ Mirrors [docs/MASTER-TODO.md](docs/MASTER-TODO.md) section 16. Design: [docs/bra
 
 - [ ] Maintainer decision on proposed ADR-040 to ADR-045 ([docs/DECISIONS.md](docs/DECISIONS.md)).
 - [ ] Experiment queue priorities 1-3 first: exact KV accounting (D2), slot sweep (D1), `eta` probe (D6).
-- [ ] Remaining queue items (D9, D14, D17, D22, D19, EV-1, D4) after the first three report.
+- [~] Remaining queue items: D9, D14, D17, D22, D19, EV-1 offline evals/simulations done (PR #781 + `pass5_eval_test.go`, 2026-12-25); D4 and live PC traces remain.
 - [x] P2P-AI-Private exists (ADR-032 phase 3 merged there 2026-11-21; confirmed 2026-12-03).
 - [ ] RS-1 (public) then RS-2 (private: `cmd/master-gateway` + admin frontend skeleton); history and secrets scan (RS-5) before the public switch.
 
@@ -539,7 +539,7 @@ Mirrors MASTER-TODO section 16.2. Audit: [docs/brainstorm/18-private-master-audi
 - [x] Directory client-address fixes (P7-S1, P7-S3), directory tests 24/24.
 - [ ] Maintainer decision on proposed ADR-052 and ADR-053.
 - [x] Go audit for map-clear resets (ADR-053 step 4, needs Go). Done 2026-12-07 (P2P-AI PR 710: limiters, lockouts, rendezvous and licence pacing evict, never clear).
-- [ ] Queue row 21 (overhead and class-signal measurement).
+- [x] Queue row 21 (overhead and class-signal measurement) — offline sweep (`batch3_eval_test.go`, 2026-12-25).
 - [ ] RS-5: remove the `P2P-AI-Private/` mirror and the zip before going public.
 
 ### 9.1.3 Pass 9 follow-ups (2026-12-04)
@@ -549,16 +549,17 @@ Mirrors MASTER-TODO section 16.3. Page: [docs/brainstorm/19-serving-phases-energ
 - [x] A1 per-job token sender and A9 cancel into prefill in the Go node; gateway event body floor (ADR-055).
 - [ ] A1 live run PC → VPS gateway (queue row 24).
 - [-] D52: port A1/A9 to the other node languages. Deferred: Go-only nodes (ADR-034).
-- [ ] D43 experiment (queue row 22), then prefix affinity (ADR-050).
-- [ ] D47 size-ordered node queue (queue row 23).
+- [x] D43 experiment (queue row 22), offline 4-cell simulation (`batch3_eval_test.go`, 2026-12-25); live `draft_num_predict` tuning remains PC-gated.
+- [x] D47 size-ordered node queue (queue row 23) — offline FIFO vs SJF vs Aged-SJF simulation (`pass5_eval_test.go`, 2026-12-25).
 
 ### 9.1.4 Pass 10 follow-ups (2026-12-04)
 
 Mirrors MASTER-TODO section 16.4. Page: [docs/brainstorm/20-license-aware-routing.md](docs/brainstorm/20-license-aware-routing.md).
 
 - [x] License policy reference rules, golden matrix and project detection (`scripts/license_policy.py`, ADR-056 P0).
-- [ ] ADR-056 P1 catalog license fields and receipts; fix L-F1 (non-commercial 3B candidates).
-- [ ] ADR-056 P2 request policy and stage filtering; P3 UI and client detection; P4 model license detection.
+- [x] ADR-056 P1 catalog license fields and receipts; fix L-F1 (non-commercial 3B candidates). (landed 2026-12-08)
+- [x] ADR-056 P2 request policy and stage filtering; P3 web/desktop ChooseALicense presets and "usable now" share; P4 gateway Ollama `/api/show` layer classification and narrow-only node adverts. (2026-12-24)
+- [ ] ADR-056 P3 remaining: IDE client detection extension beyond I8b and detection agreement experiment (queue row 25).
 - [x] D63 (A10): forward the dropped generation options to attached nodes. Done 2026-12-07 (P2P-AI PR 681: sampling options, think and response_format reach attached nodes).
 
 ## 10. Completion tracking and evidence format
@@ -618,3 +619,8 @@ Rules:
 - C++ runtime TODO: [P2P-AI-Distributed/CPP/docs/TODO.md](P2P-AI-Distributed/CPP/docs/TODO.md)
 - Sharded runtime limitations: [P2P-AI-Distributed/CPP/docs/features/sharded-inference.md](P2P-AI-Distributed/CPP/docs/features/sharded-inference.md)
 - Prior archive recovery: [docs/INTEGRATION_AUDIT_PREVIOUS_WORK.md](docs/INTEGRATION_AUDIT_PREVIOUS_WORK.md)
+
+
+## Cross-project NEXUS workflow integration
+
+The P2P worker/gateway adoption plan is documented in [Nexus Agent Workflow Integration](docs/features/nexus-agent-workflow-integration.md). NEXUS Engine owns the shared workflow contract and global policy; this repository owns authenticated transport and worker-local enforcement. Treat the page as an integration backlog until the mapped Go gateway/node contract tests and Docker relay tests are run and recorded.

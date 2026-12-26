@@ -770,10 +770,32 @@ class GpuBackendTests(unittest.TestCase):
         self.assertIn("count: 2\n", P2P.gpu_compose_override(2))
         self.assertEqual(P2P.gpu_stack_env()["GATEWAY_NODE_MAX_INFLIGHT"], "1")
 
+    def test_rocm_override_maps_kfd_and_dri_and_bounds_jobs(self):
+        text = P2P.gpu_compose_override(1, vendor="rocm")
+        self.assertIn("devices:", text)
+        self.assertIn("- /dev/kfd", text)
+        self.assertIn("- /dev/dri", text)
+        self.assertIn("group_add:", text)
+        self.assertIn("- video", text)
+        self.assertIn("- render", text)
+        self.assertNotIn("capabilities: [gpu]", text)
+        self.assertIn('OLLAMA_NUM_PARALLEL: "1"', text)
+        self.assertIn('OLLAMA_MAX_LOADED_MODELS: "1"', text)
+        self.assertIn("OLLAMA_LOAD_TIMEOUT: 2m", text)
+        self.assertIn("OLLAMA_KEEP_ALIVE: 5m", text)
+        code, seen, err = self.run_p2p(backend="gpu", gpu_vendor="rocm")
+        self.assertEqual(code, 1)
+        self.assertIn("(rocm)", err)
+        self.assertIn("- /dev/kfd", seen["override"])
+        self.assertFalse(seen["override_path"].exists(), "temporary override left behind")
+
     def test_bad_counts_are_refused(self):
         for bad in (0, -1, P2P.GPU_MAX_COUNT + 1, True, "1", 1.5, None):
             with self.assertRaises(ValueError):
                 P2P.gpu_compose_override(bad)
+        for bad_vendor in ("tpu", "metal", "ROCM", ""):
+            with self.assertRaises(ValueError):
+                P2P.gpu_compose_override(1, vendor=bad_vendor)
 
     def test_cpu_is_the_default_and_adds_nothing(self):
         code, seen, err = self.run_p2p()
@@ -797,7 +819,8 @@ class GpuBackendTests(unittest.TestCase):
 
     def test_refusals_run_nothing(self):
         for kw in ({"backend": "tpu"}, {"backend": "gpu", "gpu_count": 0},
-                   {"backend": "gpu", "gpu_count": P2P.GPU_MAX_COUNT + 1}, {"backend": "cpu", "gpu_count": 2}):
+                   {"backend": "gpu", "gpu_count": P2P.GPU_MAX_COUNT + 1}, {"backend": "cpu", "gpu_count": 2},
+                   {"backend": "cpu", "gpu_vendor": "rocm"}, {"backend": "gpu", "gpu_vendor": "metal"}):
             code, seen, _ = self.run_p2p(**kw)
             self.assertEqual(code, 2, kw)
             self.assertEqual(seen["calls"], [], kw)
@@ -808,6 +831,7 @@ class GpuBackendTests(unittest.TestCase):
             P2P.main()
         self.assertIn("--backend", out.getvalue())
         self.assertIn("--gpu-count", out.getvalue())
+        self.assertIn("--gpu-vendor", out.getvalue())
 
 
 class NoPullSeedTests(unittest.TestCase):

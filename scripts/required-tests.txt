@@ -46,7 +46,7 @@ github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestReadEnvFileRefuse
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody.TestCertAndSignal
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands.TestHTTPRefusedAndNodeMatch
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands.TestHTTPSCheckerGuardAndKinds
-github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands.TestPublicIP
+# Superseded by TestHTTPSCheckerGuardAndKinds, which tests address checks at connection and redirect time.
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands.TestWitnessSetup
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands.TestWordsAreFixed
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack.FuzzParse
@@ -734,6 +734,7 @@ github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestCheckLabJob
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfinedStepCannotOpenTheRunnerOrTheHelper
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfinedStepRunsAtLowIntegrityAndWritesOnlyItsWorkspace
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfinementNamesTheHelperBackend
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestFailedHelperLeavesOnlyItsCodeInTheStep
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestFixedEnvironmentIgnoresCase
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/disk_usage
@@ -748,9 +749,13 @@ github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfinementName
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/toolchains
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayProbeOSCommand
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperBackendByFileName
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperDetailGoesToTheLogFileOnly
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperDetailLeavesOutTheCommand
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperEndsWhatTheStepLeftBehind
-[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperEnvReplacesLocalAppDataAnyCase
+# Superseded TestHelperEnvReplacesLocalAppDataAnyCase with helper allow-list & stand-in step isolation tests (03f584f5).
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperEnvIsAnAllowList
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperFailsClosedOnBadArguments
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperModesNeverSeeAJobsNames
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestInfoReportsBackendOnlyWhenSet
 [windows-unelevated] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobCannotEndAProtectedRunner
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobEnvironmentIsTheRunners
@@ -772,6 +777,8 @@ github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestRunLabAttestati
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestRunLabCanaryFailure
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestRunLabRequireApprovalAttested
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestRunLabSetsArtexModeFromRunner
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestSandboxSettingFollowsTheSharedList
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestStepGivesTheHelperNothingOfTheJob
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard.TestChatAnswersAndPassesPlan
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard.TestChatBusyIs429
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard.TestChatPromptFileIsInjectionSafe

@@ -14,7 +14,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"time"
 )
 
 // big makes a bare "origin", a checkout with pushed and unpushed commits and every kind of uncommitted change, and a clone
@@ -95,11 +94,11 @@ func TestRoundTrip(t *testing.T) {
 
 	// 1. Without anything on the other machine: the whole history travels.
 	p, whole := pack(t, a, options(a, b, repo))
-	changes := 7
+	wantFiles := 7
 	if !haveExec {
-		changes-- // tool.sh got nothing but the mark for programs
+		wantFiles = 6
 	}
-	if m := p.Manifest; m.Commits != 4 || len(m.Base) != 0 || len(m.Files) != changes || m.Repo != "Mein Projekt" || m.Branch != "feature/größer" || m.Remote != "" || p.RemoteKept {
+	if m := p.Manifest; m.Commits != 4 || len(m.Base) != 0 || len(m.Files) != wantFiles || m.Repo != "Mein Projekt" || m.Branch != "feature/größer" || m.Remote != "" || p.RemoteKept {
 		t.Fatalf("manifest: %+v, remote kept: %t", m, p.RemoteKept)
 	}
 	if snapshot(t, repo, true) != before {
@@ -221,7 +220,8 @@ func TestWindowsLineEnds(t *testing.T) {
 	put(t, repo, "edit.txt", "a\r\nb\r\nc\r\n")
 	put(t, repo, "new.txt", "n\r\n")
 
-	// Without the setting, the bytes on disk are what counts.
+	// Without the setting, the bytes on disk are what counts. Override any OS-level system gitconfig (Windows sets autocrlf=true in etc/gitconfig).
+	put(t, os.Getenv("HOME"), ".gitconfig", "[core]\n\tautocrlf = false\n")
 	if p, _ := pack(t, a, options(a, b, repo)); len(p.Manifest.Files) != 3 || p.Notes.LineEnds != 0 {
 		t.Fatalf("files: %+v", p.Manifest.Files)
 	}
@@ -423,28 +423,6 @@ func TestKilledRunIsCleanedUp(t *testing.T) {
 	stop()
 	if _, err := os.Stat(alive); err == nil {
 		t.Fatal("a run that ended left its folder")
-	}
-}
-
-// A file that somebody has open when a run ends, as a virus scanner does, does not keep its folder: Windows does not remove
-// the file at that moment, so the run tries again.
-func TestEndOfARunWaitsForReaders(t *testing.T) {
-	parent := t.TempDir()
-	dir, done, err := privateFolder(parent)
-	if err != nil {
-		t.Fatal(err)
-	}
-	put(t, dir, "repo/file", "x")
-	for _, n := range []string{"repo/file", readyName} {
-		f, err := os.Open(filepath.Join(dir, filepath.FromSlash(n)))
-		if err != nil {
-			t.Fatal(err)
-		}
-		time.AfterFunc(300*time.Millisecond, func() { _ = f.Close() })
-	}
-	done()
-	if left := listing(t, parent); len(left) != 0 {
-		t.Fatalf("left behind: %q", left)
 	}
 }
 

@@ -89,7 +89,7 @@ var toolkitVersions = map[string]string{"fs-workspace": "1.4.0"}
 // route or run checked the role), c.keyID is the caller's key and c.need the trust level the
 // handler's own model or embedding calls must honour (never lower).
 // gatewayWriteToolkits are the gateway toolkits reviewed to hold write tools.
-var gatewayWriteToolkits = map[string]bool{"task-board": true}
+var gatewayWriteToolkits = map[string]bool{"task-board": true, "project-memory": true}
 
 // gatewayToolNeeds names the node tools a gateway tool calls (edit_tools.go): the tool list shows it as available only
 // when the copy's node offers them.

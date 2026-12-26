@@ -20,14 +20,12 @@ import (
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads"
 )
 
-// Cluster is one routing tier.
-type Cluster struct {
-	Name  string
-	MinGB float64
-}
+// Cluster is one routing tier, aliased from internal/registry (ADR-051 R-3).
+type Cluster = registry.Cluster
 
 // Config holds all gateway settings (GATEWAY_* env vars).
 type Config struct {
@@ -62,11 +60,18 @@ type Config struct {
 	// NodeListen (GATEWAY_NODE_LISTEN, e.g. 0.0.0.0:8090) turns on the node attachment
 	// listener (node_attach.go): NODE-SPEC nodes connect to it directly. Empty = off.
 	// NodeKeyFile (GATEWAY_NODE_KEY_FILE) holds the private Ed25519 seed that signs node
-	// commands (created 0600 if missing). NodePubKeyFile (GATEWAY_NODE_PUBKEY_FILE, optional)
-	// receives the public key for nodes. NodeAllowedPeers (GATEWAY_NODE_ALLOWED_PEERS,
-	// optional, comma-separated 40-hex peer ids) restricts which node identities may attach.
+	// commands (created 0600 if missing). NodePQKeyFile (GATEWAY_NODE_PQ_KEY_FILE, optional)
+	// holds the private ML-DSA-65 seed (64 hex chars, created 0600 if missing) so NEXUS swarm
+	// grants are signed as v2 hybrid Ed25519 + ML-DSA-65 envelopes (PRC-F-20, NTI-106).
+	// NodePubKeyFile (GATEWAY_NODE_PUBKEY_FILE, optional) receives the public key for nodes.
+	// NodeAllowedPeers (GATEWAY_NODE_ALLOWED_PEERS, optional, comma-separated 40-hex peer ids)
+	// restricts which node identities may attach.
 	NodeListen, NodeKeyFile, NodePubKeyFile string
-	NodeAllowedPeers                        []string
+	// NodePQKeyFile (GATEWAY_NODE_PQ_KEY_FILE, optional) holds a 32-byte ML-DSA-65 seed
+	// (64 lowercase hex chars, created 0600 if missing) so gateway-issued NEXUS swarm grants
+	// use v2 hybrid Ed25519 + ML-DSA-65 envelopes (PRC-F-20, FIPS 204). Empty = v1 Ed25519 only.
+	NodePQKeyFile    string
+	NodeAllowedPeers []string
 	// AdminAllowCIDRs (GATEWAY_ADMIN_ALLOW_CIDRS, optional, comma-separated CIDR blocks or addresses) limits
 	// the admin API paths to those client addresses (admin_observe.go). The address is the TCP peer.
 	AdminAllowCIDRs []string
@@ -650,6 +655,9 @@ type Config struct {
 	PayQuoteKeyFile string
 	PayQuotesFile   string
 	PayQuoteTTL     int
+	// A10Marketplace (GATEWAY_A10_MARKETPLACE, default false; a10_http.go) turns on the opt-in A-10
+	// marketplace catalog, signed provider capacity registry, immutable deploy previews, and usage receipts.
+	A10Marketplace bool
 	// PayFacilitatorURL (GATEWAY_PAY_FACILITATOR_URL; pay_settle.go, NSR-33) turns on paid chat jobs: the x402
 	// facilitator that verifies and settles payments (https). PayFacilitatorTokenFile (optional, 0600) holds its
 	// bearer token. PayLedgerFile (GATEWAY_PAY_LEDGER_FILE, required with the URL) keeps signed payment receipts.
@@ -982,7 +990,7 @@ type Config struct {
 func DefaultConfig() Config {
 	return Config{
 		Listen: "127.0.0.1:8080", GatewayID: "gw-1", LocalVRAMGB: 24,
-		Clusters:    []Cluster{{"edge", 0}, {"mid", 16}, {"apex", 64}},
+		Clusters:    []Cluster{{Name: "edge", MinGB: 0}, {Name: "mid", MinGB: 16}, {Name: "apex", MinGB: 64}},
 		RoutingMode: "climb", MaxBodyBytes: 4194304, IPRateRPS: 20, IPRateBurst: 40, KeyRateRPS: 5, KeyRateBurst: 10,
 		MaxConcurrentPerKey: 4, MaxConcurrentGlobal: 256, AuthFailLimit: 10, DefaultMonthlyTokens: 1000000,
 		HeartbeatTimeoutSec: 30, RebalanceIntervalSec: 15, NodeTimeoutSec: 300, CompressMinBytes: 1024,
@@ -1012,48 +1020,9 @@ func DefaultConfig() Config {
 	}
 }
 
-var clusterName = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
-
-// ParseClusters parses "name:minvram,..." ; apex>=0 overrides the last cluster's minimum.
+// ParseClusters forwards to registry.ParseClusters (ADR-051 R-3).
 func ParseClusters(spec string, apex float64) ([]Cluster, error) {
-	var out []Cluster
-	for _, raw := range strings.Split(spec, ",") {
-		part := strings.TrimSpace(raw)
-		if part == "" {
-			continue
-		}
-		name, v, _ := strings.Cut(part, ":")
-		name = strings.TrimSpace(name)
-		if !clusterName.MatchString(name) {
-			return nil, fmt.Errorf("invalid cluster name %q", name)
-		}
-		n := 0.0
-		if v != "" {
-			f, err := strconv.ParseFloat(v, 64)
-			if err != nil || f < 0 {
-				return nil, fmt.Errorf("invalid cluster vram in %q", part)
-			}
-			n = f
-		}
-		out = append(out, Cluster{name, n})
-	}
-	if len(out) == 0 {
-		return nil, errors.New("at least one cluster is required")
-	}
-	if apex >= 0 {
-		out[len(out)-1].MinGB = apex
-	}
-	seen := map[string]bool{}
-	for i, c := range out {
-		if i > 0 && c.MinGB <= out[i-1].MinGB {
-			return nil, errors.New("cluster min_vram_gb must be strictly ascending")
-		}
-		if seen[c.Name] || c.Name == "distributed" {
-			return nil, errors.New("cluster names must be unique and not 'distributed'")
-		}
-		seen[c.Name] = true
-	}
-	return out, nil
+	return registry.ParseClusters(spec, apex)
 }
 
 // ConfigFromEnv reads and validates configuration from a lookup function.
@@ -1233,6 +1202,7 @@ func parseEnv(get func(string) string) (Config, error) {
 		c.P2POnly = true
 	}
 	c.NodeListen, c.NodeKeyFile, c.NodePubKeyFile = g("NODE_LISTEN", ""), g("NODE_KEY_FILE", ""), g("NODE_PUBKEY_FILE", "")
+	c.NodePQKeyFile = strings.TrimSpace(g("NODE_PQ_KEY_FILE", ""))
 	switch strings.ToLower(g("NODE_REQUIRE_APPROVAL", "false")) {
 	case "1", "true", "yes", "on":
 		c.NodeRequireApproval = true
@@ -1546,6 +1516,7 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.MediaPerDay = int(num("MEDIA_PER_DAY", float64(c.MediaPerDay)))
 	// NSR-31 paid quotes (pay_quotes.go validPayQuotesConfig checks the values).
 	c.PayQuotes = yes(g("PAY_QUOTES", "false"))
+	c.A10Marketplace = yes(g("A10_MARKETPLACE", "false"))
 	c.PayQuoteKeyFile = strings.TrimSpace(g("PAY_QUOTE_KEY_FILE", ""))
 	c.PayQuotesFile = strings.TrimSpace(g("PAY_QUOTES_FILE", ""))
 	c.PayQuoteTTL = int(num("PAY_QUOTE_TTL", float64(c.PayQuoteTTL)))
@@ -1982,6 +1953,9 @@ func (c *Config) validateRules() error {
 		return errors.New("GATEWAY_NODE_LISTEN requires GATEWAY_NODE_KEY_FILE")
 	case c.NodeListen != "" && c.TLSCert == "" && !c.AllowInsecureHTTP && !isLoopbackListen(c.NodeListen):
 		return errors.New("a non-loopback GATEWAY_NODE_LISTEN needs TLS_CERT/TLS_KEY or GATEWAY_ALLOW_INSECURE_HTTP=true for development")
+	}
+	if c.NodePQKeyFile != "" && c.NodeKeyFile != "" && filepath.Clean(c.NodePQKeyFile) == filepath.Clean(c.NodeKeyFile) {
+		return errors.New("GATEWAY_NODE_PQ_KEY_FILE must differ from GATEWAY_NODE_KEY_FILE")
 	}
 	if c.NodeListen != "" {
 		if _, _, err := net.SplitHostPort(c.NodeListen); err != nil {

@@ -24,6 +24,8 @@
             {"venv": true,
              "requirements": ["P2P-AI-Nodes/Python/requirements.txt"],
              "packages": ["pytest==9.2.0"]},
+            {"venv": true,
+             "requirements": ["P2P-AI-Nodes/Python/requirements-gui.txt"]},
             {"run": ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", "scripts/test-all.ps1"]}
           ],
           "os": ["windows"]
@@ -38,6 +40,8 @@
             {"venv": true,
              "requirements": ["P2P-AI-Nodes/Python/requirements.txt"],
              "packages": ["pytest==9.2.0"]},
+            {"venv": true,
+             "requirements": ["P2P-AI-Nodes/Python/requirements-gui.txt"]},
             {"run": ["bash", "scripts/test-all.sh"]}
           ],
           "os": ["linux", "darwin"]

@@ -29,117 +29,45 @@ package gateway
 
 import (
 	"math"
-	"regexp"
 	"sort"
-	"strings"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
 
 const (
 	// hubMaxClusters bounds the clusters of one hub (CWE-770).
-	hubMaxClusters = 64
+	hubMaxClusters = federation.HubMaxClusters
 	// hubRelHours is the reliability window in hours (federation-design.md 9.4).
-	hubRelHours = 24
+	hubRelHours = federation.HubRelHours
 	// hubOpenClusterLabel is the label of the open-joining cluster when the hub creates it.
-	hubOpenClusterLabel = "Volunteers - open joining"
+	hubOpenClusterLabel = federation.HubOpenClusterLabel
 )
 
 var (
 	// hubClusterRe is a cluster name.
-	hubClusterRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
+	hubClusterRe = federation.HubClusterRe
 	// hubClusterPathRe is PATCH and DELETE /v1/admin/federation/clusters/{name}.
-	hubClusterPathRe = regexp.MustCompile(`^/v1/admin/federation/clusters/([a-z0-9][a-z0-9-]{0,31})$`)
+	hubClusterPathRe = federation.HubClusterPathRe
 )
 
-// monitorRoute reports whether a key of role `monitor` may make this request: GET on exactly
-// the hub status, the members list, the clusters list and the placement view.
-//
-// SECURITY: an allow-list of method and exact path; nothing else, not even another GET, is a
-// monitor route (NIST AC-6, CWE-269).
-func monitorRoute(method, path string) bool {
-	if method != "GET" {
-		return false
-	}
-	switch path {
-	case "/v1/admin/federation/hub", "/v1/admin/federation/members", "/v1/admin/federation/clusters",
-		"/v1/admin/federation/placement":
-		return true
-	}
-	return false
-}
+// monitorRoute reports whether a key of role `monitor` may make this request (forwarded to internal/federation).
+var monitorRoute = federation.MonitorRoute
 
 // hubCluster is one cluster as the members file keeps it.
-type hubCluster struct {
-	Name      string `json:"name"`
-	Label     string `json:"label,omitempty"`
-	CreatedAt int64  `json:"created_at"`
-	CreatedBy string `json:"created_by"`
-}
+type hubCluster = federation.HubCluster
 
 // hubRelBucket counts one hour of a member's federated outcomes.
-type hubRelBucket struct {
-	hour     int64 // unix hour the counts belong to
-	ok, fail int64
-}
+type hubRelBucket = federation.HubRelBucket
 
 // hubRel is a member's outcomes over the last hubRelHours hours, one bucket per hour.
-type hubRel [hubRelHours]hubRelBucket
+type hubRel = federation.HubRel
 
-// add counts one outcome at now. Only an answer (ok) or a member fault (error, timeout, invalid
-// result) counts; a busy refusal or a client cancel says nothing about the member.
-func (r *hubRel) add(now time.Time, ok bool) {
-	h := now.Unix() / 3600
-	b := &r[h%hubRelHours]
-	if b.hour != h {
-		*b = hubRelBucket{hour: h}
-	}
-	if ok {
-		b.ok++
-	} else {
-		b.fail++
-	}
-}
+// hubKind is the display kind of a member from its software string (forwarded to internal/federation).
+var hubKind = federation.HubKind
 
-// value is (ok + 1) / (ok + fail + 2) over the window: 0.5 for a member with no outcomes yet.
-func (r *hubRel) value(now time.Time) float64 {
-	h := now.Unix() / 3600
-	var ok, fail int64
-	for _, b := range r {
-		if b.hour > h-hubRelHours && b.hour <= h {
-			ok, fail = ok+b.ok, fail+b.fail
-		}
-	}
-	return float64(ok+1) / float64(ok+fail+2)
-}
-
-// hubKind is the display kind of a member from its software string: "go" for the Go gateway,
-// "decentralized" for the TypeScript decentralized gateway, "unknown" otherwise. Display only.
-func hubKind(software string) string {
-	switch {
-	case strings.HasPrefix(software, "p2p-gateway-go"):
-		return "go"
-	case strings.HasPrefix(software, "p2p-decentralized-gateway"):
-		return "decentralized"
-	}
-	return "unknown"
-}
-
-// validClusters checks the clusters of a members file and returns them by name.
-//
-// SECURITY: a bad record stops start-up rather than being dropped (CWE-20, CWE-636).
-func validClusters(list []hubCluster) (map[string]hubCluster, bool) {
-	out := map[string]hubCluster{}
-	if len(list) > hubMaxClusters {
-		return nil, false
-	}
-	for _, c := range list {
-		if !hubClusterRe.MatchString(c.Name) || !hubLabelRe.MatchString(c.Label) || len(c.CreatedBy) > 64 || out[c.Name].Name != "" {
-			return nil, false
-		}
-		out[c.Name] = c
-	}
-	return out, true
-}
+// validClusters checks the clusters of a members file and returns them by name (forwarded to internal/federation).
+var validClusters = federation.ValidClusters
 
 // openClusterLocked returns the cluster for a member that joins by open joining, creating it
 // when it does not exist yet, or "" when the setting is "none" or the cluster limit is reached
@@ -324,7 +252,7 @@ func (h *fedHub) moveMember(b Map, by string) (Map, *apiErr) {
 func (h *fedHub) memberFactsLocked(m hubMember, now time.Time) Map {
 	rel := 0.5
 	if s := h.stats[m.MemberID]; s != nil {
-		rel = s.rel.value(now)
+		rel = s.rel.Value(now)
 	}
 	kind, gateways, depth := "unknown", 1, 0
 	if l := h.links[m.MemberID]; l != nil {

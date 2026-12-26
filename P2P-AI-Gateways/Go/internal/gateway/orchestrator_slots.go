@@ -48,12 +48,12 @@ import (
 	"encoding/json"
 	"io"
 	"log"
-	"math"
 	"sort"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched"
 )
 
 const (
@@ -155,39 +155,17 @@ func newOrchBoard(caps OrchSlots) *orchBoard {
 // slotMode reports whether tokenless nodes come in through slots (dev-orchestrator mode).
 func (a *nodeAttach) slotMode() bool { return a.slots != nil }
 
-// orchClassOf is the class of a model of b billion parameters (choice O2).
-func orchClassOf(b float64) string {
-	switch {
-	case b >= 600:
-		return "big"
-	case b >= 30:
-		return "medium"
-	}
-	return "small"
-}
+// orchClassOf delegates to internal/sched.OrchClassOf (PRC-F-28a).
+func orchClassOf(b float64) string { return sched.OrchClassOf(b) }
 
 // orchClassRank orders classes so a smaller measured class can be told from a larger one.
 var orchClassRank = map[string]int{"small": 0, "medium": 1, "big": 2}
 
-// orchEngineOf maps the node's model_engine claim to its pool engine: nexus-proxy and nexus-runtime are Nexus,
-// anything else (ollama, or an older node that sends none) is Ollama (plan 4.1).
-func orchEngineOf(caps Map) string {
-	switch v, _ := caps["model_engine"].(string); v {
-	case "nexus-proxy", "nexus-runtime":
-		return "nexus"
-	}
-	return "ollama"
-}
+// orchEngineOf delegates to internal/sched.OrchEngineOf (PRC-F-28a).
+func orchEngineOf(caps Map) string { return sched.OrchEngineOf(caps) }
 
-// orchNameParams reads the size a model name claims ("qwen3:235b" -> 235, "x:1.5b" -> 1.5); 0 when it has none.
-func orchNameParams(model string) float64 {
-	if m := paramRe.FindStringSubmatch(strings.ToLower(model)); m != nil {
-		if f, err := strconv.ParseFloat(m[1], 64); err == nil && f > 0 && f < 1e6 {
-			return f
-		}
-	}
-	return 0
-}
+// orchNameParams delegates to internal/sched.OrchNameParams (PRC-F-28a).
+func orchNameParams(model string) float64 { return sched.OrchNameParams(model) }
 
 // orchToolsOS returns the sandbox OSes a node offers tools places for: universal for the universal sandbox, else the
 // runner's OS family (darwin -> mac). Empty for no runner.
@@ -214,22 +192,8 @@ func orchToolsOS(sb *sandboxCaps, plat *PlatformCaps) []string {
 	return nil
 }
 
-// reportedSizes reads the `params_b` a node reports for each loaded model (its own backend's parameter count, Go node
-// model_class.go), by model name. SECURITY: a finite number in (0, 100000) or nothing (CWE-20); it only decides where
-// the node waits, the class is measured before a place is used (CWE-345).
-func reportedSizes(v any) map[string]float64 {
-	out := map[string]float64{}
-	l, _ := v.([]any)
-	for _, x := range l {
-		e, _ := x.(Map)
-		name, _ := e["name"].(string)
-		b, ok := e["params_b"].(float64)
-		if name != "" && ok && b > 0 && b < 100000 && !math.IsNaN(b) && len(out) < 64 {
-			out[name] = b
-		}
-	}
-	return out
-}
+// reportedSizes delegates to internal/sched.ReportedSizes (PRC-F-28a).
+func reportedSizes(v any) map[string]float64 { return sched.ReportedSizes(v) }
 
 // claimOf builds a node's claim from its loaded models (with the sizes it reported, else the size in the model name),
 // capabilities and sandbox record.
@@ -278,14 +242,8 @@ func orchSwarmCapable(caps Map) bool {
 	return rec != nil && rec.Inference
 }
 
-// orchSwarmKey is the swarm-half counter of a Nexus pool ("big_nexus" -> "swarm_big"), "" for other pools.
-func orchSwarmKey(pool string) string {
-	size, ok := strings.CutSuffix(pool, "_nexus")
-	if !ok {
-		return ""
-	}
-	return "swarm_" + size
-}
+// orchSwarmKey delegates to internal/sched.OrchSwarmKey (PRC-F-28a).
+func orchSwarmKey(pool string) string { return sched.OrchSwarmKey(pool) }
 
 // usedLocked counts the places held: per model pool, "tools" (all tools places) and "tools_<os>".
 func (b *orchBoard) usedLocked() map[string]int {
@@ -785,14 +743,8 @@ func (a *nodeAttach) measureSlot(id string) {
 	v = a.measureClass(ctx, id, n, model, digest, claimed, engine, h.RAMGB+sumOf(devs))
 }
 
-// sumOf adds up xs.
-func sumOf(xs []float64) float64 {
-	s := 0.0
-	for _, x := range xs {
-		s += x
-	}
-	return s
-}
+// sumOf delegates to internal/sched.SumOf (PRC-F-28a).
+func sumOf(xs []float64) float64 { return sched.SumOf(xs) }
 
 // measureClass runs the three checks of M3c on node n for model / digest: model_info's parameter count, the memory
 // check for Ollama nodes and the timed check prompt.
@@ -858,39 +810,8 @@ func (a *nodeAttach) measureClass(ctx context.Context, id string, n *Node, model
 	return orchVerdict{paramsB: b}
 }
 
-// orchParamsB reads the parameter count (billions) from a sanitized model_info record: general.parameter_count when
-// present, else details.parameter_size ("70.6B", "567M", "1.2T"). 0 when neither gives one.
-func orchParamsB(meta Map) float64 {
-	if meta == nil {
-		return 0
-	}
-	if info, ok := meta["model_info"].(Map); ok {
-		if f, ok := info["general.parameter_count"].(float64); ok && f > 0 {
-			return f / 1e9
-		}
-	}
-	d, _ := meta["details"].(Map)
-	s, _ := d["parameter_size"].(string)
-	if s == "" {
-		return 0
-	}
-	mult := 1e-9
-	switch s[len(s)-1] {
-	case 'K':
-		mult, s = 1e-6, s[:len(s)-1]
-	case 'M':
-		mult, s = 1e-3, s[:len(s)-1]
-	case 'B':
-		mult, s = 1, s[:len(s)-1]
-	case 'T':
-		mult, s = 1e3, s[:len(s)-1]
-	}
-	f, err := strconv.ParseFloat(s, 64)
-	if err != nil || math.IsNaN(f) || f <= 0 {
-		return 0
-	}
-	return f * mult
-}
+// orchParamsB delegates to internal/sched.OrchParamsB (PRC-F-28a).
+func orchParamsB(meta Map) float64 { return sched.OrchParamsB(meta) }
 
 // slotVerdict applies a measurement: a pass marks the class measured and moves the node to the pool it measures in
 // (when that is bigger than claimed); a failure ends the session and blocks the key (until restart for an over-claim,

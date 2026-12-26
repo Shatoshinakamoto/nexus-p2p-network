@@ -71,9 +71,19 @@ export async function gatewayAdminGet(path: `/v1/admin/${string}`): Promise<unkn
   try { return await gw<unknown>(path, true); } catch (e) { if (e instanceof ApiError && e.status === 404) return null; throw e; }
 }
 export const gatewayServiceUsage =() => gw<Record<string, unknown>>("/v1/usage", false);
+export type GatewayModelInfo = { id: string; providers: number; licence: string | null };
+
+export async function gatewayModelDetails(): Promise<GatewayModelInfo[]> {
+  const j = await gw<{ data: { id: string; p2p?: { providers?: number; licence?: string } }[] }>("/v1/models", false);
+  return (j.data ?? []).map((m) => ({
+    id: m.id,
+    providers: typeof m.p2p?.providers === "number" ? m.p2p.providers : 1,
+    licence: typeof m.p2p?.licence === "string" ? m.p2p.licence : null,
+  }));
+}
+
 export async function gatewayModels(): Promise<string[]> {
-  const j = await gw<{ data: { id: string }[] }>("/v1/models", false);
-  return j.data.map((m) => m.id);
+  return (await gatewayModelDetails()).map((m) => m.id);
 }
 
 /** Maps a gateway job stage (queued | tier:<name> | final) onto the web pipeline stages. */

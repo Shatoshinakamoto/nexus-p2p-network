@@ -59,8 +59,8 @@ func TestToolShortlistPick(t *testing.T) {
 	}
 	// The finish guard pins a write tool; a nil shortlist ignores calls.
 	fg := g.newToolShortlist("small", &agentInput{tools: tools, finishGuard: true})
-	if !fg.pin["write_file"] {
-		t.Fatalf("finish guard pins: %v", fg.pin)
+	if !fg.pinned("write_file") {
+		t.Fatalf("finish guard did not pin write_file")
 	}
 	var none *toolShortlist
 	none.noteCall(agentCall{name: "read_file"})
@@ -68,8 +68,8 @@ func TestToolShortlistPick(t *testing.T) {
 	for i := 0; i < 50; i++ {
 		s.addWords("alpha beta gamma delta epsilon zeta eta theta iota kappa")
 	}
-	if len(s.words) > agentShortlistWords {
-		t.Fatalf("words: %d", len(s.words))
+	if s.wordCount() > agentShortlistWords {
+		t.Fatalf("words: %d", s.wordCount())
 	}
 }
 

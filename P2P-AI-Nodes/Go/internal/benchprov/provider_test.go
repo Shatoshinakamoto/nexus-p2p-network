@@ -240,8 +240,9 @@ func TestSweepAndConfigChecks(t *testing.T) {
 	if _, err := os.Stat(target); err != nil {
 		t.Fatal("a link target was removed")
 	}
+	runnerExe := filepath.Join(scratch, "true-runner")
 	base := Config{Gateway: "https://gw.example", APIKey: "k", ScratchRoot: scratch, Modalities: []string{"text"},
-		Runner: []string{"/bin/true"}, RunTimeout: time.Hour, Heartbeat: time.Minute}
+		Runner: []string{runnerExe}, RunTimeout: time.Hour, Heartbeat: time.Minute}
 	if err := base.Check(); err != nil {
 		t.Fatal(err)
 	}

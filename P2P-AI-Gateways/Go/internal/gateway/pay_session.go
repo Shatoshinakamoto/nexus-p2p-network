@@ -250,6 +250,9 @@ func (l *payLedger) sessionApply(rec PaySessionRec) error {
 func (l *payLedger) appendSession(build func(l *payLedger) (PaySessionRec, error), sign func(PaySessionRec) string) (PaySessionRec, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.f == nil {
+		return PaySessionRec{}, errPayLedgerClosed
+	}
 	rec, err := build(l)
 	if err != nil {
 		return rec, err

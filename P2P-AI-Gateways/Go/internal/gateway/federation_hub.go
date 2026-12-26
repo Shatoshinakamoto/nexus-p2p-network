@@ -79,21 +79,19 @@ import (
 	"io"
 	"log"
 	"maps"
-	"math"
 	"net"
 	"net/http"
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"slices"
 	"sort"
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf8"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
 
 const (
@@ -127,17 +125,12 @@ const (
 )
 
 var (
-	// hubLabelRe is an admin label for a token or member: short and printable (CWE-117).
-	hubLabelRe = regexp.MustCompile(`^[A-Za-z0-9 ._:@-]{0,64}$`)
-	// hubSoftwareRe is the member's software string from hello.
-	hubSoftwareRe = regexp.MustCompile(`^[A-Za-z0-9._:/+-]{1,64}$`)
-	// hubTokenIDRe is an enrollment token id ("t" + 12 hex).
-	hubTokenIDRe = regexp.MustCompile(`^t[0-9a-f]{12}$`)
-	// hubCodeRe is an error code a member reports; anything else is logged as "error".
-	hubCodeRe = regexp.MustCompile(`^[a-z0-9_]{1,64}$`)
-	// hubMemberPathRe and hubTokenPathRe are the admin DELETE paths.
-	hubMemberPathRe = regexp.MustCompile(`^/v1/admin/federation/members/([0-9a-f]{40})$`)
-	hubTokenPathRe  = regexp.MustCompile(`^/v1/admin/federation/tokens/(t[0-9a-f]{12})$`)
+	hubLabelRe      = federation.HubLabelRe
+	hubSoftwareRe   = federation.HubSoftwareRe
+	hubTokenIDRe    = federation.HubTokenIDRe
+	hubCodeRe       = federation.HubCodeRe
+	hubMemberPathRe = federation.HubMemberPathRe
+	hubTokenPathRe  = federation.HubTokenPathRe
 	// hubPseudonymTag separates the pseudonym HMAC from any other use of the key.
 	hubPseudonymTag = []byte("P2PFED-USER-V1")
 )
@@ -995,15 +988,10 @@ func parseHubCapacity(v any) (*hubCapacity, bool) {
 		"shards":            true, // NR-6 part 2, optional (federation_shards.go)
 		"trace_context":     true, // tracing, optional: the member takes a traceparent in fed_infer
 		payFedCapacityField: true} // NSR-33f, optional: the member signs paid answers
-	for k := range m {
-		if !allowed[k] {
-			return nil, false
-		}
+	if !federation.HasOnlyAllowedKeys(m, allowed) {
+		return nil, false
 	}
-	whole := func(x any, max float64) (float64, bool) {
-		f, ok := x.(float64)
-		return f, ok && f >= 0 && f <= max && f == math.Trunc(f)
-	}
+	whole := federation.WholeInRange
 	ver, okV := whole(m["version"], 1)
 	free, okF := whole(m["free_slots"], 1e6)
 	conc, okC := whole(m["max_concurrent"], 1e6)
@@ -1143,7 +1131,7 @@ func hubEntries(memberTrust Trust, c *hubCapacity) map[Trust]hubEntrySpec {
 }
 
 // hubEntryName is the registry name of a member entry.
-func hubEntryName(mid string, lvl Trust) string { return "fed-" + mid[:12] + "-" + lvl.String() }
+func hubEntryName(mid string, lvl Trust) string { return federation.HubEntryName(mid, lvl.String()) }
 
 // syncEntries brings the member's registry entries in line with its approval and record.
 // Entries are updated in place, so the scheduler state (quarantine, failure rate, speed) stays:
@@ -1225,50 +1213,9 @@ func fedPlain(c *Canon) bool {
 	return okMsgs
 }
 
-// fedMessages copies messages as exactly {role, content}, or reports false when one has
-// anything else (images, tool calls, another role, non-text content).
-func fedMessages(msgs []Map) ([]any, bool) {
-	if len(msgs) < 1 || len(msgs) > fedMaxMessages {
-		return nil, false
-	}
-	out := make([]any, 0, len(msgs))
-	for _, m := range msgs {
-		role, _ := m["role"].(string)
-		content, okC := m["content"].(string)
-		if (role != "system" && role != "user" && role != "assistant") || !okC {
-			return nil, false
-		}
-		for k, v := range m {
-			if k == "role" || k == "content" {
-				continue
-			}
-			if !emptyValue(v) {
-				return nil, false
-			}
-		}
-		out = append(out, Map{"role": role, "content": content})
-	}
-	return out, true
-}
+func fedMessages(msgs []Map) ([]any, bool) { return federation.PlainMessages(msgs, fedMaxMessages) }
 
-// emptyValue reports whether v is null, "", false, an empty list or an empty object.
-func emptyValue(v any) bool {
-	switch x := v.(type) {
-	case nil:
-		return true
-	case string:
-		return x == ""
-	case bool:
-		return !x
-	case []any:
-		return len(x) == 0
-	case []Map:
-		return len(x) == 0
-	case Map:
-		return len(x) == 0
-	}
-	return false
-}
+func emptyValue(v any) bool { return federation.EmptyValue(v) }
 
 // withoutMembers drops federation member entries from a candidate list.
 func withoutMembers(ns []*Node) []*Node {
@@ -1461,20 +1408,20 @@ func (h *fedHub) dispatch(ctx context.Context, n *Node, body Map, j *job) (*http
 			s.OK++
 			s.PromptTokens += p
 			s.CompletionTokens += k
-			s.rel.add(h.now(), true)
+			s.rel.Add(h.now(), true)
 		case "error":
 			s.Errors++
-			s.rel.add(h.now(), false)
+			s.rel.Add(h.now(), false)
 		case "refused":
 			s.Refused++
 		case "cancelled":
 			s.Cancelled++
 		case "timeout":
 			s.Timeouts++
-			s.rel.add(h.now(), false)
+			s.rel.Add(h.now(), false)
 		case "invalid":
 			s.InvalidResults++
-			s.rel.add(h.now(), false)
+			s.rel.Add(h.now(), false)
 		}
 		s.LastLatencyMS = h.now().Sub(start).Milliseconds()
 		h.mu.Unlock()
@@ -1552,16 +1499,16 @@ func (h *fedHub) dispatch(ctx context.Context, n *Node, body Map, j *job) (*http
 		outcome("invalid", "bad_result", 0, 0)
 		return errResponse(503, "member returned an invalid result"), nil
 	}
-	outcome("ok", "", int64(ans.prompt), int64(ans.completion))
+	outcome("ok", "", int64(ans.Prompt), int64(ans.Completion))
 	final := Map{"model": model, "created_at": h.now().UTC().Format(time.RFC3339), "done": true,
-		"message": Map{"role": "assistant", "content": ans.content}, "done_reason": ans.reason,
-		"prompt_eval_count": ans.prompt, "eval_count": ans.completion}
+		"message": Map{"role": "assistant", "content": ans.Content}, "done_reason": ans.Reason,
+		"prompt_eval_count": ans.Prompt, "eval_count": ans.Completion}
 	if payNonce != "" {
 		// NSR-33f: the member's signature over this answer, checked against its registered key, the tokens charged
 		// and the text received; only a verified one reaches payServed (CWE-345, CWE-347).
 		r, _ := res["result"].(Map)
 		sig, _ := r[payFedResultField].(string)
-		if att := payFedVerify(mid, memberKey, reqID, payNonce, model, ans.completion, ans.content, sig); att != nil {
+		if att := payFedVerify(mid, memberKey, reqID, payNonce, model, ans.Completion, ans.Content, sig); att != nil {
 			final[nodeAttestOKField] = att
 		} else {
 			log.Printf("pay federation attestation missing or invalid member=%s request=%s", mid, reqID)
@@ -1574,7 +1521,7 @@ func (h *fedHub) dispatch(ctx context.Context, n *Node, body Map, j *job) (*http
 	}
 	// Members answer whole (stream false in this slice): one content chunk, then the final one.
 	first, _ := json.Marshal(Map{"model": model, "created_at": final["created_at"], "done": false,
-		"message": Map{"role": "assistant", "content": ans.content}})
+		"message": Map{"role": "assistant", "content": ans.Content}})
 	final["message"] = Map{"role": "assistant", "content": ""}
 	last, _ := json.Marshal(final)
 	nd := append(append(append(first, '\n'), last...), '\n')
@@ -1582,67 +1529,15 @@ func (h *fedHub) dispatch(ctx context.Context, n *Node, body Map, j *job) (*http
 		Body: io.NopCloser(bytes.NewReader(nd))}, nil
 }
 
-// hubCode returns m[k] when it is a short code-like string, else "".
-func hubCode(m Map, k string) string {
-	s, _ := m[k].(string)
-	if !hubCodeRe.MatchString(s) {
-		return ""
-	}
-	return s
-}
+func hubCode(m Map, k string) string { return federation.HubCode(m, k) }
 
 // promptBytes is the size of the messages' text, the bound for a member's prompt token count.
-func promptBytes(msgs []any) int {
-	n := 0
-	for _, m := range msgs {
-		if mm, _ := m.(Map); mm != nil {
-			s, _ := mm["content"].(string)
-			n += len(s)
-		}
-	}
-	return n
-}
+func promptBytes(msgs []any) int { return federation.PromptBytes(msgs) }
 
-// hubAns is a validated member answer.
-type hubAns struct {
-	content            string
-	reason             string
-	prompt, completion int
-}
+type hubAns = federation.HubAns
 
-// hubAnswer rebuilds a member's fed_infer result from allow-listed fields.
-//
-// SECURITY: unknown fields are ignored and never forwarded; the content is at most 4 MiB of
-// valid UTF-8; done_reason is stop or length; token counts are whole numbers capped by the
-// request (prompt at most its text size plus 64, completion at most num_predict), so a member
-// cannot charge a hub user more than the request allowed (CWE-20, CWE-345).
 func hubAnswer(v any, promptLen int, opts Map) (hubAns, bool) {
-	r, okR := v.(Map)
-	msg, okM := r["message"].(Map)
-	content, okC := msg["content"].(string)
-	role, _ := msg["role"].(string)
-	usage, okU := r["usage"].(Map)
-	if !okR || !okM || !okC || role != "assistant" || !okU || len(content) > fedMaxAnswerBytes || !utf8.ValidString(content) {
-		return hubAns{}, false
-	}
-	reason, _ := r["done_reason"].(string)
-	if reason != "stop" && reason != "length" {
-		return hubAns{}, false
-	}
-	count := func(x any) (int, bool) {
-		f, ok := x.(float64)
-		return int(f), ok && f >= 0 && f <= 1e9 && f == math.Trunc(f)
-	}
-	p, okP := count(usage["prompt_tokens"])
-	k, okK := count(usage["completion_tokens"])
-	if !okP || !okK {
-		return hubAns{}, false
-	}
-	p = min(p, promptLen+64)
-	if np, ok := opts["num_predict"].(float64); ok && np > 0 {
-		k = min(k, int(np))
-	}
-	return hubAns{content: content, reason: reason, prompt: p, completion: k}, true
+	return federation.ParseHubAnswer(v, promptLen, opts, fedMaxAnswerBytes)
 }
 
 // audit writes one structured federation hub record. SECURITY: never prompts, answers, tokens
@@ -1695,13 +1590,7 @@ func (h *fedHub) createToken(b Map, by string) (Map, *apiErr) {
 		"note": "shown once: give it to the member operator for GATEWAY_FEDERATION_TOKEN_FILE"}, nil
 }
 
-// hubFieldName returns a short, printable version of a client-supplied field name for an error.
-func hubFieldName(k string) string {
-	if len(k) > 32 || !hubLabelRe.MatchString(k) {
-		return "(invalid)"
-	}
-	return k
-}
+func hubFieldName(k string) string { return federation.HubFieldName(k) }
 
 // listTokens is GET /v1/admin/federation/tokens. SECURITY: never the token or its digest.
 func (h *fedHub) listTokens() Map {

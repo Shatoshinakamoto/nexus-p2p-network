@@ -51,7 +51,7 @@ func laneSlots(n *Node, bucket string) int {
 // Caller holds r.mu.
 func laneSlotReasonLocked(n *Node, model string) string {
 	b := memBucket(model)
-	if s := laneSlots(n, b); s > 0 && n.sched.laneInflight[b] >= s {
+	if s := laneSlots(n, b); s > 0 && n.sched.LaneInflight[b] >= s {
 		return "node is at its " + b + " slot split"
 	}
 	return ""
@@ -60,17 +60,17 @@ func laneSlotReasonLocked(n *Node, model string) string {
 // laneAcquireLocked counts one request of model on n's engine and returns the bucket. Caller holds r.mu.
 func laneAcquireLocked(n *Node, model string) string {
 	b := memBucket(model)
-	if n.sched.laneInflight == nil {
-		n.sched.laneInflight = map[string]int{}
+	if n.sched.LaneInflight == nil {
+		n.sched.LaneInflight = map[string]int{}
 	}
-	n.sched.laneInflight[b]++
+	n.sched.LaneInflight[b]++
 	return b
 }
 
 // laneReleaseLocked ends the count of one request on bucket b. Caller holds r.mu.
 func laneReleaseLocked(n *Node, b string) {
-	if b != "" && n.sched.laneInflight[b] > 0 {
-		n.sched.laneInflight[b]--
+	if b != "" && n.sched.LaneInflight[b] > 0 {
+		n.sched.LaneInflight[b]--
 	}
 }
 
@@ -127,11 +127,11 @@ func laneStatusLocked(n *Node) Map {
 		return nil
 	}
 	gb := map[string]float64{}
-	for _, x := range n.sched.residents {
+	for _, x := range n.sched.Residents {
 		gb[memBucket(x.Name)] += x.GB + x.KVGB
 	}
 	return Map{
-		bucketOllama: Map{"slots": so, "inflight": n.sched.laneInflight[bucketOllama], "gb": round2(gb[bucketOllama])},
-		bucketNative: Map{"slots": sn, "inflight": n.sched.laneInflight[bucketNative], "gb": round2(gb[bucketNative])},
+		bucketOllama: Map{"slots": so, "inflight": n.sched.LaneInflight[bucketOllama], "gb": round2(gb[bucketOllama])},
+		bucketNative: Map{"slots": sn, "inflight": n.sched.LaneInflight[bucketNative], "gb": round2(gb[bucketNative])},
 	}
 }

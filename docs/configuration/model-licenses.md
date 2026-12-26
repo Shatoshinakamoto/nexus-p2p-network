@@ -18,7 +18,8 @@ For each model the gateway uses the **first** declaration it finds:
 1. the model catalogue entry's `licence` (`GATEWAY_MODEL_CATALOG_FILE`, [features/licence-routing.md](../features/licence-routing.md));
 2. this facts file (verified entries only, unless `GATEWAY_MODEL_LICENCES_UNVERIFIED=on`);
 3. a trusted node attestation (LIC-7b, `GATEWAY_LICENCE_ATTESTERS`);
-4. otherwise the licence is `unknown`.
+4. the gateway's own Ollama `/api/show` `license` layer classified fail-closed by `internal/licence/classify.go` (ADR-056 P4; node adverts via `model_licences` may only narrow the gateway's effective licence, never widen it);
+5. otherwise the licence is `unknown`.
 
 ## Keys
 

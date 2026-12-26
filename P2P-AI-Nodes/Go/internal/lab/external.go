@@ -30,6 +30,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -134,6 +135,23 @@ func runOnce(e CatalogEntry, rc runCtx, binary string) ([]Finding, error) {
 	if err != nil {
 		return nil, err
 	}
+	if runtime.GOOS == "windows" && len(filepath.Join(dir, "tmp")) > 60 {
+		// Windows AF_UNIX sockaddr_un.sun_path is limited to 108 bytes; OCaml/semgrep-core RPC socketpair
+		// overflows when nested inside deep per-test temp folders. Keep isolation with a short private temp dir.
+		if shortTmp, terr := os.MkdirTemp("", "p2pl-"); terr == nil {
+			_ = os.Chmod(shortTmp, 0o700)
+			defer os.RemoveAll(shortTmp)
+			for i, kv := range env {
+				if strings.HasPrefix(kv, "TMPDIR=") {
+					env[i] = "TMPDIR=" + shortTmp
+				} else if strings.HasPrefix(kv, "TEMP=") {
+					env[i] = "TEMP=" + shortTmp
+				} else if strings.HasPrefix(kv, "TMP=") {
+					env[i] = "TMP=" + shortTmp
+				}
+			}
+		}
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), scannerTimeout)
 	defer cancel()
 	// SECURITY: exec of a bare catalogue name resolved on the image's fixed PATH, argv as a slice (CWE-78).
@@ -201,6 +219,16 @@ func toolEnv(e CatalogEntry, dir string) ([]string, error) {
 	env := []string{"PATH=" + os.Getenv("PATH"), "HOME=" + dir, "TMPDIR=" + tmp, "LANG=C.UTF-8", "LC_ALL=C.UTF-8",
 		"XDG_CACHE_HOME=" + filepath.Join(dir, "cache"), "XDG_CONFIG_HOME=" + filepath.Join(dir, "config"),
 		"NO_COLOR=1"}
+	if runtime.GOOS == "windows" {
+		// Windows native executables (including OCaml/Python scanners such as semgrep and WinGet shims)
+		// need SystemRoot for Winsock/DLL resolution and isolated TEMP/TMP inside the tool's temp folder.
+		for _, k := range []string{"SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LOCALAPPDATA", "USERPROFILE"} {
+			if v := os.Getenv(k); v != "" {
+				env = append(env, k+"="+v)
+			}
+		}
+		env = append(env, "TEMP="+tmp, "TMP="+tmp, "PYTHONUTF8=1", "PYTHONIOENCODING=utf-8")
+	}
 	switch e.Env {
 	case "node-offline":
 		// REA (Node.js): no update check against the npm registry and no interactive prompts. The lab has no

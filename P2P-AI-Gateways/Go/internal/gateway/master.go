@@ -152,5 +152,5 @@ func nodeServesOrigin(n *Node, origin string) bool {
 // network or the master). Such code reaches a host runner only with GATEWAY_PUBLIC_HOST_CODE (decision M2: the
 // node's isolation is never bypassed).
 func strangerOrigin(origin string) bool {
-	return origin == originPublicNetwork || origin == originMaster
+	return master.StrangerOrigin(origin, originPublicNetwork, originMaster)
 }

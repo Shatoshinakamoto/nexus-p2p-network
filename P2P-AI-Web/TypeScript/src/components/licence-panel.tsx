@@ -24,6 +24,7 @@ import { useEffect, useMemo, useState } from "react";
 import { buildLicenceBlock, formatLicenceBlock, LICENCE_FLAGS, LICENCE_USES, LICENCES, type LicenceBlock, type UnknownPolicy } from "@/lib/licence";
 import { Button, Card } from "@/components/ui";
 import { detectProjectLicence, readPickedFiles, type ProjectLicence } from "@/lib/licence-detect";
+import { computeUsableShare, LICENCE_PRESET_DOORS, type CatalogModelLicence, type PresetDoor } from "@/lib/licence-presets";
 
 type StoredProfile = { accepted: string[]; required: string[]; deny_use: string[]; unknown: UnknownPolicy; on_unresolved: UnknownPolicy };
 const STORE_PREFIX = "p2p-ai.licence-profile.";
@@ -79,6 +80,17 @@ function CheckRow({ checked, onChange, label, hint }: { checked: boolean; onChan
  *                      of the local store, and the local store is not written (the project row is the source).
  */
 export function LicencePanel({ profile = "default", onBlockChange, initial }: { profile?: string; onBlockChange?: (block: LicenceBlock, json: string) => void; initial?: LicenceBlock | null }) {
+  const [liveModels, setLiveModels] = useState<CatalogModelLicence[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/models")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { models?: CatalogModelLicence[] } | null) => {
+        if (!cancelled && d && Array.isArray(d.models)) setLiveModels(d.models);
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
   const [profileName, setProfileName] = useState(profile);
   const [accepted, setAccepted] = useState<string[]>(DEFAULT_ACCEPTED);
   const [required, setRequired] = useState<string[]>(DEFAULT_REQUIRED);
@@ -115,6 +127,17 @@ export function LicencePanel({ profile = "default", onBlockChange, initial }: { 
 
   const block = useMemo(() => buildLicenceBlock({ required, accepted, unknown, denyUse, onUnresolved }), [required, accepted, unknown, denyUse, onUnresolved]);
   const json = useMemo(() => formatLicenceBlock(block), [block]);
+  const usableShare = useMemo(
+    () => (liveModels.length > 0 ? computeUsableShare(liveModels, block) : null),
+    [liveModels, block],
+  );
+  function applyDoor(d: PresetDoor) {
+    setAccepted([...(d.block.accepted ?? [])]);
+    setRequired([...(d.block.required ?? [])]);
+    setDenyUse([...(d.block.deny_use ?? [])]);
+    setUnknown(d.block.unknown);
+    setOnUnresolved(d.block.on_unresolved);
+  }
 
   useEffect(() => { if (!initial) writeProfile(safeKey(profileName), { accepted, required, deny_use: denyUse, unknown, on_unresolved: onUnresolved }); }, [accepted, required, denyUse, unknown, onUnresolved, profileName, initial]);
   useEffect(() => { onBlockChange?.(block, json); }, [block, json, onBlockChange]);
@@ -132,6 +155,21 @@ export function LicencePanel({ profile = "default", onBlockChange, initial }: { 
           <input className="w-56 rounded-lg border border-white/10 bg-black/30 px-3 py-2 font-mono text-sm" value={profileName} onChange={(e) => setProfileName(e.target.value)} maxLength={64} aria-label="Licence profile name" placeholder="default" />
         </label>
         <p className="m-0 text-xs text-slate-500">Saved locally for this profile (choices only; no secrets). The gateway validates and enforces the block; this panel never grants access.</p>
+      </div>
+      <div className="mb-3 rounded border border-white/10 p-2 text-xs text-slate-400">
+        <p className="m-0 mb-1.5 font-semibold text-slate-200">Quick presets (ChooseALicense-style)</p>
+        <div className="flex flex-wrap gap-1.5">
+          {LICENCE_PRESET_DOORS.map((d) => (
+            <Button key={d.id} type="button" variant="ghost" title={d.summary} onClick={() => applyDoor(d)}>
+              {d.title}
+            </Button>
+          ))}
+        </div>
+        {usableShare && (
+          <p className="m-0 mt-2 text-slate-200" aria-live="polite">
+            Usable now: <strong>{usableShare.pct}%</strong> ({usableShare.usable} of {usableShare.total} listed models)
+          </p>
+        )}
       </div>
       <div className="mb-3 rounded border border-white/10 p-2 text-xs text-slate-400">
         <label className="block"><span className="mb-1 block font-semibold">Detect from your project (LICENSE, package.json, Cargo.toml, pyproject.toml)</span>

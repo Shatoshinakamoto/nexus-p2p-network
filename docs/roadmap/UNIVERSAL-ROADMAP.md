@@ -75,6 +75,18 @@ Pages that plan in prose only (for example [platform-roadmap.md](../platform-roa
 [latency-roadmap.md](../latency-roadmap.md), [gui-roadmap.md](../gui-roadmap.md) and
 [language-roadmap.md](../language-roadmap.md)) have their open items copied into MASTER-TODO, which is counted.
 
+## Recent documents added after the current census snapshot
+
+The following active plans were added after the original 2026-12-05 source registration. They are linked here for discoverability, but **are not included in the generated 1,236-entry census yet**. Do not treat the current totals as a complete count of these workstreams. The generator source registry and generated checklist/totals must be updated together in a checkout where `python3 scripts/universal_roadmap_inventory.py` can be run and its `--check` result verified.
+
+| Document | Scope | Current implementation signal |
+|---|---|---|
+| [POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md](POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md) | RustyFiles MCP, Loop Engineering, dual-ledger payments and zero-trust transport fallbacks | Mixed: filesystem policy and loop envelope exist; native execution, desktop policy UI, remote loop dispatch and payment settlement remain partial/planned. |
+| [network-selection-and-9router-plan.md](../features/network-selection-and-9router-plan.md) | Network/model/provider selection and 9Router paid/free routing | Implementation is distributed across gateway and 9router code; each NSR milestone still needs its own evidence review. |
+| [pay-quotes.md](../features/pay-quotes.md) | Signed price quotes for paid jobs | Quote/pricing surface only; does not itself settle payment. |
+| [paid-jobs.md](../features/paid-jobs.md) | x402 payment verification, settlement and receipts | Partial/opt-in; verify every chain/facilitator path and replay/refund behavior before production claims. |
+| [nexus-agent-workflow-integration.md](../features/nexus-agent-workflow-integration.md) | NEXUS workflow contract at the P2P gateway/node boundary | Partial: shared strict Go validator now lives in `P2P-AI-Nodes/Go/workflowcontract` and the gateway delegates to it; common positive/negative fixtures are consumed by Rust and Go. Dispatch, signed leases and worker-local policy enforcement remain open. |
+
 ## Related repositories
 
 - nexus-engine: `docs/roadmap/MASTER-UNIFIED-ROADMAP.md` (engine, formats, runtime, desktop).

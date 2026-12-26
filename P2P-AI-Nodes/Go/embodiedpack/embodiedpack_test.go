@@ -148,6 +148,31 @@ func TestGoMadePack(t *testing.T) {
 	}
 }
 
+func TestCrossLanguageCanonicalHeadVectors(t *testing.T) {
+	raw, err := os.ReadFile("testdata/embodied-pack-cross-language-vectors.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var vectors struct {
+		Segments  map[string]string `json:"segments"`
+		HeadCases []struct {
+			Name  string `json:"name"`
+			Head  string `json:"head"`
+			Valid bool   `json:"valid"`
+		} `json:"head_cases"`
+	}
+	if err := json.Unmarshal(raw, &vectors); err != nil {
+		t.Fatal(err)
+	}
+	now := time.UnixMilli(1800000000000)
+	for _, tc := range vectors.HeadCases {
+		_, err := Parse(signed(tc.Head, vectors.Segments), 0, now)
+		if (err == nil) != tc.Valid {
+			t.Errorf("%s: expected valid=%v, got err=%v", tc.Name, tc.Valid, err)
+		}
+	}
+}
+
 func TestSizeCaps(t *testing.T) {
 	v := vector(t)
 	if _, err := Parse(v, len(v)-1, now); !errors.Is(err, ErrBad) {

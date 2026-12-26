@@ -10,9 +10,14 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -394,5 +399,128 @@ func TestRegisterStageEnginesValidated(t *testing.T) {
 	st := e.call("GET", "/v1/status", adminKey, nil)
 	if !strings.Contains(st.text, `"stage_engines":["cpp","nexus"]`) {
 		t.Fatalf("status lacks stage_engines: %s", st.text)
+	}
+}
+
+// TestGatewayWireCapturesNoActivationOrTensorFrames captures raw TCP bytes on the gateway->head
+// wire link during a sharded pipeline request and proves the gateway only transmits signed plans
+// and JSON chat payloads — never P2PS tensor/activation frames (NEXT_TODO 369 / 0.2).
+func TestGatewayWireCapturesNoActivationOrTensorFrames(t *testing.T) {
+	dir := t.TempDir()
+	pf := filepath.Join(dir, "pipelines.json")
+	if err := os.WriteFile(pf, []byte(enginePipelinesJSON("auto")), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	var capMu sync.Mutex
+	var reqWire, respWire bytes.Buffer
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-P2P-Plan") == "" {
+			t.Errorf("missing X-P2P-Plan header on gateway->head hop")
+		}
+		_, _ = io.Copy(io.Discard, r.Body)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"message":{"role":"assistant","content":"ok-sharded"},"prompt_eval_count":4,"eval_count":2}`))
+	}))
+	defer upstream.Close()
+
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func(client net.Conn) {
+				defer client.Close()
+				up, err := net.Dial("tcp", strings.TrimPrefix(upstream.URL, "http://"))
+				if err != nil {
+					return
+				}
+				defer up.Close()
+				var wg sync.WaitGroup
+				wg.Add(2)
+				go func() {
+					defer wg.Done()
+					buf := make([]byte, 4096)
+					for {
+						n, err := client.Read(buf)
+						if n > 0 {
+							capMu.Lock()
+							reqWire.Write(buf[:n])
+							capMu.Unlock()
+							_, _ = up.Write(buf[:n])
+						}
+						if err != nil {
+							break
+						}
+					}
+					if tc, ok := up.(*net.TCPConn); ok {
+						_ = tc.CloseWrite()
+					}
+				}()
+				go func() {
+					defer wg.Done()
+					buf := make([]byte, 4096)
+					for {
+						n, err := up.Read(buf)
+						if n > 0 {
+							capMu.Lock()
+							respWire.Write(buf[:n])
+							capMu.Unlock()
+							_, _ = client.Write(buf[:n])
+						}
+						if err != nil {
+							break
+						}
+					}
+					if tc, ok := client.(*net.TCPConn); ok {
+						_ = tc.CloseWrite()
+					}
+				}()
+				wg.Wait()
+			}(c)
+		}
+	}()
+
+	e := setup(t, func(c *Config) {
+		c.PlanKeyFile = filepath.Join(dir, "plan.key")
+		c.GatewayID = "gw-wire-test"
+		c.ShardedPipelinesFile = pf
+	})
+	e.addNode("cpp-head", 0, Map{
+		"kind":     "distributed",
+		"models":   []string{"qwen3-coder:30b"},
+		"endpoint": "http://" + ln.Addr().String(),
+	})
+
+	body := chat("hello split capture", nil)
+	body["model"] = "qwen3-coder:30b"
+	resp := e.call("POST", "/v1/chat/completions", e.userKey(-1), body)
+	if resp.status != 200 {
+		t.Fatalf("chat status=%d %s", resp.status, resp.text)
+	}
+
+	capMu.Lock()
+	rawReq := reqWire.Bytes()
+	rawResp := respWire.Bytes()
+	capMu.Unlock()
+
+	if len(rawReq) == 0 || !bytes.Contains(rawReq, []byte("X-P2p-Plan:")) && !bytes.Contains(rawReq, []byte("X-P2P-Plan:")) {
+		t.Fatalf("captured wire traffic missing signed plan header (%d bytes)", len(rawReq))
+	}
+	for _, forbidden := range [][]byte{
+		[]byte("P2PS"),
+		[]byte("activation_tensor"),
+		[]byte("X-P2P-Activation"),
+		[]byte("tensor_payload"),
+	} {
+		if bytes.Contains(rawReq, forbidden) || bytes.Contains(rawResp, forbidden) {
+			t.Fatalf("forbidden activation/tensor marker %q captured on gateway wire", forbidden)
+		}
 	}
 }

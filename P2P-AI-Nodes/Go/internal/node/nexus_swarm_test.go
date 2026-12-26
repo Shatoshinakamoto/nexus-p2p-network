@@ -142,6 +142,30 @@ func TestNodeRelaysSwarmGrantsAndRunsSwarmJobs(t *testing.T) {
 	}
 	f.set(func(f *fakeRuntime) { f.grantCode = 0 })
 
+	// Hybrid PQ v2 grant: all-or-nothing validation refuses partial or malformed fields (CWE-757).
+	pqPub := strings.Repeat("a", swarmPQPubHexLen)
+	pqSig := strings.Repeat("b", swarmPQSigHexLen)
+	callsBefore := len(f.swarmCalls)
+	gw.Send(cmd("sgp1", "nexus_swarm_grant", map[string]any{"grant": `{"v":1}`, "sig": sig, "pq_alg": swarmPQAlg}), EnvOpts{})
+	gw.Send(cmd("sgp2", "nexus_swarm_grant", map[string]any{"grant": `{"v":1}`, "sig": sig, "pq_alg": "other", "pq_issuer_key": pqPub, "pq_sig": pqSig}), EnvOpts{})
+	gw.Send(cmd("sgp3", "nexus_swarm_grant", map[string]any{"grant": `{"v":1}`, "sig": sig, "pq_alg": swarmPQAlg, "pq_issuer_key": strings.ToUpper(pqPub), "pq_sig": pqSig}), EnvOpts{})
+	cycle(t, n)
+	waitFor(t, func() bool { return gw.Result("sgp1") != nil && gw.Result("sgp2") != nil && gw.Result("sgp3") != nil })
+	for _, id := range []string{"sgp1", "sgp2", "sgp3"} {
+		if gw.Result(id)["ok"] != false || sub(gw.Result(id), "error")["code"] != "invalid_argument" {
+			t.Fatalf("%s = %v", id, gw.Result(id))
+		}
+	}
+	if len(f.swarmCalls) != callsBefore {
+		t.Fatal("partial or malformed hybrid PQ grant reached the runtime")
+	}
+	gw.Send(cmd("sgp4", "nexus_swarm_grant", map[string]any{"grant": `{"v":1}`, "sig": sig, "pq_alg": swarmPQAlg, "pq_issuer_key": pqPub, "pq_sig": pqSig}), EnvOpts{})
+	cycle(t, n)
+	waitFor(t, func() bool { return gw.Result("sgp4") != nil })
+	if gw.Result("sgp4")["ok"] != true {
+		t.Fatalf("valid hybrid PQ grant refused: %v", gw.Result("sgp4"))
+	}
+
 	// A grant-covered swarm run: the digest is the swarm model's base, the answer comes from /nexus/p2p/swarm/generate.
 	gw.Send(cmd("sj1", "run_inference", map[string]any{"job_id": "js1", "model_digest": swarmB,
 		"messages":    []any{map[string]any{"role": "user", "content": "hi"}, map[string]any{"role": "tool", "content": "dropped"}},

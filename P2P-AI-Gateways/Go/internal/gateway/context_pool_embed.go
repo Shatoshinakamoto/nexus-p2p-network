@@ -85,6 +85,19 @@ func (g *Gateway) embedInputs(ctx context.Context, key *APIKey, need Trust, mode
 	if _, listed := g.Reg.catalog.PinnedDigest(model); !listed {
 		return nil, errModelNotFound()
 	}
+	licCanon := &Canon{Model: model}
+	if key != nil && key.Licence != nil {
+		rReq, rAcc, forbidNC, conflictEmpty, active := toReqAcc(policyFromKeyCeiling(key.Licence))
+		if active {
+			licCanon.Licence = rReq
+			licCanon.LicenceAccepted = rAcc
+			licCanon.LicenceForbidNC = forbidNC
+			licCanon.LicenceConflictEmpty = conflictEmpty
+		}
+	}
+	if le := g.checkModelLicence(licCanon, model); le != nil {
+		return nil, le
+	}
 	var release func()
 	if e := g.agentRetry(ctx, func() *apiErr {
 		var e *apiErr

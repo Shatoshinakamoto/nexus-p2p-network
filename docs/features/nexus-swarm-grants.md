@@ -91,6 +91,12 @@ separated from both P2P-AI node commands and NEXUS's `NEXUS-SWARM-V1`):
   model has a swarm conformance pass (same pass-list idea as NR-8), else `nexus`, else `cpp`.
 * **Training (E9d):** `GATEWAY_NEXUS_TRAINING_GRANTS=on`. Every 12 h the gateway groups nodes that listed the same base
   in `training` and grants each group (≤ 16, same trust class) a 24 h topic grant. The gateway never sees `.nxu` bytes.
+* **v2 hybrid post-quantum grants (`GATEWAY_NODE_PQ_KEY_FILE`, optional):** when set to a 32-byte ML-DSA-65 seed
+  file (64 hex chars, owner-only `0600`, distinct from `GATEWAY_NODE_KEY_FILE`), the gateway signs grants as v2 hybrid
+  Ed25519 + ML-DSA-65 (FIPS 204) envelopes over `NEXUS-HYBRID-SIG-V2\np2p-ai-nexus-grant\n<ed_pk>\nml-dsa-65\n<pq_pk>\n`
+  followed by `P2P-AI-NEXUS-GRANT-V1\n<canonical>` — byte-identical to `nexus-engine`'s `nexus-pq-sign::hybrid`.
+  Stripping the `pq_*` fields breaks the v2 Ed25519 signature (downgrade-proof, CWE-757). Go nodes forward
+  `{pq_alg, pq_issuer_key, pq_sig}` all-or-nothing with strict lowercase hex/length validation. Empty = v1 Ed25519 only.
 * Logs and status show grant ids, kinds and member counts, never keys of other owners to users (CWE-200).
 
 ## 3. How it is secure
