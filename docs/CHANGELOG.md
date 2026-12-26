@@ -27,6 +27,29 @@
   site refused three pages in a row. A refused page is reported as `refused` instead of as three faults of the page
   ([commands/site-browse.md](commands/site-browse.md)).
 
+## 2026-12-26 - My fleet as local CI runners (SHP-N14)
+
+### Added
+- `p2pnode --ci-op offer|run|list|fetch|cancel|verify`: a machine of my fleet runs a check for a commit of another one and answers
+  with a result it signed. Off by default. The runner's owner writes the allow-list; the asker names a check and never sends a
+  command. The commit travels as a teleport pack, runs in a fresh folder with a small environment and limits on time, output,
+  disk and processes, and the folder and every process are gone afterwards. The code of a commit runs as the runner's account:
+  read [features/fleet-ci-runners.md](features/fleet-ci-runners.md) first. Commands:
+  [commands/p2pnode-ci.md](commands/p2pnode-ci.md), the runner's file:
+  [configuration/fleet-ci-checks.md](configuration/fleet-ci-checks.md).
+- `--ci-to best` takes the first machine of the gateway's ranking that has the check and room.
+- `internal/teleport`: a pack of a commit alone (`CommitOnly`), used by the above.
+
+Not on Windows or macOS yet beyond compiling (check SHP-PC-N14). Test run:
+[`2026-12-26_163844Z_fleet-ci_e2d27f8`](../HistoryTest/runs/2026-12-26_163844Z_fleet-ci_e2d27f8/RUN.md).
+
+## 2026-12-26 - Ask the gateway where a job should run (SHP-N6)
+
+### Added
+- `p2pnode --fleet-op dispatch` signs the ask for `POST /v1/fleet/dispatch` with this node's key and prints the ranking of my
+  machines as a table or with `--json`. Flags: `--fleet-model`, `--fleet-label`, `--fleet-min-vram-gb`
+  ([commands/p2pnode-fleet.md](commands/p2pnode-fleet.md), [features/fleet-dispatch.md](features/fleet-dispatch.md)).
+
 ## 2026-12-26 - Documentation site: every Visual Lab follows the code
 
 ### Changed

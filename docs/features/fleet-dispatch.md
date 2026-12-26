@@ -12,8 +12,9 @@ starts, a device of that fleet can ask the gateway: which of my machines is the 
 The gateway answers with a ranked list of the fleet's machines and, for each machine that can't take the job, one
 fixed reason. It uses only what it already holds. It does not start anything and it changes nothing.
 
-This is a slice of SHP-N6. Starting the job on the chosen machine, a client that signs the question, and a ranking by
-network path quality are not built (section 6).
+`p2pnode --fleet-op dispatch` signs the question and prints the answer (since 2026-12-26). A local-CI check can go straight to
+the first machine that fits ([fleet-ci-runners.md](fleet-ci-runners.md), SHP-N14). Starting other jobs or agents there and a
+ranking by network path quality are not built (section 6).
 
 ## 2. How it works
 
@@ -31,7 +32,8 @@ sequenceDiagram
 ```
 
 Code: `P2P-AI-Gateways/Go/internal/fleet/ask.go` (the signed ask), `internal/gateway/fleet_dispatch.go` (candidates,
-ranking, route). The route is registered next to the other fleet routes in `fleet_log.go` and is on only when
+ranking, route). The client is `P2P-AI-Nodes/Go/internal/node/fleet_ask.go` and `cmd/p2pnode/dispatch.go`; its copy of
+`ask.go` is held identical by a test. The route is registered next to the other fleet routes in `fleet_log.go` and is on only when
 `GATEWAY_FLEET_LOG` is `on` or `bound`.
 
 **Which machines are candidates.** A fleet member is a device public key. Its device id is the first 40 hex
@@ -87,6 +89,7 @@ request is sent again; hostile input in the ask; the answer shows machines of ot
 | Input allow-lists | Strict JSON, unknown fields refused, body at most 4 KiB; fleet, signer, nonce and signature are fixed-length lowercase hex; model is at most 128 characters of `[A-Za-z0-9._+:/-]`; label from the fleet label list; `min_vram_gb` 0 to 4096. Errors carry a fixed code and never repeat input. | CWE-20, CWE-116, CWE-400 |
 | Rate limit | The same per-key limit as other routes, before any signature check. | CWE-770, NIST SC-5 |
 | Read-only | The handler takes no job slot, writes no state except the nonce table, and the answer says `read_only: true`. | NIST AC-6 |
+| The client trusts its own log | It shows only devices that are in this machine's own verified log, with the labels from there. The answer is read up to 1 MiB, and its words must be from the fixed lists. The same HTTPS rules and API key file rules as for `sync`. | CWE-345, CWE-150, CWE-319 |
 | Audit | One log line per answered ask with key id, fleet id prefix and counts; no model name or other input text. | CWE-117, NIST AU-2 |
 
 Ed25519 is not a FIPS 140-3 validated module here and is not post-quantum; this is the same key and the same limit as
@@ -99,7 +102,17 @@ the fleet log itself. Writing code to these standards does not make the system c
 2. Have a fleet log on the gateway under your API key (`p2pnode --fleet-op`, see
    [commands/p2pnode-fleet.md](../commands/p2pnode-fleet.md)), and run nodes on your machines with the same identity
    keys that are in the log.
-3. Sign an ask with a member device's Ed25519 key and send it:
+3. Ask:
+
+```bash
+p2pnode --fleet-op dispatch --config node.json --fleet-log fleet.json --fleet-gateway https://gw.example.org \
+        --fleet-api-key-file api-key --fleet-model qwen2.5:7b --fleet-min-vram-gb 8
+```
+
+   It prints a table; with `--json` one JSON object. `--fleet-label work` looks at devices with that label only. All flags:
+   [commands/p2pnode-fleet.md](../commands/p2pnode-fleet.md).
+
+Another program signs the ask with a member device's Ed25519 key and sends it:
 
 ```
 POST /v1/fleet/dispatch
@@ -126,7 +139,7 @@ Answer (shortened):
  "not_known":["network path quality: ...", "..."]}
 ```
 
-There is no command-line client that signs an ask yet (section 6). In Go, `fleet.SignAsk` builds one.
+In Go, `fleet.SignAsk` builds the ask.
 
 Errors: `400 invalid_request` (malformed body, or `ask refused: bad_format | bad_label | bad_time | bad_signature`),
 `401` (no key), `403 forbidden` (not a live member of this key's fleet), `404` (fleet logs off), `405`, `409
@@ -141,8 +154,9 @@ No new module; `go.mod` and `go.sum` are unchanged. Go standard library only (`c
 
 Not built:
 
-* **Starting the job or agent on the chosen machine.** The route only answers.
-* **A client that signs the ask** (`p2pnode` flag, phone or desktop UI). Only the Go function `fleet.SignAsk` exists.
+* **Starting any other job or an agent on the chosen machine.** The route only answers. Local-CI checks can be started
+  ([fleet-ci-runners.md](fleet-ci-runners.md)).
+* **A client on the phone or in the desktop app.** `p2pnode` has one.
 * **Network path in the ranking.** The gateway holds no round-trip time, no relay-or-direct and no LAN-or-internet
   fact per node. The only path fact used is "session on this replica or another". The reach agents know more, but
   they do not report it to the gateway.
@@ -176,3 +190,5 @@ Known limits:
 ## 8. Test evidence
 
 [2026-12-22_110013Z_gateway_8f152d6](../../HistoryTest/runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md): CI go job replayed for both Go modules (60 packages passed, 0 failed, 14 without tests), `govulncheck` (no vulnerabilities found), API docs check (548 routes, 0 missing), DCO, and the `sast` job (0 new findings). The tests of this feature are `internal/fleet/ask_test.go` and `internal/gateway/fleet_dispatch_test.go`. Windows not tested.
+
+The client (2026-12-26): [2026-12-26_163844Z_fleet-ci_e2d27f8](../../HistoryTest/runs/2026-12-26_163844Z_fleet-ci_e2d27f8/RUN.md). Its tests, `cmd/p2pnode/dispatch_test.go`, use a gateway made for the test, not the real one.

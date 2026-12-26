@@ -35,12 +35,14 @@ func readGateway(t *testing.T, name string) []byte {
 }
 
 func TestNodeCopyIsIdentical(t *testing.T) {
-	ours, err := os.ReadFile("fleet.go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(ours, readGateway(t, "fleet.go")) {
-		t.Fatal("fleet.go differs from P2P-AI-Gateways/Go/internal/fleet/fleet.go: copy it again")
+	for _, name := range []string{"fleet.go", "ask.go"} { // ask.go: this module signs what the gateway checks (SHP-N6)
+		ours, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(ours, readGateway(t, name)) {
+			t.Fatalf("%s differs from P2P-AI-Gateways/Go/internal/fleet/%s: copy it again", name, name)
+		}
 	}
 }
 

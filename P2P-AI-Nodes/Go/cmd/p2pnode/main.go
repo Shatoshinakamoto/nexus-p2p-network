@@ -14,7 +14,7 @@
 //	                        {ok, ...} or {ok:false, status, code, message}; never prints the token or the key.
 //	                        Exit 0 done, 1 refused or unreachable, 2 bad arguments, config or token.
 //
-//	p2pnode --fleet-op key|show|devices|sync|keep|serve|genesis|add|remove|label [--config F] [--fleet-...]
+//	p2pnode --fleet-op key|show|devices|sync|keep|serve|dispatch|genesis|add|remove|label [--config F] [--fleet-...]
 //	                        SHP-N1 fleet membership log (fleet.go, docs/commands/p2pnode-fleet.md): show and sign one
 //	                        membership op with the EXISTING identity key, offline (--fleet-key, --fleet-log) or against
 //	                        the config's gateway. The API key comes from P2P_FLEET_API_KEY or an owner-only file.
@@ -31,6 +31,11 @@
 //	                        docs/commands/p2pnode-view.md): the workspaces and agent tabs of a machine, and an index of
 //	                        agent sessions and token use. Nothing is shared before `serve` names it.
 //	                        Exit 0 done, 1 refused, unreachable or changed meanwhile, 2 bad arguments, key or log.
+//
+//	p2pnode --ci-op offer|run|list|fetch|cancel|verify [--fleet-key F] [--fleet-log F] [--ci-...]
+//	                        SHP-N14 my fleet as local CI runners (ci.go, docs/commands/p2pnode-ci.md): a machine whose
+//	                        owner switched it on runs a check from its own allow-list for a commit of another device
+//	                        and signs the result. Exit 0 passed or done, 1 refused, 2 bad arguments, 3 not passed.
 //
 //	p2pnode --keygen FILE   create the node identity key in FILE once (owner-only, keyfile*.go) or read the
 //	                        existing one, print the node's peer id and exit. The volunteer setup uses it to name
@@ -73,10 +78,17 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
 )
 
-func main() { os.Exit(run()) }
+func main() {
+	// The supervisor of a --ci-op step and its sandbox helper are this program under another name.
+	if code, handled := fleetci.HelperMain(); handled {
+		os.Exit(code)
+	}
+	os.Exit(run())
+}
 
 // noStrayWords returns an error when the command line holds a word that belongs to no argument.
 //
@@ -113,6 +125,8 @@ func run() int {
 	teleArgs.register(fs)
 	var viewing viewFlags
 	viewing.register(fs)
+	var ciArgs ciFlags
+	ciArgs.register(fs)
 	logJSON := fs.Bool("log-json", false, "write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -130,18 +144,24 @@ func run() int {
 	}
 	teleportGiven := teleArgs.given(fs)
 	viewGiven := viewing.given(fs)
-	if teleportGiven || viewGiven || fleetArgs != (fleetFlags{}) {
+	ciGiven := ciArgs.given(fs)
+	if teleportGiven || viewGiven || ciGiven || fleetArgs != (fleetFlags{}) {
 		if err := noStrayWords(fs); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			return 2
 		}
 	}
-	if teleportGiven && viewGiven {
-		fmt.Fprintln(os.Stderr, "p2pnode: --teleport-* and --view-* arguments are two commands: use one at a time")
+	// SECURITY: each command knows only its own arguments. One that was given for another command would be ignored without
+	// a word, so two at a time are refused (NIST SI-10).
+	if (teleportGiven && viewGiven) || (teleportGiven && ciGiven) || (viewGiven && ciGiven) {
+		fmt.Fprintln(os.Stderr, "p2pnode: --teleport-*, --view-* and --ci-* arguments are different commands: use one at a time")
 		return 2
 	}
 	if viewGiven {
 		return viewRun(viewing, fleetArgs, *cfgPath, os.Stdout, os.Stderr)
+	}
+	if ciGiven {
+		return ciRun(ciArgs, fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if teleportGiven {
 		// Checked as a whole there: an unknown action, a missing one, and any --fleet-op beside it are errors.
@@ -151,7 +171,7 @@ func run() int {
 		return fleetRun(fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if fleetArgs != (fleetFlags{}) {
-		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op, --teleport-op or --view-op")
+		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op, --teleport-op, --view-op or --ci-op")
 		return 2
 	}
 	if *keygen != "" {

@@ -40,6 +40,38 @@
   that must be refused. Run
   [`2026-12-26_135543Z_ci-secret-scan_bced16d`](../HistoryTest/runs/2026-12-26_135543Z_ci-secret-scan_bced16d/RUN.md).
 
+## 2026-12-26 — A machine of the fleet can run checks for the others (SHP-N14)
+- **Type:** new feature with its controls, and an accepted risk
+- **CVE / CWE / advisory:** none; CWE-78, CWE-306, CWE-863, CWE-613, CWE-294, CWE-347, CWE-400, CWE-404, CWE-526, CWE-532, CWE-693;
+  NIST SP 800-53 AC-3, AC-6, AU-10, CM-7, IA-3, SC-4, SC-5
+- **Severity:** no vulnerability. The feature runs code that another device sends, so a wrong setting has a high impact.
+- **Affected:** new `P2P-AI-Nodes/Go/internal/fleetci`, `internal/sandbox/jobtree*.go`, `internal/teleport/ci.go`,
+  `cmd/p2pnode/ci.go`; small changes in `internal/teleport/pack.go` and `source.go`. No new dependency.
+- **What changed:** `p2pnode --ci-op offer` lets live members of the fleet have a commit checked. It is off unless the owner passes
+  `--ci-accept on` and names a checks file, in which the sandbox has to be chosen.
+- **Why it is secure now:** both devices prove their keys; membership is read when they connect, before each start and while a job
+  runs; only named checks of the owner's file run; nothing of the runner's environment reaches a job; limits and one supervisor
+  per step end every process, also when the runner is killed; results are signed for one ask.
+  **Accepted:** the code of a commit runs as the runner's account. With `"none"` it can read, change and send away what that
+  account can, with `"writes"` it can read it and use the network, and that includes the node's identity key. `offer` prints a
+  warning for both. `"native"` (Linux) has neither. There is no container mode. Disk use is measured, not reserved.
+- **Found while building it:** gosec G122: rights of a job's folders were given back by path, so a link put there at that moment
+  could have led out of the folder. The walk goes through `os.Root` now.
+- **Verification:** [`2026-12-26_163844Z_fleet-ci_e2d27f8`](../HistoryTest/runs/2026-12-26_163844Z_fleet-ci_e2d27f8/RUN.md): six packages with the race
+  detector, gosec v2.31.0 for three systems with 0 new findings, the real `p2p-nativebox`, the real programs through a relay.
+  gitleaks 8.30.1 over the commits: no leaks. Not run on Windows or macOS.
+
+## 2026-12-26 — The dispatch client believes only its own fleet log (SHP-N6)
+- **Type:** hardening (controls of a new client)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-150, CWE-319, CWE-400
+- **Severity:** none
+- **Affected:** `P2P-AI-Nodes/Go/internal/node/fleet_ask.go`, `internal/fleet/ask.go`, `cmd/p2pnode/dispatch.go`
+- **What changed:** `p2pnode --fleet-op dispatch` signs an ask and prints the gateway's ranking.
+- **Why it is secure now:** a device that is not in this machine's own verified log is not shown, labels come from that log, the
+  answer has a size limit and only known words are printed, HTTPS except to loopback, and the API key comes from a file or the
+  environment and is never printed.
+- **Verification:** `TestDispatchClient` and `TestDispatchArguments` in the same run.
+
 ## 2026-12-26 — The gateway accounts for its last requests, slow clients cannot block the queue, and nobody is charged without a record (NBS-15, NSR-33)
 - **Type:** patch and hardening
 - **CVE / CWE / advisory:** none; CWE-400 and CWE-667 (a slow client kept the lock of the benchmark queue), CWE-636 (a stopped

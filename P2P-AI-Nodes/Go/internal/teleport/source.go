@@ -73,7 +73,9 @@ type lookOptions struct {
 	loose    bool     // a path in leaveOut that did not change is no error
 	also     []string // paths to compare even if git does not name them
 	outside  []string // files the caller is going to write; one inside the checkout is refused
-	person   bool     // use the person's own list of ignored files and their line-end setting (the sending machine)
+	// commitOnly reads the commit and the state of the checkout, and no uncommitted change.
+	commitOnly bool
+	person     bool // use the person's own list of ignored files and their line-end setting (the sending machine)
 	// each gets every changed and new file with the bytes that travel, in the order of Files.
 	each func(f File, content []byte) error
 }
@@ -196,6 +198,9 @@ func look(ctx context.Context, g *git, o lookOptions) (*Look, error) {
 	}
 	if l.tree, err = readTree(ctx, g, l.Head); err != nil {
 		return nil, err
+	}
+	if o.commitOnly {
+		return l, nil
 	}
 	return l, l.changes(ctx, o)
 }

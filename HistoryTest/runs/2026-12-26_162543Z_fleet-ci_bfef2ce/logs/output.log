@@ -1,0 +1,67 @@
+== build
+== vet linux
+== vet windows
+== vet darwin
+== gofmt
+== test -race
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	77.287s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	8.094s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci	157.293s
+--- SKIP: TestRealOllamaOptIn (0.00s)
+--- SKIP: TestNativeLiveRuntime (0.00s)
+--- SKIP: TestNexusLiveProxy (0.00s)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	87.109s
+--- SKIP: TestCodexLinuxProbePasses (0.00s)
+--- SKIP: TestCodexLinuxProbeRefusesOldBwrapWithoutOptIn (0.00s)
+--- SKIP: TestCodexLinuxJobIsConfined (0.00s)
+--- SKIP: TestNativeProbePasses (0.00s)
+--- SKIP: TestNativeJobIsConfinedAndReaped (0.00s)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	22.648s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport	158.191s
+passed: 917 (with subtests), top level: 610, failed: 0, skipped: 8
+== tests of the new parts
+--- PASS: TestCICommands (17.26s)
+--- PASS: TestCIBest (3.31s)
+--- PASS: TestCIArguments (0.18s)
+--- PASS: TestCIThroughARelay (14.88s)
+--- PASS: TestDispatchClient (0.38s)
+--- PASS: TestDispatchArguments (0.06s)
+--- PASS: TestNodeCopyIsIdentical (0.00s)
+--- PASS: TestConfig (0.04s)
+--- PASS: TestStoreTwoProcesses (1.65s)
+--- PASS: TestStoreKeepsItsSize (0.15s)
+--- PASS: TestOnlyMembers (6.31s)
+--- PASS: TestMemberIsAskedRightBeforeTheStart (1.04s)
+--- PASS: TestOnlyTheOwnersChecks (1.40s)
+--- PASS: TestPackMustBeTheJob (6.78s)
+--- PASS: TestTwoAskersAtOnce (10.64s)
+--- PASS: TestQueue (13.54s)
+--- PASS: TestTooLittleDisk (0.99s)
+--- PASS: TestCutConnection (4.98s)
+--- PASS: TestResultIsForOneAskOnly (6.36s)
+--- PASS: TestLyingRunner (8.39s)
+--- PASS: TestJobIsRunAndSigned (9.27s)
+--- PASS: TestJobEnvironment (3.18s)
+--- PASS: TestLimits (27.85s)
+--- PASS: TestNothingSurvivesAJob (11.67s)
+--- PASS: TestLogTailHasNoKeys (25.16s)
+--- PASS: TestSandboxWrites (3.26s)
+--- PASS: TestSandboxNative (6.22s)
+--- PASS: TestStopAndRecover (7.27s)
+--- PASS: TestPrepareFailsClosed (0.01s)
+--- PASS: TestConfigMaxRAMUtilPct (0.00s)
+--- PASS: TestConfigRejectsMetadataOllamaURL (0.00s)
+--- PASS: TestSandboxSocketConfigValidation (0.00s)
+--- PASS: TestSandboxRecordFollowsTheRunner (0.05s)
+--- PASS: TestSandboxAddrConfigValidation (0.00s)
+--- PASS: TestSandboxPathRuleMatchesTheRunner (0.00s)
+--- PASS: TestConfigValidation (0.00s)
+--- PASS: TestConfigMaxOutputTokens (0.00s)
+--- PASS: TestSandboxSettingFollowsTheSharedList (0.00s)
+--- PASS: TestNothingIsRun (2.17s)
+--- PASS: TestCommitOnly (2.49s)
+--- PASS: TestRedactAndExplain (0.00s)
+--- PASS: TestNothingToCarryButChanges (3.57s)
+== gosec
+high-severity findings: 96  in baseline: 96  new: 0  baseline entries no longer found: 60
+SAST gate: PASS
