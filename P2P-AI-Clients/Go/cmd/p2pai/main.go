@@ -92,6 +92,8 @@ Commands:
      mission start -p PROJECT -m MODEL --goal TEXT [--kind autopilot|improve] [--acceptance FILE.json]
                    [--max-cycles N] [--max-hours N] [--max-minutes N] [--interval-s N] [--follow]
      mission events ID [--after N] [--follow] [--follow-max DUR]
+  train status|demand|list|post|get|withdraw|fetch|send|push|pull|provide ...   LoRA training on other
+     machines and the shared distillation ledger (the gateway's training board); p2pai train for details
   version                         the client version
 
 Global flags (before the command):
@@ -181,6 +183,8 @@ func (c *cli) main(ctx context.Context, args []string) error {
 		return c.runCmd(ctx, rest)
 	case "mission", "missions":
 		return c.mission(ctx, rest) // Autopilot / Auto Improve missions (mission.go)
+	case "train":
+		return c.train(ctx, rest) // the training board (train.go)
 	}
 	return usagef("unknown command %q", sanitize(cmd))
 }
@@ -418,8 +422,8 @@ var licenceInfoMirror = map[string]licenceInfo{
 	"gpl-3.0":                           {Spdx: "GPL-3.0-or-later", Flags: []string{"copyleft", "share-alike", "attribution"}, Plain: "GPL v3: strong copyleft; derivatives must be GPL. Share-alike obligations."},
 	"lgpl-3.0":                          {Spdx: "LGPL-3.0-or-later", Flags: []string{"copyleft", "attribution"}, Plain: "LGPL v3: weak copyleft for libraries; can be linked by permissive code."},
 	"llama3.1":                          {Spdx: "LicenseRef-Llama-3.1-Community", Flags: []string{"use-restrictions", "attribution", "output-naming"}, Plain: "Meta Llama 3.1 Community Licence: use allowed with attribution and an acceptable-use policy; over 700M monthly users needs Meta's permission. Commercial: conditional per terms."},
-	"llama3.3":                          {Spdx: "LicenseRef-Llama-3.3-Community", Flags: []string{"use-restrictions", "attribution"}, Plain: "Meta Llama 3.3 Community Licence: use allowed with attribution and an acceptable-use policy; over 700M monthly users needs Meta's permission. Commercial: conditional per terms."},
-	"llama4":                            {Spdx: "LicenseRef-Llama-4-Community", Flags: []string{"use-restrictions", "attribution"}, Plain: "Meta Llama 4 Community Licence: use allowed with attribution and an acceptable-use policy; over 700M monthly users needs Meta's permission. Commercial: conditional per terms."},
+	"llama3.3":                          {Spdx: "LicenseRef-Llama-3.3-Community", Flags: []string{"use-restrictions", "attribution", "output-naming"}, Plain: "Meta Llama 3.3 Community Licence: use allowed with attribution and an acceptable-use policy; over 700M monthly users needs Meta's permission. Commercial: conditional per terms."},
+	"llama4":                            {Spdx: "LicenseRef-Llama-4-Community", Flags: []string{"use-restrictions", "attribution", "output-naming"}, Plain: "Meta Llama 4 Community Licence: use allowed with attribution and an acceptable-use policy; over 700M monthly users needs Meta's permission. Commercial: conditional per terms."},
 	"qwen":                              {Spdx: "LicenseRef-Qwen-License", Flags: []string{"use-restrictions", "attribution", "output-naming"}, Plain: "Qwen Licence Agreement (Alibaba Cloud): use allowed with \"Built with Qwen\" attribution; over 100M monthly users needs a licence. Commercial: conditional per terms."},
 	"qwen-research":                     {Spdx: "LicenseRef-Qwen-Research-License", Flags: []string{"non-commercial", "use-restrictions", "attribution", "output-naming"}, Plain: "Qwen Research Licence: research and evaluation only. Commercial: no."},
 	"stabilityai-ai-community":          {Spdx: "LicenseRef-Stability-AI-Community", Flags: []string{"use-restrictions", "attribution"}, Plain: "Stability AI Community Licence: free for research, non-commercial and commercial use under US$1M yearly revenue (registration needed); acceptable-use policy. Commercial: conditional per terms."},

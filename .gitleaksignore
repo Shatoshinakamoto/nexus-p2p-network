@@ -188,5 +188,7 @@ a37cd7023ef9540fcb39a6afc68db3d8f908fe63:scripts/test_history_test.py:generic-ap
 5d7b7f9dc712883753728e3c1d9f102460b2be20:P2P-AI-Nodes/Go/sharepkg/testdata/bench-part-vectors.json:generic-api-key:311
 5d7b7f9dc712883753728e3c1d9f102460b2be20:P2P-AI-Nodes/Go/sharepkg/testdata/bench-part-vectors.json:generic-api-key:75
 5d7b7f9dc712883753728e3c1d9f102460b2be20:P2P-AI-Nodes/Go/sharepkg/testdata/bench-part-vectors.json:generic-api-key:90
-# 2026-12-26: the signer's public Ed25519 key and a content id (data_key) in the signed test claim shared with nexus-engine. On a branch that is not merged yet.
+# 2026-12-26: "data_key" in the LoRA claim and offer vectors is the content id (a SHA-256 hash) of a PUBLIC data key statement, or of the words "data key"; the vectors hold no private key.
 b3048217562283dd2de3db2f7b3e5e122ff18a5a:P2P-AI-Nodes/Go/sharepkg/testdata/distil-claim.json:generic-api-key:1
+37d5cc2fedcd467ac3fa3b86f9eb3d87ebf7bba5:P2P-AI-Nodes/Go/sharepkg/testdata/lora-offer.json:generic-api-key:1
+37d5cc2fedcd467ac3fa3b86f9eb3d87ebf7bba5:P2P-AI-Nodes/Go/sharepkg/testdata/lora-offer-hybrid.json:generic-api-key:1

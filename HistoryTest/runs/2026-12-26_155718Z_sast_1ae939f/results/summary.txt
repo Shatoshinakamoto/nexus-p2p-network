@@ -1,0 +1,11 @@
+id: 2026-12-26_155718Z_sast_1ae939f
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 319.9
+commit: 1ae939f41a98f9e13d69ac603738f74fd8dc737f
+machine: cloud

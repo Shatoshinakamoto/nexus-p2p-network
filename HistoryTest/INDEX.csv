@@ -2350,8 +2350,15 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_141315Z_gateway_8c4f450,2026-12-26T14:13:15Z,gateway,8c4f450,PR 817,cloud container,pass,2576,0,20,"Gateway race tests, code scan, script checks and secret scan after merging main 1c9a22df5"
 2026-12-26_141417Z_site_12ac6df,2026-12-26T14:14:17Z,site,12ac6df,,cloud container,pass,66,0,0,"Public site: all 64 Visual Labs, page checks and a browser check of every lab"
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
+2026-12-26_143528Z_site_b95c441,2026-12-26T14:35:28Z,site,b95c441,,cloud container,pass,68,0,0,"Public site: site map, page heads and all pages in a browser"
 2026-12-26_143637Z_node-go_728d9d0,2026-12-26T14:36:37Z,node-go,728d9d0,PR 817,cloud container,pass,1,0,,Lab tests after the repair of the Windows file name
 2026-12-26_143637Z_nodes-windows_ccabe37,2026-12-26T14:36:37Z,nodes-windows,ccabe37,PR 817,CI runner,fail,2731,1,,Windows job of pull request 817: a test used a file name that Windows does not allow
 2026-12-26_143933Z_gateway_9e07525,2026-12-26T14:39:33Z,gateway,9e07525,claude/project-thread-asvsel,cloud container,pass,2628,0,20,Gateway and Go client race tests: sections B to E of the fault list
 2026-12-26_143933Z_nodes_8aa3518,2026-12-26T14:39:33Z,nodes,8aa3518,claude/project-thread-asvsel,cloud container,pass,1860,0,17,"Node, client, desktop and web suites: sections B to E of the fault list"
 2026-12-26_143934Z_ci-checks_8aa3518,2026-12-26T14:39:34Z,ci-checks,8aa3518,claude/project-thread-asvsel,cloud container,pass,56,0,0,"Code scan, script checks and container stack: sections B to E of the fault list"
+2026-12-26_153818Z_ci-checks_92b79ee,2026-12-26T15:38:18Z,ci-checks,92b79ee,PR 817,cloud container,pass,20,0,0,Script checks and secret scan after merging main ee32cb1c5
+2026-12-26_154544Z_train-board_9b5c8eb,2026-12-26T15:45:44Z,train-board,9b5c8eb,,cloud container,pass,,,,"Training board end to end with a real model: job, choice, sealed data, training, own check, credits, ledger exchange"
+2026-12-26_155349Z_go_53d5fe2,2026-12-26T15:53:49Z,go,53d5fe2,,cloud container,pass,70,0,13,"Go modules with the race detector: gateway, node, client, with the training board"
+2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
+2026-12-26_155718Z_sast_1ae939f,2026-12-26T15:57:18Z,sast,1ae939f,,cloud container,pass,,,,"SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0"
+2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)

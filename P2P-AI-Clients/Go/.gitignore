@@ -1,3 +1,4 @@
 # Built CLI binaries (go build -o p2pai ./cmd/p2pai); never commit binaries.
-/p2pai
+# The built program only: "/p2pai" alone also hid new source files of the library folder p2pai/ from git (2026-12-26).
+/p2pai/p2pai
 /p2pai.exe

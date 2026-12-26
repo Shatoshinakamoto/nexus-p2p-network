@@ -445,6 +445,8 @@ nexus-engine runs: `2026-12-06_201955Z_licence_4233c8d` (live runtime, real GGUF
 now). Flags, SPDX ids and fingerprints are in nexus-engine `docs/features/licence-detection-and-pools.md` §2.7;
 the gateway, CLI, desktop and web mirrors and their fingerprint tables carry the same rows, and
 `scripts/licence_mirror_sync_check.py` now takes the ids from each file (no fixed id list) and expects 25.
+Since 2026-12-26 `llama3.3` and `llama4` carry `output-naming` like the other Llama licences: a model trained or improved
+with their outputs must have "Llama" at the start of its name (nexus-engine plan row DST-13).
 Project licence suggestions never pre-tick any of these terms (all carry use restrictions or are non-commercial).
 
 ### 9.5 Test evidence (LIC-8, LIC-9, 2026-12-05, merged commit `4b17855`, all `pass`)
