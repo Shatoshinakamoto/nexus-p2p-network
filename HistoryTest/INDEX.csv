@@ -2427,3 +2427,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_221025Z_ci-checks_593fe71,2026-12-26T22:10:25Z,ci-checks,593fe71,,cloud container,pass,69,0,1,"Script checks, API docs, licence mirrors and secret scan for the training board repair"
 2026-12-26_221036Z_sast_593fe71,2026-12-26T22:10:36Z,sast,593fe71,,cloud container,pass,,,,Code scan and its gate after merging main 9eac6e7c
 2026-12-26_221923Z_train-board_593fe71,2026-12-26T22:19:23Z,train-board,593fe71,,cloud container,pass,,,,"Training board up to the training, after merging main 9eac6e7c"
+2026-12-26_222520Z_desktop_c11837f,2026-12-26T22:25:20Z,desktop,c11837f,claude/project-thread-1v2ag8,cloud container,pass,77,0,0,Desktop job of ci-cd.yml: view and Tauri shell after the merge with #837
+2026-12-26_222520Z_gateway-go_c11837f,2026-12-26T22:25:20Z,gateway-go,c11837f,claude/project-thread-1v2ag8,cloud container,pass,28,0,5,"Gateway: vet, build, all tests with race detection after the merge with #837"
+2026-12-26_222521Z_node-go_c11837f,2026-12-26T22:25:21Z,node-go,c11837f,claude/project-thread-1v2ag8,cloud container,fail,0,2,0,"Node: vet, build, all tests with race detection after the merge with #837"
+2026-12-26_222522Z_ci-checks_c11837f,2026-12-26T22:25:22Z,ci-checks,c11837f,claude/project-thread-1v2ag8,cloud container,pass,73,0,0,"Docs, DCO, contract and script checks after the merge with #837"
+2026-12-26_223326Z_node-go_c11837f,2026-12-26T22:33:26Z,node-go,c11837f,claude/project-thread-1v2ag8,cloud container,pass,1,0,0,"internal/reach alone, three times"

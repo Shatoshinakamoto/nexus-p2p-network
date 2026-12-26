@@ -29,6 +29,13 @@ Checked again after the merge with #832, #835 and #836:
 [node](../HistoryTest/runs/2026-12-26_210025Z_node-go_cc68ddd/RUN.md),
 [docs and script checks](../HistoryTest/runs/2026-12-26_210026Z_ci-checks_cc68ddd/RUN.md).
 
+After the merge with #829, #834 and #837, with a format-only repair of the desktop shell that `main` carried:
+[desktop](../HistoryTest/runs/2026-12-26_222520Z_desktop_c11837f/RUN.md),
+[gateway](../HistoryTest/runs/2026-12-26_222520Z_gateway-go_c11837f/RUN.md),
+[node, one timing failure under load](../HistoryTest/runs/2026-12-26_222521Z_node-go_c11837f/RUN.md),
+[that package alone, passed](../HistoryTest/runs/2026-12-26_223326Z_node-go_c11837f/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_222522Z_ci-checks_c11837f/RUN.md).
+
 ## 2026-12-26 - Training board: one provider can serve many jobs
 
 ### Fixed

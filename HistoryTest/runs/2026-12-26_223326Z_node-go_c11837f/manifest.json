@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "df84696d26c7f36448cdffdaf08416608f91a3d04d0770d5e3fe7690d113d93b",
+   "size": 1343
+  },
+  "command.txt": {
+   "sha256": "be84bf01ab6ceec535a3736da4aca56fab33ef72be1b90761105098ab4840f10",
+   "size": 145
+  },
+  "environment.md": {
+   "sha256": "9ce072545b788b4842066cbdca45baff3eb28e964d668bc058ea8e98bf4a6293",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "ff70b2909c45d83eb429ab4eb0874a36878d4b33f989d02bbaa74262f3300701",
+   "size": 73
+  },
+  "results/summary.txt": {
+   "sha256": "271a6b5543c61c7d1d12770306297fdfb3ba49e6d1369abd1054aa4efe84c9c8",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7f1daed9440945692a888d09c2cba30c23e404750961a8b7bdca54d163291d1b",
+  "run_id": "2026-12-26_222522Z_ci-checks_c11837f"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "c11837ff44078808efc581348eaf1acbb66cfc87",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T22:33:26Z",
+  "dirty": false,
+  "duration_s": 122.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_223326Z_node-go_c11837f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "internal/reach alone, three times",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
