@@ -15,7 +15,7 @@
 
 ### Fixed
 - `POST /v1/admin/config/validate` knows the settings that secrets may come from (`GATEWAY_ADMIN_KEY_FILE` and eight more),
-  `GATEWAY_COMPRESS_ZSTD`, `GATEWAY_UACL_POLICY_FILE` and `GATEWAY_FEDERATION_HUB`. It called them unknown. It reads no files and
+  `GATEWAY_COMPRESS_ZSTD` and `GATEWAY_UACL_POLICY_FILE`. It called them unknown. It reads no files and
   says so in its answer.
 - Go node: a setting of the wrong type is named with the type it needs, such as `max_temp_c must be a number without quotes`, and
   broken JSON with its line. Both used to be `invalid json`.

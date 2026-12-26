@@ -13085,6 +13085,7 @@ Go standard library and the repository's own `internal/flow` package. No new thi
 
 - [2026-12-07_115400Z_gateway_8f647b7](HistoryTest/runs/2026-12-07_115400Z_gateway_8f647b7/RUN.md): go vet, all 8 Go gateway packages pass, including the new window and run-tree tests; API docs 0 missing.
 - [2026-12-07_120130Z_gateway_98ab348](HistoryTest/runs/2026-12-07_120130Z_gateway_98ab348/RUN.md): go vet, 8/8 Go gateway packages pass, including `TestSpawnChildWaiting` (helper approval cards announced on the parent).
+- [2026-12-26_203020Z_gateway_95a45be](HistoryTest/runs/2026-12-26_203020Z_gateway_95a45be/RUN.md): the owner's check list and `checks_changed`.
 
 
 <!-- source: docs/features/artifacts-and-exports.md -->

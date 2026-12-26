@@ -2,8 +2,8 @@
 - **Type:** patch
 - **CVE / CWE / advisory:** none assigned; CWE-269, CWE-862, CWE-367
 - **Severity:** our own assessment with CVSS 3.1: 5.4 medium `AV:N/AC:H/PR:L/UI:R/S:U/C:L/I:H/A:N`; no EPSS without a CVE; KEV no
-- **Affected:** gateways with `GATEWAY_APPROVAL_WINDOW` on (off by default): pre-releases and builds from `main` that have approval
-  windows (since 2026-12-07), before this change. Files: `drafts.go`, `flow_guard.go`, `approval_window.go`
+- **Affected:** gateways with `GATEWAY_APPROVAL_WINDOW` on (off by default): v0.1.0-alpha.1, .2, .3 and .5, and builds from `main`
+  before this change. Files: `drafts.go`, `flow_guard.go`, `approval_window.go`
 - **What was wrong:** the list of commands that an approval window approves by itself, `.p2p/checks.json`, was not one of the files
   that only the project's owner may change.
 - **What changed:** the file has the same rule as the flow file on every way to write main. A window remembers a SHA-256 of the
@@ -17,7 +17,8 @@
 - **Dependencies:** none added or changed.
 - **Found by:** our own review. We know of no use of this fault.
 - **Verification:** `TestWindowKeepsTheCheckListItWasOpenedWith`, `TestWindowHoldRules` and
-  `TestDirectCommitKeepsFlowFilesForTheOwner`; run: RUNLINK
+  `TestDirectCommitKeepsFlowFilesForTheOwner`; run:
+  [gateway and Go node, 4,761 tests](../HistoryTest/runs/2026-12-26_203020Z_gateway_95a45be/RUN.md)
 
 ## 2026-12-26 — Files for AI apps only in chosen folders
 - **Type:** hardening
