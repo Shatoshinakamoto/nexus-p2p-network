@@ -4,6 +4,12 @@
 - `.github/workflows/ci-cd.yml`: the C++ job tries the step that downloads its pinned sources up to three times. A single
   "503" had failed a whole run. The SHA-256 of every file is checked on each attempt, as before.
 
+## 2026-12-26 - An unsteady test of search by meaning
+
+### Fixed
+- `TestContextPoolEmbeddings` failed now and then on slow Windows runners: its embedding node sends no heartbeat and
+  the test settings took it offline after 1 s. The test now keeps it online. The gateway itself is unchanged.
+
 ## 2026-12-26 - Gap reports: one order in every gateway
 
 ### Fixed
