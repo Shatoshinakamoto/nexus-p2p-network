@@ -158,6 +158,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 13:58:44 | gateway | `2b10267` | pass | [Gateway: the packages that failed in the full run, after the fixes](runs/2026-12-26_135844Z_gateway_2b10267/RUN.md) |
 | 2026-12-26 13:58:07 | cpp-distributed-sanitizers | `2b10267` | fail | [C++ runtime under AddressSanitizer and UndefinedBehaviorSanitizer, after the lz4 empty-input fix](runs/2026-12-26_135807Z_cpp-distributed-sanitizers_2b10267/RUN.md) |
 | 2026-12-26 13:57:00 | cpp-distributed-sanitizers | `23ab998` | fail | [C++ runtime under AddressSanitizer and UndefinedBehaviorSanitizer](runs/2026-12-26_135700Z_cpp-distributed-sanitizers_23ab998/RUN.md) |
+| 2026-12-26 13:55:43 | ci-secret-scan | `bced16d` | pass | [The secret scan judges the change under test and warns about other branches](runs/2026-12-26_135543Z_ci-secret-scan_bced16d/RUN.md) |
 | 2026-12-26 13:53:44 | stage-bench | `bec0678` | pass | [Split pipeline and collectives benchmarks on one machine](runs/2026-12-26_135344Z_stage-bench_bec0678/RUN.md) |
 | 2026-12-26 13:53:44 | split-sessions | `bec0678` | pass | [Split session end to end, two stages: 11 of 11](runs/2026-12-26_135344Z_split-sessions_bec0678/RUN.md) |
 | 2026-12-26 13:53:44 | desktop-ui-smoke | `bec0678` | pass | [Desktop UI smoke after the host split: 84 of 84](runs/2026-12-26_135344Z_desktop-ui-smoke_bec0678/RUN.md) |
@@ -167,9 +168,17 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 13:53:38 | desktop | `bec0678` | pass | [Desktop pages: type check, unit tests, both builds and the page package smoke test](runs/2026-12-26_135338Z_desktop_bec0678/RUN.md) |
 | 2026-12-26 13:50:59 | node-go | `bec0678` | pass | [Go node: full suite with the race detector (p2pshard address book, codec, waiting line)](runs/2026-12-26_135059Z_node-go_bec0678/RUN.md) |
 | 2026-12-26 13:45:57 | gateway | `bec0678` | fail | [Gateway: full Go suite with the race detector (shard checks, tool executor, home-less embeddings)](runs/2026-12-26_134557Z_gateway_bec0678/RUN.md) |
+| 2026-12-26 13:31:31 | gateway | `687b0be` | pass | [The test of the queue log no longer depends on how busy the computer is (pull request 773)](runs/2026-12-26_133131Z_gateway_687b0be/RUN.md) |
 | 2026-12-26 13:26:01 | site | `5ab818c` | pass | [Documentation site: guides, tutorials, examples and API pages in a real browser](runs/2026-12-26_132601Z_site_5ab818c/RUN.md) |
 | 2026-12-26 13:25:38 | ci-replay | `5ab818c` | pass | [GitHub job 'Script and Compose validation' run on a cloud machine](runs/2026-12-26_132538Z_ci-replay_5ab818c/RUN.md) |
 | 2026-12-26 13:21:47 | site | `5ab818c` | fail | [Documentation site: every page opened in a real browser, page checks, site tools](runs/2026-12-26_132147Z_site_5ab818c/RUN.md) |
+| 2026-12-26 13:15:00 | gateway | `d2ba2c1` | pass | [The gateway package on Linux after pull request 812 came in from main (pull request 773)](runs/2026-12-26_131500Z_gateway_d2ba2c1/RUN.md) |
+| 2026-12-26 13:14:30 | sast | `d2ba2c1` | pass | [SAST gate after pull request 812 came in from main (pull request 773), with the workflow's own steps](runs/2026-12-26_131430Z_sast_d2ba2c1/RUN.md) |
+| 2026-12-26 13:05:00 | gateway | `271869e` | pass | [Every old fault of the gateway's stop, ledger and queue makes a test fail (pull request 773)](runs/2026-12-26_130500Z_gateway_271869e/RUN.md) |
+| 2026-12-26 13:02:14 | gateway | `271869e` | partial | [The gateway's Windows build under Wine, with main of 2026-12-26 merged in (pull request 773)](runs/2026-12-26_130214Z_gateway_271869e/RUN.md) |
+| 2026-12-26 12:59:17 | gateway | `271869e` | pass | [Go gateway module on Linux with the race detector, with main of 2026-12-26 merged in (pull request 773)](runs/2026-12-26_125917Z_gateway_271869e/RUN.md) |
+| 2026-12-26 12:53:00 | sast | `271869e` | pass | [SAST gate on pull request 773 (gateway stop, paid jobs, queue files), with the workflow's own steps](runs/2026-12-26_125300Z_sast_271869e/RUN.md) |
+| 2026-12-22 19:15:31 | gateway | `bec3b7e` | pass | [Go gateway module on Linux with the race detector, after the review of the Windows repair (pull request 773)](runs/2026-12-22_191531Z_gateway_bec3b7e/RUN.md) |
 | 2026-12-22 18:47:31 | sast | `be37089` | pass | [SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps](runs/2026-12-22_184731Z_sast_be37089/RUN.md) |
 | 2026-12-22 18:42:20 | sandbox-job-env | `be37089` | pass | [Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)](runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md) |
 | 2026-12-22 17:51:08 | teleport | `cd28461` | pass | [Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks](runs/2026-12-22_175108Z_teleport_cd28461/RUN.md) |
@@ -179,6 +188,9 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-22 17:09:12 | gateway-conformance | `6726078` | partial | [Shared API test cases on both gateways after the node address change](runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md) |
 | 2026-12-22 17:08:47 | sast | `6726078` | pass | [SAST gate with gosec v2.31.0: complete scans of all three Go modules, no finding without a review](runs/2026-12-22_170847Z_sast_6726078/RUN.md) |
 | 2026-12-22 17:05:48 | node-address-guard | `6726078` | pass | [Gateways and nodes judge the address of every connection; uploads leave no copies](runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md) |
+| 2026-12-22 16:58:08 | gateway | `7666d32` | partial | [The gateway's Windows build under Wine: the 35 tests that were red on windows-latest](runs/2026-12-22_165808Z_gateway_7666d32/RUN.md) |
+| 2026-12-22 16:56:30 | gateway | `7666d32` | pass | [Go gateway module on Linux with the race detector, after the stop, queue, ledger and file replacement fix](runs/2026-12-22_165630Z_gateway_7666d32/RUN.md) |
+| 2026-12-22 16:52:13 | gateway | `7666d32` | invalid | [INVALID (The verdict is not usable: every test passed (2,200 passed, 0 failed, every part ended with exit code 0, no data race), but the recording script looked for the words 'exit' and a number anywh](runs/2026-12-22_165213Z_gateway_7666d32/RUN.md) |
 | 2026-12-22 16:06:19 | bench | `aae0403` | pass | [p2pbench waits when Hugging Face answers too many requests: Go tests of the provider with the race detector](runs/2026-12-22_160619Z_bench_aae0403/RUN.md) |
 | 2026-12-22 15:44:34 | site | `9b05e8a` | pass | [Documentation site: every diagram draws and keeps its signs](runs/2026-12-22_154434Z_site_9b05e8a/RUN.md) |
 | 2026-12-22 15:38:01 | reach | `4b682df` | pass | [Post-quantum key exchange between two machines (SHP-N3): CI replay (Go, Python, scripts, DCO, SAST) and the row's own ch](runs/2026-12-22_153801Z_reach_4b682df/RUN.md) |
