@@ -1,7 +1,7 @@
 ## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
 
 ### Security
-- **Please update every gateway, node and web app.** 14 faults that we found in our own review are fixed. What each one meant,
+- **Please update every gateway, node and web app.** 16 faults that we found in our own review are fixed. What each one meant,
   which versions have it and how severe it is: [SECURITY-LOG](SECURITY-LOG.md), entry of the same day.
 - Gateway: only the project owner can change the files that steer later runs, whichever way main is written.
 - Gateway: servers that register over HTTP wait for the operator's approval like attached nodes.
@@ -11,6 +11,10 @@
 - Web app: the database file can be read by the app's own user only.
 - Nodes: a second gateway cannot unload the main gateway's model while that one is busy (Go), and load limits that could never
   trigger are corrected with a message (all five).
+- Gateway: licence rules hold in agent runs, helpers, foreman calls, context-pool summaries and chats with gateway tools. The
+  project's `licence` block, the request's `licence` field and the licence headers each hold by themselves and together.
+- Gateway, `GATEWAY_WORKFLOW_DISPATCH` (off by default): a workflow step keeps the key's lowest trust level, its model list and
+  its licence rule. `X-P2P-Trust` can only ask for more, as in a chat.
 - `p2phands serve`: `--revocations` fetches the master's signed list of withdrawn keys and scopes. `p2preach serve`: one device
   can no longer take every port forward.
 - Offline security lab: a missing target is an error, files that were not scanned are listed, and the report says what was
@@ -25,6 +29,10 @@
 - With `GATEWAY_NODE_REQUIRE_APPROVAL=true`: approve LAN servers and split-model heads once after the update; until then they get
   no work. `GET /v1/admin/nodes/attached` lists them with their id ([features/node-approval.md](features/node-approval.md)).
   Without that setting nothing changes.
+- Agent runs whose model does not meet a licence rule now fail with `licence_unsatisfied`; they used to run. A run whose
+  stored rule or project flow cannot be read stops with `licence_unresolved`. A model without a known licence does not meet a
+  rule: name it in the catalogue or in the licence facts file, or set `"unknown": "allow-this-request"`
+  ([features/licence-routing.md](features/licence-routing.md)).
 - Web app: the database, `-wal`, `-shm` and `-journal` files are set to 0600 at start. A backup that runs as another user or
   through a group must run as the app's user. The mode of an existing folder is not changed.
 - `p2preach serve`: with more than one allowed device, one device may open half of `--port-forward-max`. Set
@@ -34,6 +42,12 @@
 - `p2plab`: exit code 1 without a report when the target does not exist or is a link.
 - `GATEWAY_CONTRIBUTOR_ACCOUNTS=require` refuses the approval of an open-enrolled node without an account, also when a higher
   trust level is named.
+
+### Fixed
+- A chat with gateway tools (`p2p.tools`) and a licence rule no longer answers 400 "accepted must be a list".
+
+### Removed
+- CI: the schedule that started the whole workflow every 5 minutes. Pushes, pull requests and a start by hand are as before.
 
 ### Added
 - `p2phands serve`: `--revocations`, `--revocations-key`, `--revocations-max-age-s`. `p2preach serve`: `--port-forward-max-per-device`.
