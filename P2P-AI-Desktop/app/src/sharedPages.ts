@@ -6,7 +6,7 @@
  * Trust boundary: text that other members wrote, and JSON from our own program. Nothing here builds HTML; the page renders every
  * value as React text (CWE-79). Rust and p2phost check every change again (CWE-20, CWE-602).
  */
-import type { PageBlock, PageBlockText, PageEdit, SharedPage } from "./ipc.ts";
+import type { DocKind, PageBlock, PageBlockText, PageEdit, SharedPage } from "./ipc.ts";
 
 /** The kinds of blocks, by the names of the program (shareddoc/page.go). */
 export const KINDS: readonly { id: string; label: string }[] = [
@@ -90,3 +90,16 @@ export function syncProblems(data: unknown): string[] {
   }
   return out;
 }
+
+export const KIND_NAMES: Readonly<Record<DocKind, string>> = { page: "Page", table: "Table", canvas: "Canvas" };
+/** The files that a kind of document can be written as (shareddoc Export). */
+export function exportsOf(kind: DocKind): { format: "md" | "html" | "csv" | "svg"; label: string }[] {
+  const page = { format: "html" as const, label: "Save as web page" };
+  if (kind === "table") return [{ format: "csv", label: "Save as CSV" }, page];
+  if (kind === "canvas") return [{ format: "svg", label: "Save as SVG picture" }, page];
+  return [{ format: "md", label: "Save as Markdown" }, page];
+}
+/** What can be exported alone: a view of a table or a frame of a canvas. */
+export const partsToExport = (p: SharedPage): { id: string; name: string }[] => (p.parts ?? [])
+  .filter((x) => (p.kind === "table" ? x.is === "view" : x.is === "shape" && x.fields.kind === "frame"))
+  .map((x, i) => ({ id: x.id, name: (p.kind === "table" ? x.fields.name : x.fields.text) || `${p.kind === "table" ? "View" : "Frame"} ${i + 1}` }));

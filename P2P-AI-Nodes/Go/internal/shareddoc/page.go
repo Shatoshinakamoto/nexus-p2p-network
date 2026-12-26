@@ -96,6 +96,44 @@ func (d *Doc) newest() []Block {
 	return out
 }
 
+// Export writes the document in one format: md and html for all kinds, csv for a table, svg for a canvas. part names one view of
+// a table or one frame of a canvas; "" is everything.
+func (d *Doc) Export(kind, format, part string) ([]byte, error) {
+	if part != "" && kind == KindPage {
+		return nil, errors.New("a page has no views or frames")
+	}
+	body, err := "", error(nil)
+	switch kind + " " + format {
+	case "page md":
+		return []byte(d.Markdown()), nil
+	case "page html":
+		return d.HTML(), nil
+	case "table csv":
+		return d.CSV(part)
+	case "table md":
+		body, err = d.tableMarkdown(part)
+	case "table html":
+		if body, err = d.tableHTML(part); err == nil {
+			body = d.wholePage(body)
+		}
+	case "canvas svg":
+		body, err = d.SVG(part)
+	case "canvas html":
+		if body, err = d.SVG(part); err == nil {
+			body = d.wholePage(body)
+		}
+	default:
+		return nil, errors.New("a " + kind + " cannot be written as " + format)
+	}
+	return []byte(body), err
+}
+
+// wholePage puts body, which is HTML that this package made, under the title.
+func (d *Doc) wholePage(body string) string {
+	t := html.EscapeString(d.Title())
+	return pageHead + t + pageStyle + "<h1>" + t + "</h1>\n" + body + "</body>\n</html>\n"
+}
+
 // Markdown writes the page as Markdown. ParseMarkdown reads it back to the same blocks, as long as no paragraph looks like Markdown
 // itself (a line that starts with "- ", an empty line).
 func (d *Doc) Markdown() string {
@@ -255,6 +293,9 @@ p, blockquote, pre, .list { margin: 0 0 .9em; }
 .item { display: flex; gap: .6em; }
 .mark { flex: none; min-width: 1.2em; text-align: right; }
 blockquote { border-left: .2em solid; padding-left: 1em; opacity: .85; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #8886; padding: .35em .6em; text-align: left; vertical-align: top; }
+svg { max-width: 100%; height: auto; }
 pre { padding: 1em; overflow-x: auto; background: #8882; border-radius: .4em; }
 </style>
 </head>

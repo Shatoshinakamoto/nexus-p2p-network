@@ -1,29 +1,32 @@
 /**
- * pages/SharedPages.tsx -- "Shared pages": write pages with other people, also offline (plan row DSV-30,
- * docs/features/shared-pages.md).
+ * pages/SharedPages.tsx -- "Shared pages": write pages, tables and canvases with other people, also offline (plan rows DSV-30 to
+ * DSV-32, docs/features/shared-pages.md).
  *
- * Purpose: the list of pages; an editor made of blocks; the members and their invite codes; export, and the page as a site.
+ * Purpose: the list of pages; an editor made of blocks; the members and their invite codes; export, and the page as a site. A
+ * table is in SharedTable.tsx and a canvas in SharedCanvas.tsx; this file loads, saves and syncs all three.
  * Every change is saved on this computer at once and sent to the providers by a sync: when a page is opened, every 30 seconds
  * while it is open, a moment after a change, and on "Sync now".
  * Trust boundary: other members write the text. It is shown in text areas and as React text only, never as HTML (CWE-79), and
  * links are not opened from here (CWE-601). Rust (pages.rs) and p2phost check every action.
  * Security: an invite code opens the page, so it is shown only after the person asked for it, and is not kept (CWE-522). Two
  * versions of one block are both shown; the person decides, no text is dropped unseen.
- * Dependencies: react, the app's ui components, ipc.ts, sharedPages.ts.
+ * Dependencies: react, the app's ui components, ipc.ts, sharedPages.ts, SharedTable.tsx, SharedCanvas.tsx.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import * as ipc from "../ipc.ts";
 import { useApp } from "../state.tsx";
-import { content, enter, isList, KINDS, MAX_INDENT, moveBlock, numberOf, pageState, roleText, setBlock, syncProblems, typedMark } from "../sharedPages.ts";
+import { content, enter, isList, KINDS, MAX_INDENT, moveBlock, numberOf, pageState, roleText, setBlock, exportsOf, KIND_NAMES, partsToExport, syncProblems, typedMark } from "../sharedPages.ts";
 import { Badge, Button, Checkbox, Field, Panel, Select, TextInput, cx } from "../components/ui/index.tsx";
 import { useConfirm } from "../components/ui/confirm.tsx";
+import { FillForm, SharedTable, type Run } from "./SharedTable.tsx";
+import { SharedCanvas } from "./SharedCanvas.tsx";
 
 const AREA = "box-border w-full rounded-lg border border-line bg-panel px-2.5 py-2 font-mono text-xs text-fg";
 const SYNC_EVERY = 30_000;
 const SAVE_AFTER = 1_000;
 const SEND_AFTER = 3_000;
-
-type Run = (a: ipc.PageAction) => Promise<ipc.HostingDone | null>;
+/** Most bytes of a CSV file; the program takes half of a whole document (12 MiB). */
+const MAX_CSV = 6 << 20;
 
 export function SharedPagesPage() {
   const app = useApp();
@@ -68,9 +71,11 @@ export function SharedPagesPage() {
 
 /** All pages, and the two ways to get one: start it, or join it with a code. */
 function PageList({ pages, run, open }: { pages: ipc.SharedPage[]; run: Run; open: (id: string) => void }) {
+  const app = useApp();
   const [title, setTitle] = useState("");
   const [name, setName] = useState("");
-  const [markdown, setMarkdown] = useState("");
+  const [kind, setKind] = useState<ipc.DocKind>("page");
+  const [text, setText] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const act = async (a: ipc.PageAction) => {
@@ -90,6 +95,7 @@ function PageList({ pages, run, open }: { pages: ipc.SharedPage[]; run: Run; ope
               <li key={p.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line p-3 text-[13px]">
                 <Button onClick={() => open(p.id)} aria-label={`Open ${p.title}`}>Open</Button>
                 <span className="min-w-0 break-words font-semibold">{p.title}</span>
+                {p.kind !== "page" && <Badge>{KIND_NAMES[p.kind]}</Badge>}
                 <span className="text-muted">{p.members.length === 1 ? "only you" : `${p.members.length} members`}{p.role && `, ${roleText(p.role).toLowerCase()}`}</span>
                 <Badge tone={s.tone}>{s.text}</Badge>
               </li>
@@ -97,21 +103,32 @@ function PageList({ pages, run, open }: { pages: ipc.SharedPage[]; run: Run; ope
           })}
         </ul>
       </Panel>
-      <Panel title="Start a page" note="It is only on this computer until you add a provider on the page Storage and sites. Providers can only see sealed blocks.">
-        <div className="grid gap-3 md:grid-cols-2">
+      <Panel title="Start something new" note="It is only on this computer until you add a provider on the page Storage and sites. Providers can only see sealed blocks.">
+        <div className="grid gap-3 md:grid-cols-3">
+          <Field label="What it is"><Select value={kind} onChange={(e) => { setKind(e.target.value as ipc.DocKind); setText(""); }}>
+            <option value="page">A page of text</option><option value="table">A table, with boards, calendars and forms</option><option value="canvas">A canvas to draw on</option>
+          </Select></Field>
           <Field label="Title"><TextInput value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} /></Field>
           <Field label="Your name" hint="The other members of the page see it. Providers do not."><TextInput value={name} maxLength={64} onChange={(e) => setName(e.target.value)} /></Field>
         </div>
-        <details className="text-[13px]">
-          <summary className="cursor-pointer">Start from text or Markdown</summary>
-          <textarea className={cx(AREA, "mt-2")} rows={6} spellCheck={false} aria-label="Text or Markdown" placeholder="Paste it here. Headings, lists, to-dos, quotes and code become blocks." value={markdown} onChange={(e) => setMarkdown(e.target.value)} />
-        </details>
-        <div><Button variant="primary" disabled={busy || !title.trim() || !name.trim()} onClick={() => void act({ do: "new", title: title.trim(), name: name.trim(), markdown })}>Start page</Button></div>
+        {kind !== "canvas" && <details className="text-[13px]">
+          <summary className="cursor-pointer">{kind === "table" ? "Start from a CSV file" : "Start from text or Markdown"}</summary>
+          {kind === "table" && <input type="file" accept=".csv,.tsv,.txt,text/csv" aria-label="CSV file" className="mt-2 text-[13px]" onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            if (f.size > MAX_CSV) { app.fail("This file is bigger than 6 MB."); return; }
+            void f.text().then((t) => { setText(t); setTitle((o) => o || f.name.replace(/\.[^.]*$/, "")); });
+          }} />}
+          <textarea className={cx(AREA, "mt-2")} rows={6} spellCheck={false} aria-label={kind === "table" ? "CSV text" : "Text or Markdown"} value={text} onChange={(e) => setText(e.target.value)}
+            placeholder={kind === "table" ? "Or paste it here. The first line has the names of the columns." : "Paste it here. Headings, lists, to-dos, quotes and code become blocks."} />
+        </details>}
+        <div><Button variant="primary" disabled={busy || !title.trim() || !name.trim()} onClick={() => void act({ do: "new", kind, title: title.trim(), name: name.trim(), text })}>{`Start ${KIND_NAMES[kind].toLowerCase()}`}</Button></div>
       </Panel>
       <Panel title="Join a page" note="Paste the invite code that the owner of the page sent you. This computer then connects to the providers named in it, so use only codes from people you know.">
         <TextInput type="password" autoComplete="off" aria-label="Invite code" value={code} onChange={(e) => setCode(e.target.value)} />
         <div><Button disabled={busy || !code.trim()} onClick={() => void act({ do: "join", code: code.trim() })}>Join page</Button></div>
       </Panel>
+      <FillForm run={run} />
     </>
   );
 }
@@ -125,6 +142,7 @@ function OpenPage({ id, run, close }: { id: string; run: Run; close: () => void 
   const [draft, setDraftState] = useState<Draft | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
   const [syncing, setSyncing] = useState(false);
+  const [view, setView] = useState("");
   const draftRef = useRef<Draft | null>(null);
   const setDraft = (d: Draft | null) => { draftRef.current = d; setDraftState(d); };
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -260,7 +278,9 @@ function OpenPage({ id, run, close }: { id: string; run: Run; close: () => void 
           {!writes && !page.removed && <span className="text-muted">You can read this page. Ask its owner if you want to write.</span>}
         </div>
         {problems.length > 0 && <ul className="m-0 pl-5 text-[13px] text-warn">{problems.map((p, i) => <li key={i}>{p}</li>)}</ul>}
-        <div className="flex flex-col gap-0.5" role="list" aria-label="Blocks of the page">
+        {page.kind === "table" && <SharedTable page={page} writes={writes} change={change} run={run} view={view} setView={setView} />}
+        {page.kind === "canvas" && <SharedCanvas page={page} writes={writes} change={change} />}
+        {page.kind === "page" && <div className="flex flex-col gap-0.5" role="list" aria-label="Blocks of the page">
           {blocks.map((b, i) => (
             <div key={b.id} role="listitem" className={cx("group flex items-start gap-2 rounded-lg px-1 hover:bg-hover focus-within:bg-hover", INDENT[b.indent ?? 0])}>
               <BlockMark b={b} n={b.kind === "ol" ? numberOf(blocks, i) : 0} writes={writes} toggle={(done) => set(b.id, { done })} />
@@ -296,8 +316,8 @@ function OpenPage({ id, run, close }: { id: string; run: Run; close: () => void 
               )}
             </div>
           ))}
-        </div>
-        {writes && <div><Button onClick={() => add(blocks.at(-1)?.id ?? "")}>Add a block</Button></div>}
+        </div>}
+        {writes && page.kind === "page" && <div><Button onClick={() => add(blocks.at(-1)?.id ?? "")}>Add a block</Button></div>}
       </Panel>
       <Members page={page} run={run} show={show} />
       <Outside page={page} run={run} close={close} flush={save} />
@@ -390,6 +410,9 @@ function Outside({ page, run, close, flush }: { page: ipc.SharedPage; run: Run; 
   const app = useApp();
   const confirm = useConfirm();
   const [site, setSite] = useState("");
+  const [part, setPart] = useState("");
+  const choices = partsToExport(page);
+  const which = choices.some((c) => c.id === part) ? part : "";
   const owner = page.role === "owner";
   const markdown = async () => {
     await flush();
@@ -397,9 +420,17 @@ function Outside({ page, run, close, flush }: { page: ipc.SharedPage; run: Run; 
     if (!r) return;
     try { await navigator.clipboard.writeText(String((r.data as { markdown: string }).markdown)); app.say("The page is in the clipboard as Markdown."); } catch { app.fail("The clipboard could not be used."); }
   };
+  const file = async (format: "md" | "html" | "csv" | "svg") => {
+    await flush();
+    const folder = await ipc.pickFolder("Folder for the file");
+    if (!folder.ok) { app.fail(folder.error); return; }
+    if (!folder.value) return;
+    const r = await run({ do: "save", page: page.id, folder: folder.value, title: page.title, format, part: which });
+    if (r) app.say(`Written: ${String((r.data as { written: string }).written)}`);
+  };
   const publish = async () => {
     await flush();
-    const r = await run({ do: "publish", page: page.id, site: site.trim() });
+    const r = await run({ do: "publish", page: page.id, site: site.trim(), part: which });
     if (r) app.say("The release is made on this computer. Look at it and send it on the page Storage and sites.");
   };
   const leave = async () => {
@@ -411,7 +442,11 @@ function Outside({ page, run, close, flush }: { page: ipc.SharedPage; run: Run; 
   return (
     <Panel title="Use this page elsewhere">
       <div className="flex flex-wrap items-end gap-3">
-        <Button onClick={() => void markdown()}>Copy as Markdown</Button>
+        {choices.length > 0 && <Field label={page.kind === "table" ? "View" : "Frame"}><Select value={which} onChange={(e) => setPart(e.target.value)}>
+          <option value="">Everything</option>{choices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </Select></Field>}
+        {exportsOf(page.kind).map((x) => <Button key={x.format} onClick={() => void file(x.format)}>{x.label}</Button>)}
+        {page.kind === "page" && <Button onClick={() => void markdown()}>Copy as Markdown</Button>}
         <Field label="Name of a site" hint="Small letters, digits and hyphens. The page becomes a public website; later changes stay private until you publish again."><TextInput value={site} maxLength={63} onChange={(e) => setSite(e.target.value)} /></Field>
         <Button disabled={!site.trim()} onClick={() => void publish()}>Make a website of it</Button>
         <Button variant="danger" onClick={() => void leave()}>{owner ? "Delete page" : "Leave page"}</Button>

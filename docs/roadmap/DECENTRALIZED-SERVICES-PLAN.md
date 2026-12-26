@@ -266,7 +266,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-13 | The same without an open port, through relays | 12 | network | Done |
 | DSV-14 | Own domain names with a proof of control, and automatic certificates | 12 | private | Open |
 | DSV-15 | "Publish" button for a project's build folder, with preview links | 10 | engine, IDE, desktop | Partial: done in the desktop app for any folder; open in engine and IDE |
-| DSV-16 | Publish a page or canvas as a site | 10, 30 | network | Partial: a shared page becomes a site ([shared-pages.md](../features/shared-pages.md)); open is the canvas |
+| DSV-16 | Publish a page or canvas as a site | 10, 30 | network | Done: a page, a table or one view, a canvas or one frame ([shared-pages.md](../features/shared-pages.md)) |
 | DSV-17 | Smaller image sizes made when publishing | 10 | engine | Open |
 | DSV-18 | Visit counts without cookies or addresses | 12 | network, private | Open |
 | DSV-19 | Staged release to a share of visitors | 11 | network | Open |
@@ -281,14 +281,14 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-28 | Shared index in shards, similar pages | 24 | network, database | Open |
 | DSV-29 | One job card for long agent work | 26, sandbox | engine, private | Open |
 | DSV-30 | Shared page of blocks, works offline, encrypted for its members | sync fabric | network | Done: document, network, commands, desktop page; history and live cursors are not part of it |
-| DSV-31 | Tables, views and forms on shared data | 30 | engine | Open |
-| DSV-32 | Shared canvas with comments | 30 | engine | Open |
+| DSV-31 | Tables, views and forms on shared data | 30 | network | Partial: tables, four views, sealed forms, command line and desktop page ([shared-tables.md](../features/shared-tables.md)); open is a form in a web browser |
+| DSV-32 | Shared canvas with comments | 30 | network | Partial: shapes, notes, pen, frames, comments ([shared-canvas.md](../features/shared-canvas.md)); open are pictures on it |
 | DSV-33 | Components and design values | 32 | engine | Open |
 | DSV-34 | Developer view: sizes, colours, code | 33 | engine, IDE | Open |
-| DSV-35 | Export to SVG, PNG and a site | 32, 10 | engine | Open |
+| DSV-35 | Export to SVG, PNG and a site | 32, 10 | network | Partial: SVG, web page and site; open is PNG |
 | DSV-36 | Templates as community packages; resize to many formats | 32 | engine, network | Open |
 | DSV-37 | Brand kit: colours, fonts, logos, tone | 33 | engine | Open |
-| DSV-38 | Import Markdown, CSV and HTML exports | 30 | network | Partial: Markdown into a shared page; open are CSV and HTML |
+| DSV-38 | Import Markdown, CSV and HTML exports | 30 | network | Partial: Markdown into a page, CSV into a table; open is HTML |
 | DSV-40 | App tables over HTTP with row rules | sandbox | database, network | Open |
 | DSV-41 | Sign-in for an app's own users | 40 | network | Open |
 | DSV-42 | Live changes and presence | 40 | network | Open |

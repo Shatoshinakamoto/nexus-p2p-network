@@ -1,5 +1,5 @@
 //! pages -- the desktop app's "Shared pages": the closed list of what the page can ask of `p2phost page`
-//! (docs/features/shared-pages.md; plan row DSV-30).
+//! (docs/features/shared-pages.md and shared-tables.md; plan rows DSV-30 to DSV-32, DSV-35 and DSV-38).
 //!
 //! Purpose: turn one action of the view into the fixed argument list of the program and what it reads on standard input.
 //!
@@ -9,12 +9,14 @@
 //! Security controls:
 //!   * A closed enum and closed structs: unknown names are refused (CWE-20, CWE-915).
 //!   * Values go as one `--name=value` argument, so none can become an option (CWE-88); no shell (CWE-78).
+//!   * An export goes to a new file in a folder that the person picked; the name is made of plain letters only (CWE-22, CWE-73).
 //!   * An invite code is a secret and text is private: both go over standard input, never into the argument list, which other
 //!     programs on the computer can read (CWE-214).
 //!
 //! Dependencies: serde, serde_json (already in the crate).
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use crate::hosting::word_ok;
@@ -34,7 +36,10 @@ pub struct Block {
     pub done: bool,
 }
 
-/// One change of a page; the names are those of `p2phost page edit`.
+/// The named fields of a part of a table or a canvas (a row, a view, a shape). `p2phost` knows which are allowed.
+type Fields = BTreeMap<String, String>;
+
+/// One change; the names are those of `p2phost page edit`. A page has blocks, a table and a canvas have parts with fields.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(tag = "do", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Edit {
@@ -43,12 +48,21 @@ pub enum Edit {
     },
     Add {
         after: String,
-        block: Block,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        block: Option<Block>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        is: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        fields: Option<Fields>,
     },
     Set {
         id: String,
+        #[serde(default)]
         rev: String,
-        block: Block,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        block: Option<Block>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        fields: Option<Fields>,
     },
     Move {
         id: String,
@@ -56,8 +70,28 @@ pub enum Edit {
     },
     Remove {
         id: String,
+        #[serde(default)]
         rev: String,
     },
+}
+
+/// What a document is.
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    Page,
+    Table,
+    Canvas,
+}
+
+/// The files an export can write.
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Format {
+    Md,
+    Html,
+    Csv,
+    Svg,
 }
 
 /// What the page can ask for. Everything else is refused by serde.
@@ -65,11 +99,12 @@ pub enum Edit {
 #[serde(tag = "do", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
     List {},
-    /// Starts a page; `markdown` may be empty.
+    /// Starts a page from Markdown, a table from CSV text, or a canvas. `text` may be empty.
     New {
+        kind: Kind,
         title: String,
         name: String,
-        markdown: String,
+        text: String,
     },
     Show {
         page: String,
@@ -93,19 +128,56 @@ pub enum Action {
         page: String,
         member: String,
     },
-    /// Returns the page as Markdown.
+    /// Returns the page or table as Markdown.
     Export {
         page: String,
+    },
+    /// Writes a new file into a folder that the person picked. `part` is a view or a frame, or empty for everything.
+    Save {
+        page: String,
+        folder: String,
+        title: String,
+        format: Format,
+        part: String,
     },
     /// Makes a release of a site that shows the page. Nothing is sent.
     Publish {
         page: String,
         site: String,
+        part: String,
+    },
+    /// Returns the code of an open form of a table.
+    Form {
+        page: String,
+        form: String,
+    },
+    /// Shows the form behind a code, or sends the answers when there are any.
+    Fill {
+        code: String,
+        cells: Option<Fields>,
     },
     Leave {
         page: String,
         force: bool,
     },
+}
+
+/// The file name of an export: letters, digits and hyphens of the title, so it is one plain name on every system (CWE-22).
+fn file_name(title: &str, format: Format) -> String {
+    let words: Vec<String> = title
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(str::to_lowercase)
+        .collect();
+    let name: String = words.join("-").chars().take(60).collect();
+    let end = match format {
+        Format::Md => "md",
+        Format::Html => "html",
+        Format::Csv => "csv",
+        Format::Svg => "svg",
+    };
+    // A fixed word in front: Windows gives names such as "con" and "nul" to devices.
+    format!("nexus-{name}.{end}").replace("-.", ".")
 }
 
 /// The arguments of `a` and what goes to the program's standard input.
@@ -116,19 +188,24 @@ pub fn call(a: &Action, home: &Path) -> Result<(Vec<String>, Vec<u8>), String> {
         .to_str()
         .ok_or("the settings folder's name is not plain text")?;
     let mut input = Vec::new();
+    let out;
     let (verb, page, more): (&str, Option<&String>, Vec<(&str, &str)>) = match a {
         Action::List {} => ("list", None, vec![]),
         Action::New {
+            kind,
             title,
             name,
-            markdown,
+            text,
         } => {
-            input = markdown.clone().into_bytes();
-            (
-                "new",
-                None,
-                vec![("title", title), ("as", name), ("file", "-")],
-            )
+            input = text.clone().into_bytes();
+            let mut v = vec![("title", title.as_str()), ("as", name)];
+            match kind {
+                Kind::Page => v.push(("file", "-")),
+                Kind::Table if text.trim().is_empty() => v.push(("kind", "table")),
+                Kind::Table => v.extend([("kind", "table"), ("file", "-")]),
+                Kind::Canvas => v.push(("kind", "canvas")),
+            }
+            ("new", None, v)
         }
         Action::Show { page } => ("show", Some(page), vec![]),
         Action::Edit { page, edits } => {
@@ -150,7 +227,44 @@ pub fn call(a: &Action, home: &Path) -> Result<(Vec<String>, Vec<u8>), String> {
         }
         Action::RemoveMember { page, member } => ("remove", Some(page), vec![("member", member)]),
         Action::Export { page } => ("export", Some(page), vec![]),
-        Action::Publish { page, site } => ("publish", Some(page), vec![("site", site)]),
+        Action::Save {
+            page,
+            folder,
+            title,
+            format,
+            part,
+        } => {
+            // SECURITY: a full path from the system's own dialog; p2phost never writes over a file (CWE-73).
+            if !Path::new(folder).is_absolute() {
+                return Err("choose a folder for the file".into());
+            }
+            out = Path::new(folder)
+                .join(file_name(title, *format))
+                .to_str()
+                .ok_or("the folder's name is not plain text")?
+                .to_string();
+            let mut v = vec![("out", out.as_str())];
+            if !part.is_empty() {
+                v.push(("part", part));
+            }
+            ("export", Some(page), v)
+        }
+        Action::Publish { page, site, part } => {
+            let mut v = vec![("site", site.as_str())];
+            if !part.is_empty() {
+                v.push(("part", part));
+            }
+            ("publish", Some(page), v)
+        }
+        Action::Form { page, form } => ("form", Some(page), vec![("form", form)]),
+        Action::Fill { code, cells } => {
+            let mut v = serde_json::json!({ "code": code });
+            if let Some(c) = cells {
+                v["cells"] = serde_json::json!(c);
+            }
+            input = v.to_string().into_bytes();
+            ("fill", None, vec![])
+        }
         Action::Leave { page, force } => (
             "leave",
             Some(page),
@@ -195,9 +309,10 @@ mod tests {
 
     #[test]
     fn every_action_is_a_fixed_list_and_secrets_stay_out_of_it() {
-        let (v, i) =
-            act(json!({"do": "new", "title": "My plan", "name": "Ann", "markdown": "# x"}))
-                .unwrap();
+        let (v, i) = act(
+            json!({"do": "new", "kind": "page", "title": "My plan", "name": "Ann", "text": "# x"}),
+        )
+        .unwrap();
         assert_eq!(
             v,
             [
@@ -241,6 +356,62 @@ mod tests {
     }
 
     #[test]
+    fn tables_canvases_and_forms() {
+        let new = |kind: &str, text: &str| {
+            act(json!({"do": "new", "kind": kind, "title": "T", "name": "Ann", "text": text}))
+                .unwrap()
+        };
+        assert_eq!(
+            new("table", "a,b\n").0[3..],
+            ["--as=Ann", "--kind=table", "--file=-", "--home=/h"]
+        );
+        assert_eq!(
+            new("table", " ").0[3..],
+            ["--as=Ann", "--kind=table", "--home=/h"]
+        );
+        assert_eq!(
+            new("canvas", "").0[3..],
+            ["--as=Ann", "--kind=canvas", "--home=/h"]
+        );
+        let (_, i) = act(json!({"do": "edit", "page": "s", "edits": [
+            {"do": "add", "after": "", "is": "row", "fields": {"a": "1"}}, {"do": "set", "id": "r", "fields": {"a": ""}},
+            {"do": "remove", "id": "r"}]}))
+        .unwrap();
+        assert_eq!(
+            i,
+            r#"[{"do":"add","after":"","is":"row","fields":{"a":"1"}},{"do":"set","id":"r","rev":"","fields":{"a":""}},{"do":"remove","id":"r","rev":""}]"#
+        );
+        // The code of a form goes the same way as the answers: over standard input.
+        let (v, i) =
+            act(json!({"do": "fill", "code": "nexus-form1.x", "cells": {"a": "me"}})).unwrap();
+        assert_eq!(v, ["page", "fill", "--home=/h"]);
+        assert_eq!(i, r#"{"cells":{"a":"me"},"code":"nexus-form1.x"}"#);
+        assert_eq!(
+            act(json!({"do": "fill", "code": "c"})).unwrap().1,
+            r#"{"code":"c"}"#
+        );
+    }
+
+    #[test]
+    fn an_export_is_one_plain_file_name() {
+        for (title, want) in [
+            ("My guests", "nexus-my-guests.csv"),
+            ("../../etc/passwd", "nexus-etc-passwd.csv"),
+            ("C:\\con", "nexus-c-con.csv"),
+            ("...", "nexus.csv"),
+            ("Übersicht 2027", "nexus-übersicht-2027.csv"),
+        ] {
+            assert_eq!(file_name(title, Format::Csv), want);
+        }
+        assert!(file_name(&"a".repeat(500), Format::Svg).len() < 80);
+        #[cfg(unix)]
+        {
+            let (v, _) = act(json!({"do": "save", "page": "s", "folder": "/tmp", "title": "T", "format": "svg", "part": "f1"})).unwrap();
+            assert_eq!(v[3..], ["--out=/tmp/nexus-t.svg", "--part=f1", "--home=/h"]);
+        }
+    }
+
+    #[test]
     fn hostile_actions_are_refused() {
         for v in [
             json!({"do": "serve"}),
@@ -250,8 +421,14 @@ mod tests {
             json!({"do": "show", "page": "a\nb"}),
             json!({"do": "edit", "page": "s", "edits": [{"do": "title", "title": "x", "id": "y"}]}),
             json!({"do": "edit", "page": "s", "edits": [{"do": "set", "id": "a", "rev": "", "block": {"kind": "p", "text": "", "html": "x"}}]}),
-            json!({"do": "new", "title": "", "name": "Ann", "markdown": ""}),
+            json!({"do": "new", "kind": "page", "title": "", "name": "Ann", "text": ""}),
             json!({"do": "join", "code": "x".repeat(MAX_INPUT + 1)}),
+            json!({"do": "new", "kind": "film", "title": "x", "name": "Ann", "text": ""}),
+            json!({"do": "save", "page": "s", "folder": "docs", "title": "x", "format": "csv", "part": ""}),
+            json!({"do": "save", "page": "s", "folder": "/tmp", "title": "x", "format": "exe", "part": ""}),
+            json!({"do": "save", "page": "s", "folder": "/tmp", "title": "x", "format": "csv", "part": "--home=/x"}),
+            json!({"do": "form", "page": "s", "form": ""}),
+            json!({"do": "fill", "code": "x", "cells": {"a": 1}}),
         ] {
             assert!(
                 act(v.clone()).is_err(),

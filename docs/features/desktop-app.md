@@ -343,7 +343,7 @@ folder as a site on other people's computers, with a preview in your own browser
 Steps and security: [peer-hosting.md](peer-hosting.md). The card **Limits for everything** edits the one
 [limits file](../configuration/lend-limits.md) of all lending programs, and pauses them with one button.
 
-**Shared pages** (added 2026-12-26, DSV-30). Write pages with other people, also offline; providers carry sealed copies. The page shows
+**Shared pages** (added 2026-12-26, DSV-30 to 32). Write pages, [tables with forms](shared-tables.md) and a [canvas](shared-canvas.md) with other people, also offline; providers carry sealed copies. The page shows
 all text as text, and an invite code only once. Steps and security: [shared-pages.md](shared-pages.md).
 
 ## 5. Dependencies

@@ -13,6 +13,72 @@ import (
 	"testing"
 )
 
+func TestTableCommands(t *testing.T) {
+	d := t.TempDir()
+	ann, eve := filepath.Join(d, "ann"), filepath.Join(d, "eve")
+	owner := ok(t, "init", "--home", ann)["owner_key"].(string)
+	ok(t, "init", "--home", eve)
+	conf := filepath.Join(d, "provider.json")
+	b, _ := json.Marshal(map[string]any{"state": filepath.Join(d, "state"), "listen": "127.0.0.1:0", "keep_free_bytes": 1 << 20,
+		"folders": []any{map[string]any{"path": filepath.Join(d, "disk"), "max_bytes": 64 << 20}},
+		"owners":  []any{map[string]any{"key": owner, "max_bytes": 32 << 20}}})
+	write(t, conf, string(b))
+	key := ok(t, "key", "--config", conf)["provider_key"].(string)
+	up := background(t, "serve", "--config", conf)
+	ok(t, "provider", "add", key+"@"+up["listen"].(string), "--home", ann)
+	in := func(v any, args ...string) (map[string]any, string, error) {
+		t.Helper()
+		b, _ := json.Marshal(v)
+		return printed(t, func() error { return page(t.Context(), args, strings.NewReader(string(b))) })
+	}
+
+	write(t, filepath.Join(d, "guests.csv"), "Name;Seats\nJo;2\n")
+	v := ok(t, "page", "new", "--home", ann, "--as", "Ann", "--kind", "table", "--file", filepath.Join(d, "guests.csv"))
+	id := v["id"].(string)
+	parts := v["parts"].([]any) // two columns, the view, the row
+	if v["kind"] != "table" || v["title"] != "guests" || len(parts) != 4 {
+		t.Fatal(v)
+	}
+	name := parts[0].(map[string]any)["id"].(string)
+	made, _, err := in([]any{map[string]any{"do": "add", "is": "form", "fields": map[string]string{"title": "Party", "open": "yes"}}}, "edit", "--home", ann, "--page", id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code := ok(t, "page", "form", "--home", ann, "--page", id, "--form", made["ids"].([]any)[0].(string))["code"].(string)
+	if f, _, err := in(map[string]any{"code": code}, "fill", "--home", eve); err != nil || f["title"] != "Party" || len(f["columns"].([]any)) != 2 {
+		t.Fatal(f, err)
+	}
+	if r, _, err := in(map[string]any{"code": code, "cells": map[string]string{name: "=Eve"}}, "fill", "--home", eve); err != nil || r["sent_to"] != 1.0 {
+		t.Fatal(r, err)
+	}
+	for _, bad := range []any{"x", map[string]any{"code": "x"}, map[string]any{"code": code, "cells": map[string]string{}}, map[string]any{"code": code, "more": 1}} {
+		if _, _, err := in(bad, "fill", "--home", eve); err == nil {
+			t.Errorf("%v was accepted", bad)
+		}
+	}
+	ok(t, "page", "sync", "--home", ann, "--page", id)
+	file := filepath.Join(d, "out.csv")
+	ok(t, "page", "export", "--home", ann, "--page", id, "--out", file)
+	if got, _ := os.ReadFile(file); string(got) != "Name,Seats\r\nJo,2\r\n'=Eve,\r\n" { // SECURITY: not a formula (CWE-1236)
+		t.Errorf("%q", got)
+	}
+	if s := ok(t, "page", "publish", "--home", ann, "--page", id, "--site", "list", "--part", parts[2].(map[string]any)["id"].(string)); s["id"] == nil {
+		t.Error(s)
+	}
+	c := ok(t, "page", "new", "--home", ann, "--as", "Ann", "--kind", "canvas", "--title", "Draw")
+	svg := filepath.Join(d, "out.svg")
+	ok(t, "page", "export", "--home", ann, "--page", c["id"].(string), "--out", svg)
+	if got, _ := os.ReadFile(svg); !strings.HasPrefix(string(got), "<svg ") {
+		t.Errorf("%s", got)
+	}
+	for _, args := range [][]string{{"new", "--as", "A", "--title", "x", "--kind", "film"}, {"new", "--as", "A", "--kind", "canvas", "--file", file},
+		{"form", "--page", id, "--form", "nothing"}, {"export", "--page", id, "--out", filepath.Join(d, "t.svg")}, {"export", "--page", id, "--part", "nothing"}} {
+		if _, _, err := call(t, append([]string{"page"}, append(args, "--home", ann)...)...); err == nil {
+			t.Errorf("%v was accepted", args)
+		}
+	}
+}
+
 func TestPageCommands(t *testing.T) {
 	d := t.TempDir()
 	ann, bob := filepath.Join(d, "ann"), filepath.Join(d, "bob")

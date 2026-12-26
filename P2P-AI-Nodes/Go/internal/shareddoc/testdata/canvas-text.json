@@ -1,0 +1,112 @@
+{
+  "colors": {
+    "black": "#1f2328",
+    "blue": "#0969da",
+    "green": "#2da44e",
+    "grey": "#8b949e",
+    "mint": "#d3f5dc",
+    "orange": "#e16f24",
+    "purple": "#8250df",
+    "red": "#cf222e",
+    "rose": "#ffd9dd",
+    "sand": "#fff3c4",
+    "sky": "#cfe8ff",
+    "white": "#ffffff",
+    "yellow": "#f5d90a"
+  },
+  "sizes": {
+    "l": 28,
+    "m": 18,
+    "s": 14,
+    "xl": 44
+  },
+  "wrap": [
+    {
+      "text": "",
+      "width": 100,
+      "size": 18,
+      "lines": [
+        ""
+      ]
+    },
+    {
+      "text": "one two three",
+      "width": 80,
+      "size": 18,
+      "lines": [
+        "one two",
+        "three"
+      ]
+    },
+    {
+      "text": "a\n\nb",
+      "width": 80,
+      "size": 14,
+      "lines": [
+        "a",
+        "",
+        "b"
+      ]
+    },
+    {
+      "text": "Donaudampfschifffahrtsgesellschaft",
+      "width": 100,
+      "size": 18,
+      "lines": [
+        "Donaudamp",
+        "fschifffa",
+        "hrtsgesel",
+        "lschaft"
+      ]
+    },
+    {
+      "text": "  two  spaces ",
+      "width": 60,
+      "size": 14,
+      "lines": [
+        "two ",
+        "spaces "
+      ]
+    },
+    {
+      "text": "漢字かな交じり文 text",
+      "width": 90,
+      "size": 18,
+      "lines": [
+        "漢字かな交",
+        "じり文",
+        "text"
+      ]
+    },
+    {
+      "text": "narrow",
+      "width": 5,
+      "size": 44,
+      "lines": [
+        "n",
+        "a",
+        "r",
+        "r",
+        "o",
+        "w"
+      ]
+    },
+    {
+      "text": "exact fit",
+      "width": 70.56,
+      "size": 14,
+      "lines": [
+        "exact fit"
+      ]
+    },
+    {
+      "text": "🙂🙂🙂 é",
+      "width": 40,
+      "size": 18,
+      "lines": [
+        "🙂🙂",
+        "🙂 é"
+      ]
+    }
+  ]
+}

@@ -23,8 +23,8 @@ use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-/// Most output kept of one short run: a list of 64 providers or a long history fits many times.
-const MAX_ANSWER: usize = 4 << 20;
+/// Most output kept of one short run: a full shared table (12 MiB as a document) fits.
+const MAX_ANSWER: usize = 32 << 20;
 /// Newest messages kept of the lending program.
 const MAX_MESSAGES: usize = 8 << 10;
 
@@ -613,7 +613,9 @@ mod tests {
             run_with(&d, &args, Some(input), Duration::from_secs(60)).unwrap()
         };
         let long = format!("# Notes\n\n{}", "a line of text\n\n".repeat(5000));
-        let r = page(json!({"do": "new", "title": "Notes", "name": "Ann", "markdown": long}));
+        let r = page(
+            json!({"do": "new", "kind": "page", "title": "Notes", "name": "Ann", "text": long}),
+        );
         assert!(r.ok, "{}", r.message);
         let id = r.data["id"].as_str().unwrap().to_string();
         assert_eq!(r.data["blocks"].as_array().unwrap().len(), 5000);
@@ -629,6 +631,31 @@ mod tests {
         let r = page(json!({"do": "invite", "page": id, "name": "Bob", "editor": true}));
         assert!(r.data["code"].as_str().unwrap().starts_with("nexus-page1."));
         assert!(!page(json!({"do": "join", "code": "nexus-page1.x"})).ok);
+        // A table from CSV with a form: a stranger's answer becomes a row at the next sync, and the table goes out as a file.
+        let r = page(
+            json!({"do": "new", "kind": "table", "title": "Guests", "name": "Ann", "text": "Name,Seats\nJo,2\n"}),
+        );
+        assert!(r.ok, "{}", r.message);
+        let table = r.data["id"].as_str().unwrap().to_string();
+        let col = r.data["parts"][0]["id"].as_str().unwrap().to_string();
+        let r = page(json!({"do": "edit", "page": table, "edits": [
+            {"do": "add", "after": "", "is": "form", "fields": {"title": "Party", "open": "yes"}}]}));
+        let form = r.data["ids"][0].as_str().unwrap().to_string();
+        let r = page(json!({"do": "form", "page": table, "form": form}));
+        assert!(r.ok, "{}", r.message);
+        let code = r.data["code"].as_str().unwrap().to_string();
+        let r = page(json!({"do": "fill", "code": code}));
+        assert_eq!(r.data["title"], "Party", "{}", r.message);
+        let r = page(json!({"do": "fill", "code": code, "cells": {col: "Eve"}}));
+        assert!(r.ok, "{}", r.message);
+        assert!(page(json!({"do": "sync", "page": table})).ok);
+        let save = json!({"do": "save", "page": table, "folder": d, "title": "Guests", "format": "csv", "part": ""});
+        assert!(page(save.clone()).ok);
+        assert_eq!(
+            std::fs::read_to_string(d.join("nexus-guests.csv")).unwrap(),
+            "Name,Seats\r\nJo,2\r\nEve,\r\n"
+        );
+        assert!(!page(save).ok, "a file was written over");
         assert!(page(json!({"do": "leave", "page": id, "force": false})).ok);
 
         let p = start(&d, "s".into(), &hosting::preview_args("s", &home).unwrap()).unwrap();

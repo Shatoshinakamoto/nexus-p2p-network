@@ -96,7 +96,7 @@ function mock(optionsText) {
         case "setup_folder_info": return { default_root: "D:\\P2P-AI-data", root: "D:\\P2P-AI-data", chosen: false, files: 42, bundle_id: "0123456789abcdef0123" };
         case "prepare_setup": return { root: "D:\\P2P-AI-data", setup_dir: "D:\\P2P-AI-data\\setup", bundle_id: "0123456789abcdef0123",
           first_run: true, written: 42, unchanged: 0, removed: 0, kept_local: [] };
-        case "pick_folder": return /lend|of the site/.test(args.title) ? "/home/me/My Site" : null;
+        case "pick_folder": return /lend|of the site|for the file/i.test(args.title) ? "/home/me/My Site" : null;
         // Storage and sites (hosting_cmds.rs): nothing saved and no publishing key yet; the first publish is stopped by the scan.
         case "hosting_status": { const h = (state.host ??= { limits: { folders: [], keep_free_bytes: 21474836480, upload_per_day_bytes: 10737418240, upload_bytes_per_second: 1048576, hours: [], owners: [], relays: [], hole_punching: true, show_sites: false }, saved: false, lending: null, ready: false, sites: [], peers: [], preview: null });
           return { program_found: true, lending: h.lending, messages: h.lending ? "<b>listening</b>" : "", ended: false, limits: h.limits, saved: h.saved, problem: "", home: "/home/me/.config/nexus-p2phost", owner_ready: h.ready, preview: h.preview,
@@ -122,14 +122,40 @@ function mock(optionsText) {
           return yes([]); }
         // Shared pages (pages.rs): one page that another member changes at the same time as this person.
         case "pages_action": { const h = state.pg ??= { n: 0, page: null, sync: 0 }; const a = args.action; const yes = (data) => ({ ok: true, data, message: "" });
-          const rev = () => `v${++h.n}`; const p = h.page; const copy = () => structuredClone(h.page);
-          if (a.do === "list") return yes(p ? [{ ...copy(), blocks: undefined }] : []);
+          const rev = () => `v${++h.n}`; const p = h.page; const copy = () => {
+            const c = structuredClone(h.page);
+            // A view as the program would answer it: only the test "is" and one sort, enough for the checks below.
+            if (c.kind === "table") c.shown = Object.fromEntries(c.parts.filter((x) => x.is === "view").map((v) => {
+              const [col, test, ...text] = (v.fields.filter ?? "").split(" "); const sort = (v.fields.sort ?? "").replace("-", "");
+              const rows = c.parts.filter((x) => x.is === "row" && (test !== "is" || (x.fields[col] ?? "") === text.join(" ")));
+              if (sort) rows.sort((a, b) => (a.fields[sort] ?? "").localeCompare(b.fields[sort] ?? "") * (v.fields.sort[0] === "-" ? -1 : 1));
+              return [v.id, rows.map((x) => x.id)]; }));
+            return c; };
+          if (a.do === "list") return yes(p ? [{ ...copy(), blocks: undefined, parts: undefined, shown: undefined }] : []);
           if (a.do === "join") return { ok: false, data: null, message: "error: <b>this is not a valid invite code</b>" };
-          if (a.do === "new") { h.page = { id: "spage", title: a.title, role: "owner", me: "m1", members: [{ id: "m1", name: a.name, role: "owner" }], providers: 1, synced: 0, waiting: true,
-            blocks: a.markdown.split("\n\n").filter(Boolean).map((text) => ({ id: `b${++h.n}`, rev: rev(), kind: "p", text })) }; return yes(copy()); }
+          if (a.do === "fill") { h.fill = a; return a.code === "nexus-form1.F" ? yes(a.cells ? {} : { title: "Sign <b>up</b>", note: "Bring <i>food</i>", columns: [{ id: "c1", name: "Name", type: "text", need: true }, { id: "c2", name: "Seats", type: "number" }] })
+            : { ok: false, data: null, message: "error: this is not a form code" }; }
+          if (a.do === "form") return yes({ code: `nexus-form1.${a.form}` });
+          if (a.do === "save") { h.saved = a; return yes({ written: `/home/me/${a.format}` }); }
+          if (a.do === "new" && a.kind !== "page") { h.page = { id: "spage", kind: a.kind, title: a.title, role: "owner", me: "m1", members: [{ id: "m1", name: a.name, role: "owner" }], providers: 1, synced: 0, waiting: true, forms: {},
+            parts: a.kind === "canvas" ? [] : [{ id: "col1", is: "col", fields: { name: "Name", type: "text" } }, { id: "view1", is: "view", fields: { name: "All", kind: "table" } }] };
+            if (a.kind === "table" && a.text) { const [head, ...rows] = a.text.trim().split("\n").map((l) => l.split(","));
+              h.page.parts = [...head.map((n, i) => ({ id: `col${i + 1}`, is: "col", fields: { name: n, type: "text" } })), h.page.parts[1], ...rows.map((x, i) => ({ id: `row${i + 1}`, is: "row", fields: Object.fromEntries(x.map((v, j) => [`col${j + 1}`, v])) }))]; }
+            return yes(copy()); }
+          if (a.do === "edit" && p.parts) { const ids = []; const at = (x) => { const y = x.startsWith("#") ? ids[Number(x.slice(1))] : x; const i = p.parts.findIndex((b) => b.id === y); if (y && i < 0) throw new Error(`no part ${x}`); return i + 1; };
+            for (const e of a.edits) { p.waiting = true; const i = p.parts.findIndex((b) => b.id === e.id);
+              if (e.do === "title") p.title = e.title;
+              if (e.do === "add") { const id = `p${++h.n}`; p.parts.splice(at(e.after), 0, { id, is: e.is, fields: structuredClone(e.fields) }); ids.push(id); continue; }
+              if (e.do === "set") Object.assign(p.parts[i].fields, e.fields);
+              if (e.do === "remove") p.parts.splice(i, 1);
+              if (e.do === "move") { const [b] = p.parts.splice(i, 1); p.parts.splice(at(e.after), 0, b); }
+              ids.push(e.id ?? ""); }
+            return yes({ ids, page: copy() }); }
+          if (a.do === "new") { h.page = { id: "spage", kind: "page", title: a.title, role: "owner", me: "m1", members: [{ id: "m1", name: a.name, role: "owner" }], providers: 1, synced: 0, waiting: true,
+            blocks: a.text.split("\n\n").filter(Boolean).map((text) => ({ id: `b${++h.n}`, rev: rev(), kind: "p", text })) }; return yes(copy()); }
           if (a.do === "show") return yes(copy());
           if (a.do === "sync") { h.sync++; p.synced = Math.floor(Date.now() / 1000); p.waiting = false;
-            if (h.other) { const b = p.blocks[0]; b.others = [{ kind: "p", text: h.other }]; b.rev = rev(); h.other = ""; }
+            if (h.other && p.blocks) { const b = p.blocks[0]; b.others = [{ kind: "p", text: h.other }]; b.rev = rev(); h.other = ""; }
             return yes({ members: p.members.length, joined: 0, published: true, providers: [{ provider: "cd".repeat(32), ok: true }] }); }
           if (a.do === "invite") { p.members.push({ id: "m2", name: a.name, role: a.editor ? "editor" : "reader" }); return yes({ code: "nexus-page1.SECRET", problem: "" }); }
           if (a.do === "remove_member") { p.members = p.members.filter((m) => m.id !== a.member); return yes({ problem: "" }); }
@@ -835,6 +861,184 @@ for (const scheme of ["light", "dark"]) {
     await page.getByRole("button", { name: "Delete page" }).click();
     await page.getByRole("button", { name: "Delete", exact: true }).last().click();
     await page.getByText("None yet. Start one below").waitFor();
+  });
+  const pagesSent = async () => (await calls()).filter((c) => c.cmd === "pages_action").map((c) => c.args.action);
+  /** Waits until the mock's document passes `test`; asked from here, because the app's CSP forbids eval in the page. */
+  const saved = async (test) => {
+    let p;
+    for (let i = 0; i < 50; i++) {
+      p = await page.evaluate(() => window.__mock.pg.page);
+      if (test(p)) return;
+      await page.waitForTimeout(100);
+    }
+    assert.fail(`not saved: ${test}; ${JSON.stringify(p.parts)}`);
+  };
+  const drawn = (p) => p.parts.filter((s) => s.is === "shape");
+  const deletePage = async () => {
+    await page.getByRole("button", { name: "Delete page" }).click();
+    await page.getByRole("button", { name: "Delete", exact: true }).last().click();
+    await page.getByText("None yet. Start one below").waitFor();
+  };
+  await check(`${scheme}: Shared table: CSV, cells, board, calendar, filter, form code, fill in a form (DSV-31)`, async () => {
+    await page.getByRole("button", { name: "Shared pages", exact: true }).click();
+    await page.getByLabel("What it is").selectOption("table");
+    await page.getByLabel("Title", { exact: true }).fill("Guests");
+    await page.getByLabel("Your name").fill("Ann");
+    await page.getByText("Start from a CSV file").click();
+    await page.getByLabel("CSV text").fill("Name,State,Day\n<img src=x onerror=alert(1)>,new,2026-12-24\nBob,done,2026-12-31\nCleo,,");
+    await page.getByRole("button", { name: "Start table" }).click();
+    const cell = (c, n) => page.getByLabel(`${c}, row ${n}`, { exact: true });
+    await cell("Name", 3).waitFor();
+    // SECURITY: what a member wrote stays text (CWE-79).
+    assert.equal(await cell("Name", 1).inputValue(), "<img src=x onerror=alert(1)>");
+    await cell("Name", 3).fill("Cleo Z");
+    await page.keyboard.press("Enter");
+    await saved((p) => p.parts.find((x) => x.id === "row3").fields.col1 === "Cleo Z");
+    await cell("Name", 2).fill("nobody");
+    await page.keyboard.press("Escape");
+    assert.equal(await cell("Name", 2).inputValue(), "Bob");
+    // Types of columns; the choices.
+    await page.getByRole("button", { name: "Columns", exact: true }).click();
+    await page.getByLabel("Type of column 2").selectOption("choice");
+    await page.getByLabel("Choices, one on each line").fill("new\ndone");
+    await page.keyboard.press("Tab");
+    await page.getByLabel("Type of column 3").selectOption("date");
+    await saved((p) => p.parts[1].fields.options === "new\ndone" && p.parts[2].fields.type === "date");
+    await page.getByRole("button", { name: "Move column 2 left" }).click();
+    await saved((p) => p.parts[0].id === "col2");
+    await page.getByRole("button", { name: "Columns", exact: true }).click();
+    await page.screenshot({ path: join(shots, `shared-table-${scheme}.png`), fullPage: true });
+    // A second view as a board: a card moves with its list, no mouse needed.
+    await page.getByRole("button", { name: "Add a view" }).click();
+    await page.getByLabel("Show as").selectOption("board");
+    const lane = (n) => page.getByRole("region", { name: n, exact: true });
+    await lane("No State").getByText("Cleo Z", { exact: true }).waitFor();
+    await page.getByLabel("Move Cleo Z to").selectOption("done");
+    await lane("done").getByText("Cleo Z", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "This view", exact: true }).click();
+    await page.screenshot({ path: join(shots, `shared-board-${scheme}.png`), fullPage: true });
+    await page.getByRole("button", { name: "This view", exact: true }).click();
+    await page.getByLabel("Show as").selectOption("calendar");
+    await page.getByRole("table", { name: /2026/ }).getByRole("button", { name: "Bob" }).waitFor();
+    await page.getByText("1 row has no day.").waitFor();
+    await page.getByRole("button", { name: "Add a row on 2026-12-25" }).click();
+    await page.getByRole("region", { name: "One row" }).getByLabel("Name", { exact: true }).fill("Dora");
+    await page.keyboard.press("Enter");
+    await page.getByRole("table", { name: /2026/ }).getByRole("button", { name: "Dora" }).waitFor();
+    await page.screenshot({ path: join(shots, `shared-calendar-${scheme}.png`), fullPage: true });
+    await page.getByRole("button", { name: "Close row" }).click();
+    await page.getByLabel("Show as").selectOption("gallery");
+    // One condition: the program answers with fewer rows.
+    await page.getByRole("button", { name: "Add a condition" }).click();
+    await page.getByLabel("Condition 1: column").selectOption({ label: "State" });
+    await page.getByLabel("Condition 1: test").selectOption("is");
+    await page.getByLabel("Condition 1: text").fill("done");
+    await page.keyboard.press("Tab");
+    await page.getByText("2 of 4 rows").waitFor();
+    await page.getByRole("button", { name: "This view", exact: true }).click();
+    // A form: made, opened, its code copied; the code itself is not shown.
+    await page.getByRole("button", { name: "Forms", exact: true }).click();
+    await page.getByRole("button", { name: "Add a form" }).click();
+    await page.getByLabel("Name must be answered").check();
+    await page.getByLabel("Ask for Day").uncheck();
+    await page.getByRole("button", { name: "Open form", exact: true }).click();
+    await page.getByRole("button", { name: "Copy form code" }).click();
+    await page.getByText("Form code copied").waitFor();
+    const form = await page.evaluate(() => window.__mock.pg.page.parts.find((x) => x.is === "form"));
+    assert.deepEqual([form.fields.cols, form.fields.need, form.fields.open], ["col2,col1", "col1", "yes"]);
+    await page.screenshot({ path: join(shots, `shared-form-${scheme}.png`), fullPage: true });
+    await page.getByRole("button", { name: "Save as CSV" }).click();
+    await page.waitForFunction(() => window.__mock.pg.saved);
+    assert.deepEqual((await pagesSent()).find((a) => a.do === "save"), { do: "save", page: "spage", folder: "/home/me/My Site", title: "Guests", format: "csv", part: "" });
+    await deletePage();
+    // The other side: somebody with the code. A needed answer and a wrong number are named before anything is sent.
+    await page.getByLabel("Form code").fill("nexus-form1.F");
+    await page.getByRole("button", { name: "Show form" }).click();
+    await page.getByText("Bring <i>food</i>").waitFor();
+    await page.getByLabel("Seats").fill("two");
+    await page.getByRole("button", { name: "Send answer" }).click();
+    assert.equal(await page.getByRole("main").getByRole("alert").count(), 2);
+    assert.equal(await page.evaluate(() => window.__mock.pg.fill.cells), undefined);
+    await page.screenshot({ path: join(shots, `shared-fill-${scheme}.png`), fullPage: true });
+    await page.getByLabel("Seats").fill("2");
+    await page.getByLabel("Name (needed)").or(page.getByLabel("Name", { exact: true })).first().fill("Eve");
+    await page.getByRole("button", { name: "Send answer" }).click();
+    await page.getByText("Your answer is sent").waitFor();
+    assert.deepEqual(await page.evaluate(() => window.__mock.pg.fill.cells), { c1: "Eve", c2: "2" });
+  });
+  await check(`${scheme}: Shared canvas: draw, move, keyboard, undo, colours, comments, picture (DSV-32, DSV-35)`, async () => {
+    await page.getByLabel("What it is").selectOption("canvas");
+    await page.getByLabel("Title", { exact: true }).fill("Plan");
+    await page.getByLabel("Your name").fill("Ann");
+    await page.getByRole("button", { name: "Start canvas" }).click();
+    const canvas = page.getByRole("group", { name: "Canvas", exact: true });
+    // The page scrolls when a control below is used, so the place of the canvas is asked for each time.
+    const place = async () => { await canvas.scrollIntoViewIfNeeded(); return canvas.boundingBox(); };
+    const pull = async (x0, y0, x1, y1) => { const b = await place(); await page.mouse.move(b.x + x0, b.y + y0); await page.mouse.down(); await page.mouse.move(b.x + (x0 + x1) / 2, b.y + (y0 + y1) / 2); await page.mouse.move(b.x + x1, b.y + y1); await page.mouse.up(); };
+    const tool = (n) => page.getByRole("group", { name: "Tools" }).getByRole("button", { name: n, exact: true });
+    await tool("Box").click();
+    await pull(60, 60, 220, 150);
+    await saved((p) => drawn(p).length === 1);
+    const first = await page.evaluate(() => window.__mock.pg.page.parts[0].fields);
+    assert.deepEqual([first.kind, first.w, first.h], ["rect", "160", "90"]);
+    // SECURITY: text of a shape is a text node of the picture, never markup (CWE-79).
+    await page.getByLabel("Text", { exact: true }).fill("<img src=x onerror=alert(1)>");
+    await page.getByRole("button", { name: "Fill blue" }).click();
+    await saved((p) => p.parts[0].fields.text.startsWith("<img") && p.parts[0].fields.fill === "blue");
+    await canvas.locator("tspan", { hasText: "<img" }).waitFor();
+    assert.equal(await canvas.locator("img, foreignObject, script").count(), 0);
+    await tool("Note").click();
+    await pull(300, 60, 460, 180);
+    await saved((p) => drawn(p).length === 2);
+    // A new note is ready for typing.
+    await page.waitForFunction(() => document.activeElement?.tagName === "TEXTAREA");
+    await page.keyboard.type("Ask Bob");
+    await page.keyboard.press("Escape");
+    await saved((p) => p.parts[1].fields.text === "Ask Bob");
+    await tool("Arrow").click();
+    await pull(225, 105, 295, 115);
+    await saved((p) => drawn(p).length === 3);
+    await tool("Pen").click();
+    await pull(80, 220, 260, 260);
+    await saved((p) => drawn(p).length === 4);
+    await tool("Select").click();
+    // Moving with the mouse, then with the keys; undo takes both back.
+    const x = await page.evaluate(() => Number(window.__mock.pg.page.parts[1].fields.x));
+    await pull(320, 160, 360, 180);
+    await saved((p) => Number(p.parts[1].fields.x) === x + 40);
+    await canvas.getByRole("button", { name: /Ask Bob/ }).focus();
+    await page.keyboard.press("Shift+ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await saved((p) => Number(p.parts[1].fields.x) === x + 51);
+    await page.keyboard.press("Control+z");
+    await saved((p) => Number(p.parts[1].fields.x) === x + 40);
+    // Two shapes at once: Shift adds, Delete removes, undo brings both back in their places.
+    await canvas.getByRole("button", { name: /Ask Bob/ }).focus();
+    await page.keyboard.press("Enter");
+    await canvas.getByRole("button", { name: /<img/ }).focus();
+    await page.keyboard.press("Shift+Enter");
+    await page.getByText("2 shapes").waitFor();
+    await page.keyboard.press("Delete");
+    await saved((p) => drawn(p).length === 2);
+    await page.keyboard.press("Control+z");
+    await saved((p) => drawn(p).map((s) => s.fields.kind).join() === "rect,note,arrow,draw");
+    // A pull over empty ground selects what lies in it.
+    await pull(40, 40, 500, 200);
+    await page.getByText("3 shapes").waitFor();
+    await page.keyboard.press("Escape");
+    await tool("Comment").click();
+    const b = await place();
+    await page.mouse.click(b.x + 520, b.y + 90);
+    await page.getByLabel("Your comment").fill("Is <b>this</b> right?");
+    await page.getByRole("button", { name: "Send comment" }).click();
+    await page.getByText("Is <b>this</b> right?").waitFor();
+    await canvas.getByRole("button", { name: /Ask Bob/ }).click();
+    await page.screenshot({ path: join(shots, `shared-canvas-${scheme}.png`), fullPage: true });
+    await page.getByRole("button", { name: "Solved", exact: true }).click();
+    await page.getByRole("button", { name: "Show 1 solved" }).waitFor();
+    await page.getByRole("button", { name: "Save as SVG picture" }).click();
+    await page.waitForFunction(() => window.__mock.pg.saved?.format === "svg");
+    await deletePage();
   });
   await check(`${scheme}: Node: Network shows the gateway link, joined state and certificate check; no gateway map (R6)`, async () => {
     await page.getByRole("button", { name: "Network", exact: true }).click();

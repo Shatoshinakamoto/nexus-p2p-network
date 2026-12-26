@@ -92,25 +92,28 @@ is never printed.
 
 ## Shared pages
 
-`p2phost page VERB` writes pages together with other people ([shared-pages.md](../features/shared-pages.md)). All verbs take `--home`.
+`p2phost page VERB` writes [pages](../features/shared-pages.md), [tables](../features/shared-tables.md) and [canvases](../features/shared-canvas.md) together with other people. All verbs take `--home`.
 
 | Verb and options | What it does |
 |---|---|
-| `new --title TEXT --as NAME [--file FILE]` | Starts a page. `--file` is a text or Markdown to start from, `-` for standard input; the title may then come from it |
+| `new --title TEXT --as NAME [--kind page\|table\|canvas] [--file FILE]` | Starts one; default `page`. `--file` is a text or Markdown to start from, or a CSV file for a table, `-` for standard input; the title may then come from it |
 | `list` | Your pages, without their text |
-| `show --page ID` | One page with its blocks. `others` in a block is text that somebody wrote at the same time |
+| `show --page ID` | One page with its blocks. `others` in a block is text that somebody wrote at the same time. A table or canvas has `parts` instead, and `shown`: the rows of each view in order |
 | `edit --page ID` | Reads a JSON list of changes from standard input and prints `{"ids", "page"}`. All of them are made, or none |
 | `sync [--page ID] [--relay-ca FILE]` | Gets the changes of the others and stores yours; without `--page` for all pages |
 | `invite --page ID --name NAME [--role editor\|reader]` | Prints an invite code. **The code is a key:** give it to this person only (CWE-522) |
 | `join` | Reads an invite code from standard input. Never put a code in an argument: other programs can see those (CWE-214) |
 | `remove --page ID --member ID` | Takes a member off and makes a new reading key |
-| `export --page ID [--out FILE]` | Prints the Markdown as JSON, or writes a new `.md` or `.html`; never over an existing file |
-| `publish --page ID --site NAME [--days N]` | Makes a site release of it. **A site is public.** It never replaces a site that was made from a folder. Then `push` |
+| `export --page ID [--out FILE] [--part ID]` | Prints the Markdown as JSON, or writes a new `.md` or `.html`, `.csv` for a table, `.svg` for a canvas; never over an existing file. `--part`: one view or one frame |
+| `publish --page ID --site NAME [--days N] [--part ID]` | Makes a site release of it. **A site is public.** It never replaces a site that was made from a folder. Then `push` |
+| `form --page ID --form ID` | Syncs and prints the code of an open form. The code lets anybody send a row, and opens nothing |
+| `fill` | Reads `{"code", "cells"}` from standard input and sends an answer; without `cells` it prints the form. It needs no page of your own |
 | `leave --page ID [--force]` | Removes the page here; for the owner also at the providers. `--force` goes on when a provider does not answer, which then keeps its sealed copy |
 
 A change for `edit` has `do`: `title` (`title`), `add` (`after`, `block`), `set` (`id`, `rev`, `block`), `move` (`id`, `after`) or `remove`
 (`id`, `rev`). `after` is the block before it, empty for the top; `#0` is the block that the first change of the list added. `rev` is what
-`show` printed: if somebody changed the block since, both texts stay.
+`show` printed: if somebody changed the block since, both texts stay. For a table or canvas `add` has `is` and `fields` instead of `block`, and
+`set` has `fields` without `rev`; an empty value removes the field. Fields: [formats](../files/shared-page-formats.md#tables-and-canvases).
 
 ## Output and exit codes
 

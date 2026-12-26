@@ -114,7 +114,8 @@ Provider: write a settings file ([example](../configuration/p2phost-provider.md#
 
 [Shared pages](shared-pages.md) store under a key of the page. An owner on your list may let such a key in, at most 64 for each owner. You
 enter nothing: its bytes count as the owner's, and when you take the owner off your list the guests go too. A provider that asks for
-money takes no guests. Requests: [shared-page-formats.md](../files/shared-page-formats.md#guests-of-an-owner-stateguestsjson).
+money takes no guests. The same owner may have up to 64 [inboxes for forms](shared-tables.md#2-how-it-works), where people you do not know
+drop in sealed answers; these too count as the owner's bytes and are capped. Requests: [shared-page-formats.md](../files/shared-page-formats.md#guests-of-an-owner-stateguestsjson).
 
 ## 5. Dependencies
 

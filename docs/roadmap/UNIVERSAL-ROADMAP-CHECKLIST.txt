@@ -867,7 +867,7 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:266 (table) DSV-13 | The same without an open port, through relays | 12
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:267 (table) DSV-14 | Own domain names with a proof of control, and automatic certificates | 12
 [~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:268 (table) DSV-15 | "Publish" button for a project's build folder, with preview links | 10
-[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:269 (table) DSV-16 | Publish a page or canvas as a site | 10, 30
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:269 (table) DSV-16 | Publish a page or canvas as a site | 10, 30
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:270 (table) DSV-17 | Smaller image sizes made when publishing | 10
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:271 (table) DSV-18 | Visit counts without cookies or addresses | 12
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:272 (table) DSV-19 | Staged release to a share of visitors | 11
@@ -882,11 +882,11 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:281 (table) DSV-28 | Shared index in shards, similar pages | 24
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:282 (table) DSV-29 | One job card for long agent work | 26, sandbox
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:283 (table) DSV-30 | Shared page of blocks, works offline, encrypted for its members | sync fabric
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:284 (table) DSV-31 | Tables, views and forms on shared data | 30
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:285 (table) DSV-32 | Shared canvas with comments | 30
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:284 (table) DSV-31 | Tables, views and forms on shared data | 30
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:285 (table) DSV-32 | Shared canvas with comments | 30
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:286 (table) DSV-33 | Components and design values | 32
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:287 (table) DSV-34 | Developer view: sizes, colours, code | 33
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:288 (table) DSV-35 | Export to SVG, PNG and a site | 32, 10
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:288 (table) DSV-35 | Export to SVG, PNG and a site | 32, 10
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:289 (table) DSV-36 | Templates as community packages; resize to many formats | 32
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:290 (table) DSV-37 | Brand kit: colours, fonts, logos, tone | 33
 [~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:291 (table) DSV-38 | Import Markdown, CSV and HTML exports | 30

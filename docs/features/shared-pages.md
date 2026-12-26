@@ -1,6 +1,6 @@
 # Shared pages: write together without a server
 
-Row DSV-30 of the [plan](../roadmap/DECENTRALIZED-SERVICES-PLAN.md). Commands: [`p2phost page`](../commands/p2phost.md#shared-pages).
+Rows DSV-30 and DSV-16 of the [plan](../roadmap/DECENTRALIZED-SERVICES-PLAN.md). Commands: [`p2phost page`](../commands/p2phost.md#shared-pages).
 Files and formats: [shared-page-formats.md](../files/shared-page-formats.md).
 
 ## 1. Overview
@@ -8,6 +8,9 @@ Files and formats: [shared-page-formats.md](../files/shared-page-formats.md).
 A shared page is a title and blocks: texts, three sizes of headings, lists, numbered lists, tasks, quotes, code and lines. Several
 people write it, each on their own computer, also offline. Computers of people you chose ([peer hosting](peer-hosting.md)) keep
 sealed copies, so members do not need to be online at the same time. No server decides who is right.
+
+Since 2026-12-26 there are two more kinds, with the same members, codes and providers: [tables](shared-tables.md) with views and forms,
+and a [canvas](shared-canvas.md) to draw on. A CSV file or a Markdown file can be the start.
 
 ## 2. How it works
 
@@ -51,13 +54,13 @@ You need one provider at least: **Storage and sites** in the desktop app, or `p2
 
 **In the desktop app:** the page **Shared pages**.
 
-1. Enter a title and your name, and press **Start page**. Under *Start from text or Markdown* you can paste a text first.
+1. Choose what it is, enter a title and your name, and press **Start page**. Under *Start from text or Markdown* you can paste a text first.
 2. Write. **Enter** starts a new block. `# `, `- `, `1. `, `[] ` and `> ` at the start of a block change its kind. The arrows move
    it. The app saves by itself and syncs when you open the page, after a change and every 30 seconds.
 3. Under **Members**, enter a name, choose whether this person may write, and press **Make an invite code**. Give it to this person
    only, over a way that you trust. They paste it under **Join a page**.
 4. *Written at the same time* under a block shows the text of somebody else. Choose one.
-5. **Copy as Markdown** and **Make a website of it** use the page elsewhere. A website is public, and it does not follow later
+5. **Save as Markdown**, **Save as web page**, **Copy as Markdown** and **Make a website of it** use the page elsewhere. A website is public, and it does not follow later
    changes until you make it again.
 
 **On the command line:**
@@ -88,7 +91,7 @@ No new one: Go standard library and packages of this module; the desktop app use
 - **A provider that asks for money** does not take shared pages, because its bill names the owner's key only.
 - A provider that the owner takes off the list keeps the last sealed copies until it deletes them.
 - Limits: 64 members, 10,000 blocks, 64 KiB for one block, 12 MiB for the page, 256 MiB of the owner's space for a page and provider.
-- Tables, forms, comments and pictures are later rows (DSV-31, 32).
+- Comments on a page and pictures are not built yet; a [canvas](shared-canvas.md) has comments.
 
 ## 7. Troubleshooting
 

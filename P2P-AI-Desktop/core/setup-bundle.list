@@ -1539,7 +1539,9 @@
 644 P2P-AI-Nodes/Go/internal/peerhost/bucket_upload.go
 644 P2P-AI-Nodes/Go/internal/peerhost/client.go
 644 P2P-AI-Nodes/Go/internal/peerhost/format.go
+644 P2P-AI-Nodes/Go/internal/peerhost/forms.go
 644 P2P-AI-Nodes/Go/internal/peerhost/guests.go
+644 P2P-AI-Nodes/Go/internal/peerhost/inbox.go
 644 P2P-AI-Nodes/Go/internal/peerhost/limits.go
 644 P2P-AI-Nodes/Go/internal/peerhost/money.go
 644 P2P-AI-Nodes/Go/internal/peerhost/money_test.go
@@ -1551,6 +1553,7 @@
 644 P2P-AI-Nodes/Go/internal/peerhost/provider.go
 644 P2P-AI-Nodes/Go/internal/peerhost/seal.go
 644 P2P-AI-Nodes/Go/internal/peerhost/serve.go
+644 P2P-AI-Nodes/Go/internal/peerhost/tables_test.go
 644 P2P-AI-Nodes/Go/internal/peerhost/takedown.go
 644 P2P-AI-Nodes/Go/internal/peerhost/takedown_test.go
 644 P2P-AI-Nodes/Go/internal/peerhost/testdata/vectors.json
@@ -1647,10 +1650,16 @@
 644 P2P-AI-Nodes/Go/internal/shard/runner.go
 644 P2P-AI-Nodes/Go/internal/shard/server.go
 644 P2P-AI-Nodes/Go/internal/shard/shard_test.go
+644 P2P-AI-Nodes/Go/internal/shareddoc/canvas.go
 644 P2P-AI-Nodes/Go/internal/shareddoc/doc.go
 644 P2P-AI-Nodes/Go/internal/shareddoc/doc_test.go
+644 P2P-AI-Nodes/Go/internal/shareddoc/form.go
 644 P2P-AI-Nodes/Go/internal/shareddoc/page.go
 644 P2P-AI-Nodes/Go/internal/shareddoc/place.go
+644 P2P-AI-Nodes/Go/internal/shareddoc/record.go
+644 P2P-AI-Nodes/Go/internal/shareddoc/record_test.go
+644 P2P-AI-Nodes/Go/internal/shareddoc/table.go
+644 P2P-AI-Nodes/Go/internal/shareddoc/testdata/canvas-text.json
 644 P2P-AI-Nodes/Go/internal/splitlocal/acl_unix.go
 644 P2P-AI-Nodes/Go/internal/splitlocal/acl_windows.go
 644 P2P-AI-Nodes/Go/internal/splitlocal/gguf.go

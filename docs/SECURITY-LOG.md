@@ -1,3 +1,19 @@
+## 2026-12-26 — Shared tables, sealed forms, inboxes at a provider, shared canvas
+- **Type:** hardening of new features (DSV-16, 31, 32, 35, 38)
+- **CVE / CWE / advisory:** none
+- **Severity:** not applicable
+- **Affected:** `internal/shareddoc` (`record.go`, `table.go`, `form.go`, `canvas.go`), `internal/peerhost` (`forms.go`, `inbox.go`, `pages.go`,
+  `provider.go`), `cmd/p2phost`; desktop `pages.rs`, `hosting_cmds.rs`, `SharedTable.tsx`, `SharedCanvas.tsx`, `table.ts`, `canvas.ts`
+- **What changed:** members share tables and drawings. **New way in:** anybody who has a form code can leave a sealed answer at a provider.
+- **Why it is secure:** answers are sealed for the owner with HPKE of the Go standard library, ML-KEM-768 with X25519 (CWE-311, NIST SC-13);
+  table and form are part of the seal and an answer becomes a row once (CWE-345, CWE-294). Only an owner on the provider's list makes an
+  inbox, and a wrong name and somebody else's inbox answer the same (CWE-862, CWE-204). Rate, number and size are capped inside the
+  owner's space (CWE-770). Records have closed fields with a check each (CWE-20). CSV cells cannot start a formula (CWE-1236). Pictures and
+  pages hold only checked numbers, closed words and escaped text (CWE-79).
+- **Accepted risk:** an answer does not prove who sent it, and whoever has the code can fill the inbox. A provider sees the network
+  address of a sender. The name on a canvas comment is what the writer's app says.
+- **Verification:** @RUNS@
+
 ## 2026-12-26 — Shared pages, guests at a provider, and the limits file in every lending program
 - **Type:** hardening of new features (DSV-30, 70, 72)
 - **CVE / CWE / advisory:** none

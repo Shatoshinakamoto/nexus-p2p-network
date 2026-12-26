@@ -41,7 +41,7 @@ test("moving, numbering and content", () => {
 });
 
 test("the state of a page in words", () => {
-  const p: SharedPage = { id: "s", title: "T", role: "owner", me: "m", members: [], providers: 1, synced: 1000, waiting: false };
+  const p: SharedPage = { id: "s", kind: "page", title: "T", role: "owner", me: "m", members: [], providers: 1, synced: 1000, waiting: false };
   const now = 1_000_000 + 5 * 60_000;
   assert.deepEqual(pageState(p, now), { tone: "ok", text: "Up to date, 5 min ago." });
   assert.match(pageState({ ...p, waiting: true }, now).text, /^Changes wait/);

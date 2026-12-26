@@ -103,6 +103,7 @@ type Provider struct {
 	readers map[sharestore.CID]map[string]int     // block -> owner (or "" for public) -> holds that need it
 	pending map[string]map[sharestore.CID]waiting // owner -> blocks that wait for a hold
 	guests  map[string]Guest                      // key -> who lets it in and how much (guests.go)
+	inboxes map[string]*inbox                     // name -> what waits in it (inbox.go)
 	making  sync.Mutex                            // one change of holds at a time
 }
 
@@ -122,7 +123,7 @@ func NewProvider(opt ProviderOptions) (*Provider, error) {
 	}
 	p := &Provider{opt: opt, owners: map[string]int64{}, refused: &refusals{fixed: map[string]bool{}, file: refusalsFile(opt.Dir)}, slots: make(chan struct{}, opt.Uploads),
 		holds: map[string]*hold{}, seen: map[string]int64{}, readers: map[sharestore.CID]map[string]int{},
-		pending: map[string]map[sharestore.CID]waiting{}, guests: map[string]Guest{}}
+		pending: map[string]map[sharestore.CID]waiting{}, guests: map[string]Guest{}, inboxes: map[string]*inbox{}}
 	if err := p.people(); err != nil {
 		return nil, err
 	}
@@ -179,7 +180,7 @@ func (p *Provider) load() error {
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return errors.New("seen.json in the state folder cannot be read")
 	}
-	if err := p.loadGuests(); err != nil {
+	if err := errors.Join(p.loadGuests(), p.loadInboxes()); err != nil {
 		return err
 	}
 	ents, err := os.ReadDir(p.holdDir())
@@ -245,17 +246,22 @@ func (p *Provider) count(h *hold, d int) {
 		reader = "" // everybody
 	}
 	for _, c := range h.cids {
-		m := p.readers[c]
-		if m == nil {
-			m = map[string]int{}
-			p.readers[c] = m
-		}
-		if m[reader] += d; m[reader] == 0 {
-			delete(m, reader)
-		}
-		if len(m) == 0 {
-			delete(p.readers, c)
-		}
+		p.countReader(c, reader, d)
+	}
+}
+
+// countReader notes d more uses of block c for reader.
+func (p *Provider) countReader(c sharestore.CID, reader string, d int) {
+	m := p.readers[c]
+	if m == nil {
+		m = map[string]int{}
+		p.readers[c] = m
+	}
+	if m[reader] += d; m[reader] == 0 {
+		delete(m, reader)
+	}
+	if len(m) == 0 {
+		delete(p.readers, c)
 	}
 }
 
@@ -302,6 +308,10 @@ func (p *Provider) Handler() http.Handler {
 	mux.HandleFunc("GET "+pathStatus, p.status)
 	mux.HandleFunc("PUT "+pathGuests+"{key}", p.putGuest)
 	mux.HandleFunc("DELETE "+pathGuests+"{key}", p.dropGuest)
+	mux.HandleFunc("PUT "+pathInboxes+"{token}", p.makeInbox)
+	mux.HandleFunc("POST "+pathInboxes+"{token}", p.putAnswer)
+	mux.HandleFunc("POST "+pathInboxes+"{token}/taken", p.takeAnswers)
+	mux.HandleFunc("DELETE "+pathInboxes+"{token}", p.dropInbox)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// SECURITY: no key, no answer; the listener makes sure there is one, this is the second check (CWE-306).
 		if peerOf(r) == "" {
@@ -334,12 +344,17 @@ func (p *Provider) exchange(w http.ResponseWriter, r *http.Request) {
 	_, _ = meteredWriter{w, p.opt.Meter, r.Context().Done()}.Write(ans)
 }
 
-// used is what the holds and waiting blocks of owner and of owner's guests take. Two holds that share a block count it twice:
+// used is what the holds, inboxes and waiting blocks of owner and of owner's guests take. Two holds that share a block count it twice:
 // simple, and never too little. Callers hold p.mu.
 func (p *Provider) used(owner string) (n int64) {
 	for _, h := range p.holds {
 		if h.Owner == owner || p.guests[h.Owner].Owner == owner {
 			n += h.Bytes
+		}
+	}
+	for _, b := range p.inboxes {
+		if b.Owner == owner {
+			n += b.bytes()
 		}
 	}
 	for k, m := range p.pending {

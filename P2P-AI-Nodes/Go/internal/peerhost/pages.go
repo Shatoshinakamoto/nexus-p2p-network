@@ -45,6 +45,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -99,6 +100,7 @@ func (m Member) writes() bool { return m.Role != RoleReader }
 type members struct {
 	Format  string   `json:"format"`
 	Page    string   `json:"page"`
+	Kind    string   `json:"kind"` // page, table or canvas; signed by the owner, so all members read the document alike
 	Seq     int64    `json:"seq"`
 	Members []Member `json:"members"`
 	Peers   []string `json:"peers"`
@@ -139,7 +141,7 @@ func memberName(s string) (string, error) {
 
 func (l members) check(page string, seq int64) error {
 	bad := errors.New("bad_member_list")
-	if l.Format != membersFormat || l.Page != page || l.Seq != seq || len(l.Members) < 1 || len(l.Members) > maxMembers || checkPlaces(l.Peers, l.Relays) != nil {
+	if l.Format != membersFormat || !slices.Contains(shareddoc.DocKinds, l.Kind) || l.Page != page || l.Seq != seq || len(l.Members) < 1 || len(l.Members) > maxMembers || checkPlaces(l.Peers, l.Relays) != nil {
 		return bad
 	}
 	seen := map[string]bool{}
@@ -184,6 +186,8 @@ type pageFile struct {
 	Synced  int64             `json:"synced"` // Unix time of the last sync with at least one provider
 	Removed bool              `json:"removed,omitempty"`
 	Gone    []string          `json:"gone,omitempty"` // owner only: removed members whose copies the providers still have
+	// Forms are the forms that have an inbox at a provider, with the number of answers so far. Owner only (forms.go).
+	Forms map[string]int64 `json:"forms,omitempty"`
 }
 
 func (s Secret) MarshalText() ([]byte, error) { return []byte(hex.EncodeToString(s[:])), nil }
@@ -292,7 +296,7 @@ func (h *Home) Pages() ([]PageView, error) {
 		if err != nil {
 			return nil, err
 		}
-		v.Blocks = nil
+		v.Blocks, v.Parts, v.Shown, v.Forms = nil, nil, nil, nil
 		out = append(out, v)
 	}
 	slices.SortFunc(out, func(a, b PageView) int {
@@ -375,8 +379,62 @@ func (h *Home) create(f *pageFile, d *shareddoc.Doc) (*SharedPage, error) {
 	return h.Page(f.ID)
 }
 
-// NewPage starts a page. name is what the other members will see. Nothing is sent; Sync does that.
+// NewPage starts a page of blocks. name is what the other members will see. Nothing is sent; Sync does that.
 func (h *Home) NewPage(title, name string, blocks []shareddoc.Block) (*SharedPage, error) {
+	data := make([][]byte, len(blocks))
+	for i, b := range blocks {
+		var err error
+		if data[i], err = b.Data(); err != nil {
+			return nil, err
+		}
+	}
+	return h.newDoc(shareddoc.KindPage, title, name, func(d *shareddoc.Doc, dev string, now time.Time) error {
+		_, err := d.AddAll(dev, now, "", data)
+		return err
+	})
+}
+
+// NewTable starts a table with these columns and rows (ParseCSV), or an empty one without columns.
+func (h *Home) NewTable(title, name string, cols []shareddoc.Record, rows [][]string) (*SharedPage, error) {
+	return h.newDoc(shareddoc.KindTable, title, name, func(d *shareddoc.Doc, dev string, now time.Time) error {
+		c, rest := shareddoc.NewTable()
+		if len(cols) > 0 {
+			c, rest = cols, rest[:1]
+		}
+		ids, err := addRecords(d, shareddoc.KindTable, dev, now, "", c)
+		if err != nil {
+			return err
+		}
+		for _, r := range rows {
+			f := map[string]string{}
+			for i, x := range r {
+				f[ids[i]] = x
+			}
+			rest = append(rest, shareddoc.Record{Is: "row", Fields: f})
+		}
+		_, err = addRecords(d, shareddoc.KindTable, dev, now, ids[len(ids)-1], rest)
+		return err
+	})
+}
+
+// NewCanvas starts an empty canvas.
+func (h *Home) NewCanvas(title, name string) (*SharedPage, error) {
+	return h.newDoc(shareddoc.KindCanvas, title, name, func(*shareddoc.Doc, string, time.Time) error { return nil })
+}
+
+func addRecords(d *shareddoc.Doc, kind, dev string, now time.Time, after string, rs []shareddoc.Record) ([]string, error) {
+	data := make([][]byte, len(rs))
+	for i, r := range rs {
+		var err error
+		if data[i], err = r.Data(kind); err != nil {
+			return nil, err
+		}
+	}
+	return d.AddAll(dev, now, after, data)
+}
+
+// newDoc makes the keys, the document and the first member list. fill writes what the document starts with.
+func (h *Home) newDoc(kind, title, name string, fill func(*shareddoc.Doc, string, time.Time) error) (*SharedPage, error) {
 	name, err := memberName(name)
 	if err != nil {
 		return nil, err
@@ -391,13 +449,7 @@ func (h *Home) NewPage(title, name string, blocks []shareddoc.Block) (*SharedPag
 	if err := d.SetTitle(dev, now, title); err != nil {
 		return nil, err
 	}
-	data := make([][]byte, len(blocks))
-	for i, b := range blocks {
-		if data[i], err = b.Data(); err != nil {
-			return nil, err
-		}
-	}
-	if _, err := d.AddAll(dev, now, "", data); err != nil {
+	if err := fill(d, dev, now); err != nil {
 		return nil, err
 	}
 	pr, err := h.Providers()
@@ -406,7 +458,7 @@ func (h *Home) NewPage(title, name string, blocks []shareddoc.Block) (*SharedPag
 	}
 	f := &pageFile{Door: secrets[1], Me: secrets[2], Device: dev, Owner: &secrets[0], Others: map[string]Secret{}, Copies: map[string]known{}}
 	f.ID = keyID(f.Owner.signer("page"))
-	f.List = members{Format: membersFormat, Page: f.ID, Peers: pr.Peers, Relays: pr.Relays,
+	f.List = members{Format: membersFormat, Page: f.ID, Kind: kind, Peers: pr.Peers, Relays: pr.Relays,
 		Members: []Member{{ID: keyID(f.myKey()), Name: name, Role: RoleOwner}}}
 	if err := f.wrap([]Secret{secrets[3]}); err != nil {
 		return nil, err
@@ -605,6 +657,11 @@ func (p *SharedPage) Leave(ctx context.Context, reachBy func([]string) (*reach.D
 		}
 		defer s.close()
 		for i, c := range s.owner {
+			for id := range f.Forms {
+				if _, token, err := f.formKeys(id); err == nil {
+					_ = c.DropInbox(ctx, token) // a provider that does not answer is told by the next call
+				}
+			}
 			err := c.RemoveGuest(ctx, f.doorKey())
 			if err != nil && !code404(err) && !force {
 				return fmt.Errorf("provider %s still has the page: %w", f.List.Peers[i], err)
@@ -634,6 +691,7 @@ type PageBlock struct {
 // PageView is a page as a person sees it.
 type PageView struct {
 	ID      string      `json:"id"`
+	Kind    string      `json:"kind"`
 	Title   string      `json:"title"`
 	Role    string      `json:"role"`
 	Members []Member    `json:"members"`
@@ -642,7 +700,11 @@ type PageView struct {
 	Synced  int64       `json:"synced"`
 	Waiting bool        `json:"waiting"` // this computer has changes that no provider has yet
 	Removed bool        `json:"removed,omitempty"`
-	Blocks  []PageBlock `json:"blocks,omitempty"`
+	Blocks  []PageBlock `json:"blocks,omitempty"` // of a page
+	// Parts are the columns, rows, views and forms of a table, or the shapes and comments of a canvas.
+	Parts []shareddoc.Part    `json:"parts,omitempty"`
+	Shown map[string][]string `json:"shown,omitempty"` // of a table: view -> its rows, filtered and in order
+	Forms map[string]int64    `json:"forms,omitempty"` // owner only: open forms that can be filled in -> answers so far
 }
 
 // View returns the page as it is on this computer.
@@ -659,7 +721,7 @@ func (p *SharedPage) View() (PageView, error) {
 	if err != nil {
 		return PageView{}, err
 	}
-	v := PageView{ID: f.ID, Title: d.Title(), Me: keyID(f.myKey()), Peers: len(f.List.Peers), Synced: f.Synced, Removed: f.Removed,
+	v := PageView{ID: f.ID, Kind: f.List.Kind, Title: d.Title(), Me: keyID(f.myKey()), Peers: len(f.List.Peers), Synced: f.Synced, Removed: f.Removed,
 		Members: slices.Clone(f.List.Members)}
 	for i := range v.Members {
 		v.Members[i].Keys = nil
@@ -669,6 +731,21 @@ func (p *SharedPage) View() (PageView, error) {
 	}
 	for _, k := range f.Copies {
 		v.Waiting = v.Waiting && k.Text != textHash(text)
+	}
+	if v.Kind != shareddoc.KindPage {
+		v.Parts = d.Parts(v.Kind)
+		if v.Kind == shareddoc.KindTable {
+			v.Shown = map[string][]string{}
+			for _, x := range v.Parts {
+				if x.Is == "view" {
+					v.Shown[x.ID] = shareddoc.ViewRows(v.Parts, x.ID)
+				}
+			}
+			if f.Owner != nil {
+				v.Forms = f.Forms
+			}
+		}
+		return v, nil
 	}
 	for _, id := range d.Blocks() {
 		it := d.Get(id)
@@ -689,6 +766,10 @@ type Edit struct {
 	Rev   string           `json:"rev,omitempty"`   // set, remove: what the person saw
 	Block *shareddoc.Block `json:"block,omitempty"`
 	Title string           `json:"title,omitempty"`
+	// For a table or a canvas: what to add, or the fields to change; the others stay. "#N" as the name of a field is the
+	// column that edit N of this call added.
+	Is     string            `json:"is,omitempty"`
+	Fields map[string]string `json:"fields,omitempty"`
 }
 
 // Edit applies the changes, all or none, and returns the id of the block of each (or "").
@@ -709,27 +790,34 @@ func (p *SharedPage) Edit(edits []Edit) ([]string, error) {
 	_, err = p.change(func(d *shareddoc.Doc) error {
 		now := p.h.now()
 		for i, e := range edits {
-			after, ref := e.After, 0
-			if _, err := fmt.Sscanf(e.After, "#%d", &ref); err == nil {
-				if ref < 0 || ref >= i || ids[ref] == "" {
-					return errors.New("bad_edit")
-				}
-				after = ids[ref]
+			after, err := reference(e.After, ids[:i])
+			if err != nil {
+				return err
 			}
-			var data []byte
-			if e.Do == "add" || e.Do == "set" {
-				if e.Block == nil {
-					return errors.New("bad_edit")
-				}
-				var err error
-				if data, err = e.Block.Data(); err != nil {
+			kind := f.List.Kind
+			if (e.Block != nil) != (kind == shareddoc.KindPage && (e.Do == "add" || e.Do == "set")) ||
+				(kind == shareddoc.KindPage && (e.Is != "" || e.Fields != nil)) {
+				return errors.New("bad_edit")
+			}
+			fields := make(map[string]string, len(e.Fields))
+			for k, v := range e.Fields {
+				if k, err = reference(k, ids[:i]); err != nil {
 					return err
 				}
+				fields[k] = v
+			}
+			var data []byte
+			if e.Block != nil {
+				data, err = e.Block.Data()
+			} else if e.Do == "add" {
+				data, err = shareddoc.Record{Is: e.Is, Fields: fields}.Data(kind)
+			}
+			if err != nil {
+				return err
 			}
 			if e.ID == shareddoc.TitleID || (e.Do != "add" && e.Do != "title" && e.ID == "") {
 				return errors.New("bad_edit")
 			}
-			var err error
 			ids[i] = e.ID
 			switch e.Do {
 			case "title":
@@ -740,11 +828,19 @@ func (p *SharedPage) Edit(edits []Edit) ([]string, error) {
 				if d.Items[e.ID] == nil {
 					return errors.New("there is no such part")
 				}
-				err = d.Set(f.Device, now, e.ID, e.Rev, data)
+				if e.Block == nil {
+					err = d.SetFields(kind, f.Device, now, e.ID, fields)
+				} else {
+					err = d.Set(f.Device, now, e.ID, e.Rev, data)
+				}
 			case "move":
 				err = d.Move(f.Device, now, e.ID, after)
 			case "remove":
-				err = d.Remove(e.ID, e.Rev)
+				rev := e.Rev
+				if it := d.Get(e.ID); it != nil && kind != shareddoc.KindPage {
+					rev = it.Rev() // records have no rev on the screen: what this computer has now goes
+				}
+				err = d.Remove(e.ID, rev)
 			default:
 				err = errors.New("bad_edit")
 			}
@@ -757,22 +853,30 @@ func (p *SharedPage) Edit(edits []Edit) ([]string, error) {
 	return ids, err
 }
 
-// Markdown and HTML are the page as a file, for export and for a site.
-func (p *SharedPage) Markdown() (string, error) {
-	d, err := p.doc()
-	if err != nil {
-		return "", err
+// reference resolves "#N" to what edit N added.
+func reference(s string, ids []string) (string, error) {
+	rest, ok := strings.CutPrefix(s, "#")
+	if !ok {
+		return s, nil
 	}
-	return d.Markdown(), nil
+	n, err := strconv.Atoi(rest)
+	if err != nil || n < 0 || n >= len(ids) || ids[n] == "" {
+		return "", errors.New("bad_edit")
+	}
+	return ids[n], nil
 }
 
-// HTML is the page as one web page without scripts.
-func (p *SharedPage) HTML() ([]byte, error) {
+// Export is the document as a file: md, html, csv (a table) or svg (a canvas). part is one view or frame, "" is everything.
+func (p *SharedPage) Export(format, part string) ([]byte, error) {
+	f, err := p.load()
+	if err != nil {
+		return nil, err
+	}
 	d, err := p.doc()
 	if err != nil {
 		return nil, err
 	}
-	return d.HTML(), nil
+	return d.Export(f.List.Kind, format, part)
 }
 
 // sessions are the connections of one sync: with the key of the page, and for the owner also with their own.
@@ -956,6 +1060,16 @@ func (p *SharedPage) syncOnce(ctx context.Context, f *pageFile, reachBy func([]s
 		}
 	}
 
+	// The answers of forms become rows before the table is stored.
+	done, problems, err := p.collect(ctx, f, s, r.Providers)
+	if err != nil {
+		return false, err
+	}
+	r.Problems = append(r.Problems, problems...)
+	if text, err = p.change(func(*shareddoc.Doc) error { return nil }); err != nil {
+		return false, err
+	}
+
 	// 3. One stored copy must be the whole text, sealed with the newest key.
 	now := textHash(text)
 	best := p.current(f, me.ID, now, textHash(keys[0][:]))
@@ -988,6 +1102,14 @@ func (p *SharedPage) syncOnce(ctx context.Context, f *pageFile, reachBy func([]s
 			}
 			if rep.OK {
 				f.Synced = p.h.now().Unix()
+			}
+		}
+	}
+	// SECURITY: a provider forgets an answer only after at least one provider stored the table that has it.
+	if slices.ContainsFunc(r.Providers, func(x Report) bool { return x.OK }) {
+		for _, t := range done {
+			if len(t.cids) > 0 {
+				_ = t.c.Taken(ctx, t.token, t.cids) // else they are met again next time, and known by name
 			}
 		}
 	}

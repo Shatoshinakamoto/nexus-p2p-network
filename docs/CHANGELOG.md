@@ -1,3 +1,15 @@
+## 2026-12-26 - Shared tables, forms and a canvas (DSV batch 5)
+
+### Added
+- **Shared tables:** columns with types, and the same rows as a table, board, calendar or gallery, with sorting and conditions. CSV in and
+  out. Works offline and with the members and codes of shared pages ([features/shared-tables.md](features/shared-tables.md)).
+- **Forms:** people who are not members send a row. Only the owner of the table can read an answer, not the provider.
+- **Shared canvas:** shapes, notes, pen, frames and comments, by mouse or keyboard, with undo. Save it as an SVG picture or a web page, or
+  make a site of it ([features/shared-canvas.md](features/shared-canvas.md)).
+- `p2phost page`: `--kind`, `--part`, `form`, `fill`, and export to `.csv` and `.svg` ([commands/p2phost.md](commands/p2phost.md#shared-pages)).
+- A hosting provider keeps inboxes for forms, inside the owner's space and with caps
+  ([files/shared-page-formats.md](files/shared-page-formats.md#inboxes-of-forms-stateinboxesnamejson)).
+
 ## 2026-12-26 - Shared pages, and limits by clicking (DSV batch 4)
 
 ### Added

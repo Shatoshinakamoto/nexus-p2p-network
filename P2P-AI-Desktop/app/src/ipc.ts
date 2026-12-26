@@ -716,7 +716,7 @@ export const hostingAction = (dir: string, action: HostingAction) => call<Hostin
 /** Opens the newest release of a site in the browser, from this computer only. Returns the address. */
 export const hostingPreview = (dir: string, site: string) => call<string>("hosting_preview", { dir, site });
 
-/** Shared pages (pages.rs, plan row DSV-30): a block, and a page as `p2phost page show` prints it. */
+/** Shared pages, tables and canvases (pages.rs, plan rows DSV-30 to DSV-32): a block, and a page as `p2phost page show` prints it. */
 export interface PageBlockText { kind: string; text: string; indent?: number; done?: boolean }
 export interface PageBlock extends PageBlockText {
   id: string;
@@ -725,23 +725,40 @@ export interface PageBlock extends PageBlockText {
   /** What other people wrote in this block at the same time. */
   others?: PageBlockText[];
 }
+/** A part of a table (col, row, view, form) or of a canvas (shape, comment). All fields are texts. */
+export interface Part { id: string; is: string; fields: Record<string, string> }
+export type DocKind = "page" | "table" | "canvas";
 export interface SharedPage {
-  id: string; title: string; role: "owner" | "editor" | "reader" | ""; me: string;
+  id: string; kind: DocKind; title: string; role: "owner" | "editor" | "reader" | ""; me: string;
   members: { id: string; name: string; role: string }[];
   providers: number;
   /** Unix seconds of the last sync with a provider; 0 = never. */
   synced: number;
   /** This computer has changes that no provider has yet. */
   waiting: boolean;
-  removed?: boolean; blocks?: PageBlock[];
+  removed?: boolean;
+  /** Of a page. */
+  blocks?: PageBlock[];
+  /** Of a table or a canvas, in order; on a canvas later parts lie on top. */
+  parts?: Part[];
+  /** Of a table: view -> the rows it shows, filtered and sorted by the program. */
+  shown?: Record<string, string[]>;
+  /** Of a table, for its owner: the forms that take answers -> how many came so far. */
+  forms?: Record<string, number>;
 }
 export type PageEdit =
   | { do: "title"; title: string } | { do: "add"; after: string; block: PageBlockText } | { do: "set"; id: string; rev: string; block: PageBlockText }
-  | { do: "move"; id: string; after: string } | { do: "remove"; id: string; rev: string };
+  | { do: "add"; after: string; is: string; fields: Record<string, string> } | { do: "set"; id: string; fields: Record<string, string> }
+  | { do: "move"; id: string; after: string } | { do: "remove"; id: string; rev?: string };
+/** What the person behind a form code is asked (shareddoc/form.go). */
+export interface FormColumn { id: string; name: string; type: string; options?: string[]; need?: boolean }
+export interface PageForm { title: string; note?: string; columns: FormColumn[] }
 /** The closed list of actions in pages.rs; Rust refuses everything else. */
 export type PageAction =
-  | { do: "list" } | { do: "new"; title: string; name: string; markdown: string } | { do: "show" | "sync" | "export"; page: string }
+  | { do: "list" } | { do: "new"; kind: DocKind; title: string; name: string; text: string } | { do: "show" | "sync" | "export"; page: string }
   | { do: "edit"; page: string; edits: PageEdit[] } | { do: "invite"; page: string; name: string; editor: boolean } | { do: "join"; code: string }
-  | { do: "remove_member"; page: string; member: string } | { do: "publish"; page: string; site: string } | { do: "leave"; page: string; force: boolean };
+  | { do: "remove_member"; page: string; member: string } | { do: "publish"; page: string; site: string; part: string }
+  | { do: "save"; page: string; folder: string; title: string; format: "md" | "html" | "csv" | "svg"; part: string }
+  | { do: "form"; page: string; form: string } | { do: "fill"; code: string; cells?: Record<string, string> } | { do: "leave"; page: string; force: boolean };
 export const pagesAction = (dir: string, action: PageAction) => call<HostingDone>("pages_action", { dir, action });
 export const hostingPreviewStop = () => call<null>("hosting_preview_stop", {});
