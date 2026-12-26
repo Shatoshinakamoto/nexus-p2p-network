@@ -22,7 +22,7 @@ import (
 // secretPermsOK refuses a secret file that another account can use.
 func secretPermsOK(path string) error {
 	refuse := errors.New(path + " must be accessible only by this account, SYSTEM and Administrators " +
-		"(icacls FILE /inheritance:r /grant:r %USERNAME%:F)")
+		"(icacls FILE /reset, then icacls FILE /inheritance:r /grant:r %USERNAME%:F)")
 	sd, err := windows.GetNamedSecurityInfo(path, windows.SE_FILE_OBJECT,
 		windows.OWNER_SECURITY_INFORMATION|windows.DACL_SECURITY_INFORMATION)
 	if err != nil {

@@ -24,6 +24,12 @@
 - Documents: where `effective_trust` stands in the answer to an approval, and who serves the revocation list of `p2phands`.
 - Tests that depended on the speed of the computer.
 
+## 2026-12-26 - Windows commands for owner-only files
+
+### Fixed
+- The `icacls` commands in the documents and in two error messages now start with `/reset`. `/inheritance:r /grant:r`
+  alone removes inherited entries only, so an entry set on the file itself, such as one for "Users", stayed.
+
 ## 2026-12-26 - The way between my machines opens by itself
 
 ### Added

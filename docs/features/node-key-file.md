@@ -131,6 +131,7 @@ chmod 600 node.key
 ```
 
 ```powershell
+icacls .\node.key /reset   # first: the next line alone keeps entries set on the file itself, such as one for "Users"
 icacls .\node.key /inheritance:r /grant:r "%USERNAME%:F" "*S-1-5-18:F"
 ```
 

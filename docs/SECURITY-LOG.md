@@ -20,6 +20,17 @@
   `TestDirectCommitKeepsFlowFilesForTheOwner`; run:
   [gateway and Go node, 4,761 tests](../HistoryTest/runs/2026-12-26_203020Z_gateway_95a45be/RUN.md)
 
+## 2026-12-26 — Windows commands for owner-only files were incomplete
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-732
+- **Severity:** low (not scored); needs a file that already has its own entry for another account; EPSS n/a, KEV no
+- **Affected:** node key, stage worker, split session, gateway data folder and release key folder documents; the
+  permission messages of the Go shard programs and the C++ runtime
+- **What changed:** `icacls ... /reset` (with `/t` for folders) runs before `/inheritance:r /grant:r`.
+- **Why it is secure now:** `/reset` replaces the file's own entries with inherited ones, which `/inheritance:r` then
+  removes (NIST AC-3, AC-6). Anyone who used the old command should run `icacls FILE` and check who is listed.
+- **Verification:** the gap was seen on Windows (check NF-PC-1, 2026-12-26). The corrected commands were not run yet.
+
 ## 2026-12-26 — The way between two machines over the relays of a signed list
 - **Type:** hardening (security design of a new feature)
 - **CVE / CWE / advisory:** none; CWE-441, CWE-294, CWE-613, CWE-668, CWE-863, CWE-1188; NIST SP 800-53 AC-2(3), AC-3, CM-7, SC-8

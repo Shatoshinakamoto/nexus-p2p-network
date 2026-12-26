@@ -135,7 +135,7 @@ No new third-party dependencies. The gateway, p2pshard and `p2psplit` use the Go
 | p2pshard log: `request refused` `bad gateway signature` | `signing_key_file` does not hold the gateway's `GATEWAY_SIGNING_KEY` |
 | p2pshard log: `head run failed` `exit_code 2` | The plan was refused or the config is wrong. The `detail` field has the head's own line, for example `plan refused [UntrustedSigner]` (the trust file lacks the gateway's `trust_line`) or `[NotAssigned]` (`head.peer_id` is not stage 0 of the pipeline) |
 | p2pshard log: `exit_code 1` | Runtime problem: model load, connection to the tail, or session. Check that the tail is listening at `head.connect` |
-| `must be accessible only by this account, SYSTEM and Administrators` (Windows) | `icacls FILE /inheritance:r /grant:r %USERNAME%:F`. Since 2026-11-23 an OWNER RIGHTS entry counts as owner-only when you own the file (Python 3.13+ temporary folders use one) |
+| `must be accessible only by this account, SYSTEM and Administrators` (Windows) | `icacls FILE /reset`, then `icacls FILE /inheritance:r /grant:r %USERNAME%:F`. Since 2026-11-23 an OWNER RIGHTS entry counts as owner-only when you own the file (Python 3.13+ temporary folders use one) |
 | Tail: `model file exceeds max_model_bytes` | The stages cap model files at 8 GiB by default. p2pshard, `p2psplit` and the e2e script pass `--max-model-bytes` with the file's size; give it yourself when you start a stage by hand |
 | Split helper: `the gateway does not sign plans` | The gateway runs without `compose.split.yml`: Set up again with the checkbox ticked |
 | Split helper: `the gateway on this computer is not this setup's gateway` | Another setup's gateway answers on the port. Stop it, or open the right setup folder |

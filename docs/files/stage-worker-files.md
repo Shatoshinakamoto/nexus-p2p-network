@@ -102,10 +102,12 @@ Added 2026-11-23 with the native Windows stage programs (`runtime/src/secure_fil
 
 Files under your profile (for example `%USERPROFILE%` or `%TEMP%`) inherit an owner-only DACL. Files on another drive often inherit "Authenticated Users: Modify" and "Users: Read" and are refused. To make a seed owner-only:
 ```
+icacls D:\p2p\node-b.seed /reset
 icacls D:\p2p\node-b.seed /inheritance:r /grant:r "%USERNAME%:F"
 ```
 To keep a trust file readable but writable only by you:
 ```
+icacls D:\p2p\trust.txt /reset
 icacls D:\p2p\trust.txt /inheritance:r /grant:r "%USERNAME%:F" /grant "*S-1-5-32-545:R"
 ```
 (`S-1-5-32-545` is the built-in Users group.) Symlinks are followed like on POSIX; FIFOs do not exist on Windows. The plan ledger's owner-only mode is applied with `std::filesystem` permissions, which on Windows only clears the read-only flag. Keep the ledger directory under the stage account's profile, or give it an owner-only DACL.

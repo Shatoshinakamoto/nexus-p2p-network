@@ -214,7 +214,7 @@ cosign verify --key release-signing-key.pub --insecure-ignore-tlog=true ghcr.io/
   pinning work in [MASTER-TODO.md](../MASTER-TODO.md) section 9).
 * No SLSA provenance attestation yet; the OCI labels and signed checksums are the provenance today.
 * Windows: the key directory gets no ACL from the script; restrict it to your account
-  (`icacls <dir> /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"`).
+  (`icacls <dir> /reset /t`, then `icacls <dir> /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"`).
 
 ## Troubleshooting
 
