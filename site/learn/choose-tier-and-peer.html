@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose where a question runs · NEXUS P2P Network</title>
+<meta name="description" content="How a client picks a memory class, one computer or the automatic model for a question, sees what answered it, and what happens when nothing fits.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Choose where a question runs">
+<meta property="og:description" content="How a client picks a memory class, one computer or the automatic model for a question, sees what answered it, and what happens when nothing fits.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group" open><summary>How the network works <span class="count">8</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/choose-tier-and-peer.html" aria-current="page">Choose where a question runs</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/licence-rules.html">Only models whose licence fits</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">11</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/training-board.html">Let another computer train for you</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>How the network works</span><span class="sep">/</span><span>Choose where a question runs</span></p>
+<article class="content prose">
+<h1 id="choose-where-a-question-runs">Choose where a question runs</h1>
+<div class="page-meta"><p class="meta-status"> <span class="meta-note">Memory classes, the automatic model and the note about who answered are on by default; choosing one computer is off until the operator allows it. We tried all of it with the real programs and one very small model on one Linux computer.</span></p><p class="meta-links"><a class="pill" href="../reference/features/client-selection.html">Reference: Client selection</a><a class="pill" href="../reference/configuration/nexus-fabric.html">Reference: Gateway settings</a><a class="pill" href="../reference/features/peer-capabilities.html">Reference: Peer capability records and requirements routing</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">Ordering a taxi</p><div class="callout-body">
+<p>Normally you say where you want to go, and the taxi office sends whichever car fits. Sometimes you want to say more: &quot;a big car, please&quot;, or &quot;the driver from last time&quot;. And after the ride you want to know which car it was. This page is about saying more, and about the receipt.</p>
+</div></aside>
+<p>The <strong>gateway</strong> is the server that you ask. A <strong>node</strong> is a computer that lends its power to the network. Without any wish of yours, the gateway <a href="scheduler-and-trust.html">chooses the node by itself</a>. Since 26 December 2026 a client can say more. The public test version alpha.5 is older and does not have this yet.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You want</th>
+<th>You send</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only computers of one memory class</td>
+<td>the header <code>X-P2P-Cluster: mid</code></td>
+<td>on</td>
+</tr>
+<tr>
+<td>The gateway picks the model too</td>
+<td><code>&quot;model&quot;: &quot;auto&quot;</code></td>
+<td>on</td>
+</tr>
+<tr>
+<td>One certain computer</td>
+<td>the header <code>X-P2P-Peer: peer-...</code></td>
+<td>off until the operator allows it</td>
+</tr>
+<tr>
+<td>To see what answered</td>
+<td>nothing, it is in every chat answer</td>
+<td>on</td>
+</tr>
+</tbody>
+</table></div>
+<p>This works for chats in the OpenAI, Ollama, Messages and Responses <a href="chat-apis.html">forms</a>. Search numbers (embeddings), questions that let the gateway run tools, and <a href="agent-runs.html">agent runs</a> do not read these wishes.</p>
+<h2 id="try-it">Try it</h2>
+<p>You need the address of a gateway and a <a href="gateway-keys-and-limits.html">gateway key</a>:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> GW=http://127.0.0.1:8080
+<span class="hljs-built_in">export</span> P2P_KEY=p2pk_your_key</code></pre></div>
+<h3 id="1-see-what-there-is">1. See what there is</h3>
+<p>A <strong>tier</strong> is a class of computers with a similar amount of graphics memory. Ask which ones exist and whether anyone is there:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-string">&quot;<span class="hljs-variable">$GW</span>/v1/tiers&quot;</span> -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span></code></pre></div>
+<p>In our test the answer was this, shortened:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;data&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;edge&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;min_vram_gb&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;peers&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+         <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;mid&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;min_vram_gb&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">16</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;peers&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+         <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;apex&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;min_vram_gb&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">64</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;peers&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>So one computer stands in the smallest class, one has 16 GB or more, and nobody has 64. The operator can name the classes differently. <code>GET /v1/combos</code> lists the <strong>combos</strong>: named groups of models that the operator prepared.</p>
+<h3 id="2-ask-one-class-and-let-the-gateway-pick-the-model">2. Ask one class and let the gateway pick the model</h3>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-string">&quot;<span class="hljs-variable">$GW</span>/v1/chat/completions&quot;</span> -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -H <span class="hljs-string">&quot;X-P2P-Cluster: mid&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;auto&quot;,&quot;max_tokens&quot;:12,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Name one fruit.&quot;}]}&#x27;</span></code></pre></div>
+<h3 id="3-read-what-answered">3. Read what answered</h3>
+<p>The answer carries a small receipt called <code>served</code>:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-attr">&quot;served&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;model&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;qwen-second&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;tier&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;mid&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;engine&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;ollama&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;paid&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;cost_micro_usd&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>The question said <code>auto</code>, and <code>qwen-second</code> answered it on a computer of the class <code>mid</code>. Without the header, <code>qwen-small</code> in the class <code>edge</code> answered the same question. <code>cost_micro_usd</code> is what the question cost, in millionths of a US dollar. A stream has the same receipt in its last piece, and the headers <code>X-P2P-Served-Model</code> and <code>X-P2P-Served-Tier</code> say it too.</p>
+<h2 id="how-auto-decides">How &quot;auto&quot; decides</h2>
+<ol>
+<li>The gateway takes the models that your key may use and that a computer can run now, with your wishes applied.</li>
+<li>For each one it estimates how long the answer will take, from the speed that it measured or that the computer reported.</li>
+<li>It takes the <strong>largest</strong> model that should be done in time: 30 seconds for a light question, 90 for a normal one, 180 for a heavy one.</li>
+<li>If none is quick enough, it takes the fastest.</li>
+</ol>
+<p>&quot;Largest&quot; means the model that needs the most memory, because that is known for every model. It does not mean the best answers: no test score is looked at. A model whose speed is not known yet counts as quick enough, otherwise it would never get a chance.</p>
+<p><code>auto</code> never takes a model that only passes your question on to another company, and it leaves out models whose name says that they make search numbers. In our test a third model named <code>minilm-embed</code> was there, and it was never chosen.</p>
+<h2 id="choose-one-computer">Choose one computer</h2>
+<p>The operator has to allow this first, with <code>GATEWAY_PEER_PICK</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Who can be chosen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>off</code> (default)</td>
+<td>nobody. The header gets status 403, <code>peer_pick_off</code></td>
+</tr>
+<tr>
+<td><code>trusted</code></td>
+<td>computers at the level <code>trusted</code></td>
+</tr>
+<tr>
+<td><code>all</code></td>
+<td>public ones too</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then <code>GET /v1/peers/capabilities</code> shows a <code>peer_id</code> for each computer that you may choose. Send it back:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-string">&quot;<span class="hljs-variable">$GW</span>/v1/chat/completions&quot;</span> -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -H <span class="hljs-string">&quot;X-P2P-Peer: peer-PUT_THE_ID_HERE&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;auto&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Name one fruit.&quot;}]}&#x27;</span></code></pre></div>
+<p>Private computers, computers that joined without a token and other gateways of a federation can never be chosen, whatever the setting says.</p>
+<h2 id="when-nothing-fits">When nothing fits</h2>
+<p>A wish is never dropped quietly. If it cannot be met, you get an error, and the question does not go to another computer:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400, &quot;must be one tier name from GET /v1/tiers&quot;</td>
+<td>The name is wrong</td>
+<td>Take one from the list</td>
+</tr>
+<tr>
+<td>403 <code>peer_pick_off</code></td>
+<td>The operator does not allow choosing a computer</td>
+<td>Leave the header out, or ask the operator</td>
+</tr>
+<tr>
+<td>503 <code>tier_not_available</code></td>
+<td>No computer of this class can serve the model now</td>
+<td>Wait, or take another class or model</td>
+</tr>
+<tr>
+<td>503 <code>peer_not_available</code></td>
+<td>This computer cannot answer now, or you may not choose it</td>
+<td>Wait, or leave the header out</td>
+</tr>
+<tr>
+<td>503 <code>no_capacity</code> with <code>auto</code></td>
+<td>No model that your key may use can run now</td>
+<td>Try again later</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout note"><p class="callout-title">Before 26 December</p><div class="callout-body">
+<p>A tier name in <code>X-P2P-Cluster</code> was ignored until then. If a program of yours always sends one, it now gets only that class. The word <code>distributed</code> keeps its old meaning: <a href="split-models.html">models that run on several computers</a>.</p>
+</div></aside>
+<h2 id="how-it-is-kept-safe">How it is kept safe</h2>
+<ul>
+<li><strong>A wish only takes away.</strong> The gateway first makes its normal list for your key, with trust level, licence rules and limits. Then it removes what does not match. A wish never adds a computer (NIST SP 800-53 <code>AC-4</code>, <code>AC-6</code>).</li>
+<li><strong>You cannot search for hidden computers.</strong> Unknown, private, busy and switched-off ones all get the same answer (CWE-204).</li>
+<li><strong>The receipt names no computer.</strong> It says model, class, kind of engine and price.</li>
+<li><strong>A paid question must name its model.</strong> With <code>auto</code> it is refused, because the price belongs to one model.</li>
+</ul>
+<aside class="callout honest"><p class="callout-title">What this does not do</p><div class="callout-body">
+<ul>
+<li><code>auto</code> looks at size and speed. It does not know whether a model is good at your task or can use tools.</li>
+<li>The first speeds are what a node says about itself. The gateway corrects them after a few answers.</li>
+<li>A <code>peer_id</code> stays the same when a node reconnects. A server that registers over HTTP gets a new one each time it registers again.</li>
+<li>If the operator <a href="scheduler-and-trust.html">checks samples of public answers</a> on a second computer, this also happens to a question for one chosen public computer. The client cannot switch it off.</li>
+<li>In our test the second computer was the same machine, with a graphics card that existed only in its settings. It shows that the choice works and says nothing about speed.</li>
+</ul>
+</div></aside>
+<h2 id="go-on">Go on</h2>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/client_selection.go" rel="noopener noreferrer" class="src-link">The code of this choice</a> and its <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/client-selection.md" rel="noopener noreferrer" class="src-link">description for engineers</a>.</li>
+<li><a href="scheduler-and-trust.html">How a gateway chooses a node</a>: what happens without a wish.</li>
+<li><a href="engines-and-nexus.html">Which engine answers</a>: Ollama or NEXUS, and the header for that choice.</li>
+<li><a href="p2p-fit-and-federation.html">Which node fits a model</a>: where the speeds come from.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/p2p-fit-and-federation.html"><span>Previous</span>Can this computer hold the model, and how fast is it?</a><a class="pager-next" href="../learn/engines-and-nexus.html"><span>Next</span>Which engine answers</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#try-it">Try it</a></li><li class="toc-l3"><a href="#1-see-what-there-is">1. See what there is</a></li><li class="toc-l3"><a href="#2-ask-one-class-and-let-the-gateway-pick-the-model">2. Ask one class and let the gateway pick the model</a></li><li class="toc-l3"><a href="#3-read-what-answered">3. Read what answered</a></li><li class="toc-l2"><a href="#how-auto-decides">How "auto" decides</a></li><li class="toc-l2"><a href="#choose-one-computer">Choose one computer</a></li><li class="toc-l2"><a href="#when-nothing-fits">When nothing fits</a></li><li class="toc-l2"><a href="#how-it-is-kept-safe">How it is kept safe</a></li><li class="toc-l2"><a href="#go-on">Go on</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

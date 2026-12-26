@@ -56,8 +56,9 @@ With `auto`, a client can send `X-P2P-Engine-Policy` with one of the words `auto
 | `GET /v1/models`, field `p2p.engine` | `nexus-native` for the direct path, otherwise `ollama` |
 | Same place, field `p2p.engines` | All paths that nodes offer for this model now |
 | `served_model_engine` in an answer | What the node said about itself: `ollama` or `nexus-proxy` |
+| `served` in an answer | The same, with model, [memory class](choose-tier-and-peer.html) and price |
 
-The last field describes the node and not the single question. In our run it said `ollama` also for a `nexus/` model, and it still said `nexus-proxy` for the one answer right after the proxy had stopped. Trust the name of the model first.
+The engine in both fields describes the node and not the single question. In our run it said `ollama` also for a `nexus/` model, and it still said `nexus-proxy` for the one answer right after the proxy had stopped. Trust the name of the model first.
 
 ## Rules for licences
 

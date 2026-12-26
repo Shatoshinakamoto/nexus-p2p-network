@@ -125,7 +125,7 @@ The three licence headers work in every form of the first table that asks a mode
 | `X-P2P-Model-License`, `X-P2P-License-Obligations` | the licence of the model that answered and what it asks of you, if the gateway knows the licence |
 | `Retry-After` | how many seconds to wait after a refusal such as 429 |
 
-The body has one more field than the originals: `served_model_engine` names the kind of engine that the node reported, never the node. [Which engine answers](engines-and-nexus.html) explains the values.
+The body has two more fields than the originals: `served_model_engine` names the [kind of engine](engines-and-nexus.html), and `served` is a receipt with model, memory class and price. Neither names the node. A client can also [choose a class, a computer or `auto`](choose-tier-and-peer.html).
 
 ## What differs from the originals
 

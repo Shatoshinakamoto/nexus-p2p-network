@@ -1,0 +1,139 @@
+---
+title: Choose where a question runs
+description: How a client picks a memory class, one computer or the automatic model for a question, sees what answered it, and what happens when nothing fits.
+group: How the network works
+order: 45
+status: opt-in
+status_note: Memory classes, the automatic model and the note about who answered are on by default; choosing one computer is off until the operator allows it. We tried all of it with the real programs and one very small model on one Linux computer.
+ref: docs/features/client-selection.md, docs/configuration/nexus-fabric.md, docs/features/peer-capabilities.md
+---
+# Choose where a question runs
+
+:::plain Ordering a taxi
+Normally you say where you want to go, and the taxi office sends whichever car fits. Sometimes you want to say more: "a big car, please", or "the driver from last time". And after the ride you want to know which car it was. This page is about saying more, and about the receipt.
+:::
+
+The **gateway** is the server that you ask. A **node** is a computer that lends its power to the network. Without any wish of yours, the gateway [chooses the node by itself](scheduler-and-trust.html). Since 26 December 2026 a client can say more. The public test version alpha.5 is older and does not have this yet.
+
+| You want | You send | State |
+|---|---|---|
+| Only computers of one memory class | the header `X-P2P-Cluster: mid` | on |
+| The gateway picks the model too | `"model": "auto"` | on |
+| One certain computer | the header `X-P2P-Peer: peer-...` | off until the operator allows it |
+| To see what answered | nothing, it is in every chat answer | on |
+
+This works for chats in the OpenAI, Ollama, Messages and Responses [forms](chat-apis.html). Search numbers (embeddings), questions that let the gateway run tools, and [agent runs](agent-runs.html) do not read these wishes.
+
+## Try it
+
+You need the address of a gateway and a [gateway key](gateway-keys-and-limits.html):
+
+```bash
+export GW=http://127.0.0.1:8080
+export P2P_KEY=p2pk_your_key
+```
+
+### 1. See what there is
+
+A **tier** is a class of computers with a similar amount of graphics memory. Ask which ones exist and whether anyone is there:
+
+```bash
+curl -s "$GW/v1/tiers" -H "Authorization: Bearer $P2P_KEY"
+```
+
+In our test the answer was this, shortened:
+
+```json
+{"data":[{"id":"edge","min_vram_gb":0,"peers":1},
+         {"id":"mid","min_vram_gb":16,"peers":1},
+         {"id":"apex","min_vram_gb":64,"peers":0}]}
+```
+
+So one computer stands in the smallest class, one has 16 GB or more, and nobody has 64. The operator can name the classes differently. `GET /v1/combos` lists the **combos**: named groups of models that the operator prepared.
+
+### 2. Ask one class and let the gateway pick the model
+
+```bash
+curl -s "$GW/v1/chat/completions" -H "Authorization: Bearer $P2P_KEY" \
+  -H "Content-Type: application/json" -H "X-P2P-Cluster: mid" \
+  -d '{"model":"auto","max_tokens":12,"messages":[{"role":"user","content":"Name one fruit."}]}'
+```
+
+### 3. Read what answered
+
+The answer carries a small receipt called `served`:
+
+```json
+"served": {"model":"qwen-second", "tier":"mid", "engine":"ollama", "paid":false, "cost_micro_usd":0}
+```
+
+The question said `auto`, and `qwen-second` answered it on a computer of the class `mid`. Without the header, `qwen-small` in the class `edge` answered the same question. `cost_micro_usd` is what the question cost, in millionths of a US dollar. A stream has the same receipt in its last piece, and the headers `X-P2P-Served-Model` and `X-P2P-Served-Tier` say it too.
+
+## How "auto" decides
+
+1. The gateway takes the models that your key may use and that a computer can run now, with your wishes applied.
+2. For each one it estimates how long the answer will take, from the speed that it measured or that the computer reported.
+3. It takes the **largest** model that should be done in time: 30 seconds for a light question, 90 for a normal one, 180 for a heavy one.
+4. If none is quick enough, it takes the fastest.
+
+"Largest" means the model that needs the most memory, because that is known for every model. It does not mean the best answers: no test score is looked at. A model whose speed is not known yet counts as quick enough, otherwise it would never get a chance.
+
+`auto` never takes a model that only passes your question on to another company, and it leaves out models whose name says that they make search numbers. In our test a third model named `minilm-embed` was there, and it was never chosen.
+
+## Choose one computer
+
+The operator has to allow this first, with `GATEWAY_PEER_PICK`:
+
+| Value | Who can be chosen |
+|---|---|
+| `off` (default) | nobody. The header gets status 403, `peer_pick_off` |
+| `trusted` | computers at the level `trusted` |
+| `all` | public ones too |
+
+Then `GET /v1/peers/capabilities` shows a `peer_id` for each computer that you may choose. Send it back:
+
+```bash
+curl -s "$GW/v1/chat/completions" -H "Authorization: Bearer $P2P_KEY" \
+  -H "Content-Type: application/json" -H "X-P2P-Peer: peer-PUT_THE_ID_HERE" \
+  -d '{"model":"auto","messages":[{"role":"user","content":"Name one fruit."}]}'
+```
+
+Private computers, computers that joined without a token and other gateways of a federation can never be chosen, whatever the setting says.
+
+## When nothing fits
+
+A wish is never dropped quietly. If it cannot be met, you get an error, and the question does not go to another computer:
+
+| Answer | Meaning | What to do |
+|---|---|---|
+| 400, "must be one tier name from GET /v1/tiers" | The name is wrong | Take one from the list |
+| 403 `peer_pick_off` | The operator does not allow choosing a computer | Leave the header out, or ask the operator |
+| 503 `tier_not_available` | No computer of this class can serve the model now | Wait, or take another class or model |
+| 503 `peer_not_available` | This computer cannot answer now, or you may not choose it | Wait, or leave the header out |
+| 503 `no_capacity` with `auto` | No model that your key may use can run now | Try again later |
+
+:::note Before 26 December
+A tier name in `X-P2P-Cluster` was ignored until then. If a program of yours always sends one, it now gets only that class. The word `distributed` keeps its old meaning: [models that run on several computers](split-models.html).
+:::
+
+## How it is kept safe
+
+- **A wish only takes away.** The gateway first makes its normal list for your key, with trust level, licence rules and limits. Then it removes what does not match. A wish never adds a computer (NIST SP 800-53 `AC-4`, `AC-6`).
+- **You cannot search for hidden computers.** Unknown, private, busy and switched-off ones all get the same answer (CWE-204).
+- **The receipt names no computer.** It says model, class, kind of engine and price.
+- **A paid question must name its model.** With `auto` it is refused, because the price belongs to one model.
+
+:::honest What this does not do
+- `auto` looks at size and speed. It does not know whether a model is good at your task or can use tools.
+- The first speeds are what a node says about itself. The gateway corrects them after a few answers.
+- A `peer_id` stays the same when a node reconnects. A server that registers over HTTP gets a new one each time it registers again.
+- If the operator [checks samples of public answers](scheduler-and-trust.html) on a second computer, this also happens to a question for one chosen public computer. The client cannot switch it off.
+- In our test the second computer was the same machine, with a graphics card that existed only in its settings. It shows that the choice works and says nothing about speed.
+:::
+
+## Go on
+
+- [The code of this choice](repo:P2P-AI-Gateways/Go/internal/gateway/client_selection.go) and its [description for engineers](repo:docs/features/client-selection.md).
+- [How a gateway chooses a node](scheduler-and-trust.html): what happens without a wish.
+- [Which engine answers](engines-and-nexus.html): Ollama or NEXUS, and the header for that choice.
+- [Which node fits a model](p2p-fit-and-federation.html): where the speeds come from.
