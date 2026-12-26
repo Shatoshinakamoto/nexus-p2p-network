@@ -1,3 +1,9 @@
+## 2026-12-26 - Gap reports: one order in every gateway
+
+### Fixed
+- `GET /v1/embodied/gaps` listed two rows in changing order when app and version joined to the same text (app `a`, version `b1`; app
+  `ab`, version `1`). The app decides now.
+
 ## 2026-12-26 - Remote hands only for your own machines (ENW-37)
 
 ### Added

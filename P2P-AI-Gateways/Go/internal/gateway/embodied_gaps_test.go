@@ -177,3 +177,15 @@ func TestA11yReportsWithoutReachability(t *testing.T) {
 	}
 	hidden("after the refused reports", 9)
 }
+
+// Two rows whose app and version join to the same text have one order, whatever order the store gives them in.
+func TestGapRowsHaveOneOrder(t *testing.T) {
+	short := Map{"kind": "a11y", "app": "a", "app_version": "b1", "reporters": 5}
+	long := Map{"kind": "a11y", "app": "ab", "app_version": "1", "reporters": 5}
+	for _, rows := range [][]Map{{short, long}, {long, short}} {
+		sortGapRows(rows)
+		if rows[0]["app"] != "a" || rows[1]["app"] != "ab" {
+			t.Fatalf("the order follows the input: %v", rows)
+		}
+	}
+}
