@@ -154,7 +154,7 @@ func Run(mode string) error {
 	// AUDIT-SEC-12: what kind of project it is, which other checks fit it, and what a reviewer has to ask.
 	ap := audit.Build(prof.names, func(rel string) string {
 		// SECURITY: rel comes from the profiler's own list of regular files below the target, never from a link (CWE-59).
-		return string(readHead(filepath.Join(target, filepath.FromSlash(rel)), auditplan.MarkerBytes))
+		return string(readHead(target, filepath.FromSlash(rel), auditplan.MarkerBytes))
 	}, "deep")
 	plan.ProjectTypes = ap.Types
 	for _, s := range ap.Steps {

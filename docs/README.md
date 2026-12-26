@@ -309,6 +309,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/hub-accounts-e2e.md](commands/hub-accounts-e2e.md) | `scripts/hub_accounts_e2e.py`: a federation hub announces its account service to a member and passes revocations on (13 checks) |
 | [commands/p2psandbox.md](commands/p2psandbox.md) | `p2psandbox`: the sandbox runner; every flag, variable, socket route and exit code |
 | [features/any-project-audit.md](features/any-project-audit.md) | Audit any project: a plan for 51 kinds of project from web apps to Linux kernel patches (`POST /v1/audits/plan`), and the wider first result of the offline lab (2026-12-26) |
+| [roadmap/ANY-PROJECT-AUDIT-ROADMAP.md](roadmap/ANY-PROJECT-AUDIT-ROADMAP.md) | Rows and interface ideas for audits of any project. |
 | [features/offline-security-lab.md](features/offline-security-lab.md) | Offline security lab (ADR-063, EXPERIMENTAL): no-network pentests of your own code; section 2.1 is the tool catalogue, profiler and explained tool selection (2026-12-12) |
 | [features/offline-security-lab-design.md](features/offline-security-lab-design.md) | Offline security lab design and ADR-063 decisions L1-L7 |
 | [commands/p2plab.md](commands/p2plab.md) | `p2plab`: the lab driver; `scan`, `plan`, `catalog` and `replica` modes, every variable, how tools are chosen and run, redaction, exit codes |

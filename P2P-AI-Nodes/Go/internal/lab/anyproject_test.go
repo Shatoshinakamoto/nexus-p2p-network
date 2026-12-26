@@ -101,3 +101,27 @@ func TestAnyProjectGetsAResult(t *testing.T) {
 		}
 	}
 }
+
+// TestReadHeadStaysInTheProject: a link or a ".." path that leads out of the project gives nothing (CWE-22, CWE-59).
+func TestReadHeadStaysInTheProject(t *testing.T) {
+	outside, project := t.TempDir(), t.TempDir()
+	secret := filepath.Join(outside, "secret.txt")
+	if err := os.WriteFile(secret, []byte("outside"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(project, "in.txt"), []byte("inside"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := string(readHead(project, "in.txt", 3)); got != "ins" {
+		t.Fatalf("a file of the project: %q", got)
+	}
+	if got := readHead(project, filepath.Join("..", filepath.Base(outside), "secret.txt"), 64); got != nil {
+		t.Fatalf("a path out of the project was read: %q", got)
+	}
+	if err := os.Symlink(secret, filepath.Join(project, "link.txt")); err != nil {
+		t.Skip("no symbolic links here") // Windows without the right to make them
+	}
+	if got := readHead(project, "link.txt", 64); got != nil {
+		t.Fatalf("a link out of the project was followed: %q", got)
+	}
+}

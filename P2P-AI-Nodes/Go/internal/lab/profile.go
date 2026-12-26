@@ -151,14 +151,14 @@ func ProfileTarget(target string) Profile {
 			iac["compose"] = true
 		case (strings.HasSuffix(name, ".yaml") || strings.HasSuffix(name, ".yml")) && reads < maxProfileBinaries:
 			reads++
-			if looksLikeKubernetes(path) {
+			if looksLikeKubernetes(target, relOrDot(target, path)) {
 				iac["kubernetes"] = true
 			}
 		case lang == "" && maybeBinary(name, info.Mode()) && reads < maxProfileBinaries && info.Size() >= 4 &&
 			len(p.Binaries) < maxBinariesKept:
 			// Only extension-less, library-like or executable-bit files are worth reading the magic of.
 			reads++
-			if isELF(path) {
+			if isELF(target, relOrDot(target, path)) {
 				p.Binaries = append(p.Binaries, path)
 			}
 		}
@@ -204,9 +204,12 @@ func isComposeName(n string) bool {
 	return false
 }
 
-// readHead returns at most profileHeadBytes from the start of path (bounded read, CWE-400).
-func readHead(path string, n int) []byte {
-	f, err := os.Open(path)
+// readHead returns at most n bytes from the start of rel, a path below dir (bounded read, CWE-400).
+//
+// SECURITY: os.OpenInRoot refuses "..", absolute paths and links that lead out of dir, also when the file is
+// swapped for a link between the walk and this read (CWE-22, CWE-59, CWE-367).
+func readHead(dir, rel string, n int) []byte {
+	f, err := os.OpenInRoot(dir, rel)
 	if err != nil {
 		return nil
 	}
@@ -216,11 +219,11 @@ func readHead(path string, n int) []byte {
 }
 
 // isELF checks the 4-byte ELF magic. PE and Mach-O are not checked by the Linux hardening tools in this image.
-func isELF(path string) bool { return bytes.HasPrefix(readHead(path, 4), []byte("\x7fELF")) }
+func isELF(dir, rel string) bool { return bytes.HasPrefix(readHead(dir, rel, 4), []byte("\x7fELF")) }
 
 // looksLikeKubernetes reports whether a YAML file's head has both top-level apiVersion: and kind: keys.
-func looksLikeKubernetes(path string) bool {
-	head := readHead(path, profileHeadBytes)
+func looksLikeKubernetes(dir, rel string) bool {
+	head := readHead(dir, rel, profileHeadBytes)
 	var api, kind bool
 	for _, line := range bytes.Split(head, []byte("\n")) {
 		api = api || bytes.HasPrefix(line, []byte("apiVersion:"))
