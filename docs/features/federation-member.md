@@ -195,8 +195,8 @@ This implements controls; it does not by itself make a deployment compliant with
 1. Get from the hub operator: the hub's member URL, its command public key (64 hex) and a member enrollment token.
 2. Store the token in an owner-only file, for example a Docker or Kubernetes secret:
    `install -m 600 /dev/stdin /run/secrets/federation_token`.
-   On Windows the program cannot check who may read the file. It writes a warning at the start; limit the file to your
-   own account in its security settings.
+   On Windows the program reads the file's access list. When other users may read the file it writes a warning at the start and
+   goes on; limit the file to your own account in its security settings.
 3. Set (placeholders):
 
    ```bash
