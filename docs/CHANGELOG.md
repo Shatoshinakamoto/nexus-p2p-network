@@ -1,3 +1,15 @@
+## 2026-12-26 - The gap board gives the same answers as NXDB's own server
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/embodied_nxdb_gaps_test.go` and the vector
+  `P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-gaps-vector.json`, written by nexus-database: the accessibility gap board
+  here and the one in `nxdb serve --embodied` (NXDB-68) read a report the same way and hide the same things, so a
+  node's reports mean the same on both. 58 single report bodies with whether a board takes them, 360 reports of 14
+  reporters with the lists they lead to, and one signed report as `nxdb serve` wants it (Ed25519 over
+  `NXDB-GAP-REPORT-V1`, CWE-347). The gateway's own rules are unchanged; this only pins them down.
+  Page: [features/embodied-commons.md](features/embodied-commons.md) section 10. Test evidence:
+  [`HistoryTest/runs/2026-12-26_154729Z_gateway-embodied_4092e21`](../HistoryTest/runs/2026-12-26_154729Z_gateway-embodied_4092e21/RUN.md)
+  (whole `internal/gateway` package, 1,803 test functions, 0 failures).
 ## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
 
 ### Security
