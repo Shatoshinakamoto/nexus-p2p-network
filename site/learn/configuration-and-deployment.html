@@ -257,9 +257,8 @@ or company network. <code>GATEWAY_NODE_PRIVATE_HOSTS</code> then opens single on
 <div class="code" data-lang="json" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;public non-loopback HTTP is disabled; configure TLS_CERT/TLS_KEY or explicitly
  set GATEWAY_ALLOW_INSECURE_HTTP=true for development&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;valid&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">}</span></code></pre></div>
 <p>Do this after every change. The check also finds a typing error in a name and answers <code>unknown setting ...</code>. The start of the
-gateway does not look for those. But the check does not know every name: it also called <code>GATEWAY_WORKFLOW_DISPATCH</code> and
-<code>GATEWAY_NEXUS_SWARM</code> unknown, which the gateway does read. Compare such a name with
-<a href="../reference/environment-index.html">the list</a>.</p>
+gateway does not look for those. The check does not have every newer name, for example not <code>GATEWAY_WORKFLOW_DISPATCH</code>. So when it
+calls a name unknown, look it up in <a href="../reference/environment-index.html">the list</a> as well.</p>
 <h3 id="secrets-as-files">Secrets as files</h3>
 <p>A secret in a variable can be seen by other programs of the same user. So put it into a file and give the gateway the
 name of the file: <code>GATEWAY_ADMIN_KEY_FILE</code> instead of <code>GATEWAY_ADMIN_KEY</code>. This works for nine secrets, among them the
@@ -329,7 +328,7 @@ other people, set <code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code>, or give a low
 <h2 id="where-it-lives-in-the-code">Where it lives in the code</h2>
 <ul>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/config.go" rel="noopener noreferrer" class="src-link"><code>config.go</code></a>: all settings and the checks at the start</li>
-<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go" rel="noopener noreferrer" class="src-link"><code>nexus_fabric_config.go</code></a>: settings that the check does not know</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go" rel="noopener noreferrer" class="src-link"><code>nexus_fabric_config.go</code></a>: settings for NEXUS and for workflow steps</li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/certreload.go" rel="noopener noreferrer" class="src-link"><code>certreload.go</code></a>: encryption</li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docker-compose.yml" rel="noopener noreferrer" class="src-link"><code>docker-compose.yml</code></a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/deploy/volunteer/compose.yml" rel="noopener noreferrer" class="src-link"><code>deploy/volunteer</code></a>: the stacks</li>
 </ul>

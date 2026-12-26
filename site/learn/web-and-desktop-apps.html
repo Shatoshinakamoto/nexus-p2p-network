@@ -137,11 +137,14 @@ these keys too; the web app then also needs an ordinary gateway key in <code>GAT
 <li>Keys a person makes on the page API keys belong to the web app (<code>/api/v1</code>), not to the gateway.</li>
 </ul>
 <h3 id="licences-you-accept">Licences you accept</h3>
-<p>On the page Projects you can give a project a <a href="licence-rules.html">licence rule</a>. It goes along with every question of the project,
-and the gateway refuses models that do not fit. Five buttons fill the rule in for you: Simple &amp; permissive, Open weights
-(commercial), Open &amp; share-alike, Train on outputs, and Research (non-commercial). When the list of models is there, a line such as
-&quot;Usable now&quot; says how many of them would still be left. The desktop app has the same buttons. There you copy the finished rule, for
-example into the settings of a key.</p>
+<p>On the page Projects you can give a project a <a href="licence-rules.html">licence rule</a>. Tick &quot;Apply a licence block to every chat in this
+project&quot;. The rule then goes along with every question of the project, and the gateway refuses models that do not fit. The built-in
+mode for demonstrations does not apply it.</p>
+<p>Five buttons fill the rule in for you: Simple &amp; permissive, Open weights (commercial), Open &amp; share-alike, Train on outputs, and
+Research (non-commercial). They are a starting point and no legal advice. When the list of models is there, a line that begins with
+&quot;Usable now&quot; says how many of them the rule still allows. Look at it before you save.</p>
+<p>The desktop app has the same buttons on the pages Models and Gateway. It sends no rule itself. You copy the finished text, for
+example into the settings of a <a href="gateway-keys-and-limits.html">key</a>.</p>
 <h2 id="the-desktop-app">The desktop app</h2>
 <p>It is a window for one computer, made with Tauri: a core in Rust and pages in React. You choose a role in the side bar:
 Node, Both, or Gateway. The app then drives the same <a href="configuration-and-deployment.html">volunteer setup</a> that the script

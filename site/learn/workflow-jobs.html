@@ -53,8 +53,8 @@ The worker compares the slip with the rules on the wall, and may say no. At the 
 A NEXUS workflow is a stack of such slips. This page is about handing over one.</p>
 </div></aside>
 <h2 id="what-exists-today">What exists today</h2>
-<p>A <strong>workflow</strong> is a list of small steps with written limits. NEXUS Engine, a sister project, defined the form of the list.
-Here a gateway can hand one step to a <strong>node</strong>, a computer that somebody lends to the network.</p>
+<p>A <strong>workflow</strong> is a list of small steps with written limits. NEXUS Engine, a sister project, defined its form. Here a gateway
+can hand one step to a <strong>node</strong>, a computer that somebody lends to the network. Only the Go versions of both can do this.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -76,24 +76,24 @@ Here a gateway can hand one step to a <strong>node</strong>, a computer that som
 </tr>
 <tr>
 <td>A whole workflow with steps that wait for each other</td>
-<td>only a check of the list</td>
-<td>no address of the gateway takes a list</td>
+<td>code without a caller</td>
+<td>no address takes a list</td>
 </tr>
 <tr>
-<td>Sub-tasks for several computers, free or paid helpers, joining the results</td>
+<td>Sub-tasks for several computers, free or paid</td>
 <td>code without a caller</td>
 <td>nothing starts it</td>
 </tr>
 </tbody>
 </table></div>
-<p>No program here or in NEXUS Engine sends steps by itself yet. You send each one with an HTTP request.</p>
+<p>No program here or in NEXUS Engine sends steps to the gateway by itself yet. You send each one with an HTTP request.</p>
 <h2 id="try-it-with-one-gateway-and-one-node">Try it with one gateway and one node</h2>
-<p>Do the tutorial <a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a> first. You then have a
+<p>Do the tutorial <a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a> first. It gives you a
 gateway, a node, a model called <code>qwen-small</code> and your key in <code>$P2P_KEY</code>.</p>
 <p><strong>1. Switch it on in the gateway.</strong> Add this line to <code>gateway.env</code>, load the file and start the gateway again:</p>
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> GATEWAY_WORKFLOW_DISPATCH=on</code></pre></div>
 <p><strong>2. Switch it on in the node.</strong> Put this block into <code>node/node.json</code>, with a comma after the entry before it, and start the
-node again. Fill in all of it: these limits count for workflow steps.</p>
+node again. Fill in all of it: these limits count for workflow steps. There are <a href="node-settings.html">more settings</a>.</p>
 <div class="code" data-lang="json" data-title="part of node/node.json"><div class="code-title">part of node/node.json</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-attr">&quot;workflow_worker&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
   <span class="hljs-attr">&quot;enabled&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;allowed_models&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;qwen-small&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
@@ -125,8 +125,8 @@ node again. Fill in all of it: these limits count for workflow steps.</p>
 END</span></code></pre></div>
 <p><strong>4. Send it, and ask how it went.</strong></p>
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/workflows/dispatch -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -d @step.json</code></pre></div>
-<p>The answer has an <code>id</code> that begins with <code>wd_</code> and the status <code>dispatched</code>. Put your id at the end of the next line. A
-<code>POST</code> to the same address with <code>/cancel</code> behind it stops the step.</p>
+<p>The answer has an <code>id</code> that begins with <code>wd_</code> and the status <code>dispatched</code>. <code>no_capacity</code> means that no node with the switch on
+is connected. Put your id at the end of the next line. A <code>POST</code> to the same address with <code>/cancel</code> behind it stops the step.</p>
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
   http://127.0.0.1:8080/v1/workflows/dispatch/wd_78d48707992d0425926a1166</code></pre></div>
 <div class="code" data-lang="json" data-title="real answer, shortened"><div class="code-title">real answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;dispatch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
@@ -141,12 +141,13 @@ END</span></code></pre></div>
   <span class="hljs-punctuation">}</span>
 <span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
 <p><strong>5. Ask for something that is not allowed.</strong> With <code>&quot;max_output_tokens&quot;: 300</code> the node refuses, because its own limit is 200.
-With <code>&quot;kind&quot;: &quot;shell&quot;</code> the gateway does not even pass the step on:</p>
+With <code>&quot;kind&quot;: &quot;shell&quot;</code> the gateway does not even pass the step on. Any other word in <code>kind</code> changes nothing.</p>
 <div class="code" data-lang="json" data-title="two real answers, shortened"><div class="code-title">two real answers, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;dispatch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;failed&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;error_code&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;resource_exhausted&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span>
 <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;code&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;permission_denied&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;shell or destructive workflow tasks are forbidden&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
 <h2 id="what-is-checked-before-a-step-runs">What is checked before a step runs</h2>
-<p>The gateway turns your request into a <strong>lease</strong>: a permission for one step, for one node, until a fixed time (<code>ttl_s</code>, 5
-seconds to 1 hour). It signs the order, and the node checks everything again.</p>
+<p>The gateway takes the node that you name in <code>worker_id</code>, or the one with the least work. It sends a signed order with a
+<strong>lease</strong>: a permission for one step, for one node, until a fixed time (<code>ttl_s</code>, 5 seconds to 1 hour). The node checks the
+signature first, then the rest.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -157,9 +158,14 @@ seconds to 1 hour). It signs the order, and the node checks everything again.</p
 </thead>
 <tbody>
 <tr>
-<td>Unknown or double fields</td>
+<td>Fields that nobody knows</td>
 <td>refused</td>
 <td>refused</td>
+</tr>
+<tr>
+<td>The same field twice</td>
+<td>refused</td>
+<td></td>
 </tr>
 <tr>
 <td><code>tenant_id</code> is the key that sends the step</td>
@@ -192,7 +198,7 @@ seconds to 1 hour). It signs the order, and the node checks everything again.</p
 <td>refused</td>
 </tr>
 <tr>
-<td>Internet access for the step</td>
+<td>Internet access (<code>requested_egress</code>)</td>
 <td>refused</td>
 <td>refused, unless its owner allows it</td>
 </tr>
@@ -203,15 +209,15 @@ seconds to 1 hour). It signs the order, and the node checks everything again.</p
 </tr>
 </tbody>
 </table></div>
-<p>An ability is only a word that is compared on both sides. No step can do more because of it today.</p>
+<p>An ability is only a word that both sides compare. No step can do more because of it today.</p>
 <h2 id="what-the-receipt-proves">What the receipt proves</h2>
-<p>The node sends its text with a fingerprint (SHA-256). The gateway computes it again, and only then says <code>completed</code>. We
-also asked the engine directly: its text had the same fingerprint.</p>
+<p>The node sends its text with a fingerprint (SHA-256). The gateway computes it again, and only then says <code>completed</code>. We asked
+the engine directly too: same fingerprint.</p>
 <ul>
-<li><strong>It shows</strong> which node answered, how long the node says it took, and the fingerprint of the bytes that the gateway got.</li>
+<li><strong>It shows</strong> which node answered, how long the node says it took, and the fingerprint of what the gateway got.</li>
 <li><strong>It does not show</strong> that the answer is right, or that the node really used the model that you named.</li>
-<li><strong>It has no signature.</strong> Others can not check it without trusting your gateway.</li>
-<li><code>tokens_used</code> counts the pieces of text that the engine sent. Our engine sent the whole answer in one piece.</li>
+<li><strong>It has no signature.</strong> Others have to trust your gateway.</li>
+<li><code>tokens_used</code> counts the pieces of text that the engine sent. Our engine sent this answer in one piece.</li>
 </ul>
 <aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
 <ul>
@@ -223,40 +229,41 @@ also asked the engine directly: its text had the same fingerprint.</p>
 </div></aside>
 <aside class="callout honest"><p class="callout-title">What this does not do</p><div class="callout-body">
 <ul>
-<li><strong>You get the receipt, not the text.</strong> The gateway drops the answer after the check. For an answer that you can read, use
-the <a href="chat-apis.html">chat addresses</a>.</li>
-<li>A step without a model and a prompt also ends with <code>completed</code>, but nothing was done.</li>
-<li>Input files are only described, not fetched. <code>depends_on</code>, the retry rule, a deadline, and limits for processor, memory,
-network and cost can be written down, but nothing acts on them.</li>
-<li>You see the state, not the progress. After a restart of the gateway its list of steps is empty.</li>
+<li><strong>You get the receipt, not the text.</strong> The gateway drops the answer after the check. To read an answer, use the
+<a href="chat-apis.html">chat addresses</a>.</li>
+<li><code>completed</code> does not always mean a full answer. A step without a model or without a prompt also ends that way, with nothing
+done. So does an answer that was cut at a length limit.</li>
+<li>Input files are only described, not fetched. Nothing acts on <code>depends_on</code>, the retry rule, a deadline, or limits for input
+length, processor, memory, network and cost.</li>
+<li>You see the state, not the progress. A restart of the gateway empties its list of steps.</li>
 <li><strong>The person who runs the node can read your prompt.</strong></li>
-<li>We ran the steps above on one Linux computer on 26 December 2026, with other port numbers. Windows, macOS and two real
+<li>We ran these steps on one Linux computer on 26 December 2026, with other port numbers. Other systems and two real
 computers were not tried.</li>
 </ul>
 </div></aside>
 <h2 id="code-that-nothing-calls-yet">Code that nothing calls yet</h2>
-<p>These files have automated tests, but no program uses them:</p>
+<p>Three files have automated tests, but no program uses them:</p>
 <ul>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/subthread_dispatch.go" rel="noopener noreferrer" class="src-link">subthread_dispatch.go</a> picks a computer for a sub-task by
-reliability, waiting line, delay and free memory. Paid helpers need an extra yes and a budget. It makes a note, sends
-nothing and pays nobody.</li>
-<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/subthread_sync.go" rel="noopener noreferrer" class="src-link">subthread_sync.go</a> compares the finished changes and reports
-when two of them touch the same file.</li>
-<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/subthread_budget.go" rel="noopener noreferrer" class="src-link">subthread_budget.go</a> describes how much of a computer
-sub-tasks may use.</li>
+reliability, waiting line, delay and free graphics memory. Paid helpers need an extra yes and a budget. It sends nothing
+and pays nobody.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/subthread_sync.go" rel="noopener noreferrer" class="src-link">subthread_sync.go</a> reports when two finished changes
+touch the same file. It does not join them.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/subthread_budget.go" rel="noopener noreferrer" class="src-link">subthread_budget.go</a> says how much of a computer sub-tasks
+may use.</li>
 </ul>
 <aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
 <ul>
-<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/workflow_dispatch.go" rel="noopener noreferrer" class="src-link">workflow_dispatch.go</a>: the addresses of the gateway.</li>
-<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/workflow_task.go" rel="noopener noreferrer" class="src-link">workflow_task.go</a>: the checks and the work of the node.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/workflow_dispatch.go" rel="noopener noreferrer" class="src-link">workflow_dispatch.go</a>: the gateway's part.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/workflow_task.go" rel="noopener noreferrer" class="src-link">workflow_task.go</a>: the node's part.</li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/workflowcontract/contract.go" rel="noopener noreferrer" class="src-link">contract.go</a>: the form of steps and leases, with an
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/workflowcontract/testdata/job.read-only.example.json" rel="noopener noreferrer" class="src-link">example of a whole workflow</a>.</li>
-<li><a href="../reference/api/gateway.html">All gateway addresses</a>, with the three for workflow steps.</li>
+<li><a href="../reference/api/gateway.html">All gateway addresses</a>.</li>
 </ul>
 </div></aside>
 <h2 id="next">Next</h2>
 <ul>
-<li><a href="agent-runs.html">A model that works in several steps</a>: agent runs, which work today and give you the answer.</li>
+<li><a href="agent-runs.html">A model that works in several steps</a>: agent runs, which give you the answer.</li>
 <li><a href="built-not-connected.html">Built, but not connected</a>: other parts that wait for a program.</li>
 </ul>
 

@@ -146,7 +146,9 @@ container stack. All names begin with <code>ghcr.io/shatoshinakamoto/</code>. Th
 as the tag need a sign-in and are not public.</p>
 <p>The images of the main branch are the freshest. The newest ones were made on 26 December. There is no tag <code>latest</code>: the
 tag is the full number of a commit, 40 characters, which you can copy from the
-<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/commits/main" rel="noopener noreferrer" class="ext">list of commits</a>. Not every commit has an image, because only a state that passes the checks is published. They are made for Intel and AMD processors only. The
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/commits/main" rel="noopener noreferrer" class="ext">list of commits</a>. Many commits have no image, because an
+image is published only after the checks passed. If one is missing, try the commit before it. The images are made for Intel and
+AMD processors only. The
 <a href="configuration-and-deployment.html">container stack</a> reads their names from the variables <code>P2P_GATEWAY_IMAGE</code>,
 <code>P2P_WEB_IMAGE</code> and <code>P2P_INGRESS_IMAGE</code>; start it with <code>--no-build</code>, or it may build its own. We read the list of tags,
 but we could not start an image here. The Go node has no image of this kind, so a newer node must be built.</p>

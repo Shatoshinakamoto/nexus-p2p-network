@@ -97,7 +97,7 @@ sed -n 3p laptop/public.txt &gt; server/forward-keys
 <p>You see that one port and one key are allowed, and that the relay accepted the server:</p>
 <div class="code" data-lang="text" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">port forwarding on: service port 4700, 1 allowed ports, 1 device keys, at most 8 forwards
 reach tunnel kind=register outcome=ok gateway=3f554a47b145...</code></pre></div>
-<p><code>--allow-private-relay</code> is needed here because the relay runs on your own computer. Without it the program refuses local addresses.</p>
+<p><code>--allow-private-relay</code> allows a relay on your own computer or in your home network. The command on the laptop, in the next step, refuses such an address without it.</p>
 </div></section>
 <section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Open the port on the laptop (window 4)<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">URL=$(grep -o <span class="hljs-string">&#x27;https://[^ ]*&#x27;</span> relay.log | <span class="hljs-built_in">head</span> -1)

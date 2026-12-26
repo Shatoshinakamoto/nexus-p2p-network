@@ -147,7 +147,8 @@ Redis itself is then the part that must not stop: without it our second copy ref
 <p>A node that registers an address and waits for calls is known to all copies, with its limits for jobs at the same time and per
 minute. Each copy counts only the jobs that it sent itself. The node still refuses what goes over its own limits.</p>
 <h2 id="what-to-update">What to update</h2>
-<p>The newest published gateway is <code>v0.1.0-alpha.5</code> of 17 December 2026. Two things were fixed after it, on 22 December:</p>
+<p>The newest published gateway is <code>v0.1.0-alpha.5</code> of 17 December 2026. After it, on 22 December, two things were fixed
+that every operator should have:</p>
 <ul>
 <li><strong>Addresses of nodes.</strong> The gateway now judges the address of a registered node at every connection, not only when the node
 registers. With <code>GATEWAY_ALLOW_PRIVATE_NODES=false</code> a name that leads into your own network is refused as well. Addresses

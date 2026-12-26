@@ -59,9 +59,12 @@ trial. Page: <a href="../features/site-pages.html">features/site-pages.md</a>.</
 <li>The home page and the first page of every section are new and in plain words. The marks of the guides (&quot;run for real&quot;,
 &quot;tests pass&quot;, &quot;not tested&quot;) have an explanation beside them.</li>
 <li>Every route of the API pages has a <code>curl</code> command for the reader's own server, or says why there is none.</li>
-<li>51 guides, tutorials and example pages are written new from the code: 34 guides, 12 tutorials and 5 examples. Each says
+<li>55 guides, tutorials and example pages are written new from the code: 38 guides, 12 tutorials and 5 examples. Four of the
+guides are about parts that had no page: moving a workspace, workflow jobs, licence rules and the service list. Each says
 what is on, what is off until somebody switches it on, and what was never tried. A second reader compared every page
 with the source and ran its commands. The page server of the examples is a file you can download, <code>site/examples/files/local-page-server.py</code>.</li>
+<li><code>gen flags</code> and the page check also read options whose name is put together from a constant and a word, such as the 19
+<code>--teleport-*</code> options of <code>p2pnode</code>.</li>
 <li><code>site/tools/browse.mjs</code> opens every page and every Visual Lab in a real browser, at desktop and at phone size, and
 reports what does not work or does not fit. Command page: <a href="../commands/site-browse.html">commands/site-browse.md</a>.</li>
 </ul>
@@ -75,6 +78,8 @@ has no default and speaks HTTPS), and a wrong limit for request bodies.</li>
 the table with the reason to ignore them.</li>
 <li>The old address <code>/architecture</code> led to a page that does not exist. <code>check.mjs</code> now tests where redirects lead.</li>
 <li>Long titles in the links to the previous and next page made some pages scroll sideways on a phone.</li>
+<li>14 guides follow the changes of 23 to 26 December: files and messages of a project, licence rules on a key, sandboxes on
+Windows, limits shared by several gateways, and the settings check.</li>
 </ul>
 <h3 id="security">Security</h3>
 <ul>

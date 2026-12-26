@@ -228,7 +228,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>These limits count for steps in place of <code>mode</code> and of the limits in the first table. We tried it: with an empty list here the node ran a step with a model that was not in its general <code>allowed_models</code>. So write the list in both places.</p>
+<p>For steps, these limits count. <code>mode</code> and the first table are for chat and other jobs. So write your list of models here as well, and switch the block on only for a gateway that you trust.</p>
 <h2 id="settings-that-need-care">Settings that need care</h2>
 <ul>
 <li><code>ollama_url</code> is the address of the engine, the program that runs the model. An address on this computer or in your home network is accepted. An address on the internet needs <code>https</code> and <code>&quot;ollama_allow_remote&quot;: true</code>. Addresses that cloud providers use for machine passwords are always refused.</li>

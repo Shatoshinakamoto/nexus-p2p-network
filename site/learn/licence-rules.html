@@ -48,11 +48,10 @@
 <div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">Automated tests cover the rules, and we ran the examples on one Linux computer; the request headers, the rule on a key and the ready-made sets have no archived run yet.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/licence-routing-and-security-lab.html">Interactive 3D Lab: Licence Routing &amp; Security Lab</a><a class="pill" href="../reference/features/licence-routing.html">Reference: Licence selection, detection and routing</a><a class="pill" href="../reference/configuration/model-licenses.html">Reference: deploy/model-licenses.json</a></p></div>
 
 <aside class="callout plain"><p class="callout-title">A waiter who reads the ingredients</p><div class="callout-body">
-<p>You tell the waiter once: no nuts. From then on he serves only dishes whose ingredients he knows and that fit. A dish without a list of ingredients stays in the kitchen. If you say nothing, he serves everything. He can only be as right as the lists that the kitchen gave him.</p>
+<p>You tell the waiter once: no nuts. From then on he serves only dishes whose ingredients he knows and that fit. A dish without a list stays in the kitchen. If you say nothing, he serves everything. He can only be as right as the lists that the kitchen gave him.</p>
 </div></aside>
-<p>Every AI model has a <strong>licence</strong>: the text that says what you may do with it. Some allow nearly everything. Some forbid paid work or certain uses, and a few forbid offering the model to other people at all.</p>
-<p>You can tell the <strong>gateway</strong>, the server that passes your question on, which licences you accept. It then looks only for models that fit. Without a rule from you it answers with any model it has, with one exception described below.</p>
-<p>This is a filter and <strong>not legal advice</strong>. Read the licence itself before you build something on a model.</p>
+<p>Every AI model has a <strong>licence</strong>: the text that says what you may do with it. Some allow nearly everything, some forbid paid work, and a few forbid offering the model to other people at all.</p>
+<p>You can tell the <strong>gateway</strong>, the server that passes your question on, which licences you accept. If the model you ask for does not fit, you get a refusal and no answer. This is a filter and <strong>not legal advice</strong>. Read the licence itself before you build something on a model.</p>
 <h2 id="set-a-rule">Set a rule</h2>
 <p><strong>With a header</strong>, an extra line that travels with a request:</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -i http://127.0.0.1:8080/v1/chat/completions \
@@ -62,7 +61,7 @@
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">HTTP/1.1 200 OK
 X-P2p-License-Obligations: attribution
 X-P2p-Model-License: Apache-2.0</code></pre></div>
-<p>The last two lines name the licence and what it asks of you, here to name the author. We left out the rest. The gateway knew the licence because we had put our model on the operator's list, see below.</p>
+<p>The last two lines (we left out the rest) name the licence and what it asks of you, here to name the author. This worked because our model stands on the operator's list, see below.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -89,34 +88,41 @@ X-P2p-Model-License: Apache-2.0</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p>There are four ready-made sets:</p>
+<p>The ready-made sets are:</p>
 <ul>
 <li><code>permissive</code>: Apache-2.0, MIT, BSD-3-Clause, CC0 and CC-BY-4.0.</li>
 <li><code>copyleft</code>: the GPL family. Changes that you pass on must stay open.</li>
 <li><code>open-weights-policy</code>: Llama, Gemma, Qwen, DeepSeek and others with terms of their own.</li>
 <li><code>non-commercial</code>: models that forbid paid work.</li>
 </ul>
-<p>With <code>commercial</code>, or with <code>MIT</code> as your project's licence, our gateway refused a research-only model.</p>
-<p><strong>With a field in the request.</strong> Always name the licences that you accept:</p>
+<p>The word <code>commercial</code> drops models that forbid paid work. Llama or Gemma still pass, so read their terms. A project licence such as <code>MIT</code> has the same effect and no other. With any other word, or if your own licence forbids paid work, also name the licences you accept.</p>
+<p><strong>With a field in the request.</strong> Name each licence, the sets do not work here:</p>
 <div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-attr">&quot;licence&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;accepted&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;apache-2.0&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;mit&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;unknown&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;stop&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
 <p><strong>On a key.</strong> The operator can attach the rule to a <a href="gateway-keys-and-limits.html">key</a>. It then holds for every chat with this key and for <a href="agent-runs.html">agent runs</a>. For agent runs, use this way:</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl http://127.0.0.1:8080/v1/admin/keys -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span> \
   -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
   -d <span class="hljs-string">&#x27;{&quot;name&quot;:&quot;shop&quot;,&quot;licence&quot;:{&quot;accepted&quot;:[&quot;apache-2.0&quot;,&quot;mit&quot;],&quot;unknown&quot;:&quot;stop&quot;}}&#x27;</span></code></pre></div>
-<p><strong>On the command line.</strong> <code>p2pai</code>, with <code>P2P_AI_URL</code> and <code>P2P_AI_KEY</code> set, can read the licence file in a folder and choose fitting model licences:</p>
+<p><strong>On the command line.</strong> <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Clients/Go/README.md" rel="noopener noreferrer" class="src-link"><code>p2pai</code></a>, with <code>P2P_AI_URL</code> and <code>P2P_AI_KEY</code> set, can read the licence file in a folder and choose fitting model licences. If it finds none, or two that disagree, it stops.</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pai chat -m qwen-small --licence-from-project . <span class="hljs-string">&quot;Hi&quot;</span></code></pre></div>
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">licence evidence: LICENSE: licence text -&gt; mit
 project licence: mit; accepting model licences: apache-2.0, mit, bsd-3-clause, cc0-1.0, cc-by-4.0</code></pre></div>
+<aside class="callout warn"><p class="callout-title">Mind the spelling</p><div class="callout-body">
+<p>The headers are written with <strong>s</strong> (<code>License</code>), the field with <strong>c</strong> (<code>licence</code>). A header or field with another name is skipped, and then no rule applies. The answer to the key command above repeats the rule, so you can check it.</p>
+</div></aside>
 <h2 id="how-the-gateway-knows-a-licence">How the gateway knows a licence</h2>
 <p>It looks in this order and takes the first answer:</p>
 <ol>
 <li>The operator's model catalogue.</li>
-<li>A file named by <code>GATEWAY_MODEL_LICENCES_FILE</code>. The repository has one with 20 models. Seven were judged only by their model family and count only if the operator allows it. A name must match exactly.</li>
-<li>The licence text that the gateway's <strong>own</strong> Ollama reports for the model. Unclear text counts as unknown.</li>
-<li>Nodes that the operator named as trusted for this.</li>
+<li>A file named by <code>GATEWAY_MODEL_LICENCES_FILE</code>. The repository has one with 20 models. Seven of them count only if the operator allows it, because only their model family was judged. A name must match exactly.</li>
+<li>The licence text that the gateway's <strong>own</strong> Ollama reports. Unclear text counts as unknown.</li>
+<li>Nodes that the operator named as trusted for this. We did not try this one.</li>
 </ol>
-<p>What any other volunteer's computer says about a licence can only make the choice smaller. If nothing is found, the licence is <strong>unknown</strong>.</p>
+<p>What any other volunteer's computer says can only make the choice smaller. If nothing is found, the licence is <strong>unknown</strong>. The file of our test:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;models&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;qwen-small&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;licence&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;apache-2.0&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;verified&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p><code>GET /v1/models</code> shows a known licence in the field <code>p2p.licence</code>.</p>
 <h2 id="what-happens-with-each-model">What happens with each model</h2>
+<p>A plain chat on <code>/v1/chat/completions</code>:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -128,11 +134,11 @@ project licence: mit; accepting model licences: apache-2.0, mit, bsd-3-clause, c
 <tbody>
 <tr>
 <td>none</td>
-<td>any, also unknown</td>
+<td>known or unknown</td>
 <td>Answered</td>
 </tr>
 <tr>
-<td>none</td>
+<td>none or any</td>
 <td>forbids offering it to others</td>
 <td>403 <code>licence_conflict</code></td>
 </tr>
@@ -147,22 +153,22 @@ project licence: mit; accepting model licences: apache-2.0, mit, bsd-3-clause, c
 <td>503 <code>licence_denied</code></td>
 </tr>
 <tr>
-<td>for paid work</td>
+<td>the word <code>commercial</code></td>
 <td>research only</td>
 <td>403 <code>licence_conflict</code></td>
 </tr>
 <tr>
-<td>misspelt</td>
+<td>a word or licence that does not exist</td>
 <td>any</td>
 <td>400, no model is asked</td>
 </tr>
 </tbody>
 </table></div>
-<p>The second row is the exception, on by default (<code>GATEWAY_LICENCE_SHARED_NETWORK</code>). A refusal looks like this (we broke the line):</p>
+<p>The second row is on by default (<code>GATEWAY_LICENCE_SHARED_NETWORK</code>) and works only if the gateway knows the licence. A refusal looks like this (we broke the line):</p>
 <div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;code&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;licence_denied&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;no model in this request&#x27;s licence set can run
 on this network: node&#x27;s model licence is not in the request&#x27;s accepted set&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;licence_denied&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
-<p>To let one request use a model with an unknown licence, send <code>&quot;unknown&quot;: &quot;allow-this-request&quot;</code>. A key with <code>&quot;unknown&quot;: &quot;stop&quot;</code> still wins.</p>
-<p><strong>Several rules at once.</strong> A key, a header and a field can all hold a rule. Only what every one of them accepts is left, so the strictest wins. A request can never widen the rule of its key. If nothing is left, the answer is 403.</p>
+<p>To let one request use a model with an unknown licence, put <code>&quot;unknown&quot;: &quot;allow-this-request&quot;</code> into the field. It has no effect together with one of the headers, or with a key whose rule does not allow it too.</p>
+<p><strong>Several rules at once.</strong> Key, header and field can all hold a rule. Only what every one of them accepts is left, so the strictest wins. If nothing is left, the answer is 403.</p>
 <h2 id="in-the-apps">In the apps</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -175,39 +181,40 @@ on this network: node&#x27;s model licence is not in the request&#x27;s accepted
 <tbody>
 <tr>
 <td>Web app, page Projects</td>
-<td>Sends the rule with every chat of the project. Works with a gateway; the built-in demo engine does not apply it</td>
+<td>Sends the rule with every chat of the project. The built-in demo engine does not apply it, a gateway does</td>
 <td>Tick &quot;Apply a licence block to every chat in this project&quot;</td>
 </tr>
 <tr>
 <td>Desktop app, pages Models and Gateway</td>
 <td>Makes the rule as text and sends nothing itself</td>
-<td>&quot;Copy JSON&quot;, then paste it into your request</td>
+<td>&quot;Copy JSON&quot;, then use it as the value of <code>licence</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>Both offer five starting points, for example &quot;Simple &amp; permissive&quot;, and can suggest a rule from your project's licence file without sending that file anywhere. For this page we ran the automated tests of these parts and did not open the apps.</p>
+<p>Both offer five starting points, for example &quot;Simple &amp; permissive&quot;, and can suggest a rule from your project's licence file. That file stays on your computer. We ran only the automated tests of these parts.</p>
 <aside class="callout secure"><p class="callout-title">How it stays on the safe side</p><div class="callout-body">
 <ul>
 <li>With a rule, an unknown licence is a refusal and not a guess (CWE-863).</li>
-<li>Unknown words, licence names and fields get status 400 (CWE-20).</li>
-<li>A layer can only narrow the choice of another one (NIST AC-6).</li>
-<li>The gateway does not start with a licence file that has a mistake or that other users of the computer may change.</li>
+<li>Words and licences that do not exist, and wrong names inside a rule, get status 400 (CWE-20).</li>
+<li>One rule can only narrow what another one accepts (NIST AC-6).</li>
+<li>The gateway does not start with a licence file that has a mistake. Except on Windows, it also refuses a file that other users of the computer may change.</li>
 </ul>
 </div></aside>
 <aside class="callout honest"><p class="callout-title">What the filter does not do</p><div class="callout-body">
 <ul>
-<li>It knows only what somebody wrote down. It does not read the model file and cannot see what really runs on a computer it does not own.</li>
-<li>It checks 25 known licences. Every other licence is unknown to it.</li>
-<li>It does not check what you do with the answer afterwards. &quot;Name the author&quot; is a reminder that you must follow yourself.</li>
+<li>It knows only what somebody wrote down. It cannot see what really runs on a computer it does not own.</li>
+<li>It knows 25 licences. Every other one counts as unknown.</li>
+<li>It covers chats, text completions, embeddings and agent runs, not the separate jobs for pictures and sound.</li>
+<li>It does not check what you do with the answer. &quot;Name the author&quot; is a duty that you must follow yourself.</li>
 <li>It says nothing about privacy. A volunteer whose computer answers a question can read it.</li>
-<li>The operator's licence file is read only when the gateway starts.</li>
-<li>We tried most cases with a small stand-in for Ollama and one real model. We did not try it on Windows, on macOS or between computers on the internet.</li>
+<li>The licence file is read only when the gateway starts.</li>
+<li>We tried most cases with a small stand-in for Ollama and one real model, not on Windows or macOS and not between computers on the internet.</li>
 </ul>
 </div></aside>
 <aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
 <ul>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/licence/licence.go" rel="noopener noreferrer" class="src-link">The known licences and the decision</a></li>
-<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/licence_headers.go" rel="noopener noreferrer" class="src-link">Headers and ready-made sets</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/licence_request.go" rel="noopener noreferrer" class="src-link">the field in the request</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/licence_headers.go" rel="noopener noreferrer" class="src-link">Headers and sets</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/licence_request.go" rel="noopener noreferrer" class="src-link">the field in the request</a></li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/licence_facts.go" rel="noopener noreferrer" class="src-link">Where the gateway looks up a licence</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/deploy/model-licenses.json" rel="noopener noreferrer" class="src-link">the list of 20 models</a></li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Web/TypeScript/src/components/licence-panel.tsx" rel="noopener noreferrer" class="src-link">The panel of the web app</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Desktop/app/src/components/LicencePanel.tsx" rel="noopener noreferrer" class="src-link">of the desktop app</a></li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-08_042346Z_gateway_64d7fc1/RUN.md" rel="noopener noreferrer" class="src-link">Archived test run</a> of the licence list and the rule for models that may not be shared</li>

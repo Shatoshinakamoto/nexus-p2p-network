@@ -147,7 +147,7 @@ still ask. Runs at set times can also write without a question, if the operator 
 project owner both allow it.</p>
 <h2 id="notes-and-a-look-for-keys">Notes and a look for keys</h2>
 <p>A run forgets everything when it ends. With <code>memory_put</code> a model can keep a short <strong>note</strong> for the project, for example &quot;Use
-Python only&quot;. Writing or deleting a note waits for your yes, like any other change. A project keeps up to 128 notes of 512
+Python only&quot;. In a run, writing or deleting a note waits for your yes, like any other change. A project keeps up to 128 notes of 512
 bytes. The next run sees them only if you give it the tool <code>memory_list</code>.</p>
 <p><code>sec_scan</code> reads the copy of a project and reports places that look like a password or a key, some risky lines of code, and
 packages without a fixed version. This is what it said about our small test project of two files:</p>
@@ -155,7 +155,8 @@ packages without a fixed version. This is what it said about our small test proj
 high    app.py line 4            shell command execution pattern
 high    app.py line 6            dynamic code evaluation detected
 medium  requirements.txt line 1  Python requirement is not exact-pinned with ==</code></pre></div>
-<p>It starts nothing and uses no network. It knows a small, fixed set of patterns and reads at most 80 files, 64 KiB of each.</p>
+<p>It runs none of your code and asks nobody outside. It knows a small, fixed set of patterns and reads at most 80 files, 64 KiB of
+each.</p>
 <h2 id="limits-of-a-run">Limits of a run</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -218,7 +219,8 @@ event with a fingerprint chained to the one before. With no budget at all in our
 <code>guard_side_effect_budget</code>, and no person was asked.</li>
 <li>The gateway keeps prompts and tool results in memory, not on disk. It stores the events, the final answer and, unless you switch
 that off, a copy of the files that the run wrote. Notes stay on its disk until you delete them or the project.</li>
-<li>If your key, your request or the project has a <a href="licence-rules.html">licence rule</a>, it holds for every step of a run.</li>
+<li>A <a href="licence-rules.html">licence rule</a> on the key that starts a run holds for every question that the run sends to a model.
+Put the rule on the key if your runs may use only certain models.</li>
 </ul>
 </div></aside>
 <aside class="callout honest"><p class="callout-title">What this does not do</p><div class="callout-body">

@@ -101,16 +101,16 @@
 <div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;static-deploy-preview&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;category&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;deploy&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;reference_open&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Dokku/Kamal/Hugo/Astro&quot;</span><span class="hljs-punctuation">,</span>
  <span class="hljs-attr">&quot;license_class&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;permissive&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;isolated_worker_only&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;requires_consent_gate&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span>
  <span class="hljs-attr">&quot;sandbox_backend&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;podman&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
-<p><code>reference_open</code> names open programs that do such a job. The other fields note the kind of licence and how carefully such a service should be run. No program is connected to an entry.</p>
+<p><code>reference_open</code> names open programs that do such a job. The other fields note the kind of licence and how carefully such a service should be run.</p>
 <h2 id="offer-and-reserve-capacity">Offer and reserve capacity</h2>
 <p>An <strong>offer</strong> says how much a computer can spare: storage, processor time, graphics cards, jobs at the same time. It also gives at least one public address where the computer can be reached, directly or through a relay. It ends after 24 hours at the latest.</p>
-<p>The offer carries a digital signature, a proof made with a secret key that only the sender has. For our test we wrote a small script that signs in the format of the code linked below.</p>
-<p>Then somebody can reserve a part. The processor is counted in thousandths of a core, so 600 is a bit more than half of one:</p>
+<p>The offer carries a digital signature, a proof made with a secret key that only the sender has. For our test we wrote a small script that signs in the format of the code linked below. Without such a script you cannot try this part: with no offer on the list, the next command answers 409.</p>
+<p>Everybody with a key can reserve a part of an offer. The processor is counted in thousandths of a core, so 600 is a bit more than half of one:</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/p2p/capacity/reserve -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
   -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
   -d <span class="hljs-string">&#x27;{&quot;reservation_id&quot;:&quot;r-1&quot;,&quot;provider_id&quot;:&quot;my-computer&quot;,&quot;cpu_millis&quot;:600,&quot;jobs&quot;:1}&#x27;</span></code></pre></div>
 <div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;ok&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;reachability&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;path&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;relay&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;endpoint&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;wss://relay.example.org&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
-<p>The answer repeats an address from the offer: a direct one if there is one, otherwise a meeting point, otherwise a relay. The gateway does not try whether it works. Our offer had one core, so a second reservation of 600 was refused with status 409. A reservation has no end time. It stays until it is released or the gateway restarts.</p>
+<p>The answer repeats an address from the offer: a direct one if there is one, otherwise a meeting point, otherwise a relay. The gateway does not try whether it works. Our offer had one core and one job at a time, so a second reservation like this was refused with status 409. A reservation has no end time. It stays until it is released or the gateway restarts.</p>
 <p>An offer may name prices, but only as a note. None of these seven routes takes, holds or sends money, and a reservation costs nothing. <a href="../reference/features/paid-jobs.html">Paid jobs</a> are a separate part, also off by default.</p>
 <h2 id="note-a-built-web-page">Note a built web page</h2>
 <p>You send the size and the SHA-256 value of your packed page, a fingerprint that changes when the file changes. You also state that you looked for secrets and checked the licences. The gateway runs neither check; it only refuses a note without these statements.</p>
@@ -123,35 +123,36 @@
     &quot;relay_base_url&quot;: &quot;https://relay.example.org&quot;, &quot;health_path&quot;: &quot;/&quot;,
     &quot;secret_scan_ok&quot;: true, &quot;license_gate_ok&quot;: true}&#x27;</span></code></pre></div>
 <p>The answer contains an address, here <code>https://relay.example.org/preview/me/page-v1/</code>. The gateway only puts this text together. No program here shows a page there, so you cannot open it yet.</p>
-<p>After a second version, <code>page-v2</code>, this makes the first one the active one again:</p>
+<p>Send the same note with <code>page-v2</code> as <code>deployment_id</code>, and that version is the active one. This makes the first one active again:</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/p2p/deploy-previews/rollback \
   -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
   -d <span class="hljs-string">&#x27;{&quot;tenant_id&quot;:&quot;me&quot;,&quot;project_id&quot;:&quot;my-page&quot;,&quot;deployment_id&quot;:&quot;page-v1&quot;}&#x27;</span></code></pre></div>
 <h2 id="records-of-use">Records of use</h2>
-<p>A <strong>usage receipt</strong> says how long somebody computed, stored or sent something. The offering side signs it. Each receipt also names the fingerprint of the one before, so a missing one is noticed. When we sent the same receipt twice, the second answer said <code>&quot;duplicate&quot;:true</code> and it was not noted again.</p>
+<p>A <strong>usage receipt</strong> says how much somebody computed, stored or sent. It is signed too, and meant to come from the side that offered. Each receipt also names the fingerprint of the one before, so a missing one is noticed. When we sent the same receipt twice, the second answer said <code>&quot;duplicate&quot;:true</code> and it was not noted again.</p>
 <p>The numbers come from the signer. The gateway does not measure them. Points for answered questions are something else, see <a href="accounts-federation-and-reputation.html">Accounts for your network</a>.</p>
 <h2 id="the-cards-in-the-desktop-app">The cards in the desktop app</h2>
+<p>They stand on the page Network, once you have opened a setup folder:</p>
 <ul>
 <li><strong>Provider capacity</strong>: you fill in what you would share, and it says whether the draft is complete. It sends nothing.</li>
 <li><strong>Service marketplace catalog</strong>: shows and filters its own copy of the 20 entries.</li>
 <li><strong>Sandbox lifecycle timeline</strong>: buttons step through the states of a <a href="sandboxes.html">sandbox</a>, and you can export the steps as text. No sandbox is started.</li>
 </ul>
-<p>We ran the automated tests of these cards and did not open the app for this page.</p>
+<p>We ran the automated tests of these cards and did not open the app.</p>
 <aside class="callout secure"><p class="callout-title">What the routes check</p><div class="callout-body">
 <ul>
 <li>The key is checked before anything else, also when the routes are off (CWE-306).</li>
 <li>Offers and receipts with a changed number or a wrong signature are refused (CWE-347).</li>
-<li>An offer that was already sent is refused (CWE-294).</li>
-<li>Addresses must begin with <code>https</code> or <code>wss</code>. Your own computer and private number addresses are refused (CWE-918).</li>
-<li>Every list has an upper limit, for example 10,000 offers (CWE-770).</li>
+<li>The same offer sent a second time is refused, as long as the gateway was not restarted in between (CWE-294).</li>
+<li>Addresses must begin with <code>https</code> or <code>wss</code>. <code>localhost</code>, <code>127.0.0.1</code> and the usual private number ranges are refused (CWE-918). The gateway looks only at how the address is written and never opens it.</li>
+<li>The lists of offers, reservations, page notes and receipts have an upper limit, for example 10,000 offers (CWE-770).</li>
 </ul>
 </div></aside>
 <aside class="callout honest"><p class="callout-title">What this is not</p><div class="callout-body">
 <ul>
-<li>It is no shop and no hosting service. These routes start, copy and show nothing.</li>
-<li>Everything is in the memory of one gateway. After a restart our offer, reservation and page note were gone.</li>
+<li>It is no shop and no hosting service. These routes start no program, copy no file and show no page.</li>
+<li>Everything is in the memory of one gateway. After a restart our offer, reservation, page note and receipt were gone.</li>
 <li>There is no route to list offers or to read back page notes and receipts.</li>
-<li>A signature shows who wrote an offer. It does not show that the computer exists or has that much to spare.</li>
+<li>A signature shows that a text was not changed after it was signed. It does not prove the name in it, or that the computer exists and has that much to spare.</li>
 <li>We tried it with one gateway on one Linux computer, not over the internet and not on Windows or macOS.</li>
 </ul>
 </div></aside>

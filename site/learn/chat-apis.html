@@ -158,12 +158,12 @@ curl -s <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span clas
 <td>licences that you accept, such as <code>MIT, Apache-2.0</code>, or a group such as <code>permissive</code></td>
 </tr>
 <tr>
-<td><code>X-P2P-Project-License</code></td>
-<td>the licence of your own project. Only models that fit it answer</td>
+<td><code>X-P2P-License-Use</code></td>
+<td>what you want to do. <code>commercial</code> drops models that forbid paid work. Any other word also needs <code>X-P2P-Accept-Licenses</code></td>
 </tr>
 <tr>
-<td><code>X-P2P-License-Use</code></td>
-<td>what you want to do, for example <code>commercial</code> or <code>research</code></td>
+<td><code>X-P2P-Project-License</code></td>
+<td>the licence of your own work. <code>MIT</code> or <code>proprietary</code> drops models that forbid paid work, and no others</td>
 </tr>
 <tr>
 <td><code>X-P2P-Engine-Policy</code>, <code>X-P2P-Route</code></td>
@@ -171,7 +171,7 @@ curl -s <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span clas
 </tr>
 </tbody>
 </table></div>
-<p>The three licence headers work in every form of the first table that asks a model. Without a model that fits, the answer is an error with status 503 and names the reason. A model whose licence the gateway does not know does not fit. An unknown name is refused with 400, and a header that contradicts the rule of your key with 403. The groups, the uses and the matching fields in the body are on the page about <a href="licence-rules.html">licence rules</a>.</p>
+<p>The three licence headers work in every form of the first table that asks a model. If the model does not fit, the answer is an error that names the reason, with status 503 or 403. A model whose licence the gateway does not know does not fit. An unknown word is refused with 400. If a header and the rule of your key have no licence in common, you get 403. The groups, the uses and the matching fields in the body are on the page about <a href="licence-rules.html">licence rules</a>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -191,6 +191,10 @@ curl -s <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span clas
 <tr>
 <td><code>X-P2P-Tools-Dropped</code></td>
 <td>how many tool descriptions the Messages or Responses form left out</td>
+</tr>
+<tr>
+<td><code>X-P2P-Model-License</code>, <code>X-P2P-License-Obligations</code></td>
+<td>the licence of the model that answered and what it asks of you, if the gateway knows the licence</td>
 </tr>
 <tr>
 <td><code>Retry-After</code></td>

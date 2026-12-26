@@ -125,9 +125,9 @@ refused, unless the operator raises that number.</li>
 read them again later, for example on another computer:</p>
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/sessions/<span class="hljs-variable">$S</span>/messages -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
   -d <span class="hljs-string">&#x27;{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello&quot;}&#x27;</span></code></pre></div>
-<p><code>$S</code> is the <code>id</code> that <code>POST /v1/projects/{id}/sessions</code> gave you. The same address without <code>-d</code> lists the messages. The gateway
-stores only what is sent to this address. It does not copy your chats there by itself, and our web and desktop apps do not use it
-yet. Viewers read, editors add. A stored message cannot be changed or removed. It goes when the project is deleted.</p>
+<p><code>$S</code> is the <code>id</code> that <code>POST /v1/projects/{id}/sessions</code> gave you. The same address without <code>-d</code> lists the messages, 50 at a
+time. For the next ones add <code>?after=</code> and the number that the answer calls <code>next_after</code>. The gateway stores only what is sent to
+this address. It does not copy your chats there by itself, and our web and desktop apps do not use it yet. Viewers read, editors add. A stored message cannot be changed or removed. It goes when the project is deleted.</p>
 <h2 id="copies-on-a-node">Copies on a node</h2>
 <p>With the switch on, <code>POST /v1/projects/{id}/workspace/sync</code> sends a copy to one node. Later copies send only what is new.
 The tools then work in the copy, not in your project. What they change comes back when you ask for it, as a new version. If
@@ -161,7 +161,7 @@ program that asked: text in a file is information, not an order.</p>
 </tr>
 <tr>
 <td>Files sent in one request at the same time</td>
-<td>8 per key, 32 for the whole gateway</td>
+<td>8 per user key, 32 for the whole gateway</td>
 </tr>
 <tr>
 <td>Uploaded files per key</td>
@@ -181,7 +181,7 @@ program that asked: text in a file is information, not an order.</p>
 </tr>
 </tbody>
 </table></div>
-<p>The person who runs the gateway can change most of these numbers, but not the ones for uploads at the same time and for messages.
+<p>The person who runs the gateway can change most of these numbers. There is no setting for uploads at the same time and for messages.
 An upload that has to wait longer than 10 seconds for its turn is refused, and the answer says when to try again.</p>
 <aside class="callout secure"><p class="callout-title">Who may see what</p><div class="callout-body">
 <ul>

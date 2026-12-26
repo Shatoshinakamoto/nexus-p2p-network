@@ -173,9 +173,9 @@ write inside the project -&gt; allowed</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p>Those variables are for the commands of the job, not for the programs that start them. With <code>codex-elevated</code> and <code>windows-mxc</code>
-the helper program gets them only as data, and a command does not see names that start with <code>CODEX_</code> or <code>SBX_</code> or end with
-<code>_PROXY</code>. With <code>linux-native</code> and <code>codex-linux</code> it does not see names that start with <code>GLIBC_</code>.</p>
+<p>Those variables are meant for the commands of the job and for nothing else. With <code>codex-elevated</code> and <code>windows-mxc</code> the program that
+starts a command gets them only as data, and names that start with <code>CODEX_</code> or <code>SBX_</code> or end with <code>_PROXY</code> are left out. With
+<code>linux-native</code> and <code>codex-linux</code>, names that start with <code>GLIBC_</code> are left out.</p>
 <h2 id="sessions">Sessions</h2>
 <p>A job ends after its commands. A <strong>session</strong> stays open, so that a model can start a program, read what it says and type
 something in. It needs <code>GATEWAY_SHELL_SESSIONS=true</code>. It lasts at most 30 minutes and ends after 5 minutes without use. While
