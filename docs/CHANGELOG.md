@@ -240,6 +240,13 @@
 ### Changed
 - `scripts/sast_gate.py`: the same rule at the same line counts once, however many reports name it.
 
+## 2026-12-26 - Community hub: the items that too few people keep (CSH-51)
+
+### Added
+- `GET /v1/hub/listings?needs_keepers=true`: only items with fewer than 3 keepers or with a promise that ends within 2 days, fewest
+  keepers first. The other filters and pages work as before ([features/community-hub.md](features/community-hub.md)). Older
+  gateways ignore the option and send the ordinary list, so a reader checks `availability.recruit` of each row.
+
 ## 2026-12-26 - Community hub: collections can be listed (CSH-53)
 
 ### Added

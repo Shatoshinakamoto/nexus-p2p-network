@@ -16,6 +16,7 @@ package gateway
 //
 //	POST   /v1/hub/listings                    {manifest}      list a signed manifest (201; 200 when already listed)
 //	GET    /v1/hub/listings?q=&kind=&category=&publisher=&mature=&limit=&offset=   newest first
+//	                      &needs_keepers=true                   only items too few promise to keep, fewest keepers first
 //	GET    /v1/hub/listings/{cid}                              one listing + the signed manifest text + availability
 //	GET    /v1/hub/listings/{cid}/leases                       active signed leases (readers verify them again)
 //	DELETE /v1/hub/listings/{cid}                              uploader or admin
@@ -557,9 +558,13 @@ func (g *Gateway) hubList(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	now := time.Now().Unix()
+	order := h.order
+	if q.Get("needs_keepers") == "true" {
+		order = h.needsKeepersLocked(now)
+	}
 	out, skipped := []Map{}, 0
-	for i := len(h.order) - 1; i >= 0 && len(out) < limit; i-- {
-		l := h.order[i]
+	for i := len(order) - 1; i >= 0 && len(out) < limit; i-- {
+		l := order[i]
 		if (l.Mature && !mature) || (kind != "" && l.Kind != kind) || (pub != "" && l.Publisher != pub) ||
 			(onlyVerified && !h.pubs.verified(l.Publisher)) {
 			continue
@@ -587,6 +592,42 @@ func (g *Gateway) hubList(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 		out = append(out, h.viewLocked(l, k, now))
 	}
 	return ok(w, Map{"object": "list", "data": out})
+}
+
+// needsKeepersLocked gives the listings that too few people promise to keep (CSH-51), in the order hubList reads from
+// the back: fewest keepers last, then the one that ends soonest, then the newest.
+//
+// Left out: items whose files are hosted elsewhere (nobody can keep them), and items learned from another federation
+// member, because only a part of their leases travels here and "nobody keeps it" could be untrue (CWE-345).
+//
+// Security: a hint, never a duty. It works on the listings already capped by hubMaxListings and hubMaxProviders, once
+// per request (CWE-400); the answer holds no more than the ordinary list does.
+func (h *communityHub) needsKeepersLocked(now int64) []*hubListing {
+	type row struct {
+		l     *hubListing
+		n     int
+		until int64
+	}
+	rows := []row{}
+	for _, l := range h.order {
+		if l.PointerOnly || l.Origin != "" {
+			continue
+		}
+		if a := h.availabilityLocked(l.CID, now); a["recruit"].(bool) {
+			rows = append(rows, row{l, a["providers"].(int), a["covered_until"].(int64)})
+		}
+	}
+	sort.SliceStable(rows, func(i, j int) bool {
+		if rows[i].n != rows[j].n {
+			return rows[i].n > rows[j].n
+		}
+		return rows[i].until > rows[j].until
+	})
+	out := make([]*hubListing, len(rows))
+	for i, r := range rows {
+		out[i] = r.l
+	}
+	return out
 }
 
 // hubCategoryMatch: a top category also matches its sub-categories (index.rs rule).

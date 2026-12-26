@@ -44,7 +44,9 @@ sequenceDiagram
 - **Leases**: a lease must name a manifest listed on this hub and that manifest's root CID; one lease per provider
   key per manifest (a newer `from` replaces the older); up to 64 providers per listing. Availability is the number
   of active leases and the latest end time; `recruit` is true below 3 providers or when coverage ends within 2 days
-  (the same rule as nexus-share `lease.rs`).
+  (the same rule as nexus-share `lease.rs`). `GET /v1/hub/listings?needs_keepers=true` lists those items, fewest keepers
+  first (CSH-51). Items whose files are hosted elsewhere, and items learned from another member (only a part of their leases
+  travels), are left out. It is a hint for people who want to help and obliges nobody.
 - **Benchmark hook**: a `model` listing calls the NBS-16 automatic Quick path in-process: modality from a
   `models/<modality>` category (else `text`), size from the manifest's file sizes, owner = the publisher key, order
   time = the hub's listing time. Repeating it joins the same jobs.

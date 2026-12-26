@@ -392,7 +392,7 @@ they are stored and again at start-up; readers still verify everything themselve
 | Method | Path | Auth | What it does | Needs / more |
 |---|---|---|---|---|
 | `POST` | `/v1/hub/listings` | key | List a signed `nexus-share-v1` manifest `{manifest: "<exact text>"}` (201; 200 when already listed; 409 `conflict` when the publisher listed another manifest for the name and version); one listing per key per 2 s; a `model` listing also queues the NBS-16 Quick benchmark when `GATEWAY_BENCH=on` (`bench` in the answer) | `GATEWAY_HUB=on` |
-| `GET` | `/v1/hub/listings` | key | Listings newest first, `?q=&kind=&category=&publisher=&mature=true&limit=&offset=`; each with `availability` (`providers`, `covered_until`, `recruit`) | |
+| `GET` | `/v1/hub/listings` | key | Listings newest first, `?q=&kind=&category=&publisher=&mature=true&limit=&offset=`; each with `availability` (`providers`, `covered_until`, `recruit`). `needs_keepers=true`: only items with `recruit` true, fewest keepers first; items hosted elsewhere or learned from another member are left out | |
 | `GET` | `/v1/hub/listings/{cid}` | key | One listing plus `manifest` (the signed text, byte for byte) | |
 | `DELETE` | `/v1/hub/listings/{cid}` | the uploader or admin | Remove a listing and its leases | |
 | `GET` | `/v1/hub/listings/{cid}/leases` | key | Active signed lease texts and `availability` | |
