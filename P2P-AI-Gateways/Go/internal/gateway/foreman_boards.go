@@ -10,8 +10,9 @@ package gateway
 // Request: POST /v1/foreman/grants {..., "board_task": {"board": "<name>", "task": "<id>"}}.
 //
 // Security: board tasks are for admin keys only, since boards are admin data (NIST AC-3); the board and task must
-// exist and the task must be unclaimed or held by one of this gateway's ended grants (409 task_claimed), so a grant never takes work another orchestrator holds
-// (NIST AC-4); the node's summary is NOT copied to the board: it is model text and would carry prompt injection to
+// exist and the task must be unclaimed or held by one of this gateway's ended grants (409 task_claimed), so a grant never
+// takes work another orchestrator holds (NIST AC-4); the claim is made only if the holder is still the one that was checked
+// (CWE-367), and a grant changes the task only while the board still names that grant as the holder (CWE-863); the node's summary is NOT copied to the board: it is model text and would carry prompt injection to
 // every gateway sharing the board (OWASP LLM01) — only the fixed status word is written. Dependencies: none beyond
 // fabric_boards.go.
 
@@ -24,6 +25,8 @@ import (
 type boardTaskRef struct {
 	Board string `json:"board"`
 	Task  string `json:"task"`
+	// seen is the holder that foremanBoardTask found and allowed; the claim is refused when it changed since.
+	seen string
 }
 
 // foremanBoardTask reads the optional board_task field and checks the task can be claimed. nil, nil when absent.
@@ -61,6 +64,7 @@ func (g *Gateway) foremanBoardTask(b Map, k *APIKey) (*boardTaskRef, *apiErr) {
 	if holder != "" && !g.staleBoardClaim(holder, writer) {
 		return nil, newErr(409, "the task is already claimed", "task_claimed")
 	}
+	ref.seen = holder
 	return ref, nil
 }
 
@@ -86,38 +90,58 @@ func (g *Gateway) boardClaimID(fg *foremanGrant) string {
 	return fg.ID
 }
 
-// foremanBoardWrite sets fields of the grant's task (no-op without a board task or when boards went away).
-func (g *Gateway) foremanBoardWrite(fg *foremanGrant, fields [][2]string) {
+// foremanBoardWrite sets fields of the grant's task if its holder is still the given one, and reports whether it wrote.
+// False when boards or the task went away, or when somebody else holds the task now.
+//
+// Security: on a shared board another gateway's claim can replace ours at an exchange. Without this check the grant that
+// lost could free or finish the winner's task, and a third grant would start work that is still running (CWE-863, NIST
+// AC-4). Check and write happen under one lock (CWE-367).
+func (g *Gateway) foremanBoardWrite(fg *foremanGrant, holder string, fields [][2]string) bool {
 	if fg == nil || fg.BoardTask == nil {
-		return
+		return false
 	}
 	s := g.fabricBoards()
 	if s == nil || s.loadErr != nil {
-		return
+		return false
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	fb := s.boards[fg.BoardTask.Board]
 	if fb == nil || !fb.B.Tasks.Contains(fg.BoardTask.Task) {
-		return
+		return false
+	}
+	if fb.B.Get(fg.BoardTask.Task, "assignee") != holder {
+		return false // SECURITY: not this grant's task (any more)
 	}
 	for _, f := range fields {
 		fb.B.Set(fg.BoardTask.Task, f[0], f[1], s.clock.Now())
 	}
 	fb.Updated = time.Now().Unix()
 	_ = s.saveLocked()
+	return true
 }
 
-// foremanBoardClaim marks the task as taken by the grant.
-func (g *Gateway) foremanBoardClaim(fg *foremanGrant) {
-	g.foremanBoardWrite(fg, [][2]string{{"assignee", g.boardClaimID(fg)}, {"status", "doing"}, {"grant", fg.ID}})
+// foremanBoardClaim marks the task as taken by the grant. False when somebody took the task since it was checked; a grant
+// without a board task has nothing to claim and gets true. The grant must be in the grant book already, or its claim would
+// look like one of an ended grant (staleBoardClaim).
+func (g *Gateway) foremanBoardClaim(fg *foremanGrant) bool {
+	if fg.BoardTask == nil {
+		return true
+	}
+	return g.foremanBoardWrite(fg, fg.BoardTask.seen, [][2]string{{"assignee", g.boardClaimID(fg)}, {"status", "doing"}, {"grant", fg.ID}})
 }
 
-// foremanBoardResult records the node's outcome; anything but done releases the task.
+// foremanBoardUnclaim gives the task back when the grant could not be started: nothing ran, so there is no result.
+func (g *Gateway) foremanBoardUnclaim(fg *foremanGrant) {
+	g.foremanBoardWrite(fg, g.boardClaimID(fg), [][2]string{{"status", "open"}, {"assignee", ""}})
+}
+
+// foremanBoardResult records the node's outcome; anything but done releases the task. A grant that no longer holds the
+// task changes nothing.
 func (g *Gateway) foremanBoardResult(fg *foremanGrant, status string) {
 	if status == "done" {
-		g.foremanBoardWrite(fg, [][2]string{{"status", "done"}})
+		g.foremanBoardWrite(fg, g.boardClaimID(fg), [][2]string{{"status", "done"}})
 		return
 	}
-	g.foremanBoardWrite(fg, [][2]string{{"status", "open"}, {"assignee", ""}, {"last_result", status}})
+	g.foremanBoardWrite(fg, g.boardClaimID(fg), [][2]string{{"status", "open"}, {"assignee", ""}, {"last_result", status}})
 }

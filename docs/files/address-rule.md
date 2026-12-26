@@ -16,6 +16,9 @@ The rule exists once per language. All copies are held together by one test file
 | `decentralized/protocol/src/address_rule.ts` | the same text again for the protocol library (adverts, peers); a gateway-core test fails when the two files differ |
 | `P2P-AI-Nodes/Go/netguard/testdata/address-classes.json` | 91 addresses with their expected class; the Go and the TypeScript tests both read it |
 
+Names are checked by the address they resolve to. A relay address of a node (`--relays`, `p2preach`) that is written as
+`localhost` or ends in `.localhost` is refused by name as well, unless private addresses are allowed (since 2026-12-26).
+
 The lists are code, not a setting: no environment variable and no file at run time can change them.
 
 ## The four classes

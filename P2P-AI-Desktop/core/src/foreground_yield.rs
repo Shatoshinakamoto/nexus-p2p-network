@@ -1,4 +1,7 @@
 //! Foreground-yield scheduling gate for p2p_desktop_core (U16, CCR-1).
+//!
+//! Status (read 2026-12-26): only tests use this gate. The desktop app does not call it yet, so background work does not
+//! yield to the window in front because of this file.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 

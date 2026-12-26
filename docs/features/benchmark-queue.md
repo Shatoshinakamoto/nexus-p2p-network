@@ -259,7 +259,7 @@ Memory-only facts are not kept: shard duration samples for the ETA and finished 
 lines (8 MiB) exactly as written. Only bytes that were complete when the call started are read. The queue lock is held
 only to read the head and to open the file, so a replica pulling a large file never blocks claims, and a compaction in
 between cannot mix the numbers of one file with the lines of the other. The master registry in
-nexus-p2p-private keeps a verified copy (`bench_replica.ts`, `MASTER_BENCH_REPLICA`): it pins the queue key, checks
+the private master repository keeps a verified copy (`bench_replica.ts`, `MASTER_BENCH_REPLICA`): it pins the queue key, checks
 every line's chain link and Ed25519 signature (the signed text is the line with its `sig` value emptied), stores it
 owner-only and witnesses the head in its receipt transparency log. A gateway that rewrote its history would then
 disagree with a witnessed head. 409 `not_durable` when the queue has no file.
@@ -267,7 +267,7 @@ disagree with a witnessed head. 409 `not_durable` when the queue has no file.
 ### Sealed items (NBS-19)
 
 Held-out items of a pack (built with `nexus-bench pack build --sealed-permille`) stay on the master, encrypted, and are
-released once, to one job, encrypted to the provider's X25519 vault key (nexus-p2p-private `bench_vault.ts`; release
+released once, to one job, encrypted to the provider's X25519 vault key (the private master repository, `bench_vault.ts`; release
 needs a master admin with scope `apply` and a fresh TOTP code). The provider opens them with
 [`p2pbench vault-open`](../commands/p2pbench.md#vault-commands-nbs-19) inside the job workspace, so they are deleted
 with it; the pack is retired after use. Release is a manual admin step for now; handing the envelope out with the lease
@@ -478,7 +478,7 @@ overwritten) and a CLI round trip as an unprivileged user: [2026-12-22_065902Z_b
 
 NBS-19 (queue log route): `go test ./internal/gateway -run TestBenchLog` (2 tests: admin only, paging and bad paging,
 served lines byte-identical to the file, chain and signatures checked the way a replica checks them, 409 without a
-file; writes the cross-language vector used by nexus-p2p-private `bench_replica.test.ts`): run folder in `docs/CHANGELOG.md`.
+file; writes the cross-language vector used by the private master repository, `bench_replica.test.ts`): run folder in `docs/CHANGELOG.md`.
 
 NBS-27: `go test ./internal/gateway -run BenchFed` (4 tests: config checks and `bench_v1`; end to end a Rust-signed
 record reaches the accepting member byte-identical with the hub's origin, tampered and disputed records are not sent,

@@ -38,6 +38,7 @@ type jobStream struct {
 	text   strings.Builder
 	tokens int
 	final  map[string]any
+	cut    bool // the node stopped reading at the output token limit, before the backend's final chunk
 }
 
 func newJobStream(send func(ev map[string]any)) *jobStream {
@@ -91,6 +92,9 @@ func (s *jobStream) finish(cfg jobStreamConfig, body map[string]any) map[string]
 		"token_events":  sent,
 	}
 	addBackendTimings(ev, s.final)
+	if s.cut {
+		ev["done_reason"] = "length"
+	}
 	// ADR-048 A6: with result_copy "on_request" the copy goes only to a gateway that asked for it (non-streamed jobs).
 	if cfg.CompressResults && len(raw) >= cfg.CompressMinBytes && wantsResultCopy(cfg.ResultCopy, body) {
 		if zcodec.Has(body["accept_compression"], zcodec.Zstd) && cfg.CompressZstd {

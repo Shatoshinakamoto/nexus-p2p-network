@@ -1,0 +1,11 @@
+id: 2026-12-26_203020Z_gateway_95a45be
+verdict: pass
+verdict_reason: All pass on Linux. No Windows run for this commit yet; go vet for Windows is clean.
+passed: 4761
+failed: 0
+skipped: 37
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 95a45be7a
+machine: cloud

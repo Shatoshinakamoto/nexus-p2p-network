@@ -285,13 +285,13 @@ func TestTrainLedgerPushAndPull(t *testing.T) {
 	put(doc("effect", map[string]any{"n": 6}))
 	write(t, filepath.Join(dir, "ledger [1]", "notes.json"), []byte(`{}`))
 	b.put(doc("check", map[string]any{"n": 4}), nil)
-	if out := b.ok("push", "--ledger", filepath.Join(dir, "ledger [1]")); !strings.HasPrefix(out, "posted 3, refused 0") {
+	if out := b.ok("push", "--ledger", filepath.Join(dir, "ledger [1]")); out != "posted 3, refused 0, already there 0\n" {
 		t.Fatalf("push: %s", out)
 	}
 	if len(b.recs) != 4 {
 		t.Fatalf("the board holds %d records", len(b.recs))
 	}
-	if out := b.ok("push", "--ledger", filepath.Join(dir, "ledger [1]")); !strings.HasPrefix(out, "posted 0") {
+	if out := b.ok("push", "--ledger", filepath.Join(dir, "ledger [1]")); out != "posted 0, refused 0, already there 3\n" {
 		t.Fatalf("second push: %s", out)
 	}
 	for _, want := range []string{"fetched 4 of 4\n", "fetched 0 of 4\n"} {
@@ -441,8 +441,12 @@ func TestTrainProvideRefusalsAndLimits(t *testing.T) {
 		b.recs[x].view["state"] = "done"
 	}
 	b.ok(provide...)
-	if files, _ := filepath.Glob(in + "/*.json"); len(files) != 2 {
-		t.Fatalf("left in the inbox: %d", len(files))
+	if files, _ := filepath.Glob(in + "/*.json"); len(files) != 1 || filepath.Base(files[0]) != "mine.json" {
+		t.Fatalf("left in the inbox: %v", files)
+	}
+	// The refused claim holds no place at the provider program either, and what it handed out stays until the claim ends.
+	if !exists(filepath.Join(out, id, "claim.json")) {
+		t.Fatal("the folder of a claim that still runs was removed")
 	}
 
 	// SECURITY: a changed state file cannot make the loop remove another folder (CWE-22).
@@ -574,5 +578,32 @@ func TestTrainCarryServesTheExchangeFolder(t *testing.T) {
 		if code, _, _ := b.run(bad...); code != 2 {
 			t.Fatalf("%v accepted", bad)
 		}
+	}
+}
+
+// A state file is replaced many times a minute; nothing may stay beside it, and a link in the place of the unfinished
+// file is not followed (CWE-59). On Windows this also covers the rename right after a write.
+func TestSaveStateReplacesTheFileAndLeavesNothingBeside(t *testing.T) {
+	dir := t.TempDir()
+	path, other := filepath.Join(dir, "sub", "state.json"), filepath.Join(dir, "other")
+	if err := os.WriteFile(other, []byte("mine"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for i := range 100 {
+		if i == 1 {
+			_ = os.Symlink(other, path+".new") // not every Windows account may make links; then this step tests nothing
+		}
+		if err := saveState(path, map[string]int{"n": i}); err != nil {
+			t.Fatalf("round %d: %v", i, err)
+		}
+		if raw, err := os.ReadFile(path); err != nil || string(raw) != fmt.Sprintf(`{"n":%d}`, i) {
+			t.Fatalf("round %d: %s, %v", i, raw, err)
+		}
+	}
+	if left, err := os.ReadDir(filepath.Dir(path)); err != nil || len(left) != 1 {
+		t.Fatalf("left behind: %v, %v", left, err)
+	}
+	if raw, _ := os.ReadFile(other); string(raw) != "mine" {
+		t.Fatal("a link was written through")
 	}
 }

@@ -1,6 +1,6 @@
 package gateway
 
-// session_history.go -- PRC-F-07 (Slice E2): bounded, owner-only persisted message history
+// session_history.go -- PRC-F-07 (Slice E2): bounded message history, for members of the project only,
 // for project chat sessions (`POST /v1/sessions/{id}/messages`, `GET /v1/sessions/{id}/messages`).
 //
 // Security controls:

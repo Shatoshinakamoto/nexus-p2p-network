@@ -1,0 +1,11 @@
+id: 2026-12-26_203830Z_train-board_fac2b22
+verdict: pass
+verdict_reason: not recorded
+passed: 1
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: 372.0
+commit: fac2b229eaaba2ba9034cfb9bbb02b94c5e37212
+machine: cloud

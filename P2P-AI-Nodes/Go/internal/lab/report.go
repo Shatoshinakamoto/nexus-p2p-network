@@ -27,6 +27,13 @@ func WriteReport(out string, rep *Report) error { return writeReport(out, rep) }
 // gets the same protection even if it did not call redactFindings itself (CWE-532).
 func writeReport(out string, rep *Report) error {
 	redactFindings(rep.Findings)
+	// An empty list is [] in the JSON; null would mean "not known" to a program that reads it.
+	if rep.Tools == nil {
+		rep.Tools = []string{}
+	}
+	if rep.Findings == nil {
+		rep.Findings = []Finding{}
+	}
 	if rep.Network == "" {
 		rep.Network = observedNetwork()
 	}
@@ -88,7 +95,7 @@ func sarif(rep *Report) map[string]any {
 	}
 }
 
-// invocation is the SARIF record of the run: whether it finished, and a warning per file that was not scanned.
+// invocation is the SARIF record of the run: whether it finished, and a warning per file or folder that was not scanned.
 func invocation(rep *Report) map[string]any {
 	inv := map[string]any{"executionSuccessful": !rep.Incomplete}
 	var notes []any
@@ -183,14 +190,14 @@ func markdown(rep *Report) string {
 	return b.String()
 }
 
-// writeSkipped lists the source files the built-in scanner did not read, before the findings.
+// writeSkipped lists the source files and folders the built-in scanner did not read, before the findings.
 // SECURITY: file names come from the target and are escaped (CWE-79, CWE-116).
 func writeSkipped(b *strings.Builder, rep *Report) {
 	if rep.SkippedCount == 0 {
 		return
 	}
-	fmt.Fprintf(b, "## Not scanned\n\nThe built-in scanner did not read %d source file(s) or did not finish them. "+
-		"The findings say nothing about these:\n\n| File | Why |\n|---|---|\n", rep.SkippedCount)
+	fmt.Fprintf(b, "## Not scanned\n\nThe built-in scanner did not read %d source file(s) or folder(s), or did not finish them. "+
+		"The findings say nothing about these:\n\n| File or folder | Why |\n|---|---|\n", rep.SkippedCount)
 	for _, s := range rep.Skipped {
 		fmt.Fprintf(b, "| %s | %s |\n", mdText(s.File), mdText(s.Reason))
 	}
