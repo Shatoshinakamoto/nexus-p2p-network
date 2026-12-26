@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+node scripts/admin_pickers_check.mjs /tmp/x/gwbin

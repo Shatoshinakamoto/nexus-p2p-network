@@ -223,4 +223,4 @@ line in `configPaths`; `TestConfigChoicesCover` fails without one.
 **Limits.** Addresses, contacts and public keys of other people's services are still typed: the gateway knows no list it could vouch
 for. The desktop app keeps its own lists. An older gateway sends no lists, and the page then shows plain fields.
 
-**Test evidence.** @RUNS@
+**Test evidence.** [Go gateway](../../HistoryTest/runs/2026-12-26_165939Z_gateway-go_ab7755b/RUN.md), [TypeScript gateway and conformance](../../HistoryTest/runs/2026-12-26_165939Z_gateway-ts_ab7755b/RUN.md), [browser](../../HistoryTest/runs/2026-12-26_165941Z_admin-page_ab7755b/RUN.md), [desktop](../../HistoryTest/runs/2026-12-26_170333Z_desktop_ab7755b/RUN.md).

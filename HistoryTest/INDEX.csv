@@ -2362,3 +2362,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
 2026-12-26_155718Z_sast_1ae939f,2026-12-26T15:57:18Z,sast,1ae939f,,cloud container,pass,,,,"SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0"
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
+2026-12-26_165939Z_gateway-go_ab7755b,2026-12-26T16:59:39Z,gateway-go,ab7755b,,cloud container,pass,28,0,5,"Go gateway: lists in the config wizard, and main merged in"
+2026-12-26_165939Z_gateway-ts_ab7755b,2026-12-26T16:59:39Z,gateway-ts,ab7755b,,cloud container,pass,10,0,0,TypeScript gateway and gateway conformance
+2026-12-26_165941Z_admin-page_ab7755b,2026-12-26T16:59:41Z,admin-page,ab7755b,,cloud container,pass,,,,Gateway admin pages used by picking and by typing
+2026-12-26_170333Z_desktop_ab7755b,2026-12-26T17:03:33Z,desktop,ab7755b,,cloud container,pass,88,0,0,Desktop app after merging main

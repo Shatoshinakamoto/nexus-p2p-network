@@ -15,6 +15,8 @@
   sends only what differs from a default, and the gateway takes 512.
 - **Generate missing secrets** also filled in secrets that have a form of their own or belong to another service (tracing headers,
   account keys), so the settings were refused. It now makes only the gateway's own four.
+- The desktop app's built-in list of setup files was out of date: 29 newer gateway and node source files were missing from it, so a
+  setup made by the app could not have built them.
 
 ## 2026-12-26 - Desktop app and web page: pick instead of type, a short page list, and search (UIX-30)
 

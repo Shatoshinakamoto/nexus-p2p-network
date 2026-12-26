@@ -11,7 +11,7 @@
   runs under `default-src 'none'` with no inline code.
 - **Dependencies:** none added.
 - **Verification:** `TestConfigChoicesPass`, `TestConfigChoicesCover`, `TestProposedSettingsLimit`, `TestAdminPagePickers`, and the
-  browser check. Runs: @RUNS@
+  browser check. Runs: [Go gateway](../HistoryTest/runs/2026-12-26_165939Z_gateway-go_ab7755b/RUN.md), [TypeScript gateway and conformance](../HistoryTest/runs/2026-12-26_165939Z_gateway-ts_ab7755b/RUN.md), [browser](../HistoryTest/runs/2026-12-26_165941Z_admin-page_ab7755b/RUN.md), [desktop](../HistoryTest/runs/2026-12-26_170333Z_desktop_ab7755b/RUN.md).
 
 ## 2026-12-26 — Desktop app: file windows and pickers (UIX-30)
 - **Type:** hardening by design of a new feature; no fault was fixed
