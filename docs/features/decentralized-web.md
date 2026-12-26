@@ -70,3 +70,6 @@ Put TLS in front (`GATEWAY_TLS_CERT`/`GATEWAY_TLS_KEY` or a reverse proxy) befor
 - Blank page and a CSP message in the console: a build that adds inline scripts was served; rebuild with `npm run build`.
 - `DGW_WEB_DIR must contain index.html`: run `npm run build` in `decentralized/web` first.
 - "Projects are not enabled on this gateway": set `DGW_PROJECTS_DIR`.
+
+## 8. Test evidence
+- [Suggestions in fields: 51 unit tests and 35 phone checks, npm audit](../../HistoryTest/runs/2026-12-26_154755Z_web-easy_541d9eb/RUN.md) (2026-12-26). Earlier runs are linked in the changelog.
