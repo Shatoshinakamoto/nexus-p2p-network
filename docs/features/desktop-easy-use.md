@@ -73,4 +73,5 @@ None added. The file window uses `rfd`, which the app already had for **Choose f
 ## 8. Test evidence
 
 Unit tests: [`easy.test.ts`](../../P2P-AI-Desktop/app/tests/easy.test.ts) and the file-window test in `src-tauri/src/main.rs`.
-Browser: `npm run ui-smoke` ([command page](../commands/desktop-app.md)). RUNLINKS
+Browser: `npm run ui-smoke` ([command page](../commands/desktop-app.md)). Runs: [desktop CI job](../../HistoryTest/runs/2026-12-26_133357Z_desktop_df00e5e/RUN.md),
+  [browser test](../../HistoryTest/runs/2026-12-26_133403Z_desktop_df00e5e/RUN.md).

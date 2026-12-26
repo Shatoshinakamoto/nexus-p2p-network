@@ -1,0 +1,11 @@
+id: 2026-12-26_133357Z_desktop_df00e5e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 88
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 4.7
+commit: df00e5ea
+machine: cloud

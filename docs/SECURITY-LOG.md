@@ -11,7 +11,8 @@
 - **Dependencies:** none added.
 - **Residual risk:** the windows have not been opened on a real desktop yet.
 - **Verification:** hostile names, kinds and values in `tests/easy.test.ts` and the shell's tests; the browser test under the
-  app's Content-Security-Policy. RUNLINKS
+  app's Content-Security-Policy. Runs: [desktop CI job](../HistoryTest/runs/2026-12-26_133357Z_desktop_df00e5e/RUN.md),
+  [browser test](../HistoryTest/runs/2026-12-26_133403Z_desktop_df00e5e/RUN.md).
 
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
