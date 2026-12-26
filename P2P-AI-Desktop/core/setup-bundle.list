@@ -48,11 +48,14 @@
 644 P2P-AI-Gateways/Go/internal/agent/agent_test.go
 644 P2P-AI-Gateways/Go/internal/agent/api_helpers.go
 644 P2P-AI-Gateways/Go/internal/agent/api_helpers_test.go
+644 P2P-AI-Gateways/Go/internal/agent/approval_helpers.go
+644 P2P-AI-Gateways/Go/internal/agent/approval_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/agent/approval_types.go
 644 P2P-AI-Gateways/Go/internal/agent/approval_types_test.go
 644 P2P-AI-Gateways/Go/internal/agent/approve_guard.go
 644 P2P-AI-Gateways/Go/internal/agent/approve_guard_test.go
 644 P2P-AI-Gateways/Go/internal/agent/artifacts.go
+644 P2P-AI-Gateways/Go/internal/agent/artifacts_test.go
 644 P2P-AI-Gateways/Go/internal/agent/autopilot_helpers.go
 644 P2P-AI-Gateways/Go/internal/agent/autopilot_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/agent/batch11_test.go
