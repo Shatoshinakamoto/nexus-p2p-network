@@ -14,6 +14,7 @@
   walk gives nothing (CWE-22, CWE-59, CWE-367; found by gosec G703 in `internal/lab/profile.go`).
 - **Dependencies:** none added.
 - **Verification:** [gateway suite](../HistoryTest/runs/2026-12-26_141041Z_gateway_03850ed/RUN.md), [node suite and offline lab](../HistoryTest/runs/2026-12-26_141049Z_node-go_03850ed/RUN.md), [code, secret and vulnerability scans](../HistoryTest/runs/2026-12-26_141050Z_security-scan_03850ed/RUN.md).
+
 ## 2026-12-26 — A client's choice of tier, peer or model only narrows
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; design against CWE-863, CWE-636, CWE-204, CWE-200, CWE-639, CWE-113

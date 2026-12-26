@@ -10,6 +10,7 @@
 - Windows checkouts keep the exact bytes of the audit catalogue (`.gitattributes`), so its digest check passes there too.
 - Pages: [features/any-project-audit.md](features/any-project-audit.md),
   [files/audit-playbooks-catalog.md](files/audit-playbooks-catalog.md).
+
 ## 2026-12-26 - Clients choose tier, peer or "auto" and see what answered; policy file guard, safer test records
 
 ### Added
