@@ -17,6 +17,8 @@
   [commands/train-board-e2e.md](commands/train-board-e2e.md).
 
 ### Changed
+- `llama3.3` and `llama4` are marked `output-naming` in the gateway, the web app, the desktop app, `p2pai` and the benchmark
+  provider's list: a model improved with their outputs must have "Llama" at the start of its name (row DST-13).
 - The credits file is written by one writer at a time, and at once after a booking of the training board.
 ## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
 
