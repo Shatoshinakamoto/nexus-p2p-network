@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+cargo test --manifest-path P2P-AI-Desktop/core/Cargo.toml --lib --offline

@@ -308,8 +308,10 @@ mod tests {
 
     #[test]
     fn validate_exec_enforces_workdir_program_and_env_allowlists() {
-        let mut policy = RustyFilesPolicy::default();
-        policy.enabled = true;
+        let mut policy = RustyFilesPolicy {
+            enabled: true,
+            ..Default::default()
+        };
         policy.rules.push(FolderRule {
             path: "/workspace".into(),
             recursive: true,

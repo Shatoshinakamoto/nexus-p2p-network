@@ -2327,3 +2327,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_175108Z_teleport_cd28461,2026-12-22T17:51:08Z,teleport,cd28461,,cloud container,pass,68,0,14,"Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks"
 2026-12-22_184220Z_sandbox-job-env_be37089,2026-12-22T18:42:20Z,sandbox-job-env,be37089,,cloud container,pass,150,0,9,"Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)"
 2026-12-22_184731Z_sast_be37089,2026-12-22T18:47:31Z,sast,be37089,,cloud container,pass,4,0,0,"SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps"
+2026-12-26_125437Z_desktop_a21f085,2026-12-26T12:54:37Z,desktop,a21f085,,user PC (Windows),pass,,,,"Desktop core library tests after the receipt, exec and loop merge"
+2026-12-26_125437Z_gateway_a21f085,2026-12-26T12:54:37Z,gateway,a21f085,,user PC (Windows),pass,22,0,1,Go gateway: all internal packages after the receipt lookup merge
