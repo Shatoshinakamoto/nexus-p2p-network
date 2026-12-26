@@ -2376,3 +2376,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_201144Z_train-board_1cbd66a,2026-12-26T20:11:44Z,train-board,1cbd66a,,cloud container,pass,,,,"Training board: two jobs, the same providers and data keys (part before the training)"
 2026-12-26_201518Z_go_c30cba9,2026-12-26T20:15:18Z,go,c30cba9,,cloud container,pass,70,0,13,All Go tests with the race detector
 2026-12-26_202257Z_sast_c30cba9,2026-12-26T20:22:57Z,sast,c30cba9,,cloud container,pass,,,,Static analysis as in CI
+2026-12-26_202848Z_ci-checks_b8948b3,2026-12-26T20:28:48Z,ci-checks,b8948b3,,cloud container,pass,69,0,1,"Script checks, API docs, licence mirrors and secret scan for the training board repair"
