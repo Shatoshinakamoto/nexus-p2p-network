@@ -147,6 +147,7 @@
 644 P2P-AI-Gateways/Go/internal/flow/policy.go
 644 P2P-AI-Gateways/Go/internal/flow/presets.go
 644 P2P-AI-Gateways/Go/internal/flow/schema.go
+644 P2P-AI-Gateways/Go/internal/gateway/a10_lifecycle_e2e_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/a2a.go
 644 P2P-AI-Gateways/Go/internal/gateway/a2a_directory.go
 644 P2P-AI-Gateways/Go/internal/gateway/a2a_directory_test.go
