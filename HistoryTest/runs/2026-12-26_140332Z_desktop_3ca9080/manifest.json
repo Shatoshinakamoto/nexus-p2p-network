@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a17b134012c1555a0dacf4ecbe9d6f6a4f211c992b2b96674f6a5ec20ac59259",
+   "size": 1410
+  },
+  "command.txt": {
+   "sha256": "7ff8aff942ffa17a4389173d7ce8d81a30a0c756649fa4d62da733a47e95b5b2",
+   "size": 160
+  },
+  "environment.md": {
+   "sha256": "cc22e53d8fb4b1d56caf945bc3923be0867e2823fa74404250ee8005958ec899",
+   "size": 238
+  },
+  "logs/output.log": {
+   "sha256": "0b2bcefb38c62f1190e68fbc7c2b888985a6bb434cbbe04d888f47d9294a8062",
+   "size": 785
+  },
+  "results/summary.txt": {
+   "sha256": "c22d1eb862d3e0acec418e5c78cc0c2a6bc00041bb7d4b7f3067e0d4f3860baf",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "63a544584d37de8f567b2aca14518f12bda1c691a5bd843c328088cbfd9a62dd",
+  "run_id": "2026-12-26_140245Z_gateway_3ca9080"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "815",
+  "collected_utc": "",
+  "commit": "3ca9080fc4f2d001b349938169a83875caeead40",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:03:32Z",
+  "dirty": false,
+  "duration_s": 4.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_140332Z_desktop_3ca9080",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "A-10-decentralized-services",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop hosting commands with the real p2phost",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

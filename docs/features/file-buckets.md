@@ -115,4 +115,4 @@ No new one. The engine is `P2P-AI-Nodes/Go/bucketstore`, used by the gateway as 
 
 ## 8. Test evidence
 
-`P2P-AI-Nodes/Go/internal/peerhost/bucket_test.go` and `P2P-AI-Gateways/Go/internal/gateway/buckets_http_test.go`. Runs: RUNS_HERE
+`P2P-AI-Nodes/Go/internal/peerhost/bucket_test.go` and `P2P-AI-Gateways/Go/internal/gateway/buckets_http_test.go`. Runs: [engine](../../HistoryTest/runs/2026-12-26_140231Z_node-go_3ca9080/RUN.md), [gateway](../../HistoryTest/runs/2026-12-26_140245Z_gateway_3ca9080/RUN.md).

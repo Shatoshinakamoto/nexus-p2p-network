@@ -12,7 +12,10 @@
   that program accepted them, and the program ends with the app (CWE-404).
 - **Accepted risk:** the gateway's operator holds the keys and can read bucket files; the page says so. Two transfers may change
   the same name at once: the last one to finish wins.
-- **Verification:** VERIFY_HERE
+- **Verification:** tests with a second key, changed links, active content, parallel uploads at the limit, a crash during an
+  upload and recovery on an empty computer ([engine](../HistoryTest/runs/2026-12-26_140231Z_node-go_3ca9080/RUN.md), [gateway](../HistoryTest/runs/2026-12-26_140245Z_gateway_3ca9080/RUN.md),
+  [desktop](../HistoryTest/runs/2026-12-26_140332Z_desktop_3ca9080/RUN.md)); SAST gate without a new finding; govulncheck of both Go modules and
+  `npm audit`: none (2026-12-26). Not tested: a Windows PC, and two homes behind real routers.
 
 ## 2026-12-26 — A-10 marketplace routes: the caller's key decides the tenant
 - **Type:** patch
