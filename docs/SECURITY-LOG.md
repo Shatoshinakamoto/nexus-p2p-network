@@ -22,7 +22,8 @@
   known.
 - **Dependencies:** none added or updated.
 - **Verification:** the tests of both gateways, false counts of every kind for plain and streamed answers, attached nodes,
-  attachments, embeddings, swarm runs and a hub's answers, and the 129 shared API cases with both gateways.
+  attachments, embeddings, swarm runs and a hub's answers, the 129 shared API cases with both gateways, and 24 deliberate faults, each noticed by a
+  test ([run](../HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md)).
 
 ## 2026-12-26 — Offline security lab: gosec v2.31.0 in the lab images
 - **Type:** update of a scanner
@@ -91,7 +92,8 @@
 - **Dependencies:** none added or updated.
 - **Verification:** the shared list, 400,000 random targets given to both rules, stored packs of an older gateway, 25 deliberate
   changes in copies of the code, each noticed by a test, and the whole gateway package, 1,753 tests with 0 failures
-  ([run](../HistoryTest/runs/2026-12-22_190052Z_embodied-irreversible_a4b1722/RUN.md)).
+  ([run](../HistoryTest/runs/2026-12-22_190052Z_embodied-irreversible_a4b1722/RUN.md) with 20 of the changes,
+  [run](../HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md) with the other five).
 
 ## 2026-12-22 — Documentation site: pages may connect to the site only
 - **Type:** hardening

@@ -129,6 +129,8 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 - [HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874](../../HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874/RUN.md):
   one key is one voice (ENW-36), accessibility reports without a reachability count (ENW-30) and the gap board
   (ENW-29): the whole gateway suite, and these areas with the race detector.
+- [HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95](../../HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md):
+  five deliberate faults in the strict reading of skills, each noticed.
 - [HistoryTest/runs/2026-12-22_190052Z_embodied-irreversible_a4b1722](../../HistoryTest/runs/2026-12-22_190052Z_embodied-irreversible_a4b1722/RUN.md):
   the check for steps that send, pay or delete (ENW-12): the 61 targets shared with nexus-database, the same answer as its rule
   for 400,000 random targets, stored packs checked again, 20 deliberate changes noticed, the whole gateway suite.

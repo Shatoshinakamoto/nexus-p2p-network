@@ -73,3 +73,6 @@ None new (Go standard library, Node.js built-ins). CVE check: not applicable, no
 
 ## 8. Test evidence
 [HistoryTest run 2026-12-12_141236Z_gateway-caps_9654735](../../HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md) (`go test ./...`: 11 packages passed, 0 failed).
+
+[HistoryTest run 2026-12-26_133427Z_ci-replay_e2a4b95](../../HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md): limits of token counts and the monthly cap in both gateways
+(Go with the race detector, TypeScript 82 + 90 tests, 129 shared API cases each, 24 deliberate faults noticed).

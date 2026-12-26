@@ -244,6 +244,7 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
 | Run probe "mismatch", PowerShell "8009001d" in the runner log | An older helper without the system variables; rebuild `p2p-winbox-codex.exe` |
 | `p2p-node-windows-host` reports no sandbox | Start the runner on the host first and check `P2P_WINDOWS_HOST_RUNNER_PORT`; on Podman the bridge cannot reach the host (section 6) |
 | p2psandbox: "a codex-elevated job reached a loopback port" | P2P-AI's WFP block is missing (helper older than 2026-11-30, or `--setup` prompt declined): run `p2p-winbox-codex --setup` again and accept both prompts |
+| p2psandbox: "this account needs full control of the runner's work folder" | Usual on a second drive: see the same row in [sandbox-runner.md](sandbox-runner.md), section 7 |
 | p2psandbox: "the work folder lets Everyone write" | Move the runner's work root to a folder with user-only permissions, for example under `%LOCALAPPDATA%` |
 
 ## 8. Test evidence

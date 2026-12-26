@@ -21,6 +21,9 @@
   [production-readiness.md](production-readiness.md) says that CI on GitHub is back.
 - Building `p2p-winbox-codex` on Windows stops when cargo's folder has a path of more than 20 characters, because of long file
   names in the Codex repository. [features/codex-windows-sandbox.md](features/codex-windows-sandbox.md) section 4 says what to do.
+- Windows job runner: when Windows refuses to prepare a workspace because the account has only "Modify" on the work folder, usual
+  on a second drive, the message says which right is missing ([features/sandbox-runner.md](features/sandbox-runner.md), section 7).
+  Nothing ran without protection before, and nothing does now.
 
 ## 2026-12-26 - Offline security lab: gosec v2.31.0
 

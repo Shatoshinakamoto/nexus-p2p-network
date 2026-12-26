@@ -152,3 +152,8 @@ the suite on both gateways, and fix the one that fails. A case may be limited to
 | `FAIL ... gateway exited at start` | The gateway refused its settings | Run with `-v` or `--keep-logs DIR` and read the log |
 | `variable x is not set (an earlier setup case failed)` | A case that saves `x` failed first | Fix the first failing case of that profile |
 | Every case of one profile fails at once | The gateway did not answer `/health` within 60 s | Check that nothing else uses loopback ports heavily; read the kept log |
+
+## 8. Test evidence
+
+- [HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95](../../HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md): 129 of 129
+  with the Go gateway and with the TypeScript gateway.

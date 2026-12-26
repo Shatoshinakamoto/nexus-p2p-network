@@ -532,6 +532,7 @@ By hand, for any other set-up:
 | 503 "the matching peers run Windows" | The only free runners are Windows runners and the run names no OS. Add `"requirements": {"os": "windows"}` (and Windows commands), or attach a Linux runner |
 | 503 "every matching sandbox peer is busy" | Each runner takes one job at a time; retry after `Retry-After` |
 | Runner exits 2 at start | Read its log line: running as root, not PID 1 (remove `init: true`), network present (use `network_mode: none`), or a missing gateway key file |
+| Windows: "this account needs full control of the runner's work folder" | The folder gives your account only "Modify", which is usual on a second drive. Windows lets an account set the label of a workspace only with full control. Use a folder below `%LOCALAPPDATA%`, or grant it for the work folder only, in a normal window: `icacls "D:\p2p-work" /grant "$($env:USERNAME):(OI)(CI)F"`. Nothing runs until then |
 | Runner exits 3 | A job replaced its socket. The container must be restarted; investigate the job that ran last |
 | Step `start_error: not_found` | `argv[0]` is not on the runner's `PATH` (`/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`) |
 | Step `exit_code: -1`, `signal: killed` | The step hit its timeout or a cgroup limit (memory, pids) |
