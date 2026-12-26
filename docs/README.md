@@ -308,6 +308,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [files/toolchain-manifest.md](files/toolchain-manifest.md) | The signed toolchain manifest of the official sandbox images and its cosign bundle: format, who changes it, risks |
 | [features/probe-jobs.md](features/probe-jobs.md) | Go gateway: toolchain probe jobs check a runner's claimed toolchains before runs with requirements go to it (`GATEWAY_RUN_PROBE`) |
 | [commands/p2pai-train.md](commands/p2pai-train.md) | `p2pai train`: post LoRA training jobs, send sealed data, fetch adapters, work for a training board as a provider, share the distillation ledger |
+| [commands/p2pwitness.md](commands/p2pwitness.md) | `p2pwitness`: public time stamps for the training ledger from a receipt log, and the check that no chain was written anew (DST-11) |
 | [commands/train-board-e2e.md](commands/train-board-e2e.md) | `scripts/real/train_board_e2e.sh`: the training board with the real programs of nexus-engine and a real model |
 | [commands/p2pai.md](commands/p2pai.md) | `p2pai`: the command-line client; every global flag, command, variable and exit code (no `--key` flag by design) |
 | [commands/p2p-accounts.md](commands/p2p-accounts.md) | `p2p-accounts`: the universal account service; every `ACCOUNTS_*` variable, exit codes, audit events, examples |

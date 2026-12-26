@@ -1,3 +1,10 @@
+## 2026-12-26 - A public time stamp for the training ledger
+
+### Added
+- `p2pwitness` puts the newest record of each chain of the training ledger into an independent log that can only grow, and
+  checks later that no chain was written anew. Only a SHA-256 is sent. The ledger works without it
+  ([page](commands/p2pwitness.md), row DST-11).
+
 ## 2026-12-26 - Training board: one provider can serve many jobs
 
 ### Fixed
