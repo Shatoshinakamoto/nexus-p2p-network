@@ -52,4 +52,4 @@ NBS_MODEL=qwen2.5-0.5b-instruct-q4_k_m NBS_ENDPOINT=http://127.0.0.1:11520 \
 What it does not show: two computers on different networks (everything runs on one machine, with one runtime), Windows and
 macOS, and packages with other formats than GGUF.
 
-Test evidence: @@OFFER_REAL@@.
+Test evidence: [225409Z](../../HistoryTest/runs/2026-12-26_225409Z_bench_fdd7d95/RUN.md).

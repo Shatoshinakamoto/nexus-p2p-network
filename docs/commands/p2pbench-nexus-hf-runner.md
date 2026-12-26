@@ -109,7 +109,7 @@ Results on a cloud CPU, the first two on 2026-12-22, the third on 2026-12-26:
 |---|---|---|---|
 | SmolLM2-135M-Instruct | 40 | 0.00 | [082624Z](../../HistoryTest/runs/2026-12-22_082624Z_bench_421d221/RUN.md) |
 | Qwen2.5-0.5B-Instruct | 12 | 0.33 | [083049Z](../../HistoryTest/runs/2026-12-22_083049Z_bench_421d221/RUN.md) |
-| Qwen2.5-0.5B-Instruct-GGUF, `q2_k` file | @@HFROW@@ |
+| Qwen2.5-0.5B-Instruct-GGUF, `q2_k` file | 8 | 0.125 | [225411Z](../../HistoryTest/runs/2026-12-26_225411Z_bench_83854f9/RUN.md) |
 
 The second run was made because a score of zero cannot show that scoring and combining work. The same Qwen model scored
 0.51 on 100 questions as a Q4_K_M GGUF; 12 questions are far too few to compare the two. These are pipeline checks.

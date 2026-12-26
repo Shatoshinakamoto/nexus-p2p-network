@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c871d7261ccae8dddf6bcb96588db0d7467436cd2d9100599f43a02ad6bf43e6",
+   "size": 1369
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "573be164c3a73fd3ba126ff1ec5f1fb1a549cb65fc632754712feea2019a8669",
+   "size": 124
+  },
+  "logs/real-offer.log": {
+   "sha256": "e3c2d6474b5b09beff8ae775b08653b07fbafe5066eb5b76a7cf439e021d0c66",
+   "size": 687
+  },
+  "results/summary.txt": {
+   "sha256": "80b77bbeca43b7106902ef55086d1847010de1110f1b12d10eb3ef64f586612b",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "98555b57a568da129fda06b4a3757d2a53f698f679c90d34182473057f8c0e86",
+  "run_id": "2026-12-26_225408Z_bench_fdd7d95"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:54:09Z",
+  "commit": "fdd7d9529",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:54:09Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225409Z_bench_fdd7d95",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "A listed model offered to peers without a gateway",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

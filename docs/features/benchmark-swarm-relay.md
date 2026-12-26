@@ -269,9 +269,9 @@ edit it by hand; write it again with those commands when the record format chang
 
 ## 8. Test evidence
 
-- Offers, statements of own providers and take-over: unit tests with the race detector @@OFFER_UNIT@@; a listed model
+- Offers, statements of own providers and take-over: unit tests with the race detector [225359Z](../../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md); a listed model
   from the hub to two peers' scores with the real gateway, runtime, model and `nexus-bench`
-  ([nbs-swarm-offer-e2e](../commands/nbs-swarm-offer-e2e.md)): @@OFFER_REAL@@
+  ([nbs-swarm-offer-e2e](../commands/nbs-swarm-offer-e2e.md)): [225409Z](../../HistoryTest/runs/2026-12-26_225409Z_bench_fdd7d95/RUN.md)
 - Against a real nexus-runtime ([nbs-swarm-relay-e2e](../commands/nbs-swarm-relay-e2e.md)): [2026-12-22_095813Z_bench_1290ad8](../../HistoryTest/runs/2026-12-22_095813Z_bench_1290ad8/RUN.md) (pass)
 - Unit tests with the race detector: [2026-12-22_095819Z_bench_1290ad8](../../HistoryTest/runs/2026-12-22_095819Z_bench_1290ad8/RUN.md)
 - Job side against a real nexus-runtime and nexus-bench: [2026-12-22_101735Z_bench_27170f2](../../HistoryTest/runs/2026-12-22_101735Z_bench_27170f2/RUN.md) (pass)

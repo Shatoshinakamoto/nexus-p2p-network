@@ -15,7 +15,7 @@
 ### Fixed
 - Windows: compacting the benchmark queue could be refused, so the file never got shorter. The archive is a copy there now.
 
-Runs: @@RUNSFED@@
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md), [225415Z](../HistoryTest/runs/2026-12-26_225415Z_bench_fdd7d95/RUN.md), [225416Z](../HistoryTest/runs/2026-12-26_225416Z_bench_fdd7d95/RUN.md) (failed once).
 
 ## 2026-12-26 - Desktop app: this computer as a benchmark provider (NBS-40, NBS-42)
 
@@ -36,7 +36,7 @@ Runs: @@RUNSFED@@
 - `p2pbench` does not follow redirects any more, so an API key can't cross the network in clear text. On Windows a runner's
   programs end with it ([SECURITY-LOG](SECURITY-LOG.md)).
 
-Runs: @@RUNSKIT@@
+Runs: [225402Z](../HistoryTest/runs/2026-12-26_225402Z_desktop_83854f9/RUN.md), [225412Z](../HistoryTest/runs/2026-12-26_225412Z_bench_83854f9/RUN.md), [225414Z](../HistoryTest/runs/2026-12-26_225414Z_bench_fdd7d95/RUN.md) (disk nearly full).
 
 ## 2026-12-26 - Benchmarks of Hugging Face models: one run answers everybody, published scores, one file of a repo (NBS-39, NBS-41)
 
@@ -60,7 +60,7 @@ Runs: @@RUNSKIT@@
 - When Hugging Face limits the gateway's requests, callers get 503 with `Retry-After` instead of 502, and nobody's request goes
   out until then. A renamed model, or a name in other letter case, is answered with the name to ask for.
 
-Runs: @@RUNSHF@@
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225410Z](../HistoryTest/runs/2026-12-26_225410Z_bench_fdd7d95/RUN.md), [225411Z](../HistoryTest/runs/2026-12-26_225411Z_bench_83854f9/RUN.md).
 
 ## 2026-12-26 - Benchmarks without one gateway: jobs in parts, checks, catalog models, and a gateway's waiting jobs (NBS-35, NBS-36)
 
@@ -106,7 +106,7 @@ Runs: @@RUNSHF@@
   was behind the others dropped them without a word. The same happened to jobs it accepted from the peer network.
 - **A second `p2pbench` program deleted the running job of the first one** when both used the same `--scratch` folder.
 
-Runs: @@RUNS36@@
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225406Z](../HistoryTest/runs/2026-12-26_225406Z_bench_fdd7d95/RUN.md), [225409Z](../HistoryTest/runs/2026-12-26_225409Z_bench_fdd7d95/RUN.md), [225405Z](../HistoryTest/runs/2026-12-26_225405Z_bench_fdd7d95/RUN.md).
 
 ## 2026-12-26 - Providers' scores without one gateway: send them to any servers, fetch and check them (NBS-52)
 
@@ -124,7 +124,7 @@ Runs: @@RUNS36@@
 - `scripts/real/nbs_own_score_e2e.sh` also checks this way out and back, with a stand-in server or a real one
   (`NBS_HOST_SOURCE`).
 
-Runs: @@RUNS@@
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md), [225404Z](../HistoryTest/runs/2026-12-26_225404Z_gateway_83854f9/RUN.md), [225407Z](../HistoryTest/runs/2026-12-26_225407Z_bench_fdd7d95/RUN.md), [225408Z](../HistoryTest/runs/2026-12-26_225408Z_bench_fdd7d95/RUN.md).
 
 ## 2026-12-26 - A project's check commands belong to its owner; messages and documents that were wrong
 

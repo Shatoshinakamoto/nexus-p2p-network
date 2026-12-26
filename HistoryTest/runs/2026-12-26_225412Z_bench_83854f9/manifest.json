@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1130809296ad47b987ca7ace8bdc6c6aa2ac848432ca065e3953f4b08bf7581b",
+   "size": 1469
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "ae91f8de40279f5aaf90a5f81ac178c1253b65332b176d4bf9f7ffba511d3144",
+   "size": 124
+  },
+  "logs/real-kit.log": {
+   "sha256": "885c17160c6559face6bf140c07337ef057333dee3031acb40efa45e1001b521",
+   "size": 992
+  },
+  "results/summary.txt": {
+   "sha256": "28583ad10fd8ca225c3a92b2214711616e2152498c7b6262de29377e5a2098bd",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9e96c37b7977a5752797d6b28eb81f8220d82241ffc0fdfa1a5979a680a52889",
+  "run_id": "2026-12-26_225411Z_bench_83854f9"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:54:12Z",
+  "commit": "83854f9ed",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:54:12Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225412Z_bench_83854f9",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop benchmark provider kit, whole path",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

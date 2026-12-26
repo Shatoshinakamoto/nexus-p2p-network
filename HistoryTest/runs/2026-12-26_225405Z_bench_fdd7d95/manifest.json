@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5c5b942a8291252b9df327c4bb2513021bf7124be1d36a6e7d9bb8b365ce49a8",
+   "size": 1348
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "f208f42af30c4be15709cbe6b3077dc5c753c81c7def5894ccc7a9c38b422222",
+   "size": 124
+  },
+  "logs/real-relay.log": {
+   "sha256": "85633a1a3e68eeb6a7812a6228fb2925e3c7b8b9a120fc00ec57597f07030fde",
+   "size": 1001
+  },
+  "results/summary.txt": {
+   "sha256": "4e3e13edc4c4b8e5900709015db1b3f7c89e09794a8b7a4015e5ea655ba568f4",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5ecd09cefd31b710755b31e92e24a09eaaad1f33fcf161d1e614afb7d2940d7d",
+  "run_id": "2026-12-26_225404Z_gateway_83854f9"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:54:05Z",
+  "commit": "fdd7d9529",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:54:05Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225405Z_bench_fdd7d95",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Swarm relay against the real runtime",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

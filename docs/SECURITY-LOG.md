@@ -10,7 +10,7 @@
 - **Why it is secure now:** records are verified at the hub and at each gateway, the hub's answer is signed and bound to
   the request, the origin comes from the member's session, and records, calls and jobs are capped (NIST AC-3, SC-5, SI-7).
 - **Accepted risks:** a trusted gateway vouches for its providers and its clock; a shared job can't be taken back.
-- **Verification:** @@VERIFYFED@@
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md); real hub and two gateways [225415Z](../HistoryTest/runs/2026-12-26_225415Z_bench_fdd7d95/RUN.md) (one earlier run failed without a found cause [225416Z](../HistoryTest/runs/2026-12-26_225416Z_bench_fdd7d95/RUN.md)).
 
 ## 2026-12-26 — Compaction of the benchmark queue on Windows: the archive is a copy
 
@@ -23,7 +23,7 @@
   there, written under a temporary name, synced and then renamed; a disk without hard links gets the same.
 - **Why it is secure now:** the old lines are kept complete and owner-only before anything is replaced (NIST AU-9, AU-11);
   a file under the archive name that is not the same content is never touched.
-- **Verification:** @@VERIFYCOMPACT@@
+- **Verification:** unit tests of the compaction on Linux [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md); the Windows path is compiled and vetted but has not run on Windows.
 
 ## 2026-12-26 — Desktop app: a benchmark provider with its own programs and an API key (NBS-40, NBS-42)
 - **Type:** hardening (controls of a new feature)
@@ -44,7 +44,7 @@
   the kit's Python on Windows gets fixes only with a new kit.
 - **Dependencies:** none added to the app. The kit's own are in
   [commands/bench-kit.md](commands/bench-kit.md#dependencies) with the result of the last check.
-- **Verification:** @@VERIFYKIT@@ Not run in the packaged Windows app yet.
+- **Verification:** desktop checks [225402Z](../HistoryTest/runs/2026-12-26_225402Z_desktop_83854f9/RUN.md) and the real kit on Linux [225412Z](../HistoryTest/runs/2026-12-26_225412Z_bench_83854f9/RUN.md). Not run in the packaged Windows app yet.
 
 ## 2026-12-26 — Benchmarks of Hugging Face models: shared results, published scores, more download servers (NBS-39, NBS-41)
 - **Type:** hardening (security review of opt-in functions)
@@ -71,7 +71,7 @@
 - **Accepted risk:** who asks for a model and gets the answer at once can tell that somebody asked before. Neither the key nor the
   job of the other is shown.
 - **Dependencies:** none added or changed, so no CVE lookup was needed.
-- **Verification:** @@VERIFYHF@@
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md); real downloads [225410Z](../HistoryTest/runs/2026-12-26_225410Z_bench_fdd7d95/RUN.md) and [225411Z](../HistoryTest/runs/2026-12-26_225411Z_bench_83854f9/RUN.md).
 
 ## 2026-12-26 — Benchmark queue: who may score a model, and what a check may count against a provider (NBS-16, NBS-18)
 - **Type:** patch
@@ -96,7 +96,7 @@
   as a request: lock, catch up, write; when the queue is not available, the caller is told.
 - **Dependencies:** none added or changed.
 - **Found by:** our own review and the check with the real programs. We know of no use of any of these faults.
-- **Verification:** a test for each fault: @@VERIFYQUEUE@@
+- **Verification:** a test for each fault: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md).
 
 ## 2026-12-26 — `p2pbench`: redirects, and runners that kept running on Windows
 - **Type:** patch
@@ -114,7 +114,7 @@
 - **New options:** `--ca-file` and `--pin-sha256` use the node's own certificate rules, so a gateway with a private CA needs no
   weaker setting. `--stop-with-stdin` ties `p2pbench` to the program that started it.
 - **Dependencies:** none added or changed (`golang.org/x/sys` was in use already).
-- **Verification:** @@VERIFYOPTS@@ The Windows part is compiled and vetted here, not run on Windows yet.
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md). The Windows part is compiled and vetted here, not run on Windows yet.
 
 ## 2026-12-26 — `p2pbench`: programs that share a work folder, and what a runner prints
 - **Type:** patch; hardening
@@ -130,7 +130,7 @@
   are replaced, and length and number of lines are limited.
 - **Accepted risk:** on a drive without file locks the old behaviour remains; use one folder per program there. The Windows
   version is built and checked with `go vet`, and was not run yet.
-- **Verification:** @@VERIFYLOCK@@
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md).
 
 ## 2026-12-26 — Benchmarks without a gateway: shards, checks, catalog packages and offers (NBS-35, NBS-36)
 - **Type:** hardening (security review of opt-in functions)
@@ -155,7 +155,7 @@
 - **Accepted risk:** listed providers who work together can outvote honest ones, and one could sign a copy of another's answers
   as its own check. An offer is public and can't be called back.
 - **Dependencies:** none added or changed, so no CVE lookup was needed.
-- **Verification:** @@VERIFY36@@
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md); real runtime and model [225406Z](../HistoryTest/runs/2026-12-26_225406Z_bench_fdd7d95/RUN.md), [225409Z](../HistoryTest/runs/2026-12-26_225409Z_bench_fdd7d95/RUN.md).
 
 ## 2026-12-26 — Host score sources: records from servers nobody has to trust (NBS-52)
 - **Type:** hardening (security review of a new opt-in client)
@@ -175,7 +175,7 @@
   pages, waits and the whole call are bounded (SC-5).
 - **Accepted risk:** a server can hide records and sees the address of whoever asks. A signature proves who made a score,
   not that it is true; that is what confirmations by admitted keys are for. What is sent is public.
-- **Verification:** @@VERIFY@@
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md); real runtime and model [225405Z](../HistoryTest/runs/2026-12-26_225405Z_bench_fdd7d95/RUN.md), [225406Z](../HistoryTest/runs/2026-12-26_225406Z_bench_fdd7d95/RUN.md), [225409Z](../HistoryTest/runs/2026-12-26_225409Z_bench_fdd7d95/RUN.md).
 
 ## 2026-12-26 — A project's check commands belong to its owner
 - **Type:** patch

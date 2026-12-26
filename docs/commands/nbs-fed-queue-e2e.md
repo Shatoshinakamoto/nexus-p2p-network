@@ -35,4 +35,4 @@ NBS_ENDPOINT=http://127.0.0.1:11520 bash scripts/real/nbs_fed_queue_e2e.sh
 
 What it does not show: computers on different networks (everything runs on one machine), Windows and macOS.
 
-Test evidence: @@FEDREAL@@.
+Test evidence: [225415Z](../../HistoryTest/runs/2026-12-26_225415Z_bench_fdd7d95/RUN.md) passed; [225416Z](../../HistoryTest/runs/2026-12-26_225416Z_bench_fdd7d95/RUN.md) failed once without a found cause.

@@ -113,4 +113,4 @@ None added. Go standard library and this repository's `sharepkg` package, so no 
 
 ## 8. Test evidence
 
-@@EVIDENCE@@
+Unit tests with the race detector: [225359Z](../../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md).

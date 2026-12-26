@@ -246,9 +246,9 @@ one shard; jobs with more are skipped (`runtime_without_parts`), and nothing is 
 ## 8. Test evidence
 
 - Shards, checks, tiebreaks and strikes: unit tests with three providers and a stand-in runtime, the shared cases of the
-  Rust and Go rules, race detector: @@WORK_UNIT@@.
+  Rust and Go rules, race detector: [225359Z](../../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md).
 - Real runtime and real model ([nbs-swarm-work-e2e](../commands/nbs-swarm-work-e2e.md)), with a provider that turns its
-  answers around: @@WORK_REAL@@.
+  answers around: [225406Z](../../HistoryTest/runs/2026-12-26_225406Z_bench_fdd7d95/RUN.md).
 - First version (one shard per job, no checks), 2026-12-22: unit tests
   [2026-12-22_112518Z_bench_34acd94](../../HistoryTest/runs/2026-12-22_112518Z_bench_34acd94/RUN.md), real runtime and
   model [2026-12-22_112642Z_bench_34acd94](../../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md); after the

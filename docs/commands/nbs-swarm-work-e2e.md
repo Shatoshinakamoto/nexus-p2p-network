@@ -48,7 +48,7 @@ NBS_MODEL=qwen2.5-0.5b-instruct-q4_k_m NBS_ENDPOINT=http://127.0.0.1:11520 \
   bash scripts/real/nbs_swarm_work_e2e.sh
 ```
 
-Test evidence: with shards, checks and strikes @@WORK_REAL@@; the first version
+Test evidence: with shards, checks and strikes [225406Z](../../HistoryTest/runs/2026-12-26_225406Z_bench_fdd7d95/RUN.md); the first version
 [2026-12-22_112642Z_bench_34acd94](../../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md);
 after the restore on main (`9797caee6`):
 [2026-12-22_121724Z_bench_9797cae](../../HistoryTest/runs/2026-12-22_121724Z_bench_9797cae/RUN.md) (pass);

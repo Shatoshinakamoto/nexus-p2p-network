@@ -24,7 +24,7 @@ real model from huggingface.co.
 
 There are no options. **Privileges:** an ordinary user. **Network:** huggingface.co and its download servers, without a token;
 the gateway listens on 127.0.0.1. **Needs:** Go, Cargo, Python 3.11+, OpenSSL, curl, about 1 GB of disk. It takes about
-@@KIT_TIME@@ after the programs are built.
+A few minutes after the programs are built.
 
 Everything is in an owner-only temporary folder that is removed at the end, also after a failure. Keys are random and made for
 the run; none is printed. The script stops only programs that it started. Exit code 0: pass; otherwise the last line names what
@@ -37,4 +37,4 @@ NBS_HF_REPO=Qwen/Qwen2.5-0.5B-Instruct-GGUF NBS_HF_FILE=qwen2.5-0.5b-instruct-q2
   NBS_ENGINE=../nexus-engine NBS_PACK=~/bench/packs/gsm8k GATEWAY_BIN=/tmp/gateway bash scripts/real/nbs_bench_kit_e2e.sh
 ```
 
-Test evidence: @@KIT_REAL@@
+Test evidence: [225412Z](../../HistoryTest/runs/2026-12-26_225412Z_bench_83854f9/RUN.md). The provider needs free disk of its 5 GB floor plus the model ([225414Z](../../HistoryTest/runs/2026-12-26_225414Z_bench_fdd7d95/RUN.md)).

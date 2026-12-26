@@ -305,7 +305,7 @@ gateway is trust in its providers and in its clock.
 | `hub_refused`, `bad_hub_answer`, `hub_answer_too_large` | The hub's answer is not what this gateway expects; compare the versions |
 
 Check: [nbs-fed-queue-e2e](../commands/nbs-fed-queue-e2e.md) runs a hub, two gateways and a real model:
-@@FEDREAL@@.
+[225415Z](../../HistoryTest/runs/2026-12-26_225415Z_bench_fdd7d95/RUN.md) passed; [225416Z](../../HistoryTest/runs/2026-12-26_225416Z_bench_fdd7d95/RUN.md) failed once without a found cause.
 
 `jobs_waiting` counts accepted jobs that are not queued yet, because the model is not listed here or the other gateway
 has too many unfinished jobs.
@@ -624,7 +624,7 @@ NBS-18, comparing only runs of the same test (2026-12-26): `go test ./internal/g
 'TestBenchVerify|TestBenchCalibration|TestBenchShards'` (13 tests): checks with another seed, version, data or number of
 items cost nobody a strike; two checks that agree with each other replace the first record; no two alike end in
 `needs_attention` without a fourth run; a lost record is no strike; unsigned, changed, foreign and item-less records are
-refused; fitting providers are asked first, anyone after a day: @@SAMETEST@@.
+refused; fitting providers are asked first, anyone after a day: [225359Z](../../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md).
 
 NBS-18 (first version, 4 of these tests): an agreeing re-run credits both and the first provider never gets its own
 re-run; a lying re-run is struck and quarantined; a lying primary is corrected to the agreeing record; a three-way split

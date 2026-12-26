@@ -2400,3 +2400,18 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_212559Z_gateway_413c012,2026-12-26T21:25:59Z,gateway,413c012,third fault branch,cloud container,pass,4650,0,39,Third fault branch on main 2d880ac4c
 2026-12-26_214627Z_node-go_166146a,2026-12-26T21:46:27Z,node-go,166146a,PR 837,cloud container,pass,42,0,0,Lab package after the Windows path repair
 2026-12-26_215737Z_test-all_43f552a,2026-12-26T21:57:37Z,test-all,43f552a,PR 837,user PC (Windows),partial,,,,Windows job of PR 837 on the owner's PC (report)
+2026-12-26_225359Z_bench_83854f9,2026-12-26T22:53:59Z,bench,83854f9,,cloud container,pass,,,,"Go race tests of gateway, nodes and clients before the pull request"
+2026-12-26_225401Z_sast_83854f9,2026-12-26T22:54:01Z,sast,83854f9,,cloud container,pass,,,,SAST gate and vulnerability scan before the pull request
+2026-12-26_225402Z_desktop_83854f9,2026-12-26T22:54:02Z,desktop,83854f9,,cloud container,pass,,,,"Desktop app: core, shell and window checks before the pull request"
+2026-12-26_225404Z_gateway_83854f9,2026-12-26T22:54:04Z,gateway,83854f9,,cloud container,pass,,,,"Script checks, config scan and secret scan before the pull request"
+2026-12-26_225405Z_bench_fdd7d95,2026-12-26T22:54:05Z,bench,fdd7d95,,cloud container,pass,,,,Swarm relay against the real runtime
+2026-12-26_225406Z_bench_fdd7d95,2026-12-26T22:54:06Z,bench,fdd7d95,,cloud container,pass,,,,p2pbench swarm-work against the real runtime and model
+2026-12-26_225407Z_bench_fdd7d95,2026-12-26T22:54:07Z,bench,fdd7d95,,cloud container,pass,,,,Provider end to end
+2026-12-26_225408Z_bench_fdd7d95,2026-12-26T22:54:08Z,bench,fdd7d95,,cloud container,pass,,,,Scoring a provider own model
+2026-12-26_225409Z_bench_fdd7d95,2026-12-26T22:54:09Z,bench,fdd7d95,,cloud container,pass,,,,A listed model offered to peers without a gateway
+2026-12-26_225410Z_bench_fdd7d95,2026-12-26T22:54:10Z,bench,fdd7d95,,cloud container,pass,,,,"Hugging Face benchmark, SmolLM2-135M"
+2026-12-26_225411Z_bench_83854f9,2026-12-26T22:54:11Z,bench,83854f9,,cloud container,pass,,,,"Hugging Face benchmark of one GGUF file, and a model split into three files"
+2026-12-26_225412Z_bench_83854f9,2026-12-26T22:54:12Z,bench,83854f9,,cloud container,pass,,,,"Desktop benchmark provider kit, whole path"
+2026-12-26_225414Z_bench_fdd7d95,2026-12-26T22:54:14Z,bench,fdd7d95,,cloud container,fail,,,,Desktop benchmark provider kit on a nearly full disk
+2026-12-26_225415Z_bench_fdd7d95,2026-12-26T22:54:15Z,bench,fdd7d95,,cloud container,pass,,,,One benchmark queue across a federation
+2026-12-26_225416Z_bench_fdd7d95,2026-12-26T22:54:16Z,bench,fdd7d95,,cloud container,fail,,,,Federation check: one run did not get the second shard

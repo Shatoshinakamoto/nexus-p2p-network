@@ -126,5 +126,5 @@ look up for CVEs (2026-12-22).
   (113 passed, 1 skipped: the live test). The whole path with SmolLM2-135M, which had failed twice with HTTP 429 the same
   day, passed with this change; the run is in nexus-engine, `HistoryTest/runs/2026-12-22_153554Z_bench_da3b86c`.
 - One chosen file of a GGUF repo through the whole path, a second developer who gets the same score at once, and a model in
-  three files against the same model in one: @@HFREAL@@.
+  three files against the same model in one: [225411Z](../../HistoryTest/runs/2026-12-26_225411Z_bench_83854f9/RUN.md).
 - Not tested: Windows, macOS, a second provider re-running a shard of these jobs.

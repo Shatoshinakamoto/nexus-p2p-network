@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "eb91b035379490ed36fe9c2629100261a7a4daab342a2210ebe6f7c64c9c7755",
+   "size": 1528
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "342351febf76eeca8137a6ca08679b32850672b716730feaf31fbad3fb08d1ef",
+   "size": 124
+  },
+  "logs/real-work.log": {
+   "sha256": "9b3a68954524489165e13108692a08706523538235c09ec36bf178d10ebc79b8",
+   "size": 881
+  },
+  "results/summary.txt": {
+   "sha256": "96e3fe9928f89d3446c8c6d9b89a0c41d6ed961fd040fc11b6b09a46c397730b",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "58f1026589bc41d90faf8de6ee0882f933e28d1df5fd33b3e1e784c290c1e6be",
+  "run_id": "2026-12-26_225405Z_bench_fdd7d95"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:54:06Z",
+  "commit": "fdd7d9529",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:54:06Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225406Z_bench_fdd7d95",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "p2pbench swarm-work against the real runtime and model",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

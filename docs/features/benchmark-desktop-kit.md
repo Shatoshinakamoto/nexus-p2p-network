@@ -112,6 +112,6 @@ No new package in the app. The kit's programs, their versions and the last check
 
 ## 8. Test evidence
 
-@@KIT_UNIT@@
+- Core, shell and window tests: [225402Z](../../HistoryTest/runs/2026-12-26_225402Z_desktop_83854f9/RUN.md).
 
-Real run on Linux through the app's own code ([nbs-bench-kit-e2e](../commands/nbs-bench-kit-e2e.md)): @@KIT_REAL@@
+Real run on Linux through the app's own code ([nbs-bench-kit-e2e](../commands/nbs-bench-kit-e2e.md)): [225412Z](../../HistoryTest/runs/2026-12-26_225412Z_bench_83854f9/RUN.md): scored, stopped and killed in mid-job with nothing left, a changed kit refused.
