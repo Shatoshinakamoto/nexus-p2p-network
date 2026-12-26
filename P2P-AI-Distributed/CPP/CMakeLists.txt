@@ -406,6 +406,11 @@ target_link_libraries(p2p_stage_bench PRIVATE p2pgpu_runtime)
 p2pgpu_harden(p2p_stage_bench)
 add_test(NAME stage_bench_collectives COMMAND p2p_stage_bench --mode collectives --ranks 2 --rounds 3)
 set_tests_properties(stage_bench_collectives PROPERTIES PASS_REGULAR_EXPRESSION "\"kind\":\"tensor_parallel_estimate\"" TIMEOUT 60)
+# Operator tool (docs/commands/p2p-stage-plan.md): places the stages from measured links. No network, no keys. Its test
+# is with the other Python tests below.
+add_executable(p2p_stage_plan runtime/src/stage_plan_main.cpp)
+target_link_libraries(p2p_stage_plan PRIVATE p2pgpu_runtime)
+p2pgpu_harden(p2p_stage_plan)
 # The real-model smoke runs inside test_inference when P2PGPU_TEST_MODEL (and optionally P2PGPU_TEST_BACKEND,
 # P2PGPU_TEST_MODEL_SHA256) are set in the environment; otherwise it reports SKIPPED. The build never fetches models.
 add_test(NAME smoke_two_stage COMMAND smoke)
@@ -451,6 +456,7 @@ find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
   add_test(NAME interop_python COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/interop_test.py $<TARGET_FILE:interop_tool>)
   add_test(NAME control_vectors_python COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/control_vectors.py)
+  add_test(NAME stage_plan COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/stage_plan_test.py $<TARGET_FILE:p2p_stage_plan>)
 endif()
 
 # ---- Fuzz targets (runtime/fuzz) --------------------------------------------------------

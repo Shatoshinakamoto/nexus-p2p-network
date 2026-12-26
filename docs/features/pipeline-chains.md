@@ -50,8 +50,8 @@ and time of each codec and picks the one with the lowest delivery time; losers a
 
 **Planner** (`link_planner.hpp`). `plan_over_links` gets the memory, the speed and the measured links of up to 7 devices,
 tries every order and returns the fastest placement. It refuses a placement with a reason when a token would take longer
-than the caller's limit, or when a link loses more than 5 % of its packets. It is a library function; the gateway's
-pipelines file is still written by the operator.
+than the caller's limit, and it never uses a link that loses more than 5 % of its packets. The command
+[`p2p_stage_plan`](../commands/p2p-stage-plan.md) prints the result as the `stages` list of the gateway's pipelines file.
 
 ## 3. How it is secure
 
@@ -78,7 +78,9 @@ to trust with the prompt.
    ([stage-worker-files.md](../files/stage-worker-files.md)).
 2. Start the tail, then the middle stage with `--next TAIL=IP:PORT`, both with `--protocol-range 1:2`
    ([worker](../commands/p2p-stage-worker.md)).
-3. List the stages in the gateway's [pipelines file](../configuration/gateway-sharded-pipelines.md) and set `head.next` in
+3. Optional: measure the links with `--probe on` and let [`p2p_stage_plan`](../commands/p2p-stage-plan.md) choose the order
+   and the layers.
+4. List the stages in the gateway's [pipelines file](../configuration/gateway-sharded-pipelines.md) and set `head.next` in
    [p2pshard.json](../configuration/p2pshard.md), or run the [head](../commands/p2p-stage-head.md) yourself.
 
 To try all of it on one machine: [split_session_e2e.py](../commands/split-session-e2e.md) with `--second-split`.

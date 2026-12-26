@@ -2,7 +2,7 @@
 
 ### Added
 - **C++ runtime:** chains of 3 to 64 stages, sealed checkpoints with resume and failover, a fair queue per worker, link
-  probe, link-aware planner, adaptive and half-precision activations, `p2p_stage_bench`. Pages:
+  probe, link-aware planner, adaptive and half-precision activations, `p2p_stage_bench`, `p2p_stage_plan`. Pages:
   [features/pipeline-chains.md](features/pipeline-chains.md),
   [features/split-pipeline-benchmarks.md](features/split-pipeline-benchmarks.md). Tensor parallelism between machines was
   measured and not built: [features/tensor-parallel-evaluation.md](features/tensor-parallel-evaluation.md).

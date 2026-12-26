@@ -1,0 +1,34 @@
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	1.270s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	2.436s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	2.915s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/attach	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	1.688s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/filelock	1.122s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/fleet	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	272.310s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/nexusworkflow	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile	1.213s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	(cached)
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/toolexec	13.922s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	1.560s
