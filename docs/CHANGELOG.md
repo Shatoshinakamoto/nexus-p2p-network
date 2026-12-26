@@ -93,6 +93,8 @@
   requests at the same time cannot both claim it ([features/foreman-run-grants.md](features/foreman-run-grants.md)).
 - Context pool: when the file with a project's vectors could not be read for a moment, search by meaning stayed off until the
   next build. Now only that one search uses words alone. A build whose vectors cannot be saved is a failed build.
+- Windows: a good request sent right after a refused one on the same connection could be cancelled at its start (499, or 502 for
+  a tool call). An error answer no longer sets a time limit on a connection whose request was already read to its end.
 - `served_model_engine` is `nexus-native` for a `nexus/` model.
 - The Go node says which `status_listen` failed and why, before it ends. Its sandbox runner is free again before the result of a
   job leaves, so the next call is not refused as busy.
