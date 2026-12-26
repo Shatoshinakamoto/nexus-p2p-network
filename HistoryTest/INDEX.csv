@@ -2350,3 +2350,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_141315Z_gateway_8c4f450,2026-12-26T14:13:15Z,gateway,8c4f450,PR 817,cloud container,pass,2576,0,20,"Gateway race tests, code scan, script checks and secret scan after merging main 1c9a22df5"
 2026-12-26_141417Z_site_12ac6df,2026-12-26T14:14:17Z,site,12ac6df,,cloud container,pass,66,0,0,"Public site: all 64 Visual Labs, page checks and a browser check of every lab"
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
+2026-12-26_143637Z_node-go_728d9d0,2026-12-26T14:36:37Z,node-go,728d9d0,PR 817,cloud container,pass,1,0,,Lab tests after the repair of the Windows file name
+2026-12-26_143637Z_nodes-windows_ccabe37,2026-12-26T14:36:37Z,nodes-windows,ccabe37,PR 817,CI runner,fail,2731,1,,Windows job of pull request 817: a test used a file name that Windows does not allow

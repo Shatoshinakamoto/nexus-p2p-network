@@ -1,0 +1,40 @@
+2026-12-26T14:25:40.5286480Z ----------------------------------------
+2026-12-26T14:25:40.5287086Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\socketserver.py", line 766, in __init__
+2026-12-26T14:25:40.5287585Z     self.handle()
+2026-12-26T14:25:40.5288093Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\http\server.py", line 438, in handle
+2026-12-26T14:25:40.5288636Z     self.handle_one_request()
+2026-12-26T14:25:40.5289257Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\http\server.py", line 404, in handle_one_request
+2026-12-26T14:25:40.5289854Z     self.raw_requestline = self.rfile.readline(65537)
+2026-12-26T14:25:40.5290550Z                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-26T14:25:40.5291103Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\socket.py", line 720, in readinto
+2026-12-26T14:25:40.5291948Z     return self._sock.recv_into(b)
+2026-12-26T14:25:40.5292341Z            ^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-26T14:25:40.5292896Z ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-12-26T14:25:40.5293445Z ----------------------------------------
+2026-12-26T14:25:41.0103299Z 
+2026-12-26T14:25:41.0104120Z Summary
+2026-12-26T14:25:41.0104626Z   go     129 passed, 0 failed, 0 skipped
+2026-12-26T14:32:54.6063938Z === FAIL OUTPUT: TestSkippedFilesAreReported ===
+2026-12-26T14:32:54.7814323Z [31;1mException: [0mD:\a\nexus-p2p-network\nexus-p2p-network\scripts\test-all.ps1:55[0m
+2026-12-26T14:32:54.7815151Z [31;1m[0m[36;1mLine |[0m
+2026-12-26T14:32:54.7815791Z [31;1m[0m[36;1m[36;1m  55 | [0m             [36;1mthrow "go test failed in $dir (see $report)"[0m
+2026-12-26T14:32:54.7816523Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-26T14:32:54.7817290Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mgo test failed in P2P-AI-Nodes\Go (see[0m
+2026-12-26T14:32:54.7819762Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m     | [31;1mC:\Users\runneradmin\AppData\Local\Temp\p2p-ai-reports-68c19f7d-1168-474e-86bc-db1241ab66ef\node-go.json)[0m
+2026-12-26T14:32:54.8134975Z ##[error]Process completed with exit code 1.
+2026-12-26T14:32:54.8441064Z Post job cleanup.
+2026-12-26T14:32:55.0469048Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-26T14:32:55.0837141Z git version 2.56.1.windows.2
+2026-12-26T14:32:55.0903410Z Temporarily overriding HOME='D:\a\_temp\93542194-65b8-4a0f-a920-9e26e343d2f7' before making global git config changes
+2026-12-26T14:32:55.0904733Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T14:32:55.0914615Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\nexus-p2p-network\nexus-p2p-network
+2026-12-26T14:32:55.1330519Z Removing SSH command configuration
+2026-12-26T14:32:55.1342675Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T14:32:55.1758289Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-26T14:32:55.8369303Z Removing HTTP extra header
+2026-12-26T14:32:55.8380890Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T14:32:55.8748583Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-26T14:32:56.4118592Z Removing includeIf entries pointing to credentials config files
+2026-12-26T14:32:56.4130478Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-26T14:32:56.4496414Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-26T14:32:57.0149949Z Cleaning up orphan processes
