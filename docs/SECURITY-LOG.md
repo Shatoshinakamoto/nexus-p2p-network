@@ -35,7 +35,9 @@
   opened, and one that another account owns is refused (`internal/fleet/keeper_windows.go`). Long-running programs that decide by the
   list refuse a copy that lost entries (`Keeper.Follow`).
 - **Why it is secure now:** least privilege on the file (NIST AC-3, AC-6), and the list never goes back while a program runs (SI-7).
-- **Verification:** FINDRUN. Found by the PC check of 2026-12-26.
+- **Verification:** Linux and Wine (not Windows) [2026-12-26_143622Z_fleet-file_112b6c5](../HistoryTest/runs/2026-12-26_143622Z_fleet-file_112b6c5/RUN.md); closing an existing file is tested by
+  GitHub's Windows job (`TestLogFileIsClosedToOtherAccounts`) and by a repeat on the PC. Found by
+  [2026-12-26_143732Z_embodied-signals-windows_ad3b94a](../HistoryTest/runs/2026-12-26_143732Z_embodied-signals-windows_ad3b94a/RUN.md).
 
 ## 2026-12-26 — Offline security lab: gosec v2.31.0 in the lab images
 - **Type:** update of a scanner

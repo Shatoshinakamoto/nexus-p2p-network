@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ec6660ad6ec86ee613dd0c2479e384dc5ef0ad834b31f77656e3b5778f63f424",
+   "size": 1726
+  },
+  "artifacts/fleetfile.sh": {
+   "sha256": "c97c40d12ab60c0a88731fcb63a8ebb818f924c8a77186176a5faea8ba931def",
+   "size": 1191
+  },
+  "command.txt": {
+   "sha256": "8719eb8b65c1305cb0849833df1dbbf47a12484a99adee69381317166c388558",
+   "size": 90
+  },
+  "environment.md": {
+   "sha256": "af9711211f32b83f6a7d7d22b7116d7b288a0da2a82a1596de9586ccf08b9cae",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "7e666cacd2a46ee847843b27aae55fcbc4416e865d54c67f35b8235f00c42d0b",
+   "size": 7083
+  },
+  "results/summary.txt": {
+   "sha256": "b617e982cecbef832eb9fd9bc697972ca94bd4315930e3dd03e906df9877a196",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a00d5fe321c20e9eea1a5db3e260be13abcbb1e933ef15e96fb8e618bade4f71",
+  "run_id": "2026-12-26_142324Z_ci-replay_ba30c5c"
+ },
+ "run": {
+  "area": "fleet-file",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "112b6c53c3b427f0ac54cd499854b1c809f5de6e",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T14:36:22Z",
+  "dirty": false,
+  "duration_s": 54.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_143622Z_fleet-file_112b6c5",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 72,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Device list file: owner-only on Windows, older copies refused",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
