@@ -266,7 +266,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-13 | The same without an open port, through relays | 12 | network | Done |
 | DSV-14 | Own domain names with a proof of control, and automatic certificates | 12 | private | Open |
 | DSV-15 | "Publish" button for a project's build folder, with preview links | 10 | engine, IDE, desktop | Partial: done in the desktop app for any folder; open in engine and IDE |
-| DSV-16 | Publish a page or canvas as a site | 10, 30 | engine | Open |
+| DSV-16 | Publish a page or canvas as a site | 10, 30 | network | Partial: a shared page becomes a site ([shared-pages.md](../features/shared-pages.md)); open is the canvas |
 | DSV-17 | Smaller image sizes made when publishing | 10 | engine | Open |
 | DSV-18 | Visit counts without cookies or addresses | 12 | network, private | Open |
 | DSV-19 | Staged release to a share of visitors | 11 | network | Open |
@@ -280,7 +280,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-27 | Find-all lists with a check per entry | 26 | network | Open |
 | DSV-28 | Shared index in shards, similar pages | 24 | network, database | Open |
 | DSV-29 | One job card for long agent work | 26, sandbox | engine, private | Open |
-| DSV-30 | Shared page of blocks, works offline, encrypted for its members | sync fabric | engine, network | Open |
+| DSV-30 | Shared page of blocks, works offline, encrypted for its members | sync fabric | network | Done: document, network, commands, desktop page; history and live cursors are not part of it |
 | DSV-31 | Tables, views and forms on shared data | 30 | engine | Open |
 | DSV-32 | Shared canvas with comments | 30 | engine | Open |
 | DSV-33 | Components and design values | 32 | engine | Open |
@@ -288,7 +288,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-35 | Export to SVG, PNG and a site | 32, 10 | engine | Open |
 | DSV-36 | Templates as community packages; resize to many formats | 32 | engine, network | Open |
 | DSV-37 | Brand kit: colours, fonts, logos, tone | 33 | engine | Open |
-| DSV-38 | Import Markdown, CSV and HTML exports | 30 | engine | Open |
+| DSV-38 | Import Markdown, CSV and HTML exports | 30 | network | Partial: Markdown into a shared page; open are CSV and HTML |
 | DSV-40 | App tables over HTTP with row rules | sandbox | database, network | Open |
 | DSV-41 | Sign-in for an app's own users | 40 | network | Open |
 | DSV-42 | Live changes and presence | 40 | network | Open |
@@ -306,9 +306,9 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-60 | Scheduled copy from a source to a table or file | | network, engine | Open |
 | DSV-61 | Connector format with a public test; connectors as community packages | 60 | network | Open |
 | DSV-62 | Questions and charts over a table | 60 | engine | Open |
-| DSV-70 | Provider page in the desktop app: folders, disk, network, hours, CPU, GPU, content, price | 71 | desktop, engine | Partial: folders, disk, network, hours and people; open are CPU, GPU, content and price (72 and 80 are there, the page does not use them yet) |
+| DSV-70 | Provider page in the desktop app: folders, disk, network, hours, CPU, GPU, content, price | 71 | desktop, engine | Partial: folders, disk, network, hours, people, kinds, CPU, memory and GPU; open are content and price |
 | DSV-71 | Limits enforced in the storage and site node | 10 | network | Done |
-| DSV-72 | One limits file read by every provider program | 71 | network | Partial: `p2pnode` (with web, sandbox and compose), `p2phost`, `p2pshare`, `p2pbench`; open are `p2pshard`, `p2psplit`, `p2pegress`, `p2phands` |
+| DSV-72 | One limits file read by every provider program | 71 | network | Done |
 | DSV-80 | Prices per GiB-day, GiB sent, compute minute, page and output second in the signed quote | | network | Done: priced and signed; pages are charged, the other units when their services sell them |
 | DSV-81 | Storage paid only for periods whose checks passed | 05, 80 | network | Partial: signed prices, limit and statement of checked days; open is paying the statement |
 | DSV-90 | Public front end: my sites, files, pages, jobs, and what they cost | 04, 12, 80 | private | Open |

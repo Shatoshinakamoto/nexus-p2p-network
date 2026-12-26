@@ -33,6 +33,7 @@ const (
 	pathHolds    = "/v1/peer/holds/"
 	pathHeads    = "/v1/peer/heads/"
 	pathStatus   = "/v1/peer/status"
+	pathGuests   = "/v1/peer/guests/"
 	parallel     = 4 // requests at once to one provider
 )
 

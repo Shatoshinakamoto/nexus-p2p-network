@@ -47,6 +47,9 @@ const (
 
 var services = []string{Storage, Sites, Compute, Sandbox, Web}
 
+// Services returns the names that "off" may hold.
+func Services() []string { return slices.Clone(services) }
+
 // Limits is the file. A zero number or an empty list means: this file sets no limit there.
 type Limits struct {
 	Format          string   `json:"format"`
@@ -264,6 +267,15 @@ func (g *Guard) Now() Limits {
 		return *l
 	}
 	return Limits{}
+}
+
+// Found reports whether there is a limits file now.
+func (g *Guard) Found() bool {
+	if g == nil {
+		return false
+	}
+	l, _ := g.limits()
+	return l != nil
 }
 
 // Own reports whether the person said that this gateway is their own, so its work is not lending.

@@ -236,22 +236,26 @@ pub fn discard(setup: &Path) {
     let _ = std::fs::remove_file(staged_file(setup));
 }
 
-/// The owner's folder, the same one `p2phost` uses on the command line, so both show the same sites. None when the system
-/// names no settings folder for this person.
-pub fn home() -> Option<PathBuf> {
+/// The person's settings folder, the same one the programs use, or None when the system names none.
+pub(crate) fn settings_base() -> Option<PathBuf> {
     let var = |n: &str| {
         std::env::var_os(n)
             .map(PathBuf::from)
             .filter(|p| p.is_absolute())
     };
-    let base = if cfg!(windows) {
+    if cfg!(windows) {
         var("AppData")
     } else if cfg!(target_os = "macos") {
         var("HOME").map(|h| h.join("Library/Application Support"))
     } else {
         var("XDG_CONFIG_HOME").or_else(|| var("HOME").map(|h| h.join(".config")))
-    };
-    base.map(|b| b.join("nexus-p2phost"))
+    }
+}
+
+/// The owner's folder, the same one `p2phost` uses on the command line, so both show the same sites. None when the system
+/// names no settings folder for this person.
+pub fn home() -> Option<PathBuf> {
+    settings_base().map(|b| b.join("nexus-p2phost"))
 }
 
 /// Everything the page can ask as the owner of sites.
@@ -297,7 +301,7 @@ pub enum Action {
 }
 
 /// Whether `s` can be one word on the command line: not empty, no control character, not an option, of a sane length.
-fn word_ok(s: &str) -> bool {
+pub(crate) fn word_ok(s: &str) -> bool {
     !s.is_empty() && s.len() <= 1024 && !s.starts_with('-') && !s.chars().any(char::is_control)
 }
 

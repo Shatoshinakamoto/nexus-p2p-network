@@ -2,7 +2,8 @@
  * pages/Hosting.tsx -- "Storage and sites": lend this computer within limits, and publish sites on other people's computers
  * (plan rows DSV-70 and DSV-15, docs/features/peer-hosting.md).
  *
- * Purpose: two panels. "Lend this computer" edits the limits of `p2phost serve` (folders, free space, upload, hours, people,
+ * Purpose: three panels. "Limits for everything" edits the one file that limits every lending program on this computer, and
+ * pauses them all. "Lend this computer" edits the limits of `p2phost serve` (folders, free space, upload, hours, people,
  * relays) and starts or stops it. "Publish a site" makes a signed release of a folder, shows it in the person's own browser
  * first, and then sends it to the chosen providers.
  * Trust boundary: Rust (hosting.rs, hosting_cmds.rs) checks every value and starts one fixed program; its answers are shown
@@ -16,7 +17,10 @@ import { useCallback, useEffect, useState } from "react";
 import * as ipc from "../ipc.ts";
 import { useApp } from "../state.tsx";
 import { bytesText } from "../view.ts";
-import { findings, fromDraft, reports, reportText, siteName, toDraft, type Finding, type LimitsDraft, type Report } from "../hosting.ts";
+import {
+  findings, fromDraft, fromLendDraft, LEND_KINDS, lendingText, reports, reportText, siteName, toDraft, toLendDraft, type Finding, type LendDraft,
+  type LimitsDraft, type Report,
+} from "../hosting.ts";
 import { Badge, Button, Checkbox, Field, Panel, Select, TextInput, cx } from "../components/ui/index.tsx";
 import { useConfirm } from "../components/ui/confirm.tsx";
 
@@ -54,9 +58,92 @@ export function HostingPage() {
       {!st.program_found && (
         <Panel title="The hosting program is missing" note="Put p2phost in the setup folder's native-bin, or use an installer that ships it. You can set the limits now and start later." />
       )}
+      <AllLimitsPanel key={`all-${dir}`} dir={dir} ready={st.program_found} />
       <LendPanel key={dir} dir={dir} st={st} load={load} />
       <PublishPanel dir={dir} st={st} load={load} />
     </>
+  );
+}
+
+/** The limits file of the whole computer (docs/configuration/lend-limits.md), and one button that pauses everything. */
+function AllLimitsPanel({ dir, ready }: { dir: string; ready: boolean }) {
+  const app = useApp();
+  const [st, setSt] = useState<ipc.LendingStatus | null>(null);
+  const [d, setD] = useState<LendDraft | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (p: Partial<LendDraft>) => setD((x) => x && { ...x, ...p });
+  /** Reads the file. What the person typed stays, except at the first look. */
+  const load = async (): Promise<ipc.LendingStatus | null> => {
+    const r = await ipc.lendingStatus(dir);
+    if (!r.ok) { app.fail(r.error); return null; }
+    setSt(r.value);
+    setD((x) => x ?? toLendDraft(r.value.limits));
+    return r.value;
+  };
+  useEffect(() => { void load(); }, [dir]);
+  if (!st || !d) return <Panel title="Limits for everything" note="Reading the limits." />;
+  const write = async (limits: ipc.Lend, done: string) => {
+    const r = await ipc.lendingSave(dir, limits);
+    if (r.ok) app.say(done); else app.fail(r.error);
+    await load();
+  };
+  const save = async () => {
+    const b = fromLendDraft(d, st.limits);
+    if (!b.ok) { app.fail(b.error); return; }
+    setBusy(true);
+    await write(b.limits, "Saved. Every program follows within 2 seconds.");
+    setBusy(false);
+  };
+  const pause = async () => {
+    setBusy(true);
+    // The file as it is now, not the form: a pause must never save half-typed limits, nor undo a change made by hand.
+    const now = await load();
+    const paused = !now?.limits.paused;
+    if (now?.problem) app.fail("Correct the limits below and save them first.");
+    else if (now) await write({ ...now.limits, paused }, paused ? "Paused. Nothing new is lent; work that already runs may finish." : "Lending goes on within your limits.");
+    setBusy(false);
+  };
+  const number = (label: string, hint: string, k: "keepFreeGib" | "storageGib" | "perDayGib" | "perSecondMib" | "jobs" | "cpu" | "ram" | "gpu") => (
+    <Field label={label} hint={hint}><TextInput inputMode="decimal" value={d[k]} onChange={(e) => set({ [k]: e.target.value })} /></Field>
+  );
+  return (
+    <Panel
+      title="Limits for everything"
+      note="One set of limits for every program here that gives something to other people. Each program keeps its own settings too; the stricter limit holds."
+      actions={<Button variant={st.limits.paused ? "primary" : undefined} disabled={busy || !ready} onClick={() => void pause()}>{st.limits.paused ? "Go on lending" : "Pause all lending"}</Button>}
+    >
+      <div className="flex flex-wrap items-center gap-2 text-[13px]" aria-live="polite">
+        <Badge round tone={st.problem ? "err" : st.limits.paused ? "warn" : "muted"}>{st.problem ? "Stopped" : st.limits.paused ? "Paused" : st.saved ? "Limits set" : "No limits yet"}</Badge>
+        {st.now && <span className="text-muted">{lendingText(st.now.refused)}{st.now.sent_today_bytes > 0 && ` ${bytesText(st.now.sent_today_bytes)} sent today.`}</span>}
+      </div>
+      {st.problem && <p className="m-0 text-[13px] text-err" role="alert">{st.problem}</p>}
+      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+        <legend className="p-0 text-[13px] font-semibold">What this computer may do for others</legend>
+        {LEND_KINDS.map((k) => (
+          <Checkbox key={k.id} label={k.label} hint={k.hint} checked={!d.off.includes(k.id)} onChange={(on) => set({ off: on ? d.off.filter((x) => x !== k.id) : [...d.off, k.id] })} />
+        ))}
+      </fieldset>
+      <p className="m-0 text-[13px] text-muted">In every field, 0 means no limit here.</p>
+      <div className="grid gap-3 md:grid-cols-4">
+        {number("Processor, at most (%)", "No new job while the computer is busier than this.", "cpu")}
+        {number("Memory, at most (%)", "No new job while more memory than this is in use.", "ram")}
+        {number("Graphics card, at most (%)", "No new job while the card is busier than this.", "gpu")}
+        {number("Jobs at once", "How many jobs a node runs at the same time.", "jobs")}
+        {number("Always free on the drive (GiB)", "Nothing is stored for others below this.", "keepFreeGib")}
+        {number("Storage for others (GiB)", "The most that others may fill.", "storageGib")}
+        {number("Sent per day (GiB)", "All programs together.", "perDayGib")}
+        {number("Sending speed (MiB per second)", "For each program.", "perSecondMib")}
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        <Field label="Hours for all lending (empty = always)" hint="One time per line, in this computer's time.">
+          <textarea className={AREA} rows={2} spellCheck={false} placeholder={"mon-fri 18:00-08:00\nsat,sun 00:00-24:00"} value={d.hours} onChange={(e) => set({ hours: e.target.value })} />
+        </Field>
+        <Field label="Gateways that you run yourself" hint="One id per line. Their work is yours, so it is not limited here. Never add somebody else's.">
+          <textarea className={AREA} rows={2} spellCheck={false} value={d.own} onChange={(e) => set({ own: e.target.value })} />
+        </Field>
+      </div>
+      <div><Button disabled={busy || !ready} onClick={() => void save()}>Save limits for everything</Button></div>
+    </Panel>
   );
 }
 
@@ -165,7 +252,7 @@ function LendPanel({ dir, st, load }: { dir: string; st: ipc.HostingStatus; load
       <Checkbox label="Show the sites I keep in a browser on this computer" checked={d.showSites} onChange={(x) => set({ showSites: x })} />
       <div className="flex flex-wrap items-center gap-2">
         <Button disabled={busy || !st.program_found} onClick={() => void save()}>Save limits</Button>
-        <span className="text-[13px] text-muted">These limits are for storage and network. Processor and graphics card limits belong to the node's own settings.</span>
+        <span className="text-[13px] text-muted">These limits are for storage and sites. The stricter of these and "Limits for everything" holds.</span>
       </div>
       {st.messages && (
         <details className="text-[13px]">

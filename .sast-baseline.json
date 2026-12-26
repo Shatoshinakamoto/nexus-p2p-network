@@ -2240,6 +2240,56 @@
       "reason": "The path is the setting P2P_LEND_LIMITS or the settings folder of the person who runs the program, never a value from the network. It must be a full path to a regular file that other users cannot change.",
       "reviewed_by": "Build decentralized versions of popular services thread",
       "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/internal/peerhost/client.go",
+      "line_at_review": 74,
+      "line_sha256": "836744afeea0ddf8",
+      "reason": "The host is the constant peer.invalid, and the session goes only to the provider whose key the person entered or got in an invite code and which proves that key. The path is a constant and a content id, page id or hex key in a checked format; redirects are not followed.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/internal/peerhost/client.go",
+      "line_at_review": 78,
+      "line_sha256": "c66cda8807cb863c",
+      "reason": "The host is the constant peer.invalid, and the session goes only to the provider whose key the person entered or got in an invite code and which proves that key. The path is a constant and a content id, page id or hex key in a checked format; redirects are not followed.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phost/page.go",
+      "line_at_review": 295,
+      "line_sha256": "fc854476994b85f6",
+      "reason": "The fixed name index.html in a temporary folder that the program just made for itself.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phost/page.go",
+      "line_at_review": 266,
+      "line_sha256": "c33ed157e1270771",
+      "reason": "The new file that the person names with --out on their own command line; O_EXCL never writes over an existing one.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phost/page.go",
+      "line_at_review": 89,
+      "line_sha256": "26f7d092aad701ab",
+      "reason": "The file that the person names with --file on their own command line, opened for reading only; the size is capped.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
     }
   ]
 }

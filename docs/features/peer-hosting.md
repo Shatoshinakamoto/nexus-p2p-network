@@ -110,6 +110,12 @@ new computer. Without it nobody can, we included.
 Provider: write a settings file ([example](../configuration/p2phost-provider.md#example)), then
 `p2phost key --config FILE` and `p2phost serve --config FILE`.
 
+### Guests: shared pages in an owner's space
+
+[Shared pages](shared-pages.md) store under a key of the page. An owner on your list may let such a key in, at most 64 for each owner. You
+enter nothing: its bytes count as the owner's, and when you take the owner off your list the guests go too. A provider that asks for
+money takes no guests. Requests: [shared-page-formats.md](../files/shared-page-formats.md#guests-of-an-owner-stateguestsjson).
+
 ## 5. Dependencies
 
 No new one. Go standard library, `sharestore`, `internal/reach` (relay and hole punching) and `internal/teleport` (the scan),
@@ -124,8 +130,7 @@ all of this module. CVE status of the module: see the security log of 2026-12-26
   so a hostile provider can show something else under its own domain. Checking in the browser is a later row.
 - **A new follower cannot know the newest number.** It takes the highest among the providers it asks.
 - **Deleting is a request.** A provider we wrote removes blocks an hour after the last claim; a changed program may keep them.
-- The desktop page sets storage and network limits. One [limits file](../configuration/lend-limits.md) for all programs exists, but
-  the page does not edit it yet. Lending from the app ends when the app closes; use `p2phost serve` as a service to lend all the time.
+- The desktop page sets storage and network limits, and the [limits file](../configuration/lend-limits.md) for all programs. Lending from the app ends when the app closes; use `p2phost serve` as a service to lend all the time.
 - Own domain names (DSV-14) are not built. A provider sees a bill only when the owner sends it, and paying it is up to both.
 - The owner measures and the provider has to trust that measure; it can stop serving an owner who does not pay.
 - X25519 is combined with ML-KEM in the TLS sessions, so recorded traffic stays closed to a later quantum computer; the

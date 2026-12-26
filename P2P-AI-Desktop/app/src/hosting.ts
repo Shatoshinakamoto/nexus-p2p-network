@@ -7,7 +7,7 @@
  * here only give a better message earlier (CWE-20, CWE-602).
  * Security: nothing here builds HTML; the page renders every value as React text (CWE-79).
  */
-import type { HostingDone, HostingLimits } from "./ipc.ts";
+import type { HostingDone, HostingLimits, Lend, LendKind } from "./ipc.ts";
 
 const GiB = 2 ** 30;
 const MiB = 2 ** 20;
@@ -51,6 +51,12 @@ export function size(text: string, unit: number): number | null {
 
 const lines = (t: string): string[] => t.split("\n").map((s) => s.trim()).filter((s) => s !== "");
 
+/** What to say about the first line that is not a time, or "". */
+function wrongHours(hours: string[]): string {
+  const wrong = hours.find((h) => !/^(daily|(sun|mon|tue|wed|thu|fri|sat)([-,](sun|mon|tue|wed|thu|fri|sat))*) \d\d:\d\d-\d\d:\d\d$/.test(h));
+  return wrong === undefined ? "" : `"${wrong}" is not a time. Write it like: mon-fri 18:00-08:00`;
+}
+
 /** The limits to save, or what to correct first. */
 export function fromDraft(d: LimitsDraft): { ok: true; limits: HostingLimits } | { ok: false; error: string } {
   const no = (error: string) => ({ ok: false as const, error });
@@ -77,13 +83,72 @@ export function fromDraft(d: LimitsDraft): { ok: true; limits: HostingLimits } |
   if (day === null) return no("Enter the upload per day in GiB, or 0 for no limit.");
   if (second === null || (second > 0 && second < 16384)) return no("Enter the speed in MiB per second (at least 0.016), or 0 for no limit.");
   const hours = lines(d.hours);
-  const wrong = hours.find((h) => !/^(daily|(sun|mon|tue|wed|thu|fri|sat)([-,](sun|mon|tue|wed|thu|fri|sat))*) \d\d:\d\d-\d\d:\d\d$/.test(h));
-  if (wrong !== undefined) return no(`"${wrong}" is not a time. Write it like: mon-fri 18:00-08:00`);
+  const wrong = wrongHours(hours);
+  if (wrong) return no(wrong);
   return {
     ok: true,
     limits: { folders, keep_free_bytes: keep, upload_per_day_bytes: day, upload_bytes_per_second: second, hours, owners,
       relays: lines(d.relays), hole_punching: d.holePunching, show_sites: d.showSites },
   };
+}
+
+/** The kinds of lending in plain words, in the order the page shows them. */
+export const LEND_KINDS: { id: LendKind; label: string; hint: string }[] = [
+  { id: "storage", label: "Keep other people's files", hint: "Encrypted. You cannot read them." },
+  { id: "sites", label: "Show other people's sites", hint: "Visitors load them from this computer." },
+  { id: "compute", label: "Run AI models and benchmark work", hint: "Uses the processor and the graphics card." },
+  { id: "sandbox", label: "Run other people's code, and let others steer apps", hint: "Closed off from your files." },
+  { id: "web", label: "Read websites for others", hint: "The websites see your internet address." },
+];
+
+/** The limits of the whole computer as the form holds them. "" and "0" mean no limit. */
+export interface LendDraft {
+  off: string[]; hours: string; keepFreeGib: string; storageGib: string; perDayGib: string; perSecondMib: string;
+  jobs: string; cpu: string; ram: string; gpu: string; own: string;
+}
+
+export function toLendDraft(l: Lend): LendDraft {
+  return {
+    off: l.off, hours: l.hours.join("\n"), keepFreeGib: short(l.keep_free_bytes, GiB), storageGib: short(l.storage_max_bytes, GiB),
+    perDayGib: short(l.upload_per_day_bytes, GiB), perSecondMib: short(l.upload_bytes_per_second, MiB), jobs: String(l.max_jobs),
+    cpu: String(l.max_cpu_percent), ram: String(l.max_ram_percent), gpu: String(l.max_gpu_percent), own: l.own_gateways.join("\n"),
+  };
+}
+
+/** The limits to save, or what to correct first. `was` gives what the form does not hold: the pause. */
+export function fromLendDraft(d: LendDraft, was: Lend): { ok: true; limits: Lend } | { ok: false; error: string } {
+  const no = (error: string) => ({ ok: false as const, error });
+  const free = size(d.keepFreeGib || "0", GiB), store = size(d.storageGib || "0", GiB), day = size(d.perDayGib || "0", GiB);
+  const second = size(d.perSecondMib || "0", MiB), jobs = size(d.jobs || "0", 1);
+  if (free === null) return no("Enter how many GiB must always stay free, or 0.");
+  if (store === null) return no("Enter how many GiB others may fill, or 0 for no limit.");
+  if (day === null) return no("Enter the upload per day in GiB, or 0 for no limit.");
+  if (second === null || (second > 0 && second < 16384)) return no("Enter the speed in MiB per second (at least 0.016), or 0 for no limit.");
+  if (jobs === null || jobs > 1000) return no("Enter how many jobs may run at once, or 0 for no limit.");
+  const pct: number[] = [];
+  for (const [t, name] of [[d.cpu, "processor"], [d.ram, "memory"], [d.gpu, "graphics card"]] as const) {
+    const n = (t || "0").trim();
+    if (!/^\d{1,3}$/.test(n) || Number(n) > 100) return no(`Enter a whole number from 0 to 100 for the ${name}.`);
+    pct.push(Number(n));
+  }
+  const hours = lines(d.hours);
+  const wrong = wrongHours(hours);
+  if (wrong) return no(wrong);
+  return {
+    ok: true,
+    limits: { ...was, off: d.off, hours, keep_free_bytes: free, storage_max_bytes: store, upload_per_day_bytes: day,
+      upload_bytes_per_second: second, max_jobs: jobs, max_cpu_percent: pct[0]!, max_ram_percent: pct[1]!, max_gpu_percent: pct[2]!,
+      own_gateways: lines(d.own) },
+  };
+}
+
+/** One line on what this computer gives now. */
+export function lendingText(refused: Record<string, string>): string {
+  const why = Object.values(refused);
+  if (why.length > 0 && why.every((w) => w === "paused")) return "Everything is paused.";
+  if (why.length > 0 && why.every((w) => w !== "")) return "Nothing is lent now: your hours or switches say no.";
+  const n = why.filter((w) => w !== "").length;
+  return n === 0 ? "All kinds of lending are allowed now." : `${n} of ${why.length} kinds of lending are off now.`;
 }
 
 /** The site name for a folder: its last part in small letters, with hyphens for everything else. */

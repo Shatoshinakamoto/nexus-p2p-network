@@ -82,6 +82,7 @@ function mock(optionsText) {
     ],
   };
   window.__calls = calls;
+  window.__mock = state;
   window.__TAURI_INTERNALS__ = {
     transformCallback(fn) { const id = next++; callbacks.set(id, fn); return id; },
     unregisterCallback(id) { callbacks.delete(id); },
@@ -100,6 +101,11 @@ function mock(optionsText) {
         case "hosting_status": { const h = (state.host ??= { limits: { folders: [], keep_free_bytes: 21474836480, upload_per_day_bytes: 10737418240, upload_bytes_per_second: 1048576, hours: [], owners: [], relays: [], hole_punching: true, show_sites: false }, saved: false, lending: null, ready: false, sites: [], peers: [], preview: null });
           return { program_found: true, lending: h.lending, messages: h.lending ? "<b>listening</b>" : "", ended: false, limits: h.limits, saved: h.saved, problem: "", home: "/home/me/.config/nexus-p2phost", owner_ready: h.ready, preview: h.preview,
             usage: h.saved ? { provider_key: "cd".repeat(32), folders: h.limits.folders.map((f) => ({ ...f, used_bytes: 3e9, free_bytes: 5e10 })), sent_today_bytes: 1e6, open_now: true } : null }; }
+        // The limits file of the whole computer (lending.rs): none yet; the program's answer follows the saved one.
+        case "lending_status": { const l = state.lend; const no = (k) => (l?.paused ? "paused" : l?.off.includes(k) ? "service_off" : "");
+          return { limits: l ?? { format: "nexus-lend-limits-v1", paused: false, off: [], hours: [], keep_free_bytes: 0, storage_max_bytes: 0, upload_per_day_bytes: 0, upload_bytes_per_second: 0, max_jobs: 0, max_cpu_percent: 0, max_ram_percent: 0, max_gpu_percent: 0, own_gateways: [] },
+            saved: !!l, problem: "", now: l ? { refused: Object.fromEntries(["storage", "sites", "compute", "sandbox", "web"].map((k) => [k, no(k)])), sent_today_bytes: 0 } : null }; }
+        case "lending_save": state.lend = args.limits; return null;
         case "hosting_save": state.host.limits = args.limits; state.host.saved = true; return null;
         case "hosting_start": state.host.lending = { provider_key: "cd".repeat(32), listen: "127.0.0.1:7743" }; return null;
         case "hosting_stop": state.host.lending = null; return null;
@@ -114,6 +120,29 @@ function mock(optionsText) {
           if (a.do === "publish") { h.sites = [{ site: a.site, id: "k2abc", release: 1, at: 1794850000, files: 4, size: 12000, note: "" }]; return yes({}); }
           if (a.do === "push") return { ok: false, data: [{ provider: "cd".repeat(32), ok: false, error: "no answer" }], message: "not every provider is in order, see above" };
           return yes([]); }
+        // Shared pages (pages.rs): one page that another member changes at the same time as this person.
+        case "pages_action": { const h = state.pg ??= { n: 0, page: null, sync: 0 }; const a = args.action; const yes = (data) => ({ ok: true, data, message: "" });
+          const rev = () => `v${++h.n}`; const p = h.page; const copy = () => structuredClone(h.page);
+          if (a.do === "list") return yes(p ? [{ ...copy(), blocks: undefined }] : []);
+          if (a.do === "join") return { ok: false, data: null, message: "error: <b>this is not a valid invite code</b>" };
+          if (a.do === "new") { h.page = { id: "spage", title: a.title, role: "owner", me: "m1", members: [{ id: "m1", name: a.name, role: "owner" }], providers: 1, synced: 0, waiting: true,
+            blocks: a.markdown.split("\n\n").filter(Boolean).map((text) => ({ id: `b${++h.n}`, rev: rev(), kind: "p", text })) }; return yes(copy()); }
+          if (a.do === "show") return yes(copy());
+          if (a.do === "sync") { h.sync++; p.synced = Math.floor(Date.now() / 1000); p.waiting = false;
+            if (h.other) { const b = p.blocks[0]; b.others = [{ kind: "p", text: h.other }]; b.rev = rev(); h.other = ""; }
+            return yes({ members: p.members.length, joined: 0, published: true, providers: [{ provider: "cd".repeat(32), ok: true }] }); }
+          if (a.do === "invite") { p.members.push({ id: "m2", name: a.name, role: a.editor ? "editor" : "reader" }); return yes({ code: "nexus-page1.SECRET", problem: "" }); }
+          if (a.do === "remove_member") { p.members = p.members.filter((m) => m.id !== a.member); return yes({ problem: "" }); }
+          if (a.do === "edit") { const ids = a.edits.map((e) => { p.waiting = true; const i = p.blocks.findIndex((b) => b.id === e.id); const at = (x) => (x ? p.blocks.findIndex((b) => b.id === x) + 1 : 0);
+              if (e.do === "title") p.title = e.title;
+              if (e.do === "set") p.blocks[i] = { id: e.id, rev: rev(), ...e.block };
+              if (e.do === "add") { const id = `b${++h.n}`; p.blocks.splice(at(e.after), 0, { id, rev: rev(), ...e.block }); return id; }
+              if (e.do === "remove") p.blocks.splice(i, 1);
+              if (e.do === "move") { const [b] = p.blocks.splice(i, 1); p.blocks.splice(at(e.after), 0, b); }
+              return e.id ?? ""; }); return yes({ ids, page: copy() }); }
+          if (a.do === "publish") return yes({});
+          if (a.do === "leave") { h.page = null; return yes({}); }
+          return yes({}); }
         case "load_options": return optionsText;
         case "current_setup": return null;
         // "Sign-ins and keys" (2026-11-17): plain items, a showable secret, a missing one and a never-shown key.
@@ -724,6 +753,88 @@ for (const scheme of ["light", "dark"]) {
     if (scheme === "dark") await page.screenshot({ path: join(shots, "hosting-dark.png"), fullPage: true });
     await page.getByRole("button", { name: "Stop lending" }).click();
     await page.getByText("Not lending").waitFor();
+  });
+  await check(`${scheme}: Limits for everything: wrong input, kinds, pause without the half-typed form (DSV-70, DSV-72)`, async () => {
+    const saves = async () => (await calls()).filter((c) => c.cmd === "lending_save").map((c) => c.args.limits);
+    await page.getByText("No limits yet").waitFor();
+    await page.getByLabel("Graphics card, at most (%)").fill("150");
+    await page.getByRole("button", { name: "Save limits for everything" }).click();
+    await page.getByText("Enter a whole number from 0 to 100 for the graphics card.").waitFor();
+    assert.equal((await saves()).length, 0, "wrong limits are never sent");
+    await page.getByLabel("Graphics card, at most (%)").fill("50");
+    await page.getByLabel("Read websites for others").uncheck();
+    await page.getByRole("button", { name: "Save limits for everything" }).click();
+    await page.getByText("1 of 5 kinds of lending are off now.").waitFor();
+    // SECURITY: the pause takes the saved limits, not what is half typed (CWE-636).
+    await page.getByLabel("Jobs at once").fill("x");
+    await page.getByRole("button", { name: "Pause all lending" }).click();
+    await page.getByText("Everything is paused.").waitFor();
+    const l = (await saves()).at(-1);
+    assert.deepEqual([l.paused, l.max_gpu_percent, l.max_jobs, l.off], [true, 50, 0, ["web"]]);
+    await page.screenshot({ path: join(shots, `lending-${scheme}.png`), fullPage: true });
+    await page.getByRole("button", { name: "Go on lending" }).click();
+    await page.getByRole("button", { name: "Pause all lending" }).waitFor();
+  });
+  await check(`${scheme}: Shared pages: start, write, a list, two versions, an invite code, delete (DSV-30)`, async () => {
+    const sent = async () => (await calls()).filter((c) => c.cmd === "pages_action").map((c) => c.args.action);
+    await page.getByRole("button", { name: "Shared pages", exact: true }).click();
+    await page.getByText("None yet. Start one below").waitFor();
+    await page.getByLabel("Invite code").fill("wrong");
+    assert.equal(await page.getByLabel("Invite code").getAttribute("type"), "password", "a code is not shown on the screen");
+    await page.getByRole("button", { name: "Join page" }).click();
+    await page.getByText("<b>this is not a valid invite code</b>", { exact: false }).waitFor();
+    await page.getByLabel("Title").fill("Trip <i>plan</i>");
+    await page.getByLabel("Your name").fill("Ann");
+    await page.getByText("Start from text or Markdown").click();
+    await page.getByLabel("Text or Markdown").fill("Where we go\n\n<img src=x onerror=alert(1)>");
+    await page.getByRole("button", { name: "Start page" }).click();
+    await page.getByLabel("Title of the page").waitFor();
+    assert.equal(await page.getByLabel("Title of the page").inputValue(), "Trip <i>plan</i>");
+    // Writing: Enter splits, a typed mark makes a list, Enter goes on in it, Backspace removes an empty item.
+    const block = (n) => page.getByRole("listitem").getByRole("textbox").nth(n);
+    await block(0).click();
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelectorAll("[role=listitem] textarea").length === 3);
+    await page.waitForFunction(() => document.activeElement === document.querySelectorAll("[role=listitem] textarea")[1]);
+    await page.keyboard.type("- tickets");
+    await page.getByRole("textbox", { name: "List, block 2" }).waitFor();
+    await page.waitForFunction(() => document.querySelectorAll("[role=listitem] textarea")[1].value === "tickets");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await page.getByRole("textbox", { name: "List, block 3" }).waitFor();
+    await page.waitForFunction(() => document.activeElement === document.querySelectorAll("[role=listitem] textarea")[2]);
+    await page.keyboard.type("hotel");
+    await page.getByRole("button", { name: "Move block 3 up" }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll("[role=listitem] textarea")].map((x) => x.value).join("|") === "Where we go|hotel|tickets|<img src=x onerror=alert(1)>");
+    // Another member wrote in the first block at the same time: both are shown, and nothing is chosen without a click.
+    await page.evaluate(() => { window.__mock.pg.other = "Where <b>we</b> stay"; });
+    await page.getByRole("button", { name: "Sync now" }).click();
+    await page.getByText("Where <b>we</b> stay").waitFor();
+    await page.screenshot({ path: join(shots, `shared-page-${scheme}.png`), fullPage: true });
+    await page.getByRole("button", { name: "Use this one" }).click();
+    await page.getByText("Written at the same time:").waitFor({ state: "detached" });
+    assert.equal(await block(0).inputValue(), "Where <b>we</b> stay");
+    // SECURITY: the code is shown once, and goes when the person is done.
+    await page.getByLabel("Name of the new member").fill("Bob");
+    await page.getByLabel("May write").uncheck();
+    await page.getByRole("button", { name: "Make an invite code" }).click();
+    await page.getByText("nexus-page1.SECRET").waitFor();
+    assert.deepEqual((await sent()).find((a) => a.do === "invite"), { do: "invite", page: "spage", name: "Bob", editor: false });
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    assert.equal(await page.getByText("nexus-page1.SECRET").count(), 0);
+    await page.getByRole("button", { name: "Remove Bob" }).click();
+    await page.getByRole("button", { name: "Remove", exact: true }).click();
+    await page.getByRole("button", { name: "Remove Bob" }).waitFor({ state: "detached" });
+    // What was typed last is saved when the person leaves the page.
+    await block(0).fill("Where we stay");
+    await page.getByRole("button", { name: "Back to all pages" }).click();
+    await page.getByRole("button", { name: "Open Trip <i>plan</i>" }).click();
+    await block(0).waitFor();
+    assert.equal(await block(0).inputValue(), "Where we stay");
+    await page.getByRole("button", { name: "Delete page" }).click();
+    await page.getByRole("button", { name: "Delete", exact: true }).last().click();
+    await page.getByText("None yet. Start one below").waitFor();
   });
   await check(`${scheme}: Node: Network shows the gateway link, joined state and certificate check; no gateway map (R6)`, async () => {
     await page.getByRole("button", { name: "Network", exact: true }).click();

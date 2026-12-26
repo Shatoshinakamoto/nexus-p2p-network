@@ -20,7 +20,17 @@ settings hold. Code: `P2P-AI-Nodes/Go/internal/lendlimits`.
 | `p2pshare serve` | pause, `off`, hours, upload per day |
 | `p2pnode`, and through it `p2pweb`, `p2psandbox` and `p2pcompose` | pause, `off`, hours, jobs at once, processor, memory and graphics card |
 | `p2pbench` as a provider | pause, `off`, hours, free space |
-| `p2pshard`, `p2psplit`, `p2pegress`, `p2phands` | **Not yet.** Stop them yourself when you pause |
+| `p2pshard`, and `p2psplit` which starts it | pause, `off` (`compute`), hours. Not for plans of your own gateways, when all of `head.trusted_gateways` are yours |
+| `p2pegress` in the modes `docs` and `open` | pause, `off` (`web`), hours. With `own_gateways` set it leaves this to the node in front, which knows whose job it is. The modes `gateway` and `socket` are your own way out and are never cut |
+| `p2phands serve` | pause, `off` (`sandbox`), hours: it acts as if you sat at the computer. `own_gateways` does not count, because the list of requesters says who steers |
+
+**A program in a container** does not see your settings folder. Mount the file read-only and name it in `P2P_LEND_LIMITS`.
+
+## Set it by clicking
+
+Desktop app, page **Storage and sites**, card **Limits for everything**: hours, kinds, space, network, processor,
+memory, graphics card, and one button that pauses everything. The app writes this file and keeps names it does not show.
+`p2phost limits` checks the file and prints what is lent now, and why not.
 
 ## Settings
 

@@ -50,6 +50,7 @@ last one shorter. A path is relative, has no `..`, `\`, `:`, control or invisibl
 | `vault.json` | The list of private files **with their keys**, in clear text. Mode 0600 |
 | `buckets/ID/files/` | One record per file with its key, in clear text, mode 0600. The record's name is a hash, never the file's name |
 | `buckets/ID/list.json` | The list that was sent last |
+| `pages/ID/` | Shared pages, [with their secrets](shared-page-formats.md) |
 | `uploads/` | Unfinished uploads, named by the hash of their token; removed after 24 hours |
 | `gone.json` | Deleted buckets that a provider still has to drop |
 | `home.lock` | Held by the program that changes this folder |
@@ -62,6 +63,7 @@ last one shorter. A path is relative, has no `..`, `\`, `:`, control or invisibl
 | `STATE/provider.key` | The provider's Ed25519 key, mode 0600 |
 | `STATE/holds/` | One file per claim: who, head, blocks |
 | `STATE/seen.json` | The highest release number per site, kept after the site is gone |
+| `STATE/guests.json` | [Page keys](shared-page-formats.md#guests-of-an-owner-stateguestsjson) that may use an owner's space |
 | `STATE/sent.json` | Bytes sent today |
 | `FOLDER/nexus-blocks/` | One file per block, named by its CID |
 

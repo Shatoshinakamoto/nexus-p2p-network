@@ -102,6 +102,7 @@ type Provider struct {
 	seen    map[string]int64                      // site or vault id -> highest release number
 	readers map[sharestore.CID]map[string]int     // block -> owner (or "" for public) -> holds that need it
 	pending map[string]map[sharestore.CID]waiting // owner -> blocks that wait for a hold
+	guests  map[string]Guest                      // key -> who lets it in and how much (guests.go)
 	making  sync.Mutex                            // one change of holds at a time
 }
 
@@ -121,7 +122,7 @@ func NewProvider(opt ProviderOptions) (*Provider, error) {
 	}
 	p := &Provider{opt: opt, owners: map[string]int64{}, refused: &refusals{fixed: map[string]bool{}, file: refusalsFile(opt.Dir)}, slots: make(chan struct{}, opt.Uploads),
 		holds: map[string]*hold{}, seen: map[string]int64{}, readers: map[sharestore.CID]map[string]int{},
-		pending: map[string]map[sharestore.CID]waiting{}}
+		pending: map[string]map[sharestore.CID]waiting{}, guests: map[string]Guest{}}
 	if err := p.people(); err != nil {
 		return nil, err
 	}
@@ -177,6 +178,9 @@ func (p *Provider) load() error {
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return errors.New("seen.json in the state folder cannot be read")
+	}
+	if err := p.loadGuests(); err != nil {
+		return err
 	}
 	ents, err := os.ReadDir(p.holdDir())
 	if err != nil {
@@ -296,6 +300,8 @@ func (p *Provider) Handler() http.Handler {
 	mux.HandleFunc("DELETE "+pathHolds+"{id}", p.dropHold)
 	mux.HandleFunc("GET "+pathHeads+"{id}", p.getHead)
 	mux.HandleFunc("GET "+pathStatus, p.status)
+	mux.HandleFunc("PUT "+pathGuests+"{key}", p.putGuest)
+	mux.HandleFunc("DELETE "+pathGuests+"{key}", p.dropGuest)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// SECURITY: no key, no answer; the listener makes sure there is one, this is the second check (CWE-306).
 		if peerOf(r) == "" {
@@ -328,16 +334,20 @@ func (p *Provider) exchange(w http.ResponseWriter, r *http.Request) {
 	_, _ = meteredWriter{w, p.opt.Meter, r.Context().Done()}.Write(ans)
 }
 
-// used is what owner's holds and waiting blocks take. Two holds that share a block count it twice: simple, and never too
-// little. Callers hold p.mu.
+// used is what the holds and waiting blocks of owner and of owner's guests take. Two holds that share a block count it twice:
+// simple, and never too little. Callers hold p.mu.
 func (p *Provider) used(owner string) (n int64) {
 	for _, h := range p.holds {
-		if h.Owner == owner {
+		if h.Owner == owner || p.guests[h.Owner].Owner == owner {
 			n += h.Bytes
 		}
 	}
-	for _, x := range p.pending[owner] {
-		n += x.size
+	for k, m := range p.pending {
+		if k == owner || p.guests[k].Owner == owner {
+			for _, x := range m {
+				n += x.size
+			}
+		}
 	}
 	return n
 }
@@ -345,7 +355,7 @@ func (p *Provider) used(owner string) (n int64) {
 func (p *Provider) status(w http.ResponseWriter, r *http.Request) {
 	o := peerOf(r)
 	p.mu.Lock()
-	st := Status{Used: p.used(o), Limit: p.owners[o]}
+	st := Status{Used: p.used(o), Limit: p.limit(o)}
 	p.mu.Unlock()
 	st.Open = p.opt.Meter.OpenFor(lendlimits.Storage)
 	if st.Limit > 0 && p.opt.Prices != (Prices{}) { // only somebody who may store here is asked for money
@@ -358,7 +368,9 @@ func (p *Provider) status(w http.ResponseWriter, r *http.Request) {
 
 func (p *Provider) putBlock(w http.ResponseWriter, r *http.Request) {
 	owner := peerOf(r)
-	limit := p.owners[owner]
+	p.mu.Lock()
+	limit := p.limit(owner)
+	p.mu.Unlock()
 	c, err := sharestore.ParseCID(r.PathValue("cid"))
 	switch {
 	case limit == 0: // SECURITY: storing is for listed owners only (CWE-862)
@@ -381,7 +393,7 @@ func (p *Provider) putBlock(w http.ResponseWriter, r *http.Request) {
 	// SECURITY: the space is booked before the bytes are read, so many uploads at once cannot pass the cap (CWE-367, CWE-770).
 	p.mu.Lock()
 	_, again := p.pending[owner][c]
-	if !again && p.used(owner)+r.ContentLength > limit {
+	if !again && !p.fits(owner, r.ContentLength) {
 		p.mu.Unlock()
 		refuse(w, http.StatusInsufficientStorage, "owner_full")
 		return
@@ -424,7 +436,10 @@ func (p *Provider) putBlock(w http.ResponseWriter, r *http.Request) {
 
 func (p *Provider) putHold(w http.ResponseWriter, r *http.Request) {
 	owner := peerOf(r)
-	if p.owners[owner] == 0 {
+	p.mu.Lock()
+	limit := p.limit(owner)
+	p.mu.Unlock()
+	if limit == 0 {
 		refuse(w, http.StatusForbidden, "not_an_owner")
 		return
 	}
@@ -434,15 +449,15 @@ func (p *Provider) putHold(w http.ResponseWriter, r *http.Request) {
 		refuse(w, http.StatusBadRequest, "bad_request")
 		return
 	}
-	if status, code := p.keep(owner, r.PathValue("id"), req, p.owners[owner]); code != "" {
+	if status, code := p.keep(owner, r.PathValue("id"), req); code != "" {
 		refuse(w, status, code)
 		return
 	}
 	w.WriteHeader(http.StatusOK)
 }
 
-// keep checks a release and makes it the hold of id. limit is the space of owner.
-func (p *Provider) keep(owner, id string, req holdRequest, limit int64) (int, string) {
+// keep checks a release and makes it the hold of id.
+func (p *Provider) keep(owner, id string, req holdRequest) (int, string) {
 	// One at a time: the checks below read the disk, and two releases of one site must not pass them side by side.
 	p.making.Lock()
 	defer p.making.Unlock()
@@ -515,14 +530,14 @@ func (p *Provider) keep(owner, id string, req holdRequest, limit int64) (int, st
 	h.cids, h.Blocks = uniq, cidTexts(uniq)
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	others := p.used(owner)
+	more := h.Bytes
 	if old != nil {
-		others -= old.Bytes
+		more -= old.Bytes
 	}
 	for _, c := range h.cids { // these stop waiting now
-		others -= p.pending[owner][c].size
+		more -= p.pending[owner][c].size
 	}
-	if others+h.Bytes > limit {
+	if owner != followed && !p.fits(owner, more) {
 		return http.StatusInsufficientStorage, "owner_full"
 	}
 	text, err := json.Marshal(h)
@@ -561,14 +576,22 @@ func (p *Provider) dropHold(w http.ResponseWriter, r *http.Request) {
 		refuse(w, http.StatusNotFound, "not_held")
 		return
 	}
-	// id is a key of the map, so it is a checked site id and safe as a file name (CWE-22).
-	if err := os.Remove(filepath.Join(p.holdDir(), id+".json")); err != nil && !errors.Is(err, os.ErrNotExist) {
+	if !p.endHold(id) {
 		refuse(w, http.StatusInternalServerError, "write_failed")
 		return
 	}
+	w.WriteHeader(http.StatusOK)
+}
+
+// endHold forgets the hold id, on the disk first. id is a key of the map, so it is a checked site id and safe as a file name
+// (CWE-22). Callers hold p.making and p.mu.
+func (p *Provider) endHold(id string) bool {
+	if err := os.Remove(filepath.Join(p.holdDir(), id+".json")); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return false
+	}
 	p.put(id, nil)
 	p.opt.Logf("peerhost hold=%s outcome=dropped", id)
-	w.WriteHeader(http.StatusOK)
+	return true
 }
 
 func (p *Provider) getHead(w http.ResponseWriter, r *http.Request) {
@@ -679,7 +702,7 @@ func (p *Provider) follow(ctx context.Context, f Follow) error {
 	if err := fetchAll(ctx, dst, rel.blocks(), sources); err != nil {
 		return err
 	}
-	_, code := p.keep(followed, f.Site, holdRequest{Head: raw}, 1<<62)
+	_, code := p.keep(followed, f.Site, holdRequest{Head: raw})
 	if code != "" {
 		return errors.New(code)
 	}

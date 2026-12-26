@@ -169,6 +169,7 @@ Answers of the proxy when it refuses: the HTTP status and the header `X-Egress-R
 | `url_too_long` | 414 | A plain-HTTP URL over 2048 bytes. |
 | `rate_limited`, `budget_exhausted` | 429 | The volunteer's limit per minute or per day is used up. |
 | `busy` | 503 | Too many connections at once. |
+| `not_lending` | 503 | Modes `docs` and `open`: the computer's [limits file](../configuration/lend-limits.md) says not now (paused, hours, `web` off, or unreadable). |
 | `resolve_failed`, `connect_failed` | 502 | The name does not resolve, or no judged address answered. |
 | `post_quantum_required` | 502, or the log line only | Mode `gateway` with `P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM=1`: the session with a gateway reached by relay name has no post-quantum key exchange ([reach-post-quantum.md](reach-post-quantum.md)). Once the tunnel is open the node gets a TLS alert instead of a status. |
 | `address_not_allowed` | (log only) | Mode `socket`: the target resolved to an address outside the bridge's rule (not private, or loopback, link-local, metadata). The bridge answers no HTTP: it closes the connection and logs the code. |
@@ -308,6 +309,7 @@ image").
 | `ip_literal` | The target is an address. Use the site's name. |
 | `resolve_failed` | The proxy cannot resolve names: check that it is attached to `net-out` and that the machine has DNS. |
 | `rate_limited` or `budget_exhausted` | The volunteer's limit. Raise `P2P_EGRESS_RATE_PER_MIN` or `P2P_EGRESS_MAX_MB_PER_DAY`, or wait (minute, UTC day). |
+| `not_lending` | Lending is paused or outside your hours. `p2phost limits` says why. In a container, mount the file and set `P2P_LEND_LIMITS`. |
 | The check prints `FAIL direct connection ... is impossible` | The check container has a route out: it must be attached only to the `internal: true` network. |
 | The check prints `warn the internal network resolves public names` | An older Docker engine forwards DNS from internal networks. Update Docker. |
 | Mode `gateway` exits with code 2 at start | No `P2P_EGRESS_GATEWAY_TARGETS`, an entry without a port, an IP target that the address rule refuses (a private address without `P2P_EGRESS_GATEWAY_ALLOW_PRIVATE=1`, or loopback, link-local, metadata), or `ALLOW_PRIVATE` not `0` or `1`. |

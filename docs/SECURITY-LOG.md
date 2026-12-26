@@ -1,3 +1,20 @@
+## 2026-12-26 — Shared pages, guests at a provider, and the limits file in every lending program
+- **Type:** hardening of new features (DSV-30, 70, 72)
+- **CVE / CWE / advisory:** none
+- **Severity:** not applicable
+- **Affected:** `internal/shareddoc`, `internal/peerhost` (`pages.go`, `guests.go`, `provider.go`), `cmd/p2phost`, `internal/shard`,
+  `internal/egress`, `cmd/p2pegress`, `cmd/p2phands`; desktop `pages.rs`, `lending.rs`, `hosting_cmds.rs`, `SharedPages.tsx`
+- **What changed:** people write pages together through providers that cannot read them. The last four programs that lend follow the
+  limits file, and the desktop app edits it.
+- **Why it is secure:** copies and the member list are sealed and signed; a copy counts only from a member whom the owner's list lets
+  write (CWE-862, CWE-345), and older ones are ignored (CWE-294). Removing a member makes a new reading key. The joined document has one
+  accepted spelling and caps (CWE-20, CWE-770), and a clock far ahead is refused. Text is never markup (CWE-79). Codes go through standard
+  input (CWE-214). Only an owner on a provider's list may bring a guest, inside the owner's own space. An invalid limits file stops the
+  lending in the four programs too (CWE-636).
+- **Accepted risk:** a removed member can still delete the stored copies of that page; members store them again. The owner knows the
+  members' secrets. An invite code is a key for whoever holds it. `owner.secret` alone does not restore pages.
+- **Verification:** @VERIFY@
+
 ## 2026-12-26 — Limits file, takedown, unit prices, web research, provider directory
 - **Type:** hardening of new features (DSV-22 to 26, 72, 80, 81, 91, 92)
 - **CVE / CWE / advisory:** none
@@ -12,7 +29,7 @@
   (CWE-918). The model that reads pages has no tools, and what it says counts only with words on the page (OWASP LLM01, LLM09). Jobs
   belong to one key (CWE-639), and one pace per site protects websites (CWE-406). New routes are off by default (NIST CM-7).
 - **Accepted risk:** a quote does not prove that a sentence follows from it. A node can change a page it reads. A provider has to trust
-  the owner's measure. `p2pshard`, `p2psplit`, `p2pegress` and `p2phands` do not read the limits file yet.
+  the owner's measure. `p2pshard`, `p2psplit`, `p2pegress` and `p2phands` do not read the limits file yet (done in batch 4, above).
 - **Verification:** all packages of both Go modules with the race detector ([gateway](../HistoryTest/runs/2026-12-26_151143Z_gateway_4a2783a/RUN.md),
   [node](../HistoryTest/runs/2026-12-26_151641Z_node-go_4a2783a/RUN.md)); [SAST gate](../HistoryTest/runs/2026-12-26_152312Z_security-scan_4a2783a/RUN.md) with two reviewed
   G703 findings (the path of the limits file); [govulncheck](../HistoryTest/runs/2026-12-26_152313Z_security-scan_4a2783a/RUN.md): none

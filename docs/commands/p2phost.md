@@ -25,11 +25,13 @@ p2phost recover   [--relay-ca FILE]
 p2phost key       --config FILE
 p2phost serve     --config FILE [--with-parent]
 p2phost status    --config FILE
+p2phost limits    [--file FILE]
 p2phost bill      [--from DAY] [--until DAY] [--details]
 p2phost reports   --config FILE
 p2phost refuse    --config FILE --site ID [--note TEXT]
 p2phost allow     --config FILE --site ID
 p2phost dismiss   --config FILE --site ID
+p2phost page      new|list|show|edit|sync|invite|join|remove|export|publish|leave   (below)
 ```
 
 ## Commands
@@ -49,6 +51,7 @@ p2phost dismiss   --config FILE --site ID
 | `key` | Prints the provider's key (made at the first use) |
 | `serve` | Lends this computer within the limits of the [settings file](../configuration/p2phost-provider.md) |
 | `status` | Checks the settings file the way `serve` does, and shows the bytes stored per folder and sent today. Nothing is started |
+| `limits` | Checks the [limits file](../configuration/lend-limits.md) of the whole computer the way every lending program does, and shows what is lent now, and why not |
 | `bill` | What each provider is owed, for the days on which every check passed. It pays nobody |
 | `reports` | What visitors reported about the sites you show, and the sites you refuse |
 | `refuse` | Stop showing and keeping a site, within seconds, also while `serve` runs. Its reports are closed |
@@ -73,6 +76,7 @@ p2phost dismiss   --config FILE --site ID
 | `--out FILE` | path | New file to write | An existing file is never overwritten |
 | `--samples N` | 1-1000; 16 | Blocks to ask each provider for | |
 | `--relay-ca FILE` | PEM file | Certificate of a relay with a private authority | Adds this one authority; checking is never turned off |
+| `--file FILE` (`limits`) | path; the file all programs use | Check another file before it takes the place of the one in use | |
 | `--config FILE` | JSON file | Settings of a provider | |
 | `--from DAY`, `--until DAY` | `2026-12-31`; from the first day until yesterday | Days of the bill (UTC), both included | |
 | `--details` | off | `bill`: every day with the provider's signed price, for a disagreement | |
@@ -85,6 +89,28 @@ When the scan stops `publish`, the answer is `{"stopped": [{"file", "line", "kin
 is never printed.
 
 `PEER` is `KEY@host:port`, or `KEY@relay`. `KEY` is what `p2phost key` prints on the provider's computer.
+
+## Shared pages
+
+`p2phost page VERB` writes pages together with other people ([shared-pages.md](../features/shared-pages.md)). All verbs take `--home`.
+
+| Verb and options | What it does |
+|---|---|
+| `new --title TEXT --as NAME [--file FILE]` | Starts a page. `--file` is a text or Markdown to start from, `-` for standard input; the title may then come from it |
+| `list` | Your pages, without their text |
+| `show --page ID` | One page with its blocks. `others` in a block is text that somebody wrote at the same time |
+| `edit --page ID` | Reads a JSON list of changes from standard input and prints `{"ids", "page"}`. All of them are made, or none |
+| `sync [--page ID] [--relay-ca FILE]` | Gets the changes of the others and stores yours; without `--page` for all pages |
+| `invite --page ID --name NAME [--role editor\|reader]` | Prints an invite code. **The code is a key:** give it to this person only (CWE-522) |
+| `join` | Reads an invite code from standard input. Never put a code in an argument: other programs can see those (CWE-214) |
+| `remove --page ID --member ID` | Takes a member off and makes a new reading key |
+| `export --page ID [--out FILE]` | Prints the Markdown as JSON, or writes a new `.md` or `.html`; never over an existing file |
+| `publish --page ID --site NAME [--days N]` | Makes a site release of it. **A site is public.** It never replaces a site that was made from a folder. Then `push` |
+| `leave --page ID [--force]` | Removes the page here; for the owner also at the providers. `--force` goes on when a provider does not answer, which then keeps its sealed copy |
+
+A change for `edit` has `do`: `title` (`title`), `add` (`after`, `block`), `set` (`id`, `rev`, `block`), `move` (`id`, `after`) or `remove`
+(`id`, `rev`). `after` is the block before it, empty for the top; `#0` is the block that the first change of the list added. `rev` is what
+`show` printed: if somebody changed the block since, both texts stay.
 
 ## Output and exit codes
 
@@ -120,6 +146,11 @@ p2phost rollback --site app --to 3 && p2phost push
 # A provider that costs something: at most $0.0005 a GiB and day, $0.002 a GiB sent; then the bill of December
 p2phost provider limit 500,2000
 p2phost bill --from 2026-12-01 --until 2026-12-31 --details
+
+# A page with Bob, kept up to date by a scheduled task
+p2phost page new --title "Trip" --as Ann
+p2phost page invite --page PAGE_ID --name Bob
+p2phost page sync
 
 # As a provider: read reports, stop a site
 p2phost reports --config provider.json

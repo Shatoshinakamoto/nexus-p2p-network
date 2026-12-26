@@ -679,6 +679,26 @@ export interface HostingStatus {
   /** Name and address of the site that is previewed now. */
   preview: [string, string] | null;
 }
+/** One kind of lending in the limits file. */
+export type LendKind = "storage" | "sites" | "compute" | "sandbox" | "web";
+/** The limits file of the whole computer (lending.rs, docs/configuration/lend-limits.md). 0 and an empty list mean no limit. */
+export interface Lend {
+  format: string; paused: boolean; off: string[]; hours: string[];
+  keep_free_bytes: number; storage_max_bytes: number; upload_per_day_bytes: number; upload_bytes_per_second: number;
+  max_jobs: number; max_cpu_percent: number; max_ram_percent: number; max_gpu_percent: number; own_gateways: string[];
+}
+export interface LendingStatus {
+  limits: Lend;
+  /** False when there is no limits file yet. */
+  saved: boolean;
+  /** Why each kind is refused now ("" = it is lent), and what all programs sent today; null without the program. */
+  now: { refused: Record<string, string>; sent_today_bytes: number } | null;
+  problem: string;
+}
+export const lendingStatus = (dir: string) => call<LendingStatus>("lending_status", { dir });
+/** Saves the limits after p2phost accepted them. Every lending program follows within 2 seconds. */
+export const lendingSave = (dir: string, limits: Lend) => call<null>("lending_save", { dir, limits });
+
 /** How a run of p2phost ended; `data` is its JSON answer, also for a failed push. */
 export interface HostingDone { ok: boolean; data: unknown; message: string }
 /** The closed list of actions in hosting.rs; Rust refuses everything else. */
@@ -695,4 +715,33 @@ export const hostingStop = () => call<null>("hosting_stop", {});
 export const hostingAction = (dir: string, action: HostingAction) => call<HostingDone>("hosting_action", { dir, action });
 /** Opens the newest release of a site in the browser, from this computer only. Returns the address. */
 export const hostingPreview = (dir: string, site: string) => call<string>("hosting_preview", { dir, site });
+
+/** Shared pages (pages.rs, plan row DSV-30): a block, and a page as `p2phost page show` prints it. */
+export interface PageBlockText { kind: string; text: string; indent?: number; done?: boolean }
+export interface PageBlock extends PageBlockText {
+  id: string;
+  /** Names what this view shows of the block, for the next change of it. */
+  rev: string;
+  /** What other people wrote in this block at the same time. */
+  others?: PageBlockText[];
+}
+export interface SharedPage {
+  id: string; title: string; role: "owner" | "editor" | "reader" | ""; me: string;
+  members: { id: string; name: string; role: string }[];
+  providers: number;
+  /** Unix seconds of the last sync with a provider; 0 = never. */
+  synced: number;
+  /** This computer has changes that no provider has yet. */
+  waiting: boolean;
+  removed?: boolean; blocks?: PageBlock[];
+}
+export type PageEdit =
+  | { do: "title"; title: string } | { do: "add"; after: string; block: PageBlockText } | { do: "set"; id: string; rev: string; block: PageBlockText }
+  | { do: "move"; id: string; after: string } | { do: "remove"; id: string; rev: string };
+/** The closed list of actions in pages.rs; Rust refuses everything else. */
+export type PageAction =
+  | { do: "list" } | { do: "new"; title: string; name: string; markdown: string } | { do: "show" | "sync" | "export"; page: string }
+  | { do: "edit"; page: string; edits: PageEdit[] } | { do: "invite"; page: string; name: string; editor: boolean } | { do: "join"; code: string }
+  | { do: "remove_member"; page: string; member: string } | { do: "publish"; page: string; site: string } | { do: "leave"; page: string; force: boolean };
+export const pagesAction = (dir: string, action: PageAction) => call<HostingDone>("pages_action", { dir, action });
 export const hostingPreviewStop = () => call<null>("hosting_preview_stop", {});

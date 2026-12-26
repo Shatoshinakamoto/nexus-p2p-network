@@ -1,3 +1,18 @@
+## 2026-12-26 - Shared pages, and limits by clicking (DSV batch 4)
+
+### Added
+- **Shared pages:** several people write a page of blocks together, each on their own computer, also offline. Computers of people you
+  chose carry sealed copies. Invite codes, readers and editors, Markdown in and out, and a page can become a web site. Desktop page
+  **Shared pages** and `p2phost page` ([features/shared-pages.md](features/shared-pages.md)).
+- Desktop app, page **Storage and sites**: the limits of the whole computer by clicking, with one button that pauses all lending
+  ([configuration/lend-limits.md](configuration/lend-limits.md)). `p2phost limits` checks the file.
+- A hosting provider lets an owner's shared pages into the owner's space, without a new entry in its settings
+  ([files/shared-page-formats.md](files/shared-page-formats.md)).
+
+### Changed
+- `p2pshard`, `p2psplit`, `p2pegress` and `p2phands` follow the limits file too. **All programs that lend now do.** A computer without the
+  file behaves as before.
+
 ## 2026-12-26 - One limits file, takedown, prices per unit, web research and a provider directory (DSV batch 3)
 
 ### Added

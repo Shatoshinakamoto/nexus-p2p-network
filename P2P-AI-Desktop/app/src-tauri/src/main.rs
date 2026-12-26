@@ -2836,7 +2836,10 @@ fn main() {
             hosting_cmds::hosting_stop,
             hosting_cmds::hosting_action,
             hosting_cmds::hosting_preview,
-            hosting_cmds::hosting_preview_stop
+            hosting_cmds::hosting_preview_stop,
+            hosting_cmds::lending_status,
+            hosting_cmds::lending_save,
+            hosting_cmds::pages_action
         ])
         .manage(account_cmds::AccountState::default())
         .build(tauri::generate_context!())

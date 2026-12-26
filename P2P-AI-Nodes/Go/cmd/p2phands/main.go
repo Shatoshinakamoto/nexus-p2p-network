@@ -68,6 +68,7 @@ import (
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 )
 
@@ -328,6 +329,12 @@ func serve(args []string) error {
 	default:
 		return usageErr{"--executor must be dry or exec"}
 	}
+	lend, err := lendlimits.Open(func(f string, a ...any) { fmt.Fprintf(os.Stderr, "p2phands: "+f+"\n", a...) })
+	if err != nil {
+		return err
+	}
+	defer lend.Close()
+	presence = orNotLending(presence, lend)
 	p := &embodiedhands.Provider{Gateway: gw, Key: key, AllowHTTP: *allowHTTP,
 		Advert: embodiedhands.Advert{NodeKey: node, OS: *osName, Capabilities: []string{*capability}, Apps: appList, Sandboxes: sbList,
 			ExecutorScore: score, TTLSeconds: *offerS},
@@ -366,6 +373,21 @@ func serve(args []string) error {
 		return nil
 	}
 	return err
+}
+
+// orNotLending adds the computer's own limits file (DSV-72) to the people-first check: while lending is paused, outside the
+// person's hours, or with "sandbox" switched off, remote hands act exactly as when the person sits at the computer. New
+// tasks are refused and a running one stops before its next step. Without a file the check stays as it was.
+//
+// Security: "sandbox" is the kind for work that others steer on this computer. An unreadable file also counts as
+// "present" (CWE-636). own_gateways does not apply: what matters here is who steers, and that is the list of requesters.
+func orNotLending(presence func() bool, lend *lendlimits.Guard) func() bool {
+	if lend == nil {
+		return presence
+	}
+	return func() bool {
+		return lend.Refuse(lendlimits.Sandbox) != "" || (presence != nil && presence())
+	}
 }
 
 // presenceFrom builds the people-first check of `serve` (ENW-20) from its two flags, or nil when both are off.

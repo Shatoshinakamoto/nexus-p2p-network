@@ -15,10 +15,17 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 )
 
 // call runs the command and returns what it printed.
 func call(t *testing.T, args ...string) (map[string]any, string, error) {
+	t.Helper()
+	return printed(t, func() error { return run(t.Context(), args) })
+}
+
+func printed(t *testing.T, f func() error) (map[string]any, string, error) {
 	t.Helper()
 	old := os.Stdout
 	r, w, err := os.Pipe()
@@ -26,7 +33,7 @@ func call(t *testing.T, args ...string) (map[string]any, string, error) {
 		t.Fatal(err)
 	}
 	os.Stdout = w
-	err = run(t.Context(), args)
+	err = f()
 	os.Stdout = old
 	_ = w.Close()
 	b, _ := io.ReadAll(r)
@@ -242,5 +249,29 @@ func TestRefuseAndAllowByCommand(t *testing.T) {
 		if _, _, err := call(t, append(a, "--config", conf)...); err == nil {
 			t.Errorf("%v was accepted", a)
 		}
+	}
+}
+
+// TestLimitsCommand (DSV-70, DSV-72): the desktop app checks a new limits file with this command before it replaces the old one.
+func TestLimitsCommand(t *testing.T) {
+	f := filepath.Join(t.TempDir(), "limits.json")
+	t.Setenv(lendlimits.Env, f)
+	if _, _, err := call(t, "limits"); err == nil {
+		t.Error("a named file that is missing must be an error")
+	}
+	write(t, f, `{"format":"nexus-lend-limits-v1","off":["web"],"max_jobs":2}`)
+	m := ok(t, "limits")
+	no := m["refused"].(map[string]any)
+	if m["found"] != true || no["web"] != "service_off" || no["storage"] != "" || m["limits"].(map[string]any)["max_jobs"] != 2.0 {
+		t.Errorf("%v", m)
+	}
+	next := filepath.Join(filepath.Dir(f), "limits.new.json")
+	write(t, next, `{"format":"nexus-lend-limits-v1","hours":["at night"]}`)
+	if _, _, err := call(t, "limits", "--file", next); err == nil || !strings.Contains(err.Error(), "hours") {
+		t.Errorf("a wrong file must be refused by name: %v", err)
+	}
+	write(t, next, `{"format":"nexus-lend-limits-v1","paused":true}`)
+	if no := ok(t, "limits", "--file", next)["refused"].(map[string]any); no["storage"] != "paused" || no["web"] != "paused" {
+		t.Errorf("%v", no)
 	}
 }

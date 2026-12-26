@@ -65,6 +65,8 @@ const (
 	CodeRate          = "rate_limited"
 	CodeBudget        = "budget_exhausted"
 	CodeBusy          = "busy"
+	// CodeNotLending: the computer's own limits file stops this kind of lending now (DSV-72).
+	CodeNotLending = "not_lending"
 	// CodePostQuantum: mode gateway with the switch on (SHP-N3): a relay-name target's session has no post-quantum key
 	// exchange.
 	CodePostQuantum = "post_quantum_required"

@@ -14,7 +14,7 @@
 //!
 //! Dependencies: tauri (commands), serde, serde_json, the core crate.
 
-use p2p_desktop_core::{builtin, hosting};
+use p2p_desktop_core::{builtin, hosting, lending, pages};
 use serde::Serialize;
 use serde_json::Value;
 use std::io::{Read, Write};
@@ -120,9 +120,29 @@ pub struct Done {
 
 /// Runs `p2phost` to its end, at most `limit`.
 fn run(setup: &Path, args: &[String], limit: Duration) -> Result<Done, String> {
-    let mut child = command(setup, args)?
+    run_with(setup, args, None, limit)
+}
+
+/// Runs `p2phost` with `input` on its standard input.
+fn run_with(
+    setup: &Path,
+    args: &[String],
+    input: Option<Vec<u8>>,
+    limit: Duration,
+) -> Result<Done, String> {
+    let mut cmd = command(setup, args)?;
+    if input.is_some() {
+        cmd.stdin(Stdio::piped());
+    }
+    let mut child = cmd
         .spawn()
         .map_err(|_| "p2phost could not start".to_string())?;
+    if let (Some(mut to), Some(text)) = (child.stdin.take(), input) {
+        // Its own thread: a program that does not read must not block the time limit. The input closes when `to` goes.
+        std::thread::spawn(move || {
+            let _ = to.write_all(&text);
+        });
+    }
     let out = child.stdout.take().map(|r| read_all(r, MAX_ANSWER));
     let err = child.stderr.take().map(|r| read_all(r, MAX_MESSAGES));
     let until = Instant::now() + limit;
@@ -334,6 +354,71 @@ pub async fn hosting_save(dir: String, limits: hosting::Limits) -> Result<(), St
     .await
 }
 
+/// The card "Limits for everything" (`lending`): the limits of the whole computer and what they allow now.
+#[derive(Serialize)]
+pub struct LendingStatus {
+    limits: lending::Lend,
+    /// False when there is no limits file yet.
+    saved: bool,
+    /// The answer of `p2phost limits`: why each kind of lending is refused now, and the bytes sent today.
+    now: Option<Value>,
+    /// Why there are no limits or no answer, in plain text.
+    problem: String,
+}
+
+fn lending_file() -> Result<PathBuf, String> {
+    lending::file().ok_or_else(|| "this system names no settings folder".to_string())
+}
+
+/// Reads the limits file of the whole computer.
+#[tauri::command]
+pub async fn lending_status(dir: String) -> Result<LendingStatus, String> {
+    let d = crate::setup_dir(&dir)?;
+    blocking(move || read_lending(&d, &lending_file()?)).await
+}
+
+fn read_lending(d: &Path, f: &Path) -> Result<LendingStatus, String> {
+    let mut problem = String::new();
+    let limits = lending::load(f).unwrap_or_else(|e| {
+        problem = e;
+        None
+    });
+    let mut now = None;
+    if limits.is_some() && builtin::program(d, hosting::PROGRAM).is_file() {
+        match run(d, &lending::check_args(f)?, Duration::from_secs(60)) {
+            Ok(r) if r.ok => now = Some(r.data),
+            Ok(r) => problem = r.message,
+            Err(e) => problem = e,
+        }
+    }
+    Ok(LendingStatus {
+        saved: limits.is_some(),
+        limits: limits.unwrap_or_default(),
+        now,
+        problem,
+    })
+}
+
+/// Saves the limits of the whole computer after `p2phost` accepted them. Every program follows within 2 seconds.
+#[tauri::command]
+pub async fn lending_save(dir: String, limits: lending::Lend) -> Result<(), String> {
+    let d = crate::setup_dir(&dir)?;
+    blocking(move || save_lending(&d, &lending_file()?, &limits)).await
+}
+
+fn save_lending(d: &Path, f: &Path, limits: &lending::Lend) -> Result<(), String> {
+    let staged = lending::stage(f, limits)?;
+    // SECURITY: the programs' own reader decides, so a file that would stop all lending is never put in place (CWE-20).
+    let checked = lending::check_args(&staged).and_then(|a| run(d, &a, Duration::from_secs(60)));
+    match checked {
+        Ok(r) if r.ok => lending::commit(f),
+        other => {
+            lending::discard(f);
+            Err(other.map_or_else(|e| e, |r| r.message))
+        }
+    }
+}
+
 fn lend(d: &Path) -> Result<(), String> {
     let mut slot = lock(&LENDING);
     if slot
@@ -381,6 +466,18 @@ pub async fn hosting_action(dir: String, action: hosting::Action) -> Result<Done
             _ => Duration::from_secs(15 * 60),
         };
         run(&d, &hosting::args(&action, &home)?, limit)
+    })
+    .await
+}
+
+/// Runs one action of the page "Shared pages" (the closed list in `pages::Action`).
+#[tauri::command]
+pub async fn pages_action(dir: String, action: pages::Action) -> Result<Done, String> {
+    let d = crate::setup_dir(&dir)?;
+    blocking(move || {
+        let home = hosting::home().ok_or("this system names no settings folder")?;
+        let (args, input) = pages::call(&action, &home)?;
+        run_with(&d, &args, Some(input), Duration::from_secs(15 * 60))
     })
     .await
 }
@@ -436,6 +533,19 @@ mod tests {
         }
         std::fs::copy(src, builtin::program(&d, hosting::PROGRAM)).unwrap();
         std::fs::write(d.join("www/index.html"), "hello from a peer").unwrap();
+        // The limits of the whole computer: a wrong file is refused by the program and the old one stays.
+        let f = d.join("nexus-lend").join("limits.json");
+        let mut all = lending::Lend {
+            off: vec!["web".into()],
+            ..Default::default()
+        };
+        save_lending(&d, &f, &all).unwrap();
+        all.off = vec!["everything".into()];
+        assert!(save_lending(&d, &f, &all).unwrap_err().contains("off"));
+        let s = read_lending(&d, &f).unwrap();
+        assert!(s.saved && s.problem.is_empty(), "{}", s.problem);
+        assert_eq!(s.now.unwrap()["refused"]["web"], "service_off");
+
         let home = d.join("home");
         let act = |a: Value| {
             let a: hosting::Action = serde_json::from_value(a).unwrap();
@@ -495,6 +605,31 @@ mod tests {
         let r = act(json!({"do": "push"}));
         assert!(r.ok && r.data[0]["ok"] == true, "{} {}", r.message, r.data);
         assert!(act(json!({"do": "check"})).ok);
+
+        // A shared page through the same provider: write, send, and a text that is long enough to fill a pipe.
+        let page = |a: Value| {
+            let a: pages::Action = serde_json::from_value(a).unwrap();
+            let (args, input) = pages::call(&a, &home).unwrap();
+            run_with(&d, &args, Some(input), Duration::from_secs(60)).unwrap()
+        };
+        let long = format!("# Notes\n\n{}", "a line of text\n\n".repeat(5000));
+        let r = page(json!({"do": "new", "title": "Notes", "name": "Ann", "markdown": long}));
+        assert!(r.ok, "{}", r.message);
+        let id = r.data["id"].as_str().unwrap().to_string();
+        assert_eq!(r.data["blocks"].as_array().unwrap().len(), 5000);
+        let r = page(json!({"do": "edit", "page": id, "edits": [
+            {"do": "add", "after": "", "block": {"kind": "todo", "text": "first"}}]}));
+        assert!(
+            r.ok && r.data["page"]["blocks"][0]["text"] == "first",
+            "{}",
+            r.message
+        );
+        let r = page(json!({"do": "sync", "page": id}));
+        assert!(r.ok && r.data["published"] == true, "{}", r.message);
+        let r = page(json!({"do": "invite", "page": id, "name": "Bob", "editor": true}));
+        assert!(r.data["code"].as_str().unwrap().starts_with("nexus-page1."));
+        assert!(!page(json!({"do": "join", "code": "nexus-page1.x"})).ok);
+        assert!(page(json!({"do": "leave", "page": id, "force": false})).ok);
 
         let p = start(&d, "s".into(), &hosting::preview_args("s", &home).unwrap()).unwrap();
         let url = hosting::preview_url(&p.answer).unwrap();

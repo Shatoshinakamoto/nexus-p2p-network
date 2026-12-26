@@ -15,12 +15,15 @@
 //	p2phost push                                   bring all providers up to date
 //	p2phost check    [--samples N]                 ask every provider for random blocks and check them
 //	p2phost recover                                get the list of private files back from the providers
+//	p2phost page new|list|show|edit|sync|invite|join|remove|export|publish|leave
+//	                                               pages that several people write together (page.go)
 //
 // For providers:
 //
 //	p2phost key   --config FILE                    print the provider's key (made at the first use)
 //	p2phost serve --config FILE [--with-parent]    lend this computer within the limits of the settings file
 //	p2phost status --config FILE                   what is stored and sent now, and whether the settings are valid
+//	p2phost limits [--file FILE]                   check the limits file of this computer and show what it allows now
 //	p2phost reports --config FILE                  what visitors reported, and what you refused
 //	p2phost refuse --config FILE --site ID [--note TEXT] | allow --site ID | dismiss --site ID
 //
@@ -93,11 +96,21 @@ func show(v any) error {
 // run is main without the exit codes, so tests can call it.
 func run(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return wrong("p2phost init|provider|publish|preview|sites|releases|rollback|put|files|get|forget|push|check|bill|recover|key|serve|status|reports|refuse|allow|dismiss")
+		return wrong("p2phost init|provider|publish|preview|sites|releases|rollback|put|files|get|forget|push|check|bill|recover|page|key|serve|status|limits|reports|refuse|allow|dismiss")
 	}
 	cmd := args[0]
+	if cmd == "page" {
+		return page(ctx, args[1:], os.Stdin)
+	}
 	fs := flag.NewFlagSet("p2phost "+cmd, flag.ContinueOnError)
 	withParent := fs.Bool("with-parent", false, "end when standard input closes (serve and preview)")
+	if cmd == "limits" {
+		file := fs.String("file", "", "limits file (default: the one all programs use)")
+		if err := parse(fs, args[1:], 0); err != nil {
+			return err
+		}
+		return limits(*file)
+	}
 	if slices.Contains([]string{"serve", "key", "status", "reports", "refuse", "allow", "dismiss"}, cmd) {
 		config := fs.String("config", "", "settings file of the provider")
 		site := fs.String("site", "", "site id (refuse, allow, dismiss)")
@@ -434,6 +447,30 @@ func untilClosed(ctx context.Context, r io.Reader) context.Context {
 	ctx, cancel := context.WithCancel(ctx)
 	go func() { _, _ = io.Copy(io.Discard, r); cancel() }()
 	return ctx
+}
+
+// limits checks the limits file of the whole computer (DSV-72) the way every lending program does, and shows what it allows
+// now. file names another file to check, before it takes the place of the one in use. An invalid file is an error.
+func limits(file string) error {
+	var g *lendlimits.Guard
+	var err error
+	if file == "" {
+		g, err = lendlimits.Open(nil)
+	} else {
+		if file, err = filepath.Abs(file); err != nil {
+			return err
+		}
+		g, err = lendlimits.OpenFile(file, true, nil, nil)
+	}
+	if err != nil {
+		return err
+	}
+	defer g.Close()
+	refused := map[string]string{} // why each kind is not lent now; "" means that it is
+	for _, s := range lendlimits.Services() {
+		refused[s] = g.Refuse(s)
+	}
+	return show(map[string]any{"found": g.Found(), "refused": refused, "sent_today_bytes": g.SentToday(), "limits": g.Now()})
 }
 
 func provide(ctx context.Context, cmd, config, site, note string) error {

@@ -536,6 +536,28 @@ func TestProxyLimits(t *testing.T) {
 	<-done
 }
 
+// TestProxyNotLending (DSV-72): while the limits file says no, nothing is looked up or connected; the next answer counts at once.
+func TestProxyNotLending(t *testing.T) {
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("ok")) }))
+	defer up.Close()
+	why := "paused"
+	e := newEnv(t, func(c *Config) { c.NotLending = func() string { return why } })
+	e.site("example.com", "93.184.216.34", 80, up)
+	if resp, _ := e.get("http://example.com/"); resp.StatusCode != 503 || resp.Header.Get(RefusedHeader) != CodeNotLending {
+		t.Errorf("paused: status %d code %q", resp.StatusCode, resp.Header.Get(RefusedHeader))
+	}
+	if code, ref := e.connect("example.com:443"); code != 503 {
+		t.Errorf("paused tunnel: status %d code %q", code, ref)
+	}
+	if n := len(e.net.dialed()); n != 0 {
+		t.Errorf("%d connections while paused", n)
+	}
+	why = ""
+	if resp, _ := e.get("http://example.com/"); resp.StatusCode != 200 {
+		t.Errorf("after the pause: status %d", resp.StatusCode)
+	}
+}
+
 func TestProxyClientAndHealth(t *testing.T) {
 	e := newEnv(t, nil)
 	e.dns.answers["example.com"] = [][]string{{"93.184.216.34"}}

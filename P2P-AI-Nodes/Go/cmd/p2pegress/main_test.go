@@ -27,6 +27,7 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 )
 
@@ -351,5 +352,38 @@ func TestGatewayModeKeyExchange(t *testing.T) {
 				t.Error("no log line")
 			}
 		})
+	}
+}
+
+// TestNotLending (DSV-72): the proxy follows the file for "web"; with own gateways named it leaves the choice to the node in
+// front, but a file that breaks later still stops it (SECURITY: CWE-636).
+func TestNotLending(t *testing.T) {
+	now := time.Now()
+	p := filepath.Join(t.TempDir(), "limits.json")
+	write := func(s string) {
+		if err := os.WriteFile(p, []byte(s), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		now = now.Add(time.Minute) // past the moment the last answer may be kept
+	}
+	write(`{"format":"nexus-lend-limits-v1","off":["web"]}`)
+	g, err := lendlimits.OpenFile(p, true, nil, func() time.Time { return now })
+	if err != nil {
+		t.Fatal(err)
+	}
+	ask := notLending(g)
+	if ask() != "service_off" {
+		t.Error("web is off")
+	}
+	write(`{"format":"nexus-lend-limits-v1","off":["web"],"own_gateways":["gw-home"]}`)
+	if ask() != "" {
+		t.Error("with own gateways the node in front decides")
+	}
+	write(`{"format":"nexus-lend-limits-v1","own_gateways":["gw-home"],`)
+	if ask() != "limits_unreadable" {
+		t.Error("a broken file must stop the proxy")
+	}
+	if notLending(nil)() != "" {
+		t.Error("no settings folder: no limits")
 	}
 }
