@@ -655,6 +655,9 @@ type Config struct {
 	PayQuoteKeyFile string
 	PayQuotesFile   string
 	PayQuoteTTL     int
+	// A10Marketplace (GATEWAY_A10_MARKETPLACE, default false; a10_http.go) turns on the opt-in A-10
+	// marketplace catalog, signed provider capacity registry, immutable deploy previews, and usage receipts.
+	A10Marketplace bool
 	// PayFacilitatorURL (GATEWAY_PAY_FACILITATOR_URL; pay_settle.go, NSR-33) turns on paid chat jobs: the x402
 	// facilitator that verifies and settles payments (https). PayFacilitatorTokenFile (optional, 0600) holds its
 	// bearer token. PayLedgerFile (GATEWAY_PAY_LEDGER_FILE, required with the URL) keeps signed payment receipts.
@@ -1513,6 +1516,7 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.MediaPerDay = int(num("MEDIA_PER_DAY", float64(c.MediaPerDay)))
 	// NSR-31 paid quotes (pay_quotes.go validPayQuotesConfig checks the values).
 	c.PayQuotes = yes(g("PAY_QUOTES", "false"))
+	c.A10Marketplace = yes(g("A10_MARKETPLACE", "false"))
 	c.PayQuoteKeyFile = strings.TrimSpace(g("PAY_QUOTE_KEY_FILE", ""))
 	c.PayQuotesFile = strings.TrimSpace(g("PAY_QUOTES_FILE", ""))
 	c.PayQuoteTTL = int(num("PAY_QUOTE_TTL", float64(c.PayQuoteTTL)))
