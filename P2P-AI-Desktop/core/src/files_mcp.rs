@@ -860,7 +860,10 @@ mod tests {
             fs::write(p.join("outside.txt"), "outside").unwrap();
             fs::write(p.join("work/a.txt"), "one\nTwo\n").unwrap();
             fs::write(p.join("work/.env"), "KEY").unwrap();
-            Self(fs::canonicalize(p).unwrap())
+            // On Windows `canonicalize` gives a `\\?\` path, which `save` refuses on purpose; a person types the plain form.
+            Self(PathBuf::from(shown(
+                &fs::canonicalize(p).unwrap().to_string_lossy(),
+            )))
         }
         fn p(&self, s: &str) -> String {
             self.0.join(s).to_string_lossy().into_owned()

@@ -34,6 +34,23 @@
   ([commands/p2pnode-view.md](commands/p2pnode-view.md)).
 - Go node config `fleet_usage_file` (default off): the node counts its model jobs, tokens and agent loops there.
 
+## 2026-12-26 - A question about a text longer than one model can hold
+
+### Added
+- `/v1/chat/completions` takes a long text: `"p2p": {"mode": "map_reduce", "text": ...}`. The gateway cuts it into parts, has
+  every part read by the free peers, and answers from the notes. If one part can't be read, the request fails instead of
+  giving an answer that looks complete. A larger model can write the answer while a small one reads. New setting
+  `GATEWAY_LONG_TEXT_MAX_PARTS` (32; 0 = off). API only so far, and not yet tried with a real model
+  ([page](features/long-text.md)).
+
+### Changed
+- [architecture.md](architecture.md) said that the mode `pipeline` was not built. It is, as split models. The seven open steps
+  of an [old plan](history/p2p-ai-model-network/TODO.md) now name what was built instead or which newer row carries them.
+
+### Fixed
+- P2P-AI Desktop: the tests of the file tool failed on Windows, because their set-up used a path form that the tool refuses on
+  purpose. The tool itself passed 31 of 31 checks on a Windows PC and is unchanged.
+
 ## 2026-12-26 - Documentation site: three new guides, and the pages follow the safety changes of the evening
 
 ### Added
