@@ -1,0 +1,11 @@
+id: 2026-12-26_191633Z_fleet_020dea0
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 4
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 1890.9
+commit: 020dea003a9c42af664844b33a65613adb25be91
+machine: cloud

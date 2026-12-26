@@ -255,7 +255,7 @@ Test evidence: [2026-12-22_052434Z_hub_d7a838b](../../HistoryTest/runs/2026-12-2
 ## 12. Master revocation list (CSH-18)
 
 The Private master is the revocation authority of the hub: it signs a list of revoked manifest CIDs and publisher keys
-(`GET /v1/hub/revocations`, nexus-p2p-private `master/registry/src/hub_authority.ts`). With
+(`GET /v1/hub/revocations`, the private master repository, `master/registry/src/hub_authority.ts`). With
 `GATEWAY_HUB_REVOCATIONS_URL` and the pinned `GATEWAY_HUB_REVOCATIONS_KEY` set, the gateway fetches the list every
 `GATEWAY_HUB_REVOCATIONS_POLL_SEC` (default 300) and:
 

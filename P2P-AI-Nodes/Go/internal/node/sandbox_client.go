@@ -174,7 +174,6 @@ func (n *Node) handleRunJob(e *Envelope, cmd map[string]any) {
 	n.wg.Add(1)
 	go func() {
 		defer n.wg.Done()
-		defer n.sandboxBusy.Store(false)
 		n.forwardRunJob(cid, e, inputs, grant, ws, time.Duration(wall+30)*time.Second)
 	}()
 }
@@ -255,11 +254,26 @@ func (n *Node) fetchRunInputs(inputs []syncFile, grant string) ([]string, *syncE
 }
 
 func (n *Node) forwardRunJob(cid string, e *Envelope, inputs []syncFile, grant string, ws *runWorkspace, timeout time.Duration) {
+	// The runner is free before its answer leaves: a caller that sends the next job as soon as it reads the answer was
+	// sometimes refused as busy. SECURITY: this goroutine frees the runner exactly once; a second time could free it
+	// while the next job already holds it, and two jobs would run at once (CWE-362, CWE-770).
+	freed := false
+	free := func() {
+		if !freed {
+			freed = true
+			n.sandboxBusy.Store(false)
+		}
+	}
+	defer free()
+	done := func(cid string, ok bool, code, text string, extra map[string]any) {
+		free()
+		n.result(cid, ok, code, text, extra)
+	}
 	msg := map[string]any{"envelope": e}
 	if len(inputs) > 0 {
 		data, ferr := n.fetchRunInputs(inputs, grant)
 		if ferr != nil {
-			n.result(cid, false, ferr.code, ferr.msg, nil)
+			done(cid, false, ferr.code, ferr.msg, nil)
 			return
 		}
 		msg["input_data"] = data
@@ -269,14 +283,14 @@ func (n *Node) forwardRunJob(cid string, e *Envelope, inputs []syncFile, grant s
 		// while the job runs, because the runner has its own copy of the files by then.
 		files, serr := n.snapshotWorkspace(ws)
 		if serr != nil {
-			n.result(cid, false, serr.code, serr.msg, nil)
+			done(cid, false, serr.code, serr.msg, nil)
 			return
 		}
 		msg["workspace_files"] = files
 	}
 	out, code, text := n.sandboxCall("/v1/sandbox/run", msg, timeout, maxSandboxResponse, "sandbox refused the job")
 	if out == nil {
-		n.result(cid, false, code, text, nil)
+		done(cid, false, code, text, nil)
 		return
 	}
 	res := map[string]any{"evidence": out["evidence"], "artifact_zip_b64": out["artifact_zip_b64"]}
@@ -285,7 +299,7 @@ func (n *Node) forwardRunJob(cid string, e *Envelope, inputs []syncFile, grant s
 		// against the key it pinned from the runner's info record, so the node cannot forge it.
 		res["lab_attestation"] = att
 	}
-	n.result(cid, true, "", "", map[string]any{"result": res})
+	done(cid, true, "", "", map[string]any{"result": res})
 }
 
 // cancelTimeout bounds a forwarded cancel_run: the runner answers at once (it only signals the

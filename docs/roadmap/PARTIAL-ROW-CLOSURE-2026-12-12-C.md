@@ -28,7 +28,7 @@ the code and tests already in the repo.
   Built 2026-12-12: deploy/smoke.py: attribution_checks (X-P2P-Job-Id, admin GET /v1/jobs/{id} `schedule.node` must equal the attached node, owner view names no node, unknown model is 404 `model_not_found`) and a stable-code check in the provider-outage path (`no_capacity` or `upstream_error`). `ast.parse` OK; the smoke itself was NOT run (needs the Docker stack). Docker run stays under PRC-C-09.
 - [x] PRC-C-12 (BUILD) R-056: verify scanner signatures with cosign in CI.
   Built 2026-12-12: nothing new this pass: cosign verification already exists in scripts/ci-install-scanners.sh (trivy archive's Sigstore bundle checked against trivy's release-workflow identity for the pinned tag, cosign itself hash-pinned; since 2026-11-23, wired in .github/workflows/ci-cd.yml). gitleaks publishes no signature, so it stays hash-pinned (accepted risk, docs/features/ci-security-scanning.md). Script not run here.
-- [ ] PRC-C-12b (PC) First green GitHub Actions run with the cosign step (blocked by PRC-A-25, Actions minutes).
+- [x] PRC-C-12b First green GitHub Actions run with the cosign step. Closed 2026-12-26: the step "Install trivy", where `scripts/ci-install-scanners.sh` checks the signature with cosign, passed in three jobs of [run 51941691355](https://github.com/Shatoshinakamoto/nexus-p2p-network/actions/runs/51941691355) of 2026-12-26 on `main` (f66277201).
 
 ## OWNER-GOALS-2026-12-05.md (closed rows)
 

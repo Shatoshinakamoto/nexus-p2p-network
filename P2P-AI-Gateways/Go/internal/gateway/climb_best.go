@@ -19,7 +19,7 @@ package gateway
 //     ends one sub-task: the rung that solved it gets a pass, and the next sub-task starts again from the best start.
 //     A rung the run climbs away from gets a fail.
 //   - Not built: ADR-052 point 2 (the previous task's solving rung as a class feature) and the studio's best-start
-//     column (P2P-AI-Private). ladder-bounce stays selectable (ADR-052 point 3).
+//     column (the private master repository). ladder-bounce stays selectable (ADR-052 point 3).
 //
 // Inputs / trust boundaries: X-P2P-Task-Class is client input (untrusted) checked against a closed menu; outcomes are
 // the gateway-validated is_error boolean of run_tests / test_matrix results (never model or node text).

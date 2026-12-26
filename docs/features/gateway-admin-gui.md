@@ -85,7 +85,7 @@ curl -s -H "$H" -X POST http://127.0.0.1:8080/v1/admin/config/validate \
 |---|---|---|
 | `GET /v1/admin/jobs` | admin | `{jobs:[{id,state,stage,progress,eta_s,tier,model,bytes_raw,bytes_sent,owner_key_id,age_s}], running, replica_only:true}`, newest first, at most 100 |
 | `GET /v1/admin/config/schema` | admin | `{settings:[{key,group,type,default,min?,max?,options?,help}], presets:[{id,name,help,values}]}` |
-| `POST /v1/admin/config/validate` | admin | Body `{env:{"GATEWAY_X":"value"}}` → `{valid:true, note?}` or `{valid:false, error, key?}`; 400 for unknown keys or non-string values |
+| `POST /v1/admin/config/validate` | admin | Body `{env:{"GATEWAY_X":"value"}}` → `{valid:true, note?}` or `{valid:false, error, key?}`; 400 for non-string values and for keys that neither the page nor the gateway's own parser knows |
 
 ### Presets
 

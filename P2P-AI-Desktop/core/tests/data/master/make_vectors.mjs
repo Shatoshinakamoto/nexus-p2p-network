@@ -1,5 +1,5 @@
 // TEST-ONLY: makes the master-list test vectors (tests/master_list_vectors.rs) with the master registry's own signer
-// (P2P-AI-Private master/registry, built). Usage: node make_vectors.mjs <registry folder> <this folder>. Fixed seeds.
+// (the private master repository, master/registry, built). Usage: node make_vectors.mjs <registry folder> <this folder>. Fixed seeds.
 import { writeFileSync } from "node:fs";
 const base = process.argv[2], out = process.argv[3];
 const { GatewayKey } = await import(base + "/dist/protocol/src/index.js");

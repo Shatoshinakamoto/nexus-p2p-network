@@ -7,7 +7,7 @@
 | v0.1.0 (current) | Yes | Pre-release; not for production use |
 | Unreleased | Yes | Active development |
 
-> **Warning:** This project is in pre-release (v0.1.0). It is **not** suitable for production use, especially on untrusted networks. No authenticated or encrypted transport is implemented yet by default. `PlainTcpTransport` and `DenyAllVerifier` are labeled **INSECURE — DEV ONLY**.
+> **Warning:** This project is in pre-release (v0.1.0). It is **not** suitable for production use, especially on untrusted networks. Attached nodes sign in with their own key and every job is signed, but the gateway speaks plain HTTP until you give it a certificate (`GATEWAY_TLS_CERT` and `GATEWAY_TLS_KEY`) or put a TLS proxy in front. In the C++ runtime `PlainTcpTransport` and `DenyAllVerifier` are labeled **INSECURE — DEV ONLY**.
 
 ## Reporting a Vulnerability
 
@@ -77,21 +77,24 @@ For security concerns, contact the project maintainers directly. Do not disclose
 
 ## Security Checklist for Contributors
 
-- [ ] Threat model reviewed
-- [ ] Input validation at trust boundaries
-- [ ] Size limits enforced
-- [ ] Bounded framing with length-before-allocation
-- [ ] Replay protection (sequence numbers, nonces, expiry)
-- [ ] Model digest identity (SHA-256, not name)
-- [ ] Worker-side authorization (deny-by-default)
-- [ ] No arbitrary execution (typed operations only)
-- [ ] Fail-closed crypto (reject until verified)
-- [ ] Error handling without leaking internals
-- [ ] Memory safety (hardened compiler flags)
-- [ ] mTLS/AEAD transport for data plane
-- [ ] Real signatures (Ed25519 via libsodium)
-- [ ] Model digest verification
-- [ ] Rate limiting
-- [ ] Usage tracking
-- [ ] Dependency/SBOM scanning
-- [ ] Reproducible releases
+Go through this list for every change that touches a trust boundary. It is a list to use again and again, not open work, so it
+has no boxes to tick.
+
+- Threat model reviewed
+- Input validation at trust boundaries
+- Size limits enforced
+- Bounded framing with length-before-allocation
+- Replay protection (sequence numbers, nonces, expiry)
+- Model digest identity (SHA-256, not name)
+- Worker-side authorization (deny-by-default)
+- No arbitrary execution (typed operations only)
+- Fail-closed crypto (reject until verified)
+- Error handling without leaking internals
+- Memory safety (hardened compiler flags)
+- mTLS/AEAD transport for data plane
+- Real signatures (Ed25519 via libsodium)
+- Model digest verification
+- Rate limiting
+- Usage tracking
+- Dependency/SBOM scanning
+- Reproducible releases

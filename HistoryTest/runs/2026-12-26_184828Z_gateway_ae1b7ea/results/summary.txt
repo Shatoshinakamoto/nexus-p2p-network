@@ -1,0 +1,11 @@
+id: 2026-12-26_184828Z_gateway_ae1b7ea
+verdict: fail
+verdict_reason: The Windows job was red. Whether the change cures it on Windows is shown only by the next Windows job.
+passed: 2133
+failed: 1
+skipped: 18
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: ae1b7ea54
+machine: cloud

@@ -1,0 +1,1 @@
+cd P2P-AI-Gateways/Go && go vet ./... && go test ./... ; go test ./internal/gateway -count=1 -v -run <new tests> ; the steps of the CI job sast

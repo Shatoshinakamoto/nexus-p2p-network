@@ -3,12 +3,16 @@
 package node
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net"
+	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -332,6 +336,10 @@ type Config struct {
 	// WorkflowWorker (WFR-8, default nil/off): opt-in configuration allowing this node to accept signed
 	// workflow-v1 leased task commands (`run_workflow_task`, `cancel_workflow_task`) with local policy ceilings.
 	WorkflowWorker *WorkflowWorkerConfig `json:"workflow_worker,omitempty"`
+	// FleetUsageFile (SHP-N11, fleet_usage.go, default "" = off): the file in which this node counts its model jobs,
+	// tokens and agent loops per day and model, for the owner's own machines (`p2pnode --view-op usage-show`).
+	// SECURITY: numbers and model names only, never a prompt, answer, goal or file name (CWE-532).
+	FleetUsageFile string `json:"fleet_usage_file"`
 }
 
 var ErrConfig = errors.New("config error")
@@ -409,14 +417,45 @@ func parsePins(raw string) ([]string, error) {
 	return pins, nil
 }
 
-// ParseConfig decodes and validates a JSON config. Unknown keys are ignored.
+// jsonProblem says what is wrong with a config that cannot be decoded: the setting and the type it needs, or the line
+// where the JSON breaks. SECURITY: never the value, which may be a secret on the wrong line (CWE-532).
+func jsonProblem(data []byte, err error) string {
+	var wrong *json.UnmarshalTypeError
+	if errors.As(err, &wrong) && wrong.Field != "" {
+		want := "another type"
+		switch wrong.Type.Kind() {
+		case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+			reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+			want = "a whole number without quotes"
+		case reflect.Float32, reflect.Float64:
+			want = "a number without quotes"
+		case reflect.Bool:
+			want = "true or false without quotes"
+		case reflect.String:
+			want = "text in quotes"
+		case reflect.Slice:
+			want = "a list in [ ]"
+		case reflect.Struct, reflect.Map:
+			want = "an object in { }"
+		}
+		return wrong.Field + " must be " + want
+	}
+	var syntax *json.SyntaxError
+	if errors.As(err, &syntax) {
+		at := min(max(int(syntax.Offset), 0), len(data))
+		return fmt.Sprintf("invalid json near line %d", 1+bytes.Count(data[:at], []byte("\n")))
+	}
+	return "invalid json"
+}
+
 // labModelRe is the allow-list for lab_infer_model (ADR-063). RE2, anchored (CWE-1333).
 var labModelRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$`)
 
+// ParseConfig decodes and validates a JSON config. Unknown keys are ignored.
 func ParseConfig(data []byte) (Config, error) {
 	c := Defaults()
 	if err := json.Unmarshal(data, &c); err != nil {
-		return c, cfgErr("invalid json")
+		return c, cfgErr("%s", jsonProblem(data, err))
 	}
 	c.GatewayPublicKeyHex = strings.ToLower(c.GatewayPublicKeyHex)
 	// SECURITY: reach mode first, so every later check sees only the reach settings it allows (reach_mode.go, CM-7).
@@ -442,6 +481,9 @@ func ParseConfig(data []byte) (Config, error) {
 		return c, cfgErr("node_name, gateway_url and gateway_id are required")
 	} else if !strings.HasPrefix(c.GatewayURL, "http://") && !strings.HasPrefix(c.GatewayURL, "https://") {
 		return c, cfgErr("gateway_url must be http(s)")
+	} else if plainToOtherComputer(c.GatewayURL) {
+		// SECURITY-WARNING: kept working for networks that rely on it, but said at every start (CWE-319, NIST SC-8).
+		c.Notes = append(c.Notes, "gateway_url is plain http to another computer: the node's session and the prompts can be read on the way. Use https.")
 	}
 	if c.OllamaURL == "" {
 		return c, cfgErr("ollama_url must not be empty")
@@ -766,6 +808,9 @@ func LoadConfig(file string) (Config, error) {
 	if c.NexusRuntimeTokenFile != "" && !filepath.IsAbs(c.NexusRuntimeTokenFile) {
 		c.NexusRuntimeTokenFile = filepath.Join(baseDir, c.NexusRuntimeTokenFile) // NR-8 native_lane.go
 	}
+	if c.FleetUsageFile != "" && !filepath.IsAbs(c.FleetUsageFile) {
+		c.FleetUsageFile = filepath.Join(baseDir, c.FleetUsageFile) // SHP-N11 fleet_usage.go
+	}
 	if c.NexusParityList != "" && !filepath.IsAbs(c.NexusParityList) {
 		c.NexusParityList = filepath.Join(baseDir, c.NexusParityList)
 	}
@@ -816,4 +861,19 @@ func (c *Config) boundLoadLimits() error {
 		}
 	}
 	return nil
+}
+
+// plainToOtherComputer reports whether raw is a plain http address of another computer. Not reported: this computer,
+// names without a dot and host.docker.internal (a container network of one computer), and reach names, which travel
+// inside the reach tunnel. It only chooses a note; it does not decide what is allowed.
+func plainToOtherComputer(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "http" || isReachHost(raw) {
+		return false
+	}
+	h := strings.ToLower(u.Hostname())
+	if ip := net.ParseIP(h); ip != nil {
+		return !ip.IsLoopback()
+	}
+	return strings.Contains(h, ".") && h != "host.docker.internal" && !strings.HasSuffix(h, ".localhost")
 }

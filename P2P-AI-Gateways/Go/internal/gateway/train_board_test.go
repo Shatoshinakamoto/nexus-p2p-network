@@ -126,7 +126,11 @@ func (b *boardTest) job(key byte, price int64, providers ...string) []byte {
 }
 
 func (b *boardTest) claim(key byte, job string) []byte {
-	return b.record(key, sharepkg.LoraClaimFormat, map[string]any{"job_cid": job, "data_key": cidOf("data key"),
+	return b.claimWith(key, job, cidOf("data key"))
+}
+
+func (b *boardTest) claimWith(key byte, job, dataKey string) []byte {
+	return b.record(key, sharepkg.LoraClaimFormat, map[string]any{"job_cid": job, "data_key": dataKey,
 		"valid_until": b.time(12 * time.Hour)})
 }
 
@@ -431,6 +435,66 @@ func TestTrainBoardCreditsAreMovedNeverMade(t *testing.T) {
 	b.want(b.post(ask, b.job(asker, 0)), 201, "")
 }
 
+// A provider signs one data key for a month. Every requester whose job it claims has to find that key with the claim.
+func TestTrainBoardOneDataKeyServesManyClaims(t *testing.T) {
+	const asker, worker = 4, 5
+	dir := t.TempDir()
+	b := newBoardTest(t, dir, nil)
+	ask, work, other := b.userKey(-1), b.userKey(-1), b.userKey(-1)
+	b.want(b.post(work, b.offer(worker, b.id(work), nil)), 201, "")
+	keyRaw := b.sign(worker, sharepkg.LoraDataKeyFormat, map[string]any{"suite": sharepkg.LoraSuite, "x25519": strings.Repeat("ab", 32),
+		"mlkem768": strings.Repeat("cd", 1184), "created_at": b.time(0), "expires_at": b.time(720 * time.Hour)})
+	keyCID := sharepkg.CIDOf(keyRaw)
+	var claims, jobs []string
+	for range 2 {
+		// For this machine only, so the second job also shows who may read the shared record.
+		jobRaw := b.job(asker, 0, trainPub(worker))
+		b.want(b.post(ask, jobRaw), 201, "")
+		claimRaw := b.claimWith(worker, sharepkg.CIDOf(jobRaw), keyCID)
+		b.want(b.post(work, claimRaw), 201, "")
+		jobs, claims = append(jobs, sharepkg.CIDOf(jobRaw)), append(claims, sharepkg.CIDOf(claimRaw))
+		b.want(b.post(work, keyRaw, "?claim="+claims[len(claims)-1]), 201, "")
+		b.want(b.post(work, keyRaw, "?claim="+claims[len(claims)-1]), 200, "") // the same again changes nothing
+	}
+	b.want(b.post(ask, keyRaw, "?claim="+claims[1]), 200, "") // already there, and visible to the requester
+	b.want(b.post(other, keyRaw, "?claim="+claims[1]), 409, "conflict")
+	found := func(when string, n int) {
+		t.Helper()
+		for i := range n {
+			r := b.call("GET", "/v1/training/records?kind="+sharepkg.LoraDataKeyFormat+"&job="+jobs[i], ask, nil)
+			if data := r.json["data"].([]any); len(data) != 1 || data[0].(map[string]any)["claim"] != claims[i] {
+				t.Fatalf("%s: job %d has no key for its claim: %s", when, i, r.text)
+			}
+		}
+		if r := b.call("GET", "/v1/training/records/"+keyCID, ask, nil); r.text != string(keyRaw) {
+			t.Fatalf("%s: %d", when, r.status)
+		}
+		b.want(b.call("GET", "/v1/training/records/"+keyCID, other, nil), 404, "not_found")
+	}
+	found("posted", 2)
+	b.want(b.call("DELETE", "/v1/training/records/"+keyCID, work, nil), 409, "conflict")
+
+	again, err := newTrainBoard(dir, 1, 2, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	again.now = b.gw.train.now
+	b.gw.train = again
+	found("after a restart", 2)
+
+	// The key goes with the last claim that needs it, not with the first.
+	file := filepath.Join(dir, "records", keyCID+".json")
+	b.want(b.call("DELETE", "/v1/training/records/"+claims[1], work, nil), 200, "")
+	found("after one claim went", 1)
+	b.want(b.call("DELETE", "/v1/training/records/"+jobs[0], ask, nil), 200, "")
+	if _, err := os.Stat(file); !os.IsNotExist(err) {
+		t.Fatalf("the file of a record without a claim stays: %v", err)
+	}
+	if n := len(again.recs) + len(again.shared); n != 2 { // the offer and the second job
+		t.Fatalf("%d entries are left", n)
+	}
+}
+
 func TestTrainBoardJobsForNamedMachinesStayPrivate(t *testing.T) {
 	const asker, worker, other = 4, 5, 6
 	b := newBoardTest(t, t.TempDir(), nil)
@@ -462,6 +526,55 @@ func TestTrainBoardJobsForNamedMachinesStayPrivate(t *testing.T) {
 		"price_cap": int64(0), "expires_at": b.time(time.Hour)})), 400, "bad_record")
 }
 
+// TestTrainBoardComparesTwoTrainings: the same training on two machines, and who may say whether they agree (LTS-7).
+func TestTrainBoardComparesTwoTrainings(t *testing.T) {
+	const asker, worker, other = 4, 5, 6
+	dir := t.TempDir()
+	b := newBoardTest(t, dir, nil)
+	ask, work, second := b.userKey(-1), b.userKey(-1), b.userKey(-1)
+	b.want(b.post(work, b.offer(worker, b.id(work), nil)), 201, "")
+	b.want(b.post(second, b.offer(other, b.id(second), nil)), 201, "")
+	train := func(poster string, signer byte, provider string, by byte, adapter []byte) (job, result string) {
+		t.Helper()
+		j := b.job(signer, 0)
+		b.want(b.post(poster, j), 201, "")
+		c := b.claim(by, sharepkg.CIDOf(j))
+		b.want(b.post(provider, c), 201, "")
+		r := b.result(by, sharepkg.CIDOf(j), sharepkg.CIDOf(c), adapter, []byte("receipt"))
+		b.want(b.post(provider, r), 201, "")
+		return sharepkg.CIDOf(j), sharepkg.CIDOf(r)
+	}
+	compare := func(signer byte, one, two string, distance int64, agrees bool) []byte {
+		return b.record(signer, sharepkg.LoraReplayFormat, map[string]any{"result_cid": one, "second_cid": two,
+			"same_weights": distance == 0, "distance_micro": distance, "agrees": agrees})
+	}
+	job, first := train(ask, asker, work, worker, []byte("adapter 1"))
+	_, again := train(ask, asker, second, other, []byte("adapter 2"))
+	_, failed := train(ask, asker, second, other, nil)
+	_, foreign := train(work, worker, second, other, []byte("adapter 3"))
+
+	good := compare(asker, first, again, 3_100, true)
+	b.want(b.post(work, good), 403, "forbidden")                                           // a copy by another key
+	b.want(b.post(work, compare(worker, first, again, 900_000, false)), 403, "forbidden")  // not the one who asked
+	b.want(b.post(ask, compare(asker, first, foreign, 0, true)), 409, "unknown_reference") // somebody else's training
+	b.want(b.post(ask, compare(asker, first, cidOf("nothing"), 0, true)), 409, "unknown_reference")
+	b.want(b.post(ask, compare(asker, first, job, 0, true)), 409, "unknown_reference") // no result
+	b.want(b.post(ask, compare(asker, first, failed, 0, true)), 409, "conflict")       // it has no adapter
+	b.want(b.post(ask, compare(asker, first, again, 900_000, true)), 400, "bad_record")
+	b.want(b.post(ask, good), 201, "")
+	b.want(b.post(ask, compare(asker, first, again, 0, true)), 409, "conflict") // said once
+	v := b.call("GET", "/v1/training/records?job="+job+"&kind="+sharepkg.LoraReplayFormat, second, nil)
+	for _, want := range []string{`"agrees":true`, `"distance_micro":3100`, `"second":"` + again + `"`} {
+		if !strings.Contains(v.text, want) {
+			t.Fatalf("summary without %s: %s", want, v.text)
+		}
+	}
+	b.want(b.call("DELETE", "/v1/training/records/"+sharepkg.CIDOf(good), ask, nil), 409, "conflict") // it stays
+	if again, err := newTrainBoard(dir, 1, 2, nil); err != nil || again.recs[sharepkg.CIDOf(good)] == nil {
+		t.Fatalf("restart: %v", err)
+	}
+}
+
 // TestTrainBoardCarriesTheLedger posts the records that the Rust writer signed (sharepkg/testdata).
 func TestTrainBoardCarriesTheLedger(t *testing.T) {
 	dir := t.TempDir()
@@ -474,7 +587,7 @@ func TestTrainBoardCarriesTheLedger(t *testing.T) {
 		}
 		return raw
 	}
-	names := []string{"plan", "result", "check", "plan-hybrid", "result-paired"}
+	names := []string{"plan", "result", "check", "plan-hybrid", "result-paired", "effect"}
 	for _, n := range names {
 		b.want(b.post(k, vec(n)), 201, "")
 	}
@@ -483,6 +596,11 @@ func TestTrainBoardCarriesTheLedger(t *testing.T) {
 	b.want(b.post(k, bytes.Repeat([]byte("x"), trainMaxRecord+1)), 413, "too_large")
 	b.want(b.post(k, vec("job-heldout")), 409, "not_valid_now") // its time is over
 	b.want(b.post(k, vec("claim")), 409, "unknown_reference")
+	b.want(b.post(k, vec("replay")), 409, "unknown_reference")
+	if v := b.call("GET", "/v1/training/records?kind=nexus-distil-effect-v1", reader, nil); !strings.Contains(v.text, `"improved":true`) ||
+		!strings.Contains(v.text, `"axis":"math"`) {
+		t.Fatalf("effect summary: %s", v.text)
+	}
 	// Pages follow the order of arrival.
 	seen, after := []string{}, "0"
 	for i := 0; i < 10; i++ {
@@ -512,7 +630,7 @@ func TestTrainBoardCarriesTheLedger(t *testing.T) {
 		t.Fatal(err)
 	}
 	again, err := newTrainBoard(dir, 1, 2, nil)
-	if err != nil || again.id != b.gw.train.id || len(again.recs) != 4 || again.next != b.gw.train.next {
+	if err != nil || again.id != b.gw.train.id || len(again.recs) != 5 || again.next != b.gw.train.next {
 		t.Fatalf("restart: %v", err)
 	}
 	if _, err := os.Stat(stray); !os.IsNotExist(err) {

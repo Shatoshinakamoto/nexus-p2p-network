@@ -27,6 +27,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -79,12 +80,21 @@ func (c *cli) trainProvide(ctx context.Context, args []string) error {
 		return err // no board, or no access: nothing a repetition can heal
 	}
 	c.say("board %s, account %s", board.Board, board.Account)
-	for {
+	return c.repeat(ctx, *every, *once, func() error {
 		err := p.round(ctx, board)
-		if serr := p.save(); serr != nil {
-			return serr
+		if serr := saveState(filepath.Join(p.outbox, provideStateFile), p.st); serr != nil {
+			return errors.Join(err, serr)
 		}
-		if *once || ctx.Err() != nil {
+		return err
+	})
+}
+
+// repeat runs round once, or again every pace until the context ends. An error is printed and tried again; with once it
+// is returned.
+func (c *cli) repeat(ctx context.Context, pace time.Duration, once bool, round func() error) error {
+	for {
+		err := round()
+		if once || ctx.Err() != nil {
 			return err
 		}
 		if err != nil {
@@ -93,7 +103,7 @@ func (c *cli) trainProvide(ctx context.Context, args []string) error {
 		select {
 		case <-ctx.Done():
 			return nil
-		case <-time.After(*every):
+		case <-time.After(pace):
 		}
 	}
 }
@@ -120,21 +130,26 @@ func (p *provider) load() error {
 	return nil
 }
 
-func (p *provider) save() error {
-	raw, err := json.Marshal(p.st)
+// saveState writes v as JSON to path, over an older one: whole or not at all, owner-only.
+//
+// The new file is written under its own name and then renamed. It is not made with writeNew: on Windows the rename of a
+// file that was linked a moment before is often refused ("Access is denied"), also after a second of tries.
+func saveState(path string, v any) error {
+	raw, err := json.Marshal(v)
 	if err != nil {
 		return err
 	}
-	path := filepath.Join(p.outbox, provideStateFile)
-	if err := os.MkdirAll(p.outbox, 0o700); err != nil {
-		return errors.New("the outbox cannot be written")
-	}
-	_ = os.Remove(path + ".new")
-	if err := writeNew(path+".new", raw); err != nil {
+	part := path + ".new"
+	defer os.Remove(part) // gone already when the rename went through
+	err = writePart(part, func(w io.Writer) error {
+		_, err := w.Write(raw)
 		return err
+	})
+	if err == nil {
+		err = os.Rename(part, path)
 	}
-	if err := os.Rename(path+".new", path); err != nil {
-		return errors.New("the outbox cannot be written")
+	if err != nil {
+		return fmt.Errorf("%s cannot be written", filepath.Base(path))
 	}
 	return nil
 }
@@ -299,7 +314,11 @@ func (p *provider) serve(ctx context.Context, id string, j *provideJob) error {
 	case j.Done:
 		// The adapter waits for the requester.
 	case claim == nil || (!claim.DataSent && past(claim.ExpiresAt)):
-		// Refused, taken back, or the requester chose another provider. The provider program ends the claim itself.
+		// Refused, taken back, or the requester chose another provider. Without the job's file the provider program no
+		// longer counts the claim as open, so it can take the next job; it ends the claim itself.
+		if err := os.Remove(p.in(id, ".json")); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return errors.New("a job that is over cannot be removed from the inbox")
+		}
 		if raw, err := readCapped(filepath.Join(dir, fileClaim), p2pai.MaxTrainingRecord); err == nil && claimOver(raw) {
 			p.forget(id)
 		}

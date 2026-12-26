@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4423b28841855ef9e127b23b694db327c0bae6b2cd4743ef207116699bcc3d41",
+   "size": 1517
+  },
+  "command.txt": {
+   "sha256": "d0263b4eb0a8faf5709247da81749f9724e1b0106a010ba74de3c6c572e6e7d9",
+   "size": 21
+  },
+  "environment.md": {
+   "sha256": "4ce2504e7f5c534898a7206b6794b7393ba93c31b40551c2acf49246d3bf3e6b",
+   "size": 129
+  },
+  "results/summary.txt": {
+   "sha256": "c6907dfc5a725e5a3bb78d69fc0646d74f04beec39950e803e74c9221c750fdc",
+   "size": 270
+  },
+  "results/win.txt": {
+   "sha256": "6993b14e5dfd90f82bd23f75bf7ebd85b3af33aba4cc728bbc6a84fe80dd101c",
+   "size": 803
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2cfc145e34f0570b4ff5a7012f1a2182d2684df09d377343eec252c7337482b9",
+  "run_id": "2026-12-26_214627Z_node-go_166146a"
+ },
+ "run": {
+  "area": "test-all",
+  "branch_or_pr": "PR 837",
+  "collected_utc": "2026-12-26T21:57:37Z",
+  "commit": "43f552af6",
+  "count_unit": "",
+  "date_utc": "2026-12-26T21:57:37Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_215737Z_test-all_43f552a",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows job of PR 837 on the owner's PC (report)",
+  "verdict": "partial",
+  "verdict_reason": "Red stages from main remain."
+ },
+ "schema": 1
+}

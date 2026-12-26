@@ -352,7 +352,8 @@ func broken(err error) error {
 // writes no ref, no setting and no file of the workspace (CWE-354, CWE-829).
 func (in *Incoming) history(ctx context.Context, g *git, bundle string) error {
 	m := &in.Manifest
-	if err := g.run(ctx, nil, io.Discard, "init", "--quiet", "--template="+filepath.Join(g.private, "template"), "--initial-branch="+m.Branch); err != nil {
+	// The kind of ids is named: a pack holds SHA-1 ids (look refuses others), and what git takes by itself may change.
+	if err := g.run(ctx, nil, io.Discard, "init", "--quiet", "--object-format=sha1", "--template="+filepath.Join(g.private, "template"), "--initial-branch="+m.Branch); err != nil {
 		return err
 	}
 	if len(m.Base) > 0 {

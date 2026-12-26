@@ -1,0 +1,90 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0960df09cffee4650410109b1a0cf34d2b07da471362d593a88354d20d3508d8",
+   "size": 2370
+  },
+  "command.txt": {
+   "sha256": "4594f4ed5e593bab49f0a58445054856df3dfe1e3ba8e9daacf0ee7155ddc4cc",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "6625b3d3256fc368a14b78cdcff2c5bfd813927264431b93524f7d0e1dc0ad74",
+   "size": 126
+  },
+  "logs/core.log": {
+   "sha256": "9c11a1d4a4406226004755cfe49f06fd045440417976d781f6720da32237cd1f",
+   "size": 21
+  },
+  "logs/desk.log": {
+   "sha256": "13c320495deb7214f82676b100c323e5cfe0903de1f92e37f6ea363a3fc900b6",
+   "size": 24598
+  },
+  "logs/leaks.log": {
+   "sha256": "11190b952331961f6b12781785a5dbcf76aa025b010c4587592b0d91dc624319",
+   "size": 194
+  },
+  "logs/pynode.log": {
+   "sha256": "83bf97e97c66f2c088493f8d829ea40ba359920fee44f5903f658b578fd60a6e",
+   "size": 1324
+  },
+  "logs/sast2.log": {
+   "sha256": "dc939ad3b703b69809bcaf833ff8e8a71e56de4ac2147ef756f7b11dcb08a6ad",
+   "size": 1198
+  },
+  "logs/scripts2.log": {
+   "sha256": "1c197cc457f30df16c1a3d6d389e6a823bcba937c1aeb227a830ea1f27d131d8",
+   "size": 955
+  },
+  "logs/web.log": {
+   "sha256": "df48f9fd5c8e93d18055483bd730b750f3f940551fc4c915d5493fd4d9771f43",
+   "size": 7264
+  },
+  "results/go-tests.txt": {
+   "sha256": "056b75ea3f43e576203ee3e7cb6de1b8a2a25a4af91109a8978df127ce57dbd1",
+   "size": 332144
+  },
+  "results/summary.txt": {
+   "sha256": "97d5211f460e6c78de722f17fd00611c5ef051c1864ac0cbab8a34fd11fb9c94",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea2c2bd138473838508048851e1e828c4feb02d71922bed9228b33f46da75aa7",
+  "run_id": "2026-12-26_162649Z_gateway_4b7baed"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-asvsel",
+  "collected_utc": "2026-12-26T16:42:05Z",
+  "commit": "afd3dcac4",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:42:05Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_164205Z_gateway_afd3dca",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 5785,
+  "record": "imported",
+  "redactions": {
+   "results/go-tests.txt": {
+    "email": 1
+   }
+  },
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 45,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "All local checks of the second fault branch on main d1981e10a",
+  "verdict": "pass",
+  "verdict_reason": "Everything that can run here passes."
+ },
+ "schema": 1
+}

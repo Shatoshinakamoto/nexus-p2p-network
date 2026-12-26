@@ -40,7 +40,10 @@ there is Python. No AI model takes part in this. The report says for every tool 
 
 - **Always**: the built-in rules. They look at each line for patterns, such as a command built from text, a password in the
   source, or a check of certificates that was switched off. They read files with common endings for source code, up to 2 MiB
-  each, and pass over the rest without a word.
+  each. Since 26 December 2026 the report lists each such file that was not read, with the reason, under "Not scanned". Three
+  things are still passed over without a word: files with other endings, links, and the folders `.git`, `node_modules`, `vendor`,
+  `venv`, `.venv`, `target`, `dist`, `build` and `__pycache__`. We put a copy of the bad program into `build`, and it was neither
+  read nor counted.
 - **When they are installed**: Semgrep, Bandit, Gosec, Gitleaks, Flawfinder, ShellCheck, Trivy, checksec, Hadolint, REA. The
   repository has a recipe for an image with all of these but Trivy.
 - **With a recording of your website** (a HAR file from your browser): some checks of headers and cookies. Nothing is sent to
@@ -77,6 +80,25 @@ These lines are from a small practice program:
 | warning | p2plab/weak-hash-md5       | CWE-328 | app.py:16 | MD5 is not safe for security use.
 ```
 
+The line that `p2plab` prints at the end counts the files that were not scanned. Here we added a file of 3 MB, and the report named it:
+
+```text title="last line of p2plab, and a part of report.md"
+p2plab: 5 findings over 1 files (1 not scanned); report in .../lab/report
+
+| data.js | larger than 2 MiB |
+```
+
+The report also says what the scanner saw of the network when it ran:
+
+```text title="two starts by hand, without and with an empty network"
+This run was **not** isolated: the machine or container it ran in had a network interface.
+This lab ran with no network access: only the loopback interface was up.
+```
+
+In `findings.json` the same facts stand in `network` (`none`, `present` or `unknown`), `skipped_files` and `skipped_count`. A
+folder that does not exist, or a link instead of a folder, now ends with an error. It no longer gives a report with zero
+findings.
+
 If a password is found, the report shows that there is one, but not the password. A lab runner can also be connected to a
 model on the same computer. The model gets the names and the numbers of the findings, never your source, and writes a short
 note for the report.
@@ -85,6 +107,7 @@ note for the report.
 - The scan with the built-in engine only reads. It does not start your program.
 - Through a gateway the scan runs in a container without a network, and the runner tests that before and after the scan.
 - Tools run with a fixed command line from the catalogue. Nothing from your files becomes part of a command.
+- What was not read is said in the report, and a missing target stops the scan (CWE-754).
 :::
 
 :::honest What it can not do
@@ -93,7 +116,7 @@ note for the report.
 - One place can appear twice, when two rules match the same line.
 - **Only for your own programs**, or with the permission of the owner. There is no way to give it an address, and that is on
   purpose.
-- If you start `p2plab` by hand, it has the network that your computer has. Only the lab runner shuts it off.
+- If you start `p2plab` by hand, it has the network that your computer has, and the report says so. Only the lab runner shuts it off.
 - The volunteer who runs the lab can read the files that you hand in, and the report.
 - Not tried here: the way through a gateway and a container. Archived runs cover the scanner with
   [six extra tools and no network](repo:HistoryTest/runs/2026-12-12_134830Z_offline-lab_25eb672/RUN.md) and

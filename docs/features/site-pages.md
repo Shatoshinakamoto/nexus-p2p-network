@@ -52,7 +52,7 @@ The body is Markdown with these additions:
 | `[text](repo:P2P-AI-Gateways/Go/internal/gateway/config.go)` | A link to the file on GitHub. The path must exist |
 | `[text](doc:docs/features/reach-post-quantum.md)` | A link to that document's page on the site |
 | `{{routes.gateway}}` and other facts | A number counted while building. An unknown name stops the build |
-| a code block `gen flags program=p2preach cmd="serve"` | The options of a Go program with type, default and help text, from its source. `cmd=shared` shows the options that all its commands share; `names=a,b` picks some |
+| a code block `gen flags program=p2preach cmd="serve"` | The options of a Go program with type, default and help text, from its source. `cmd=shared` shows the options that all its commands share; `names=a,b` picks some, and a name that is not under `cmd` stops the build |
 | `gen routes service=gateway prefix=/v1/models` | Routes with method, access and source file |
 | `gen env prefix=GATEWAY_NODE_` | Environment variables with the files that read them |
 | `gen source path=... from="..." to="..."` | A real file of the repository, whole or in part |
