@@ -7,12 +7,15 @@
 #          from huggingface.co for each shard, serves it with the native nexus-runtime
 #          (scripts/bench/p2pbench-nexus-hf-runner.sh), signs and uploads the record and keeps nothing. Then the JSON
 #          answer must hold one score per shard and the combined score, equal to the mean over the downloaded records;
-#          the parts must add up to the whole job; and the answer must be the same after a gateway restart. That the
-#          parts share no question is a unit test in nexus-engine (scripts/bench/test_nbs_adapters.py), because records
-#          hold scores, not question ids.
+#          the parts must add up to the whole job; and the answer must be the same after a gateway restart. A second
+#          developer who asks for the same gets that score at once, without any provider. That the parts share no question
+#          is a unit test in nexus-engine (scripts/bench/test_nbs_adapters.py), because records hold scores, not question
+#          ids. With NBS_GGUF the runner alone also runs that model file twice, whole and split into three files as large
+#          models are published, and must give every question the same score.
 # Inputs (environment): NBS_ENGINE (nexus-engine checkout with built nexus-bench and nexus-runtime), NBS_PACK (verified
-#          gsm8k pack folder), GATEWAY_BIN, P2PBENCH_BIN; optional NBS_HF_REPO, NBS_LIMIT (items of the whole job,
-#          default 8). HTTPS_PROXY / SSL_CERT_FILE are handed to the gateway and p2pbench when set.
+#          gsm8k pack folder), GATEWAY_BIN, P2PBENCH_BIN; optional NBS_HF_REPO, NBS_HF_FILE (one .gguf file of that repo),
+#          NBS_LIMIT (items of the whole job, default 8) and NBS_GGUF (a local GGUF file, only read). HTTPS_PROXY and
+#          SSL_CERT_FILE are handed to the gateway and p2pbench when set.
 # Privileges: normal user (p2pbench refuses root). Network: huggingface.co and its CDN only, no token.
 # Security: servers listen on 127.0.0.1 only; throw-away keys from a CSPRNG; owner-only temporary folder removed on
 #          exit; set -euo pipefail; no secret and no proxy address is printed (CWE-532); CPU only.
@@ -23,6 +26,7 @@ set -euo pipefail
 : "${NBS_ENGINE:?}" "${NBS_PACK:?}" "${GATEWAY_BIN:?}" "${P2PBENCH_BIN:?}"
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 HF_REPO="${NBS_HF_REPO:-HuggingFaceTB/SmolLM2-135M-Instruct}"
+HF_FILE="${NBS_HF_FILE:-}"
 LIMIT="${NBS_LIMIT:-8}"
 umask 077
 W="$(mktemp -d)"; GW_PID=""
@@ -46,7 +50,7 @@ start_gw() {
 start_gw
 mk_key() { call -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' -d '{"name":"'"$1"'"}' \
   "$GW/v1/admin/keys" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["key"])'; }
-DEV="$(mk_key developer)"
+DEV="$(mk_key developer)"; DEV2="$(mk_key developer2)"
 mkdir "$W/packs" "$W/nopacks" "$W/scratch"; ln -s "$NBS_PACK" "$W/packs/gsm8k"
 printf '{}' > "$W/empty.json"
 for P in p1 p2; do
@@ -55,14 +59,18 @@ for P in p1 p2; do
   "$NBS_ENGINE/target/debug/nexus-bench" sign-result "$W/empty.json" --key-dir "$W/$P" --out "$W/none.json" >/dev/null 2>&1 || true
   test -f "$W/$P/bench-ed25519.pk8"
 done
-ask() { call -H "Authorization: Bearer $DEV" -d '{"repo":"'"$HF_REPO"'","suite":"gsm8k","tier":"standard"}' "$GW/v1/bench/hf"; }
-ask > "$W/a0.json"
+# ask KEY: the developer's request.
+ask() {
+  call -H "Authorization: Bearer $1" "$GW/v1/bench/hf" \
+    -d '{"repo":"'"$HF_REPO"'","suite":"gsm8k","tier":"standard"'"${HF_FILE:+,\"file\":\"$HF_FILE\"}"'}'
+}
+ask "$DEV" > "$W/a0.json"
 JOB="$(python3 -I - "$W/a0.json" <<'PY'
 import json, sys
 a = json.load(open(sys.argv[1]))
 assert a["format"] == "nexus-bench-api-v1" and a["status"] == "queued" and a["score"] is None, a
 assert a["shards"] == {"total": 4, "finished": 0} and len(a["revision"]) == 40, a
-print("asked for", a["repo"], "at", a["revision"][:12], file=sys.stderr)
+print("asked for", a["repo"], "at", a["revision"][:12], [f["path"] for f in a["files"]][:3], file=sys.stderr)
 print(a["job"])
 PY
 )"
@@ -118,4 +126,93 @@ print("score per shard:", [r["score"]["value_micro"] for r in a["results"]])
 print("combined score:", json.dumps(a["score"]))
 print("same answer after a gateway restart")
 PY
+ask "$DEV2" > "$W/a3.json"
+python3 -I - "$W" <<'PY'
+import json, sys
+a, b = (json.load(open(f"{sys.argv[1]}/{n}.json")) for n in ("a2", "a3"))
+assert b["job"] != a["job"] and b["reused"] == 4 and b["status"] == a["status"] and b["score"] == a["score"], b
+assert [r["result_sha256"] for r in b["results"]] == [r["result_sha256"] for r in a["results"]], b["results"]
+print("second developer: the same score at once,", b["reused"], "parts reused")
+PY
+if [ -n "${NBS_GGUF:-}" ]; then
+  mkdir -p "$W/whole/model" "$W/split/model"
+  cp "$NBS_GGUF" "$W/whole/model/m.gguf"
+  python3 -I - "$W/whole/model/m.gguf" "$W/split/model" 3 <<'PY'
+"""Splits a GGUF file as llama-gguf-split does: part 1 has all metadata, every part some of the tensors."""
+import mmap, struct, sys
+src, out, parts = sys.argv[1], sys.argv[2], int(sys.argv[3])
+f = open(src, "rb")
+d = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+at = 0
+def num(code):
+    global at
+    v, = struct.unpack_from("<" + code, d, at)
+    at += struct.calcsize(code)
+    return v
+def text():
+    global at
+    n = num("Q"); at += n
+    return d[at - n:at]
+size = {0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8}
+def value(kind):
+    global at
+    if kind == 8:
+        return text()
+    if kind == 9:
+        inner, n = num("I"), num("Q")
+        for _ in range(n):
+            value(inner)
+        return None
+    at += size[kind]
+    return d[at - size[kind]:at]
+assert d[:4] == b"GGUF"; at = 4
+version, tensors, keys = num("I"), num("Q"), num("Q")
+start, align = at, 32
+for _ in range(keys):
+    k, kind = text(), num("I")
+    v = value(kind)
+    assert not k.startswith(b"split."), "already split"
+    if k == b"general.alignment":
+        align = int.from_bytes(v, "little")
+meta = d[start:at]
+info = []
+for _ in range(tensors):
+    begin = at
+    text(); dims = num("I"); at += 8 * dims + 4
+    head = d[begin:at]
+    info.append((num("Q"), head))
+pad = lambda n: -n % align
+data = at + pad(at)
+info.sort()
+ends = [o for o, _ in info[1:]] + [len(d) - data]
+per = -(-tensors // parts)
+def key(name, kind, code, v):
+    return struct.pack("<Q", len(name)) + name + struct.pack("<I" + code, kind, v)
+for p in range(parts):
+    mine = list(zip(info, ends))[p * per:(p + 1) * per]
+    base = mine[0][0][0]
+    head = b"GGUF" + struct.pack("<IQQ", version, len(mine), (keys if p == 0 else 0) + 3) + (meta if p == 0 else b"")
+    head += key(b"split.no", 2, "H", p) + key(b"split.count", 2, "H", parts) + key(b"split.tensors.count", 5, "i", tensors)
+    head += b"".join(h + struct.pack("<Q", o - base) for (o, h), _ in mine)
+    with open(f"{out}/m-{p + 1:05d}-of-{parts:05d}.gguf", "wb") as w:
+        w.write(head + bytes(pad(len(head))))
+        w.write(d[data + base:data + mine[-1][1]])
+PY
+  # run_alone FOLDER: the runner as p2pbench starts it, on a folder that holds a model already.
+  run_alone() {
+    env -i PATH="$PATH" HOME="$W" NBS_ENGINE="$NBS_ENGINE" NBS_PACK_ROOT="$W/packs" NBS_KEY_DIR="$W/p2" NBS_LIMIT="$LIMIT" \
+      NEXUS_BENCH_SUITE=gsm8k NEXUS_BENCH_TIER=quick NEXUS_BENCH_SHARD=0 NEXUS_BENCH_SHARDS=1 \
+      NEXUS_BENCH_MODEL_CID="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["model_cid"])' "$W/a0.json")" \
+      NEXUS_BENCH_HF_REPO=local/split NEXUS_BENCH_WORKSPACE="$1" NEXUS_BENCH_MODEL_DIR="$1/model" \
+      bash "$REPO/scripts/bench/p2pbench-nexus-hf-runner.sh"
+  }
+  run_alone "$W/whole"; run_alone "$W/split"
+  python3 -I - "$W" <<'PY'
+import json, sys
+a, b = (json.load(open(f"{sys.argv[1]}/{n}/result.json")) for n in ("whole", "split"))
+assert a["model_name"] == "local/split (m.gguf)" and b["model_name"] == "local/split (m-00001-of-00003.gguf)", b["model_name"]
+assert a["item_scores_micro"] == b["item_scores_micro"] and a["config"] == b["config"], (a["item_scores_micro"], b["item_scores_micro"])
+print("whole and in three files: the same scores,", a["item_scores_micro"])
+PY
+fi
 echo "Hugging Face benchmark end-to-end: PASS"

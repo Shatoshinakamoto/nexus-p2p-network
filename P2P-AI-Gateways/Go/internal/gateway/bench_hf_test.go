@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -360,63 +361,36 @@ func TestBenchHFLimited(t *testing.T) {
 	hfPost(t, e, dev, "gsm8k", "quick")
 }
 
-// TestBenchHFPick: which weight files make up the model that is run.
+// TestBenchHFPick: which weight files make up the model that is run. The cases are in a file, because every provider must
+// take what the gateway picks (TestHFTakesWhatTheGatewayPicks in P2P-AI-Nodes/Go/internal/benchprov).
 func TestBenchHFPick(t *testing.T) {
-	split := func(name string, have ...int) (out []string) {
-		for _, n := range have {
-			out = append(out, fmt.Sprintf("%s-%05d-of-00003.gguf", name, n))
-		}
-		return out
+	raw, err := os.ReadFile("../../../../P2P-AI-Nodes/Go/internal/benchprov/testdata/hf-pick.json")
+	if err != nil {
+		t.Fatal(err)
 	}
-	whole := split("big/m-Q4_K_M", 1, 2, 3)
-	for name, c := range map[string]struct {
-		files []string
-		file  string
-		want  []string
-		code  string
-	}{
-		"safetensors: all":          {files: []string{"a.safetensors", "b.safetensors"}, want: []string{"a.safetensors", "b.safetensors"}},
-		"both kinds: all":           {files: []string{"a.safetensors", "m-Q8_0.gguf"}, want: []string{"a.safetensors", "m-Q8_0.gguf"}},
-		"both kinds: named":         {files: []string{"a.safetensors", "m-Q8_0.gguf"}, file: "m-Q8_0.gguf", want: []string{"m-Q8_0.gguf"}},
-		"only one":                  {files: []string{"odd.gguf"}, want: []string{"odd.gguf"}},
-		"beside a picture reader":   {files: []string{"m.gguf", "mmproj-m-f16.gguf"}, want: []string{"m.gguf"}},
-		"beside statistics":         {files: []string{"m.imatrix.gguf", "m.gguf"}, want: []string{"m.gguf"}},
-		"the best of several":       {files: []string{"m-F16.gguf", "m-Q4_K_M.gguf", "m-Q8_0.gguf", "m-UD-IQ1_S.gguf"}, want: []string{"m-Q8_0.gguf"}},
-		"small letters and dots":    {files: []string{"m.q2_k.gguf", "m.q4_0.gguf", "m.q5_k_m.gguf"}, want: []string{"m.q5_k_m.gguf"}},
-		"a kind with a prefix":      {files: []string{"m-UD-Q4_K_XL.gguf", "m-UD-Q4_K_M.gguf"}, want: []string{"m-UD-Q4_K_M.gguf"}},
-		"not part of another word":  {files: []string{"m-IQ4_0.gguf", "m-XQ8_0.gguf"}, code: "file_needed"},
-		"nothing says which":        {files: []string{"a.gguf", "b.gguf"}, code: "file_needed"},
-		"named":                     {files: []string{"m-Q8_0.gguf", "m-Q2_K.gguf"}, file: "m-Q2_K.gguf", want: []string{"m-Q2_K.gguf"}},
-		"named, but missing":        {files: []string{"m-Q8_0.gguf"}, file: "m-Q2_K.gguf", code: "not_found"},
-		"named: safetensors":        {files: []string{"a.safetensors"}, file: "a.safetensors", code: "unsupported_model"},
-		"named: picture reader":     {files: []string{"m.gguf", "mmproj-m.gguf"}, file: "mmproj-m.gguf", code: "unsupported_model"},
-		"split model":               {files: whole, want: whole},
-		"split model, named":        {files: append([]string{"a-Q8_0.gguf"}, whole...), file: whole[1], want: whole},
-		"split, one missing":        {files: split("m-Q8_0", 1, 3), code: "unsupported_model"},
-		"split, one missing, named": {files: split("m-Q8_0", 2, 3), file: split("m-Q8_0", 3)[0], code: "unsupported_model"},
-		"split, last one missing":   {files: split("m-Q8_0", 1, 2), code: "unsupported_model"},
-		"a whole one beside half":   {files: append(split("a-Q8_0", 1, 2), "b-Q4_0.gguf"), want: []string{"b-Q4_0.gguf"}},
-		"two split models":          {files: append(split("m-Q4_0", 1, 2, 3), split("m-Q6_K", 1, 2, 3)...), want: split("m-Q6_K", 1, 2, 3)},
-		"part 0":                    {files: split("m-Q8_0", 0, 1, 2), code: "unsupported_model"},
-		"only picture readers":      {files: []string{"mmproj-m.gguf"}, code: "unsupported_model"},
-	} {
+	var cases []struct {
+		Name, File, Code string
+		Files, Want      []string
+	}
+	if err := json.Unmarshal(raw, &cases); err != nil || len(cases) < 20 {
+		t.Fatalf("%d cases: %v", len(cases), err)
+	}
+	for _, c := range cases {
 		var in []benchHFFile
-		for _, p := range c.files {
+		for _, p := range c.Files {
 			in = append(in, benchHFFile{Path: p, Size: 1})
 		}
-		slices.SortFunc(in, func(a, b benchHFFile) int { return strings.Compare(a.Path, b.Path) })
-		slices.Sort(c.want)
-		out, e := benchHFPick(in, c.file)
+		out, e := benchHFPick(in, c.File)
 		var got []string
 		for _, f := range out {
 			got = append(got, f.Path)
 		}
-		if code := ""; e != nil {
-			if code = e.code; code != c.code {
-				t.Errorf("%s: %s", name, code)
-			}
-		} else if c.code != "" || !slices.Equal(got, c.want) {
-			t.Errorf("%s: %q", name, got)
+		code := ""
+		if e != nil {
+			code = e.code
+		}
+		if code != c.Code || !slices.Equal(got, c.Want) {
+			t.Errorf("%s: %q %s", c.Name, got, code)
 		}
 	}
 }

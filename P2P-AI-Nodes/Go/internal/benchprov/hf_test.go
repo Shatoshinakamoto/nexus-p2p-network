@@ -3,8 +3,9 @@ package benchprov
 // hf_test.go -- tests for NBS-41 (hf.go): a fake gateway hands out Hugging Face leases and a local https server plays
 // huggingface.co and its CDN. Hostile cases: wrong hash, short and oversize bodies, redirects to other hosts, to http
 // and to another path, unsafe paths, pickle and code files, swapped or incomplete manifests, missing and refused
-// licences, gated repos, no disk, a stall, a cancel, a lost lease and SIGTERM in the middle of a download. After every
-// case the scratch folder must be empty. TestHFLive talks to the real huggingface.co and runs only when asked.
+// licences, gated repos, no disk, a stall, a cancel, a lost lease and SIGTERM in the middle of a download. A lease may
+// name one GGUF model of a repo with several, with all its parts. After every case the scratch folder must be empty.
+// TestHFLive talks to the real huggingface.co and runs only when asked.
 
 import (
 	"bufio"
@@ -188,9 +189,12 @@ func TestHFTooManyRequests(t *testing.T) {
 	}
 }
 
-func (f *fakeHF) model() *HFModel {
+func (f *fakeHF) model(names ...string) *HFModel {
 	m := &HFModel{Repo: tRepo, Revision: tCommit}
-	for _, n := range []string{"model.safetensors", "sub/b.gguf"} {
+	if names == nil {
+		names = []string{"model.safetensors", "sub/b.gguf"}
+	}
+	for _, n := range names {
 		m.Files = append(m.Files, HFFile{Path: n, SHA256: hexSum(f.files[n]), Size: int64(len(f.files[n]))})
 	}
 	return m
@@ -252,6 +256,108 @@ echo '{}' > "$NEXUS_BENCH_WORKSPACE/result.json"`, nil)
 		if f.headers[i].Get("Authorization") != "" || f.headers[i].Get("Cookie") != "" {
 			t.Fatal("a credential was sent to Hugging Face")
 		}
+	}
+}
+
+// The cases are the gateway's (TestBenchHFPick): what it picks out of a repo, a provider must take.
+func TestHFTakesWhatTheGatewayPicks(t *testing.T) {
+	raw, err := os.ReadFile("testdata/hf-pick.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []struct {
+		Name        string
+		Files, Want []string
+	}
+	if err := json.Unmarshal(raw, &cases); err != nil || len(cases) < 20 {
+		t.Fatalf("%d cases: %v", len(cases), err)
+	}
+	picked := 0
+	for _, c := range cases {
+		if len(c.Want) == 0 || len(c.Want) == len(c.Files) {
+			continue // refused there, or all of the repo
+		}
+		var m []HFFile
+		for _, p := range c.Want {
+			m = append(m, HFFile{Path: p})
+		}
+		if picked++; !hfOneGGUF(m) {
+			t.Errorf("%s: %q refused", c.Name, c.Want)
+		}
+	}
+	if picked < 8 {
+		t.Fatalf("only %d cases", picked)
+	}
+	for name, files := range map[string][]string{
+		"a safetensors file": {"a.safetensors"}, "two models": {"a.gguf", "b.gguf"}, "both kinds": {"a.gguf", "a.safetensors"},
+		"a picture reader": {"mmproj-a.gguf"}, "statistics": {"a.imatrix.gguf"},
+		"one part of two":    {"a-00001-of-00002.gguf"},
+		"a part twice":       {"a-00001-of-00002.gguf", "a-00001-of-00002.gguf"},
+		"parts of two":       {"a-00001-of-00002.gguf", "b-00002-of-00002.gguf"},
+		"parts and a file":   {"a-00001-of-00002.gguf", "b.gguf"},
+		"parts of two sizes": {"a-00001-of-00002.gguf", "a-00002-of-00003.gguf"},
+		"parts 0 and 1":      {"a-00000-of-00002.gguf", "a-00001-of-00002.gguf"},
+		"parts 2 and 3":      {"a-00002-of-00002.gguf", "a-00003-of-00002.gguf"},
+		"no part at all":     {"a-00000-of-00000.gguf"},
+	} {
+		var m []HFFile
+		for _, p := range files {
+			m = append(m, HFFile{Path: p})
+		}
+		if hfOneGGUF(m) {
+			t.Errorf("%s: taken", name)
+		}
+	}
+}
+
+// Repos hold the same model in many sizes. A lease for one of them costs only that one; a lease that leaves out a part of
+// a model is refused.
+func TestHFOneModelOfARepo(t *testing.T) {
+	more := map[string]string{"m-Q8_0.gguf": "GGUF-q8", "m-Q4_0.gguf": "GGUF-q4", "mmproj-m.gguf": "GGUF-pictures",
+		"big/m-00001-of-00002.gguf": "GGUF-part-1", "big/m-00002-of-00002.gguf": "GGUF-part-2"}
+	const ok = `cd "$NEXUS_BENCH_MODEL_DIR"; find . -name '*.gguf' -o -name '*.safetensors' | sort > "$NEXUS_BENCH_WORKSPACE/seen"
+test "$(tr '\n' ' ' < "$NEXUS_BENCH_WORKSPACE/seen")" = "$WANT"; test -f config.json
+echo '{}' > "$NEXUS_BENCH_WORKSPACE/result.json"`
+	for name, c := range map[string]struct {
+		files []string
+		want  string // "" = refused
+		mod   func(*fakeHF)
+	}{
+		"one file":    {[]string{"m-Q8_0.gguf"}, "./m-Q8_0.gguf ", nil},
+		"split model": {[]string{"big/m-00001-of-00002.gguf", "big/m-00002-of-00002.gguf"}, "./big/m-00001-of-00002.gguf ./big/m-00002-of-00002.gguf ", nil},
+		"one part":    {[]string{"big/m-00002-of-00002.gguf"}, "", nil},
+		"safetensors": {[]string{"model.safetensors"}, "", nil}, // these belong together, and names don't say which
+		"two files":   {[]string{"m-Q4_0.gguf", "m-Q8_0.gguf"}, "", nil},
+		"pictures":    {[]string{"mmproj-m.gguf"}, "", nil},
+		"not there":   {[]string{"m-Q8_0.gguf"}, "", func(f *fakeHF) { delete(f.files, "m-Q8_0.gguf") }},
+		"other bytes": {[]string{"m-Q8_0.gguf"}, "", func(f *fakeHF) { f.files["m-Q8_0.gguf"] = "GGUF-xx" }},
+		"no digest":   {[]string{"m-Q8_0.gguf"}, "", func(f *fakeHF) { f.noLFS["m-Q8_0.gguf"] = true }},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFakeHF(t)
+			for n, b := range more {
+				f.files[n] = b
+			}
+			l := hfLease(f.model(c.files...))
+			if c.mod != nil {
+				c.mod(f)
+			}
+			out, g := f.job(t, context.Background(), l, strings.Replace(ok, "$WANT", c.want, 1), nil)
+			if c.want == "" {
+				if out.Err == nil || !strings.Contains(out.Err.Error(), "differ from the ones") || g.refused != 1 {
+					t.Fatalf("%v, refused %d", out.Err, g.refused)
+				}
+				return
+			}
+			if !out.Submitted || out.Err != nil {
+				t.Fatalf("outcome %+v", out)
+			}
+			for _, p := range f.asked {
+				if n := strings.TrimPrefix(p, "/cdn/"); n != p && hfIsWeight(n) && !slices.Contains(c.files, n) {
+					t.Fatalf("downloaded %s", n)
+				}
+			}
+		})
 	}
 }
 

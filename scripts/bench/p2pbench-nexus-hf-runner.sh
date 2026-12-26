@@ -40,12 +40,13 @@ limit="${NBS_LIMIT:-$limit}"
 hardware="${NBS_HARDWARE:-cpu-provider}"
 [[ "$hardware" =~ ^[a-z0-9-]{1,48}$ ]] || bad "bad NBS_HARDWARE"
 
-# Which file to run. The model CID covers every weight file of the repo, so all providers must choose the same one:
-# a safetensors model in the repo's top folder first; else the first GGUF in the fixed order below; else the only GGUF.
+# Which file to run. The model CID covers every weight file in the folder, so all providers must choose the same one: a
+# safetensors model in the top folder first; else the first GGUF model in the fixed order below; else the only one. Of a
+# repo that has only GGUF files the gateway pins one model, in the same order or as the developer asked (benchHFPick).
 serve="$NEXUS_BENCH_WORKSPACE/serve"
 mkdir -m 0700 "$serve"
 model="$(python3 -I - "$NEXUS_BENCH_MODEL_DIR" "$serve" <<'PY'
-"""Picks the model file and links it into the empty serve folder. Prints a label for the record, or exits 3."""
+"""Picks the model and links its files into the empty serve folder. Prints a label for the record, or exits 3."""
 import os
 import re
 import sys
@@ -61,21 +62,29 @@ if os.path.isfile(os.path.join(src, "config.json")) and any(n.endswith(".safeten
     sys.exit(0)
 found = []
 for root, _, names in os.walk(src):  # never follows links; p2pbench creates none
-    found += [os.path.relpath(os.path.join(root, n), src) for n in names if n.endswith(".gguf")]
-# Vision projectors are not language models, and a model split over several GGUF files is not supported.
-found = sorted(f for f in found if "mmproj" not in f.lower() and not re.search(r"-\d{5}-of-\d{5}\.gguf$", f))
-pick = None
+    found += [os.path.relpath(os.path.join(root, n), src) for n in names if n.lower().endswith(".gguf")]
+# Picture readers of vision models and statistics are not language models. A model that is split over several files counts
+# as one, and only with all its parts.
+models = {}
+for f in sorted(found):
+    if "mmproj" in os.path.basename(f).lower() or "imatrix" in os.path.basename(f).lower():
+        continue
+    part = re.fullmatch(r"(.*)-\d{5}-of-(\d{5})", f[:-5])
+    models.setdefault((part[1], part[2]) if part else (f, ""), []).append(f)
+whole = [files for (stem, n), files in models.items()
+         if not n or [f[:-5] for f in files] == ["%s-%05d-of-%s" % (stem, i + 1, n) for i in range(int(n))]]
+pick = whole[0] if len(whole) == 1 else None
 for want in ("q8_0", "q6_k", "q5_k_m", "q4_k_m", "q4_0", "f16"):
-    hits = [f for f in found if re.search(r"(^|[^a-z0-9])" + want + r"([^a-z0-9]|$)", os.path.basename(f).lower())]
+    hits = [m for m in whole if re.search(r"(^|[^a-z0-9])" + want + r"[.-]", os.path.basename(m[0]).lower())]
     if hits:
         pick = hits[0]
         break
-if pick is None and len(found) == 1:
-    pick = found[0]
 if pick is None:
     sys.exit(3)
-os.link(os.path.join(src, pick), os.path.join(dst, "model.gguf"))
-print(os.path.basename(pick))
+for i, f in enumerate(pick):  # the runtime finds the other parts by their names
+    name = "model.gguf" if len(pick) == 1 else "model-%05d-of-%05d.gguf" % (i + 1, len(pick))
+    os.link(os.path.join(src, f), os.path.join(dst, name))
+print(os.path.basename(pick[0]))
 PY
 )" || never "no model file this runner can serve"
 

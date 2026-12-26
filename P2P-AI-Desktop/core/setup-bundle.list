@@ -1231,6 +1231,7 @@
 644 P2P-AI-Nodes/Go/internal/benchprov/swarmwork_test.go
 644 P2P-AI-Nodes/Go/internal/benchprov/testdata/bench-advert-vector.json
 644 P2P-AI-Nodes/Go/internal/benchprov/testdata/bench-vault-envelope.json
+644 P2P-AI-Nodes/Go/internal/benchprov/testdata/hf-pick.json
 644 P2P-AI-Nodes/Go/internal/benchprov/vault.go
 644 P2P-AI-Nodes/Go/internal/benchprov/vault_test.go
 644 P2P-AI-Nodes/Go/internal/benchprov/workspace.go
