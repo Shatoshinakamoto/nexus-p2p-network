@@ -77,6 +77,102 @@
 - **Accepted risk:** a page on the list is in the bundle only as a link, so a pattern that is too broad would leave pages out without an error. `--list` marks every such page, the bundle says how many it links, and the command page gives the steps for a new entry. `--check` does not see a change of a linked page that keeps its size. The listed size is the size on disk: `.gitattributes` now keeps the 13 pages on LF line endings, but a Windows clone made earlier with CRLF line endings lists other sizes until those files are checked out again.
 - **Verification:** `python3 -I scripts/test_build_docs_bundle.py`: 25 passed on Python 3.11, 3.12 and 3.13. The tests cover a page over the real cap on the list (linked, not read), the same bytes off the list (exit code 2), a symbolic link out of the root, a name with markup in it, and a missing page. `python3 scripts/build_docs_bundle.py`, then `--check`: exit 0, 771 pages copied in and 13 linked. The changed tool and the tool from `main` write the same bytes when no page is on the list. Bandit 1.9.4 and Semgrep 1.184.0 (`p/default`) on the script: no finding. `git status --short docs/roadmap`: empty, so the 13 pages are unchanged.
 
+## 2026-12-26 — Training board: two more signed records, and files carried between NEXUS Desktop and a gateway (LTS-7, LTS-8, DST-8)
+- **Type:** hardening (new features with their controls)
+- **CVE / CWE / advisory:** none; CWE-22, CWE-345, CWE-400, CWE-459, CWE-862; NIST SP 800-53 AC-3, AC-4, SI-7
+- **Severity:** not scored; no released weakness is fixed
+- **Affected:** `P2P-AI-Clients/Go/cmd/p2pai/{train,train_carry,train_provide}.go`, `P2P-AI-Clients/Go/p2pai/training.go`,
+  `P2P-AI-Gateways/Go/internal/gateway/train_board.go`, `P2P-AI-Nodes/Go/sharepkg/distilrecord.go`
+- **What changed:** `p2pai train carry` moves the files of one exchange folder over a gateway. The board and the Go reader know the
+  record of a repeated training and the record of benchmarks before and after a lesson.
+- **Why it is secure now:** the carrier decides nothing. Data leaves only as the sealed package that the person released, for the
+  claim named beside it; anything not sealed is refused. Only names that are content ids count, and a job's name has to be the
+  id of its bytes. A job the person removed is taken back from the board while its data is still here. Only the one who ordered
+  both jobs can post their comparison, once, and `agrees` and `improved` have to follow from the numbers in the record.
+- **Accepted risks:** the machine that trains can read the rows; its deletion is its own word.
+- **Dependencies:** none added or raised.
+- **Verification:** [`2026-12-26_181341Z_go_8d1ee0c`](../HistoryTest/runs/2026-12-26_181341Z_go_8d1ee0c/RUN.md) (all Go tests with the
+  race detector), [`2026-12-26_182305Z_train-board_8d1ee0c`](../HistoryTest/runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md) (real
+  programs and a real model): passed.
+
+## 2026-12-26 — Public test keys in the secret scan's exception list
+- **Type:** accepted risk (false positives)
+- **CVE / CWE / advisory:** none
+- **Severity:** none; no real credential was found
+- **Affected:** `.gitleaksignore`
+- **What changed:** twenty-one exact fingerprints for public keys and one content id in three test vector files. The files are on
+  branches that are not merged yet. The scan reads other branches only for a warning now, and would stop the change that brings
+  the files to `main`.
+- **Why it is secure now:** a fingerprint names one commit, file, rule and line; any other finding still fails the scan (CWE-798, NIST IA-5).
+- **Verification:** `gitleaks git --config .gitleaks.toml` over 3,271 commits, no leaks found.
+
+## 2026-12-26 — Safety and trust fixes in the gateway, the nodes and the web app (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned; the CWE ids are in the table.
+- **Severity:** our own assessment with CVSS 3.1; no EPSS without a CVE; KEV no.
+- **Affected versions:** the pre-releases v0.1.0-alpha.1, .2, .3 and .5 and builds from `main` before this change, as far as they
+  contain the part named; (13) and (16) only builds from `main`.
+
+| No. | Part | What was wrong | Severity | CWE |
+|---|---|---|---|---|
+| 1 | Gateway, project files | The owner's say over the files that steer later runs held for a draft's promote, not for the other ways to write main | 6.5 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N` | 862, 269, 15 |
+| 2 | Account service | Sign-in answers differed between addresses with and without an account | 5.3 medium `AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N` | 204, 208 |
+| 3 | Gateway, `GATEWAY_NODE_REQUIRE_APPROVAL` | The approval covered attached nodes only, not servers registered over HTTP with the enrollment token | 8.1 high `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N` | 862, 284 |
+| 4 | Web app | The database file had the default file mode, so other users of the computer could read it | 5.5 medium `AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` | 732, 276 |
+| 5 | Gateway | Nodes and API clients shared one count of failed sign-ins per address | 4.3 medium `AV:A/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L` | 645 |
+| 6 | Gateway, approvals | The approval's trust level was used for credits and the audit line where the node really had a lower one | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N` | 863 |
+| 7 | Go node, several gateways | A second gateway could unload a model while the main one was busy | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L` | 400 |
+| 8 | All five nodes | A load or temperature limit that no reading can reach was accepted without a word | not scored | 1284 |
+| 9-12 | Offline security lab (`p2plab`) | A missing target, unread files, files with very long lines and an unchecked network looked like a clean, offline result (four faults) | not scored | 636, 754 |
+| 13 | `p2preach serve` | One allowed device could hold every port forward | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L` | 770 |
+| 14 | `p2phands serve` | It had no way to learn that the master withdrew a key or a scope | 5.4 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N` | 299, 613 |
+| 15 | Gateway, agent runs | A licence rule of the project, the request or a header did not hold in agent runs; only a rule on the key did | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N` | 863 |
+| 16 | Gateway, `GATEWAY_WORKFLOW_DISPATCH` (off by default) | A workflow step was not held to the key's lowest trust level, model list and licence rule | 6.5 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` | 863, 639 |
+
+- **What to do:** update. If you run with approval on, approve your LAN servers once ([features/node-approval.md](features/node-approval.md)).
+  Look at the history of `P2P-AI.md`, `AGENTS.md` and `.p2p-ai/` in projects that have editors. Start `p2phands serve` with
+  `--revocations`. Where other people use the web app's computer, treat the sealed secrets and sessions in its database as seen:
+  change passwords and provider keys. Until the update: give the enrollment token only to people you would approve, make
+  people viewers instead of editors, and set the database file to 0600 by hand.
+- **Why it is secure now:** (1) one check inside the store's lock serves every writer of main and refuses when a flow file cannot
+  be read (NIST AC-3, AC-6, CM-5). (2) Unknown addresses pass the same counter, lock and password hash. (3) A server starts
+  held, and ranking, reservation and dispatch all refuse a held one (deny by default, NIST AC-3, IA-3). (4) Owner-only mode
+  at every start (NIST SC-28). (5) Separate counters with the same limit (NIST AC-7, SC-5). (6) One function gives the level for
+  every use. (15, 16) Runs and workflow steps use the same merge and the same trust check as chats, and a rule that cannot be read stops the
+  step (NIST AC-3, AC-4, SC-24). (14) Lists are verified with the pinned master keys, must be fresh and cannot go backwards (CWE-294, CWE-347).
+- **Accepted risk:** with open sign-up (off by default) the account service still says that an address is taken. An HTTP server
+  has no key of its own, so its approval is bound to its name and address; use HTTPS or a trusted network for it. Without
+  `--revocations` a withdrawn scope stays valid until it expires, and `p2phands` says so at start.
+- **Dependencies:** none added or changed.
+- **Found by:** our own review. We know of no use of any of these faults.
+- **Verification:** tests for every fix and the checks of the GitHub workflow, run locally:
+  [gateway, 2,489 tests with the race detector](../HistoryTest/runs/2026-12-26_133440Z_gateway_23597fd/RUN.md);
+  [nodes and clients in five languages, 3,620 tests](../HistoryTest/runs/2026-12-26_133441Z_nodes_b5771a7/RUN.md);
+  [code scan, first stopped by one finding](../HistoryTest/runs/2026-12-26_133441Z_sast_b5771a7/RUN.md);
+  [code scan after its review](../HistoryTest/runs/2026-12-26_133441Z_sast_23597fd/RUN.md);
+  [scripts, web app, component stack, protocol, secret scan](../HistoryTest/runs/2026-12-26_133442Z_ci-checks_23597fd/RUN.md).
+
+## 2026-12-26 — Training board on the gateway: sealed data, files for the two parties only, credits that are moved and never made
+- **Type:** hardening (controls of a new feature that is off by default)
+- **CVE / CWE / advisory:** none; CWE-200, CWE-209, CWE-294, CWE-345, CWE-347, CWE-362, CWE-639, CWE-770, CWE-863
+- **Severity:** not scored. No new dependency (Go standard library).
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/train_*.go`, `credits.go`, `P2P-AI-Nodes/Go/sharepkg/loraservice.go`,
+  `P2P-AI-Clients/Go/cmd/p2pai/train*.go`
+- **What changed:** the gateway can carry LoRA jobs between machines. Records are verified before they are stored and again at
+  each start. Training data passes only as a package sealed to the provider's key, and `p2pai train send` refuses anything
+  else. Files go to the requester's and the provider's key only, not to an admin key. An offer names its board and account in
+  the signed text. Credits are taken from the poster when the job arrives and moved once per claim; the credits file is written
+  at once and by one writer at a time. An error of the disk reaches a caller as fixed words, without a path; a first
+  version showed the letters of a temporary file's path, found by a full disk during the tests.
+- **Why it is secure now:** a gateway operator learns who trains what for whom, but not the data (NIST AC-4, SC-8). Nobody can
+  fetch other people's files or use their offers (OWASP ASVS V4, NIST AC-3), or fill the store (NIST SC-5).
+- **Accepted risk:** the provider that trains can read and keep the data; the pages and the plan say so in plain words. A
+  requester can reject a good adapter without paying.
+- **Verification:** `go vet` and `go test -race ./...` in the gateway, node and client modules (`HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2`, pass);
+  `scripts/real/train_board_e2e.sh` with the real programs, two providers and a stranger's key (`HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb`, pass);
+  gosec for three systems, Bandit and Semgrep:
+  no new high finding (`HistoryTest/runs/2026-12-26_155718Z_sast_1ae939f`, pass).
+
 ## 2026-12-26 — CI: the secret scan decides on the change under test and warns about the other branches
 - **Type:** hardening of a gate, with one accepted change of what it blocks
 - **CVE / CWE / advisory:** none; CWE-798 and CWE-312 (what the scan looks for); NIST SP 800-53 IA-5(7), SI-4;

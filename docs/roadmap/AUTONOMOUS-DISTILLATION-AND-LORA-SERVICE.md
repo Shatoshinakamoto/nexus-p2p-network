@@ -1,6 +1,6 @@
 # Autonomous distillation and LoRA training service: this repository's rows (DST, LTS)
 
-Status: **In progress** (2026-12-22). The full plan, the choice rule, the licence table and the measured results live in
+Status: **In progress** (2026-12-26). The full plan, the choice rule, the licence table and the measured results live in
 nexus-engine
 [`docs/roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE-PLAN.md`](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE-PLAN.md).
 This page lists only what this repository owns. Asked for by the owner on 2026-12-22.
@@ -21,9 +21,11 @@ only data its owner marked public may go to strangers.
 |---|---|---|---|
 | DST-10a | Go reader for the four record kinds with vectors signed by the Rust writer ([page](../features/distil-ledger-reader.md)) | `sharepkg` | **Done 2026-12-22** |
 | DST-14 (Go half) | The reader accepts the row-by-row answer counts and applies the same whole-number gate as the Rust reader | DST-10a | **Done 2026-12-22** |
-| DST-10b | Gateway as an optional relay of records between peers, off by default, caps per key; never a trust anchor | DST-10a, `bench_federation.go` | Open |
-| DST-10c | Export demand per task class and tier (ADR-052 maths in `climb_best.go`, `internal/sched/ladder_index.go`), so the engine trains the skill that is asked for most | `climb_best.go` | Open |
-| LTS-6 | Provider advert for LoRA training with its own switch and caps, optional relay of `nexus-lora-job-v1`, credits when the requester accepts the adapter | nexus-engine LTS-3, `bench_sched.go`, `credits.go` | Open |
+| DST-10b | Gateway as an optional carrier of records between peers, off by default, caps per key; never a trust anchor ([training board](../features/training-board.md)) | DST-10a | **Done 2026-12-26** |
+| DST-10c | Demand per task class and tier (ADR-052 counters of `climb_best.go`) at `GET /v1/training/demand`, so the engine can train the skill that fails most. `distil-auto` and the lessons of the engine's server read it from a file (`demand_file`) | `climb_best.go` | **Done 2026-12-26** |
+| LTS-6 | Provider offers with their own switch and caps, LoRA jobs, claims, sealed data and adapters over the board, credits when the requester accepts; [`p2pai train`](../commands/p2pai-train.md) for both sides. The click-through in the desktop is row LTS-8 | nexus-engine LTS-3, `credits.go` | **Done 2026-12-26** |
+| LTS-7, DST-8 (Go half) | The reader, the training board and `p2pai train` carry two more record kinds: whether two machines that did the same training agree, and benchmarks without and with an adapter | nexus-engine LTS-7 and DST-8 | **Done 2026-12-26** |
+| LTS-8 (Go half) | [`p2pai train carry`](../commands/p2pai-train.md#carry): the jobs, sealed data, adapters and verdicts of NEXUS Desktop over a gateway | nexus-engine LTS-8 | **Done 2026-12-26** |
 
 ## What this changes in ADR-023 (network self-training)
 

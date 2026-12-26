@@ -317,7 +317,8 @@ func (s *Scheduler) SetOnline(up string, on bool) {
 	s.Kick()
 }
 
-// AllowLoad is the model-load guard: a standby upstream (main-first mode) may make the node load a model only while
+// AllowLoad is the guard of load_model and unload_model: a standby upstream (main-first mode) may make the node load or
+// unload a model only while
 // main runs nothing, has nothing queued and is idle (or offline), so two upstreams cannot make the backend swap big models back and forth (CWE-400). Main, and every
 // upstream in parallel mode, may always ask (the node's own model rules still apply).
 func (s *Scheduler) AllowLoad(up string) bool {
