@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jobs from a NEXUS workflow · NEXUS P2P Network</title>
+<meta name="description" content="How a gateway hands one step of a NEXUS workflow to a computer of the network, what that computer checks, and what the receipt proves.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Jobs from a NEXUS workflow">
+<meta property="og:description" content="How a gateway hands one step of a NEXUS workflow to a computer of the network, what that computer checks, and what the receipt proves.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">7</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/licence-rules.html">Only models whose licence fits</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">10</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html" aria-current="page">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Work on the network</span><span class="sep">/</span><span>Jobs from a NEXUS workflow</span></p>
+<article class="content prose">
+<h1 id="jobs-from-a-nexus-workflow">Jobs from a NEXUS workflow</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it was tested. The note says what was not.">partly tested</span> <span class="meta-note">One kind of step, a question to a model, worked in automated tests and in our own try on Linux; all other kinds of steps, whole workflows and sub-tasks for several computers are not connected yet, and no run of it is in the archive.</span></p><p class="meta-links"><a class="pill" href="../reference/features/nexus-agent-workflow-integration.html">Reference: Nexus Agent Workflow Integration — P2P Network</a><a class="pill" href="../tutorials/run-without-containers.html">Tutorial: Run a gateway and a node on one computer</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A work slip for one small job</p><div class="callout-body">
+<p>A large job in a workshop is cut into small work slips. Each slip says what to do, who does it and how long it may take.
+The worker compares the slip with the rules on the wall, and may say no. At the end the worker notes on it what came out.
+A NEXUS workflow is a stack of such slips. This page is about handing over one.</p>
+</div></aside>
+<h2 id="what-exists-today">What exists today</h2>
+<p>A <strong>workflow</strong> is a list of small steps with written limits. NEXUS Engine, a sister project, defined its form. Here a gateway
+can hand one step to a <strong>node</strong>, a computer that somebody lends to the network. Only the Go versions of both can do this.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A step that asks a model one question</td>
+<td>works, off by default</td>
+<td>two switches, see below</td>
+</tr>
+<tr>
+<td>Steps that read files, run tests or change something</td>
+<td>not built</td>
+<td>the node has no code for them</td>
+</tr>
+<tr>
+<td>A whole workflow with steps that wait for each other</td>
+<td>code without a caller</td>
+<td>no address takes a list</td>
+</tr>
+<tr>
+<td>Sub-tasks for several computers, free or paid</td>
+<td>code without a caller</td>
+<td>nothing starts it</td>
+</tr>
+</tbody>
+</table></div>
+<p>No program here or in NEXUS Engine sends steps to the gateway by itself yet. You send each one with an HTTP request.</p>
+<h2 id="try-it-with-one-gateway-and-one-node">Try it with one gateway and one node</h2>
+<p>Do the tutorial <a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a> first. It gives you a
+gateway, a node, a model called <code>qwen-small</code> and your key in <code>$P2P_KEY</code>.</p>
+<p><strong>1. Switch it on in the gateway.</strong> Add this line to <code>gateway.env</code>, load the file and start the gateway again:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> GATEWAY_WORKFLOW_DISPATCH=on</code></pre></div>
+<p><strong>2. Switch it on in the node.</strong> Put this block into <code>node/node.json</code>, with a comma after the entry before it, and start the
+node again. Fill in all of it: these limits count for workflow steps. There are <a href="node-settings.html">more settings</a>.</p>
+<div class="code" data-lang="json" data-title="part of node/node.json"><div class="code-title">part of node/node.json</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-attr">&quot;workflow_worker&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;enabled&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;allowed_models&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;qwen-small&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;max_tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">200</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;max_wall_ms&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">30000</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<p><strong>3. Write the step.</strong> The gateway wants to see the id of your own key as <code>tenant_id</code>. The first line looks it up.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">KEY_ID=$(curl -s http://127.0.0.1:8080/v1/usage -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  | grep -o <span class="hljs-string">&#x27;&quot;key_id&quot;:&quot;[^&quot;]*&quot;&#x27;</span> | <span class="hljs-built_in">cut</span> -d<span class="hljs-string">&#x27;&quot;&#x27;</span> -f4)
+<span class="hljs-built_in">cat</span> &gt; step.json &lt;&lt;<span class="hljs-string">END
+{
+  &quot;tenant_id&quot;: &quot;$KEY_ID&quot;,
+  &quot;job_id&quot;: &quot;job-1&quot;,
+  &quot;policy_snapshot_id&quot;: &quot;policy-1&quot;,
+  &quot;artifact_name&quot;: &quot;answer.txt&quot;,
+  &quot;capability_grants&quot;: [],
+  &quot;model&quot;: &quot;qwen-small&quot;,
+  &quot;prompt&quot;: &quot;What is the capital of France? One word.&quot;,
+  &quot;ttl_s&quot;: 60,
+  &quot;task&quot;: {
+    &quot;task_id&quot;: &quot;ask-1&quot;,
+    &quot;kind&quot;: &quot;question&quot;,
+    &quot;input_artifacts&quot;: [],
+    &quot;required_capabilities&quot;: [],
+    &quot;depends_on&quot;: [],
+    &quot;budget&quot;: { &quot;max_wall_time_ms&quot;: 30000, &quot;max_output_tokens&quot;: 20 }
+  }
+}
+END</span></code></pre></div>
+<p><strong>4. Send it, and ask how it went.</strong></p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/workflows/dispatch -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -d @step.json</code></pre></div>
+<p>The answer has an <code>id</code> that begins with <code>wd_</code> and the status <code>dispatched</code>. <code>no_capacity</code> means that no node with the switch on
+is connected. Put your id at the end of the next line. A <code>POST</code> to the same address with <code>/cancel</code> behind it stops the step.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  http://127.0.0.1:8080/v1/workflows/dispatch/wd_78d48707992d0425926a1166</code></pre></div>
+<div class="code" data-lang="json" data-title="real answer, shortened"><div class="code-title">real answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;dispatch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;completed&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;receipt&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;task_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ask-1&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;worker_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;bb2e1db08990b14d379c80e6c430f28f44985194&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;artifact_name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;answer.txt&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;output_sha256&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;306bf3e4f76038a448ca9ac46fcd4886d9be7ba20d9d78d1fa19d2d16c177deb&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;tokens_used&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;inference_ms&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1718</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p><strong>5. Ask for something that is not allowed.</strong> With <code>&quot;max_output_tokens&quot;: 300</code> the node refuses, because its own limit is 200.
+With <code>&quot;kind&quot;: &quot;shell&quot;</code> the gateway does not even pass the step on. Any other word in <code>kind</code> changes nothing.</p>
+<div class="code" data-lang="json" data-title="two real answers, shortened"><div class="code-title">two real answers, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;dispatch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;failed&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;error_code&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;resource_exhausted&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;code&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;permission_denied&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;shell or destructive workflow tasks are forbidden&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<h2 id="what-is-checked-before-a-step-runs">What is checked before a step runs</h2>
+<p>The gateway takes the node that you name in <code>worker_id</code>, or the one with the least work. It sends a signed order with a
+<strong>lease</strong>: a permission for one step, for one node, until a fixed time (<code>ttl_s</code>, 5 seconds to 1 hour). The node checks the
+signature first, then the rest.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Gateway</th>
+<th>Node</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fields that nobody knows</td>
+<td>refused</td>
+<td>refused</td>
+</tr>
+<tr>
+<td>The same field twice</td>
+<td>refused</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tenant_id</code> is the key that sends the step</td>
+<td>yes, for an ordinary key</td>
+<td></td>
+</tr>
+<tr>
+<td>The lease is for this node and step, and has not run out by the node's own clock</td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>The same lease a second time</td>
+<td></td>
+<td>refused</td>
+</tr>
+<tr>
+<td>Time and length of the answer</td>
+<td>time against the lease</td>
+<td>both against its own limits</td>
+</tr>
+<tr>
+<td>Abilities that the step needs</td>
+<td>must be granted in the request</td>
+<td>must also be on its own list</td>
+</tr>
+<tr>
+<td>Steps called <code>shell</code> or marked <code>destructive</code></td>
+<td>refused</td>
+<td>refused</td>
+</tr>
+<tr>
+<td>Internet access (<code>requested_egress</code>)</td>
+<td>refused</td>
+<td>refused, unless its owner allows it</td>
+</tr>
+<tr>
+<td>Name of the result</td>
+<td>a plain file name, no path</td>
+<td>the same</td>
+</tr>
+</tbody>
+</table></div>
+<p>An ability is only a word that both sides compare. No step can do more because of it today.</p>
+<h2 id="what-the-receipt-proves">What the receipt proves</h2>
+<p>The node sends its text with a fingerprint (SHA-256). The gateway computes it again, and only then says <code>completed</code>. We asked
+the engine directly too: same fingerprint.</p>
+<ul>
+<li><strong>It shows</strong> which node answered, how long the node says it took, and the fingerprint of what the gateway got.</li>
+<li><strong>It does not show</strong> that the answer is right, or that the node really used the model that you named.</li>
+<li><strong>It has no signature.</strong> Others have to trust your gateway.</li>
+<li><code>tokens_used</code> counts the pieces of text that the engine sent. Our engine sent this answer in one piece.</li>
+</ul>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>Both switches are off by default. Without the first, the address answers 404.</li>
+<li>A step can not start a program on the node: there is no code for it (CWE-284).</li>
+<li>Only the key that sent a step, or an administrator, can look at it or cancel it (CWE-639).</li>
+<li>The gateway keeps at most 512 steps in memory, the node at most 1,024 used leases (CWE-770).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What this does not do</p><div class="callout-body">
+<ul>
+<li><strong>You get the receipt, not the text.</strong> The gateway drops the answer after the check. To read an answer, use the
+<a href="chat-apis.html">chat addresses</a>.</li>
+<li><code>completed</code> does not always mean a full answer. A step without a model or without a prompt also ends that way, with nothing
+done. So does an answer that was cut at a length limit.</li>
+<li>Input files are only described, not fetched. Nothing acts on <code>depends_on</code>, the retry rule, a deadline, or limits for input
+length, processor, memory, network and cost.</li>
+<li>You see the state, not the progress. A restart of the gateway empties its list of steps.</li>
+<li><strong>The person who runs the node can read your prompt.</strong></li>
+<li>We ran these steps on one Linux computer on 26 December 2026, with other port numbers. Other systems and two real
+computers were not tried.</li>
+</ul>
+</div></aside>
+<h2 id="code-that-nothing-calls-yet">Code that nothing calls yet</h2>
+<p>Three files have automated tests, but no program uses them:</p>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/subthread_dispatch.go" rel="noopener noreferrer" class="src-link">subthread_dispatch.go</a> picks a computer for a sub-task by
+reliability, waiting line, delay and free graphics memory. Paid helpers need an extra yes and a budget. It sends nothing
+and pays nobody.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/subthread_sync.go" rel="noopener noreferrer" class="src-link">subthread_sync.go</a> reports when two finished changes
+touch the same file. It does not join them.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/subthread_budget.go" rel="noopener noreferrer" class="src-link">subthread_budget.go</a> says how much of a computer sub-tasks
+may use.</li>
+</ul>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/workflow_dispatch.go" rel="noopener noreferrer" class="src-link">workflow_dispatch.go</a>: the gateway's part.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/workflow_task.go" rel="noopener noreferrer" class="src-link">workflow_task.go</a>: the node's part.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/workflowcontract/contract.go" rel="noopener noreferrer" class="src-link">contract.go</a>: the form of steps and leases, with an
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/workflowcontract/testdata/job.read-only.example.json" rel="noopener noreferrer" class="src-link">example of a whole workflow</a>.</li>
+<li><a href="../reference/api/gateway.html">All gateway addresses</a>.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="agent-runs.html">A model that works in several steps</a>: agent runs, which give you the answer.</li>
+<li><a href="built-not-connected.html">Built, but not connected</a>: other parts that wait for a program.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/agent-runs.html"><span>Previous</span>A model that works in several steps</a><a class="pager-next" href="../learn/sandboxes.html"><span>Next</span>Where code runs that a model wrote</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-exists-today">What exists today</a></li><li class="toc-l2"><a href="#try-it-with-one-gateway-and-one-node">Try it with one gateway and one node</a></li><li class="toc-l2"><a href="#what-is-checked-before-a-step-runs">What is checked before a step runs</a></li><li class="toc-l2"><a href="#what-the-receipt-proves">What the receipt proves</a></li><li class="toc-l2"><a href="#code-that-nothing-calls-yet">Code that nothing calls yet</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

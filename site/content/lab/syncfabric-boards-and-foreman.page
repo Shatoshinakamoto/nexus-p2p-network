@@ -1,15 +1,11 @@
 ---
-title: SyncFabric Boards & Foreman State
-description: Dual-engine 3D simulation of distributed task boards, single-writer foreman epoch fencing, and fail-closed stale lease rejection.
-group: NEXUS Engine & Security
-order: 20
+title: Two gateways claim the same task on a shared board
+description: Two gateways can share a task board. Each keeps its own copy, and the copies are compared about every 15 seconds. If both gateways claim the same task before that, both work on it for a while. Then the claim with the later time stamp wins on both boards.
+group: Projects and agent work
+order: 705
 scene: syncfabric-boards-and-foreman
 ---
-# SyncFabric Boards &amp; Foreman State
+# Two gateways claim the same task on a shared board
 
-```lab syncfabric-boards-and-foreman
+```gen lab-spec syncfabric-boards-and-foreman
 ```
-
-:::plain In plain English
-SyncFabric coordinates shared engineering boards across participating peers using monotonic foreman epoch tokens so stale writers after a handoff are rejected fail-closed.
-:::

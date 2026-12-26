@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>"P2P Fit-Card &amp; Quorum Gateway Console" · NEXUS P2P Network</title>
-<meta name="description" content="&quot;Inspect /health and /v1/models on a local NEXUS P2P Network gateway.&quot;">
+<title>Claimed and measured speed · NEXUS P2P Network</title>
+<meta name="description" content="A page for the operator. It compares the speed that a node claims for a model with the speed that the gateway measured.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="&quot;P2P Fit-Card &amp; Quorum Gateway Console&quot;">
-<meta property="og:description" content="&quot;Inspect /health and /v1/models on a local NEXUS P2P Network gateway.&quot;">
+<meta property="og:title" content="Claimed and measured speed">
+<meta property="og:description" content="A page for the operator. It compares the speed that a node claims for a model with the speed that the gateway measured.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="examples" data-notoc>
+<body data-root="../" data-section="examples">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -32,22 +32,232 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Examples <span class="count">1</span></summary><ul><li><a href="../examples/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Runnable Web Apps <span class="count">3</span></summary><ul><li><a href="../examples/p2p-web-chat.html">P2P Streaming Web Chat</a></li><li><a href="../examples/peer-mesh-console.html">Peer Mesh &amp; Scheduler Explain Console</a></li><li><a href="../examples/accounts-and-federation.html">Accounts, Federation &amp; Hub Inspector</a></li></ul></details>
-<details class="side-group" open><summary>Web pages that call the engine <span class="count">1</span></summary><ul><li><a href="../examples/p2p-fit-gateway-console.html" aria-current="page">"P2P Fit-Card &amp; Quorum Gateway Console"</a></li></ul></details></nav>
+<details class="side-group" open><summary>Example programs <span class="count">5</span></summary><ul><li><a href="../examples/local-page-server.html">A local page server</a></li><li><a href="../examples/p2p-web-chat.html">A chat page</a></li><li><a href="../examples/peer-mesh-console.html">Nodes and scheduler on one page</a></li><li><a href="../examples/accounts-and-federation.html">Accounts and hub on one page</a></li><li><a href="../examples/p2p-fit-gateway-console.html" aria-current="page">Claimed and measured speed</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Web pages that call the engine</span><span class="sep">/</span><span>"P2P Fit-Card &amp; Quorum Gateway Console"</span></p>
+<p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Example programs</span><span class="sep">/</span><span>Claimed and measured speed</span></p>
 <article class="content prose">
-<h1 id="p2p-fit-card--quorum-gateway-console">P2P Fit-Card &amp; Quorum Gateway Console</h1>
-<p>Connects to a local <code>nexus-p2p-network</code> gateway (<code>127.0.0.1:11435</code>) with Bearer token auth.</p>
-<p><a href="../examples/apps/p2p-fit-gateway-console/">Open the page</a> (serve locally from <code>127.0.0.1</code> or <code>localhost</code>).</p>
-<div class="code" data-lang="js" data-title="js"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-title function_">fetch</span>(base + <span class="hljs-string">&#x27;/v1/models&#x27;</span>, { <span class="hljs-attr">headers</span>: { <span class="hljs-title class_">Authorization</span>: <span class="hljs-string">&#x27;Bearer &#x27;</span> + token } });</code></pre></div>
+<h1 id="claimed-and-measured-speed">Claimed and measured speed</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">Tested in Chromium on Linux with a real gateway and two Go nodes on 22 December 2026. One claim came from the tool nexus-fit, the other was written by hand and wrong on purpose.</span></p><p class="meta-links"><a class="pill" href="../reference/features/fit-card-routing.html">Reference: Fit-card routing (NR-15)</a></p></div>
+
+<p>A node can tell the gateway how fast it runs a model. It could be wrong, or it could exaggerate. This page shows what
+the node said, what the gateway measured, and which of the two the gateway uses.</p>
+<aside class="callout plain"><p class="callout-title">Trust, but use a stopwatch</p><div class="callout-body">
+<p>A new runner tells the coach: &quot;I run 100 metres in ten seconds.&quot; The coach writes it down, because there is nothing
+better yet. Then the runner runs, and the coach holds a stopwatch. After one run the coach knows the claim was too high.
+After three runs only the stopwatch counts. The gateway is the coach.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A running gateway with a node, for example from
+<a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a>.</li>
+<li>Python 3 for the <a href="local-page-server.html">local page server</a>.</li>
+<li>A key of the operator: the admin key, or a read-only key as described in
+<a href="peer-mesh-console.html">Nodes and scheduler on one page</a>.</li>
+</ul>
+<p>The measured column needs nothing else: the gateway measures each finished job. The claimed column stays empty until a
+node sends a claim. The Go node can do that. For it, two settings go into the settings file of the node:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-attr">&quot;fit_report&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;fit.json&quot;</span><span class="hljs-punctuation">,</span>
+<span class="hljs-attr">&quot;fit_models&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;qwen2.5-0.5b-instruct-q4_k_m.gguf&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;qwen-small&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p><code>fit.json</code> is a report about the model files on that computer. <code>fit_models</code> says which file belongs to which model name.
+The report comes from <code>nexus-fit</code>, a program in the source code of the
+<a href="https://nexus-engine-docs-sigma.vercel.app/tutorials/run-the-runtime.html" rel="noopener noreferrer" class="ext">NEXUS Engine</a>. It is not in the ready
+packages of the engine, so you build it yourself, in the folder of the engine:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">cargo build --release -p nexus-runtime --bin nexus-fit
+./target/release/nexus-fit --eta 0.2 --json qwen2.5-0.5b-instruct-q4_k_m.gguf &gt; fit.json</code></pre></div>
+<p><code>--eta</code> says how much of its possible speed the computer really reaches. We guessed a fifth. Without this number the report
+holds no speed. Put <code>fit.json</code> beside the settings file of the node.</p>
+<h2 id="run-it">Run it</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> src
+python3 site/examples/files/local-page-server.py site/examples/apps/p2p-fit-gateway-console --operator</code></pre></div>
+<p>Open <code>http://127.0.0.1:8099/</code>, paste the key and press <strong>Show speeds</strong>. In our test the first node sent the report of
+<code>nexus-fit</code>. For the second one we wrote a report by hand and claimed far too much on purpose. Speeds are tokens per
+second; a token is a word or a part of a word.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Jobs measured</th>
+<th>Claimed by the node</th>
+<th>Measured by the gateway</th>
+<th>The gateway uses</th>
+<th>Because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>first</td>
+<td>0</td>
+<td>4.1</td>
+<td>none</td>
+<td>4.1</td>
+<td>too few jobs measured, so the claim counts for now</td>
+</tr>
+<tr>
+<td>first</td>
+<td>1</td>
+<td>4.1</td>
+<td>15.6</td>
+<td>4.1</td>
+<td>too few jobs measured, so the claim counts for now</td>
+</tr>
+<tr>
+<td>first</td>
+<td>3</td>
+<td>4.1</td>
+<td>16.0</td>
+<td>16.0</td>
+<td>its own measurement counts</td>
+</tr>
+<tr>
+<td>second</td>
+<td>0</td>
+<td>60.0</td>
+<td>none</td>
+<td>60.0</td>
+<td>too few jobs measured, so the claim counts for now</td>
+</tr>
+<tr>
+<td>second</td>
+<td>1</td>
+<td>60.0</td>
+<td>16.2</td>
+<td>16.2</td>
+<td>the claim was too high</td>
+</tr>
+<tr>
+<td>second</td>
+<td>3</td>
+<td>60.0</td>
+<td>16.6</td>
+<td>16.6</td>
+<td>its own measurement counts</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-script">The script</h2>
+<div class="code code-file" data-lang="javascript" data-title="examples/apps/p2p-fit-gateway-console/app.js"><div class="code-title">examples/apps/p2p-fit-gateway-console/app.js</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment">/*
+ * File:     site/examples/apps/p2p-fit-gateway-console/app.js
+ * Purpose:  The work of the page &quot;Claimed and measured speed&quot;: one call and one table.
+ * Inputs:   the key field of index.html; the answer of GET /v1/admin/fit.
+ * Outputs:  text in a table. Nothing is stored and nothing is changed on the gateway.
+ *
+ * Trust boundary: the call goes to the address the page came from (local-page-server.py --operator), which passes it on
+ * to the gateway. Names and claimed speeds come from the nodes, so they are untrusted.
+ *
+ * Security controls:
+ *   - Text is set with textContent only, never as HTML (CWE-79).
+ *   - The address is one fixed path on the page&#x27;s own address (CWE-918).
+ *   - The key stays in the input field: no storage, no address bar, no console (CWE-522, CWE-532).
+ *   - The call refuses redirects (CWE-601) and ends after 15 seconds; the table ends after 500 rows (CWE-400).
+ * Dependencies: none, only functions that every browser has.
+ */</span>
+<span class="hljs-meta">&#x27;use strict&#x27;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">TIME_MS</span> = <span class="hljs-number">15000</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_ROWS</span> = <span class="hljs-number">500</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">$</span> = (<span class="hljs-params">id</span>) =&gt; <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(id);
+
+<span class="hljs-comment">/** The word of the gateway for the origin of a speed, in a sentence for the reader. */</span>
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">BECAUSE</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>([
+  [<span class="hljs-string">&#x27;measured&#x27;</span>, <span class="hljs-string">&#x27;its own measurement counts&#x27;</span>],
+  [<span class="hljs-string">&#x27;signed&#x27;</span>, <span class="hljs-string">&#x27;a signer it trusts has measured this&#x27;</span>],
+  [<span class="hljs-string">&#x27;card&#x27;</span>, <span class="hljs-string">&#x27;too few jobs measured, so the claim counts for now&#x27;</span>],
+  [<span class="hljs-string">&#x27;node&#x27;</span>, <span class="hljs-string">&#x27;only an average of the whole node is known&#x27;</span>],
+]);
+
+<span class="hljs-comment">/** Show the state line. kind is &#x27;&#x27;, &#x27;good&#x27; or &#x27;bad&#x27;. */</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">say</span>(<span class="hljs-params">text, kind = <span class="hljs-string">&#x27;&#x27;</span></span>) {
+  $(<span class="hljs-string">&#x27;state&#x27;</span>).<span class="hljs-property">textContent</span> = text;
+  $(<span class="hljs-string">&#x27;state&#x27;</span>).<span class="hljs-property">className</span> = <span class="hljs-string">`state <span class="hljs-subst">${kind}</span>`</span>;
+}
+
+<span class="hljs-comment">/** Show the rows. SECURITY: every cell is set as text, never as HTML (CWE-79). */</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">fill</span>(<span class="hljs-params">rows</span>) {
+  $(<span class="hljs-string">&#x27;speeds&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>(...rows.<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-variable constant_">MAX_ROWS</span>).<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">values</span>) =&gt;</span> {
+    <span class="hljs-keyword">const</span> row = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;tr&#x27;</span>);
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> value <span class="hljs-keyword">of</span> values) {
+      <span class="hljs-keyword">const</span> cell = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;td&#x27;</span>);
+      cell.<span class="hljs-property">textContent</span> = <span class="hljs-title class_">String</span>(value).<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-number">300</span>);
+      row.<span class="hljs-title function_">append</span>(cell);
+    }
+    <span class="hljs-keyword">return</span> row;
+  }));
+}
+
+<span class="hljs-comment">/** A speed with one digit after the point, or &quot;none&quot; when the gateway did not send one. */</span>
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">speed</span> = (<span class="hljs-params">value</span>) =&gt; (<span class="hljs-keyword">typeof</span> value === <span class="hljs-string">&#x27;number&#x27;</span> ? value.<span class="hljs-title function_">toFixed</span>(<span class="hljs-number">1</span>) : <span class="hljs-string">&#x27;none&#x27;</span>);
+
+<span class="hljs-comment">/** Ask the gateway and show one row for each node and model. */</span>
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">load</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> key = $(<span class="hljs-string">&#x27;key&#x27;</span>).<span class="hljs-property">value</span>.<span class="hljs-title function_">trim</span>();
+  <span class="hljs-comment">// SECURITY: only visible ASCII signs, so nothing can be smuggled into the header (CWE-113).</span>
+  <span class="hljs-keyword">if</span> (!<span class="hljs-regexp">/^[\x21-\x7e]{8,512}$/</span>.<span class="hljs-title function_">test</span>(key)) <span class="hljs-keyword">return</span> <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;Please enter the key of the operator first.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">const</span> answer = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&#x27;/v1/admin/fit&#x27;</span>, {
+      <span class="hljs-attr">headers</span>: { <span class="hljs-title class_">Authorization</span>: <span class="hljs-string">`Bearer <span class="hljs-subst">${key}</span>`</span> }, <span class="hljs-attr">redirect</span>: <span class="hljs-string">&#x27;error&#x27;</span>, <span class="hljs-attr">signal</span>: <span class="hljs-title class_">AbortSignal</span>.<span class="hljs-title function_">timeout</span>(<span class="hljs-variable constant_">TIME_MS</span>),
+    });
+    <span class="hljs-keyword">const</span> data = <span class="hljs-keyword">await</span> answer.<span class="hljs-title function_">json</span>();
+    <span class="hljs-keyword">if</span> (!answer.<span class="hljs-property">ok</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`<span class="hljs-subst">${data.error?.message || <span class="hljs-string">&#x27;refused&#x27;</span>}</span> (status <span class="hljs-subst">${answer.status}</span>)`</span>);
+    <span class="hljs-keyword">const</span> rows = data.<span class="hljs-property">nodes</span>.<span class="hljs-title function_">flatMap</span>(<span class="hljs-function">(<span class="hljs-params">node</span>) =&gt;</span> node.<span class="hljs-property">models</span>.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> [
+      node.<span class="hljs-property">node</span>, node.<span class="hljs-property">tier</span>, m.<span class="hljs-property">model</span>, <span class="hljs-title function_">speed</span>(m.<span class="hljs-property">claimed_decode_tps</span>), <span class="hljs-title function_">speed</span>(m.<span class="hljs-property">measured_decode_tps</span>), m.<span class="hljs-property">samples</span> || <span class="hljs-number">0</span>,
+      <span class="hljs-title function_">speed</span>(m.<span class="hljs-property">used_decode_tps</span>), m.<span class="hljs-property">discounted</span> ? <span class="hljs-string">&#x27;the claim was too high&#x27;</span> : (<span class="hljs-variable constant_">BECAUSE</span>.<span class="hljs-title function_">get</span>(m.<span class="hljs-property">source</span>) || <span class="hljs-string">&#x27;nothing is known&#x27;</span>),
+    ]));
+    <span class="hljs-title function_">fill</span>(rows);
+    <span class="hljs-keyword">const</span> order = data.<span class="hljs-property">enabled</span> ? <span class="hljs-string">&#x27;Ordering nodes by these speeds is on.&#x27;</span> : <span class="hljs-string">&#x27;Ordering nodes by these speeds is off.&#x27;</span>;
+    <span class="hljs-title function_">say</span>(rows.<span class="hljs-property">length</span> ? order : <span class="hljs-string">`<span class="hljs-subst">${order}</span> No node has claimed a speed or finished a job yet.`</span>, <span class="hljs-string">&#x27;good&#x27;</span>);
+  } <span class="hljs-keyword">catch</span> (error) {
+    <span class="hljs-title function_">fill</span>([]);
+    <span class="hljs-title function_">say</span>(error <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">TypeError</span> ? <span class="hljs-string">&#x27;The page server does not answer. Is it still running?&#x27;</span> : error.<span class="hljs-property">message</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
+  }
+}
+
+$(<span class="hljs-string">&#x27;load&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, load);
+$(<span class="hljs-string">&#x27;forget&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> { $(<span class="hljs-string">&#x27;key&#x27;</span>).<span class="hljs-property">value</span> = <span class="hljs-string">&#x27;&#x27;</span>; <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;The key is gone from this page.&#x27;</span>); });
+
+<span class="hljs-comment">// The published copy of this page has no gateway behind it. Say so instead of failing at the first click.</span>
+<span class="hljs-keyword">if</span> (![<span class="hljs-string">&#x27;127.0.0.1&#x27;</span>, <span class="hljs-string">&#x27;localhost&#x27;</span>].<span class="hljs-title function_">includes</span>(location.<span class="hljs-property">hostname</span>)) {
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> button <span class="hljs-keyword">of</span> <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">querySelectorAll</span>(<span class="hljs-string">&#x27;button&#x27;</span>)) button.<span class="hljs-property">disabled</span> = <span class="hljs-literal">true</span>;
+  <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;This page works only when local-page-server.py on your own computer serves it.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
+}</code></pre></div><p class="src-note">Read at build time from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/p2p-fit-gateway-console/app.js"><code>site/examples/apps/p2p-fit-gateway-console/app.js</code></a>.</p>
+<p>The other two files are <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/p2p-fit-gateway-console/index.html" rel="noopener noreferrer" class="src-link"><code>index.html</code></a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/p2p-fit-gateway-console/style.css" rel="noopener noreferrer" class="src-link"><code>style.css</code></a>.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li>The page asks <code>GET /v1/admin/fit</code>. The gateway answers with a list of nodes, and for each node with its models.</li>
+<li>The rules are in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/fit_routing.go" rel="noopener noreferrer" class="src-link"><code>fit_routing.go</code></a>. From three measured
+jobs on, the measurement replaces the claim. Before that, the measurement counts only when it is below 80 percent of
+the claim. A claim that is too low stays for the first two jobs.</li>
+<li>The gateway uses these speeds to order the nodes only when it runs with <code>GATEWAY_FIT_ROUTING=on</code>. The default is off.
+The page tells you which of the two is the case.</li>
+</ol>
+<aside class="callout secure"><p class="callout-title">What protects you here</p><div class="callout-body">
+<ul>
+<li>The page only reads, and a read-only key is enough (NIST AC-6).</li>
+<li>Names and claims come from the nodes. They are shown as text only (CWE-79).</li>
+<li>The key stays in the input field: no storage, no address bar, no log (CWE-522, CWE-532).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>A false claim can bring a node its first jobs. Only then can the gateway measure.</li>
+<li>The measurement depends on the length of the answers and on what else the computer does. It is not a benchmark.</li>
+<li>A report of <code>nexus-fit</code> is a forecast. Its result depends on your guess for <code>--eta</code>, as the first node shows.</li>
+<li>The table is a snapshot of the moment of the click.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../learn/p2p-fit-and-federation.html">How claims and measurements work together</a>.</li>
+<li><a href="../learn/scheduler-and-trust.html">How the scheduler decides</a>.</li>
+<li><a href="../learn/benchmarks-on-the-network.html">Benchmarks on the network</a>.</li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/accounts-and-federation.html"><span>Previous</span>Accounts, Federation &amp; Hub Inspector</a><span></span></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/accounts-and-federation.html"><span>Previous</span>Accounts and hub on one page</a><span></span></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#run-it">Run it</a></li><li class="toc-l2"><a href="#the-script">The script</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

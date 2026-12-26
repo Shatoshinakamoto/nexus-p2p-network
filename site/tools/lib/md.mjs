@@ -339,15 +339,9 @@ export function makeRenderer(opts) {
       return `<div class="widget" data-widget="${escAttr(info._[1] || '')}"${cfg ? ` data-config="${cfg}"` : ''}></div>\n`;
     }
     if (lang === 'live') {
-      // ```live <METHOD> <gateway|accounts|federation> <path> [id=<transcript id>] [stream] [token]
-      // body = JSON request body (optional). Rendered as a panel that shows the
-      // recorded real response and can re-run the request against the reader's service.
-      env.needsLive = true;
-      const spec = { method: info._[1] || 'GET', target: info._[2] || 'gateway', path: info._[3] || '/', id: info.id || '',
-        stream: info._.includes('stream'), token: info._.includes('token'), body: body.trim() || null };
-      const rec = spec.id && env.transcripts ? env.transcripts.get(spec.id) : null;
-      if (spec.id && env.transcripts && !rec) env.missingTranscripts.push(spec.id);
-      return renderLive(spec, rec);
+      // The servers of this repository send no cross-origin permission (CORS), so a browser never lets a page of this
+      // site read their answers. A panel that offers it could not work.
+      throw new Error('live blocks are not available on this site: show the curl command and its recorded answer');
     }
     const title = info.title ? `<div class="code-title">${esc(info.title)}</div>` : '';
     const label = info.title || lang || 'text';
@@ -383,34 +377,18 @@ export function makeRenderer(opts) {
   };
 }
 
-/** Default loopback ports for the three P2P-AI HTTP services. */
-const LIVE_PORTS = { gateway: 8080, accounts: 8081, federation: 8082 };
-
 /**
- * HTML for a live API panel.
- * @param {{method:string,target:string,path:string,id:string,stream:boolean,token:boolean,body:string|null}} spec
- * @param {object|null} rec recorded transcript or null
+ * A curl command that calls one route of a server on the reader's own computer.
+ * @param {{method: string, url: string, key?: string, body?: string|null, note?: string}} spec `key` is the name of the
+ *        shell variable with the reader's key; `body` is a JSON text, `@file`, or null when the route takes none
+ * @returns {string} a code block with a copy button (assets/site.js)
+ * Security: every value is escaped (CWE-79); only the NAME of a variable for a key is printed, never a key (CWE-798).
  */
-export function renderLive(spec, rec) {
-  const port = LIVE_PORTS[spec.target] || 8080;
-  const data = escAttr(JSON.stringify(spec));
-  let recorded = '';
-  if (rec) {
-    const meta = `Recorded ${esc(rec.recorded_at)} · commit ${esc(rec.commit)}${rec.model ? ` · model ${esc(rec.model)}` : ''} · HTTP ${esc(String(rec.status))} in ${esc(String(rec.ms))} ms`;
-    recorded = `<div class="live-pane" data-live-pane="recorded"><p class="live-meta">${meta}</p>${rec.note ? `<p class="live-meta">${esc(rec.note)}</p>` : ''}` +
-      `<pre><code class="hljs">${highlight(rec.body_text, rec.stream ? 'plaintext' : 'json')}</code></pre></div>`;
-  }
-  const bodyHtml = spec.body
-    ? `<label class="live-label">Request body (edit it, then run)</label><textarea class="live-body" spellcheck="false" rows="${Math.min(14, spec.body.split('\n').length + 1)}">${esc(spec.body)}</textarea>`
-    : '';
-  return `<div class="live" data-live="${data}">` +
-    `<div class="live-head"><span class="verb verb-${escAttr(spec.method.toLowerCase())}">${esc(spec.method)}</span>` +
-    `<span class="live-url"><code class="live-base" data-live-base="${escAttr(spec.target)}">http://127.0.0.1:${port}</code>` +
-    `<input class="live-path" type="text" value="${escAttr(spec.path)}" spellcheck="false" autocomplete="off" aria-label="Request path"></span>` +
-    `<span class="live-tags">${spec.stream ? '<span class="chip">stream</span>' : ''}${spec.token ? '<span class="chip chip-warn">admin / bearer key</span>' : ''}</span></div>` +
-    bodyHtml +
-    `<div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button>` +
-    `<button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div>` +
-    `<div class="live-out">${recorded}<div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div>` +
-    `</div>\n`;
+export function curlBlock(spec) {
+  const quote = (t) => `'${String(t).replaceAll("'", "'\\''")}'`;
+  const lines = [`curl -s${spec.method === 'GET' ? '' : ` -X ${spec.method}`} ${quote(spec.url)}`];
+  if (spec.key) lines.push(`  -H "Authorization: Bearer $${spec.key}"`);
+  if (spec.body) lines.push("  -H 'Content-Type: application/json'", `  --data ${spec.body.startsWith('@') ? spec.body : quote(spec.body)}`);
+  return `<div class="code" data-lang="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button>` +
+    `<pre><code class="hljs language-sh">${highlight(lines.join(' \\\n'), 'sh')}</code></pre></div>${spec.note ? `<p class="src-note">${esc(spec.note)}</p>` : ''}\n`;
 }

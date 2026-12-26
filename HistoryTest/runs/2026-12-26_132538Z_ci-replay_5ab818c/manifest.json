@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "92aee64200434b866b599feea5bb07093b08e6dc7dde5eb4cfed0437b0a40edc",
+   "size": 1606
+  },
+  "command.txt": {
+   "sha256": "e3dde9932c2f6b53da1861cba906768496888228edf27e23e625a3eb63eb8db2",
+   "size": 842
+  },
+  "environment.md": {
+   "sha256": "a0cd609b55d1597df60463086f4a440f0829fc6fe6ab8e0b18ba3add24214d91",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "37e609c4fce3b682a30a26cdee9fbb441acb4d55d1b9fc7e3627d021e50facc7",
+   "size": 19819
+  },
+  "results/summary.txt": {
+   "sha256": "1eec42f3b1034f94497d3bf82f4b6e7bd553876d90fafbad9b59f2e32cc1d06f",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c554e1367b35603174d177c9c086e745c7fc80f892d80d8316294b52bdf4c2ed",
+  "run_id": "2026-12-26_132147Z_site_5ab818c"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5ab818c4b51809a61e7e365d60cb034386fdb8eb",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T13:25:38Z",
+  "dirty": false,
+  "duration_s": 14.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_132538Z_ci-replay_5ab818c",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 248,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "GitHub job 'Script and Compose validation' run on a cloud machine",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

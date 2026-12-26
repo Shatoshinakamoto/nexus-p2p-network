@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1f5b784a1582ac688e022f424cdd646da831824ab67128fec890de2917322365",
+   "size": 2328
+  },
+  "command.txt": {
+   "sha256": "185b61b4e17c321f575cf60500b6826e009a37e6725af86eef914edbcfb3b4d4",
+   "size": 258
+  },
+  "environment.md": {
+   "sha256": "6d4150980dc6989d2dad3547055409ee54fad1563b7334fd4c01f10c4d6f39cc",
+   "size": 133
+  },
+  "logs/scans.log": {
+   "sha256": "74d2959f120b0c84a8f928744bc291d8bb80d25d8df04a1216b3cb792bbbf363",
+   "size": 3138
+  },
+  "logs/unit.log": {
+   "sha256": "7bc83929f79c8678737a5724da0d7fb69194a01ca52394499c61abcb93823e0b",
+   "size": 117
+  },
+  "results/summary.txt": {
+   "sha256": "e1b0d26e39d49beb2ec4d4d76bc0e277a807bfd739c7f18040840331470f7731",
+   "size": 309
+  }
+ },
+ "previous": {
+  "manifest_sha256": "34fc5fcb9e464f3c1a26e0eba45c2224bc5afd672708ffaf48e23a6e7ab4ad05",
+  "run_id": "2026-12-26_133131Z_gateway_687b0be"
+ },
+ "run": {
+  "area": "ci-secret-scan",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T13:55:43Z",
+  "commit": "bced16dca38ee523b9ca0c3aa0f58796310bef8d",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:55:43Z",
+  "dirty": false,
+  "duration_s": 111.0,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135543Z_ci-secret-scan_bced16d",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 20,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "roadmap-audit thread, pull request 773",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The secret scan judges the change under test and warns about other branches",
+  "verdict": "pass",
+  "verdict_reason": "Both scans behave as described and the check notices six wrong forms."
+ },
+ "schema": 1
+}

@@ -16,6 +16,120 @@
 - **Dependencies:** none added.
 - **Verification:** `go vet` and the gateway tests of the receipts, payment and mesh routes; 147 library tests of the desktop core.
 
+## 2026-12-26 — CI: the secret scan decides on the change under test and warns about the other branches
+- **Type:** hardening of a gate, with one accepted change of what it blocks
+- **CVE / CWE / advisory:** none; CWE-798 and CWE-312 (what the scan looks for); NIST SP 800-53 IA-5(7), SI-4;
+  NIST SP 800-218 PW.7
+- **Severity:** none. No credential was found.
+- **Affected:** job `secret-scan` of `.github/workflows/ci-cd.yml`, `scripts/test_ci_concurrency.py`
+- **What changed:** gitleaks reads every branch when it is not told otherwise, and the checkout of the job brings all of
+  them. So a finding on somebody else's unfinished branch turned every pull request and `main` red, and `build-images` waits
+  for this job. On 2026-12-26 there were 21 findings on three such branches (test files with 64-digit values in fields
+  named like a key), none in the pull request that was red. A gate that is red for reasons outside the change teaches people
+  to merge past it. The job now scans twice: the history of the commit under test decides, every other branch gives a
+  warning.
+- **Why it is secure now:** nothing that reaches `main` or an image goes unread: a pull request is judged on every commit it
+  brings and on all of `main`, and `main` is judged on its whole history. The other branches are read as often as before.
+  **Accepted:** a finding there no longer stops anything by itself. It is in the log and in a warning on the run, and that
+  branch's own pull request stays red until it is reviewed. Whoever sees the warning revokes a real credential at once,
+  because a branch of a public repository is public from the push on.
+- **Verification:** both scans run with gitleaks 8.30.1 on this repository with every branch fetched: the history of this
+  change 782 MB in 91 s, no leaks; the other branches 115 MB in 20 s, the 21 findings of the red job. The second step ends
+  with exit 0 and prints the warning. `scripts/test_ci_concurrency.py`: 18 tests OK, among them six changed workflows
+  that must be refused. Run
+  [`2026-12-26_135543Z_ci-secret-scan_bced16d`](../HistoryTest/runs/2026-12-26_135543Z_ci-secret-scan_bced16d/RUN.md).
+
+## 2026-12-26 — The gateway accounts for its last requests, slow clients cannot block the queue, and nobody is charged without a record (NBS-15, NSR-33)
+- **Type:** patch and hardening
+- **CVE / CWE / advisory:** none; CWE-400 and CWE-667 (a slow client kept the lock of the benchmark queue), CWE-636 (a stopped
+  queue accepted work into memory and lost it; a charge without a record), CWE-404 and CWE-772 (files left open, records cut
+  off), CWE-362 and CWE-367 (two loaders of one queue; two gateways on one file; the log route opened the file after it had
+  released the lock), CWE-755 (a paid job that ended with a program error had no refund record), CWE-489 and CWE-732 (test
+  helpers in the shipped program), CWE-20 (a list that was checked only in part before it was used); NIST SP 800-53 AU-5,
+  AU-9, AU-10, AU-11, SC-5, SI-11; NIST SP 800-218 PW.8 and RV.1
+- **Severity:** our own assessment, no EPSS without a CVE, KEV no. Medium for gateways with `GATEWAY_BENCH=on`: anybody with a
+  user key could stop the benchmark queue for everybody else (availability only). Medium for gateways that take payments: a
+  person could be charged without a record in the ledger, when the client left or the gateway stopped at that moment, or
+  while the disk was full; the log named the payment in most cases. Both are off by default. The rest only affects the
+  records: use, credits, strikes and reputation of the last seconds before a stop were missing. No outsider gains access
+  through any of these. **Please update** if you use one of the two.
+- **Affected:** `P2P-AI-Gateways/Go`: `gatewayrun`, `cmd/federation-hub`, `internal/gateway` (`server.go`, `bench_*.go`,
+  `pay_*.go`, new `line_log.go` and `in_flight.go`), new `internal/filelock`, new `internal/replacefile` and the places
+  that replace a file. No new dependency (`golang.org/x/sys` was already in use).
+- **What was wrong:**
+  - `http.Server` returns from serving when a stop begins, and the program ended there. Requests in flight were cut off, and
+    what they used was not saved. A shared store was closed before the last requests had recorded their use.
+  - The queue file and the payment ledger are closed at a stop since 2026-12-23, also while a request was still going when
+    the time for the stop was up. A queue without a file counts as "memory only", so a job from such a request was accepted
+    and lost, and a payment could be charged without its receipt.
+  - Two first requests at the same time could each load the queue, so two writers could continue one hash chain.
+  - `GET /v1/bench/log` read the base line number under the lock and opened the file by name after it. A compaction in
+    between gave lines a wrong number.
+  - A write that failed halfway left half a line, and the next start refused the whole file.
+  - The queue routes read the request and sent the answer while they held the lock of the queue. A client decides how fast it
+    sends and reads: one that did not read its answer kept the lock for as long as it liked, one that did not finish its
+    upload for up to 30 seconds. The stop waited for them too.
+  - `/settle` ended with the request it belonged to. When the client went away, the facilitator may have charged while the
+    gateway no longer listened. A record that did not fit on a full disk was cut off cleanly, and the next payment was
+    charged as if nothing had happened.
+  - The stop ended the node listener before the last requests, so the answers of attached nodes could not arrive.
+  - A second gateway on the same files put its lines between those of the first. Neither could be started with that queue
+    file afterwards, and a prepaid balance could be spent twice, once through each.
+  - `bench_swarm_token_test_windows.go` and `bench_swarm_token_test_unix.go` (since 2026-12-23) are helpers of the tests, but
+    Go takes a file for a test only when its name ends in `_test.go`. So the gateway program contained them, among them a
+    function that opens a token file to everybody. Nothing in the program called it.
+  - `POST /v1/agent/runs` asked the services of the first connectors for their tools before it had checked the whole list
+    of ids. A request that is wrong in itself caused calls to a service with the caller's sign-in.
+- **What changed:** one stop that every caller waits for: end the requests (at most five seconds, then their connections are
+  closed and their records are awaited), save, close the shared store, close the signed files. State is saved before and
+  after the wait. The queue and the ledger have an explicit "closed" state that refuses every record. Both files are written
+  by one function: a line is on the disk completely, or it is taken back, or the file is not used any more; it first compares
+  the length of the file with what this gateway wrote. A compaction closes the file before it is replaced, proves afterwards
+  that it has the same file with the same length, and otherwise answers 503 until a restart. The queue routes read the
+  request before the lock and answer after it. A charge has its own time limit of 20 seconds and ends neither with the
+  client nor with the stop, which begins no new charge. The stop goes by the gateway's own counters, because `http.Server`
+  does not count a request over HTTP/2 any more when its client has left. Right before each charge the gateway writes blank
+  lines for the records of all open payments and removes them again. What counts is the ledger file: for every step a
+  gateway locks it, reads and checks what another one has added, and only then looks at a balance or writes. The log says
+  `pay settling` before each charge. The compose files give the gateway a minute to stop. The two helpers are test files
+  now. The list of connectors is checked completely before the first service is asked, and when a service cannot be
+  reached the reason goes to the gateway's log only, quoted and cut at 300 bytes (CWE-117, CWE-209).
+- **Why it is secure now:** no record is accepted that is not on the disk (fail closed, CWE-636, NIST AU-5), nobody is charged
+  when there is no room for the record or the ledger is not sound, a gateway removes only bytes that it has just written
+  itself, and the archive of a compaction is never touched (NIST AU-9, AU-11).
+  Every wait of the stop for a client or a payment service has a limit (NIST SC-5). Replacing a file keeps the owner-only
+  rights of the temporary file on every system (CWE-732), and the wait for a file in use has a limit (CWE-400).
+- **Residual risk:** requests that need longer than five seconds are still cut off at a stop. Another program can fill the
+  disk between the test for room and the record, or while the job runs: then the log has the record and the ledger does
+  not. A gateway that is killed during a charge leaves only the log line. A streamed answer that breaks off after its first
+  words counts as answered and is not refunded (NSR-33g, open). On a drive without file locks two gateways do not see each
+  other. When the listener of the nodes fails, the gateway stops itself in order but with exit code 0.
+- **Verification:** the faults were shown first: 35 tests red on `windows-latest` (2026-12-22), and tests that fail with each
+  old behaviour put back: lost use, credits and jobs, a queue that a slow client blocks, a charge without a receipt or
+  refund record, charges on a full disk, foreign lines in the file, a balance spent twice, a copy with a gap
+  (`HistoryTest/runs/2026-12-26_130500Z_gateway_271869e`). After the change: the whole gateway module on Linux with the race detector, 2,169 passed, 0 failed, 20 skipped, no data race
+  (`HistoryTest/runs/2026-12-26_125917Z_gateway_271869e`). The Windows build under Wine
+  (`HistoryTest/runs/2026-12-26_130214Z_gateway_271869e`): 33 of the 35 pass; the other two and twelve more need things that
+  Wine does not have, and passed on GitHub's `windows-latest` with main of 2026-12-26 (CI run 51941691355). The scan gate
+  with the workflow's own steps for Linux, Windows and macOS: no new finding
+  (`HistoryTest/runs/2026-12-26_125300Z_sast_271869e`). `go vet` for Linux and Windows is clean. No new dependency, so no
+  new CVE lookup was needed.
+
+## 2026-12-22 — Documentation site: pages may connect to the site only
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-693, CWE-200, CWE-1021, CWE-798
+- **Severity:** not scored, no known way to use it. No new dependency; `npm audit` in `site/tools` on 2026-12-22: no known
+  vulnerability.
+- **Affected:** `site/vercel.json`, `site/tools/check.mjs`, `site/tools/lib/md.mjs`, `lib/apipages.mjs`, `lib/api.mjs`;
+  `site/assets/live.js` removed.
+- **What changed:** the policy of the public site allowed every page to connect to any port of the reader's own computer,
+  and `/examples/apps/` could be framed by the site. Both served buttons that could never show an answer. The policy is now
+  `connect-src 'self'` everywhere, the exception for the example apps is gone, and so is the script that sent the requests.
+- **Why it is secure now:** if a mistake ever let foreign script text onto a page, it could not look for programs on a
+  reader's computer (CWE-200, OWASP ASVS V14.4). Readers no longer type an admin key into a web page; the commands name a
+  shell variable (CWE-798). `check.mjs` fails when `connect-src` is loosened or a sub-folder gets a looser rule.
+- **Verification:** `HistoryTest/runs/2026-12-26_132601Z_site_5ab818c`; `site/tools/api-pages.test.mjs` tests the policy, the addresses against the
+  Go source and the quoting of the commands. The header on the live site is checked after the next publication.
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

@@ -174,6 +174,14 @@ func (b *benchBook) sharedLock() (func(), error) {
 // Security: each line goes through replay (chain + Ed25519 signature + field checks), exactly like a line read from
 // the local file (CWE-345, CWE-20). A line that fails stops the queue (CWE-636).
 func (b *benchBook) sharedCatchUp() error {
+	// SECURITY: before a line is applied that could no longer be copied to the local file. The copy may have stopped
+	// (mirror) while this request waited for b.mu; one more line would then leave a gap in it (CWE-362, NIST AU-10).
+	if b.closed {
+		return errBenchClosed
+	}
+	if b.loadErr != nil {
+		return b.loadErr
+	}
 	for {
 		ctx, cancel := b.sh.ctx()
 		total, err := b.sh.c.LLen(ctx, b.sh.benchLogKey()).Result()
@@ -227,18 +235,20 @@ func (b *benchBook) sharedAppend(line []byte, n int64) error {
 }
 
 // mirror appends a line read from or written to the shared log to the local queue file, when there is one.
+//
+// Security: the line is already part of the shared log and of this replica's memory. If the local copy misses it, no
+// later line may follow it there, because the next start would refuse a file with a gap (NIST AU-10). So this replica
+// stops with 503; after a restart it reads the missing lines from the shared log again (CWE-636).
 func (b *benchBook) mirror(line []byte) error {
 	if b.file == nil {
 		return nil
 	}
-	buf := append(append([]byte{}, line...), '\n')
-	if _, err := b.file.Write(buf); err != nil {
-		return errors.New("local queue file not writable")
+	if err := b.writeLine(line); err != nil {
+		if b.loadErr == nil {
+			b.loadErr = errors.New("local queue file not writable; free some space and restart")
+		}
+		return b.loadErr
 	}
-	if err := b.file.Sync(); err != nil { // SECURITY: durable copy (NIST AU-9)
-		return errors.New("local queue file not writable")
-	}
-	b.fileSize += int64(len(buf))
 	return nil
 }
 
