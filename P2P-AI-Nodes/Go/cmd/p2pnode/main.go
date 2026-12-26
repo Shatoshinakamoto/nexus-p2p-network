@@ -26,6 +26,11 @@
 //	                        port forward or as a file. Never deletes the old copy, never writes over a folder.
 //	                        Exit 0 done, 1 refused, unreachable or not confirmed, 2 bad arguments, key or log.
 //
+//	p2pnode --ci-op offer|run|list|fetch|cancel|verify [--fleet-key F] [--fleet-log F] [--ci-...]
+//	                        SHP-N14 my fleet as local CI runners (ci.go, docs/commands/p2pnode-ci.md): a machine whose
+//	                        owner switched it on runs a check from its own allow-list for a commit of another device
+//	                        and signs the result. Exit 0 passed or done, 1 refused, 2 bad arguments, 3 not passed.
+//
 //	p2pnode --keygen FILE   create the node identity key in FILE once (owner-only, keyfile*.go) or read the
 //	                        existing one, print the node's peer id and exit. The volunteer setup uses it to name
 //	                        the gateway's own tools node (GATEWAY_LOCAL_TOOL_PEERS, ADR-037 P3) before it starts.
@@ -67,10 +72,17 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
 )
 
-func main() { os.Exit(run()) }
+func main() {
+	// The supervisor of a --ci-op step and its sandbox helper are this program under another name.
+	if code, handled := fleetci.HelperMain(); handled {
+		os.Exit(code)
+	}
+	os.Exit(run())
+}
 
 // noStrayWords returns an error when the command line holds a word that belongs to no argument.
 //
@@ -105,6 +117,8 @@ func run() int {
 	fleetArgs.register(fs)
 	var teleArgs teleportFlags
 	teleArgs.register(fs)
+	var ciArgs ciFlags
+	ciArgs.register(fs)
 	logJSON := fs.Bool("log-json", false, "write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -121,11 +135,19 @@ func run() int {
 		return contributorProof(*contribProof, *contribGW, *contribCh)
 	}
 	teleportGiven := teleArgs.given(fs)
-	if teleportGiven || fleetArgs != (fleetFlags{}) {
+	ciGiven := ciArgs.given(fs)
+	if teleportGiven || ciGiven || fleetArgs != (fleetFlags{}) {
 		if err := noStrayWords(fs); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			return 2
 		}
+	}
+	if teleportGiven && ciGiven {
+		fmt.Fprintln(os.Stderr, "p2pnode: give --teleport-* or --ci-* arguments, not both")
+		return 2
+	}
+	if ciGiven {
+		return ciRun(ciArgs, fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if teleportGiven {
 		// Checked as a whole there: an unknown action, a missing one, and any --fleet-op beside it are errors.
@@ -135,7 +157,7 @@ func run() int {
 		return fleetRun(fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if fleetArgs != (fleetFlags{}) {
-		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op or --teleport-op")
+		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op, --teleport-op or --ci-op")
 		return 2
 	}
 	if *keygen != "" {
