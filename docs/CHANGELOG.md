@@ -24,6 +24,7 @@
 - **Gateway:** after a refused request on a busy computer, later requests on the same connection could end with "the call was
   abandoned" (503), or a search could miss its semantic part, although the client was still there.
 - `TestContextPoolEmbeddings` no longer fails when the computer is slow: its node counted as offline after one second.
+- `TestHubListSearchAndServeRustManifest` no longer fails when two listings get the same millisecond; it now checks that case.
 - C++ runtime on Windows: saving a checkpoint failed every time in MinGW builds that use the old C library (msvcrt.dll). It
   now uses the Windows file calls and, as on Linux, writes to disk before it replaces the old file.
 - lz4 frames of size 0 no longer lead to arithmetic on a null pointer in the C++ runtime.

@@ -121,6 +121,18 @@ func TestHubListSearchAndServeRustManifest(t *testing.T) {
 	if one.status != 200 || one.json["manifest"] != m {
 		t.Fatalf("one: %s", one.text)
 	}
+	// The two listings can get the same time on a fast machine, so the test sets the second one's time itself.
+	second := func(ms int64) {
+		h := e.gw.share
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		h.order[1].AddedAt = h.order[0].AddedAt + ms
+	}
+	second(0) // same millisecond: both on one page, or `after` would skip the second one for good
+	if r := e.call("GET", "/v1/hub/manifests?limit=1", other, nil); r.status != 200 || len(r.json["data"].([]any)) != 2 {
+		t.Fatalf("sync, same time: %s", r.text)
+	}
+	second(1)
 	sync := e.call("GET", "/v1/hub/manifests?limit=1", other, nil)
 	sd := sync.json["data"].([]any)
 	if sync.status != 200 || len(sd) != 1 || sd[0].(map[string]any)["manifest"] != m {
