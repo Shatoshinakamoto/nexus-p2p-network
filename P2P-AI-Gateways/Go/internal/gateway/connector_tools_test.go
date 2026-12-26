@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -273,7 +274,7 @@ func connectorRunEnv(t *testing.T) (*attachEnv, *fakeOAuth, *fakeNode, string, s
 }
 
 func TestConnectorRunRequest(t *testing.T) {
-	ae, _, _, owner, pid := connectorRunEnv(t)
+	ae, f, _, owner, pid := connectorRunEnv(t)
 	other, _ := projectKey(t, ae.env)
 	for _, c := range []struct {
 		body   Map
@@ -296,6 +297,11 @@ func TestConnectorRunRequest(t *testing.T) {
 			t.Fatalf("%v: %d %s", c.body, r.status, r.text)
 		}
 	}
+	// SECURITY: the service is not asked for a request that is refused anyway (CWE-400).
+	f.mcp.mu.Lock()
+	asked := len(f.mcp.auths)
+	f.mcp.mu.Unlock()
+	eq(t, asked, 0, "requests that reached the service")
 	// A key that is not signed in.
 	pid2 := newProject(t, ae.env, other, "P2")
 	b := runBody(pid2)
@@ -429,5 +435,25 @@ func TestConnectorRunEveryCallAndLimit(t *testing.T) {
 	}
 	if fl, _ := ae.gw.agents.connectorFloor(id); fl != TrustPrivate {
 		t.Fatalf("own floor: %v", fl)
+	}
+}
+
+// TestConnectorServiceDown: a service that does not answer gives the caller a fixed text; only the operator's log says
+// why, in one line and without the token or the message.
+func TestConnectorServiceDown(t *testing.T) {
+	ae, f, _, owner, pid := connectorRunEnv(t)
+	f.srv.Close()
+	var logs syncBuf
+	log.SetOutput(&logs)
+	defer log.SetOutput(os.Stderr)
+	b := runBody(pid)
+	b["connectors"] = []string{"github"}
+	r := ae.call("POST", "/v1/agents/runs", owner, b)
+	if r.status != 502 || errCode(r) != "connector_unavailable" || strings.Contains(r.text, "127.0.0.1") {
+		t.Fatalf("service down: %d %s", r.status, r.text)
+	}
+	got := logs.String()
+	if !strings.Contains(got, `connectors: github could not be reached: "dial tcp 127.0.0.1:`) || strings.Contains(got, "AT-1") || strings.Contains(got, "initialize") {
+		t.Fatalf("operator's log: %s", got)
 	}
 }

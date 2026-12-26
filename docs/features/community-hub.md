@@ -8,7 +8,7 @@ rows owned here: [roadmap/COMMUNITY-SHARING-HUB.md](../roadmap/COMMUNITY-SHARING
 ## 1. Overview
 
 NEXUS nodes share quorums, LoRA adapters (with which base model and family they fit), skills, MoE router setups,
-prompts, settings and models as signed `nexus-share-v1` packages (built in nexus-engine `crates/nexus-share`). The
+prompts, settings, models and collections (signed lists of such items) as signed `nexus-share-v1` packages (built in nexus-engine `crates/nexus-share`). The
 gateway hub is the place a node can **list** such a package for everyone on the network, **find** listings (search
 words, kind, category, publisher, mature switch), **download** the exact signed manifest, and post or read signed
 **provider leases** ("I keep serving this package until ...") so readers see how many peers keep an item available.

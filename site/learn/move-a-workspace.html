@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving your work to another computer · NEXUS P2P Network</title>
+<meta name="description" content="Send the folder you work in, with commits and changes that are not published yet, to another computer of your own, through a relay or as a signed file.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Moving your work to another computer">
+<meta property="og:description" content="Send the folder you work in, with commits and changes that are not published yet, to another computer of your own, through a relay or as a signed file.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">7</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/licence-rules.html">Only models whose licence fits</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group" open><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html" aria-current="page">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">10</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Connections between computers</span><span class="sep">/</span><span>Moving your work to another computer</span></p>
+<article class="content prose">
+<h1 id="moving-your-work-to-another-computer">Moving your work to another computer</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">Both ways passed with the real programs on Linux, on one computer that played both sides; Windows, macOS, two real computers and a relay on the open internet were not tried.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/p2p-relay-fallback-tunnel.html">Interactive 3D Lab: When no direct path works: the relay</a><a class="pill" href="../reference/features/teleport-workspace.html">Reference: Teleport a workspace to another of my machines (SHP-N7)</a><a class="pill" href="../reference/commands/p2pnode-teleport.html">Reference: p2pnode --teleport-op</a><a class="pill" href="../reference/features/fleet-membership-log.html">Reference: My fleet: a signed membership log (SHP-N1)</a><a class="pill" href="../reference/commands/p2pnode-fleet.html">Reference: p2pnode --fleet-op</a><a class="pill" href="../tutorials/two-computers-one-tunnel.html">Tutorial: A tunnel between two computers</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">Taking a half-finished puzzle to another table</p><div class="callout-body">
+<p>You have a jigsaw puzzle half done, and you want to go on at another table. You slide a board under it and carry it over as
+it is, with the loose pieces beside it. This command is the board: it carries a project folder with the unfinished work, and
+asks before it lifts anything. Unlike the puzzle, the folder also stays where it was.</p>
+</div></aside>
+<h2 id="what-you-can-do-with-it">What you can do with it</h2>
+<p>The folder must be a <strong>git checkout</strong>: a project folder whose history is kept by the program git. A <em>commit</em> is a saved step
+of that history. Commits that no server has, and changes that are not committed yet, travel too.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Straight to the other computer</td>
+<td>works, needs a relay and <code>p2preach</code></td>
+<td><code>--teleport-op send</code> and <code>accept</code></td>
+</tr>
+<tr>
+<td>As a file that you carry</td>
+<td>works, needs no network</td>
+<td><code>--teleport-op pack</code>, <code>unpack</code>, <code>confirm</code></td>
+</tr>
+<tr>
+<td>List of what was sent and received</td>
+<td>works</td>
+<td><code>--teleport-op status</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Nothing comes in over the network until you start the inbox with <code>--teleport-accept on</code>. Only the Go node <code>p2pnode</code> can do
+this, on the command line. The desktop app has no button for it.</p>
+<h2 id="first-a-list-of-your-own-computers">First: a list of your own computers</h2>
+<p>Both computers need git 2.32 or newer, <code>p2pnode</code>, and the same <strong>fleet log</strong>: a signed list that names your computers by
+their public keys. Work as your normal user: <code>p2preach</code> refuses to run as <code>root</code>. The laptop starts the list:</p>
+<div class="code" data-lang="sh" data-title="on the laptop"><div class="code-title">on the laptop</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pnode --keygen identity.key
+p2pnode --fleet-op genesis --fleet-label work --fleet-key identity.key --fleet-log fleet.json</code></pre></div>
+<div class="code" data-lang="sh" data-title="on the desktop: make a key and show the public half"><div class="code-title">on the desktop: make a key and show the public half</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pnode --keygen identity.key
+p2pnode --fleet-op key --fleet-key identity.key</code></pre></div>
+<p>Add the desktop with the value after <code>public_key_hex</code>:</p>
+<div class="code" data-lang="sh" data-title="on the laptop"><div class="code-title">on the laptop</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pnode --fleet-op add --fleet-device <span class="hljs-string">&quot;<span class="hljs-variable">$DESKTOP_KEY_HEX</span>&quot;</span> --fleet-label home \
+  --fleet-key identity.key --fleet-log fleet.json</code></pre></div>
+<p><code>genesis</code> and <code>add</code> show what will be signed and wait for <code>yes</code>. <code>genesis</code> also prints the fleet id; keep it as <code>FLEET_ID</code>.
+Then copy <code>fleet.json</code> to the desktop and let only your user read it (<code>chmod 600</code>), or it is refused. It holds no secrets.
+<code>identity.key</code> never leaves its computer.</p>
+<h2 id="send-it-through-a-relay">Send it through a relay</h2>
+<p>A relay passes data between two computers that can not reach each other. The
+<a href="../tutorials/two-computers-one-tunnel.html">tunnel tutorial</a> shows how to start one; here it runs with
+<code>--dial-allow-list on</code>. <code>URL</code> is the address that it prints after <code>url=</code>. The desktop opens the inbox, and the way to it in a
+second window:</p>
+<div class="code" data-lang="sh" data-title="on the desktop"><div class="code-title">on the desktop</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">mkdir</span> -p work
+p2pnode --teleport-op accept --teleport-accept on --teleport-into work --teleport-clone shop \
+  --teleport-listen 127.0.0.1:25947 --fleet-key identity.key --fleet-log fleet.json</code></pre></div>
+<div class="code" data-lang="sh" data-title="on the desktop, second window"><div class="code-title">on the desktop, second window</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2preach serve --relay <span class="hljs-string">&quot;<span class="hljs-variable">$URL</span>&quot;</span> --key-file identity.key --port-forward-ports 25947 \
+  --dial-allow-fleet fleet.json --dial-allow-fleet-id <span class="hljs-string">&quot;<span class="hljs-variable">$FLEET_ID</span>&quot;</span> --require-post-quantum on</code></pre></div>
+<p><code>--teleport-clone</code> is optional: it names an older copy on the desktop, so that less has to travel. The laptop opens its end
+and sends:</p>
+<div class="code" data-lang="sh" data-title="on the laptop"><div class="code-title">on the laptop</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2preach forward --relay <span class="hljs-string">&quot;<span class="hljs-variable">$URL</span>&quot;</span> --to <span class="hljs-string">&quot;<span class="hljs-variable">$DESKTOP_ID</span>.reach.p2p-ai.invalid:4700&quot;</span> \
+  --dialer-key-file identity.key --to-key <span class="hljs-string">&quot;<span class="hljs-variable">$DESKTOP_KEY</span>&quot;</span> \
+  --remote-port 25947 --listen 127.0.0.1:25948 --require-post-quantum on</code></pre></div>
+<div class="code" data-lang="sh" data-title="on the laptop, second window"><div class="code-title">on the laptop, second window</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pnode --teleport-op send --teleport-from shop --teleport-to <span class="hljs-string">&quot;<span class="hljs-variable">$DESKTOP_ID</span>&quot;</span> \
+  --teleport-peer 127.0.0.1:25948 --fleet-key identity.key --fleet-log fleet.json</code></pre></div>
+<p><code>DESKTOP_ID</code> and <code>DESKTOP_KEY</code> are the <code>device_id</code> and the <code>public_key_base64</code> that the desktop showed. <code>4700</code> is always the
+same. For a relay on the same computer, add <code>--allow-private-relay</code> to both <code>p2preach</code> commands. Now you see what would leave:</p>
+<div class="code" data-lang="text" data-title="real output"><div class="code-title">real output</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Workspace "shop", branch "main", commit 5828c0bc26e5
+  goes to:       device 13c9be026684 (home)
+  history:       1 commit(s) that the other machine lacks, 410 bytes
+  not committed: 1 changed, 1 new, 0 deleted, 69 bytes
+                 changed  app.py
+                 new      notes.txt
+  valid until:   2026-12-27T12:52:46Z
+  stays here:    files that git ignores
+Send it? Type "yes":</code></pre></div>
+<p>The number after <code>device</code> is the start of the desktop's <code>public_key_hex</code>. Anything but <code>yes</code> ends with
+<code>not confirmed: nothing was done</code>. After <code>yes</code> the desktop has the folder <code>work/shop</code>, on the same branch and with the same
+open changes. Ctrl and C ends the inbox and the tunnel.</p>
+<h2 id="or-carry-it-as-a-file">Or carry it as a file</h2>
+<p><code>STICK</code> is the folder of your memory stick, or another folder outside the project.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># laptop</span>
+p2pnode --teleport-op pack --teleport-from shop --teleport-to <span class="hljs-string">&quot;<span class="hljs-variable">$DESKTOP_ID</span>&quot;</span> \
+  --teleport-file <span class="hljs-string">&quot;<span class="hljs-variable">$STICK</span>/shop.teleport&quot;</span> --fleet-key identity.key --fleet-log fleet.json
+<span class="hljs-comment"># desktop</span>
+p2pnode --teleport-op unpack --teleport-file <span class="hljs-string">&quot;<span class="hljs-variable">$STICK</span>/shop.teleport&quot;</span> --teleport-into work \
+  --teleport-receipt <span class="hljs-string">&quot;<span class="hljs-variable">$STICK</span>/receipt.json&quot;</span> --fleet-key identity.key --fleet-log fleet.json
+<span class="hljs-comment"># laptop again</span>
+p2pnode --teleport-op confirm --teleport-receipt <span class="hljs-string">&quot;<span class="hljs-variable">$STICK</span>/receipt.json&quot;</span> \
+  --fleet-key identity.key --fleet-log fleet.json</code></pre></div>
+<p><code>pack</code> and <code>unpack</code> ask for <code>yes</code> too. The receipt, signed by the desktop, tells the laptop that the folder arrived.</p>
+<aside class="callout warn"><p class="callout-title">The file is signed, but not encrypted</p><div class="callout-body">
+<p>Whoever gets it can read your work. Use an encrypted stick and delete the file afterwards.</p>
+</div></aside>
+<h2 id="what-stops-a-move">What stops a move</h2>
+<p>Uncommitted files, and commits that neither a server nor the other computer has, are searched for secrets. One finding stops
+the move:</p>
+<div class="code" data-lang="text" data-title="real output, shortened"><div class="code-title">real output, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">teleport: these files look like they hold secrets, so no pack was made:
+  .env: a name that usually holds a secret
+teleport: leave a file out with --teleport-leave-out PATH, or take the secret out of it</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Found</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A name such as <code>.env</code>, <code>id_ed25519</code> or <code>*.pem</code></td>
+<td>leave the file out (not possible in a commit), or allow the name with <code>--teleport-name-ok</code></td>
+</tr>
+<tr>
+<td>Content with the shape of a key, a token or a random password</td>
+<td>leave the file out or remove the key; there is no &quot;send anyway&quot;</td>
+</tr>
+<tr>
+<td>A key in a commit</td>
+<td>rewrite the commit, and change the key</td>
+</tr>
+<tr>
+<td>A symbolic link, a submodule, a Git LFS file</td>
+<td>stops the move; only a new link can be left out</td>
+</tr>
+<tr>
+<td>No branch, or a merge or rebase half done</td>
+<td>finish it first</td>
+</tr>
+<tr>
+<td>A copy with a shortened history</td>
+<td>run <code>git fetch --unshallow</code> first</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-happens-to-the-old-copy">What happens to the old copy</h2>
+<p>It is never deleted. When the receipt arrives, the laptop looks at the folder again. If nothing changed, it writes a note
+beside it, <code>shop.MOVED.txt</code>, that says where the work went. Otherwise there is no note:</p>
+<div class="code" data-lang="text" data-title="real output, shortened"><div class="code-title">real output, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">This checkout is NOT marked as moved: files were changed after the workspace was packed.</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Size of one move</td>
+<td>512 MiB, up to 4 GiB with <code>--teleport-max-mb</code> on both sides</td>
+</tr>
+<tr>
+<td>One file</td>
+<td>100 MiB</td>
+</tr>
+<tr>
+<td>Files that are not committed</td>
+<td>10,000</td>
+</tr>
+<tr>
+<td>How long a pack can be used</td>
+<td>24 hours, and only once</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The inbox is off by default and listens on the computer itself only (CWE-1188, CWE-668).</li>
+<li>Both computers prove their keys to each other. The inbox reads the list again for every folder: a laptop that we took off
+it was refused, although its tunnel was still open.</li>
+<li>The relay sees encrypted data, and learns <a href="what-a-relay-sees.html">which computers talk, when, and how much</a>.</li>
+<li>The desktop compares the finished folder with the signed description before it gives it its name. It never writes into an
+existing folder: a second <code>shop</code> was called <code>shop-e63d6c78</code>.</li>
+<li>No hook or filter program of the project is started.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>The search knows only the shapes of common keys. It missed the line <code>password: sunshine</code>. Read the list before you type
+<code>yes</code>.</li>
+<li>Ignored files, stashes, other branches, tags, git settings and hooks stay behind. The desktop sees the names of the files
+that you left out.</li>
+<li><code>accept</code> does not ask before each folder. With <code>--teleport-once</code> it ends after one.</li>
+<li>The two copies are not kept in step. After a cut line you start again.</li>
+<li>A computer that you remove is refused only where the new list has arrived.</li>
+<li>The <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461/RUN.md" rel="noopener noreferrer" class="src-link">archived test</a> and our own try ran on one Linux
+computer. Other systems, two real computers and a relay on the open internet were not tried.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/cmd/p2pnode/teleport.go" rel="noopener noreferrer" class="src-link">teleport.go</a>: the command and its questions.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/teleport/pack.go" rel="noopener noreferrer" class="src-link">pack.go</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/teleport/unpack.go" rel="noopener noreferrer" class="src-link">unpack.go</a>: making and reading a pack.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/teleport/secrets.go" rel="noopener noreferrer" class="src-link">secrets.go</a>: the search for secrets.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/teleport/transfer.go" rel="noopener noreferrer" class="src-link">transfer.go</a>: the network part.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../reference/commands/p2pnode-teleport.html">Every option</a>, and <a href="../reference/features/fleet-membership-log.html">more about the fleet log</a>.</li>
+<li><a href="port-forwards-and-signals.html">Port forwards and signals</a>: the tunnel that carries the folder.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/port-forwards-and-signals.html"><span>Previous</span>Port forwards and signals</a><a class="pager-next" href="../learn/public-directory.html"><span>Next</span>Finding a gateway you do not know yet</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-it">What you can do with it</a></li><li class="toc-l2"><a href="#first-a-list-of-your-own-computers">First: a list of your own computers</a></li><li class="toc-l2"><a href="#send-it-through-a-relay">Send it through a relay</a></li><li class="toc-l2"><a href="#or-carry-it-as-a-file">Or carry it as a file</a></li><li class="toc-l2"><a href="#what-stops-a-move">What stops a move</a></li><li class="toc-l2"><a href="#what-happens-to-the-old-copy">What happens to the old copy</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

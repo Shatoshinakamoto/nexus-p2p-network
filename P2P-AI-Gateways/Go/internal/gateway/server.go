@@ -96,35 +96,41 @@ func (j *job) pub() Map {
 
 // Gateway is the server.
 type Gateway struct {
-	Cfg             Config
-	acctHomes       []acctHome       // trusted account services (accounts_accept.go); empty unless GATEWAY_ACCOUNTS_ACCEPT=on
-	acctFeed        *acctFeed        // PRC-B-39 revocation feed of pinned homes (accounts_feed.go); nil = off
-	acct            acctLive         // the hub-announced home and revocations (accounts_accept.go, phase A2b)
-	rv              *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
-	commons         *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
-	share           *communityHub    // /v1/hub/* (community_hub.go, CSH-14); nil unless GATEWAY_HUB=on
-	pubs            *hubPublishers   // CSH-17 publisher keys bound to MFA contributor accounts (hub_publishers.go)
-	hubRev          *hubRevocations  // CSH-18 master hub revocation list reader (hub_revocations.go); nil = off
-	hubFed          *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
-	benchSwarm      *benchSwarmRelay // NBS-35 relay to the benchmark peer network (bench_swarm_relay.go); nil when off
-	benchFed        *benchFederation // NBS-27 benchmark federation state (bench_federation.go); nil unless a switch is on
-	benchHostOnce   sync.Once        // NBS-45 parsed settings (bench_hosts.go hostRules)
-	benchHostRules  *benchHostRules
-	hands           *embodiedHands  // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
-	gaps            *embodiedGaps   // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
-	embFed          *embodiedFed    // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
-	toolShares      *shareStore     // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
-	shares          *settingsShares // /v1/settings-shares/* (settings_shares.go); nil unless GATEWAY_SETTINGS_SHARES is open or keys
-	audit           auditLog        // admin changes and refused admin requests (admin_observe.go)
-	adminLogAt      atomic.Int64    // last Redis admin-history log line (shared_admin.go)
-	usageHist       *usageHistory   // hourly token totals for the admin charts (admin_observe.go)
-	Keys            *KeyStore
-	Reg             *Registry
-	ipLimit         Limiter // *RateLimiter, or *SharedLimiter when GATEWAY_REDIS_URL is set
-	keyLimit        Limiter
-	shared          *SharedState
-	initErr         error // set when the state file or the configured shared state could not be loaded
-	fails           *AuthFailTracker
+	Cfg            Config
+	acctHomes      []acctHome       // trusted account services (accounts_accept.go); empty unless GATEWAY_ACCOUNTS_ACCEPT=on
+	acctFeed       *acctFeed        // PRC-B-39 revocation feed of pinned homes (accounts_feed.go); nil = off
+	acct           acctLive         // the hub-announced home and revocations (accounts_accept.go, phase A2b)
+	rv             *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
+	commons        *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
+	share          *communityHub    // /v1/hub/* (community_hub.go, CSH-14); nil unless GATEWAY_HUB=on
+	pubs           *hubPublishers   // CSH-17 publisher keys bound to MFA contributor accounts (hub_publishers.go)
+	hubRev         *hubRevocations  // CSH-18 master hub revocation list reader (hub_revocations.go); nil = off
+	hubFed         *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
+	benchSwarm     *benchSwarmRelay // NBS-35 relay to the benchmark peer network (bench_swarm_relay.go); nil when off
+	benchFed       *benchFederation // NBS-27 benchmark federation state (bench_federation.go); nil unless a switch is on
+	benchHostOnce  sync.Once        // NBS-45 parsed settings (bench_hosts.go hostRules)
+	benchHostRules *benchHostRules
+	hands          *embodiedHands  // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
+	train          *trainBoard     // /v1/training/* (train_board.go); nil unless GATEWAY_TRAIN_BOARD=on
+	gaps           *embodiedGaps   // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
+	embFed         *embodiedFed    // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
+	toolShares     *shareStore     // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
+	shares         *settingsShares // /v1/settings-shares/* (settings_shares.go); nil unless GATEWAY_SETTINGS_SHARES is open or keys
+	audit          auditLog        // admin changes and refused admin requests (admin_observe.go)
+	adminLogAt     atomic.Int64    // last Redis admin-history log line (shared_admin.go)
+	usageHist      *usageHistory   // hourly token totals for the admin charts (admin_observe.go)
+	Keys           *KeyStore
+	Reg            *Registry
+	ipLimit        Limiter // *RateLimiter, or *SharedLimiter when GATEWAY_REDIS_URL is set
+	keyLimit       Limiter
+	shared         *SharedState
+	initErr        error // set when the state file or the configured shared state could not be loaded
+	fails          *AuthFailTracker
+	// nodeFails counts failed node sign-ins (enrollment token, node signature, node or session token) per address,
+	// apart from fails, which counts API keys and the other client credentials.
+	// SECURITY: with one counter, ten wrong API keys locked out every node behind the same address (CWE-645), and a
+	// node that signed in cleared the count of wrong API keys (CWE-307). Both counters use GATEWAY_AUTH_FAIL_LIMIT.
+	nodeFails       *AuthFailTracker
 	AttachmentStore *AttachmentStore
 	Workspaces      *WorkspaceStore
 	uploads         *uploadState       // resumable upload sessions and scan queue (uploads_api.go)
@@ -235,9 +241,15 @@ type Gateway struct {
 	// channels is the chat channel bridge (channels.go); nil unless GATEWAY_CHANNELS=on.
 	channels *channelBridge
 	// hub is the federation hub (federation_hub.go), nil unless GATEWAY_FEDERATION_HUB=on.
-	hub  *fedHub
-	stop chan struct{}
-	ext  *extState // ADR-051 RS-1 extensions a private build registered (ext_routes.go); nil in the public build
+	hub       *fedHub
+	stop      chan struct{}
+	stopGrace time.Duration // what requests in flight may still take when the stop begins (stopRequests; tests less)
+	closeOnce sync.Once
+	benchMu   sync.Mutex // one loader of the benchmark queue at a time (bench_queue.go benchBook)
+	requests  inFlight   // every request that handle has not finished; the stop waits for the last ones
+	paying    inFlight   // payments between the charge and their receipt; the stop waits for them (pay_settle.go)
+	saveMu    sync.Mutex // one saveState at a time, so that an older record never replaces a newer one
+	ext       *extState  // ADR-051 RS-1 extensions a private build registered (ext_routes.go); nil in the public build
 	// relayOfferURL is the pinned URL of this gateway's volunteer relay ("" when off; reach_relay_offer.go).
 	relayOfferURL string
 	// reachStats counts the relay's and rendezvous's own log lines for GET /v1/admin/reach/stats (reach_stats.go);
@@ -269,7 +281,7 @@ type Gateway struct {
 }
 
 func New(cfg Config) *Gateway {
-	g := &Gateway{Cfg: cfg, jobs: map[string]*job{}, keyIn: map[string]int{}, avgStageS: 2, started: time.Now(), stop: make(chan struct{}), metrics: newMetrics(), log: slog.Default()}
+	g := &Gateway{Cfg: cfg, jobs: map[string]*job{}, keyIn: map[string]int{}, avgStageS: 2, started: time.Now(), stop: make(chan struct{}), stopGrace: stopRequests, metrics: newMetrics(), log: slog.Default()}
 	g.tracer = newTracer(cfg, g.log)
 	g.initExt(extRegistered()) // ADR-051 RS-1: freeze package ext and mount a private build's extensions
 	g.Cfg.flowDefaults()       // flow ceilings (flow_api.go); once here so handlers only read g.Cfg
@@ -460,6 +472,7 @@ func New(cfg Config) *Gateway {
 	g.ipLimit = NewRateLimiter(cfg.IPRateRPS, cfg.IPRateBurst, MonoClock, 50000)
 	g.keyLimit = NewRateLimiter(cfg.KeyRateRPS, cfg.KeyRateBurst, MonoClock, 50000)
 	g.fails = NewAuthFailTracker(cfg.AuthFailLimit, 60, 60, MonoClock)
+	g.nodeFails = NewAuthFailTracker(cfg.AuthFailLimit, 60, 60, MonoClock)
 	if cfg.SigningKey != "" {
 		g.signKey = []byte(cfg.SigningKey)
 	} else {
@@ -515,6 +528,8 @@ func New(cfg Config) *Gateway {
 					}
 				} else {
 					g.attach.approvals = st
+					// SECURITY: servers that register over HTTP wait for approval too (node_approval_http.go, CWE-862).
+					g.Reg.HoldUnapproved()
 				}
 			}
 			if cfg.NodePubKeyFile != "" {
@@ -743,6 +758,18 @@ func New(cfg Config) *Gateway {
 		g.benchSwarm = newBenchSwarmRelay()
 		log.Print(benchSwarmStartLog(cfg.Fabric))
 	}
+	if cfg.Fabric.trainBoardOn() {
+		// DST-10b, LTS-6: signed training records and sealed files between machines (train_board.go).
+		b, err := newTrainBoard(cfg.Fabric.TrainBoardDir, cfg.Fabric.TrainBoardFileMB, cfg.Fabric.TrainBoardQuotaMB, g.credits)
+		if err != nil {
+			if g.initErr == nil {
+				g.initErr = fmt.Errorf("training board (GATEWAY_TRAIN_BOARD_DIR): %w", err)
+			}
+		} else {
+			g.train = b
+			log.Printf("training board on (GATEWAY_TRAIN_BOARD=on)")
+		}
+	}
 	if cfg.Fabric.embodiedCommonsOn() {
 		// EMB-40..42 skill and atlas commons of the embodied network (embodied_commons.go).
 		c, err := newEmbodiedCommons(cfg.Fabric.EmbodiedCommonsDir, cfg.Fabric.EmbodiedWarnK)
@@ -859,6 +886,7 @@ func (g *Gateway) UseSharedState(s *SharedState) error {
 			if n > 0 {
 				log.Printf("node approval: %d approval(s) from GATEWAY_NODE_APPROVALS_FILE added to the shared approvals", n)
 			}
+			g.syncHTTPApprovals() // the servers read from Redis above start held (node_approval_http.go)
 		}
 	}
 	if g.Cfg.ReplicaRelay {
@@ -1030,6 +1058,11 @@ func (g *Gateway) Serve(ln net.Listener) error {
 	g.mu.Lock()
 	g.srv = srv
 	g.mu.Unlock()
+	select {
+	case <-g.stop:
+		return refuse(http.ErrServerClosed) // stopped during the start, when there was no server to shut down yet
+	default:
+	}
 	go g.maintainLoop()
 	go g.cleanOldUploadCopies(os.TempDir()) // what earlier versions left there (file_upload.go); ends by itself
 	if g.benchSwarm != nil {
@@ -1079,12 +1112,16 @@ func (g *Gateway) Serve(ln net.Listener) error {
 	return srv.Serve(ln)
 }
 
-func (g *Gateway) Close() {
-	select {
-	case <-g.stop:
-	default:
-		close(g.stop)
-	}
+// Close stops the gateway and returns when the stop is complete: requests in flight have ended or run out of time,
+// state is saved and the signed files are closed. Every further call waits for the first one and does nothing itself, so
+// a signal and a failing listener may both ask for the stop. A program must call Close and wait for it after Serve has
+// returned, because Serve returns as soon as the stop begins (gatewayrun/run.go).
+func (g *Gateway) Close() { g.closeOnce.Do(g.shutdown) }
+
+// shutdown is the one stop behind Close.
+func (g *Gateway) shutdown() {
+	close(g.stop)
+	g.paying.refuse()      // nobody is charged any more; a charge that has begun is waited for below
 	defer g.heads.Close()  // stops the head driver child (nil-safe)
 	defer g.tracer.close() // last: spans of requests ended by the shutdown below are still sent
 	g.stopBuiltinSandbox() // the built-in tools node drains its jobs before the listeners close
@@ -1125,13 +1162,10 @@ func (g *Gateway) Close() {
 		g.payQuotes.book.close() // stops the exchange price refresher (pay_prices.go)
 	}
 	g.closeShadowFile() // NR-14 trace file: release the handle (engine_shadow.go)
-	g.Keys.Save()
-	g.saveAdminHistory()
-	g.flushUsageHistory()
-	if g.shared != nil {
-		_ = g.shared.Close()
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	// State is saved twice: now, in case the system ends the program during the wait below, and again after it, with the
+	// use that the last requests are billed for.
+	g.saveState()
+	ctx, cancel := context.WithTimeout(context.Background(), g.stopGrace)
 	defer cancel()
 	g.mu.Lock()
 	srv := g.srv
@@ -1146,24 +1180,12 @@ func (g *Gateway) Close() {
 	if g.hub != nil {
 		g.hub.closeAll() // federated requests fail over now, not after the node timeout
 	}
-	if asrv != nil {
-		_ = asrv.Shutdown(ctx)
-	}
-	if hsrv != nil {
-		_ = hsrv.Shutdown(ctx)
-	}
-	if srv != nil {
-		_ = srv.Shutdown(ctx)
-	}
-	// The ledger is append-only and fsynced per record. Close it only after request handlers have drained,
-	// so Windows can remove the temporary data directory and Unix never leaves a stale descriptor behind.
-	if g.pay != nil && g.pay.ledger != nil {
-		if err := g.pay.ledger.close(); err != nil {
-			log.Printf("pay ledger close failed: %v", err)
-		}
-	}
-	if err := g.closeBenchBook(); err != nil {
-		log.Printf("bench queue close failed: %v", err)
+	g.endRequests(ctx, srv) // before the node listener, over which attached nodes still send the last answers
+	endServer(ctx, asrv)
+	endServer(ctx, hsrv)
+	g.saveState()
+	if g.shared != nil {
+		_ = g.shared.Close() // after the last request, which still records its use and gives its lease back there
 	}
 	// Wait (bounded by ctx) for the upload sweep and scan workers, so nothing writes to the
 	// data directories after Close returns.
@@ -1178,6 +1200,75 @@ func (g *Gateway) Close() {
 		case <-ctx.Done():
 		}
 	}
+	// The signed files go last, after every request that could still add a line. Whoever comes later is refused. An error
+	// here loses no record, because each one was synced when it was written.
+	if err := g.closeBenchBook(); err != nil {
+		log.Printf("gateway: closing the benchmark queue file: %v", err)
+	}
+	if g.pay != nil {
+		if err := g.pay.ledger.close(); err != nil {
+			log.Printf("gateway: closing the payment ledger: %v", err)
+		}
+	}
+}
+
+// Time limits of the stop. Each part ends as soon as there is nothing left to wait for.
+const (
+	stopRequests = 5 * time.Second                  // the requests in flight
+	stopPaying   = payFacilitatorTO + 2*time.Second // after that, charges that have begun, until the receipt is in the ledger
+	stopAnswers  = 2 * time.Second                  // the answers to those payments
+	stopRecords  = 5 * time.Second                  // what requests that were cut off still have to record
+)
+
+// endServer stops srv (nil is allowed): no new connections, and time until ctx is over for the requests in flight.
+//
+// SECURITY: Shutdown alone leaves the connections open that did not end in time. A client that does not read its
+// answer would keep its request, and every lock that this holds, for as long as it likes (CWE-400, CWE-404).
+func endServer(ctx context.Context, srv *http.Server) {
+	if srv != nil && srv.Shutdown(ctx) != nil {
+		_ = srv.Close()
+	}
+}
+
+// endRequests is endServer for the listener of the API, whose requests charge people and write the signed files. It
+// returns when the last request has ended, or after the time limits above. srv is nil when another program serves
+// Handler.
+//
+// SECURITY: a Shutdown without an error does not mean that nothing runs any more. A request over HTTP/2 stops counting
+// there as soon as its client has left. So the gateway's own counters decide (CWE-404).
+func (g *Gateway) endRequests(ctx context.Context, srv *http.Server) {
+	if srv == nil {
+		srv = &http.Server{}
+	}
+	_ = srv.Shutdown(ctx)
+	if g.paying.running() > 0 {
+		// SECURITY: a payment service that is slow to answer must not leave a charge without a receipt (CWE-636,
+		// NIST AU-10).
+		if n := g.paying.wait(stopPaying); n > 0 {
+			log.Printf("stopping: %d payment(s) without an answer; look for \"pay settling\" without a result in this log", n)
+		}
+		last, cancel := context.WithTimeout(context.Background(), stopAnswers)
+		_ = srv.Shutdown(last) // a second Shutdown only waits again
+		cancel()
+	}
+	_ = srv.Close() // SECURITY: see endServer
+	// The requests that were cut off end now. Some still have a refund, a returned session draw or their use to record.
+	if n := g.requests.wait(stopRecords); n > 0 {
+		log.Printf("stopping: %d request(s) did not end in time", n)
+	}
+}
+
+// saveState writes the records that changed since the last save: on every maintenance tick, and when the gateway stops.
+func (g *Gateway) saveState() {
+	g.saveMu.Lock() // the last tick may still be writing when the stop begins (CWE-362)
+	defer g.saveMu.Unlock()
+	g.Reg.SaveReputation() // reputation.go
+	if g.credits != nil {
+		g.credits.save() // credits ledger (credits.go)
+	}
+	g.Keys.Save()
+	g.saveAdminHistory()
+	g.flushUsageHistory()
 }
 
 func (g *Gateway) maintainLoop() {
@@ -1194,15 +1285,15 @@ func (g *Gateway) maintainLoop() {
 			g.Reg.SweepIdle()                        // idle-TTL unload policy (scheduler.go)
 			g.attach.slotSweep()                     // Dev-Orchestrator slot leases and promotions (orchestrator_slots.go); no-op otherwise
 			g.trainingGrantTick(time.Now())          // ADR-038 E9d training groups (nexus_swarm.go); no-op unless switched on
-			g.Reg.SaveReputation()                   // reputation records, when changed (reputation.go)
 			g.replaceExpiredPlans(time.Now().Unix()) // PRC-A-22: re-place auto plans whose lease expired (plan_place.go); no-op without a journal
-			if g.credits != nil {
-				g.credits.save() // credits ledger, when changed (credits.go)
+			g.train.sweep()                          // training board: old files, overdue verdicts (train_files.go); before the ledger is saved
+			g.saveState()
+			// NSR-33d: close expired pay sessions, refund_due the rest (pay_session.go). SECURITY: these are two records per
+			// session, so the stop waits for this like for a payment before it closes the ledger (NIST AU-10).
+			if g.paying.enter() {
+				g.paySessionSweep(time.Now())
+				g.paying.leave()
 			}
-			g.Keys.Save()
-			g.saveAdminHistory()
-			g.flushUsageHistory()
-			g.paySessionSweep(time.Now()) // NSR-33d: close expired pay sessions, refund_due the rest (pay_session.go)
 		}
 	}
 }
@@ -1232,6 +1323,8 @@ func (g *Gateway) syncLoop() {
 				log.Printf("gateway: shared node registry sync recovered")
 			}
 			failing = err != nil
+			// Approvals and revocations made on another replica, and servers registered there (node_approval_http.go).
+			g.syncHTTPApprovals()
 		}
 	}
 }
@@ -1375,6 +1468,8 @@ func bearer(r *http.Request) string {
 }
 
 func (g *Gateway) handle(rw http.ResponseWriter, r *http.Request) {
+	g.requests.enter() // first, so that everything below has ended when the stop sees it leave
+	defer g.requests.leave()
 	// Request metrics: route class (fixed set, never the raw path) and status class.
 	start, route := time.Now(), classifyRoute(r.URL.Path)
 	w := &statusWriter{ResponseWriter: rw}
@@ -1404,7 +1499,7 @@ func (g *Gateway) handle(rw http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	ip := g.clientIP(r)
-	if l := g.fails.LockedFor(ip); l > 0 {
+	if l := g.failsFor(r.URL.Path).LockedFor(ip); l > 0 {
 		e := newErr(429, "too many failed authentication attempts", "locked_out")
 		e.retry = l
 		fail(e)
@@ -1441,6 +1536,18 @@ func (g *Gateway) handle(rw http.ResponseWriter, r *http.Request) {
 	keyID := ri.keyID
 	ri.mu.Unlock()
 	g.recordAdmin(r.Method, r.URL.Path, ip, keyID, status)
+}
+
+// failsFor is the failure counter that decides whether a request for path from a locked address is refused: node
+// sign-ins for the two routes that take only an enrollment or node token, client credentials for everything else.
+//
+// SECURITY: DELETE /v1/nodes/{id} also takes an admin key, so it stays with the client counter; otherwise it would be
+// a second budget for guessing keys (CWE-307, NIST AC-7).
+func (g *Gateway) failsFor(path string) *AuthFailTracker {
+	if path == "/v1/nodes/register" || path == "/v1/nodes/heartbeat" {
+		return g.nodeFails
+	}
+	return g.fails
 }
 
 func (g *Gateway) auth(ip string, r *http.Request, admin bool) (*APIKey, *apiErr) {
@@ -1549,6 +1656,19 @@ func (g *Gateway) readBody(w http.ResponseWriter, r *http.Request) (Map, *apiErr
 
 // readBodyLimit reads a JSON object body of at most limit bytes (413 above it).
 func (g *Gateway) readBodyLimit(w http.ResponseWriter, r *http.Request, limit int64) (Map, *apiErr) {
+	b, e := readRawBody(w, r, limit)
+	if e != nil {
+		return nil, e
+	}
+	var m Map
+	if json.Unmarshal(b, &m) != nil || m == nil {
+		return nil, newErr(400, "invalid JSON object body", "invalid_request")
+	}
+	return m, nil
+}
+
+// readRawBody reads a body of at most limit bytes (413 above it).
+func readRawBody(w http.ResponseWriter, r *http.Request, limit int64) ([]byte, *apiErr) {
 	r.Body = http.MaxBytesReader(w, r.Body, limit) // streaming cap (CWE-770)
 	b, err := io.ReadAll(r.Body)
 	if err != nil {
@@ -1558,11 +1678,7 @@ func (g *Gateway) readBodyLimit(w http.ResponseWriter, r *http.Request, limit in
 		}
 		return nil, newErr(400, "unreadable body", "invalid_request")
 	}
-	var m Map
-	if json.Unmarshal(b, &m) != nil || m == nil {
-		return nil, newErr(400, "invalid JSON object body", "invalid_request")
-	}
-	return m, nil
+	return b, nil
 }
 
 var (
@@ -1700,7 +1816,7 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 			return sharedUnavailable(err)
 		}
 		if n == nil {
-			g.fails.Failure(ip)
+			g.nodeFails.Failure(ip)
 			return newErr(401, "invalid node token", "unauthenticated")
 		}
 		b, e := g.readBody(w, r)
@@ -1725,6 +1841,12 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 				return newErr(401, "invalid node token", "unauthenticated")
 			}
 			return sharedUnavailable(err)
+		}
+		if g.Reg.Held(n) {
+			g.syncHTTPApprovals() // a record this replica has only just read from Redis starts held
+			if g.Reg.Held(n) {
+				return ok(w, Map{"ok": true, "cluster": n.Cluster, "state": StateAwaiting, "approval_id": httpPeerID(n.Name, n.Endpoint)})
+			}
 		}
 		return ok(w, Map{"ok": true, "cluster": n.Cluster})
 	case m == "DELETE" && nodeIDRe.MatchString(p):
@@ -1764,6 +1886,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.handleExperience(w, r, ip)
 	case isSelfTrainRoute(p):
 		return g.handleSelfTrain(w, r, ip)
+	case isTrainRoute(p):
+		return g.handleTraining(w, r, ip)
 	case isEmbodiedRoute(p):
 		return g.handleEmbodied(w, r, ip)
 	case isCommunityHubRoute(p):
@@ -2465,10 +2589,13 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		if handled {
 			return pe
 		}
-		jobErr := g.infer(w, r, k, c)
+		jobErr := newErr(500, "internal error", "internal") // what a panic leaves behind
 		if afterPay != nil {
-			afterPay(jobErr)
+			// SECURITY: deferred, so that a paid job that panics is recorded as failed as well: without this it had no refund,
+			// and its session stayed busy until a restart (CWE-755, NIST AU-10).
+			defer func() { afterPay(jobErr) }()
 		}
+		jobErr = g.infer(w, r, k, c)
 		return jobErr
 	}
 	return newErr(404, "not found", "not_found")
@@ -2609,7 +2736,7 @@ func num(m Map, k string, d float64) (float64, bool) {
 
 func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string) *apiErr {
 	if g.Cfg.EnrollToken == "" || !SafeEqual(bearer(r), g.Cfg.EnrollToken) {
-		g.fails.Failure(ip)
+		g.nodeFails.Failure(ip)
 		return newErr(401, "invalid enrollment token", "unauthenticated")
 	}
 	b, e := g.readBody(w, r)
@@ -2674,7 +2801,12 @@ func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string
 	// SECURITY: the level comes from GATEWAY_NODE_TRUST only; a "trust" field in the body is
 	// never read (CWE-807, CWE-639). Registering again under the same name replaces the node,
 	// so an admin's earlier change does not carry over to the new registration.
-	n.SetTrust(g.Cfg.nodeTrustLevel())
+	// With approval on, the level is the one the operator approved this name and address with.
+	lvl, aerr := g.admitHTTP(name, ep)
+	if aerr != nil {
+		return aerr
+	}
+	n.SetTrust(lvl)
 	token, err := g.Reg.Register(n)
 	if errors.Is(err, ErrRegistryFull) {
 		e := newErr(503, "node registry is full", "registry_full")
@@ -2684,7 +2816,10 @@ func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string
 	if err != nil {
 		return sharedUnavailable(err)
 	}
-	send(w, 201, Map{"node_id": n.ID, "node_token": token, "protocol_version": proto, "cluster": n.Cluster, "heartbeat_interval_sec": int(math.Max(1, math.Floor(g.Cfg.HeartbeatTimeoutSec/3)))}, nil)
+	out := g.noteHTTPRegistration(n) // state and approval_id while the server waits for approval
+	out["node_id"], out["node_token"], out["protocol_version"], out["cluster"] = n.ID, token, proto, n.Cluster
+	out["heartbeat_interval_sec"] = int(math.Max(1, math.Floor(g.Cfg.HeartbeatTimeoutSec/3)))
+	send(w, 201, out, nil)
 	return nil
 }
 
@@ -3401,6 +3536,11 @@ func (g *Gateway) postNodeOnce(ctx context.Context, n *Node, body Map, j *job) (
 		j.BytesSent += len(raw)
 		g.mu.Unlock()
 		return g.attach.dispatchOrigin(ctx, n, body, j.Origin)
+	}
+	if g.Reg.Held(n) {
+		// SECURITY: defense in depth, as for attached nodes (CWE-284): never a server without approval, even when it
+		// was planned just before the approval was revoked.
+		return nil, errors.New("node is not approved")
 	}
 	// A split model's head node gets a fresh signed plan with every attempt (sharded_pipelines.go).
 	planB64, perr := g.planForRequest(n, body, j)

@@ -334,7 +334,7 @@ func (g *Gateway) payoutsRoute(w http.ResponseWriter, r *http.Request, ip string
 }
 
 // errLedgerKind marks a ledger line of an unknown kind.
-var errLedgerKind = errors.New("unknown ledger record kind")
+var errLedgerKind = errors.New("is a record of an unknown kind")
 
 // addPayout counts one served record into the totals (caller holds l.mu or is loading).
 func (l *payLedger) addPayout(s PayServed) {

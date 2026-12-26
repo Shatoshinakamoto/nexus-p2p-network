@@ -1,0 +1,11 @@
+id: 2026-12-26_135543Z_ci-secret-scan_bced16d
+verdict: pass
+verdict_reason: Both scans behave as described and the check notices six wrong forms.
+passed: 20
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: 111.0
+commit: bced16dca38ee523b9ca0c3aa0f58796310bef8d
+machine: cloud

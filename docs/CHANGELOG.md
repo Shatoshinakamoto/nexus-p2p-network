@@ -1,3 +1,235 @@
+## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
+
+### Security
+- **Please update every gateway, node and web app.** 16 faults that we found in our own review are fixed. What each one meant,
+  which versions have it and how severe it is: [SECURITY-LOG](SECURITY-LOG.md), entry of the same day.
+- Gateway: only the project owner can change the files that steer later runs, whichever way main is written.
+- Gateway: servers that register over HTTP wait for the operator's approval like attached nodes.
+- Gateway: nodes and API clients no longer share one count of failed sign-ins, and an approval works with the trust level a
+  node really gets.
+- Account service: sign-in answers the same for an address with and without an account, also when it is locked.
+- Web app: the database file can be read by the app's own user only.
+- Nodes: a second gateway cannot unload the main gateway's model while that one is busy (Go), and load limits that could never
+  trigger are corrected with a message (all five).
+- Gateway: licence rules hold in agent runs, helpers, foreman calls, context-pool summaries and chats with gateway tools. The
+  project's `licence` block, the request's `licence` field and the licence headers each hold by themselves and together.
+- Gateway, `GATEWAY_WORKFLOW_DISPATCH` (off by default): a workflow step keeps the key's lowest trust level, its model list and
+  its licence rule. `X-P2P-Trust` can only ask for more, as in a chat.
+- `p2phands serve`: `--revocations` fetches the master's signed list of withdrawn keys and scopes. `p2preach serve`: one device
+  can no longer take every port forward.
+- Offline security lab: a missing target is an error, files that were not scanned are listed, and the report says what was
+  seen of the network instead of assuming that there was none.
+
+### Changed (breaking)
+- `P2P-AI.md`, `AGENTS.md`, `.p2p-ai/` and the file a flow names under `instructions`: a commit, a snapshot restore and a
+  collection from a node's copy now need the project owner and `"confirm_flow_change": true`, as a promote already did.
+  Others get 403 `flow_change_needs_owner`; the owner without the field gets 409 `flow_change_needs_confirmation`. The owner's
+  first commit into an empty project needs no field. A program that uploads such files must send it
+  ([features/project-drafts.md](features/project-drafts.md)).
+- With `GATEWAY_NODE_REQUIRE_APPROVAL=true`: approve LAN servers and split-model heads once after the update; until then they get
+  no work. `GET /v1/admin/nodes/attached` lists them with their id ([features/node-approval.md](features/node-approval.md)).
+  Without that setting nothing changes.
+- Agent runs whose model does not meet a licence rule now fail with `licence_unsatisfied`; they used to run. A run whose
+  stored rule or project flow cannot be read stops with `licence_unresolved`. A model without a known licence does not meet a
+  rule: name it in the catalogue or in the licence facts file, or set `"unknown": "allow-this-request"`
+  ([features/licence-routing.md](features/licence-routing.md)).
+- Web app: the database, `-wal`, `-shm` and `-journal` files are set to 0600 at start. A backup that runs as another user or
+  through a group must run as the app's user. The mode of an existing folder is not changed.
+- `p2preach serve`: with more than one allowed device, one device may open half of `--port-forward-max`. Set
+  `--port-forward-max-per-device` for another number.
+- Nodes: `max_cpu_util_pct` and `max_gpu_util_pct` above 100 count as 100, `max_temp_c` above 110 as 110. Negative values and
+  values that are not numbers stop the node.
+- `p2plab`: exit code 1 without a report when the target does not exist or is a link.
+- `GATEWAY_CONTRIBUTOR_ACCOUNTS=require` refuses the approval of an open-enrolled node without an account, also when a higher
+  trust level is named.
+
+### Fixed
+- A chat with gateway tools (`p2p.tools`) and a licence rule no longer answers 400 "accepted must be a list".
+
+### Removed
+- CI: the schedule that started the whole workflow every 5 minutes. Pushes, pull requests and a start by hand are as before.
+
+### Added
+- `p2phands serve`: `--revocations`, `--revocations-key`, `--revocations-max-age-s`. `p2preach serve`: `--port-forward-max-per-device`.
+- Approval answers have `effective_trust`; lab reports have `network`, `skipped_files` and `skipped_count`.
+
+## 2026-12-26 - Training board: LoRA training on other machines, and the shared distillation ledger
+
+### Added
+- Gateway: a training board, `/v1/training/*`, off by default (`GATEWAY_TRAIN_BOARD`). Providers post signed offers, requesters
+  post signed LoRA jobs; claims, sealed training data, adapters and verdicts travel over it. It decides nothing and cannot read
+  the data. It also carries the records of the distillation ledger (rows LTS-6, DST-10b). Page:
+  [features/training-board.md](features/training-board.md).
+- Credits for training: a job may hold credits of its poster, and an accepted adapter moves the provider's price to the
+  provider. Nothing is created. Shown as `train` in `/v1/usage`.
+- `GET /v1/training/demand`: which kinds of tasks fail most on this gateway (row DST-10c).
+- `p2pai train` with eleven subcommands for both sides, among them `provide`, which works together with nexus-engine's
+  `nexus-runtime lora-provider`. Page: [commands/p2pai-train.md](commands/p2pai-train.md). The Go client library has the same
+  calls as methods.
+- `sharepkg` reads LoRA claims, results, verdicts, offers, data keys and the front of sealed packages, tested with files signed
+  by the Rust programs.
+- `scripts/real/train_board_e2e.sh` runs one job over a real board with the real programs and a real model. Page:
+  [commands/train-board-e2e.md](commands/train-board-e2e.md).
+
+### Changed
+- `llama3.3` and `llama4` are marked `output-naming` in the gateway, the web app, the desktop app, `p2pai` and the benchmark
+  provider's list: a model improved with their outputs must have "Llama" at the start of its name (row DST-13).
+- The credits file is written by one writer at a time, and at once after a booking of the training board.
+
+### Tests
+- End to end with a real model: `HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb` (pass). Go suites with the race detector:
+  `HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2` (pass). Web and desktop: `HistoryTest/runs/2026-12-26_155403Z_web_53d5fe2` (pass).
+
+## 2026-12-26 - Documentation site: the site map names addresses that answer
+
+### Fixed
+- `site/sitemap.xml` listed 684 pages without `.html`. The public host takes such an address for a folder and answers "not
+  found", so search engines could reach almost none of the pages. The site map names each page as it is served now.
+- The description of the lab list showed a placeholder instead of the number of labs. Titles and descriptions of pages can
+  name counted facts now, and quotation marks around a value in the head of a `.page` file are not part of the text.
+
+### Added
+- `site/robots.txt` names the site map. Two tests check that every address in it is a page and that every page has a title and a
+  description that are filled in ([commands/site-tools.md](commands/site-tools.md)).
+
+### Changed
+- `site/tools/browse.mjs --live` opens one page at a time with a pause of two seconds, and stops after the host of the
+  site refused three pages in a row. A refused page is reported as `refused` instead of as three faults of the page
+  ([commands/site-browse.md](commands/site-browse.md)).
+
+## 2026-12-26 - Documentation site: every Visual Lab follows the code
+
+### Changed
+- The last 38 labs that were drawn by the two old engines are written new: each has a small model that follows named
+  functions and constants of this repository, worked examples that the site check runs, links to the files, and a mark that
+  says whether the part is on, off until it is switched on, or an experiment. All 64 labs have this form now. A second
+  reader compared every lab with the source. List: [files/site-lab-specs.md](files/site-lab-specs.md).
+- The lab list is in eight groups named in plain words, and says what a lab shows and what it does not.
+- The site check fails for a lab that has no spec (`LAB_STRICT` in `site/tools/check.mjs`).
+
+### Removed
+- The two old lab engines, whose numbers were made up (`_claude_studio.js`, `_gemini_studio.js`).
+- The lab about limits and noise on shared updates (differential privacy): no code in this repository does that. Its old
+  address leads to the lab about the checks that exist ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+## 2026-12-26 - Documentation site: old addresses work again
+
+### Fixed
+- Old addresses without `.html`, such as `/architecture` or `/wiki`, ended at "not found": the host adds a slash before it
+  looks at the redirects, and the redirects did not allow it. They lead to the new pages again
+  ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+### Changed
+- `site/tools/serve.mjs` does the slash step before the redirects, as the public host does, and a test follows every old
+  address in `site/vercel.json` to a page.
+## 2026-12-26 - CI: the secret scan judges the change itself, not other people's unfinished branches
+
+### Changed
+- The job "Secret scan (gitleaks, full history)" fails only on a finding in the history of the commit under test. On a pull
+  request that is the change and `main`, with every old commit. Other branches are still read in every run, but a finding
+  there is a warning ([features/ci-security-scanning.md](features/ci-security-scanning.md)). Before, test values on three
+  unfinished branches turned an unrelated pull request red, and the same would have stopped `main` from publishing images.
+- `scripts/test_ci_concurrency.py` checks both scans. It fails if the scan that decides reads less than the whole history,
+  if it judges other branches again, or if the warning is dropped.
+
+## 2026-12-26 - The gateway saves its last answers when it stops, and nobody is charged without a record
+
+### Fixed
+- **A gateway that was stopped lost the end of its work.** The program ended as soon as the stop began, so requests in
+  flight were cut off, and the use, credits and strikes of the last seconds were never saved. `gateway` and
+  `federation-hub` now wait until the stop is complete: requests get up to five seconds, also those that an attached node
+  is still answering, then state is saved and the signed files are closed. A second Ctrl+C ends the program at once.
+- **A slow client could block the benchmark queue for everybody.** A client with a user key that sent its request or read
+  its answer very slowly kept the queue's lock for that time, and the gateway could not be stopped either. The queue no
+  longer waits for a client, and a stop closes the connections that are left.
+- **Paid jobs: a charge could be left without a record.** That happened when the client went away or the gateway stopped
+  while the payment was settled, and while the disk was full. A charge that has begun is now finished and recorded. A
+  paid job that fails, or that the stop cuts off before its answer has begun, gets its refund record. Before every charge
+  the gateway tests whether the disk has room for the records ([features/paid-jobs.md](features/paid-jobs.md)).
+- A payment that ended with "nothing was charged" can be sent again with the same quote.
+- Two gateways on the same files, for example when the new one starts before the old one has ended, no longer make them
+  unusable. On the payment ledger they take turns, and each knows what the other has recorded. On the queue file the one
+  that writes second stops using it.
+- **The queue file and the payment ledger at a stop.** Since 2026-12-23 the gateway closes both when it stops, and the queue
+  file before a compaction replaces it, which Windows needs. New now: a request that is still going after that gets an
+  error; before, its job was accepted and lost. When the replacement of the queue file fails, the queue goes on with the
+  old one only if it is still the same file with the same length.
+- **Windows: a file could not be replaced while somebody read it.** An index build of the context pool ended as `failed`
+  when its state was asked for at the same moment, and a virus scanner could stop a save of the gateway's state. Every
+  place that replaces a file now tries again for up to two seconds, and waits until Windows has written the change to the
+  disk (new package `internal/replacefile`; it takes the place of the helper that only the queue had).
+- `GET /v1/bench/log` could give lines a wrong number when a compaction ran at the same moment.
+- A disk that takes only a part of a line no longer leaves a broken line in the queue file or the payment ledger. The
+  gateway takes that part back; if it cannot, it stops using the file.
+- The gateway loads the benchmark queue once, also when several first requests arrive together.
+- A replica that cannot write its own copy of the shared benchmark queue no longer adds later lines to it.
+- A request with a wrong list of connectors (`run_connectors` with an unknown or repeated id) now always gets 400. Before,
+  the gateway asked the first service for its tools before it looked at the rest of the list, so the same request got 502
+  when that service was slow or down. The `windows-latest` job was red for this reason.
+- When a connector's service cannot be reached, the gateway's log now says why. The answer to the caller stays the same
+  and names no address.
+- Two helpers of the gateway's tests were built into the gateway program because of their file names. One of them opens a
+  token file to everybody. Nothing in the gateway called them; they are test files now.
+
+### Added
+- 503 `pay_ledger_unavailable`: a payment that could not be recorded is refused before anything is charged
+  ([features/paid-jobs.md](features/paid-jobs.md)).
+- `gatewayrun.Serve(gw)` for programs that build the gateway themselves ([features/gateway-extensions.md](features/gateway-extensions.md)).
+- `stop_grace_period: 1m` for the gateway in `docker-compose.yml`, `deploy/gateway/compose.yml` and
+  `deploy/volunteer/compose.yml`. A stop usually takes a few seconds, and up to 45 while a payment is settled; Docker's
+  default would end the gateway after 10. If you run it in another way, give it a minute as well.
+
+### Tests
+- The Windows build under Wine: `HistoryTest/runs/2026-12-26_130214Z_gateway_271869e`. Of the 35 gateway tests that failed
+  on Windows in GitHub Actions on 2026-12-22 (CI run 51073537715), 33 pass there. The other two and twelve more need things
+  that Wine does not have, such as owner-only files; they passed on GitHub's `windows-latest` with main of 2026-12-26 (CI
+  run 51941691355). Five of the 35 asked for things that Windows does not have (Unix file modes, a clock with fine steps)
+  and now ask for them on Unix only or in another way; the others found real faults.
+- On Linux, every gateway test now also checks that no file stays open after the gateway has stopped. The whole module with
+  the race detector: `HistoryTest/runs/2026-12-26_125917Z_gateway_271869e` (2,169 passed, 0 failed, 20 skipped).
+- New tests for slow clients, attached nodes, payments and refunds at a stop, a client that leaves while it is charged, a
+  full disk, two gateways on one file and a replica without its copy. Each was run with the old behaviour put back and
+  failed there (`HistoryTest/runs/2026-12-26_130500Z_gateway_271869e`).
+- `TestNexusSweepRoute` no longer depends on how fast the test computer is.
+- `scripts/test-all.sh` prints the last lines of a failed Go test, as `scripts/test-all.ps1` does. Until now the log of the
+  Linux and macOS jobs said only that a test had failed.
+
+## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
+
+### Added
+- `site/tools/check-pages.mjs` refuses a page that names a command, an option, a route, a script or an environment variable
+  that does not exist, a guide without a box that says what does not work, and wording that promises too much. It runs in
+  `check.mjs` too. The first run found 95 problems in 40 pages. Page:
+  [commands/site-check-pages.md](commands/site-check-pages.md).
+- `gen flags` puts the options of a Go program on a page, read from its source. `build.mjs --page` renders one page as a
+  trial. Page: [features/site-pages.md](features/site-pages.md).
+- The home page and the first page of every section are new and in plain words. The marks of the guides ("run for real",
+  "tests pass", "not tested") have an explanation beside them.
+- Every route of the API pages has a `curl` command for the reader's own server, or says why there is none.
+- 55 guides, tutorials and example pages are written new from the code: 38 guides, 12 tutorials and 5 examples. Four of the
+  guides are about parts that had no page: moving a workspace, workflow jobs, licence rules and the service list. Each says
+  what is on, what is off until somebody switches it on, and what was never tried. A second reader compared every page
+  with the source and ran its commands. The page server of the examples is a file you can download, `site/examples/files/local-page-server.py`.
+- `gen flags` and the page check also read options whose name is put together from a constant and a word, such as the 19
+  `--teleport-*` options of `p2pnode`.
+- `site/tools/browse.mjs` opens every page and every Visual Lab in a real browser, at desktop and at phone size, and
+  reports what does not work or does not fit. Command page: [commands/site-browse.md](commands/site-browse.md).
+
+### Fixed
+- The buttons "Run against local service" and the calls of four example web apps could never work: the gateway and the
+  account service send no permission for pages of other addresses, so a browser hides their answers. The buttons are gone.
+- The API pages gave wrong ports for the account service (8081 and 8443; it is 8095) and for the federation hub (8082; it
+  has no default and speaks HTTPS), and a wrong limit for request bodies.
+- The benchmark page listed a run that the archive marks as invalid beside a valid one. Invalid runs are now named below
+  the table with the reason to ignore them.
+- The old address `/architecture` led to a page that does not exist. `check.mjs` now tests where redirects lead.
+- Long titles in the links to the previous and next page made some pages scroll sideways on a phone.
+- 14 guides follow the changes of 23 to 26 December: files and messages of a project, licence rules on a key, sandboxes on
+  Windows, limits shared by several gateways, and the settings check.
+
+### Security
+- The pages of the site can no longer open connections to the reader's own computer (`connect-src 'self'`). See
+  [SECURITY-LOG.md](SECURITY-LOG.md).
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security
@@ -7,6 +239,13 @@
 
 ### Changed
 - `scripts/sast_gate.py`: the same rule at the same line counts once, however many reports name it.
+
+## 2026-12-26 - Community hub: collections can be listed (CSH-53)
+
+### Added
+- The hub and `p2pshare` accept the package kind `collection`: a signed list of community items, made with NEXUS. The hub reads
+  the signed description like for every other kind and does not open the list
+  ([features/community-hub.md](features/community-hub.md)). Older gateways answer `bad_manifest (bad_kind)`.
 
 ## 2026-12-26 - Community hub: a pack has one score, the measured one (CSH-37)
 

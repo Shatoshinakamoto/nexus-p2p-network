@@ -1,8 +1,8 @@
 ---
 title: Sharing one computer between two model engines
 description: A node can run two programs that answer with models: Ollama and a second one, the native engine. Both use the same memory. The node works out how many requests each may run at once, so it never promises the same memory twice. It does not merge requests into one batch.
-group: Inference & Pipelines
-order: 111
+group: Engines and licences
+order: 303
 scene: p2p-batch-coalescer
 ---
 # Sharing one computer between two model engines

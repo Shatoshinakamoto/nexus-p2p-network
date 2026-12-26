@@ -1,0 +1,11 @@
+id: 2026-12-22_165808Z_gateway_7666d32
+verdict: partial
+verdict_reason: The command ended with exit code 1.
+passed: 1774
+failed: 6
+skipped: 54
+count_unit: tests
+exit_code: 1
+duration_s: 123.4
+commit: 7666d32c71b7921e11aedf46900f6c4366c9cd41
+machine: cloud

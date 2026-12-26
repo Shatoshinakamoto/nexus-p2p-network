@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e366f2b05b31d3e93e42fc38fcf3626f08438791c20de24c0d65e756e6f73b82",
+   "size": 2142
+  },
+  "command.txt": {
+   "sha256": "18df7a8756e83fadddb7befc62556f463c3d00d6646b0b2f252eae1de631e079",
+   "size": 55
+  },
+  "environment.md": {
+   "sha256": "613a8402653f25e80c826b4f69e683f6036d9f3b62f56c063107f98ef77e0e8a",
+   "size": 116
+  },
+  "logs/benchlog.log": {
+   "sha256": "5832a2f20a2578d977f1454868fd20b778b34fc6d2b4baafb23b120aa231a829",
+   "size": 13108
+  },
+  "results/summary.txt": {
+   "sha256": "34cf08fef7352e13c5a79bb88449aa8474dfa90fe46ca757b34cc75a2a718e44",
+   "size": 215
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6713d256db390b37a2aed1097754c4dca5ec08c4e8d8ddddbbd238063a14c320",
+  "run_id": "2026-12-26_131500Z_gateway_d2ba2c1"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-windows-gateway-files-1797948600",
+  "collected_utc": "2026-12-26T13:34:00Z",
+  "commit": "687b0bec1",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:31:31Z",
+  "dirty": false,
+  "duration_s": 129.0,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_133131Z_gateway_687b0be",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 180,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The test of the queue log no longer depends on how busy the computer is (pull request 773)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

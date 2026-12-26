@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5ae40d4f38310c654bf89a20c51a5e21f943f5428ade75fc2bdec8aa365dbfb8",
+   "size": 1960
+  },
+  "artifacts/linux_parts.sh": {
+   "sha256": "bda42761fbc2c110a14778813474decfbf35ea9ae8b091dc78a27fca0a456ffc",
+   "size": 719
+  },
+  "command.txt": {
+   "sha256": "c7b944be53f8703fbd1740e1bea6eeca8116f41d11b1894561598498ebace1aa",
+   "size": 27
+  },
+  "environment.md": {
+   "sha256": "211a51aef29bd58422125a9898ad91e06bb6f7dc48ec8acf4e2c7e8b54dd3718",
+   "size": 101
+  },
+  "logs/merged-linux.log": {
+   "sha256": "61dbd4e9391d20c34022944af602b6d99fe9c4218f11a73009ecc9c47c70fb6b",
+   "size": 88296
+  },
+  "results/summary.txt": {
+   "sha256": "07637c55edffa61b9b0a66c85e1868ce05fc6965c2b423bcf328fe65b3d5f5e0",
+   "size": 216
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b1921913be3e886277c5619105be14e3a668eb0e981e2602b14b121b06fb39e0",
+  "run_id": "2026-12-26_131430Z_sast_d2ba2c1"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-windows-gateway-files-1797948600",
+  "collected_utc": "2026-12-26T13:23:34Z",
+  "commit": "d2ba2c173",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:15:00Z",
+  "dirty": false,
+  "duration_s": 98.0,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_131500Z_gateway_d2ba2c1",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1836,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 18,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The gateway package on Linux after pull request 812 came in from main (pull request 773)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

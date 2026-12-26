@@ -8,6 +8,9 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 |---|---|
 | [files/site-ecosystem.md](files/site-ecosystem.md) | `site/tools/ecosystem.json`: the list of public NEXUS sites every page of the documentation site links to, every entry and both allow-lists |
 | [commands/site-tools.md](commands/site-tools.md) | `site/tools/build.mjs`, `check.mjs`, `serve.mjs`, `vendor.mjs`: build, check and preview the documentation site, and how diagrams are drawn |
+| [features/site-pages.md](features/site-pages.md) | The hand-written pages of the documentation site: format, tables read from the Go source, the checker, and why no page calls a gateway from the browser |
+| [commands/site-check-pages.md](commands/site-check-pages.md) | `site/tools/check-pages.mjs`: refuses a page that names a command, option, route, script or variable that does not exist |
+| [commands/site-browse.md](commands/site-browse.md) | `site/tools/browse.mjs`: opens every page and every Visual Lab in a real browser, desktop and phone, and reports what does not work or does not fit |
 | [commands/site-check-ecosystem.md](commands/site-check-ecosystem.md) | `site/tools/check-ecosystem.mjs`: checks the links between the NEXUS sites, offline or with `--live` |
 | [configuration/site-vercel.md](configuration/site-vercel.md) | `site/vercel.json`: which branches deploy, when a deployment is skipped, redirects and every security header |
 | [configuration/site-live-workflow.md](configuration/site-live-workflow.md) | `.github/workflows/site-live.yml`: moves the branch Vercel deploys, only when `site/` changed on `main` |
@@ -295,6 +298,8 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/toolchain-manifests.md](features/toolchain-manifests.md) | Go gateway: signed toolchain manifests of the official sandbox images raise a probed runner to the level `manifest` (`GATEWAY_TOOLCHAIN_MANIFEST_*`, `requirements.verification`) |
 | [files/toolchain-manifest.md](files/toolchain-manifest.md) | The signed toolchain manifest of the official sandbox images and its cosign bundle: format, who changes it, risks |
 | [features/probe-jobs.md](features/probe-jobs.md) | Go gateway: toolchain probe jobs check a runner's claimed toolchains before runs with requirements go to it (`GATEWAY_RUN_PROBE`) |
+| [commands/p2pai-train.md](commands/p2pai-train.md) | `p2pai train`: post LoRA training jobs, send sealed data, fetch adapters, work for a training board as a provider, share the distillation ledger |
+| [commands/train-board-e2e.md](commands/train-board-e2e.md) | `scripts/real/train_board_e2e.sh`: the training board with the real programs of nexus-engine and a real model |
 | [commands/p2pai.md](commands/p2pai.md) | `p2pai`: the command-line client; every global flag, command, variable and exit code (no `--key` flag by design) |
 | [commands/p2p-accounts.md](commands/p2p-accounts.md) | `p2p-accounts`: the universal account service; every `ACCOUNTS_*` variable, exit codes, audit events, examples |
 | [commands/account-passkey-browser.md](commands/account-passkey-browser.md) | `scripts/account_passkey_browser.mjs`: passkey sign-in on the real account service in headless Chromium with a virtual authenticator |
@@ -485,6 +490,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/public-offer.md](features/public-offer.md) | Phase 3c-2: a gateway joins an open hub without a token; only nodes that opted in serve public work. |
 | [features/node-discovery.md](features/node-discovery.md) | Phase 1d (Go node): `discovery: suggest` and `p2pnode --discover`, and `serve_public_network` (default off) refusing public-network commands |
 | [features/federation-design.md](features/federation-design.md) | Design: federation v1 (gateway of gateways): opt-in members, outbound link, two-command allow-list, effective trust, slices; the maintainer's decisions of 2026-11-12 and the Federation Hub design (site links, nested hubs, clusters, project placement; section 9) |
+| [features/training-board.md](features/training-board.md) | Training board on the gateway (DST-10b, DST-10c, LTS-6, `GATEWAY_TRAIN_BOARD`, off by default): LoRA training on other machines with sealed data, signed records and credits, the shared distillation ledger, demand per task class |
 | [features/benchmark-queue.md](features/benchmark-queue.md) | Durable first-in-first-out benchmark queue on the gateway (NBS-15, 2026-12-21): signed receipts, signed hash-chained log, original-place leases, resource-fit claims; NBS-16 scheduler: crypto-random provider offers, signed capability adverts, automatic Quick jobs by posting time; `GATEWAY_BENCH=on` |
 | [features/benchmark-hf-provider.md](features/benchmark-hf-provider.md) | Benchmark provider: fetch a Hugging Face model pinned by commit and SHA-256, licence and file checks, run, keep nothing (NBS-41) |
 | [features/benchmark-swarm-work.md](features/benchmark-swarm-work.md) | Providers take benchmark jobs straight from the peer network, with no gateway: witness, claim, run, publish (`p2pbench swarm-work`, NBS-36) |

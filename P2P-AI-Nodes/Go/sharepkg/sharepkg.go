@@ -64,7 +64,7 @@ const (
 
 // Kinds are the package kinds of nexus-share kinds.rs.
 var Kinds = []string{"quorum", "lora", "skill", "router", "settings", "mcp", "prompt", "runtime", "embodied-pack",
-	"nxdb-pack", "model", "workflow", "dataset"}
+	"nxdb-pack", "model", "workflow", "dataset", "collection"}
 
 // TopCategories are the allowed top categories (manifest.rs TOP_CATEGORIES).
 var TopCategories = []string{"models", "adapters", "quorums", "routing", "skills", "tools", "prompts", "runtime",
@@ -124,6 +124,15 @@ type Lease struct {
 func CIDOf(b []byte) string {
 	d := sha256.Sum256(b)
 	return cidText(codecRaw, d[:])
+}
+
+// CIDOfDigest is the CID of the bytes whose SHA-256 is digest (64 lowercase hex), for content too large to hold.
+func CIDOfDigest(digest string) (string, error) {
+	d, err := hex.DecodeString(digest)
+	if err != nil || !lowerHex(digest, 64) {
+		return "", errors.New("bad_digest")
+	}
+	return cidText(codecRaw, d), nil
 }
 
 var b32 = base32.NewEncoding("abcdefghijklmnopqrstuvwxyz234567").WithPadding(base32.NoPadding)

@@ -1,8 +1,8 @@
 ---
 title: Checking packed weights before a model loads
 description: The weights of a model are tables of numbers. To save space they are often packed in blocks. Before a machine loads its part of a model, the code works out how many bytes each table must take. A table that does not fit whole blocks, or runs past the end of the file, is refused.
-group: Inference & Pipelines
-order: 110
+group: One model on several computers
+order: 207
 scene: p2p-quant-transcode-gate
 ---
 # Checking packed weights before a model loads
