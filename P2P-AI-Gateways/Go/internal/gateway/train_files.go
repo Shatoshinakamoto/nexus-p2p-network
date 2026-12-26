@@ -282,7 +282,7 @@ func (b *trainBoard) download(w http.ResponseWriter, k *APIKey, cid string) *api
 		return newErr(404, "no such file", "not_found")
 	}
 	size, kind := f.Bytes, f.Kind
-	in, err := os.Open(b.path("files", cid))
+	in, err := replacefile.Open(b.path("files", f.CID)) // SECURITY: the name comes from the board, checked as a content id (CWE-22)
 	if err != nil {
 		b.mu.Unlock()
 		return newErr(500, "the stored file cannot be read", "internal_error")

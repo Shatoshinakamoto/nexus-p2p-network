@@ -948,7 +948,7 @@ func (b *trainBoard) get(w http.ResponseWriter, k *APIKey, cid string) *apiErr {
 	if r == nil || !b.visibleLocked(r, k) || (r.offer != nil && r.By != k.ID) {
 		return newErr(404, "no such record", "not_found")
 	}
-	raw, err := b.read(cid)
+	raw, err := b.read(r.CID)
 	if err != nil {
 		return newErr(500, "the stored record is damaged", "internal_error")
 	}
