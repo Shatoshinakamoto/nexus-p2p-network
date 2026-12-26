@@ -159,6 +159,7 @@ func (a *hostFlags) local() bool { return a.op == "sessions" || a.op == "end" }
 type hostCall struct {
 	hostFlags
 	fleet  fleetFlags
+	config string // the node's config file, or ""
 	id     *node.Identity
 	keeper *fleet.Keeper
 	list   *hostapi.Sessions
@@ -175,7 +176,7 @@ func hostRun(a hostFlags, f fleetFlags, configPath string, stdin io.Reader, stdo
 }
 
 func hostRunCtx(ctx context.Context, a hostFlags, f fleetFlags, configPath string, stdin io.Reader, stdout, stderr io.Writer) int {
-	c := &hostCall{hostFlags: a, fleet: f, in: stdin, out: &lockedWriter{w: stdout}, err: &lockedWriter{w: stderr}}
+	c := &hostCall{hostFlags: a, fleet: f, config: configPath, in: stdin, out: &lockedWriter{w: stdout}, err: &lockedWriter{w: stderr}}
 	bad := func(err error) int { c.say("%s", err); return 2 }
 	if err := a.check(f); err != nil {
 		return bad(err)
@@ -250,11 +251,25 @@ func (c *hostCall) emit(v map[string]any) {
 	fmt.Fprintln(c.out, string(b))
 }
 
+// accessFile is the access file with everything of this program that its folders must not reach: the default places of the
+// other actions, and what the CI runner noted next to the fleet log.
+func (c *hostCall) accessFile() hostapi.AccessFile {
+	f := hostapi.AccessFile{File: c.access, Log: c.fleet.log, Protected: []string{c.fleet.key, c.fleet.log, c.sessions, c.config, c.way.file},
+		Own: []string{filepath.Join(filepath.Dir(c.fleet.log), "ci")}}
+	if dir, err := os.UserConfigDir(); err == nil { // the list of shares lies there
+		f.Own = append(f.Own, filepath.Join(dir, "p2pnode"))
+	}
+	if exe, err := os.Executable(); err == nil {
+		f.Programs = []string{exe}
+	}
+	return f
+}
+
 // serve is serve.
 func (c *hostCall) serve(ctx context.Context) error {
 	s := &hostapi.Server{Key: c.id.Priv, Fleet: c.keeper, Terminal: c.terminal == "on", Sessions: c.list, Now: time.Now,
-		// SECURITY: no folder that is given away may hold these (CWE-552).
-		Access: hostapi.AccessFile{File: c.access, Protected: []string{c.fleet.key, c.fleet.log, c.sessions}},
+		// SECURITY: no folder that is given away may hold these (CWE-552), or decide what this machine runs (CWE-94).
+		Access: c.accessFile(),
 		// The time in front of an audit line is this machine's (NIST AU-8); the line itself holds fixed words and short ids.
 		Audit: func(line string) { fmt.Fprintln(c.err, time.Now().UTC().Format(time.RFC3339), line) }}
 	a, err := s.Access.Load()

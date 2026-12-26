@@ -153,18 +153,21 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-26 22:30:22 | site | `243805f` | pass | [Page checks after the media jobs correction, main merged](runs/2026-12-26_223022Z_site_243805f/RUN.md) |
+| 2026-12-26 22:24:08 | ci | `9003c61` | pass | [Workflow replay: node folder repair merged with main](runs/2026-12-26_222408Z_ci_9003c61/RUN.md) |
 | 2026-12-26 22:19:23 | train-board | `593fe71` | pass | [Training board up to the training, after merging main 9eac6e7c](runs/2026-12-26_221923Z_train-board_593fe71/RUN.md) |
 | 2026-12-26 22:10:36 | sast | `593fe71` | pass | [Code scan and its gate after merging main 9eac6e7c](runs/2026-12-26_221036Z_sast_593fe71/RUN.md) |
 | 2026-12-26 22:10:25 | ci-checks | `593fe71` | pass | [Script checks, API docs, licence mirrors and secret scan for the training board repair](runs/2026-12-26_221025Z_ci-checks_593fe71/RUN.md) |
 | 2026-12-26 22:09:10 | scripts | `34b5258` | partial | [Script tests after the access-list repair](runs/2026-12-26_220910Z_scripts_34b5258/RUN.md) |
 | 2026-12-26 22:06:53 | node-go | `0fe2211` | partial | [Shard package and the PC report after the two-shell commands](runs/2026-12-26_220653Z_node-go_0fe2211/RUN.md) |
 | 2026-12-26 22:03:14 | node-go | `ee29e62` | partial | [Shard package and syntax checks after the command text change](runs/2026-12-26_220314Z_node-go_ee29e62/RUN.md) |
+| 2026-12-26 22:02:48 | fleet | `058f6f4` | fail | [Node: Windows repairs and shared folders on main with 837; changed packages, three systems, bundle, DCO, secrets, SAST g](runs/2026-12-26_220248Z_fleet_058f6f4/RUN.md) |
 | 2026-12-26 22:01:40 | go | `593fe71` | pass | [All Go tests with the race detector after merging main 9eac6e7c](runs/2026-12-26_220140Z_go_593fe71/RUN.md) |
 | 2026-12-26 21:57:37 | test-all | `43f552a` | partial | [Windows job of PR 837 on the owner's PC (report)](runs/2026-12-26_215737Z_test-all_43f552a/RUN.md) |
 | 2026-12-26 21:46:27 | node-go | `166146a` | pass | [Lab package after the Windows path repair](runs/2026-12-26_214627Z_node-go_166146a/RUN.md) |
 | 2026-12-26 21:25:59 | gateway | `413c012` | pass | [Third fault branch on main 2d880ac4c](runs/2026-12-26_212559Z_gateway_413c012/RUN.md) |
 | 2026-12-26 21:20:25 | gateway | `e6fca78` | pass | [Final tree of the second fault branch, main fdd4e6554 merged](runs/2026-12-26_212025Z_gateway_e6fca78/RUN.md) |
 | 2026-12-26 21:20:24 | test-all | `ec506d6` | partial | [Windows job of PR 829 on the owner's PC (report)](runs/2026-12-26_212024Z_test-all_ec506d6/RUN.md) |
+| 2026-12-26 20:58:58 | fleet | `709f06d` | pass | [Shared folders keep away from what the machine runs: changed packages, three systems, bundle, DCO, secrets, SAST gate](runs/2026-12-26_205858Z_fleet_709f06d/RUN.md) |
 | 2026-12-26 20:58:00 | go | `d8b823f` | pass | [The state file of p2pai train on Windows](runs/2026-12-26_205800Z_go_d8b823f/RUN.md) |
 | 2026-12-26 20:56:49 | go | `1f3be89` | pass | [Go client: the state file of p2pai train without a hard link](runs/2026-12-26_205649Z_go_1f3be89/RUN.md) |
 | 2026-12-26 20:38:30 | train-board | `fac2b22` | pass | [Training board: one provider trains two jobs with one data key](runs/2026-12-26_203830Z_train-board_fac2b22/RUN.md) |

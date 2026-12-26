@@ -1,0 +1,11 @@
+id: 2026-12-26_222408Z_ci_9003c61
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 76
+failed: 0
+skipped: 14
+count_unit: packages
+exit_code: 0
+duration_s: 2228.2
+commit: 9003c61e6e450eb205e9cb2940bf494f95c37a52
+machine: cloud
