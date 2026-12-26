@@ -178,6 +178,13 @@ func (g *Gateway) replanner(c *Canon, mode, clusterHdr string, trust Trust) repl
 		if !fedPlain(c) {
 			full = withoutMembers(full)
 		}
+		if c.Licence != nil {
+			full, _ = g.licenceFilterLocked(c, full)
+		} else if g.licenceServingReason(c.Model) != "" {
+			full = nil
+		} else {
+			full, _ = g.licenceFilterLocked(c, full)
+		}
 		// The full list first: a node that frees its slot between the two registry reads then shows up as ready.
 		// Read the other way round it could be in neither list (full when the plan was read, free when the full
 		// list was), and the wait ended at once with a 502 (seen as a rare test failure under load, 2026-11-15).

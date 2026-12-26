@@ -420,10 +420,10 @@ func TestRunScanWithHARAndApprovedWhatWeb(t *testing.T) {
 	if err := buildFakes(t, bin, "silent-tool", "garbage-tool", "ok-tool", "env-tool", "whatweb"); err != nil {
 		t.Fatal(err)
 	}
-	// The runner injects this into the tool's argv (P2P_LAB_TOOL_ARGS, see external.go): the fake
-	// takes the record path from it and never sees it in the report.
+	// Confine PATH strictly to the compiled fake helpers so real scanners on the host PATH are never invoked
+	// with P2P_LAB_TOOL_ARGS meant only for the fakes.
 	t.Setenv("P2P_LAB_TOOL_ARGS", "ARGS="+argsFile)
-	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	t.Setenv("PATH", bin)
 	t.Setenv("P2P_LAB_TARGET", "")
 	t.Setenv("P2P_LAB_OUT", out)
 	t.Setenv("P2P_LAB_ENGINE", "native")

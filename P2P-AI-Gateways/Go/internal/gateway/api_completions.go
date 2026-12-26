@@ -53,9 +53,16 @@ func (g *Gateway) routeAPI(w http.ResponseWriter, r *http.Request, ip string) (*
 		if e != nil {
 			return e, true
 		}
+		p2pPol, le := extractP2PLicense(b)
+		if le != nil {
+			return le, true
+		}
 		c, e := parseCompletion(b)
 		if e != nil {
 			return e, true
+		}
+		if le := g.applyRequestLicence(r, k, b, p2pPol, c); le != nil {
+			return le, true
 		}
 		return g.infer(w, r, k, c), true
 	case m == "POST" && (p == "/v1/embeddings" || p == "/api/embed" || p == "/api/embeddings"):

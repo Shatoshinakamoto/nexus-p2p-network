@@ -102,6 +102,7 @@ type poolState struct {
 	cache   map[string]*poolCached
 	clock   uint64
 	taskMu  sync.Mutex // serializes task board read-modify-write (task_board_tools.go)
+	memMu   sync.Mutex // serializes project memory read-modify-write (project_memory_tools.go)
 }
 
 // initContextPool opens the pool folder when GATEWAY_CONTEXT_POOL is on (called by New).

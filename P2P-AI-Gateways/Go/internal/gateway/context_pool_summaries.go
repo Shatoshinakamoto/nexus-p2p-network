@@ -101,9 +101,10 @@ func (g *Gateway) summarizePool(ctx context.Context, pr *Project, ixf *contextpo
 		t, known := ParseTrust(e.Trust)
 		return known && e.Source == source && t.Meets(o.need)
 	}
+	licReq, licAcc, _, _ := g.resolveProjectLicence(pr)
 	ask := func(system, user string) (string, error) {
-		res, _, _, _, e := g.completeOnce(ctx, o.key, o.need, o.model,
-			[]Map{{"role": "system", "content": system}, {"role": "user", "content": user}}, nil, Map{"num_predict": float64(400)}, true)
+		res, _, _, _, _, e := g.completeOnceEngine(ctx, o.key, o.need, o.model, "",
+			[]Map{{"role": "system", "content": system}, {"role": "user", "content": user}}, nil, Map{"num_predict": float64(400)}, nil, true, licReq, licAcc)
 		if e != nil {
 			return "", errors.New(e.code)
 		}

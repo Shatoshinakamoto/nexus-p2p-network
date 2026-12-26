@@ -251,7 +251,7 @@ func TestParsePlatformToolkits(t *testing.T) {
 		t.Fatal(err)
 	}
 	eq(t, len(p.MCPToolkits), 1, "single toolkit becomes a list")
-	eq(t, p.hasToolkit("dev-core"), true, "hasToolkit")
+	eq(t, p.HasToolkit("dev-core"), true, "hasToolkit")
 	// Both keys, the single one missing from the list: it is added, so one list is checked.
 	m["mcp_toolkits"] = []any{Map{"name": "git", "version": "0.1.0"}}
 	if p, err = ParsePlatform(m); err != nil {

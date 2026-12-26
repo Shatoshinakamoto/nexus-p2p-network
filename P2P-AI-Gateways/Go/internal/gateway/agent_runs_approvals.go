@@ -35,14 +35,12 @@ package gateway
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
-	"regexp"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
 )
 
 // Approval timing. Variables so tests can shorten them.
@@ -54,24 +52,19 @@ var (
 	agentMaxApprovalTimeout     = time.Hour
 )
 
-// Decisions of an approval. Pending approvals have none yet.
+// Decisions of an approval. Pending approvals have none yet (internal/agent/approval_types.go).
 const (
-	approvalApproved  = "approved"
-	approvalRejected  = "rejected"
-	approvalExpired   = "expired"
-	approvalCancelled = "cancelled"
-)
-
-// agentApprovalIDRe is the form of an approval id: "apr_" and 32 lowercase hex digits;
-// agentDigestRe the form of arguments_sha256.
-var (
-	agentApprovalIDRe = regexp.MustCompile(`^apr_[0-9a-f]{32}$`)
-	agentDigestRe     = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	approvalApproved  = agent.ApprovalApproved
+	approvalRejected  = agent.ApprovalRejected
+	approvalExpired   = agent.ApprovalExpired
+	approvalCancelled = agent.ApprovalCancelled
 )
 
 var (
-	errApprovalNotPending = errors.New("no such pending approval")
-	errApprovalMismatch   = errors.New("the arguments differ from the ones shown")
+	agentApprovalIDRe     = agent.ApprovalIDRe
+	agentDigestRe         = agent.DigestRe
+	errApprovalNotPending = agent.ErrApprovalNotPending
+	errApprovalMismatch   = agent.ErrApprovalMismatch
 )
 
 // agentApproval is a write call waiting for a decision. It lives in memory only (agentLive).
@@ -91,23 +84,9 @@ type agentApproval struct {
 	decided  chan string
 }
 
-// agentPending is the record's view of a pending approval (no arguments: records are on disk).
-type agentPending struct {
-	ID        string `json:"id"`
-	Step      int    `json:"step"`
-	Call      int    `json:"call"`
-	Tool      string `json:"tool"`
-	CreatedAt int64  `json:"created_at"`
-	ExpiresAt int64  `json:"expires_at"`
-}
+type agentPending = agent.PendingApproval
 
-// argsDigest is the hex SHA-256 of the gateway's JSON encoding of a call's arguments (Go
-// encodes map keys sorted, so the encoding of one value is always the same).
-func argsDigest(args Map) string {
-	b, _ := json.Marshal(args)
-	sum := sha256.Sum256(b)
-	return hex.EncodeToString(sum[:])
-}
+func argsDigest(args Map) string { return agent.ArgsDigest(args) }
 
 // requestApproval records a new pending approval on an active run and emits
 // tool.approval_required. It reports false when the run is no longer active.

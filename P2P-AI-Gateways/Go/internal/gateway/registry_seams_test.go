@@ -35,7 +35,7 @@ func BenchmarkRank1024(b *testing.B) {
 			b.Fatal(err)
 		}
 		r.mu.Lock()
-		n.sched.tps = float64(10 + i%50)
+		n.sched.TPS = float64(10 + i%50)
 		n.Inflight = i % 3
 		r.mu.Unlock()
 	}

@@ -161,20 +161,20 @@ func TestApplyPatch(t *testing.T) {
 // TestParsePatch covers the reader: what it accepts, what it skips and what it refuses.
 func TestParsePatch(t *testing.T) {
 	files, msg := parsePatch("```diff\n--- a/x.py\t2026-01-01\n+++ b/x.py\t2026-01-02\n@@ -3,2 +3,3 @@ def f():\n a\n\n+b\n\\ No newline at end of file\n```\n")
-	if msg != "" || len(files) != 1 || files[0].path() != "x.py" || files[0].action() != "modify" || len(files[0].hunks) != 1 {
+	if msg != "" || len(files) != 1 || files[0].Path() != "x.py" || files[0].Action() != "modify" || len(files[0].Hunks) != 1 {
 		t.Fatalf("fenced patch: %q %+v", msg, files)
 	}
-	h := files[0].hunks[0]
-	if h.oldStart != 3 || h.oldCount != 2 || len(h.lines) != 3 || h.lines[1].kind != ' ' || h.lines[1].text != "" || !h.noEOLNew || h.noEOLOld {
+	h := files[0].Hunks[0]
+	if h.OldStart != 3 || h.OldCount != 2 || len(h.Lines) != 3 || h.Lines[1].Kind != ' ' || h.Lines[1].Text != "" || !h.NoEOLNew || h.NoEOLOld {
 		t.Fatalf("hunk: %+v", h)
 	}
 	// Without git prefixes the names are taken as they are; a folder named "a" is not cut off on one side only.
-	if files, msg = parsePatch("--- a/x\n+++ a/x\n@@\n-1\n+2\n"); msg != "" || files[0].path() != "a/x" {
+	if files, msg = parsePatch("--- a/x\n+++ a/x\n@@\n-1\n+2\n"); msg != "" || files[0].Path() != "a/x" {
 		t.Fatalf("no prefixes: %q %+v", msg, files)
 	}
 	// A section without @@ and with empty lines between files.
 	files, msg = parsePatch("--- a/one\n+++ b/one\n-1\n+2\n\n--- a/two\n+++ b/two\n@@\n-3\n+4\n")
-	if msg != "" || len(files) != 2 || len(files[0].hunks) != 1 || len(files[0].hunks[0].lines) != 2 {
+	if msg != "" || len(files) != 2 || len(files[0].Hunks) != 1 || len(files[0].Hunks[0].Lines) != 2 {
 		t.Fatalf("two files: %q %+v", msg, files)
 	}
 	var many strings.Builder

@@ -31,10 +31,12 @@
 package embodiedpack
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"io"
 	"regexp"
 	"sort"
 	"strings"
@@ -68,25 +70,39 @@ type SkillTag struct {
 	Intent string `json:"intent"`
 }
 
-// skillAction is a step's action. Unknown keys are ignored, as NXDB's Action does (it is not deny_unknown_fields);
-// they are not part of the canonical content.
+// skillAction is a step's action. Unknown keys and non-object encodings are refused to match the Rust importer.
 type skillAction struct {
 	Kind   *string `json:"kind"`
 	Target string  `json:"target"`
 }
 
-// UnmarshalJSON decodes without the outer decoder's DisallowUnknownFields, so extra keys in an action are ignored.
+// UnmarshalJSON applies the same strict object shape as serde: unknown keys,
+// arrays, null targets, wrong types and trailing values are not accepted.
 func (a *skillAction) UnmarshalJSON(b []byte) error {
 	var v struct {
-		Kind   *string `json:"kind"`
-		Target *string `json:"target"`
+		Kind   *string         `json:"kind"`
+		Target json.RawMessage `json:"target"`
 	}
-	if err := json.Unmarshal(b, &v); err != nil {
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&v); err != nil {
+		return err
+	}
+	var extra any
+	if err := dec.Decode(&extra); err != io.EOF {
+		if err == nil {
+			return errors.New("multiple action JSON values")
+		}
 		return err
 	}
 	a.Kind = v.Kind
-	if v.Target != nil {
-		a.Target = *v.Target
+	if len(v.Target) > 0 {
+		if bytes.Equal(bytes.TrimSpace(v.Target), []byte("null")) {
+			return errors.New("action target must be a string")
+		}
+		if err := json.Unmarshal(v.Target, &a.Target); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -170,7 +186,7 @@ func (b *skillBody) complete() bool {
 // sha256 is not the digest of the canonical content; ErrIntent for an intent that is not on the menu.
 //
 // Security: the digest is computed over the re-written typed content, never over the bytes as sent, so key order,
-// spacing and ignored extras cannot change what is signed (CWE-345, CWE-436).
+// spacing cannot change the digest, while unknown extras are refused before canonicalization (CWE-345, CWE-436).
 func VerifySkillExport(raw json.RawMessage) (SkillTag, error) {
 	// SECURITY: repeated keys and keys with an upper-case letter are refused first; encoding/json would take the
 	// last duplicate and match keys without regard to case, serde does neither (CWE-436 interpretation conflict).

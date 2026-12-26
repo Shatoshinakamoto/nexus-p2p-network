@@ -37,19 +37,16 @@ package gateway
 // Dependencies: standard library and internal/syncfabric (stdlib only).
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
-	"regexp"
 	"slices"
 
-	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
 
 // fedInventoryFeature is the hello answer feature of a hub that takes inventory digests.
-const fedInventoryFeature = "inventory_v1"
+const fedInventoryFeature = federation.InventoryFeature
 
-var invRootRe = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var invRootRe = federation.InvRootRe
 
 // memberInventory is the member's side of the exchange (guarded by fedMember.mu).
 type memberInventory struct {
@@ -66,45 +63,8 @@ type hubInventory struct {
 	full, unchanged int64
 }
 
-// inventoryRoot computes the Merkle root over a record's models and shards (canonical JSON per entry: Go's encoder
-// sorts map keys, and both sides encode the same values the same way).
-func inventoryRoot(models, shards any) (string, bool) {
-	entries := map[string][32]byte{}
-	add := func(list any, key func(map[string]any) string) bool {
-		if list == nil {
-			return true
-		}
-		raw, err := json.Marshal(list)
-		if err != nil {
-			return false
-		}
-		var items []map[string]any
-		if json.Unmarshal(raw, &items) != nil {
-			return false
-		}
-		for _, it := range items {
-			b, err := json.Marshal(it)
-			if err != nil {
-				return false
-			}
-			k := key(it)
-			if _, dup := entries[k]; dup {
-				return false
-			}
-			entries[k] = sha256.Sum256(b)
-		}
-		return true
-	}
-	str := func(m map[string]any, k string) string { s, _ := m[k].(string); return s }
-	if !add(models, func(m map[string]any) string { return "model/" + str(m, "name") }) ||
-		!add(shards, func(m map[string]any) string {
-			return "shard/" + str(m, "tier") + "/" + str(m, "pool") + "/" + str(m, "trust_class")
-		}) {
-		return "", false
-	}
-	d := syncfabric.DigestOf(entries)
-	return hex.EncodeToString(d.Root[:]), true
-}
+// inventoryRoot computes the Merkle root over a record's models and shards (forwarded to internal/federation).
+var inventoryRoot = federation.InventoryRoot
 
 // ---- member side ----
 

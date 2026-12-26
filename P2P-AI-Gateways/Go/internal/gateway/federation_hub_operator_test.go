@@ -262,7 +262,7 @@ func TestHubOperatorSeenListRefusesWhenFull(t *testing.T) {
 	}
 	now := time.Now()
 	for i := 0; i < hubOperatorMaxSeen; i++ {
-		o.seen[randHex(8)] = now.Unix() + 300 // unexpired ids
+		o.seen.SetExpiry(randHex(8), now.Unix()+300) // unexpired ids
 	}
 	req := httptest.NewRequest("POST", "/v1/member/hello", nil)
 	req.Header.Set("X-P2P-Operator", opToken(t, k, "u_x", testOpAudience, "operate"))
@@ -271,15 +271,13 @@ func TestHubOperatorSeenListRefusesWhenFull(t *testing.T) {
 		t.Fatalf("full list: %v", e)
 	}
 	// Expired ids are pruned first, so the next hello goes through.
-	for id := range o.seen {
-		o.seen[id] = now.Unix() - 1
-	}
+	o.seen.SetAllExpiry(now.Unix() - 1)
 	req.Header.Set("X-P2P-Operator", opToken(t, k, "u_x", testOpAudience, "operate"))
 	if sub, e, _ := o.check(req, now); e != nil || sub != "u_x" {
 		t.Fatalf("after expiry: %v %q", e, sub)
 	}
-	if len(o.seen) != 1 {
-		t.Fatalf("seen list not pruned: %d", len(o.seen))
+	if o.seen.Len() != 1 {
+		t.Fatalf("seen list not pruned: %d", o.seen.Len())
 	}
 }
 

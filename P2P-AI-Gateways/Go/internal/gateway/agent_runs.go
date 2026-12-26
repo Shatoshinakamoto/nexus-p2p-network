@@ -34,84 +34,64 @@
 package gateway
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail"
 )
 
-// Run states. queued and running are active; the other three are terminal.
+// Run states. queued and running are active; the other three are terminal (internal/agent/run_types.go).
 const (
-	agentQueued    = "queued"
-	agentRunning   = "running"
-	agentCompleted = "completed"
-	agentFailed    = "failed"
-	agentCancelled = "cancelled"
+	agentQueued    = agent.RunQueued
+	agentRunning   = agent.RunRunning
+	agentCompleted = agent.RunCompleted
+	agentFailed    = agent.RunFailed
+	agentCancelled = agent.RunCancelled
 )
 
-// Limits of agent runs. Variables so tests can lower them.
+// Limits of agent runs. Variables initialized from internal/agent/store_helpers.go so tests can lower them.
 var (
 	// agentDefaultSteps, agentMaxSteps: model calls per run (max_steps).
-	agentDefaultSteps = 8
-	agentMaxSteps     = 32
+	agentDefaultSteps = agent.DefaultSteps
+	agentMaxSteps     = agent.DefaultMaxSteps
 	// agentDefaultTimeout, agentMinTimeout, agentMaxTimeout: the run's deadline (timeout_s).
-	agentDefaultTimeout = 10 * time.Minute
-	agentMinTimeout     = 10 * time.Second
-	agentMaxTimeout     = time.Hour
+	agentDefaultTimeout = agent.DefaultTimeout
+	agentMinTimeout     = agent.DefaultMinTimeout
+	agentMaxTimeout     = agent.DefaultMaxTimeout
 	// agentMaxActivePerKey, agentMaxActive: queued or running runs.
-	agentMaxActivePerKey = 2
-	agentMaxActive       = 32
+	agentMaxActivePerKey = agent.DefaultMaxActiveKey
+	agentMaxActive       = agent.DefaultMaxActive
 	// agentMaxStoredPerKey: finished runs kept per key; the oldest finished one is removed
 	// when a new run would exceed it.
-	agentMaxStoredPerKey = 200
+	agentMaxStoredPerKey = agent.DefaultMaxStoredKey
 	// agentRetention: finished runs are removed this long after they end (swept hourly).
-	agentRetention  = 7 * 24 * time.Hour
-	agentSweepEvery = time.Hour
+	agentRetention  = agent.DefaultRetention
+	agentSweepEvery = agent.DefaultSweepEvery
 	// agentMaxEvents: events per run. With the other caps a run writes at most a few hundred;
 	// events past the cap are dropped and counted (terminal events are always written).
-	agentMaxEvents = 1024
+	agentMaxEvents = agent.DefaultMaxEvents
 	// agentMaxEventBytes bounds one encoded event (payloads are small metadata).
-	agentMaxEventBytes = 4096
+	agentMaxEventBytes = agent.DefaultMaxEventBytes
 	// agentMaxStreamsPerKey, agentMaxStreams: open GET .../events streams.
-	agentMaxStreamsPerKey = 4
-	agentMaxStreams       = 64
+	agentMaxStreamsPerKey = agent.DefaultMaxStreamsKey
+	agentMaxStreams       = agent.DefaultMaxStreams
 	// agentMaxResultBytes: the final answer kept in the record (longer answers are cut).
-	agentMaxResultBytes = 64 << 10
+	agentMaxResultBytes = agent.DefaultMaxResultBytes
 )
 
-// agentRunIDRe is the form of a run id: "run_" and 32 lowercase hex digits (128 random bits).
-var agentRunIDRe = regexp.MustCompile(`^run_[0-9a-f]{32}$`)
+var agentRunIDRe = agent.RunIDRe
 
-// agentEventTypes lists the event types this gateway writes (spec section 9 names).
-var agentEventTypes = map[string]bool{
-	"run.created": true, "run.queued": true, "inference.started": true, "inference.completed": true,
-	"tool.proposed": true, "tool.approval_required": true, "tool.started": true, "tool.completed": true, "tool.failed": true,
-	"artifact.created": true, "tool.text_calls": true, "run.nudged": true, "context.condensed": true, "context.injected": true, "run.completed": true, "run.failed": true, "run.cancelled": true,
-	// Small-model helpers and environment awareness (agent_args.go, agent_shortlist.go, agent_examples.go,
-	// agent_repair.go, agent_environment.go). TestAgentEventTypesCoverEveryEmit keeps this list complete: a type
-	// that is emitted but not listed here would be dropped without a trace.
-	// Approval window and run trees (approval_window.go, run_tree.go; ADR-060).
-	"tool.window_approved": true, "tool.window_held": true, "run.child_started": true, "run.child_finished": true, "run.child_waiting": true,
-	"run.small_model": true, "run.environment": true, "run.os_baseline": true, "run.experience_hint": true, "tools.shortlisted": true, "tool.cleaned": true, "tool.repair": true,
-	// Autopilot auto-test (GATEWAY_AUTOPILOT_AUTO_TEST): the executor ran the tests after a step that changed a file.
-	"tool.auto_test": true,
-	// NR-5 until-solved / ladder-bounce (run_route.go): the run moved to another tier rung after a test result.
-	"route.climbed": true,
-	// Agent guardrail (agent_guardrail.go, GATEWAY_AGENT_GUARDRAIL=on): one hash-chained decision per call.
-	"tool.guard": true,
-}
+var agentEventTypes = agent.EventTypes
 
 // agentRun is a run's record. The JSON form is the file on disk; view builds the API answer.
 type agentRun struct {
@@ -209,44 +189,16 @@ type agentRun struct {
 	ChildTokens int          `json:"child_tokens,omitempty"`
 }
 
-func (r *agentRun) terminal() bool {
-	return r.State == agentCompleted || r.State == agentFailed || r.State == agentCancelled
-}
+func (r *agentRun) terminal() bool { return agent.IsTerminalState(r.State) }
 
 // view is the API form of a run; withResult adds the final answer of a completed run (lists
 // leave it out to stay small).
-// agentRunBundle records the bundle a run named: its name, version and the tools it left out.
-type agentRunBundle struct {
-	Name    string             `json:"name"`
-	Version string             `json:"version"`
-	Skipped []agentSkippedTool `json:"skipped,omitempty"`
-}
+type (
+	agentRunBundle   = agent.RunBundle
+	agentSkippedTool = agent.SkippedTool
+)
 
-// agentSkippedTool is a bundle tool a run did not get, with the fixed reason code.
-type agentSkippedTool struct {
-	Tool   string `json:"tool"`
-	Reason string `json:"reason"`
-}
-
-// skippedTools converts bundleTools' skipped list for the stored run.
-func skippedTools(l []Map) []agentSkippedTool {
-	out := make([]agentSkippedTool, 0, len(l))
-	for _, m := range l {
-		t, _ := m["tool"].(string)
-		r, _ := m["reason"].(string)
-		out = append(out, agentSkippedTool{Tool: t, Reason: r})
-	}
-	return out
-}
-
-// view is the bundle as the run view shows it (a copy, so callers cannot change the stored run).
-func (b *agentRunBundle) view() Map {
-	sk := make([]Map, 0, len(b.Skipped))
-	for _, s := range b.Skipped {
-		sk = append(sk, Map{"tool": s.Tool, "reason": s.Reason})
-	}
-	return Map{"name": b.Name, "version": b.Version, "skipped": sk}
-}
+func skippedTools(l []Map) []agentSkippedTool { return agent.SkippedTools(l) }
 
 func (r *agentRun) view(withResult bool) Map {
 	m := Map{"object": "agent.run", "id": r.ID, "project_id": r.ProjectID, "model": r.Model,
@@ -267,7 +219,7 @@ func (r *agentRun) view(withResult bool) Map {
 		m["served_model_engine"] = r.ServedEngine // engine kind only, never node names (CWE-200)
 	}
 	if r.Bundle != nil {
-		m["bundle"] = r.Bundle.view()
+		m["bundle"] = r.Bundle.View()
 	}
 	if r.Guard != nil {
 		m["guardrail"] = r.Guard.view()
@@ -330,19 +282,7 @@ func (r *agentRun) view(withResult bool) Map {
 	return m
 }
 
-// agentEvent is one line of a run's event log (spec section 9 envelope, without the fields
-// this gateway has no value for yet).
-type agentEvent struct {
-	EventID  string `json:"event_id"`
-	RunID    string `json:"run_id"`
-	Sequence int    `json:"sequence"`
-	// Timestamp is unix milliseconds.
-	Timestamp int64  `json:"timestamp"`
-	Type      string `json:"type"`
-	JobID     string `json:"job_id,omitempty"`
-	ModelID   string `json:"model_id,omitempty"`
-	Payload   Map    `json:"payload"`
-}
+type agentEvent = agent.Event
 
 // agentLive is the in-memory part of an active run.
 type agentLive struct {
@@ -374,15 +314,15 @@ type agentStore struct {
 }
 
 var (
-	errAgentLimit      = errors.New("too many active agent runs")
-	errAgentKeyLimit   = errors.New("too many active agent runs for this key")
-	errAgentClosed     = errors.New("the gateway is stopping")
-	errAgentNotFound   = errors.New("no such agent run")
-	errAgentStreams    = errors.New("too many open event streams")
-	errAgentCancelled  = errors.New("cancelled by the client")
-	errAgentDeadline   = errors.New("the run's deadline passed")
-	errAgentStopping   = errors.New("the gateway is stopping")
-	errAgentKeyRevoked = errors.New("the run's key was deleted")
+	errAgentLimit      = agent.ErrLimit
+	errAgentKeyLimit   = agent.ErrKeyLimit
+	errAgentClosed     = agent.ErrClosed
+	errAgentNotFound   = agent.ErrNotFound
+	errAgentStreams    = agent.ErrStreams
+	errAgentCancelled  = agent.ErrCancelled
+	errAgentDeadline   = agent.ErrDeadline
+	errAgentStopping   = agent.ErrStopping
+	errAgentKeyRevoked = agent.ErrKeyRevoked
 )
 
 // newAgentStore opens (or creates) the run folder and loads every record. A run that was
@@ -462,23 +402,8 @@ func (g *Gateway) initAgentRuns() error {
 	return nil
 }
 
-// readCapped reads a whole file of at most max bytes.
-func readCapped(path string, max int) ([]byte, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	var buf bytes.Buffer
-	n, err := buf.ReadFrom(io.LimitReader(f, int64(max)+1))
-	if err != nil {
-		return nil, err
-	}
-	if n > int64(max) {
-		return nil, fmt.Errorf("larger than %d bytes", max)
-	}
-	return buf.Bytes(), nil
-}
+// readCapped reads a whole file of at most max bytes (forwarded to internal/agent).
+func readCapped(path string, max int) ([]byte, error) { return agent.ReadCapped(path, max) }
 
 // repairEvents counts the whole lines of a run's event log and cuts a partial last line.
 //
@@ -493,13 +418,13 @@ func (s *agentStore) repairEvents(id string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	whole := bytes.LastIndexByte(data, '\n') + 1
+	whole, count := agent.WholeEventLines(data)
 	if whole != len(data) {
 		if err := os.Truncate(path, int64(whole)); err != nil {
 			return 0, err
 		}
 	}
-	return bytes.Count(data[:whole], []byte{'\n'}), nil
+	return count, nil
 }
 
 func (s *agentStore) recordPath(id string) string { return filepath.Join(s.dir, id+".json") }
@@ -541,7 +466,7 @@ func (s *agentStore) saveLocked(r *agentRun) error {
 
 // appendLocked writes one event to f and counts it in r. Caller holds s.mu.
 func (s *agentStore) appendLocked(r *agentRun, f *os.File, typ, jobID string, payload Map) {
-	terminal := typ == "run.completed" || typ == "run.failed" || typ == "run.cancelled"
+	terminal := agent.IsTerminalEvent(typ)
 	if !agentEventTypes[typ] {
 		return
 	}
@@ -549,14 +474,9 @@ func (s *agentStore) appendLocked(r *agentRun, f *os.File, typ, jobID string, pa
 		r.EventsDropped++
 		return
 	}
-	if payload == nil {
-		payload = Map{}
-	}
 	seq := r.Events + 1
-	ev := agentEvent{EventID: fmt.Sprintf("%s-%d", r.ID, seq), RunID: r.ID, Sequence: seq,
-		Timestamp: s.now().UnixMilli(), Type: typ, JobID: jobID, ModelID: r.Model, Payload: payload}
-	line, err := json.Marshal(ev)
-	if err != nil || len(line) > agentMaxEventBytes {
+	line, ok := agent.EncodeEvent(r.ID, seq, s.now().UnixMilli(), typ, jobID, r.Model, payload, agentMaxEventBytes)
+	if !ok {
 		// SECURITY: payloads are built by this gateway from bounded values; an oversized one
 		// is a bug and is dropped rather than written (CWE-400).
 		r.EventsDropped++
@@ -716,11 +636,11 @@ func (s *agentStore) get(k *APIKey, id string) (*agentRun, error) {
 // ownerOK reports whether key k may see run r: its own key, or an admin key.
 //
 // SECURITY: object-level authorization on every run route (CWE-639, OWASP API1).
-func ownerOK(k *APIKey, r *agentRun) bool { return k.ID == r.KeyID || k.Role == "admin" }
+func ownerOK(k *APIKey, r *agentRun) bool { return agent.OwnerOK(k.ID, k.Role, r.KeyID) }
 
 // list returns the key's runs, newest first (at most limit).
 // agentAdminListMax caps GET /v1/admin/agents/runs.
-const agentAdminListMax = 1000
+const agentAdminListMax = agent.AdminListMax
 
 // adminView lists every key's runs, newest first, with the owning key id and counts per state,
 // for GET /v1/admin/agents/runs. SECURITY: run summaries only (view(false)): no prompt, result,
@@ -758,10 +678,7 @@ func (s *agentStore) adminView(limit int) Map {
 	return Map{"object": "list", "data": data, "states": states, "waiting_approval": waiting, "replica_only": true}
 }
 
-func intOf(v any) int {
-	n, _ := v.(int)
-	return n
-}
+func intOf(v any) int { return agent.IntOf(v) }
 
 func (s *agentStore) list(k *APIKey, limit int) []*agentRun {
 	s.mu.Lock()

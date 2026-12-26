@@ -3,16 +3,18 @@
 Added 2026-12-12 (PRC-A-14). Off by default. Nothing in the cloud or in CI runs GPU work.
 
 ## 1. Overview
-`python3 scripts/p2p.py docker-p2p --backend gpu [--gpu-count N]` reserves GPU device(s) for the provider Ollama
-container (`p2p-ollama`) through a generated Compose override, and bounds the jobs. Without the flag the run is
-unchanged (CPU, no device reservation, report fact `backend: cpu`).
+`python3 scripts/p2p.py docker-p2p --backend gpu [--gpu-count N] [--gpu-vendor auto|nvidia|rocm]` reserves GPU device(s)
+for the provider Ollama container (`p2p-ollama`) through a generated Compose override, and bounds the jobs. Without the
+flag the run is unchanged (CPU, no device reservation, report fact `backend: cpu`).
 
 ## 2. How it works
-`gpu_compose_override(count)` in `scripts/p2p.py` writes an owner-only temp file merged after `docker-compose.yml`
-(`-f docker-compose.yml -f <override>`), removed when the run ends:
+`gpu_compose_override(count, vendor="auto")` in `scripts/p2p.py` writes an owner-only temp file merged after
+`docker-compose.yml` (`-f docker-compose.yml -f <override>`), removed when the run ends:
 
-- `deploy.resources.reservations.devices: [{count: N, capabilities: [gpu]}]` on `p2p-ollama` (no `driver:` key; the
-  engine picks the installed driver). `count` defaults to 1, at most 8.
+- `auto` / `nvidia` (default): `deploy.resources.reservations.devices: [{count: N, capabilities: [gpu]}]` on
+  `p2p-ollama` (no `driver:` key; the engine picks the installed driver). `count` defaults to 1, at most 8.
+- `rocm` (`PRC-E-02`, Linux): maps `/dev/kfd` and `/dev/dri` directly and adds `group_add: [video, render]` instead
+  of an NVIDIA device reservation.
 - Ollama bounds: `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_MAX_LOADED_MODELS=1` (one GPU job at a time),
   `OLLAMA_CONTEXT_LENGTH=4096` (job size), `OLLAMA_LOAD_TIMEOUT=2m` (bounded wait), `OLLAMA_KEEP_ALIVE=5m` (the model
   leaves the GPU after 5 minutes idle; the base file keeps it forever).
@@ -37,8 +39,8 @@ None new (Python standard library only). CVE check: not applicable (no package a
 
 ## 6. Limitations and known risks
 - Not run on a real GPU yet: live run is PRC-E-01 (PC, needs the owner's Windows PC).
-- Device reservations work for what the engine's GPU runtime supports (NVIDIA in practice); AMD ROCm in a container needs
-  device mapping and is not covered (PRC-E-02).
+- AMD ROCm device mapping (`/dev/kfd`, `/dev/dri`, `video`/`render` groups) is supported via `--gpu-vendor rocm`
+  (`PRC-E-02`, unit-tested with Docker faked); live ROCm run on Linux hardware is still required.
 - The bounds limit job size; they cannot stop a driver from stalling the display. Close other GPU programs first.
 
 ## 7. Troubleshooting

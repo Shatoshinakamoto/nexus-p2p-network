@@ -47,14 +47,14 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 	"regexp"
-	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/master"
 )
 
 const (
@@ -86,13 +86,8 @@ type masterGrant struct {
 	Expires    int64  `json:"expires"`
 }
 
-// grantUse is what the gateway remembers about a grant it accepted.
-type grantUse struct {
-	Scope    string `json:"scope"`
-	Expires  int64  `json:"expires"`
-	Uses     int64  `json:"uses"`
-	LastUsed int64  `json:"last_used"`
-}
+// grantUse is what the gateway remembers about a grant it accepted (forwarded to internal/master).
+type grantUse = master.GrantUse
 
 // masterGrantState holds revocations, the nonce cache and use counters (guarded by mu).
 type masterGrantState struct {
@@ -113,24 +108,8 @@ type nonceRec struct {
 // masterGrantsOn reports whether GATEWAY_MASTER_GRANTS=on.
 func (f FabricConfig) masterGrantsOn() bool { return f.MasterGrants == "on" }
 
-// parseMasterGrantKeys turns the comma-separated setting into one or two distinct keys.
 func parseMasterGrantKeys(raw string) ([]ed25519.PublicKey, error) {
-	out := []ed25519.PublicKey{}
-	for _, k := range strings.Split(raw, ",") {
-		k = strings.ToLower(strings.TrimSpace(k))
-		if k == "" {
-			continue
-		}
-		b, err := hex.DecodeString(k)
-		if !hex64Re.MatchString(k) || err != nil {
-			return nil, errors.New("GATEWAY_MASTER_GRANT_KEYS must be one or two 64-hex Ed25519 public keys")
-		}
-		out = append(out, ed25519.PublicKey(b))
-	}
-	if len(out) == 0 || len(out) > 2 || (len(out) == 2 && bytes.Equal(out[0], out[1])) {
-		return nil, errors.New("GATEWAY_MASTER_GRANT_KEYS must be one or two different 64-hex Ed25519 public keys")
-	}
-	return out, nil
+	return master.ParseGrantKeys(raw)
 }
 
 // validateMasterGrants is called from FabricConfig.validate.
@@ -148,10 +127,8 @@ func (f FabricConfig) validateMasterGrants() error {
 	if _, err := parseMasterGrantKeys(f.MasterGrantKeys); err != nil {
 		return err
 	}
-	for _, id := range strings.Split(f.MasterGrantsRevoked, ",") {
-		if id = strings.TrimSpace(id); id != "" && !masterGrantIDRe.MatchString(id) {
-			return errors.New("GATEWAY_MASTER_GRANTS_REVOKED must list grant ids like g-0123456789abcdef")
-		}
+	if err := master.ValidateRevokedIDs(f.MasterGrantsRevoked, masterGrantIDRe); err != nil {
+		return err
 	}
 	return nil
 }
@@ -296,16 +273,7 @@ func (st *masterGrantState) verifyRequest(req *http.Request, gr masterGrant, h, 
 
 // readAndRestoreBody reads at most masterBodyMax bytes for the request hash and puts them back for the handler.
 func readAndRestoreBody(r *http.Request) ([]byte, bool) {
-	if r.Body == nil {
-		return nil, true
-	}
-	b, err := io.ReadAll(io.LimitReader(r.Body, masterBodyMax+1))
-	if err != nil || len(b) > masterBodyMax {
-		return nil, false
-	}
-	_ = r.Body.Close()
-	r.Body = io.NopCloser(bytes.NewReader(b))
-	return b, true
+	return master.ReadAndRestoreBody(r, masterBodyMax)
 }
 
 // handleMasterGrants serves the local view and revocation. adminGuard checked the key; revocation also needs a
@@ -318,18 +286,8 @@ func (g *Gateway) handleMasterGrants(w http.ResponseWriter, r *http.Request, k *
 	switch {
 	case r.Method == http.MethodGet && r.URL.Path == masterGrantsRoute:
 		st.mu.Lock()
-		out := []Map{}
-		for id, u := range st.seen {
-			out = append(out, Map{"id": id, "scope": u.Scope, "expires": u.Expires, "uses": u.Uses, "last_used": u.LastUsed,
-				"revoked": st.revoked[id]})
-		}
-		rev := make([]string, 0, len(st.revoked))
-		for id := range st.revoked {
-			rev = append(rev, id)
-		}
+		out, rev := master.SortedGrantViews(st.seen, st.revoked)
 		st.mu.Unlock()
-		sort.Slice(out, func(i, j int) bool { return out[i]["id"].(string) < out[j]["id"].(string) })
-		sort.Strings(rev)
 		send(w, 200, Map{"grants": out, "revoked": rev}, nil)
 		return nil
 	case r.Method == http.MethodPost && r.URL.Path == masterGrantsRoute+"/revoke":
