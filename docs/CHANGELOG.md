@@ -10,6 +10,8 @@
   program counted its claim as open for up to 24 hours and refused the same requester's next job. The file now goes at once. The
   provider program of nexus-engine needs its own update for this.
 - `p2pai train push` counted all ledger records of the board as "already there"; it now counts those of your folder.
+- On Windows `p2pai train provide` and `train carry` could stop with "board-state.json cannot be written". Windows often refuses to
+  rename a file that was just made by a hard link; the state file is now written without one.
 - `p2pai --help` names `train carry`, and the usage line of `train list` names the kinds `repeat` and `effect`.
 
 ### Changed

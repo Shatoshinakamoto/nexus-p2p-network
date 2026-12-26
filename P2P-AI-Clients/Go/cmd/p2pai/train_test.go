@@ -580,3 +580,30 @@ func TestTrainCarryServesTheExchangeFolder(t *testing.T) {
 		}
 	}
 }
+
+// A state file is replaced many times a minute; nothing may stay beside it, and a link in the place of the unfinished
+// file is not followed (CWE-59). On Windows this also covers the rename right after a write.
+func TestSaveStateReplacesTheFileAndLeavesNothingBeside(t *testing.T) {
+	dir := t.TempDir()
+	path, other := filepath.Join(dir, "sub", "state.json"), filepath.Join(dir, "other")
+	if err := os.WriteFile(other, []byte("mine"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for i := range 100 {
+		if i == 1 {
+			_ = os.Symlink(other, path+".new") // not every Windows account may make links; then this step tests nothing
+		}
+		if err := saveState(path, map[string]int{"n": i}); err != nil {
+			t.Fatalf("round %d: %v", i, err)
+		}
+		if raw, err := os.ReadFile(path); err != nil || string(raw) != fmt.Sprintf(`{"n":%d}`, i) {
+			t.Fatalf("round %d: %s, %v", i, raw, err)
+		}
+	}
+	if left, err := os.ReadDir(filepath.Dir(path)); err != nil || len(left) != 1 {
+		t.Fatalf("left behind: %v, %v", left, err)
+	}
+	if raw, _ := os.ReadFile(other); string(raw) != "mine" {
+		t.Fatal("a link was written through")
+	}
+}

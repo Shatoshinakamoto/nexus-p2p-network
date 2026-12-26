@@ -27,6 +27,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -129,22 +130,26 @@ func (p *provider) load() error {
 	return nil
 }
 
-// saveState writes v as JSON to path: whole or not at all, owner-only.
+// saveState writes v as JSON to path, over an older one: whole or not at all, owner-only.
+//
+// The new file is written under its own name and then renamed. It is not made with writeNew: on Windows the rename of a
+// file that was linked a moment before is often refused ("Access is denied"), also after a second of tries.
 func saveState(path string, v any) error {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return err
 	}
-	failed := fmt.Errorf("%s cannot be written", filepath.Base(path))
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return failed
-	}
-	_ = os.Remove(path + ".new")
-	if err := writeNew(path+".new", raw); err != nil {
+	part := path + ".new"
+	defer os.Remove(part) // gone already when the rename went through
+	err = writePart(part, func(w io.Writer) error {
+		_, err := w.Write(raw)
 		return err
+	})
+	if err == nil {
+		err = os.Rename(part, path)
 	}
-	if err := os.Rename(path+".new", path); err != nil {
-		return failed
+	if err != nil {
+		return fmt.Errorf("%s cannot be written", filepath.Base(path))
 	}
 	return nil
 }
