@@ -17,6 +17,12 @@
 - The space of an upload that was removed while it was being sent is free at once.
 - [features/shared-pages.md](features/shared-pages.md) says exactly what readers and removed members can still do.
 
+## 2026-12-26 - Desktop: payment receipts page (P2P-NEXT-PAY-04)
+
+### Added
+- P2P-AI Desktop shows the signed usage receipts of its gateway, checks both signatures of each and finds one by id,
+  key, chain or transaction ([features/payment-receipts.md](features/payment-receipts.md)). Nothing is paid from it.
+
 ## 2026-12-26 - Media tool jobs on provider computers (DSV-50, 51, 53 to 57)
 
 ### Added

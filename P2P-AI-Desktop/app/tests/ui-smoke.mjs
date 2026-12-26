@@ -315,6 +315,12 @@ function mock(optionsText) {
         };
         // Usage page (B4): a year of days ending 2026-12-12 UTC, a hostile key id that must stay text, NEXUS and
         // reducer savings, and cached tokens not measured (null).
+        case "gateway_payments": {
+          const row = (id, extra) => ({ receipt_id: id, mode: "internal_credits", provider: "ab".repeat(8), consumer: "cd".repeat(8), prompt_tokens: 1000,
+            completion_tokens: 500, credits_delta: 3, crypto_micro_usd: 0, chain: "", tx_hash: "", ...extra });
+          return { receipts: [row("rc-2", { crypto_micro_usd: 1250000, chain: "base" }), row("<img src=x onerror=alert(8)>")], refused: 1, held: 3,
+            prompt_tokens: 2000, completion_tokens: 1000, credits: 6, crypto_micro_usd: 1250000, chains: 13 };
+        }
         case "gateway_usage": {
           const end = Date.UTC(2026, 11, 12) / 1000;
           return {
@@ -1226,6 +1232,16 @@ for (const scheme of ["light", "dark"]) {
     assert.equal(await page.evaluate(() => { const els = [...document.querySelectorAll("main .sr-only")]; return els.length > 0 && els.every((e) => e.getBoundingClientRect().height <= 1); }), true, "the hidden month table adds no height");
     await page.screenshot({ path: join(shots, `usage-${scheme}.png`), fullPage: true });
     assert.ok((await calls()).some((c) => c.cmd === "gateway_usage" && typeof c.args.dir === "string"), "read through the Rust command");
+  });
+  await check(`${scheme}: Payment receipts: amounts are shown as recorded, not paid; find narrows the list; hostile id stays text`, async () => {
+    await page.getByRole("button", { name: "Payment receipts" }).click();
+    await page.getByText("recorded, not paid").waitFor();
+    await page.getByText("1 left out: a signature or field did not hold").waitFor();
+    await page.getByText("<img src=x onerror=alert(8)>").waitFor();
+    assert.equal(await page.locator("main img").count(), 0); // SECURITY: no injected element (CWE-79)
+    await page.getByLabel("Find by receipt id, key, chain or transaction").fill("base");
+    await page.getByText("1 of 3 held shown").waitFor();
+    await page.screenshot({ path: join(shots, `payments-${scheme}.png`), fullPage: true });
   });
   await check(`${scheme}: Coding agents: key is write-only, bad context refused, Save writes one agent, Remove asks first; hostile file name stays text (B4)`, async () => {
     await page.getByRole("button", { name: "Coding agents" }).click();

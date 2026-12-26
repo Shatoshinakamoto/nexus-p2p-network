@@ -17,6 +17,16 @@
   [SAST gate](../HistoryTest/runs/2026-12-26_183839Z_security-scan_b6c7939/RUN.md), [govulncheck](../HistoryTest/runs/2026-12-26_184239Z_security-scan_b6c7939/RUN.md) (2026-12-26): no new finding. No new dependency. Each repair
   has a permanent test. Not tested: a real Windows PC and two homes behind real routers.
 
+## 2026-12-26 — Desktop payment receipts page checks what it shows
+- **Type:** hardening (new read-only page)
+- **CVE / CWE / advisory:** none; CWE-347, CWE-522, CWE-79, CWE-400
+- **Severity:** no CVE; KEV no.
+- **Affected:** P2P-AI-Desktop core and app
+- **What changed:** receipts are read with the admin key in Rust and both signatures are checked again before display.
+- **Why it is secure now:** a changed amount is not shown as a receipt; the page cannot change or pay anything.
+- **Dependencies:** none added.
+- **Verification:** PAY_RUN
+
 ## 2026-12-26 — Media tool jobs: files travel to a node and results are checked
 - **Type:** hardening (new feature with its controls)
 - **CVE / CWE / advisory:** none; CWE-94, CWE-639, CWE-345, CWE-400, CWE-770; NIST SP 800-53 AC-3, SC-5, SI-7, SI-10
