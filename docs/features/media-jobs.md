@@ -16,14 +16,17 @@ and gateway) before anyone can download it.
 | `image` | PNG, at most 8 MiB | 64-768 px in steps of 64 (default 512), 1-8 steps | `POST /v1/nexus/image/generate` (task `text-to-image`) |
 | `speech` | WAV, at most 16 MiB | speed 0.5-2 | `POST /v1/audio/speech` (`response_format: wav`) |
 | `music` | WAV, at most 16 MiB | 1-30 s (default 10) | `POST /v1/nexus/audio/generate` (task `text-to-audio`) |
+| `video` | animated GIF, at most 8 MiB | width and height 64-512 in steps of 64 (default 256), 2-16 frames (default 8), 1-12 per second (default 4), 4-30 steps (default 8); width/8 x height/8 x frames at most 16384 | `POST /v1/nexus/video/generate` (task `text-to-video`) |
 
 Since 2026-12-26 a fourth kind, `flow`, runs [media tools](#tool-jobs-kind-flow) on files you upload.
 
 The licence rule of the gateway, the project and the request holds here as it does for chat (since 2026-12-26): a node is
 asked only when its model may be used under that rule ([licence-routing.md](licence-routing.md)).
 
-Video is not offered: NEXUS has no video backend or mark yet, so no video file could pass the mark check
-(`GATEWAY_MEDIA_KINDS=video` is a start error).
+A `video` job makes a short clip with no sound from a description (added 2026-12-26, `DSV-52`). It needs the SD 2.1
+picture model on the node's runtime, a NEXUS Engine whose `--p2p-media` also serves the video route, and may take up to
+30 minutes. On a 4-core processor a 4-frame clip of 256 px took 102 s
+([run](../../HistoryTest/runs/2026-12-26_224514Z_media-video_13cee75/RUN.md)).
 
 ## 2. How it works
 
@@ -56,7 +59,7 @@ sequenceDiagram
   codes) or sends a bad file is skipped and the next one is tried; a prompt refused by a node's NEXUS gate
   (`invalid_argument`) ends the job, since another node would refuse it too.
 * **The mark** (`media_mark.go`, the same code in gateway and node): NEXUS's `nexus-synthetic-mark/1` JSON in a PNG
-  `tEXt` chunk `NexusProvenance` (plus `AIGenerated=true`) or a WAV `nxPV` chunk. The checker takes the mark out,
+  `tEXt` chunk `NexusProvenance` (plus `AIGenerated=true`), a WAV `nxPV` chunk or a GIF `NEXUSMRK1.0` extension. The checker takes the mark out,
   checks that the SHA-256 of the remaining file equals `payload_sha256`, and verifies the Ed25519 signature over the
   mark's canonical JSON with the key the node reported (`key_id` = first 16 hex of SHA-256 of the key).
 * **Trust** (D2): `trusted` (default: trusted or private nodes), `own` (private nodes only), `any` (public volunteer

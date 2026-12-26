@@ -17,6 +17,19 @@
   [SAST gate](../HistoryTest/runs/2026-12-26_183839Z_security-scan_b6c7939/RUN.md), [govulncheck](../HistoryTest/runs/2026-12-26_184239Z_security-scan_b6c7939/RUN.md) (2026-12-26): no new finding. No new dependency. Each repair
   has a permanent test. Not tested: a real Windows PC and two homes behind real routers.
 
+## 2026-12-26 — Video job outputs are checked like pictures and sound
+- **Type:** hardening (new job kind)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-347, CWE-125, CWE-400
+- **Severity:** no CVE; KEV no.
+- **Affected:** gateway and Go node media jobs
+- **What changed:** a `video` job returns a GIF. Node and gateway take only a file with NEXUS's mark, signed by the
+  runtime's key over exactly the other bytes, at the size asked for; frames, steps and size are bounded.
+- **Why it is secure now:** an unmarked, changed or oversized file is refused and counted against the node. Opt-in: no
+  gateway offers video unless the operator lists it.
+- **Dependencies:** none added.
+- **Verification:** `go test` (GIF mark cases and one job through a fake node); a real clip end to end:
+  [2026-12-26_224514Z_media-video_13cee75](../HistoryTest/runs/2026-12-26_224514Z_media-video_13cee75/RUN.md).
+
 ## 2026-12-26 — Desktop payment receipts page checks what it shows
 - **Type:** hardening (new read-only page)
 - **CVE / CWE / advisory:** none; CWE-347, CWE-522, CWE-79, CWE-400

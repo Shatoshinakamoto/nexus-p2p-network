@@ -17,6 +17,13 @@
 - The space of an upload that was removed while it was being sent is free at once.
 - [features/shared-pages.md](features/shared-pages.md) says exactly what readers and removed members can still do.
 
+## 2026-12-26 - Video jobs (DSV-52)
+
+### Added
+- Media job kind `video`: a short clip with no sound from a description, as a GIF with NEXUS's signed mark, checked by
+  the node and again by the gateway ([features/media-jobs.md](features/media-jobs.md)). Needs a NEXUS Engine that serves
+  the video route under `--p2p-media`.
+
 ## 2026-12-26 - Desktop: payment receipts page (P2P-NEXT-PAY-04)
 
 ### Added

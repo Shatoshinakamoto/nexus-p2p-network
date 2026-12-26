@@ -9433,7 +9433,7 @@ both.
 | `DELETE` | `/v1/memory` | key | Delete all of this key's memories | `CHAT_MEMORY` |
 | `GET` | `/v1/media/kinds` | key | Media kinds offered now, their limits, which trust levels have a node, daily use and the safeguards (ADR-062) | `MEDIA`; [media-jobs.md](docs/features/media-jobs.md) |
 | `GET` | `/v1/media/jobs` | key | This key's media jobs, newest first (at most 100) | `MEDIA` |
-| `POST` | `/v1/media/jobs` | key | Start a media job. Tool job: `{kind: "flow", flow, inputs?: {name: file_id}, trust?}` ([media jobs](docs/features/media-jobs.md)). Others: `{kind: image|speech|music, prompt, width?, height?, steps?, seed?, speed?, duration_s?, trust?, consent_id?}`; `202` job view, `422 content_blocked` with the rule name | `MEDIA` |
+| `POST` | `/v1/media/jobs` | key | Start a media job. Tool job: `{kind: "flow", flow, inputs?: {name: file_id}, trust?}` ([media jobs](docs/features/media-jobs.md)). Others: `{kind: image|speech|music|video, prompt, width?, height?, steps?, frames?, fps?, seed?, speed?, duration_s?, trust?, consent_id?}`; `202` job view, `422 content_blocked` with the rule name | `MEDIA` |
 | `GET` | `/v1/media/jobs/{id}` | the job's key | Job state; when done `artifact_id`, `download_url`, `format`, `bytes` and the checked provenance `mark` | `MEDIA` |
 | `POST` | `/v1/media/jobs/{id}/cancel` | the job's key | Cancel the job (the node's run stops too) | `MEDIA` |
 
@@ -36253,14 +36253,17 @@ and gateway) before anyone can download it.
 | `image` | PNG, at most 8 MiB | 64-768 px in steps of 64 (default 512), 1-8 steps | `POST /v1/nexus/image/generate` (task `text-to-image`) |
 | `speech` | WAV, at most 16 MiB | speed 0.5-2 | `POST /v1/audio/speech` (`response_format: wav`) |
 | `music` | WAV, at most 16 MiB | 1-30 s (default 10) | `POST /v1/nexus/audio/generate` (task `text-to-audio`) |
+| `video` | animated GIF, at most 8 MiB | width and height 64-512 in steps of 64 (default 256), 2-16 frames (default 8), 1-12 per second (default 4), 4-30 steps (default 8); width/8 x height/8 x frames at most 16384 | `POST /v1/nexus/video/generate` (task `text-to-video`) |
 
 Since 2026-12-26 a fourth kind, `flow`, runs [media tools](docs/features/media-jobs.md#tool-jobs-kind-flow) on files you upload.
 
 The licence rule of the gateway, the project and the request holds here as it does for chat (since 2026-12-26): a node is
 asked only when its model may be used under that rule ([licence-routing.md](docs/features/licence-routing.md)).
 
-Video is not offered: NEXUS has no video backend or mark yet, so no video file could pass the mark check
-(`GATEWAY_MEDIA_KINDS=video` is a start error).
+A `video` job makes a short clip with no sound from a description (added 2026-12-26, `DSV-52`). It needs the SD 2.1
+picture model on the node's runtime, a NEXUS Engine whose `--p2p-media` also serves the video route, and may take up to
+30 minutes. On a 4-core processor a 4-frame clip of 256 px took 102 s
+([run](HistoryTest/runs/2026-12-26_224514Z_media-video_13cee75/RUN.md)).
 
 ### 2. How it works
 
@@ -36293,7 +36296,7 @@ sequenceDiagram
   codes) or sends a bad file is skipped and the next one is tried; a prompt refused by a node's NEXUS gate
   (`invalid_argument`) ends the job, since another node would refuse it too.
 * **The mark** (`media_mark.go`, the same code in gateway and node): NEXUS's `nexus-synthetic-mark/1` JSON in a PNG
-  `tEXt` chunk `NexusProvenance` (plus `AIGenerated=true`) or a WAV `nxPV` chunk. The checker takes the mark out,
+  `tEXt` chunk `NexusProvenance` (plus `AIGenerated=true`), a WAV `nxPV` chunk or a GIF `NEXUSMRK1.0` extension. The checker takes the mark out,
   checks that the SHA-256 of the remaining file equals `payload_sha256`, and verifies the Ed25519 signature over the
   mark's canonical JSON with the key the node reported (`key_id` = first 16 hex of SHA-256 of the key).
 * **Trust** (D2): `trusted` (default: trusted or private nodes), `own` (private nodes only), `any` (public volunteer
@@ -68596,7 +68599,7 @@ python3 scripts/media_flow_e2e.py --runtime PATH --models DIR --recording FILE
 | `--runtime` | path | required | a built `nexus-runtime` that has `--p2p-media`. **Security:** the script runs this program, so give only one you built or trust. |
 | `--models` | folder | required | the runtime's media models. `vits-ljs` gives the voice and `whisper-tiny` the captions; checks for a tool that is not ready are left out. Its folders are made anew in the temporary folder with links to the files. |
 | `--recording` | WAV file | required | some seconds of speech |
-| `--also` | comma list of `image`, `speech`, `music` | none | also run these media job kinds. `image` needs a picture model (`sd21-base`) with `vit-nsfw-image` and `distilbert-nsfw-text`, `music` needs `musicgen-small` (licence CC-BY-NC 4.0: non-commercial use). |
+| `--also` | comma list of `image`, `speech`, `music`, `video` | none | also run these media job kinds. `image` and `video` need a picture model (`sd21-base`) with `vit-nsfw-image` and `distilbert-nsfw-text` (a small clip takes minutes on a CPU); `music` needs `musicgen-small` (licence CC-BY-NC 4.0: non-commercial use). |
 | `-h`, `--help` | | | shows the options |
 
 It needs Go and Python 3 on the PATH and reads no environment variable of its own. The programs it starts get a small
@@ -82729,7 +82732,7 @@ curl --fail -sS -X POST https://gw.example.org:8080/v1/admin/nodes/approve --res
 | `GATEWAY_NEXUS_RECEIPTS_ADMIN` | bool | `false` | `true`/`false` | no | Lists recent NEXUS answer receipts to admin keys at `GET /v1/admin/nexus/receipts` (ADR-061 C1 option B). **Security:** allow-listed fields only, never prompt or answer text or which key asked (CWE-359); off by default (NIST AC-6). |
 | `GATEWAY_CHAT_MEMORY` | bool | `false` | `true`/`false` | no | Keeps each key's chat-app memories on the gateway (`/v1/memory`, ADR-061 C3 option B) so they follow the person to other browsers. Needs `GATEWAY_CHAT_MEMORY_KEY_FILE`; not with `GATEWAY_REDIS_URL` yet. **Security:** sealed with AES-256-GCM, key id as associated data (NIST SC-28, CWE-311); one owner-only file per key. |
 | `GATEWAY_MEDIA` | bool | `false` | `true`/`false` | no | Media generation jobs (`/v1/media/*`, ADR-062): pictures, speech and music made by nodes whose local NEXUS runtime offers them ([media-jobs.md](docs/features/media-jobs.md)). **Security:** off by default (NIST CM-7); every output must carry a NEXUS provenance mark signed with the node's reported key and is stored as the key's artifact for 30 days (CWE-345, CWE-347). |
-| `GATEWAY_MEDIA_KINDS` | list | `image,speech` | `image`, `speech`, `music`, `flow` | no | Kinds offered (D1). `video` is a start error: NEXUS has no video backend or mark yet. **Security:** only kinds whose files can pass the mark check. |
+| `GATEWAY_MEDIA_KINDS` | list | `image,speech` | `image`, `speech`, `music`, `video`, `flow` | no | Kinds offered (D1). A `video` job may run for 30 minutes. **Security:** only kinds whose files can pass the mark check. |
 | `GATEWAY_MEDIA_PUBLIC` | bool | `false` | `true`/`false` | no | Lets a request choose `trust: "any"` so public volunteer nodes may run it (D2 option B); the app warns first. **Security:** public volunteers see the prompt; the gateway prompt check always runs for them (NIST AC-4). |
 | `GATEWAY_MEDIA_GATE` | enum | `gateway` | `gateway`, `node` | no | `node` skips the gateway's prompt check when the job can use trusted or private nodes only (D3 option B). **Security:** keep `gateway`; nodes still run the locked child-safety rule and NEXUS its own gate; marks and file checks never stop. |
 | `GATEWAY_MEDIA_LIKENESS` | enum | `off` | `off`, `own` | no | `own` accepts a NEXUS `consent_id` with `trust: "own"` (D4 option B). **Security:** voice and likeness work only on the operator's private nodes, which hold the consent record (CWE-359). |
@@ -119101,7 +119104,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-43 | Encrypted database backups on other providers, with a restore test | 05, 40 | network, database | Open |
 | DSV-50 | Transcription with word times | | engine, network | Done |
 | DSV-51 | Edit media by editing its text; captions; clips | 50 | engine | Done |
-| DSV-52 | Video generation job | | engine, network | Open |
+| DSV-52 | Video generation job | | engine, network | Partial: built and proven on one computer; the engine's `--p2p-media` change is not yet on its main branch |
 | DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable | | engine, network | Partial |
 | DSV-54 | Dubbing into another language | 50, 53 | engine | Done |
 | DSV-55 | Upscale, remove background, erase, clean sound | | engine | Done |

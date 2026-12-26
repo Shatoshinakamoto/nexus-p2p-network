@@ -1,0 +1,8 @@
+pass  the node offers the runtime's ready tools: ['picture.cutout', 'picture.enlarge', 'picture.erase', 'sound.clean', 'sound.level', 'sound.mix', 'sound.speed', 'speech.captions', 'speech.clips', 'speech.cutlist', 'speech.dub', 'speech.edit', 'speech.say', 'speech.words']
+pass  speed and loudness: done 
+pass  the result downloads with its mark (282338 bytes)
+pass  captions: done  '1\n00:00:00,080 --> 00:00:02,260\nAnd so my fellow Americans\n\n2\n00:00:03,140 --> 0'
+pass  spoken text is marked as AI: done 
+pass  the provider's runtime kept no file of the jobs []
+pass  video job: done  105781 bytes in 94 s
+media-flow-e2e: 7 passed, 0 failed

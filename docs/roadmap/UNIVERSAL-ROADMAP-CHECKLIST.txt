@@ -893,7 +893,7 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:295 (table) DSV-43 | Encrypted database backups on other providers, with a restore test | 05, 40
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:296 (table) DSV-50 | Transcription with word times |
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:297 (table) DSV-51 | Edit media by editing its text; captions; clips | 50
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:298 (table) DSV-52 | Video generation job |
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:298 (table) DSV-52 | Video generation job |
 [~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:299 (table) DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable |
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:300 (table) DSV-54 | Dubbing into another language | 50, 53
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:301 (table) DSV-55 | Upscale, remove background, erase, clean sound |

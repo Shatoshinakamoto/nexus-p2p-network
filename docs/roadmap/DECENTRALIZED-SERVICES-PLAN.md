@@ -295,7 +295,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-43 | Encrypted database backups on other providers, with a restore test | 05, 40 | network, database | Open |
 | DSV-50 | Transcription with word times | | engine, network | Done |
 | DSV-51 | Edit media by editing its text; captions; clips | 50 | engine | Done |
-| DSV-52 | Video generation job | | engine, network | Open |
+| DSV-52 | Video generation job | | engine, network | Partial: built and proven on one computer; the engine's `--p2p-media` change is not yet on its main branch |
 | DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable | | engine, network | Partial |
 | DSV-54 | Dubbing into another language | 50, 53 | engine | Done |
 | DSV-55 | Upscale, remove background, erase, clean sound | | engine | Done |
