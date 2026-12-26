@@ -24,9 +24,11 @@ import (
 )
 
 const (
-	maxFileBytes   = 2 << 20 // a source file larger than this is noted, not scanned
+	maxFileBytes   = 2 << 20 // a source file larger than this is not scanned; the report names it (Report.Skipped)
 	maxScanFiles   = 20000
 	defMaxFindings = 2000
+	// maxSkippedListed bounds the names in Report.Skipped; the count goes on.
+	maxSkippedListed = 200
 )
 
 // Finding is one result. Evidence is the matching line or tool output; Secret marks a finding about a
@@ -61,6 +63,13 @@ type Report struct {
 	Plan *Plan `json:"tool_plan,omitempty"`
 	// ToolErrors lists tools that were selected but failed to start or run (name and a short reason only).
 	ToolErrors []string `json:"tool_errors,omitempty"`
+	// Skipped lists source files the native scanner left out and why (at most maxSkippedListed; SkippedCount is the
+	// full number). SECURITY: "no findings" must not be read as covering a file nobody looked at (CWE-754, CWE-778).
+	Skipped      []SkippedFile `json:"skipped_files,omitempty"`
+	SkippedCount int           `json:"skipped_count,omitempty"`
+	// Network says whether the engine saw a network while it ran: NetworkNone, NetworkPresent or NetworkUnknown
+	// (network.go). writeReport fills it in, so every engine's report states what was seen, not what was intended.
+	Network string `json:"network,omitempty"`
 	// Incomplete is true when the run did NOT finish cleanly: the engine errored, the driven task
 	// failed, or the wall-clock budget was hit before it ended. SECURITY (fail-closed, CWE-754): a
 	// security scan that did not complete must never read as a clean result, so an empty Findings
@@ -68,6 +77,20 @@ type Report struct {
 	// this prominently in report.md and as SARIF invocation.executionSuccessful=false. The native
 	// scanner always completes, so it leaves this false.
 	Incomplete bool `json:"incomplete,omitempty"`
+}
+
+// SkippedFile is one source file, or the rest of the tree, that the native scanner did not read.
+type SkippedFile struct {
+	File   string `json:"file"`
+	Reason string `json:"reason"` // fixed engine text
+}
+
+// skip records one skipped file.
+func (r *Report) skip(file, reason string) {
+	r.SkippedCount++
+	if len(r.Skipped) < maxSkippedListed { // SECURITY: a hostile tree cannot blow up the report (CWE-770)
+		r.Skipped = append(r.Skipped, SkippedFile{File: file, Reason: reason})
+	}
 }
 
 // ScansFileTree reports whether this report's engine produced Files by tree-scanning source (the
@@ -109,6 +132,9 @@ func Run(mode string) error {
 			return errors.New("P2P_LAB_TARGET must be a clean relative path")
 		}
 		target = filepath.Join(ws, clean)
+	}
+	if err := checkTarget(target); err != nil {
+		return err
 	}
 	out := os.Getenv("P2P_LAB_OUT")
 	if out == "" {
@@ -155,9 +181,7 @@ func Run(mode string) error {
 	}
 
 	rep := &Report{Engine: engine, Target: relOrDot(ws, target), Plan: &plan}
-	files, fnd := scanTree(target, maxFindings)
-	rep.Files = files
-	rep.Findings = fnd
+	scanTree(target, maxFindings, rep)
 	if replicaErr != "" {
 		rep.ToolErrors = append(rep.ToolErrors, replicaErr)
 	}
@@ -232,7 +256,25 @@ func Run(mode string) error {
 	if err := writeReport(out, rep); err != nil {
 		return err
 	}
-	fmt.Printf("p2plab: %d findings over %d files; report in %s\n", len(rep.Findings), rep.Files, out)
+	fmt.Printf("p2plab: %d findings over %d files (%d not scanned); report in %s\n", len(rep.Findings), rep.Files, rep.SkippedCount, out)
+	return nil
+}
+
+// checkTarget refuses a target that is not there, so a mistyped P2P_LAB_TARGET is an error (exit code 1) and not a
+// clean report over 0 files.
+//
+// SECURITY: fail closed (CWE-754). A symbolic link is refused as well: the scanner never follows one (CWE-59), so it
+// would also give an empty, clean-looking report. The message has no absolute path (CWE-200).
+func checkTarget(target string) error {
+	fi, err := os.Lstat(target)
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+		return errors.New("the target does not exist (P2P_LAB_TARGET is a folder inside the workspace)")
+	case err != nil:
+		return errors.New("the target cannot be read")
+	case !fi.IsDir() && !fi.Mode().IsRegular():
+		return errors.New("the target must be a real folder or file, not a link or a device")
+	}
 	return nil
 }
 

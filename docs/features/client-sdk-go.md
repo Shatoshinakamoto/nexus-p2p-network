@@ -22,6 +22,7 @@ What it covers (version 0.1.0):
 | Files | `UploadFile`, `Files`, `File`, `DownloadFile`, `DeleteFile` | `/v1/files`, `/v1/files/{id}`, `/v1/files/{id}/content` |
 | Projects | `CreateProject`, `Projects`, `Project`, `DeleteProject` | `/v1/projects`, `/v1/projects/{id}` |
 | Sandbox runs | `Run` | `POST /v1/runs` ([sandbox-runner.md](sandbox-runner.md)) |
+| Training board | `Training`, `PostTrainingRecord`, `TrainingRecords`, `TrainingRecordBytes`, `DeleteTrainingRecord`, `UploadTrainingFile`, `DownloadTrainingFile`, `TrainingDemand`; `ValidContentID`, `ContentID` | `/v1/training/*` ([training-board.md](training-board.md)). Fetched records and named files are checked against their content id |
 | Anything else | `Raw` | any clean `/v1/...` path |
 
 ## 2. How it works

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f7257cdf8d432e0e654c65504fa817c4158a23f304302e4a1caa83147e169437",
+   "size": 1804
+  },
+  "command.txt": {
+   "sha256": "d94630db6c5672200a1d30e9758a73ab6824e1442b71df586803c856977fac5b",
+   "size": 41
+  },
+  "environment.md": {
+   "sha256": "5cfab505b1cd8b87a655ac5c1f2f8dfc1a4e99a7ab0846faa5ad25832504de8b",
+   "size": 126
+  },
+  "results/gateway-go-tests.txt": {
+   "sha256": "fb273ecce3df9d9d03f727dd881aa6430ea68984e4a55f4d6c6c769521c61eaa",
+   "size": 125690
+  },
+  "results/summary.txt": {
+   "sha256": "16e38e9a46da526ceb7b1a4e2ab5f385899e2db2247e09df64cde3dcd809fdc8",
+   "size": 255
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5b81f764c6d38b6ffbffa4021e5ca48e8a7af0914995c627f8fd21db66aa8d39",
+  "run_id": "2026-12-22_184731Z_sast_be37089"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-asvsel",
+  "collected_utc": "2026-12-26T13:34:40Z",
+  "commit": "23597fd0b77c40afbe8c9ad4a05d65caa2737c72",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:34:40Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_133440Z_gateway_23597fd",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2489,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults",
+  "shortened_logs": [],
+  "skipped": 19,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Whole gateway module with the race detector after the safety and trust fixes",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

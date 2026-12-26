@@ -418,6 +418,7 @@ func TestPortForwardConfigFailsClosed(t *testing.T) {
 		"port too big":                     {Key: key, Keys: keys, Ports: []int{65536}},
 		"duplicate":                        {Key: key, Keys: keys, Ports: []int{80, 80}},
 		"too many forwards":                {Key: key, Keys: keys, Ports: []int{80}, MaxForwards: 65},
+		"more per device than in all":      {Key: key, Keys: keys, Ports: []int{80}, MaxForwards: 2, MaxPerDevice: 3},
 		"negative conns":                   {Key: key, Keys: keys, Ports: []int{80}, MaxConns: -1},
 		"too many conns":                   {Key: key, Keys: keys, Ports: []int{80}, MaxConns: 257},
 		"negative idle":                    {Key: key, Keys: keys, Ports: []int{80}, IdleTimeout: -time.Second},
@@ -721,4 +722,40 @@ func FuzzReadFwdMsg(f *testing.F) {
 			t.Fatalf("an oversized message parsed: %d bytes", len(in))
 		}
 	})
+}
+
+// TestPortForwardPerDevice: one allowed device cannot take every forward (MaxPerDevice, CWE-770).
+func TestPortForwardPerDevice(t *testing.T) {
+	port, _ := devServer(t)
+	dev, devPub := newAllowKey(t)
+	other, otherPub := newAllowKey(t)
+	for name, c := range map[string]struct {
+		keys      []ed25519.PublicKey
+		set, want int
+	}{
+		"automatic, two devices": {[]ed25519.PublicKey{devPub, otherPub}, 0, 2}, // half of 3, rounded up
+		"automatic, one device":  {[]ed25519.PublicKey{devPub}, 0, 3},
+		"set":                    {[]ed25519.PublicKey{devPub, otherPub}, 1, 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			e := newPF(t, []int{port}, c.keys, func(p *PortForwardConfig) { p.MaxForwards, p.MaxPerDevice = 3, c.set })
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			for i := 0; i < c.want; i++ {
+				if _, id, _ := runForward(t, ctx, e.client(dev, port)); id == "" {
+					t.Fatalf("forward %d of %d refused", i+1, c.want)
+				}
+			}
+			_, id, done := runForward(t, ctx, e.client(dev, port))
+			if id != "" {
+				t.Fatal("over the limit per device")
+			}
+			wantRefused(t, <-done, FwdTooManyForwards)
+			if len(c.keys) == 2 {
+				if _, id, _ := runForward(t, ctx, e.client(other, port)); id == "" {
+					t.Fatal("the other device found no free forward")
+				}
+			}
+		})
+	}
 }
