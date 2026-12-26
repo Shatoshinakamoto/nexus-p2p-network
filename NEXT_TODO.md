@@ -1,7 +1,7 @@
 # P2P-AI — Master Engineering TODO and Test Plan
 
 **Canonical living plan:** this file is the authoritative ordered execution checklist for the repository.
-**Last reconciled:** **2026-12-03** (Pass 5, 6 and 7 brainstorm follow-ups added in sections 9.1, 9.1.1 and 9.1.2; earlier reconciliation **2026-12-02**) (reconciled against [docs/MASTER-TODO.md](docs/MASTER-TODO.md), [docs/DECISIONS.md](docs/DECISIONS.md) (`ADR-025`–`ADR-039`), and 1,548 archived snapshots in [HistoryTest/README.md](HistoryTest/README.md); originally drafted `2026-11-04`–`2026-11-08`).
+**Last reconciled:** **2026-12-23** (`P2P-NEXT-*` offline core/HTTP completions, `FQK-1(b)` `E01.tsv` ideas-only fix, `ADR-056` P1 status reconciliation, and `docs/project-memory/` sync; earlier reconciliations **2026-12-03** and **2026-12-02**) (reconciled against [docs/MASTER-TODO.md](docs/MASTER-TODO.md), [docs/roadmap/UNIVERSAL-ROADMAP.md](docs/roadmap/UNIVERSAL-ROADMAP.md), [docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md](docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md), [docs/DECISIONS.md](docs/DECISIONS.md) (`ADR-025`–`ADR-039`), and archived snapshots in [HistoryTest/README.md](HistoryTest/README.md); originally drafted `2026-11-04`–`2026-11-08`).
 **Architecture references:** [universal architecture](docs/universal-architecture.md), [requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md), [production readiness](docs/production-readiness.md), [distributed runtime TODO](P2P-AI-Distributed/CPP/docs/TODO.md), [sharded inference design](P2P-AI-Distributed/CPP/docs/features/sharded-inference.md), [prior-work audit](docs/INTEGRATION_AUDIT_PREVIOUS_WORK.md).
 
 > **2026-12-02 Reconciliation Banner (ADR-025 / ADR-027 / ADR-031 / ADR-034 / ADR-038 / ADR-039):**
@@ -561,6 +561,12 @@ Mirrors MASTER-TODO section 16.4. Page: [docs/brainstorm/20-license-aware-routin
 - [x] ADR-056 P2 request policy and stage filtering; P3 web/desktop ChooseALicense presets and "usable now" share; P4 gateway Ollama `/api/show` layer classification and narrow-only node adverts. (2026-12-24)
 - [ ] ADR-056 P3 remaining: IDE client detection extension beyond I8b and detection agreement experiment (queue row 25).
 - [x] D63 (A10): forward the dropped generation options to attached nodes. Done 2026-12-07 (P2P-AI PR 681: sampling options, think and response_format reach attached nodes).
+
+### 9.1.5 `P2P-NEXT-*` offline parts (written 2026-12-23, carried over 2026-12-26)
+
+Plan and state of each row: [docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md](docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md).
+
+- [~] `P2P-NEXT-FS-03`, `P2P-NEXT-LOOP-02`, `P2P-NEXT-LOOP-03`, `P2P-NEXT-PAY-03`, `P2P-NEXT-NET-03`: the parts that need no machine are built and tested. Open: a sandboxed process that runs a checked command, dispatch to a node, the desktop screens, chain broadcast, and a real health probe per transport.
 
 ## 10. Completion tracking and evidence format
 

@@ -241,6 +241,14 @@ def now_utc():
     return datetime.datetime.now(datetime.timezone.utc)
 
 
+def _safe_relpath(path, start):
+    """Return relative path, falling back to abspath when Windows drives differ (cross-drive %TEMP%)."""
+    try:
+        return os.path.relpath(path, start)
+    except ValueError:
+        return os.path.abspath(path)
+
+
 class Packer:
     """Collects files into one run folder, applying the copy rules, limits and redaction.
 
@@ -571,14 +579,17 @@ def new_run(args, started, record, fill):
             run_id = "%s-%d" % (base, n)
         verdict = args.verdict or more.get("verdict")
         counts = more.pop("counts", None) or {}
+        rel_dir = _safe_relpath(args.dir, ROOT)
+        dirty_args = ["status", "--porcelain", "--untracked-files=no"]
+        if not os.path.isabs(rel_dir) and not rel_dir.startswith(".."):
+            dirty_args += ["--", ".", ":(exclude)" + rel_dir]
         run = {"id": run_id, "title": packer.clean(args.title)[:120] or args.area, "area": args.area,
                "kind": args.kind, "machine": args.machine, "record": record, "verdict": verdict,
                "verdict_reason": packer.clean(args.reason) or more.pop("verdict_reason", ""),
                "date_utc": started.strftime("%Y-%m-%dT%H:%M:%SZ"), "duration_s": args.duration,
                "commit": commit, "harness_commit": (args.harness_commit or "").lower(),
                # uncommitted changes to tracked files, not counting this archive (the recorder itself rewrites its index)
-               "dirty": bool(not args.commit and git(["status", "--porcelain", "--untracked-files=no", "--", ".",
-                                                      ":(exclude)" + os.path.relpath(args.dir, ROOT)])),
+               "dirty": bool(not args.commit and git(dirty_args)),
                "branch_or_pr": packer.clean(args.branch_or_pr)[:80], "requested_by": packer.clean(args.by)[:120],
                "passed": args.passed if args.passed is not None else counts.get("passed"),
                "failed": args.failed if args.failed is not None else counts.get("failed"),
@@ -659,8 +670,10 @@ def cmd_run(args):
         os.remove(raw)
         for src in args.log or []:
             packer.add_path(src, "logs", log=True)
-        folder = os.path.relpath(os.path.abspath(args.cwd or os.getcwd()), ROOT).replace(os.sep, "/")
-        where = "repository folder `%s`" % folder if not folder.startswith("..") else "a folder outside the repository"
+        folder = _safe_relpath(os.path.abspath(args.cwd or os.getcwd()), ROOT).replace(os.sep, "/")
+        where = ("repository folder `%s`" % folder
+                 if not folder.startswith("..") and not os.path.isabs(folder)
+                 else "a folder outside the repository")
         return {"verdict": "pass" if rc == 0 else "fail", "exit_code": rc, "counts": counts,
                 "verdict_reason": "The command ended with exit code %d%s." % (
                     rc, " (stopped at the time limit)" if rc == 124 else ""),
@@ -668,7 +681,7 @@ def cmd_run(args):
                 "duration_s": round(time.monotonic() - t0, 1)}
 
     final = new_run(args, started, "captured", fill)
-    print("recorded %s (exit code %d)" % (os.path.relpath(final, os.getcwd()), state["rc"]))
+    print("recorded %s (exit code %d)" % (_safe_relpath(final, os.getcwd()), state["rc"]))
     return 1 if args.strict and state["rc"] != 0 else 0
 
 
@@ -694,7 +707,7 @@ def cmd_add(args):
             packer.add_path(src, "logs", log=True)
         return {}
 
-    print("recorded " + os.path.relpath(new_run(args, started, record, fill), os.getcwd()))
+    print("recorded " + _safe_relpath(new_run(args, started, record, fill), os.getcwd()))
     return 0
 
 
@@ -869,7 +882,9 @@ def changed_since(hist, base):
 
     NOTES.md and INVALID.md may be added or extended; everything else in an existing run must be untouched.
     """
-    rel = os.path.relpath(os.path.join(hist, "runs"), ROOT).replace(os.sep, "/")
+    rel = _safe_relpath(os.path.join(hist, "runs"), ROOT).replace(os.sep, "/")
+    if os.path.isabs(rel) or rel.startswith(".."):
+        return []
     out = git(["diff", "--name-status", "--no-renames", base, "--", rel])
     bad = []
     for line in out.splitlines():

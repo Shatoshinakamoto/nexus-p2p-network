@@ -175,4 +175,17 @@ func TestFullstackUACLDiagnosticsAndPolyglotMeshHTTP(t *testing.T) {
 	if len(tiers) != 5 || len(transports) != 8 {
 		t.Fatalf("expected 5 failsafe tiers and 8 transports on full mutual opt-in, got %d and %d", len(tiers), len(transports))
 	}
+	if first, _ := meshDoc["first_discovery_tier"].(string); first != tiers[0] {
+		t.Fatalf("first_discovery_tier %q, want %v", first, tiers[0])
+	}
+	ladder, _ := meshDoc["transport_ladder"].([]any)
+	if len(ladder) != 8 {
+		t.Fatalf("expected 8 transport_ladder entries, got %d", len(ladder))
+	}
+	// Nothing probes the transports, so the answer must not claim that they are healthy.
+	for _, e := range ladder {
+		if m, _ := e.(map[string]any); m["opted_in"] != true || m["healthy"] != nil {
+			t.Fatalf("unexpected ladder entry: %v", e)
+		}
+	}
 }

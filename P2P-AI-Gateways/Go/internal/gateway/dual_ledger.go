@@ -150,10 +150,18 @@ type DualLedgerReceipt struct {
 	ConsumerSigHex    string         `json:"consumer_sig_hex"`
 }
 
+const maxDualLedgerReceipts = 2000
+
 type dualLedgerState struct {
 	mu       sync.RWMutex
 	receipts []DualLedgerReceipt
-	seen     map[string]bool // receipt ids held, so a replayed receipt is refused
+	byID     map[string]DualLedgerReceipt // receipt id -> receipt; also refuses replays
+	byChain  map[string][]string          // chain -> receipt ids, oldest first
+}
+
+var globalDualLedger = &dualLedgerState{
+	byID:    make(map[string]DualLedgerReceipt),
+	byChain: make(map[string][]string),
 }
 
 // receiptCanonicalPrefix domain-separates dual-receipt signatures from every other Ed25519
@@ -222,7 +230,59 @@ func verifyDualReceipt(r DualLedgerReceipt) string {
 	return ""
 }
 
-var globalDualLedger = &dualLedgerState{}
+// record stores a verified receipt and updates the lookup index. When the list is full the oldest
+// receipt leaves both (CWE-400). It returns the new count, or false when the id is already held.
+//
+// SECURITY: a receipt id is recorded once; a replay would double-count usage (CWE-294).
+func (s *dualLedgerState) record(rec DualLedgerReceipt) (int, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, exists := s.byID[rec.ReceiptID]; exists {
+		return len(s.receipts), false
+	}
+	if len(s.receipts) >= maxDualLedgerReceipts {
+		old := s.receipts[0]
+		s.receipts = s.receipts[1:]
+		delete(s.byID, old.ReceiptID)
+		// Receipts leave in arrival order, so the evicted one is always the first id of its chain.
+		if c := chainKey(old.Chain); c != "" {
+			if s.byChain[c] = s.byChain[c][1:]; len(s.byChain[c]) == 0 {
+				delete(s.byChain, c)
+			}
+		}
+	}
+	s.receipts = append(s.receipts, rec)
+	s.byID[rec.ReceiptID] = rec
+	if c := chainKey(rec.Chain); c != "" {
+		s.byChain[c] = append(s.byChain[c], rec.ReceiptID)
+	}
+	return len(s.receipts), true
+}
+
+// chainKey is the index form of a chain name.
+func chainKey(chain string) string { return strings.ToLower(strings.TrimSpace(chain)) }
+
+// lookupByID returns the receipt held under id.
+func (s *dualLedgerState) lookupByID(id string) (DualLedgerReceipt, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	rec, found := s.byID[id]
+	return rec, found
+}
+
+// listByChain returns the held receipts settled on chain, oldest first.
+func (s *dualLedgerState) listByChain(chain string) []DualLedgerReceipt {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	ids := s.byChain[chainKey(chain)]
+	out := make([]DualLedgerReceipt, 0, len(ids))
+	for _, id := range ids {
+		if rec, ok := s.byID[id]; ok {
+			out = append(out, rec)
+		}
+	}
+	return out
+}
 
 func isSupportedChain(chain string) bool {
 	c := strings.ToLower(strings.TrimSpace(chain))
@@ -373,8 +433,47 @@ func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip str
 		return true, ok(w, matchPaymentPreferences(req.Consumer, req.Provider))
 
 	case "/v1/p2p/receipts":
-		if _, e := g.auth(ip, r, false); e != nil {
+		k, e := g.auth(ip, r, false)
+		if e != nil {
 			return true, e
+		}
+		if r.Method == http.MethodGet {
+			// SECURITY: receipts name both parties' keys, token counts and amounts, so reading them
+			// needs an admin key, like the list in /v1/p2p/ledger/dual (CWE-200, NIST AC-6).
+			if k == nil || k.Role != "admin" {
+				return true, newErr(403, "admin key required", "forbidden")
+			}
+			q := r.URL.Query()
+			if id := strings.TrimSpace(q.Get("receipt_id")); id != "" {
+				if len(id) > 128 {
+					return true, newErr(400, "receipt_id too long", "bad_request")
+				}
+				rec, found := globalDualLedger.lookupByID(id)
+				if !found {
+					return true, newErr(404, "receipt not found", "not_found")
+				}
+				return true, ok(w, map[string]any{
+					"receipt": rec,
+				})
+			}
+			if chain := strings.TrimSpace(q.Get("chain")); chain != "" {
+				if !isSupportedChain(chain) {
+					return true, newErr(400, "unsupported chain", "bad_request")
+				}
+				recs := globalDualLedger.listByChain(chain)
+				return true, ok(w, map[string]any{
+					"chain":         strings.ToLower(chain),
+					"receipt_count": len(recs),
+					"receipts":      recs,
+				})
+			}
+			globalDualLedger.mu.RLock()
+			recs := append([]DualLedgerReceipt(nil), globalDualLedger.receipts...)
+			globalDualLedger.mu.RUnlock()
+			return true, ok(w, map[string]any{
+				"receipt_count": len(recs),
+				"receipts":      recs,
+			})
 		}
 		if r.Method != http.MethodPost {
 			return true, newErr(405, "method not allowed", "method_not_allowed")
@@ -394,23 +493,10 @@ func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip str
 		if msg := verifyDualReceipt(rec); msg != "" {
 			return true, newErr(400, msg, "bad_request")
 		}
-		globalDualLedger.mu.Lock()
-		if globalDualLedger.seen == nil {
-			globalDualLedger.seen = map[string]bool{}
-		}
-		// SECURITY: a receipt id is recorded once; a replay would double-count usage (CWE-294).
-		if globalDualLedger.seen[rec.ReceiptID] {
-			globalDualLedger.mu.Unlock()
+		count, recorded := globalDualLedger.record(rec)
+		if !recorded {
 			return true, newErr(409, "receipt already recorded", "conflict")
 		}
-		if len(globalDualLedger.receipts) >= 2000 {
-			delete(globalDualLedger.seen, globalDualLedger.receipts[0].ReceiptID)
-			globalDualLedger.receipts = globalDualLedger.receipts[1:]
-		}
-		globalDualLedger.seen[rec.ReceiptID] = true
-		globalDualLedger.receipts = append(globalDualLedger.receipts, rec)
-		count := len(globalDualLedger.receipts)
-		globalDualLedger.mu.Unlock()
 		return true, ok(w, map[string]any{
 			"recorded":      true,
 			"receipt_id":    rec.ReceiptID,

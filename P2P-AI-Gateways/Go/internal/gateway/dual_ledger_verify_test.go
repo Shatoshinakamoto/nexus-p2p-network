@@ -33,6 +33,15 @@ func signedTestReceipt(t *testing.T, id string) DualLedgerReceipt {
 	return r
 }
 
+// resetDualLedger empties the process-wide ledger so a test counts only its own receipts.
+func resetDualLedger() {
+	globalDualLedger.mu.Lock()
+	defer globalDualLedger.mu.Unlock()
+	globalDualLedger.receipts = nil
+	globalDualLedger.byID = make(map[string]DualLedgerReceipt)
+	globalDualLedger.byChain = make(map[string][]string)
+}
+
 func TestVerifyDualReceipt(t *testing.T) {
 	good := signedTestReceipt(t, "r-1")
 	if msg := verifyDualReceipt(good); msg != "" {
@@ -90,9 +99,7 @@ func TestDualReceiptRouteVerifiesAndHidesList(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create key: %v", err)
 	}
-	globalDualLedger.mu.Lock()
-	globalDualLedger.receipts, globalDualLedger.seen = nil, nil
-	globalDualLedger.mu.Unlock()
+	resetDualLedger()
 
 	post := func(key string, rec DualLedgerReceipt) int {
 		b, _ := json.Marshal(rec)

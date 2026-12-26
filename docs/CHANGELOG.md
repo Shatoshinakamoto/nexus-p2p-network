@@ -1,3 +1,23 @@
+## 2026-12-26 - Receipt lookup, checked commands and loop limits for the desktop core (`P2P-NEXT-*`)
+
+Work of 2026-12-23 that had stayed on one computer, merged with what `main` had gained since.
+
+### Added
+- Gateway: `GET /v1/p2p/receipts` for admin keys, by receipt id, by chain or all. `/v1/admin/mesh/discovery` also answers the
+  first discovery tier, the operator's opt-in per transport and the attached node counts.
+- Desktop core: `RustyFilesPolicy::validate_exec` checks a command request against the folder rules and starts nothing;
+  `ReceiptIndexCache` finds verified receipts by id, transaction or chain; `LoopTask::next_ralph_envelope` and
+  `approve_kanban_completion` apply the loop's limits and the human approval; `MeshDiscoveryStatus` reads the gateway's answer.
+
+### Changed
+- The receipt list and its index are one structure in the gateway. Both signatures are still checked and a repeated receipt id is
+  still refused with 409.
+
+### Fixed
+- `scripts/history_test.py` works when the temporary folder is on another Windows drive.
+- The README of the nodes and of the decentralized gateway, two roadmap pages and the shard routing page no longer link to
+  files that are gone, and say what is built.
+
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security
@@ -1650,7 +1670,7 @@ closed when a measured rate is missing. Real-hardware confirmation of the guardr
 - `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated.
 
 `python -I -m unittest discover -s scripts -p test_capacity_model.py`: 58 tests OK (4.77 s). Evidence:
-[HistoryTest run](../../HistoryTest/runs/2026-12-16_050726Z_capacity-model_3081b0d/RUN.md).
+[HistoryTest run](../HistoryTest/runs/2026-12-16_050726Z_capacity-model_3081b0d/RUN.md).
 
 ## 2026-12-15 - Context-pool chunker for tiered attached files (PRC-G-05, R-011)
 
@@ -1676,7 +1696,7 @@ remaining R-011 work after the context pool / attachment intake landed).
 - `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md`: PRC-G-05 row `[x]`.
 - `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated (DONE 845, OPEN 312).
 
-`go test ./internal/gateway -count=1` PASS (208.9 s). Evidence: [HistoryTest run](../../HistoryTest/runs/2026-12-16_043325Z_gateway_6f0b9aa/RUN.md) (pass); bad recorder attempt marked invalid [2026-12-16_043139Z_gateway_6f0b9aa](../../HistoryTest/runs/2026-12-16_043139Z_gateway_6f0b9aa/RUN.md).
+`go test ./internal/gateway -count=1` PASS (208.9 s). Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-16_043325Z_gateway_6f0b9aa/RUN.md) (pass); bad recorder attempt marked invalid [2026-12-16_043139Z_gateway_6f0b9aa](../HistoryTest/runs/2026-12-16_043139Z_gateway_6f0b9aa/RUN.md).
 
 ## 2026-12-15 - Sharded-pipeline live-route bridge (PRC-G-04, R-007)
 

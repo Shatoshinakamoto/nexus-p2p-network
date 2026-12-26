@@ -1,3 +1,21 @@
+## 2026-12-26 — Receipt lookup for admins only; command requests checked against allow-lists
+- **Type:** hardening (new code, before its first use)
+- **CVE / CWE / advisory:** none; CWE-200, CWE-294, CWE-347, CWE-426, CWE-526, CWE-770; NIST AC-6, SI-10
+- **Severity:** not scored; the reviewed draft was never on `main`.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/dual_ledger.go`, `fullstack_uacl_and_mesh_api.go`,
+  `P2P-AI-Desktop/core/src/{crypto_ledger,rustyfiles,loop_engine,polyglot_mesh}.rs`
+- **What changed against the draft of 2026-12-23:** the draft let every key read all receipts, took receipts without checking the
+  signatures and replaced one with the same id; it now needs an admin key, verifies both signatures and refuses the id. The
+  variables of a command were filtered by a deny-list that let `NODE_OPTIONS`, `PYTHONPATH` or `RUSTC_WRAPPER` through; now
+  only eleven display, language and log variables pass. The mesh answer called every transport healthy and stated a
+  zero-trust proof, both constants; these fields are gone.
+- **Why it is secure now:** who may read is decided on the server for each request (NIST AC-6), the index holds at most 2,000
+  receipts, and nothing unverified enters it.
+- **Residual risk:** `validate_exec` checks text only. An allowed interpreter or build tool runs the code it is pointed to, and links
+  in the folder path are not resolved, so whatever starts the command needs a sandbox. Nothing calls it yet.
+- **Dependencies:** none added.
+- **Verification:** `go vet` and the gateway tests of the receipts, payment and mesh routes; 147 library tests of the desktop core.
+
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

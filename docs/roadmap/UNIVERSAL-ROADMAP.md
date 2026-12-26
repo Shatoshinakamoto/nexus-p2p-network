@@ -36,6 +36,7 @@ is left out on purpose, because it repeats every page.
 | [production-readiness.md](../production-readiness.md) | Release | Release checklist |
 | [release-variants.md](../release-variants.md) | Release | Release packages and their status |
 | [OWNER-GOALS-2026-12-05.md](OWNER-GOALS-2026-12-05.md) | Owner goals 2026-12-05 | One row per goal of the 2026-12-05 request |
+| [POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md](POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md) | Next-gen roadmap (`P2P-NEXT-*`) | RustyFiles MCP, Loop Engineering, Dual-Ledger Crypto & Polyglot Zero-Trust Fallbacks |
 | [PARTIAL-ROW-CLOSURE-2026-12-12-A.md](PARTIAL-ROW-CLOSURE-2026-12-12-A.md) | Partial-row closure | Residual items (PRC-A-nn) split out when partial rows were closed 2026-12-12 |
 | [PARTIAL-ROW-CLOSURE-2026-12-12-B.md](PARTIAL-ROW-CLOSURE-2026-12-12-B.md) | Partial-row closure | Residual items (PRC-B-nn) split out when partial rows were closed 2026-12-12 |
 | [PARTIAL-ROW-CLOSURE-2026-12-12-C.md](PARTIAL-ROW-CLOSURE-2026-12-12-C.md) | Partial-row closure | Residual items (PRC-C-nn) split out when partial rows were closed 2026-12-12 |

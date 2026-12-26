@@ -36,7 +36,7 @@ Model catalog: set `GATEWAY_MODEL_CATALOG_FILE` to the operator's allow-list (th
 answer 404, and a listed model is served only by the local Ollama when it holds the pinned digest. See
 [docs/features/model-catalog.md](../../docs/features/model-catalog.md) section 2.1.
 
-Reverse-proxy termination is also supported; see [`../docs/TLS.md`](../docs/TLS.md). The shared test certificate
+Reverse-proxy termination is also supported; see [`P2P-AI-Gateways/docs/TLS.md`](../../P2P-AI-Gateways/docs/TLS.md). The shared test certificate
 is for tests only.
 
 Model catalog, completions, embeddings, show and pull (same formats as the Go gateway, see
