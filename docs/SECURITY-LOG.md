@@ -4,7 +4,8 @@
 - **Severity:** none; no real credential was found
 - **Affected:** `.gitleaksignore`
 - **What changed:** twenty-one exact fingerprints for public keys and one content id in three test vector files. The files are on
-  branches that are not merged yet, but the scan reads every branch, so it turned red for every change.
+  branches that are not merged yet. The scan reads other branches only for a warning now, and would stop the change that brings
+  the files to `main`.
 - **Why it is secure now:** a fingerprint names one commit, file, rule and line; any other finding still fails the scan (CWE-798, NIST IA-5).
 - **Verification:** `gitleaks git --config .gitleaks.toml` over 3,271 commits, no leaks found.
 
@@ -53,6 +54,7 @@
   [code scan, first stopped by one finding](../HistoryTest/runs/2026-12-26_133441Z_sast_b5771a7/RUN.md);
   [code scan after its review](../HistoryTest/runs/2026-12-26_133441Z_sast_23597fd/RUN.md);
   [scripts, web app, component stack, protocol, secret scan](../HistoryTest/runs/2026-12-26_133442Z_ci-checks_23597fd/RUN.md).
+
 ## 2026-12-26 — CI: the secret scan decides on the change under test and warns about the other branches
 - **Type:** hardening of a gate, with one accepted change of what it blocks
 - **CVE / CWE / advisory:** none; CWE-798 and CWE-312 (what the scan looks for); NIST SP 800-53 IA-5(7), SI-4;

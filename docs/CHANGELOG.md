@@ -52,6 +52,7 @@
 ### Added
 - `p2phands serve`: `--revocations`, `--revocations-key`, `--revocations-max-age-s`. `p2preach serve`: `--port-forward-max-per-device`.
 - Approval answers have `effective_trust`; lab reports have `network`, `skipped_files` and `skipped_count`.
+
 ## 2026-12-26 - CI: the secret scan judges the change itself, not other people's unfinished branches
 
 ### Changed
