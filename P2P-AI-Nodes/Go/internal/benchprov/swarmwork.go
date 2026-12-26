@@ -94,7 +94,7 @@ type SwarmWork struct {
 	fails   map[string][]time.Time // job -> failed runs
 	pending []*swarmDone
 	again   time.Duration // pause before a record is sent again (0: 3 seconds); shorter in tests
-	file    struct { // the model file as it was hashed last
+	file    struct {      // the model file as it was hashed last
 		cid  string
 		size int64
 		mod  time.Time
@@ -242,9 +242,13 @@ func (w *SwarmWork) now() time.Time {
 
 // failed says whether the job failed here so often within a day that others should do it.
 func (w *SwarmWork) failed(job string) bool {
-	day := w.now().Add(-24 * time.Hour)
-	w.fails[job] = slices.DeleteFunc(w.fails[job], func(t time.Time) bool { return t.Before(day) })
-	return len(w.fails[job]) >= swarmMaxFails
+	day, n := w.now().Add(-24*time.Hour), 0
+	for _, t := range w.fails[job] {
+		if !t.Before(day) {
+			n++
+		}
+	}
+	return n >= swarmMaxFails
 }
 
 // modelCID returns the content id of the model file. Unless again is set, a file with the same size and time as when
@@ -296,7 +300,7 @@ func (w *SwarmWork) look(ctx context.Context, s *swarmClient, admits func(string
 
 // Pass does one round. An error means the round could not be done at all; per-job outcomes are in the report.
 func (w *SwarmWork) Pass(ctx context.Context) (SwarmWorkReport, error) {
-	rep := SwarmWorkReport{Skipped: map[string]string{}}
+	rep := SwarmWorkReport{Ran: []string{}, Runs: []SwarmRun{}, Lost: []string{}, Skipped: map[string]string{}}
 	tok, err := swarmToken(w.TokenFile)
 	if err != nil {
 		return rep, err

@@ -241,8 +241,9 @@ func (p *swarmPlanner) whole(j *sharepkg.BenchJob) []sharepkg.BenchRun {
 			continue
 		}
 		at, ok := sharepkg.BenchUnix(r.CreatedAt)
+		// Waiting for a part record makes sense only when the runtime could show it.
 		free := ok && !p.filed[cid] && at >= j.PostedAt-int64(swarmSkew/time.Second) &&
-			p.now.Unix()-at > int64(swarmUnfiled/time.Second)
+			(p.net.noParts || p.now.Unix()-at > int64(swarmUnfiled/time.Second))
 		if !filed[cid] && !free {
 			continue
 		}

@@ -226,9 +226,15 @@ func TestSwarmPlanFollowsTheSettingsOfTheJob(t *testing.T) {
 	if got, why := open(nil, mine...); got != nil || why != "other_settings" {
 		t.Errorf("with other settings: %v %q", got, why)
 	}
-	// Nobody went on with the job for a day: then its other shards are run with our settings.
-	if got, _ := open(func(p *swarmPlanner) { p.now = swarmDay.Add(23 * time.Hour) }, mine...); !slices.Equal(got, []string{"primary 0", "primary 2"}) {
+	// Nobody went on with the job for a day: then its other shards are run with our settings, and as soon as most of the
+	// shards have these, shard 0 too.
+	late := func(p *swarmPlanner) { p.now = swarmDay.Add(23 * time.Hour) }
+	if got, _ := open(late, mine...); !slices.Equal(got, []string{"primary 2"}) {
 		t.Errorf("after a day: %v", got)
+	}
+	r2 := swarmResult(a, "gsm8k", []int64{0, 1}, 7, swarmDay)
+	if got, _ := open(late, append(slices.Clone(mine), r2, swarmPart(a, job, 2, "primary", r2, nil, swarmDay))...); !slices.Equal(got, []string{"primary 0"}) {
+		t.Errorf("with most shards ours: %v", got)
 	}
 	// What the last run here used counts more than older records.
 	if got, _ := open(func(p *swarmPlanner) {
@@ -326,7 +332,7 @@ func TestSwarmPlanLeavesStruckProvidersOut(t *testing.T) {
 	job := swarmJobRec(sub, "gsm8k", 1, ago(2*time.Hour), func(o map[string]any) { o["tier"] = "full" })
 	res := swarmResult(b, "gsm8k", []int64{1, 1, 0}, 1, ago(time.Hour))
 	recs = append(recs, job, swarmWitness(a, job, ago(2*time.Hour)), res, swarmPart(b, job, 0, "primary", res, nil, ago(time.Hour)),
-		swarmClaim(b, job, 0, ago(time.Minute), swarmDay.Add(time.Hour)))
+		swarmClaim(b, job, 0, ago(time.Minute), swarmDay.Add(50*time.Minute)))
 	for _, c := range []struct {
 		limit  int
 		struck bool
@@ -471,7 +477,7 @@ func TestSwarmPlanClaimsOfOthers(t *testing.T) {
 		{"a worse rank that is running", first, false, [][]byte{claim(second, long, end)}},
 		{"a worse rank that claims for ever", first, true, [][]byte{claim(second, long, end), claim(second, long.Add(-30*time.Minute), long),
 			claim(second, long.Add(-time.Hour), long.Add(-30*time.Minute))}},
-		{"a claim that ended", second, true, [][]byte{claim(first, long.Add(-time.Hour), swarmDay)}},
+		{"a claim that ended", second, true, [][]byte{claim(first, long, swarmDay)}},
 		{"our own claim", second, true, [][]byte{claim(second, long, end)}},
 		// SECURITY: a stranger, or the submitter, holds nothing (CWE-345).
 		{"a stranger", second, true, [][]byte{claim("Z", long, end)}},

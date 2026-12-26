@@ -55,8 +55,8 @@ func swarmPublishCmd(args []string, stdout, stderr io.Writer) int {
 // swarmWorkCmd is `p2pbench swarm-work`: take benchmark jobs straight from the benchmark peer network (through the
 // nexus-runtime on this machine), with no gateway. internal/benchprov/swarmwork.go holds the rules.
 //
-// It prints one JSON report line per pass that saw jobs. Exit codes: 0 done or stopped, 1 the runtime could not be
-// used (with --once), 2 bad flags.
+// It prints one JSON report line per pass that saw jobs or published runs. Exit codes: 0 done or stopped, 1 the pass
+// could not be done (with --once), 2 bad flags.
 // SECURITY: refuses root (in run()); the token and the key come from owner-only files and are never printed
 // (CWE-522, CWE-532); the admitted list is required, so a stranger's key can never win a job here (CWE-345); the
 // runner is started without a shell (CWE-78).
@@ -70,9 +70,11 @@ func swarmWorkCmd(args []string, stdout, stderr io.Writer) int {
 	fs.StringVar(&w.ModelFile, "model-file", "", "absolute path of the weights file this provider benchmarks")
 	fs.Var(&suites, "suite", "benchmark this provider runs, for example gsm8k (repeatable, at most 32)")
 	keyFile := fs.String("key", "", "owner-only Ed25519 PKCS#8 file (bench-ed25519.pk8); the runner must sign results with the same key")
-	fs.Var(&admitted, "admitted", "public key (64 lowercase hex) of a provider that may win a job (repeatable); this provider's own key is added")
+	fs.Var(&admitted, "admitted", "public key (64 lowercase hex) of a provider whose runs, checks and claims count (repeatable); this provider's own key is added")
 	admittedFile := fs.String("admitted-file", "", "file with one admitted public key per line (# starts a comment)")
-	fs.IntVar(&w.Witnesses, "witnesses", 1, "witnesses a job needs before it counts as queued (1 to 64)")
+	fs.IntVar(&w.Witnesses, "witnesses", 1, "admitted providers that must have seen a job before it counts as queued (1 to 64)")
+	fs.IntVar(&w.MaxStrikes, "max-strikes", 3, "leave an admitted provider out after others contradicted this many of its runs (0: never, at most 1000)")
+	reuse := fs.Int("reuse-days", 30, "a score of the same test at most this many days older than a job answers it (0 to 90)")
 	runner := fs.String("runner", "", "absolute path of the benchmark runner program")
 	fs.Var(&runnerArgs, "runner-arg", "argument for the runner (repeatable, no shell)")
 	fs.Var(&pass, "pass-env", "environment variable passed through to the runner (repeatable)")
@@ -99,6 +101,10 @@ func swarmWorkCmd(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return fail(err)
 	}
+	if *reuse < 0 || *reuse > 90 { // before the multiplication, which a huge number would overflow (CWE-190)
+		return fail(errors.New("--reuse-days must be 0 to 90"))
+	}
+	w.Reuse = time.Duration(*reuse) * 24 * time.Hour
 	w.Key = key
 	own := hex.EncodeToString(key.Public().(ed25519.PublicKey))
 	keys := map[string]bool{own: true}
@@ -134,7 +140,8 @@ func swarmWorkCmd(args []string, stdout, stderr io.Writer) int {
 	last := ""
 	for ctx.Err() == nil {
 		rep, err := w.Pass(ctx)
-		if err == nil && (rep.Jobs > 0 || *once) {
+		// Runs of an earlier pass can be published before this one fails; they are reported too.
+		if len(rep.Runs) > 0 || (err == nil && (rep.Jobs > 0 || *once)) {
 			_ = json.NewEncoder(stdout).Encode(rep)
 		}
 		msg := ""
