@@ -219,7 +219,7 @@ func TestWindowsCopyBackends(t *testing.T) {
 		t.Helper()
 		ver := int(mustStatus(t, ae.call("GET", "/v1/projects/"+pid, owner, nil), 200, "project").json["version"].(float64))
 		fid := simpleUpload(t, ae.env, owner, "P2P-AI.md", []byte(text))
-		mustStatus(t, commitTo(ae.env, owner, pid, ver, Map{"path": "P2P-AI.md", "file_id": fid}), 200, "commit flow")
+		mustStatus(t, commitFlowTo(ae.env, owner, pid, ver, Map{"path": "P2P-AI.md", "file_id": fid}), 200, "commit flow")
 	}
 	commitFlow("---\np2p_flow: 1\nwindows:\n  backends: [vm]\n---\n")
 	r = ae.call("POST", syncPath(pid), owner, Map{"os": "windows"})

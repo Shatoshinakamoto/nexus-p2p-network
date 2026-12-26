@@ -206,6 +206,9 @@ func (g *Gateway) handleProjects(w http.ResponseWriter, r *http.Request, ip stri
 
 // projectErr maps store errors to fixed client responses (CWE-209).
 func projectErr(err error) *apiErr {
+	if e := flowChangeErr(err); e != nil {
+		return e
+	}
 	switch {
 	case errors.Is(err, errProjectNotFound):
 		return newErr(404, "project not found", "not_found")
@@ -426,6 +429,10 @@ func (g *Gateway) commitWorkspace(w http.ResponseWriter, r *http.Request, k *API
 	if e != nil {
 		return e
 	}
+	confirm, e := confirmFlowChange(b)
+	if e != nil {
+		return e
+	}
 	pr, role, err := g.projects.Get(k.ID, id)
 	if err != nil {
 		return projectErr(err)
@@ -441,6 +448,7 @@ func (g *Gateway) commitWorkspace(w http.ResponseWriter, r *http.Request, k *API
 		return e
 	}
 	var removed []string
+	var flowNote bool
 	now := time.Now().Unix()
 	updated, err := g.projects.Update(k.ID, id, roleEditor, func(p *Project) error {
 		if p.Version != int64(base) {
@@ -448,6 +456,10 @@ func (g *Gateway) commitWorkspace(w http.ResponseWriter, r *http.Request, k *API
 		}
 		files, gone, err := g.applyCommitChanges(p.Files, changes, now, k.ID)
 		if err != nil {
+			return err
+		}
+		// SECURITY: only the owner, on purpose, may change what steers runs (flow_guard.go; CWE-862, CWE-269).
+		if flowNote, err = g.checkFlowChange(p, k.ID, confirm, files); err != nil {
 			return err
 		}
 		before := p.Files
@@ -462,7 +474,7 @@ func (g *Gateway) commitWorkspace(w http.ResponseWriter, r *http.Request, k *API
 		return projectErr(err)
 	}
 	g.collectWorkspaceGarbage(updated, removed)
-	log.Printf("projects: key %s committed %d change(s) to project %s (version %d)", k.ID, len(changes), id, updated.Version)
+	log.Printf("projects: key %s committed %d change(s) to project %s (version %d, flow files changed: %t)", k.ID, len(changes), id, updated.Version, flowNote)
 	return ok(w, Map{"object": "workspace", "project_id": id, "version": updated.Version,
 		"file_count": len(updated.Files), "bytes": updated.bytes()})
 }
@@ -739,8 +751,13 @@ func (g *Gateway) restoreSnapshot(w http.ResponseWriter, r *http.Request, k *API
 	if !projectIDRe.MatchString(sid) || !isNum || base < 0 || base != float64(int64(base)) {
 		return newErr(400, "snapshot_id and base_version are required", "invalid_request")
 	}
+	confirm, e := confirmFlowChange(b)
+	if e != nil {
+		return e
+	}
 	var removed []string
 	var ae *apiErr
+	var flowNote bool
 	updated, err := g.projects.Update(k.ID, id, roleEditor, func(p *Project) error {
 		if p.Version != int64(base) {
 			return errProjectConflict
@@ -752,6 +769,11 @@ func (g *Gateway) restoreSnapshot(w http.ResponseWriter, r *http.Request, k *API
 		if e != nil {
 			ae = e
 			return errSnapshotUnavailable
+		}
+		// SECURITY: going back to an older flow or instruction file changes what steers runs too (flow_guard.go).
+		var ferr error
+		if flowNote, ferr = g.checkFlowChange(p, k.ID, confirm, files); ferr != nil {
+			return ferr
 		}
 		keep := map[string]bool{}
 		for _, fe := range files {
@@ -775,7 +797,7 @@ func (g *Gateway) restoreSnapshot(w http.ResponseWriter, r *http.Request, k *API
 		return projectErr(err)
 	}
 	g.collectWorkspaceGarbage(updated, removed)
-	log.Printf("projects: key %s restored snapshot %s of project %s (version %d)", k.ID, sid, id, updated.Version)
+	log.Printf("projects: key %s restored snapshot %s of project %s (version %d, flow files changed: %t)", k.ID, sid, id, updated.Version, flowNote)
 	return ok(w, Map{"object": "workspace", "project_id": id, "version": updated.Version,
 		"file_count": len(updated.Files), "bytes": updated.bytes(), "restored_from": sid})
 }
