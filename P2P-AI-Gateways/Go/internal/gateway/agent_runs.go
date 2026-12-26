@@ -34,12 +34,10 @@
 package gateway
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log"
 	"os"
 	"path/filepath"
@@ -404,23 +402,8 @@ func (g *Gateway) initAgentRuns() error {
 	return nil
 }
 
-// readCapped reads a whole file of at most max bytes.
-func readCapped(path string, max int) ([]byte, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	var buf bytes.Buffer
-	n, err := buf.ReadFrom(io.LimitReader(f, int64(max)+1))
-	if err != nil {
-		return nil, err
-	}
-	if n > int64(max) {
-		return nil, fmt.Errorf("larger than %d bytes", max)
-	}
-	return buf.Bytes(), nil
-}
+// readCapped reads a whole file of at most max bytes (forwarded to internal/agent).
+func readCapped(path string, max int) ([]byte, error) { return agent.ReadCapped(path, max) }
 
 // repairEvents counts the whole lines of a run's event log and cuts a partial last line.
 //
