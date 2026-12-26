@@ -569,21 +569,21 @@ func TestSwarmWorkSeveralRunsInOnePass(t *testing.T) {
 	kb := swarmTestKey("B")
 	a := newSwarmProv(t, rt, "A", kb)
 	a.MaxJobs = 16
-	job := swarmJobRec(swarmTestKey("S"), "gsm8k", 6, time.Now().Add(-time.Minute), nil)
-	cid := sharepkg.CIDOf(job)
+	// While A does its first run, B claims a shard for which it comes first. A holds a claim for it too.
+	var job []byte
+	cid, theirs := "", int64(-1)
+	for i := 0; theirs < 0; i++ { // B is first for no shard of about one job in 64
+		job = swarmJobRec(swarmTestKey("S"), "gsm8k", 6, time.Now().Add(-time.Minute-time.Duration(i)*time.Second), nil)
+		cid = sharepkg.CIDOf(job)
+		for s := range int64(6) {
+			if sharepkg.BenchClaimRank(cid, s, "primary", pubHex(kb)) < sharepkg.BenchClaimRank(cid, s, "primary", pubHex(a.Key)) {
+				theirs = s
+			}
+		}
+	}
 	rt.add(job)
 	for s := range 6 {
 		a.answer("gsm8k", s, 1, slices.Repeat([]int64{1}, s+1)...)
-	}
-	// While A does its first run, B claims a shard for which it comes first. A holds a claim for it too.
-	theirs := int64(-1)
-	for s := range int64(6) {
-		if sharepkg.BenchClaimRank(cid, s, "primary", pubHex(kb)) < sharepkg.BenchClaimRank(cid, s, "primary", pubHex(a.Key)) {
-			theirs = s
-		}
-	}
-	if theirs < 0 {
-		t.Fatal("choose other test keys: B is first for no shard")
 	}
 	rt.post = func(k string) int {
 		if k == "result" && rt.count("result") == 0 {
