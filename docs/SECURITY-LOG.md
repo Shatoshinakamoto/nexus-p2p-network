@@ -1,3 +1,18 @@
+## 2026-12-26 — New read-only sharing of agent conversations (SHP-N13)
+- **Type:** hardening (security design of a new feature)
+- **CVE / CWE / advisory:** none; CWE-200, CWE-311, CWE-345, CWE-150, CWE-214, CWE-362, CWE-613; NIST SP 800-53 AC-6, AC-12, AC-22, SC-8, SC-13
+- **Severity:** none; no fault was fixed. Nothing is shared until a person starts it.
+- **Affected:** `P2P-AI-Nodes/Go`: new `internal/convshare`, `internal/convo`, `internal/ownfile`, `internal/teleport/redact.go`,
+  `cmd/p2pnode/share.go`. No new dependency, no change in the gateway.
+- **What changed:** a person can show a conversation with an agent to a guest through the settings-share relay of a gateway.
+- **Why it is secure now:** the text is sealed with AES-256-GCM on the person's machine, with keys that HKDF-SHA-256 makes from 32 random
+  bytes in the link; optionally also bound to the guest's own key with HPKE (ML-KEM-768 and X25519). The person reads a draft and
+  says yes; a draft with a known kind of key in it is refused. The guest has no way to send anything. Expiry, view limit and
+  revocation for each guest.
+- **Accepted:** without a guest key the link is the key; the gateway sees addresses, times, number and rough sizes of parts; no
+  scan finds every private word, so the person has to read the draft.
+- **Verification:** the archived run for this branch (RUNLINK).
+
 ## 2026-12-26 — New exchange between the machines of one fleet: layout, sessions and use (SHP-N12, SHP-N11)
 - **Type:** hardening (security design of a new feature)
 - **CVE / CWE / advisory:** none; CWE-287, CWE-290, CWE-294, CWE-362, CWE-367, CWE-770, CWE-863, CWE-1188, CWE-200, CWE-150;

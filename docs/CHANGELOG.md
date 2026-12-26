@@ -1,3 +1,12 @@
+## 2026-12-26 - Show a conversation with an agent to a guest, read-only (SHP-N13)
+
+### Added
+- `p2pnode --share-op prepare|start|list|revoke|view|guest-key`: a fixed copy or a live view of an agent conversation for a guest,
+  encrypted end to end. You read and change a draft first; known kinds of secrets are taken out. Each guest has a link of
+  their own with expiry and a limit of views, and each can be ended at once
+  ([features/session-sharing.md](features/session-sharing.md), [commands/p2pnode-share.md](commands/p2pnode-share.md)).
+- The gateway's settings-share relay carries the sealed parts; it needs no change.
+
 ## 2026-12-26 - My machines show each other what is open and what they did (SHP-N12, SHP-N11)
 
 ### Added

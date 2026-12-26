@@ -37,6 +37,11 @@
 //	                        owner switched it on runs a check from its own allow-list for a commit of another device
 //	                        and signs the result. Exit 0 passed or done, 1 refused, 2 bad arguments, 3 not passed.
 //
+//	p2pnode --share-op prepare|start|list|revoke|view|guest-key [--share-...]
+//	                        SHP-N13 show a conversation with an agent to a guest, read-only and end-to-end encrypted, over a
+//	                        gateway's settings-share relay (share.go, docs/commands/p2pnode-share.md). Needs no fleet and no
+//	                        config. Exit 0 done, 1 refused, unreachable or not confirmed, 2 bad arguments.
+//
 //	p2pnode --keygen FILE   create the node identity key in FILE once (owner-only, keyfile*.go) or read the
 //	                        existing one, print the node's peer id and exit. The volunteer setup uses it to name
 //	                        the gateway's own tools node (GATEWAY_LOCAL_TOOL_PEERS, ADR-037 P3) before it starts.
@@ -127,6 +132,8 @@ func run() int {
 	viewing.register(fs)
 	var ciArgs ciFlags
 	ciArgs.register(fs)
+	var sharing shareFlags
+	sharing.register(fs)
 	logJSON := fs.Bool("log-json", false, "write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -145,7 +152,8 @@ func run() int {
 	teleportGiven := teleArgs.given(fs)
 	viewGiven := viewing.given(fs)
 	ciGiven := ciArgs.given(fs)
-	if teleportGiven || viewGiven || ciGiven || fleetArgs != (fleetFlags{}) {
+	shareGiven := sharing.given(fs)
+	if teleportGiven || viewGiven || ciGiven || shareGiven || fleetArgs != (fleetFlags{}) {
 		if err := noStrayWords(fs); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			return 2
@@ -153,9 +161,18 @@ func run() int {
 	}
 	// SECURITY: each command knows only its own arguments. One that was given for another command would be ignored without
 	// a word, so two at a time are refused (NIST SI-10).
-	if (teleportGiven && viewGiven) || (teleportGiven && ciGiven) || (viewGiven && ciGiven) {
-		fmt.Fprintln(os.Stderr, "p2pnode: --teleport-*, --view-* and --ci-* arguments are different commands: use one at a time")
+	commands := 0
+	for _, given := range []bool{teleportGiven, viewGiven, ciGiven, shareGiven} {
+		if given {
+			commands++
+		}
+	}
+	if commands > 1 || (shareGiven && (fleetArgs != (fleetFlags{}) || *cfgPath != "")) {
+		fmt.Fprintln(os.Stderr, "p2pnode: --teleport-*, --view-*, --ci-* and --share-* arguments are different commands: use one at a time (--share-* also without --config and --fleet-*)")
 		return 2
+	}
+	if shareGiven {
+		return shareRun(sharing, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if viewGiven {
 		return viewRun(viewing, fleetArgs, *cfgPath, os.Stdout, os.Stderr)
