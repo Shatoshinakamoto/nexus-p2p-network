@@ -644,23 +644,36 @@ func TestHFManifestVector(t *testing.T) {
 // The production client: the fixed base and only the reviewed hosts.
 func TestHFProductionHosts(t *testing.T) {
 	h := newHFClient()
-	if h.base != "https://huggingface.co" || len(h.hosts) != 2 || !h.hosts["huggingface.co"] || !h.hosts["us.aws.cdn.hf.co"] {
+	if h.base != "https://huggingface.co" || len(h.hosts) != 16 || !h.hosts["huggingface.co"] {
 		t.Fatalf("%s %v: update docs/files/hf-provider-lists.md too", h.base, h.hosts)
+	}
+	doc, err := os.ReadFile("../../../../docs/files/hf-provider-lists.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for n := range h.hosts {
+		if (n != "huggingface.co" && !strings.HasSuffix(n, ".hf.co")) || !strings.Contains(string(doc), "`"+n+"`") {
+			t.Errorf("%s: not a host of Hugging Face, or not explained on the page", n)
+		}
 	}
 	m := &HFModel{Repo: tRepo, Revision: tCommit}
 	rule := h.redirectRule(m, &hfWant{path: "m.gguf", sha256: strings.Repeat("a", 64)})
 	for u, ok := range map[string]bool{
-		"https://us.aws.cdn.hf.co/xet-bridge-us/a/b?X=1":                                     true,
+		"https://us.aws.cdn.hf.co/xet-bridge-us/a/b?X=1": true,
+		"https://eu-west-3.aws.cdn.hf.co/a":              true,
+		"https://cdn-lfs-eu-1.hf.co/a":                   true,
+		"https://cdn.hf.co/a":                            false,
+		"https://s3.us-east-1.amazonaws.com/a":           false,
 		"https://huggingface.co/api/resolve-cache/models/acme/tiny/" + tCommit + "/m.gguf?x": true,
-		"http://us.aws.cdn.hf.co/a":                                                          false,
-		"https://us.aws.cdn.hf.co:8443/a":                                                    false,
-		"https://us.aws.cdn.hf.co.evil.example/a":                                            false,
-		"https://evil.hf.co/a":                                                               false,
-		"https://127.0.0.1/a":                                                                false,
-		"https://169.254.169.254/latest/meta-data":                                           false,
-		"https://huggingface.co/login":                                                       false,
-		"https://us.aws.cdn.hf.co@evil.example/a":                                            false,
-		"https://huggingface.co/acme/tiny/resolve/main/m.gguf":                               false,
+		"http://us.aws.cdn.hf.co/a":                            false,
+		"https://us.aws.cdn.hf.co:8443/a":                      false,
+		"https://us.aws.cdn.hf.co.evil.example/a":              false,
+		"https://evil.hf.co/a":                                 false,
+		"https://127.0.0.1/a":                                  false,
+		"https://169.254.169.254/latest/meta-data":             false,
+		"https://huggingface.co/login":                         false,
+		"https://us.aws.cdn.hf.co@evil.example/a":              false,
+		"https://huggingface.co/acme/tiny/resolve/main/m.gguf": false,
 	} {
 		req, err := http.NewRequest(http.MethodGet, u, nil)
 		if err != nil {

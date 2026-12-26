@@ -1,3 +1,30 @@
+## 2026-12-26 — Benchmarks of Hugging Face models: shared results, published scores, more download servers (NBS-39, NBS-41)
+- **Type:** hardening (security review of opt-in functions)
+- **CVE / CWE / advisory:** none. Weaknesses addressed: CWE-345 and CWE-347 (whose result answers whom), CWE-20, CWE-150 and CWE-1007
+  (texts of strangers in the answer), CWE-770 and CWE-400 (Hugging Face's request limit, jobs that hold others back), CWE-918 and
+  CWE-601 (redirects).
+- **Severity:** not scored; KEV n/a. Only gateways with `GATEWAY_BENCH_HF=on` (off by default) and providers that serve them.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/bench_hf*.go`, `bench_queue.go`; `P2P-AI-Nodes/Go/internal/benchprov/hf.go`;
+  `scripts/bench/p2pbench-nexus-hf-runner.sh`.
+- **What is new and how it is controlled:**
+  1. A result can finish the job of another key. Only a run that the queue stands by is taken, read and verified again before
+     use; an unchecked one never by a gateway that checks results now; never a run of the key that asks. It earns nobody a
+     second credit or strike. An equal job holds others back for at most 6 hours.
+  2. Published scores are text from strangers. Benchmark names come from a reviewed list, each entry is decoded by itself, texts
+     lose invisible characters, links are https to a plain host name and never opened. They are signed with the queue key when
+     kept, labelled in the answer, and never part of a score of the network.
+  3. A provider accepts redirects to 14 more hosts. All end with `.hf.co` and are in the list that Hugging Face publishes. The
+     two Amazon S3 hosts of that list are left out, because any customer of Amazon can store files under these names. Weights
+     are still checked by SHA-256, so a host can fail a download but not change a model.
+  4. A provider accepts one GGUF model of a repo instead of all weight files. It must be complete, and each file must have the
+     digest and size in Hugging Face's own list, so a gateway still can't leave out a part or swap a file.
+- **What was wrong:** when Hugging Face refused lookups because of too many requests, the gateway went on asking, so one
+  developer could keep the limit used up for everybody. Now no lookup goes out until the time that Hugging Face names.
+- **Accepted risk:** who asks for a model and gets the answer at once can tell that somebody asked before. Neither the key nor the
+  job of the other is shown.
+- **Dependencies:** none added or changed, so no CVE lookup was needed.
+- **Verification:** @@VERIFYHF@@
+
 ## 2026-12-26 — Benchmark queue: who may score a model, and what a check may count against a provider (NBS-16, NBS-18)
 - **Type:** patch
 - **CVE / CWE / advisory:** none. CWE-285 and CWE-345 (1), CWE-345 (2), CWE-347 and CWE-20 (3), CWE-390 (4).

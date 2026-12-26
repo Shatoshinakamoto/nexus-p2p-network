@@ -1,6 +1,7 @@
 # Hugging Face models on a benchmark provider (NBS-41)
 
-Status: **built 2026-12-22** (owner request 2026-12-22 07:24Z; nexus-engine plan section 8.8). Code:
+Status: **built 2026-12-22**, one file of a GGUF repo and all download servers of Hugging Face since 2026-12-26 (owner request
+2026-12-22 07:24Z; nexus-engine plan section 8.8). Code:
 `P2P-AI-Nodes/Go/internal/benchprov/hf.go`, tests `hf_test.go`. Command: [p2pbench](../commands/p2pbench.md). Lists:
 [hf-provider-lists](../files/hf-provider-lists.md). Lease object: [nexus-bench-api-v1](../files/nexus-bench-api-v1.md#the-lease-object-hf-nbs-41).
 
@@ -18,7 +19,7 @@ flowchart TD
   L[lease with hf: repo, commit, files] --> C{recomputed CID = lease CID?}
   C -->|no| R[release the shard, report why]
   C -->|yes| A[huggingface.co: file list at that commit]
-  A --> K{open, licence accepted, same weight files?}
+  A --> K{open, licence accepted, a whole model of that repo?}
   K -->|no| R
   K -->|yes| D{fits above the disk floor?}
   D -->|no| R
@@ -28,7 +29,9 @@ flowchart TD
 ```
 
 1. The model CID is recomputed from `hf` (canonical manifest) before any folder or connection is made.
-2. The repo's file list is read at the pinned commit. The weight files there must be exactly those of the lease.
+2. The repo's file list is read at the pinned commit. The weight files of the lease must be all weight files there, or one
+   complete GGUF model of that repo: a single file, or all parts of a split one. Each must have the digest and size that
+   Hugging Face gives. Only these files are downloaded.
 3. Small config and tokenizer files are fetched first, then the weights, one at a time, into `<workspace>/model`.
 4. The runner starts only when every file passed. Heartbeats run during the download; a lost lease stops it.
 5. When Hugging Face answers "too many requests" (HTTP 429), the provider pauses as long as the answer says and asks
@@ -39,10 +42,10 @@ flowchart TD
 
 | Threat | Control |
 |---|---|
-| Gateway swaps the model behind a CID, or leaves out weight files | CID recomputed locally; weight list must equal Hugging Face's own at that commit (CWE-345, NIST SI-7) |
+| Gateway swaps the model behind a CID, or leaves out weight files | CID recomputed locally; every file must equal the one in Hugging Face's own list at that commit, and together they must be a whole model (CWE-345, NIST SI-7) |
 | Branch moves between lease and download | Only 40-hex commits are accepted; the commit is part of every URL |
 | Changed or cut weight file, bad CDN | Signed size is a hard cap, SHA-256 while streaming, file deleted on mismatch (CWE-494) |
-| Redirect to another host, to http, or to another path (SSRF) | Fixed base, https only, two reviewed hosts, no ports, exact resolve-cache path on huggingface.co (CWE-918, CWE-601, CWE-319) |
+| Redirect to another host, to http, or to another path (SSRF) | Fixed base, https only, a fixed list of Hugging Face's own hosts, no ports, exact resolve-cache path on huggingface.co (CWE-918, CWE-601, CWE-319) |
 | Code execution from the repo | Only `.safetensors`/`.gguf` and an exact list of small text files are ever requested; no pickle, no `.py` (CWE-502, CWE-829) |
 | Path traversal, links | Strict pattern, `filepath.IsLocal`, `os.Root`, new files only, folders 0700 and files 0600 (CWE-22, CWE-59) |
 | Filling the disk, endless downloads | Real sizes checked against free disk above `--floor-mb` before the download and before each file; 60 s without a byte stops it; `--run-timeout` covers download and run (CWE-400) |
@@ -89,10 +92,12 @@ look up for CVEs (2026-12-22).
   gateway not to offer the job again (`refused: true`). Network trouble, a full disk and runner crashes only give the
   shard back, so the same job may come again. A gateway older than 2026-12-22 does not know refusals and may offer the
   job repeatedly.
-- The CDN host list was checked from one place in the United States. A provider elsewhere may be sent to another
-  host; the job is then refused and the log names that host.
-- No resume, and no retry except after HTTP 429: a broken download gives the shard back. All weight files of a repo are fetched, also every
-  quantisation of a GGUF repo.
+- The [host list](../files/hf-provider-lists.md) is a copy of the one that Hugging Face publishes. When Hugging Face adds a
+  server, jobs that are sent there are refused until the list here is updated; the log names the host. Only
+  `us.aws.cdn.hf.co` was seen serving a download, from the United States.
+- No resume, and no retry except after HTTP 429: a broken download gives the shard back.
+- For a repo with safetensors files all weight files are fetched, also GGUF files beside them: their names do not say which
+  ones the model needs.
 - Binary tokenizers (`tokenizer.model`) are not fetched, so a repo without `tokenizer.json` may not load.
 
 ## 7. Troubleshooting
@@ -119,4 +124,6 @@ look up for CVEs (2026-12-22).
 - Waiting after HTTP 429: unit tests with the race detector [2026-12-22_160619Z_bench_aae0403](../../HistoryTest/runs/2026-12-22_160619Z_bench_aae0403/RUN.md)
   (113 passed, 1 skipped: the live test). The whole path with SmolLM2-135M, which had failed twice with HTTP 429 the same
   day, passed with this change; the run is in nexus-engine, `HistoryTest/runs/2026-12-22_153554Z_bench_da3b86c`.
-- Not tested: Windows, macOS, a GGUF repo through the whole path, a second provider re-running a shard of these jobs.
+- One chosen file of a GGUF repo through the whole path, a second developer who gets the same score at once, and a model in
+  three files against the same model in one: @@HFREAL@@.
+- Not tested: Windows, macOS, a second provider re-running a shard of these jobs.

@@ -99,12 +99,12 @@ type benchHFImports struct {
 // benchHFLabel is the wording of nexus-bench for a provenance.
 var benchHFLabel = map[string]string{"I1": "imported, independent", "I2": "imported, self-reported", "I3": "unverified claim"}
 
-// benchHFClean cuts text from a stranger to max characters, turns runs of spaces and line ends into one space and drops
+// benchHFClean cuts text from a stranger to limit characters, turns runs of spaces and line ends into one space and drops
 // every other character that does not print.
-func benchHFClean(s string, max int) string {
+func benchHFClean(s string, limit int) string {
 	out, gap := make([]rune, 0, 64), false
 	for _, r := range s {
-		if len(out) >= max {
+		if len(out) >= limit {
 			break
 		}
 		switch {
@@ -117,7 +117,7 @@ func benchHFClean(s string, max int) string {
 			out = append(out, r)
 		}
 	}
-	return strings.TrimSpace(string(out[:min(len(out), max)]))
+	return strings.TrimSpace(string(out[:min(len(out), limit)]))
 }
 
 // benchHFLink reports whether u may be shown as a source: https, a host name with a dot, no port, no credentials.

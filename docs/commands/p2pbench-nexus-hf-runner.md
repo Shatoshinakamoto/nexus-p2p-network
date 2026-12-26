@@ -32,13 +32,15 @@ The `NEXUS_BENCH_*` variables come from `p2pbench` ([runner contract](p2pbench.m
 
 ## Which file is benchmarked
 
-A repo can hold several models, and every provider must pick the same one:
+`p2pbench` downloads one model: a safetensors model with all its files, or one GGUF model. The gateway decides which one
+([rules](../files/nexus-bench-api-v1.md#which-files-are-pinned)), and the runner has the same order for folders that hold more:
 
 1. A safetensors model in the repo's top folder (needs `config.json`).
-2. Else the first GGUF whose name has `q8_0`, `q6_k`, `q5_k_m`, `q4_k_m`, `q4_0` or `f16`, in that order.
-3. Else the only GGUF. Several unknown ones are declined.
+2. Else the first GGUF model whose name has `q8_0`, `q6_k`, `q5_k_m`, `q4_k_m`, `q4_0` or `f16`, in that order.
+3. Else the only GGUF model. Several unknown ones are declined.
 
-GGUF files split into parts and vision projectors (`mmproj`) are not used. The chosen file is written into the record's
+A GGUF model that is split into parts (`name-00001-of-00003.gguf`, ...) counts as one and is run when all parts are there.
+Vision projectors (`mmproj`) and `imatrix` files are not models. The file, or the first part, is written into the record's
 `model_name`, for example `owner/name (model-q8_0.gguf)`.
 
 ## Exit codes
@@ -61,22 +63,28 @@ GGUF files split into parts and vision projectors (`mmproj`) are not used. The c
 
 ## Real check: `scripts/real/nbs_hf_runner_e2e.sh`
 
-Starts a gateway, asks for GSM8K on a real Hugging Face model in 4 shards, and lets two providers answer. It downloads
-the model five times (about 1.4 GB for the default model) and needs 1 to 4 minutes. Run it as a normal user.
+Starts a gateway, asks for GSM8K on a real Hugging Face model in 4 shards, and lets two providers answer. Then a second
+developer asks for the same and must get that score at once. It downloads the model five times (about 1.4 GB for the default
+model) and needs 1 to 4 minutes. With `NBS_GGUF` it also runs that model twice through the runner, whole and split into three
+files, and compares the score of every question; this adds about a minute and needs room for the model twice. Run it as a
+normal user.
 
 | Variable | Required | Default | Meaning |
 |---|---|---|---|
 | `NBS_ENGINE`, `NBS_PACK` | yes | | nexus-engine checkout; the verified `gsm8k` pack folder |
 | `GATEWAY_BIN`, `P2PBENCH_BIN` | yes | | The two built programs |
 | `NBS_HF_REPO` | no | `HuggingFaceTB/SmolLM2-135M-Instruct` | Model to ask for |
+| `NBS_HF_FILE` | no | the gateway chooses | One `.gguf` file of that repo |
 | `NBS_LIMIT` | no | 8 | Questions in the whole job |
+| `NBS_GGUF` | no | | A GGUF file on this computer, only read, for the comparison with a split model |
 
-Results on 2026-12-22, cloud CPU:
+Results on a cloud CPU, the first two on 2026-12-22, the third on 2026-12-26:
 
 | Model | Questions | Score | Run |
 |---|---|---|---|
 | SmolLM2-135M-Instruct | 40 | 0.00 | [082624Z](../../HistoryTest/runs/2026-12-22_082624Z_bench_421d221/RUN.md) |
 | Qwen2.5-0.5B-Instruct | 12 | 0.33 | [083049Z](../../HistoryTest/runs/2026-12-22_083049Z_bench_421d221/RUN.md) |
+| Qwen2.5-0.5B-Instruct-GGUF, `q2_k` file | @@HFROW@@ |
 
 The second run was made because a score of zero cannot show that scoring and combining work. The same Qwen model scored
 0.51 on 100 questions as a Q4_K_M GGUF; 12 questions are far too few to compare the two. These are pipeline checks.

@@ -71,11 +71,17 @@ const (
 	hfWaits       = 2                        // pauses per request
 )
 
-// hfRedirectHosts are the only hosts a download may be redirected to. Every entry is explained, with the date and how
-// it was seen, in docs/files/hf-provider-lists.md. Compared with url.URL.Host, so a port is never accepted either.
+// hfRedirectHosts are the only hosts a download may be redirected to. Every entry is explained in
+// docs/files/hf-provider-lists.md. Compared with url.URL.Host, so a port is never accepted either.
 var hfRedirectHosts = []string{
-	"huggingface.co",   // same host: small files answer 307 to /api/resolve-cache/...
-	"us.aws.cdn.hf.co", // Xet bridge CDN that serves LFS files (seen live 2026-12-22)
+	"huggingface.co", // same host: small files answer 307 to /api/resolve-cache/...
+	// The download servers in Hugging Face's own list, https://huggingface.co/.well-known/meta.json (2026-12-26).
+	// SECURITY: only names under hf.co. The list also has two Amazon S3 hosts, where anybody can store files (CWE-918).
+	"aws.cdn.hf.co", "us.aws.cdn.hf.co", "us-east-1.aws.cdn.hf.co", "us-west-2.aws.cdn.hf.co",
+	"eu-west-3.aws.cdn.hf.co", "ap-southeast-1.aws.cdn.hf.co",
+	"us.gcp.cdn.hf.co", "us-east1.us.gcp.cdn.hf.co", "us-central1.us.gcp.cdn.hf.co", "us-west4.us.gcp.cdn.hf.co",
+	"europe-west4.us.gcp.cdn.hf.co", "asia-southeast1.us.gcp.cdn.hf.co",
+	"cdn-lfs.hf.co", "cdn-lfs-us-1.hf.co", "cdn-lfs-eu-1.hf.co",
 }
 
 // hfSmallFiles are the exact base names of non-weight files that are fetched when the repo has them (JSON or text

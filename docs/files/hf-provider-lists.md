@@ -3,7 +3,7 @@
 Three reviewed lists decide what [`p2pbench`](../commands/p2pbench.md) may download for a Hugging Face job
 ([feature page](../features/benchmark-hf-provider.md)). All are compiled into the program from
 `P2P-AI-Nodes/Go/internal/benchprov/` and cannot be changed by a flag, a gateway or a model. Requested by the owner's
-benchmark API rule (2026-12-22 07:24Z, plan row NBS-41); all entries were added 2026-12-22.
+benchmark API rule (2026-12-22 07:24Z, plan row NBS-41). Entries were added 2026-12-22 unless another date is given.
 
 ## 1. Download hosts (`hfRedirectHosts` in `hf.go`)
 
@@ -13,9 +13,26 @@ Requests always start at `https://huggingface.co`.
 | Host | Why it is there | How it was checked |
 |---|---|---|
 | `huggingface.co` | The fixed start. Small files answer 307 to `/api/resolve-cache/models/<repo>/<commit>/<file>` on the same host; only that exact path is followed | Live 2026-12-22 |
-| `us.aws.cdn.hf.co` | Serves LFS files (all weights). Accepted only for files that have a SHA-256 | Live 2026-12-22 |
+| `us.aws.cdn.hf.co` | Serves LFS files (all weights) | Live 2026-12-22, and in the official list |
+| `aws.cdn.hf.co`, `us-east-1.aws.cdn.hf.co`, `us-west-2.aws.cdn.hf.co`, `eu-west-3.aws.cdn.hf.co`, `ap-southeast-1.aws.cdn.hf.co` | The same service in other places. Added 2026-12-26 for providers outside the United States | Official list 2026-12-26 (`cdnDomains`) |
+| `us.gcp.cdn.hf.co`, `us-east1.us.gcp.cdn.hf.co`, `us-central1.us.gcp.cdn.hf.co`, `us-west4.us.gcp.cdn.hf.co`, `europe-west4.us.gcp.cdn.hf.co`, `asia-southeast1.us.gcp.cdn.hf.co` | The same service at another cloud company. Added 2026-12-26 | Official list 2026-12-26 (`cdnDomains`) |
+| `cdn-lfs.hf.co`, `cdn-lfs-us-1.hf.co`, `cdn-lfs-eu-1.hf.co` | The older servers for LFS files. Added 2026-12-26 | Official list 2026-12-26 (`lfsDomains`) |
 
-**The check (2026-12-22, from one cloud machine in the United States):** a 16-byte ranged GET, with redirects shown, on
+Every host except `huggingface.co` is accepted only for files that have a SHA-256, so it can fail a download but not change
+what is benchmarked.
+
+**The official list.** Hugging Face names its download servers in
+[Downloading behind a proxy or firewall](https://huggingface.co/docs/hub/models-downloading) and, for programs, in
+<https://huggingface.co/.well-known/meta.json> (read 2026-12-26 17:29Z, last changed 2026-12-23). `p2pbench` does not read it
+while it runs: the redirects come from the same server, so a list from there would allow whatever it redirects to. Left out on
+purpose:
+
+- `s3.us-east-1.amazonaws.com` and `s3.eu-west-3.amazonaws.com` (`lfsDomains`): any customer of Amazon can store files under
+  these names (CWE-918).
+- `transfer.xethub.hf.co`, `transfer.xethub-eu.hf.co` and the `cas-server` hosts: they speak the Xet protocol, which
+  `p2pbench` does not use.
+
+**The live check (2026-12-22, from one cloud machine in the United States):** a 16-byte ranged GET, with redirects shown, on
 the smallest and largest LFS `.safetensors`, `.gguf`, `.json` or `.txt` file of 19 public repos (from
 `stas/tiny-random-llama-2` to `deepseek-ai/DeepSeek-V3`, `openai-community/gpt2` and `TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF`):
 38 of 38 requests (repos with one such file were asked twice) went `302` to `us.aws.cdn.hf.co/xet-bridge-us/...`. Repeat for one file with:
@@ -25,14 +42,12 @@ curl -sS -r 0-15 -o /dev/null -D - https://huggingface.co/stas/tiny-random-llama
   | grep -iE '^(HTTP|location)' | cut -d'?' -f1
 ```
 
-**Known but not listed**, because no download was redirected there during the check: `cas-bridge.xethub.hf.co`,
-`cdn-lfs.hf.co`, `cdn-lfs-us-1.hf.co` (hosts that exist and answer; the first and last are named in Hugging Face forum
-posts from 2025 and 2026) and `us.gcp.cdn.hf.co` (exists; its use is not known). No official Hugging Face list of these
-hosts was found. Providers in other regions may be sent elsewhere; that fails closed and the log names the host.
+A new name that is not in the table fails closed, and the log names the host.
 
 ## 2. Files that are fetched
 
-Weights: names ending in `.safetensors` or `.gguf`, each with a SHA-256 in the lease **and** in Hugging Face's list.
+Weights: names ending in `.safetensors` or `.gguf`, each with a SHA-256 in the lease **and** in Hugging Face's list. Only the
+ones in the lease: all weight files of a safetensors repo, or one complete GGUF model.
 
 Small files (`hfSmallFiles`): exact base names, in any folder of the repo, at most 64 MiB each and 256 MiB together.
 Everything else in the repo is never requested, in particular `.py`, `.bin`, `.pt`, `.pth`, `.ckpt`, `.pkl`, images
@@ -76,8 +91,8 @@ remove the copy.
 
 ## Changing the lists
 
-- **Hosts:** repeat the live check from the place that was refused, confirm that the name belongs to Hugging Face, add
-  the line with the date here, in `hf.go` and in `TestHFProductionHosts`. Never add a wildcard.
+- **Hosts:** look the refused name up in Hugging Face's official list (above). Add it only when it is there and ends with
+  `.hf.co`, with the date, here and in `hf.go`, and correct the number in `TestHFProductionHosts`. Never add a wildcard.
 - **Files:** only text formats that no program executes; say why in the table.
 - **Licences:** change nexus-engine's registry first, then copy the file and update the digest in the test and here.
 - A maintainer other than the author approves; add a line to the security log.

@@ -1,3 +1,27 @@
+## 2026-12-26 - Benchmarks of Hugging Face models: one run answers everybody, published scores, one file of a repo (NBS-39, NBS-41)
+
+### Added
+- **A benchmark that exists already is answered at once.** `POST /v1/bench/hf` used to queue a new run for every API key. Now a
+  job is finished with the result that an equal job has, and equal jobs that come later wait for the first one. `fresh: true`
+  asks for new runs. Nobody gets a result that their own key produced ([rules](files/nexus-bench-api-v1.md#when-a-result-exists-already)).
+- **Published scores with their source.** `imported[]` lists what Hugging Face shows for the model: value, publisher, date, link,
+  a ready citation, and whether an independent party ran it, the publisher states it, or it is an open proposal. They are never
+  part of the network's own score.
+- `network[]` lists results that other gateways and peers have for the same model and benchmark.
+- **One file of a GGUF repo.** Name it in `file`, or let the gateway choose by a fixed order. Before, all files of such a repo
+  counted as one model: providers downloaded every size and needed room for all of them.
+- GGUF models that are split into several files are benchmarked, by the gateway's choice, `p2pbench` and the ready-made runner.
+- `p2pbench` accepts all download servers in Hugging Face's published list, so providers outside the United States can take
+  these jobs ([list](files/hf-provider-lists.md)).
+
+### Changed
+- **Update providers before gateways.** An older `p2pbench` refuses a job for one file of a GGUF repo with several.
+- Such a repo gets a new model id, because only one file is pinned now. Jobs from before this change keep theirs.
+- When Hugging Face limits the gateway's requests, callers get 503 with `Retry-After` instead of 502, and nobody's request goes
+  out until then. A renamed model, or a name in other letter case, is answered with the name to ask for.
+
+Runs: @@RUNSHF@@
+
 ## 2026-12-26 - Benchmarks without one gateway: jobs in parts, checks, catalog models, and a gateway's waiting jobs (NBS-35, NBS-36)
 
 ### Added
