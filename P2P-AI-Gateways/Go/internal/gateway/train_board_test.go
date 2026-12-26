@@ -13,10 +13,13 @@ import (
 	"crypto/ed25519"
 	"encoding/binary"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -348,7 +351,9 @@ func TestTrainBoardCreditsAreMovedNeverMade(t *testing.T) {
 		_, pending = b.credits(work)
 		return balance, pending
 	}
-	send := func(b *boardTest, ask, job, claim string) { b.want(b.put(ask, claim, b.sealed(asker, worker, job, nil)), 201, "") }
+	send := func(b *boardTest, ask, job, claim string) {
+		b.want(b.put(ask, claim, b.sealed(asker, worker, job, nil)), 201, "")
+	}
 	deliver := func(b *boardTest, ask, work, job, claim string) string {
 		send(b, ask, job, claim)
 		raw := b.result(worker, job, claim, adapter, receipt)
@@ -400,9 +405,27 @@ func TestTrainBoardCreditsAreMovedNeverMade(t *testing.T) {
 			}
 		})
 	}
-	// Without credits a job may not name a price; a free one works.
-	b := newBoardTest(t, t.TempDir(), nil)
+	// The ledger file follows every booking at once: after a crash nobody has credits that the board holds too.
+	file := filepath.Join(t.TempDir(), "credits.json")
+	b := newBoardTest(t, t.TempDir(), withCredits)
+	b.gw.credits.file = file
 	ask := b.userKey(-1)
+	b.give(ask, 500)
+	onDisk := func(want int64) {
+		t.Helper()
+		l := newCreditLedger(7.5, file)
+		if err := l.load(); err != nil || l.recs[b.id(ask)] == nil || l.recs[b.id(ask)].Balance != want {
+			t.Fatalf("the file does not say %d: %v %+v", want, err, l.recs[b.id(ask)])
+		}
+	}
+	raw := b.job(asker, 200)
+	b.want(b.post(ask, raw), 201, "")
+	onDisk(300)
+	b.want(b.call("DELETE", "/v1/training/records/"+sharepkg.CIDOf(raw), ask, nil), 200, "")
+	onDisk(500)
+	// Without credits a job may not name a price; a free one works.
+	b = newBoardTest(t, t.TempDir(), nil)
+	ask = b.userKey(-1)
 	b.want(b.post(ask, b.job(asker, 1)), 409, "credits_off")
 	b.want(b.post(ask, b.job(asker, 0)), 201, "")
 }
@@ -545,6 +568,23 @@ func TestTrainBoardLimits(t *testing.T) {
 	}
 	if list, _ := os.ReadDir(b.gw.train.path("records")); len(list) != 0 {
 		t.Fatalf("%d record files stayed", len(list))
+	}
+}
+
+// TestTrainBoardFileErrorsNameNoPaths: what the disk or the connection says stays in the gateway (CWE-209).
+func TestTrainBoardFileErrorsNameNoPaths(t *testing.T) {
+	for _, c := range []struct {
+		err    error
+		status int
+		text   string
+	}{
+		{&fs.PathError{Op: "write", Path: "/srv/board/files/x.tmp", Err: syscall.ENOSPC}, 507, "the file could not be stored"},
+		{errors.New("read tcp 10.0.0.1:8080->10.0.0.2:5555: i/o timeout"), 400, "the file was refused (unreadable)"},
+		{errors.New("other_claim"), 400, "the file was refused (other_claim)"},
+	} {
+		if e := refusedFile(c.err, trainPackage, "key"); e.status != c.status || e.msg != c.text {
+			t.Errorf("%v: %d %q", c.err, e.status, e.msg)
+		}
 	}
 }
 

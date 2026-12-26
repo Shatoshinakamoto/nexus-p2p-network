@@ -27,10 +27,12 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"time"
 
@@ -66,6 +68,9 @@ func (b *trainBoard) expectedLocked(cid string) (kind string, claim *trainRecord
 	}
 	return "", nil
 }
+
+// fileCodeRe is the shape of a refusal code of copyPackage, copyNamed and the statement reader.
+var fileCodeRe = regexp.MustCompile(`^[a-z0-9_]{1,40}$`)
 
 // upload handles PUT /v1/training/files/{cid} with the file as the request body.
 func (b *trainBoard) upload(w http.ResponseWriter, r *http.Request, k *APIKey, cid string) *apiErr {
@@ -133,12 +138,7 @@ func (b *trainBoard) upload(w http.ResponseWriter, r *http.Request, k *APIKey, c
 		err = cerr
 	}
 	if err != nil {
-		var big *http.MaxBytesError
-		if errors.As(err, &big) {
-			return newErr(413, "the file is larger than announced or than this board takes", "too_large")
-		}
-		log.Printf("training board: file refused key=%s kind=%s why=%s", k.ID, kind, sanitizeWord(err.Error()))
-		return newErr(400, "the file was refused ("+sanitizeWord(err.Error())+")", "bad_file")
+		return refusedFile(err, kind, k.ID)
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -166,6 +166,28 @@ func (b *trainBoard) upload(w http.ResponseWriter, r *http.Request, k *APIKey, c
 	}
 	send(w, 201, Map{"cid": cid, "kind": kind, "bytes": size}, nil)
 	return nil
+}
+
+// refusedFile turns an error of a running upload into the answer.
+//
+// SECURITY: an error of the disk or the connection names paths and addresses; the caller gets fixed words for it, and
+// only the codes of the checks below as they are (CWE-209).
+func refusedFile(err error, kind, key string) *apiErr {
+	var big *http.MaxBytesError
+	if errors.As(err, &big) {
+		return newErr(413, "the file is larger than announced or than this board takes", "too_large")
+	}
+	var disk *fs.PathError
+	if errors.As(err, &disk) {
+		log.Printf("training board: a file could not be stored key=%s kind=%s", key, kind)
+		return newErr(507, "the file could not be stored", "storage_full")
+	}
+	why := err.Error()
+	if !fileCodeRe.MatchString(why) {
+		why = "unreadable"
+	}
+	log.Printf("training board: file refused key=%s kind=%s why=%s", key, kind, why)
+	return newErr(400, "the file was refused ("+why+")", "bad_file")
 }
 
 // mayUploadLocked checks that key k owes the file: the requester the data, the provider the adapter and receipt.

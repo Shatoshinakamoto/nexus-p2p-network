@@ -104,6 +104,7 @@ type contribMonth struct {
 // creditLedger holds every contributor's record.
 type creditLedger struct {
 	mu      sync.Mutex
+	saveMu  sync.Mutex // one writer of the file at a time, so an older copy never lands on a newer one (CWE-362)
 	holdSec int64
 	file    string
 	recs    map[string]*contribRecord
@@ -561,11 +562,13 @@ func (l *creditLedger) load() error {
 	return nil
 }
 
-// save writes the ledger when it changed (the maintenance loop calls it); errors are logged.
+// save writes the ledger when it changed (the maintenance loop and the training board call it); errors are logged.
 func (l *creditLedger) save() {
 	if l.file == "" {
 		return
 	}
+	l.saveMu.Lock()
+	defer l.saveMu.Unlock()
 	l.mu.Lock()
 	if !l.dirty {
 		l.mu.Unlock()

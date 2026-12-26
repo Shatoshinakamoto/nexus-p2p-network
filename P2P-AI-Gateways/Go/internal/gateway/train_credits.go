@@ -55,6 +55,9 @@ func (b *trainBoard) holdLocked(rec *trainRecord, k *APIKey) *apiErr {
 	if !b.ledger.reserve(k.ID, rec.dist.PriceCap) {
 		return newErr(402, "the key does not have enough credits for this price cap", "not_enough_credits")
 	}
+	// SECURITY: the ledger file is written now and not with the next maintenance round. Otherwise a crash in between
+	// would bring back a balance whose credits the board still holds, and give them out twice (CWE-362).
+	b.ledger.save()
 	b.money[rec.CID] = &trainHold{Payer: k.ID, Held: rec.dist.PriceCap}
 	return nil
 }
@@ -86,12 +89,21 @@ func (b *trainBoard) settleLocked(job *trainRecord, now time.Time) bool {
 		paid = paid || c.End == trainPaid
 	}
 	if m == nil || m.Closed || waiting || (!paid && !b.pastLocked(job.dist.ExpiresAt)) {
+		b.saveLedger(changed)
 		return changed
 	}
 	if b.refundLocked(m) {
 		m.Closed, changed = true, true
 	}
+	b.saveLedger(changed)
 	return changed
+}
+
+// saveLedger writes the ledger file after a booking, for the reason given in holdLocked.
+func (b *trainBoard) saveLedger(changed bool) {
+	if changed && b.ledger != nil {
+		b.ledger.save()
+	}
 }
 
 // dueLocked decides one claim: paid, unpaid, or "" while its outcome is open.

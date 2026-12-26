@@ -968,6 +968,7 @@ func (b *trainBoard) takeBack(w http.ResponseWriter, k *APIKey, cid string) *api
 		if m := b.money[r.CID]; m != nil && !b.refundLocked(m) {
 			return newErr(503, "the credits cannot be given back now; try again", "credits_unavailable")
 		}
+		b.saveLedger(true)
 		b.dropJob(r)
 	case r.kind == sharepkg.LoraClaimFormat && r.Sent == 0:
 		for _, x := range append([]*trainRecord{}, b.threads[r.job]...) {

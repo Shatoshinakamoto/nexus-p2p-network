@@ -1,3 +1,23 @@
+## 2026-12-26 - Training board: LoRA training on other machines, and the shared distillation ledger
+
+### Added
+- Gateway: a training board, `/v1/training/*`, off by default (`GATEWAY_TRAIN_BOARD`). Providers post signed offers, requesters
+  post signed LoRA jobs; claims, sealed training data, adapters and verdicts travel over it. It decides nothing and cannot read
+  the data. It also carries the records of the distillation ledger (rows LTS-6, DST-10b). Page:
+  [features/training-board.md](features/training-board.md).
+- Credits for training: a job may hold credits of its poster, and an accepted adapter moves the provider's price to the
+  provider. Nothing is created. Shown as `train` in `/v1/usage`.
+- `GET /v1/training/demand`: which kinds of tasks fail most on this gateway (row DST-10c).
+- `p2pai train` with eleven subcommands for both sides, among them `provide`, which works together with nexus-engine's
+  `nexus-runtime lora-provider`. Page: [commands/p2pai-train.md](commands/p2pai-train.md). The Go client library has the same
+  calls as methods.
+- `sharepkg` reads LoRA claims, results, verdicts, offers, data keys and the front of sealed packages, tested with files signed
+  by the Rust programs.
+- `scripts/real/train_board_e2e.sh` runs one job over a real board with the real programs and a real model. Page:
+  [commands/train-board-e2e.md](commands/train-board-e2e.md).
+
+### Changed
+- The credits file is written by one writer at a time, and at once after a booking of the training board.
 ## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
 
 ### Added
