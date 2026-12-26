@@ -119,10 +119,10 @@ Result<CompressedPayload> Lz4Compression::compress(const uint8_t* input, size_t 
   if (input == nullptr && input_size > 0) return Err(ErrorCode::InvalidArgument, "null input");
   if (input_size > static_cast<size_t>(LZ4_MAX_INPUT_SIZE))
     return Err(ErrorCode::PayloadTooLarge, "lz4 input too large");
-  // SECURITY: LZ4_compress_HC subtracts from the input pointer even when the size is 0, which is undefined for a null
-  // pointer (CWE-476; found by UBSan). An empty input therefore points at one byte that is never read.
-  static constexpr uint8_t kEmptyInput = 0;
-  if (input == nullptr) input = &kEmptyInput;
+  // SECURITY: lz4 subtracts up to 12 from the input pointer even when the size is 0, which is undefined for a null
+  // pointer (CWE-476; found by UBSan). An empty input points at the end of a small array; nothing is read from it.
+  static constexpr uint8_t kEmptyInput[64] = {};
+  if (input == nullptr) input = kEmptyInput + sizeof(kEmptyInput);
   const int bound = LZ4_compressBound(static_cast<int>(input_size));
   std::vector<uint8_t> out;
   put_u32(out, static_cast<uint32_t>(input_size));
@@ -163,8 +163,12 @@ Result<DecompressedPayload> Lz4Compression::decompress(const uint8_t* input, siz
       declared > static_cast<uint32_t>(std::numeric_limits<int>::max()))
     return Err(ErrorCode::PayloadTooLarge, "lz4 API limit");
   std::vector<uint8_t> out(declared);
-  const int n = LZ4_decompress_safe(reinterpret_cast<const char*>(input + 4),
-                                    reinterpret_cast<char*>(out.data()),
+  // SECURITY: a peer may declare size 0. lz4 then subtracts 32 from the output pointer, which is undefined for the null
+  // pointer of an empty vector (CWE-476; found by UBSan). The end of a small array takes its place; the capacity is
+  // 0, so nothing is written to it.
+  uint8_t empty_output[64];
+  uint8_t* dst = out.empty() ? empty_output + sizeof(empty_output) : out.data();
+  const int n = LZ4_decompress_safe(reinterpret_cast<const char*>(input + 4), reinterpret_cast<char*>(dst),
                                     static_cast<int>(input_size - 4), static_cast<int>(declared));
   if (n < 0 || static_cast<uint32_t>(n) != declared)
     return Err(ErrorCode::InvalidArgument, "lz4 decompress failed");
