@@ -64,6 +64,10 @@ func filter(pid int) []unix.SockFilter {
 	// A new thread is fine, a new process is not (CLONE_THREAD must be set).
 	p = append(p, jump(jeq, uint32(unix.SYS_CLONE), 0, 4),
 		stmt(ld, offA0), jump(jset, unix.CLONE_THREAD, 0, 1), stmt(ret, retAllow), eperm)
+	// SECURITY: clone3 passes its flags in memory, where a filter cannot check them, so it stays refused. The answer is
+	// "no such call" and not EPERM because the C library then starts its threads with clone, which is checked above. A
+	// gateway built with cgo creates every thread that way and would stop with "pthread_create failed" otherwise.
+	p = append(p, jump(jeq, uint32(unix.SYS_CLONE3), 0, 1), stmt(ret, retErrno|uint32(unix.ENOSYS)))
 	// A signal only to this process itself (the runtime preempts its threads with tgkill).
 	p = append(p, jump(jeq, uint32(unix.SYS_TGKILL), 0, 4),
 		stmt(ld, offA0), jump(jeq, uint32(pid), 0, 1), stmt(ret, retAllow), eperm)

@@ -513,7 +513,7 @@ var configSchema = []configSetting{
 	{"PLAN_KEY_FILE", "agents", "string", "", nil, nil, nil, "Ed25519 seed file for signing execution plans (0600). Empty = off. Must differ from NODE_KEY_FILE."},
 	{"PLAN_JOURNAL_FILE", "agents", "string", "", nil, nil, nil, "Append-only journal of every signed plan (0600, created if missing) so a restarted gateway still knows its live leases. A corrupt file stops the start. Needs PLAN_KEY_FILE. Empty = no journal."},
 	{"NEXUS_PARITY_LIST_FILE", "agents", "string", "", nil, nil, nil, "NEXUS Engine parity pass list (ADR-038 E3). A node's parity-passed models count only when this list confirms them; shown in the status. Empty = off. A bad file stops the start."},
-	{"SHARD_DRIFT", "agents", "boolean", "true", nil, nil, nil, "Look at every answer of a split model for broken output (empty, control characters, loops); logged and counted, and a strike for a public head node."},
+	{"SHARD_DRIFT", "agents", "bool", "true", nil, nil, nil, "Look at every answer of a split model for broken output (empty, control characters, loops); logged and counted, and a strike for a public head node."},
 	{"SHARD_SAMPLE_SHARE", "agents", "number", "0", fp(0), fp(0.5), nil, "Share of split-model answers that are computed a second time on the pipeline's check_stages machines and compared; 0 = off. Uses their capacity. Needs SHARDED_PIPELINES_FILE."},
 	{"SHARDED_PIPELINES_FILE", "agents", "string", "", nil, nil, nil, "JSON file of split (sharded) models: head node, model digest and stage layers. The gateway signs a one-time plan for each request to the head. Needs PLAN_KEY_FILE. Empty = off."},
 	// SECURITY: runs execute code on volunteer peers; off by default (docs/features/sandbox-runner.md).

@@ -12,6 +12,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -44,6 +45,25 @@ var hostile = map[string]Tool{
 	"spin": func(json.RawMessage) (any, error) {
 		for { //nolint
 		}
+	},
+	// threads needs new operating system threads after the confinement; with cgo the C library creates them.
+	"threads": func(json.RawMessage) (any, error) {
+		var up, done sync.WaitGroup
+		release := make(chan struct{})
+		for i := 0; i < 6; i++ {
+			up.Add(1)
+			done.Add(1)
+			go func() {
+				defer done.Done()
+				runtime.LockOSThread()
+				up.Done()
+				<-release
+			}()
+		}
+		up.Wait()
+		close(release)
+		done.Wait()
+		return 6, nil
 	},
 	"output": func(json.RawMessage) (any, error) { return strings.Repeat("x", MaxOutput), nil },
 	"memory": func(json.RawMessage) (any, error) {
@@ -81,6 +101,10 @@ func TestConfinedProcess(t *testing.T) {
 	}
 	if got, err := run("env", nil); err != nil || got != "0" {
 		t.Fatalf("the child sees the gateway's environment: %q %v", got, err)
+	}
+	// Regression: a build with cgo could not start a thread in the child, so a call failed now and then.
+	if got, err := run("threads", nil); err != nil || got != "6" {
+		t.Errorf("threads: %q %v", got, err)
 	}
 	for tool, want := range map[string]error{"read": ErrTool, "write": ErrTool, "dial": ErrTool, "run": ErrTool, "refuse": ErrTool,
 		"no-such-tool": ErrTool, "output": ErrTool, "panic": ErrFailed, "memory": ErrFailed} {

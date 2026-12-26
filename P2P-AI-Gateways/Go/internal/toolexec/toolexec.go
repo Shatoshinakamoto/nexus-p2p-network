@@ -29,6 +29,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"runtime"
 	"runtime/debug"
 	"strings"
 	"time"
@@ -46,6 +47,7 @@ const (
 	maxDataMem  = 512 << 20 // hard limit on the child's private memory
 	softMem     = 256 << 20 // the Go runtime collects harder above this
 	maxChildren = 4
+	maxProcs    = 2
 	maxStderr   = 4 << 10
 )
 
@@ -76,6 +78,9 @@ var (
 // code. SECURITY: nothing is read before confine succeeded; an unknown tool is refused (CWE-862).
 func Child(tools map[string]Tool, in io.Reader, out io.Writer) int {
 	debug.SetMemoryLimit(softMem)
+	// One job needs no more, and each thread of a cgo build takes 8 MiB of the memory allowance for its stack: without
+	// this a machine with many cores could use up the allowance on stacks alone.
+	runtime.GOMAXPROCS(min(maxProcs, runtime.NumCPU()))
 	if err := confine(); err != nil {
 		fmt.Fprintln(os.Stderr, "confinement failed:", err)
 		return 3
