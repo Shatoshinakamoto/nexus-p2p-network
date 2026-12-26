@@ -6,8 +6,10 @@ package gateway
 //
 // Security summary: full admin key only (NIST AC-3, AC-6; the log names job ids, model CIDs and provider key ids);
 // CWE-400 bounded pages (limit <= 1,000 lines, <= 8 MiB a page) and only the bytes already written when the call
-// started are read (complete, fsynced lines; no lock held while reading); the lines are handed out exactly as signed
-// (NIST AU-9, AU-10: a replica checks every line's chain and Ed25519 signature itself, it never trusts this route).
+// started are read (complete, fsynced lines; no lock held while reading); CWE-367 the file is opened under the queue
+// lock together with its line numbers, so a compaction cannot come between them; the lines are handed out exactly as
+// signed (NIST AU-9, AU-10: a replica checks every line's chain and Ed25519 signature itself, it never trusts this
+// route).
 //
 // Inputs / trust boundaries: `from` and `limit` are untrusted query values (allow-listed integers, CWE-20).
 
@@ -52,12 +54,22 @@ func (g *Gateway) benchLogPage(w http.ResponseWriter, r *http.Request, b *benchB
 	}
 	b.mu.Lock()
 	head, size, pub, base := b.n, b.fileSize, hex.EncodeToString(b.pub), b.logBase
-	var name string
-	if b.file != nil {
-		name = b.file.Name()
+	durable, closed := b.file != nil, b.closed
+	var fh *os.File
+	var err error
+	if durable && !closed && from > base && from <= head {
+		// SECURITY: opened before the lock is given back. A compaction right after it would put another file under
+		// this name, and its lines would be handed out with the numbers of the old one (CWE-367).
+		fh, err = os.Open(b.file.Name())
 	}
 	b.mu.Unlock()
-	if name == "" {
+	if fh != nil {
+		defer fh.Close()
+	}
+	if closed {
+		return newErr(503, "the gateway is stopping; try again shortly", "unavailable")
+	}
+	if !durable {
 		return newErr(409, "the queue has no log file (GATEWAY_BENCH_QUEUE_FILE is not set)", "not_durable")
 	}
 	if from <= base {
@@ -67,11 +79,9 @@ func (g *Gateway) benchLogPage(w http.ResponseWriter, r *http.Request, b *benchB
 	}
 	lines := []string{}
 	if from <= head {
-		fh, err := os.Open(name)
 		if err != nil {
 			return newErr(500, "cannot read the queue log", "log_unreadable")
 		}
-		defer fh.Close()
 		// SECURITY: only the bytes that were complete when the call started (no torn last line), no lock held.
 		sc := bufio.NewScanner(io.LimitReader(fh, size))
 		sc.Buffer(make([]byte, 0, 4096), benchLineLimit)

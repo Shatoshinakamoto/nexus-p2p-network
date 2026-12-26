@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://p2p-ai-docs.vercel.app/sitemap.xml

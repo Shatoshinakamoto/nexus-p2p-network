@@ -1,77 +1,11 @@
 ---
-title: Multi-Upstream Nodes & Dev-Orchestrators
-description: Interactive 3D scene illustrating ADR-039 M0/M1a/M1b — one Go node serving multiple gateways and personal Dev-Orchestrators with main-first vs. parallel weighted round-robin, reserve_for_main, standby model-load guards, per-upstream Ed25519 keys/pins/workdirs, and capped Big/Medium/Small + 4-OS tool slot pools.
-group: Isolation & Scheduling
-order: 30
+title: When a second gateway may make your node load a model
+description: A node can work for more than one gateway. The first one is the main gateway. Loading a model takes memory and can push out another model. So a second gateway may ask for it only when the main gateway has no job on the node and has sent none for a while. Otherwise the node says no.
+group: Several gateways and hubs
+order: 507
 scene: multi-upstream-dev-orchestrator
 ---
-# Multi-Upstream Nodes &amp; Dev-Orchestrators
+# When a second gateway may make your node load a model
 
-```lab multi-upstream-dev-orchestrator
-```
-
-:::plain In plain English
-Until **ADR-039** (`M0`/`M1a`/`M1b`, built 2026-12-01–2026-12-02), a P2P-AI Go node could serve only **one** gateway at a time, and an individual developer had no middle ground between borrowing someone's key and running a full public gateway.
-
-Multi-upstream scheduling solves both problems cleanly:
-1. One Go node keeps up to `max_upstreams` (default 4, max 8) independent outbound sessions — each with its own **Ed25519 node key**, TLS leaf pin, trust tier, and separate workspace folder (`<workspace_root>.upstreams/<name>`).
-2. All sessions feed **one shared executor** (`max_concurrent_jobs`) with bounded per-upstream queues (`queue_depth <= 2`, `queue_wait_s <= 20 s`), so adding upstreams never overloads your GPU or RAM.
-3. In **`main-first`** mode (default), your main gateway always wins, keeps `reserve_for_main` slots free, and blocks secondary `load_model` requests while busy (`AllowLoad`). In **`parallel`** mode, slots divide fairly by weighted round-robin.
-4. A personal **Dev-Orchestrator** (`GATEWAY_ROLE=dev-orchestrator`, planned in `M3`) gathers opted-in nodes into hard-capped pools: **117 model slots** (`10/5` Big, `20/10` Medium, `40/20` Small across NEXUS/Ollama) and **12 tools places** (`3` each for Linux, Windows, macOS, and universal).
-:::
-
-## Multi-upstream node &amp; slot arbitration flow
-
-```mermaid alt="One Go node serving main gateway, secondary gateway, and Dev-Orchestrator under one executor cap"
-flowchart LR
-  G1["Main Gateway\n(PRIVATE · key .main)"] -->|"Ed25519 + pin"| Q["Node Upstream Scheduler\nmain-first or parallel WRR"]
-  G2["Gateway #2\n(TRUSTED · key .gw2)"] -->|"Ed25519 + pin"| Q
-  O["Dev-Orchestrator\n(PUBLIC · key .orch)"] -->|"opt-in + pin"| Q
-  Q -->|"AllowLoad() + bounded queue"| E["Shared Go Executor\nmax_concurrent_jobs"]
-  E --> B["Local Ollama / NEXUS"]
-  O --> P["Capped Slot Pools\n117 model + 12 tools (3x4 OS)"]
-```
-
-## Weighted share &amp; standby reservation math
-
-:::math Bounded executor sharing and standby ceiling
-Let $C = \texttt{max\_concurrent\_jobs}$ be the node's single global concurrency cap, $R = \min(\texttt{reserve\_for\_main}, C - 1)$ be the reserved main-gateway slots, and $w_i \in [1, 100]$ be each upstream's weight with $W = \sum_j w_j$.
-
-- **Main-first standby ceiling** (admitted only when main has 0 queued jobs and has been idle for $\ge \texttt{main\_idle\_s}$, or is offline):
-
-$$
-S_{\text{standby}}^{\max} = \max(0, C - R)
-$$
-
-- **Parallel weighted round-robin ceiling** for upstream $i$ whenever another upstream has queued work:
-
-$$
-S_i^{\max} = \left\lceil \frac{C \cdot w_i}{W} \right\rceil
-$$
-
-- **Dev-Orchestrator NEXUS swarm entry ceiling** (each swarm entry node counts as one slot; up to half of each NEXUS pool):
-
-$$
-N_{\text{swarm}}^{\max} = \left\lfloor 0.5 \cdot N_{\text{nexus\_pool}} \right\rfloor \in \{5\text{ Big}, 10\text{ Medium}, 20\text{ Small}\}
-$$
-:::
-
-## Verified controls vs. planned phases (`M0`–`M12`)
-
-| Component | Status | Real Enforcement &amp; Evidence |
-|---|---|---|
-| Advert fields `role`, `open_slots`, `offers.sandbox_os` (`M0`) | Built 2026-12-01 | Strict schema + shared vectors across P2P-AI, IDE, TF, NEXUS (`2026-12-01_152405Z_local-ci_08dd58a`, 4/4 pass) |
-| Node upstream scheduler &amp; `AllowLoad` guard (`M1a`) | Built 2026-12-01 | `P2P-AI-Nodes/Go/internal/node/scheduler.go` (`2026-12-02_000001Z_node-go_4a9ddce`, 33/33 pass) |
-| Multi-session isolation, keys &amp; workdirs (`M1b`) | Built 2026-12-02 | `upstreams.go`, `<name>\x1f<job_id>` executor keys (`2026-12-02_005232Z_node-go_75c3a9e`, 63/63 `-race -count=3`) |
-| Dev-Orchestrator gateway mode &amp; slot board (`M3`–`M12`) | Planned | `docs/features/multi-upstream-dev-orchestrators-plan.md` (see [Milestones &amp; `M`-Variants](../roadmap/milestones-and-m-variants.html)) |
-
-:::secure Security controls demonstrated
-- **CWE-400 / CWE-770 / NIST SC-5**: one global executor cap, bounded queues (`0..16` depth, `1..300 s` wait), instant `resource_exhausted` on overflow, and `AllowLoad` preventing standby VRAM thrashing.
-- **NIST AC-4 / CWE-200 / CWE-22**: executor keys prefix `<upstream>\x1f<job_id>` (control characters refused); extra upstreams store work copies outside the main root at `<workspace_root>.upstreams/<name>`; sandbox/compose runners stay main-only.
-- **CWE-359 / NIST AC-21**: `separate_node_keys=true` gives each upstream a distinct Ed25519 identity so gateways cannot correlate a volunteer across networks.
-:::
-
-## Explore more scenes
-
-```gen lab-list
+```gen lab-spec multi-upstream-dev-orchestrator
 ```

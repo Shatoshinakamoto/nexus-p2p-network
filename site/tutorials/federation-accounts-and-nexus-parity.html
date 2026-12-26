@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Federation Hub, Universal Accounts &amp; NEXUS Parity Gate · NEXUS P2P Network</title>
-<meta name="description" content="Probe live Universal Accounts (p2p-accounts :8081) OIDC/JWKS discovery, inspect Federation Hub (:8082) identity and cluster status on loopback, enable public-node reputation and canary checks, and run the ADR-038 E3 NEXUS parity gate against Ollama.">
+<title>One account, two gateways · NEXUS P2P Network</title>
+<meta name="description" content="Start an account service, a hub and a member gateway on one computer, sign in with a browser and ask a question that the other gateway answers.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Federation Hub, Universal Accounts &amp; NEXUS Parity Gate">
-<meta property="og:description" content="Probe live Universal Accounts (p2p-accounts :8081) OIDC/JWKS discovery, inspect Federation Hub (:8082) identity and cluster status on loopback, enable public-node reputation and canary checks, and run the ADR-038 E3 NEXUS parity gate against Ollama.">
+<meta property="og:title" content="One account, two gateways">
+<meta property="og:description" content="Start an account service, a hub and a member gateway on one computer, sign in with a browser and ask a question that the other gateway answers.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,82 +32,185 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Tutorials <span class="count">1</span></summary><ul><li><a href="../tutorials/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Getting Started <span class="count">1</span></summary><ul><li><a href="../tutorials/run-segmented-stack.html">Run the Segmented P2P Stack</a></li></ul></details>
-<details class="side-group" open><summary>Web &amp; API Development <span class="count">2</span></summary><ul><li><a href="../tutorials/web-client-hello.html">Build Your First P2P Web Client</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Streaming Chat, Models &amp; Ollama Parity</a></li></ul></details>
-<details class="side-group" open><summary>Operations, C++ &amp; Agents <span class="count">7</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">Peer Health, Trust Levels &amp; Scheduler Explain</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">C++20 Distributed Runtime &amp; Benchmarks</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Workspaces, Drafts, Agent Runs &amp; Sandboxes</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">Multi-Upstream Go Node &amp; Slot Arbitration</a></li><li><a href="../tutorials/nexus-engine-and-ide-integration.html">Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html" aria-current="page">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></li></ul></details></nav>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Ask your gateway, live and in two languages</a></li><li><a href="../tutorials/web-client-hello.html">Your first web page that asks the network</a></li><li><a href="../tutorials/run-segmented-stack.html">Run the container stack with separate networks</a></li></ul></details>
+<details class="side-group" open><summary>The network <span class="count">4</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">See your node, ask why it was chosen, and switch it off</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">One node for two gateways</a></li><li><a href="../tutorials/two-computers-one-tunnel.html">A tunnel between two computers</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html" aria-current="page">One account, two gateways</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">4</span></summary><ul><li><a href="../tutorials/nexus-engine-and-ide-integration.html">NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Let a model repair a small program</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Look for weak spots in a program, and put a guard on a model</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">Run a model in two halves and measure it</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Operations, C++ &amp; Agents</span><span class="sep">/</span><span>Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</span></p>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>The network</span><span class="sep">/</span><span>One account, two gateways</span></p>
 <article class="content prose">
-<h1 id="federation-hub-universal-accounts--nexus-parity-gate">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</h1>
-<p>Walk through three production-track subsystems of P2P-AI on your local loopback interface: <strong>Universal Accounts</strong> (<code>p2p-accounts</code> <code>:8081</code>, ADR-030), <strong>Federation Hub</strong> (<code>:8082</code> + <code>:8080</code> monitor/admin APIs, ADR-024), and the <strong>NEXUS Engine Parity Gate</strong> (<code>scripts/nexus_parity_gate.py</code>, ADR-038 <code>E3</code>).</p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>You can inspect all three services without risking any production data:</p>
-<ol>
-<li>Hit <code>p2p-accounts</code> (<code>:8081</code>) for its RFC 8414 OAuth 2.0 metadata and Ed25519 JWKS public key.</li>
-<li>Query your local Go Gateway (<code>:8080</code>) or Federation Hub (<code>:8082</code>) for hub identity, cluster membership, and 24-hour reliability scores.</li>
-<li>Run <code>scripts/nexus_parity_gate.py</code> locally to see how P2P-AI proves greedy token and tool-call parity before allowing <code>nexus-runtime</code> to serve a model.</li>
-</ol>
+<h1 id="one-account-two-gateways">One account, two gateways</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill pill-lab" href="../lab/p2p-hub-spoke-federation.html">Interactive 3D Lab: Hubs under hubs: how far one request can travel</a><a class="pill" href="../reference/commands/p2p-accounts.html">Reference: p2p-accounts: the universal account service</a><a class="pill" href="../reference/commands/federation-hub.html">Reference: federation-hub</a><a class="pill" href="../reference/features/federation-member.html">Reference: Federation member (Go gateway)</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">What you build here</p><div class="callout-body">
+<p>Two sports clubs share their halls. Each club keeps its own keys and its own rules. A front desk takes the bookings and sends people to a free hall.
+Here the front desk is the <strong>hub</strong> and the club behind it is a <strong>member</strong> gateway. A separate office, the <strong>account service</strong>, gives Sam a membership card that the front desk accepts.
+You start all of it on one computer, and at the end Sam asks a question at the hub and the member answers it.</p>
 </div></aside>
-<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Verify `p2p-accounts` (:8081) health, OAuth metadata, and Ed25519 JWKS<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>When <code>cmd/p2p-accounts</code> is running on loopback (<code>http://127.0.0.1:8081</code>), test its public unauthenticated discovery routes directly — notice accounts exposes <code>/healthz</code> (not <code>/health</code>), RFC 8414 metadata at <code>/.well-known/oauth-authorization-server</code>, and its EdDSA public signing key at <code>/v1/keys</code>:</p>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;accounts&quot;,&quot;path&quot;:&quot;/healthz&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:false,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="accounts">http://127.0.0.1:8081</code><input class="live-path" type="text" value="/healthz" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;accounts&quot;,&quot;path&quot;:&quot;/.well-known/oauth-authorization-server&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:false,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="accounts">http://127.0.0.1:8081</code><input class="live-path" type="text" value="/.well-known/oauth-authorization-server" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;accounts&quot;,&quot;path&quot;:&quot;/v1/keys&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:false,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="accounts">http://127.0.0.1:8081</code><input class="live-path" type="text" value="/v1/keys" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="curl (all three accounts discovery endpoints)"><div class="code-title">curl (all three accounts discovery endpoints)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8081/healthz
-curl -s http://127.0.0.1:8081/.well-known/oauth-authorization-server | jq <span class="hljs-string">&#x27;{issuer, code_challenge_methods_supported, scopes_supported, access_token_lifetime}&#x27;</span>
-curl -s http://127.0.0.1:8081/v1/keys | jq <span class="hljs-string">&#x27;.keys[] | {kty, crv, alg, kid}&#x27;</span></code></pre></div>
-<div class="code" data-lang="sh" data-title="Run Go accounts unit &amp; OAuth PKCE/Passkey tests"><div class="code-title">Run Go accounts unit &amp; OAuth PKCE/Passkey tests</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> P2P-AI-Gateways/Go
-go <span class="hljs-built_in">test</span> ./internal/accounts/... -race -v</code></pre></div>
-</div>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>Linux with a terminal and a browser, about 30 minutes, and a normal user account.</li>
+<li>Go 1.27 or newer, Python 3, <code>openssl</code>, <code>curl</code> and <code>jq</code>.</li>
+<li>A running engine with the Ollama interface and one small chat model. We used <code>nexus-runtime</code> on port 22436. With Ollama the address is <code>http://127.0.0.1:11434</code>.</li>
+</ul>
+<p>Use <strong>one</strong> terminal window for all steps, because later steps need values from earlier ones. The sign <code>&amp;</code> at the end of a command lets a program run in the background.</p>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Build the three programs<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In the folder of the repository:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">umask</span> 077
+<span class="hljs-built_in">mkdir</span> -p ~/two-gateways
+<span class="hljs-built_in">cd</span> P2P-AI-Gateways/Go
+go build -o ~/two-gateways/ ./cmd/gateway ./cmd/federation-hub ./cmd/p2p-accounts
+<span class="hljs-built_in">cd</span> ~/two-gateways
+<span class="hljs-built_in">mkdir</span> accounts hub member web</code></pre></div>
+<p><code>umask 077</code> makes new files readable for you only. The programs check this and refuse files that others can read.</p>
 </div></section>
-<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Inspect Federation Hub (:8082) identity and `:8080` monitor/admin cluster routes<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>On a gateway running with <code>GATEWAY_FEDERATION_HUB=on</code>, query the hub listener's public identity endpoint (note: production hubs enforce HTTPS on <code>:8082</code>), and use either <code>GATEWAY_ADMIN_KEY</code> or a least-privilege <strong><code>monitor</code></strong> key on <code>:8080</code> to inspect hub status, members, and clusters:</p>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;federation&quot;,&quot;path&quot;:&quot;/health&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:false,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="federation">http://127.0.0.1:8082</code><input class="live-path" type="text" value="/health" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;federation&quot;,&quot;path&quot;:&quot;/v1/member/identity&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:false,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="federation">http://127.0.0.1:8082</code><input class="live-path" type="text" value="/v1/member/identity" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/v1/admin/federation/members&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:true,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/v1/admin/federation/members" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"><span class="chip chip-warn">admin / bearer key</span></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/v1/admin/federation/clusters&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:true,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/v1/admin/federation/clusters" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"><span class="chip chip-warn">admin / bearer key</span></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="Run segmented Docker federation smoke (52 checks)"><div class="code-title">Run segmented Docker federation smoke (52 checks)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 scripts/p2p.py docker-federation --node-lang go</code></pre></div>
-<div class="code" data-lang="sh" data-title="Enable public-node reputation, canaries &amp; credits on a gateway"><div class="code-title">Enable public-node reputation, canaries &amp; credits on a gateway</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> GATEWAY_NODE_REQUIRE_APPROVAL=<span class="hljs-literal">true</span>
-<span class="hljs-built_in">export</span> GATEWAY_NODE_TRUST=public
-<span class="hljs-built_in">export</span> GATEWAY_REPUTATION=on
-<span class="hljs-built_in">export</span> GATEWAY_CANARY_FILE=/data/canaries.json
-<span class="hljs-built_in">export</span> GATEWAY_CANARY_EVERY=50
-<span class="hljs-built_in">export</span> GATEWAY_CREDITS=on
-<span class="hljs-built_in">export</span> GATEWAY_CREDITS_HOLD_DAYS=7</code></pre></div>
-</div>
-<p>You can also open our standalone zero-mock <a href="../examples/accounts-and-federation.html">Accounts, Federation &amp; Hub Inspector</a> web app on loopback to view Gateway, Accounts, and Federation side by side.</p>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Make a certificate for the hub<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>A member talks to its hub over https only. For this test you make a certificate yourself:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">openssl req -x509 -newkey rsa:3072 -nodes -days 30 -subj /CN=localhost \
+  -addext <span class="hljs-string">&quot;subjectAltName=DNS:localhost&quot;</span> -keyout hub/tls.key -out hub/tls.crt</code></pre></div>
+<p>Now there are two files in <code>hub</code>: the certificate <code>tls.crt</code> and its secret key <code>tls.key</code>.</p>
 </div></section>
-<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Verify the ADR-038 E3 NEXUS Parity Gate (`scripts/nexus_parity_gate.py`)<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p><code>nexus-proxy</code> fronts Ollama for every model (<code>E1a</code>/<code>E1b</code>), whereas the native <code>nexus-runtime</code> only serves models that pass all 6 greedy prompts (<code>temperature=0</code>, <code>top_k=1</code>, <code>seed=42</code>, 32 tokens) plus the <code>get_weather</code> tool-call check and enter <code>deploy/nexus/parity-pass-list.json</code> via a reviewed PR. Run the gate's self-test suite and validate the current pass list:</p>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="Run parity gate unit tests &amp; check pass list"><div class="code-title">Run parity gate unit tests &amp; check pass list</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 -I -m unittest scripts/test_nexus_parity_gate.py -v
-python3 -I scripts/nexus_parity_gate.py check deploy/nexus/parity-pass-list.json</code></pre></div>
-<div class="code" data-lang="sh" data-title="Run live parity comparison against local Ollama &amp; nexus-runtime"><div class="code-title">Run live parity comparison against local Ollama &amp; nexus-runtime</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 -I scripts/nexus_parity_gate.py run \
-  --model qwen2.5:0.5b \
-  --runtime-model qwen2.5-0.5b-q8_0 \
-  --runtime-url http://127.0.0.1:11436 \
-  --out /tmp/parity-qwen.json</code></pre></div>
-<div class="code" data-lang="sh" data-title="Run Go node &amp; gateway parity-list verification tests"><div class="code-title">Run Go node &amp; gateway parity-list verification tests</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> P2P-AI-Nodes/Go &amp;&amp; go <span class="hljs-built_in">test</span> ./internal/node -run Parity -race -v
-<span class="hljs-built_in">cd</span> ../../P2P-AI-Gateways/Go &amp;&amp; go <span class="hljs-built_in">test</span> ./internal/gateway -run Parity -race -v</code></pre></div>
-</div>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Start the account service and make an account<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">openssl rand -hex 32 &gt; accounts/admin.key
+<span class="hljs-built_in">export</span> ACCOUNTS_ISSUER=http://127.0.0.1:22095 ACCOUNTS_LISTEN=127.0.0.1:22095
+<span class="hljs-built_in">export</span> ACCOUNTS_DATA_DIR=<span class="hljs-string">&quot;<span class="hljs-variable">$PWD</span>/accounts/data&quot;</span> ACCOUNTS_ADMIN_KEY_FILE=<span class="hljs-string">&quot;<span class="hljs-variable">$PWD</span>/accounts/admin.key&quot;</span>
+<span class="hljs-built_in">export</span> ACCOUNTS_ALLOW_INSECURE_HTTP=on ACCOUNTS_SIGNUP=open
+./p2p-accounts &gt; accounts/log.txt 2&gt;&amp;1 &amp;
+<span class="hljs-built_in">sleep</span> 2
+
+curl -s http://127.0.0.1:22095/v1/register -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;email&quot;:&quot;sam@example.org&quot;,&quot;password&quot;:&quot;river lamp orbit 42&quot;,&quot;name&quot;:&quot;Sam&quot;}&#x27;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;acct_bljdcyjy...&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;email&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;sam@example.org&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Sam&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;totp&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;passkeys&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>Two of these settings are for tests only: http without encryption, which the program allows only on your own computer, and sign-up for everybody, which is closed by default.</p>
 </div></section>
-<aside class="callout secure"><p class="callout-title">Always check gateway-side confirmation, never trust self-claims</p><div class="callout-body">
-<ol>
-<li><strong>Monitor keys (<code>NIST AC-6</code>):</strong> Create a <code>monitor</code>-role key for dashboards so read-only UIs can only call the 4 federation <code>GET</code> routes and receive <code>403</code> on all write/admin endpoints.</li>
-<li><strong>Parity gate fail-closed (<code>CWE-636</code>, <code>CWE-807</code>):</strong> A node advertising <code>nexus.parity_models</code> grants nothing unless the gateway's own <code>GATEWAY_NEXUS_PARITY_LIST_FILE</code> confirms the exact <code>(model, ollama_sha256, engine_version)</code> tuple and unexpired date (<code>&lt;= 180 d</code>).</li>
-<li><strong>Master opt-in (<code>ADR-037</code>):</strong> <code>GATEWAY_MASTER</code> defaults to <code>off</code> and node <code>serve_master</code> defaults to <code>false</code>; enabling master sharing is always an explicit operator choice.</li>
-</ol>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Start the hub<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>The hub gets its own keys, the certificate, and the public key of the account service. So it knows which accounts it may accept.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">HOME_KEY=$(curl -s http://127.0.0.1:22095/v1/keys | jq -r <span class="hljs-string">&#x27;.keys[0].x&#x27;</span>)
+<span class="hljs-built_in">cat</span> &gt; hub/hub.env &lt;&lt;<span class="hljs-string">END
+GATEWAY_ID=hub-1
+GATEWAY_LISTEN=127.0.0.1:22080
+GATEWAY_ADMIN_KEY=$(openssl rand -hex 32)
+GATEWAY_SIGNING_KEY=$(openssl rand -hex 32)
+GATEWAY_STATE_FILE=$PWD/hub/state.json
+GATEWAY_ATTACHMENT_DIR=$PWD/hub/attachments
+GATEWAY_WORKSPACE_DIR=$PWD/hub/workspaces
+GATEWAY_TLS_CERT=$PWD/hub/tls.crt
+GATEWAY_TLS_KEY=$PWD/hub/tls.key
+GATEWAY_FEDERATION_HUB_LISTEN=127.0.0.1:22443
+GATEWAY_FEDERATION_HUB_KEY_FILE=$PWD/hub/hub.key
+GATEWAY_FEDERATION_HUB_PUBKEY_FILE=$PWD/hub/hub.pub
+GATEWAY_FEDERATION_HUB_MEMBERS_FILE=$PWD/hub/members.json
+GATEWAY_ACCOUNTS_ACCEPT=on
+GATEWAY_ACCOUNTS_HOMES=&quot;http://127.0.0.1:22095|$HOME_KEY&quot;
+GATEWAY_ACCOUNTS_KEY=$(openssl rand -hex 32)
+END</span>
+(<span class="hljs-built_in">set</span> -a; . hub/hub.env; <span class="hljs-built_in">exec</span> ./federation-hub) &gt; hub/log.txt 2&gt;&amp;1 &amp;
+<span class="hljs-built_in">sleep</span> 2
+grep <span class="hljs-string">&quot;hub listening&quot;</span> hub/log.txt</code></pre></div>
+<div class="code" data-lang="text" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">federation hub listening on 127.0.0.1:22443 (hub_id=hub-1 hub_public_key_hex=754fdee1e813...)</code></pre></div>
+<p>Port 22080 is for people who ask, port 22443 is for member gateways.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Invite the member and start it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>The hub makes a token that works for one member. The member also gets the public key of the hub, so it takes orders from this hub only. If your engine has another address, change <code>GATEWAY_OLLAMA_URL</code>.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">HUB=https://localhost:22080
+ADMIN=$(. hub/hub.env; <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$GATEWAY_ADMIN_KEY</span>&quot;</span>)
+curl -s --cacert hub/tls.crt -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;label&quot;:&quot;second network&quot;}&#x27;</span> <span class="hljs-variable">$HUB</span>/v1/admin/federation/tokens | jq -jr .token &gt; member/token
+
+<span class="hljs-built_in">cat</span> &gt; member/member.env &lt;&lt;<span class="hljs-string">END
+GATEWAY_ID=member-1
+GATEWAY_LISTEN=127.0.0.1:22081
+GATEWAY_ALLOW_INSECURE_HTTP=true
+GATEWAY_ADMIN_KEY=$(openssl rand -hex 32)
+GATEWAY_SIGNING_KEY=$(openssl rand -hex 32)
+GATEWAY_STATE_FILE=$PWD/member/state.json
+GATEWAY_ATTACHMENT_DIR=$PWD/member/attachments
+GATEWAY_WORKSPACE_DIR=$PWD/member/workspaces
+GATEWAY_OLLAMA_URL=http://127.0.0.1:22436
+GATEWAY_FEDERATION=on
+GATEWAY_FEDERATION_URL=https://localhost:22443
+GATEWAY_FEDERATION_CA_FILE=$PWD/hub/tls.crt
+GATEWAY_FEDERATION_HUB_KEYS=$(cat hub/hub.pub)
+GATEWAY_FEDERATION_TOKEN_FILE=$PWD/member/token
+GATEWAY_FEDERATION_KEY_FILE=$PWD/member/member.key
+END</span>
+(<span class="hljs-built_in">set</span> -a; . member/member.env; <span class="hljs-built_in">exec</span> ./gateway) &gt; member/log.txt 2&gt;&amp;1 &amp;
+<span class="hljs-built_in">sleep</span> 8
+grep <span class="hljs-string">&quot;event=joined&quot;</span> member/log.txt</code></pre></div>
+<p>A line with <code>event=joined hub_id=hub-1</code> says that the member found its hub.</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Say yes to the member<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>A new member gets no work until an admin of the hub approves it:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s --cacert hub/tls.crt -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN</span>&quot;</span> \
+  <span class="hljs-variable">$HUB</span>/v1/admin/federation/members &gt; members.json
+jq <span class="hljs-string">&#x27;.members[] | {label, status, trust, entries}&#x27;</span> members.json
+
+MEMBER_ID=$(jq -r <span class="hljs-string">&#x27;.members[0].member_id&#x27;</span> members.json)
+curl -s --cacert hub/tls.crt -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN</span>&quot;</span> \
+  -d <span class="hljs-string">&quot;{\&quot;member_id\&quot;:\&quot;<span class="hljs-variable">$MEMBER_ID</span>\&quot;,\&quot;trust\&quot;:\&quot;trusted\&quot;}&quot;</span> <span class="hljs-variable">$HUB</span>/v1/admin/federation/members/approve</code></pre></div>
+<div class="code" data-lang="json" data-title="both answers, each on one line here, the id shortened"><div class="code-title">both answers, each on one line here, the id shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;second network&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;pending&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;trust&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;public&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;entries&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;member_id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;4fe954a7e81a...&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;approved&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;trust&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;trusted&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>Sign in with your browser<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Apps do not see your password. They open the page of the account service, and the browser brings back a short code. Here a tiny web server plays the app.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;&lt;h1&gt;Signed in. Go back to the terminal.&lt;/h1&gt;&quot;</span> &gt; web/done.html
+python3 -m http.server 22097 --<span class="hljs-built_in">bind</span> 127.0.0.1 --directory web &gt; callback.log 2&gt;&amp;1 &amp;
+
+VERIFIER=$(openssl rand -hex 32)
+CHALLENGE=$(<span class="hljs-built_in">printf</span> %s <span class="hljs-string">&quot;<span class="hljs-variable">$VERIFIER</span>&quot;</span> | openssl dgst -sha256 -binary \
+  | openssl <span class="hljs-built_in">base64</span> -A | <span class="hljs-built_in">tr</span> <span class="hljs-string">&#x27;+/&#x27;</span> <span class="hljs-string">&#x27;-_&#x27;</span> | <span class="hljs-built_in">tr</span> -d <span class="hljs-string">&#x27;=&#x27;</span>)
+BACK=http://127.0.0.1:22097/done.html
+SIGNIN=<span class="hljs-string">&quot;http://127.0.0.1:22095/authorize?response_type=code&amp;client_id=p2pai-cli&quot;</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$SIGNIN</span>&amp;redirect_uri=<span class="hljs-variable">$BACK</span>&amp;state=x&amp;code_challenge_method=S256&amp;code_challenge=<span class="hljs-variable">$CHALLENGE</span>&quot;</span></code></pre></div>
+<p>Open the printed address in your browser and sign in as <code>sam@example.org</code> with the password from step 3. You see &quot;Signed in&quot;. The code is good for 60 seconds, so go on at once:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">CODE=$(grep -o <span class="hljs-string">&#x27;code=[^&amp; ]*&#x27;</span> callback.log | <span class="hljs-built_in">tail</span> -1 | <span class="hljs-built_in">cut</span> -d= -f2)
+curl -s http://127.0.0.1:22095/token -d grant_type=authorization_code -d client_id=p2pai-cli \
+  -d <span class="hljs-string">&quot;redirect_uri=<span class="hljs-variable">$BACK</span>&quot;</span> -d <span class="hljs-string">&quot;code=<span class="hljs-variable">$CODE</span>&quot;</span> -d <span class="hljs-string">&quot;code_verifier=<span class="hljs-variable">$VERIFIER</span>&quot;</span> -d resource=hub-1 &gt; session.json
+jq <span class="hljs-string">&#x27;{scope, audience, expires_in}&#x27;</span> session.json</code></pre></div>
+<div class="code" data-lang="json" data-title="answer, on one line here"><div class="code-title">answer, on one line here</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;scope&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;chat projects:read projects:write missions&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;audience&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;hub-1&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;expires_in&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">300</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>This token opens only the gateway <code>hub-1</code>, and only for 5 minutes. If a later command answers that the token is not valid, do this step again.</p>
+</div></section>
+<section class="step" id="step-8" data-step="8"><h3 class="step-title"><span class="step-num">8</span>Ask through the hub<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Use the name of your own model, as the first command prints it:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">TOKEN=$(jq -r .access_token session.json)
+curl -s --cacert hub/tls.crt -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$TOKEN</span>&quot;</span> <span class="hljs-variable">$HUB</span>/v1/models | jq <span class="hljs-string">&#x27;.data[].id&#x27;</span>
+
+curl -s --cacert hub/tls.crt -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$TOKEN</span>&quot;</span> -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen2.5-0.5b-instruct-q4_k_m&quot;,&quot;max_tokens&quot;:30,
+       &quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Say hello in one short sentence.&quot;}]}&#x27;</span> \
+  <span class="hljs-variable">$HUB</span>/v1/chat/completions | jq <span class="hljs-string">&#x27;{answer: .choices[0].message.content, usage}&#x27;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;answer&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Hello! It&#x27;s a pleasure to meet you!&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;usage&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;prompt_tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">36</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;completion_tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">10</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>The hub has no engine of its own. Its log shows who did the work: <code>grep federated_request hub/log.txt</code>.</p>
+</div></section>
+<section class="step" id="step-9" data-step="9"><h3 class="step-title"><span class="step-num">9</span>Send the member away<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s --cacert hub/tls.crt -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN</span>&quot;</span> \
+  -X DELETE <span class="hljs-variable">$HUB</span>/v1/admin/federation/members/<span class="hljs-variable">$MEMBER_ID</span>
+curl -s --cacert hub/tls.crt -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$TOKEN</span>&quot;</span> <span class="hljs-variable">$HUB</span>/v1/models</code></pre></div>
+<p>The first answer ends with <code>&quot;status&quot;:&quot;revoked&quot;</code>. The second one is an empty list, because the hub has no other member. The member logs <code>enrollment_refused</code> when it tries to come back.</p>
+</div></section>
+<aside class="callout honest"><p class="callout-title">What this tutorial does not show</p><div class="callout-body">
+<ul>
+<li>We ran every step on one Linux computer, with Chrome for the sign-in. With real computers the hub needs a public name, a proper certificate and an open port. The member needs no open port.</li>
+<li>Never use <code>ACCOUNTS_ALLOW_INSECURE_HTTP=on</code> or open sign-up on a real server without thinking about it first.</li>
+<li>The people who run the member can read Sam's question. The hub can read it too.</li>
+<li>The answer arrives in one piece. A hub does not pass on single words from its members.</li>
+</ul>
 </div></aside>
-<p>Explore the interactive 3D scenes: <a href="../lab/ed25519-federation-hub-mesh.html">Ed25519 Federation Hub Mesh</a> · <a href="../lab/nexus-parity-and-dual-router.html">NEXUS Parity Gate &amp; Dual Router</a>.</p>
+<h2 id="stop-and-clean-up">Stop and clean up</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">kill</span> $(<span class="hljs-built_in">jobs</span> -p)
+<span class="hljs-built_in">cd</span> ~ &amp;&amp; <span class="hljs-built_in">rm</span> -r ~/two-gateways</code></pre></div>
+<p>This stops the four programs that you started in this window. Your engine keeps running if you started it elsewhere.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../learn/federation-hub.html">Gateways that work together</a>: limits, trust and what a hub sees.</li>
+<li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a>: second factor, tokens and credits.</li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/offline-security-lab-and-guardrails.html"><span>Previous</span>Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</a><span></span></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/two-computers-one-tunnel.html"><span>Previous</span>A tunnel between two computers</a><a class="pager-next" href="../tutorials/nexus-engine-and-ide-integration.html"><span>Next</span>NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l3"><a href="#step-1">1. Verify `p2p-accounts` (:8081) health, OAuth metadata, and Ed25519 JWKS</a></li><li class="toc-l3"><a href="#step-2">2. Inspect Federation Hub (:8082) identity and `:8080` monitor/admin cluster routes</a></li><li class="toc-l3"><a href="#step-3">3. Verify the ADR-038 E3 NEXUS Parity Gate (`scripts/nexus_parity_gate.py`)</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l3"><a href="#step-1">1. Build the three programs</a></li><li class="toc-l3"><a href="#step-2">2. Make a certificate for the hub</a></li><li class="toc-l3"><a href="#step-3">3. Start the account service and make an account</a></li><li class="toc-l3"><a href="#step-4">4. Start the hub</a></li><li class="toc-l3"><a href="#step-5">5. Invite the member and start it</a></li><li class="toc-l3"><a href="#step-6">6. Say yes to the member</a></li><li class="toc-l3"><a href="#step-7">7. Sign in with your browser</a></li><li class="toc-l3"><a href="#step-8">8. Ask through the hub</a></li><li class="toc-l3"><a href="#step-9">9. Send the member away</a></li><li class="toc-l2"><a href="#stop-and-clean-up">Stop and clean up</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
@@ -126,6 +229,5 @@ python3 -I scripts/nexus_parity_gate.py check deploy/nexus/parity-pass-list.json
   <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
 </dialog>
 <script type="module" src="../assets/site.js"></script>
-<script type="module" src="../assets/live.js"></script>
 </body>
 </html>

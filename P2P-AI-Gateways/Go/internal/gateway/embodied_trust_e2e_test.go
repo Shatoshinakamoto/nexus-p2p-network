@@ -44,7 +44,7 @@ func robotRig(t *testing.T, ex embodiedhands.Executor, reh embodiedhands.Rehears
 		Executor: ex, Rehearser: reh, Now: func() time.Time { return time.Now().Add(time.Duration(rig.clockOff.Load())) }}
 	h := e.gw.hands
 	h.mu.Lock()
-	h.now = func() time.Time { return time.Now().Add(time.Duration(rig.gwOff.Load())) }
+	h.now = rig.gwNow
 	h.mu.Unlock()
 	if err := rig.p.Register(context.Background()); err != nil {
 		t.Fatal(err)

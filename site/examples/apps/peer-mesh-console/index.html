@@ -1,165 +1,75 @@
 <!doctype html>
 <!--
-  File: site/examples/apps/peer-mesh-console/index.html
-  Purpose: Live P2P-AI Gateway operator console for loopback inspection of
-           GET /health, GET /v1/models, GET /v1/status (admin), and dry-run
-           placement via POST /v1/admin/scheduler/explain.
-  Inputs:  Loopback gateway URL, optional user key (for /v1/models), optional
-           admin key (memory only, for /v1/status and scheduler explain), and
-           scheduler dry-run parameters (model, context_tokens, trust).
-  Outputs: Real-time KPI summary, live model catalog table, per-peer state/VRAM
-           ledger table, candidate score breakdown, exclusion reasons, and JSON.
-  Trust boundary: Localhost operator browser -> P2P-AI Go Gateway on loopback.
-  Security controls:
-    - CSP script-src 'self'; style-src 'self' (OWASP ASVS V14.4): zero inline
-      scripts, zero inline styles, zero event-handler attributes.
-    - CWE-79: every table cell and JSON output written with textContent.
-    - CWE-918 / NIST SC-7: strict loopback regex prevents non-local requests.
-    - CWE-522 / CWE-798: admin and user keys remain in memory only; never saved
-      to storage, never echoed in logs, wipeable with one button.
-    - CWE-400: per-call AbortController timeouts and capped JSON display size.
-  Dependencies: None (vanilla HTML5 + ES2022 + style.css + app.js).
+  File:     site/examples/apps/peer-mesh-console/index.html
+  Purpose:  Shows the nodes of your gateway and why the scheduler prefers one node to another. app.js does the work.
+  Inputs:   a key of the operator; a model name, a context length and a trust level for the dry run.
+  Outputs:  two tables with what the gateway answers.
+  Trust boundary: the page comes from site/examples/files/local-page-server.py (with --operator) on this computer.
+            Names of nodes and models were chosen by other people, so they are untrusted text.
+  Security controls: no script and no style inside the page (CWE-79). The page only reads; it has no button that changes
+            something on the gateway (NIST AC-6). The key field has no name and no autofill (CWE-522).
+  Dependencies: none.
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P2P-AI Example: Peer Mesh &amp; Scheduler Console</title>
-  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <title>Nodes and scheduler</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>P2P-AI Peer Mesh &amp; Scheduler Console</h1>
-  <p class="lead">
-    Inspect live gateway health (<code>/health</code>), live model catalog (<code>/v1/models</code>),
-    attached node VRAM ledgers (<code>/v1/status</code>), and deterministic placement scoring
-    (<code>/v1/admin/scheduler/explain</code>) without reserving any GPU memory.
-  </p>
+  <h1>Nodes and scheduler</h1>
 
-  <fieldset>
-    <legend>Gateway &amp; Credentials (Loopback Only, Memory Only)</legend>
+  <section>
+    <h2>Nodes</h2>
     <div class="row">
       <div>
-        <label for="base">Gateway loopback URL</label>
-        <input id="base" type="text" value="http://127.0.0.1:8080" autocomplete="off" spellcheck="false">
+        <label for="key">Key of the operator (stays in this page)</label>
+        <input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="512">
       </div>
-      <div>
-        <label for="userKey">User API key (for <code>/v1/models</code>)</label>
-        <input id="userKey" type="password" placeholder="Optional; falls back to admin key" autocomplete="off" spellcheck="false">
-      </div>
-      <div>
-        <label for="adminKey">Admin key (for <code>/v1/status</code> &amp; <code>explain</code>)</label>
-        <input id="adminKey" type="password" placeholder="GATEWAY_ADMIN_KEY (never stored)" autocomplete="off" spellcheck="false">
-      </div>
+      <button id="load" type="button">Show nodes</button>
+      <button id="forget" type="button" class="quiet">Forget the key</button>
     </div>
-    <div class="actions">
-      <button id="refreshAll" type="button">Refresh Health, Models &amp; Status</button>
-      <button id="checkHealth" type="button" class="secondary">GET /health Only</button>
-      <button id="wipeKeys" type="button" class="secondary">Clear Keys</button>
-    </div>
-    <p id="connStatus" class="status" role="status" aria-live="polite"></p>
-    <div id="kpis" class="kpi-grid"></div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Live Model Catalog (<code>GET /v1/models</code>)</legend>
-    <div class="table-wrap">
+    <p id="nodes-state" class="state" role="status"></p>
+    <div class="wide">
       <table>
-        <thead>
-          <tr>
-            <th>Model ID</th>
-            <th>Providers</th>
-            <th>Clusters</th>
-            <th>Embeddings</th>
-            <th>Digests</th>
-          </tr>
-        </thead>
-        <tbody id="modelsBody"></tbody>
+        <thead><tr>
+          <th>Node</th><th>State</th><th>Trust</th><th>Tier</th><th>Engine</th><th>Models</th>
+          <th>Memory free / total</th><th>Tokens per second</th><th>Jobs now</th><th>Last sign of life</th>
+        </tr></thead>
+        <tbody id="nodes"></tbody>
       </table>
     </div>
-  </fieldset>
+  </section>
 
-  <fieldset>
-    <legend>Attached Nodes &amp; Per-Device VRAM Ledger (<code>GET /v1/status</code>)</legend>
-    <p class="muted">
-      Requires the admin key. Shows every node's scheduler state, trust level, model engine
-      (<code>ollama</code> or <code>nexus-proxy</code>), per-GPU total/reserved/free GiB, and measured speed.
-    </p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Node</th>
-            <th>State</th>
-            <th>Trust</th>
-            <th>Engine</th>
-            <th>Devices (Total / Reserved / Free GiB)</th>
-            <th>Speed (tok/s)</th>
-            <th>Failure Rate</th>
-          </tr>
-        </thead>
-        <tbody id="nodesBody"></tbody>
-      </table>
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Dry-Run Placement Scoring (<code>POST /v1/admin/scheduler/explain</code>)</legend>
+  <section>
+    <h2>Who would get this question?</h2>
+    <p>A dry run: the gateway calculates, but reserves nothing and asks no node.</p>
     <div class="row">
-      <div>
-        <label for="explainModel">Model name</label>
-        <input id="explainModel" type="text" value="llama3.2:1b" maxlength="200" autocomplete="off" spellcheck="false">
-      </div>
-      <div>
-        <label for="explainCtx">Requested context tokens (<code>context_tokens</code>, 1–131072)</label>
-        <input id="explainCtx" type="number" min="1" max="131072" value="8192">
-      </div>
-      <div>
-        <label for="explainTrust">Minimum trust level</label>
-        <select id="explainTrust">
-          <option value="public">public</option>
-          <option value="trusted" selected>trusted</option>
-          <option value="private">private</option>
-        </select>
-      </div>
-      <button id="runExplain" type="button">Explain Placement</button>
+      <div><label for="model">Model</label><input id="model" maxlength="200" spellcheck="false"></div>
+      <div><label for="context">Context length in tokens</label>
+        <input id="context" type="number" min="1" max="131072" value="4096"></div>
+      <div><label for="trust">Lowest trust level</label>
+        <select id="trust"><option>public</option><option selected>trusted</option><option>private</option></select></div>
+      <button id="explain" type="button">Explain</button>
     </div>
-    <p id="explainStatus" class="status" role="status" aria-live="polite"></p>
-
-    <h2>Ranked Candidates (Routing Order)</h2>
-    <div class="table-wrap">
+    <p id="explain-state" class="state" role="status"></p>
+    <div class="wide">
       <table>
-        <thead>
-          <tr>
-            <th>Rank</th>
-            <th>Node</th>
-            <th>Total Score</th>
-            <th>Breakdown (affinity / headroom / queue / speed / health / latency)</th>
-            <th>Device &amp; Free After</th>
-            <th>Evictions</th>
-          </tr>
-        </thead>
-        <tbody id="candidatesBody"></tbody>
+        <thead><tr><th>Place</th><th>Node</th><th>Points</th><th>Made of</th></tr></thead>
+        <tbody id="candidates"></tbody>
       </table>
     </div>
-
-    <h2>Excluded Nodes</h2>
-    <div class="table-wrap">
+    <h2>Left out</h2>
+    <div class="wide">
       <table>
-        <thead>
-          <tr>
-            <th>Node</th>
-            <th>Exclusion Reason</th>
-          </tr>
-        </thead>
-        <tbody id="excludedBody"></tbody>
+        <thead><tr><th>Node</th><th>Reason</th></tr></thead>
+        <tbody id="excluded"></tbody>
       </table>
     </div>
-
-    <h2>Raw Gateway Response</h2>
-    <pre id="rawJson" class="out"></pre>
-  </fieldset>
+  </section>
 </main>
 <script src="app.js"></script>
 </body>

@@ -1,8 +1,8 @@
 ---
 title: Speed estimate for a mixture-of-experts model
 description: A mixture-of-experts model has many small parts, called experts, and uses only a few for each token. A token is a short piece of text. The gateway can estimate how fast it would run such a model from how fast each kind of storage can be read.
-group: Inference & Pipelines
-order: 105
+group: One model on several computers
+order: 206
 scene: p2p-moe-expert-offload
 ---
 # Speed estimate for a mixture-of-experts model

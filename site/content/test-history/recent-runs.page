@@ -1,13 +1,13 @@
 ---
-title: Most Recent Test Runs
-description: Static chronological ledger of the latest 120 archived test snapshots in HistoryTest/runs/ with verdicts, commits, subsystem areas, and scrubbed summaries.
+title: The newest runs
+description: The 120 newest archived test runs with result, part, commit and summary.
 group: Views
 order: 20
 layout: wide
 ---
-# Most Recent Test Runs
+# The newest runs
 
-The 120 newest test runs archived in `HistoryTest/runs/` (newest first). To search or filter across all **{{history.runs}}** runs interactively, open the [Interactive Archive Explorer](index.html).
+The 120 newest of {{history.runs}} archived runs. To search all of them, use the [archive](index.html).
 
 ```gen history-recent limit=120
 ```

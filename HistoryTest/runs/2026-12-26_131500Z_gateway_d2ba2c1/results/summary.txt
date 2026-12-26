@@ -1,0 +1,11 @@
+id: 2026-12-26_131500Z_gateway_d2ba2c1
+verdict: pass
+verdict_reason: not recorded
+passed: 1836
+failed: 0
+skipped: 18
+count_unit: not recorded
+exit_code: not recorded
+duration_s: 98.0
+commit: d2ba2c173
+machine: cloud

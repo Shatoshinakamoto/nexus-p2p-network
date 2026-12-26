@@ -1,79 +1,11 @@
 ---
-title: Peer Scheduler, VRAM Ledger & Multi-Upstream Quorum
-description: Interactive 3D scene modeling P2P-AI's deterministic Go Gateway scheduler (0–120 score breakdown, per-device VRAM + KV reservation, quarantine/busy separation, failover wait) alongside multi-upstream node slot arbitration (main-first vs. parallel weights) and TandemForge cluster placement.
-group: Isolation & Scheduling
-order: 20
+title: Which computer gets the next chat request
+description: The gateway gives points to every computer that can take a chat request. A computer that has the model loaded, has little to do, is fast, starts quickly and rarely fails gets more. Among computers of the same memory class, the one with the most points is asked first.
+group: Asking for an answer
+order: 102
 scene: tandemforge-quorum-scheduler
 ---
-# Peer Scheduler, VRAM Ledger &amp; Multi-Upstream Quorum
+# Which computer gets the next chat request
 
-```lab tandemforge-quorum-scheduler
-```
-
-:::plain In plain English
-Picking which volunteer computer should answer the next prompt is harder than round-robin load balancing:
-- You must **never** add two 12 GB GPUs together and pretend a 20 GB model fits on one of them.
-- Two requests arriving in the same millisecond must **never** reserve the same free VRAM twice.
-- A node that is simply **full** (`resource_exhausted`) should not be punished as broken/quarantined, while a node whose network cable was pulled should fail over in ~6 seconds without killing slow-prefill jobs.
-- Meanwhile, on the volunteer's side, a node serving multiple gateways or TandemForge Dev-Orchestrators (ADR-039) enforces its own global slot cap and `main-first` vs. `parallel` weight fairness so no external tenant can starve the machine's owner.
-:::
-
-## Gateway planning, atomic reservation, and node slot arbitration
-
-```mermaid alt="Go Gateway deterministic scoring, atomic VRAM reservation, failover wait, and node multi-upstream scheduler"
-flowchart LR
-  Req["Incoming Request\n(model, num_ctx, X-P2P-Trust)"] --> Filter["1. Filter by State & Trust\nready/busy/provisioning,\ntrust >= R_req, digest pin"]
-  Filter --> Fit["2. Single-Device VRAM + KV Fit\nNever sum across GPUs;\nLRU evict idle refs==0 only"]
-  Fit --> Score["3. Deterministic Score (0..120)\naffinity 25 + headroom 10 + queue 30\n+ speed 25 + health 10 + latency 20"]
-  Score --> Acquire{"4. Atomic Registry.Acquire\nRe-check under lock"}
-  Acquire -->|"filled mid-flight"| Next["Try next candidate\n(no fault counted)"]
-  Acquire -->|"reserved!"| NodeSched["5. Node Multi-Upstream Scheduler\nmain-first or parallel weight share"]
-  NodeSched -->|"busy / full"| Wait["Failover wait <= 2 s\n(5..50 ms backoff) or 503 Retry-After"]
-  NodeSched -->|"admitted"| Run["Execute & Release\nUpdate tok/s & start_s EWMAs"]
-```
-
-## Exact scoring, KV reservation, and multi-upstream math
-
-:::math Gateway 120-point score, KV cache surcharge, and weighted node slots
-1. **Deterministic Gateway Score** ($S(n) \in [0, 120]$):
-$$
-S(n) = 25\cdot\mathbb{I}_{\text{resident}} + 10\cdot\frac{\text{VRAM}_{\text{free\_after}}}{\text{VRAM}_{\text{dev}}} + \frac{30}{1 + q_n} + 25\cdot\frac{v_n}{\max_j v_j} + 10\cdot(1 - e_n) + 20\cdot\frac{\tau_{\min}}{\tau_{\text{eff}}(n)}
-$$
-where start-latency penalties decay with a 10-second half-life ($\tau_{\text{eff}} = \tau_{\min} + (\tau_n - \tau_{\min})2^{-\Delta t / 10\text{s}}$) so temporarily degraded links are re-probed instead of permanently starved.
-
-2. **Extra Long-Context KV-Cache Reservation** (for `options.num_ctx` $> C_0 = 4096$):
-$$
-\Delta M_{\text{KV}} = \text{GATEWAY\_KV\_CACHE\_RATIO} \cdot M_{\text{model}} \cdot \frac{\text{num\_ctx} - C_0}{1000}
-$$
-
-3. **Node Multi-Upstream Parallel Slot Quota** (ADR-039 M1a/M1b, global cap $C$):
-$$
-S_i = \left\lceil C \cdot \frac{w_i}{\sum_{j=1}^{k} w_j} \right\rceil
-$$
-In `main-first` mode, standby upstreams wait until main has `0` queued jobs, has been idle for `main_idle_s`, and leaves `reserve_for_main` slots untouched — and standby `load_model` calls are refused while main is active so main's model is never evicted.
-
-4. **Federation Hub Weighted Rendezvous Placement** (`X-P2P-Project`):
-$$
-P_m = \text{max\_concurrent}_m \times \frac{\text{ok}_m + 1}{\text{ok}_m + \text{failed}_m + 2}
-$$
-:::
-
-## Node state machine &amp; busy vs. fault separation
-
-| State | Entry Condition | Accepts New Work? | Leaves Catalog? |
-|---|---|---|---|
-| `ready` | Online, `0` jobs in flight | Yes | No |
-| `busy` | Jobs in flight (up to `GATEWAY_NODE_MAX_INFLIGHT` &amp; node `limits`) | Yes (until cap) | **No** (catalog stays stable under load) |
-| `provisioning` | Admin `POST /api/pull` or auto-load running | Yes (for already loaded models) | No |
-| `draining` | Operator admin override (persists across reconnect) | No (in-flight finishes) | Yes |
-| `quarantined` | 3 consecutive hard faults (`GATEWAY_NODE_QUARANTINE_SEC`) or admin lock; **busy refusals never count as faults** | No | Yes |
-| `offline` | Silent past `GATEWAY_NODE_ACK_TIMEOUT_SEC` (idle, ~6 s) or `GATEWAY_HEARTBEAT_TIMEOUT_SEC` (busy, 30 s) | No | Yes |
-
-:::tip Inspect live scoring on your own gateway
-Call `POST /v1/admin/scheduler/explain` or open the [Peer Mesh &amp; Scheduler Console](../examples/peer-mesh-console.html) to run live dry-run placements against your running Go Gateway and see every component of $S(n)$, extra `context_gb`, eviction lists, and exact exclusion reasons.
-:::
-
-## Explore more scenes
-
-```gen lab-list
+```gen lab-spec tandemforge-quorum-scheduler
 ```

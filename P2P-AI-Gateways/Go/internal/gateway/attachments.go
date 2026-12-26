@@ -36,6 +36,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex"
 )
 
@@ -221,7 +222,7 @@ func (s *AttachmentStore) writeIndexLocked() error {
 			return errAttachmentsBusy
 		}
 	}
-	if err := os.Rename(tmp, s.index); err != nil {
+	if err := replacefile.Rename(tmp, s.index); err != nil {
 		_ = os.Remove(tmp)
 		return fmt.Errorf("replacing attachment index: %w", err)
 	}
@@ -442,7 +443,7 @@ func (s *AttachmentStore) store(meta AttachmentMeta, size int64, sha string, wri
 		_ = os.Remove(tmp)
 		return nil, fmt.Errorf("writing attachment content: %w", err)
 	}
-	if err := os.Rename(tmp, path); err != nil {
+	if err := replacefile.Rename(tmp, path); err != nil {
 		_ = os.Remove(tmp)
 		return nil, fmt.Errorf("finalizing attachment: %w", err)
 	}

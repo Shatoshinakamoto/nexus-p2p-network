@@ -1,8 +1,8 @@
 ---
 title: One account for many gateways
 description: You sign in once at an account service. For each gateway it makes a short pass called a token. The token is signed, works at one gateway only, and ends after 5 minutes. Each gateway sees a different name for you, so two gateways cannot match their records by your account.
-group: Federation & Universal Accounts
-order: 146
+group: Accounts, keys and protection
+order: 601
 scene: p2p-universal-account-id
 ---
 # One account for many gateways

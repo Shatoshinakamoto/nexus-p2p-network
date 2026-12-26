@@ -427,9 +427,10 @@ jobs:
           path: sbom.cdx.json
 
   secret-scan:
-    # SECURITY: gitleaks over every commit, so a credential that was committed and
-    # later deleted is still found (CWE-798, CWE-312, NIST IA-5(7), SSDF PW.7).
-    # Findings are printed redacted, so the job log never repeats the secret.
+    # SECURITY: gitleaks over the whole history of the commit under test, so a credential that was
+    # committed and later deleted is still found (CWE-798, CWE-312, NIST IA-5(7), SSDF PW.7).
+    # Findings are printed redacted, so the job log never repeats the secret. Other branches are read
+    # as well, but only for a warning (since 2026-12-26, docs/features/ci-security-scanning.md section 2).
     name: Secret scan (gitleaks, full history)
     runs-on: ubuntu-latest
     # SECURITY/cost: stop a hung job well before GitHub's 360-minute default (NIST SC-5, CWE-400).
@@ -441,9 +442,22 @@ jobs:
           persist-credentials: false
       - name: Install gitleaks (pinned, SHA-256 verified)
         run: scripts/ci-install-scanners.sh "$RUNNER_TEMP/scanners" gitleaks
-      - name: gitleaks (all commits, redacted)
+      - name: gitleaks (every commit in the history of this one, redacted)
         # The allowlist lives in .gitleaks.toml; see docs/files/gitleaks-config.md.
-        run: '"$RUNNER_TEMP/scanners/gitleaks" git --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 .'
+        # Without --log-opts gitleaks reads `--all`: every branch that `fetch-depth: 0` brings along. Then a test value on
+        # somebody else's unfinished branch turned every pull request and main red, and no image was published. HEAD is
+        # the commit under test: on a pull request it holds the change and main. The two options before it are the ones
+        # gitleaks uses by itself.
+        run: '"$RUNNER_TEMP/scanners/gitleaks" git --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 --log-opts="--full-history --diff-filter=tuxdb HEAD" .'
+      - name: gitleaks (the other branches, a warning only)
+        # SECURITY: a real credential on any branch of this public repository is public from the push on, so nobody should
+        # have to wait for a pull request to hear of it (NIST SI-4). It cannot reach main or an image from there: the
+        # step above reads it as soon as it is part of a change. So this step reports and never fails the job.
+        run: |
+          if ! "$RUNNER_TEMP/scanners/gitleaks" git --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 \
+              --log-opts="--full-history --diff-filter=tuxdb --all --not HEAD" .; then
+            echo "::warning title=Secret scan of the other branches::A branch that is not part of this change has a finding nobody has reviewed, or it could not be read. The log above names commit and file. If it is a real credential, revoke it now."
+          fi
 
   sast:
     # SECURITY: static analysis of first-party code (NIST SP 800-218 PW.7.2, SP 800-53 SA-11(1),

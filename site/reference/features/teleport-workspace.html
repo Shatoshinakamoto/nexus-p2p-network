@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teleport a workspace to another of my machines (SHP-N7) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Teleport a workspace to another of my machines (SHP-N7)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">258</span></summary><ul><li><a href="../../reference/features/index.html">Features: overview</a></li><li><a href="../../reference/features/failsafe-discovery-escalation.html">5-tier failsafe discovery: real probe + escalation engine</a></li><li><a href="../../reference/features/gateway-tool-executor-design.html">A separately sandboxed gateway tool executor: design</a></li><li><a href="../../reference/features/a2a-protocol-support.html">A2A protocol support</a></li><li><a href="../../reference/features/a2a-server.html">A2A server (Go gateway, GATEWAYA2A)</a></li><li><a href="../../reference/features/account-service.html">Account service</a></li><li><a href="../../reference/features/decentralized-accounts.html">Accounts on the decentralized gateway (DGWACCOUNTS)</a></li><li><a href="../../reference/features/agent-guardrail.html">Agent guardrail for agent runs and foreman loops (opt-in)</a></li><li><a href="../../reference/features/agent-runs.html">Agent runs (Go gateway)</a></li><li><a href="../../reference/features/volunteer-all-in-one.html">All-in-one volunteer stack (deploy/volunteer/)</a></li><li><a href="../../reference/features/approval-window-run-trees.html">Approval window, run trees and helper agents (ADR-060)</a></li><li><a href="../../reference/features/artifacts-and-exports.html">Artifacts and ZIP exports (Go gateway)</a></li><li><a href="../../reference/features/benchmark-queue.html">Benchmark queue</a></li><li><a href="../../reference/features/bounded-security-state.html">Bounded security state</a></li><li><a href="../../reference/features/branding.html">Branding: one logo, one badge per app</a></li><li><a href="../../reference/features/native-sandbox.html">Built-in native sandbox (p2p-nativebox, no Docker, no VM)</a></li><li><a href="../../reference/features/bundled-setup.html">Bundled setup: the desktop app carries its own setup files</a></li><li><a href="../../reference/features/chat-answer-options.html">Chat answer options</a></li><li><a href="../../reference/features/chat-channels.html">Chat channels: Telegram, Slack and Discord (PRV-23m H3)</a></li><li><a href="../../reference/features/ci-security-scanning.html">CI security scanning and pinned build inputs</a></li><li><a href="../../reference/features/cluster-architecture.html">Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a></li><li><a href="../../reference/features/codex-linux-sandbox.html">Codex Linux sandbox backend (codex-linux, ADR-039 M11)</a></li><li><a href="../../reference/features/codex-windows-sandbox.html">Codex Windows sandbox backend (p2p-winbox-codex)</a></li><li><a href="../../reference/features/coding-agents.html">Coding agents page (B4 agents matrix)</a></li><li><a href="../../reference/features/community-hub.html">Community sharing hub on the gateway (CSH-14)</a></li><li><a href="../../reference/features/compression.html">Compression — Eco-Friendly Bandwidth Reduction</a></li><li><a href="../../reference/features/container-engines.html">Container engines: Docker or Podman</a></li><li><a href="../../reference/features/context-pool.html">Context pool</a></li><li><a href="../../reference/features/contributor-accounts.html">Contributor accounts with MFA bound to node keys, combined scor…</a></li><li><a href="../../reference/features/contributor-credits.html">Contributor credits (no money) and the contributor terms version</a></li><li><a href="../../reference/features/coordinator-queues.html">Coordinator queues</a></li><li><a href="../../reference/features/cpu-speedups.html">CPU speed-ups for Autopilot eval rounds (measurements and plan)</a></li><li><a href="../../reference/features/decentralized-network-design.html">decentralized discovery, public network access and the decentra…</a></li><li><a href="../../reference/features/decentralized-gateway.html">Decentralized main gateway (decentralized/gateway)</a></li><li><a href="../../reference/features/decentralized-protocol.html">Decentralized protocol library (decentralized/protocol)</a></li><li><a href="../../reference/features/files-workspaces-agents-mcp-design.html">Design record</a></li><li><a href="../../reference/features/desktop-account-sign-in.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app-core.html">Desktop app core: options list to setup command</a></li><li><a href="../../reference/features/desktop-config-gateway-sandbox.html">Desktop app setup</a></li><li><a href="../../reference/features/desktop-commander-upstream.html">Desktop Commander upstream, opt-in</a></li><li><a href="../../reference/features/desktop-installers.html">Desktop installers</a></li><li><a href="../../reference/features/desktop-local-boards.html">Desktop: editable "My boards" (PRC-G-28 / G-17)</a></li><li><a href="../../reference/features/desktop-boards-page.html">Desktop: task boards panel (NR-11)</a></li><li><a href="../../reference/features/dev-orchestrator.html">Dev-Orchestrator mode of the Go gateway</a></li><li><a href="../../reference/features/dev-images.html">Developer sandbox images (dev-core)</a></li><li><a href="../../reference/features/discovery-advertise.html">Discovery advertising in the Go gateway — phase 1c</a></li><li><a href="../../reference/features/decentralized-directory.html">Discovery directory (decentralized/directory) — phase 1b</a></li><li><a href="../../reference/features/distil-ledger-reader.html">Distillation ledger reader (DST-10a)</a></li><li><a href="../../reference/features/dual-engine-slot-split.html">Dual-engine memory ledger and slot split (NR-7)</a></li><li><a href="../../reference/features/embedding-retrieval.html">Embedding retrieval for Autopilot and large codebases</a></li><li><a href="../../reference/features/embodied-commons.html">Embodied skill and atlas commons (EMB-40, EMB-41, EMB-42)</a></li><li><a href="../../reference/features/backup-encryption.html">Encrypted backups (p2p-backupcrypt)</a></li><li><a href="../../reference/features/engine-routing-and-auto-clusters.html">Engine lanes, engine routing, routing modes and automatic clusters</a></li><li><a href="../../reference/features/engine-routing-shadow-and-replay.html">Engine routing shadow mode and offline replay (NR-14)</a></li><li><a href="../../reference/features/autopilot-and-auto-improve.html">Experimental</a></li><li><a href="../../reference/features/job-failover.html">Failover of a running job to another node (GATEWAYJOBFAILOVER)</a></li><li><a href="../../reference/features/federation-hub.html">Federation hub (Go gateway)</a></li><li><a href="../../reference/features/federation-member.html">Federation member (Go gateway)</a></li><li><a href="../../reference/features/federation-design.html">federation v1 (gateway of gateways)</a></li><li><a href="../../reference/features/file-attachments-and-agentic-workspaces.html">File Input / Output and Agentic Workspace System (Go Gateway + …</a></li><li><a href="../../reference/features/fit-card-routing.html">Fit-card routing (NR-15)</a></li><li><a href="../../reference/features/fleet-dispatch.html">Fleet dispatch</a></li><li><a href="../../reference/features/foreman-run-grants.html">Foreman run grants for tools nodes (NR-10)</a></li><li><a href="../../reference/features/reach-port-forward.html">Forward a port of a remote dev server to my machine (SHP-N15)</a></li><li><a href="../../reference/features/fuzz-testing.html">Fuzz testing</a></li><li><a href="../../reference/features/gateway-admin-gui.html">Gateway admin GUI (Go gateway)</a></li><li><a href="../../reference/features/gateway-conformance.html">Gateway API conformance suite</a></li><li><a href="../../reference/features/gateway-api-dialects.html">Gateway API dialects</a></li><li><a href="../../reference/features/benchmark-swarm-relay.html">Gateway as an optional relay to the benchmark peer network (NBS…</a></li><li><a href="../../reference/features/gateway-extensions.html">Gateway extensions (ADR-051 RS-1) and the registry restructure …</a></li><li><a href="../../reference/features/gateway-metrics.html">Gateway metrics (GET /metrics)</a></li><li><a href="../../reference/features/nxm-auto-plans.html">Gateway plans that dispatch .nxm slices (NR-21, opt-in)</a></li><li><a href="../../reference/features/gateway-presets.html">Gateway presets and language gateway images</a></li><li><a href="../../reference/features/gateway-routing-setup.html">Gateway routing setup</a></li><li><a href="../../reference/features/gateway-scheduler.html">Gateway scheduler</a></li><li><a href="../../reference/features/gateway-shared-state.html">Gateway shared state (Redis)</a></li><li><a href="../../reference/features/gateway-structured-logs.html">Gateway structured logs and request ids (all four gateways)</a></li><li><a href="../../reference/features/nexus-tool-loop.html">Gateway Tool Loops on NEXUS Nodes (ADR-038 Phase E2)</a></li><li><a href="../../reference/features/gateway-trust-levels.html">Gateway trust levels (private, trusted, public)</a></li><li><a href="../../reference/features/gateway-plan-signing.html">Gateway-signed execution plans (Go gateway)</a></li><li><a href="../../reference/features/gateway-head-driver.html">Gateway-supervised head driver (PRC-B-21, PRC-C-07; live-route …</a></li><li><a href="../../reference/features/git-commit-tool.html">gitcommit: save an agent's work as a checkpoint, a patch or a c…</a></li><li><a href="../../reference/features/client-sdk-go.html">Go client library and CLI (p2pai)</a></li><li><a href="../../reference/features/nexus-model-engine.html">Go node model engine</a></li><li><a href="../../reference/features/multi-upstream-nodes.html">Go node serving several gateways or Dev-Orchestrators</a></li><li><a href="../../reference/features/gpu-speedups.html">GPU speed-ups for Autopilot eval rounds and hardware profiles</a></li><li><a href="../../reference/features/site-pages.html">Hand-written pages of the documentation site</a></li><li><a href="../../reference/features/host-ollama.html">Host Ollama behind the ollama-guard proxy (AMD GPU on Windows a…</a></li><li><a href="../../reference/features/benchmark-hf-provider.html">Hugging Face models on a benchmark provider (NBS-41)</a></li><li><a href="../../reference/features/network-self-training.html">idle-time network self-training (opt-in)</a></li><li><a href="../../reference/features/desktop-ollama-install.html">Installing Ollama on this computer from the desktop app</a></li><li><a href="../../reference/features/node-net-compose-desktop-design.html">Internet tools, compose testing and desktop-style toolkits on v…</a></li><li><a href="../../reference/features/job-artifacts.html">Job outputs as artifacts (slice D)</a></li><li><a href="../../reference/features/lan-discovery.html">LAN discovery</a></li><li><a href="../../reference/features/latency-optimization.html">Latency Optimization — Simple Improvements</a></li><li><a href="../../reference/features/licence-routing.html">Licence selection, detection and routing</a></li><li><a href="../../reference/features/node-linux-package.html">Linux package for the P2P-AI Node</a></li><li><a href="../../reference/features/discovery-client-access.html">Listing a gateway for users (clientaccess)</a></li><li><a href="../../reference/features/local-ci.html">Local checks without GitHub Actions (local-ci)</a></li><li><a href="../../reference/features/node-macos-package.html">macOS app for the P2P-AI Node</a></li><li><a href="../../reference/features/dht-bep5-codec.html">Mainline DHT (BEP-5) codec and routing table</a></li><li><a href="../../reference/features/dht-transport.html">Mainline DHT (BEP-5) UDP transport, bootstrap and iterative lookup</a></li><li><a href="../../reference/features/master-gateway-design.html">Master gateway, P2P-AI-Stuns and the opt-out (design)</a></li><li><a href="../../reference/features/master-scope-grants.html">Master scope grants (NR-13, RS-2b)</a></li><li><a href="../../reference/features/diagnostics-measured-benchmark.html">Measured diagnostics benchmark (P09 truth fix)</a></li><li><a href="../../reference/features/chat-media-jobs-design.html">Media generation jobs and safeguards for the chat app (design, …</a></li><li><a href="../../reference/features/media-jobs.html">Media jobs</a></li><li><a href="../../reference/features/minimum-score-routing.html">Minimum-score routing and own-model scoring (NBS-45, NBS-46)</a></li><li><a href="../../reference/features/model-catalog.html">Model catalog</a></li><li><a href="../../reference/features/gateway-api-routes.html">Model catalog, completions, embeddings, show, ps and pull (all …</a></li><li><a href="../../reference/features/request-and-project-caps.html">Monthly request caps, per-project caps and the pre-dispatch cap…</a></li><li><a href="../../reference/features/mutual-optin-handshake.html">Mutual opt-in handshake (decentralized ↔ centralized discovery)</a></li><li><a href="../../reference/features/fleet-membership-log.html">My fleet: a signed membership log (SHP-N1)</a></li><li><a href="../../reference/features/nat-traversal-design.html">NAT traversal</a></li><li><a href="../../reference/features/nexus-native-lane.html">Native NEXUS lane in the Go node (NR-8)</a></li><li><a href="../../reference/features/native-reach.html">Native reach</a></li><li><a href="../../reference/features/nexus-councils.html">Network councils (ADR-038 E9c)</a></li><li><a href="../../reference/features/network-map.html">Network map</a></li><li><a href="../../reference/features/network-selection-and-9router-plan.html">Network selection, 9Router support and pooled tiers</a></li><li><a href="../../reference/features/nexus-sweep-jobs.html">Network sweep jobs (ADR-038 E9a)</a></li><li><a href="../../reference/features/nexus-agent-workflow-integration.html">Nexus Agent Workflow Integration — P2P Network</a></li><li><a href="../../reference/features/nexus-receipts-chat-memory.html">NEXUS answer receipts, token savings and the chat memory store …</a></li><li><a href="../../reference/features/nexus-network-runtime-plan.html">Nexus Engine as the network's runtime (plan)</a></li><li><a href="../../reference/features/nexus-engine-integration-design.html">Nexus Engine models in P2P-AI (design)</a></li><li><a href="../../reference/features/nexus-parity-gate.html">NEXUS Engine parity gate and pass list (ADR-038 E3)</a></li><li><a href="../../reference/features/nexus-swarm-grants.html">NEXUS swarm grants (ADR-038 E10, with E9d) — specification</a></li><li><a href="../../reference/features/node-approval.html">Node approval and approved hardware limits (Go gateway)</a></li><li><a href="../../reference/features/node-discovery.html">Node discovery (suggest mode) and servepublicnetwork</a></li><li><a href="../../reference/features/node-endpoint-guard.html">Node endpoint guard: where the gateway may call</a></li><li><a href="../../reference/features/node-hardware-claims.html">Node hardware claims</a></li><li><a href="../../reference/features/node-manager.html">Node Manager</a></li><li><a href="../../reference/features/node-model-disk-quota.html">Node model disk quota (maxmodeldiskgb)</a></li><li><a href="../../reference/features/node-ollama-url-policy.html">Node ollamaurl policy (SSRF defence)</a></li><li><a href="../../reference/features/node-reputation.html">Node reputation, slow start and quarantine (public nodes)</a></li><li><a href="../../reference/features/node-gateway-tls.html">Node to gateway TLS (C++ and Rust nodes)</a></li><li><a href="../../reference/features/node-workspace-sync.html">Node workspace sync (Go gateway; Go and Python nodes)</a></li><li><a href="../../reference/features/node-workspace-tools.html">Node workspace tools (Go and Python nodes, MCP host)</a></li><li><a href="../../reference/features/node-windows-hardening.html">Nodes on Windows</a></li><li><a href="../../reference/features/multi-upstream-dev-orchestrators-plan.html">Nodes serving several gateways, and Dev-Orchestrators (plan)</a></li><li><a href="../../reference/features/node-output-token-cap.html">Nodes: output-token cap (maxoutputtokens)</a></li><li><a href="../../reference/features/node-key-file.html">Nodes: owner-only identity key file (NODE-SPEC 2.1)</a></li><li><a href="../../reference/features/node-resource-admission.html">Nodes: resource admission (refuse gateway overcommit)</a></li><li><a href="../../reference/features/node-lifecycle.html">Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></li><li><a href="../../reference/features/node-command-envelopes.html">Nodes: signed command envelopes, parsed the same way in every n…</a></li><li><a href="../../reference/features/node-job-log.html">Nodes: structured JSON job-log fields</a></li><li><a href="../../reference/features/offline-security-lab-design.html">Offline security lab</a></li><li><a href="../../reference/features/offline-security-lab.html">Offline security lab</a></li><li><a href="../../reference/features/embodied-body.html">One owner, one body (ENW-9, ENW-26)</a></li><li><a href="../../reference/features/open-enrollment.html">Open enrollment (gateway side)</a></li><li><a href="../../reference/features/operator-identity-and-limits.html">Operator identity on gateway adverts, per-person caps and the r…</a></li><li><a href="../../reference/features/turn-relay.html">Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a></li><li><a href="../../reference/features/docker-gpu-backend.html">Opt-in GPU backend for docker-p2p (--backend gpu)</a></li><li><a href="../../reference/features/runtime-routing.html">Opt-in runtime routing</a></li><li><a href="../../reference/features/node-output-checks.html">Output checks of public nodes</a></li><li><a href="../../reference/features/p2p-ai-stuns.html">P2P-AI-Stuns: the project's own public STUN servers</a></li><li><a href="../../reference/features/p2p-web-decentralized-network.html">P2P-Web: Decentralized network admin page</a></li><li><a href="../../reference/features/paid-jobs.html">Paid chat jobs (x402 settlement, NSR-33)</a></li><li><a href="../../reference/features/pay-quotes.html">Paid network quotes (x402, NSR-31)</a></li><li><a href="../../reference/features/peer-capabilities.html">Peer capability records and requirements routing</a></li><li><a href="../../reference/features/phase-routing.html">Phase routing</a></li><li><a href="../../reference/features/reach-post-quantum.html">Post-quantum key exchange between my machines (SHP-N3)</a></li><li><a href="../../reference/features/sandbox-sessions.html">Process sessions in the sandbox runner (shell-session, runner h…</a></li><li><a href="../../reference/features/project-drafts.html">Project drafts</a></li><li><a href="../../reference/features/project-memory-snapshot.html">Project memory snapshot</a></li><li><a href="../../reference/features/project-memory.html">Project memory toolkit (project-memory)</a></li><li><a href="../../reference/features/projects-and-workspaces.html">Projects and workspaces (Go gateway)</a></li><li><a href="../../reference/features/tool-capability-plan.html">Proposal: more public MCP tools, and getting more out of small …</a></li><li><a href="../../reference/features/benchmark-swarm-work.html">Providers take benchmark jobs from the peer network, with no ga…</a></li><li><a href="../../reference/features/public-consume.html">Public network, consume side</a></li><li><a href="../../reference/features/public-offer-auto.html">Public network, offer side</a></li><li><a href="../../reference/features/public-offer.html">Public network, offer side: joining an open hub</a></li><li><a href="../../reference/features/client-sdk-python.html">Python client library (p2pai)</a></li><li><a href="../../reference/features/python-node-reach.html">Python node</a></li><li><a href="../../reference/features/reach-mode.html">Reach mode switch and LAN paths in link statistics (ADR-026 sec…</a></li><li><a href="../../reference/features/reach-rendezvous.html">Reach rendezvous</a></li><li><a href="../../reference/features/receipt-log-verifier.html">Receipt transparency log verifier (EMB-46)</a></li><li><a href="../../reference/features/recorded-capture-replica.html">Recorded-capture replica and passive web checks (offline lab, B5)</a></li><li><a href="../../reference/features/relay-dial-allow-list.html">Relay dial allow-list (SHP-N2)</a></li><li><a href="../../reference/features/release-process.html">Release process: manual test gates and signed releases</a></li><li><a href="../../reference/features/release-products.html">Release products: the peer-node and peer-gateway archives</a></li><li><a href="../../reference/features/chat-connectors.html">Remote connectors</a></li><li><a href="../../reference/features/chat-connectors-design.html">Remote connectors and GitHub for chats and agent runs (design, …</a></li><li><a href="../../reference/features/embodied-hands.html">Remote hands and the body directory (EMB-43, ENW-2, ENW-6)</a></li><li><a href="../../reference/features/embodied-remote-hands-scope.html">Remote hands scope grammar (EMB-43, EMB-47, ENW-6, ENW-12)</a></li><li><a href="../../reference/features/remote-mcp-endpoint.html">Remote MCP endpoint (Go gateway)</a></li><li><a href="../../reference/features/embodied-trust.html">Remote-hands trust</a></li><li><a href="../../reference/features/request-tracing.html">Request tracing (OpenTelemetry, opt-in)</a></li><li><a href="../../reference/features/web-results.html">Results page</a></li><li><a href="../../reference/features/upload-sessions.html">Resumable upload sessions, quarantine and downloads (Go gateway)</a></li><li><a href="../../reference/features/retention-and-data-deletion.html">Retention and data deletion (Go gateway)</a></li><li><a href="../../reference/features/reach-portmap.html">Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a></li><li><a href="../../reference/features/routing-presets-endpoint.html">Routing presets on the gateway (NR-13, RS-2d)</a></li><li><a href="../../reference/features/sandbox-lifecycle-contract.html">Sandbox lifecycle contract</a></li><li><a href="../../reference/features/sandbox-runner.html">Sandbox runner and POST /v1/runs</a></li><li><a href="../../reference/features/sandbox-workspace-tools.html">Sandbox workspace tools (exec-sandbox and git)</a></li><li><a href="../../reference/features/chat-schedules-feedback.html">Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a></li><li><a href="../../reference/features/chat-schedules-feedback-design.html">Scheduled prompts and shared ratings for the chat app (design, …</a></li><li><a href="../../reference/features/sched-replay.html">Scheduler weight replay harness (EV-1, PRC-G-29)</a></li><li><a href="../../reference/features/admin-scopes.html">Scoped admin keys: observe and propose (NR-13, RS-2a)</a></li><li><a href="../../reference/features/sec-scan.html">sec-scan gateway toolkit (0.1.0)</a></li><li><a href="../../reference/features/settings-shares-relay.html">Settings-share relay (/v1/settings-shares)</a></li><li><a href="../../reference/features/hardware-gating.html">Setup options gated by hardware (desktop app)</a></li><li><a href="../../reference/features/gateway-replicas.html">several Go gateway replicas with attached nodes</a></li><li><a href="../../reference/features/shell-session-tools.html">Shell-session toolkit (process, sessionclose)</a></li><li><a href="../../reference/features/relay-directory.html">Signed relay directory with pinned certificates (SHP-N4)</a></li><li><a href="../../reference/features/toolchain-manifests.html">Signed toolchain manifests</a></li><li><a href="../../reference/features/split-sessions.html">Split sessions started by the gateway</a></li><li><a href="../../reference/features/split-brain-reconcile.html">Split-brain reconcile (decentralized ↔ centralized discovery re…</a></li><li><a href="../../reference/features/sync-fabric.html">Sync fabric building blocks (internal/syncfabric)</a></li><li><a href="../../reference/features/tandemforge-interop.html">TandemForge as a P2P-AI node (design, phase 0)</a></li><li><a href="../../reference/features/task-board.html">Task board toolkit (task-board)</a></li><li><a href="../../reference/features/teleport-workspace.html" aria-current="page">Teleport a workspace to another of my machines (SHP-N7)</a></li><li><a href="../../reference/features/test-matrix.html">testmatrix: the project's tests on every Linux environment</a></li><li><a href="../../reference/features/text-extraction-and-search.html">Text extraction and search (fs-workspace 1.1.0)</a></li><li><a href="../../reference/features/everything-bundle.html">The "everything" bundle</a></li><li><a href="../../reference/features/code-nav.html">The code-nav toolkit: finddefinition for small models</a></li><li><a href="../../reference/features/compose-broker.html">The compose broker</a></li><li><a href="../../reference/features/compose-lab.html">The compose-lab toolkit</a></li><li><a href="../../reference/features/edit-toolkit.html">The edit toolkit</a></li><li><a href="../../reference/features/egress-proxy.html">The egress proxy</a></li><li><a href="../../reference/features/offline-docs.html">The offline-docs toolkit: lookupdocs for small models</a></li><li><a href="../../reference/features/quality-toolkit.html">The quality toolkit</a></li><li><a href="../../reference/features/tier-prompt-check.html">Tier prompt check (Jidoka) in the Go gateway (PRC-G-08, PRC-H-05)</a></li><li><a href="../../reference/features/chat-bypass-subagents-design.html">Time-boxed approval window and run trees for the chat app (desi…</a></li><li><a href="../../reference/features/tool-bundles.html">Tool bundles for agent runs (bundle)</a></li><li><a href="../../reference/features/tool-shares.html">Tool shares</a></li><li><a href="../../reference/features/tool-score-gate.html">Tool-call scorecard as an admission gate (tool-capability item 12)</a></li><li><a href="../../reference/features/tool-output-reducers.html">Tool-output reducers for agent runs (opt-in)</a></li><li><a href="../../reference/features/toolchain-packs.html">Toolchain packs for the built-in native sandbox (ADR-057 NB5)</a></li><li><a href="../../reference/features/probe-jobs.html">Toolchain probe jobs</a></li><li><a href="../../reference/features/toolkit-orchestration.html">Toolkit orchestration (experimental additions to the toolkit re…</a></li><li><a href="../../reference/features/chat-nexus-inspector-design.html">Turn inspector, token savings, memory and add-to-answer for the…</a></li><li><a href="../../reference/features/client-sdk-typescript.html">TypeScript client library (p2pai-client)</a></li><li><a href="../../reference/features/gateway-universal-accounts.html">Universal account sign-in at the Go gateway (ADR-030 phase A2a)</a></li><li><a href="../../reference/features/universal-accounts-design.html">Universal accounts on the gateway of gateways (design, ADR-030)</a></li><li><a href="../../reference/features/universal-sandbox-and-flows-design.html">Universal sandbox, per-OS copies and the project flow file (des…</a></li><li><a href="../../reference/features/usage-page.html">Usage page and tokens-saved ledger (B4)</a></li><li><a href="../../reference/features/site-visual-lab.html">Visual Lab: labs that run a model taken from the code</a></li><li><a href="../../reference/features/volunteer-relay.html">Volunteer relays</a></li><li><a href="../../reference/features/decentralized-web.html">Web app (decentralized/web)</a></li><li><a href="../../reference/features/content-security-policy.html">Web app: Content-Security-Policy with per-request nonces</a></li><li><a href="../../reference/features/onboarding.html">Web app: Getting started page (guided onboarding)</a></li><li><a href="../../reference/features/health-endpoints.html">Web app: liveness and inference readiness</a></li><li><a href="../../reference/features/password-hashing.html">Web app: password hashing (Argon2id evaluation and migration)</a></li><li><a href="../../reference/features/per-user-gateway-keys.html">Web app: per-user gateway keys</a></li><li><a href="../../reference/features/project-instructions.html">Web app: project instructions on the OpenAI- and Ollama-compati…</a></li><li><a href="../../reference/features/support-page.html">Web app: public "Support the network" page</a></li><li><a href="../../reference/features/mfa.html">Web app: two-factor authentication (authenticator app, passkeys…</a></li><li><a href="../../reference/features/web-browse.html">Web browse on a volunteer node</a></li><li><a href="../../reference/features/web-fetch.html">Web fetch on a volunteer node</a></li><li><a href="../../reference/features/web-search.html">Web search and documentation lookup (websearch, docslookup)</a></li><li><a href="../../reference/features/native-web-tools.html">Web tools on native nodes (ADR-057 NB7)</a></li><li><a href="../../reference/features/web-account-sign-in.html">Website: sign in with a P2P-AI account (ADR-030 phase A3, web)</a></li><li><a href="../../reference/features/network-capabilities-brainstorm.html">What else the P2P-AI network could do (brainstorm)</a></li><li><a href="../../reference/features/node-windows-installer.html">Windows installer for the P2P-AI Node</a></li><li><a href="../../reference/features/volunteer-windows-vm.html">Windows VM for the all-in-one volunteer stack (setup.sh --windows)</a></li><li><a href="../../reference/features/workspace-snapshots.html">Workspace snapshots</a></li></ul></details>
+<a class="side-link" href="../../reference/commands/index.html">Commands (144)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
+<a class="side-link" href="../../reference/files/index.html">Files (60)</a>
+<a class="side-link" href="../../reference/api/index.html">API guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repository tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Test plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specifications (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>Teleport a workspace to another of my machines (SHP-N7)</span></p>
+<article class="content prose">
+<h1 id="teleport-a-workspace-to-another-of-my-machines-shp-n7">Teleport a workspace to another of my machines (SHP-N7)</h1>
+<p>Status: <strong>built 2026-12-22</strong> in Go: <code>P2P-AI-Nodes/Go/internal/teleport</code>, the command <code>p2pnode --teleport-op</code>
+(<code>cmd/p2pnode/teleport.go</code>) and <code>internal/reach/devicetls.go</code>. Plan row SHP-N7 of
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/SHEPRD-CONCEPTS-PLAN.md" rel="noopener noreferrer" class="src-link">roadmap/SHEPRD-CONCEPTS-PLAN.md</a> section 4.7. Concept from Sheprd (Apache-2.0), ideas
+only, no code copied (credited in <code>CREDITS.md</code>).</p>
+<p>Related: <a href="../commands/p2pnode-teleport.html">commands/p2pnode-teleport.md</a> (every argument),
+<a href="fleet-membership-log.html">fleet-membership-log.md</a> (which machines are mine),
+<a href="reach-port-forward.html">reach-port-forward.md</a> and <a href="relay-dial-allow-list.html">relay-dial-allow-list.md</a> (the way between two
+machines), <a href="reach-post-quantum.html">reach-post-quantum.md</a> (what a relay can see).</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>You work on a git checkout on your laptop: two commits that you did not push, three changed files, one new one. Now you
+want to go on at the desktop. Pushing half-done work to a server only to fetch it again is one way. Teleport is the
+other one: it moves <strong>the checkout as it is</strong> to another machine of your fleet.</p>
+<ul>
+<li><strong>What travels:</strong> the commits the other machine lacks, the changed and new files that are not committed yet, which files
+were deleted, the branch name, and the address of <code>origin</code> if it is an https or ssh address without a password.</li>
+<li><strong>What you see first:</strong> the receiver, the size and the list of files. Nothing leaves before you type &quot;yes&quot;.</li>
+<li><strong>What is looked for first:</strong> keys and passwords. If the scan finds one, nothing leaves.</li>
+<li><strong>What the other machine makes of it:</strong> one new folder, never over an existing one, and only when every byte is right.</li>
+<li><strong>What happens to the old copy:</strong> it is marked as moved, if nothing changed in it meanwhile. <strong>It is never deleted.</strong></li>
+</ul>
+<p>There are two ways: straight to the other machine, through a relay that sees only ciphertext, or as a file that you carry
+yourself.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/004d20f95aadb9d7-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/004d20f95aadb9d7-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/004d20f95aadb9d7-light.svg" title="Open the diagram at full size"><img src="../../diagrams/004d20f95aadb9d7-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<h3 id="the-pack">The pack</h3>
+<p>A pack is one stream of bytes, the same over the network and in a file:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Beginning</td>
+<td>A fixed word, the sender's device key and its signature over the manifest</td>
+</tr>
+<tr>
+<td>Manifest</td>
+<td>JSON: pack id, fleet id, sender, receiver, dates, repository and branch name, the last commit, the commits it builds on, every uncommitted file with state, size and SHA-256, and one SHA-256 over the whole committed tree</td>
+</tr>
+<tr>
+<td>Bundle</td>
+<td>A git bundle with the commits the other machine lacks. Its SHA-256 is in the manifest</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>The changed and new files, one after the other</td>
+</tr>
+</tbody>
+</table></div>
+<p>The uncommitted files travel as whole files, not as a patch, so nothing has to &quot;apply&quot;. A pack is made for <strong>one</strong> device,
+can be used <strong>once</strong>, and runs out after 24 hours.</p>
+<p><strong>How much history travels.</strong> With <code>send</code>, the desktop says which commits its clones hold (<code>--teleport-clone</code>), and only the
+rest travels. With <code>pack</code> you can name what the other machine has (<code>--teleport-base origin/main</code>). Without either the whole
+history of the branch travels, which always works.</p>
+<h3 id="making-a-pack">Making a pack</h3>
+<ol>
+<li>The checkout has to be an ordinary one: the top folder, on a branch, no merge or rebase half done, no shallow or partial
+clone. git runs with settings of its own: no hooks, no filters, none of your personal settings that could start a program.</li>
+<li>Links, submodules, repositories inside the repository, Git LFS files and names that Windows or macOS cannot hold are
+refused with the name of the file. They are refused on Linux too, because a pack may go to any of your machines.</li>
+<li>Every uncommitted file, and every file and message of a commit that no remote has, goes through the secret scan.</li>
+<li>You see the list and answer.</li>
+</ol>
+<h3 id="the-secret-scan">The secret scan</h3>
+<p>Two kinds of rules, with the same names the NEXUS IDE uses for its checkpoints:</p>
+<ul>
+<li><strong>Names</strong> that usually hold a secret: <code>.env</code>, <code>.npmrc</code>, <code>.netrc</code>, <code>id_ed25519</code>, <code>*.pem</code>, <code>*.key</code>, <code>*.p12</code>, everything in
+<code>.ssh/</code>, <code>.aws/</code>, <code>secrets/</code> and others. If the file is harmless, say so with <code>--teleport-name-ok</code>.</li>
+<li><strong>Content</strong> that has the shape of a key: private keys, tokens of GitHub, GitLab, Slack, Google, AWS, AI services, package
+registries and payment services, this network's own tokens and identity keys, signed login tokens, addresses with a
+password in them, and lines such as <code>password = &quot;...&quot;</code> with a random value.</li>
+</ul>
+<p>A found key has no &quot;send anyway&quot;. Leave the file out (<code>--teleport-leave-out</code>) or take the key out of it. In a commit, leaving
+out does not help: the commit has to be rewritten, and the key should be changed. The scan prints the file, the line and the
+kind, never the key.</p>
+<p><strong>It is a safety net, not a promise.</strong> It knows known shapes only. A password in plain words passes.</p>
+<h3 id="unpacking">Unpacking</h3>
+<ol>
+<li>Before the content is read: signature, sender in the fleet, receiver, fleet, dates, sizes, names, whether this pack was
+used before, whether the commits it builds on are here.</li>
+<li>Everything is built in a private folder (mode 0700) inside the target folder. The bundle's one ref and its base commits
+must be the ones in the manifest; <code>git index-pack --strict</code> checks every object.</li>
+<li>The committed names and types are checked <strong>before</strong> git writes one of them. The changes are written by this program, never
+by git, and cannot leave the folder.</li>
+<li>The finished checkout is read again and compared with the manifest: branch, commit, every file.</li>
+<li>The fleet log is asked once more, the pack id is entered as used, and the folder gets its name in one step. If the name is
+taken, the folder is called <code>name-&lt;8 characters of the pack id&gt;</code>.</li>
+</ol>
+<p>If anything fails, the private folder is removed and nothing else was touched.</p>
+<h3 id="the-old-copy">The old copy</h3>
+<p>The receipt is signed by the desktop. The laptop checks it, looks at its checkout <strong>again</strong> and compares it with what it
+packed:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What it finds</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing changed</td>
+<td>Writes a note next to the checkout (<code>shop.MOVED.txt</code>) and marks the entry in its log as moved</td>
+</tr>
+<tr>
+<td>Something changed, another branch, a merge under way</td>
+<td>Says so and marks nothing. The other machine has the version from when it was packed</td>
+</tr>
+</tbody>
+</table></div>
+<p>It never deletes or changes the checkout itself.</p>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<p>Trust boundaries: the relay, the pack, the receipt and everything the other machine says are untrusted, and so is the
+content of the checkout. A member of the fleet is trusted to <em>offer</em> a workspace, not more: a stolen laptop is a member until
+you remove it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Somebody else sends me a workspace</td>
+<td>Off by default: <code>accept</code> needs <code>--teleport-accept on</code> and a target folder, and listens on loopback only. The sender must prove its key in TLS 1.3 and be in this machine's own verified copy of the fleet log</td>
+<td>CWE-306, CWE-863, CWE-1188, CWE-668, NIST AC-3, IA-3, CM-7</td>
+</tr>
+<tr>
+<td>A stolen machine that I removed</td>
+<td>The log is read again for every connection, and once more right before the folder appears. The answer is <code>removed_device</code>, also when the forward is still open</td>
+<td>CWE-367, CWE-863</td>
+</tr>
+<tr>
+<td>A relay reads the work</td>
+<td>The session runs from device to device, always with the post-quantum key exchange, inside the port forward's own session. A test records every byte at the relay's place: no text, name, commit id or protocol word appears</td>
+<td>CWE-319, NIST SC-8, SC-13, FIPS 203</td>
+</tr>
+<tr>
+<td>A relay changes or cuts bytes</td>
+<td>TLS notices; besides, the manifest is signed and every part has its SHA-256. Nothing appears, and the sender does not count the workspace as arrived</td>
+<td>CWE-345, CWE-353, CWE-354, NIST SI-7</td>
+</tr>
+<tr>
+<td>A forged or altered manifest</td>
+<td>Ed25519 signature with its own domain text, checked before the JSON is read; strict JSON in exactly the form this program writes</td>
+<td>CWE-347, CWE-20, FIPS 186-5</td>
+</tr>
+<tr>
+<td>A pack that was made for another machine, or in another fleet</td>
+<td>Receiver and fleet are in the signed manifest</td>
+<td>CWE-345</td>
+</tr>
+<tr>
+<td>The same pack twice</td>
+<td>The pack id is entered in the receiver's log, under a file lock, before the folder appears</td>
+<td>CWE-294, CWE-362</td>
+</tr>
+<tr>
+<td>File names that lead out of the folder (&quot;zip slip&quot;), device names, two names that differ only by case</td>
+<td>One rule for every path on both sides, refused before anything is written, and all writes go through <code>os.Root</code></td>
+<td>CWE-22, CWE-178, CWE-66, CWE-59</td>
+</tr>
+<tr>
+<td>A repository that runs something when it is checked out</td>
+<td>No hooks, no filters, no templates, no settings from the pack; the bundle never reaches a command that takes refs from it; <code>.git</code> is refused in every spelling that Windows or macOS takes for it; links and submodules are refused</td>
+<td>CWE-829, CWE-78, CWE-641</td>
+</tr>
+<tr>
+<td>A bundle with extra refs, other commits or bytes behind the end</td>
+<td>Header read here and compared with the manifest; object check by git from the file itself; the commits are counted</td>
+<td>CWE-20, CWE-354</td>
+</tr>
+<tr>
+<td>Huge sizes, archive bombs</td>
+<td>Every length has a limit before anything is read or stored; the size of the written-out tree is computed before git writes a file; git may ask for at most 256 MiB at once while it reads the objects of a pack, and a listing that gets too long is ended; one workspace at a time; time limits</td>
+<td>CWE-400, CWE-409, CWE-770, CWE-789</td>
+</tr>
+<tr>
+<td>Keys leave the machine by accident</td>
+<td>The secret scan on files, commits and messages; no &quot;send anyway&quot; for a found key; an <code>origin</code> address with a login is not carried</td>
+<td>CWE-312, CWE-522, CWE-200</td>
+</tr>
+<tr>
+<td>The wrong workspace is marked as moved</td>
+<td>Signed receipt that must fit the entry in the log, and a second look at the checkout after it arrived</td>
+<td>CWE-345, CWE-367</td>
+</tr>
+<tr>
+<td>Work is lost</td>
+<td>Nothing is deleted, on either machine; never over an existing folder; a stopped run leaves nothing behind</td>
+<td>CWE-459, CWE-73</td>
+</tr>
+<tr>
+<td>Two programs at the same moment (a listening <code>accept</code> and a command I type)</td>
+<td>The log is read and written under one file lock. A private folder is marked only after its run has the lock in it, and the cleaning up after killed runs takes only marked folders of this account whose lock is free</td>
+<td>CWE-362, CWE-283</td>
+</tr>
+<tr>
+<td>Leaks in logs and on the wire</td>
+<td>Audit lines hold the time, fixed words and short ids; the other machine hears one fixed word, never a path or a reason</td>
+<td>CWE-532, CWE-209, CWE-117, NIST AU-3, AU-8</td>
+</tr>
+</tbody>
+</table></div>
+<p>The cryptography is Go's standard library: TLS 1.3, Ed25519, SHA-256. git names its objects with SHA-1. Teleport does not
+rely on that: the committed tree is compared by a SHA-256 over all its files.</p>
+<p><strong>What a relay still learns:</strong> that these two machines talk, when, and how much. The size gives away how big the workspace is.
+See <a href="reach-post-quantum.html#what-a-relay-still-learns">the list</a>.</p>
+<p>Following these standards does not make a deployment certified or compliant; that needs an assessment.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<p>You need git 2.32 or newer on both machines, both machines in one fleet, and a copy of the fleet log on each
+(<a href="fleet-membership-log.html">fleet-membership-log.md</a>). The examples keep the identity key and the log in <code>~/.p2pnode</code>. Run
+everything as your ordinary user.</p>
+<p><code>p2pnode --fleet-op key --fleet-key ~/.p2pnode/identity.key</code> on the desktop prints its <code>device_id</code> (40 characters) and its
+<code>public_key_base64</code>. The laptop needs both.</p>
+<h3 id="straight-to-the-other-machine">Straight to the other machine</h3>
+<p><strong>Desktop, the machine that receives.</strong> One window for the inbox, one for the way to it:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pnode --teleport-op accept --teleport-accept on --teleport-into ~/workspaces \
+  --teleport-listen 127.0.0.1:7947 --teleport-clone ~/src/shop \
+  --fleet-key ~/.p2pnode/identity.key --fleet-log ~/.p2pnode/fleet.json
+
+p2preach serve --relay https://relay.example.org/ --key-file ~/.p2pnode/identity.key \
+  --dial-allow-fleet ~/.p2pnode/fleet.json --dial-allow-fleet-id &lt;fleet <span class="hljs-built_in">id</span>&gt; \
+  --port-forward-ports 7947 --require-post-quantum on</code></pre></div>
+<p><code>--teleport-clone</code> is optional: a clone of the same repository on the desktop, so that less has to travel. The relay runs with
+<code>--dial-allow-list on</code>. With another relay use <code>--port-forward-keys</code> instead of the two <code>--dial-allow</code> arguments, see
+<a href="reach-port-forward.html#4-how-to-use-it">reach-port-forward.md</a>. The inbox reads the fleet log for every workspace;
+<code>p2preach serve</code> reads it again after <code>kill -HUP &lt;its process id&gt;</code>.</p>
+<p><strong>Laptop, the machine that sends:</strong></p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2preach forward --relay https://relay.example.org/ --to &lt;desktop device <span class="hljs-built_in">id</span>&gt;.reach.p2p-ai.invalid:4700 \
+  --dialer-key-file ~/.p2pnode/identity.key --to-key &lt;desktop public key, <span class="hljs-built_in">base64</span>&gt; \
+  --remote-port 7947 --require-post-quantum on
+
+p2pnode --teleport-op send --teleport-from ~/src/shop --teleport-to &lt;desktop device <span class="hljs-built_in">id</span>&gt; \
+  --teleport-peer 127.0.0.1:7947 \
+  --fleet-key ~/.p2pnode/identity.key --fleet-log ~/.p2pnode/fleet.json</code></pre></div>
+<p>You see this, and nothing has left yet:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Workspace "shop", branch "basket", commit ce2a23ae2748
+  goes to:       device f2419dc58c19 (home)
+  history:       1 commit(s) that the other machine lacks, 390 bytes
+  not committed: 1 changed, 1 new, 0 deleted, 19 bytes
+                 changed  app.py
+                 new      notes.txt
+  valid until:   2026-12-23T16:33:30Z
+  stays here:    files that git ignores
+Send it? Type "yes":</code></pre></div>
+<p>After &quot;yes&quot; the desktop has <code>~/workspaces/shop</code>, on the same branch, with the same uncommitted changes, and the laptop has the
+note <code>~/src/shop.MOVED.txt</code>. Ctrl-C ends the inbox; <code>--teleport-once</code> ends it after one workspace.</p>
+<h3 id="as-a-file">As a file</h3>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Laptop</span>
+p2pnode --teleport-op pack --teleport-from ~/src/shop --teleport-to &lt;desktop device <span class="hljs-built_in">id</span>&gt; --teleport-base origin/main \
+  --teleport-file /media/usb/shop.teleport --fleet-key ~/.p2pnode/identity.key --fleet-log ~/.p2pnode/fleet.json
+<span class="hljs-comment"># Desktop</span>
+p2pnode --teleport-op unpack --teleport-file /media/usb/shop.teleport --teleport-into ~/workspaces \
+  --teleport-clone ~/src/shop --teleport-receipt /media/usb/receipt.json \
+  --fleet-key ~/.p2pnode/identity.key --fleet-log ~/.p2pnode/fleet.json
+<span class="hljs-comment"># Laptop again</span>
+p2pnode --teleport-op confirm --teleport-receipt /media/usb/receipt.json \
+  --fleet-key ~/.p2pnode/identity.key --fleet-log ~/.p2pnode/fleet.json</code></pre></div>
+<p><strong>A pack file is signed, but not encrypted.</strong> Whoever gets hold of it can read your work. Use an encrypted disk, and delete the
+file afterwards.</p>
+<h3 id="what-was-sent-and-received">What was sent and received</h3>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pnode --teleport-op status --fleet-log ~/.p2pnode/fleet.json</code></pre></div>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Why</th>
+<th>Advisories</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go standard library</td>
+<td>1.27.5 toolchain</td>
+<td>TLS, signatures, hashes, files</td>
+<td><code>govulncheck</code> v1.9.0 in the run of section 8</td>
+</tr>
+<tr>
+<td><code>golang.org/x/sys</code></td>
+<td>as before in <code>go.mod</code></td>
+<td>Giving the finished folder its name without replacing one (Unix), the system folder (Windows)</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>git, the program on your machine</td>
+<td>2.32 or newer</td>
+<td>Reading and building the history</td>
+<td>Looked up on 2026-12-22 (OSV, CISA KEV), see below</td>
+</tr>
+</tbody>
+</table></div>
+<p>No package was added. git is not shipped with P2P-AI; teleport uses the one that is installed. Two advisories describe
+repositories that run code when they are checked out: CVE-2024-32002 (fixed in 2.39.4, 2.43.4, 2.45.1 and others) and
+CVE-2025-48384 (fixed in 2.43.7, 2.50.1 and others; it is on CISA's list of faults that are used in attacks). Both need a
+submodule. Teleport never clones and refuses submodules and links before git writes a file. <strong>Keep git up to date anyway</strong>:
+everything else on your machine uses it too. The tests ran with git 2.43.0.</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<p><strong>What does not travel</strong></p>
+<ul>
+<li>Files that git ignores (build results, <code>.env</code> in <code>.gitignore</code>), stashes, other branches, tags, hooks and the repository's
+settings. The question before sending names them.</li>
+<li>What was staged: the file on disk travels, not the version in the index. New files that were added with <code>git add</code> arrive as
+&quot;added&quot;. File times and rights other than &quot;may be run&quot;.</li>
+<li>Checkouts with links, submodules, Git LFS or other filters, shallow and partial clones, a detached HEAD, a merge or rebase
+half done, and repositories with SHA-256 ids are refused.</li>
+<li>Names that Windows cannot hold are refused, also between two Linux machines.</li>
+<li>A history that <code>git fsck --strict</code> objects to (some very old repositories) is refused as a whole. A clone on the other
+machine helps, because then only the new commits travel.</li>
+</ul>
+<p><strong>Limits:</strong> 10,000 uncommitted files; 200,000 files and 8 GiB in the committed tree; 100 MiB per file; 512 MiB per pack, up to
+4 GiB with <code>--teleport-max-mb</code>; about four million objects of history in one pack (with a clone on the other machine only the new
+ones count). A relay in allow-list mode carries 8 MiB per second and machine by default. The secret scan
+reads about 7 MB of source text per second (<code>BenchmarkScan</code> on the cloud machine that ran the tests).</p>
+<p><strong>Risks</strong></p>
+<ul>
+<li><strong>A pack file is not encrypted</strong> (above). Sealed pack files are open work.</li>
+<li><strong>The secret scan knows known shapes only.</strong> Look at the list before you type &quot;yes&quot;. <code>--teleport-yes</code> skips that look: use it in
+your own scripts only.</li>
+<li><strong>A workspace can hold bad code.</strong> Teleport runs nothing from it, but you will. If the sending machine was broken into, so is
+what it sends. Remove a lost machine from the fleet first.</li>
+<li><strong><code>accept</code> makes folders without asking you each time.</strong> Whoever holds a machine of your fleet can fill the target folder, or
+keep the inbox busy, until you remove that machine. Run it when you need it (<code>--teleport-once</code>), not all the time.</li>
+<li><strong>A cut line starts from the beginning.</strong> There is no resume. If the answer got lost after the last byte, the workspace may have
+arrived: the command says so and how to find out.</li>
+<li><strong>A killed program</strong> (power loss, <code>kill -9</code>) leaves its private folder <code>.teleport-&lt;number&gt;</code> behind; the next run removes it.
+Killed in the first moment, before it held anything, an empty one can stay: delete it yourself.</li>
+<li><strong>Two copies stay two copies.</strong> Teleport moves, it does not keep machines in step. What you change in both has to be brought
+together by hand.</li>
+</ul>
+<p><strong>Not built:</strong> a screen in the desktop app or the IDE, the Python node, several workspaces at once, picking the machine by
+itself. <strong>Windows and macOS are not tested</strong> (PC check SHP-PC-N7 in the plan); the code compiles for both.</p>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<p>The refusal words, on both sides and in the JSON:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning and what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>secret</code></td>
+<td>The scan found something. The files are listed. Leave them out, take the key out, or allow a harmless name</td>
+</tr>
+<tr>
+<td><code>not_member</code>, <code>this_device_not_member</code></td>
+<td>The other or this machine is not in the fleet log here. Run <code>p2pnode --fleet-op sync</code></td>
+</tr>
+<tr>
+<td><code>removed_device</code></td>
+<td>That machine was removed from the fleet. Its key can never come back</td>
+</tr>
+<tr>
+<td><code>other_receiver</code>, <code>other_fleet</code></td>
+<td>The pack was made for another machine or in another fleet</td>
+</tr>
+<tr>
+<td><code>expired</code></td>
+<td>Older than 24 hours, or a clock is wrong by more than five minutes</td>
+</tr>
+<tr>
+<td><code>used_before</code></td>
+<td>A pack is unpacked once. Make a new one</td>
+</tr>
+<tr>
+<td><code>base_missing</code></td>
+<td>The pack builds on commits that are not here. Name a clone with <code>--teleport-clone</code>, or pack without <code>--teleport-base</code></td>
+</tr>
+<tr>
+<td><code>bad_state</code></td>
+<td>Merge or rebase under way, no branch, a shallow clone, a filter, or not a checkout. The sentence says which</td>
+</tr>
+<tr>
+<td><code>symlink</code>, <code>submodule</code>, <code>lfs</code>, <code>bad_name</code>, <code>case_clash</code></td>
+<td>The named file cannot be carried. If it is not committed, leave it out</td>
+</tr>
+<tr>
+<td><code>too_large</code></td>
+<td>Over a limit. Name commits the other machine has, or raise <code>--teleport-max-mb</code> on both sides</td>
+</tr>
+<tr>
+<td><code>cut</code>, <code>forged</code>, <code>malformed</code>, <code>mismatch</code>, <code>bad_bundle</code></td>
+<td>The pack was damaged or changed on the way. Nothing was made. Send it again</td>
+</tr>
+<tr>
+<td><code>folder_exists</code></td>
+<td>The name you gave with <code>--teleport-name</code> is taken, or the pack file exists</td>
+</tr>
+<tr>
+<td><code>busy</code></td>
+<td>Another workspace is arriving. Wait a moment</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>This machine could not do it. The sentence says why: no git, disk full, a program holds a file open</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nothing answers at 127.0.0.1:7947: is p2preach forward running there?</code></td>
+<td>Start the forward, or give its <code>--listen</code> address</td>
+</tr>
+<tr>
+<td><code>nothing that takes workspaces answered there</code></td>
+<td><code>accept</code> is not running there, or the forward ends at another port</td>
+</tr>
+<tr>
+<td><code>another device answered than the one you named</code></td>
+<td><code>--teleport-to</code> names another machine than the one behind the forward</td>
+</tr>
+<tr>
+<td><code>it has no post-quantum key exchange; is an old program answering there?</code></td>
+<td>Update P2P-AI on the other machine. Teleport has no classical mode</td>
+</tr>
+<tr>
+<td><code>the whole pack was sent, but no answer came back</code></td>
+<td>Look on the other machine with <code>--teleport-op status</code>. If it is there, write its receipt to a file and give it to <code>confirm</code> here</td>
+</tr>
+<tr>
+<td><code>This checkout is NOT marked as moved: files were changed after the workspace was packed</code></td>
+<td>You (or a program such as an editor or a formatter) changed something meanwhile. Compare both copies by hand</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Verdict</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461/RUN.md" rel="noopener noreferrer" class="src-link"><code>2026-12-22_175108Z_teleport_cd28461</code></a></td>
+<td>pass</td>
+<td>The workflow's Go, Python, scripts, DCO, secret scan and SAST jobs replayed locally on commit <code>cd28461</code>; the pushed commits hold the same code, they were only rebased over changes to the TypeScript gateway and the documentation (64 of 64 Go packages with the race detector, 1082 + 12 Python tests passed and 11 skipped, govulncheck without a finding, SAST gate <code>new: 0</code>); this row's tests repeated two to ten times, the three readers of foreign data fuzzed for 40 seconds each (1,784,352 inputs), the speed of the scan, and the real program with <code>--fleet-yes no</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_172022Z_teleport_6f0a523/RUN.md" rel="noopener noreferrer" class="src-link"><code>2026-12-22_172022Z_teleport_6f0a523</code></a></td>
+<td>fail</td>
+<td>The first full replay. One step failed: a data race between starting and stopping the gateway, in a package this row does not touch, corrected since. Its notes say more</td>
+</tr>
+</tbody>
+</table></div>
+<p>What the tests cover:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TestTeleportThroughARelay</code></td>
+<td>The real programs, each a process of its own, with the commands of section 4: a recorder in the relay's place finds no text, file name, branch, commit id, fleet id or protocol word, although it reads the relay's own words and as many bytes as the pack has; a changed byte and a cut line leave no folder; a removed machine is refused while its forward is still open</td>
+</tr>
+<tr>
+<td><code>TestTeleportThroughFiles</code>, <code>TestTeleportSendAndAccept</code></td>
+<td>Both ways at the command line: the question, &quot;yes&quot; and everything that is no &quot;yes&quot;, exit codes, JSON, receipt, note, status</td>
+</tr>
+<tr>
+<td><code>TestRoundTrip</code> and its neighbours</td>
+<td>Changed, new, deleted, added and executable files, odd names, line ends, a file that became a folder, a linked worktree: the copy is the same</td>
+</tr>
+<tr>
+<td><code>TestHostileManifest</code>, <code>TestChangedAndCutPacks</code></td>
+<td>140 forged or altered manifests: a wrong receiver, another fleet, dates, sizes up to 4 EiB, names, options in place of ids. A pack changed or cut at more than 50 places</td>
+</tr>
+<tr>
+<td><code>TestHostileBundle</code>, <code>TestHostileTree</code>, <code>TestCompressedGiants</code>, <code>TestOldHistory</code></td>
+<td>Extra refs, other commits, missing objects, bytes behind the end; names such as <code>../x</code>, <code>.git/hooks/...</code>, <code>C:\x</code>, <code>nul</code>, links, submodules, two names that differ by case; small objects that become huge; objects that <code>git fsck --strict</code> objects to</td>
+</tr>
+<tr>
+<td><code>TestMemoryBombs</code>, <code>TestTreeBomb</code>, <code>TestCapWriter</code></td>
+<td>A few bytes that ask git for a terabyte of memory, and eleven small folders that stand for ten thousand million files: refused at once as <code>too_large</code></td>
+</tr>
+<tr>
+<td><code>TestNothingIsRun</code>, <code>TestGitVersion</code></td>
+<td>Hooks, filters, templates, an own <code>git</code> in the workspace: none of them starts. A git that is too old or missing is named</td>
+</tr>
+<tr>
+<td><code>TestReplay</code>, <code>TestLogTwoProcesses</code>, <code>TestLogTurns</code>, <code>TestSettleAtOnce</code></td>
+<td>A pack works once, also with several programs at the same moment; they take turns on the log</td>
+</tr>
+<tr>
+<td><code>TestStoppedRunLeavesNothing</code>, <code>TestKilledRunIsCleanedUp</code>, <code>TestRunsLeaveEachOtherAlone</code></td>
+<td>A stopped run leaves nothing, a killed one is cleaned up by the next, and 2,400 runs side by side take nothing from each other</td>
+</tr>
+<tr>
+<td><code>TestSecretContent</code>, <code>TestSecretNames</code>, <code>TestSecretsStopThePack</code></td>
+<td>What the scan finds, what it lets through, and that a found key has no way out</td>
+</tr>
+<tr>
+<td><code>TestSettle</code></td>
+<td>Moved, changed, another branch, a forged or old receipt, an existing note</td>
+</tr>
+<tr>
+<td><code>TestInboxRefuses</code>, <code>TestCarrierCutsAndChanges</code>, <code>TestHostileInbox</code></td>
+<td>Strangers, other programs, a wire that is cut or changed at many places, an inbox that lies</td>
+</tr>
+<tr>
+<td><code>TestDeviceSession...</code></td>
+<td>The TLS session between two devices: wrong key, no certificate, another protocol, no hybrid, TLS 1.2</td>
+</tr>
+<tr>
+<td><code>FuzzReadHead</code>, <code>FuzzBundleHeader</code>, <code>FuzzReceiptAndMessage</code></td>
+<td>Random bytes for every reader of foreign data</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not tested: Windows and macOS; a real relay on the internet; a workspace near the size limits over a real line; the real
+programs of other git versions than 2.43.0 (the version check is tested with stand-ins).</p>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/teleport-workspace.md"><code>docs/features/teleport-workspace.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/task-board.html"><span>Previous</span>Task board toolkit (task-board)</a><a class="pager-next" href="../../reference/features/test-matrix.html"><span>Next</span>testmatrix: the project's tests on every Linux environment</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#the-pack">The pack</a></li><li class="toc-l3"><a href="#making-a-pack">Making a pack</a></li><li class="toc-l3"><a href="#the-secret-scan">The secret scan</a></li><li class="toc-l3"><a href="#unpacking">Unpacking</a></li><li class="toc-l3"><a href="#the-old-copy">The old copy</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l3"><a href="#straight-to-the-other-machine">Straight to the other machine</a></li><li class="toc-l3"><a href="#as-a-file">As a file</a></li><li class="toc-l3"><a href="#what-was-sent-and-received">What was sent and received</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

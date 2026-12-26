@@ -178,6 +178,9 @@ services:
       default:
         aliases: ["${GATEWAY_PUBLIC_HOST:-gateway}"]
     restart: unless-stopped
+    # The gateway's stop lets the last requests end, writes their records and closes the signed files. That usually
+    # takes a few seconds, and up to 45 while a payment is being settled. Docker would kill it after 10 (CWE-404).
+    stop_grace_period: 1m
 
   # ---- Optional web app, HTTPS (profile "web"; docs/features/gateway-presets.md, "Web app") ----
   # Start: docker compose --profile web up -d   (set GATEWAY_PUBLIC_HOST to a name in the gateway certificate, and WEB_GATEWAY_CA_DIR if your

@@ -1,8 +1,8 @@
 ---
 title: Rate limit for one caller
 description: The gateway keeps a token bucket for every caller address and every API key. The bucket starts full and refills at a fixed rate. Each request takes one token. A request that finds less than one token is refused and told how long to wait.
-group: Networking & Consensus
-order: 119
+group: Asking for an answer
+order: 104
 scene: p2p-rate-limit-token-bucket
 ---
 # Rate limit for one caller

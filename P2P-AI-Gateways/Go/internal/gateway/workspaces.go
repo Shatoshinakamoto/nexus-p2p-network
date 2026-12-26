@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
 // WorkspaceRecord is public gateway-side metadata for one user/session project.
@@ -132,7 +134,7 @@ func (s *WorkspaceStore) saveLocked() error {
 	if err := os.WriteFile(tmp, data, 0o600); err != nil {
 		return fmt.Errorf("writing workspace index: %w", err)
 	}
-	return os.Rename(tmp, s.index)
+	return replacefile.Rename(tmp, s.index)
 }
 
 // Acquire creates or resumes a workspace for an authenticated key. sessionID is

@@ -337,7 +337,7 @@ func (g *Gateway) benchSwarmFetch(ctx context.Context, base, tok, cid string, si
 	}
 	f := g.benchFed
 	d := sha256Hex(raw)
-	if b := g.benchBook(); b.loadErr == nil && b.resultsDir != "" {
+	if b := g.benchBook(); b.down() == nil && b.resultsDir != "" {
 		// A record of this gateway's own queue that came back from the peers: it is already here, with more context.
 		if _, err := os.Stat(filepath.Join(b.resultsDir, d+".json")); err == nil { // d is 64 hex of our own making (CWE-22)
 			return true, nil

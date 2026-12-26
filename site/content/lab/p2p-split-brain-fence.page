@@ -1,23 +1,11 @@
 ---
-title: Fencing Epoch Token & Split-Brain Guard
-description: Prevents stale leaders from committing after network partitions heal.
-group: Networking & Consensus
-order: 120
+title: Merging two gateway lists after a network split
+description: When a network breaks in two, each half goes on with its own list of gateways. This is called a split brain. When the link is back, a function in the gateway code can merge both lists. The newer record wins. If the lists contradict each other, the function does not guess. It leaves the entry out and reports it.
+group: Several gateways and hubs
+order: 504
 scene: p2p-split-brain-fence
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Fencing Epoch Token & Split-Brain Guard
+# Merging two gateway lists after a network split
 
-```lab p2p-split-brain-fence
+```gen lab-spec p2p-split-brain-fence
 ```
-
-:::plain In plain English
-Prevents stale leaders from committing after network partitions heal.
-:::
-
-:::math Core equations & invariants
-```text
-commit iff token.epoch == max_seen_epoch
-```
-:::

@@ -1,41 +1,56 @@
 ---
 title: Visual Lab
-description: Interactive Three.js 3D architectural simulations of NEXUS P2P Network ({{lab.scenes}} dual-engine topics) — mandatory P2P inference routing, C++20 distributed tensor pipelines, NEXUS Engine lanes and fit routing, SyncFabric boards, licence routing, NAT hole punching, Ed25519 federation, segmented sandboxes, quorum scheduling, and Hermes remote MCP workspaces.
+description: "{{lab.scenes}} small models you can try in the browser, each taken from the code of NEXUS P2P Network. No lab shows a measurement."
 layout: wide
 ---
-# Visual Lab ({{lab.scenes}} interactive 3D topics)
+# Visual Lab: {{lab.scenes}} parts of NEXUS P2P Network you can try
 
-Inspect NEXUS P2P Network's control plane, worker-to-worker tensor pipeline, NEXUS Engine lanes and fit-score router, SyncFabric distributed boards and foreman state, licence-gated capability routing, NAT traversal ladder, nested Ed25519 federation mesh, copy-on-write project drafts, zero-egress container sandboxes, VRAM-aware scheduler, multi-upstream Dev-Orchestrator slot pools, and Hermes remote MCP workspaces directly in interactive Three.js scenes (`script-src 'self'`). Every lab has two views: a **Claude view** that walks through the steps and a **Gemini view** that shows the numbers. You can switch between them at any time.
+Each lab shows one part of the program as a small moving model. Move a slider, pick a case, and see what the rule in the code does with it.
 
-:::plain In plain English
-Distributed networking, cryptographic trust floors, licence enforcement, and GPU memory math are much easier to grasp when you can orbit around the machines and watch packets, Ed25519 signatures, activations, slot reservations, and firewall walls behave in real time. Every scene below appears once under its subsystem group and lets you switch visualizer engines, play, pause, adjust parameters, and inspect exact invariants.
+:::plain What you see
+Every lab has two views. The **Claude view** walks through the steps one at a time. The **Gemini view** draws the main number across the whole range of the first slider. Drag to turn the picture, scroll to zoom, and use the buttons to play, pause or go step by step.
 :::
-
-## Inference &amp; Pipelines
-
-```gen lab-list group="Inference & Pipelines"
-```
-
-## Networking &amp; Consensus
-
-```gen lab-list group="Networking & Consensus"
-```
-
-## Isolation &amp; Scheduling
-
-```gen lab-list group="Isolation & Scheduling"
-```
-
-## NEXUS Engine &amp; Security
-
-```gen lab-list group="NEXUS Engine & Security"
-```
-
-## Federation &amp; Universal Accounts
-
-```gen lab-list group="Federation & Universal Accounts"
-```
 
 :::honest What a lab shows, and what it does not
-No lab shows a measurement. A lab whose page lists source files runs a small model that follows that code: every number is worked out in your browser from a rule taken from the named functions and constants, and the site check fails if a file or name it cites is missing. The other labs are older illustrations. Their numbers are worked examples that were not taken from the code, and they are being converted to the checked format or removed. For measured results see [Benchmarks](../benchmarks/index.html) and [TestHistory](../test-history/index.html).
+No lab shows a measurement. Every number is worked out in your browser from a rule taken from the functions and constants its page names, and the site check fails if one of them is missing. Each lab also says whether the part is on by default, off until you switch it on, or an experiment. Results that were measured are on [Benchmarks](../benchmarks/index.html) and [Test history](../test-history/index.html).
 :::
+
+## Asking for an answer
+
+```gen lab-list group="Asking for an answer"
+```
+
+## One model on several computers
+
+```gen lab-list group="One model on several computers"
+```
+
+## Engines and licences
+
+```gen lab-list group="Engines and licences"
+```
+
+## Connections between computers
+
+```gen lab-list group="Connections between computers"
+```
+
+## Several gateways and hubs
+
+```gen lab-list group="Several gateways and hubs"
+```
+
+## Accounts, keys and protection
+
+```gen lab-list group="Accounts, keys and protection"
+```
+
+## Projects and agent work
+
+```gen lab-list group="Projects and agent work"
+```
+
+## Tests in a closed box
+
+```gen lab-list group="Tests in a closed box"
+```

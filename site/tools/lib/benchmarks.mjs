@@ -71,12 +71,27 @@ function detectVerdict(runAbs) {
   const runMdPath = join(runAbs, 'RUN.md');
   if (existsSync(runMdPath)) {
     const md = readFileSync(runMdPath, 'utf8');
-    const vm = /\*\*Verdict:\*\*\s*`?([a-zA-Z0-9_-]+)`?/i.exec(md)
+    // The heading that scripts/history_test.py writes comes first: the word can also stand in the text of a run.
+    const vm = /^## Verdict:\s*`?(pass|fail|partial|invalid)\b/im.exec(md)
+      || /\*\*Verdict:\*\*\s*`?([a-zA-Z0-9_-]+)`?/i.exec(md)
       || /^-\s*\*?\*?Verdict\*?\*?:\s*`?([a-zA-Z0-9_-]+)`?/im.exec(md)
       || /verdict[:\s]+`?(pass|fail|partial|invalid)`?/i.exec(md);
     if (vm) return { verdict: vm[1].toLowerCase(), invalidNote: '' };
   }
   return { verdict: 'recorded', invalidNote: '' };
+}
+
+/**
+ * What a run was about: the title in the first line of its RUN.md, without the run id in front.
+ * @param {string} runAbs folder of the run
+ * @returns {string} plain text of at most 260 characters, or '' without a RUN.md
+ */
+function runTitle(runAbs) {
+  const p = join(runAbs, 'RUN.md');
+  if (!existsSync(p)) return '';
+  const first = readFileSync(p, 'utf8').split('\n', 1)[0];
+  // SECURITY: scrubbed like every text that comes from an archived run (CWE-532); escaped when it is written to a page.
+  return scrubText(first.replace(/^#\s*/, '').replace(/^\d{4}-\d\d-\d\d_\d{6}Z_\S+\s+[\u2014\u2013-]\s+/, '')).trim().slice(0, 260);
 }
 
 /** Categorize a benchmark/perf HistoryTest run folder cleanly. */
@@ -118,7 +133,7 @@ export function loadBenchmarks(repo) {
         : '';
       const summaryLine = invalidNote
         ? `INVALIDATED: ${invalidNote}`
-        : rawSummary.split('\n').filter((l) => l.trim()).slice(0, 3).join(' · ').slice(0, 260);
+        : runTitle(runAbs) || rawSummary.split('\n').filter((l) => l.trim()).slice(0, 3).join(' · ').slice(0, 260);
 
       benchRuns.push({
         id: runId,
@@ -285,10 +300,12 @@ export function benchmarkGenerators(ctx) {
     },
 
     'bench-tandemforge-table': () => {
-      if (!b.tandemforge.length) {
+      // A run that was marked invalid measured something else than its figures say. It is named below the table instead.
+      const valid = b.tandemforge.filter((r) => !r.invalid);
+      if (!valid.length) {
         return '<p class="muted">No TandemForge model benchmark records found.</p>\n';
       }
-      const rows = b.tandemforge.map((r) => (
+      const rows = valid.map((r) => (
         `<tr>` +
         `<td><a class="src-link" rel="noopener noreferrer" href="${escAttr(`${ctx.repoUrl}/tree/main/HistoryTest/runs/${r.runId}`)}"><code>${esc(r.commit)}</code></a><br><span class="muted">${esc(r.when.slice(0, 10))}</span></td>` +
         `<td><span class="chip${r.cpuOnly ? '' : ' chip-req'}">${esc(r.label)}</span></td>` +
@@ -305,6 +322,8 @@ export function benchmarkGenerators(ctx) {
         `<th>Run</th><th>Device</th><th>Model</th><th>Footprint</th><th>Cold Load</th>` +
         `<th>Short Prompt (52 tok)</th><th>Long Prompt (2.2k tok)</th><th>4× Parallel</th>` +
         `</tr></thead><tbody>${rows}</tbody></table></div>\n`;
+      const left = [...new Set(b.tandemforge.filter((r) => r.invalid).map((r) => r.runId))];
+      if (left.length) out += `<p class="muted">Left out, because the archive marks them as invalid: ${left.map((id) => `<a class="src-link" rel="noopener noreferrer" href="${escAttr(`${ctx.repoUrl}/tree/main/HistoryTest/runs/${id}`)}"><code>${esc(id)}</code></a>`).join(', ')}.</p>\n`;
 
       if (b.autopilotF1.length) {
         const f1Rows = b.autopilotF1.map((r) => (

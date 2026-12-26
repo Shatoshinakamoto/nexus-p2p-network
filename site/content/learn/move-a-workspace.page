@@ -1,0 +1,201 @@
+---
+title: Moving your work to another computer
+description: Send the folder you work in, with commits and changes that are not published yet, to another computer of your own, through a relay or as a signed file.
+group: Connections between computers
+order: 135
+status: tested
+status_note: Both ways passed with the real programs on Linux, on one computer that played both sides; Windows, macOS, two real computers and a relay on the open internet were not tried.
+ref: docs/features/teleport-workspace.md, docs/commands/p2pnode-teleport.md, docs/features/fleet-membership-log.md, docs/commands/p2pnode-fleet.md
+lab: p2p-relay-fallback-tunnel
+tutorial: two-computers-one-tunnel
+---
+# Moving your work to another computer
+
+:::plain Taking a half-finished puzzle to another table
+You have a jigsaw puzzle half done, and you want to go on at another table. You slide a board under it and carry it over as
+it is, with the loose pieces beside it. This command is the board: it carries a project folder with the unfinished work, and
+asks before it lifts anything. Unlike the puzzle, the folder also stays where it was.
+:::
+
+## What you can do with it
+
+The folder must be a **git checkout**: a project folder whose history is kept by the program git. A *commit* is a saved step
+of that history. Commits that no server has, and changes that are not committed yet, travel too.
+
+| Part | State | How to use it |
+|---|---|---|
+| Straight to the other computer | works, needs a relay and `p2preach` | `--teleport-op send` and `accept` |
+| As a file that you carry | works, needs no network | `--teleport-op pack`, `unpack`, `confirm` |
+| List of what was sent and received | works | `--teleport-op status` |
+
+Nothing comes in over the network until you start the inbox with `--teleport-accept on`. Only the Go node `p2pnode` can do
+this, on the command line. The desktop app has no button for it.
+
+## First: a list of your own computers
+
+Both computers need git 2.32 or newer, `p2pnode`, and the same **fleet log**: a signed list that names your computers by
+their public keys. Work as your normal user: `p2preach` refuses to run as `root`. The laptop starts the list:
+
+```sh title="on the laptop"
+p2pnode --keygen identity.key
+p2pnode --fleet-op genesis --fleet-label work --fleet-key identity.key --fleet-log fleet.json
+```
+
+```sh title="on the desktop: make a key and show the public half"
+p2pnode --keygen identity.key
+p2pnode --fleet-op key --fleet-key identity.key
+```
+
+Add the desktop with the value after `public_key_hex`:
+
+```sh title="on the laptop"
+p2pnode --fleet-op add --fleet-device "$DESKTOP_KEY_HEX" --fleet-label home \
+  --fleet-key identity.key --fleet-log fleet.json
+```
+
+`genesis` and `add` show what will be signed and wait for `yes`. `genesis` also prints the fleet id; keep it as `FLEET_ID`.
+Then copy `fleet.json` to the desktop and let only your user read it (`chmod 600`), or it is refused. It holds no secrets.
+`identity.key` never leaves its computer.
+
+## Send it through a relay
+
+A relay passes data between two computers that can not reach each other. The
+[tunnel tutorial](../tutorials/two-computers-one-tunnel.html) shows how to start one; here it runs with
+`--dial-allow-list on`. `URL` is the address that it prints after `url=`. The desktop opens the inbox, and the way to it in a
+second window:
+
+```sh title="on the desktop"
+mkdir -p work
+p2pnode --teleport-op accept --teleport-accept on --teleport-into work --teleport-clone shop \
+  --teleport-listen 127.0.0.1:25947 --fleet-key identity.key --fleet-log fleet.json
+```
+
+```sh title="on the desktop, second window"
+p2preach serve --relay "$URL" --key-file identity.key --port-forward-ports 25947 \
+  --dial-allow-fleet fleet.json --dial-allow-fleet-id "$FLEET_ID" --require-post-quantum on
+```
+
+`--teleport-clone` is optional: it names an older copy on the desktop, so that less has to travel. The laptop opens its end
+and sends:
+
+```sh title="on the laptop"
+p2preach forward --relay "$URL" --to "$DESKTOP_ID.reach.p2p-ai.invalid:4700" \
+  --dialer-key-file identity.key --to-key "$DESKTOP_KEY" \
+  --remote-port 25947 --listen 127.0.0.1:25948 --require-post-quantum on
+```
+
+```sh title="on the laptop, second window"
+p2pnode --teleport-op send --teleport-from shop --teleport-to "$DESKTOP_ID" \
+  --teleport-peer 127.0.0.1:25948 --fleet-key identity.key --fleet-log fleet.json
+```
+
+`DESKTOP_ID` and `DESKTOP_KEY` are the `device_id` and the `public_key_base64` that the desktop showed. `4700` is always the
+same. For a relay on the same computer, add `--allow-private-relay` to both `p2preach` commands. Now you see what would leave:
+
+```text title="real output"
+Workspace "shop", branch "main", commit 5828c0bc26e5
+  goes to:       device 13c9be026684 (home)
+  history:       1 commit(s) that the other machine lacks, 410 bytes
+  not committed: 1 changed, 1 new, 0 deleted, 69 bytes
+                 changed  app.py
+                 new      notes.txt
+  valid until:   2026-12-27T12:52:46Z
+  stays here:    files that git ignores
+Send it? Type "yes":
+```
+
+The number after `device` is the start of the desktop's `public_key_hex`. Anything but `yes` ends with
+`not confirmed: nothing was done`. After `yes` the desktop has the folder `work/shop`, on the same branch and with the same
+open changes. Ctrl and C ends the inbox and the tunnel.
+
+## Or carry it as a file
+
+`STICK` is the folder of your memory stick, or another folder outside the project.
+
+```sh
+# laptop
+p2pnode --teleport-op pack --teleport-from shop --teleport-to "$DESKTOP_ID" \
+  --teleport-file "$STICK/shop.teleport" --fleet-key identity.key --fleet-log fleet.json
+# desktop
+p2pnode --teleport-op unpack --teleport-file "$STICK/shop.teleport" --teleport-into work \
+  --teleport-receipt "$STICK/receipt.json" --fleet-key identity.key --fleet-log fleet.json
+# laptop again
+p2pnode --teleport-op confirm --teleport-receipt "$STICK/receipt.json" \
+  --fleet-key identity.key --fleet-log fleet.json
+```
+
+`pack` and `unpack` ask for `yes` too. The receipt, signed by the desktop, tells the laptop that the folder arrived.
+
+:::warn The file is signed, but not encrypted
+Whoever gets it can read your work. Use an encrypted stick and delete the file afterwards.
+:::
+
+## What stops a move
+
+Uncommitted files, and commits that neither a server nor the other computer has, are searched for secrets. One finding stops
+the move:
+
+```text title="real output, shortened"
+teleport: these files look like they hold secrets, so no pack was made:
+  .env: a name that usually holds a secret
+teleport: leave a file out with --teleport-leave-out PATH, or take the secret out of it
+```
+
+| Found | What you can do |
+|---|---|
+| A name such as `.env`, `id_ed25519` or `*.pem` | leave the file out (not possible in a commit), or allow the name with `--teleport-name-ok` |
+| Content with the shape of a key, a token or a random password | leave the file out or remove the key; there is no "send anyway" |
+| A key in a commit | rewrite the commit, and change the key |
+| A symbolic link, a submodule, a Git LFS file | stops the move; only a new link can be left out |
+| No branch, or a merge or rebase half done | finish it first |
+| A copy with a shortened history | run `git fetch --unshallow` first |
+
+## What happens to the old copy
+
+It is never deleted. When the receipt arrives, the laptop looks at the folder again. If nothing changed, it writes a note
+beside it, `shop.MOVED.txt`, that says where the work went. Otherwise there is no note:
+
+```text title="real output, shortened"
+This checkout is NOT marked as moved: files were changed after the workspace was packed.
+```
+
+| Limit | Value |
+|---|---|
+| Size of one move | 512 MiB, up to 4 GiB with `--teleport-max-mb` on both sides |
+| One file | 100 MiB |
+| Files that are not committed | 10,000 |
+| How long a pack can be used | 24 hours, and only once |
+
+:::secure How it is kept safe
+- The inbox is off by default and listens on the computer itself only (CWE-1188, CWE-668).
+- Both computers prove their keys to each other. The inbox reads the list again for every folder: a laptop that we took off
+  it was refused, although its tunnel was still open.
+- The relay sees encrypted data, and learns [which computers talk, when, and how much](what-a-relay-sees.html).
+- The desktop compares the finished folder with the signed description before it gives it its name. It never writes into an
+  existing folder: a second `shop` was called `shop-e63d6c78`.
+- No hook or filter program of the project is started.
+:::
+
+:::honest What it does not do
+- The search knows only the shapes of common keys. It missed the line `password: sunshine`. Read the list before you type
+  `yes`.
+- Ignored files, stashes, other branches, tags, git settings and hooks stay behind. The desktop sees the names of the files
+  that you left out.
+- `accept` does not ask before each folder. With `--teleport-once` it ends after one.
+- The two copies are not kept in step. After a cut line you start again.
+- A computer that you remove is refused only where the new list has arrived.
+- The [archived test](repo:HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461/RUN.md) and our own try ran on one Linux
+  computer. Other systems, two real computers and a relay on the open internet were not tried.
+:::
+
+:::code Where this lives in the code
+- [teleport.go](repo:P2P-AI-Nodes/Go/cmd/p2pnode/teleport.go): the command and its questions.
+- [pack.go](repo:P2P-AI-Nodes/Go/internal/teleport/pack.go) and [unpack.go](repo:P2P-AI-Nodes/Go/internal/teleport/unpack.go): making and reading a pack.
+- [secrets.go](repo:P2P-AI-Nodes/Go/internal/teleport/secrets.go): the search for secrets.
+- [transfer.go](repo:P2P-AI-Nodes/Go/internal/teleport/transfer.go): the network part.
+:::
+
+## Next
+
+- [Every option](doc:docs/commands/p2pnode-teleport.md), and [more about the fleet log](doc:docs/features/fleet-membership-log.md).
+- [Port forwards and signals](port-forwards-and-signals.html): the tunnel that carries the folder.

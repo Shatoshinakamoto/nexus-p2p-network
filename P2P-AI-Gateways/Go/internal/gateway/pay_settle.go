@@ -65,6 +65,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/filelock"
 )
 
 const (
@@ -78,6 +80,9 @@ const (
 	payFacilitatorTO    = 20 * time.Second
 	payReceiptsInMemory = 5000
 	payLedgerLineLimit  = 16 * 1024
+	payLedgerRoom       = payLedgerLineLimit / 2 // room for one payment: several records of about 1 KiB; as one line it can be read
+	payLedgerRoomMax    = 32                     // payments for which room is tested at most
+	payLedgerWait       = 5 * time.Second        // for another gateway that writes to the ledger at the moment
 	payTokenFileLimit   = 4096
 	payPromptPerMsgTok  = 8 // fixed per-message overhead in the prompt estimate
 	payReceiptListLimit = 200
@@ -246,14 +251,25 @@ func safeReason(s string) string {
 	return "payment_refused"
 }
 
-// payLedger appends signed receipts to an owner-only JSONL file and keeps the latest in memory.
-var errPayLedgerClosed = errors.New("payment ledger is closed")
+// errPayLedgerClosed refuses records that come after the gateway has stopped.
+var errPayLedgerClosed = errors.New("the payment ledger is closed: the gateway is stopping")
 
+// errPayLedgerBusy says that another program has kept the lock of the ledger file for longer than any record takes.
+var errPayLedgerBusy = errors.New("another program has locked the payment ledger")
+
+// payLedger appends signed receipts to an owner-only JSONL file and keeps the latest in memory. The file is what counts:
+// every record, also one that this gateway has just written, gets into the fields below by being read from it.
 type payLedger struct {
-	mu   sync.Mutex
-	path string
-	f    *os.File
-	ring []PayReceipt
+	mu    sync.Mutex
+	path  string
+	pub   ed25519.PublicKey
+	f     *os.File // stays set after close, so a late record is refused and not lost
+	size  int64    // bytes of f that have been read; current reads what follows
+	lines int      // lines in them, for messages
+	down  error    // why no more records are taken: the file is not sound any more, or the gateway has stopped
+	ring  []PayReceipt
+	// patience is how long to wait for another gateway that writes to the file at the moment; a test shortens it.
+	patience time.Duration
 	// payouts is what is owed per payout key, summed over every served record in the file (pay_served.go).
 	payouts map[string]*payoutTotal
 	// paid holds the newest "payout_paid" records and paidTx the replay set over all of them (pay_paid.go).
@@ -275,62 +291,219 @@ func openPayLedger(path string, pub ed25519.PublicKey) (*payLedger, error) {
 	if err != nil {
 		return nil, errors.New("cannot open GATEWAY_PAY_LEDGER_FILE")
 	}
-	l := &payLedger{path: path, f: f}
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 0, 4096), payLedgerLineLimit)
-	line := 0
-	for sc.Scan() {
-		line++
-		if len(bytes.TrimSpace(sc.Bytes())) == 0 {
-			continue
-		}
-		// NSR-33b: "served" records (pay_served.go) carry kind; settled/refund receipts have none.
-		var kind struct {
-			Kind string `json:"kind"`
-		}
-		if err := json.Unmarshal(sc.Bytes(), &kind); err != nil {
-			f.Close()
-			return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d does not parse", line)
-		}
-		switch kind.Kind {
-		case "":
-			var r PayReceipt
-			if err := json.Unmarshal(sc.Bytes(), &r); err != nil || !verifyPayReceipt(r, pub) {
-				f.Close()
-				return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d does not parse or verify with this gateway's pay key", line)
-			}
-			l.keep(r)
-		case payServedKind:
-			var s PayServed
-			if err := json.Unmarshal(sc.Bytes(), &s); err != nil || !verifyPayServed(s, pub) {
-				f.Close()
-				return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d (served) does not parse or verify", line)
-			}
-			l.addPayout(s)
-		case payPaidKind:
-			// NSR-33c: a payment must verify and fit what the lines above it owe (fail closed, NIST AU-9).
-			var p PayPaid
-			if err := json.Unmarshal(sc.Bytes(), &p); err != nil || !verifyPayPaid(p, pub) || l.addPaid(p) != nil {
-				f.Close()
-				return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d (payout_paid) does not parse, verify or fit the owed total", line)
-			}
-		case paySessOpen, paySessDraw, paySessReturn, paySessClose:
-			// NSR-33d: session records must verify and fit the session state built from the lines above.
-			var rec PaySessionRec
-			if err := json.Unmarshal(sc.Bytes(), &rec); err != nil || !verifyPaySessionRec(rec, pub) || l.sessionApply(rec) != nil {
-				f.Close()
-				return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d (%s) does not parse, verify or fit its session", line, kind.Kind)
-			}
-		default:
-			f.Close()
-			return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d: %w", line, errLedgerKind)
-		}
-	}
-	if err := sc.Err(); err != nil {
+	l := &payLedger{path: path, pub: pub, f: f, patience: payLedgerWait}
+	if err := l.loadAll(); err != nil {
 		f.Close()
-		return nil, errors.New("GATEWAY_PAY_LEDGER_FILE is unreadable")
+		return nil, err
 	}
 	return l, nil
+}
+
+// loadAll reads the file at the start of the gateway.
+func (l *payLedger) loadAll() error {
+	unlock, ok := filelock.Lock(l.f, l.patience) // another gateway may still write its last records
+	defer unlock()
+	if !ok {
+		return errors.New("GATEWAY_PAY_LEDGER_FILE is locked by another program")
+	}
+	st, err := l.f.Stat()
+	if err != nil {
+		return errors.New("GATEWAY_PAY_LEDGER_FILE is unreadable")
+	}
+	last, err := l.readOn(st.Size())
+	if err != nil {
+		return err
+	}
+	// A last line without a newline is complete when somebody has repaired the file in an editor. It gets its newline
+	// only after it has been checked, so that a damaged file stays as it is.
+	if len(bytes.TrimSpace(last)) > 0 {
+		l.lines++
+		if err := l.load(last); err != nil {
+			return fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d %w", l.lines, err)
+		}
+	}
+	if l.size, err = endLines(l.f); err != nil {
+		return errors.New("GATEWAY_PAY_LEDGER_FILE is not writable")
+	}
+	return nil
+}
+
+// readOn takes the records between l.size and end into the state and moves l.size behind the last complete line. It
+// returns what follows there: nothing, or a line without its end.
+func (l *payLedger) readOn(end int64) (rest []byte, err error) {
+	r := bufio.NewReaderSize(io.NewSectionReader(l.f, l.size, end-l.size), payLedgerLineLimit)
+	for {
+		text, err := r.ReadSlice('\n')
+		if err == io.EOF {
+			return text, nil
+		}
+		if err != nil { // a line longer than any record, or the disk does not answer
+			return nil, errors.New("GATEWAY_PAY_LEDGER_FILE is unreadable")
+		}
+		l.lines++
+		if len(bytes.TrimSpace(text)) > 0 { // a gateway that is killed during its test for free space leaves blank lines
+			if err := l.load(text); err != nil {
+				return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d %w", l.lines, err)
+			}
+		}
+		l.size += int64(len(text))
+	}
+}
+
+// load checks one line of the file and adds it to the state. Caller holds l.mu or is opening the ledger.
+//
+// SECURITY: a line must verify with this gateway's pay key and fit the lines above it (fail closed, NIST AU-9, AU-10).
+func (l *payLedger) load(text []byte) error {
+	// NSR-33b: "served" records (pay_served.go) carry kind; settled/refund receipts have none.
+	var kind struct {
+		Kind string `json:"kind"`
+	}
+	if err := json.Unmarshal(text, &kind); err != nil {
+		return errors.New("does not parse")
+	}
+	switch kind.Kind {
+	case "":
+		var r PayReceipt
+		if err := json.Unmarshal(text, &r); err != nil || !verifyPayReceipt(r, l.pub) {
+			return errors.New("does not parse or verify with this gateway's pay key")
+		}
+		l.keep(r)
+	case payServedKind:
+		var s PayServed
+		if err := json.Unmarshal(text, &s); err != nil || !verifyPayServed(s, l.pub) {
+			return errors.New("(served) does not parse or verify")
+		}
+		l.addPayout(s)
+	case payPaidKind:
+		// NSR-33c: a payment must verify and fit what the lines above it owe.
+		var p PayPaid
+		if err := json.Unmarshal(text, &p); err != nil || !verifyPayPaid(p, l.pub) || l.addPaid(p) != nil {
+			return errors.New("(payout_paid) does not parse, verify or fit the owed total")
+		}
+	case paySessOpen, paySessDraw, paySessReturn, paySessClose:
+		// NSR-33d: session records must verify and fit the session state built from the lines above.
+		var rec PaySessionRec
+		if err := json.Unmarshal(text, &rec); err != nil || !verifyPaySessionRec(rec, l.pub) || l.sessionApply(rec) != nil {
+			return fmt.Errorf("(%s) does not parse, verify or fit its session", kind.Kind)
+		}
+	default:
+		return errLedgerKind
+	}
+	return nil
+}
+
+// begin starts one step with the ledger. Until the caller calls end, which it does after an error as well, nobody else
+// changes the file or the state, neither in this program nor in another one, and the state is that of the whole file.
+//
+// SECURITY: two gateways can have the file open. The old one may still finish its last payments when the new one has
+// started. They take turns, and each reads first what the other has added, so nobody is charged on an old balance and no
+// record is refused because the file has grown (CWE-362).
+func (l *payLedger) begin() (end func(), err error) {
+	l.mu.Lock()
+	unlock, ok := filelock.Lock(l.f, l.patience)
+	if err = l.current(); err == nil && !ok {
+		err = errPayLedgerBusy
+	}
+	return func() { unlock(); l.mu.Unlock() }, err
+}
+
+// current brings the state up to the end of the file: with the record that this gateway has just written, or with those
+// of another one. Only for begin and write.
+//
+// SECURITY: a record that does not verify or fit, a line without its end, or a file that has become shorter stops the
+// ledger, and with it every payment, until somebody has looked at the file (fail closed, CWE-636, NIST AU-9).
+func (l *payLedger) current() error {
+	if l.down != nil {
+		return l.down
+	}
+	st, err := l.f.Stat()
+	if err != nil {
+		return err
+	}
+	rest, err := l.readOn(st.Size())
+	if err == nil && (len(rest) > 0 || l.size != st.Size()) {
+		err = errTornLine
+	}
+	if err != nil {
+		return l.stop(err)
+	}
+	return nil
+}
+
+// stop takes no more records, because of err. Caller holds l.mu.
+func (l *payLedger) stop(err error) error {
+	l.down = err
+	log.Printf("pay ledger stopped (%v): no payment is taken until every line of GATEWAY_PAY_LEDGER_FILE is complete and valid and this gateway is restarted", err)
+	return err
+}
+
+// write adds one record to the file as one line, on the disk before it returns, and reads it back into the state. Only
+// between begin and its end.
+//
+// Security: all or nothing (NIST AU-9, line_log.go). When the end of the file is not sound any more, or the gateway has
+// stopped, every record is refused, and with it the payment step that needs the record (CWE-636).
+func (l *payLedger) write(record []byte) error {
+	if l.down != nil {
+		return l.down
+	}
+	if err := l.sound(appendLine(l.f, l.size, append(record, '\n'))); err != nil {
+		return err
+	}
+	return l.current()
+}
+
+// sound returns err, the result of a write to the file, after it has stopped the ledger if the file is damaged now.
+func (l *payLedger) sound(err error) error {
+	if errors.Is(err, errTornLine) {
+		return l.stop(err)
+	}
+	return err
+}
+
+// add writes a record that is true whatever else is in the file: a receipt, or a served record.
+func (l *payLedger) add(record any) error {
+	line, err := json.Marshal(record)
+	if err != nil {
+		return err
+	}
+	end, err := l.begin()
+	defer end()
+	// SECURITY: somebody may have been charged for this already, so it is written even when another program does not give
+	// the lock back (CWE-636, NIST AU-10).
+	if err != nil && !errors.Is(err, errPayLedgerBusy) {
+		return err
+	}
+	return l.write(line)
+}
+
+// ready returns why the ledger cannot take the records of n further payments, or nil. A payment asks this before
+// anything is charged. With n = 0 it only says whether the file is sound.
+//
+// SECURITY: only a real write knows whether the disk has room, so test lines are written and removed each time. A
+// record that did not fit used to be cut off cleanly, and everybody after that was charged without one (CWE-636, NIST
+// AU-5).
+func (l *payLedger) ready(n int) error {
+	end, err := l.begin()
+	defer end()
+	if err != nil || n == 0 {
+		return err
+	}
+	return l.sound(roomFor(l.f, l.size, min(n, payLedgerRoomMax), payLedgerRoom))
+}
+
+// close ends the ledger when the gateway stops (Gateway.Close); a second call does nothing. Every record was synced
+// when it was written, so nothing is lost here, also when the system reports an error for the handle. On Windows the
+// file can be moved or deleted only after this.
+func (l *payLedger) close() error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.down == nil {
+		l.down = errPayLedgerClosed
+	}
+	if err := l.f.Close(); !errors.Is(err, os.ErrClosed) {
+		return err
+	}
+	return nil // it was closed before
 }
 
 func (l *payLedger) keep(r PayReceipt) {
@@ -347,59 +520,12 @@ func (l *payLedger) keep(r PayReceipt) {
 	}
 }
 
-// append writes one receipt and syncs it to disk before returning (NIST AU-9).
-func (l *payLedger) append(r PayReceipt) error {
-	line, err := json.Marshal(r)
-	if err != nil {
-		return err
-	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if l.f == nil {
-		return errPayLedgerClosed
-	}
-	if _, err := l.f.Write(append(line, '\n')); err != nil {
-		return err
-	}
-	if err := l.f.Sync(); err != nil {
-		return err
-	}
-	l.keep(r)
-	return nil
-}
+// append writes one receipt, on the disk before it returns (NIST AU-9).
+func (l *payLedger) append(r PayReceipt) error { return l.add(r) }
 
-// appendServed writes one served record (pay_served.go), syncs it, and counts it into the payout totals.
-func (l *payLedger) appendServed(s PayServed) error {
-	line, err := json.Marshal(s)
-	if err != nil {
-		return err
-	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if l.f == nil {
-		return errPayLedgerClosed
-	}
-	if _, err := l.f.Write(append(line, '\n')); err != nil {
-		return err
-	}
-	if err := l.f.Sync(); err != nil {
-		return err
-	}
-	l.addPayout(s)
-	return nil
-}
-
-// close releases the durable ledger handle after the gateway has drained its listeners.
-func (l *payLedger) close() error {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if l.f == nil {
-		return nil
-	}
-	err := l.f.Close()
-	l.f = nil
-	return err
-}
+// appendServed writes one served record (pay_served.go), on the disk before it returns, and counts it into the payout
+// totals.
+func (l *payLedger) appendServed(s PayServed) error { return l.add(s) }
 
 // list returns up to limit newest receipts, only keyID's unless all is set.
 func (l *payLedger) list(keyID string, all bool, limit int) []PayReceipt {
@@ -605,21 +731,46 @@ func (g *Gateway) paySettle(parent context.Context, w http.ResponseWriter, k *AP
 	if chosen == nil {
 		return PayReceipt{}, true, refuse("option_not_offered")
 	}
+	// SECURITY: a payment that cannot be recorded is not taken (CWE-636, NIST AU-9). Asked before the quote is used and
+	// before the facilitator is called, so nothing is charged and the same quote still works later.
+	if err := g.pay.ledger.ready(0); err != nil {
+		log.Printf("pay refused key=%s quote=%s: %v", k.ID, q.QuoteID, err)
+		return PayReceipt{}, true, newErr(503, "payments cannot be recorded right now; nothing was charged", "pay_ledger_unavailable")
+	}
 	// SECURITY: take the quote before calling the facilitator so two parallel requests can't both use it (CWE-294).
 	if !g.payQuotes.takeQuote(q.QuoteID, now) {
 		return PayReceipt{}, true, refuse("quote_used_or_expired")
 	}
-	ctx, cancel := context.WithTimeout(parent, 2*payFacilitatorTO)
-	defer cancel()
+	ctx, cancel := context.WithTimeout(parent, payFacilitatorTO)
 	va, _, err := g.pay.fac.call(ctx, "/verify", raw, *chosen)
+	cancel()
 	if err != nil {
 		log.Printf("pay verify failed key=%s quote=%s: %v", k.ID, q.QuoteID, err)
+		g.payQuotes.giveBack(q)
 		return PayReceipt{}, true, newErr(502, "payment check is unavailable; nothing was charged", "pay_facilitator")
 	}
 	if !va.IsValid {
 		log.Printf("pay verify refused key=%s quote=%s reason=%s", k.ID, q.QuoteID, safeReason(va.InvalidReason))
 		return PayReceipt{}, true, refuse(safeReason(va.InvalidReason))
 	}
+	// From here on money moves, and the receipt must follow it into the ledger. The stop waits for this part and begins
+	// no new one, and the disk may have filled up during the check above.
+	if !g.paying.enter() {
+		log.Printf("pay refused key=%s quote=%s: %v", k.ID, q.QuoteID, errPayLedgerClosed)
+		g.payQuotes.giveBack(q)
+		return PayReceipt{}, true, newErr(503, "the gateway is stopping; nothing was charged", "pay_ledger_unavailable")
+	}
+	defer g.paying.leave()
+	if err := g.pay.ledger.ready(g.paying.running()); err != nil { // room for everybody who is being charged now
+		log.Printf("pay refused key=%s quote=%s: %v", k.ID, q.QuoteID, err)
+		g.payQuotes.giveBack(q)
+		return PayReceipt{}, true, newErr(503, "payments cannot be recorded right now; nothing was charged", "pay_ledger_unavailable")
+	}
+	log.Printf("pay settling key=%s quote=%s", k.ID, q.QuoteID) // NIST AU-10: known even if the program is killed now
+	// SECURITY: neither a client that goes away nor the gateway's stop ends the charge. The facilitator may have carried
+	// it out already, and then nobody would learn of it (CWE-636).
+	ctx, cancel = context.WithTimeout(context.WithoutCancel(parent), payFacilitatorTO)
+	defer cancel()
 	sa, settleRaw, err := g.pay.fac.call(ctx, "/settle", raw, *chosen)
 	if err != nil {
 		// SECURITY-WARNING: the settle may or may not have reached the chain; the operator reconciles from the log.

@@ -1,8 +1,8 @@
 ---
 title: Bringing in a signed package from files, without a network
 description: A shared package is two files: the content, cut into small blocks, and a signed list that names it. You can carry both on any disk. One command checks every block and stores it. A second command checks the signature and says whether the package is complete.
-group: Federation & Universal Accounts
-order: 154
+group: Several gateways and hubs
+order: 512
 scene: p2p-airgapped-bundle-export
 ---
 # Bringing in a signed package from files, without a network

@@ -1,18 +1,19 @@
 ---
-title: Environment Variable Index
-description: Complete build-time scan of all environment variable names read across P2P-AI's Go, Rust, Python, TypeScript, C++, and Compose sources, grouped by family prefix with source-line links.
+title: Environment variables
+description: Every environment variable that the programs of this repository read, by group, with the files that read it.
 group: Generated
 order: 10
 layout: wide
 ---
-# Environment Variable Index ({{env.count}} variables)
+# Environment variables
 
-This index is generated automatically at build time by scanning the Go gateway, Universal Accounts, Federation Hub, all five compute node implementations, `P2P-AI-Web`, `P2P-AI-Distributed/CPP`, desktop modules, and deployment scripts for every environment variable name (**{{env.count}}** distinct variables at commit `{{build.commit}}`). Variables read exclusively inside test harnesses are tagged `tests only`.
+{{env.count}} names, found by searching the source of the gateway, the account service, the nodes, the website, the
+runtime for split models, the desktop app and the scripts. A name marked "tests only" is read by tests and nothing else.
 
-For operational guidance, Compose profiles, TLS pinning, and Redis scaling recommendations, read [Configuration &amp; Deployment](../learn/configuration-and-deployment.html).
+You will need only a few of them. [Set up a gateway and a node](../learn/configuration-and-deployment.html) says which.
 
-:::secure Names only — zero secret values read
-The build scanner inspects source code text solely for environment variable identifiers and adjacent comments. It **never** reads runtime environment values, `.env` files, or secret files (`CWE-200`, `CWE-532`).
+:::note Names only
+The search reads source text. It does not read the values on any computer, and no file with secrets.
 :::
 
 ```gen env-index

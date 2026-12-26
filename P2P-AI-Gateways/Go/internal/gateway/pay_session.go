@@ -248,10 +248,10 @@ func (l *payLedger) sessionApply(rec PaySessionRec) error {
 // appendSession builds a record from the current state with build (under the ledger lock, so the state cannot
 // change in between), signs it, writes and syncs it, and applies it. build may refuse with an error.
 func (l *payLedger) appendSession(build func(l *payLedger) (PaySessionRec, error), sign func(PaySessionRec) string) (PaySessionRec, error) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if l.f == nil {
-		return PaySessionRec{}, errPayLedgerClosed
+	end, err := l.begin()
+	defer end()
+	if err != nil {
+		return PaySessionRec{}, err
 	}
 	rec, err := build(l)
 	if err != nil {
@@ -269,13 +269,7 @@ func (l *payLedger) appendSession(build func(l *payLedger) (PaySessionRec, error
 	if err != nil {
 		return rec, err
 	}
-	if _, err := l.f.Write(append(line, '\n')); err != nil {
-		return rec, err
-	}
-	if err := l.f.Sync(); err != nil {
-		return rec, err
-	}
-	if err := l.sessionApply(rec); err != nil {
+	if err := l.write(line); err != nil { // write applies it as well, through sessionApply
 		return rec, err
 	}
 	// A draw's job is now running: counted under the same lock, so close and the sweep cannot slip in between.

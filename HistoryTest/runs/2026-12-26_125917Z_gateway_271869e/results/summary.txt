@@ -1,0 +1,11 @@
+id: 2026-12-26_125917Z_gateway_271869e
+verdict: pass
+verdict_reason: not recorded
+passed: 2169
+failed: 0
+skipped: 20
+count_unit: not recorded
+exit_code: not recorded
+duration_s: 177.0
+commit: 271869ed1
+machine: cloud

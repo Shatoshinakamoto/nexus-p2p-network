@@ -1,8 +1,8 @@
 ---
 title: How fast a revoked item leaves the sharing hub
 description: Gateways can list skills and other files that people share. If an item or its publisher turns out to be harmful, a central service puts it on a signed revocation list. Each gateway asks for that list on a timer and removes what it names. This lab shows how long the item stays listed.
-group: Federation & Universal Accounts
-order: 151
+group: Several gateways and hubs
+order: 511
 scene: p2p-revocation-crl-sync
 ---
 # How fast a revoked item leaves the sharing hub

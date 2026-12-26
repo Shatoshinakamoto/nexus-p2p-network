@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "869fd00436fe7adbfd2fbc285d06783538cec2f85baf52139308c40edcd4a885",
+   "size": 2194
+  },
+  "artifacts/sast_like_ci.py": {
+   "sha256": "211983901386cab49f5a6cfff410752a1ad748ff0baf5d0742ea9d6e9af11c8a",
+   "size": 3256
+  },
+  "command.txt": {
+   "sha256": "83d80d226011c2da3e6ba4d988d61b6a152bfbbc826ecbff527c80b9617063b8",
+   "size": 52
+  },
+  "environment.md": {
+   "sha256": "e85de63775171cd3783e3849c0e5353b5ff67bdd8d2c024d22d4ae77ef7a5707",
+   "size": 162
+  },
+  "logs/sast-now.txt": {
+   "sha256": "dae1677e2d67c07ed7ed90ad81d95fa680b626bfeb0e960fdd5aa79ccc7e01ca",
+   "size": 2321
+  },
+  "results/summary.txt": {
+   "sha256": "530db2bd1110ee08b54dc046c4dd50ae7b6483ca981b0df04db5e2c510380bc9",
+   "size": 221
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0cf076344d605627cba57f339c6a39fe77552dc015f8b03933dc959e7c72669e",
+  "run_id": "2026-12-22_191531Z_gateway_bec3b7e"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "claude/net-windows-gateway-files-1797948600",
+  "collected_utc": "2026-12-26T12:59:05Z",
+  "commit": "271869ed1",
+  "count_unit": "",
+  "date_utc": "2026-12-26T12:53:00Z",
+  "dirty": false,
+  "duration_s": 332.0,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_125300Z_sast_271869e",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate on pull request 773 (gateway stop, paid jobs, queue files), with the workflow's own steps",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

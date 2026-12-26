@@ -110,7 +110,7 @@ func (f FabricConfig) validateBenchSwarmJobs() error {
 func (g *Gateway) benchSwarmJobs(ctx context.Context, base, tok string, now time.Time) error {
 	s, f := g.benchSwarm, g.Cfg.Fabric
 	b := g.benchBook()
-	if b.loadErr != nil {
+	if b.down() != nil {
 		return errors.New("queue_unavailable")
 	}
 	allowed, _ := benchSwarmJobKeys(f.BenchSwarmJobKeys)

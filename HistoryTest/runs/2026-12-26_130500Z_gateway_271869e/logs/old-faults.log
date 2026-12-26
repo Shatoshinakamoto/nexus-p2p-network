@@ -1,0 +1,112 @@
+== first start: all variants
+M01-node-listener-first 
+      gateway_stop_test.go:110: timed out: the last answer
+      --- FAIL: TestStopLetsAttachedNodesAnswer (5.02s)
+M02-connections-stay-open 
+      pay_stop_test.go:163: timed out: the end of the job
+      --- FAIL: TestStopRecordsTheRefundOfACutOffJob (8.07s)
+M03-queue-lock-while-client-is-slow 
+      gateway_stop_test.go:168: timed out: another client of the queue
+      gateway_stop_test.go:168: timed out: another client of the queue
+      gateway_stop_test.go:168: timed out: another client of the queue
+      --- FAIL: TestSlowClientsHoldNeitherTheQueueNorTheStop (9.38s)
+M04-no-wait-for-a-charge 
+      pay_stop_test.go:144: the last payment: -1
+      --- FAIL: TestStopWaitsForAPaymentInProgress (0.24s)
+      --- PASS: TestStopWaitsForAChargeWhoseHTTP2ClientHasLeft (0.54s)
+M05-charges-begin-during-the-stop 
+      pay_stop_test.go:135: a payment during the stop: 502 {"error":{"code":"pay_settle_unknown","message":"payment settlement state unknown; quote q_456c2ee0a94b5b842b6338ed9eebbd3c is logged for the opera
+      --- FAIL: TestStopWaitsForAPaymentInProgress (20.04s)
+M06-client-cancels-the-charge 
+      pay_stop_test.go:186: the charge was cancelled with the client: context canceled
+      --- FAIL: TestClientThatLeavesDuringTheChargeHasAReceipt (0.01s)
+M07-room-is-not-tested 
+      pay_stop_test.go:288: a payment on a full disk: 200 {"choices":[{"finish_reason":"stop","index":0,"message":{"content":"mock:hello there","role":"assistant"}}],"created":1798290471,"id":"chatcmpl-b9de
+      --- FAIL: TestFullDiskChargesNobody (0.02s)
+M08-ledger-is-not-asked-before-the-quote 
+      pay_ledger_close_test.go:57: the payment service was asked 1 times
+      --- FAIL: TestPaymentThatCannotBeRecordedIsNotCharged (0.01s)
+      --- PASS: TestFullDiskChargesNobody (0.02s)
+M09-foreign-lines-are-not-noticed 
+      bench_queue_close_test.go:338: the gateway that writes second: got 201 want 503
+      --- FAIL: TestBenchTwoGatewaysOnOneFile (0.01s)
+      line_log_test.go:149: room: <nil>
+      line_log_test.go:149: line: <nil>
+      line_log_test.go:153: the file of the other program became "{\"n\":1}\n{\"other\":2}\n{\"n\":2}\n                                                 \n                                                 \n"
+      line_log_test.go:149: line: <nil>
+M10-shared-copy-goes-on 
+      bench_shared_test.go:183: a stopped replica went on: <nil>, line 2 -> 3
+      bench_shared_test.go:187: lines after the gap: "{\"n\":3,\"prev\":\"5cfebc04d228367e754c45c30342cc5000ff2c3ee612841ae2825aa564fbcec7\",\"at\":1798290514077,\"op\":\"submit\",\"job\":\"bj_a4ec848ff4167
+      --- FAIL: TestBenchSharedStopsWithItsLocalCopy (0.02s)
+M12-records-of-cut-off-requests-not-awaited 
+      pay_stop_test.go:167: records of a paid job that the stop cut off: "settled"
+      --- FAIL: TestStopRecordsTheRefundOfACutOffJob (0.07s)
+M13-shutdown-decides-over-http2 
+      pay_stop_test.go:221: the stop did not wait for the charge
+      --- FAIL: TestStopWaitsForAChargeWhoseHTTP2ClientHasLeft (0.04s)
+M14-records-of-the-other-gateway-not-read 
+      BUILD FAILED # github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.test
+/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/pkg/tool/linux_amd64/link: mapping output file failed: no space left on device
+
+M15-no-lock-on-the-ledger 
+      BUILD FAILED # github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway [github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.test]
+compile: writing output: write $WORK/b132/_pkg_.a: no space left on device
+
+M16-other-peoples-bytes-are-removed 
+      BUILD FAILED # github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.test
+/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/pkg/tool/linux_amd64/link: mapping output file failed: no space left on device
+
+M17-quote-not-given-back 
+      BUILD FAILED # github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway [github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.test]
+compile: writing output: write $WORK/b132/_pkg_.a: no space left on device
+
+M18-panic-is-not-recorded 
+      BUILD FAILED # github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway [github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.test]
+compile: writing output: write $WORK/b132/_pkg_.a: no space left on device
+
+M19-one-body-limit-for-the-queue 
+      BUILD FAILED # github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway [github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.test]
+compile: writing output: write $WORK/b132/_pkg_.a: no space left on device
+
+M20-calibrations-have-the-general-limit 
+      BUILD FAILED # github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway [github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.test]
+compile: writing output: write $WORK/b132/_pkg_.a: no space left on device
+
+M21-blank-lines-are-an-error 
+      BUILD FAILED # github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.test
+/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/pkg/tool/linux_amd64/link: mapping output file failed: no space left on device
+
+
+== second start: the variants that could not be built above, because the disk of the test machine was full
+M14-records-of-the-other-gateway-not-read 
+      pay_ledger_turns_test.go:82: the new gateway takes no payments: the file does not end with the last line that this gateway wrote: it has 1249 bytes and not 0, so another program writes to it
+      --- FAIL: TestTwoGatewaysShareOneLedger (0.00s)
+M15-no-lock-on-the-ledger 
+      pay_ledger_turns_test.go:123: gateway 0, room: the file does not end with the last line that this gateway wrote: it has 7135 bytes and not 475, so another program writes to it
+      pay_ledger_turns_test.go:126: gateway 0, record 0: the file does not end with the last line that this gateway wrote: it has 7135 bytes and not 475, so another program writes to it
+      pay_ledger_turns_test.go:123: gateway 0, room: the file does not end with the last line that this gateway wrote: it has 7135 bytes and not 475, so another program writes to it
+      pay_ledger_turns_test.go:123: gateway 1, room: the file does not end with the last line that this gateway wrote: it has 7135 bytes and not 475, so another program writes to it
+      pay_ledger_turns_test.go:126: gateway 0, record 1: the file does not end with the last line that this gateway wrote: it has 7135 bytes and not 475, so another program writes to it
+      pay_ledger_turns_test.go:123: gateway 0, room: the file does not end with the last line that this gateway wrote: it has 7135 bytes and not 475, so another program writes to it
+M16-other-peoples-bytes-are-removed 
+      line_log_test.go:113: error no space left on device, torn wanted: true
+      --- FAIL: TestAppendLineAllOrNothing (0.00s)
+      --- PASS: TestAppendLineStopsWhenTheFileIsNotItsOwn (0.00s)
+      line_log_test.go:183: error no space left on device, room wanted: false, torn wanted: true
+      --- FAIL: TestRoomForLeavesNothingBehind (0.00s)
+      --- PASS: TestAppendLineLeavesAClosedFileAlone (0.00s)
+M17-quote-not-given-back 
+      pay_stop_test.go:318: with the payment service: 402 {"accepts":[{"scheme":"exact","network":"eip155:8453","amount":"6","asset":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","payTo":"0x11111111111111111
+      --- FAIL: TestPaymentMayBeSentAgainWhenTheCheckFails (0.01s)
+M18-panic-is-not-recorded 
+      pay_stop_test.go:245: records of a job that panicked: "settled"
+      --- FAIL: TestPanicAfterThePaymentIsRecorded (0.02s)
+M19-one-body-limit-for-the-queue 
+      bench_queue_test.go:144: a body of 2097152 bytes: 413 after 2097152 bytes were read
+      --- FAIL: TestBenchBodyLimits (0.05s)
+M20-calibrations-have-the-general-limit 
+      bench_queue_test.go:135: /v1/bench/calibrations with 2097052 bytes: 413 {"error":{"code":"too_large","message":"request too large","type":"too_large"}}
+      --- FAIL: TestBenchBodyLimits (0.55s)
+M21-blank-lines-are-an-error 
+      pay_ledger_turns_test.go:208: 8192 bytes left behind: GATEWAY_PAY_LEDGER_FILE line 2 does not parse
+      --- FAIL: TestLedgerSkipsBlankLines (0.00s)

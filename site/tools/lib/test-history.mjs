@@ -1,6 +1,6 @@
 /**
  * File: site/tools/lib/test-history.mjs
- * Purpose: Parse `HistoryTest/INDEX.csv` and all `1,546+` archived run folders
+ * Purpose: Parse `HistoryTest/INDEX.csv` and all archived run folders
  *          under `HistoryTest/runs/` to build the public P2P-AI TestHistory
  *          archive pages and the scrubbed JSON dataset (`assets/history-runs.json`)
  *          consumed by the client-side `assets/history-explorer.js` — including
@@ -259,28 +259,28 @@ export function testHistoryGenerators(ctx) {
   const th = ctx.testHistory;
   return {
     'history-stats': () => `<div class="stats">` +
-      `<span class="stat"><b>${th.runs.length}</b> archived runs in <code>HistoryTest/runs/</code></span>` +
-      `<span class="stat"><b>${th.verdicts.pass}</b> pass verdicts</span>` +
-      `<span class="stat"><b>${th.verdicts.partial}</b> partial verdicts</span>` +
-      `<span class="stat"><b>${th.verdicts.fail}</b> fail verdicts</span>` +
-      `<span class="stat"><b>${th.verdicts.invalid}</b> invalidated runs</span>` +
-      `<span class="stat"><b>${th.areas.length}</b> subsystem areas</span>` +
+      `<span class="stat"><b>${th.runs.length}</b> recorded test runs</span>` +
+      `<span class="stat"><b>${th.verdicts.pass}</b> passed</span>` +
+      `<span class="stat"><b>${th.verdicts.partial}</b> passed in part</span>` +
+      `<span class="stat"><b>${th.verdicts.fail}</b> failed</span>` +
+      `<span class="stat"><b>${th.verdicts.invalid}</b> marked as invalid</span>` +
+      `<span class="stat"><b>${th.areas.length}</b> areas</span>` +
       `</div>\n`,
 
     'history-explorer': () => `<div class="history-app" data-history-explorer data-repo-url="${escAttr(ctx.repoUrl)}">` +
       `<div class="filter-bar">` +
-      `<input type="search" data-h-search placeholder="Filter by run ID, commit SHA, area, ADR/gate (ADR-039, sharded, nexus) or RUN.md text…" aria-label="Search HistoryTest runs">` +
+      `<input type="search" data-h-search placeholder="Search by area, commit, name or text of a run" aria-label="Search the recorded test runs">` +
       `<select data-h-area aria-label="Filter by area"><option value="all">All areas (${th.areas.length})</option>` +
       th.areas.map((a) => `<option value="${escAttr(a.area)}">${esc(a.area)} (${a.total})</option>`).join('') +
       `</select>` +
       `<button class="btn is-on" type="button" data-h-verdict="all">All (${th.runs.length})</button>` +
-      `<button class="btn" type="button" data-h-verdict="pass">Pass (${th.verdicts.pass})</button>` +
-      `<button class="btn" type="button" data-h-verdict="partial">Partial (${th.verdicts.partial})</button>` +
-      `<button class="btn" type="button" data-h-verdict="fail">Fail (${th.verdicts.fail})</button>` +
+      `<button class="btn" type="button" data-h-verdict="pass">Passed (${th.verdicts.pass})</button>` +
+      `<button class="btn" type="button" data-h-verdict="partial">In part (${th.verdicts.partial})</button>` +
+      `<button class="btn" type="button" data-h-verdict="fail">Failed (${th.verdicts.fail})</button>` +
       `<button class="btn" type="button" data-h-verdict="invalid">Invalid (${th.verdicts.invalid})</button>` +
       `<span class="muted" data-h-count>Loading ${th.runs.length} runs…</span>` +
       `</div>` +
-      `<div data-h-list><noscript><p class="muted">Enable JavaScript to interactively filter all ${th.runs.length} runs, or browse the static tables below.</p></noscript></div>` +
+      `<div data-h-list><noscript><p class="muted">The search needs JavaScript. The pages "The newest runs" and "Runs by part" work without it.</p></noscript></div>` +
       `<div class="history-pager" data-h-pager></div>` +
       `</div>\n`,
 
@@ -291,7 +291,7 @@ export function testHistoryGenerators(ctx) {
         `<td class="num">${a.invalid}</td><td>${esc(a.latest.slice(0, 10))}</td></tr>`
       )).join('');
       return `<div class="table-wrap"><table class="fields"><thead><tr>` +
-        `<th>Subsystem Area</th><th>Total Runs</th><th>Pass</th><th>Partial</th><th>Fail</th><th>Invalid</th><th>Latest Date</th>` +
+        `<th>Area</th><th>Runs</th><th>Passed</th><th>In part</th><th>Failed</th><th>Invalid</th><th>Newest run</th>` +
         `</tr></thead><tbody>${rows}</tbody></table></div>\n`;
     },
 
@@ -300,10 +300,10 @@ export function testHistoryGenerators(ctx) {
       const rows = th.runs.slice(0, n).map((r) => (
         `<tr><td><a class="src-link" rel="noopener noreferrer" href="${escAttr(`${ctx.repoUrl}/tree/main/HistoryTest/runs/${r.id}`)}"><code>${esc(r.id)}</code></a></td>` +
         `<td>${esc(r.date.slice(0, 10))}</td><td><code>${esc(r.area)}</code></td><td><code>${esc(r.commit)}</code></td>` +
-        `<td><span class="chip">${esc(r.verdict)}</span></td><td>${esc(r.summary || r.command || '—')}</td></tr>`
+        `<td><span class="chip">${esc(r.verdict)}</span></td><td>${esc(r.summary || r.command || 'no summary')}</td></tr>`
       )).join('');
       return `<div class="table-wrap"><table class="fields"><thead><tr>` +
-        `<th>Run ID</th><th>Date</th><th>Area</th><th>Commit</th><th>Verdict</th><th>Summary</th>` +
+        `<th>Run</th><th>Date</th><th>Area</th><th>Commit</th><th>Result</th><th>What it was</th>` +
         `</tr></thead><tbody>${rows}</tbody></table></div>\n`;
     },
   };

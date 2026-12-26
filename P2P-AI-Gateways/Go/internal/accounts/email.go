@@ -40,6 +40,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
 const (
@@ -348,7 +350,7 @@ func (m *DirMailer) Send(to, subject, body string) error {
 		os.Remove(tmp)
 		return err
 	}
-	return os.Rename(tmp, filepath.Join(m.Dir, fmt.Sprintf("%d-%s.eml", m.Now().UnixNano(), randomToken("")[:12])))
+	return replacefile.Rename(tmp, filepath.Join(m.Dir, fmt.Sprintf("%d-%s.eml", m.Now().UnixNano(), randomToken("")[:12])))
 }
 
 // SMTPMailer sends through one SMTP relay (ACCOUNTS_SMTP_ADDR host:port).

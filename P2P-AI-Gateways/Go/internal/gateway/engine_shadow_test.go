@@ -24,14 +24,7 @@ func TestEngineShadowRoutesAsOffAndTracesCountsOnly(t *testing.T) {
 	}
 	// Close the trace file before t.TempDir is removed (cleanups run last-in first-out): Windows cannot delete a
 	// file that is still open.
-	t.Cleanup(func() {
-		s := g.shadowState()
-		s.mu.Lock()
-		defer s.mu.Unlock()
-		if s.file != nil {
-			s.stopFileLocked("test finished")
-		}
-	})
+	t.Cleanup(g.closeShadowFile)
 	r := httptest.NewRequest("POST", "/v1/chat/completions", nil)
 	r.Header.Set("X-P2P-Engine-Policy", "garbage") // headers are ignored in shadow mode, like off
 	finals := []*Node{mk("a", "edge", "ollama"), mk("b", "edge", "nexus-native")}
@@ -67,6 +60,7 @@ func TestEngineShadowRoutesAsOffAndTracesCountsOnly(t *testing.T) {
 	if err != nil || len(trace) != 3 || trace[0].PromptTokens < 8000 || trace[0].Tools != 8 {
 		t.Fatalf("trace as replay input: %v %+v", err, trace)
 	}
+	g.closeShadowFile() // before setup's own check for files that are still open
 	// Admin view: off answers 404; shadow answers the counters.
 	e := setup(t, func(c *Config) { c.Fabric.EngineRouting = "shadow" })
 	if r := e.call("GET", "/v1/admin/engine/shadow", adminKey, nil); r.status != 200 || r.json["requests"] != 0.0 {

@@ -1,8 +1,8 @@
 ---
 title: Hubs under hubs: how far one request can travel
 description: A hub is a gateway that passes requests on to member gateways. A member can be a hub too, so hubs can form a tree. Fixed limits stop a request from going too deep or running in a circle. Trust can only go down on the way, never up.
-group: Federation & Universal Accounts
-order: 145
+group: Several gateways and hubs
+order: 501
 scene: p2p-hub-spoke-federation
 ---
 # Hubs under hubs: how far one request can travel

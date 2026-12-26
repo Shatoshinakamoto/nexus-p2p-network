@@ -1,8 +1,8 @@
 ---
 title: Speed cards decide which node goes first
 description: A node can send a card with the answer speed it claims for each model. The gateway times real jobs and stops trusting a card that claims too much. With fit routing on, nodes of the same group are sorted by their estimated finish time. No node is refused.
-group: Inference & Pipelines
-order: 109
+group: Asking for an answer
+order: 103
 scene: p2p-fit-card-preflight
 ---
 # Speed cards decide which node goes first

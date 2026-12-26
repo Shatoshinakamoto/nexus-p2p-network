@@ -574,25 +574,31 @@ export function extractApi(repo, fallback = {}, preloaded = null) {
     {
       id: 'gateway',
       title: 'Gateway',
-      port: 8080,
+      // Default of GATEWAY_LISTEN; the node port has no default and is set with GATEWAY_NODE_LISTEN.
+      base: 'http://127.0.0.1:8080',
+      where: 'http://127.0.0.1:8080',
       file: 'P2P-AI-Gateways/Go/internal/gateway/server.go',
-      blurb: 'The canonical Go control-plane gateway: OpenAI and Ollama-compatible inference routed strictly through P2P nodes, file/workspace/draft sync, durable agent runs, MCP endpoints, and admin controls (plus the built-in NODE-SPEC node port on 8090).',
+      blurb: 'The Go gateway: chat in the OpenAI and Ollama form, files, workspaces, agent runs, MCP and the admin routes. Nodes attach on a second port.',
       ...gw,
     },
     {
       id: 'accounts',
       title: 'Accounts',
-      port: 8081,
+      // Default of ACCOUNTS_LISTEN (internal/accounts/config.go); api-pages.test.mjs compares it with the source.
+      base: 'http://127.0.0.1:8095',
+      where: 'http://127.0.0.1:8095',
       file: 'P2P-AI-Gateways/Go/internal/accounts/server.go',
-      blurb: 'Universal P2P-AI Accounts & OAuth 2.0 authorization server (ADR-030): passkeys (WebAuthn), TOTP MFA, JWKS key publishing, session management, hub revocation sync, and operator account administration.',
+      blurb: 'The account service: sign-in with OAuth 2.0, passkeys and one-time codes, sessions, public signing keys and the administration of accounts.',
       ...acc,
     },
     {
       id: 'federation',
       title: 'Federation Hub',
-      port: 8082,
+      // GATEWAY_FEDERATION_HUB_LISTEN has no default and speaks HTTPS only; the admin routes answer on the gateway port.
+      base: 'http://127.0.0.1:8080',
+      where: 'set by GATEWAY_FEDERATION_HUB_LISTEN (HTTPS)',
       file: 'P2P-AI-Gateways/Go/internal/gateway/federation_hub.go',
-      blurb: 'Multi-gateway Federation Hub listener and management plane: Ed25519 member gateway enrollment, challenge-response auth, heartbeats, cluster placement, experience sharing, and member revocation.',
+      blurb: 'Several gateways that work together: member gateways join and report to the hub, and an admin manages members, tokens and clusters.',
       ...fed,
     },
   ];

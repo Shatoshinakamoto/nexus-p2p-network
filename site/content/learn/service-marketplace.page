@@ -1,0 +1,138 @@
+---
+title: Services, capacity and receipts
+description: A first set of routes to offer spare computer time, note a built web page and record use. Switched off by default, kept in memory, and nothing runs behind them yet.
+group: Work on the network
+order: 490
+status: partial
+status_note: The routes keep their lists, pass their tests and answered as described on one Linux computer; no program acts on the lists yet, and no archived run covers them.
+---
+# Services, capacity and receipts
+
+:::plain A notice board with a careful clerk
+In the hall hangs a notice board. A neighbour pins up a signed card: "my workshop is free tonight, four hours". You tell the clerk that you take one hour, and he crosses it off the card. Nobody opens the workshop because of that. And when the hall is cleaned, the board is empty again.
+:::
+
+The [gateway](full-stack-architecture.html) is the server that passes questions to volunteers' computers. It also has addresses for programs, called routes. Seven of them, all beginning with `/v1/p2p/`, are first building blocks for sharing more than AI answers: spare storage, computer time, small web pages. Today they **check and note things down**. They do not start programs, move files or pay anybody.
+
+## Which part does what
+
+| Part | State | How to use it |
+|---|---|---|
+| List of service ideas | A fixed list of 20 entries. None of them is a running service | `GET /v1/p2p/marketplace/catalog` |
+| Offers of spare capacity | Checked and kept in memory. Needs a signature, and we ship no program that makes one | `POST /v1/p2p/capacity/offers` |
+| Reservations | Counted against an offer. The offering computer is not told | `POST /v1/p2p/capacity/reserve` and `/release` |
+| Notes about built web pages | Kept in memory. The page itself is not uploaded | `POST /v1/p2p/deploy-previews` and `/rollback` |
+| Signed records of use | Checked and kept in memory. No route reads them back | `POST /v1/p2p/usage-receipts` |
+| Three cards in the desktop app | They work on their own and do not ask the gateway | Page Network |
+
+## Switch it on
+
+The operator starts the gateway with `GATEWAY_A10_MARKETPLACE=true`. Without that, all seven answer 404 with the code `a10_marketplace_off`. Each request needs a [key of the gateway](gateway-keys-and-limits.html).
+
+All keys share the same lists. Switch it on only where everybody with a key trusts each other, for example in your own test network.
+
+```bash
+curl -s http://127.0.0.1:8080/v1/p2p/marketplace/catalog -H "Authorization: Bearer $P2P_KEY"
+```
+
+The first of the 20 entries:
+
+```json
+{"id":"static-deploy-preview","category":"deploy","reference_open":"Dokku/Kamal/Hugo/Astro",
+ "license_class":"permissive","isolated_worker_only":false,"requires_consent_gate":false,
+ "sandbox_backend":"podman"}
+```
+
+`reference_open` names open programs that do such a job. The other fields note the kind of licence and how carefully such a service should be run.
+
+## Offer and reserve capacity
+
+An **offer** says how much a computer can spare: storage, processor time, graphics cards, jobs at the same time. It also gives at least one public address where the computer can be reached, directly or through a relay. It ends after 24 hours at the latest.
+
+The offer carries a digital signature, a proof made with a secret key that only the sender has. For our test we wrote a small script that signs in the format of the code linked below. Without such a script you cannot try this part: with no offer on the list, the next command answers 409.
+
+Everybody with a key can reserve a part of an offer. The processor is counted in thousandths of a core, so 600 is a bit more than half of one:
+
+```bash
+curl -s http://127.0.0.1:8080/v1/p2p/capacity/reserve -H "Authorization: Bearer $P2P_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"reservation_id":"r-1","provider_id":"my-computer","cpu_millis":600,"jobs":1}'
+```
+
+```json
+{"ok":true,"reachability":{"path":"relay","endpoint":"wss://relay.example.org"}}
+```
+
+The answer repeats an address from the offer: a direct one if there is one, otherwise a meeting point, otherwise a relay. The gateway does not try whether it works. Our offer had one core and one job at a time, so a second reservation like this was refused with status 409. A reservation has no end time. It stays until it is released or the gateway restarts.
+
+An offer may name prices, but only as a note. None of these seven routes takes, holds or sends money, and a reservation costs nothing. [Paid jobs](doc:docs/features/paid-jobs.md) are a separate part, also off by default.
+
+## Note a built web page
+
+You send the size and the SHA-256 value of your packed page, a fingerprint that changes when the file changes. You also state that you looked for secrets and checked the licences. The gateway runs neither check; it only refuses a note without these statements.
+
+```bash
+curl -s http://127.0.0.1:8080/v1/p2p/deploy-previews -H "Authorization: Bearer $P2P_KEY" \
+  -H "Content-Type: application/json" -d '{
+    "schema": "nexus-deploy-preview/v1",
+    "deployment_id": "page-v1", "project_id": "my-page", "tenant_id": "me",
+    "provider_id": "my-computer", "artifact_bytes": 10240,
+    "artifact_sha256": "12dfcb37fbf83c75e273095cab8a74843cef0720dc8e1de5bc9b08b0aea8af5d",
+    "relay_base_url": "https://relay.example.org", "health_path": "/",
+    "secret_scan_ok": true, "license_gate_ok": true}'
+```
+
+The answer contains an address, here `https://relay.example.org/preview/me/page-v1/`. The gateway only puts this text together. No program here shows a page there, so you cannot open it yet.
+
+Send the same note with `page-v2` as `deployment_id`, and that version is the active one. This makes the first one active again:
+
+```bash
+curl -s http://127.0.0.1:8080/v1/p2p/deploy-previews/rollback \
+  -H "Authorization: Bearer $P2P_KEY" -H "Content-Type: application/json" \
+  -d '{"tenant_id":"me","project_id":"my-page","deployment_id":"page-v1"}'
+```
+
+## Records of use
+
+A **usage receipt** says how much somebody computed, stored or sent. It is signed too, and meant to come from the side that offered. Each receipt also names the fingerprint of the one before, so a missing one is noticed. When we sent the same receipt twice, the second answer said `"duplicate":true` and it was not noted again.
+
+The numbers come from the signer. The gateway does not measure them. Points for answered questions are something else, see [Accounts for your network](accounts-federation-and-reputation.html).
+
+## The cards in the desktop app
+
+They stand on the page Network, once you have opened a setup folder:
+
+- **Provider capacity**: you fill in what you would share, and it says whether the draft is complete. It sends nothing.
+- **Service marketplace catalog**: shows and filters its own copy of the 20 entries.
+- **Sandbox lifecycle timeline**: buttons step through the states of a [sandbox](sandboxes.html), and you can export the steps as text. No sandbox is started.
+
+We ran the automated tests of these cards and did not open the app.
+
+:::secure What the routes check
+- The key is checked before anything else, also when the routes are off (CWE-306).
+- Offers and receipts with a changed number or a wrong signature are refused (CWE-347).
+- The same offer sent a second time is refused, as long as the gateway was not restarted in between (CWE-294).
+- Addresses must begin with `https` or `wss`. `localhost`, `127.0.0.1` and the usual private number ranges are refused (CWE-918). The gateway looks only at how the address is written and never opens it.
+- The lists of offers, reservations, page notes and receipts have an upper limit, for example 10,000 offers (CWE-770).
+:::
+
+:::honest What this is not
+- It is no shop and no hosting service. These routes start no program, copy no file and show no page.
+- Everything is in the memory of one gateway. After a restart our offer, reservation, page note and receipt were gone.
+- There is no route to list offers or to read back page notes and receipts.
+- A signature shows that a text was not changed after it was signed. It does not prove the name in it, or that the computer exists and has that much to spare.
+- We tried it with one gateway on one Linux computer, not over the internet and not on Windows or macOS.
+:::
+
+:::code Where it lives
+- [The seven routes](repo:P2P-AI-Gateways/Go/internal/gateway/a10_http.go)
+- [The list of ideas](repo:P2P-AI-Gateways/Go/internal/gateway/service_marketplace.go)
+- [Offers and reservations](repo:P2P-AI-Gateways/Go/internal/gateway/provider_capacity.go), [page notes](repo:P2P-AI-Gateways/Go/internal/gateway/deploy_preview.go) and [records of use](repo:P2P-AI-Gateways/Go/internal/gateway/usage_receipt.go)
+- [The page Network of the desktop app](repo:P2P-AI-Desktop/app/src/pages/Network.tsx)
+:::
+
+## Next steps
+
+- [Built, but not connected](built-not-connected.html)
+- [Port forwards and signals](port-forwards-and-signals.html): reach a program on another of your computers today
+- [All routes of the gateway](../api/gateway.html)

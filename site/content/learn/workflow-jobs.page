@@ -1,0 +1,193 @@
+---
+title: Jobs from a NEXUS workflow
+description: How a gateway hands one step of a NEXUS workflow to a computer of the network, what that computer checks, and what the receipt proves.
+group: Work on the network
+order: 425
+status: partial
+status_note: One kind of step, a question to a model, worked in automated tests and in our own try on Linux; all other kinds of steps, whole workflows and sub-tasks for several computers are not connected yet, and no run of it is in the archive.
+ref: docs/features/nexus-agent-workflow-integration.md
+tutorial: run-without-containers
+---
+# Jobs from a NEXUS workflow
+
+:::plain A work slip for one small job
+A large job in a workshop is cut into small work slips. Each slip says what to do, who does it and how long it may take.
+The worker compares the slip with the rules on the wall, and may say no. At the end the worker notes on it what came out.
+A NEXUS workflow is a stack of such slips. This page is about handing over one.
+:::
+
+## What exists today
+
+A **workflow** is a list of small steps with written limits. NEXUS Engine, a sister project, defined its form. Here a gateway
+can hand one step to a **node**, a computer that somebody lends to the network. Only the Go versions of both can do this.
+
+| Part | State | How to use it |
+|---|---|---|
+| A step that asks a model one question | works, off by default | two switches, see below |
+| Steps that read files, run tests or change something | not built | the node has no code for them |
+| A whole workflow with steps that wait for each other | code without a caller | no address takes a list |
+| Sub-tasks for several computers, free or paid | code without a caller | nothing starts it |
+
+No program here or in NEXUS Engine sends steps to the gateway by itself yet. You send each one with an HTTP request.
+
+## Try it with one gateway and one node
+
+Do the tutorial [Run a gateway and a node on one computer](../tutorials/run-without-containers.html) first. It gives you a
+gateway, a node, a model called `qwen-small` and your key in `$P2P_KEY`.
+
+**1. Switch it on in the gateway.** Add this line to `gateway.env`, load the file and start the gateway again:
+
+```sh
+export GATEWAY_WORKFLOW_DISPATCH=on
+```
+
+**2. Switch it on in the node.** Put this block into `node/node.json`, with a comma after the entry before it, and start the
+node again. Fill in all of it: these limits count for workflow steps. There are [more settings](node-settings.html).
+
+```json title="part of node/node.json"
+"workflow_worker": {
+  "enabled": true,
+  "allowed_models": ["qwen-small"],
+  "max_tokens": 200,
+  "max_wall_ms": 30000
+}
+```
+
+**3. Write the step.** The gateway wants to see the id of your own key as `tenant_id`. The first line looks it up.
+
+```sh
+KEY_ID=$(curl -s http://127.0.0.1:8080/v1/usage -H "Authorization: Bearer $P2P_KEY" \
+  | grep -o '"key_id":"[^"]*"' | cut -d'"' -f4)
+cat > step.json <<END
+{
+  "tenant_id": "$KEY_ID",
+  "job_id": "job-1",
+  "policy_snapshot_id": "policy-1",
+  "artifact_name": "answer.txt",
+  "capability_grants": [],
+  "model": "qwen-small",
+  "prompt": "What is the capital of France? One word.",
+  "ttl_s": 60,
+  "task": {
+    "task_id": "ask-1",
+    "kind": "question",
+    "input_artifacts": [],
+    "required_capabilities": [],
+    "depends_on": [],
+    "budget": { "max_wall_time_ms": 30000, "max_output_tokens": 20 }
+  }
+}
+END
+```
+
+**4. Send it, and ask how it went.**
+
+```sh
+curl -s http://127.0.0.1:8080/v1/workflows/dispatch -H "Authorization: Bearer $P2P_KEY" -d @step.json
+```
+
+The answer has an `id` that begins with `wd_` and the status `dispatched`. `no_capacity` means that no node with the switch on
+is connected. Put your id at the end of the next line. A `POST` to the same address with `/cancel` behind it stops the step.
+
+```sh
+curl -s -H "Authorization: Bearer $P2P_KEY" \
+  http://127.0.0.1:8080/v1/workflows/dispatch/wd_78d48707992d0425926a1166
+```
+
+```json title="real answer, shortened"
+{"dispatch": {
+  "status": "completed",
+  "receipt": {
+    "task_id": "ask-1",
+    "worker_id": "bb2e1db08990b14d379c80e6c430f28f44985194",
+    "artifact_name": "answer.txt",
+    "output_sha256": "306bf3e4f76038a448ca9ac46fcd4886d9be7ba20d9d78d1fa19d2d16c177deb",
+    "tokens_used": 1,
+    "inference_ms": 1718
+  }
+}}
+```
+
+**5. Ask for something that is not allowed.** With `"max_output_tokens": 300` the node refuses, because its own limit is 200.
+With `"kind": "shell"` the gateway does not even pass the step on. Any other word in `kind` changes nothing.
+
+```json title="two real answers, shortened"
+{"dispatch": {"status": "failed", "error_code": "resource_exhausted"}}
+{"error": {"code": "permission_denied", "message": "shell or destructive workflow tasks are forbidden"}}
+```
+
+## What is checked before a step runs
+
+The gateway takes the node that you name in `worker_id`, or the one with the least work. It sends a signed order with a
+**lease**: a permission for one step, for one node, until a fixed time (`ttl_s`, 5 seconds to 1 hour). The node checks the
+signature first, then the rest.
+
+| Check | Gateway | Node |
+|---|---|---|
+| Fields that nobody knows | refused | refused |
+| The same field twice | refused | |
+| `tenant_id` is the key that sends the step | yes, for an ordinary key | |
+| The lease is for this node and step, and has not run out by the node's own clock | | yes |
+| The same lease a second time | | refused |
+| Time and length of the answer | time against the lease | both against its own limits |
+| Abilities that the step needs | must be granted in the request | must also be on its own list |
+| Steps called `shell` or marked `destructive` | refused | refused |
+| Internet access (`requested_egress`) | refused | refused, unless its owner allows it |
+| Name of the result | a plain file name, no path | the same |
+
+An ability is only a word that both sides compare. No step can do more because of it today.
+
+## What the receipt proves
+
+The node sends its text with a fingerprint (SHA-256). The gateway computes it again, and only then says `completed`. We asked
+the engine directly too: same fingerprint.
+
+- **It shows** which node answered, how long the node says it took, and the fingerprint of what the gateway got.
+- **It does not show** that the answer is right, or that the node really used the model that you named.
+- **It has no signature.** Others have to trust your gateway.
+- `tokens_used` counts the pieces of text that the engine sent. Our engine sent this answer in one piece.
+
+:::secure How it is kept safe
+- Both switches are off by default. Without the first, the address answers 404.
+- A step can not start a program on the node: there is no code for it (CWE-284).
+- Only the key that sent a step, or an administrator, can look at it or cancel it (CWE-639).
+- The gateway keeps at most 512 steps in memory, the node at most 1,024 used leases (CWE-770).
+:::
+
+:::honest What this does not do
+- **You get the receipt, not the text.** The gateway drops the answer after the check. To read an answer, use the
+  [chat addresses](chat-apis.html).
+- `completed` does not always mean a full answer. A step without a model or without a prompt also ends that way, with nothing
+  done. So does an answer that was cut at a length limit.
+- Input files are only described, not fetched. Nothing acts on `depends_on`, the retry rule, a deadline, or limits for input
+  length, processor, memory, network and cost.
+- You see the state, not the progress. A restart of the gateway empties its list of steps.
+- **The person who runs the node can read your prompt.**
+- We ran these steps on one Linux computer on 26 December 2026, with other port numbers. Other systems and two real
+  computers were not tried.
+:::
+
+## Code that nothing calls yet
+
+Three files have automated tests, but no program uses them:
+
+- [subthread_dispatch.go](repo:P2P-AI-Gateways/Go/internal/gateway/subthread_dispatch.go) picks a computer for a sub-task by
+  reliability, waiting line, delay and free graphics memory. Paid helpers need an extra yes and a budget. It sends nothing
+  and pays nobody.
+- [subthread_sync.go](repo:P2P-AI-Gateways/Go/internal/gateway/subthread_sync.go) reports when two finished changes
+  touch the same file. It does not join them.
+- [subthread_budget.go](repo:P2P-AI-Gateways/Go/internal/gateway/subthread_budget.go) says how much of a computer sub-tasks
+  may use.
+
+:::code Where this lives in the code
+- [workflow_dispatch.go](repo:P2P-AI-Gateways/Go/internal/gateway/workflow_dispatch.go): the gateway's part.
+- [workflow_task.go](repo:P2P-AI-Nodes/Go/internal/node/workflow_task.go): the node's part.
+- [contract.go](repo:P2P-AI-Nodes/Go/workflowcontract/contract.go): the form of steps and leases, with an
+  [example of a whole workflow](repo:P2P-AI-Nodes/Go/workflowcontract/testdata/job.read-only.example.json).
+- [All gateway addresses](doc:docs/api/gateway.md).
+:::
+
+## Next
+
+- [A model that works in several steps](agent-runs.html): agent runs, which give you the answer.
+- [Built, but not connected](built-not-connected.html): other parts that wait for a program.

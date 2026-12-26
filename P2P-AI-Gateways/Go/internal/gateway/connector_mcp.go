@@ -32,8 +32,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"mime"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -151,6 +153,13 @@ func (s *connMCPSession) post(ctx context.Context, msg Map) (*http.Response, err
 	}
 	resp, err := s.cs.mcpClient().Do(req)
 	if err != nil {
+		// The caller gets a fixed text. The reason is for the operator's log only: it names the service's address, but
+		// neither the token nor the message (NIST SI-11, CWE-209, CWE-532).
+		if u := (*url.Error)(nil); errors.As(err, &u) {
+			err = u.Err // without the method and the whole URL in front
+		}
+		reason, _ := capUTF8(err.Error(), 300)
+		log.Printf("connectors: %s could not be reached: %q", s.c.ID, reason) // SECURITY: quoted, one line (CWE-117)
 		return nil, errors.New("the service could not be reached")
 	}
 	return resp, nil
