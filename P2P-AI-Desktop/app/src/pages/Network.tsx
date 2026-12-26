@@ -25,6 +25,7 @@ import { Badge, Button, Panel } from "../components/ui/index.tsx";
 import { Controls, useRead } from "./Gateway.tsx";
 import { ProviderCapacityCard } from "../components/ProviderCapacityCard.tsx";
 import { MarketplaceCard } from "../components/MarketplaceCard.tsx";
+import { SandboxTimelineCard } from "../components/SandboxTimelineCard.tsx";
 
 const NO_SETUP = "Open this computer's setup folder on the Setup page first; this page reads that setup.";
 
@@ -48,6 +49,7 @@ export function NetworkPage({ go }: { go: (p: PageId) => void }) {
       {app.role !== "node" && <GatewayMap go={go} />}
       <ProviderCapacityCard />
       <MarketplaceCard />
+      <SandboxTimelineCard />
     </>
   );
 }

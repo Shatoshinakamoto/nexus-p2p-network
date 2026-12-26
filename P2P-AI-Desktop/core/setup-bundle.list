@@ -680,6 +680,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/prompt_check_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/provider_capacity.go
 644 P2P-AI-Gateways/Go/internal/gateway/provider_capacity_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/provider_capacity_vector_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/public_consume_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/public_offer.go
 644 P2P-AI-Gateways/Go/internal/gateway/public_offer_test.go
@@ -842,6 +843,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/testdata/pay-prices/okx.json
 644 P2P-AI-Gateways/Go/internal/gateway/testdata/pay-quote-vector.json
 644 P2P-AI-Gateways/Go/internal/gateway/testdata/pay-receipt-vector.json
+644 P2P-AI-Gateways/Go/internal/gateway/testdata/provider-capacity-vector.json
 644 P2P-AI-Gateways/Go/internal/gateway/testdata/reducers/cargo_test_fail.stderr
 644 P2P-AI-Gateways/Go/internal/gateway/testdata/reducers/cargo_test_fail.stdout
 644 P2P-AI-Gateways/Go/internal/gateway/testdata/reducers/cargo_test_verbose_fail.stderr
