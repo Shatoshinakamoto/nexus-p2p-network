@@ -234,8 +234,12 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/file-attachments-and-agentic-workspaces.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/files-workspaces-agents-mcp-design.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fit-card-routing.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fleet-ci-runners.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fleet-dispatch.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fleet-host-access.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fleet-membership-log.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fleet-views.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fleet-way.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/foreman-run-grants.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fuzz-testing.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-admin-gui.html</loc></url>
@@ -266,6 +270,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/latency-optimization.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/licence-routing.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/local-ci.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/long-text.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/master-gateway-design.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/master-scope-grants.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/media-jobs.html</loc></url>
@@ -366,6 +371,8 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/sandbox-workspace-tools.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/sched-replay.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/sec-scan.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/service-lists.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/session-sharing.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/settings-shares-relay.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/shell-session-tools.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/site-pages.html</loc></url>
@@ -492,8 +499,12 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2plab-artex.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2plab.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pmanager.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pnode-ci.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pnode-fleet.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pnode-host.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pnode-share.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pnode-teleport.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pnode-view.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2preach.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2psandbox.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pshard.html</loc></url>
@@ -570,6 +581,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/desktop-app.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/docker-compose.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/file-tool.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/fleet-ci-checks.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/fuzz-workflow.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-compose.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-job-failover.html</loc></url>
@@ -577,6 +589,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-settings-env.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-sharded-pipelines.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-tracing.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/host-access.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/local-ci.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/model-licenses.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/nexus-fabric.html</loc></url>

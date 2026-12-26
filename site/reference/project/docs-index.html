@@ -32,9 +32,9 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (260)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (148)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (38)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (267)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (152)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (40)</a>
 <a class="side-link" href="../../reference/files/index.html">Files (60)</a>
 <a class="side-link" href="../../reference/api/index.html">API guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repository tutorials (8)</a>
@@ -135,7 +135,7 @@
 </tr>
 <tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/HANDOFF.md" rel="noopener noreferrer" class="src-link">HANDOFF.md</a></td>
-<td><strong>Session handoff</strong>: in-flight work, the ordered &quot;Open next&quot; list and copy-paste prompts so a new agent session (P2P-AI or master-service) picks up immediately</td>
+<td><strong>Session handoff</strong>: in-flight work, the ordered &quot;Open next&quot; list and copy-paste prompts so a new agent session (P2P-AI or the private master repository) picks up immediately</td>
 </tr>
 </tbody>
 </table></div>
@@ -828,6 +828,22 @@
 <td><code>p2pnode --teleport-op</code> (SHP-N7, 2026-12-22): move a git checkout with its unpushed commits and uncommitted changes to another machine of your fleet: <code>pack</code>, <code>send</code>, <code>accept</code>, <code>unpack</code>, <code>confirm</code>, <code>status</code>; every argument, exit code and message</td>
 </tr>
 <tr>
+<td><a href="../commands/p2pnode-host.html">commands/p2pnode-host.md</a></td>
+<td><code>p2pnode --host-op</code> (SHP-N10, 2026-12-26): chats, files and a terminal of a machine of the fleet without SSH; who is in, and end it</td>
+</tr>
+<tr>
+<td><a href="../commands/p2pnode-share.html">commands/p2pnode-share.md</a></td>
+<td><code>p2pnode --share-op</code> (SHP-N13, 2026-12-26): show a conversation with an agent to a guest, read-only: prepare, start, list, revoke, view, guest-key</td>
+</tr>
+<tr>
+<td><a href="../commands/p2pnode-view.html">commands/p2pnode-view.md</a></td>
+<td><code>p2pnode --view-op</code> (SHP-N11, SHP-N12, 2026-12-26): show, change and watch the workspaces and agent tabs of a machine, and show and exchange the sessions and token use of your machines; every argument, exit codes, examples</td>
+</tr>
+<tr>
+<td><a href="../commands/p2pnode-ci.html">commands/p2pnode-ci.md</a></td>
+<td><code>p2pnode --ci-op</code> (SHP-N14, 2026-12-26): run a check for a commit on another machine of your fleet: <code>offer</code>, <code>run</code>, <code>list</code>, <code>fetch</code>, <code>cancel</code>, <code>verify</code>; every argument and exit code</td>
+</tr>
+<tr>
 <td><a href="../commands/p2pshare.html">commands/p2pshare.md</a></td>
 <td><code>p2pshare</code>: Go node seeding of community sharing packages, block exchange answers and provider leases within operator caps (CSH-16)</td>
 </tr>
@@ -1235,6 +1251,8 @@
 | <a href="../features/per-user-gateway-keys.html">features/per-user-gateway-keys.md</a> | Web app: one gateway key per web user, encrypted at rest, rotated and revoked |
 | <a href="../configuration/web-env.html">configuration/web-env.md</a> | Web app: every environment variable, defaults and security impact |
 | <a href="../configuration/local-ci.html">configuration/local-ci.md</a> | <code>scripts/local-ci.json</code>: repositories, allowed authors and checks for the local checker, key by key |
+| <a href="../configuration/host-access.html">configuration/host-access.md</a> | The access file of <code>p2pnode --host-op serve</code> (SHP-N10): every key, what it opens |
+| <a href="../configuration/fleet-ci-checks.html">configuration/fleet-ci-checks.md</a> | The checks file of a fleet CI runner (SHP-N14): which commands the devices of your fleet may run on this machine, in which sandbox and with which limits, key by key |
 | <a href="../features/project-instructions.html">features/project-instructions.md</a> | Web app: project instructions and defaults on the OpenAI- and Ollama-compatible APIs (<code>X-P2P-Project</code>) |
 | <a href="../features/onboarding.html">features/onboarding.md</a> | Web app: the Getting started page for new accounts and its progress API |
 | <a href="../features/support-page.html">features/support-page.md</a> | Web app: the public &quot;Support the network&quot; page for compute contributors |
@@ -1310,6 +1328,7 @@
 | <a href="../features/nexus-engine-integration-design.html">features/nexus-engine-integration-design.md</a> | Design (accepted 2026-11-23, ADR-033): Nexus Engine models as a Go node backend (proxy first, native runtime after a parity gate), the P2P-AI profile inside Nexus Engine, developer API groups, gateway-run tool loops, OS-named toolkits (<code>linux:filesystem</code>), the tool share connector for coding agents, threat model, phases N0-N10 and choices N1-N8 |
 | <a href="../features/nexus-agent-workflow-integration.html">features/nexus-agent-workflow-integration.md</a> | Partial implementation (2026-12-23): strict Go workflow contract validator added; dispatch, authenticated leases, worker-local task enforcement and Docker relay evidence remain open |
 | <a href="../features/nexus-network-runtime-plan.html">features/nexus-network-runtime-plan.md</a> | Plan (accepted 2026-12-01, ADR-038): Nexus Engine preferred on nodes when found, a Nexus stage worker for split sessions with the C++ runtime as fallback, Nexus capabilities across the network, P2P-AI node and gateway inside NEXUS Desktop, advert-field catch-up, choices X1-X5 |
+| <a href="../features/long-text.html">features/long-text.md</a> | A question about a text that is longer than one model can hold (<code>p2p.mode</code> <code>map_reduce</code>): all parts are read by several peers, then answered from the notes |
 | <a href="../features/client-selection.html">features/client-selection.md</a> | What a client can choose: <code>GET /v1/tiers</code>, <code>GET /v1/combos</code>, one tier (<code>X-P2P-Cluster</code>), one peer (<code>X-P2P-Peer</code>), the model <code>auto</code>, and the <code>served</code> record on every answer (NSR-9 to 14) |
 | <a href="../features/network-selection-and-9router-plan.html">features/network-selection-and-9router-plan.md</a> | Plan (NSR ids, 2026-12-19): how every client picks model, tier, engine, trust, peer, orchestration and budget; 9Router support; free/paid on 13 chains; pooled small-device tiers |
 | <a href="../features/pay-quotes.html">features/pay-quotes.md</a> | Gateway-signed x402 price quotes for paid network jobs (NSR-31, opt-in): price list, 13 chains, signature format, controls |
@@ -1325,6 +1344,7 @@
 | <a href="../commands/sched-replay.html">commands/sched-replay.md</a> | <code>sched-replay --trace --weights [--fleet --baseline --json]</code> |
 | <a href="../features/sync-fabric.html">features/sync-fabric.md</a> | Sync fabric building blocks (NR-11, built 2026-12-05, not wired yet): hybrid logical clocks, CRDT task boards with claims, Merkle anti-entropy digests, signed replay-checked envelopes |
 | <a href="../features/licence-routing.html">features/licence-routing.md</a> | Licence selection, detection and routing (ADR-046/047, page 12): registry, 17-licence/11-flag vocabulary, flow file <code>licence</code> block (built 2026-12-04), routing outcomes, CLI flags, checkbox UI, project licence auto-detect (LIC-8) and per-project licence blocks (LIC-9, 2026-12-05) |
+| <a href="../features/service-lists.html">features/service-lists.md</a> | Service lists (A-10, off by default): catalogue, signed capacity offers, reservations, preview and usage records; what the gateway does and does not do |
 | <a href="../features/network-capabilities-brainstorm.html">features/network-capabilities-brainstorm.md</a> | Brainstorm (2026-11-23): further network capabilities with and without Nexus Engine (community CI, attestations, remote dev environments, agent teams, batch API, ToolCards per stage, task contracts) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/Brainstormed.md" rel="noopener noreferrer" class="src-link">brainstorm/Brainstormed.md</a> | <strong>Deep-research brainstorm (2026-12-03, Pass 5)</strong>: index of ideas D1-D30 and EV-1 to EV-4, north star, evidence labels, experiment queue; links pages 01-12 (proposed ADR-040 to ADR-047) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/01-runtime-math-and-throughput.md" rel="noopener noreferrer" class="src-link">brainstorm/01-runtime-math-and-throughput.md</a> | Brainstorm: faster tokens and parallel prompts on one loaded copy, exact KV accounting, smaller resident models, Strassen/AlphaTensor, Gaussian, Pythagorean, Fibonacci, thermodynamics, the assembly line, quantum mimicry, speculative decoding (RT-1 to RT-8) |
@@ -1332,9 +1352,9 @@
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/03-mid-prompt-and-long-horizon-agents.md" rel="noopener noreferrer" class="src-link">brainstorm/03-mid-prompt-and-long-horizon-agents.md</a> | Brainstorm: small models on projects beyond the context window, plan/act/verify loop, central plan, network steering, post-prompt test, debug and search (MP-1 to MP-6) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/04-nexus-integration-and-engine-routing.md" rel="noopener noreferrer" class="src-link">brainstorm/04-nexus-integration-and-engine-routing.md</a> | Brainstorm (proposed ADR-041): NEXUS engine classes in adverts, heavy/light engine routing, dual-engine volunteers, conversion jobs, multi-OS dev profile (NX-1 to NX-6) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/05-auto-clustering.md" rel="noopener noreferrer" class="src-link">brainstorm/05-auto-clustering.md</a> | Brainstorm (proposed ADR-042): automatic clusters by tier, engine pool and shard, sized by Erlang C |
-| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/06-repo-split-private-master.md" rel="noopener noreferrer" class="src-link">brainstorm/06-repo-split-private-master.md</a> | Brainstorm (proposed ADR-043): master-service for the master gateway and frontend, admin scopes, history scan, private IDE mirror (RS-0 to RS-7) |
+| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/06-repo-split-private-master.md" rel="noopener noreferrer" class="src-link">brainstorm/06-repo-split-private-master.md</a> | Brainstorm (proposed ADR-043): the private master repository for the master gateway and frontend, admin scopes, history scan, private IDE mirror (RS-0 to RS-7) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/07-tool-only-nodes-and-sync.md" rel="noopener noreferrer" class="src-link">brainstorm/07-tool-only-nodes-and-sync.md</a> | Brainstorm (proposed ADR-044): tool-only nodes as run orchestrators, one sync fabric (Merkle anti-entropy, workspaces, CRDT boards, swarm artifacts) |
-| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/08-private-frontend-and-routing-studio.md" rel="noopener noreferrer" class="src-link">brainstorm/08-private-frontend-and-routing-studio.md</a> | Brainstorm (proposed ADR-045): the master-service web frontend, goals/tasks/roadmaps, routing profiles over every engine combination, till-solved and ladder strategies with cost math |
+| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/08-private-frontend-and-routing-studio.md" rel="noopener noreferrer" class="src-link">brainstorm/08-private-frontend-and-routing-studio.md</a> | Brainstorm (proposed ADR-045): the private master's web frontend, goals/tasks/roadmaps, routing profiles over every engine combination, till-solved and ladder strategies with cost math |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/09-terminal-and-cli-chat-app.md" rel="noopener noreferrer" class="src-link">brainstorm/09-terminal-and-cli-chat-app.md</a> | Brainstorm: the text-only terminal chat loop (read → search → patch → test → verify, sandbox by default, <code>--json</code> events and exit codes) and <code>p2pai chat</code> as a first-class command line over the same gateway contract (D23, D24) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/10-develop-tab.md" rel="noopener noreferrer" class="src-link">brainstorm/10-develop-tab.md</a> | Brainstorm: the reserved desktop &quot;develop&quot; tab — archive/project/chat display, planning (goals → milestones → tasks → agents) and roadmap, a split brainstorm/research pane, the swarm graph and credits — with an IDE/ADE hybrid kept as its own app and the tab as the shared front door (D25, D26) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/11-source-attribution-scraping.md" rel="noopener noreferrer" class="src-link">brainstorm/11-source-attribution-scraping.md</a> | Brainstorm: a source record that travels with every answer (commit not branch, terms at fetch time, exact attribution text), AI scraping by default with optional local scraping, multiple independent sources, and the licence/terms rule the person who ships approves (D27, D28) |
@@ -1356,6 +1376,10 @@
 | <a href="../features/reach-port-forward.html">features/reach-port-forward.md</a> | SHP-N15 (2026-12-22): forward a loopback port of a remote dev server to this machine over the reach tunnel: opt-in per port and per device key on the serving side, loopback only on both ends, mutual TLS inside the tunnel, every forward listed with who opened it and closable, caps and audit lines; off unless configured |
 | <a href="../features/reach-post-quantum.html">features/reach-post-quantum.md</a> | SHP-N3 (2026-12-22): the post-quantum key exchange (X25519 with ML-KEM-768) of every session between two machines: set in one place, named in logs, lists and <code>/status</code>, required with <code>--require-post-quantum on</code>; tests that a relay sees ciphertext only, and what a relay still learns |
 | <a href="../features/teleport-workspace.html">features/teleport-workspace.md</a> | SHP-N7 (2026-12-22): teleport a workspace: a git checkout moves to another machine of your fleet over the reach tunnel or as a signed file; secret scan and your yes before anything leaves, a new folder or nothing on the other side, the old copy is marked as moved and never deleted; off unless the receiver starts its inbox |
+| <a href="../features/fleet-host-access.html">features/fleet-host-access.md</a> | SHP-N10 (2026-12-26): chats, files and a terminal of my machine whose SSH is off: threat model, limits |
+| <a href="../features/fleet-way.html">features/fleet-way.md</a> | 2026-12-26: the way between two machines of the fleet opens by itself over the relays of a signed list |
+| <a href="../features/session-sharing.html">features/session-sharing.md</a> | SHP-N13 (2026-12-26): read-only sharing of an agent conversation, end-to-end encrypted: how it works, what the gateway still learns, limits |
+| <a href="../features/fleet-views.html">features/fleet-views.md</a> | SHP-N11, SHP-N12 (2026-12-26): what my machines show each other: one small layout document per machine with compare-and-swap changes, and an index of agent sessions and token use bound to the proven device key; config <code>fleet_usage_file</code> |
 | <a href="../files/relays-json.html">files/relays-json.md</a> | The signed relay list and its <code>.seen</code> file: every key, the signed text, safe changes, risks |
 | <a href="../files/port-forward-lists.html">files/port-forward-lists.md</a> | SHP-N15: the port list, the device key list and the admin socket of port forwarding: format, safe changes, risks |
 | <a href="../features/reach-rendezvous.html">features/reach-rendezvous.md</a> | The HTTPS reach rendezvous (ADR-026 phase 3b): hole-punch signaling as a fallback beside the relays, or alone; protocol <code>/v1/reach/*</code>, shared vectors, threat model, <code>p2preach rendezvous</code>, the Go gateway and hub, the directory |
@@ -1372,7 +1396,8 @@
 | <a href="../features/node-output-checks.html">features/node-output-checks.md</a> | Rank 9b: known-answer canaries and duplicate checks of public nodes' output, strikes into reputation. |
 | <a href="../features/contributor-accounts.html">features/contributor-accounts.md</a> | PRC-B-31..33: contributor accounts with MFA bound to node keys (<code>GATEWAY_CONTRIBUTOR_ACCOUNTS</code>, off by default), combined score, credits ledger shared by replicas in Redis. |
 | <a href="../features/fleet-membership-log.html">features/fleet-membership-log.md</a> | SHP-N1: my fleet as a signed membership log (Ed25519 add/remove/label ops, hash chain, removals win), gateway carrier <code>/v1/fleet/log</code> and label-filtered <code>/v1/fleet/devices</code> (<code>GATEWAY_FLEET_LOG</code>, off by default); node keeper (every Go node keeps a verified copy: no rollback, removals first, fixed refusal words), sync, and machine-to-machine exchange. |
-| <a href="../features/fleet-dispatch.html">features/fleet-dispatch.md</a> | SHP-N6 (2026-12-22, read-only slice): <code>POST /v1/fleet/dispatch</code> ranks my fleet's machines for a job from free slots, hardware claims, fit card and session path; only a live member's signed ask is answered, other fleets' machines never appear; starts nothing. |
+| <a href="../features/fleet-dispatch.html">features/fleet-dispatch.md</a> | SHP-N6 (2026-12-22, read-only slice): <code>POST /v1/fleet/dispatch</code> ranks my fleet's machines for a job from free slots, hardware claims, fit card and session path; only a live member's signed ask is answered, other fleets' machines never appear; starts nothing. <code>p2pnode --fleet-op dispatch</code> asks (2026-12-26). |
+| <a href="../features/fleet-ci-runners.html">features/fleet-ci-runners.md</a> | SHP-N14 (2026-12-26): my fleet as local CI runners: another of my machines runs a check from its own allow-list for my commit and signs the result; off by default; what a check may do there with each sandbox |
 | <a href="../features/contributor-credits.html">features/contributor-credits.md</a> | Rank 9c: contributor credits with no money (ledger, holding period, voided by strikes, spent past the cap) and the contributor terms version in approvals. |
 | <a href="../features/node-reputation.html">features/node-reputation.md</a> | Rank 9a: reputation of public nodes, slow start and quarantine of a bad record (<code>GATEWAY_REPUTATION</code>, off by default). |
 | <a href="../features/open-enrollment.html">features/open-enrollment.md</a> | Phase 3a: nodes may attach without the enrollment token, at public trust only and capped (off by default). |

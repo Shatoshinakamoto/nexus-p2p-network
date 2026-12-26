@@ -32,9 +32,9 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (260)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (148)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (38)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (267)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (152)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (40)</a>
 <a class="side-link" href="../../reference/files/index.html">Files (60)</a>
 <a class="side-link" href="../../reference/api/index.html">API guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repository tutorials (8)</a>
@@ -477,8 +477,15 @@ event again, with the same number, after a network error, a 429 or a 5xx answer 
 terminal events included). This lets a gateway replica take over a stopped replica's session mid-job without a copy
 being counted twice. A node must not send copies to a gateway that did not list the feature (it would count them, and the
 job's <code>result_sha256</code> check would fail). Unknown <code>features</code> entries are ignored.</p>
+<p><strong>Slot updates</strong> (<code>slot_update_v1</code>, optional; added 2026-12-26, Go gateway and Go node). A node that serves several gateways
+reports its free slots with each heartbeat, so after a job of one gateway the others counted it as full for up to one
+interval. To a gateway that lists <code>&quot;slot_update_v1&quot;</code> in the auth answer's <code>features</code> the node posts
+<code>{&quot;slot_update&quot;: {available_slots, queued, standby}}</code> (nothing else in the body, no <code>job_id</code>) to <code>/v1/node/events</code> as soon as
+it has a free slot for that gateway again. The three fields mean the same as in the heartbeat status, and the next heartbeat
+replaces them. The gateway needs the session token and ignores fields that are missing or out of range. The message names no
+other gateway and no job (CWE-200). It is sent once; a lost one does no harm.</p>
 <h3 id="33-jobevent-event-object">3.3 JobEvent (<code>event</code> object)</h3>
-<p><code>{type: queued|scheduled|model_loading|token|completed|error, token?, tool_calls?, reasoning?, result_gzip_b64?, result_sha256?, tokens?, token_events?, load_duration?, prompt_eval_duration?, eval_duration?, prompt_eval_count?, nexus_tokens?{original, packed, saved}, nexus_receipt?{execution_mode?, runtime_mode?, quality_tier?, prefix_hash?, elapsed_ms?, images_deduped?}, error?{code,message}}</code>. Error codes = proto
+<p><code>{type: queued|scheduled|model_loading|token|completed|error, token?, tool_calls?, reasoning?, result_gzip_b64?, result_sha256?, tokens?, token_events?, load_duration?, prompt_eval_duration?, eval_duration?, prompt_eval_count?, done_reason?, nexus_tokens?{original, packed, saved}, nexus_receipt?{execution_mode?, runtime_mode?, quality_tier?, prefix_hash?, elapsed_ms?, images_deduped?}, error?{code,message}}</code>. Error codes = proto
 <code>ErrorCode</code> names (lower-case). Messages never leak internals.</p>
 <p><strong>Complete answers</strong> (<code>completed</code>; added 2026-11-12). <code>result_sha256</code> is the lower-case hex SHA-256 of the whole generated
 text: exactly the concatenation of every <code>token</code> the node sent for the job, in order, so a node must send every token,
@@ -510,9 +517,16 @@ holds it exactly), and sends it as an integer. Anything else (missing, negative,
 is left out, never clamped or guessed. A job that ends without a final chunk (the output-token cap stopped the stream) sends
 none. The gateway treats all three as untrusted: it range-checks them again and uses them only for its latency metrics and
 its generation-speed estimate; they are not passed on to clients (CWE-20).</p>
-<p><strong>Prompt token count</strong> (optional, <code>completed</code> only; Go node since ADR-038 E2, documented 2026-12-04). <code>prompt_eval_count</code>
+<p><strong>Prompt token count</strong> (optional, <code>completed</code> only; Go node since ADR-038 E2, all five nodes since 2026-12-26). <code>prompt_eval_count</code>
 is copied the same way from the final chunk when it is a whole number in [0, 10^9]. The Go gateway range-checks it
 again (<code>nodePromptTokens</code>) and uses it for the prompt token count in usage and in the final Ollama-style chunk.</p>
+<p><strong>Cut answers</strong> (optional, <code>completed</code> only; all five nodes and the Go gateway, added 2026-12-26). <code>done_reason</code> is <code>&quot;length&quot;</code>
+when the engine says so, or when the node itself stopped at its output limit. No other value is sent, and the gateway reads
+every other value as an ordinary end. Clients then see <code>finish_reason: &quot;length&quot;</code> (or the word of their dialect).</p>
+<p><strong>Requests the engine refuses</strong> (Go node and Go gateway, added 2026-12-26). When the engine answers 400, 422 or 501 before the
+first token, or fails on pictures or tools that the model cannot take by its own <code>capabilities</code>, the job ends with the error
+<code>invalid_argument</code>. It says that the request is at fault, not the node: the gateway does not count it as a failure of the
+node, tries the next one, and answers 400 <code>unsupported_request</code> when all refuse.</p>
 <p><strong>NEXUS Engine token ledger</strong> (optional, <code>completed</code> only; Go node only, added 2026-12-04, ADR-054 C2). When the call
 was served by a NEXUS Engine proxy, <code>nexus_tokens{original, packed, saved}</code> holds the prompt tokens before and after
 the proxy's context packing, read from its <code>x-nexus-original-tokens</code>, <code>x-nexus-packed-tokens</code> and
@@ -895,6 +909,11 @@ bad file, a mapped name missing from the report, a mapped row without <code>pred
 speed outside (0, 100000] is a start error. Read once at start.
 Go node only (NR-15 signed cards, added 2026-12-07): fit_signed_cards (object, at most 8 entries, default empty): served model tag to a signed measured fit card file (<code>nexus-fit --card measured --sign</code>, at most 64 KiB, relative paths from the config folder). The node sends <code>fit_signed</code> for tags it reports. A missing, oversized, unsigned or non-measured card is a start error. Read once at start.
 Go node only (NBS-45, added 2026-12-22): bench_host_cards (object, at most 8 entries, default empty): served model tag to a benchmark host bundle file (<code>p2pbench host-card</code>, relative paths from the config folder). The node sends <code>bench_hosts</code> (<code>[{model, card, results, proof}]</code>, at most 1 MiB together) for tags it reports, only when the bundle verifies for its own id and that tag. A bad tag, an empty path or more than 8 entries is a start error; a missing or bad file is not sent. Files are looked at again once a minute.
+Go node only (SHP-N11, added 2026-12-26): fleet_usage_file (string, default <code>&quot;&quot;</code> = off): file in which the node counts its
+model jobs, tokens and agent loops per UTC day and model for the owner's own machines (<code>p2pnode --view-op usage-show</code>);
+relative paths from the config folder; created with mode 0600. It holds model names and numbers only, never a job id,
+account, prompt or answer, and is not sent to a gateway. A file that cannot be written never stops a job. Read once at
+start. Guide: <code>docs/features/fleet-views.md</code>.
 Go node only (P11-5/P11-7, added 2026-12-07): power_mode (<code>&quot;&quot;</code> default | <code>eco</code>) and draftless_spec (list of at most 4
 from <code>ngram</code>, <code>prompt_lookup</code>, <code>mtp</code>, <code>grammar_jump</code>, no repeats; sorted at start). Anything else is a start error. The
 node then sends capabilities <code>power_mode: &quot;eco&quot;</code> and <code>draftless_spec[]</code> only when set. They are routing hints only:
@@ -1032,9 +1051,9 @@ body has <code>origin: &quot;public_network&quot;</code> is refused with <code>p
 opt-out; the gateway filters too (docs/features/decentralized-network-design.md section 4.1). A non-boolean value is a config error.
 The node reports the setting in its <code>capabilities</code> message as <code>serve_public_network</code> (strict boolean; <strong>all five nodes</strong>). The gateway
 sends public-network work only to a node that reported <code>true</code>; a node that reports nothing counts as <code>false</code>.</p>
-<p><code>serve_master</code> (bool, default <code>true</code>; <strong>built in all five nodes</strong>, ADR-032 M5, added 2026-11-21): the same gate for
-<code>origin: &quot;master&quot;</code>, the work of the P2P-AI master gateway. Default on because sharing with the master is opt-out
-(M1); <code>false</code> refuses it with <code>permission_denied</code> / <code>origin_denied</code>. It is separate from <code>serve_public_network</code>, so a
+<p><code>serve_master</code> (bool, default <code>false</code>; <strong>built in all five nodes</strong>, ADR-032 M5, added 2026-11-21, opt-in since ADR-037: Go 2026-11-30, the other four 2026-12-26): the same gate for
+<code>origin: &quot;master&quot;</code>, the work of the P2P-AI master gateway. Off unless the operator turns it on
+(NIST CM-7); <code>false</code> refuses it with <code>permission_denied</code> / <code>origin_denied</code>. It is separate from <code>serve_public_network</code>, so a
 node can serve the master but not strangers' open hubs. A non-boolean value is a config error. Reported in
 <code>capabilities</code> as <code>serve_master</code>; the gateway sends master work only to a node that reported <code>true</code> (a node that
 reports nothing counts as <code>false</code>). Master code is a stranger's code for host runners, like public-network code.

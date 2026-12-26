@@ -11,6 +11,17 @@
   [`HistoryTest/runs/2026-12-26_154729Z_gateway-embodied_4092e21`](../HistoryTest/runs/2026-12-26_154729Z_gateway-embodied_4092e21/RUN.md)
   (whole `internal/gateway` package, 1,803 test functions, 0 failures).
 
+## 2026-12-26 — Public site: rebuilt, one diagram draws again
+
+### Changed
+- The committed pages of `site/` are built again from the current documents and sources. They had fallen behind: the
+  reference section lists every document on every page, and route pages name source lines, so any new document or moved
+  handler changes many built pages until somebody rebuilds.
+
+### Fixed
+- The sequence diagram in [features/fleet-host-access.md](features/fleet-host-access.md) draws again (a `;` in a note
+  ends a statement in Mermaid).
+
 ## 2026-12-26 - Training board: one provider can serve many jobs
 
 ### Fixed

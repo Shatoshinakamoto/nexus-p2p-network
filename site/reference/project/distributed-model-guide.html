@@ -32,9 +32,9 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (260)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (148)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (38)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (267)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (152)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (40)</a>
 <a class="side-link" href="../../reference/files/index.html">Files (60)</a>
 <a class="side-link" href="../../reference/api/index.html">API guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repository tutorials (8)</a>
@@ -152,40 +152,15 @@ Worker C (GPU Peer 3 - APEX):
 </table></div>
 <p>Without pipeline parallelism, you would need a single GPU with ~40GB+ VRAM (A100 80GB or H100 80GB+).</p>
 <hr>
-<h2 id="setting-up-a-p2p-ai-network-worker">Setting Up a P2P AI Network Worker</h2>
-<h3 id="step-1-install-the-worker-daemon">Step 1: Install the Worker Daemon</h3>
-<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Clone the repository</span>
-git <span class="hljs-built_in">clone</span> https://github.com/p2p-network-gpu/p2p-network-gpu.git
-<span class="hljs-built_in">cd</span> P2P-AI-Nodes
-
-<span class="hljs-comment"># Install Python dependencies</span>
-pip install -r Python/src/requirements.txt</code></pre></div>
-<h3 id="step-2-obtain-gateway-credentials">Step 2: Obtain Gateway Credentials</h3>
-<p>Contact the gateway administrator to get:</p>
+<h2 id="run-it">Run it</h2>
+<p>The programs that exist today split a model into <strong>exactly two halves</strong> (a head and a tail). The pictures with three
+workers on this page explain the idea only.</p>
 <ul>
-<li>Gateway HTTPS endpoint (e.g., <code>https://gateway.p2p-network-gpu.example.com:8443</code>)</li>
-<li>TLS fingerprint pin for verification</li>
-<li>Your node name</li>
+<li><a href="../commands/p2pshard.html"><code>p2pshard</code></a> runs the head half on one node and answers the gateway; the tail half runs separately.</li>
+<li><a href="../commands/p2psplit.html"><code>p2psplit</code></a> starts both halves on one computer to try it.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Distributed/CPP/README.md" rel="noopener noreferrer" class="src-link"><code>P2P-AI-Distributed/CPP</code></a> has the stage programs and their build steps.</li>
 </ul>
-<h3 id="step-3-start-the-worker-daemon">Step 3: Start the Worker Daemon</h3>
-<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> P2P-AI-Nodes/Python/src
-
-python worker.py \
-  --node-name my-gpu-node \
-  --gateway https://gateway.p2p-network-gpu.example.com:8443 \
-  --tls-pin SHA256:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx \
-  --compute-mode gpu \
-  --vram-gb 24 \
-  --cpu-cores 16 \
-  --ram-gb 64 \
-  --max-models 2</code></pre></div>
-<h3 id="step-4-verify-connection">Step 4: Verify Connection</h3>
-<p>The worker should:</p>
-<ol>
-<li>Register with the gateway</li>
-<li>Send periodic heartbeats</li>
-<li>Wait for model loading instructions from the gateway</li>
-</ol>
+<p><code>P2P-AI-Nodes/Python/src/worker.py</code> is an early sketch, not part of this path. Do not use it on a network.</p>
 <hr>
 <h2 id="p2p-network-gpu-vs-traditional-ollama-provider">P2P Network GPU vs Traditional Ollama Provider</h2>
 <div class="table-wrap"><table>
@@ -305,33 +280,6 @@ python worker.py \
 </tr>
 </tbody>
 </table></div>
-<h3 id="configuration-example">Configuration Example</h3>
-<p>In <code>gateway_config.csv</code>:</p>
-<div class="code" data-lang="csv" data-title="csv"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">id,gateway_peer_id,https_endpoint,tls_fingerprint,target_cluster_splits,apex_min_vram_gb,compression_format,auto_rebalance,enable_cpu_fallback,virtual_gpu_bridge_enabled,updated_at
-1,12D3KooWNexusGatewayRoot99xTLS,https://gateway.p2p-network-gpu.example.com:8443,SHA256:9F:86:D0:81:88:4C:7D:65:9A:2F:EA:A0:C5:5A:D0:15:A3:BF:4F:1B:2B:0B:82:2C,4,64,zstd-json-binary,true,true,true,2026-10-29</code></pre></div>
-<p>This configures:</p>
-<ul>
-<li>Up to 4 clusters for request distribution</li>
-<li>Apex cluster requires ≥64GB VRAM (for final synthesis of large models)</li>
-<li>Zstd compression for inter-worker communication</li>
-<li>CPU offload enabled</li>
-</ul>
-<h3 id="worker-configuration-example">Worker Configuration Example</h3>
-<p>For a worker contributing a 24GB RTX 4090:</p>
-<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python src/worker.py \
-  --node-name my-rtx4090-node \
-  --gateway https://gateway.p2p-network-gpu.example.com:8443 \
-  --tls-pin SHA256:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx \
-  --compute-mode gpu \
-  --vram-gb 24 \
-  --cpu-cores 16 \
-  --ram-gb 64 \
-  --max-models 2</code></pre></div>
-<p>This peer can participate in:</p>
-<ul>
-<li>Standard GPU clusters (models up to ~24GB VRAM)</li>
-<li>Apex cluster (if ≥64GB VRAM - this peer won't qualify alone, but can contribute to pipeline stages)</li>
-</ul>
 <hr>
 <h2 id="how-distributed-model-execution-differs-from-traditional-ollama">How Distributed Model Execution Differs from Traditional Ollama</h2>
 <div class="table-wrap"><table>
@@ -399,39 +347,7 @@ python worker.py \
 <hr>
 <h2 id="contributing-compute-power">Contributing Compute Power</h2>
 <p>To become a P2P network contributor:</p>
-<ol>
-<li>
-<p><strong>Install the worker daemon:</strong></p>
-<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">pip install -r P2P-AI-Nodes/Python/src/requirements.txt</code></pre></div>
-</li>
-<li>
-<p><strong>Register with the gateway:</strong></p>
-<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python P2P-AI-Nodes/Python/src/worker.py \
-  --node-name my-gpu-node \
-  --gateway https://gateway.p2p-network-gpu.example.com:8443 \
-  --tls-pin SHA256:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx \
-  --compute-mode gpu \
-  --vram-gb 24 \
-  --cpu-cores 16 \
-  --ram-gb 64</code></pre></div>
-</li>
-<li>
-<p><strong>Wait for model assignments:</strong> The gateway will assign model stages to your worker based on your hardware capabilities.</p>
-</li>
-<li>
-<p><strong>Monitor status:</strong> Use the worker GUI:</p>
-<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python P2P-AI-Nodes/Python/src/gui/worker_gui.py</code></pre></div>
-</li>
-</ol>
-<h3 id="earningscontribution-recognition">Earnings/Contribution Recognition</h3>
-<p>Workers earn reputation based on:</p>
-<ul>
-<li>Uptime and reliability</li>
-<li>Inference throughput (tokens/second)</li>
-<li>Model compatibility (what models you can run)</li>
-<li>Uptime and reliability</li>
-</ul>
-<p>High-reputation peers get priority for high-priority inference jobs.</p>
+<p>Install a node: <a href="../tutorials/readme.html">compute supplier tutorial</a> or the <a href="../features/volunteer-all-in-one.html">volunteer setup</a>.</p>
 <hr>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <div class="table-wrap"><table>
@@ -480,7 +396,7 @@ python worker.py \
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/DISTRIBUTED_MODEL_GUIDE.md"><code>docs/DISTRIBUTED_MODEL_GUIDE.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/project/deployment.html"><span>Previous</span>Deployment Guide</a><a class="pager-next" href="../../reference/project/dockers.html"><span>Next</span>Docker Stacks &amp; Profiles</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-problem-single-gpu-limitations">The Problem: Single GPU Limitations</a></li><li class="toc-l2"><a href="#the-solution-pipeline-parallelism-across-multiple-gpus">The Solution: Pipeline Parallelism Across Multiple GPUs</a></li><li class="toc-l3"><a href="#how-pipeline-parallelism-works">How Pipeline Parallelism Works</a></li><li class="toc-l3"><a href="#memory-requirements-per-worker">Memory Requirements Per Worker</a></li><li class="toc-l2"><a href="#setting-up-a-p2p-ai-network-worker">Setting Up a P2P AI Network Worker</a></li><li class="toc-l3"><a href="#step-1-install-the-worker-daemon">Step 1: Install the Worker Daemon</a></li><li class="toc-l3"><a href="#step-2-obtain-gateway-credentials">Step 2: Obtain Gateway Credentials</a></li><li class="toc-l3"><a href="#step-3-start-the-worker-daemon">Step 3: Start the Worker Daemon</a></li><li class="toc-l3"><a href="#step-4-verify-connection">Step 4: Verify Connection</a></li><li class="toc-l2"><a href="#p2p-network-gpu-vs-traditional-ollama-provider">P2P Network GPU vs Traditional Ollama Provider</a></li><li class="toc-l3"><a href="#why-use-p2p-network-gpu-instead-of-traditional-ollama">Why Use P2P Network GPU Instead of Traditional Ollama?</a></li><li class="toc-l3"><a href="#how-model-loading-differs">How Model Loading Differs</a></li><li class="toc-l2"><a href="#configuring-for-distributed-model-execution">Configuring for Distributed Model Execution</a></li><li class="toc-l3"><a href="#cluster-requirements-for-large-models">Cluster Requirements for Large Models</a></li><li class="toc-l3"><a href="#configuration-example">Configuration Example</a></li><li class="toc-l3"><a href="#worker-configuration-example">Worker Configuration Example</a></li><li class="toc-l2"><a href="#how-distributed-model-execution-differs-from-traditional-ollama">How Distributed Model Execution Differs from Traditional Ollama</a></li><li class="toc-l3"><a href="#example-running-a-70b-model-across-3-peers">Example: Running a 70B Model Across 3 Peers</a></li><li class="toc-l2"><a href="#contributing-compute-power">Contributing Compute Power</a></li><li class="toc-l3"><a href="#earningscontribution-recognition">Earnings/Contribution Recognition</a></li><li class="toc-l2"><a href="#troubleshooting">Troubleshooting</a></li><li class="toc-l2"><a href="#resources">Resources</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-problem-single-gpu-limitations">The Problem: Single GPU Limitations</a></li><li class="toc-l2"><a href="#the-solution-pipeline-parallelism-across-multiple-gpus">The Solution: Pipeline Parallelism Across Multiple GPUs</a></li><li class="toc-l3"><a href="#how-pipeline-parallelism-works">How Pipeline Parallelism Works</a></li><li class="toc-l3"><a href="#memory-requirements-per-worker">Memory Requirements Per Worker</a></li><li class="toc-l2"><a href="#run-it">Run it</a></li><li class="toc-l2"><a href="#p2p-network-gpu-vs-traditional-ollama-provider">P2P Network GPU vs Traditional Ollama Provider</a></li><li class="toc-l3"><a href="#why-use-p2p-network-gpu-instead-of-traditional-ollama">Why Use P2P Network GPU Instead of Traditional Ollama?</a></li><li class="toc-l3"><a href="#how-model-loading-differs">How Model Loading Differs</a></li><li class="toc-l2"><a href="#configuring-for-distributed-model-execution">Configuring for Distributed Model Execution</a></li><li class="toc-l3"><a href="#cluster-requirements-for-large-models">Cluster Requirements for Large Models</a></li><li class="toc-l2"><a href="#how-distributed-model-execution-differs-from-traditional-ollama">How Distributed Model Execution Differs from Traditional Ollama</a></li><li class="toc-l3"><a href="#example-running-a-70b-model-across-3-peers">Example: Running a 70B Model Across 3 Peers</a></li><li class="toc-l2"><a href="#contributing-compute-power">Contributing Compute Power</a></li><li class="toc-l2"><a href="#troubleshooting">Troubleshooting</a></li><li class="toc-l2"><a href="#resources">Resources</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

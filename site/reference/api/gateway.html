@@ -32,9 +32,9 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (260)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (148)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (38)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (267)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (152)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (40)</a>
 <a class="side-link" href="../../reference/files/index.html">Files (60)</a>
 <details class="side-group" open><summary>API guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html" aria-current="page">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
 <a class="side-link" href="../../reference/tutorials/index.html">Repository tutorials (8)</a>
@@ -169,7 +169,7 @@ setting off, the route answers 404 or 503.</p>
 <td><code>POST</code></td>
 <td><code>/v1/chat/completions</code></td>
 <td>key</td>
-<td>OpenAI chat: streaming (SSE), tools and tool calls, optional <code>requirements</code> (languages, OS, toolkits, and <code>min_score</code>: <a href="../features/minimum-score-routing.html">minimum benchmark score</a>) and inline tool use through the <code>p2p</code> field; <code>top_p</code>/<code>top_k</code>/<code>seed</code>/<code>stop</code>, <code>think</code>/<code>reasoning_effort</code> (reasoning as <code>reasoning_content</code>) and <code>response_format</code> (<a href="../features/chat-answer-options.html">chat-answer-options.md</a>); paid capacity with <code>X-P2P-Pay: paid</code> + x402 <code>PAYMENT-SIGNATURE</code> (402 challenge, <code>PAYMENT-RESPONSE</code> + <code>X-P2P-Pay-Receipt</code> answer headers) or from a prepaid session with <code>X-P2P-Pay: session</code> + <code>X-P2P-Pay-Session</code> (<code>X-P2P-Pay-Session-Balance</code> answer header; optional <code>X-P2P-Budget: max=&lt;micro_usd&gt;</code> per-request cap, 402 <code>budget_exceeded</code> above it; <a href="../features/paid-jobs.html">paid-jobs.md</a>)</td>
+<td>OpenAI chat: streaming (SSE), tools and tool calls, optional <code>requirements</code> (languages, OS, toolkits, and <code>min_score</code>: <a href="../features/minimum-score-routing.html">minimum benchmark score</a>) and inline tool use through the <code>p2p</code> field, or a text longer than one context window with <code>p2p.mode</code> <code>map_reduce</code> (<a href="../features/long-text.html">long-text.md</a>); <code>top_p</code>/<code>top_k</code>/<code>seed</code>/<code>stop</code>, <code>think</code>/<code>reasoning_effort</code> (reasoning as <code>reasoning_content</code>) and <code>response_format</code> (<a href="../features/chat-answer-options.html">chat-answer-options.md</a>); paid capacity with <code>X-P2P-Pay: paid</code> + x402 <code>PAYMENT-SIGNATURE</code> (402 challenge, <code>PAYMENT-RESPONSE</code> + <code>X-P2P-Pay-Receipt</code> answer headers) or from a prepaid session with <code>X-P2P-Pay: session</code> + <code>X-P2P-Pay-Session</code> (<code>X-P2P-Pay-Session-Balance</code> answer header; optional <code>X-P2P-Budget: max=&lt;micro_usd&gt;</code> per-request cap, 402 <code>budget_exceeded</code> above it; <a href="../features/paid-jobs.html">paid-jobs.md</a>)</td>
 <td><a href="../features/gateway-scheduler.html">gateway-scheduler.md</a>, <a href="../features/peer-capabilities.html">peer-capabilities.md</a></td>
 </tr>
 <tr>
@@ -272,7 +272,7 @@ setting off, the route answers 404 or 503.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Since 2026-12-08 every chat answer (<code>/v1/chat/completions</code>, <code>/v1/completions</code>, <code>/api/chat</code>, <code>/api/generate</code>; since 2026-12-12 also <code>/v1/messages</code> in the body or the <code>message_delta</code> event and <code>/v1/responses</code> in the response object) carries <code>served_model_engine</code> (<code>ollama</code> or <code>nexus-proxy</code>, the engine kind only, never a node): in the non-stream body, and in the last stream chunk (the one with <code>finish_reason</code>; the last JSON line for Ollama-style streams). Headers cannot carry it because they leave before a node is picked (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/served_engine.go" rel="noopener noreferrer" class="src-link">served_engine.go</a>).</p>
+<p>Since 2026-12-08 every chat answer (<code>/v1/chat/completions</code>, <code>/v1/completions</code>, <code>/api/chat</code>, <code>/api/generate</code>; since 2026-12-12 also <code>/v1/messages</code> in the body or the <code>message_delta</code> event and <code>/v1/responses</code> in the response object) carries <code>served_model_engine</code> (<code>ollama</code>, <code>nexus-proxy</code> or, for a <code>nexus/</code> model, <code>nexus-native</code>; the engine kind only, never a node): in the non-stream body, and in the last stream chunk (the one with <code>finish_reason</code>; the last JSON line for Ollama-style streams). Headers cannot carry it because they leave before a node is picked (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/served_engine.go" rel="noopener noreferrer" class="src-link">served_engine.go</a>).</p>
 <p>Every inference route takes the optional header <code>X-P2P-Trust: private|trusted|public</code>, the lowest node trust level the
 request may use (<a href="../features/gateway-trust-levels.html">gateway-trust-levels.md</a>). Extension routes of a private build (ADR-051 RS-1) live only under <code>/v1/ext/</code> (any valid key) and <code>/v1/admin/ext/</code> (admin key); the public build answers 404 there (<a href="../features/gateway-extensions.html">features/gateway-extensions.md</a>). Answers carry <code>X-P2P-Job-Id</code>, and, when the model's licence is known and <code>GATEWAY_LICENCE_RECEIPTS</code> is on (default), <code>X-P2P-Model-License</code> (SPDX) and <code>X-P2P-License-Obligations</code> (comma list) (ADR-056 D59). With <code>GATEWAY_LICENCE_SHARED_NETWORK</code> on (default) a model whose licence forbids hosting is refused with 403 <code>licence_conflict</code> (<a href="../configuration/model-licenses.html">configuration/model-licenses.md</a>). Request policy narrowing (ADR-056 P2) also accepts optional headers <code>X-P2P-Project-License</code>, <code>X-P2P-Accept-Licenses</code> and <code>X-P2P-License-Use</code>, the OpenAI <code>p2p.license</code> / <code>licence</code> object (and Anthropic/Responses <code>licence</code> block), and any per-key <code>licence</code> ceiling; conflicts or unmatched requirements answer 403 <code>licence_conflict</code>.
 On a Federation Hub the chat routes also take <code>X-P2P-Project</code>: the site's project pseudonym (32 lowercase hex, else
@@ -943,7 +943,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/projects/{id}/workspace/commit</code></td>
 <td>editor</td>
-<td>Commit changes <code>{base_version, changes[], confirm_flow_change?}</code>; each change adds a file id, copies a path or deletes. Flow and instruction files: owner only, with <code>confirm_flow_change: true</code> (403 <code>flow_change_needs_owner</code>, 409 <code>flow_change_needs_confirmation</code>)</td>
+<td>Commit changes <code>{base_version, changes[], confirm_flow_change?}</code>; each change adds a file id, copies a path or deletes. Flow, instruction and check files (<code>.p2p/checks.json</code>): owner only, with <code>confirm_flow_change: true</code> (403 <code>flow_change_needs_owner</code>, 409 <code>flow_change_needs_confirmation</code>)</td>
 <td></td>
 </tr>
 <tr>
@@ -1069,7 +1069,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/projects/{id}/approval-window</code></td>
 <td>owner or editor (owner only when <code>owner_only</code>)</td>
-<td>Open or replace this key's window <code>{minutes: 15|30|60 (120|240 with APPROVAL_WINDOW_LONG), mode?: writes_checks|writes_only|any_command}</code></td>
+<td>Open or replace this key's window; it keeps to the project's check commands of this moment <code>{minutes: 15|30|60 (120|240 with APPROVAL_WINDOW_LONG), mode?: writes_checks|writes_only|any_command}</code></td>
 <td><code>APPROVAL_WINDOW</code></td>
 </tr>
 <tr>
@@ -1167,7 +1167,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/projects/{id}/restore</code></td>
 <td>editor</td>
-<td>Restore <code>{snapshot_id, base_version, confirm_flow_change?}</code> as the next version; flow and instruction files as for a commit</td>
+<td>Restore <code>{snapshot_id, base_version, confirm_flow_change?}</code> as the next version; flow, instruction and check files as for a commit</td>
 <td></td>
 </tr>
 <tr>
@@ -1629,7 +1629,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/nexus/swarm/moe-plan</code></td>
 <td>key (model allowed for the key)</td>
-<td>Deterministic MoE expert slice planner: validates <code>{request, adverts}</code> (bounded <code>64 KiB</code>, enforces <code>min_trust &gt;=</code> required trust) and returns <code>{object: &quot;nexus.swarm.moe_plan&quot;, plan}</code> with balanced expert assignments and SHA-256 <code>plan_id</code>; 422 <code>no_capacity</code> when coverage is incomplete</td>
+<td>Deterministic MoE expert slice planner: validates <code>{request, adverts}</code> (bounded <code>64 KiB</code>, enforces <code>min_trust &gt;=</code> required trust; a node's trust is the one this gateway gave it, an unknown node is public, and <code>trust</code> in an advert is ignored) and returns <code>{object: &quot;nexus.swarm.moe_plan&quot;, plan}</code> with balanced expert assignments and SHA-256 <code>plan_id</code>; 422 <code>no_capacity</code> when coverage is incomplete</td>
 <td><code>GATEWAY_NEXUS_SWARM=on</code> (404 otherwise)</td>
 </tr>
 <tr>
@@ -1699,7 +1699,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/workflows/dispatch</code></td>
 <td>user or admin key</td>
-<td>WFR-8: validate a workflow-v1 task/lease strictly, bind caller tenant identity, and dispatch a signed <code>run_workflow_task</code> command to an approved <code>workflow_v1</code> worker node (<code>202</code> dispatch record). The key's lowest trust level, model list and licence rule hold for the step; <code>X-P2P-Trust</code> can only ask for more. 404 <code>model_not_found</code> for a model outside the key's list</td>
+<td>WFR-8: validate a workflow-v1 task/lease strictly, bind caller tenant identity, and dispatch a signed <code>run_workflow_task</code> command to an approved <code>workflow_v1</code> worker node (<code>202</code> dispatch record). The key's lowest trust level, model list and licence rule hold for the step; <code>X-P2P-Trust</code> can only ask for more. 404 <code>model_not_found</code> for a model outside the key's list; 400 for a model without a prompt or the reverse. A finished step counts in <code>/v1/usage</code></td>
 <td><code>WORKFLOW_DISPATCH=on</code>; <a href="../features/nexus-agent-workflow-integration.html">nexus-agent-workflow-integration.md</a></td>
 </tr>
 <tr>
@@ -2564,7 +2564,7 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td><code>POST</code></td>
 <td><code>/v1/admin/keys</code></td>
 <td>admin or <code>key_issuer</code></td>
-<td>Create a key <code>{name, role?, monthly_token_cap?, rps?, models?, min_trust?, licence?}</code>; <code>role</code> is <code>user</code> (default), <code>admin</code>, <code>monitor</code> (read-only federation hub routes, <a href="../features/federation-hub.html">federation-hub.md</a> 2.6), <code>admin_observe</code> / <code>admin_propose</code> (Go gateway with <code>GATEWAY_ADMIN_SCOPES=on</code>: read-only admin views, plus dry runs for propose; <a href="../features/admin-scopes.html">admin-scopes.md</a>) or <code>key_issuer</code> (Go gateway: may only create <code>user</code> keys and delete the ones it created; its keys carry <code>issuer</code>); <code>licence</code> binds a narrow-only per-key licence policy ceiling (<code>{accepted?, required?, forbid_uses?, unknown?, on_unresolved?}</code>, ADR-056 P2); a <code>key_issuer</code> key may ask only for <code>user</code> (403 otherwise, 429 above 5 per second); the secret is shown once</td>
+<td>Create a key <code>{name, role?, monthly_token_cap?, rps?, models?, min_trust?, licence?}</code>; <code>role</code> is <code>user</code> (default), <code>admin</code>, <code>monitor</code> (read-only federation hub routes, <a href="../features/federation-hub.html">federation-hub.md</a> 2.6), <code>admin_observe</code> / <code>admin_propose</code> (Go gateway with <code>GATEWAY_ADMIN_SCOPES=on</code>: read-only admin views, plus dry runs for propose; <a href="../features/admin-scopes.html">admin-scopes.md</a>) or <code>key_issuer</code> (Go gateway: may only create <code>user</code> keys, delete the ones it created and read <code>GET /v1/models</code>; its keys carry <code>issuer</code>); <code>licence</code> binds a narrow-only per-key licence policy ceiling (<code>{accepted?, required?, forbid_uses?, unknown?, on_unresolved?}</code>, ADR-056 P2); a <code>key_issuer</code> key may ask only for <code>user</code> (403 otherwise, 429 above 5 per second); the secret is shown once. A field that the route does not know is a 400 that names it (since 2026-12-26; it used to be ignored)</td>
 <td><a href="../features/per-user-gateway-keys.html">per-user-gateway-keys.md</a></td>
 </tr>
 <tr>
@@ -2724,7 +2724,7 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <tr>
 <td><code>POST</code></td>
 <td><code>/v1/admin/scheduler/explain</code></td>
-<td>admin</td>
+<td>admin, <code>admin_observe</code> or <code>admin_propose</code></td>
 <td>Dry-run a placement <code>{model, context_tokens?, trust?}</code>: every candidate's score and every excluded node with the reason</td>
 <td><a href="../features/gateway-scheduler.html">gateway-scheduler.md</a></td>
 </tr>
@@ -3082,14 +3082,14 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td><code>GET, POST</code></td>
 <td><code>/v1/admin/uacl/policy</code></td>
 <td>admin</td>
-<td>Read or update operator UACL Master Gateway granular + fine-grained opt-in consent policy</td>
+<td>Read or update operator UACL Master Gateway granular + fine-grained opt-in consent policy. Only the names in <code>enforced_scopes</code> of the answer have an effect today; the other fields are stored and shown</td>
 <td><code>fullstack_uacl_and_mesh_api.go</code></td>
 </tr>
 <tr>
 <td><code>GET, POST</code></td>
 <td><code>/v1/admin/mesh/discovery</code></td>
 <td>admin</td>
-<td>Read or update 5-tier failsafe + 8-transport polyglot zero-port-forward mesh discovery &amp; peer ranking</td>
+<td>Read or update 5-tier failsafe + 8-transport polyglot zero-port-forward mesh discovery &amp; peer ranking. <code>informational: true</code>: the list is fixed and the stored choice steers nothing yet</td>
 <td><code>fullstack_uacl_and_mesh_api.go</code></td>
 </tr>
 <tr>
