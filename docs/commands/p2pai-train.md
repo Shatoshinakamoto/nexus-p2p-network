@@ -14,7 +14,7 @@ p2pai [global flags] train SUBCOMMAND ...
 | Subcommand | What it does |
 |---|---|
 | `status` | Board id, your account id, limits, your open jobs, claims and held credits. The two ids go into the provider file of nexus-engine |
-| `demand` | Which kinds of tasks fail most on this gateway (JSON) |
+| `demand` | Which kinds of tasks this gateway checks most and how often each tier passes (JSON). `demand_file` of `distil-auto` in nexus-engine reads it |
 | `list [--kind K] [--job CID] [--signer HEX]` | Summaries in order of arrival. `K`: `offer`, `job`, `claim`, `result`, `verdict`, `repeat` (two machines did the same training: do they agree), `plan`, `lesson` (what a distillation did), `check`, `effect` (benchmarks without and with an adapter). With the global `--json` all fields |
 | `post FILE...` | Posts signed records byte for byte and prints their ids. Posting again is harmless |
 | `get CID -o FILE` | The exact bytes of one record, into a new file |

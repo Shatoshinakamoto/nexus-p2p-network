@@ -79,7 +79,9 @@ cap of 0.
 ### Demand
 
 `GET /v1/training/demand` lists the task classes that this gateway has at least 50 checked results for, their share, and how
-often each tier passes, rounded to a hundredth. It is a hint for the order of lessons; it never starts or allows one.
+often each tier passes, rounded to a hundredth. It is a hint for the order of lessons; it never starts or allows one. Name the file of
+`p2pai train demand > demand.json` as `demand_file` in the `distil-auto.json` of nexus-engine, and the skill asked for most is
+trained first.
 
 ## 3. How it is secure
 
