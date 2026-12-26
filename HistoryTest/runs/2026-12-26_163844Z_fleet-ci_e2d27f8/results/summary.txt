@@ -1,0 +1,11 @@
+id: 2026-12-26_163844Z_fleet-ci_e2d27f8
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 42
+failed: 0
+skipped: 8
+count_unit: tests
+exit_code: 0
+duration_s: 347.5
+commit: e2d27f8ee002921688cdbb316e74d6472ac3b68e
+machine: cloud

@@ -222,6 +222,7 @@ type Executor struct {
 	// Attest is the node identity that signs paid jobs' completed events (job_attest.go, NSR-33b); nil = no signing.
 	// Set once by the node before any session runs.
 	Attest *Identity
+	use    *useRecorder // SHP-N11 fleet_usage.go; nil = the node counts nothing
 }
 
 // NewExecutor builds the executor for the node's upstreams: the given names, or (none given) main plus every entry of
@@ -233,7 +234,7 @@ func NewExecutor(cfg Config, ol *Ollama, emit Emit, upstreams ...string) *Execut
 	}
 	return &Executor{cfg: cfg, ol: ol, emit: emit, emits: map[string]Emit{}, Limiter: NewRateLimiter(cfg.RateLimitPerMin, nil),
 		Sched: NewScheduler(schedPolicy(cfg), upstreams, weights), active: map[string]*job{}, queued: map[string]string{},
-		Counters: map[string]int{"jobs_ok": 0, "jobs_failed": 0, "jobs_rejected": 0}}
+		Counters: map[string]int{"jobs_ok": 0, "jobs_failed": 0, "jobs_rejected": 0}, use: newUseRecorder(cfg.FleetUsageFile)}
 }
 
 // RegisterEmit sets where events of extra upstream up's jobs go (its session's postEvent). Call before any job runs.
@@ -484,6 +485,8 @@ func addBackendTimings(ev, final map[string]any) {
 // Run executes an admitted job; it always releases the slot.
 func (e *Executor) Run(id, model string, body map[string]any) {
 	defer e.Release(id)
+	var done map[string]any // the completed event, nil when the job failed or was stopped
+	defer func() { e.use.job(model, done) }()
 	// Cancelled or shutting down before it started: never call Ollama (NODE-SPEC 11).
 	if c := e.stopCode(id); c != "" {
 		e.fail(id, c, stopMessages[c])
@@ -597,6 +600,7 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 	}, body)
 	// NSR-33b: a paid job's command carries attest_nonce; the node co-signs what it produced (job_attest.go).
 	addJobAttestation(ev, e.Attest, body)
+	done = ev
 	e.send(id, ev)
 	e.count("jobs_ok")
 }

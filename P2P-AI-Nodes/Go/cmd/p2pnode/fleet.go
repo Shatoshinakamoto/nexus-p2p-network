@@ -11,6 +11,7 @@ package main
 //	keep      sync again every --fleet-interval until stopped (the unattended keeper; needs a pinned fleet)
 //	serve     answer the two fleet log calls from --fleet-log on a loopback address, for another of your machines
 //	          that reaches it over a reach port forward (no gateway takes part)
+//	dispatch  ask the gateway which of my machines fits a job best (SHP-N6, dispatch.go); starts nothing
 //	genesis | add | remove | label   show one op, ask, sign it with the identity key, store and send it
 //
 // Without --config it works offline: the key is --fleet-key, the log is --fleet-log, and the signed op is printed as
@@ -54,6 +55,7 @@ type fleetFlags struct {
 	op, key, device, label, log, id, gateway, apiKeyFile, listen string
 	interval                                                     time.Duration
 	yes                                                          bool
+	dispatchFlags
 	// rounds stops `keep` after that many rounds; 0 (always, outside tests) means until the process is stopped.
 	rounds int
 }
@@ -66,7 +68,7 @@ const (
 
 // register adds the flags to fs.
 func (a *fleetFlags) register(fs *flag.FlagSet) {
-	fs.StringVar(&a.op, "fleet-op", "", "fleet membership log: key, show, devices, sync, keep, serve, genesis, add, remove or label")
+	fs.StringVar(&a.op, "fleet-op", "", "fleet membership log: key, show, devices, sync, keep, serve, dispatch, genesis, add, remove or label")
 	fs.StringVar(&a.key, "fleet-key", "", "with --fleet-op and no --config: this node's existing identity key file")
 	fs.StringVar(&a.device, "fleet-device", "", "with --fleet-op add, remove or label: the device's public key (64 hex, from --fleet-op key there)")
 	fs.StringVar(&a.label, "fleet-label", "", "with --fleet-op genesis, add or label: "+strings.Join(fleet.Labels, ", ")+", or empty for none")
@@ -76,6 +78,9 @@ func (a *fleetFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&a.apiKeyFile, "fleet-api-key-file", "", "with --config: owner-only file with the gateway API key (default: environment "+node.FleetAPIKeyEnv+")")
 	fs.DurationVar(&a.interval, "fleet-interval", 0, "with --fleet-op keep: time between sync rounds, 30s to 24h (default 5m)")
 	fs.StringVar(&a.listen, "fleet-listen", "", "with --fleet-op serve: loopback address to answer on, for example 127.0.0.1:7946")
+	fs.StringVar(&a.model, "fleet-model", "", "with --fleet-op dispatch: the model the job needs")
+	fs.IntVar(&a.vramGB, "fleet-min-vram-gb", 0, "with --fleet-op dispatch: only machines that report at least this much GPU memory")
+	fs.BoolVar(&a.json, "json", false, "with --fleet-op dispatch: print JSON instead of a table")
 	fs.BoolVar(&a.yes, "fleet-yes", false, "sign without asking (for scripts); the op is still printed on stderr")
 }
 
@@ -122,10 +127,14 @@ func fleetRunCtx(parent context.Context, a fleetFlags, configPath string, stdin 
 		if a.device != "" || a.label != "" {
 			return bad(errors.New("--fleet-device and --fleet-label go with an action that signs (or --fleet-label with devices)"))
 		}
+	case "dispatch": // its arguments are checked below
 	default:
-		return bad(errors.New("--fleet-op must be key, show, devices, sync, keep, serve, genesis, add, remove or label"))
+		return bad(errors.New("--fleet-op must be key, show, devices, sync, keep, serve, dispatch, genesis, add, remove or label"))
 	}
 	online := configPath != ""
+	if err := a.checkDispatch(online); err != nil {
+		return bad(err)
+	}
 	switch {
 	case online && a.key != "":
 		return bad(errors.New("with --config the key is identity_key_file: drop --fleet-key"))
@@ -151,7 +160,7 @@ func fleetRunCtx(parent context.Context, a fleetFlags, configPath string, stdin 
 		a.key = cfg.IdentityKeyFile
 	}
 	var id *node.Identity
-	if signs || a.op == "key" {
+	if signs || a.op == "key" || a.op == "dispatch" {
 		// SECURITY: an existing key only (as --contributor-proof), read with the node's own file checks.
 		if _, err := os.Lstat(a.key); err != nil {
 			return bad(errors.New("the identity key file does not exist (--fleet-key, or identity_key_file in the config)"))
@@ -228,6 +237,9 @@ func fleetRunCtx(parent context.Context, a fleetFlags, configPath string, stdin 
 		}
 		if a.op == "sync" || a.op == "keep" {
 			return fleetKeep(parent, a, keeper, carrier, pinned, emit, audit, stdout, stderr, bad)
+		}
+		if a.op == "dispatch" {
+			return fleetDispatch(ctx, a, id, l, carrier, emit, stdout, refused)
 		}
 		if remote, err = carrier.Fetch(ctx, now); err != nil {
 			return refused(err, nil)

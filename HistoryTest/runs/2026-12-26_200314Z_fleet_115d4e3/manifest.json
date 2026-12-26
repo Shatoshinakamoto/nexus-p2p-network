@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6f2528cb60af69770410b95116427b3427f2e58eb50bbc24bd2952dce417da83",
+   "size": 1518
+  },
+  "artifacts/rerun.sh": {
+   "sha256": "68bb775d13ee99088eb42f39701f729dc324449937da4ffdc1f3dc5979bcd7c8",
+   "size": 1779
+  },
+  "command.txt": {
+   "sha256": "c3d5cc9ed9f321536650673c1defd57ae7b194d42fe1a812f65bbdf5423f848a",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "a47acc07b8fd7270b1dc973793fa7f61d8d8268c01596b9d0fc31d2d2e098991",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "4c916362e121096165134ce35adc67d892359567e6e8f764d03247bc87a80aa4",
+   "size": 15026
+  },
+  "results/summary.txt": {
+   "sha256": "f3a367657c3efb3259a3257db7937f569833c27ca437612bacb86b04180a6630",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ab3c188392f9d4bf360149ea8002cc8c83ebb3a3ee509c307f350eeb47d10fcf",
+  "run_id": "2026-12-26_191633Z_fleet_020dea0"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "115d4e35b14013f8c7683b54a56a56f7a37398c8",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T20:03:14Z",
+  "dirty": false,
+  "duration_s": 965.7,
+  "exit_code": 1,
+  "failed": 2,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_200314Z_fleet_115d4e3",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "email": 58
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Fleet rows: the steps that failed in 2026-12-26_191633Z_fleet_020dea0, after the fixes",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

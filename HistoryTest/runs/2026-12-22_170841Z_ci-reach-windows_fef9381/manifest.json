@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "acc48c2eb910b66ef680df41682b57598167b63b5461b00cf8ca519d34f73d83",
+   "size": 3553
+  },
+  "command.txt": {
+   "sha256": "89fdf160119c57c83869abc4725cfa1da12b5a290174dae005e0ce482fc65906",
+   "size": 96
+  },
+  "environment.md": {
+   "sha256": "4d420e45626ad106ca258236ff8e51058d3c7bc9a29f3255330144888f73f120",
+   "size": 214
+  },
+  "logs/windows-test-all.txt": {
+   "sha256": "a12212136f2f9ba8507260db3661e21adaf6727c04a3f631a92054a96561ea66",
+   "size": 2746
+  },
+  "results/jobs.tsv": {
+   "sha256": "5419c037cc61fc7996b763c9f36d2515e1663dd807d44ca52b4eba885fd918e7",
+   "size": 1774
+  },
+  "results/summary.txt": {
+   "sha256": "d90bcc94034ff8261c7b6addc28ea39fe0121791c1f6fdd226802777f96fa4ef",
+   "size": 430
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ae764470cfb33454a85f4d347acd9fe088f5c91ffa85ed3f32e2e162cf6b95fd",
+  "run_id": "2026-12-22_175108Z_teleport_cd28461"
+ },
+ "run": {
+  "area": "ci-reach-windows",
+  "branch_or_pr": "PR #773 (merge 7f26d3ed into main 95d455b80)",
+  "collected_utc": "2026-12-22T18:46:57Z",
+  "commit": "fef9381e06558fe5ba731da7dac3c8413d5a2a42",
+  "count_unit": "",
+  "date_utc": "2026-12-22T17:08:41Z",
+  "dirty": false,
+  "duration_s": 869.0,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_170841Z_ci-reach-windows_fef9381",
+  "kind": "unit",
+  "machine": "ci",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Sheprd concepts thread (cloud), SHP-N3",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Post-quantum key exchange (SHP-N3): what GitHub's own CI showed, with the Go tests on a real Windows machine",
+  "verdict": "partial",
+  "verdict_reason": "The job is red because of another area's test, and its log names failures only. For SHP-N3 it shows no failure on Windows; the check by hand (SHP-PC-N3) is still open."
+ },
+ "schema": 1
+}
