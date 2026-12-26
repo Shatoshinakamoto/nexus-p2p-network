@@ -52,4 +52,4 @@ No new one. The signature check uses `ring`, which the desktop core already has.
 
 ## 8. Test evidence
 
-PAY_RUN (`payments.rs` tests and the two browser checks in `ui-smoke.mjs`).
+[2026-12-26_223141Z_desktop_f7b2a61](../../HistoryTest/runs/2026-12-26_223141Z_desktop_f7b2a61/RUN.md) (`payments.rs` tests and the two browser checks in `ui-smoke.mjs`).

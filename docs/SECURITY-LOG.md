@@ -25,7 +25,7 @@
 - **What changed:** receipts are read with the admin key in Rust and both signatures are checked again before display.
 - **Why it is secure now:** a changed amount is not shown as a receipt; the page cannot change or pay anything.
 - **Dependencies:** none added.
-- **Verification:** PAY_RUN
+- **Verification:** [2026-12-26_223141Z_desktop_f7b2a61](../HistoryTest/runs/2026-12-26_223141Z_desktop_f7b2a61/RUN.md)
 
 ## 2026-12-26 — Media tool jobs: files travel to a node and results are checked
 - **Type:** hardening (new feature with its controls)

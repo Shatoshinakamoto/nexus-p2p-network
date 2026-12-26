@@ -2439,3 +2439,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_214530Z_media-flow_332bd20,2026-12-26T21:45:30Z,media-flow,332bd20,claude/project-thread-teq3go,cloud container,fail,0,1,0,Gateway and node tests after the snapshot list fix
 2026-12-26_221515Z_media-flow_69e264e,2026-12-26T22:15:15Z,media-flow,69e264e,claude/project-thread-teq3go,cloud container,pass,79,0,16,Gateway and node tests after the reader test repair
 2026-12-26_222419Z_media-flow_2e90d65,2026-12-26T22:24:19Z,media-flow,2e90d65,claude/project-thread-teq3go,cloud container,pass,,,,"Tool, picture and speech jobs through real programs"
+2026-12-26_223141Z_desktop_f7b2a61,2026-12-26T22:31:41Z,desktop,f7b2a61,claude/project-thread-teq3go,cloud container,pass,103,0,0,Desktop with the payment receipts page
