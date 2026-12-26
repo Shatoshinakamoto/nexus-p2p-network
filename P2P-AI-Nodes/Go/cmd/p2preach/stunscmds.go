@@ -11,7 +11,7 @@ package main
 //	               [--allow-http]
 //	    Posts one signed registration and prints the registry's answer (for checks and scripts).
 //
-// The registration is the registry's format (P2P-AI-Private master/registry/src/stuns.ts): Ed25519 over
+// The registration is the registry's format (the private master repository, master/registry/src/stuns.ts): Ed25519 over
 // "P2PSTUNS-REG-V1\n" + canonical JSON (keys sorted, no spaces), valid 900 s, seq = unix seconds (grows across
 // restarts). The registry lists the server only after its own STUN probe of host:port answers.
 //

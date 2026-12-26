@@ -99,6 +99,12 @@ class FakeRepoTest(unittest.TestCase):
         self.assertEqual(parts[-1][0].title, "Other pages")
         self.assertIn("docs/newfolder/page.md", parts[-1][1])
 
+    def test_machine_made_goal_lists_are_left_out(self):
+        files = self.files() + ["docs/roadmap/universal-100k/D01.md", "docs/roadmap/UNIVERSAL-10K-X-MATRIX.md",
+                                "docs/roadmap/UNIVERSAL-ROADMAP.md"]
+        flat = [p for _, pages in bdb.plan(self.root, "DOCUMENTATION.md", False, files) for p in pages]
+        self.assertEqual([p for p in flat if "roadmap" in p], ["docs/roadmap/UNIVERSAL-ROADMAP.md"])
+
     def test_with_history(self):
         parts = bdb.plan(self.root, "DOCUMENTATION.md", True, self.files())
         flat = [p for _, pages in parts for p in pages]

@@ -53,12 +53,12 @@ The row itself is the open work.
 `EMBODIED-NETWORK-PLAN.md` (16 rows). The built parts are the signed pack commons (EMB-40..42), the scope grammar
 with lease fields and revocation check (`P2P-AI-Nodes/Go/embodiedscope`), the receipt-log verifier
 (`P2P-AI-Nodes/Go/receiptlog`) and the pack reader (`embodiedpack`). The rows below describe network behaviour that is
-not written, so they stay partial; the row text is the work item. Private master code stays in P2P-AI-Private.
+not written, so they stay partial; the row text is the work item. Private master code stays in the private master repository.
 
 - EMB-43 Remote hands: scope grammar done; node executor and gateway dispatch not written.
 - EMB-44 Rehearsal service: design only; needs the EMB-43 executor first.
 - EMB-45 Errand recipe commons: design only; needs a pack format change agreed with the nexus thread.
-- EMB-47 Consent and identity: scope ids and revocation check done; master revocation list lives in P2P-AI-Private and
+- EMB-47 Consent and identity: scope ids and revocation check done; master revocation list lives in the private master repository and
   voice consents and vault policies are not signed in this format yet.
 - ENW-2 Body directory, ENW-3 Consensus skills, ENW-4 Split-knowledge errands, ENW-5 Witnessed done, ENW-7
   Accessibility gap reports, ENW-8 Exploration bounty board, ENW-9 One owner one body, ENW-11 Pack provenance,

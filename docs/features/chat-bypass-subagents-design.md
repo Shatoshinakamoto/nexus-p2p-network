@@ -1,7 +1,7 @@
 # Time-boxed approval window and run trees for the chat app (design, ADR-060)
 
 Status: **accepted** (2026-12-07; B1-B4 answered by the maintainer, section 9). **BW1 and BW2 built** on the Go gateway
-(2026-12-07, guide [approval-window-run-trees.md](approval-window-run-trees.md)); BW3 (chat app) is in P2P-AI-Private. It is the gateway part of the P2P-AI-Private chat
+(2026-12-07, guide [approval-window-run-trees.md](approval-window-run-trees.md)); BW3 (chat app) is in the private master repository. It is the gateway part of the private master's chat
 frontend phase PRV-23g part 2 (plan items A9 "bypass window" and A4 "subagents under their parent"). The maintainer
 asked on 2026-12-07 to work on it after scheduled prompts (ADR-059). Building starts after the maintainer answers
 the choices in section 9; the recommended answers are shown as the planned behaviour.
@@ -46,7 +46,7 @@ the choices in section 9; the recommended answers are shown as the planned behav
 * (B4 option B, not recommended now) a `spawn_agent` tool that lets a run start a child run: depth 1, at most 4
   children, each child inherits the parent's tools, limits and trust floor and counts toward the parent's caps.
 
-### 2.3 Chat app (P2P-AI-Private, after the gateway)
+### 2.3 Chat app (the private master repository, after the gateway)
 
 * Tools view: **Approve checks for…** 15 / 30 / 60 min button per project, then a red banner with the time left,
   the count of approved calls and **End now**.
@@ -89,7 +89,7 @@ Go standard library only.
 |---|---|---|
 | BW1 | Window store, routes, auto-approval with guard and check list, audit | P2P-AI |
 | BW2 | Run `parent` links, child listing, tree cancel | P2P-AI |
-| BW3 | Chat app banner, window buttons, run tree (PRV-23g part 2) | P2P-AI-Private |
+| BW3 | Chat app banner, window buttons, run tree (PRV-23g part 2) | The private master repository |
 
 ## 8. Troubleshooting (planned messages)
 

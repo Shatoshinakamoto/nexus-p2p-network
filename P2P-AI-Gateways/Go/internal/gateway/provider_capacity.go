@@ -1,6 +1,6 @@
 // provider_capacity.go - A10.2: Cross-repo provider capacity offer, Ed25519-signed advert,
 // replay-protected registry, deterministic no-port-forward reachability fallback, and idle-budget
-// resource reservations. Mirrors nexus-p2p-private/master/registry/src/provider_capacity.ts
+// resource reservations. Mirrors the private master repository, master/registry/src/provider_capacity.ts
 // field-for-field ("nexus-provider-capacity/v1").
 //
 // Security controls (CWE-20, CWE-294, CWE-345, CWE-347, CWE-400, CWE-770, CWE-918; NIST AC-6/SC-5/SC-7):
@@ -75,7 +75,7 @@ type ProviderReachability struct {
 	RelayURLs      []string `json:"relay_urls"`
 }
 
-// ProviderCapacityOffer matches nexus-p2p-private's nexus-provider-capacity/v1 schema exactly.
+// ProviderCapacityOffer matches the private master repository's nexus-provider-capacity/v1 schema exactly.
 type ProviderCapacityOffer struct {
 	Schema                string               `json:"schema"`
 	ProviderID            string               `json:"provider_id"`

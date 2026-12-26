@@ -1,6 +1,8 @@
 // subthread_dispatch.go - P2P-ORCH-01, P2P-ORCH-02, P2P-ORCH-04:
 // Subthread dispatch protocol, orchestrator-grade peer routing/load balancing, and opt-in free/paid dynamic peer scaling.
 // Security: deny-by-default dynamic scaling (CCR-2); strict field and budget validation (CWE-20, CWE-400).
+// Status (read 2026-12-26): only tests call this file. No route or background job of the gateway uses it yet, so its limits
+// protect nothing until a caller is added.
 package gateway
 
 import (

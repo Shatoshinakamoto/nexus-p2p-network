@@ -4,7 +4,7 @@
   Purpose: plan for the owner's 2026-12-07 ask (thread "Restructure P2P-AI network for NEXUS nodes", NR-16..NR-19):
   per-user limits on how many Dev-Orchestrators one person runs at once; publicly listed gateways must carry a
   signed-in universal identity (ADR-030 accounts); per-address gateway caps; the rate limits as an on/off switch;
-  and the P2P-AI-Private master gateway / federation as the final public service, run from the owner's Linux
+  and the private master gateway / federation as the final public service, run from the owner's Linux
   server through a Cloudflare Tunnel, with a Cloudflare Worker as a failsafe when that server is down.
   Trust boundaries: gateway operators (untrusted publishers), the account service (trusted issuer, pinned keys),
   the directory / master registry (enforces), Cloudflare (edge, sees TLS-terminated traffic), the owner's server.
@@ -21,7 +21,7 @@
 2. **Publicly run gateways** must have a **signed-in universal identity** attached, so limits can be per person.
 3. **Only so many gateways per IP address**.
 4. The rate limiting is a **switch**: it can be turned on or off.
-5. The public network (STUN, directory, the master gateway / federation in P2P-AI-Private) is the final public
+5. The public network (STUN, directory, the master gateway / federation in the private master repository) is the final public
    service. The owner runs it from their own Linux server through a **Cloudflare Tunnel**, and a **Cloudflare Worker**
    keeps it answering when the server is down.
 
@@ -150,5 +150,5 @@ sees request contents (accepted in ADR-032).
 | NR-16 | Scope `operate`; directory + master registry check `X-P2P-Operator` (`DIRECTORY_OPERATOR`) | P2P-AI accounts, directory; Private registry |
 | NR-17 | Per-person caps and the `DIRECTORY_RATE_LIMITS` switch | P2P-AI directory; Private registry |
 | NR-18 | Go gateway fetches and sends the operator token | P2P-AI gateway |
-| NR-19 | Worker failsafe + snapshot push + compose settings | P2P-AI-Private `deploy/cloudflare/` |
+| NR-19 | Worker failsafe + snapshot push + compose settings | The private master repository, `deploy/cloudflare/` |
 | later | Require passkey/TOTP for `operate`; desktop "Sign this gateway in" button; hub member joins checked the same way | P2P-AI, P2P-AI-Desktop |

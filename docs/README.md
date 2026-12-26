@@ -24,7 +24,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [api/README.md](api/README.md) | **Developer API reference**: every HTTP route of every service, with auth and a plain description, kept complete by `scripts/check_api_docs.py` |
 | [../DOCUMENTATION.md](../DOCUMENTATION.md) | All the documentation in one generated file, in parts with a table of contents ([how it is built](commands/build-docs-bundle.md)) |
 | [glossary.md](glossary.md) | Plain-English terms |
-| [HANDOFF.md](HANDOFF.md) | **Session handoff**: in-flight work, the ordered "Open next" list and copy-paste prompts so a new agent session (P2P-AI or P2P-AI-Private) picks up immediately |
+| [HANDOFF.md](HANDOFF.md) | **Session handoff**: in-flight work, the ordered "Open next" list and copy-paste prompts so a new agent session (P2P-AI or the private master repository) picks up immediately |
 
 ## Developer API reference
 
@@ -436,9 +436,9 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [brainstorm/03-mid-prompt-and-long-horizon-agents.md](brainstorm/03-mid-prompt-and-long-horizon-agents.md) | Brainstorm: small models on projects beyond the context window, plan/act/verify loop, central plan, network steering, post-prompt test, debug and search (MP-1 to MP-6) |
 | [brainstorm/04-nexus-integration-and-engine-routing.md](brainstorm/04-nexus-integration-and-engine-routing.md) | Brainstorm (proposed ADR-041): NEXUS engine classes in adverts, heavy/light engine routing, dual-engine volunteers, conversion jobs, multi-OS dev profile (NX-1 to NX-6) |
 | [brainstorm/05-auto-clustering.md](brainstorm/05-auto-clustering.md) | Brainstorm (proposed ADR-042): automatic clusters by tier, engine pool and shard, sized by Erlang C |
-| [brainstorm/06-repo-split-private-master.md](brainstorm/06-repo-split-private-master.md) | Brainstorm (proposed ADR-043): P2P-AI-Private for the master gateway and frontend, admin scopes, history scan, private IDE mirror (RS-0 to RS-7) |
+| [brainstorm/06-repo-split-private-master.md](brainstorm/06-repo-split-private-master.md) | Brainstorm (proposed ADR-043): the private master repository for the master gateway and frontend, admin scopes, history scan, private IDE mirror (RS-0 to RS-7) |
 | [brainstorm/07-tool-only-nodes-and-sync.md](brainstorm/07-tool-only-nodes-and-sync.md) | Brainstorm (proposed ADR-044): tool-only nodes as run orchestrators, one sync fabric (Merkle anti-entropy, workspaces, CRDT boards, swarm artifacts) |
-| [brainstorm/08-private-frontend-and-routing-studio.md](brainstorm/08-private-frontend-and-routing-studio.md) | Brainstorm (proposed ADR-045): the P2P-AI-Private web frontend, goals/tasks/roadmaps, routing profiles over every engine combination, till-solved and ladder strategies with cost math |
+| [brainstorm/08-private-frontend-and-routing-studio.md](brainstorm/08-private-frontend-and-routing-studio.md) | Brainstorm (proposed ADR-045): the private master's web frontend, goals/tasks/roadmaps, routing profiles over every engine combination, till-solved and ladder strategies with cost math |
 | [brainstorm/09-terminal-and-cli-chat-app.md](brainstorm/09-terminal-and-cli-chat-app.md) | Brainstorm: the text-only terminal chat loop (read → search → patch → test → verify, sandbox by default, `--json` events and exit codes) and `p2pai chat` as a first-class command line over the same gateway contract (D23, D24) |
 | [brainstorm/10-develop-tab.md](brainstorm/10-develop-tab.md) | Brainstorm: the reserved desktop "develop" tab — archive/project/chat display, planning (goals → milestones → tasks → agents) and roadmap, a split brainstorm/research pane, the swarm graph and credits — with an IDE/ADE hybrid kept as its own app and the tab as the shared front door (D25, D26) |
 | [brainstorm/11-source-attribution-scraping.md](brainstorm/11-source-attribution-scraping.md) | Brainstorm: a source record that travels with every answer (commit not branch, terms at fetch time, exact attribution text), AI scraping by default with optional local scraping, multiple independent sources, and the licence/terms rule the person who ships approves (D27, D28) |

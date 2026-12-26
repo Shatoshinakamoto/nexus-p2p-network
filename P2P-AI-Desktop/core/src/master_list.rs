@@ -2,7 +2,7 @@
 //! docs/features/p2p-ai-stuns.md): fetch `GET /v1/stuns` from the master registry, verify it under the pinned root key,
 //! and hand the Connectivity and Setup pages the servers it lists.
 //!
-//! The document format is the master registry's (P2P-AI-Private `master/registry/src/signed.ts`, `verifyMasterList`):
+//! The document format is the master registry's (the private master repository, `master/registry/src/signed.ts`, `verifyMasterList`):
 //!
 //! ```text
 //! { "list": {"v":1,"kind":"stuns_list","issued_at":N,"expires_at":N,"items":[{"host":..,"port":..,"operator":..}]},

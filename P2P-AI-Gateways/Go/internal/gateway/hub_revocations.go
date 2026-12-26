@@ -1,5 +1,5 @@
 // hub_revocations.go -- the community hub obeys the master's signed hub revocation list (CSH-18 reader side;
-// docs/features/community-hub.md section 12; master side: nexus-p2p-private master/registry/src/hub_authority.ts).
+// docs/features/community-hub.md section 12; master side: the private master repository, master/registry/src/hub_authority.ts).
 //
 // Purpose: the master is the revocation authority of the community sharing hub. With GATEWAY_HUB_REVOCATIONS_URL and
 // the pinned master key GATEWAY_HUB_REVOCATIONS_KEY set, this gateway polls GET <url>/v1/hub/revocations every

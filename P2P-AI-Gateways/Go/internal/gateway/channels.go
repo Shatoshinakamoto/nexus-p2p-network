@@ -1,4 +1,4 @@
-// channels.go - chat channels (PRV-23m H3, P2P-AI-Private docs/features/chat-phase-m-design.md section 2.3; public
+// channels.go - chat channels (PRV-23m H3, the private master repository, docs/features/chat-phase-m-design.md section 2.3; public
 // page docs/features/chat-channels.md): the same assistant reached from Telegram, Slack or Discord.
 //
 // Purpose: a person links a chat-app account to their own API key once, then asks questions from that app. The bridge

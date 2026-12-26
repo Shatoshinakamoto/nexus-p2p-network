@@ -1,7 +1,7 @@
 # Media jobs: pictures, speech and music made on NEXUS nodes (ADR-062 MJ1 + MJ2)
 
 Status: **built** 2026-12-07 (gateway and Go node). Off by default. The chat app part (MJ3, Create mode) lives in
-P2P-AI-Private. Design and the maintainer's answers D1-D4: [chat-media-jobs-design.md](chat-media-jobs-design.md).
+the private master repository. Design and the maintainer's answers D1-D4: [chat-media-jobs-design.md](chat-media-jobs-design.md).
 
 ## 1. Overview
 
@@ -16,6 +16,9 @@ and gateway) before anyone can download it.
 | `image` | PNG, at most 8 MiB | 64-768 px in steps of 64 (default 512), 1-8 steps | `POST /v1/nexus/image/generate` (task `text-to-image`) |
 | `speech` | WAV, at most 16 MiB | speed 0.5-2 | `POST /v1/audio/speech` (`response_format: wav`) |
 | `music` | WAV, at most 16 MiB | 1-30 s (default 10) | `POST /v1/nexus/audio/generate` (task `text-to-audio`) |
+
+The licence rule of the gateway, the project and the request holds here as it does for chat (since 2026-12-26): a node is
+asked only when its model may be used under that rule ([licence-routing.md](licence-routing.md)).
 
 Video is not offered: NEXUS has no video backend or mark yet, so no video file could pass the mark check
 (`GATEWAY_MEDIA_KINDS=video` is a start error).

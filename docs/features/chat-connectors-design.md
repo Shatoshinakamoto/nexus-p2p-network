@@ -4,7 +4,7 @@ Status: **accepted** (2026-12-07; C1-C5 answered by the maintainer, who may stil
 Built: CN1 and CN2 (2026-12-07), see [chat-connectors.md](chat-connectors.md). One change from s2.4: model tool names
 cannot hold dots, so tools are named `<connector>__<tool>` (for example `github__get_issue`).
 Docs only so far; nothing here is built yet. The maintainer chose "Design + ADR first,
-then build" on 2026-12-07 for the P2P-AI-Private chat frontend phase PRV-23f part 2 (T4 remote connectors, P7
+then build" on 2026-12-07 for the private master's chat frontend phase PRV-23f part 2 (T4 remote connectors, P7
 GitHub). Building starts after the maintainer approves this page and [ADR-058](../DECISIONS.md) and answers the
 open choices in section 9.
 
@@ -153,7 +153,7 @@ node meets it, the run waits or fails with `no_eligible_node` rather than sendin
   connector and writes it into a project workspace on the person's own node, so the existing workspace, checkpoint
   and patch tools work on it. Pushing back (writes) is a later phase behind C3's write rule.
 
-### 2.8 Chat app (P2P-AI-Private, after the gateway)
+### 2.8 Chat app (the private master repository, after the gateway)
 
 * Settings > Connectors: list, Connect (opens the authorize URL in a new window), Disconnect, scopes and state.
 * Per-chat connector switch in the Tools view, with "why these tools" listing connector tools.
@@ -226,7 +226,7 @@ GitHub), any other operator-listed MCP server.
 | CN1 | Catalog file, `GATEWAY_CONNECTORS*` config, token store, sign-in, list, revoke, audit | P2P-AI |
 | CN2 | `connector` toolkit kind, tools/list, calls in agent runs with approvals, caps, trust floor | P2P-AI |
 | CN3 | GitHub connector entry, read-only, docs and a live check against GitHub | P2P-AI |
-| CN4 | Chat app Settings > Connectors, per-chat switch, approval card label (PRV-23f part 2) | P2P-AI-Private |
+| CN4 | Chat app Settings > Connectors, per-chat switch, approval card label (PRV-23f part 2) | The private master repository |
 | CN5 | GitHub repo import into a project workspace | both |
 | CN6 | Registry-filled catalog, write tools, Ask-mode chats (per answers to C1, C3, C4) | both |
 

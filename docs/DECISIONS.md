@@ -733,13 +733,13 @@ Every public-network link is operator-chosen and off by default, so a new volunt
 
 ### Decision
 
-1. The master gateway is the **Go gateway as an open root federation hub plus a small registry service**, deployed from `P2P-AI-Private`. Registration reuses the signed advert of `decentralized/protocol`.
+1. The master gateway is the **Go gateway as an open root federation hub plus a small registry service**, deployed from the private master repository. Registration reuses the signed advert of `decentralized/protocol`.
 2. Gateways have **`GATEWAY_MASTER=on|off`**, **on by default** (opt-out; ADR-037 D4 changed this on 2026-11-30: off by default, opt-in), shown on the first setup page with what opting out costs. Off means no registration, no member link, no master work.
 3. Master work arrives with a **new origin `master`**; nodes refuse it when **`serve_master`** is false. It is separate from `public_network`, which stays off by default.
 4. "Unrestricted" means **no gateway-side quota for master work**; the owner's own requests go first and the node's sandbox, isolation level and offered work types are never bypassed.
 5. **P2P-AI-Stuns** is `p2preach stun-serve` packaged on its own; the master lists a server only after it answers a STUN probe, in a list signed by the master key. The master URL and public key ship in releases (changes ADR-024 O4 for the master only).
 6. The setup gets a **STUN server list** (`--stun-servers`, `P2P_REACH_STUN_SERVERS`) used by the connectivity agent and the NAT check, with a **"Use TandemForge template"** preset (TandemForge's four public servers).
-7. `decentralized/` is **copied**, not moved, to `P2P-AI-Private`: the protocol is used by all five nodes and the Go gateway.
+7. `decentralized/` is **copied**, not moved, to the private master repository: the protocol is used by all five nodes and the Go gateway.
 
 ### Consequences
 
@@ -1109,9 +1109,9 @@ as volunteers join.
 The network organises itself as it grows. Shard names and membership are new state that must stay stable under
 churn, and they are off by default until the simulation and Docker experiments pass.
 
-## ADR-043 — Repository Split: P2P-AI-Private for the Master Gateway and Frontend, Admin Scopes on Opted-In Gateways (Proposed)
+## ADR-043 — Repository Split: the private master repository for the Master Gateway and Frontend, Admin Scopes on Opted-In Gateways (Proposed)
 
-* **Status:** Proposed 2026-12-03. Nothing is built. P2P-AI-Private already exists and holds ADR-032 phase 3 (P2P-AI-Private #1, 2026-11-21), as the maintainer confirmed on 2026-12-03. Design: [brainstorm/06-repo-split-private-master.md](brainstorm/06-repo-split-private-master.md). Builds on ADR-032 and ADR-037.
+* **Status:** Proposed 2026-12-03. Nothing is built. The private master repository already exists and holds ADR-032 phase 3 (the private master repository, #1, 2026-11-21), as the maintainer confirmed on 2026-12-03. Design: [brainstorm/06-repo-split-private-master.md](brainstorm/06-repo-split-private-master.md). Builds on ADR-032 and ADR-037.
 
 ### Context
 
@@ -1120,7 +1120,7 @@ repository. A fork would drift, and member-side code must stay auditable.
 
 ### Decision (proposed)
 
-1. P2P-AI-Private **consumes** the public gateway Go module through a `gateway/ext` extension package, plus a shared
+1. The private master repository **consumes** the public gateway Go module through a `gateway/ext` extension package, plus a shared
    `@p2p-ai/ui` package. It does not fork the gateway.
 2. Member-side code (what an opted-in gateway runs) stays public. `GATEWAY_MASTER_ADMIN=off|observe|propose|apply`
    (default `off`). `apply` needs two signatures, an allow-list without node execution or trust changes, a nonce,
@@ -1348,7 +1348,7 @@ when a node is busy.
 
 * **Status:** Proposed 2026-12-03 (Pass 6). Nothing is built. Design: [brainstorm/17-restructure-registry-snapshot-and-packages.md](brainstorm/17-restructure-registry-snapshot-and-packages.md).
 * **Status update 2026-12-08:** D38 groundwork built: `BenchmarkRank1024` and the R-1 guard as a ratchet test.
-* **Status update 2026-12-08 (later, owner choice "Registry restructure (ADR-051)"):** R-1 built (41 direct sites -> 0, `Reg.View`, hard grep guard); R-2 built opt-in (`GATEWAY_ROUTE_SNAPSHOT=on`, `route_snapshot.go`; the lease "CAS" is `AcquireKV`'s live re-check); RS-1 built (public `ext` + `gatewayrun` packages); RS-2 built in P2P-AI-Private (PR 32, `master/gateway` pins this repository's gateway). R-3 and R-4 are not built ([features/gateway-extensions.md](features/gateway-extensions.md)).
+* **Status update 2026-12-08 (later, owner choice "Registry restructure (ADR-051)"):** R-1 built (41 direct sites -> 0, `Reg.View`, hard grep guard); R-2 built opt-in (`GATEWAY_ROUTE_SNAPSHOT=on`, `route_snapshot.go`; the lease "CAS" is `AcquireKV`'s live re-check); RS-1 built (public `ext` + `gatewayrun` packages); RS-2 built in the private master repository (PR 32, `master/gateway` pins this repository's gateway). R-3 and R-4 are not built ([features/gateway-extensions.md](features/gateway-extensions.md)).
 * **Status update 2026-12-12 (R-3 started, incremental):** three leaf sub-packages exist under `P2P-AI-Gateways/Go/internal/`: `sched` (until-solved-index ladder maths), `federation` (nested-hub limits, hub_path check, request chain, id pattern) and `master` (signed opt-in builder, released-profile verifier, master origin constants). Each is a pure move (`git mv`, then export) with forwarding aliases in package gateway (`sched_forward.go`, `federation_forward.go`, wrappers in `master_owner.go`), so no caller changed and behaviour is identical. `import_boundary_test.go` enforces the trust-line import rule. `registry`, `attach`, `api` and `agent` are NOT built: they need the `Server`/`Registry`/`Node` types (core.go) moved first, because 250 of 255 files reference them. Residual plan and measurements: [architecture.md](architecture.md) "Gateway package seams (R-3)". Tracked as PRC-F-28a..d in [page F](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md).
 * **Status update 2026-12-12 (R-3 step 6):** `internal/agent` exists as a leaf slice: the code that checks and cleans model-written tool arguments, the repair format, the text tool-call reader and the tool-name allow-list now sit in a package that imports nothing of the gateway. `attach` is not started (no pure slice; it needs `Node`/`Registry`).
 * **Status update 2026-12-12 (R-3 step 5):** `internal/api` exists as a leaf slice (token bucket, keyed rate limiter, auth-failure lockout, ADR-053 bounded-map helpers). The endpoints and `KeyStore` stay in gateway until `SharedState` is a leaf (PRC-F-28c).
@@ -1365,7 +1365,7 @@ mutex directly (29 sites) and read its node map (13 sites). Each request ranks e
 2. **R-2:** routing reads an immutable snapshot behind an `atomic.Pointer`, rebuilt at most every 50 ms or on a
    lease change. Leases use a per-node compare-and-swap on the in-flight count.
 3. **R-3:** split the package along trust lines (`registry`, `sched`, `attach`, `api`, `agent`, `federation`,
-   `master`). P2P-AI-Private then imports a tagged public module and adds `master` through a registration hook,
+   `master`). The private master repository then imports a tagged public module and adds `master` through a registration hook,
    instead of forking (refines ADR-043).
 4. **R-4:** a node `jobstream` type owns the ADR-048 changes.
 
@@ -1376,7 +1376,7 @@ public binary contains no master-only code. The moves are large but mechanical, 
 
 ## ADR-052 — Routing Default: Climb from a Per-Class Best Start, Not the Yo-Yo Ladder (Proposed)
 
-* **Status:** Proposed 2026-12-03 (Pass 7). It amends the default in proposed ADR-045 / [brainstorm 08](brainstorm/08-private-frontend-and-routing-studio.md) §4.5. The math is built: `scripts/capacity_model.py` section 17 and the private routing studio (`P2P-AI-Private/master/web/src/routing.ts`). Design: [brainstorm/12](brainstorm/18-private-master-audit-and-routing-studio.md) §4.
+* **Status:** Proposed 2026-12-03 (Pass 7). It amends the default in proposed ADR-045 / [brainstorm 08](brainstorm/08-private-frontend-and-routing-studio.md) §4.5. The math is built: `scripts/capacity_model.py` section 17 and the private routing studio (`master/web/src/routing.ts` in the private master repository). Design: [brainstorm/12](brainstorm/18-private-master-audit-and-routing-studio.md) §4.
 
 ### Context
 
@@ -1732,7 +1732,7 @@ need OAuth. The Go gateway has no OAuth client, no token store and no tool kind 
 * **Status:** Accepted 2026-12-07; the maintainer answered S1–S5 the same day (each as recommended, plus the other
   options as opt-in settings).
 * **Deciders:** the maintainer; thread "Build private frontend and routing studio" (PRV-23l part 2).
-* **Sources:** P2P-AI-Private chat plan items H1 and C8; missions engine (ADR-022 X3); connector token store
+* **Sources:** the private master's chat plan items H1 and C8; missions engine (ADR-022 X3); connector token store
   (ADR-058 CN1); NIST SP 800-38D, SP 800-57.
 
 ### Context
@@ -1769,7 +1769,7 @@ nor a feedback route.
 
 * **Status:** Accepted 2026-12-07. B1–B4 answered: the recommended choice is the default and the others are options (writes-only and any-command windows, 2–4 h windows behind an operator switch, owner-only per project, an opt-in `spawn_agent` tool with at most 4 children one level deep). BW1 + BW2 built on the Go gateway 2026-12-07 (`approval_window.go`, `run_tree.go`; guide `docs/features/approval-window-run-trees.md`).
 * **Deciders:** the maintainer; thread "Build private frontend and routing studio" (PRV-23g part 2).
-* **Sources:** P2P-AI-Private chat plan items A4 and A9; Autopilot auto-approve guard (`missions_approve_guard.go`).
+* **Sources:** the private master's chat plan items A4 and A9; Autopilot auto-approve guard (`missions_approve_guard.go`).
 
 ### Context
 
@@ -1820,7 +1820,7 @@ NEXUS answers carry `x-nexus-*` receipts, but only three token counts reach the 
 
 * **Status:** Accepted 2026-12-07. D1–D4 answered: image and speech first with music and video as operator-enabled kinds; trusted or private nodes by default, `own` as option and public nodes behind `GATEWAY_MEDIA_PUBLIC` with a warning; a node-only gate as an operator option for trusted and private nodes (signatures always required); likeness only on own private nodes with a NEXUS consent record.
 * **Deciders:** the maintainer; thread "Build private frontend and routing studio" (PRV-23k).
-* **Sources:** nexus-engine `docs/features/real-media-production.md`; P2P-AI-Private chat plan items V4 and V5.
+* **Sources:** nexus-engine `docs/features/real-media-production.md`; the private master's chat plan items V4 and V5.
 
 ### Context
 
@@ -1843,7 +1843,7 @@ media path.
   `media` capability ([features/media-jobs.md](features/media-jobs.md)). Deviations from the design: the node owner
   lists the kinds (`media_kinds`, NEXUS has no route reporting installed backends); the signing key is pinned through
   the authenticated capabilities report rather than the signed advert; video is refused in config; D4 passes a
-  consent id only (no reference uploads). MJ3 (chat Create mode) is in P2P-AI-Private.
+  consent id only (no reference uploads). MJ3 (chat Create mode) is in the private master repository.
 
 ## ADR-063 — Offline Security Lab: Sandbox-Only Pentests of Your Own Code, No Network At All (Accepted)
 

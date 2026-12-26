@@ -17,7 +17,8 @@ No network.
 ## How it works
 
 1. It lists the Markdown files git knows about, tracked or untracked but not ignored. Without git it walks the folder.
-   It never includes `HistoryTest/`, dependency folders such as `node_modules/`, or build output.
+   It never includes `HistoryTest/`, dependency folders such as `node_modules/`, build output, or the machine-made goal
+   lists `docs/roadmap/universal-*/` and `UNIVERSAL-10K-*.md` (over 200 MB).
 2. It sorts them into parts, in this order. Each page appears once, in the first part that claims it.
 
 | Part | Pages |

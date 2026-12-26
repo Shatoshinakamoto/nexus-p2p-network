@@ -3,7 +3,7 @@ package gateway
 import "errors"
 
 // UACLScope enumerates granular User Administration Control Level opt-in scopes
-// for nodes and gateways communicating with the P2P-AI-Private Master Gateway.
+// for nodes and gateways communicating with the private master gateway.
 type UACLScope string
 
 const (

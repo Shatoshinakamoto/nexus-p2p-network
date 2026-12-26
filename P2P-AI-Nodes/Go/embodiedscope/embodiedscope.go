@@ -311,7 +311,7 @@ type Revocations struct {
 	keys     map[string]bool
 }
 
-// revocationWire is the signed list. Fields are in sorted key order, so the canonical form equals the P2P-AI-Private
+// revocationWire is the signed list. Fields are in sorted key order, so the canonical form equals the private master repository
 // master's canonicalize() (sorted keys, no spaces) and both sides sign the same bytes.
 type revocationWire struct {
 	IssuedAt int64    `json:"issued_at"`

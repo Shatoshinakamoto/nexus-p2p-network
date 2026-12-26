@@ -1,5 +1,5 @@
 {
- "note": "RS-6 shared vector (test keys only). Made by P2P-AI-Private master/registry/tests/master_owner_vector.test.ts; checked by P2P-AI master_owner_test.go.",
+ "note": "RS-6 shared vector (test keys only). Made by the private master repository, master/registry/tests/master_owner_vector.test.ts; checked by P2P-AI master_owner_test.go.",
  "owner_seed_hex": "7171717171717171717171717171717171717171717171717171717171717171",
  "master_grant_key": "5b6489c9c7fd0dcf50545e7c164886ef40491ec06c7f1b123041797e8117535e",
  "gateway_id": "gw-vector",

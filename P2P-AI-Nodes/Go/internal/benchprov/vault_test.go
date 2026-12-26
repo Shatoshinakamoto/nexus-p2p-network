@@ -1,7 +1,7 @@
 package benchprov
 
 // vault_test.go -- NBS-19: opens a real envelope made by the master's TypeScript vault (testdata/
-// bench-vault-envelope.json, written by nexus-p2p-private bench_vault.test.ts; test-only key 0x42 * 32) and refuses
+// bench-vault-envelope.json, written by the private master repository, bench_vault.test.ts; test-only key 0x42 * 32) and refuses
 // another pack, job, key or a changed byte (CWE-345); a new key file is owner-only and never overwritten (CWE-732).
 
 import (

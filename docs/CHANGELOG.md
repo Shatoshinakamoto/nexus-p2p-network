@@ -89,6 +89,8 @@
   language.
 - The size guess for a mixture model such as `mix:8x7b` counts all its experts. Such a model can now need a larger node; set
   its real size in `GATEWAY_MODEL_VRAM_GB` when the guess is too high.
+- Foreman grants with a `board_task`: only the grant that holds the task on the board can finish or release it, and two
+  requests at the same time cannot both claim it ([features/foreman-run-grants.md](features/foreman-run-grants.md)).
 - `served_model_engine` is `nexus-native` for a `nexus/` model.
 - The Go node says which `status_listen` failed and why, before it ends. Its sandbox runner is free again before the result of a
   job leaves, so the next call is not refused as busy.
@@ -105,6 +107,9 @@
 - A chat without a project no longer answers with an empty `X-P2P-Workspace-Id` header.
 - Documents corrected where they promised something else than the programs do: split models, desktop app, compose files, workflow
   jobs, licence count and codes, sources of a licence, extractor, node README, quick start.
+- `scripts/build_docs_bundle.py` works again. It stopped at the machine-made goal lists added on 2026-12-17, so
+  [DOCUMENTATION.md](../DOCUMENTATION.md) was twelve days old; it is rebuilt without those lists.
+- Public comments and pages say "the private master repository" where they used that repository's name. No behaviour changed.
 - `decentralized/run.mjs` stops its directory on SIGTERM too. The lab's JavaScript rules no longer read Python files.
 
 ### Added
@@ -1253,7 +1258,7 @@ Run: [2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7](../HistoryTest/runs/2
 ### Added
 - `P2P-AI-Gateways/Go/internal/gateway/bench_log.go`: `GET /v1/bench/log?from=N&limit=M` (full admin key) serves the
   signed queue log byte-identical, 1,000 lines / 8 MiB a page, reading only complete lines without holding the queue
-  lock, so the master registry (nexus-p2p-private `bench_replica.ts`) can keep a verified copy and witness its head.
+  lock, so the master registry (the private master repository, `bench_replica.ts`) can keep a verified copy and witness its head.
   Docs: [features/benchmark-queue.md](features/benchmark-queue.md#queue-log-replica-nbs-19), [api/gateway.md](api/gateway.md).
   Run: [2026-12-22_064942Z_gateway_d2a0f90](../HistoryTest/runs/2026-12-22_064942Z_gateway_d2a0f90/RUN.md)
 
@@ -2795,7 +2800,7 @@ fixed here.
 - `embodied_gaps.go`: `POST/GET /v1/embodied/gaps` with kinds `cannot_do` (app, version, intent) and `a11y` (control counts), listed only at k distinct reporters with medians. Page: [features/embodied-commons.md](features/embodied-commons.md) section 10.
 
 ### Changed
-- Plan: EMB-44 and ENW-4 network sides marked done (remote hands with `rehearsal.vm`; scopes carry handles only); ENW-16 done in P2P-AI-Private.
+- Plan: EMB-44 and ENW-4 network sides marked done (remote hands with `rehearsal.vm`; scopes carry handles only); ENW-16 done in the private master repository.
 
 ## 2026-12-12 - Commons refuses skills with irreversible steps (ENW-12)
 
@@ -2822,7 +2827,7 @@ fixed here.
 - Node library `P2P-AI-Nodes/Go/embodiedhands`: provider that re-verifies scopes, admits by the owner's policy and the master revocation list, and gates every executor step (lease from heartbeats, cancel, expiry, revocation).
 
 ### Changed
-- `embodiedscope` revocation list wire format is now `{list, sig}` with sorted keys so it matches the P2P-AI-Private master (`GET /v1/embodied/revocations`); a vector from the master is checked by `TestMasterVector`.
+- `embodiedscope` revocation list wire format is now `{list, sig}` with sorted keys so it matches the private master (`GET /v1/embodied/revocations`); a vector from the master is checked by `TestMasterVector`.
 
 ## 2026-12-12 - DCO sign-off for contributions (PRC-G-09, PRC-G-10, R-017)
 
@@ -3299,9 +3304,9 @@ Test evidence: [HistoryTest/runs/2026-12-08_081157Z_gateway_0e18d69](../HistoryT
 ## 2026-12-08 - Roadmap: ADR-051 RS-2 ticked
 
 ### Changed
-- `docs/MASTER-TODO.md` and `docs/DECISIONS.md` (ADR-051): RS-2 is built in P2P-AI-Private PR 32 (Go master gateway
+- `docs/MASTER-TODO.md` and `docs/DECISIONS.md` (ADR-051): RS-2 is built in the private master repository, PR 32 (Go master gateway
   on the pinned public gateway through `ext` + `gatewayrun`). Docs only, so no test run here; the Private run is
-  `HistoryTest/runs/2026-12-08_050647Z_master-gateway_005414e` in P2P-AI-Private.
+  `HistoryTest/runs/2026-12-08_050647Z_master-gateway_005414e` in the private master repository.
 
 ## 2026-12-08 - serde_json 1.0.157 (security)
 
@@ -3760,13 +3765,13 @@ Evidence: `HistoryTest/runs/2026-12-07_104643Z_gateway-go_dd9db9e` (fail: the fl
   ignores the directory's unsigned `operator_verified` field. Discovery entries gain `master_signed`.
 - Volunteer setup: `--master-root-keys K[,K]` (pick config and `.env` `P2P_MASTER_ROOT_KEYS`); options catalogue
   entry `master-root-keys`, pattern `root_keys`.
-- The master registry side (P2P-AI-Private) signs the list; see its CHANGELOG.
+- The master registry side (the private master repository) signs the list; see its CHANGELOG.
 
 ### Fixed
 - `P2P-AI-Nodes/Go/internal/node/nexus_backend.go`: gofmt (comment alignment from main).
 
 ### Evidence
-- `HistoryTest/runs/2026-12-07_094550Z_node-go_4c4af4f` (Go node vet + all packages pass, `master_list_test.go`), `HistoryTest/runs/2026-12-07_094654Z_volunteer_4c4af4f` and `HistoryTest/runs/2026-12-07_094714Z_volunteer_4096583` (fail: only the options catalogue rule, the root-keys regex was inline instead of `root_keys_re`), `HistoryTest/runs/2026-12-07_094735Z_volunteer_1ea7925` (setup upstreams 9/9, options 20/20 and the catalogue check pass), `HistoryTest/runs/2026-12-07_095024Z_api-docs_4e1c03c` (API docs 0 missing; `2026-12-07_094936Z_api-docs_1ea7925` is marked invalid, it ran before the checker change was committed); master registry in P2P-AI-Private `HistoryTest/runs/2026-12-07_095002Z_registry_7d585a4` (85/85). After main (cf1debdc) was merged in: `HistoryTest/runs/2026-12-07_095048Z_node-go_2273c03` (Go node, gofmt + vet + tests pass) and `HistoryTest/runs/2026-12-07_095142Z_volunteer_2273c03` (setup, options and API docs pass).
+- `HistoryTest/runs/2026-12-07_094550Z_node-go_4c4af4f` (Go node vet + all packages pass, `master_list_test.go`), `HistoryTest/runs/2026-12-07_094654Z_volunteer_4c4af4f` and `HistoryTest/runs/2026-12-07_094714Z_volunteer_4096583` (fail: only the options catalogue rule, the root-keys regex was inline instead of `root_keys_re`), `HistoryTest/runs/2026-12-07_094735Z_volunteer_1ea7925` (setup upstreams 9/9, options 20/20 and the catalogue check pass), `HistoryTest/runs/2026-12-07_095024Z_api-docs_4e1c03c` (API docs 0 missing; `2026-12-07_094936Z_api-docs_1ea7925` is marked invalid, it ran before the checker change was committed); master registry in the private master repository, `HistoryTest/runs/2026-12-07_095002Z_registry_7d585a4` (85/85). After main (cf1debdc) was merged in: `HistoryTest/runs/2026-12-07_095048Z_node-go_2273c03` (Go node, gofmt + vet + tests pass) and `HistoryTest/runs/2026-12-07_095142Z_volunteer_2273c03` (setup, options and API docs pass).
 
 ## 2026-12-07 - Network sweep jobs (ADR-038 E9a)
 
@@ -4186,7 +4191,7 @@ Later in the batch: `HistoryTest/runs/2026-12-07_081319Z_gateway_f2dc16b` (gatew
   `[]` / `observe` / `observe`+`propose` and 1 to 365 days. The owner posts it to the master's `/v1/master/optins`.
 - Go gateway `POST /v1/admin/master/released/verify`: checks a master-released profile document (pinned key,
   gateway id, profile hash, approver differs from applier) before the owner applies it by hand. Never applies.
-- `testdata/master-owner/vector.json`, written by P2P-AI-Private `master_owner_vector.test.ts`, so both sides agree
+- `testdata/master-owner/vector.json`, written by the private master repository, `master_owner_vector.test.ts`, so both sides agree
   on the opt-in and released-document bytes.
 - Docs: [master-scope-grants.md](features/master-scope-grants.md) sections 2.1 and 2.2; the three master routes in
   [api/gateway.md](api/gateway.md).
@@ -4240,7 +4245,7 @@ Evidence: `HistoryTest/runs/2026-12-07_070851Z_native-sandbox_c20119e`, `History
   (only with `auto`).
 - `setup.sh --also-join auto-orch` (needs `--directories` and `--help-dev-orchestrators auto`): adds that hub as a
   tokenless `dev-orchestrator` upstream.
-- Master registry (P2P-AI-Private): the same change.
+- Master registry (the private master repository): the same change.
 
 ### Evidence
 - `HistoryTest/runs/2026-12-07_071403Z_directory_ddb6f13` (34/34), `HistoryTest/runs/2026-12-07_071415Z_node-go_ddb6f13`
@@ -4339,7 +4344,7 @@ Evidence: `HistoryTest/runs/2026-12-07_070851Z_native-sandbox_c20119e`, `History
 
 ### Changed
 - `docs/restructure/NEXUS-NODES-RESTRUCTURE.md` NR-13 row: the master's two-factor grant issue route is built in
-  P2P-AI-Private (`grant_issue.ts`); evidence is in that repository's HistoryTest.
+  the private master repository (`grant_issue.ts`); evidence is in that repository's HistoryTest.
 
 ## 2026-12-06 - Native sandbox follow-ups: linux.backends and installer-shipped programs (ADR-057)
 
@@ -4436,7 +4441,7 @@ Evidence: `HistoryTest/runs/2026-12-06_201839Z_gateway_c9c23a1` and `HistoryTest
 
 ### Added
 - `testdata/master-grants/vector.json` and `TestMasterGrantVectorFromTheMasterSide`: a grant and signed request made
-  by the P2P-AI-Private master issuer (`fe672eb`) pass this gateway's checks; replay, changed body and expiry are refused.
+  by the private master issuer (`fe672eb`) pass this gateway's checks; replay, changed body and expiry are refused.
   Evidence: `HistoryTest/runs/2026-12-07_050011Z_gateway_4d7b434`.
 
 ## 2026-12-06 - Desktop setup options gated by hardware
@@ -4483,7 +4488,7 @@ Evidence: `HistoryTest/runs/2026-12-06_201839Z_gateway_c9c23a1` and `HistoryTest
 - `routing_presets.go`, opt-in with `GATEWAY_ROUTING_PROFILES=on`, with optional `GATEWAY_ROUTING_PROFILES_FILE`.
   It adds the admin routes `POST /v1/admin/routing/profiles/check` (dry run) and
   `POST|GET|DELETE /v1/admin/routing/profiles/{name}`, and `GET /v1/admin/routing/profiles`.
-  Presets from the P2P-AI-Private studio are checked with the gateway's own header, tier and settings code. Up to
+  Presets from the private master's studio are checked with the gateway's own header, tier and settings code. Up to
   32 presets are stored, nothing changes live, and a bad file fails closed.
 - Hooks: two `FabricConfig` fields and their reads and checks, two `Gateway` fields, and one admin route line.
 - Docs: `docs/features/routing-presets-endpoint.md`, two `nexus-fabric.md` rows, the README index and the NR-13
@@ -4502,8 +4507,8 @@ Evidence: `HistoryTest/runs/2026-12-06_201839Z_gateway_c9c23a1` and `HistoryTest
 ## 2026-12-07 - NR-13 status: routing studio mirror kept in step
 
 ### Changed
-- NR-13 row: the P2P-AI-Private routing studio now offers `GATEWAY_ENGINE_ROUTING=shadow` and
-  `GATEWAY_FIT_ROUTING`, pinned to `b6950d90`. Its drift check found the gap. Evidence is in P2P-AI-Private
+- NR-13 row: the private master's routing studio now offers `GATEWAY_ENGINE_ROUTING=shadow` and
+  `GATEWAY_FIT_ROUTING`, pinned to `b6950d90`. Its drift check found the gap. Evidence is in the private master repository
   `HistoryTest/runs/2026-12-07_042624Z_web-studio_d876d67`.
 
 ## 2026-12-07 - Shared boards past the eighth sync; master anti-entropy decision (NR-11)
@@ -4724,9 +4729,9 @@ Evidence: `HistoryTest/runs/2026-12-06_201839Z_gateway_c9c23a1` and `HistoryTest
   below with their original dates.
 
 ### Changed
-- Squashed into one commit, and the PR's `P2P-AI-Private/` mirror of the private repository was **left out** at the
+- Squashed into one commit, and the PR's mirror of the private repository was **left out** at the
   maintainer's decision (2026-12-05): private code stays out of this public repository and its history. Port those
-  private changes from branch `arena/ba6119b1-p2p-ai` into P2P-AI-Private.
+  private changes from branch `arena/ba6119b1-p2p-ai` into the private master repository.
 - Ids renumbered because main gained the same numbers in parallel: brainstorm pages 09-14 of the PR are now 15-20,
   its ADR-046..054 are ADR-048..056, its ideas D23..D55 are D31..D63, and its experiment queue rows 11..21 are 16..26.
   Main's own pages 09-14, ADR-046/047, D23-D30 and rows 11-15 are unchanged.
@@ -4781,8 +4786,8 @@ Evidence: `HistoryTest/runs/2026-12-06_201839Z_gateway_c9c23a1` and `HistoryTest
 ## 2026-12-05 - Private master gateway zip removed from the public repo (AUD-P2P-06)
 
 ### Removed
-- `P2P-AI-Private-main.zip` (private master gateway source, no secrets) deleted from `main` at the maintainer's
-  decision. It remains in git history (commit bcbec64c); no history rewrite was chosen. The code lives in P2P-AI-Private.
+- the uploaded zip of the private master repository (private master gateway source, no secrets) deleted from `main` at the maintainer's
+  decision. It remains in git history (commit bcbec64c); no history rewrite was chosen. The code lives in the private master repository.
 
 ## 2026-12-05 - Auto recommendation engine: UMD catalog block, pure ranking and /v1/admin/recommend route (brainstorm 02 §4/§5, plan 15)
 ### Added
@@ -4886,7 +4891,7 @@ Evidence: `HistoryTest/runs/2026-12-06_201839Z_gateway_c9c23a1` and `HistoryTest
 ### Fixed
 - `decentralized/directory`: the per-source rate limiter and the rendezvous connect budgets evict the least recently
   used source instead of clearing every entry when full; new flood and LRU tests. Evidence: `HistoryTest/runs/2026-12-05_145159Z_directory_f9cf0c5` (15 pass).
-  The same fix goes to P2P-AI-Private `master/registry` (AUD-PRV-01).
+  The same fix goes to the private master repository, `master/registry` (AUD-PRV-01).
 
 ## 2026-12-05 - Universal roadmap with totals, owner goal map (UR-1)
 
@@ -5235,7 +5240,7 @@ additive metadata for operators and the studio UI; routing still consumes the op
 - `P2P-AI-Desktop/app/src-tauri`: builds; `cargo audit` reports the 7 accepted Linux-only warnings already recorded in `docs/SECURITY-LOG.md` (keyring/D-Bus/gtk3 build paths), no vulnerabilities.
 - `P2P-AI-Gateways/Go`: builds and tests pass on go1.27.4; govulncheck clean.
 - `python3 -I -m unittest discover -s scripts -p "test_*.py"`: **603 tests, 148 failures + 20 errors, 11 skipped** — identical on clean `main` (same counts), so these are pre-existing environmental failures, not regressions from this change. (They cluster around `fed-setup`/`reach-keygen` helper output and two desktop/universal option tests.)
-- **`P2P-AI-Private-main.zip` in the repo root** is a pre-existing tracked upload (commit `bcbec64c`) of `P2P-AI-Private-main/` that is otherwise not tracked as a folder. It is a 136-entry zip; this change does not add or remove it.
+- **the uploaded zip of the private master repository in the repo root** is a pre-existing tracked upload (commit `bcbec64c`) of the unpacked folder of that zip that is otherwise not tracked as a folder. It is a 136-entry zip; this change does not add or remove it.
 
 ## 2026-12-04 - Gateway plan journal (durable leases across a restart)
 
@@ -5335,7 +5340,7 @@ the nodes and clients Go modules build clean.
 ### Tests
 - [HistoryTest/runs/2026-12-04_002149Z_node-go_87674d6](../HistoryTest/runs/2026-12-04_002149Z_node-go_87674d6/RUN.md) (Go node, 12 packages), [2026-12-04_002249Z_gateway-go_87674d6](../HistoryTest/runs/2026-12-04_002249Z_gateway-go_87674d6/RUN.md) (Go gateway, 6 packages), [2026-12-04_002529Z_nexus-contract_87674d6](../HistoryTest/runs/2026-12-04_002529Z_nexus-contract_87674d6/RUN.md) (contract 12/12), [2026-12-04_002543Z_entrypoint_3ec25b6](../HistoryTest/runs/2026-12-04_002543Z_entrypoint_3ec25b6/RUN.md) (entrypoint 29/0, 1 skipped). Go 1.27.4 in the cloud sandbox for the first time on this branch.
 
-## 2026-12-03 - Pass 7: P2P-AI-Private's code audited from a local mirror; directory client-address fixes; routing math
+## 2026-12-03 - Pass 7: the private master repository's code audited from a local mirror; directory client-address fixes; routing math
 
 ### Security
 - **P7-S1 (CWE-348):** `decentralized/directory` used the leftmost `X-Forwarded-For` entry from any peer when `DIRECTORY_TRUST_PROXY=1`.
@@ -5346,8 +5351,8 @@ the nodes and clients Go modules build clean.
 - Details in [SECURITY-LOG.md](SECURITY-LOG.md), feature pages [decentralized-directory.md](features/decentralized-directory.md) and [reach-rendezvous.md](features/reach-rendezvous.md). Directory tests 24/24 (`tests/client_ip.test.ts` new, `rendezvous.test.ts` extended).
 
 ### Added
-- (Not merged into main, 2026-12-05: the `P2P-AI-Private/` mirror from PR 658 was **not merged** into public P2P-AI (maintainer's decision 2026-12-05); its changes stay on branch `arena/ba6119b1-p2p-ai` until ported to the real P2P-AI-Private repository.) `P2P-AI-Private/`: a local mirror of the private repository, imported from `P2P-AI-Private-main.zip` (commit `bcbec64`) because agent sessions get HTTP 403 on the real repository.
-  - Provenance, sync-back steps and the **remove-before-public** gate (RS-5) are in `P2P-AI-Private/LOCAL-MIRROR.md`.
+- (Not merged into main, 2026-12-05: the mirror of the private repository from PR 658 was **not merged** into public P2P-AI (maintainer's decision 2026-12-05); its changes stay on branch `arena/ba6119b1-p2p-ai` until ported to the real private master repository.) the folder with the mirror of the private repository: a local mirror of the private repository, imported from the uploaded zip of the private master repository (commit `bcbec64`) because agent sessions get HTTP 403 on the real repository.
+  - Provenance, sync-back steps and the **remove-before-public** gate (RS-5) are in `LOCAL-MIRROR.md` in the private master repository.
   - `.gitattributes` marks the folder and the zip `export-ignore`, so release archives never contain them.
   - `scripts/build_docs_bundle.py` skips the folder, so its private pages stay out of `DOCUMENTATION.md`.
   - Private work in it, recorded in its own CHANGELOG and SECURITY-LOG: the registry got P7-S1 to P7-S3, a protocol pin bump with a drift test (P7-F2), and the routing studio in the master web app. Registry 34/34, web 70/70.
@@ -5358,7 +5363,7 @@ the nodes and clients Go modules build clean.
   - calculations.md regenerated (17 tables), 8 new tests (40/40).
 - Proposed [ADR-052](DECISIONS.md) (routing default: climb from a per-class best start) and [ADR-053](DECISIONS.md) (bounded security state evicts or refuses, never clears).
 - Brainstormed.md D39–D42 and experiment queue row 21.
-- Tests: [HistoryTest/runs/2026-12-03_233011Z_directory_df710fd](../HistoryTest/runs/2026-12-03_233011Z_directory_df710fd/RUN.md) (directory 24/24), [HistoryTest/runs/2026-12-03_233018Z_docs_df710fd](../HistoryTest/runs/2026-12-03_233018Z_docs_df710fd/RUN.md) (capacity_model 40/40); private runs `HistoryTest/runs/2026-12-03_233030Z_master-registry_df710fd` (34/34) and `HistoryTest/runs/2026-12-03_233132Z_master-web_df710fd` (70/70) in `P2P-AI-Private/HistoryTest/`.
+- Tests: [HistoryTest/runs/2026-12-03_233011Z_directory_df710fd](../HistoryTest/runs/2026-12-03_233011Z_directory_df710fd/RUN.md) (directory 24/24), [HistoryTest/runs/2026-12-03_233018Z_docs_df710fd](../HistoryTest/runs/2026-12-03_233018Z_docs_df710fd/RUN.md) (capacity_model 40/40); private runs `HistoryTest/runs/2026-12-03_233030Z_master-registry_df710fd` (34/34) and `HistoryTest/runs/2026-12-03_233132Z_master-web_df710fd` (70/70) in `HistoryTest/` in the private master repository.
 
 ### Changed
 - [brainstorm/08](brainstorm/08-private-frontend-and-routing-studio.md) §4: the default strategy is `climb` from `bestStart` instead of `ladder_updown`. The per-attempt overhead formula was added.
@@ -5384,7 +5389,7 @@ the nodes and clients Go modules build clean.
   - Mutation-only evolutionary programming, and evolutionary model merging (Sakana).
 - [brainstorm/17-restructure-registry-snapshot-and-packages.md](brainstorm/17-restructure-registry-snapshot-and-packages.md): the restructure, with measured package and lock counts.
   - A registry facade and a copy-on-write routing snapshot.
-  - Package seams so that P2P-AI-Private imports the public module.
+  - Package seams so that the private master repository imports the public module.
   - A node `jobstream` type.
 - `scripts/capacity_model.py`: new commands `stream`, `kvfmt`, `tensor` and `prefix`, and report sections 13 to 16.
   - Tests now number 32.
@@ -5406,7 +5411,7 @@ the nodes and clients Go modules build clean.
   - [03](brainstorm/03-mid-prompt-and-long-horizon-agents.md) Mid-prompt and long-horizon agents (MP-1 to MP-6).
   - [04](brainstorm/04-nexus-integration-and-engine-routing.md) NEXUS integration (NX-1 to NX-6).
   - [05](brainstorm/05-auto-clustering.md) Auto-clustering.
-  - [06](brainstorm/06-repo-split-private-master.md) The repo split and P2P-AI-Private (RS-0 to RS-7).
+  - [06](brainstorm/06-repo-split-private-master.md) The repo split and the private master repository (RS-0 to RS-7).
   - [07](brainstorm/07-tool-only-nodes-and-sync.md) Tool-only nodes and the sync fabric (TN-1 to TN-3).
   - [08](brainstorm/08-private-frontend-and-routing-studio.md) The private frontend and routing studio.
 - **`scripts/capacity_model.py`** ([command page](commands/capacity-model.md)): an offline, stdlib-only calculator that generates [brainstorm/calculations.md](brainstorm/calculations.md).
@@ -5422,10 +5427,10 @@ the nodes and clients Go modules build clean.
   - It also credits google-research repos (ERA, paper-orchestra, OO-Harness and others), NEXUS Engine and the papers used.
 
 ### Added (handoff)
-- [HANDOFF.md](HANDOFF.md): a session handoff page with the in-flight state, the ordered "Open next" list and prompts for new sessions in P2P-AI and P2P-AI-Private. Rule 0 in `AI_INSTRUCTIONS.md` points every session to it.
+- [HANDOFF.md](HANDOFF.md): a session handoff page with the in-flight state, the ordered "Open next" list and prompts for new sessions in P2P-AI and the private master repository. Rule 0 in `AI_INSTRUCTIONS.md` points every session to it.
 
 ### Corrected
-- [brainstorm/06](brainstorm/06-repo-split-private-master.md), ADR-043 and both TODO lists now record that P2P-AI-Private **already exists**. It holds ADR-032 phase 3 (P2P-AI-Private #1, 2026-11-21), as the maintainer confirmed on 2026-12-03. The first draft said it did not exist, because the sandbox's GitHub integration cannot see the repository (HTTP 403). RS-2 is now "add `cmd/master-gateway` and the admin frontend to the existing repository".
+- [brainstorm/06](brainstorm/06-repo-split-private-master.md), ADR-043 and both TODO lists now record that the private master repository **already exists**. It holds ADR-032 phase 3 (the private master repository, #1, 2026-11-21), as the maintainer confirmed on 2026-12-03. The first draft said it did not exist, because the sandbox's GitHub integration cannot see the repository (HTTP 403). RS-2 is now "add `cmd/master-gateway` and the admin frontend to the existing repository".
 
 ### Findings (audit, for later code changes)
 - **KV size estimate.** The gateway's fixed KV rule of thumb is between 0.63x and 4.91x the architecture-exact value at 32k context, depending on the model. Brainstorm RT-2 proposes node-reported `kv_bytes_per_token`.

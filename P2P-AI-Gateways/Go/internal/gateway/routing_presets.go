@@ -1,7 +1,7 @@
 package gateway
 
 // routing_presets.go — NR-13 / RS-2d (P2P-AI docs/brainstorm/18 section 5, page 08 section 4.5): the gateway side of
-// the routing studio. The studio in P2P-AI-Private (master/web/src/studio/routing.ts buildProfile) builds a
+// the routing studio. The studio in the private master repository (master/web/src/studio/routing.ts buildProfile) builds a
 // "p2p-ai-routing-preset": the two routing request headers plus the GATEWAY_* fabric settings they need. Until now
 // a preset lived only in the operator's browser. With GATEWAY_ROUTING_PROFILES=on (default off) a gateway can:
 //

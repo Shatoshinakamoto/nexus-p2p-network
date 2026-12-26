@@ -51,9 +51,13 @@ OUT_DEFAULT = "DOCUMENTATION.md"
 # Never part of the bundle: test records, dependencies, build output, the bundle itself.
 SKIP_DIRS = {".git", "node_modules", "HistoryTest", "target", "build", "build-ci", "dist", ".next", ".venv", "venv",
              "__pycache__", ".dev",
-             # The private repository's local mirror (P2P-AI-Private/LOCAL-MIRROR.md): private pages never go into the
+             # The private repository's local mirror: private pages never go into the
              # public bundle (CWE-200). Removed from the tree before the public switch (gate RS-5).
              "P2P-AI-Private"}
+# Machine-made goal lists (since 2026-12-17, together over 200 MB): thousands of rows of one form, not pages to read. With
+# them the bundle would pass every size limit (CWE-400), and the generator stopped at the first of them.
+GOAL_LISTS = ["docs/roadmap/universal-*/*.md", "docs/roadmap/UNIVERSAL-10K-*.md", "docs/roadmap/UNIVERSAL-100K-*.md",
+              "docs/roadmap/UNIVERSAL-500K-*.md"]
 HISTORY = ["docs/CHANGELOG.md", "docs/SECURITY-LOG.md", "docs/history/*.md", "docs/history/**/*.md"]
 
 
@@ -176,6 +180,7 @@ def plan(root: Path, out: str, with_history: bool, files: list[str] | None = Non
         files = _git_files(root)
         if files is None:
             files = _walk_files(root)
+    files = [f for f in files if not any(_match(f, h) for h in GOAL_LISTS)]
     history = {f for f in files if any(_match(f, h) for h in HISTORY)}
     candidates = [f for f in files if not _skipped(f) and f != out and f not in history]
     parts = PARTS + ([HISTORY_PART] if with_history else [])

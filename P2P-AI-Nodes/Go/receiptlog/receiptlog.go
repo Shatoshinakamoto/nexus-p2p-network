@@ -1,6 +1,6 @@
 // Package receiptlog verifies the receipt transparency log of the embodied P2P-AI network (row EMB-46 of
 // docs/roadmap/EMBODIED-NETWORK-PLAN.md; feature page docs/features/receipt-transparency-log.md). The log itself runs
-// on the P2P-AI-Private master (master/registry/src/receipt_log.ts); this public package is what every node, gateway or
+// on the private master (master/registry/src/receipt_log.ts); this public package is what every node, gateway or
 // person uses to check it, so nobody has to trust the master's word.
 //
 // What it checks:

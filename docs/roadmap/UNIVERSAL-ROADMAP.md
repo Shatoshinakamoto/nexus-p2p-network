@@ -91,4 +91,4 @@ The following active plans were added after the original 2026-12-05 source regis
 
 - nexus-engine: `docs/roadmap/MASTER-UNIFIED-ROADMAP.md` (engine, formats, runtime, desktop).
 - P2P-AI-IDE: `docs/roadmap/UNIVERSAL-ROADMAP.md` (the agentic IDE).
-- P2P-AI-Private (private): `docs/roadmap/UNIVERSAL-ROADMAP.md` (master gateway, private frontend, routing studio).
+- The private master repository (private): `docs/roadmap/UNIVERSAL-ROADMAP.md` (master gateway, private frontend, routing studio).

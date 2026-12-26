@@ -172,7 +172,7 @@ func TestRoutingPresetsStoreListGetDeleteAndPersist(t *testing.T) {
 	}
 }
 
-// TestRoutingPresetsAcceptTheStudiosOwnOutput feeds presets written by the P2P-AI-Private studio (routing.ts
+// TestRoutingPresetsAcceptTheStudiosOwnOutput feeds presets written by the private master's studio (routing.ts
 // buildProfile at Private 3575044, 2026-12-07) into the dry run, so the two sides agree on the document.
 func TestRoutingPresetsAcceptTheStudiosOwnOutput(t *testing.T) {
 	e := setup(t, presetsOnCfg)

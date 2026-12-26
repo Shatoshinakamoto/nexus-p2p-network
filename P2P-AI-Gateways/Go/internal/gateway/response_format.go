@@ -1,6 +1,6 @@
 package gateway
 
-// response_format.go — PRV-23b (P2P-AI-Private chat phase b): the two OpenAI-compatible request fields that shape an
+// response_format.go — PRV-23b (the private master's chat phase b): the two OpenAI-compatible request fields that shape an
 // answer: response_format (structured output, plan row M8) and think / reasoning_effort (Think, plan row C7).
 //
 // Inputs / trust boundary: a client's chat request body (untrusted JSON).

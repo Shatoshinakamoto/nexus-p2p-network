@@ -1,7 +1,7 @@
 # Receipt transparency log verifier (EMB-46)
 
 Plan: [roadmap/EMBODIED-NETWORK-PLAN.md](../roadmap/EMBODIED-NETWORK-PLAN.md). Code: `P2P-AI-Nodes/Go/receiptlog`.
-The log itself runs on the P2P-AI-Private master (`master/registry/src/receipt_log.ts`, `MASTER_RECEIPT_LOG=on`); this
+The log itself runs on the private master (`master/registry/src/receipt_log.ts`, `MASTER_RECEIPT_LOG=on`); this
 public verifier is what nodes and people use so nobody has to take the master's word.
 
 ## 1. Overview
@@ -48,5 +48,5 @@ plan ENW-13). The log proves existence and order, not that an action was right.
 ## 8. Test evidence
 
 [HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae](../../HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae/RUN.md)
-(`receiptlog` tests on the shared vector); the TypeScript side is P2P-AI-Private run
+(`receiptlog` tests on the shared vector); the TypeScript side is the private master repository run
 `2026-12-12_120615Z_registry_dd6c67b` (91/91).

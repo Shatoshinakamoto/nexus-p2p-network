@@ -1,5 +1,5 @@
 {
-  "note": "RS-2b shared test vector (test keys only). Made by P2P-AI-Private master/registry/src/master_grants.ts; verified by P2P-AI master_grants_test.go.",
+  "note": "RS-2b shared test vector (test keys only). Made by the private master repository, master/registry/src/master_grants.ts; verified by P2P-AI master_grants_test.go.",
   "master_public_key": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
   "gateway_id": "gw-vector",
   "grant_id": "g-00112233445566aa",

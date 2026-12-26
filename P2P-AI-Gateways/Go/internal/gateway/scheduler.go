@@ -101,7 +101,8 @@ const (
 	// about unavailable shared memory reservations, so an outage does not flood the log.
 	sharedWarnEvery = 30.0
 	// Score weights. Tier order is applied before the score (see Candidates), so these only
-	// order nodes inside one tier. They add up to 100 for a perfect node.
+	// order nodes inside one tier. The first five add up to 100 and wLatency
+	// adds up to 20 more, so a perfect node scores 120.
 	// Affinity is worth less than an empty queue: a warm node with several requests queued
 	// loses to an idle node that has to load the model first.
 	wAffinity = 25.0 // model already resident: no load time, no eviction

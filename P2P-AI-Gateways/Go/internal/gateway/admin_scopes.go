@@ -1,6 +1,6 @@
 package gateway
 
-// admin_scopes.go — NR-13 / RS-2a (P2P-AI docs/brainstorm/18 section 5, P2P-AI-Private
+// admin_scopes.go — NR-13 / RS-2a (P2P-AI docs/brainstorm/18 section 5, the private master repository
 // docs/features/admin-scopes-threat-model.md): admin keys with a narrower scope than full admin.
 //
 // Problem: every admin route takes the one "admin" role, so a dashboard that only reads usage, or a studio that only
