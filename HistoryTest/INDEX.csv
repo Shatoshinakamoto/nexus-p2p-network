@@ -2327,3 +2327,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_175108Z_teleport_cd28461,2026-12-22T17:51:08Z,teleport,cd28461,,cloud container,pass,68,0,14,"Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks"
 2026-12-22_184220Z_sandbox-job-env_be37089,2026-12-22T18:42:20Z,sandbox-job-env,be37089,,cloud container,pass,150,0,9,"Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)"
 2026-12-22_184731Z_sast_be37089,2026-12-22T18:47:31Z,sast,be37089,,cloud container,pass,4,0,0,"SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps"
+2026-12-26_133440Z_gateway_23597fd,2026-12-26T13:34:40Z,gateway,23597fd,claude/project-thread-asvsel,cloud container,pass,2489,0,19,Whole gateway module with the race detector after the safety and trust fixes
+2026-12-26_133441Z_nodes_b5771a7,2026-12-26T13:34:41Z,nodes,b5771a7,claude/project-thread-asvsel,cloud container,pass,3620,0,29,All five node programs and the clients after the load limit and unload fixes
+2026-12-26_133441Z_sast_23597fd,2026-12-26T13:34:41Z,sast,23597fd,claude/project-thread-asvsel,cloud container,pass,1,0,,Code scan after the review: no new finding
+2026-12-26_133441Z_sast_b5771a7,2026-12-26T13:34:41Z,sast,b5771a7,claude/project-thread-asvsel,cloud container,fail,0,1,,Code scan before the review of one new finding: the gate stops
+2026-12-26_133442Z_ci-checks_23597fd,2026-12-26T13:34:42Z,ci-checks,23597fd,claude/project-thread-asvsel,cloud container,pass,187,0,,"Script job, web app, component stack, protocol and secret scan"

@@ -38,7 +38,11 @@
 - **Dependencies:** none added or changed.
 - **Found by:** our own review. We know of no use of any of these faults.
 - **Verification:** tests for every fix and the checks of the GitHub workflow, run locally:
-RUNLINKS
+  [gateway, 2,489 tests with the race detector](../HistoryTest/runs/2026-12-26_133440Z_gateway_23597fd/RUN.md);
+  [nodes and clients in five languages, 3,620 tests](../HistoryTest/runs/2026-12-26_133441Z_nodes_b5771a7/RUN.md);
+  [code scan, first stopped by one finding](../HistoryTest/runs/2026-12-26_133441Z_sast_b5771a7/RUN.md);
+  [code scan after its review](../HistoryTest/runs/2026-12-26_133441Z_sast_23597fd/RUN.md);
+  [scripts, web app, component stack, protocol, secret scan](../HistoryTest/runs/2026-12-26_133442Z_ci-checks_23597fd/RUN.md).
 
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
