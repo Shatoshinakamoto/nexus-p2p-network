@@ -35,6 +35,10 @@ After the merge with #829, #834 and #837, with a format-only repair of the deskt
 [node, one timing failure under load](../HistoryTest/runs/2026-12-26_222521Z_node-go_c11837f/RUN.md),
 [that package alone, passed](../HistoryTest/runs/2026-12-26_223326Z_node-go_c11837f/RUN.md),
 [docs and script checks](../HistoryTest/runs/2026-12-26_222522Z_ci-checks_c11837f/RUN.md).
+After the merge with #828 and #838:
+[gateway](../HistoryTest/runs/2026-12-26_223550Z_gateway-go_8ee7290/RUN.md),
+[node](../HistoryTest/runs/2026-12-26_223551Z_node-go_8ee7290/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_223552Z_ci-checks_8ee7290/RUN.md).
 
 ## 2026-12-26 - The gap board gives the same answers as NXDB's own server
 
