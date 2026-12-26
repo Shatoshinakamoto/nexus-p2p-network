@@ -103,7 +103,8 @@ path is longer than 20 characters, which `C:\Users\<name>\.cargo` nearly always 
 
 - `git config --global core.longpaths true`. cargo's own git library reads it, and it needs no administrator. It holds for
   every repository of your account; `git config --global --unset core.longpaths` takes it back. Recommended by a Cargo
-  maintainer ([rust-lang/cargo#7986](https://github.com/rust-lang/cargo/issues/7986)); not tried on Windows with this build yet.
+  maintainer ([rust-lang/cargo#7986](https://github.com/rust-lang/cargo/issues/7986)); checked on Windows with
+  this build on 2026-12-26: `cargo fetch` succeeds with a longer cargo folder.
 - Set `CARGO_HOME` to a folder with a path of at most 20 characters, for this window only. SECURITY: other accounts of the
   computer can often write to a new folder directly under `C:\`, and cargo builds what lies there. Use one that only your
   account can change (CWE-732).
@@ -277,4 +278,9 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
 - Cloud, 2026-12-22: a job's variables stay with its command. 22 tests on Linux; 27 in the Windows program under Wine;
   the real runner and the real helper together under Wine; 16 deliberate changes in the crate, each noticed by a test
   ([HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089](../../HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md)).
-  Wine is not Windows and nothing ran after an elevated set-up: the check on a PC is still to come.
+  Wine is not Windows and nothing ran after an elevated set-up: the check on a PC followed on 2026-12-26 (next entry).
+- PC, 2026-12-26, Windows build 26300, normal user, commit `ad3b94ace`: Go packages 53 passed with the three allowed skips, the
+  helper's 27 tests passed and its release build succeeded. Without a finished set-up only `codex-restricted` is offered, the
+  elevated kind is refused without a prompt (exit 2), and variables that a request may not set are left out. A job inside a
+  finished elevated set-up was not run again. Record:
+  [2026-12-26_142133Z_sandbox-windows_ad3b94a](../../HistoryTest/runs/2026-12-26_142133Z_sandbox-windows_ad3b94a/RUN.md).

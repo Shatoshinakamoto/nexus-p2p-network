@@ -1086,6 +1086,8 @@
 644 P2P-AI-Nodes/Go/cmd/p2phands/idle_other.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/idle_windows.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/main.go
+644 P2P-AI-Nodes/Go/cmd/p2phands/ownmachines.go
+644 P2P-AI-Nodes/Go/cmd/p2phands/ownmachines_test.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/presence_test.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/resync_test.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/signals.go
@@ -1143,6 +1145,8 @@
 644 P2P-AI-Nodes/Go/embodiedhands/embodiedhands_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/executor.go
 644 P2P-AI-Nodes/Go/embodiedhands/executor_test.go
+644 P2P-AI-Nodes/Go/embodiedhands/requesters.go
+644 P2P-AI-Nodes/Go/embodiedhands/requesters_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/serve_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/signals.go
 644 P2P-AI-Nodes/Go/embodiedhands/signals_test.go
