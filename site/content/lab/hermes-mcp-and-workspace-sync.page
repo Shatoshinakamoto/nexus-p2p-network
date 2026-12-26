@@ -1,75 +1,11 @@
 ---
-title: Hermes Remote MCP & Workspace Sync
-description: Interactive 3D scene illustrating P2P-AI's file, workspace, agent, and Hermes MCP pipeline (GO_FILE_AGENT_HERMES_API Slices A-H) — resumable SHA-256 chunked uploads, clamd quarantine, signed workspace_materialize grants, hardened ZIP guards, supervised Node.js 22 --permission MCP host, arguments_sha256 write approvals, and Streamable HTTP /v1/projects/{id}/mcp.
-group: Isolation & Scheduling
-order: 40
+title: Large uploads that go on after a break
+description: A large file is sent to the gateway in parts of 8 MiB. The gateway keeps every part that arrived whole and with the right checksum. A checksum is a short fingerprint of the data. After a lost connection you send only the parts that are missing. An unfinished upload is kept for one day.
+group: Projects and agent work
+order: 703
 scene: hermes-mcp-and-workspace-sync
 ---
-# Hermes Remote MCP &amp; Workspace Sync
+# Large uploads that go on after a break
 
-```lab hermes-mcp-and-workspace-sync
-```
-
-:::plain In plain English
-Real coding and document workflows need more than plain text prompts — they need safe file uploads, persistent workspaces, durable agent tool calls, and standard MCP integration for clients like **Hermes**. P2P-AI builds this entire pipeline without letting untrusted files or models touch the host OS:
-1. **Resumable Chunked Uploads (`POST /v1/uploads` -> `PUT .../parts/{n}` -> `/complete`):** fixed server-chosen parts verified by per-part and whole-file SHA-256, content-sniffed against a strict extension allow-list (blocking HTML, SVG, and macro Office files), and optionally scanned through ClamAV (`INSTREAM`) while quarantined.
-2. **Signed Workspace Materialization &amp; Hardened ZIP Guard:** the Go gateway sends a short-lived Ed25519 `workspace_materialize` grant to the Go node, which enforces strict path confinement and blocks ZIP traversal (`../`), symlinks, case-folded duplicates, XML DTDs (XXE), and zip bombs.
-3. **Supervised Node.js 22 MCP Host (`fs-workspace`):** zero npm dependencies, embedded inside the Go node binary, executed under Node.js 22 `--permission` (read/write confined strictly to `workspace_root`, zero child processes, zero network).
-4. **Durable Agent Approvals &amp; Hermes Streamable HTTP MCP:** agent write tools pause on SSE `tool.approval_required` until the owning key confirms the exact `arguments_sha256`; Hermes connects over `POST /v1/projects/{id}/mcp` bound to one API key, one project, and an explicit `read` or `write` access scope.
-:::
-
-## End-to-end file, agent &amp; Hermes MCP flow
-
-```mermaid alt="Chunked SHA-256 uploads, quarantine, workspace sync, supervised Node.js 22 MCP host, approvals, and Hermes HTTP MCP"
-flowchart LR
-  H["Hermes / Web Client"] -->|"PUT /v1/uploads/{id}/parts/{n}\nX-Part-SHA256"| U["Gateway Blob Store\nSniff + ClamAV Quarantine"]
-  H -->|"POST /v1/projects/{id}/mcp\n(Streamable HTTP)"| GW["Go Gateway :8080\nAgent Runs + Approvals"]
-  U --> GW
-  GW -->|"Signed workspace_materialize\n+ workspace_tool"| ND["Go Node\nHardened ZIP & Path Guard"]
-  ND -->|"stdio JSON-RPC\nNode 22 --permission"| MCP["fs-workspace MCP Host\n0 npm · no child procs"]
-  MCP -->|"SHA-256 verified artifact\n+ workspace_delta CAS"| GW
-```
-
-## Integrity, approval binding &amp; optimistic delta CAS math
-
-:::math End-to-end cryptographic and concurrency invariants
-1. **Chunked upload integrity** across $N$ fixed-size parts $B_1, \dots, B_N$ with declared byte size $L$ and digest $H_{\text{file}}$:
-
-$$
-\forall k \in \{1,\dots,N\}:\; \text{SHA256}(B_k) = H_k, \qquad \sum_{k=1}^{N} |B_k| = L, \qquad \text{SHA256}(B_1 \parallel \dots \parallel B_N) = H_{\text{file}}
-$$
-
-2. **Human write-approval tamper binding** (`POST /v1/agents/runs/{id}/approvals`): an approval executes tool call $c$ only if the owning key submits digest $h_{\text{sub}}$ matching canonical tool arguments $A_c$ **and** role/quota re-verification still succeeds:
-
-$$
-\text{Execute}(c) \iff h_{\text{sub}} = \text{SHA256}(A_c) \;\wedge\; \text{OwnerKey}(k) \;\wedge\; \text{Role}(k, \text{proj}) \in \{\text{owner}, \text{editor}\}
-$$
-
-3. **Optimistic per-path delta commit** (`POST /v1/projects/{id}/workspace/sync/delta`) from base manifest version $v_0$ to current head $v_h$:
-
-$$
-\text{Commit}(\Delta) \iff \text{Paths}(\Delta) \cap \text{ChangedPaths}(v_0, v_h) = \emptyset
-$$
-
-If even one path overlaps, the entire delta aborts atomically with `409 Conflict` so no silent overwrite occurs.
-:::
-
-## Delivered slices (`GO_FILE_AGENT_HERMES_API` A–H)
-
-| Slice | Routes / Component | Key Hardening |
-|---|---|---|
-| A &amp; B | `/v1/uploads/*`, `/v1/artifacts/*`, `/v1/exports` | Fixed part sizes, SHA-256 per part, ClamAV `INSTREAM`, `Content-Disposition: attachment`, Range/ETag, `SHA256SUMS` ZIP |
-| C &amp; D | `/v1/projects/*`, `workspace_materialize`, `workspace_delta` | Owner/editor/viewer RBAC, expiring fetch grants, per-path optimistic delta merge |
-| E1–E3 | `/v1/agents/runs/*`, `/approvals`, `/artifacts` | Append-only SSE event log (`Last-Event-ID`, `<=1024` events), `arguments_sha256` lock, provenance-checked write artifacts |
-| F &amp; G | Supervised Node 22 `fs-workspace`, `/v1/projects/{id}/mcp` | Embedded zero-npm JS, Node `--permission`, no DTD/XXE Office/ODF parser, read-only default MCP sessions (`8/key`, `256/gw`) |
-
-:::secure Security controls demonstrated
-- **CWE-434 / CWE-79**: content sniffing bound to extension allow-list rejects HTML, SVG, macro Office, and OLE/ActiveX uploads; document extractors refuse XML `<!DOCTYPE` / `<!ENTITY` (XXE).
-- **CWE-22 / CWE-409**: Go node archive extraction blocks `../` traversal, symlinks, case-folded collisions, encrypted/nested archives, and decompression-ratio zip bombs.
-- **CWE-345 / CWE-362 / CWE-639**: `arguments_sha256` binds write approvals against stale UI swaps; tool outputs return wrapped as `{"untrusted": true}`; cross-tenant object IDs return uniform `404` (`OWASP API1`).
-:::
-
-## Explore more scenes
-
-```gen lab-list
+```gen lab-spec hermes-mcp-and-workspace-sync
 ```

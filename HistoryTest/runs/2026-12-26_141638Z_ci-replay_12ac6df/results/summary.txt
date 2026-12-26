@@ -1,0 +1,11 @@
+id: 2026-12-26_141638Z_ci-replay_12ac6df
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 250
+failed: 0
+skipped: 1
+count_unit: tests
+exit_code: 0
+duration_s: 14.6
+commit: 12ac6dfef99250d649fb0171a5b8e42833062a55
+machine: cloud

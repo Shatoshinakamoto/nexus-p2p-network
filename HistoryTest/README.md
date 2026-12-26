@@ -153,6 +153,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-26 14:19:35 | gateway | `aba6619` | pass | [All gateway packages after the merge with main](runs/2026-12-26_141935Z_gateway_aba6619/RUN.md) |
+| 2026-12-26 14:16:38 | ci-replay | `12ac6df` | pass | [CI job 'Script and Compose validation', replayed before the push](runs/2026-12-26_141638Z_ci-replay_12ac6df/RUN.md) |
+| 2026-12-26 14:14:17 | site | `12ac6df` | pass | [Public site: all 64 Visual Labs, page checks and a browser check of every lab](runs/2026-12-26_141417Z_site_12ac6df/RUN.md) |
 | 2026-12-26 14:03:37 | desktop | `3ca9080` | pass | [Every page of the desktop app in a browser](runs/2026-12-26_140337Z_desktop_3ca9080/RUN.md) |
 | 2026-12-26 14:03:32 | desktop | `3ca9080` | pass | [Desktop hosting commands with the real p2phost](runs/2026-12-26_140332Z_desktop_3ca9080/RUN.md) |
 | 2026-12-26 14:02:45 | gateway | `3ca9080` | pass | [Bucket routes of the gateway with the race detector](runs/2026-12-26_140245Z_gateway_3ca9080/RUN.md) |

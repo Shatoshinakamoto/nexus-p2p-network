@@ -71,6 +71,29 @@ status, quote_id, gateway_id, key_id, model, price_micro_usd, fee_micro_usd, net
 payer, transaction, at. The key is the same pay key that signs quotes, under a different prefix, so a receipt
 and a quote can never be swapped. Status is <code>settled</code>, or <code>refund_due</code> when the job failed before answering.
 <code>GET /v1/p2p/pay/receipts</code> lists the asking key's receipts.</li>
+<li><strong>The ledger file</strong> (<code>pay_settle.go</code>, <code>line_log.go</code>): one line per record, on the disk before the step goes on.
+<ul>
+<li><em>Room first.</em> Right before every charge the gateway writes blank test lines, as long as the records of all payments
+that are being charged at that moment (8 KiB each), and removes them again. When they do not fit, nobody is charged,
+and payments go on by themselves as soon as there is room. If a record itself is written only in part, that part is
+removed.</li>
+<li><em>Two gateways.</em> The old gateway may still finish its last payments when the new one has started. They take turns with
+a file lock (<code>internal/filelock</code>), and each reads what the other has added before it looks at a balance, charges
+somebody or writes.</li>
+<li><em>Damage.</em> A line that does not verify or fit, a line without its end, or a file that has become shorter stops all
+payments until the file is repaired and the gateway restarted. The gateway never changes such a file.</li>
+<li>The gateway keeps the file open and closes it when it stops. A record that comes after that is refused, not lost.</li>
+</ul>
+</li>
+<li><strong>A charge that has begun is finished</strong> (<code>pay_settle.go</code> <code>paySettle</code>, <code>server.go</code> <code>endRequests</code>). A client that goes
+away does not cancel it. When the gateway stops, new payments are refused before the charge (503, &quot;nothing was
+charged&quot;), and the stop waits up to 22 seconds for the facilitator's answer, writes the receipt and gives the job two
+more seconds. A paid job that is cut off before its answer has begun gets its <code>refund_due</code> record before the file is
+closed. The log line <code>pay settling</code> comes before every charge, so a charge without a result can be found even after a
+crash.</li>
+<li><strong>Nothing charged, nothing used up.</strong> When the gateway answers &quot;nothing was charged&quot; (the facilitator does not answer
+the check, no room in the ledger, the gateway is stopping), the quote can be used again until it expires, with the same
+signed payment.</li>
 <li><strong>Co-signed served records</strong> (NSR-33b, 2026-12-21, <code>pay_served.go</code>): for a paid job the gateway draws a 128-bit
 nonce. An attached node that lists the <code>job_attest_v1</code> feature gets it inside the signed <code>run_inference</code>
 command (<code>attest_nonce</code>) and signs its <code>completed</code> event with its identity key (<a href="../specs/node-spec.html">NODE-SPEC 3.3 &quot;Job
@@ -171,6 +194,21 @@ that the key hashes to the peer id and that the peer is the node the job went to
 <td>NIST AU-9, AU-10</td>
 </tr>
 <tr>
+<td>Charging for a job whose payment cannot be recorded (disk full, file damaged, gateway stopping)</td>
+<td>The file is checked before the quote is used, and right before the charge the gateway tests with a real write whether all open payments have room: 503 <code>pay_ledger_unavailable</code>, nothing is charged</td>
+<td>CWE-636, NIST AU-5</td>
+</tr>
+<tr>
+<td>A charge without a receipt because the client left, the job failed badly or the gateway stopped</td>
+<td>The charge has its own time limit (20 s) and does not end with the request; the stop counts charges and requests itself and waits for them and for the records of cut-off jobs; a job that ends with a program error is recorded as failed</td>
+<td>CWE-636, CWE-404, CWE-755, NIST AU-10</td>
+</tr>
+<tr>
+<td>Two gateways on one ledger file: a lost record, or a balance that is spent twice</td>
+<td>A lock on the file for each step; under the lock the gateway first reads and checks what the other one has added; it removes only bytes that it has just written itself</td>
+<td>CWE-362, CWE-367, NIST AU-9</td>
+</tr>
+<tr>
 <td>Secrets in logs</td>
 <td>Facilitator token from an owner-only file, never logged; payment signatures never logged</td>
 <td>CWE-532</td>
@@ -256,6 +294,23 @@ curl -s -X POST -H <span class="hljs-string">&quot;Authorization: Bearer <span c
 for free. Use one you trust, and reconcile receipts against the chain using the <code>transaction</code> field.</li>
 <li><strong>Settle state unknown</strong>: if <code>/settle</code> times out, the answer is 502 <code>pay_settle_unknown</code> and the quote id is
 logged. The operator checks the chain and refunds if the money moved. The same goes for <code>settlement_pending</code>.</li>
+<li><strong>A streamed answer that breaks off</strong> after its first words counts as answered: there is no <code>refund_due</code> record, and a
+prepaid session keeps the price. Such a job has a <code>settled</code> receipt or a session draw, but no <code>served</code> record. Whether it
+should be refunded is open (<a href="network-selection-and-9router-plan.html">NSR-33g</a>).</li>
+<li><strong>A disk that fills up during a charge or a job</strong>: the test for room was right when it was made, but another program can
+use up the space in the seconds after it. The client has its signed receipt and the job runs, but the record is only in
+the log (<code>pay ledger write FAILED</code>, with all that is needed to enter it later). Nobody else is charged until there is
+room again.</li>
+<li><strong>Two gateways at the same time</strong> are meant for the short change from an old one to a new one. On a drive without file
+locks, such as some network drives, they do not see each other: stop the old one first there. A session that expires or
+is closed by its owner while the old gateway still runs a job from it does not wait for that job; if the job then fails,
+its price is not given back by itself.</li>
+<li><strong>A ledger file that only allows appending</strong> (<code>chattr +a</code>): the gateway cannot remove anything there. Every payment then
+leaves a blank line of 8 KiB, which does no harm. After a record that was written only in part, payments stop until that
+part has been removed by hand and the gateway restarted.</li>
+<li><strong>Time to stop</strong>: usually a few seconds, and up to 45 while a payment is being settled. Give the service manager a
+minute before it ends the program (<code>stop_grace_period: 1m</code> in our compose files; Docker's default is 10 seconds). A
+program that is killed in that time can leave a charge without a receipt; the log line <code>pay settling</code> shows it.</li>
 <li><strong>Refunds are not automatic</strong>: <code>refund_due</code> entries are signed records for the operator, and nothing is sent
 back automatically.</li>
 <li><strong>Paid tool runs</strong> (the <code>p2p</code> field) are refused with 400 for now.</li>
@@ -305,7 +360,15 @@ operator like any other. Each replica keeps its own ledger, so a session works o
 <td>Facilitator unreachable; nothing was charged</td>
 </tr>
 <tr>
-<td>Start error &quot;line N does not parse or verify&quot;</td>
+<td>503 <code>pay_ledger_unavailable</code></td>
+<td>Nothing was charged. The log line <code>pay refused</code> has the reason: the gateway is stopping; or the disk is full, and payments go on by themselves when there is room again; or another program has locked the ledger file; or the file is damaged (log line <code>pay ledger stopped</code>, with the line number). In the last case restore the file from backup, or remove an unfinished last line, and restart the gateway</td>
+</tr>
+<tr>
+<td>Start error &quot;GATEWAY_PAY_LEDGER_FILE is locked by another program&quot;</td>
+<td>Another gateway, or a tool, has kept the file locked for five seconds. End it, then start this gateway again</td>
+</tr>
+<tr>
+<td>Start error &quot;line N does not parse or verify&quot;, or the same in the log line <code>pay ledger stopped</code></td>
 <td>The ledger was edited or belongs to another pay key; restore it from backup</td>
 </tr>
 <tr>
@@ -313,7 +376,7 @@ operator like any other. Each replica keeps its own ledger, so a session works o
 <td>Node doesn't list <code>job_attest_v1</code> (update it), isn't attached to this replica, or its signature failed (log <code>pay node attestation did not verify</code>)</td>
 </tr>
 <tr>
-<td>Start error &quot;unknown ledger record kind&quot;</td>
+<td>Start error &quot;line N is a record of an unknown kind&quot;</td>
 <td>A line with an unknown <code>kind</code>; the ledger was edited or written by a newer gateway</td>
 </tr>
 <tr>
@@ -343,6 +406,10 @@ operator like any other. Each replica keeps its own ledger, so a session works o
 </tbody>
 </table></div>
 <h2 id="8-test-evidence">8. Test evidence</h2>
+<p>Payments at a stop, payments that cannot be recorded, two gateways on one ledger, half written lines (2026-12-26,
+<code>pay_stop_test.go</code>, <code>pay_ledger_close_test.go</code>, <code>pay_ledger_turns_test.go</code>, <code>line_log_test.go</code>). Runs: Linux with <code>-race</code>
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_125917Z_gateway_271869e/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-26_125917Z_gateway_271869e</a>;
+Windows build under Wine <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_130214Z_gateway_271869e/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-26_130214Z_gateway_271869e</a>.</p>
 <p><code>pay_settle_test.go</code>, run against a fake facilitator. It covers: free path unchanged, 402 challenge, pay and run
 with a verified receipt, edited and replayed payments, another key's quote, facilitator refusals with hostile
 reason text, settle failure, refund_due after a failed job, ledger reload and tamper refusal, and the off switch
