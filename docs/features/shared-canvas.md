@@ -75,4 +75,4 @@ No new one: Go standard library; the desktop app draws with React's own SVG elem
 
 Runs: all node packages with the race detector ([run](../../HistoryTest/runs/2026-12-26_175702Z_node-go_352eaea/RUN.md)); desktop [with the real program](../../HistoryTest/runs/2026-12-26_175952Z_desktop_352eaea/RUN.md),
 [core](../../HistoryTest/runs/2026-12-26_180000Z_desktop_352eaea/RUN.md), [interface logic](../../HistoryTest/runs/2026-12-26_180007Z_desktop_352eaea/RUN.md) and [interface in a browser](../../HistoryTest/runs/2026-12-26_180009Z_desktop_352eaea/RUN.md); Windows builds under [Wine](../../HistoryTest/runs/2026-12-26_180240Z_node-go_352eaea/RUN.md), where
-two tests fail that fail only under Wine.
+two tests fail that fail only under Wine. After the repairs of 2026-12-26: [node programs](../../HistoryTest/runs/2026-12-26_182748Z_node-go_b6c7939/RUN.md).

@@ -11,7 +11,11 @@
   NIST AC-3), and time grows in line with the size of foreign input (CWE-407).
 - **Accepted risk:** many visitors with many keys can use up the visitors' places; every member of a shared page can delete its stored
   copies, and a removed member can open new member lists; who owns a `provider_id` is forgotten at a restart of the gateway.
-- **Verification:** RUNS
+- **Verification:** node and gateway packages with the race detector: [node programs](../HistoryTest/runs/2026-12-26_182748Z_node-go_b6c7939/RUN.md), [gateway](../HistoryTest/runs/2026-12-26_183108Z_gateway_b6c7939/RUN.md);
+  [desktop logic](../HistoryTest/runs/2026-12-26_183636Z_desktop_b6c7939/RUN.md), [desktop with the real program](../HistoryTest/runs/2026-12-26_183638Z_desktop_b6c7939/RUN.md),
+  [pages in a browser](../HistoryTest/runs/2026-12-26_183656Z_desktop_b6c7939/RUN.md), [Windows builds under Wine](../HistoryTest/runs/2026-12-26_184348Z_node-go_b6c7939/RUN.md) (the two failures appear only under Wine);
+  [SAST gate](../HistoryTest/runs/2026-12-26_183839Z_security-scan_b6c7939/RUN.md), [govulncheck](../HistoryTest/runs/2026-12-26_184239Z_security-scan_b6c7939/RUN.md) (2026-12-26): no new finding. No new dependency. Each repair
+  has a permanent test. Not tested: a real Windows PC and two homes behind real routers.
 
 ## 2026-12-26 — Shared tables, sealed forms, inboxes at a provider, shared canvas
 - **Type:** hardening of new features (DSV-16, 31, 32, 35, 38)

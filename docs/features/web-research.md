@@ -159,4 +159,4 @@ None new: Go standard library and `internal/webread` of the gateway. Vulnerabili
 ## 8. Test evidence
 
 `web_jobs_test.go`, `internal/webread/webread_test.go` and, on the node, `internal/webrunner/fetch_test.go`; websites, nodes and models are
-test doubles. Runs: [gateway](../../HistoryTest/runs/2026-12-26_151143Z_gateway_4a2783a/RUN.md), [node programs](../../HistoryTest/runs/2026-12-26_151641Z_node-go_4a2783a/RUN.md). Not tested: a real website through a volunteer's computer, and answers of a real model.
+test doubles. Runs: [gateway](../../HistoryTest/runs/2026-12-26_151143Z_gateway_4a2783a/RUN.md), [node programs](../../HistoryTest/runs/2026-12-26_151641Z_node-go_4a2783a/RUN.md). Not tested: a real website through a volunteer's computer, and answers of a real model. After the repairs of 2026-12-26: [gateway](../../HistoryTest/runs/2026-12-26_183108Z_gateway_b6c7939/RUN.md).

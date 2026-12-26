@@ -164,4 +164,4 @@ all of this module. CVE status of the module: see the security log of 2026-12-26
 `a10_http_test.go`. Runs: [hosting](../../HistoryTest/runs/2026-12-26_130944Z_node-go_7500757/RUN.md), [gateway](../../HistoryTest/runs/2026-12-26_130950Z_gateway_7500757/RUN.md),
 prices, reports and the limits file: [node programs](../../HistoryTest/runs/2026-12-26_151641Z_node-go_4a2783a/RUN.md);
 and the desktop page: [commands with the real program](../../HistoryTest/runs/2026-12-26_140332Z_desktop_3ca9080/RUN.md),
-[page in a browser](../../HistoryTest/runs/2026-12-26_140337Z_desktop_3ca9080/RUN.md).
+[page in a browser](../../HistoryTest/runs/2026-12-26_140337Z_desktop_3ca9080/RUN.md). After the repairs of 2026-12-26: [node programs](../../HistoryTest/runs/2026-12-26_182748Z_node-go_b6c7939/RUN.md).
