@@ -112,4 +112,4 @@ None added. Go standard library only.
 
 ## 8. Test evidence
 
-`long_text_test.go` in the gateway package. Recorded run: RUNLINK
+`long_text_test.go` in the gateway package. Recorded run: [`HistoryTest/runs/2026-12-26_203013Z_gateway_8388b18`](../../HistoryTest/runs/2026-12-26_203013Z_gateway_8388b18/RUN.md).
