@@ -60,6 +60,42 @@
 - `scripts/test-all.sh` prints the last lines of a failed Go test, as `scripts/test-all.ps1` does. Until now the log of the
   Linux and macOS jobs said only that a test had failed.
 
+## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
+
+### Added
+- `site/tools/check-pages.mjs` refuses a page that names a command, an option, a route, a script or an environment variable
+  that does not exist, a guide without a box that says what does not work, and wording that promises too much. It runs in
+  `check.mjs` too. The first run found 95 problems in 40 pages. Page:
+  [commands/site-check-pages.md](commands/site-check-pages.md).
+- `gen flags` puts the options of a Go program on a page, read from its source. `build.mjs --page` renders one page as a
+  trial. Page: [features/site-pages.md](features/site-pages.md).
+- The home page and the first page of every section are new and in plain words. The marks of the guides ("run for real",
+  "tests pass", "not tested") have an explanation beside them.
+- Every route of the API pages has a `curl` command for the reader's own server, or says why there is none.
+- 55 guides, tutorials and example pages are written new from the code: 38 guides, 12 tutorials and 5 examples. Four of the
+  guides are about parts that had no page: moving a workspace, workflow jobs, licence rules and the service list. Each says
+  what is on, what is off until somebody switches it on, and what was never tried. A second reader compared every page
+  with the source and ran its commands. The page server of the examples is a file you can download, `site/examples/files/local-page-server.py`.
+- `gen flags` and the page check also read options whose name is put together from a constant and a word, such as the 19
+  `--teleport-*` options of `p2pnode`.
+- `site/tools/browse.mjs` opens every page and every Visual Lab in a real browser, at desktop and at phone size, and
+  reports what does not work or does not fit. Command page: [commands/site-browse.md](commands/site-browse.md).
+
+### Fixed
+- The buttons "Run against local service" and the calls of four example web apps could never work: the gateway and the
+  account service send no permission for pages of other addresses, so a browser hides their answers. The buttons are gone.
+- The API pages gave wrong ports for the account service (8081 and 8443; it is 8095) and for the federation hub (8082; it
+  has no default and speaks HTTPS), and a wrong limit for request bodies.
+- The benchmark page listed a run that the archive marks as invalid beside a valid one. Invalid runs are now named below
+  the table with the reason to ignore them.
+- The old address `/architecture` led to a page that does not exist. `check.mjs` now tests where redirects lead.
+- Long titles in the links to the previous and next page made some pages scroll sideways on a phone.
+- 14 guides follow the changes of 23 to 26 December: files and messages of a project, licence rules on a key, sandboxes on
+  Windows, limits shared by several gateways, and the settings check.
+
+### Security
+- The pages of the site can no longer open connections to the reader's own computer (`connect-src 'self'`). See
+  [SECURITY-LOG.md](SECURITY-LOG.md).
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security

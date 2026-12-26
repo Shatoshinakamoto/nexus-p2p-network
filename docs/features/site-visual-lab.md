@@ -23,7 +23,7 @@ The new format fixes that:
 - a checker refuses a lab whose cited file or name does not exist, whose worked examples are wrong, or whose
   slider changes nothing.
 
-A lab that has no spec yet still runs on an old engine. The checker counts those, and `LAB_STRICT` in
+A lab that has no spec yet keeps its old scene, and nothing ties its numbers to the code. The checker counts those, and `LAB_STRICT` in
 `site/tools/check.mjs` turns them into build failures once every lab of the site is converted.
 
 ## 2. How it works
@@ -137,7 +137,7 @@ kept as a picture.
   whose value changed. Mitigation: name the constant in `sources`, quote it in a comment in the spec, and review
   the lab when the cited file changes.
 - A lab holds at most 3 sliders, 3 cases and 8 steps. A feature that needs more is split into two labs.
-- Labs without a spec still use an old engine until they are converted. `check-labs.mjs` prints how many.
+- Labs without a spec keep their old scene until they are converted or removed. `check-labs.mjs` prints how many.
 - The lint that keeps specs pure is not a sandbox.
 
 ## 7. Troubleshooting

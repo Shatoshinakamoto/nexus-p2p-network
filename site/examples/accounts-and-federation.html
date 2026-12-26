@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Accounts, Federation &amp; Hub Inspector · NEXUS P2P Network</title>
-<meta name="description" content="Zero-mock vanilla HTML and ES2022 loopback web app inspecting live Go Gateway (:8080 /health, /v1/status, /v1/admin/federation/*), Universal Accounts p2p-accounts (:8081 /healthz, /.well-known/oauth-authorization-server, /v1/keys, /v1/config), and Federation Hub (:8082 /health, /v1/member/identity).">
+<title>Accounts and hub on one page · NEXUS P2P Network</title>
+<meta name="description" content="A page that shows how an account service is set up and which gateways have joined a hub. It only reads.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Accounts, Federation &amp; Hub Inspector">
-<meta property="og:description" content="Zero-mock vanilla HTML and ES2022 loopback web app inspecting live Go Gateway (:8080 /health, /v1/status, /v1/admin/federation/*), Universal Accounts p2p-accounts (:8081 /healthz, /.well-known/oauth-authorization-server, /v1/keys, /v1/config), and Federation Hub (:8082 /health, /v1/member/identity).">
+<meta property="og:title" content="Accounts and hub on one page">
+<meta property="og:description" content="A page that shows how an account service is set up and which gateways have joined a hub. It only reads.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,930 +32,200 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Examples <span class="count">1</span></summary><ul><li><a href="../examples/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Runnable Web Apps <span class="count">3</span></summary><ul><li><a href="../examples/p2p-web-chat.html">P2P Streaming Web Chat</a></li><li><a href="../examples/peer-mesh-console.html">Peer Mesh &amp; Scheduler Explain Console</a></li><li><a href="../examples/accounts-and-federation.html" aria-current="page">Accounts, Federation &amp; Hub Inspector</a></li></ul></details>
-<details class="side-group" open><summary>Web pages that call the engine <span class="count">1</span></summary><ul><li><a href="../examples/p2p-fit-gateway-console.html">"P2P Fit-Card &amp; Quorum Gateway Console"</a></li></ul></details></nav>
+<details class="side-group" open><summary>Example programs <span class="count">5</span></summary><ul><li><a href="../examples/local-page-server.html">A local page server</a></li><li><a href="../examples/p2p-web-chat.html">A chat page</a></li><li><a href="../examples/peer-mesh-console.html">Nodes and scheduler on one page</a></li><li><a href="../examples/accounts-and-federation.html" aria-current="page">Accounts and hub on one page</a></li><li><a href="../examples/p2p-fit-gateway-console.html">Claimed and measured speed</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Runnable Web Apps</span><span class="sep">/</span><span>Accounts, Federation &amp; Hub Inspector</span></p>
+<p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Example programs</span><span class="sep">/</span><span>Accounts and hub on one page</span></p>
 <article class="content prose">
-<h1 id="accounts-federation--hub-inspector">Accounts, Federation &amp; Hub Inspector</h1>
-<p>A zero-dependency, zero-mock operator dashboard inspecting all three P2P-AI Go control-plane services simultaneously on loopback:</p>
+<h1 id="accounts-and-hub-on-one-page">Accounts and hub on one page</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">Tested in Chromium on Linux with a real account service, hub and member gateway on one computer, on 22 December 2026. Not tried with a public server.</span></p><p class="meta-links"><a class="pill" href="../reference/commands/p2p-accounts.html">Reference: p2p-accounts: the universal account service</a><a class="pill" href="../reference/commands/federation-hub.html">Reference: federation-hub</a><a class="pill" href="../reference/features/federation-hub.html">Reference: Federation hub (Go gateway)</a></p></div>
+
+<p>A <strong>hub</strong> is a gateway that passes questions on to other gateways. An <strong>account service</strong> gives people one account for
+several gateways. This page shows both on one screen.</p>
+<aside class="callout plain"><p class="callout-title">The notice board in the entrance hall</p><div class="callout-body">
+<p>Several clubs share a front desk. In the entrance hall hangs a board: which clubs take part, whether they are here
+today, and what they offer. Next to it hangs a sheet about the membership office: how to join and what a card is good
+for. Everybody may read the sheet. For the board you need a small key. Neither lets you change anything.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
 <ul>
-<li><strong>Go Gateway (<code>http://127.0.0.1:8080</code>)</strong>: <code>GET /health</code>, <code>GET /v1/status</code> (attached nodes, public-node reputation scores, confirmed <code>nexus_parity_models</code>), and <code>GET /v1/admin/federation/{hub,members,clusters}</code> (compatible with both <code>GATEWAY_ADMIN_KEY</code> and least-privilege <code>monitor</code> keys).</li>
-<li><strong>Universal Accounts <code>p2p-accounts</code> (<code>http://127.0.0.1:8081</code>)</strong>: <code>GET /healthz</code>, <code>GET /.well-known/oauth-authorization-server</code>, <code>GET /v1/config</code>, <code>GET /v1/keys</code> (Ed25519 OKP JWKS), and optional admin account/revocation counts.</li>
-<li><strong>Federation Hub listener (<code>http://127.0.0.1:8082</code>)</strong>: <code>GET /health</code> and <code>GET /v1/member/identity</code> (<code>hub_id</code>, <code>hub_public_key_hex</code>).</li>
+<li>The programs of the tutorial
+<a href="../tutorials/federation-accounts-and-nexus-parity.html">One account, two gateways</a>: an account service, a hub and a
+member gateway. Do its steps up to &quot;Say yes to the member&quot; and leave the programs running.</li>
+<li>Python 3 for the <a href="local-page-server.html">local page server</a>.</li>
+<li>A key that may only watch. In the window of the tutorial, the admin key of the hub makes one:</li>
 </ul>
-<p><a href="apps/accounts-and-federation/index.html">Open runnable app</a> · Walkthrough: <a href="../tutorials/federation-accounts-and-nexus-parity.html">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>Need to verify that your local <code>p2p-accounts</code> service publishes its Ed25519 JWKS key with <code>S256</code> PKCE enabled, inspect your Federation Hub's connected members and 24-hour reliability scores using a read-only <code>monitor</code> key, or confirm which NEXUS models passed the gateway parity list? Serve this folder on loopback HTTP and click <strong>Probe All 3 Services</strong>. Offline services are reported honestly with zero fake data.</p>
-</div></aside>
-<aside class="callout secure"><p class="callout-title">Loopback enforcement &amp;amp; least-privilege keys</p><div class="callout-body">
-<p>All three target URLs are validated against <code>/^http:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/</code> (port <code>1..65535</code>) with <code>redirect: 'error'</code> and <code>credentials: 'omit'</code> (<code>CWE-918</code>, <code>CWE-601</code>). Use a read-only <strong><code>monitor</code></strong> key whenever you only need Federation Hub visibility (<code>NIST AC-6</code>); keys stay strictly in browser memory (<code>CWE-522</code>, <code>CWE-798</code>).</p>
-</div></aside>
-<h2 id="complete-indexhtml">Complete <code>index.html</code></h2>
-<div class="code code-file" data-lang="html" data-title="examples/apps/accounts-and-federation/index.html"><div class="code-title">examples/apps/accounts-and-federation/index.html</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-meta">&lt;!doctype <span class="hljs-keyword">html</span>&gt;</span>
-<span class="hljs-comment">&lt;!--
-  File: site/examples/apps/accounts-and-federation/index.html
-  Purpose: Live zero-mock operator inspector for P2P-AI&#x27;s three Go control-plane
-           services on loopback:
-             1. Go Gateway (:8080): GET /health, GET /v1/status (admin key),
-                GET /v1/admin/federation/{hub,members,clusters} (admin or monitor key)
-             2. Universal Accounts p2p-accounts (:8081): GET /healthz,
-                GET /.well-known/oauth-authorization-server, GET /v1/keys,
-                GET /v1/config, optional GET /v1/admin/accounts &amp; /v1/admin/revocations
-             3. Federation Hub listener (:8082): GET /health, GET /v1/member/identity
-  Inputs:  Loopback URLs for Gateway, Accounts, and Federation Hub plus optional
-           memory-only Gateway admin/monitor key and Accounts admin key.
-  Outputs: Live KPI summary, OIDC/JWKS metadata table, Ed25519 hub identity,
-           federation members/clusters tables, gateway node reputation/parity rows,
-           and bounded pretty-printed JSON diagnostics.
-  Trust boundary: Local operator browser -&gt; local loopback Go services only.
-  Security controls:
-    - CSP script-src &#x27;self&#x27;; style-src &#x27;self&#x27; (OWASP ASVS V14.4): zero inline
-      scripts, zero inline styles, zero event-handler attributes.
-    - CWE-79: every table cell, badge, and JSON payload rendered via textContent.
-    - CWE-918 / NIST SC-7: strict loopback regex blocks all non-loopback URLs.
-    - CWE-522 / CWE-798 / NIST IA-5: credentials remain strictly in memory,
-      never written to browser storage or logs, clearable in one click.
-    - CWE-601 / CWE-400: fetch uses redirect: &#x27;error&#x27;, credentials: &#x27;omit&#x27;,
-      15 s AbortController timeouts, and a 40,000-character raw JSON cap.
-  Dependencies: None (vanilla HTML5 + ES2022 + style.css + app.js).
---&gt;</span>
-<span class="hljs-tag">&lt;<span class="hljs-name">html</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">&quot;en&quot;</span>&gt;</span>
-<span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">&quot;utf-8&quot;</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;viewport&quot;</span> <span class="hljs-attr">content</span>=<span class="hljs-string">&quot;width=device-width, initial-scale=1&quot;</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>P2P-AI Example: Accounts, Federation <span class="hljs-symbol">&amp;amp;</span> Hub Inspector<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;icon&quot;</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;../../../favicon.svg&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;image/svg+xml&quot;</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;stylesheet&quot;</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;style.css&quot;</span>&gt;</span>
-<span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
-<span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
-<span class="hljs-tag">&lt;<span class="hljs-name">main</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span>P2P-AI Accounts, Federation <span class="hljs-symbol">&amp;amp;</span> Hub Inspector<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;lead&quot;</span>&gt;</span>
-    Inspect live loopback health and cryptographic discovery across the Go Gateway (<span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>:8080<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>),
-    Universal Accounts service <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>p2p-accounts<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> (<span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>:8081<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>), and Federation Hub listener
-    (<span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>:8082<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>) with zero mocks and memory-only keys.
-  <span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s --cacert hub/tls.crt -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;name&quot;:&quot;watcher&quot;,&quot;role&quot;:&quot;monitor&quot;}&#x27;</span> <span class="hljs-variable">$HUB</span>/v1/admin/keys</code></pre></div>
+<p>The answer shows the new key once. Copy it.</p>
+<h2 id="run-it">Run it</h2>
+<p>In a second window, in the folder of the repository:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 site/examples/files/local-page-server.py site/examples/apps/accounts-and-federation \
+  --operator --gateway-port 22080 --gateway-ca ~/two-gateways/hub/tls.crt --accounts-port 22095</code></pre></div>
+<p>The hub speaks https with a certificate that you made yourself. <code>--gateway-ca</code> names this certificate, so the page
+server accepts this one and no other. Open <code>http://127.0.0.1:8099/</code> and press <strong>Show the account service</strong>.</p>
+<div class="code" data-lang="text" data-title="the account service in our test"><div class="code-title">the account service in our test</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">The account service answers.
 
-  <span class="hljs-tag">&lt;<span class="hljs-name">fieldset</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">legend</span>&gt;</span>Loopback Endpoints <span class="hljs-symbol">&amp;amp;</span> Memory-Only Keys<span class="hljs-tag">&lt;/<span class="hljs-name">legend</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;row&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;gwBase&quot;</span>&gt;</span>Go Gateway URL (<span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>:8080<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>)<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;gwBase&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;text&quot;</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;http://127.0.0.1:8080&quot;</span> <span class="hljs-attr">autocomplete</span>=<span class="hljs-string">&quot;off&quot;</span> <span class="hljs-attr">spellcheck</span>=<span class="hljs-string">&quot;false&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;acctBase&quot;</span>&gt;</span>Accounts <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>p2p-accounts<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> URL (<span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>:8081<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>)<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;acctBase&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;text&quot;</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;http://127.0.0.1:8081&quot;</span> <span class="hljs-attr">autocomplete</span>=<span class="hljs-string">&quot;off&quot;</span> <span class="hljs-attr">spellcheck</span>=<span class="hljs-string">&quot;false&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;fedBase&quot;</span>&gt;</span>Federation Hub URL (<span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>:8082<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>)<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;fedBase&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;text&quot;</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;http://127.0.0.1:8082&quot;</span> <span class="hljs-attr">autocomplete</span>=<span class="hljs-string">&quot;off&quot;</span> <span class="hljs-attr">spellcheck</span>=<span class="hljs-string">&quot;false&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;row&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;gwKey&quot;</span>&gt;</span>Gateway admin or <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>monitor<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> key (optional, memory only)<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;gwKey&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;password&quot;</span> <span class="hljs-attr">placeholder</span>=<span class="hljs-string">&quot;GATEWAY_ADMIN_KEY or monitor key&quot;</span> <span class="hljs-attr">autocomplete</span>=<span class="hljs-string">&quot;off&quot;</span> <span class="hljs-attr">spellcheck</span>=<span class="hljs-string">&quot;false&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;acctKey&quot;</span>&gt;</span>Accounts admin key (optional, memory only)<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;acctKey&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;password&quot;</span> <span class="hljs-attr">placeholder</span>=<span class="hljs-string">&quot;ACCOUNTS_ADMIN_KEY (never stored)&quot;</span> <span class="hljs-attr">autocomplete</span>=<span class="hljs-string">&quot;off&quot;</span> <span class="hljs-attr">spellcheck</span>=<span class="hljs-string">&quot;false&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;actions&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;probeAll&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span>&gt;</span>Probe All 3 Services<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;probeAccounts&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;secondary&quot;</span>&gt;</span>Accounts OIDC <span class="hljs-symbol">&amp;amp;</span> JWKS (:8081)<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;probeFed&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;secondary&quot;</span>&gt;</span>Federation Hub <span class="hljs-symbol">&amp;amp;</span> Clusters (:8082 / :8080)<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;probeGateway&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;secondary&quot;</span>&gt;</span>Gateway Status <span class="hljs-symbol">&amp;amp;</span> Parity (:8080)<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;wipeKeys&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;secondary&quot;</span>&gt;</span>Clear Keys<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
-    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;statusLine&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;status&quot;</span> <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;status&quot;</span> <span class="hljs-attr">aria-live</span>=<span class="hljs-string">&quot;polite&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;kpis&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;kpi-grid&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-  <span class="hljs-tag">&lt;/<span class="hljs-name">fieldset</span>&gt;</span>
+Address in every token            http://127.0.0.1:24195
+Anybody can make an account       yes
+Confirms mail addresses           off
+An access token is good for       300 seconds
+An app may ask for                chat, projects:read, projects:write, missions, account
+Public key bd1d923a87890ec0 (Ed25519)   l6XUhOgu7w... (shortened)</code></pre></div>
+<p>Then paste the key and press <strong>Show the gateways</strong>.</p>
+<div class="code" data-lang="text" data-title="the hub in our test"><div class="code-title">the hub in our test</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Hub hub-1: 1 connected, 1 approved, 0 waiting for a yes.
 
-  <span class="hljs-tag">&lt;<span class="hljs-name">fieldset</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">legend</span>&gt;</span>Universal Accounts Discovery <span class="hljs-symbol">&amp;amp;</span> Ed25519 JWKS (<span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>p2p-accounts :8081<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>)<span class="hljs-tag">&lt;/<span class="hljs-name">legend</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span>&gt;</span>
-      Queries <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>GET /healthz<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>, <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>GET /.well-known/oauth-authorization-server<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>,
-      <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>GET /v1/config<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>, and <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>GET /v1/keys<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> (plus <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>/v1/admin/accounts<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> and
-      <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>/v1/admin/revocations<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> when an Accounts admin key is entered in memory).
-    <span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;table-wrap&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">table</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">thead</span>&gt;</span>
-          <span class="hljs-tag">&lt;<span class="hljs-name">tr</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Field / Key ID<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Observed Value<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-          <span class="hljs-tag">&lt;/<span class="hljs-name">tr</span>&gt;</span>
-        <span class="hljs-tag">&lt;/<span class="hljs-name">thead</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">tbody</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;accountsBody&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">tbody</span>&gt;</span>
-      <span class="hljs-tag">&lt;/<span class="hljs-name">table</span>&gt;</span>
-    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-  <span class="hljs-tag">&lt;/<span class="hljs-name">fieldset</span>&gt;</span>
-
-  <span class="hljs-tag">&lt;<span class="hljs-name">fieldset</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">legend</span>&gt;</span>Federation Hub Identity, Members <span class="hljs-symbol">&amp;amp;</span> Clusters (<span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>:8082<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> <span class="hljs-symbol">&amp;amp;</span> <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>:8080<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>)<span class="hljs-tag">&lt;/<span class="hljs-name">legend</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span>&gt;</span>
-      Queries <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>GET /health<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> and <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>GET /v1/member/identity<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> on the Federation Hub listener
-      (note: production hubs require HTTPS; loopback HTTP works behind a local dev proxy), and queries
-      <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>GET /v1/admin/federation/{hub,members,clusters}<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> on <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>:8080<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> using either a
-      read-only <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>monitor<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> key or <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>GATEWAY_ADMIN_KEY<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>.
-    <span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;table-wrap&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">table</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">thead</span>&gt;</span>
-          <span class="hljs-tag">&lt;<span class="hljs-name">tr</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Member / Hub ID<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Status <span class="hljs-symbol">&amp;amp;</span> Trust<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Cluster <span class="hljs-symbol">&amp;amp;</span> Kind<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Gateways / Depth<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>24h Reliability<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-          <span class="hljs-tag">&lt;/<span class="hljs-name">tr</span>&gt;</span>
-        <span class="hljs-tag">&lt;/<span class="hljs-name">thead</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">tbody</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;fedBody&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">tbody</span>&gt;</span>
-      <span class="hljs-tag">&lt;/<span class="hljs-name">table</span>&gt;</span>
-    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-  <span class="hljs-tag">&lt;/<span class="hljs-name">fieldset</span>&gt;</span>
-
-  <span class="hljs-tag">&lt;<span class="hljs-name">fieldset</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">legend</span>&gt;</span>Gateway Nodes, Reputation <span class="hljs-symbol">&amp;amp;</span> Confirmed NEXUS Parity (<span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>GET /v1/status<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>)<span class="hljs-tag">&lt;/<span class="hljs-name">legend</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;table-wrap&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">table</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">thead</span>&gt;</span>
-          <span class="hljs-tag">&lt;<span class="hljs-name">tr</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Node<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>State <span class="hljs-symbol">&amp;amp;</span> Trust<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Engine<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Reputation Score<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-            <span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Confirmed NEXUS Parity Models<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>
-          <span class="hljs-tag">&lt;/<span class="hljs-name">tr</span>&gt;</span>
-        <span class="hljs-tag">&lt;/<span class="hljs-name">thead</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">tbody</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;gwNodesBody&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">tbody</span>&gt;</span>
-      <span class="hljs-tag">&lt;/<span class="hljs-name">table</span>&gt;</span>
-    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-
-    <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>Raw Loopback Response Snapshot<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">pre</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;rawJson&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;out&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">pre</span>&gt;</span>
-  <span class="hljs-tag">&lt;/<span class="hljs-name">fieldset</span>&gt;</span>
-<span class="hljs-tag">&lt;/<span class="hljs-name">main</span>&gt;</span>
-<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;app.js&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
-<span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
-<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span></code></pre></div><p class="src-note">Read at build time from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/accounts-and-federation/index.html"><code>site/examples/apps/accounts-and-federation/index.html</code></a>.</p>
-<h2 id="complete-appjs">Complete <code>app.js</code></h2>
+Gateway         Approval  Trust    Connected  Models it offers  Free places  Questions answered
+second network  approved  trusted  yes        qwen-small, ...   2 of 2       1</code></pre></div>
+<p>With a wrong key the page says <code>invalid or missing API key (status 401)</code>.</p>
+<h2 id="the-script">The script</h2>
 <div class="code code-file" data-lang="javascript" data-title="examples/apps/accounts-and-federation/app.js"><div class="code-title">examples/apps/accounts-and-federation/app.js</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment">/*
- * File: site/examples/apps/accounts-and-federation/app.js
- * Purpose: Zero-mock loopback inspection client for P2P-AI&#x27;s Go Gateway (:8080),
- *          Universal Accounts service p2p-accounts (:8081), and Federation Hub
- *          listener (:8082). Calls verified real Go routes:
- *            - Gateway (:8080):    GET /health, GET /v1/status,
- *                                  GET /v1/admin/federation/{hub,members,clusters}
- *            - Accounts (:8081):   GET /healthz,
- *                                  GET /.well-known/oauth-authorization-server,
- *                                  GET /v1/config, GET /v1/keys,
- *                                  GET /v1/admin/accounts, GET /v1/admin/revocations
- *            - Federation (:8082): GET /health, GET /v1/member/identity
- *          Never fabricates mock responses when a local service is offline.
+ * File:     site/examples/apps/accounts-and-federation/app.js
+ * Purpose:  The work of the page &quot;Accounts and hub&quot;: five calls and two tables.
+ * Inputs:   the key field of index.html; answers of the account service (configuration, metadata, public keys)
+ *           and of the hub (GET /v1/admin/federation/hub and /members).
+ * Outputs:  text in tables. Nothing is stored and nothing is changed.
  *
- * Inputs:
- *   - Loopback base URLs for Gateway, Accounts, and Federation Hub (regex checked).
- *   - Optional Gateway admin/monitor key and Accounts admin key (memory only).
- *
- * Outputs:
- *   - KPI summary cards, OIDC/JWKS metadata table, Federation hub/member/cluster
- *     table, Gateway node reputation &amp; NEXUS parity table, and bounded JSON log.
- *
- * Trust boundaries:
- *   - Operator browser on loopback -&gt; local P2P-AI Go services on loopback only.
- *   - All JSON responses (including peer names, cluster labels, and account emails)
- *     are untrusted data rendered strictly through textContent.
+ * Trust boundary: every call goes to the address the page came from (local-page-server.py), which passes it on. Names
+ * of gateways and models come from other people, so they are untrusted text.
  *
  * Security controls:
- *   - CWE-918 / NIST SC-7: strict loopback regex
- *     `/^http:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/` + port range 1..65535
- *     enforced before every fetch() call on all three service URLs.
- *   - CWE-79 / OWASP ASVS V5.3: zero innerHTML; DOM built via createElement + textContent.
- *   - CWE-522 / CWE-798 / NIST IA-5: tokens stay in DOM password inputs (memory only),
- *     never written to storage/cookies/URLs/logs, cleared via Clear Keys button.
- *   - CWE-113: bearer tokens allow-listed to printable ASCII without whitespace.
- *   - CWE-601: fetch enforces redirect: &#x27;error&#x27; and credentials: &#x27;omit&#x27;.
- *   - CWE-400: 15 s AbortController timeout per request and 40,000-char JSON cap.
- *
- * Dependencies: None (browser Fetch API and standard DOM APIs).
+ *   - Text is set with textContent only, never as HTML (CWE-79).
+ *   - The addresses are fixed paths on the page&#x27;s own address (CWE-918).
+ *   - The key stays in the input field: no storage, no address bar, no console (CWE-522, CWE-532). It is sent to the hub
+ *     only, never to the account service.
+ *   - Calls refuse redirects (CWE-601) and end after 15 seconds; tables end after 200 rows (CWE-400).
+ * Dependencies: none, only functions that every browser has.
  */</span>
 <span class="hljs-meta">&#x27;use strict&#x27;</span>;
 
-<span class="hljs-comment">/** Strict loopback-only URL allow-list (CWE-918, NIST SC-7). */</span>
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">LOOPBACK_RE</span> = <span class="hljs-regexp">/^http:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/</span>;
-
-<span class="hljs-comment">/** Printable ASCII bearer token check without spaces/CRLF (CWE-113). */</span>
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">HEADER_TOKEN_RE</span> = <span class="hljs-regexp">/^[\x21-\x7e]{8,512}$/</span>;
-
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">FETCH_TIMEOUT_MS</span> = <span class="hljs-number">15000</span>;
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_JSON_CHARS</span> = <span class="hljs-number">40000</span>;
-
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">TIME_MS</span> = <span class="hljs-number">15000</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_ROWS</span> = <span class="hljs-number">200</span>;
 <span class="hljs-keyword">const</span> <span class="hljs-title function_">$</span> = (<span class="hljs-params">id</span>) =&gt; <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(id);
 
-<span class="hljs-comment">/**
- * Validate a loopback-only base URL.
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">string</span>} raw   User-entered origin.
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">string</span>} name  Friendly label for error messages.
- * <span class="hljs-doctag">@returns</span> {<span class="hljs-type">string</span>}     Normalized loopback origin.
- */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">checkedLoopbackBase</span>(<span class="hljs-params">raw, name</span>) {
-  <span class="hljs-keyword">const</span> trimmed = <span class="hljs-title class_">String</span>(raw || <span class="hljs-string">&#x27;&#x27;</span>).<span class="hljs-title function_">trim</span>().<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/\/+$/</span>, <span class="hljs-string">&#x27;&#x27;</span>);
-  <span class="hljs-keyword">const</span> match = <span class="hljs-variable constant_">LOOPBACK_RE</span>.<span class="hljs-title function_">exec</span>(trimmed);
-  <span class="hljs-comment">// SECURITY: enforce exact loopback regex before any fetch() call (CWE-918).</span>
-  <span class="hljs-keyword">if</span> (!match) {
-    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`<span class="hljs-subst">${name}</span> URL must match http://127.0.0.1:&lt;port&gt; or http://localhost:&lt;port&gt;.`</span>);
-  }
-  <span class="hljs-keyword">if</span> (match[<span class="hljs-number">2</span>]) {
-    <span class="hljs-keyword">const</span> port = <span class="hljs-title class_">Number</span>(match[<span class="hljs-number">2</span>].<span class="hljs-title function_">slice</span>(<span class="hljs-number">1</span>));
-    <span class="hljs-keyword">if</span> (!<span class="hljs-title class_">Number</span>.<span class="hljs-title function_">isInteger</span>(port) || port &lt; <span class="hljs-number">1</span> || port &gt; <span class="hljs-number">65535</span>) {
-      <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`<span class="hljs-subst">${name}</span> port must be an integer between 1 and 65535.`</span>);
+<span class="hljs-comment">/** Show a state line. kind is &#x27;&#x27;, &#x27;good&#x27; or &#x27;bad&#x27;. */</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">say</span>(<span class="hljs-params">id, text, kind = <span class="hljs-string">&#x27;&#x27;</span></span>) {
+  $(id).<span class="hljs-property">textContent</span> = text;
+  $(id).<span class="hljs-property">className</span> = <span class="hljs-string">`state <span class="hljs-subst">${kind}</span>`</span>;
+}
+
+<span class="hljs-comment">/** Replace the rows of a table body. SECURITY: every cell is set as text, never as HTML (CWE-79). */</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">fill</span>(<span class="hljs-params">id, rows</span>) {
+  $(id).<span class="hljs-title function_">replaceChildren</span>(...rows.<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-variable constant_">MAX_ROWS</span>).<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">values</span>) =&gt;</span> {
+    <span class="hljs-keyword">const</span> row = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;tr&#x27;</span>);
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> value <span class="hljs-keyword">of</span> values) {
+      <span class="hljs-keyword">const</span> cell = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;td&#x27;</span>);
+      cell.<span class="hljs-property">textContent</span> = <span class="hljs-title class_">String</span>(value ?? <span class="hljs-string">&#x27;unknown&#x27;</span>).<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-number">500</span>);
+      row.<span class="hljs-title function_">append</span>(cell);
     }
-  }
-  <span class="hljs-keyword">return</span> trimmed;
+    <span class="hljs-keyword">return</span> row;
+  }));
 }
 
-<span class="hljs-comment">/** Validate an optional bearer token without logging its value (CWE-113, CWE-532). */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">checkedToken</span>(<span class="hljs-params">raw, label</span>) {
-  <span class="hljs-keyword">const</span> val = <span class="hljs-title class_">String</span>(raw || <span class="hljs-string">&#x27;&#x27;</span>).<span class="hljs-title function_">trim</span>();
-  <span class="hljs-keyword">if</span> (!val) <span class="hljs-keyword">return</span> <span class="hljs-string">&#x27;&#x27;</span>;
-  <span class="hljs-keyword">if</span> (!<span class="hljs-variable constant_">HEADER_TOKEN_RE</span>.<span class="hljs-title function_">test</span>(val)) {
-    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`<span class="hljs-subst">${label}</span> must be 8–512 printable ASCII characters without spaces.`</span>);
-  }
-  <span class="hljs-keyword">return</span> val;
-}
-
-<span class="hljs-comment">/** Update the status banner using textContent only (CWE-79). */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">setStatus</span>(<span class="hljs-params">text, kind = <span class="hljs-string">&#x27;&#x27;</span></span>) {
-  <span class="hljs-keyword">const</span> el = $(<span class="hljs-string">&#x27;statusLine&#x27;</span>);
-  el.<span class="hljs-property">textContent</span> = text;
-  el.<span class="hljs-property">className</span> = kind ? <span class="hljs-string">`status <span class="hljs-subst">${kind}</span>`</span> : <span class="hljs-string">&#x27;status&#x27;</span>;
-}
-
-<span class="hljs-comment">/** Create a safe table cell (CWE-79). */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">cell</span>(<span class="hljs-params">text, cls = <span class="hljs-string">&#x27;&#x27;</span></span>) {
-  <span class="hljs-keyword">const</span> td = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;td&#x27;</span>);
-  <span class="hljs-keyword">if</span> (cls) td.<span class="hljs-property">className</span> = cls;
-  td.<span class="hljs-property">textContent</span> = <span class="hljs-title class_">String</span>(text ?? <span class="hljs-string">&#x27;&#x27;</span>);
-  <span class="hljs-keyword">return</span> td;
-}
-
-<span class="hljs-comment">/** Create a styled status chip (CWE-79). */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">chip</span>(<span class="hljs-params">text, kind = <span class="hljs-string">&#x27;&#x27;</span></span>) {
-  <span class="hljs-keyword">const</span> span = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;span&#x27;</span>);
-  span.<span class="hljs-property">className</span> = kind ? <span class="hljs-string">`chip chip-<span class="hljs-subst">${kind}</span>`</span> : <span class="hljs-string">&#x27;chip&#x27;</span>;
-  span.<span class="hljs-property">textContent</span> = <span class="hljs-title class_">String</span>(text ?? <span class="hljs-string">&#x27;&#x27;</span>);
-  <span class="hljs-keyword">return</span> span;
-}
-
-<span class="hljs-comment">/** Render KPI summary cards. */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">renderKpis</span>(<span class="hljs-params">items</span>) {
-  <span class="hljs-keyword">const</span> nodes = items.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">{ label, value }</span>) =&gt;</span> {
-    <span class="hljs-keyword">const</span> box = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;div&#x27;</span>);
-    box.<span class="hljs-property">className</span> = <span class="hljs-string">&#x27;kpi&#x27;</span>;
-    <span class="hljs-keyword">const</span> l = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;span&#x27;</span>);
-    l.<span class="hljs-property">className</span> = <span class="hljs-string">&#x27;kpi-label&#x27;</span>;
-    l.<span class="hljs-property">textContent</span> = label;
-    <span class="hljs-keyword">const</span> v = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;span&#x27;</span>);
-    v.<span class="hljs-property">className</span> = <span class="hljs-string">&#x27;kpi-val&#x27;</span>;
-    v.<span class="hljs-property">textContent</span> = value;
-    box.<span class="hljs-title function_">append</span>(l, v);
-    <span class="hljs-keyword">return</span> box;
-  });
-  $(<span class="hljs-string">&#x27;kpis&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>(...nodes);
-}
-
-<span class="hljs-comment">/** Render a bounded raw JSON snapshot (CWE-400, CWE-79). */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">showRawJson</span>(<span class="hljs-params">obj</span>) {
-  <span class="hljs-keyword">const</span> text = <span class="hljs-keyword">typeof</span> obj === <span class="hljs-string">&#x27;string&#x27;</span> ? obj : <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(obj, <span class="hljs-literal">null</span>, <span class="hljs-number">2</span>);
-  $(<span class="hljs-string">&#x27;rawJson&#x27;</span>).<span class="hljs-property">textContent</span> = text.<span class="hljs-property">length</span> &gt; <span class="hljs-variable constant_">MAX_JSON_CHARS</span>
-    ? <span class="hljs-string">`<span class="hljs-subst">${text.slice(<span class="hljs-number">0</span>, MAX_JSON_CHARS)}</span>\n... (truncated)`</span>
-    : text;
-}
-
-<span class="hljs-comment">/**
- * Perform a bounded loopback JSON GET request with redirect refusal.
- * Security: redirect: &#x27;error&#x27; (CWE-601), credentials: &#x27;omit&#x27;, 15 s timeout (CWE-400).
- */</span>
-<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">getJson</span>(<span class="hljs-params">url, token = <span class="hljs-string">&#x27;&#x27;</span></span>) {
-  <span class="hljs-keyword">const</span> headers = {};
-  <span class="hljs-keyword">if</span> (token) headers.<span class="hljs-property">Authorization</span> = <span class="hljs-string">`Bearer <span class="hljs-subst">${token}</span>`</span>;
-
-  <span class="hljs-keyword">const</span> ctl = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AbortController</span>();
-  <span class="hljs-keyword">const</span> timer = <span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> ctl.<span class="hljs-title function_">abort</span>(), <span class="hljs-variable constant_">FETCH_TIMEOUT_MS</span>);
+<span class="hljs-comment">/** One GET call. key is &#x27;&#x27; for the open routes. Returns the parsed answer or throws a sentence for the reader. */</span>
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">read</span>(<span class="hljs-params">path, key = <span class="hljs-string">&#x27;&#x27;</span></span>) {
+  <span class="hljs-keyword">let</span> answer;
   <span class="hljs-keyword">try</span> {
-    <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(url, {
-      <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;GET&#x27;</span>,
-      headers,
-      <span class="hljs-attr">redirect</span>: <span class="hljs-string">&#x27;error&#x27;</span>,
-      <span class="hljs-attr">credentials</span>: <span class="hljs-string">&#x27;omit&#x27;</span>,
-      <span class="hljs-attr">cache</span>: <span class="hljs-string">&#x27;no-store&#x27;</span>,
-      <span class="hljs-attr">signal</span>: ctl.<span class="hljs-property">signal</span>,
+    answer = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(path, {
+      <span class="hljs-attr">headers</span>: key ? { <span class="hljs-title class_">Authorization</span>: <span class="hljs-string">`Bearer <span class="hljs-subst">${key}</span>`</span> } : {}, <span class="hljs-attr">redirect</span>: <span class="hljs-string">&#x27;error&#x27;</span>, <span class="hljs-attr">signal</span>: <span class="hljs-title class_">AbortSignal</span>.<span class="hljs-title function_">timeout</span>(<span class="hljs-variable constant_">TIME_MS</span>),
     });
-    <span class="hljs-keyword">const</span> text = <span class="hljs-keyword">await</span> res.<span class="hljs-title function_">text</span>();
-    <span class="hljs-keyword">let</span> data = <span class="hljs-literal">null</span>;
-    <span class="hljs-keyword">try</span> { data = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(text); } <span class="hljs-keyword">catch</span> { data = <span class="hljs-literal">null</span>; }
-    <span class="hljs-keyword">return</span> { <span class="hljs-attr">ok</span>: res.<span class="hljs-property">ok</span>, <span class="hljs-attr">status</span>: res.<span class="hljs-property">status</span>, data, text, <span class="hljs-attr">error</span>: <span class="hljs-literal">null</span> };
-  } <span class="hljs-keyword">catch</span> (err) {
-    <span class="hljs-keyword">return</span> {
-      <span class="hljs-attr">ok</span>: <span class="hljs-literal">false</span>,
-      <span class="hljs-attr">status</span>: <span class="hljs-number">0</span>,
-      <span class="hljs-attr">data</span>: <span class="hljs-literal">null</span>,
-      <span class="hljs-attr">text</span>: <span class="hljs-string">&#x27;&#x27;</span>,
-      <span class="hljs-attr">error</span>: err <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">TypeError</span>
-        ? <span class="hljs-string">&#x27;unreachable on loopback (service offline or CORS blocked)&#x27;</span>
-        : <span class="hljs-title class_">String</span>(err.<span class="hljs-property">message</span> || err),
-    };
-  } <span class="hljs-keyword">finally</span> {
-    <span class="hljs-built_in">clearTimeout</span>(timer);
-  }
+  } <span class="hljs-keyword">catch</span> { <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;The page server does not answer. Is it still running?&#x27;</span>); }
+  <span class="hljs-keyword">let</span> data;
+  <span class="hljs-keyword">try</span> { data = <span class="hljs-keyword">await</span> answer.<span class="hljs-title function_">json</span>(); } <span class="hljs-keyword">catch</span> { <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`The answer has a broken form (status <span class="hljs-subst">${answer.status}</span>).`</span>); }
+  <span class="hljs-keyword">if</span> (!answer.<span class="hljs-property">ok</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`<span class="hljs-subst">${data.error?.message || <span class="hljs-string">&#x27;refused&#x27;</span>}</span> (status <span class="hljs-subst">${answer.status}</span>)`</span>);
+  <span class="hljs-keyword">return</span> data;
 }
 
-<span class="hljs-comment">/** Render key-value rows into the Accounts table. */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">renderAccountsRows</span>(<span class="hljs-params">pairs</span>) {
-  <span class="hljs-keyword">if</span> (!pairs.<span class="hljs-property">length</span>) {
-    <span class="hljs-keyword">const</span> tr = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;tr&#x27;</span>);
-    <span class="hljs-keyword">const</span> td = <span class="hljs-title function_">cell</span>(<span class="hljs-string">&#x27;No Accounts (:8081) data loaded yet.&#x27;</span>);
-    td.<span class="hljs-property">colSpan</span> = <span class="hljs-number">2</span>;
-    tr.<span class="hljs-title function_">append</span>(td);
-    $(<span class="hljs-string">&#x27;accountsBody&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>(tr);
-    <span class="hljs-keyword">return</span>;
-  }
-  <span class="hljs-keyword">const</span> rows = pairs.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">[k, v]</span>) =&gt;</span> {
-    <span class="hljs-keyword">const</span> tr = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;tr&#x27;</span>);
-    tr.<span class="hljs-title function_">append</span>(<span class="hljs-title function_">cell</span>(k), <span class="hljs-title function_">cell</span>(v));
-    <span class="hljs-keyword">return</span> tr;
-  });
-  $(<span class="hljs-string">&#x27;accountsBody&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>(...rows);
-}
-
-<span class="hljs-comment">/** Render Federation Hub identity, members, and clusters rows. */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">renderFederationRows</span>(<span class="hljs-params">rowsData</span>) {
-  <span class="hljs-keyword">if</span> (!rowsData.<span class="hljs-property">length</span>) {
-    <span class="hljs-keyword">const</span> tr = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;tr&#x27;</span>);
-    <span class="hljs-keyword">const</span> td = <span class="hljs-title function_">cell</span>(<span class="hljs-string">&#x27;No Federation Hub (:8082 / :8080) data loaded yet.&#x27;</span>);
-    td.<span class="hljs-property">colSpan</span> = <span class="hljs-number">5</span>;
-    tr.<span class="hljs-title function_">append</span>(td);
-    $(<span class="hljs-string">&#x27;fedBody&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>(tr);
-    <span class="hljs-keyword">return</span>;
-  }
-  <span class="hljs-keyword">const</span> rows = rowsData.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> {
-    <span class="hljs-keyword">const</span> tr = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;tr&#x27;</span>);
-    <span class="hljs-keyword">const</span> stTd = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;td&#x27;</span>);
-    stTd.<span class="hljs-title function_">append</span>(<span class="hljs-title function_">chip</span>(r.<span class="hljs-property">statusText</span>, r.<span class="hljs-property">statusKind</span>));
-    tr.<span class="hljs-title function_">append</span>(
-      <span class="hljs-title function_">cell</span>(r.<span class="hljs-property">id</span>),
-      stTd,
-      <span class="hljs-title function_">cell</span>(r.<span class="hljs-property">clusterKind</span>),
-      <span class="hljs-title function_">cell</span>(r.<span class="hljs-property">topology</span>, <span class="hljs-string">&#x27;num&#x27;</span>),
-      <span class="hljs-title function_">cell</span>(r.<span class="hljs-property">reliability</span>, <span class="hljs-string">&#x27;num&#x27;</span>),
-    );
-    <span class="hljs-keyword">return</span> tr;
-  });
-  $(<span class="hljs-string">&#x27;fedBody&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>(...rows);
-}
-
-<span class="hljs-comment">/** Render Gateway node inventory with reputation and NEXUS parity confirmation. */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">renderGatewayNodes</span>(<span class="hljs-params">nodes</span>) {
-  <span class="hljs-keyword">if</span> (!nodes.<span class="hljs-property">length</span>) {
-    <span class="hljs-keyword">const</span> tr = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;tr&#x27;</span>);
-    <span class="hljs-keyword">const</span> td = <span class="hljs-title function_">cell</span>(<span class="hljs-string">&#x27;No attached nodes loaded (start Gateway on :8080 and enter admin key for /v1/status).&#x27;</span>);
-    td.<span class="hljs-property">colSpan</span> = <span class="hljs-number">5</span>;
-    tr.<span class="hljs-title function_">append</span>(td);
-    $(<span class="hljs-string">&#x27;gwNodesBody&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>(tr);
-    <span class="hljs-keyword">return</span>;
-  }
-  <span class="hljs-keyword">const</span> rows = nodes.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">n</span>) =&gt;</span> {
-    <span class="hljs-keyword">const</span> tr = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;tr&#x27;</span>);
-    <span class="hljs-keyword">const</span> stTd = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;td&#x27;</span>);
-    <span class="hljs-keyword">const</span> st = <span class="hljs-title class_">String</span>(n.<span class="hljs-property">state</span> || <span class="hljs-string">&#x27;unknown&#x27;</span>);
-    <span class="hljs-keyword">const</span> kind = st === <span class="hljs-string">&#x27;ready&#x27;</span> ? <span class="hljs-string">&#x27;ok&#x27;</span> : (st === <span class="hljs-string">&#x27;offline&#x27;</span> || st === <span class="hljs-string">&#x27;quarantined&#x27;</span> ? <span class="hljs-string">&#x27;bad&#x27;</span> : <span class="hljs-string">&#x27;warn&#x27;</span>);
-    stTd.<span class="hljs-title function_">append</span>(<span class="hljs-title function_">chip</span>(<span class="hljs-string">`<span class="hljs-subst">${st}</span> · <span class="hljs-subst">${<span class="hljs-built_in">String</span>(n.trust || <span class="hljs-string">&#x27;-&#x27;</span>)}</span>`</span>, kind));
-
-    <span class="hljs-keyword">const</span> engine = n.<span class="hljs-property">model_engine</span>
-      ? <span class="hljs-string">`<span class="hljs-subst">${n.model_engine}</span><span class="hljs-subst">${n.nexus_version ? <span class="hljs-string">` (<span class="hljs-subst">${n.nexus_version}</span>)`</span> : <span class="hljs-string">&#x27;&#x27;</span>}</span>`</span>
-      : <span class="hljs-string">&#x27;ollama&#x27;</span>;
-    <span class="hljs-keyword">const</span> rep = n.<span class="hljs-property">reputation</span> &amp;&amp; <span class="hljs-keyword">typeof</span> n.<span class="hljs-property">reputation</span>.<span class="hljs-property">score</span> === <span class="hljs-string">&#x27;number&#x27;</span>
-      ? <span class="hljs-string">`<span class="hljs-subst">${n.reputation.score.toFixed(<span class="hljs-number">3</span>)}</span><span class="hljs-subst">${n.reputation.quarantined ? <span class="hljs-string">&#x27; (quarantined)&#x27;</span> : <span class="hljs-string">&#x27;&#x27;</span>}</span>`</span>
-      : <span class="hljs-string">&#x27;n/a (non-public or off)&#x27;</span>;
-    <span class="hljs-keyword">const</span> parity = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(n.<span class="hljs-property">nexus_parity_models</span>) &amp;&amp; n.<span class="hljs-property">nexus_parity_models</span>.<span class="hljs-property">length</span>
-      ? n.<span class="hljs-property">nexus_parity_models</span>.<span class="hljs-title function_">join</span>(<span class="hljs-string">&#x27;, &#x27;</span>)
-      : <span class="hljs-string">&#x27;none confirmed&#x27;</span>;
-
-    tr.<span class="hljs-title function_">append</span>(
-      <span class="hljs-title function_">cell</span>(<span class="hljs-title class_">String</span>(n.<span class="hljs-property">name</span> || n.<span class="hljs-property">id</span> || <span class="hljs-string">&#x27;unnamed&#x27;</span>)),
-      stTd,
-      <span class="hljs-title function_">cell</span>(engine),
-      <span class="hljs-title function_">cell</span>(rep, <span class="hljs-string">&#x27;num&#x27;</span>),
-      <span class="hljs-title function_">cell</span>(parity),
-    );
-    <span class="hljs-keyword">return</span> tr;
-  });
-  $(<span class="hljs-string">&#x27;gwNodesBody&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>(...rows);
-}
-
-<span class="hljs-comment">/** Probe Universal Accounts p2p-accounts (:8081). */</span>
-<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">probeAccounts</span>(<span class="hljs-params"></span>) {
-  <span class="hljs-keyword">const</span> base = <span class="hljs-title function_">checkedLoopbackBase</span>($(<span class="hljs-string">&#x27;acctBase&#x27;</span>).<span class="hljs-property">value</span>, <span class="hljs-string">&#x27;Accounts&#x27;</span>);
-  <span class="hljs-keyword">const</span> acctKey = <span class="hljs-title function_">checkedToken</span>($(<span class="hljs-string">&#x27;acctKey&#x27;</span>).<span class="hljs-property">value</span>, <span class="hljs-string">&#x27;Accounts admin key&#x27;</span>);
-
-  <span class="hljs-keyword">const</span> [health, meta, cfg, jwks] = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">all</span>([
-    <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/healthz`</span>),
-    <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/.well-known/oauth-authorization-server`</span>),
-    <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/v1/config`</span>),
-    <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/v1/keys`</span>),
-  ]);
-
-  <span class="hljs-keyword">const</span> rows = [];
-  rows.<span class="hljs-title function_">push</span>([<span class="hljs-string">&#x27;GET /healthz&#x27;</span>, health.<span class="hljs-property">ok</span> ? <span class="hljs-string">`HTTP 200 (ok=<span class="hljs-subst">${<span class="hljs-built_in">String</span>(health.data?.ok ?? <span class="hljs-literal">true</span>)}</span>)`</span> : (health.<span class="hljs-property">error</span> || <span class="hljs-string">`HTTP <span class="hljs-subst">${health.status}</span>`</span>)]);
-
-  <span class="hljs-keyword">if</span> (meta.<span class="hljs-property">ok</span> &amp;&amp; meta.<span class="hljs-property">data</span>) {
-    rows.<span class="hljs-title function_">push</span>([<span class="hljs-string">&#x27;OIDC issuer&#x27;</span>, <span class="hljs-title class_">String</span>(meta.<span class="hljs-property">data</span>.<span class="hljs-property">issuer</span> || <span class="hljs-string">&#x27;-&#x27;</span>)]);
-    rows.<span class="hljs-title function_">push</span>([<span class="hljs-string">&#x27;PKCE methods&#x27;</span>, <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(meta.<span class="hljs-property">data</span>.<span class="hljs-property">code_challenge_methods_supported</span>) ? meta.<span class="hljs-property">data</span>.<span class="hljs-property">code_challenge_methods_supported</span>.<span class="hljs-title function_">join</span>(<span class="hljs-string">&#x27;, &#x27;</span>) : <span class="hljs-string">&#x27;-&#x27;</span>]);
-    rows.<span class="hljs-title function_">push</span>([<span class="hljs-string">&#x27;Scopes supported&#x27;</span>, <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(meta.<span class="hljs-property">data</span>.<span class="hljs-property">scopes_supported</span>) ? meta.<span class="hljs-property">data</span>.<span class="hljs-property">scopes_supported</span>.<span class="hljs-title function_">join</span>(<span class="hljs-string">&#x27;, &#x27;</span>) : <span class="hljs-string">&#x27;-&#x27;</span>]);
-    rows.<span class="hljs-title function_">push</span>([<span class="hljs-string">&#x27;Access token lifetime&#x27;</span>, meta.<span class="hljs-property">data</span>.<span class="hljs-property">access_token_lifetime</span> ? <span class="hljs-string">`<span class="hljs-subst">${meta.data.access_token_lifetime}</span> s`</span> : <span class="hljs-string">&#x27;-&#x27;</span>]);
-  }
-  <span class="hljs-keyword">if</span> (cfg.<span class="hljs-property">ok</span> &amp;&amp; cfg.<span class="hljs-property">data</span>) {
-    rows.<span class="hljs-title function_">push</span>([<span class="hljs-string">&#x27;Signup mode (/v1/config)&#x27;</span>, <span class="hljs-title class_">String</span>(cfg.<span class="hljs-property">data</span>.<span class="hljs-property">signup</span> || <span class="hljs-string">&#x27;-&#x27;</span>)]);
-  }
-  <span class="hljs-keyword">if</span> (jwks.<span class="hljs-property">ok</span> &amp;&amp; <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(jwks.<span class="hljs-property">data</span>?.<span class="hljs-property">keys</span>)) {
-    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> k <span class="hljs-keyword">of</span> jwks.<span class="hljs-property">data</span>.<span class="hljs-property">keys</span>) {
-      rows.<span class="hljs-title function_">push</span>([
-        <span class="hljs-string">`JWKS key (<span class="hljs-subst">${<span class="hljs-built_in">String</span>(k.kid || <span class="hljs-string">&#x27;unknown&#x27;</span>)}</span>)`</span>,
-        <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-built_in">String</span>(k.kty || <span class="hljs-string">&#x27;&#x27;</span>)}</span>/<span class="hljs-subst">${<span class="hljs-built_in">String</span>(k.crv || <span class="hljs-string">&#x27;&#x27;</span>)}</span> alg=<span class="hljs-subst">${<span class="hljs-built_in">String</span>(k.alg || <span class="hljs-string">&#x27;&#x27;</span>)}</span> x=<span class="hljs-subst">${<span class="hljs-built_in">String</span>(k.x || <span class="hljs-string">&#x27;&#x27;</span>).slice(<span class="hljs-number">0</span>, <span class="hljs-number">20</span>)}</span>…`</span>,
-      ]);
-    }
-  }
-
-  <span class="hljs-keyword">let</span> adminSummary = <span class="hljs-literal">null</span>;
-  <span class="hljs-keyword">if</span> (acctKey &amp;&amp; health.<span class="hljs-property">ok</span>) {
-    <span class="hljs-keyword">const</span> [accts, revs] = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">all</span>([
-      <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/v1/admin/accounts`</span>, acctKey),
-      <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/v1/admin/revocations`</span>, acctKey),
-    ]);
-    <span class="hljs-keyword">const</span> acctCount = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(accts.<span class="hljs-property">data</span>?.<span class="hljs-property">accounts</span>) ? accts.<span class="hljs-property">data</span>.<span class="hljs-property">accounts</span>.<span class="hljs-property">length</span> : (accts.<span class="hljs-property">ok</span> ? <span class="hljs-number">0</span> : <span class="hljs-string">`HTTP <span class="hljs-subst">${accts.status}</span>`</span>);
-    <span class="hljs-keyword">const</span> revCount = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(revs.<span class="hljs-property">data</span>?.<span class="hljs-property">revocations</span>) ? revs.<span class="hljs-property">data</span>.<span class="hljs-property">revocations</span>.<span class="hljs-property">length</span> : (revs.<span class="hljs-property">ok</span> ? <span class="hljs-number">0</span> : <span class="hljs-string">`HTTP <span class="hljs-subst">${revs.status}</span>`</span>);
-    rows.<span class="hljs-title function_">push</span>([<span class="hljs-string">&#x27;Admin accounts (/v1/admin/accounts)&#x27;</span>, <span class="hljs-title class_">String</span>(acctCount)]);
-    rows.<span class="hljs-title function_">push</span>([<span class="hljs-string">&#x27;Active revocations (/v1/admin/revocations)&#x27;</span>, <span class="hljs-title class_">String</span>(revCount)]);
-    adminSummary = { <span class="hljs-attr">accounts</span>: accts.<span class="hljs-property">data</span> ?? accts.<span class="hljs-property">status</span>, <span class="hljs-attr">revocations</span>: revs.<span class="hljs-property">data</span> ?? revs.<span class="hljs-property">status</span> };
-  }
-
-  <span class="hljs-title function_">renderAccountsRows</span>(rows);
-  <span class="hljs-keyword">return</span> {
-    <span class="hljs-attr">ok</span>: health.<span class="hljs-property">ok</span>,
-    <span class="hljs-attr">kpi</span>: { <span class="hljs-attr">label</span>: <span class="hljs-string">&#x27;Accounts (:8081)&#x27;</span>, <span class="hljs-attr">value</span>: health.<span class="hljs-property">ok</span> ? <span class="hljs-string">&#x27;healthy (/healthz)&#x27;</span> : <span class="hljs-string">&#x27;offline&#x27;</span> },
-    <span class="hljs-attr">raw</span>: { <span class="hljs-attr">health</span>: health.<span class="hljs-property">data</span> ?? health.<span class="hljs-property">error</span>, <span class="hljs-attr">metadata</span>: meta.<span class="hljs-property">data</span>, <span class="hljs-attr">config</span>: cfg.<span class="hljs-property">data</span>, <span class="hljs-attr">jwks</span>: jwks.<span class="hljs-property">data</span>, <span class="hljs-attr">admin</span>: adminSummary },
-  };
-}
-
-<span class="hljs-comment">/** Probe Federation Hub (:8082) + Gateway federation monitor/admin routes (:8080). */</span>
-<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">probeFederation</span>(<span class="hljs-params"></span>) {
-  <span class="hljs-keyword">const</span> fedBase = <span class="hljs-title function_">checkedLoopbackBase</span>($(<span class="hljs-string">&#x27;fedBase&#x27;</span>).<span class="hljs-property">value</span>, <span class="hljs-string">&#x27;Federation Hub&#x27;</span>);
-  <span class="hljs-keyword">const</span> gwBase = <span class="hljs-title function_">checkedLoopbackBase</span>($(<span class="hljs-string">&#x27;gwBase&#x27;</span>).<span class="hljs-property">value</span>, <span class="hljs-string">&#x27;Gateway&#x27;</span>);
-  <span class="hljs-keyword">const</span> gwKey = <span class="hljs-title function_">checkedToken</span>($(<span class="hljs-string">&#x27;gwKey&#x27;</span>).<span class="hljs-property">value</span>, <span class="hljs-string">&#x27;Gateway key&#x27;</span>);
-
-  <span class="hljs-keyword">const</span> [fedHealth, fedIdent] = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">all</span>([
-    <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${fedBase}</span>/health`</span>),
-    <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${fedBase}</span>/v1/member/identity`</span>),
-  ]);
-
-  <span class="hljs-keyword">const</span> rows = [];
-  <span class="hljs-keyword">if</span> (fedHealth.<span class="hljs-property">ok</span>) {
-    rows.<span class="hljs-title function_">push</span>({
-      <span class="hljs-attr">id</span>: <span class="hljs-string">`Hub listener (<span class="hljs-subst">${<span class="hljs-built_in">String</span>(fedIdent.data?.hub_id || <span class="hljs-string">&#x27;connected&#x27;</span>)}</span>)`</span>,
-      <span class="hljs-attr">statusText</span>: <span class="hljs-string">`online · <span class="hljs-subst">${<span class="hljs-built_in">String</span>(fedHealth.data?.members_connected ?? <span class="hljs-number">0</span>)}</span> linked`</span>,
-      <span class="hljs-attr">statusKind</span>: <span class="hljs-string">&#x27;ok&#x27;</span>,
-      <span class="hljs-attr">clusterKind</span>: fedIdent.<span class="hljs-property">ok</span> ? <span class="hljs-string">`Ed25519 <span class="hljs-subst">${<span class="hljs-built_in">String</span>(fedIdent.data?.hub_public_key_hex || <span class="hljs-string">&#x27;&#x27;</span>).slice(<span class="hljs-number">0</span>, <span class="hljs-number">16</span>)}</span>…`</span> : <span class="hljs-string">&#x27;identity unreadable&#x27;</span>,
-      <span class="hljs-attr">topology</span>: <span class="hljs-string">&#x27;listener :8082&#x27;</span>,
-      <span class="hljs-attr">reliability</span>: <span class="hljs-string">&#x27;-&#x27;</span>,
-    });
-  } <span class="hljs-keyword">else</span> {
-    rows.<span class="hljs-title function_">push</span>({
-      <span class="hljs-attr">id</span>: <span class="hljs-string">&#x27;Hub listener (:8082)&#x27;</span>,
-      <span class="hljs-attr">statusText</span>: fedHealth.<span class="hljs-property">error</span> || <span class="hljs-string">`HTTP <span class="hljs-subst">${fedHealth.status}</span>`</span>,
-      <span class="hljs-attr">statusKind</span>: <span class="hljs-string">&#x27;warn&#x27;</span>,
-      <span class="hljs-attr">clusterKind</span>: <span class="hljs-string">&#x27;HTTPS-only in production (see note)&#x27;</span>,
-      <span class="hljs-attr">topology</span>: <span class="hljs-string">&#x27;-&#x27;</span>,
-      <span class="hljs-attr">reliability</span>: <span class="hljs-string">&#x27;-&#x27;</span>,
-    });
-  }
-
-  <span class="hljs-keyword">let</span> adminRaw = <span class="hljs-literal">null</span>;
-  <span class="hljs-keyword">let</span> memberCount = <span class="hljs-number">0</span>;
-  <span class="hljs-keyword">if</span> (gwKey) {
-    <span class="hljs-keyword">const</span> [hubInfo, membersRes, clustersRes] = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">all</span>([
-      <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${gwBase}</span>/v1/admin/federation/hub`</span>, gwKey),
-      <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${gwBase}</span>/v1/admin/federation/members`</span>, gwKey),
-      <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${gwBase}</span>/v1/admin/federation/clusters`</span>, gwKey),
-    ]);
-    adminRaw = {
-      <span class="hljs-attr">hub</span>: hubInfo.<span class="hljs-property">data</span> ?? hubInfo.<span class="hljs-property">status</span>,
-      <span class="hljs-attr">members</span>: membersRes.<span class="hljs-property">data</span> ?? membersRes.<span class="hljs-property">status</span>,
-      <span class="hljs-attr">clusters</span>: clustersRes.<span class="hljs-property">data</span> ?? clustersRes.<span class="hljs-property">status</span>,
-    };
-    <span class="hljs-keyword">const</span> members = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(membersRes.<span class="hljs-property">data</span>?.<span class="hljs-property">members</span>) ? membersRes.<span class="hljs-property">data</span>.<span class="hljs-property">members</span> : [];
-    memberCount = members.<span class="hljs-property">length</span>;
-    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> m <span class="hljs-keyword">of</span> members) {
-      <span class="hljs-keyword">const</span> st = <span class="hljs-title class_">String</span>(m.<span class="hljs-property">status</span> || <span class="hljs-string">&#x27;unknown&#x27;</span>);
-      <span class="hljs-keyword">const</span> kind = st === <span class="hljs-string">&#x27;approved&#x27;</span> ? <span class="hljs-string">&#x27;ok&#x27;</span> : (st === <span class="hljs-string">&#x27;revoked&#x27;</span> ? <span class="hljs-string">&#x27;bad&#x27;</span> : <span class="hljs-string">&#x27;warn&#x27;</span>);
-      rows.<span class="hljs-title function_">push</span>({
-        <span class="hljs-attr">id</span>: <span class="hljs-title class_">String</span>(m.<span class="hljs-property">label</span> || m.<span class="hljs-property">member_id</span> || <span class="hljs-string">&#x27;member&#x27;</span>),
-        <span class="hljs-attr">statusText</span>: <span class="hljs-string">`<span class="hljs-subst">${st}</span> · <span class="hljs-subst">${<span class="hljs-built_in">String</span>(m.trust || <span class="hljs-string">&#x27;public&#x27;</span>)}</span>`</span>,
-        <span class="hljs-attr">statusKind</span>: kind,
-        <span class="hljs-attr">clusterKind</span>: <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-built_in">String</span>(m.cluster || <span class="hljs-string">&#x27;unassigned&#x27;</span>)}</span> (<span class="hljs-subst">${<span class="hljs-built_in">String</span>(m.kind || <span class="hljs-string">&#x27;go&#x27;</span>)}</span>)`</span>,
-        <span class="hljs-attr">topology</span>: <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-built_in">String</span>(m.gateways ?? <span class="hljs-number">1</span>)}</span> gw · depth <span class="hljs-subst">${<span class="hljs-built_in">String</span>(m.depth ?? <span class="hljs-number">0</span>)}</span>`</span>,
-        <span class="hljs-attr">reliability</span>: <span class="hljs-keyword">typeof</span> m.<span class="hljs-property">reliability</span> === <span class="hljs-string">&#x27;number&#x27;</span> ? m.<span class="hljs-property">reliability</span>.<span class="hljs-title function_">toFixed</span>(<span class="hljs-number">4</span>) : <span class="hljs-string">&#x27;-&#x27;</span>,
-      });
-    }
-    <span class="hljs-keyword">const</span> clusters = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(clustersRes.<span class="hljs-property">data</span>?.<span class="hljs-property">clusters</span>) ? clustersRes.<span class="hljs-property">data</span>.<span class="hljs-property">clusters</span> : [];
-    <span class="hljs-keyword">if</span> (clusters.<span class="hljs-property">length</span>) {
-      rows.<span class="hljs-title function_">push</span>({
-        <span class="hljs-attr">id</span>: <span class="hljs-string">`Clusters (<span class="hljs-subst">${clusters.length}</span>)`</span>,
-        <span class="hljs-attr">statusText</span>: <span class="hljs-string">&#x27;configured&#x27;</span>,
-        <span class="hljs-attr">statusKind</span>: <span class="hljs-string">&#x27;ok&#x27;</span>,
-        <span class="hljs-attr">clusterKind</span>: clusters.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">c</span>) =&gt;</span> <span class="hljs-title class_">String</span>(c.<span class="hljs-property">name</span> || <span class="hljs-string">&#x27;&#x27;</span>)).<span class="hljs-title function_">join</span>(<span class="hljs-string">&#x27;, &#x27;</span>),
-        <span class="hljs-attr">topology</span>: <span class="hljs-string">&#x27;max 64&#x27;</span>,
-        <span class="hljs-attr">reliability</span>: <span class="hljs-string">&#x27;-&#x27;</span>,
-      });
-    }
-  }
-
-  <span class="hljs-title function_">renderFederationRows</span>(rows);
-  <span class="hljs-keyword">return</span> {
-    <span class="hljs-attr">ok</span>: fedHealth.<span class="hljs-property">ok</span> || <span class="hljs-title class_">Boolean</span>(adminRaw),
-    <span class="hljs-attr">kpi</span>: {
-      <span class="hljs-attr">label</span>: <span class="hljs-string">&#x27;Federation (:8082)&#x27;</span>,
-      <span class="hljs-attr">value</span>: fedHealth.<span class="hljs-property">ok</span>
-        ? <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-built_in">String</span>(fedHealth.data?.members_connected ?? <span class="hljs-number">0</span>)}</span> connected`</span>
-        : (memberCount ? <span class="hljs-string">`<span class="hljs-subst">${memberCount}</span> via :8080`</span> : <span class="hljs-string">&#x27;offline / HTTPS&#x27;</span>),
-    },
-    <span class="hljs-attr">raw</span>: { <span class="hljs-attr">listener_health</span>: fedHealth.<span class="hljs-property">data</span> ?? fedHealth.<span class="hljs-property">error</span>, <span class="hljs-attr">member_identity</span>: fedIdent.<span class="hljs-property">data</span> ?? fedIdent.<span class="hljs-property">error</span>, <span class="hljs-attr">admin</span>: adminRaw },
-  };
-}
-
-<span class="hljs-comment">/** Probe Go Gateway (:8080) health and optional /v1/status. */</span>
-<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">probeGateway</span>(<span class="hljs-params"></span>) {
-  <span class="hljs-keyword">const</span> gwBase = <span class="hljs-title function_">checkedLoopbackBase</span>($(<span class="hljs-string">&#x27;gwBase&#x27;</span>).<span class="hljs-property">value</span>, <span class="hljs-string">&#x27;Gateway&#x27;</span>);
-  <span class="hljs-keyword">const</span> gwKey = <span class="hljs-title function_">checkedToken</span>($(<span class="hljs-string">&#x27;gwKey&#x27;</span>).<span class="hljs-property">value</span>, <span class="hljs-string">&#x27;Gateway key&#x27;</span>);
-
-  <span class="hljs-keyword">const</span> health = <span class="hljs-keyword">await</span> <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${gwBase}</span>/health`</span>);
-  <span class="hljs-keyword">let</span> statusRes = <span class="hljs-literal">null</span>;
-  <span class="hljs-keyword">let</span> nodes = [];
-  <span class="hljs-keyword">if</span> (health.<span class="hljs-property">ok</span> &amp;&amp; gwKey) {
-    statusRes = <span class="hljs-keyword">await</span> <span class="hljs-title function_">getJson</span>(<span class="hljs-string">`<span class="hljs-subst">${gwBase}</span>/v1/status`</span>, gwKey);
-    <span class="hljs-keyword">if</span> (statusRes.<span class="hljs-property">ok</span> &amp;&amp; <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(statusRes.<span class="hljs-property">data</span>?.<span class="hljs-property">nodes</span>)) {
-      nodes = statusRes.<span class="hljs-property">data</span>.<span class="hljs-property">nodes</span>;
-    }
-  }
-  <span class="hljs-title function_">renderGatewayNodes</span>(nodes);
-  <span class="hljs-keyword">return</span> {
-    <span class="hljs-attr">ok</span>: health.<span class="hljs-property">ok</span>,
-    <span class="hljs-attr">kpi</span>: {
-      <span class="hljs-attr">label</span>: <span class="hljs-string">&#x27;Gateway (:8080)&#x27;</span>,
-      <span class="hljs-attr">value</span>: health.<span class="hljs-property">ok</span> ? <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-built_in">String</span>(health.data?.status || <span class="hljs-string">&#x27;ok&#x27;</span>)}</span> (<span class="hljs-subst">${nodes.length}</span> nodes)`</span> : <span class="hljs-string">&#x27;offline&#x27;</span>,
-    },
-    <span class="hljs-attr">raw</span>: { <span class="hljs-attr">health</span>: health.<span class="hljs-property">data</span> ?? health.<span class="hljs-property">error</span>, <span class="hljs-attr">status</span>: statusRes ? (statusRes.<span class="hljs-property">data</span> ?? statusRes.<span class="hljs-property">status</span>) : <span class="hljs-string">&#x27;enter admin key&#x27;</span> },
-  };
-}
-
-<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">runAction</span>(<span class="hljs-params">kind</span>) {
+<span class="hljs-comment">/** Show the open facts about the account service. */</span>
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">showAccounts</span>(<span class="hljs-params"></span>) {
   <span class="hljs-keyword">try</span> {
-    <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Probing local loopback services…&#x27;</span>);
-    <span class="hljs-keyword">if</span> (kind === <span class="hljs-string">&#x27;accounts&#x27;</span>) {
-      <span class="hljs-keyword">const</span> a = <span class="hljs-keyword">await</span> <span class="hljs-title function_">probeAccounts</span>();
-      <span class="hljs-title function_">renderKpis</span>([a.<span class="hljs-property">kpi</span>]);
-      <span class="hljs-title function_">showRawJson</span>(a.<span class="hljs-property">raw</span>);
-      <span class="hljs-title function_">setStatus</span>(a.<span class="hljs-property">ok</span> ? <span class="hljs-string">&#x27;Accounts (:8081) discovery &amp; JWKS synced.&#x27;</span> : <span class="hljs-string">&#x27;Accounts (:8081) not reachable on loopback.&#x27;</span>, a.<span class="hljs-property">ok</span> ? <span class="hljs-string">&#x27;ok&#x27;</span> : <span class="hljs-string">&#x27;warn&#x27;</span>);
-      <span class="hljs-keyword">return</span>;
-    }
-    <span class="hljs-keyword">if</span> (kind === <span class="hljs-string">&#x27;federation&#x27;</span>) {
-      <span class="hljs-keyword">const</span> f = <span class="hljs-keyword">await</span> <span class="hljs-title function_">probeFederation</span>();
-      <span class="hljs-title function_">renderKpis</span>([f.<span class="hljs-property">kpi</span>]);
-      <span class="hljs-title function_">showRawJson</span>(f.<span class="hljs-property">raw</span>);
-      <span class="hljs-title function_">setStatus</span>(f.<span class="hljs-property">ok</span> ? <span class="hljs-string">&#x27;Federation telemetry synced.&#x27;</span> : <span class="hljs-string">&#x27;Federation Hub (:8082) not reachable over loopback HTTP.&#x27;</span>, f.<span class="hljs-property">ok</span> ? <span class="hljs-string">&#x27;ok&#x27;</span> : <span class="hljs-string">&#x27;warn&#x27;</span>);
-      <span class="hljs-keyword">return</span>;
-    }
-    <span class="hljs-keyword">if</span> (kind === <span class="hljs-string">&#x27;gateway&#x27;</span>) {
-      <span class="hljs-keyword">const</span> g = <span class="hljs-keyword">await</span> <span class="hljs-title function_">probeGateway</span>();
-      <span class="hljs-title function_">renderKpis</span>([g.<span class="hljs-property">kpi</span>]);
-      <span class="hljs-title function_">showRawJson</span>(g.<span class="hljs-property">raw</span>);
-      <span class="hljs-title function_">setStatus</span>(g.<span class="hljs-property">ok</span> ? <span class="hljs-string">&#x27;Gateway (:8080) synced.&#x27;</span> : <span class="hljs-string">&#x27;Gateway (:8080) not reachable on loopback.&#x27;</span>, g.<span class="hljs-property">ok</span> ? <span class="hljs-string">&#x27;ok&#x27;</span> : <span class="hljs-string">&#x27;warn&#x27;</span>);
-      <span class="hljs-keyword">return</span>;
-    }
-    <span class="hljs-keyword">const</span> [g, a, f] = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">all</span>([<span class="hljs-title function_">probeGateway</span>(), <span class="hljs-title function_">probeAccounts</span>(), <span class="hljs-title function_">probeFederation</span>()]);
-    <span class="hljs-title function_">renderKpis</span>([g.<span class="hljs-property">kpi</span>, a.<span class="hljs-property">kpi</span>, f.<span class="hljs-property">kpi</span>]);
-    <span class="hljs-title function_">showRawJson</span>({ <span class="hljs-attr">gateway</span>: g.<span class="hljs-property">raw</span>, <span class="hljs-attr">accounts</span>: a.<span class="hljs-property">raw</span>, <span class="hljs-attr">federation</span>: f.<span class="hljs-property">raw</span> });
-    <span class="hljs-keyword">const</span> up = [g.<span class="hljs-property">ok</span>, a.<span class="hljs-property">ok</span>, f.<span class="hljs-property">ok</span>].<span class="hljs-title function_">filter</span>(<span class="hljs-title class_">Boolean</span>).<span class="hljs-property">length</span>;
-    <span class="hljs-title function_">setStatus</span>(
-      up &gt; <span class="hljs-number">0</span>
-        ? <span class="hljs-string">`Probed all 3 loopback services: <span class="hljs-subst">${up}</span>/3 reachable.`</span>
-        : <span class="hljs-string">&#x27;No local P2P-AI services answered on loopback. Start Gateway (:8080), p2p-accounts (:8081), or Federation Hub (:8082) and serve this folder on http://127.0.0.1.&#x27;</span>,
-      up === <span class="hljs-number">3</span> ? <span class="hljs-string">&#x27;ok&#x27;</span> : up &gt; <span class="hljs-number">0</span> ? <span class="hljs-string">&#x27;warn&#x27;</span> : <span class="hljs-string">&#x27;bad&#x27;</span>,
-    );
-  } <span class="hljs-keyword">catch</span> (err) {
-    <span class="hljs-title function_">setStatus</span>(err.<span class="hljs-property">message</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
+    <span class="hljs-keyword">const</span> [config, about, keys] = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">all</span>([
+      <span class="hljs-title function_">read</span>(<span class="hljs-string">&#x27;/accounts/config&#x27;</span>), <span class="hljs-title function_">read</span>(<span class="hljs-string">&#x27;/accounts/metadata&#x27;</span>), <span class="hljs-title function_">read</span>(<span class="hljs-string">&#x27;/accounts/keys&#x27;</span>)]);
+    <span class="hljs-title function_">fill</span>(<span class="hljs-string">&#x27;service&#x27;</span>, [
+      [<span class="hljs-string">&#x27;Address in every token&#x27;</span>, about.<span class="hljs-property">issuer</span>],
+      [<span class="hljs-string">&#x27;Anybody can make an account&#x27;</span>, config.<span class="hljs-property">signup</span> === <span class="hljs-string">&#x27;open&#x27;</span> ? <span class="hljs-string">&#x27;yes&#x27;</span> : <span class="hljs-string">&#x27;no&#x27;</span>],
+      [<span class="hljs-string">&#x27;Confirms mail addresses&#x27;</span>, config.<span class="hljs-property">email_verify</span>],
+      [<span class="hljs-string">&#x27;An access token is good for&#x27;</span>, <span class="hljs-string">`<span class="hljs-subst">${about.access_token_lifetime}</span> seconds`</span>],
+      [<span class="hljs-string">&#x27;An app may ask for&#x27;</span>, about.<span class="hljs-property">scopes_supported</span>.<span class="hljs-title function_">join</span>(<span class="hljs-string">&#x27;, &#x27;</span>)],
+      ...keys.<span class="hljs-property">keys</span>.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">k</span>) =&gt;</span> [<span class="hljs-string">`Public key <span class="hljs-subst">${k.kid}</span> (<span class="hljs-subst">${k.crv}</span>)`</span>, k.<span class="hljs-property">x</span>]),
+    ]);
+    <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;accounts-state&#x27;</span>, <span class="hljs-string">&#x27;The account service answers.&#x27;</span>, <span class="hljs-string">&#x27;good&#x27;</span>);
+  } <span class="hljs-keyword">catch</span> (error) {
+    <span class="hljs-title function_">fill</span>(<span class="hljs-string">&#x27;service&#x27;</span>, []);
+    <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;accounts-state&#x27;</span>, error.<span class="hljs-property">message</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
   }
 }
 
-$(<span class="hljs-string">&#x27;probeAll&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">runAction</span>(<span class="hljs-string">&#x27;all&#x27;</span>));
-$(<span class="hljs-string">&#x27;probeAccounts&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">runAction</span>(<span class="hljs-string">&#x27;accounts&#x27;</span>));
-$(<span class="hljs-string">&#x27;probeFed&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">runAction</span>(<span class="hljs-string">&#x27;federation&#x27;</span>));
-$(<span class="hljs-string">&#x27;probeGateway&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">runAction</span>(<span class="hljs-string">&#x27;gateway&#x27;</span>));
-$(<span class="hljs-string">&#x27;wipeKeys&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> {
-  $(<span class="hljs-string">&#x27;gwKey&#x27;</span>).<span class="hljs-property">value</span> = <span class="hljs-string">&#x27;&#x27;</span>;
-  $(<span class="hljs-string">&#x27;acctKey&#x27;</span>).<span class="hljs-property">value</span> = <span class="hljs-string">&#x27;&#x27;</span>;
-  <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Cleared in-memory Gateway and Accounts keys.&#x27;</span>, <span class="hljs-string">&#x27;ok&#x27;</span>);
-});
+<span class="hljs-comment">/** Show the gateways that joined the hub. */</span>
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">showHub</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> key = $(<span class="hljs-string">&#x27;key&#x27;</span>).<span class="hljs-property">value</span>.<span class="hljs-title function_">trim</span>();
+  <span class="hljs-comment">// SECURITY: only visible ASCII signs, so nothing can be smuggled into the header (CWE-113).</span>
+  <span class="hljs-keyword">if</span> (!<span class="hljs-regexp">/^[\x21-\x7e]{8,512}$/</span>.<span class="hljs-title function_">test</span>(key)) <span class="hljs-keyword">return</span> <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;hub-state&#x27;</span>, <span class="hljs-string">&#x27;Please enter a key first.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">const</span> [hub, list] = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">all</span>([
+      <span class="hljs-title function_">read</span>(<span class="hljs-string">&#x27;/v1/admin/federation/hub&#x27;</span>, key), <span class="hljs-title function_">read</span>(<span class="hljs-string">&#x27;/v1/admin/federation/members&#x27;</span>, key)]);
+    <span class="hljs-title function_">fill</span>(<span class="hljs-string">&#x27;members&#x27;</span>, list.<span class="hljs-property">members</span>.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> [
+      m.<span class="hljs-property">label</span> || m.<span class="hljs-property">member_id</span>.<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-number">12</span>), m.<span class="hljs-property">status</span>, m.<span class="hljs-property">trust</span>, m.<span class="hljs-property">connected</span> ? <span class="hljs-string">&#x27;yes&#x27;</span> : <span class="hljs-string">&#x27;no&#x27;</span>,
+      (m.<span class="hljs-property">capacity</span>?.<span class="hljs-property">models</span> || []).<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">model</span>) =&gt;</span> model.<span class="hljs-property">name</span>).<span class="hljs-title function_">join</span>(<span class="hljs-string">&#x27;, &#x27;</span>) || <span class="hljs-string">&#x27;none&#x27;</span>,
+      m.<span class="hljs-property">capacity</span> ? <span class="hljs-string">`<span class="hljs-subst">${m.capacity.free_slots}</span> of <span class="hljs-subst">${m.capacity.max_concurrent}</span>`</span> : <span class="hljs-string">&#x27;unknown&#x27;</span>, m.<span class="hljs-property">stats</span>?.<span class="hljs-property">ok</span>,
+    ]));
+    <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;hub-state&#x27;</span>, <span class="hljs-string">`Hub <span class="hljs-subst">${hub.hub_id}</span>: <span class="hljs-subst">${hub.connected}</span> connected, <span class="hljs-subst">${hub.members.approved}</span> approved, `</span>
+      + <span class="hljs-string">`<span class="hljs-subst">${hub.members.pending}</span> waiting for a yes.`</span>, <span class="hljs-string">&#x27;good&#x27;</span>);
+  } <span class="hljs-keyword">catch</span> (error) {
+    <span class="hljs-title function_">fill</span>(<span class="hljs-string">&#x27;members&#x27;</span>, []);
+    <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;hub-state&#x27;</span>, error.<span class="hljs-property">message</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
+  }
+}
 
-<span class="hljs-keyword">const</span> isLocalLoopback = (location.<span class="hljs-property">hostname</span> === <span class="hljs-string">&#x27;127.0.0.1&#x27;</span> || location.<span class="hljs-property">hostname</span> === <span class="hljs-string">&#x27;localhost&#x27;</span>)
-  &amp;&amp; location.<span class="hljs-property">protocol</span> === <span class="hljs-string">&#x27;http:&#x27;</span>;
-<span class="hljs-keyword">if</span> (!isLocalLoopback) {
-  <span class="hljs-title function_">setStatus</span>(
-    <span class="hljs-string">&#x27;Serve this folder over local loopback HTTP (for example: node site/tools/serve.mjs --port 8099) to inspect your live Gateway, Accounts, and Federation Hub.&#x27;</span>,
-    <span class="hljs-string">&#x27;warn&#x27;</span>,
-  );
+$(<span class="hljs-string">&#x27;accounts&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, showAccounts);
+$(<span class="hljs-string">&#x27;hub&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, showHub);
+$(<span class="hljs-string">&#x27;forget&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> { $(<span class="hljs-string">&#x27;key&#x27;</span>).<span class="hljs-property">value</span> = <span class="hljs-string">&#x27;&#x27;</span>; <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;hub-state&#x27;</span>, <span class="hljs-string">&#x27;The key is gone from this page.&#x27;</span>); });
+
+<span class="hljs-comment">// The published copy of this page has no programs behind it. Say so instead of failing at the first click.</span>
+<span class="hljs-keyword">if</span> (![<span class="hljs-string">&#x27;127.0.0.1&#x27;</span>, <span class="hljs-string">&#x27;localhost&#x27;</span>].<span class="hljs-title function_">includes</span>(location.<span class="hljs-property">hostname</span>)) {
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> button <span class="hljs-keyword">of</span> <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">querySelectorAll</span>(<span class="hljs-string">&#x27;button&#x27;</span>)) button.<span class="hljs-property">disabled</span> = <span class="hljs-literal">true</span>;
+  <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;accounts-state&#x27;</span>, <span class="hljs-string">&#x27;This page works only when local-page-server.py on your own computer serves it.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
 }</code></pre></div><p class="src-note">Read at build time from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/accounts-and-federation/app.js"><code>site/examples/apps/accounts-and-federation/app.js</code></a>.</p>
-<h2 id="complete-stylecss">Complete <code>style.css</code></h2>
-<div class="code code-file" data-lang="css" data-title="examples/apps/accounts-and-federation/style.css"><div class="code-title">examples/apps/accounts-and-federation/style.css</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment">/*
- * File: site/examples/apps/accounts-and-federation/style.css
- * Purpose: Standalone dark/light stylesheet for the P2P-AI Accounts, Federation &amp;
- *          Hub Inspector loopback example app.
- * Inputs/Outputs: Applied by index.html; styles service endpoint controls, KPI
- *                 cards, OIDC/JWKS metadata tables, federation cluster chips, and
- *                 bounded JSON diagnostics.
- * Trust boundary: Static same-origin stylesheet loaded alongside index.html.
- * Security controls:
- *   - CSP style-src &#x27;self&#x27; (OWASP ASVS V14.4, CWE-829): zero remote imports,
- *     zero external fonts, zero inline style attributes required.
- * Dependencies: None.
- */</span>
-
-<span class="hljs-selector-pseudo">:root</span> {
-  <span class="hljs-attr">--bg</span>: <span class="hljs-number">#f7f8fa</span>;
-  <span class="hljs-attr">--fg</span>: <span class="hljs-number">#181b20</span>;
-  <span class="hljs-attr">--muted</span>: <span class="hljs-number">#59606b</span>;
-  <span class="hljs-attr">--line</span>: <span class="hljs-number">#d6dbe2</span>;
-  <span class="hljs-attr">--card</span>: <span class="hljs-number">#ffffff</span>;
-  <span class="hljs-attr">--accent</span>: <span class="hljs-number">#1d57d0</span>;
-  <span class="hljs-attr">--accent-fg</span>: <span class="hljs-number">#ffffff</span>;
-  <span class="hljs-attr">--ok</span>: <span class="hljs-number">#157a3c</span>;
-  <span class="hljs-attr">--bad</span>: <span class="hljs-number">#b42318</span>;
-  <span class="hljs-attr">--warn</span>: <span class="hljs-number">#9a5b00</span>;
-  <span class="hljs-attr">--code</span>: <span class="hljs-number">#eef1f5</span>;
-  <span class="hljs-attr">--chip-bg</span>: <span class="hljs-number">#e7edf8</span>;
-}
-
-<span class="hljs-keyword">@media</span> (<span class="hljs-attribute">prefers-color-scheme</span>: dark) {
-  <span class="hljs-selector-pseudo">:root</span> {
-    <span class="hljs-attr">--bg</span>: <span class="hljs-number">#111419</span>;
-    <span class="hljs-attr">--fg</span>: <span class="hljs-number">#e7ebf0</span>;
-    <span class="hljs-attr">--muted</span>: <span class="hljs-number">#98a2b0</span>;
-    <span class="hljs-attr">--line</span>: <span class="hljs-number">#29303a</span>;
-    <span class="hljs-attr">--card</span>: <span class="hljs-number">#181c23</span>;
-    <span class="hljs-attr">--accent</span>: <span class="hljs-number">#6ea0ff</span>;
-    <span class="hljs-attr">--accent-fg</span>: <span class="hljs-number">#0b1220</span>;
-    <span class="hljs-attr">--ok</span>: <span class="hljs-number">#4cc27a</span>;
-    <span class="hljs-attr">--bad</span>: <span class="hljs-number">#ff7b72</span>;
-    <span class="hljs-attr">--warn</span>: <span class="hljs-number">#e6a83a</span>;
-    <span class="hljs-attr">--code</span>: <span class="hljs-number">#1f242d</span>;
-    <span class="hljs-attr">--chip-bg</span>: <span class="hljs-number">#1c2942</span>;
-  }
-}
-
-* {
-  <span class="hljs-attribute">box-sizing</span>: border-box;
-}
-
-<span class="hljs-selector-tag">body</span> {
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span>;
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--bg);
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--fg);
-  <span class="hljs-attribute">font</span>: <span class="hljs-number">15px</span>/<span class="hljs-number">1.55</span> system-ui, -apple-system, <span class="hljs-string">&quot;Segoe UI&quot;</span>, Roboto, sans-serif;
-}
-
-<span class="hljs-selector-tag">main</span> {
-  <span class="hljs-attribute">max-width</span>: <span class="hljs-number">1040px</span>;
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> auto;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">24px</span> <span class="hljs-number">16px</span> <span class="hljs-number">64px</span>;
-}
-
-<span class="hljs-selector-tag">h1</span> {
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">1.6rem</span>;
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">6px</span>;
-}
-
-<span class="hljs-selector-tag">h2</span> {
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">1.1rem</span>;
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">14px</span> <span class="hljs-number">0</span> <span class="hljs-number">8px</span>;
-}
-
-<span class="hljs-selector-tag">p</span><span class="hljs-selector-class">.lead</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted);
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">18px</span>;
-}
-
-<span class="hljs-selector-tag">fieldset</span> {
-  <span class="hljs-attribute">min-width</span>: <span class="hljs-number">0</span>; <span class="hljs-comment">/* a fieldset is as wide as its widest table unless told otherwise */</span>
-  <span class="hljs-attribute">border</span>: <span class="hljs-number">1px</span> solid <span class="hljs-built_in">var</span>(--line);
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">10px</span>;
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--card);
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">14px</span> <span class="hljs-number">16px</span>;
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">16px</span>;
-}
-
-<span class="hljs-selector-tag">legend</span> {
-  <span class="hljs-attribute">font-weight</span>: <span class="hljs-number">600</span>;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">0</span> <span class="hljs-number">6px</span>;
-}
-
-<span class="hljs-selector-tag">label</span> {
-  <span class="hljs-attribute">display</span>: block;
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.88rem</span>;
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted);
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">8px</span> <span class="hljs-number">0</span> <span class="hljs-number">4px</span>;
-}
-
-<span class="hljs-selector-tag">input</span>,
-<span class="hljs-selector-tag">button</span> {
-  <span class="hljs-attribute">font</span>: inherit;
-  <span class="hljs-attribute">color</span>: inherit;
-}
-
-<span class="hljs-selector-tag">input</span> {
-  <span class="hljs-attribute">width</span>: <span class="hljs-number">100%</span>;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">8px</span> <span class="hljs-number">10px</span>;
-  <span class="hljs-attribute">border</span>: <span class="hljs-number">1px</span> solid <span class="hljs-built_in">var</span>(--line);
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">8px</span>;
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--bg);
-}
-
-<span class="hljs-selector-class">.row</span> {
-  <span class="hljs-attribute">display</span>: flex;
-  <span class="hljs-attribute">gap</span>: <span class="hljs-number">10px</span>;
-  <span class="hljs-attribute">flex-wrap</span>: wrap;
-  <span class="hljs-attribute">align-items</span>: flex-end;
-}
-
-<span class="hljs-selector-class">.row</span> &gt; * {
-  <span class="hljs-attribute">flex</span>: <span class="hljs-number">1</span> <span class="hljs-number">1</span> <span class="hljs-number">200px</span>;
-}
-
-<span class="hljs-selector-class">.actions</span> {
-  <span class="hljs-attribute">display</span>: flex;
-  <span class="hljs-attribute">gap</span>: <span class="hljs-number">10px</span>;
-  <span class="hljs-attribute">flex-wrap</span>: wrap;
-  <span class="hljs-attribute">margin-top</span>: <span class="hljs-number">12px</span>;
-}
-
-<span class="hljs-selector-tag">button</span> {
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">8px</span> <span class="hljs-number">15px</span>;
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">8px</span>;
-  <span class="hljs-attribute">border</span>: <span class="hljs-number">1px</span> solid <span class="hljs-built_in">var</span>(--accent);
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--accent);
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--accent-fg);
-  <span class="hljs-attribute">font-weight</span>: <span class="hljs-number">600</span>;
-  <span class="hljs-attribute">cursor</span>: pointer;
-  <span class="hljs-attribute">flex</span>: <span class="hljs-number">0</span> <span class="hljs-number">0</span> auto;
-}
-
-<span class="hljs-selector-tag">button</span><span class="hljs-selector-class">.secondary</span> {
-  <span class="hljs-attribute">background</span>: transparent;
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--accent);
-}
-
-<span class="hljs-selector-tag">button</span><span class="hljs-selector-pseudo">:disabled</span> {
-  <span class="hljs-attribute">opacity</span>: <span class="hljs-number">0.48</span>;
-  <span class="hljs-attribute">cursor</span>: not-allowed;
-}
-
-<span class="hljs-selector-class">.status</span> {
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.9rem</span>;
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted);
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">10px</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span>;
-  <span class="hljs-attribute">min-height</span>: <span class="hljs-number">1.4em</span>;
-}
-
-<span class="hljs-selector-class">.status</span><span class="hljs-selector-class">.ok</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--ok);
-}
-
-<span class="hljs-selector-class">.status</span><span class="hljs-selector-class">.bad</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--bad);
-}
-
-<span class="hljs-selector-class">.status</span><span class="hljs-selector-class">.warn</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--warn);
-}
-
-<span class="hljs-selector-class">.kpi-grid</span> {
-  <span class="hljs-attribute">display</span>: grid;
-  <span class="hljs-attribute">grid-template-columns</span>: <span class="hljs-built_in">repeat</span>(auto-fit, <span class="hljs-built_in">minmax</span>(<span class="hljs-number">180px</span>, <span class="hljs-number">1</span>fr));
-  <span class="hljs-attribute">gap</span>: <span class="hljs-number">10px</span>;
-  <span class="hljs-attribute">margin-top</span>: <span class="hljs-number">10px</span>;
-}
-
-<span class="hljs-selector-class">.kpi</span> {
-  <span class="hljs-attribute">border</span>: <span class="hljs-number">1px</span> solid <span class="hljs-built_in">var</span>(--line);
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">8px</span>;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">10px</span> <span class="hljs-number">12px</span>;
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--bg);
-}
-
-<span class="hljs-selector-class">.kpi-label</span> {
-  <span class="hljs-attribute">display</span>: block;
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.78rem</span>;
-  <span class="hljs-attribute">text-transform</span>: uppercase;
-  <span class="hljs-attribute">letter-spacing</span>: <span class="hljs-number">0.04em</span>;
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted);
-}
-
-<span class="hljs-selector-class">.kpi-val</span> {
-  <span class="hljs-attribute">display</span>: block;
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">1.2rem</span>;
-  <span class="hljs-attribute">font-weight</span>: <span class="hljs-number">700</span>;
-  <span class="hljs-attribute">margin-top</span>: <span class="hljs-number">2px</span>;
-}
-
-<span class="hljs-selector-class">.table-wrap</span> {
-  <span class="hljs-attribute">overflow-x</span>: auto;
-  <span class="hljs-attribute">margin-top</span>: <span class="hljs-number">8px</span>;
-}
-
-<span class="hljs-selector-tag">table</span> {
-  <span class="hljs-attribute">width</span>: <span class="hljs-number">100%</span>;
-  <span class="hljs-attribute">border-collapse</span>: collapse;
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.88rem</span>;
-}
-
-<span class="hljs-selector-tag">th</span>,
-<span class="hljs-selector-tag">td</span> {
-  <span class="hljs-attribute">text-align</span>: left;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">7px</span> <span class="hljs-number">9px</span>;
-  <span class="hljs-attribute">border-bottom</span>: <span class="hljs-number">1px</span> solid <span class="hljs-built_in">var</span>(--line);
-  <span class="hljs-attribute">vertical-align</span>: top;
-}
-
-<span class="hljs-selector-tag">td</span><span class="hljs-selector-class">.num</span> {
-  <span class="hljs-attribute">font-variant-numeric</span>: tabular-nums;
-  <span class="hljs-attribute">white-space</span>: nowrap;
-}
-
-<span class="hljs-selector-class">.chip</span> {
-  <span class="hljs-attribute">display</span>: inline-block;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">2px</span> <span class="hljs-number">7px</span>;
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">999px</span>;
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--chip-bg);
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.78rem</span>;
-  <span class="hljs-attribute">font-weight</span>: <span class="hljs-number">600</span>;
-}
-
-<span class="hljs-selector-class">.chip-ok</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--ok);
-}
-
-<span class="hljs-selector-class">.chip-bad</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--bad);
-}
-
-<span class="hljs-selector-class">.chip-warn</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--warn);
-}
-
-<span class="hljs-selector-class">.out</span> {
-  <span class="hljs-attribute">white-space</span>: pre-wrap;
-  <span class="hljs-attribute">word-break</span>: break-word;
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--code);
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">8px</span>;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">12px</span>;
-  <span class="hljs-attribute">min-height</span>: <span class="hljs-number">3.5em</span>;
-  <span class="hljs-attribute">max-height</span>: <span class="hljs-number">320px</span>;
-  <span class="hljs-attribute">overflow-y</span>: auto;
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">10px</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span>;
-  <span class="hljs-attribute">font-family</span>: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.84rem</span>;
-}
-
-<span class="hljs-selector-class">.muted</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted);
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.88rem</span>;
-}
-
-<span class="hljs-selector-tag">code</span> {
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--code);
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">1px</span> <span class="hljs-number">5px</span>;
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">4px</span>;
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.88em</span>;
-}</code></pre></div><p class="src-note">Read at build time from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/accounts-and-federation/style.css"><code>site/examples/apps/accounts-and-federation/style.css</code></a>.</p>
+<p>The other two files are <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/accounts-and-federation/index.html" rel="noopener noreferrer" class="src-link"><code>index.html</code></a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/accounts-and-federation/style.css" rel="noopener noreferrer" class="src-link"><code>style.css</code></a>.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li>The first button reads three public addresses of the account service: its description, its public keys and its
+settings. No key is needed.</li>
+<li>The second button reads two lists of the hub: a short summary and the members.</li>
+<li>Neither the hub nor the account service allows a page from another address to read its answers. That is why all calls
+go through the local page server.</li>
+</ol>
+<aside class="callout secure"><p class="callout-title">What protects you here</p><div class="callout-body">
+<ul>
+<li>A key with the role <code>monitor</code> can read four lists about the hub and nothing else. Every other call is refused by the
+hub (NIST AC-6).</li>
+<li>The page never asks for the password of an account. Signing in belongs on the page of the account service itself.</li>
+<li>Names of gateways and models were chosen by other people. They are shown as text only (CWE-79).</li>
+<li>The certificate of the hub is checked on each call. In our test, a wrong certificate led to status 502 and no answer
+(CWE-295).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>It is a window to look through, not a tool to manage accounts. To make accounts or to approve gateways, use the
+commands of the tutorial.</li>
+<li>&quot;Free places&quot; and the list of models are what a member says about itself. The hub does not measure them.</li>
+<li>It works for an account service on the same computer only.</li>
+<li>&quot;Anybody can make an account: yes&quot; is a setting for tests here. By default an account service takes no new accounts.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../learn/federation-hub.html">How a hub works</a>.</li>
+<li><a href="../learn/accounts-federation-and-reputation.html">Accounts for a network</a>.</li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/peer-mesh-console.html"><span>Previous</span>Peer Mesh &amp; Scheduler Explain Console</a><a class="pager-next" href="../examples/p2p-fit-gateway-console.html"><span>Next</span>"P2P Fit-Card &amp; Quorum Gateway Console"</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/peer-mesh-console.html"><span>Previous</span>Nodes and scheduler on one page</a><a class="pager-next" href="../examples/p2p-fit-gateway-console.html"><span>Next</span>Claimed and measured speed</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#complete-indexhtml">Complete index.html</a></li><li class="toc-l2"><a href="#complete-appjs">Complete app.js</a></li><li class="toc-l2"><a href="#complete-stylecss">Complete style.css</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#run-it">Run it</a></li><li class="toc-l2"><a href="#the-script">The script</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

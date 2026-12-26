@@ -1,31 +1,44 @@
 ---
-title: TestHistory Archive
-description: Complete searchable archive of all HistoryTest runs from the P2P-AI repository — verdicts, subsystem areas, commit SHAs, ADR and phase IDs, commands, invalidations, and SHA-256 manifest counts.
+title: Test archive
+description: Every archived test run of NEXUS P2P Network with its result, the failed and the invalid ones too. Search by date, part, commit or word.
 group: Explorer
 order: 10
 layout: wide
 ---
-# TestHistory Archive (`HistoryTest/`)
-
-Every unit test, Docker integration run, negative network-isolation probe, `p2preach` two-NAT traversal test, `p2p-winbox-codex` escape probe, Vulkan sharded split, security scan, and benchmark recorded in `HistoryTest/INDEX.csv` and `HistoryTest/runs/` is indexed below. Search all **{{history.runs}}** runs across **{{history.areas}}** subsystem areas by run ID, commit hash, area, verdict (`{{tests.pass}}` pass, `{{tests.partial}}` partial, `{{tests.fail}}` fail, `{{tests.invalid}}` invalid), or task/ADR ID (`ADR-035`, `ADR-036`, `ADR-038`, `ADR-039`, `P0.1`, `G0`–`G9`).
+# Test archive
 
 :::plain In plain English
-NEXUS P2P Network never claims "tests pass" without verifiable proof. Every meaningful run writes an append-only, timestamped folder under `HistoryTest/runs/` with a `RUN.md`, exact command, environment record, and SHA-256 manifest chained to the previous run. Failed and invalidated snapshots stay archived so anyone can audit what broke, why it was invalidated, and which commit fixed it.
+Whenever somebody tests a part of this project, the command, the computer, the output and the result go into a folder in
+the repository. Nothing is taken out again, also not the failures. So you can check a claim on this site yourself.
 :::
 
 ```gen history-stats
 ```
 
-## Interactive archive explorer (all {{history.runs}} runs)
+## Search all {{history.runs}} runs
 
 ```gen history-explorer
 ```
 
-## Static breakdown views
+## Other views
 
 ```gen pages section=test-history group=Views
 ```
 
-:::secure Public redaction & append-only integrity
-Every command, summary, machine note, and invalidation comment rendered here is scrubbed by `site/tools/lib/scrub.mjs` and verified by `site/tools/check.mjs` so local hostnames, personal user paths, private IPs, and tokens never appear in public HTML or `assets/history-runs.json` (`CWE-200`, `CWE-532`). Raw unredacted logs stay strictly out of the public site.
+## What a result means
+
+| Result | Meaning |
+|---|---|
+| pass | The test did what it should |
+| fail | It did not. The run says why, and often a later run shows the correction |
+| partial | A part of it worked, or a part was not run |
+| invalid | The run measured something else than intended, or was cut short. It proves nothing and stays as a record |
+
+Each folder has the text `RUN.md`, the exact command, the tools and versions, the logs, and a list with a SHA-256 sum of
+every file, linked to the run before it. That makes a later change visible
+([how it works](doc:docs/commands/history-test.md)).
+
+:::honest What the archive can not tell you
+Most runs were made by the people and the tools that wrote the code, on one Windows PC and in Linux containers. A run
+shows that something worked there, on that day. Names of people and computers are removed from what you see here.
 :::

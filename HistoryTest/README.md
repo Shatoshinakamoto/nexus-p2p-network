@@ -153,6 +153,9 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-26 13:31:31 | gateway | `687b0be` | pass | [The test of the queue log no longer depends on how busy the computer is (pull request 773)](runs/2026-12-26_133131Z_gateway_687b0be/RUN.md) |
+| 2026-12-26 13:26:01 | site | `5ab818c` | pass | [Documentation site: guides, tutorials, examples and API pages in a real browser](runs/2026-12-26_132601Z_site_5ab818c/RUN.md) |
+| 2026-12-26 13:25:38 | ci-replay | `5ab818c` | pass | [GitHub job 'Script and Compose validation' run on a cloud machine](runs/2026-12-26_132538Z_ci-replay_5ab818c/RUN.md) |
+| 2026-12-26 13:21:47 | site | `5ab818c` | fail | [Documentation site: every page opened in a real browser, page checks, site tools](runs/2026-12-26_132147Z_site_5ab818c/RUN.md) |
 | 2026-12-26 13:15:00 | gateway | `d2ba2c1` | pass | [The gateway package on Linux after pull request 812 came in from main (pull request 773)](runs/2026-12-26_131500Z_gateway_d2ba2c1/RUN.md) |
 | 2026-12-26 13:14:30 | sast | `d2ba2c1` | pass | [SAST gate after pull request 812 came in from main (pull request 773), with the workflow's own steps](runs/2026-12-26_131430Z_sast_d2ba2c1/RUN.md) |
 | 2026-12-26 13:05:00 | gateway | `271869e` | pass | [Every old fault of the gateway's stop, ledger and queue makes a test fail (pull request 773)](runs/2026-12-26_130500Z_gateway_271869e/RUN.md) |

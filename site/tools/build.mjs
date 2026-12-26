@@ -16,7 +16,8 @@
  *   7. `site/sitemap.xml` and `site/.generated.json` manifest (for safe stale-file cleanup)
  *
  * Usage:   node build.mjs [--no-diagrams] [--quiet]
- * Exit codes: 0 built; 1 a page failed to build.
+ *          node build.mjs --page <section>/<id>   render one hand-written page as a trial and write nothing
+ * Exit codes: 0 built; 1 a page failed to build; 2 wrong usage.
  *
  * Trust boundary: every input is a file inside this repository. Public output
  *          is governed by the allow-list in `lib/docs.mjs`, redacted through
@@ -39,7 +40,7 @@ import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeRenderer, esc, escAttr } from './lib/md.mjs';
 import { renderPage, rootOf } from './lib/shell.mjs';
-import { loadEcosystem, ecoHome, ecoCredits, ecoLabs, hidePrivate } from './ecosystem.mjs';
+import { loadEcosystem, ecoHome, ecoCredits, ecoLabs, hidePrivate, unlinkUnlisted } from './ecosystem.mjs';
 import { extractApi, loadSources } from './lib/api.mjs';
 import { collectDocs, deniedList, docResolvers, relUrl, REFERENCE_GROUPS } from './lib/docs.mjs';
 import { loadRoadmap, roadmapGenerators } from './lib/roadmap.mjs';
@@ -60,7 +61,11 @@ const CONTENT = join(SITE, 'content');
 const REPO_URL = 'https://github.com/Shatoshinakamoto/nexus-p2p-network';
 const PUBLIC_URL = 'https://p2p-ai-docs.vercel.app';
 const args = new Set(process.argv.slice(2));
-const QUIET = args.has('--quiet');
+// A trial render of one page for its writer: links, generators, facts and transcripts are checked, no file is written.
+// SECURITY: the name is compared with the loaded pages and never used as a path (CWE-22).
+const TRIAL = args.has('--page') ? String(process.argv[process.argv.indexOf('--page') + 1] || '') : '';
+if (args.has('--page') && !/^[a-z-]+\/[a-z0-9-]+$/.test(TRIAL)) { console.error('usage: node build.mjs [--no-diagrams] [--quiet] | --page <section>/<id>'); process.exit(2); }
+const QUIET = args.has('--quiet') || !!TRIAL;
 const log = (...a) => { if (!QUIET) console.log(...a); };
 const warnings = [];
 const warn = (m) => { warnings.push(m); };
@@ -171,8 +176,10 @@ const LAB_SPEC_ENTRIES = await loadSpecs(SITE);
 const labSpecOk = (spec) => validateSpec(spec).length === 0;
 /** @type {Map<string, object>} valid lab specs by lab id */
 const LAB_SPECS = new Map(LAB_SPEC_ENTRIES.filter((e) => !e.error && e.spec && e.spec.id === e.id && labSpecOk(e.spec)).map((e) => [e.id, e.spec]));
-writeWrappers(SITE);
-syncLabPages({ siteDir: SITE, entries: LAB_SPEC_ENTRIES, write: true, valid: labSpecOk });
+if (!TRIAL) {
+  writeWrappers(SITE);
+  syncLabPages({ siteDir: SITE, entries: LAB_SPEC_ENTRIES, write: true, valid: labSpecOk });
+}
 
 /** @type {Array<object>} every page of the site: hand-written, API reference, and rendered repository docs */
 const pages = [];
@@ -211,7 +218,7 @@ for (const svc of api.services) {
     group: 'Services',
     order: apiOrder[svc.id] || 40,
     title: `${svc.title} API`,
-    description: `${svc.routes.length} routes on port ${svc.port}: ${svc.blurb}`,
+    description: `${svc.routes.length} routes: ${svc.blurb}`,
     layout: 'doc',
     meta: {},
   });
@@ -494,7 +501,6 @@ function renderOne(page) {
     for (const [h, c] of env.mermaid) allDiagrams.set(h, c);
     for (const id of env.missingTranscripts) warn(`${page.file}: transcript not recorded: ${id}`);
     const scripts = [...(page.meta.scripts ? page.meta.scripts.split(',').map((s) => s.trim()).filter(Boolean) : [])];
-    if (env.needsLive || html.includes('data-live=')) scripts.push('assets/live.js');
     if (env.needsLab) scripts.push('assets/lab/boot.js');
     if (html.includes('data-api-tools') || html.includes('data-filter-table')) scripts.push('assets/tables.js');
     if (html.includes('data-history-explorer')) scripts.push('assets/history-explorer.js');
@@ -530,7 +536,7 @@ function renderOne(page) {
       if (fam && !learnLinks.has(fam.key)) learnLinks.set(fam.key, { url: p.url, title: p.title });
     }
     const out = apiServicePage(page.svc, { repoUrl: REPO_URL, transcripts: transcriptsFor(page.svc.id), learnLinks, root: rootOf(page.url) });
-    return { html: out.html, toc: out.toc, scripts: ['assets/live.js', 'assets/tables.js'], diagrams: [], extraText: out.text };
+    return { html: out.html, toc: out.toc, scripts: ['assets/tables.js'], diagrams: [], extraText: out.text };
   }
   if (page.kind === 'ref-index') {
     const g = page.refGroup;
@@ -550,6 +556,28 @@ function renderOne(page) {
     return { html, toc: [], scripts: [], diagrams: [] };
   }
   throw new Error(`build.mjs: unknown page kind ${page.kind}`);
+}
+
+if (TRIAL) {
+  const page = pages.find((p) => p.file === `${TRIAL}.page`);
+  if (!page) { console.error(`build.mjs: no such page: ${TRIAL}`); process.exit(2); }
+  const bad = [];
+  try {
+    const { html, toc } = renderOne(page);
+    const targets = new Set([...pages.map((p) => p.url), ...pages.map((p) => p.url.replace(/index\.html$/, ''))]);
+    const own = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]).concat(toc.map((t) => t.id)));
+    for (const m of html.matchAll(/\s(?:href|src)="([^"#]*)(?:#([^"]*))?"/g)) {
+      if (/^(https?:|mailto:|data:)/.test(m[1])) continue;
+      if (!m[1]) { if (m[2] && !own.has(m[2])) bad.push(`link to a heading that is not on this page: #${m[2]}`); continue; }
+      const url = posix.normalize(posix.join(posix.dirname(page.url), m[1]));
+      // A new diagram is drawn by the next full build; check.mjs then looks for the picture itself.
+      if (/^diagrams\/[0-9a-f]{16}-(light|dark)\.svg$/.test(url) || targets.has(url) || existsSync(join(SITE, url))) continue;
+      bad.push(`link to a page that does not exist: ${m[1]}`);
+    }
+  } catch (err) { bad.push(String(err.message)); }
+  bad.push(...warnings.filter((w) => w.startsWith(page.file)));
+  for (const b of new Set(bad)) console.log(`${page.file}: ${b.replace(`${page.file}: `, '')}`);
+  process.exit(bad.length ? 1 : 0);
 }
 
 log(`rendering ${pages.length} pages …`);
@@ -586,7 +614,8 @@ const written = [];
 function emit(rel, raw) {
   const out = resolve(SITE, rel);
   // SECURITY: the name of a private repository never leaves the repository through a page or a data file (CWE-200).
-  const content = hidePrivate(raw);
+  // A repository document may link to any repository; on the site only the public ones keep their link.
+  const content = hidePrivate(rel.startsWith('reference/') ? unlinkUnlisted(raw) : raw);
   // SECURITY: output path must stay strictly inside site/ (CWE-22).
   if (!out.startsWith(SITE + sep)) throw new Error(`build.mjs: output path escapes site/: ${rel}`);
   mkdirSync(dirname(out), { recursive: true });
