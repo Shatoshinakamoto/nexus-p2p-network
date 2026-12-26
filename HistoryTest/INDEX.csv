@@ -2364,3 +2364,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_162543Z_fleet-ci_bfef2ce,2026-12-26T16:25:43Z,fleet-ci,bfef2ce,claude/shp-net-ci,cloud container,pass,42,0,8,My fleet as local CI runners (SHP-N14) and the dispatch client (SHP-N6)
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
 2026-12-26_163844Z_fleet-ci_e2d27f8,2026-12-26T16:38:44Z,fleet-ci,e2d27f8,claude/shp-net-ci,cloud container,pass,42,0,8,"My fleet as local CI runners (SHP-N14) and the dispatch client (SHP-N6), final code"
+2026-12-26_172839Z_fleet_09b59ed,2026-12-26T17:28:39Z,fleet,09b59ed,,cloud container,fail,13,1,1,"Fleet rows SHP-N6, N7, N11, N12, N14 joined with main: full local replay"

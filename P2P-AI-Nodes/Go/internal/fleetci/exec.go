@@ -210,20 +210,24 @@ func (e *execution) step(ctx context.Context, argv []string, w *logWriter) (*rep
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
-	// #nosec G204 -- this program itself, with one fixed word; the order goes over standard input
-	cmd := exec.Command(self)
-	cmd.Args = []string{SupervisorName}
+	// SECURITY: this program itself (the path is the operating system's answer, not input), with one fixed word as its
+	// only argument and without a shell or a PATH search (CWE-78, CWE-426). The order goes over standard input.
+	cmd := &exec.Cmd{Path: self, Args: []string{SupervisorName}}
 	cmd.Env = append(systemEnv(filepath.Join(e.folder, "home")), jobMark+"="+e.id)
 	cmd.Dir = e.folder
 	said := &capped{max: 4 << 10}
 	cmd.Stdout, cmd.Stderr = said, w
 	cmd.WaitDelay = 5 * time.Second // a process that got away and holds the pipe open does not hold the runner (CWE-400)
 	ownGroup(cmd)
-	in, err := cmd.StdinPipe()
+	theirs, in, err := os.Pipe()
 	if err != nil {
 		return nil, errors.New("the supervisor cannot be started")
 	}
-	if err := cmd.Start(); err != nil {
+	cmd.Stdin = theirs
+	err = cmd.Start()
+	_ = theirs.Close() // only the supervisor reads it, so a write fails at once when it is gone
+	if err != nil {
+		_ = in.Close()
 		return nil, errors.New("the supervisor cannot be started")
 	}
 	// The supervisor lives as long as this pipe is open: it also ends its tree when the runner is killed.
