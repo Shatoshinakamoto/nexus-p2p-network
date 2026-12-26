@@ -63,6 +63,7 @@ Later additions are listed by date (the file itself has every entry with its rea
 | 2026-12-26 | Build decentralized versions of popular services thread (the author of the code: the pull request needs another reviewer's approval) | gosec G703 x4, `cmd/p2phost/main.go` and `internal/peerhost` | The owner's own `--file` flag; a temporary file the program made itself, renamed within its own state folder; an id that must already be a key of the claims table, whose keys are checked site ids. |
 | 2026-12-26 | same | gosec G703 x2, `P2P-AI-Nodes/Go/internal/lendlimits/limits.go` (`read`) | The path of the limits file is the setting `P2P_LEND_LIMITS` or the settings folder of the person who runs the program, not network input; it must be a full path to a regular file that others cannot change. |
 | 2026-12-26 | same | gosec G703 x3, `cmd/p2phost/page.go`; G704 x2, `internal/peerhost/client.go` (`do`, older code that new calls reach) | **G703:** the person's own `--file` and `--out` (a new file only), and a fixed name in a temporary folder the program made. **G704:** the host is a constant that is never resolved; the session goes to a provider that proves the key the person entered or got in an invite code; paths are built from checked ids and keys; no redirects. |
+| 2026-12-26 | same | gosec G703, `cmd/p2phost/page.go`: the line of `--file` moved into `newDoc` | Same reason as above; no new finding in batch 5. |
 
 ## Changing it
 * **Add** an entry only after reading the code: run `scripts/sast_gate.py baseline ... --reason ... --by ... --date ...`

@@ -2295,8 +2295,8 @@
       "tool": "gosec",
       "rule": "G703",
       "file": "P2P-AI-Nodes/Go/cmd/p2phost/page.go",
-      "line_at_review": 89,
-      "line_sha256": "26f7d092aad701ab",
+      "line_at_review": 190,
+      "line_sha256": "9e9c62caa2d97c61",
       "reason": "The file that the person names with --file on their own command line, opened for reading only; the size is capped.",
       "reviewed_by": "Build decentralized versions of popular services thread",
       "date": "2026-12-26"
