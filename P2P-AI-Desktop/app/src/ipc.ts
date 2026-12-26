@@ -65,6 +65,22 @@ export type FileKind = "join" | "key" | "fedtoken" | "gguf" | "cert" | "any";
 export const pickFile = (kind: FileKind, title: string) => call<string | null>("pick_file", { kind, title });
 /** The system's window for a new file's name; null when cancelled. Nothing is written here. */
 export const pickSaveFile = (kind: FileKind, title: string, name: string) => call<string | null>("pick_save_file", { kind, title, name });
+/** One folder of the file tool for AI apps (core files_mcp.rs). Rust checks every value. */
+export interface FolderRule {
+  path: string; recursive: boolean; mode: "read_only" | "read_write" | "write_only" | "denied"; allow_hidden: boolean; max_file_bytes: number;
+}
+export interface FileToolSettings { enabled: boolean; rules: FolderRule[] }
+export interface FileTool {
+  settings: FileToolSettings;
+  /** Set when the saved settings can't be used; the tool then refuses everything. */
+  error: string | null;
+  command: string; args: string[];
+  calls: { time: number; tool: string; result: string; path: string }[];
+}
+/** Reads the folder rules, the start command and the last calls. */
+export const fileTool = () => call<FileTool>("file_tool", {});
+/** Checks and saves the folder rules; answers with what was saved. */
+export const fileToolSave = (settings: FileToolSettings) => call<FileToolSettings>("file_tool_save", { settings });
 /** One "Turn on virtualization" step (virt.rs): done is true, false, or null when unknown. */
 export interface VirtStep { title: string; detail: string; action: string | null; done: boolean | null }
 export interface VirtReport { os: string; unsupported: boolean; steps: VirtStep[] }

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "74179b1ebc080a4af3c756f654f75e7b3cfe91574ea954d4199816adb05caef5",
+   "size": 1540
+  },
+  "command.txt": {
+   "sha256": "d0263b4eb0a8faf5709247da81749f9724e1b0106a010ba74de3c6c572e6e7d9",
+   "size": 21
+  },
+  "environment.md": {
+   "sha256": "bfeb7baee4b2ca310157340789ecf1354a4242ee485770f9ff69aeb6c668af96",
+   "size": 129
+  },
+  "results/summary.txt": {
+   "sha256": "401421e82c411978a5bccbd08cfc292b8ccff7f33694e71f6487c68909f08092",
+   "size": 300
+  },
+  "results/windows.txt": {
+   "sha256": "bc01f515e76563ca6b3af4e222cf112af52094270cb73a03c0118d032f72d113",
+   "size": 973
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5ac8a48cc1acb3099752366fefcff0c4aec40ddb7208e099369958f889e0ff23",
+  "run_id": "2026-12-26_203015Z_sast_8388b18"
+ },
+ "run": {
+  "area": "test-all",
+  "branch_or_pr": "PR 829",
+  "collected_utc": "2026-12-26T21:20:24Z",
+  "commit": "ec506d634",
+  "count_unit": "",
+  "date_utc": "2026-12-26T21:20:24Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_212024Z_test-all_ec506d6",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows job of PR 829 on the owner's PC (report)",
+  "verdict": "partial",
+  "verdict_reason": "Every stage passed except one test that fails on main too."
+ },
+ "schema": 1
+}

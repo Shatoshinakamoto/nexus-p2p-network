@@ -1,4 +1,6 @@
 // subthread_sync.go - P2P-ORCH-03: Peer-to-peer subthread messaging and deterministic Sync & Merge reconciliation.
+// Status (read 2026-12-26): only tests call this file. No route or background job of the gateway uses it yet, so its limits
+// protect nothing until a caller is added.
 package gateway
 
 import (

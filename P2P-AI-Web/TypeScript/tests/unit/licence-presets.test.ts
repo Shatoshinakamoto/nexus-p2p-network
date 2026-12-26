@@ -39,6 +39,13 @@ describe("ADR-056 P3 ChooseALicense presets and live usable share", () => {
     expect(rShare.usableIds).not.toContain("mystery:1b");
   });
 
+  it("the share-alike door takes copyleft models, and an empty accepted list takes none", () => {
+    const door = LICENCE_PRESET_DOORS.find((d) => d.id === "copyleft-strict")!;
+    const models = [...sampleCatalog, { id: "gpl:1b", licence: "gpl-3.0" }];
+    expect(computeUsableShare(models, door.block).usableIds).toEqual(["qwen2.5:7b", "phi4:14b", "gpl:1b"]);
+    expect(computeUsableShare(models, { required: ["commercial-allowed"], accepted: [], unknown: "stop" }).usable).toBe(0);
+  });
+
   it("respects deny_use train and empty model lists safely", () => {
     const train = LICENCE_PRESET_DOORS.find((d) => d.id === "train-outputs")!;
     const tShare = computeUsableShare(sampleCatalog, train.block);

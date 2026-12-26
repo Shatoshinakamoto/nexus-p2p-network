@@ -1,0 +1,20 @@
+[1/18] P2P-AI-Gateways/Go ./internal/accounts FuzzCBOR: ok, 126684 inputs in 51 s
+[2/18] P2P-AI-Gateways/Go ./internal/contextpool FuzzDecodeVec: ok, 80375 inputs in 12 s
+[3/18] P2P-AI-Gateways/Go ./internal/fleet FuzzAskCheck: ok, 600415 inputs in 12 s
+[4/18] P2P-AI-Gateways/Go ./internal/flow FuzzParse: ok, 36196 inputs in 15 s
+[5/18] P2P-AI-Gateways/Go ./internal/gateway FuzzParseRoutingProfile: ok, 27338 inputs in 112 s
+[6/18] P2P-AI-Gateways/Go ./internal/gateway FuzzParseReplayFleet: ok, 26669 inputs in 13 s
+[7/18] P2P-AI-Gateways/Go ./internal/gateway FuzzParseReplayTrace: ok, 23611 inputs in 12 s
+[8/18] P2P-AI-Gateways/Go ./internal/gateway FuzzParseChatRequest: ok, 30057 inputs in 13 s
+[9/18] P2P-AI-Gateways/Go ./internal/gateway FuzzPlanRequest: ok, 2190 inputs in 13 s
+[10/18] P2P-AI-Gateways/Go ./internal/gateway FuzzNodeAttachMessages: ok, 18994 inputs in 14 s
+[11/18] P2P-AI-Gateways/Go ./internal/gateway FuzzDecodeResult: ok, 91574 inputs in 13 s
+[12/18] P2P-AI-Gateways/Go ./internal/gateway FuzzDecodeSharedNode: ok, 10240 inputs in 13 s
+[13/18] P2P-AI-Gateways/Go ./internal/gateway FuzzParseCron: ok, 73381 inputs in 12 s
+[14/18] P2P-AI-Gateways/Go ./internal/gateway FuzzToolReducers: ok, 2033 inputs in 13 s
+[15/18] P2P-AI-Gateways/Go ./internal/syncfabric FuzzBoardCRDTConvergence: ok, 70333 inputs in 12 s
+[16/18] P2P-AI-Gateways/Go ./internal/syncfabric FuzzDecodeBoard: ok, 507609 inputs in 11 s
+[17/18] P2P-AI-Gateways/Go ./internal/uploads FuzzCheckDocument: ok, 151286 inputs in 12 s
+[18/18] P2P-AI-Gateways/Go ./internal/uploads FuzzCheckDocumentParts: ok, 36464 inputs in 11 s
+18 of 18 fuzz tests passed
+rc 0

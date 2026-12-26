@@ -58,7 +58,7 @@ func classifyRoute(p string) string {
 		p == "/v1/messages" || p == "/v1/messages/count_tokens" || p == "/v1/responses":
 		return "inference"
 	case p == "/v1/models" || strings.HasPrefix(p, "/v1/models/") || p == "/api/tags" || p == "/api/version" ||
-		p == "/api/ps" || p == "/api/show":
+		p == "/api/ps" || p == "/api/show" || p == "/v1/tiers" || p == "/v1/combos":
 		return "models"
 	case p == "/api/pull":
 		return "admin"

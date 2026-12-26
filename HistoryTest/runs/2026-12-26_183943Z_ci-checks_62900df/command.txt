@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -e; bash -n scripts/*.sh scripts/real/*.sh; python3 -I scripts/test_ci_concurrency.py; python3 -I scripts/test_check_api_docs.py; python3 -I scripts/check_api_docs.py; python3 -I scripts/test_licence_mirror_sync_check.py; python3 -I scripts/licence_mirror_sync_check.py; python3 -I -m unittest discover -s scripts -p test_nexus_profile_contract.py; python3 -I scripts/nexus_profile_contract.py check; /tmp/dp/scan/gitleaks git --config .gitleaks.toml --no-banner --redact --log-opts=origin/main..HEAD .

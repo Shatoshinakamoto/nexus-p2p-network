@@ -1,0 +1,14 @@
+bandit.json
+gate.json
+gosec-P2P-AI-Clients-darwin.json
+gosec-P2P-AI-Clients-linux.json
+gosec-P2P-AI-Clients-windows.json
+gosec-P2P-AI-Gateways-darwin.json
+gosec-P2P-AI-Gateways-linux.json
+gosec-P2P-AI-Gateways-windows.json
+gosec-P2P-AI-Nodes-darwin.json
+gosec-P2P-AI-Nodes-linux.json
+gosec-P2P-AI-Nodes-windows.json
+semgrep.json
+high-severity findings: 228  in baseline: 228  new: 0  baseline entries no longer found: 0
+SAST gate: PASS

@@ -669,6 +669,7 @@ func (g *Gateway) payGate(w http.ResponseWriter, r *http.Request, k *APIKey, c *
 	c.Options["num_predict"] = float64(job.MaxCompletionTokens)
 	// NSR-33b: a nonce for the serving node's co-signature; the served record is written when the answer arrives.
 	c.payAttest = g.pay.newPayNonce(rec)
+	c.paidMicro = rec.PriceMicro + rec.FeeMicro // shown on the answer as served.cost_micro_usd
 	after := func(jobErr *apiErr) {
 		if c.payAttest != "" {
 			defer g.pay.dropPayNonce(c.payAttest)

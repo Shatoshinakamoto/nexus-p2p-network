@@ -19,7 +19,7 @@ on/off switch.
 3. Before each publish round, the gateway (`discovery_operator.go`) trades the refresh token at `<issuer>/token` for a
    5-minute access token. That token has scope `operate`, and its audience is the directories' audience. The gateway
    saves the rotated refresh token first, then sends the access token as `X-P2P-Operator` with the signed advert.
-4. The directory (`decentralized/directory/src/operator.ts`, copied into P2P-AI-Private `master/registry`) checks
+4. The directory (`decentralized/directory/src/operator.ts`, copied into the private master repository, `master/registry`) checks
    that token against the pinned account-service keys, then applies the per-person caps in `store.ts`. The token's
    subject is a **pairwise id** for the directory's audience, so the directory can count one person's gateways but
    cannot link them to that person's use of any gateway.

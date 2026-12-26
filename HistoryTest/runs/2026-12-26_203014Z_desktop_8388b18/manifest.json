@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1b31b78b1c8229747bbcfc7bc9fb175439c6cd41fa7099eae7c028cac4e4229e",
+   "size": 1480
+  },
+  "command.txt": {
+   "sha256": "29b319885b3a1ca8e7ac96275fdf6fc90ab7263bf330c42c16a941c1498dcb58",
+   "size": 30
+  },
+  "environment.md": {
+   "sha256": "6640198b0df1c76fb6d44ffe480fdda567e829cadf60d15890d76ecb7a858b6c",
+   "size": 126
+  },
+  "logs/desk2.log": {
+   "sha256": "5f158e67b3b9ec329c7a595f40f6a4641684e2b21a9e0a259931a5caf6970df3",
+   "size": 6674
+  },
+  "results/summary.txt": {
+   "sha256": "12f0c3453c1020d2aa6049a44a8fb08f6c5114ded18908b0d3afa30404bf2920",
+   "size": 262
+  }
+ },
+ "previous": {
+  "manifest_sha256": "005e81ed07d6d3c0c5f912e7bc2bacb18f43abeff0f4d6f7a694dd17b54148bf",
+  "run_id": "2026-12-26_203013Z_gateway_8388b18"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "claude/network-files-test-windows-1798315852",
+  "collected_utc": "2026-12-26T20:30:14Z",
+  "commit": "8388b18feae69c8c7f58c6a0fc503b4e0e80fbe7",
+  "count_unit": "",
+  "date_utc": "2026-12-26T20:30:14Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_203014Z_desktop_8388b18",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 7,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "roadmap-audit",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "File tool tests with the plain path form",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

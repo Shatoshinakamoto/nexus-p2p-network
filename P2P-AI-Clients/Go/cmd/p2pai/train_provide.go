@@ -79,12 +79,21 @@ func (c *cli) trainProvide(ctx context.Context, args []string) error {
 		return err // no board, or no access: nothing a repetition can heal
 	}
 	c.say("board %s, account %s", board.Board, board.Account)
-	for {
+	return c.repeat(ctx, *every, *once, func() error {
 		err := p.round(ctx, board)
-		if serr := p.save(); serr != nil {
-			return serr
+		if serr := saveState(filepath.Join(p.outbox, provideStateFile), p.st); serr != nil {
+			return errors.Join(err, serr)
 		}
-		if *once || ctx.Err() != nil {
+		return err
+	})
+}
+
+// repeat runs round once, or again every pace until the context ends. An error is printed and tried again; with once it
+// is returned.
+func (c *cli) repeat(ctx context.Context, pace time.Duration, once bool, round func() error) error {
+	for {
+		err := round()
+		if once || ctx.Err() != nil {
 			return err
 		}
 		if err != nil {
@@ -93,7 +102,7 @@ func (c *cli) trainProvide(ctx context.Context, args []string) error {
 		select {
 		case <-ctx.Done():
 			return nil
-		case <-time.After(*every):
+		case <-time.After(pace):
 		}
 	}
 }
@@ -120,21 +129,22 @@ func (p *provider) load() error {
 	return nil
 }
 
-func (p *provider) save() error {
-	raw, err := json.Marshal(p.st)
+// saveState writes v as JSON to path: whole or not at all, owner-only.
+func saveState(path string, v any) error {
+	raw, err := json.Marshal(v)
 	if err != nil {
 		return err
 	}
-	path := filepath.Join(p.outbox, provideStateFile)
-	if err := os.MkdirAll(p.outbox, 0o700); err != nil {
-		return errors.New("the outbox cannot be written")
+	failed := fmt.Errorf("%s cannot be written", filepath.Base(path))
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return failed
 	}
 	_ = os.Remove(path + ".new")
 	if err := writeNew(path+".new", raw); err != nil {
 		return err
 	}
 	if err := os.Rename(path+".new", path); err != nil {
-		return errors.New("the outbox cannot be written")
+		return failed
 	}
 	return nil
 }

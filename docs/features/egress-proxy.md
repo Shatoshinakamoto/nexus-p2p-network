@@ -3,7 +3,7 @@
 Status: **experimental, off by default** (`p2pegress` 0.1.0, 2026-11-11). Step 2 of
 [node-net-compose-desktop-design.md](node-net-compose-desktop-design.md), requested by Pheonix on 2026-11-11
 ("public internet access only", "separate from the volunteer's LAN network"). Its first user is the web runner
-([web-fetch.md](web-fetch.md), step 3, node half); the gateway's `web_fetch` tool is not built yet. Code: `P2P-AI-Nodes/Go/internal/egress/`, `cmd/p2pegress/`, `cmd/p2pegress-probe/`;
+([web-fetch.md](web-fetch.md), step 3, node half); the gateway's `web_fetch` tool (`net_tools.go`) uses it too. Code: `P2P-AI-Nodes/Go/internal/egress/`, `cmd/p2pegress/`, `cmd/p2pegress-probe/`;
 image `deploy/Dockerfile.egress`; stack `deploy/compose.egress.yml`.
 
 Since 2026-11-12 the same binary has a third mode, `gateway`: the **gateway relay** of the all-in-one stack's
@@ -264,7 +264,7 @@ image").
 
 - **Inside a tunnel the proxy sees nothing.** HTTPS is ciphertext to it: it cannot see the URL, the method or a request
   body, so it cannot stop a POST over HTTPS. The "no request body" rule for HTTPS is enforced by the web runner's
-  fetcher (GET only, no body, [web-fetch.md](web-fetch.md)); the approval of new hosts by the gateway is not built yet. The proxy guarantees *where* traffic can go, not
+  fetcher (GET only, no body, [web-fetch.md](web-fetch.md)); the gateway asks for an approval before a new host. The proxy guarantees *where* traffic can go, not
   *what* is sent there.
 - **A tunnel is checked by name and address, not by certificate.** A client could ask for an allowed host and speak to
   another site on the same address (shared hosting, CDNs). Mode `docs` is therefore a strong filter, not a perfect one.
