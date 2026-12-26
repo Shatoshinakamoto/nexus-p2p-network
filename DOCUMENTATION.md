@@ -12719,8 +12719,25 @@ curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' "$G
 ### 6. Limitations and known risks
 
 - On a gateway run natively on Windows (not in a container), the run folder and files get no POSIX modes (0700 and
-  0600 elsewhere): protect the gateway's data folder with an owner-only ACL (`icacls <dir> /reset /t`, then
-  `icacls <dir> /inheritance:r /grant:r "%USERNAME%":(OI)(CI)F`), as for the gateway's key files.
+  0600 elsewhere): protect the gateway's data folder with an owner-only ACL, as for the gateway's key files. Do it before anything secret is in the folder.
+
+  Command Prompt:
+
+  ```bat
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+  ```powershell
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  The last command may list only your account.
 - By default every write call needs an approval, and only the run's own key can decide (no hand-over to another
   project member). Three opt-in features approve without a question: approval windows
   ([approval-window-run-trees.md](docs/features/approval-window-run-trees.md)), Autopilot
@@ -43546,10 +43563,23 @@ Fix one by hand (the node also does this itself when you own the file):
 chmod 600 node.key
 ```
 
-```powershell
-icacls .\node.key /reset   # first: the next line alone keeps entries set on the file itself, such as one for "Users"
+Command Prompt:
+
+```bat
+icacls .\node.key /reset
 icacls .\node.key /inheritance:r /grant:r "%USERNAME%:F" "*S-1-5-18:F"
+icacls .\node.key
 ```
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls .\node.key /reset
+icacls .\node.key /inheritance:r /grant:r "${env:USERNAME}:F" "*S-1-5-18:F"
+icacls .\node.key
+```
+
+The last command may list only your account and `NT AUTHORITY\SYSTEM`. For a new secret, create the file empty, set the rights, then put the secret in: after `/reset` the file has the folder's entries until the second command.
 
 ### 5. Dependencies
 
@@ -45315,9 +45345,27 @@ None added. Windows APIs: `kernel32` (`GetSystemTimes`, `CreateFileW`), `advapi3
 | Message | Fix |
 |---|---|
 | `identity key file is readable by other accounts and owned by another user` | take ownership (`takeown /f node.key`) or delete the file to create a new identity |
-| `cannot restrict identity key file permissions` | run the node as the file's owner, or fix the ACL with `icacls node.key /reset`, then `icacls node.key /inheritance:r /grant:r "%USERNAME%:F" SYSTEM:F` |
+| `cannot restrict identity key file permissions` | run the node as the file's owner, or fix the ACL with the commands below the table |
 | `identity key file is not a regular file` | `identity_key_file` points at a directory, link or device |
 | `cpu_util_pct` stays 0 on Windows | it needs two samples 1 s apart; check after the second heartbeat |
+
+To fix the ACL of `node.key`. Command Prompt:
+
+```bat
+icacls node.key /reset
+icacls node.key /inheritance:r /grant:r "%USERNAME%:F" "*S-1-5-18:F"
+icacls node.key
+```
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls node.key /reset
+icacls node.key /inheritance:r /grant:r "${env:USERNAME}:F" "*S-1-5-18:F"
+icacls node.key
+```
+
+The last command may list only your account and `NT AUTHORITY\SYSTEM`. For a new secret, create the file empty, set the rights, then put the secret in: after `/reset` the file has the folder's entries until the second command.
 
 
 <!-- source: docs/features/node-windows-installer.md -->
@@ -56469,11 +56517,29 @@ No new third-party dependencies. The gateway, p2pshard and `p2psplit` use the Go
 | p2pshard log: `request refused` `bad gateway signature` | `signing_key_file` does not hold the gateway's `GATEWAY_SIGNING_KEY` |
 | p2pshard log: `head run failed` `exit_code 2` | The plan was refused or the config is wrong. The `detail` field has the head's own line, for example `plan refused [UntrustedSigner]` (the trust file lacks the gateway's `trust_line`) or `[NotAssigned]` (`head.peer_id` is not stage 0 of the pipeline) |
 | p2pshard log: `exit_code 1` | Runtime problem: model load, connection to the tail, or session. Check that the tail is listening at `head.connect` |
-| `must be accessible only by this account, SYSTEM and Administrators` (Windows) | `icacls FILE /reset`, then `icacls FILE /inheritance:r /grant:r %USERNAME%:F`. Since 2026-11-23 an OWNER RIGHTS entry counts as owner-only when you own the file (Python 3.13+ temporary folders use one) |
+| `must be accessible only by this account, SYSTEM and Administrators` (Windows) | Run the commands below the table. Since 2026-11-23 an OWNER RIGHTS entry counts as owner-only when you own the file (Python 3.13+ temporary folders use one) |
 | Tail: `model file exceeds max_model_bytes` | The stages cap model files at 8 GiB by default. p2pshard, `p2psplit` and the e2e script pass `--max-model-bytes` with the file's size; give it yourself when you start a stage by hand |
 | Split helper: `the gateway does not sign plans` | The gateway runs without `compose.split.yml`: Set up again with the checkbox ticked |
 | Split helper: `the gateway on this computer is not this setup's gateway` | Another setup's gateway answers on the port. Stop it, or open the right setup folder |
 | Split helper: the gateway answers 503 for the split model | The helper is not running or is still loading. See the Models page panel or `split/logs/` |
+
+To make a file owner-only on Windows. Command Prompt:
+
+```bat
+icacls FILE /reset
+icacls FILE /inheritance:r /grant:r "%USERNAME%:F"
+icacls FILE
+```
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls FILE /reset
+icacls FILE /inheritance:r /grant:r "${env:USERNAME}:F"
+icacls FILE
+```
+
+The last command may list only your account. For a new secret, create the file empty, set the rights, then put the secret in: after `/reset` the file has the folder's entries until the second command.
 
 ### 8. Test evidence
 - ADR-038 E5 engine choice (2026-12-07, cloud): gateway Go suite ([run](HistoryTest/runs/2026-12-07_082119Z_gateway_6cf0685/RUN.md)), Go node
@@ -76123,8 +76189,26 @@ cosign verify --key release-signing-key.pub --insecure-ignore-tlog=true ghcr.io/
 * Builds are not bit-for-bit reproducible yet (package installs at build time; see the OS package
   pinning work in [MASTER-TODO.md](docs/MASTER-TODO.md) section 9).
 * No SLSA provenance attestation yet; the OCI labels and signed checksums are the provenance today.
-* Windows: the key directory gets no ACL from the script; restrict it to your account
-  (`icacls <dir> /reset /t`, then `icacls <dir> /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"`).
+* Windows: the key directory gets no ACL from the script; restrict it to your account.
+  Do it on the empty folder, before the keys are put in.
+
+  Command Prompt:
+
+  ```bat
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+  ```powershell
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  The last command may list only your account.
 
 ### Troubleshooting
 
@@ -88658,16 +88742,41 @@ Added 2026-11-23 with the native Windows stage programs (`runtime/src/secure_fil
 
 **OWNER RIGHTS** (`S-1-3-4`, added 2026-11-23): this entry stands for whoever owns the file. It counts as allowed only when the file's owner is the stage's account, SYSTEM or Administrators. Python 3.13 and later give temporary folders exactly that ACL (SYSTEM, Administrators, OWNER RIGHTS), which is owner-only. The maintainer PC found the earlier refusal. When a file is refused, the message names the `icacls` fix on Windows and the `chmod` fix on POSIX.
 
-Files under your profile (for example `%USERPROFILE%` or `%TEMP%`) inherit an owner-only DACL. Files on another drive often inherit "Authenticated Users: Modify" and "Users: Read" and are refused. To make a seed owner-only:
-```
+Files under your profile (for example `%USERPROFILE%` or `%TEMP%`) inherit an owner-only DACL. Files on another drive often inherit "Authenticated Users: Modify" and "Users: Read" and are refused. To make a seed owner-only. Command Prompt:
+
+```bat
 icacls D:\p2p\node-b.seed /reset
 icacls D:\p2p\node-b.seed /inheritance:r /grant:r "%USERNAME%:F"
+icacls D:\p2p\node-b.seed
 ```
-To keep a trust file readable but writable only by you:
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls D:\p2p\node-b.seed /reset
+icacls D:\p2p\node-b.seed /inheritance:r /grant:r "${env:USERNAME}:F"
+icacls D:\p2p\node-b.seed
 ```
+
+The last command may list only your account. For a new secret, create the file empty, set the rights, then put the secret in: after `/reset` the file has the folder's entries until the second command.
+
+To keep a trust file readable but writable only by you. Command Prompt:
+
+```bat
 icacls D:\p2p\trust.txt /reset
 icacls D:\p2p\trust.txt /inheritance:r /grant:r "%USERNAME%:F" /grant "*S-1-5-32-545:R"
+icacls D:\p2p\trust.txt
 ```
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls D:\p2p\trust.txt /reset
+icacls D:\p2p\trust.txt /inheritance:r /grant:r "${env:USERNAME}:F" /grant "*S-1-5-32-545:R"
+icacls D:\p2p\trust.txt
+```
+
+The last command may list only your account and `BUILTIN\Users` with `(R)`.
 (`S-1-5-32-545` is the built-in Users group.) Symlinks are followed like on POSIX; FIFOs do not exist on Windows. The plan ledger's owner-only mode is applied with `std::filesystem` permissions, which on Windows only clears the read-only flag. Keep the ledger directory under the stage account's profile, or give it an owner-only DACL.
 
 
