@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6427c45100ab3246443f25b23ca0f3e76cfa4511d17d3db4b13c61361b564f48",
+   "size": 1593
+  },
+  "command.txt": {
+   "sha256": "e3dde9932c2f6b53da1861cba906768496888228edf27e23e625a3eb63eb8db2",
+   "size": 842
+  },
+  "environment.md": {
+   "sha256": "cca1ca1d3ce940857f25c4932e171878c0338ab57518385006ae71637232e603",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "7a8746d9cda7238c688ba4301763a85ad9526cf7f11c1ca523f4b820b0c6d208",
+   "size": 19821
+  },
+  "results/summary.txt": {
+   "sha256": "661ac27e7f7305ca69ea80fbd25bbfcce5bae39367b173f91174f6e7d41eb492",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "fd461d9d9a29fdc3b6de7fc88af77a490b2a8a7207751d5089501993c5bfb08e",
+  "run_id": "2026-12-26_141417Z_site_12ac6df"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "12ac6dfef99250d649fb0171a5b8e42833062a55",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T14:16:38Z",
+  "dirty": false,
+  "duration_s": 14.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_141638Z_ci-replay_12ac6df",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 250,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CI job 'Script and Compose validation', replayed before the push",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

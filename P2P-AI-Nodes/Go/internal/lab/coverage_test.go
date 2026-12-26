@@ -45,7 +45,7 @@ func TestSkippedFilesAreReported(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("big|<b>.py", "eval(x)\n"+strings.Repeat("#", maxFileBytes))
+	write("big.py", "eval(x)\n"+strings.Repeat("#", maxFileBytes))
 	// A line over 1 MiB used to end the scan of its file; what follows it must be found.
 	write("long.js", "var a='"+strings.Repeat("a", 3<<19)+"';\neval(b)\n")
 	write("picture.png", strings.Repeat("x", maxFileBytes+1)) // not source: no entry
@@ -57,6 +57,8 @@ func TestSkippedFilesAreReported(t *testing.T) {
 	if rep.SkippedCount != 1 || rep.Skipped[0].Reason != "larger than 2 MiB" {
 		t.Fatalf("skipped: %+v", rep.Skipped)
 	}
+	// SECURITY: a file name is untrusted text (CWE-79). The name is put in here because Windows cannot create such a file.
+	rep.skip("big|<b>.py", "larger than 2 MiB")
 	out := t.TempDir()
 	if err := writeReport(out, rep); err != nil {
 		t.Fatal(err)

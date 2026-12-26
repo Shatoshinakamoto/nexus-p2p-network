@@ -54868,7 +54868,8 @@ from the real source code. Related pages: [the spec file format](docs/files/site
 A lab is an interactive page that explains one part of the project. Until 2026-12-22 most labs on this site were
 drawn by two generic engines (`_claude_studio.js` and `_gemini_studio.js`). Those engines animated the same
 picture for every lab and filled the side panel with numbers that looked like measurements but came from no
-measurement and no code. A reader could not tell a real result from decoration.
+measurement and no code. A reader could not tell a real result from decoration. Both engines were deleted on
+2026-12-26, when the last lab had its spec.
 
 The new format fixes that:
 
@@ -54881,8 +54882,8 @@ The new format fixes that:
 - a checker refuses a lab whose cited file or name does not exist, whose worked examples are wrong, or whose
   slider changes nothing.
 
-A lab that has no spec yet keeps its old scene, and nothing ties its numbers to the code. The checker counts those, and `LAB_STRICT` in
-`site/tools/check.mjs` turns them into build failures once every lab of the site is converted.
+Since 2026-12-26 every lab of this site has a spec, and `LAB_STRICT` in `site/tools/check.mjs` is on: a lab without a
+spec fails the site check.
 
 ### 2. How it works
 
@@ -54945,13 +54946,12 @@ The tests of the feature itself are the evidence for the feature.
 
 ### 4. How to use it
 
-Add or convert a lab:
+Add a lab:
 
 1. Read the source code of the feature. Note the functions and constants the lab will follow.
 2. Write `site/assets/lab/specs/<id>.js` to the format in [files/site-lab-specs.md](docs/files/site-lab-specs.md).
    Work at least two examples by hand from the source and put them in `checks`.
-3. For a new lab, add its id to `CLAUDE_SCENES` and `GEMINI_SCENES` in `site/assets/lab/boot.js`. A converted
-   lab is already there.
+3. Add its id to `CLAUDE_SCENES` and `GEMINI_SCENES` in `site/assets/lab/boot.js`.
 4. Check that one lab while you write it:
 
    ```bash
@@ -54995,7 +54995,6 @@ kept as a picture.
   whose value changed. Mitigation: name the constant in `sources`, quote it in a comment in the spec, and review
   the lab when the cited file changes.
 - A lab holds at most 3 sliders, 3 cases and 8 steps. A feature that needs more is split into two labs.
-- Labs without a spec keep their old scene until they are converted or removed. `check-labs.mjs` prints how many.
 - The lint that keeps specs pure is not a sandbox.
 
 ### 7. Troubleshooting
@@ -55020,6 +55019,7 @@ Each run below is archived with its full output. The verdict and the counts are 
 
 - [`HistoryTest/runs/2026-12-22_130850Z_site_13be9d2`](HistoryTest/runs/2026-12-22_130850Z_site_13be9d2/RUN.md)
 - [`HistoryTest/runs/2026-12-22_141844Z_site_353749b`](HistoryTest/runs/2026-12-22_141844Z_site_353749b/RUN.md)
+- [`HistoryTest/runs/2026-12-26_141417Z_site_12ac6df`](HistoryTest/runs/2026-12-26_141417Z_site_12ac6df/RUN.md)
 
 
 <!-- source: docs/features/split-brain-reconcile.md -->
@@ -75223,7 +75223,7 @@ node site/tools/check-labs.mjs [--strict] [--write] [--json] [--only <lab id>]
 
 | Flag | Argument | Default | What it does | Security note |
 |---|---|---|---|---|
-| `--strict` | none | off | Also reports every lab that has no spec. Use it once a site is fully converted. Cannot be combined with `--only` | None |
+| `--strict` | none | off | Also reports every lab that has no spec. The site check (`check.mjs`) always does this. Cannot be combined with `--only` | None |
 | `--write` | none | off | Rewrites the two generated scene files of each spec before checking | Writes only two fixed file names per spec, under `site/assets/lab/`. An old hand-made scene file with the same id is replaced |
 | `--json` | none | off | Prints the result as JSON: `problems`, `converted`, `legacy`, `written` | The output holds lab ids and fixed messages, never file contents (CWE-209) |
 | `--only` | one lab id: lower-case letters, digits and dashes, 3 to 64 characters | all labs | Checks (and with `--write`, writes) that one lab. A lab id with no spec file is a problem | The value must match the lab id pattern, so it can never be a path (CWE-20, CWE-22) |
@@ -75241,7 +75241,7 @@ Environment variables read: none.
 | 2 | Wrong usage |
 
 Output: one line per problem (`lab <id>: <message>`), then one summary line, for example
-`check-labs: 1 lab(s) with a spec, 55 without one, 0 problem(s)`.
+`check-labs: 64 lab(s) with a spec, 0 without one, 0 problem(s)`.
 
 ### Security notes
 
@@ -75260,7 +75260,7 @@ node site/tools/check-labs.mjs
 # Common: while writing one lab, write its generated files and check only that lab
 node site/tools/check-labs.mjs --write --only p2p-rate-limit-token-bucket
 
-# Advanced: a fully converted site, machine-readable, labs without a spec refused
+# Advanced: machine-readable, labs without a spec refused
 node site/tools/check-labs.mjs --strict --json
 
 # The tests of the rules and of this command
@@ -75519,6 +75519,8 @@ node site/tools/serve.mjs [--port 8080] [--host 127.0.0.1]
 | `--host` | `127.0.0.1` | `127.0.0.1`, `localhost` | Listen address; anything else is refused with exit code 2 |
 
 Exit codes: `0` stopped with Ctrl-C; `1` the port is in use; `2` bad argument. Only `GET` and `HEAD` are answered.
+The redirects of `site/vercel.json` work here too. Like Vercel, the server puts the missing slash behind a folder address
+before it looks at them.
 
 ### `vendor.mjs`
 
@@ -80581,7 +80583,7 @@ committed in this repository, so Vercel runs no build step and installs nothing.
 | Format | JSON, checked against the schema named in `$schema`. No comments. |
 | Precedence | A key in this file wins over the same setting in the Vercel dashboard. Settings that are not in the file (Root Directory, the connected repository, the production branch, which must be `site-live`) live in the dashboard. |
 | Reload | Merge the change to `main`. The [`site-live` workflow](docs/configuration/site-live-workflow.md) then moves the branch `site-live` to that commit and Vercel deploys it. Nothing is reloaded in place. |
-| Local preview | A local preview serves the files in `site/` and does not apply `redirects`. The header rules below are tested by `node site/tools/check.mjs`. |
+| Local preview | `node site/tools/serve.mjs` serves the files in `site/` with these redirects, slashes and headers. `node site/tools/check.mjs` tests the header rules, and `node --test site/tools/browse.test.mjs` follows every old address to a page. |
 | Secrets | None. The file must never hold a token, a key or a private host name. |
 
 ### Keys
@@ -80620,17 +80622,22 @@ Branch Tracking). While it is still `main`, a deployment of `site-live` is a pre
 
 | `source` (path pattern) | `destination` | `permanent` | Why |
 |---|---|---|---|
-| `/wiki(\.html)?` | `/reference/` | `false` | An address of an earlier version of the site. |
-| `/visuals(\.html)?` | `/lab/` | `false` | An address of an earlier version of the site. |
-| `/status(\.html)?` | `/roadmap/` | `false` | An address of an earlier version of the site. |
-| `/screenshots(\.html)?` | `/gallery/` | `false` | An address of an earlier version of the site. |
-| `/architecture(\.html)?` | `/learn/full-stack-architecture.html` | `false` | An address of an earlier version of the site. Until 2026-12-22 it led to a page that does not exist. |
-| `/whitepaper(\.html)?` | `/learn/` | `false` | An address of an earlier version of the site. |
-| `/(api|tutorials|examples)\.html` | `/$1/` | `false` | An address of an earlier version of the site. |
+| `/wiki(\.html\|/)?` | `/reference/` | `false` | An address of an earlier version of the site. |
+| `/visuals(\.html\|/)?` | `/lab/` | `false` | An address of an earlier version of the site. |
+| `/status(\.html\|/)?` | `/roadmap/` | `false` | An address of an earlier version of the site. |
+| `/screenshots(\.html\|/)?` | `/gallery/` | `false` | An address of an earlier version of the site. |
+| `/architecture(\.html\|/)?` | `/learn/full-stack-architecture.html` | `false` | An address of an earlier version of the site. Until 2026-12-22 it led to a page that does not exist. |
+| `/whitepaper(\.html\|/)?` | `/learn/` | `false` | An address of an earlier version of the site. |
+| `/(api\|tutorials\|examples)\.html` | `/$1/` | `false` | An address of an earlier version of the site. |
 | `/example/(.*)` | `/examples/` | `false` | An address of an earlier version of the site. |
-| `/lab/p2p-nxdb-remote-snapshot(\.html)?` | `/lab/p2p-artifact-merkle-store.html` | `false` | The lab was removed on 2026-12-22: no code in this repository reads a remote database snapshot. The target shows how pieces of a package are checked. |
-| `/lab/p2p-site-bundle-federation(\.html)?` | `/lab/p2p-lesson-bundle-federation.html` | `false` | The lab was removed on 2026-12-22: no code in this repository shares learned websites. The target shows what gateways do share. |
-| `/lab/p2p-cold-slice-prefetch(\.html)?` | `/lab/p2p-pipeline-stage-split.html` | `false` | The lab was removed on 2026-12-22: no code in this repository fetches model layers ahead of time from a peer. The target shows how layers are split over computers. |
+| `/lab/p2p-nxdb-remote-snapshot(\.html\|/)?` | `/lab/p2p-artifact-merkle-store.html` | `false` | The lab was removed on 2026-12-22: no code in this repository reads a remote database snapshot. The target shows how pieces of a package are checked. |
+| `/lab/p2p-site-bundle-federation(\.html\|/)?` | `/lab/p2p-lesson-bundle-federation.html` | `false` | The lab was removed on 2026-12-22: no code in this repository shares learned websites. The target shows what gateways do share. |
+| `/lab/p2p-cold-slice-prefetch(\.html\|/)?` | `/lab/p2p-pipeline-stage-split.html` | `false` | The lab was removed on 2026-12-22: no code in this repository fetches model layers ahead of time from a peer. The target shows how layers are split over computers. |
+| `/lab/p2p-dp-clip-noise(\.html\|/)?` | `/lab/p2p-multi-krum-filter.html` | `false` | The lab was removed on 2026-12-26: no code in this repository limits updates and adds noise to them (differential privacy). The target shows the checks on an update that do exist. |
+
+Vercel does the slash step of `trailingSlash` first: `/wiki` becomes `/wiki/`, and only then the redirects are looked at.
+A pattern must therefore allow the slash at the end, `(\.html|/)?`. Until 2026-12-26 it did not, and every old address
+without `.html` ended at "not found".
 
 `permanent: false` answers 307, so a redirect can be changed later without browsers remembering the old one.
 
@@ -80666,7 +80673,7 @@ The comments are for this page only; remove them in a real file.
   "cleanUrls": false,            // keep .html in addresses
   "trailingSlash": true,         // folder addresses end in /
   "git": { "deploymentEnabled": { "**": false, "site-live": true, "site-preview/**": true } }, // deploy site-live and asked-for previews only
-  "redirects": [ { "source": "/old(\\.html)?", "destination": "/new/", "permanent": false } ],
+  "redirects": [ { "source": "/old(\\.html|/)?", "destination": "/new/", "permanent": false } ],
   "headers": [ { "source": "/(.*)", "headers": [
     { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'" }
   ] } ]
@@ -86043,44 +86050,82 @@ export default {
 
 ### Every lab that has a spec
 
-26 lab(s). Each was written for the owner's request of 2026-12-22 to go through every visual lab and
+64 lab(s). Each was written for the owner's request of 2026-12-22 to go through every visual lab and
 replace made-up numbers with models taken from the code (project thread "Update all project sites and visual
 labs"). The cited files are why each lab exists: the lab explains that code.
 
 | Lab id | Title | Status | Follows | Added |
 |---|---|---|---|---|
+| `distributed-tensor-pipeline` | How many conversations one part of a split model can hold | opt-in | `P2P-AI-Distributed/CPP/runtime/src/ggml_stage.cpp`, `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/ggml_stage.hpp`, `P2P-AI-Distributed/CPP/runtime/src/stage_worker.cpp`, `docs/commands/p2p-stage-worker.md` | 2026-12-26 |
+| `drafts-node-consensus` | Bringing file changes from another computer back into a project | opt-in | `P2P-AI-Gateways/Go/internal/gateway/node_workspace_delta.go`, `P2P-AI-Nodes/Go/internal/node/workspace_delta.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-26 |
+| `ed25519-federation-hub-mesh` | How much work a hub may send to your gateway | opt-in | `P2P-AI-Gateways/Go/internal/gateway/federation_member.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go`, `P2P-AI-Gateways/Go/internal/gateway/server.go` | 2026-12-26 |
+| `hermes-mcp-and-workspace-sync` | Large uploads that go on after a break | on | `P2P-AI-Gateways/Go/internal/uploads/manager.go`, `P2P-AI-Gateways/Go/internal/gateway/uploads_api.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-26 |
+| `licence-routing-and-security-lab` | Only models whose licence every rule allows | opt-in | `P2P-AI-Gateways/Go/internal/gateway/licence_headers.go`, `P2P-AI-Gateways/Go/internal/licence/licence.go`, `P2P-AI-Gateways/Go/internal/gateway/licence_facts.go` | 2026-12-26 |
+| `mandatory-p2p-inference` | Every answer comes from a node you trust, or there is no answer | opt-in | `P2P-AI-Gateways/Go/internal/gateway/config.go`, `P2P-AI-Gateways/Go/internal/registry/trust.go`, `P2P-AI-Gateways/Go/internal/gateway/trust.go`, `P2P-AI-Gateways/Go/internal/gateway/scheduler.go`, `P2P-AI-Gateways/Go/internal/gateway/server.go` | 2026-12-26 |
+| `multi-upstream-dev-orchestrator` | When a second gateway may make your node load a model | opt-in | `P2P-AI-Nodes/Go/internal/node/scheduler.go`, `P2P-AI-Nodes/Go/internal/node/node.go`, `P2P-AI-Nodes/Go/internal/node/config.go` | 2026-12-26 |
+| `nexus-engine-lanes-and-fit-routing` | Heavy requests go to the NEXUS Engine first | opt-in | `P2P-AI-Gateways/Go/internal/gateway/engine_routing.go`, `P2P-AI-Gateways/Go/internal/gateway/run_route.go`, `P2P-AI-Gateways/Go/internal/gateway/engine_lanes.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go`, `P2P-AI-Gateways/Go/internal/gateway/options.go`, `P2P-AI-Gateways/Go/internal/gateway/agent_runs_exec.go` | 2026-12-26 |
+| `nexus-parity-and-dual-router` | Shortening long tool output before a model reads it | opt-in | `P2P-AI-Gateways/Go/internal/gateway/routing_rtk.go`, `P2P-AI-Gateways/Go/internal/gateway/routing_setup.go`, `P2P-AI-Gateways/Go/internal/gateway/routing_combos.go` | 2026-12-26 |
 | `p2p-airgapped-bundle-export` | Bringing in a signed package from files, without a network | experimental | `P2P-AI-Nodes/Go/sharestore/sharestore.go`, `P2P-AI-Nodes/Go/cmd/p2pshare/main.go`, `P2P-AI-Nodes/Go/sharestore/filecid.go`, `P2P-AI-Nodes/Go/sharepkg/sharepkg.go` | 2026-12-22 |
 | `p2p-artifact-merkle-store` | A block store that checks every block | opt-in | `P2P-AI-Nodes/Go/sharestore/filecid.go`, `P2P-AI-Nodes/Go/sharestore/sharestore.go`, `P2P-AI-Nodes/Go/cmd/p2pshare/main.go` | 2026-12-22 |
+| `p2p-audit-jsonl-chain` | An audit trail that shows later changes | opt-in | `P2P-AI-Gateways/Go/internal/guardrail/guardrail.go`, `P2P-AI-Gateways/Go/internal/gateway/agent_guardrail.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go` | 2026-12-26 |
 | `p2p-backpressure-queue` | How many requests may be open at once | on | `P2P-AI-Gateways/Go/internal/gateway/server.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-22 |
 | `p2p-bandwidth-fair-share` | Sharing one node's job slots between gateways | opt-in | `P2P-AI-Nodes/Go/internal/node/scheduler.go`, `P2P-AI-Nodes/Go/internal/node/config.go`, `P2P-AI-Nodes/Go/internal/node/upstreams.go` | 2026-12-22 |
 | `p2p-batch-coalescer` | Sharing one computer between two model engines | opt-in | `P2P-AI-Nodes/Go/internal/node/slot_split.go`, `P2P-AI-Nodes/Go/internal/node/config.go`, `P2P-AI-Nodes/Go/internal/node/model_class.go` | 2026-12-22 |
+| `p2p-byzantine-quorum-vote` | How many models must agree before an answer is approved | opt-in | `P2P-AI-Gateways/Go/internal/gateway/nexus_council.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go` | 2026-12-26 |
 | `p2p-capability-token-scope` | A signed permission for one task on another computer | opt-in | `P2P-AI-Nodes/Go/embodiedscope/embodiedscope.go`, `P2P-AI-Nodes/Go/embodiedhands/watch.go`, `P2P-AI-Nodes/Go/cmd/p2phands/main.go`, `P2P-AI-Gateways/Go/internal/gateway/embodied_hands.go` | 2026-12-22 |
 | `p2p-cgroup-cpu-quota` | CPU and time limits for a container test | opt-in | `P2P-AI-Nodes/Go/internal/composebroker/plan.go`, `P2P-AI-Nodes/Go/internal/composebroker/policy.go`, `P2P-AI-Nodes/Go/internal/composebroker/server.go`, `P2P-AI-Nodes/Go/internal/composebroker/run.go`, `P2P-AI-Nodes/Go/cmd/p2pcompose/main.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-22 |
 | `p2p-checkpoint-failover` | When the node running a job is lost | opt-in | `P2P-AI-Gateways/Go/internal/gateway/job_failover.go`, `P2P-AI-Gateways/Go/internal/gateway/server.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-22 |
 | `p2p-container-token-gate` | Keys the gateway needs before it starts | on | `P2P-AI-Gateways/Go/internal/gateway/config.go`, `P2P-AI-Gateways/Go/gatewayrun/run.go`, `deploy/volunteer/setup.sh`, `deploy/volunteer/compose.yml` | 2026-12-22 |
+| `p2p-cors-origin-lock` | Which web pages may change your node settings | opt-in | `P2P-AI-Nodes/Python/p2pmanager/server.py`, `P2P-AI-Nodes/Python/p2pmanager/config_edit.py` | 2026-12-26 |
 | `p2p-cow-draft-branch` | Project drafts: change files without touching main | on | `P2P-AI-Gateways/Go/internal/gateway/drafts.go`, `P2P-AI-Gateways/Go/internal/gateway/projects.go`, `P2P-AI-Gateways/Go/internal/gateway/projects_api.go` | 2026-12-22 |
+| `p2p-cwe209-error-sanitizer` | What you see when something fails inside the gateway | on | `P2P-AI-Gateways/Go/internal/gateway/server.go`, `P2P-AI-Gateways/Go/internal/gateway/head_driver.go`, `P2P-AI-Gateways/Go/internal/gateway/projects_api.go`, `P2P-AI-Distributed/CPP/runtime/src/stage_head.cpp` | 2026-12-26 |
 | `p2p-dev-orchestrator-dag` | Places for helper nodes on a Dev-Orchestrator | experimental | `P2P-AI-Gateways/Go/internal/gateway/orchestrator_slots.go`, `P2P-AI-Gateways/Go/internal/gateway/orchestrator.go`, `docs/features/dev-orchestrator.md` | 2026-12-22 |
 | `p2p-diag-collector-caps` | What a gateway shares in its public diagnostics | opt-in | `P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go`, `P2P-AI-Gateways/Go/internal/gateway/uacl_opt_in.go`, `P2P-AI-Gateways/Go/internal/gateway/diag_benchmark.go` | 2026-12-22 |
+| `p2p-docker-zero-egress` | A test container with no way out | opt-in | `P2P-AI-Nodes/Go/internal/sandbox/sys_linux.go`, `P2P-AI-Nodes/Go/internal/sandbox/spec.go`, `P2P-AI-Nodes/Go/internal/sandbox/runner.go`, `P2P-AI-Nodes/Go/cmd/p2psandbox/main.go`, `P2P-AI-Gateways/Go/internal/gateway/runs.go`, `deploy/volunteer/compose.yml` | 2026-12-26 |
+| `p2p-ed25519-trust-ring` | Cutting off a stolen device with one signed removal | opt-in | `P2P-AI-Gateways/Go/internal/fleet/fleet.go`, `P2P-AI-Gateways/Go/internal/gateway/fleet_log.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go`, `P2P-AI-Nodes/Go/cmd/p2pnode/fleet.go` | 2026-12-26 |
 | `p2p-fit-card-preflight` | Speed cards decide which node goes first | opt-in | `P2P-AI-Gateways/Go/internal/gateway/fit_routing.go`, `P2P-AI-Gateways/Go/internal/gateway/fit_host.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go`, `P2P-AI-Nodes/Go/internal/node/fit_card.go` | 2026-12-22 |
+| `p2p-foreman-work-stealing` | How far one agent grant can go | opt-in | `P2P-AI-Gateways/Go/internal/gateway/foreman.go`, `P2P-AI-Nodes/Go/internal/node/foreman.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go` | 2026-12-26 |
+| `p2p-gossip-anti-entropy` | Sending the list of models only when it changed | opt-in | `P2P-AI-Gateways/Go/internal/gateway/federation_inventory.go`, `P2P-AI-Gateways/Go/internal/federation/inventory.go`, `P2P-AI-Gateways/Go/internal/syncfabric/merkle.go`, `P2P-AI-Gateways/Go/internal/gateway/federation_member.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go` | 2026-12-26 |
+| `p2p-gpu-consent-guard` | Your yes before others use your idle GPU for tests | experimental | `P2P-AI-Nodes/Go/internal/node/selftrain.go`, `P2P-AI-Nodes/Go/internal/node/selftrain_eval.go`, `P2P-AI-Nodes/Go/internal/node/node.go`, `P2P-AI-Gateways/Go/internal/gateway/admin_ui.go` | 2026-12-26 |
+| `p2p-hermes-mcp-jail` | File tools that cannot leave the project folder | opt-in | `P2P-AI-Gateways/Go/internal/gateway/projects.go`, `P2P-AI-Gateways/Go/internal/gateway/mcp_endpoint.go`, `P2P-AI-Gateways/Go/internal/gateway/node_workspace_tools.go`, `P2P-AI-Nodes/Go/internal/node/toolkits/fs-workspace/paths.mjs` | 2026-12-26 |
 | `p2p-hub-spoke-federation` | Hubs under hubs: how far one request can travel | opt-in | `P2P-AI-Gateways/Go/internal/federation/nested.go`, `P2P-AI-Gateways/Go/internal/gateway/federation_nested.go`, `P2P-AI-Gateways/Go/internal/gateway/federation_hub.go`, `P2P-AI-Gateways/Go/internal/gateway/federation_member.go` | 2026-12-22 |
+| `p2p-keychain-secret-seal` | Where the desktop app keeps your account sign-in | opt-in | `P2P-AI-Desktop/core/src/account.rs`, `P2P-AI-Desktop/app/src-tauri/src/account_cmds.rs`, `P2P-AI-Gateways/Go/internal/accounts/config.go` | 2026-12-26 |
 | `p2p-kv-activation-frame` | The frame that carries results between two model halves | opt-in | `P2P-AI-Distributed/CPP/runtime/src/stage_protocol.cpp`, `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/stage_protocol.hpp`, `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/framing.hpp`, `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/stage_worker.hpp`, `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/stage_head.hpp` | 2026-12-22 |
 | `p2p-lesson-bundle-federation` | Sharing lessons between gateways through a hub | experimental | `P2P-AI-Gateways/Go/internal/gateway/experience_share.go`, `P2P-AI-Gateways/Go/internal/gateway/experience.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-22 |
 | `p2p-moe-expert-offload` | Speed estimate for a mixture-of-experts model | opt-in | `P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker.go`, `P2P-AI-Gateways/Go/internal/gateway/diag_benchmark.go`, `P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go`, `P2P-AI-Gateways/Go/internal/gateway/uacl_opt_in.go` | 2026-12-22 |
+| `p2p-multi-krum-filter` | Checking an update before it goes into a shared model | experimental | `P2P-AI-Gateways/Go/internal/gateway/subthread_nxu.go` | 2026-12-26 |
+| `p2p-nexus-parity-router` | Which models may run on the NEXUS Engine | opt-in | `P2P-AI-Gateways/Go/internal/gateway/nexus_parity.go`, `P2P-AI-Gateways/Go/internal/gateway/native_lane.go`, `P2P-AI-Gateways/Go/internal/gateway/sharded_pipelines.go`, `scripts/nexus_parity_gate.py` | 2026-12-26 |
 | `p2p-pipeline-stage-split` | Splitting the layers of one model across machines | opt-in | `P2P-AI-Gateways/Go/internal/gateway/nxm_plans.go`, `P2P-AI-Gateways/Go/internal/gateway/plan_sign.go`, `P2P-AI-Nodes/Go/internal/node/nxm_slices.go`, `P2P-AI-Distributed/CPP/runtime/src/stage_protocol.cpp` | 2026-12-22 |
+| `p2p-prompt-injection-fence` | Marking outside text as data, not orders | opt-in | `P2P-AI-Gateways/Go/internal/agent/exec_helpers.go`, `P2P-AI-Gateways/Go/internal/gateway/agent_runs_exec.go`, `P2P-AI-Gateways/Go/internal/gateway/net_tools.go`, `P2P-AI-Gateways/Go/internal/gateway/missions.go` | 2026-12-26 |
 | `p2p-quant-transcode-gate` | Checking packed weights before a model loads | opt-in | `P2P-AI-Distributed/CPP/runtime/src/gguf.cpp`, `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/gguf.hpp`, `P2P-AI-Distributed/CPP/runtime/src/gguf_inference.cpp`, `P2P-AI-Distributed/CPP/runtime/src/ggml_stage.cpp` | 2026-12-22 |
+| `p2p-quic-mtls-handshake` | Checking a gateway before a direct connection | opt-in | `P2P-AI-Nodes/Go/internal/reach/punch.go`, `P2P-AI-Nodes/Go/internal/reach/relayproto.go`, `P2P-AI-Nodes/Go/internal/reach/keyexchange.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-26 |
 | `p2p-quorum-attestation` | How many publishers must agree on a shared skill | opt-in | `P2P-AI-Gateways/Go/internal/gateway/embodied_consensus.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go` | 2026-12-22 |
 | `p2p-rate-limit-token-bucket` | Rate limit for one caller | on | `P2P-AI-Gateways/Go/internal/api/ratelimit.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-22 |
+| `p2p-relay-fallback-tunnel` | When no direct path works: the relay | opt-in | `P2P-AI-Nodes/Go/internal/reach/relayserver.go`, `P2P-AI-Nodes/Go/internal/reach/dial.go`, `P2P-AI-Nodes/Go/internal/reach/punch.go`, `P2P-AI-Nodes/Go/internal/reach/tunnel.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-26 |
 | `p2p-revocation-crl-sync` | How fast a revoked item leaves the sharing hub | opt-in | `P2P-AI-Gateways/Go/internal/gateway/hub_revocations.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go`, `P2P-AI-Gateways/Go/internal/gateway/community_hub.go` | 2026-12-22 |
+| `p2p-signed-directory-sync` | Checking a signed entry in the gateway directory | opt-in | `decentralized/protocol/src/advert.ts`, `decentralized/directory/src/store.ts`, `P2P-AI-Gateways/Go/internal/gateway/discovery_advertise.go`, `P2P-AI-Nodes/Go/internal/node/discovery.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-26 |
+| `p2p-signed-update-verify` | Checking a downloaded release before you run it | opt-in | `scripts/release.py` | 2026-12-26 |
 | `p2p-speculative-peer-draft` | Which node goes first: drafting and low-power hints | opt-in | `P2P-AI-Gateways/Go/internal/gateway/phase_routing.go`, `P2P-AI-Gateways/Go/internal/gateway/engine_routing.go`, `P2P-AI-Gateways/Go/internal/gateway/run_affinity.go`, `P2P-AI-Nodes/Go/internal/node/phase_hints.go` | 2026-12-22 |
+| `p2p-split-brain-fence` | Merging two gateway lists after a network split | experimental | `P2P-AI-Gateways/Go/internal/gateway/split_brain_reconcile.go`, `docs/features/split-brain-reconcile.md` | 2026-12-26 |
+| `p2p-ssrf-egress-firewall` | Where the gateway may connect when a node gives an address | on | `P2P-AI-Nodes/Go/netguard/netguard.go`, `P2P-AI-Gateways/Go/internal/gateway/node_dial.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-26 |
 | `p2p-streaming-sse-relay` | Streaming an answer from a node to the caller | on | `P2P-AI-Nodes/Go/internal/node/executor_sender.go`, `P2P-AI-Gateways/Go/internal/gateway/node_attach.go`, `P2P-AI-Gateways/Go/internal/gateway/server.go` | 2026-12-22 |
+| `p2p-stun-nat-mapping` | Finding out how your router changes your address | opt-in | `P2P-AI-Nodes/Go/internal/reach/natcheck.go`, `P2P-AI-Nodes/Go/internal/reach/stun.go`, `P2P-AI-Nodes/Go/cmd/p2preach/main.go`, `P2P-AI-Desktop/core/src/connectivity.rs` | 2026-12-26 |
+| `p2p-syncfabric-lease-ttl` | Slots that free themselves when a gateway crashes | opt-in | `P2P-AI-Gateways/Go/internal/gateway/shared_leases.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-26 |
+| `p2p-tandemforge-slot-pool` | A person goes before background jobs | opt-in | `P2P-AI-Gateways/Go/internal/gateway/coord_priority.go`, `P2P-AI-Gateways/Go/internal/gateway/coord_queues.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go` | 2026-12-26 |
+| `p2p-telemetry-redactor` | Taking private details out of a text before it is kept or shown | opt-in | `P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go`, `P2P-AI-Gateways/Go/internal/gateway/feedback.go`, `P2P-AI-Nodes/Go/internal/lab/redact.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-26 |
 | `p2p-universal-account-id` | One account for many gateways | opt-in | `P2P-AI-Gateways/Go/internal/accounts/tokens.go`, `P2P-AI-Gateways/Go/internal/accounts/config.go`, `P2P-AI-Gateways/Go/internal/accounts/service.go`, `P2P-AI-Gateways/Go/internal/gateway/accounts_accept.go` | 2026-12-22 |
 | `p2p-vram-budget-balancer` | Sharing one model between two GPUs | experimental | `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/pipeline_planner.hpp`, `P2P-AI-Distributed/CPP/runtime/src/smoke_main.cpp`, `P2P-AI-Distributed/CPP/runtime/tests/test_runtime.cpp` | 2026-12-22 |
+| `p2p-windows-job-sandbox` | Limits for test code on Windows | experimental | `P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go`, `P2P-AI-Nodes/Go/internal/sandbox/sys_windows.go`, `P2P-AI-Nodes/Go/cmd/p2psandbox/config.go`, `P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go` | 2026-12-26 |
+| `segmented-docker-sandbox` | The one way out for a volunteer's web tools | experimental | `P2P-AI-Nodes/Go/internal/egress/policy.go`, `P2P-AI-Nodes/Go/internal/egress/proxy.go`, `P2P-AI-Nodes/Go/cmd/p2pegress/main.go`, `P2P-AI-Nodes/Go/internal/webrunner/fetch.go`, `deploy/volunteer/compose.yml` | 2026-12-26 |
+| `stun-nat-hole-punching` | One open door in your home router, for a short time | opt-in | `P2P-AI-Nodes/Go/internal/reach/portmap.go`, `P2P-AI-Nodes/Go/internal/reach/punch.go`, `P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-26 |
+| `syncfabric-boards-and-foreman` | Two gateways claim the same task on a shared board | opt-in | `P2P-AI-Gateways/Go/internal/syncfabric/crdt.go`, `P2P-AI-Gateways/Go/internal/syncfabric/hlc.go`, `P2P-AI-Gateways/Go/internal/syncfabric/board_checked.go`, `P2P-AI-Gateways/Go/internal/gateway/fabric_boards.go`, `P2P-AI-Gateways/Go/internal/gateway/foreman_boards.go`, `P2P-AI-Gateways/Go/internal/federation/boards.go` | 2026-12-26 |
+| `tandemforge-quorum-scheduler` | Which computer gets the next chat request | on | `P2P-AI-Gateways/Go/internal/gateway/scheduler.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-26 |
 
 `site/tools/fixtures/example-lab.js` is a copy of one spec used only by the tests. It is not a lab of this site.
 
 ### How to change it
 
-- Add or convert a lab: follow [features/site-visual-lab.md](docs/features/site-visual-lab.md#4-how-to-use-it), then
+- Add a lab: follow [features/site-visual-lab.md](docs/features/site-visual-lab.md#4-how-to-use-it), then
   add its row to the table above.
 - Change a model: read the cited source again, change the model, work the examples in `checks` again by hand, and
   run `node site/tools/check-labs.mjs --write --only <id>`.

@@ -48,7 +48,7 @@
 <article class="content prose">
 <h1 id="gitleakstoml-secret-scanner-allowlist"><code>.gitleaks.toml</code> (secret-scanner allowlist)</h1>
 <h2 id="what-it-is">What it is</h2>
-<p>The configuration for gitleaks, the secret scanner. It lives at the repository root and is read by the CI <code>secret-scan</code> job (<code>gitleaks git --config .gitleaks.toml</code>) and by anyone running gitleaks locally. It extends the upstream default rule set (<code>[extend] useDefault = true</code>), so every built-in rule stays active. The only thing this file adds is an allowlist.</p>
+<p>The configuration for gitleaks, the secret scanner. It lives at the repository root and is read by the CI <code>secret-scan</code> job (<code>gitleaks git --config .gitleaks.toml</code>; it decides on the history of the commit under test and only warns about other branches, <a href="../features/ci-security-scanning.html#2-how-it-works">ci-security-scanning.md</a>) and by anyone running gitleaks locally. It extends the upstream default rule set (<code>[extend] useDefault = true</code>), so every built-in rule stays active. The only thing this file adds is an allowlist.</p>
 <h2 id="format">Format</h2>
 <p>TOML. The keys used:</p>
 <div class="code" data-lang="toml" data-title="toml"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-section">[extend]</span>
@@ -115,7 +115,7 @@
 </tr>
 <tr>
 <td><code>.gitleaksignore</code>: two fingerprints <code>a37cd7023ef9540fcb39a6afc68db3d8f908fe63:scripts/test_history_test.py:generic-api-key:{93,94}</code></td>
-<td>False positive: two made-up hex strings in the recorder's own test, the sample values it must blank. They exist only in the first push of this change, on the unmerged branch <code>claude/history-keylike-gate-17979390999245</code>; the merged test builds them from short pieces. The scan reads every branch (<code>fetch-depth: 0</code>), and the branch could not be deleted from the cloud session. Remove this row and the two lines once the branch is deleted.</td>
+<td>False positive: two made-up hex strings in the recorder's own test, the sample values it must blank. They exist only in the first push of this change, on the unmerged branch <code>claude/history-keylike-gate-17979390999245</code>; the merged test builds them from short pieces. Until 2026-12-26 the scan judged every branch, and the branch could not be deleted from the cloud session. Now the two lines only keep the warning about other branches quiet. Remove this row and the two lines once the branch is deleted.</td>
 <td>roadmap-audit thread</td>
 <td>2026-12-22</td>
 </tr>
