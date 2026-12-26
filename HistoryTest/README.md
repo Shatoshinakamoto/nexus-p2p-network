@@ -153,6 +153,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-26 20:23:36 | fleet | `3d14fe2` | pass | [Fleet rows after joining main: Go packages with the race detector, bundle list, scanners](runs/2026-12-26_202336Z_fleet_3d14fe2/RUN.md) |
+| 2026-12-26 20:23:29 | site | `6cfcd0e` | pass | [Whole P2P site after the comparison with main of 26 December, 20:30 UTC](runs/2026-12-26_202329Z_site_6cfcd0e/RUN.md) |
+| 2026-12-26 20:07:20 | site | `0e4da15` | pass | [Whole P2P site after the comparison with main of 26 December, 20:00 UTC](runs/2026-12-26_200720Z_site_0e4da15/RUN.md) |
 | 2026-12-26 20:03:14 | fleet | `115d4e3` | fail | [Fleet rows: the steps that failed in 2026-12-26_191633Z_fleet_020dea0, after the fixes](runs/2026-12-26_200314Z_fleet_115d4e3/RUN.md) |
 | 2026-12-26 19:57:59 | ci-checks | `7b7dfcc` | pass | [SAST gate replay and script checks of the 9router sign-in branch](runs/2026-12-26_195759Z_ci-checks_7b7dfcc/RUN.md) |
 | 2026-12-26 19:57:58 | go | `7b7dfcc` | pass | [Both Go modules of the 9router sign-in branch after merging main](runs/2026-12-26_195758Z_go_7b7dfcc/RUN.md) |
