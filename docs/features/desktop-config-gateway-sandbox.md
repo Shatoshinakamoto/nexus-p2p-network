@@ -264,7 +264,7 @@ No new dependencies. Public STUN servers used by default: `stun.l.google.com`, `
 * Public STUN by default discloses the computer's public address to those operators (accepted, ADR-037 D3).
 * Setups made before ADR-037 keep `P2P_MASTER=on` when run again from the app, because the old default cannot be told
   apart from a choice. Turn it off on the Setup page if you never meant to share.
-* The deprecated Python, TypeScript, Rust and C++ nodes still default `serve_master` to true; setup does not offer them.
+* The deprecated Python, TypeScript, Rust and C++ nodes default `serve_master` to false since 2026-12-26; setup does not offer them.
 * `setup.ps1` passes `--stun` and `--master` straight to `setup.sh` (it is a launcher), so the same defaults apply.
 * P4: a node that joined with `--join auto` is pinned to the gateway's certificate at that moment. When that gateway
   renews or replaces its certificate (`setup.sh --force` on the gateway makes a new one), the node can no longer

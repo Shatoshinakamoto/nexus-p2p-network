@@ -4,7 +4,7 @@
 // section 2.9). It replaces the node's trust in a directory's unsigned "operator_verified" field when the node pins
 // the master's root keys (config master_root_keys).
 //
-// Document format (P2P-AI-Private master/registry/src/signed.ts, verifyMasterList; the desktop's master_list.rs reads
+// Document format (the private master repository, master/registry/src/signed.ts, verifyMasterList; the desktop's master_list.rs reads
 // the same bytes):
 //
 //	{ "list": {"v":1,"kind":K,"issued_at":N,"expires_at":N,"items":[...]},

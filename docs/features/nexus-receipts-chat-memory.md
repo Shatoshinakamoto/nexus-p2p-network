@@ -1,7 +1,7 @@
 # NEXUS answer receipts, token savings and the chat memory store (ADR-061 NI1, C1 B, C3 B)
 
 Status: built 2026-12-07 (Go node and Go gateway). The chat app part (turn inspector, savings view, Add to the answer,
-Memory view; NI2) lives in P2P-AI-Private. Design: [chat-nexus-inspector-design.md](chat-nexus-inspector-design.md).
+Memory view; NI2) lives in the private master repository. Design: [chat-nexus-inspector-design.md](chat-nexus-inspector-design.md).
 
 ## 1. Overview
 

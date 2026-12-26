@@ -1,7 +1,7 @@
 # Session handoff: in-flight work and how to pick it up
 
 <!--
-  Purpose: let a new agent session (in P2P-AI or in P2P-AI-Private) continue earlier work immediately, without the
+  Purpose: let a new agent session (in P2P-AI or in the private master repository) continue earlier work immediately, without the
   earlier chat. Chats are not shared between sessions; this file, the git history and the linked pages are.
   Every session that leaves work in flight adds or updates an entry here and keeps the "Open next" list true.
   Trust boundaries: none (documentation). Never put secrets, tokens, private hostnames or key material here:
@@ -29,9 +29,9 @@ Copy one of these into the new session.
 > files with `git show origin/arena/ba6119b1-p2p-ai:docs/HANDOFF.md`. Check the "Open next" list against the
 > repository, tell me what is done and what is next, then do the first unblocked item. Follow CLAUDE.md and
 > AI_INSTRUCTIONS.md. Update `docs/HANDOFF.md`, the TODO lists and the CHANGELOG before you finish. Private code lives
-> only in the nexus-p2p-private repository, never in this public one.
+> only in the private master repository, never in this public one.
 
-**In nexus-p2p-private** (the agent must also be able to read the public repository):
+**In the private master repository** (the agent must also be able to read the public repository):
 
 > Read `docs/HANDOFF.md` and `docs/brainstorm/06-repo-split-private-master.md` and
 > `docs/brainstorm/08-private-frontend-and-routing-studio.md` in Shatoshinakamoto/nexus-p2p-network (branch
@@ -101,13 +101,13 @@ maintainer asked for requests that carry the project's license, a checkbox multi
 8. ☐ **Pass 8 live check** against a real `nexus-proxy` at `a8fd0d7`.
 9. ☐ **D43 experiment** (queue row 22), then ADR-050 prefix affinity.
 10. ☐ **ADR-038 E5** (engine-aware scoring), then G5 and G6. D50 (Hedge inside `auto`) fits here.
-11. ☐ **Port the mirror's changes** to the real P2P-AI-Private from branch `arena/ba6119b1-p2p-ai` (not merged here).
+11. ☐ **Port the mirror's changes** to the real private master repository from branch `arena/ba6119b1-p2p-ai` (not merged here).
 12. ☐ **ADR-048 rest:** A2 ctx buckets, then gateway ctx affinity; A6 result copy on request.
 13. ☐ **ADR-053 step 4:** look for map resets and per-address IPv6 keys in the gateway's limiters and caches.
 14. ☐ **Experiments 1 and 2**; **`BenchmarkRank1024`**, then ADR-051 R-1 and R-2; queue rows 21, 23 and 25.
 15. ☐ **ADR-049 and ADR-050** after trace replays; **RS-1 / R-3 package seams**, then RS-2a–d.
 16. ☐ **Pass 7 leftovers:** the private SECURITY-LOG entry for the routing studio; the per-/64 note in
-    `P2P-AI-Private/docs/master-registry.md`.
+    `docs/master-registry.md` in the private master repository.
 17. ☐ **RS-5 hard gate** before going public (delete the mirror and the zip and remove them from history).
 18. ☐ **Merge PR #658 into `main`.**
 
@@ -139,13 +139,13 @@ list**; it replaces Pass 8's list.
 6. ☐ **D43 experiment** (queue row 22): drafting on/off × prefix affinity on/off on one recorded agent run. Then
    ADR-050 prefix affinity, the lever page 19 §2 ranks first.
 7. ☐ **ADR-038 E5** (engine-aware scoring), then G5 and G6. D50 (Hedge inside `auto`) fits here.
-8. ☐ **Sync the mirror back** to the real P2P-AI-Private.
+8. ☐ **Sync the mirror back** to the real private master repository.
 9. ☐ **ADR-048 rest:** A2 ctx buckets, then gateway ctx affinity; A6 result copy on request.
 10. ☐ **ADR-053 step 4:** look for map resets and per-address IPv6 keys in the gateway's limiters and caches.
 11. ☐ **Experiments 1 and 2**; **`BenchmarkRank1024`**, then ADR-051 R-1 and R-2; queue rows 21 and 23 (D47).
 12. ☐ **ADR-049 and ADR-050** after trace replays; **RS-1 / R-3 package seams**, then RS-2a–d.
 13. ☐ **Pass 7 leftovers:** the private SECURITY-LOG entry for the routing studio; the per-/64 note in
-    `P2P-AI-Private/docs/master-registry.md`.
+    `docs/master-registry.md` in the private master repository.
 14. ☐ **RS-5 hard gate** before going public (delete the mirror and the zip and remove them from history).
 15. ☐ **Merge PR #658 into `main`.**
 
@@ -183,7 +183,7 @@ next" list is superseded by Pass 9's list above.
 4. ☐ **ADR-038 E5 (engine-aware scoring)** using `p2p_gateway_nexus_prompt_tokens_total` as the input; G5 (`p2p.stage`
    tool cards) and G6 (engine choice for plain inference) after it.
 5. ☐ **Port the Pass 7 private changes** (P7-S2, P7-F2, routing studio) from branch `arena/ba6119b1-p2p-ai`, folder
-   `P2P-AI-Private/`, into the real P2P-AI-Private repository; that mirror was not merged here.
+   the folder with the mirror of the private repository, into the real private master repository; that mirror was not merged here.
 6. ☐ **ADR-048, node only** (Go now runs in the sandbox, see above): A1 one sender goroutine per job, A9 per-job
    context into `Ollama.Stream`, A6 result copy on request. Prefer page 17 R-4 `jobstream`.
 7. ☐ **ADR-053 step 4:** grep the gateway's limiters and caches for map resets and per-address IPv6 keys, then apply
@@ -192,36 +192,36 @@ next" list is superseded by Pass 9's list above.
 9. ☐ **Experiments 1 and 2**; **`BenchmarkRank1024`**, then ADR-051 R-1 and R-2; queue row 21 (ADR-052).
 10. ☐ **ADR-049 and ADR-050** after trace replays; **RS-1 / R-3 package seams**, then RS-2a–d.
 11. ☐ **Pass 7 leftovers:** private SECURITY-LOG entry for the routing studio; the per-/64 note in
-    `P2P-AI-Private/docs/master-registry.md`.
-12. ☐ **RS-5 hard gate:** before P2P-AI goes public, delete `P2P-AI-Private/` and `P2P-AI-Private-main.zip`
+    `docs/master-registry.md` in the private master repository.
+12. ☐ **RS-5 hard gate:** before P2P-AI goes public, delete the folder with the mirror of the private repository and the uploaded zip of the private master repository
     **and** remove them from history (`git filter-repo ... --invert-paths`), then run the history and secrets scan.
 13. ☐ **Merge PR #658 into `main`.**
 
-### 2026-12-03: Pass 7, P2P-AI-Private's code read and changed through a local mirror (same branch, draft PR #658)
+### 2026-12-03: Pass 7, the private master repository's code read and changed through a local mirror (same branch, draft PR #658)
 
 **State.** Done and tested in TypeScript and Python. Go is still not available in the sandbox. The private
-repository's code now sits in this repository at `P2P-AI-Private/`, imported from the maintainer's
-`P2P-AI-Private-main.zip` (commit `bcbec64`), because the Arena GitHub app gets HTTP 403 on the real repository.
-**Update 2026-12-05:** the `P2P-AI-Private/` mirror from PR 658 was **not merged** into public P2P-AI (maintainer's decision 2026-12-05); its changes stay on branch `arena/ba6119b1-p2p-ai` until ported to the real P2P-AI-Private repository. Its "Open next" list is superseded by Pass 8's
+repository's code now sits in this repository at the folder with the mirror of the private repository, imported from the maintainer's
+the uploaded zip of the private master repository (commit `bcbec64`), because the Arena GitHub app gets HTTP 403 on the real repository.
+**Update 2026-12-05:** the mirror of the private repository from PR 658 was **not merged** into public P2P-AI (maintainer's decision 2026-12-05); its changes stay on branch `arena/ba6119b1-p2p-ai` until ported to the real private master repository. Its "Open next" list is superseded by Pass 8's
 list above.
 
 **What Pass 7 added:**
 
 | Item | Where | Evidence |
 |---|---|---|
-| Local mirror of P2P-AI-Private, export-ignored, kept out of the docs bundle | `P2P-AI-Private/`, `.gitattributes`, `scripts/build_docs_bundle.py` | secret scan on import; LOCAL-MIRROR.md |
-| P7-S1: directory and registry believe forwarded client addresses only from trusted proxies | `decentralized/directory/src/client_ip.ts` (same file in the registry) | directory 24/24 `HistoryTest/runs/2026-12-03_233011Z_directory_df710fd`; registry 34/34 `P2P-AI-Private/HistoryTest/runs/2026-12-03_233030Z_master-registry_df710fd` |
-| P7-S2: Stuns probe pacing never flushed (private) | `P2P-AI-Private/master/registry/src/stuns.ts` | test fails on the old code |
+| Local mirror of the private master repository, export-ignored, kept out of the docs bundle | the folder with the mirror of the private repository, `.gitattributes`, `scripts/build_docs_bundle.py` | secret scan on import; LOCAL-MIRROR.md |
+| P7-S1: directory and registry believe forwarded client addresses only from trusted proxies | `decentralized/directory/src/client_ip.ts` (same file in the registry) | directory 24/24 `HistoryTest/runs/2026-12-03_233011Z_directory_df710fd`; registry 34/34 `HistoryTest/runs/2026-12-03_233030Z_master-registry_df710fd` in the private master repository |
+| P7-S2: Stuns probe pacing never flushed (private) | `master/registry/src/stuns.ts` in the private master repository | test fails on the old code |
 | P7-S3: rendezvous budget never cleared; IPv6 /64 is one source | `rendezvous.ts`, `client_ip.ts` `rateKey` (both repos) | test fails on the old code (reverted locally to check) |
-| P7-F2: private protocol pin `29eced7` → `0a0ef43`, with a drift test | `P2P-AI-Private/master/PROTOCOL_PIN`, `registry/tests/protocol_pin.test.ts` | `bad_shape` with the old pin |
-| Routing studio (Routing tab, dry run, no network) | `P2P-AI-Private/master/web/src/{routing.ts,pages/RoutingStudio.tsx}`, `docs/master-routing-studio.md` | web 70/70 `P2P-AI-Private/HistoryTest/runs/2026-12-03_233132Z_master-web_df710fd`, `tsc` clean, build OK |
+| P7-F2: private protocol pin `29eced7` → `0a0ef43`, with a drift test | `master/PROTOCOL_PIN` in the private master repository, `registry/tests/protocol_pin.test.ts` | `bad_shape` with the old pin |
+| Routing studio (Routing tab, dry run, no network) | `master/web/src/{routing.ts,pages/RoutingStudio.tsx}` in the private master repository, `docs/master-routing-studio.md` | web 70/70 `HistoryTest/runs/2026-12-03_233132Z_master-web_df710fd` in the private master repository, `tsc` clean, build OK |
 | Ladder Markov chains, classifier cost; calculations.md §17 | `scripts/capacity_model.py` (`yoyo`) | 40/40 `HistoryTest/runs/2026-12-03_233018Z_docs_df710fd` |
 | Audit page; ADR-052 (climb from per-class best start), ADR-053 (evict or refuse, never clear); D39–D42; queue row 21; page 08 default changed | [brainstorm/12](brainstorm/18-private-master-audit-and-routing-studio.md), [DECISIONS.md](DECISIONS.md) | — |
 
 **Open next** (Pass 7 list, superseded by Pass 8's list above):
 
 1. ☐ **Maintainer:** accept, change or reject ADR-040 to ADR-053.
-2. ☐ **Port the mirror's changes** to the real P2P-AI-Private from branch `arena/ba6119b1-p2p-ai` (the mirror was
+2. ☐ **Port the mirror's changes** to the real private master repository from branch `arena/ba6119b1-p2p-ai` (the mirror was
    not merged into public P2P-AI, 2026-12-05).
 3. ☐ **ADR-048, node only, the first Go code** (unchanged from Pass 6 item 2): A1 one sender goroutine per job, A9
    per-job context into `Ollama.Stream`, A6 result copy on request. Prefer page 17 R-4 `jobstream`.
@@ -234,7 +234,7 @@ list above.
    records; replay through `capacity_model.py yoyo`.
 9. ☐ **ADR-049 and ADR-050** after trace replays.
 10. ☐ **RS-1 / R-3 package seams**, then RS-2a–d (page 18 §5) in the private web app and gateway.
-11. ☐ **RS-5 hard gate:** before P2P-AI goes public, delete `P2P-AI-Private/` and `P2P-AI-Private-main.zip`
+11. ☐ **RS-5 hard gate:** before P2P-AI goes public, delete the folder with the mirror of the private repository and the uploaded zip of the private master repository
     **and** remove them from history (`git filter-repo ... --invert-paths`), then run the history and secrets
     scan.
 12. ☐ **Merge PR #658 into `main`.**
@@ -273,7 +273,7 @@ the current list**; it replaces Pass 5's list, which is kept for history.
 6. ☐ **`BenchmarkRank1024`**, then ADR-051 R-1 (registry facade with a CI grep guard on `.Reg.mu`) and R-2
    (snapshot).
 7. ☐ **ADR-049 and ADR-050** (`B_eff` score, tier spill, prefix affinity), after trace replays.
-8. ☐ **RS-1 / R-3 (public package seams)**, then RS-2 in P2P-AI-Private. RS-2 is blocked on repository access.
+8. ☐ **RS-1 / R-3 (public package seams)**, then RS-2 in the private master repository. RS-2 is blocked on repository access.
 9. ☐ **Experiment 3 (D6 `eta` probe)** and the remaining queue: D9, D14, D17, D22, D19, EV-1, EV-5, D4.
 10. ☐ **RS-5:** history and secrets scan before going public.
 11. ☐ **Merge PR #658 into `main`.** (✅ PR #657, Pass 5, was merged as `cd7848b8`.)
@@ -352,12 +352,12 @@ refuses) and is not configurable away per request. `p2p.model_engine` keeps its 
 | Capacity model and generated numbers | `scripts/capacity_model.py`, [brainstorm/calculations.md](brainstorm/calculations.md), [command page](commands/capacity-model.md) | 27/27, `HistoryTest/runs/2026-12-03_222809Z_docs_ddb6783` |
 | Proposed ADR-040 to ADR-047 (all **Proposed**) | [DECISIONS.md](DECISIONS.md) | — |
 | Credits (FocusQueue as inspiration only: no licence, no code) | [`CREDITS.md`](../CREDITS.md), pointer in `NOTICE` | — |
-| P2P-AI-Private exists (ADR-032 phase 3 merged there 2026-11-21) | [brainstorm/06](brainstorm/06-repo-split-private-master.md) section 1 | Maintainer, 2026-12-03 |
+| The private master repository exists (ADR-032 phase 3 merged there 2026-11-21) | [brainstorm/06](brainstorm/06-repo-split-private-master.md) section 1 | Maintainer, 2026-12-03 |
 
 **Facts a new session needs:**
-* **No access to P2P-AI-Private yet.** The Arena GitHub integration gets HTTP 403 on it. The maintainer must grant
+* **No access to the private master repository yet.** The Arena GitHub integration gets HTTP 403 on it. The maintainer must grant
   the Arena GitHub app access to that repository before an agent can read or push there.
-* **One branch per session.** An Arena session works on one branch of one repository. Work in P2P-AI-Private needs
+* **One branch per session.** An Arena session works on one branch of one repository. Work in the private master repository needs
   its own session.
 * **Regenerate after script changes.** After any change to `scripts/capacity_model.py`, run
   `python3 -I scripts/capacity_model.py report --out docs/brainstorm/calculations.md`, then
@@ -378,8 +378,8 @@ refuses) and is not configurable away per request. `p2p.model_engine` keeps its 
 4. ☐ **Experiment 3 (D6 / ADR-040):** an `eta` probe with three engines on the PC, where the prediction must be
    within ±20 % of the measurement.
 5. ☐ **RS-1 (public):** the gateway extension package (`gateway/ext`) and the `@p2p-ai/ui` package. RS-2 in
-   P2P-AI-Private depends on it.
-6. ☐ **RS-2 (private):** `cmd/master-gateway` and the admin frontend skeleton in P2P-AI-Private. Blocked on
+   the private master repository depends on it.
+6. ☐ **RS-2 (private):** `cmd/master-gateway` and the admin frontend skeleton in the private master repository. Blocked on
    repository access and RS-1.
 7. ☐ **Remaining experiment queue** (Brainstormed.md section 9): D9, D14, D17, D22, D19, EV-1, D4.
 8. ☐ **RS-5:** history and secrets scan before P2P-AI goes public.

@@ -379,7 +379,8 @@ capabilities), `httpx.py` (`upload`), `config.py`
 `tests/test_sandbox.py`. Added 2026-11-17 for TandemForge (ADR-028 phase 5b), whose embedded node keeps copies only
 when its user turns this on.
 
-- **Off by default.** Without `workspace_root` the node lists no `workspace` capability and no `workspace_v1`, answers
+- **Off by default** in the Python node. (The Go node keeps copies by default, in a folder below the temporary folder; since
+  2026-12-26 `"workspace_root": ""` switches them off there too. `mcp_host` needs a folder.) Without `workspace_root` the node lists no `workspace` capability and no `workspace_v1`, answers
   the commands `unknown_op`, and refuses a `run_job` or `session_open` with a `workspace` (`failed_precondition`).
 - **Same steps as the Go node** (1 to 7 above): the same path rules, totals, staging folder, swap, `.meta-<id>.json`,
   per-copy lock, retries and status mapping, and the same built-in limits.

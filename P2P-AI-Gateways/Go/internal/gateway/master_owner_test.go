@@ -1,6 +1,6 @@
 package gateway
 
-// master_owner_test.go -- tests for NR-13 RS-6 (master_owner.go): the shared vector with P2P-AI-Private (Go signs
+// master_owner_test.go -- tests for NR-13 RS-6 (master_owner.go): the shared vector with the private master repository (Go signs
 // the identical opt-in and accepts the master's released profile), the owner routes over HTTP (admin key only,
 // pinned master key only, closed scopes and days, discovery key required, master grants cannot reach them), and the
 // refusals of a released document (tampered, other gateway, unpinned key, floats, same approver and applier).

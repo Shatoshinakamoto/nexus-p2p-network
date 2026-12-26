@@ -229,7 +229,7 @@ pub fn parse(text: &str) -> Result<Config, String> {
         // SECURITY: strict boolean (`b` refuses strings), so "true" cannot turn the opt-in on (CWE-20).
         serve_public_network: b(&v, "serve_public_network", false)?,
         // SECURITY: strict boolean for the master opt-out too (ADR-032, CWE-20).
-        serve_master: b(&v, "serve_master", true)?,
+        serve_master: b(&v, "serve_master", false)?,
         discovery: discovery_cfg(&v)?,
         max_context_tokens: f(&v, "max_context_tokens", 8192.0)?,
         max_gpu_util_pct: f(&v, "max_gpu_util_pct", 95.0)?,

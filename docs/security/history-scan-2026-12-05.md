@@ -15,7 +15,7 @@ written here or in the archived run. Evidence: [`HistoryTest/runs/2026-12-05_152
 |---|---|---|---|---|---|
 | HS-01 | P2P-AI | `.env` (3a6d2fd0, 2026-11-03) | Development gateway and web admin keys committed in a `.env` file | High when committed | Done: rotated on the maintainer's PC 2026-11-17 (MASTER-TODO "Where we are"); the values in history are dead |
 | HS-02 | P2P-AI | `HistoryTest/runs/2026-11-10_003128Z_release_bc04073/logs/b2/b2-fed-*.log` (23c84899, 2026-11-11) | `FED_HUB_KEY` admin keys of the throwaway federation hubs that the PC batch test started in its own Compose projects; redacted in today's files but present in that commit | Low (test-only hubs, torn down after the run) | Done: the maintainer confirmed the hubs were throwaway (2026-12-05) |
-| HS-03 | P2P-AI | `P2P-AI-Private-main.zip` (bcbec64c) | Private master gateway source in the public repo; no secrets inside (audit AUD-P2P-06) | High (confidentiality of private code) | Done: removed from `main` on 2026-12-05 by the maintainer's decision (ab8b40632). It is still in the git history |
+| HS-03 | P2P-AI | the uploaded zip of the private master repository (bcbec64c) | Private master gateway source in the public repo; no secrets inside (audit AUD-P2P-06) | High (confidentiality of private code) | Done: removed from `main` on 2026-12-05 by the maintainer's decision (ab8b40632). It is still in the git history |
 | HS-04 | P2P-AI | `pins-trivy-bridge.json` in a 2026-11-10 scan run | `GPG_KEY` = the public signing-key fingerprint baked into the upstream Python image | None (public value) | Done: false positive |
 | HS-05 | P2P-AI | 60+ hits in `*_test.go`, `tests/`, `test_*.py`, fixtures, docs examples and the generated `DOCUMENTATION.md` | Fixed test keys (`test-key-...`, `AKIA...EXAMPLE`-style), placeholders, the public TLS test pair | None | Done: false positives (already allow-listed for the working tree) |
 | HS-06 | P2P-AI-IDE | 9 hits in `core/tests/vectors`, `vscode-extension/tests`, `core/src/store.rs` | Test keys (`test-key-0123456789`, `sk-abcdefgh1234`) and a path-traversal test string | None | Done: false positives |
@@ -23,7 +23,7 @@ written here or in the archived run. Evidence: [`HistoryTest/runs/2026-12-05_152
 ## Open findings
 
 - [x] HS-02 Confirm the 2026-11-10 federation test hubs were throwaway; rotate any hub that reused those keys
-- [x] HS-03 Decide on `P2P-AI-Private-main.zip` (same as AUD-P2P-06)
+- [x] HS-03 Decide on the uploaded zip of the private master repository (same as AUD-P2P-06)
 - [x] HS-01 Dev `.env` keys of 2026-11-03 rotated (2026-11-17)
 - [x] HS-04 / HS-05 / HS-06 triaged as false positives
 
@@ -39,7 +39,7 @@ work and extended to **nexus-engine**, which is also public. Evidence:
 | HS-08 | nexus-engine | 1,780 | 66 (first scan) | Test tokens in `packages/mcp-gateway/tests`, redaction test strings, parity fixtures, SHA-256 hashes in HistoryTest artifacts and `UPSTREAM.json`, fake PEM blocks in tests, and the throwaway P2PG test PKI (`crates/nexus-runtime/tests/fixtures/p2pg/*.key`, loopback-only, protects nothing; removed from the tree in `72650827`, keys now made at test time): no real secret |
 | HS-09 | P2P-AI-IDE | 161 | 9 | Same as HS-06: false positives |
 
-No rotation is needed and no history rewrite is recommended. P2P-AI-Private and arena-nexus-engine are private and
+No rotation is needed and no history rewrite is recommended. the private master repository and arena-nexus-engine are private and
 were not part of this scan.
 
 ## Recommendations

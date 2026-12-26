@@ -25,6 +25,7 @@ package gateway
 // Dependencies: internal/flow and internal/licence (this repository) and the standard library.
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 
@@ -66,6 +67,26 @@ func (g *Gateway) projectLicencePolicy(pr *Project) (parsedLicencePolicy, *apiEr
 		return parsedLicencePolicy{}, newErr(503, "the project's licence policy could not be resolved", "licence_unresolved")
 	}
 	return policyFromReqAcc(req, acc, has), nil
+}
+
+// licenceCtxKey carries a project's licence rule to completeOnceFormat.
+type licenceCtxKey struct{}
+
+// withProjectLicence returns ctx with the licence rule of pr's flow, for a model call made on the project's behalf that
+// is not an agent step (the planning and improving calls of a mission, a schedule). pr may be nil (no rule).
+// Errors: 503 licence_unresolved. SECURITY: the caller must not call the model after an error (CWE-863, NIST SC-24).
+func (g *Gateway) withProjectLicence(ctx context.Context, pr *Project) (context.Context, *apiErr) {
+	lic, e := g.projectLicencePolicy(pr)
+	if e != nil {
+		return ctx, e
+	}
+	return context.WithValue(ctx, licenceCtxKey{}, lic), nil
+}
+
+// licenceFrom is the rule withProjectLicence stored; the zero value (no rule) when there is none.
+func licenceFrom(ctx context.Context) parsedLicencePolicy {
+	lic, _ := ctx.Value(licenceCtxKey{}).(parsedLicencePolicy)
+	return lic
 }
 
 // storedLicencePolicy reads the constraint a run was stored with (policyToMap). nil means none; ok is false for
@@ -181,12 +202,8 @@ func licenceFromFlowSettings(f *flow.Flow) (*licence.Requirement, licence.Accept
 		}
 		acc.Licences = norm
 	}
-	// The accepted-set semantics come from internal/licence: when Accepted.Licences is empty,
-	// Evaluate does not apply any accepted-set check (matchAccepted has nothing to test against),
-	// so a block that names no "accepted" list still enforces the required flags, the use
-	// restrictions and the unknown policy. An empty accepted set therefore means "no accepted-set
-	// filter", not "deny every model"; only a non-empty list constrains which ids may route.
-	// This is the only reading that keeps a flags-only project usable, and it never widens the
-	// requirement side: required flags and deny_use are still applied (CWE-863).
+	// SECURITY: an empty accepted list matches no known licence (licence.matchAccepted), so a block with only required
+	// flags or an unknown rule refuses every model with a known licence. That is the strict reading, kept on purpose; the
+	// pages and the app say so (CWE-863, NIST SC-24).
 	return req, acc, true
 }

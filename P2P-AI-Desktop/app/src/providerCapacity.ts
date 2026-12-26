@@ -1,6 +1,6 @@
 /**
  * providerCapacity.ts -- A10.3: Pure client-side builder and validator for nexus-provider-capacity/v1
- * desktop quota profiles (mirrors nexus-p2p-private and internal/gateway/provider_capacity.go).
+ * desktop quota profiles (mirrors the private master repository and internal/gateway/provider_capacity.go).
  *
  * Security:
  * - Always keeps low_priority_background = true (CCR-1 / CCR-5).
