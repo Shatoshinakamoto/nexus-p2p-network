@@ -136,6 +136,70 @@
 - **Verification:** hostile records, a hostile provider, strangers and other owners, restart, a relay in between
   ([run](../HistoryTest/runs/2026-12-26_130944Z_node-go_7500757/RUN.md)).
 
+## 2026-12-26 — A client's choice of tier, peer or model only narrows
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; design against CWE-863, CWE-636, CWE-204, CWE-200, CWE-639, CWE-113
+- **Severity:** not scored (new feature, no known fault)
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/client_selection.go` and the chat route
+- **What changed:** `X-P2P-Cluster: <tier>`, `X-P2P-Peer`, the model `auto`, `GET /v1/tiers`, `GET /v1/combos` and the `served`
+  record. An unknown tier name was ignored before, so the request ran on any tier; it is now refused.
+- **Why it is secure now:** the choice filters the nodes that trust, licence and requirements already allowed (NIST SP 800-53
+  AC-4, AC-6), also for drafts and after a fault. No match is an error. Peer choice is off by default, never covers private
+  nodes, and refuses unknown and private peers with the same text. Lists hold counts only. `auto` never picks a cloud model.
+- **Accepted risk:** `peer_id` is a plain hash, so someone who already knows a peer's internal id can recognise it. Peer names
+  are in the same list anyway.
+- **Verification:** `client_selection_test.go`; all gateway packages pass and the SAST gate names nothing new: `HistoryTest/runs/2026-12-26_153031Z_gateway_b03f8c8`.
+
+## 2026-12-26 — The policy file setting cannot replace another file
+- **Type:** patch
+- **CVE / CWE / advisory:** no CVE; CWE-73 (external control of a file name), CWE-59 (links), CWE-209 (no path in the answer)
+- **Severity:** not scored. Only an administrator of the gateway can set the file name, and only inside the gateway's own data
+  folder.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go`
+- **What changed:** the name was already held inside the data folder, but every file there could be named, the gateway's state
+  file included, and the next save replaced it. `checkPersistTarget` refuses the state file (upper and lower case count as
+  equal), links, a folder in the path that is a link out of the data folder (`os.Root`), anything that is not a regular file, files over the size limit, and every existing file that does not have
+  exactly the fields of a saved policy.
+- **Why it is secure now:** a save can only create a new file or replace an earlier policy (deny by default, NIST SP 800-53
+  SI-10, AC-3).
+- **Limits:** the check and the save are two steps, so a program that can already write to the data folder could swap the file
+  in between. Such a program can change every file there without the gateway.
+- **Verification:** `TestUACLPersistFileNeverReplacesAnotherFile` and `TestUACLPersistFileRefusedOverHTTP`. All Go packages of the gateway pass and the
+  SAST gate names nothing new: `HistoryTest/runs/2026-12-26_150205Z_gateway_1bfe773`.
+
+## 2026-12-26 — Desktop Commander image: unzipper, hono and semver
+- **Type:** CVE remediation
+- **CVE / CWE / advisory:** GHSA-2756-j7rr-9464 (unzipper), GHSA-fchq-xxfc-3c5m (hono), GHSA-rfgr-cjwv-66j6 (semver)
+- **Severity:** `npm audit` rates the unzipper advisory high. No score was looked up in EPSS or KEV.
+- **Affected:** `deploy/desktop-commander/` (optional sandbox image; no network, read-only tools)
+- **What changed:** overrides unzipper 0.12.5, hono 4.13.26, semver 7.8.6; the lock was resolved as of 2026-12-13, so every
+  package is at least 13 days old.
+- **Why it is secure now:** the versions named by the advisories are gone from the lock (NIST SP 800-53 SI-2).
+- **Accepted risk, unchanged:** zod 3 (GHSA-mrhx-c7xc-m3w5, high): the fixed line breaks the server (AUD-P2P-03).
+- **Verification:** `npm audit` names only zod. The digest of the 25 tools is unchanged, the client's 6 tests pass, and exceljs
+  read a workbook of 2,000 rows. The image itself was not built for this change.
+
+## 2026-12-26 — Test recorder: both forms of the scanner's key rule, bounded patterns, a failing scanner refuses
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-532, CWE-1333, CWE-636
+- **Severity:** none. No credential was found.
+- **Affected:** `scripts/history_test.py` (development tool; not in any release)
+- **What changed:** key-like values are found in both forms of the gitleaks rule and also without a digit; the patterns for
+  e-mail addresses and passwords in addresses are bounded; a time-out or an unclear answer of gitleaks refuses the record.
+- **Why it is secure now:** a run that the CI scan would report cannot be stored when gitleaks is installed, and one long line
+  cannot stop the recorder (NIST SP 800-53 AU-9).
+- **Verification:** `python3 -I scripts/test_history_test.py`: 30 passed.
+
+## 2026-12-26 — Documentation bundle: bulk goal lists linked from a fixed list, the 2 MiB page cap kept
+- **Type:** hardening (docs tool; no vulnerability fixed)
+- **CVE / CWE / advisory:** none. CWE-400 (the page cap, unchanged), CWE-22 and CWE-59 (root check before a size is taken), CWE-116 and CWE-117 (file names encoded on output), CWE-200 (the list cannot name a page of a skipped folder).
+- **Severity:** not scored. No vulnerability and no known exploit. Python standard library only and no new dependency, so no CVE lookup was needed.
+- **Affected:** `scripts/build_docs_bundle.py`, `scripts/test_build_docs_bundle.py`, `.gitattributes`, `DOCUMENTATION.md` (rebuilt). Docs: `docs/commands/build-docs-bundle.md`.
+- **What changed:** thirteen generated goal lists (`docs/roadmap/universal-100k/D01.md` to `D12.md` and `docs/roadmap/UNIVERSAL-10K-P2P-EXPANSION-MATRIX.md`, about 2.3 MB each) are over the tool's 2 MiB page cap. The tool stopped on them, as it is meant to, so the bundle could not be rebuilt after they were added on 2026-12-17 (its last rebuild was on 2026-12-14). The cap was not raised, and the pages were not split or changed. A fixed list in the script, `LINK_ONLY`, now names the pages that the bundle links to instead of including, with two patterns for these 13 pages. A page on the list is never opened: the bundle gets one line for it, with a link and the size that `stat` reports. Every other page over the cap still stops the tool with exit code 2, when it writes and with `--check`.
+- **Why it is secure now:** the 2 MiB page limit that the tool has had since it was added on 2026-11-12 stays in force, and no page gets past it by being read (input validation and resource limits, NIST SI-10, CWE-400): a listed page costs one `stat` call whatever its size, and the bundle is 10.1 MB instead of about 40 MB. The size is taken only after the root check that included pages get, in one shared function, so a symbolic link out of the repository gets no line and no size (CWE-22, CWE-59). A file name reaches the bundle and the warnings only percent-encoded, so it cannot end the link, start other markup or add a line (CWE-116, CWE-117). The list is applied to the pages the bundle would hold anyway, so it cannot name a page under `HistoryTest/` or `P2P-AI-Private/` (CWE-200). The list is in the script, not an option and not a file read at run time, and a unit test pins its two entries, so widening it is a reviewed change. This follows the project's standards; it is not a compliance claim.
+- **Accepted risk:** a page on the list is in the bundle only as a link, so a pattern that is too broad would leave pages out without an error. `--list` marks every such page, the bundle says how many it links, and the command page gives the steps for a new entry. `--check` does not see a change of a linked page that keeps its size. The listed size is the size on disk: `.gitattributes` now keeps the 13 pages on LF line endings, but a Windows clone made earlier with CRLF line endings lists other sizes until those files are checked out again.
+- **Verification:** `python3 -I scripts/test_build_docs_bundle.py`: 25 passed on Python 3.11, 3.12 and 3.13. The tests cover a page over the real cap on the list (linked, not read), the same bytes off the list (exit code 2), a symbolic link out of the root, a name with markup in it, and a missing page. `python3 scripts/build_docs_bundle.py`, then `--check`: exit 0, 771 pages copied in and 13 linked. The changed tool and the tool from `main` write the same bytes when no page is on the list. Bandit 1.9.4 and Semgrep 1.184.0 (`p/default`) on the script: no finding. `git status --short docs/roadmap`: empty, so the 13 pages are unchanged.
+
 ## 2026-12-26 — Training board: two more signed records, and files carried between NEXUS Desktop and a gateway (LTS-7, LTS-8, DST-8)
 - **Type:** hardening (new features with their controls)
 - **CVE / CWE / advisory:** none; CWE-22, CWE-345, CWE-400, CWE-459, CWE-862; NIST SP 800-53 AC-3, AC-4, SI-7

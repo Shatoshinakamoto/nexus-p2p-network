@@ -295,7 +295,7 @@ func accountRouteScope(method, p string) string {
 		return "chat"
 	case read && (p == "/v1/models" || strings.HasPrefix(p, "/v1/models/") || p == "/api/tags" || p == "/api/ps" ||
 		p == "/api/version" || p == "/v1/usage" || p == "/v1/toolkits" || p == "/v1/toolkits/stats" ||
-		p == "/v1/peers/capabilities" || jobIDRe.MatchString(p)):
+		p == "/v1/peers/capabilities" || p == "/v1/tiers" || p == "/v1/combos" || jobIDRe.MatchString(p)):
 		return "chat"
 	case p == "/v1/agents/runs" || strings.HasPrefix(p, "/v1/agents/runs/") || p == "/v1/agents/bundles" || p == "/v1/runs":
 		return "missions"

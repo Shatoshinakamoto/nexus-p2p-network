@@ -186,11 +186,13 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 15:53:49 | go | `53d5fe2` | pass | [Go modules with the race detector: gateway, node, client, with the training board](runs/2026-12-26_155349Z_go_53d5fe2/RUN.md) |
 | 2026-12-26 15:45:44 | train-board | `9b5c8eb` | pass | [Training board end to end with a real model: job, choice, sealed data, training, own check, credits, ledger exchange](runs/2026-12-26_154544Z_train-board_9b5c8eb/RUN.md) |
 | 2026-12-26 15:38:18 | ci-checks | `92b79ee` | pass | [Script checks and secret scan after merging main ee32cb1c5](runs/2026-12-26_153818Z_ci-checks_92b79ee/RUN.md) |
+| 2026-12-26 15:30:31 | gateway | `b03f8c8` | pass | [Client selection: tiers, combos, peers, auto and the served record](runs/2026-12-26_153031Z_gateway_b03f8c8/RUN.md) |
 | 2026-12-26 15:24:39 | node-go | `4a2783a` | partial | [Windows builds of the new packages, run with Wine 9](runs/2026-12-26_152439Z_node-go_4a2783a/RUN.md) |
 | 2026-12-26 15:23:13 | security-scan | `4a2783a` | pass | [govulncheck of the gateway and the node module](runs/2026-12-26_152313Z_security-scan_4a2783a/RUN.md) |
 | 2026-12-26 15:23:12 | security-scan | `4a2783a` | pass | [SAST gate: Bandit, gosec for three systems, Semgrep](runs/2026-12-26_152312Z_security-scan_4a2783a/RUN.md) |
 | 2026-12-26 15:16:41 | node-go | `4a2783a` | pass | [Go node module: all packages, with the limits file, takedown and signed prices](runs/2026-12-26_151641Z_node-go_4a2783a/RUN.md) |
 | 2026-12-26 15:11:43 | gateway | `4a2783a` | pass | [Go gateway: all packages, with unit prices, web research and the provider directory](runs/2026-12-26_151143Z_gateway_4a2783a/RUN.md) |
+| 2026-12-26 15:02:05 | gateway | `1bfe773` | pass | [Policy file guard, package updates and test recorder: checks before the pull request](runs/2026-12-26_150205Z_gateway_1bfe773/RUN.md) |
 | 2026-12-26 14:43:10 | gateway | `8f94341` | pass | [Bucket and hosting tests as Windows programs](runs/2026-12-26_144310Z_gateway_8f94341/RUN.md) |
 | 2026-12-26 14:36:37 | nodes-windows | `ccabe37` | fail | [Windows job of pull request 817: a test used a file name that Windows does not allow](runs/2026-12-26_143637Z_nodes-windows_ccabe37/RUN.md) |
 | 2026-12-26 14:36:37 | node-go | `728d9d0` | pass | [Lab tests after the repair of the Windows file name](runs/2026-12-26_143637Z_node-go_728d9d0/RUN.md) |
@@ -234,6 +236,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-22 16:58:08 | gateway | `7666d32` | partial | [The gateway's Windows build under Wine: the 35 tests that were red on windows-latest](runs/2026-12-22_165808Z_gateway_7666d32/RUN.md) |
 | 2026-12-22 16:56:30 | gateway | `7666d32` | pass | [Go gateway module on Linux with the race detector, after the stop, queue, ledger and file replacement fix](runs/2026-12-22_165630Z_gateway_7666d32/RUN.md) |
 | 2026-12-22 16:52:13 | gateway | `7666d32` | invalid | [INVALID (The verdict is not usable: every test passed (2,200 passed, 0 failed, every part ended with exit code 0, no data race), but the recording script looked for the words 'exit' and a number anywh](runs/2026-12-22_165213Z_gateway_7666d32/RUN.md) |
+| 2026-12-22 16:26:23 | embodied-hands | `276a52e` | partial | [ENW-PC-5 recheck without the mouse: long task, gateway restart, stop](runs/2026-12-22_162623Z_embodied-hands_276a52e/RUN.md) |
+| 2026-12-22 16:26:20 | reach-tcp-punch | `276a52e` | pass | [internal/reach tests on Windows, recheck](runs/2026-12-22_162620Z_reach-tcp-punch_276a52e/RUN.md) |
 | 2026-12-22 16:06:19 | bench | `aae0403` | pass | [p2pbench waits when Hugging Face answers too many requests: Go tests of the provider with the race detector](runs/2026-12-22_160619Z_bench_aae0403/RUN.md) |
 | 2026-12-22 15:44:34 | site | `9b05e8a` | pass | [Documentation site: every diagram draws and keeps its signs](runs/2026-12-22_154434Z_site_9b05e8a/RUN.md) |
 | 2026-12-22 15:38:01 | reach | `4b682df` | pass | [Post-quantum key exchange between two machines (SHP-N3): CI replay (Go, Python, scripts, DCO, SAST) and the row's own ch](runs/2026-12-22_153801Z_reach_4b682df/RUN.md) |

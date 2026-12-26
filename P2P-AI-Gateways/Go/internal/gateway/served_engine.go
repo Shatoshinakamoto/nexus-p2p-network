@@ -27,19 +27,19 @@ func (g *Gateway) jobEngine(j *job) string {
 	return e
 }
 
-// withEngine adds "served_model_engine" to one SSE "data: {...}\n\n" event (the final chunk). An event that does not
+// withEngine adds "served" and "served_model_engine" (client_selection.go) to one SSE "data: {...}\n\n" event (the final chunk). An event that does not
 // parse is returned unchanged.
 func (s *streamOut) withEngine(event string) string {
-	e := s.g.jobEngine(s.j)
+	sv := s.g.servedOf(s.j, s.c)
 	const pre, post = "data: ", "\n\n"
-	if e == "" || len(event) < len(pre)+len(post) || event[:len(pre)] != pre {
+	if sv.Engine == "" || len(event) < len(pre)+len(post) || event[:len(pre)] != pre {
 		return event
 	}
 	var m Map
 	if json.Unmarshal([]byte(event[len(pre):len(event)-len(post)]), &m) != nil {
 		return event
 	}
-	m["served_model_engine"] = e // engine kind only (CWE-200)
+	sv.stamp(m)
 	b, _ := json.Marshal(m)
 	return pre + string(b) + post
 }
