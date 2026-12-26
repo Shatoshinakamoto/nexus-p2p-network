@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3f54710d8fa77cd31b2afd30fade9eb2177c984f6274bc799e2d1b36c5756070",
+   "size": 1381
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "8f1f950c386e5d7f6afbb26fef86532fb9a5e56934026fe2e0d5095a54cc9ea9",
+   "size": 126
+  },
+  "logs/m-Gateways.log": {
+   "sha256": "bb92276e093664d9f70e1fa8a23d25044cea868725f846fbd1be9695bc3c7423",
+   "size": 2448
+  },
+  "results/summary.txt": {
+   "sha256": "cd725460ef21510b57f97d85cf3b35f186e15d8d1aba2c1d8d4587527ae4ba4c",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea2c2bd138473838508048851e1e828c4feb02d71922bed9228b33f46da75aa7",
+  "run_id": "2026-12-26_162649Z_gateway_4b7baed"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "PR-821",
+  "collected_utc": "2026-12-26T18:05:46Z",
+  "commit": "3654526e665afe5ab47d362114cf0b57ab9d0bd7",
+  "count_unit": "",
+  "date_utc": "2026-12-26T18:05:45Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_180545Z_gateway_3654526",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 28,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Audit plans after merging main of 26 December, evening",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

@@ -1,0 +1,11 @@
+id: 2026-12-26_180546Z_node-go_3654526
+verdict: pass
+verdict_reason: not recorded
+passed: 41
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 3654526e665afe5ab47d362114cf0b57ab9d0bd7
+machine: cloud
