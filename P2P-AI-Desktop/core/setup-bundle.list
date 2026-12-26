@@ -53,6 +53,8 @@
 644 P2P-AI-Gateways/Go/internal/agent/approve_guard.go
 644 P2P-AI-Gateways/Go/internal/agent/approve_guard_test.go
 644 P2P-AI-Gateways/Go/internal/agent/artifacts.go
+644 P2P-AI-Gateways/Go/internal/agent/autopilot_helpers.go
+644 P2P-AI-Gateways/Go/internal/agent/autopilot_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/agent/batch11_test.go
 644 P2P-AI-Gateways/Go/internal/agent/clean_text.go
 644 P2P-AI-Gateways/Go/internal/agent/examples.go
@@ -76,6 +78,12 @@
 644 P2P-AI-Gateways/Go/internal/agent/workspace_tool.go
 644 P2P-AI-Gateways/Go/internal/agent/write_guard.go
 644 P2P-AI-Gateways/Go/internal/agent/write_guard_test.go
+644 P2P-AI-Gateways/Go/internal/api/a2a_helpers.go
+644 P2P-AI-Gateways/Go/internal/api/a2a_helpers_test.go
+644 P2P-AI-Gateways/Go/internal/api/bench_helpers.go
+644 P2P-AI-Gateways/Go/internal/api/bench_helpers_test.go
+644 P2P-AI-Gateways/Go/internal/api/embodied_helpers.go
+644 P2P-AI-Gateways/Go/internal/api/embodied_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/api/keys.go
 644 P2P-AI-Gateways/Go/internal/api/keys_test.go
 644 P2P-AI-Gateways/Go/internal/api/model_scope.go
@@ -86,6 +94,8 @@
 644 P2P-AI-Gateways/Go/internal/attach/payload_test.go
 644 P2P-AI-Gateways/Go/internal/attach/wire.go
 644 P2P-AI-Gateways/Go/internal/attach/wire_test.go
+644 P2P-AI-Gateways/Go/internal/attach/workspace_helpers.go
+644 P2P-AI-Gateways/Go/internal/attach/workspace_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt_test.go
 644 P2P-AI-Gateways/Go/internal/contextpool/build.go
@@ -718,7 +728,10 @@
 644 P2P-AI-Gateways/Go/internal/gateway/sandbox_compose.go
 644 P2P-AI-Gateways/Go/internal/gateway/sandbox_compose_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/sandbox_ecosphere.go
+644 P2P-AI-Gateways/Go/internal/gateway/sandbox_ecosphere_sarif_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/sandbox_ecosphere_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/sandbox_lifecycle.go
+644 P2P-AI-Gateways/Go/internal/gateway/sandbox_lifecycle_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/sched_forward.go
 644 P2P-AI-Gateways/Go/internal/gateway/schedule_rules.go
 644 P2P-AI-Gateways/Go/internal/gateway/schedule_rules_test.go
@@ -960,6 +973,8 @@
 644 P2P-AI-Gateways/Go/internal/sched/helpers_test.go
 644 P2P-AI-Gateways/Go/internal/sched/ladder_index.go
 644 P2P-AI-Gateways/Go/internal/sched/ladder_index_test.go
+644 P2P-AI-Gateways/Go/internal/sched/orch_helpers.go
+644 P2P-AI-Gateways/Go/internal/sched/orch_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/es.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/es_test.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/replay.go

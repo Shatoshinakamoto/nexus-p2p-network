@@ -16,6 +16,7 @@
  */
 import { useEffect, useState } from "react";
 import * as ipc from "../ipc.ts";
+import { appendModelName, formatLocalModelOption, removeModelName } from "../builtinModels.ts";
 import { Badge, Button, Panel } from "./ui/index.tsx";
 
 const BACKEND_TEXT: Record<string, string> = {
@@ -29,6 +30,7 @@ export function BuiltinSandbox({ dir }: { dir: string }) {
   const [path, setPath] = useState("");
   const [name, setName] = useState("");
   const [models, setModels] = useState("");
+  const [detectedModels, setDetectedModels] = useState<ipc.LocalModel[]>([]);
   const [role, setRole] = useState<"both" | "tools">("both");
   const [ollama, setOllama] = useState("http://127.0.0.1:11434");
   // Web tools (ADR-057 NB7). Only Linux has the brokered runner so far; elsewhere the choice is fixed to "off".
@@ -37,6 +39,9 @@ export function BuiltinSandbox({ dir }: { dir: string }) {
     const r = await ipc.builtinStatus(dir);
     if (r.ok) setSt(r.value);
     else setNote(r.error);
+    // UIX-05 / CCR-3: best-effort local Ollama discovery to populate the picker without blocking setup.
+    const lm = await ipc.localNode(dir);
+    if (lm.ok) setDetectedModels(lm.value.models ?? []);
   };
   useEffect(() => { void load(); }, [dir]);
   const join = async () => {
@@ -92,7 +97,40 @@ export function BuiltinSandbox({ dir }: { dir: string }) {
             <option value="tools">Tools only (no Ollama)</option>
           </select>
           <label htmlFor="nb-models">Models</label>
-          <input id="nb-models" className={field} value={models} disabled={role === "tools"} placeholder="qwen2.5:0.5b, llama3.2:1b" onChange={(e) => setModels(e.target.value)} />
+          <div className="flex flex-col gap-1.5">
+            {detectedModels.length > 0 && (
+              <select
+                aria-label="Add detected Ollama model"
+                className={field}
+                disabled={role === "tools"}
+                value=""
+                onChange={(e) => {
+                  if (e.target.value) setModels((cur) => appendModelName(cur, e.target.value));
+                }}
+              >
+                <option value="">Add detected Ollama model...</option>
+                {detectedModels.map((m) => (
+                  <option key={m.name} value={m.name}>{formatLocalModelOption(m)}</option>
+                ))}
+              </select>
+            )}
+            <input id="nb-models" className={field} value={models} disabled={role === "tools"} placeholder="qwen2.5:0.5b, llama3.2:1b" onChange={(e) => setModels(e.target.value)} />
+            {role !== "tools" && models.split(",").map((s) => s.trim()).filter(Boolean).length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {models.split(",").map((s) => s.trim()).filter(Boolean).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-label={`Remove model ${m}`}
+                    className="rounded border border-line bg-well px-1.5 py-0.5 text-xs hover:opacity-80"
+                    onClick={() => setModels((cur) => removeModelName(cur, m))}
+                  >
+                    {m} ×
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <label htmlFor="nb-ollama">Ollama</label>
           <input id="nb-ollama" className={field} value={ollama} disabled={role === "tools"} onChange={(e) => setOllama(e.target.value)} />
           <label htmlFor="nb-web">Web tools</label>
