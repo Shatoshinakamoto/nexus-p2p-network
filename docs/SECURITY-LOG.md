@@ -14,7 +14,8 @@
 - **Accepted:** every member of the fleet can read what `serve` shares; the numbers are each machine's own word.
 - **Verification:** tests with a lying member, replay, oversized and broken input, a device removed in the middle of a session,
   three processes on one file, and the real programs through a relay that records every byte; gosec v2.31.0 without a finding in
-  the new files. RUNLINK
+  the new files. Run
+  [`2026-12-26_161429Z_fleet-views_3c4e4c2`](../HistoryTest/runs/2026-12-26_161429Z_fleet-views_3c4e4c2/RUN.md): 553 tests passed, 0 failed.
 
 ## 2026-12-26 — CI: the secret scan decides on the change under test and warns about the other branches
 - **Type:** hardening of a gate, with one accepted change of what it blocks

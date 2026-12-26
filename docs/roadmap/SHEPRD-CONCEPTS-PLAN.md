@@ -267,7 +267,8 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
 * 2026-12-26: SHP-N12 and SHP-N11 built in nexus-p2p-network (Go): one exchange between two machines of a fleet, on teleport's
   session, for the layout of a machine and for an index of agent sessions and token use that the node feeds itself. Tested with
   a member that lies about its id, replays, oversized and broken input, a machine removed in the middle of a session, three
-  processes on one file, and the real programs through a relay. Open items are in the rows. New PC check SHP-PC-N11. RUNLINK
+  processes on one file, and the real programs through a relay. Open items are in the rows. New PC check SHP-PC-N11. Run:
+  `HistoryTest/runs/2026-12-26_161429Z_fleet-views_3c4e4c2` (pass).
 
 ## 7. PC checks
 

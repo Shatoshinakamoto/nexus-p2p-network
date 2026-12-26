@@ -190,4 +190,5 @@ therefore no new advisory to look up.
 
 ## 8. Test evidence
 
-RUNLINK
+[`2026-12-26_161429Z_fleet-views_3c4e4c2`](../../HistoryTest/runs/2026-12-26_161429Z_fleet-views_3c4e4c2/RUN.md): build, vet, the tests of the changed packages with the race detector (553 passed, 0 failed, 4
+skipped), the new package ten times, and gosec. Linux only.
