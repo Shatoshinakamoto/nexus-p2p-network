@@ -217,6 +217,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/attachments.go
 644 P2P-AI-Gateways/Go/internal/gateway/attachments_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/attachments_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/audit_playbooks.go
+644 P2P-AI-Gateways/Go/internal/gateway/audit_playbooks_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/autocluster.go
 644 P2P-AI-Gateways/Go/internal/gateway/autocluster_sim_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker.go
@@ -329,6 +331,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/decentralized_discovery_escalation_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/decentralized_discovery_failsafe.go
 644 P2P-AI-Gateways/Go/internal/gateway/decentralized_discovery_failsafe_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/deploy_preview.go
+644 P2P-AI-Gateways/Go/internal/gateway/deploy_preview_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/desktop_commander_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/desktop_commander_tools_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/diag_benchmark.go
@@ -671,6 +675,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/projects_api_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/prompt_check.go
 644 P2P-AI-Gateways/Go/internal/gateway/prompt_check_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/provider_capacity.go
+644 P2P-AI-Gateways/Go/internal/gateway/provider_capacity_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/public_consume_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/public_offer.go
 644 P2P-AI-Gateways/Go/internal/gateway/public_offer_test.go
@@ -725,6 +731,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/runs_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/runtime_routing.go
 644 P2P-AI-Gateways/Go/internal/gateway/runtime_routing_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/sandbox_backend_adapters.go
+644 P2P-AI-Gateways/Go/internal/gateway/sandbox_backend_adapters_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/sandbox_compose.go
 644 P2P-AI-Gateways/Go/internal/gateway/sandbox_compose_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/sandbox_ecosphere.go
@@ -752,6 +760,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/served_engine.go
 644 P2P-AI-Gateways/Go/internal/gateway/served_engine_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/server.go
+644 P2P-AI-Gateways/Go/internal/gateway/service_marketplace.go
+644 P2P-AI-Gateways/Go/internal/gateway/service_marketplace_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/session_history.go
 644 P2P-AI-Gateways/Go/internal/gateway/session_history_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/settings_shares.go
@@ -904,6 +914,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/upstream_load.go
 644 P2P-AI-Gateways/Go/internal/gateway/upstream_load_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/usage_models_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/usage_receipt.go
+644 P2P-AI-Gateways/Go/internal/gateway/usage_receipt_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/usage_summary.go
 644 P2P-AI-Gateways/Go/internal/gateway/usage_summary_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/versions.go
