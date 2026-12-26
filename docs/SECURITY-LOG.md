@@ -18,6 +18,17 @@
   an empty list of systems and on a report with unread code
   ([run](../HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md)). The first run on GitHub is still to come.
 
+## 2026-12-26 — Community hub: votes cannot give a pack a second score (CSH-37)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-345; OWASP API6
+- **Severity:** not scored; a vote was never a trust signal.
+- **Affected:** `internal/gateway/hub_votes.go`, `embodied_hub_bridge.go`
+- **What changed:** votes for `embodied-pack` and `nxdb-pack` listings are refused, and dropped when `votes.json` is loaded.
+- **Why it is secure now:** a pack's only score is the one that replays in the embodied commons give it, so many made-up
+  voter keys cannot show a good score beside a bad measured one. The kind is read from the signed manifest of the listing.
+- **Dependencies:** none added.
+- **Verification:** `TestHubPacksTakeNoVotes` and the gateway's whole test suite ([run](../HistoryTest/runs/RUN_ID/RUN.md)).
+
 ## 2026-12-22 — Windows job runner with a helper program: a job's variables stay with its command (please update)
 - **Type:** patch
 - **CVE / CWE / advisory:** none assigned. (1) CWE-15, CWE-454. (2) CWE-15, CWE-400, CWE-770. (3) CWE-209, CWE-532

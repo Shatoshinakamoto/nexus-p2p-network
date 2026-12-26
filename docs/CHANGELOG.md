@@ -8,6 +8,14 @@
 ### Changed
 - `scripts/sast_gate.py`: the same rule at the same line counts once, however many reports name it.
 
+## 2026-12-26 - Community hub: a pack has one score, the measured one (CSH-37)
+
+### Changed
+- `POST /v1/hub/votes` refuses votes for `embodied-pack` and `nxdb-pack` items (409 `scored_by_replays`). Their score comes from
+  the replays in the embodied commons (`GET /v1/embodied/hub?cid=`). Pack votes stored by an older version are dropped at start.
+- `GET /v1/hub/listings/{cid}/votes` has a new field `scored_by`: `votes` or `replays`
+  ([features/community-hub.md](features/community-hub.md), section 13).
+
 ## 2026-12-22 - Windows job runner with a helper program: a job's variables stay with its command (please update)
 
 ### Security

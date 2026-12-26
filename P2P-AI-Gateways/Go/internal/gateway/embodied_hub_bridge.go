@@ -66,7 +66,7 @@ func (g *Gateway) hubPackLinks() map[string][]hubPackLink {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	for _, l := range h.order {
-		if (l.Kind != "embodied-pack" && l.Kind != "nxdb-pack") || l.Mature {
+		if !hubScoredByReplays(l.Kind) || l.Mature {
 			continue
 		}
 		// The manifest was verified at publish; only the two signed compat values are read here.

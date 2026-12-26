@@ -303,7 +303,7 @@ Votes are made with `nexus-share vote` (nexus-engine) or `sharepkg.SignRecord` i
 | Method | Path | Body / answer |
 |---|---|---|
 | `POST` | `/v1/hub/votes` | `{"vote": "<signed text>"}` -> 201 `{accepted, tally}` |
-| `GET` | `/v1/hub/listings/{cid}/votes` | `{object, data: [newest 500 signed vote texts], total, tally: [{with, works, broken, score}]}` |
+| `GET` | `/v1/hub/listings/{cid}/votes` | `{object, data: [newest 500 signed vote texts], total, scored_by, tally: [{with, works, broken, score}]}` |
 
 ```bash
 nexus-share vote --manifest manifest.json --key-dir ~/.nexus/share-keys --out vote.json \
@@ -316,6 +316,12 @@ curl -sS -H "Authorization: Bearer $KEY" https://gw.example.org/v1/hub/listings/
 The tally keeps one vote per voter key and target (newest `at` wins; a tie counts as broken) and ranks targets by
 the Wilson lower bound (95 %), the same rule as nexus-engine `vote.rs` and `sharepkg.TallyVotes`. Readers can verify
 and tally the served texts again.
+
+**Packs have one score (CSH-37).** Items of kind `embodied-pack` and `nxdb-pack` take no votes here: a vote for one is
+refused with `scored_by_replays`, and their votes answer has `"scored_by": "replays"` with an empty tally (every other
+kind: `"votes"`). The embodied commons replays packs and scores them from the results; read that score at
+`GET /v1/embodied/hub?cid=<cid>` ([embodied-commons.md](embodied-commons.md)). A second score that nobody measured
+could disagree with it. Pack votes that an older version stored in `votes.json` are dropped at start.
 
 How it is secure: votes verify before they are stored and again when `GATEWAY_HUB_DIR/votes.json` is loaded (a vote
 changed on disk is dropped) (CWE-347, NIST SI-7); own signature domain, so a vote is never a manifest or lease
@@ -332,6 +338,7 @@ runtime's load check is the final word on "works with". Votes are not shared bet
 |---|---|
 | 400 `bad_vote (post_dated)` | the signer's clock is more than 10 minutes ahead |
 | 403 `forbidden` | the publisher's own key cannot vote on its item |
+| 409 `scored_by_replays` | the item is a pack; replay it and vote in the embodied commons instead |
 | 409 `conflict` | an equal or newer vote from this key for this target is held; sign a newer one |
 | 429 `rate_limited` | 120 votes per API key per hour |
 
