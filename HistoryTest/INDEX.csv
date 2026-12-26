@@ -2351,3 +2351,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_141417Z_site_12ac6df,2026-12-26T14:14:17Z,site,12ac6df,,cloud container,pass,66,0,0,"Public site: all 64 Visual Labs, page checks and a browser check of every lab"
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
 2026-12-26_141935Z_gateway_aba6619,2026-12-26T14:19:35Z,gateway,aba6619,815,cloud container,pass,,,,All gateway packages after the merge with main
+2026-12-26_144310Z_gateway_8f94341,2026-12-26T14:43:10Z,gateway,8f94341,815,cloud container,pass,45,1,0,Bucket and hosting tests as Windows programs

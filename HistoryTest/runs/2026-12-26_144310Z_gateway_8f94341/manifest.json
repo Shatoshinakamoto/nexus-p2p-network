@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4d1a956a4f29d7e85e13051d7bad82e906511320d6ed2d239d9c119f7283275b",
+   "size": 1634
+  },
+  "command.txt": {
+   "sha256": "0ad7276ee6a94ea34ef38d8b6db5ae0b840374a7e0b75f8dfbd604c66b8dadd6",
+   "size": 83
+  },
+  "environment.md": {
+   "sha256": "f60420b8c438d5aad57b876369d1f39600e9b65c506499bbfe175ea56b548fe2",
+   "size": 243
+  },
+  "logs/output.log": {
+   "sha256": "17458e10e0011130344dc7e1e97b0ba7dfd709d2cabbf2dc8703437a0a40945d",
+   "size": 2185
+  },
+  "results/summary.txt": {
+   "sha256": "2a836f17908f3df6981cd293e92ab478ea8be8a13c14cf951352de0722172b3b",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "edae6abfca1f4556eecfc3ab09c7db771c5e748a28dddd6f3b6ef06b3896c006",
+  "run_id": "2026-12-26_141935Z_gateway_aba6619"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "815",
+  "collected_utc": "",
+  "commit": "8f94341cd7ef3847ef6bfb939c86a0ad32f7bb11",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T14:43:10Z",
+  "dirty": false,
+  "duration_s": 70.6,
+  "exit_code": 0,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_144310Z_gateway_8f94341",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 45,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Bucket and hosting tests as Windows programs",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
