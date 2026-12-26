@@ -2373,3 +2373,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
 2026-12-26_191633Z_fleet_020dea0,2026-12-26T19:16:33Z,fleet,020dea0,,cloud container,fail,0,4,0,"Fleet rows SHP-N6, N7, N10 to N14 joined with main: full local replay"
+2026-12-26_200314Z_fleet_115d4e3,2026-12-26T20:03:14Z,fleet,115d4e3,,cloud container,fail,2,2,0,"Fleet rows: the steps that failed in 2026-12-26_191633Z_fleet_020dea0, after the fixes"

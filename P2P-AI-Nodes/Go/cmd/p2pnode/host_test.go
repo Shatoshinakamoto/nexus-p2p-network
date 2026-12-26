@@ -181,6 +181,16 @@ func TestHostBetweenTwoMachines(t *testing.T) {
 		if code != 5 || !strings.Contains(shellOut.String(), "two") {
 			t.Errorf("%d %q %s", code, shellOut.String(), shellErr.String())
 		}
+		// The first shell stays in the list for a moment; ending that one would leave the second open for good.
+		for i := 0; ; i++ {
+			if _, out, _ := host(t, "--host-op", "sessions", "--fleet-log", b.log); len(out["sessions"].([]any)) == 0 {
+				break
+			}
+			if i > 500 {
+				t.Fatal("the first shell is still in the list")
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
 		// A shell that stays open, seen and ended from another window.
 		r, w := io.Pipe()
 		defer w.Close()
@@ -201,7 +211,13 @@ func TestHostBetweenTwoMachines(t *testing.T) {
 		if code, out, text := host(t, "--host-op", "end", "--fleet-log", b.log, "--host-id", fleet.DeviceID(a.pub)); code != 0 || out["ended"] != 1.0 {
 			t.Fatalf("%d %v %s", code, out, text)
 		}
-		if code := <-ended; code != 1 || !strings.Contains(shellErr.String(), "ended on the other machine") {
+		var code2 int
+		select {
+		case code2 = <-ended:
+		case <-time.After(30 * time.Second):
+			t.Fatal("the shell goes on after it was ended")
+		}
+		if code := code2; code != 1 || !strings.Contains(shellErr.String(), "ended on the other machine") {
 			t.Errorf("%d %s", code, shellErr.String())
 		}
 	} else if out := ask(1, "terminal"); out["word"] != "no_terminal_here" {
