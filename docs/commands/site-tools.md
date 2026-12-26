@@ -86,6 +86,8 @@ node site/tools/serve.mjs [--port 8080] [--host 127.0.0.1]
 | `--host` | `127.0.0.1` | `127.0.0.1`, `localhost` | Listen address; anything else is refused with exit code 2 |
 
 Exit codes: `0` stopped with Ctrl-C; `1` the port is in use; `2` bad argument. Only `GET` and `HEAD` are answered.
+The redirects of `site/vercel.json` work here too. Like Vercel, the server puts the missing slash behind a folder address
+before it looks at them.
 
 ## `vendor.mjs`
 

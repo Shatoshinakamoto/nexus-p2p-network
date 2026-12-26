@@ -1,3 +1,14 @@
+## 2026-12-26 - Documentation site: old addresses work again
+
+### Fixed
+- Old addresses without `.html`, such as `/architecture` or `/wiki`, ended at "not found": the host adds a slash before it
+  looks at the redirects, and the redirects did not allow it. They lead to the new pages again
+  ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+### Changed
+- `site/tools/serve.mjs` does the slash step before the redirects, as the public host does, and a test follows every old
+  address in `site/vercel.json` to a page.
+
 ## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
 
 ### Added
