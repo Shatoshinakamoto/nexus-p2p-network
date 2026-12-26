@@ -294,7 +294,9 @@ AES-256-GCM from the Go standard library; tests open a real envelope made by the
 
 ## The runner contract
 
-The runner starts in the workspace (also `$HOME` and `$TMPDIR`) with only `PATH`, the variables named by `--pass-env`
+The runner starts in the workspace, which is also its home folder and its folder for temporary files (`HOME`, `TMPDIR`,
+`TEMP`, `TMP`, and for Windows programs `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`), so what it leaves there goes away with the
+job. Of the other variables it gets only `PATH`, those named by `--pass-env`
 and: `NEXUS_BENCH_WORKSPACE`, `NEXUS_BENCH_JOB`, `NEXUS_BENCH_SHARD`, `NEXUS_BENCH_SHARDS`, `NEXUS_BENCH_MODEL_CID`,
 `NEXUS_BENCH_SUITE`, `NEXUS_BENCH_TIER` (all validated by pattern before use). `NEXUS_BENCH_MODEL_CID` is the id that the
 job names and that the result must name: that of a weights file, or that of a catalog package around it. A job from the

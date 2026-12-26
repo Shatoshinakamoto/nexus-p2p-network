@@ -164,6 +164,7 @@ func TestRunOnceSubmitsAndKeepsNothing(t *testing.T) {
 env | grep -q sk-provider-secret && exit 9
 test "$NEXUS_BENCH_SUITE" = gsm8k
 test "$(pwd)" = "$NEXUS_BENCH_WORKSPACE"
+for d in "$HOME" "$TMPDIR" "$TEMP" "$TMP" "$USERPROFILE" "$APPDATA" "$LOCALAPPDATA"; do test "$d" = "$NEXUS_BENCH_WORKSPACE"; done
 printf '{"suite":"%s","cid":"%s"}' "$NEXUS_BENCH_SUITE" "$NEXUS_BENCH_MODEL_CID" > result.json
 dd if=/dev/zero of=model.gguf bs=1024 count=64 2>/dev/null`)
 	c, scratch := newCfg(t, srv.URL, r)

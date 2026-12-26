@@ -497,6 +497,8 @@ func (c *Config) runRunner(ctx context.Context, ws string, l *Lease) error {
 	env := []string{
 		"PATH=" + os.Getenv("PATH"),
 		"HOME=" + ws, "TMPDIR=" + ws, "TEMP=" + ws, "TMP=" + ws,
+		// Where programs keep their own files on Windows. Those must end up in the workspace too (nothing is kept).
+		"USERPROFILE=" + ws, "APPDATA=" + ws, "LOCALAPPDATA=" + ws,
 		"NEXUS_BENCH_WORKSPACE=" + ws,
 		"NEXUS_BENCH_JOB=" + l.Job,
 		fmt.Sprintf("NEXUS_BENCH_SHARD=%d", item),
