@@ -1,0 +1,11 @@
+id: 2026-12-26_205649Z_go_1f3be89
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 2
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 3.2
+commit: 1f3be89b8392852acf0630796252561992c2c84b
+machine: cloud

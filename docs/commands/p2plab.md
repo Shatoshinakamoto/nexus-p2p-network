@@ -121,17 +121,20 @@ instrumentation).
 ## Output
 
 - `findings.json` — the whole report: `engine`, `target`, `network` (`none`, `present` or `unknown`, from the interfaces the
-  engine saw), `files_scanned`, `skipped_files` (up to 200, with the reason) and `skipped_count`, `tools` (ids that ran), `findings[]`
+  engine saw), `files_scanned`, `skipped_files` (up to 200 files and folders, a folder with `/` at the end, with the reason) and `skipped_count`, `tools`
+  (ids of the catalogue tools that ran; `[]` when only the built-in rules ran, which are not listed), `findings[]`
   (`rule_id`, `severity`, `cwe`, `message`, `file` relative to the target, `line`, `evidence`, `source` = catalogue
   id, `secret` when it is about a credential), `tool_plan` (the plan above), `tool_errors`, `model_note`.
-- `findings.sarif` — SARIF 2.1.0 for CI / code-scanning tools (no evidence text); files that were not scanned are tool
+- `findings.sarif` — SARIF 2.1.0 for CI / code-scanning tools (no evidence text); files and folders that were not scanned are tool
   execution notifications.
 - `report.md` — a human report with a "Tool plan" table (every tool, ran or not, and why), tool errors, a "Not scanned"
   list, what is known about the network during the run, and the findings. All text is escaped (CWE-79) because the target (and any model answer) is untrusted.
 
 **Coverage (since 2026-12-26):** the built-in rules read lines up to 2 MiB; a file with a longer line, a file that is too large
-or cannot be read, and files past the limit are listed as not scanned instead of being passed over. The last line on stdout
-says `over N files (M not scanned)`. "No findings" therefore never hides an unread file (CWE-636, CWE-754).
+or cannot be read, and files past the limit are listed as not scanned instead of being passed over. Folders named
+`.git`, `node_modules`, `vendor`, `venv`, `.venv`, `target`, `dist`, `build` or `__pycache__` are not read by the built-in rules. Each
+one is a single entry in the list, whatever it holds. To check such a folder, name it as the target. The last line on stdout
+says `over N files (M not scanned)`; M counts a folder once. Links and files that are not source are not counted.
 
 **Redaction (all three files, `internal/lab/redact.go`):** a credential finding (a secrets tool, or CWE-798 /
 CWE-259 / CWE-321) keeps its location only: evidence removed, quoted values in its message replaced by

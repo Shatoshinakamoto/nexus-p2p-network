@@ -875,7 +875,8 @@ func (g *Gateway) completeOnceEngine(ctx context.Context, key *APIKey, need Trus
 	j := &job{ID: "job-" + randHex(8), Owner: key.ID, Model: model, State: "running", Stage: "final", Started: time.Now(),
 		Trust: need.String(), Origin: origin}
 	g.addJob(j)
-	res, e := g.callNonStream(ctx, finals, c.nodeBody(msgs, false, tools, o), j, nil)
+	body := c.nodeBody(msgs, false, tools, o)
+	res, e := g.callNonStream(ctx, finals, body, j, nil)
 	if e != nil {
 		g.setJobState(j, "failed")
 		return nil, j.ID, "", 0, 0, e
@@ -887,13 +888,7 @@ func (g *Gateway) completeOnceEngine(ctx context.Context, key *APIKey, need Trus
 		servedEngine = "ollama"
 	}
 	msg, _ := res["message"].(Map)
-	p, k := asInt(res["prompt_eval_count"]), asInt(res["eval_count"])
-	if p == 0 {
-		p = EstimateTokens(msgText(msgs))
-	}
-	if k == 0 {
-		k = EstimateTokens(contentOf(msg))
-	}
+	p, k := g.answerTokens(res, body, contentOf(msg))
 	g.Keys.RecordModel(key.ID, model, p, k)
 	g.setJobState(j, "done")
 	return res, j.ID, servedEngine, p, k, nil

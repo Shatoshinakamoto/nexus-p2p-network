@@ -1,0 +1,11 @@
+id: 2026-12-26_220653Z_node-go_0fe2211
+verdict: partial
+verdict_reason: Part of the Windows behaviour is not checked.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 0fe22117b
+machine: cloud

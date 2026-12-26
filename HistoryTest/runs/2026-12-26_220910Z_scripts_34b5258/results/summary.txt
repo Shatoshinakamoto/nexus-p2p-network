@@ -1,0 +1,11 @@
+id: 2026-12-26_220910Z_scripts_34b5258
+verdict: partial
+verdict_reason: Not run on Windows.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 34b525811
+machine: cloud

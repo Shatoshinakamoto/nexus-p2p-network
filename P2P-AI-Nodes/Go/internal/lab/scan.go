@@ -71,16 +71,21 @@ var skipDir = map[string]bool{".git": true, "node_modules": true, "vendor": true
 	"target": true, "dist": true, "build": true, "__pycache__": true}
 
 // scanTree walks target and adds the file count, the native findings (at most max in all) and the files it left out to
-// rep. A link and a file of another type are not "left out": the first is outside the target, the second is not source.
+// rep. A folder of skipDir is one entry, whatever it holds. A link and a file of another type are not "left out": the
+// first is outside the target, the second is not source.
 func scanTree(target string, max int, rep *Report) {
 	_ = filepath.Walk(target, func(path string, info os.FileInfo, err error) error {
-		rel := relOrDot(target, path)
+		// Report names use "/" on every system, as the tool findings do (lab.go): filepath.Rel gives "\\" on Windows.
+		rel := filepath.ToSlash(relOrDot(target, path))
 		if err != nil {
 			rep.skip(rel, "cannot be read")
 			return nil
 		}
 		if info.IsDir() {
 			if skipDir[info.Name()] && path != target {
+				// SECURITY: such a name is no proof of what is inside (a build folder may hold own source), so the
+				// reader learns that nobody looked (CWE-754).
+				rep.skip(rel+"/", "a folder with this name usually holds dependencies, build output or version data; nothing in it was read")
 				return filepath.SkipDir
 			}
 			return nil

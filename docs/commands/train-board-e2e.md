@@ -11,9 +11,11 @@
    admin key), and no row is readable in the board's folder;
 5. the provider trains; the gateway is restarted; the requester fetches the adapter, measures it on rows of its own and
    accepts it; the price goes to the provider as pending credit, the rest goes back, nothing is made;
-6. the provider's own switch takes its offer from the board;
-7. the public distillation ledger goes over the board to a third machine, which verifies it;
-8. no row and no key appears in any output or in the gateway's log.
+6. before any data is sent, both providers also claim a second job with the same data keys, and the requester finds those keys
+   and can seal its data (`TRAIN_VIA=commands` only); the job is then taken back, or trained as well at the end (`TRAIN_SECOND=1`);
+7. the provider's own switch takes its offer from the board;
+8. the public distillation ledger goes over the board to a third machine, which verifies it;
+9. no row and no key appears in any output or in the gateway's log.
 
 With `TRAIN_VIA=desktop` the requester works the way NEXUS Desktop does: a runtime server signs the order, shows the offers,
 releases the data only after a confirmed yes and checks the adapter, all through `/v1/nexus/training/orders`, and
@@ -30,6 +32,8 @@ its records on the board.
 | `TRAIN_ROWS`, `TRAIN_ROWS_HELD`, `TRAIN_ROWS_CHECK` | no (160, 24, 24) | rows sent, how many of them the provider holds out, rows the requester measures on |
 | `TRAIN_STEPS`, `TRAIN_LR_NANO` | no (40, 200000) | length and learning rate (billionths). With too few steps the loss does not fall enough, the adapter is not accepted, and the script stops there |
 | `TRAIN_VIA` | no (`commands`) | `commands` or `desktop`, see above |
+| `TRAIN_SKIP` | no | `1` stops before the training: steps 1 to 4 and 6 in about a minute with little memory. The last line says so; it proves nothing about the rest |
+| `TRAIN_SECOND` | no | `1` keeps the second job and carries it through as well: the same provider, chosen again for its accepted work, gets the data under the same data key, trains, is accepted and paid. About twice the time. Only with `TRAIN_VIA=commands` |
 | `TRAIN_OUT` | no | a folder that receives the signed records of the run |
 
 Privileges: an ordinary user. Network: loopback only. Keys are random, live in an owner-only temporary folder and are deleted at

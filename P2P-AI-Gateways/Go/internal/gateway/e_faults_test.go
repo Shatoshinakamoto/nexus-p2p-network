@@ -124,6 +124,18 @@ func TestConfigCheckKnowsEverySetting(t *testing.T) {
 	if _, e := try("GATEWAY_NO_SUCH_THING", "1"); e == nil || e.status != 400 {
 		t.Errorf("an invented setting: %+v", e)
 	}
+	// Settings that came later, and the ones that are read outside the parser.
+	for k, v := range map[string]string{"GATEWAY_TRAIN_BOARD": "off", "GATEWAY_EMBODIED_HANDS": "off", "GATEWAY_COMPRESS_ZSTD": "off",
+		"GATEWAY_UACL_POLICY_FILE": "/data/uacl.json", "GATEWAY_METRICS_TOKEN_FILE": "/run/secrets/metrics"} {
+		if out, e := try(k, v); e != nil || out["valid"] != true {
+			t.Errorf("%s: %v %+v", k, out, e)
+		}
+	}
+	// SECURITY: the check reads no file, and says so instead of calling an unread secret fine (CWE-22).
+	out, e := validateProposedConfig(Map{"env": Map{"GATEWAY_ADMIN_KEY_FILE": "/run/secrets/admin"}}, nil)
+	if msg, _ := out["error"].(string); e != nil || out["valid"] != false || !strings.Contains(msg, "files are not read here") {
+		t.Errorf("a secret from a file: %v %+v", out, e)
+	}
 }
 
 // "license" at the top level was ignored without a word; the empty workspace header said nothing.

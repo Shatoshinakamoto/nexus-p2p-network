@@ -796,14 +796,23 @@ func validateProposedConfig(b Map, base func(string) string) (Map, *apiErr) {
 	}
 	sort.Strings(keys) // deterministic: the first failing key is always the same one
 	// A key is known when the page describes it or when the gateway's own parser asks for it, with this proposal or
-	// with nothing set. The parser is the only complete list; the page's list covers the common settings.
+	// with nothing set. The parser is the only complete list; the page's list covers the common settings. A few names are
+	// read outside the parser: envReadElsewhere, and the files that secrets may come from (withSecretFiles).
 	// SECURITY: still an allow-list (CWE-20); parseEnv reads no files and opens no connection.
 	read := map[string]bool{}
 	for _, from := range []map[string]string{{}, env} {
 		_, _ = parseEnv(func(k string) string { read[k] = true; return from[k] })
 	}
+	files := ""
+	for _, n := range secretFileVars {
+		k := "GATEWAY_" + n + "_FILE"
+		read[k] = true
+		if env[k] != "" {
+			files = "; a secret named by a _FILE setting is checked when the gateway starts (files are not read here)"
+		}
+	}
 	for _, k := range keys {
-		if _, described := configSchemaByKey[strings.TrimPrefix(k, "GATEWAY_")]; !described && !read[k] {
+		if _, described := configSchemaByKey[strings.TrimPrefix(k, "GATEWAY_")]; !described && !read[k] && !envReadElsewhere[k] {
 			return nil, newErr(400, "unknown setting "+k, "invalid_request")
 		}
 	}
@@ -832,11 +841,14 @@ func validateProposedConfig(b Map, base func(string) string) (Map, *apiErr) {
 		err = c.validateRules()
 	}
 	if err != nil {
-		return Map{"valid": false, "error": err.Error()}, nil
+		return Map{"valid": false, "error": err.Error() + files}, nil
 	}
-	out := Map{"valid": true}
+	out, note := Map{"valid": true}, files
 	if c.TLSCert != "" {
-		out["note"] = "TLS_CERT and TLS_KEY are checked when the gateway starts (files are not read here)"
+		note = "; TLS_CERT and TLS_KEY are checked when the gateway starts (files are not read here)" + files
+	}
+	if note != "" {
+		out["note"] = strings.TrimPrefix(note, "; ")
 	}
 	return out, nil
 }

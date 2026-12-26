@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "06a58fe5361615a2fb0deefcc3a8318dfe79d540f7a7a6493b9a9e6f2b4d6c41",
+   "size": 1524
+  },
+  "command.txt": {
+   "sha256": "4da306b084252748ac4fa58fcbef0ff6c2447259f759fad1074b2f6ce2a3a04a",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "72ab34f5485daa4cd9b9ae10704e98562bd7dcaaef0e9edc0f770f896c12808f",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "d336089099dc864b6715df44e64b9722560a8dd2dab32599e3a6abbc56f32753",
+   "size": 522
+  },
+  "results/summary.txt": {
+   "sha256": "c6fb519d957fe5642770716bf94c6cab2effefea6af2584f01149435afbea997",
+   "size": 292
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f88b5033b99e30d45cfb29e7a7b2a3a638cdff5c276e6f26b5f4d5b3f87d765b",
+  "run_id": "2026-12-26_200412Z_train-board_e4438ed"
+ },
+ "run": {
+  "area": "train-board",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1cbd66acf54106ff7b620b4751f08b8788e9c077",
+  "count_unit": "",
+  "date_utc": "2026-12-26T20:11:44Z",
+  "dirty": false,
+  "duration_s": 20.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_201144Z_train-board_1cbd66a",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "distillation-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Training board: two jobs, the same providers and data keys (part before the training)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

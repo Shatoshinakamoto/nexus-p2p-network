@@ -415,11 +415,14 @@
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_hands_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_hub_bridge.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_hub_bridge_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_nxdb_gaps_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_nxdb_reputation_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_nxdb_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_trust.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_trust_e2e_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_trust_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_versions.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_versions_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/engine_lanes.go
 644 P2P-AI-Gateways/Go/internal/gateway/engine_ledger.go
 644 P2P-AI-Gateways/Go/internal/gateway/engine_ledger_test.go
@@ -643,6 +646,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/node_attach_timings_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_attach_unloaded_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_busy_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/node_counts.go
+644 P2P-AI-Gateways/Go/internal/gateway/node_counts_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_dial.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_dial_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_embed.go
@@ -1105,6 +1110,8 @@
 644 P2P-AI-Nodes/Go/cmd/p2phands/idle_other.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/idle_windows.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/main.go
+644 P2P-AI-Nodes/Go/cmd/p2phands/ownmachines.go
+644 P2P-AI-Nodes/Go/cmd/p2phands/ownmachines_test.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/presence_test.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/resync_test.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/revocations.go
@@ -1178,6 +1185,8 @@
 644 P2P-AI-Nodes/Go/embodiedhands/embodiedhands_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/executor.go
 644 P2P-AI-Nodes/Go/embodiedhands/executor_test.go
+644 P2P-AI-Nodes/Go/embodiedhands/requesters.go
+644 P2P-AI-Nodes/Go/embodiedhands/requesters_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/serve_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/signals.go
 644 P2P-AI-Nodes/Go/embodiedhands/signals_test.go
@@ -1185,6 +1194,8 @@
 644 P2P-AI-Nodes/Go/embodiedhands/watch_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/witness.go
 644 P2P-AI-Nodes/Go/embodiedhands/witness_test.go
+644 P2P-AI-Nodes/Go/embodiedpack/atlas.go
+644 P2P-AI-Nodes/Go/embodiedpack/atlas_test.go
 644 P2P-AI-Nodes/Go/embodiedpack/embodiedpack.go
 644 P2P-AI-Nodes/Go/embodiedpack/embodiedpack_test.go
 644 P2P-AI-Nodes/Go/embodiedpack/enw12_vectors_test.go
@@ -1198,6 +1209,7 @@
 644 P2P-AI-Nodes/Go/embodiedpack/skills_test.go
 644 P2P-AI-Nodes/Go/embodiedpack/testdata/embodied-pack-cross-language-vectors.json
 644 P2P-AI-Nodes/Go/embodiedpack/testdata/enw12-irreversible-vectors.json
+644 P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-gaps-vector.json
 644 P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-intent-pack-vectors.json
 644 P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-network-vectors.json
 644 P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-pack-vectors.json
@@ -1272,6 +1284,7 @@
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_test.go
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_unix.go
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_windows.go
+644 P2P-AI-Nodes/Go/internal/fleet/keeper_windows_test.go
 644 P2P-AI-Nodes/Go/internal/fleetci/client.go
 644 P2P-AI-Nodes/Go/internal/fleetci/config.go
 644 P2P-AI-Nodes/Go/internal/fleetci/config_test.go
@@ -1303,6 +1316,9 @@
 644 P2P-AI-Nodes/Go/internal/guardrail/guardrail_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/access.go
 644 P2P-AI-Nodes/Go/internal/hostapi/client.go
+644 P2P-AI-Nodes/Go/internal/hostapi/control.go
+644 P2P-AI-Nodes/Go/internal/hostapi/control_test.go
+644 P2P-AI-Nodes/Go/internal/hostapi/control_windows_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/fake_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/files.go
 644 P2P-AI-Nodes/Go/internal/hostapi/helpers_test.go
@@ -1310,6 +1326,8 @@
 644 P2P-AI-Nodes/Go/internal/hostapi/hostapi_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/pty_linux.go
 644 P2P-AI-Nodes/Go/internal/hostapi/pty_other.go
+644 P2P-AI-Nodes/Go/internal/hostapi/realpath_other.go
+644 P2P-AI-Nodes/Go/internal/hostapi/realpath_windows.go
 644 P2P-AI-Nodes/Go/internal/hostapi/server.go
 644 P2P-AI-Nodes/Go/internal/hostapi/sessions.go
 644 P2P-AI-Nodes/Go/internal/hostapi/terminal_test.go
