@@ -245,6 +245,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/attachments.go
 644 P2P-AI-Gateways/Go/internal/gateway/attachments_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/attachments_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/audit_attestation.go
+644 P2P-AI-Gateways/Go/internal/gateway/audit_attestation_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/audit_playbooks.go
 644 P2P-AI-Gateways/Go/internal/gateway/audit_playbooks_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/autocluster.go
@@ -980,6 +982,8 @@
 644 P2P-AI-Gateways/Go/internal/master/grants_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/master/grants_state.go
 644 P2P-AI-Gateways/Go/internal/master/grants_state_test.go
+644 P2P-AI-Gateways/Go/internal/master/origin.go
+644 P2P-AI-Gateways/Go/internal/master/origin_test.go
 644 P2P-AI-Gateways/Go/internal/master/owner.go
 644 P2P-AI-Gateways/Go/internal/master/owner_test.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/contract.go
