@@ -1,8 +1,8 @@
 ---
 title: A person goes before background jobs
 description: People and background jobs can share one machine through a queue. The machine has a number of slots. A person waits ahead of all background jobs. If the admin allows take-over, background jobs that already hold a slot also lose it to the person.
-group: Isolation & Scheduling
-order: 126
+group: Projects and agent work
+order: 707
 scene: p2p-tandemforge-slot-pool
 ---
 # A person goes before background jobs

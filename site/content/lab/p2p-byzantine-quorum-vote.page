@@ -1,8 +1,8 @@
 ---
 title: How many models must agree before an answer is approved
 description: A council sends one question to 2 to 9 seats. Each seat is a model, and seats may share one. The gateway groups the answers that say the same and applies a voting rule. A seat that fails still counts in the total, so silence never helps approval. This is a vote on one answer, not a consensus protocol for shared data.
-group: Networking & Consensus
-order: 117
+group: Asking for an answer
+order: 108
 scene: p2p-byzantine-quorum-vote
 ---
 # How many models must agree before an answer is approved

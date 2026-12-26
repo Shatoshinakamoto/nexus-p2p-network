@@ -1,8 +1,8 @@
 ---
 title: Project drafts: change files without touching main
 description: A draft is a second list of a project's files. Making one copies the list, not the files. Changes go into the draft. Promoting it makes the draft the new main version in one step, but only if nobody changed main in the meantime.
-group: Isolation & Scheduling
-order: 129
+group: Projects and agent work
+order: 701
 scene: p2p-cow-draft-branch
 ---
 # Project drafts: change files without touching main

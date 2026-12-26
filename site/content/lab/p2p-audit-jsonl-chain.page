@@ -1,8 +1,8 @@
 ---
 title: An audit trail that shows later changes
 description: An agent is an AI that uses tools. Before each tool call a guard decides if the call is allowed and writes the decision down. Each entry also has a hash, a short fingerprint made from the entry and the hash before it. If someone changes an old entry later, the hashes no longer fit.
-group: NEXUS Engine & Security
-order: 139
+group: Accounts, keys and protection
+order: 610
 scene: p2p-audit-jsonl-chain
 ---
 # An audit trail that shows later changes

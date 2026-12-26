@@ -1,8 +1,8 @@
 ---
 title: How far one agent grant can go
 description: A foreman grant lets one computer work on a task by itself. An agent there asks an AI model what to do, uses a tool, and asks again. The grant limits the number of model calls and the number of tokens. A token is a small piece of text. The gateway checks both limits before each call.
-group: Isolation & Scheduling
-order: 131
+group: Projects and agent work
+order: 706
 scene: p2p-foreman-work-stealing
 ---
 # How far one agent grant can go

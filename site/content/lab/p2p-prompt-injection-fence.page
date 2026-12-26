@@ -1,8 +1,8 @@
 ---
 title: Marking outside text as data, not orders
 description: A model that works with tools reads files, web pages and program output. Such text can hide orders for the model. The gateway wraps every tool answer, marks it as untrusted and limits its size. After a web page was read, only a person may approve what the model wants to change.
-group: NEXUS Engine & Security
-order: 141
+group: Accounts, keys and protection
+order: 607
 scene: p2p-prompt-injection-fence
 ---
 # Marking outside text as data, not orders

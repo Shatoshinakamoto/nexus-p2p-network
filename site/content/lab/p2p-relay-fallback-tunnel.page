@@ -1,8 +1,8 @@
 ---
 title: When no direct path works: the relay
 description: A gateway at home usually cannot be reached from outside. The node and the gateway then both connect outward to a relay, a small server that passes their data on. The node also tries to get a direct path. If that fails, all connections stay on the relay and its limits count.
-group: Networking & Consensus
-order: 115
+group: Connections between computers
+order: 404
 scene: p2p-relay-fallback-tunnel
 ---
 # When no direct path works: the relay

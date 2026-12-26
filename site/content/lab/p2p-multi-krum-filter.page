@@ -1,8 +1,8 @@
 ---
 title: Checking an update before it goes into a shared model
 description: Several computers could improve one shared model by sending small updates. A bad update could harm it, which is called poisoning. This code checks the fields, the fingerprint, the sender and the signature of each update. It does not compare the updates with each other.
-group: Networking & Consensus
-order: 122
+group: Several gateways and hubs
+order: 513
 scene: p2p-multi-krum-filter
 ---
 # Checking an update before it goes into a shared model

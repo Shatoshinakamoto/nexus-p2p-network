@@ -1,8 +1,8 @@
 ---
 title: File tools that cannot leave the project folder
 description: An outside AI program can read project files through the gateway. The path it sends could try to leave the project, with two dots (one folder up) or with a link (a file that points somewhere else). The gateway checks the text of the path. Then the computer that holds the files checks each folder.
-group: Isolation & Scheduling
-order: 128
+group: Projects and agent work
+order: 704
 scene: p2p-hermes-mcp-jail
 ---
 # File tools that cannot leave the project folder

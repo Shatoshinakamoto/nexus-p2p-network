@@ -228,11 +228,11 @@ if (!args.has('--links-only')) {
 // Every Visual Lab that has a spec is checked: its shape, its worked examples, that every slider and
 // case changes the result, its generated scene files, and that every source file and name it cites exists
 // in this repository (see labs.mjs). Its page file must match the spec byte for byte (see lab-pages.mjs).
-// LAB_STRICT also refuses a lab that still uses one of the two old generic engines, whose numbers were
-// not taken from any code. It stays off until every such lab is converted or removed.
+// LAB_STRICT also refuses a lab that has no spec. Until 2026-12-26 such labs were drawn by two generic engines, whose
+// numbers were not taken from any code.
 // SECURITY: a lab that cites code which does not exist, or whose model breaks, fails the check (SSDF PW.7).
 if (!args.has('--links-only')) {
-  const LAB_STRICT = false;
+  const LAB_STRICT = true;
   const labs = await checkLabs({ siteDir: SITE, repoDir: resolve(SITE, '..'), strict: LAB_STRICT });
   for (const p of labs.problems) add('labs', `assets/lab/specs/${p.lab}.js`, p.message);
   const entries = await loadSpecs(SITE);

@@ -1,8 +1,8 @@
 ---
 title: Checking a gateway before a direct connection
 description: Before a node connects straight to a gateway, the gateway must send a signed answer with its addresses. The node checks the key, the signature and the address list first. Only then does it try the addresses, over QUIC (an encrypted connection on top of UDP) and over TCP.
-group: Networking & Consensus
-order: 113
+group: Connections between computers
+order: 403
 scene: p2p-quic-mtls-handshake
 ---
 # Checking a gateway before a direct connection

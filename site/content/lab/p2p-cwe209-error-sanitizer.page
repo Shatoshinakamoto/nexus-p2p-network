@@ -1,8 +1,8 @@
 ---
 title: What you see when something fails inside the gateway
 description: An error from inside a program can name files, settings or parts of the system. When the gateway crashes on a request, or the split-model program it started fails, the caller gets only a fixed status, code and sentence. The details go to a private log for the person who runs the gateway.
-group: NEXUS Engine & Security
-order: 136
+group: Accounts, keys and protection
+order: 609
 scene: p2p-cwe209-error-sanitizer
 ---
 # What you see when something fails inside the gateway

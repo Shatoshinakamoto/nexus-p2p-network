@@ -1,8 +1,8 @@
 ---
 title: Checking a signed entry in the gateway directory
 description: A gateway can list itself in a public directory. It sends a short record that it signs with its own key. The directory checks the format, the signature, the times and the order number before it stores the record. Every reader repeats the checks, so a directory cannot slip in a false record.
-group: Networking & Consensus
-order: 121
+group: Several gateways and hubs
+order: 503
 scene: p2p-signed-directory-sync
 ---
 # Checking a signed entry in the gateway directory

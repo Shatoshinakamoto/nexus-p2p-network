@@ -1,8 +1,8 @@
 ---
 title: Sending the list of models only when it changed
 description: A gateway that joined a hub reports every few seconds which models it can run. The list can be long and seldom changes. With this option the gateway sends a short fingerprint of the list, and sends the whole list only when the hub does not have that version yet.
-group: Networking & Consensus
-order: 118
+group: Asking for an answer
+order: 110
 scene: p2p-gossip-anti-entropy
 ---
 # Sending the list of models only when it changed

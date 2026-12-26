@@ -1,8 +1,8 @@
 ---
 title: Which web pages may change your node settings
 description: The Node Manager shows a small website on your own computer. Other web pages in the same browser could try to send it orders. Each order must pass six checks. One of them compares the origin of the page, which is its address and port, with a short list of two.
-group: NEXUS Engine & Security
-order: 140
+group: Accounts, keys and protection
+order: 606
 scene: p2p-cors-origin-lock
 ---
 # Which web pages may change your node settings

@@ -1,8 +1,8 @@
 ---
 title: Finding out how your router changes your address
 description: A home router gives your computer another address and port toward the internet. This check asks a few outside servers which address they see. The method is called STUN. If all servers see the same address, other computers can use it to connect directly.
-group: Networking & Consensus
-order: 114
+group: Connections between computers
+order: 401
 scene: p2p-stun-nat-mapping
 ---
 # Finding out how your router changes your address

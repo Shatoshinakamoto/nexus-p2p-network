@@ -1,8 +1,8 @@
 ---
 title: Where the gateway may connect when a node gives an address
 description: A node can register with an address, and the gateway then sends its work there. A bad node could name a machine inside your own network instead. This trick is called server-side request forgery. So the gateway sorts every address into a class, and checks it again each time it connects.
-group: NEXUS Engine & Security
-order: 135
+group: Connections between computers
+order: 405
 scene: p2p-ssrf-egress-firewall
 ---
 # Where the gateway may connect when a node gives an address

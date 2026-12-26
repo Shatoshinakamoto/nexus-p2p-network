@@ -1,8 +1,8 @@
 ---
 title: How many publishers must agree on a shared skill
 description: People can publish signed lists of steps for using an app, called skills. The gateway compares the lists for the same app and skill. It shows an entry only when enough different publishers signed one. It calls the entry agreed only when enough of them signed exactly the same steps.
-group: Federation & Universal Accounts
-order: 152
+group: Several gateways and hubs
+order: 510
 scene: p2p-quorum-attestation
 ---
 # How many publishers must agree on a shared skill

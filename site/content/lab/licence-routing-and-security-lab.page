@@ -1,15 +1,11 @@
 ---
-title: Licence Routing & Security Lab
-description: Dual-engine 3D simulation of three-way project/model/provider licence intersection that refuses a request when no licence fits.
-group: NEXUS Engine & Security
-order: 30
+title: Only models whose licence every rule allows
+description: A licence says what you may do with a model. An admin can put a list of allowed licences on an API key. A request can bring its own list, and a project can add a rule. The gateway keeps only the licences that all of them allow. If nothing is left, it refuses. It never drops a rule to find a model.
+group: Engines and licences
+order: 304
 scene: licence-routing-and-security-lab
 ---
-# Licence Routing &amp; Security Lab
+# Only models whose licence every rule allows
 
-```lab licence-routing-and-security-lab
+```gen lab-spec licence-routing-and-security-lab
 ```
-
-:::plain In plain English
-Before a job reaches any remote volunteer node, NEXUS P2P Network intersects the project's detected repository licence with model weights and provider node policy — refusing the request when nothing fits: `licence_denied` with HTTP `503`, or `licence_conflict` with HTTP `403` when two rules contradict each other.
-:::

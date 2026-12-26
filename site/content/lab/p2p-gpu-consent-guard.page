@@ -1,8 +1,8 @@
 ---
 title: Your yes before others use your idle GPU for tests
 description: When a computer is idle, a gateway can send it short test questions for a model it already has loaded. The node refuses unless its owner allowed this in the settings of that computer. Even then the node checks itself first and says no while the GPU or a person is busy.
-group: NEXUS Engine & Security
-order: 143
+group: Tests in a closed box
+order: 805
 scene: p2p-gpu-consent-guard
 ---
 # Your yes before others use your idle GPU for tests

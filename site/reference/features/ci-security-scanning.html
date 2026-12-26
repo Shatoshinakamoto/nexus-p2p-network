@@ -63,7 +63,7 @@
 <td>Secrets committed to git, including in old commits</td>
 <td>gitleaks 8.30.1</td>
 <td><code>secret-scan</code></td>
-<td>any finding not covered by <code>.gitleaks.toml</code></td>
+<td>any finding in the history of the commit under test that <code>.gitleaks.toml</code> or <code>.gitleaksignore</code> does not cover; a finding on another branch gives a warning</td>
 </tr>
 <tr>
 <td>Known vulnerabilities inside container images</td>
@@ -137,7 +137,7 @@
 <figure class="diagram"><a class="only-dark" href="../../diagrams/ba3e0ca3ee2ac04b-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/ba3e0ca3ee2ac04b-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/ba3e0ca3ee2ac04b-light.svg" title="Open the diagram at full size"><img src="../../diagrams/ba3e0ca3ee2ac04b-light.svg" alt="Diagram" loading="lazy"></a></figure>
 <ul>
 <li><code>scripts/ci-install-scanners.sh</code> downloads the gitleaks and trivy release archives and checks each one against a SHA-256 hash pinned in the script before unpacking it. If the hash does not match, the job stops and nothing is installed. See <a href="../commands/ci-install-scanners.html">commands/ci-install-scanners.md</a>.</li>
-<li><code>secret-scan</code> checks out the whole history (<code>fetch-depth: 0</code>) and runs <code>gitleaks git --redact</code>, so a secret that was deleted in a later commit is still found and the log never prints the secret itself.</li>
+<li><code>secret-scan</code> checks out the whole history (<code>fetch-depth: 0</code>) and runs <code>gitleaks git --redact</code> twice. The first scan decides. It reads every commit in the history of the commit under test (<code>--log-opts=&quot;... HEAD&quot;</code>; on a pull request that is the change and <code>main</code>), so a secret that was deleted in a later commit is still found. The second scan reads the rest, every other branch and tag (<code>--all --not HEAD</code>), and only gives a warning. The log never prints a secret itself. Until 2026-12-26 one scan read everything (<code>--all</code>, the default of gitleaks) and decided: on that day test values on three unfinished branches turned an unrelated pull request red, and they would have stopped <code>main</code> from publishing.</li>
 <li><code>security-scans</code> runs <code>npm audit</code> twice. The first pass covers the production dependencies of four packages and fails on high and above. The second pass (added 2026-12-22) reads every <code>package-lock.json</code> in the repository except the archived copies in <code>HistoryTest/</code>, development tools included, and fails on critical. It installs nothing. Before it existed, a critical fault in a build or test tool could stay in a lock file without any red check: that is how Vite 8.3.5 stayed in the web app's lock after CISA listed its fault as exploited.</li>
 <li><code>component-stack</code> builds the five images (gateway, bridge, node, web, runtime-tests). It writes a full JSON report for each image (all severities, including unfixed) to the <code>trivy-image-reports</code> artifact, then fails if any image has a fixable HIGH or CRITICAL finding. Every image is scanned before the job fails, so one run shows all findings.</li>
 <li><code>build-images</code> runs only after <code>component-stack</code>, <code>compose-smoke</code> (<a href="../commands/compose-smoke.html">commands/compose-smoke.md</a>), <code>secret-scan</code> and <code>sast</code> (<a href="../commands/sast-gate.html">commands/sast-gate.md</a>) have all passed (the last two since 2026-12-22; since the same day <code>sast</code> is also red when a scanner could not read some of the code). If one of them is red, cancelled or skipped, GitHub skips the publish job. It rebuilds the images with commit-SHA tags and scans those exact images. It logs in to GHCR and pushes only after they pass, so a base image that changed between jobs cannot slip through unscanned.</li>
@@ -187,8 +187,13 @@ would let it run after a red gate), or if a gate job ignores its own failure (<c
 </tr>
 <tr>
 <td>Credential committed to the repo (now or in history)</td>
-<td>gitleaks over every commit; redacted output</td>
+<td>gitleaks over the whole history of the commit under test, so nothing reaches <code>main</code> or an image unread; redacted output; <code>scripts/test_ci_concurrency.py</code> fails if the scan reads less</td>
 <td>CWE-798, CWE-312, NIST IA-5(7), SSDF PW.7</td>
+</tr>
+<tr>
+<td>Credential on a branch that has no pull request</td>
+<td>The same scanner reads every other branch in every run and warns</td>
+<td>CWE-798, NIST SI-4</td>
 </tr>
 <tr>
 <td>Publishing an image with a known, fixable vulnerability</td>
@@ -262,11 +267,12 @@ would let it run after a red gate), or if a gate job ignores its own failure (<c
 <p><strong>Reading a failure</strong></p>
 <ul>
 <li><code>secret-scan</code> red: the log shows the rule, file, line and commit, with the secret redacted. <strong>Rotate the credential first.</strong> Removing it from the tree does not remove it from history. Then either remove it, or, if it is a deliberate test fixture, add a narrow allowlist entry following <a href="../files/gitleaks-config.html">files/gitleaks-config.md</a>.</li>
+<li><code>secret-scan</code> green with the warning &quot;Secret scan of the other branches&quot;: the second scan found something on a branch that is not part of this change. The log names commit, file and line; <code>git branch -r --contains COMMIT</code> names the branch. This repository is public, so a real credential there is public already: <strong>revoke it now</strong>, do not wait for that branch's pull request. If it is a test value, its author adds the entry on that branch, where the scan will ask for it.</li>
 <li><code>trivy image scan</code> red: the table names the package, the installed version and the fixed version. The usual fix is to bump the base image tag or the dependency. If the package belongs to a tool the service never runs (the first finding, on 2026-11-02, was npm's bundled packages in the web image), remove the tool from the runtime stage instead. The JSON reports are in the run's <code>trivy-image-reports</code> artifact.</li>
 <li><code>trivy config</code> red: the finding ID (for example <code>DS002</code>) links to the rule description. Fix the Dockerfile. There is no ignore file yet; adding one requires a SECURITY-LOG accepted-risk entry.</li>
 </ul>
 <p><strong>Running the same scans locally</strong> (from the repo root, any OS with the tools installed):</p>
-<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">gitleaks git --config .gitleaks.toml --redact --verbose .
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">gitleaks git --config .gitleaks.toml --redact --verbose --log-opts=<span class="hljs-string">&quot;--full-history --diff-filter=tuxdb HEAD&quot;</span> .
 trivy config --severity HIGH,CRITICAL .
 docker compose -f deploy/compose.yml build
 trivy image --severity HIGH,CRITICAL --ignore-unfixed p2p-ai/gateway:dev</code></pre></div>
@@ -347,7 +353,7 @@ trivy image --severity HIGH,CRITICAL --ignore-unfixed p2p-ai/gateway:dev</code><
 <ul>
 <li><strong>Not every commit on <code>main</code> gets its own run.</strong> While one run is going, GitHub keeps one waiting run and a newer push takes its place. A red run can therefore cover several commits; find the one at fault with the job log, or push a branch at the commit in doubt (a branch has its own group, so it runs at once).</li>
 <li><strong>A run on <code>main</code> is not stopped when a newer commit arrives.</strong> It uses its runners to the end (a full run takes about 20 minutes), and <code>build-images</code> publishes that commit's images although a newer commit exists. The images are tagged with the commit SHA, so nothing newer is overwritten. This repository is public and uses standard GitHub-hosted runners, which GitHub does not bill for public repositories (checked 2026-12-22 in <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions" rel="noopener noreferrer" class="ext">GitHub Actions billing</a>).</li>
-<li><strong>One unreviewed finding stops publishing.</strong> Since 2026-12-22 no image is published while the secret scan or the SAST gate is red, also when the finding is a test value. That is intended: review it (section 4), and the next push to <code>main</code> publishes again. A finding in an old commit counts as well, because the secret scan reads the whole history.</li>
+<li><strong>One unreviewed finding stops publishing.</strong> Since 2026-12-22 no image is published while the secret scan or the SAST gate is red, also when the finding is a test value. That is intended: review it (section 4), and the next push to <code>main</code> publishes again. A finding in an old commit counts as well, because the secret scan reads the whole history of <code>main</code>. A finding on another branch does not count (since 2026-12-26).</li>
 <li><strong><code>build-images</code> does not wait for <code>security-scans</code> or <code>test-all</code>.</strong> The images are scanned by trivy before the push, but a red dependency audit (a tool or client that is in no image) or a failing test on the Windows runner does not hold them back.</li>
 <li><strong>Images published before that change.</strong> Ten commits on <code>main</code> were published on 2026-12-21 and 2026-12-22 with a red secret scan, four of them with a red SAST gate too. All their findings were reviewed: no real credential, and no fault in code that the images run. The list is in the SECURITY-LOG entry of 2026-12-22. Nothing published was changed or removed.</li>
 <li><strong>CISA's list of exploited faults is not read automatically.</strong> The <code>npm audit</code> steps go by the severity in the GitHub Advisory Database. An exploited fault that is rated lower than critical there, in a development tool, does not turn a check red. Compare by hand at every release: match the CVE numbers of an <code>osv-scanner</code> report with the <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener noreferrer" class="ext">catalog</a> (last done 2026-12-22 for every lock file, see the SECURITY-LOG entry of that day).</li>

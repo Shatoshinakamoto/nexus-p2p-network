@@ -1,8 +1,8 @@
 ---
 title: Checking a downloaded release before you run it
 description: A release comes with a list of checksums, and the list is signed. A checksum is a short fingerprint of a file. The check first makes sure that the list is genuine. Then it works out the fingerprint of every file and compares. One wrong file fails the whole release.
-group: NEXUS Engine & Security
-order: 142
+group: Accounts, keys and protection
+order: 611
 scene: p2p-signed-update-verify
 ---
 # Checking a downloaded release before you run it

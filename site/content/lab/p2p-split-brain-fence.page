@@ -1,8 +1,8 @@
 ---
 title: Merging two gateway lists after a network split
 description: When a network breaks in two, each half goes on with its own list of gateways. This is called a split brain. When the link is back, a function in the gateway code can merge both lists. The newer record wins. If the lists contradict each other, the function does not guess. It leaves the entry out and reports it.
-group: Networking & Consensus
-order: 120
+group: Several gateways and hubs
+order: 504
 scene: p2p-split-brain-fence
 ---
 # Merging two gateway lists after a network split

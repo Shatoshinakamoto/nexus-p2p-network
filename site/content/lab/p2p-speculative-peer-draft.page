@@ -1,8 +1,8 @@
 ---
 title: Which node goes first: drafting and low-power hints
 description: Some nodes can draft. They guess the next words from text they already have, and check the guess themselves. Other nodes run with capped power. Owners declare this, and the gateway uses it to sort nodes of the same tier. One node never drafts for another.
-group: Inference & Pipelines
-order: 104
+group: One model on several computers
+order: 204
 scene: p2p-speculative-peer-draft
 ---
 # Which node goes first: drafting and low-power hints

@@ -1,8 +1,8 @@
 ---
 title: Slots that free themselves when a gateway crashes
 description: Each running request of an API key holds a lease. A lease is a note in Redis, a small shared database, with an end time. A working gateway keeps moving the end time forward. When a gateway crashes, its leases run out and the slots come back without anyone doing anything.
-group: Isolation & Scheduling
-order: 130
+group: Several gateways and hubs
+order: 506
 scene: p2p-syncfabric-lease-ttl
 ---
 # Slots that free themselves when a gateway crashes

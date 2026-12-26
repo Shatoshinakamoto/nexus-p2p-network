@@ -1,8 +1,8 @@
 ---
 title: Taking private details out of a text before it is kept or shown
 description: Debug lines, comments and test reports can hold access keys, e-mail addresses or file paths by accident. Three parts of this project remove such details with fixed patterns. Each one looks for different things. This lab shows what each filter finds and what it leaves in the text.
-group: NEXUS Engine & Security
-order: 144
+group: Accounts, keys and protection
+order: 608
 scene: p2p-telemetry-redactor
 ---
 # Taking private details out of a text before it is kept or shown
