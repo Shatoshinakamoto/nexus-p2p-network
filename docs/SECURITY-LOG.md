@@ -1,3 +1,41 @@
+## 2026-12-26 — A-10 marketplace routes: the caller's key decides the tenant
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned; CWE-639, CWE-862, CWE-345, CWE-190, CWE-770, CWE-772; OWASP API1:2023
+- **Severity:** our own assessment: 5.4 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:L`; no EPSS without a CVE; KEV no
+- **Affected:** gateways built from `main` since 2026-12-26 (`fce20e38`), only with `GATEWAY_A10_MARKETPLACE=true` (off by
+  default). Files `a10_http.go`, `provider_capacity.go`, `deploy_preview.go`, `usage_receipt.go`. Found by our own review
+  (row DSV-01); no report of misuse.
+- **What was wrong:** the routes checked that a caller had an API key and then forgot whose it was.
+  (1) `tenant_id` came from the request, so any key could publish previews for, and roll back, another tenant.
+  (2) Any key could release anybody's capacity reservation, and none ever ended, so capacity could be blocked for good.
+  (3) Reserved amounts had no upper limit, so their sums could overflow and pass the budget check.
+  (4) A usage receipt was accepted from any key that signed it, in any provider's name.
+- **What changed:** the tenant is a hash of the API key's id, and another `tenant_id` in the body is refused. Reservations and
+  previews are stored per tenant, so ids of others are neither blocked nor revealed. Reservations end by themselves, are
+  bounded like an offer, and are limited to 100 per key; previews to 200. A receipt must carry the key of the provider's
+  current offer.
+- **Why it is secure now:** authorization on every object from the authenticated identity (NIST AC-3, ASVS V4.2.1), limits on
+  what one caller can hold (NIST SC-5).
+- **Residual risk:** `secret_scan_ok` and `license_gate_ok` are still the publisher's word, because the gateway never sees the
+  files; every answer now says so. The preview address is a record: the gateway serves nothing there.
+- **Verification:** `TestA10MarketplaceHTTPRoutesAuthGateAndLifecycle` with a second key that attacks the first, and
+  `TestReservationsBelongToATenantAndEnd` ([run](RUNGW)).
+
+## 2026-12-26 — Peer hosting: new listener and stored data of other people
+- **Type:** hardening of a new feature (`p2phost`, DSV-02, 03, 05, 10 to 13, 71)
+- **CVE / CWE / advisory:** none
+- **Severity:** not applicable
+- **Affected:** `P2P-AI-Nodes/Go/internal/peerhost`, `cmd/p2phost`
+- **What changed:** a program that keeps blocks for named owners and can show public sites. It is not part of the node: nothing
+  runs until a person starts it with their own settings file. Defaults: this computer only, no owners, no web side.
+- **Why it is secure now:** the controls are in the table of [peer-hosting.md](features/peer-hosting.md#3-how-it-is-secure).
+- **Dependencies:** none added. `govulncheck` on both modules: no known vulnerability on 2026-12-26 (govulncheck v1.9.0, Go 1.27.5). gosec: 4 path
+  findings, read and accepted with reasons in `.sast-baseline.json`; Semgrep: none.
+- **Residual risk:** a visitor's browser does not check the signed release itself; signatures are Ed25519 and not
+  post-quantum; a changed provider program may keep blocks it was asked to delete.
+- **Verification:** hostile records, a hostile provider, strangers and other owners, restart, a relay in between
+  ([run](RUNNODE)).
+
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

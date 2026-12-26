@@ -44,6 +44,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/diskfree"
 )
 
 const (
@@ -223,7 +225,7 @@ func (c *Config) SweepStale() int {
 func (c *Config) caps() (disk, ram int64) {
 	fd := c.FreeDisk
 	if fd == nil {
-		fd = freeDiskBytes
+		fd = diskfree.Bytes
 	}
 	disk = fd(c.ScratchRoot)/mib - c.FloorMB
 	if disk < 0 {

@@ -4,6 +4,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/json"
+	"strconv"
 	"testing"
 )
 
@@ -140,7 +141,7 @@ func TestSignedProviderCapacityRegistryAndReservations(t *testing.T) {
 		t.Fatal("expected key takeover rejection")
 	}
 	// Reservation within idle budget succeeds.
-	dec, err := reg.Reserve(ProviderReservationRequest{
+	dec, _, err := reg.Reserve("a", ProviderReservationRequest{
 		ReservationID:  "res-1",
 		ProviderID:     offer.ProviderID,
 		StorageBytes:   10 << 30,
@@ -155,7 +156,7 @@ func TestSignedProviderCapacityRegistryAndReservations(t *testing.T) {
 		t.Fatalf("expected direct reservation, got %+v err=%v", dec, err)
 	}
 	// Over-budget reservation fails.
-	if _, err := reg.Reserve(ProviderReservationRequest{
+	if _, _, err := reg.Reserve("a", ProviderReservationRequest{
 		ReservationID: "res-2",
 		ProviderID:    offer.ProviderID,
 		CPUMillis:     3000,
@@ -164,15 +165,67 @@ func TestSignedProviderCapacityRegistryAndReservations(t *testing.T) {
 		t.Fatal("expected over-budget reservation rejection")
 	}
 	// Releasing restores budget so a new reservation succeeds.
-	if err := reg.Release("res-1"); err != nil {
+	if err := reg.Release("a", "res-1", now); err != nil {
 		t.Fatalf("release failed: %v", err)
 	}
-	if _, err := reg.Reserve(ProviderReservationRequest{
+	if _, _, err := reg.Reserve("a", ProviderReservationRequest{
 		ReservationID: "res-2",
 		ProviderID:    offer.ProviderID,
 		CPUMillis:     3000,
 		Jobs:          1,
 	}, now); err != nil {
 		t.Fatalf("expected reservation after release to succeed, got %v", err)
+	}
+}
+
+// TestReservationsBelongToATenantAndEnd covers DSV-01: owner, overflow, limit per tenant, and the automatic end.
+func TestReservationsBelongToATenantAndEnd(t *testing.T) {
+	now := int64(1_800_000_000)
+	_, priv, _ := ed25519.GenerateKey(rand.Reader)
+	offer := sampleCapacityOffer(now)
+	ad, err := SignProviderCapacityOffer(offer, "0123456789abcdef0123456789abcdef", priv, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg := NewProviderCapacityRegistry()
+	if err := reg.Register(ad, now); err != nil {
+		t.Fatal(err)
+	}
+	req := ProviderReservationRequest{ReservationID: "r", ProviderID: offer.ProviderID, CPUMillis: 3000, TTLSeconds: 60}
+	if _, end, err := reg.Reserve("a", req, now); err != nil || end != now+60 {
+		t.Fatalf("end %d, %v", end, err)
+	}
+	if err := reg.Release("b", "r", now); err == nil {
+		t.Fatal("another tenant released the reservation")
+	}
+	if _, _, err := reg.Reserve("b", req, now+59); err == nil {
+		t.Fatal("the budget was given out twice")
+	}
+	if _, _, err := reg.Reserve("b", req, now+60); err != nil {
+		t.Fatalf("an ended reservation still holds capacity: %v", err)
+	}
+	for name, bad := range map[string]ProviderReservationRequest{
+		"overflow": {ReservationID: "x", ProviderID: offer.ProviderID, StorageBytes: 1<<63 - 1},
+		"jobs":     {ReservationID: "x", ProviderID: offer.ProviderID, Jobs: 1<<63 - 1},
+		"ttl":      {ReservationID: "x", ProviderID: offer.ProviderID, TTLSeconds: maxReservationTTLSec + 1},
+		"past":     {ReservationID: "x", ProviderID: offer.ProviderID, TTLSeconds: -1},
+	} {
+		if _, _, err := reg.Reserve("a", bad, now); err == nil {
+			t.Errorf("%s accepted", name)
+		}
+	}
+	empty := ProviderReservationRequest{ProviderID: offer.ProviderID, TTLSeconds: maxReservationTTLSec}
+	for i := range maxReservationsPerTenant + 1 {
+		empty.ReservationID = "n" + strconv.Itoa(i)
+		if _, _, err := reg.Reserve("c", empty, now+61); (err == nil) != (i < maxReservationsPerTenant) {
+			t.Fatalf("reservation %d: %v", i, err)
+		}
+	}
+	// The offer ends, and everything reserved on it.
+	if !reg.SignedBy(offer.ProviderID, ad.PublicKeyHex, now+3600) || reg.SignedBy(offer.ProviderID, ad.PublicKeyHex, now+3601) {
+		t.Fatal("SignedBy does not follow the offer")
+	}
+	if len(reg.reservations) != 0 || len(reg.usage) != 0 {
+		t.Fatalf("left over: %d reservations, %d budgets", len(reg.reservations), len(reg.usage))
 	}
 }

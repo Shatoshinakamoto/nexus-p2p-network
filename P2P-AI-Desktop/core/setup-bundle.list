@@ -1159,8 +1159,6 @@
 644 P2P-AI-Nodes/Go/internal/benchprov/advert.go
 644 P2P-AI-Nodes/Go/internal/benchprov/advert_test.go
 644 P2P-AI-Nodes/Go/internal/benchprov/data/unx-license-flags.json
-644 P2P-AI-Nodes/Go/internal/benchprov/disk_unix.go
-644 P2P-AI-Nodes/Go/internal/benchprov/disk_windows.go
 644 P2P-AI-Nodes/Go/internal/benchprov/hf.go
 644 P2P-AI-Nodes/Go/internal/benchprov/hf_test.go
 644 P2P-AI-Nodes/Go/internal/benchprov/own.go
@@ -1188,6 +1186,8 @@
 644 P2P-AI-Nodes/Go/internal/composebroker/run.go
 644 P2P-AI-Nodes/Go/internal/composebroker/server.go
 644 P2P-AI-Nodes/Go/internal/composebroker/server_test.go
+644 P2P-AI-Nodes/Go/internal/diskfree/unix.go
+644 P2P-AI-Nodes/Go/internal/diskfree/windows.go
 644 P2P-AI-Nodes/Go/internal/egress/bridge.go
 644 P2P-AI-Nodes/Go/internal/egress/bridge_test.go
 644 P2P-AI-Nodes/Go/internal/egress/policy.go

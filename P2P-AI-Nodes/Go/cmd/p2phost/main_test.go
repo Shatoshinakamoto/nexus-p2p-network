@@ -1,0 +1,174 @@
+package main
+
+// main_test.go -- the command as a person uses it: a provider from a settings file, publish, push, check, preview, private files
+// and wrong use. Security: everything stays on the loopback interface and in temporary folders.
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+// call runs the command and returns what it printed.
+func call(t *testing.T, args ...string) (map[string]any, string, error) {
+	t.Helper()
+	old := os.Stdout
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdout = w
+	err = run(t.Context(), args)
+	os.Stdout = old
+	_ = w.Close()
+	b, _ := io.ReadAll(r)
+	var m map[string]any
+	_ = json.Unmarshal(b, &m)
+	return m, string(b), err
+}
+
+func ok(t *testing.T, args ...string) map[string]any {
+	t.Helper()
+	m, out, err := call(t, args...)
+	if err != nil {
+		t.Fatalf("%v: %v\n%s", args, err, out)
+	}
+	return m
+}
+
+func write(t *testing.T, file, text string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// background runs a command that keeps running and returns its first output.
+func background(t *testing.T, args ...string) map[string]any {
+	t.Helper()
+	old := os.Stdout
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdout = w
+	ctx, cancel := context.WithCancel(t.Context())
+	end := make(chan error, 1)
+	go func() { end <- run(ctx, args) }()
+	var m map[string]any
+	_ = r.SetReadDeadline(time.Now().Add(20 * time.Second))
+	err = json.NewDecoder(r).Decode(&m)
+	os.Stdout = old
+	t.Cleanup(func() {
+		cancel()
+		if err := <-end; err != nil {
+			t.Errorf("%v ended with %v", args, err)
+		}
+		_ = w.Close()
+	})
+	if err != nil {
+		t.Fatalf("%v printed nothing: %v", args, err)
+	}
+	return m
+}
+
+func TestOwnerAndProvider(t *testing.T) {
+	d := t.TempDir()
+	home := filepath.Join(d, "home")
+	owner := ok(t, "init", "--home", home)["owner_key"].(string)
+	conf := filepath.Join(d, "provider.json")
+	b, _ := json.Marshal(map[string]any{"state": filepath.Join(d, "state"), "listen": "127.0.0.1:0", "keep_free_bytes": 1 << 20,
+		"folders": []any{map[string]any{"path": filepath.Join(d, "disk"), "max_bytes": 64 << 20}},
+		"owners":  []any{map[string]any{"key": owner, "max_bytes": 32 << 20}}, "web": map[string]any{"listen": "127.0.0.1:0"}})
+	write(t, conf, string(b))
+	key := ok(t, "key", "--config", conf)["provider_key"].(string)
+	up := background(t, "serve", "--config", conf)
+	if up["provider_key"] != key {
+		t.Fatalf("serve shows another key: %v", up)
+	}
+	peer := key + "@" + up["listen"].(string)
+	ok(t, "provider", "add", peer, "--home", home)
+	ok(t, "provider", "copies", "1", "--home", home)
+	if m := ok(t, "provider", "--home", home, "list"); len(m["peers"].([]any)) != 1 {
+		t.Fatalf("providers: %v", m)
+	}
+	write(t, filepath.Join(d, "www", "index.html"), "hello")
+	site := ok(t, "publish", "--home", home, "--site", "s", "--dir", filepath.Join(d, "www"))
+	write(t, filepath.Join(d, "tax.txt"), "private numbers")
+	ok(t, "put", "--home", home, "--file", filepath.Join(d, "tax.txt"))
+	ok(t, "push", "--home", home)
+	ok(t, "check", "--home", home)
+	if _, out, err := call(t, "files", "--home", home); err != nil || !strings.Contains(out, "tax.txt") || strings.Contains(out, `"key"`) {
+		t.Errorf("files: %v %s", err, out)
+	}
+	visit := func(addr string) string {
+		req, _ := http.NewRequestWithContext(t.Context(), "GET", "http://"+addr+"/", nil)
+		req.Host = site["id"].(string) + ".localhost"
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return string(b)
+	}
+	if got := visit(up["web"].(string)); got != "hello" {
+		t.Errorf("the provider shows %q", got)
+	}
+	pre := background(t, "preview", "--home", home, "--site", "s", "--listen", "127.0.0.1:0")["open"].(string)
+	if got := visit("127.0.0.1:" + strings.TrimSuffix(pre[strings.LastIndex(pre, ":")+1:], "/")); got != "hello" {
+		t.Errorf("the preview shows %q", got)
+	}
+	write(t, filepath.Join(d, "www", "index.html"), "second")
+	ok(t, "publish", "--home", home, "--site", "s", "--dir", filepath.Join(d, "www"))
+	ok(t, "rollback", "--home", home, "--site", "s", "--to", "1")
+	if m := ok(t, "releases", "--home", home, "--site", "s"); len(m["releases"].([]any)) != 3 {
+		t.Errorf("releases: %v", m)
+	}
+	// Another computer with only the secret.
+	home2 := filepath.Join(d, "home2")
+	ok(t, "init", "--home", home2)
+	b, _ = os.ReadFile(filepath.Join(home, "owner.secret"))
+	write(t, filepath.Join(home2, "owner.secret"), string(b))
+	ok(t, "provider", "add", peer, "--home", home2)
+	ok(t, "recover", "--home", home2)
+	out := filepath.Join(d, "back.txt")
+	ok(t, "get", "--home", home2, "--name", "tax.txt", "--out", out)
+	if b, _ := os.ReadFile(out); !bytes.Equal(b, []byte("private numbers")) {
+		t.Errorf("came back as %q", b)
+	}
+	ok(t, "forget", "--home", home, "--name", "tax.txt")
+	ok(t, "provider", "remove", key, "--home", home)
+	if _, _, err := call(t, "push", "--home", home); err == nil {
+		t.Error("push without a provider succeeded")
+	}
+}
+
+func TestWrongUseStops(t *testing.T) {
+	home := filepath.Join(t.TempDir(), "h")
+	ok(t, "init", "--home", home)
+	for _, a := range [][]string{{}, {"nothing", "--home", home}, {"publish", "--home", home}, {"publish", "--home", home, "word", "--days", "3"},
+		{"push", "--homes", home}, {"get", "--home", home}, {"serve"}, {"provider", "add", "--home", home}, {"provider", "add", "x", "--home", home, "y"},
+		{"preview", "--home", home, "--listen", "0.0.0.0:80"}, {"preview", "--home", home, "--listen", "localhost:80"}} {
+		if _, _, err := call(t, a...); !errors.Is(err, errUsage) {
+			t.Errorf("%v: %v", a, err)
+		}
+	}
+	if _, _, err := call(t, "files", "--home", home+"-missing"); err == nil {
+		t.Error("a home was made without init")
+	}
+	if _, _, err := call(t, "provider", "add", "not-a-peer", "--home", home); err == nil {
+		t.Error("a wrong provider was kept")
+	}
+}

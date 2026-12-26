@@ -1,17 +1,17 @@
 P2P-AI UNIVERSAL ROADMAP - NUMERICAL CENSUS
 Index: docs/roadmap/UNIVERSAL-ROADMAP.md; generator: scripts/universal_roadmap_inventory.py
-Source documents: 40; problems: 0
+Source documents: 41; problems: 0
 
-ENTRIES_TOTAL = 1240
-DONE = 894
+ENTRIES_TOTAL = 1301
+DONE = 903
 PARTIAL = 15
-OPEN = 279
+OPEN = 331
 DEFERRED = 11
 UNMARKED = 41
-NOT_DONE = 346
-DONE_PERCENT_OF_ENTRIES = 72.1
+NOT_DONE = 398
+DONE_PERCENT_OF_ENTRIES = 69.4
 CHECKBOX_ENTRIES = 849
-TABLE_STATUS_ROWS = 391
+TABLE_STATUS_ROWS = 452
 
 These numbers count source entries, NOT distinct engineering work.
 Entries can overlap across documents, be nested, recurring or blocked on hardware.
@@ -21,6 +21,7 @@ Regenerate with: python3 scripts/universal_roadmap_inventory.py
 BY CATEGORY
 Brainstorm and experiments: total=54; done=13; partial=1; open=29; deferred=0; unmarked=11
 Contributor template: total=33; done=15; partial=0; open=18; deferred=0; unmarked=0
+Decentralized services (A-10): total=61; done=9; partial=0; open=52; deferred=0; unmarked=0
 Design status: total=25; done=21; partial=0; open=1; deferred=1; unmarked=2
 Distributed (sharded) runtime: total=43; done=37; partial=0; open=6; deferred=0; unmarked=0
 Embodied network: total=48; done=37; partial=1; open=1; deferred=5; unmarked=4
@@ -62,6 +63,7 @@ docs/production-readiness.md: total=12; done=7; partial=5; open=0; deferred=0; u
 docs/protocol-and-api.md: total=11; done=11; partial=0; open=0; deferred=0; unmarked=0
 docs/release-variants.md: total=13; done=12; partial=0; open=0; deferred=0; unmarked=1
 docs/restructure/NEXUS-NODES-RESTRUCTURE.md: total=35; done=28; partial=0; open=1; deferred=1; unmarked=5
+docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md: total=61; done=9; partial=0; open=52; deferred=0; unmarked=0
 docs/roadmap/EMBODIED-NETWORK-PLAN.md: total=48; done=37; partial=1; open=1; deferred=5; unmarked=4
 docs/roadmap/OWNER-GOALS-2026-12-05.md: total=30; done=22; partial=3; open=4; deferred=1; unmarked=0
 docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md: total=26; done=7; partial=0; open=19; deferred=0; unmarked=0

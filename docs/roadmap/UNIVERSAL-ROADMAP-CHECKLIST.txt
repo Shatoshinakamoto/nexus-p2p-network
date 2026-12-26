@@ -854,6 +854,67 @@ Format: [state] source:line (kind) text
 [x] docs/restructure/NEXUS-NODES-RESTRUCTURE.md:69 (table) NR-19 | Public master on the owner's Linux server through the Cloudflare Tunnel (exists in Private `deploy/compose.yml`) plus a read-only Cloudflare Worker fai…
 [x] docs/restructure/NEXUS-NODES-RESTRUCTURE.md:70 (table) NR-20 | Defensive agent-safety patterns from nexus-engine (Artex thread, `mcp_nx::guardrail`, 64b253b4) on P2P-AI gateways and nodes: shared `internal/guardrai…
 [x] docs/restructure/NEXUS-NODES-RESTRUCTURE.md:71 (table) NR-21 | Desktop redesign hand-offs (coordinator 2026-12-08): N6 tool shares gateway side (`peer` run tools, [tool-shares](../features/tool-shares.md)); `POST /…
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:256 (table) DSV-01 | Tenant from the caller's key, not from the request, in the A-10 routes; reservations have an owner and an end |
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:257 (table) DSV-02 | Site and file formats with fixed test vectors: `nexus-site-v1`, `nexus-site-head-v1` (kinds `site` and `vault`) |
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:258 (table) DSV-03 | Private files: encrypted on the owner's computer, blocks on any provider | 02
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:259 (table) DSV-04 | Buckets: names, folders, list, delete, over HTTP with the gateway's keys | 03
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:260 (table) DSV-05 | Copies on N providers, random possession checks, repair | 03
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:261 (table) DSV-06 | Signed links that end; resumable upload | 04
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:262 (table) DSV-07 | Folder sync between a person's own devices | 04
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:263 (table) DSV-10 | Static sites: publish a folder, signed release, served and verified by hash | 02
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:264 (table) DSV-11 | Rollback and protection against an older release being shown | 10
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:265 (table) DSV-12 | A site node fetches from other providers, checks every block, keeps serving when the owner is offline | 10
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:266 (table) DSV-13 | The same without an open port, through relays | 12
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:267 (table) DSV-14 | Own domain names with a proof of control, and automatic certificates | 12
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:268 (table) DSV-15 | "Publish" button for a project's build folder, with preview links | 10
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:269 (table) DSV-16 | Publish a page or canvas as a site | 10, 30
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:270 (table) DSV-17 | Smaller image sizes made when publishing | 10
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:271 (table) DSV-18 | Visit counts without cookies or addresses | 12
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:272 (table) DSV-19 | Staged release to a share of visitors | 11
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:273 (table) DSV-20 | One file that describes site, storage, database and jobs of an app | 10, 04, 40
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:274 (table) DSV-21 | Rails, Next.js and Astro starters that use these services | 20, sandbox
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:275 (table) DSV-22 | Read a page as Markdown, links or JSON, for people and programs |
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:276 (table) DSV-23 | Extract to a schema, with the source text of each field | 22
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:277 (table) DSV-24 | Map and crawl a site within limits, shared pace per site across providers | 22
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:278 (table) DSV-25 | Watch a page or search and report changes | 22
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:279 (table) DSV-26 | Research task: a source for every statement, and what was not found | 22
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:280 (table) DSV-27 | Find-all lists with a check per entry | 26
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:281 (table) DSV-28 | Shared index in shards, similar pages | 24
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:282 (table) DSV-29 | One job card for long agent work | 26, sandbox
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:283 (table) DSV-30 | Shared page of blocks, works offline, encrypted for its members | sync fabric
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:284 (table) DSV-31 | Tables, views and forms on shared data | 30
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:285 (table) DSV-32 | Shared canvas with comments | 30
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:286 (table) DSV-33 | Components and design values | 32
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:287 (table) DSV-34 | Developer view: sizes, colours, code | 33
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:288 (table) DSV-35 | Export to SVG, PNG and a site | 32, 10
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:289 (table) DSV-36 | Templates as community packages; resize to many formats | 32
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:290 (table) DSV-37 | Brand kit: colours, fonts, logos, tone | 33
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:291 (table) DSV-38 | Import Markdown, CSV and HTML exports | 30
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:292 (table) DSV-40 | App tables over HTTP with row rules | sandbox
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:293 (table) DSV-41 | Sign-in for an app's own users | 40
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:294 (table) DSV-42 | Live changes and presence | 40
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:295 (table) DSV-43 | Encrypted database backups on other providers, with a restore test | 05, 40
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:296 (table) DSV-50 | Transcription with word times |
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:297 (table) DSV-51 | Edit media by editing its text; captions; clips | 50
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:298 (table) DSV-52 | Video generation job |
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:299 (table) DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable |
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:300 (table) DSV-54 | Dubbing into another language | 50, 53
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:301 (table) DSV-55 | Upscale, remove background, erase, clean sound |
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:302 (table) DSV-56 | Flows of media steps, checked before running | 52, 55
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:303 (table) DSV-57 | Mark and signed record on generated media |
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:304 (table) DSV-58 | Optional worker for an unmodified ComfyUI | 56, sandbox
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:305 (table) DSV-59 | Meetings between members | reach
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:306 (table) DSV-60 | Scheduled copy from a source to a table or file |
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:307 (table) DSV-61 | Connector format with a public test; connectors as community packages | 60
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:308 (table) DSV-62 | Questions and charts over a table | 60
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:309 (table) DSV-70 | Provider page in the desktop app: folders, disk, network, hours, CPU, GPU, content, price | 71
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:310 (table) DSV-71 | Limits enforced in the storage and site node | 10
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:311 (table) DSV-72 | One limits file read by every provider program | 71
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:312 (table) DSV-80 | Prices per GiB-day, GiB sent, compute minute, page and output second in the signed quote |
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:313 (table) DSV-81 | Storage paid only for periods whose checks passed | 05, 80
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:314 (table) DSV-90 | Public front end: my sites, files, pages, jobs, and what they cost | 04, 12, 80
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:315 (table) DSV-91 | Directory of providers per service, with measured reach and age, no invented scores | 12
+[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:316 (table) DSV-92 | Reports and takedown for public sites; every provider can refuse a site by its id | 12
 [x] docs/roadmap/EMBODIED-NETWORK-PLAN.md:38 (table) EMB-40 | **Skill and atlas commons**: gateways hold signed `nexus-embodb-pack-v1` packs per app (and app version label); anyone with a key can publish a pack s…
 [x] docs/roadmap/EMBODIED-NETWORK-PLAN.md:39 (table) EMB-41 | **Reputation by replay**: nodes report how many times a pack's skills replayed and failed; one vote per reporter key per pack (latest replaces), publi…
 [x] docs/roadmap/EMBODIED-NETWORK-PLAN.md:40 (table) EMB-42 | **App-update early warning**: replay reports name the app version; when at least k distinct reporters (default 5) see a pack fail on a version where i…

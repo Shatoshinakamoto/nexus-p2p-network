@@ -46,6 +46,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/diskfree"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
 )
@@ -384,7 +385,7 @@ func (w *SwarmWork) Pass(ctx context.Context) (SwarmWorkReport, error) {
 
 	free := w.FreeDisk
 	if free == nil {
-		free = freeDiskBytes
+		free = diskfree.Bytes
 	}
 	type cand struct {
 		j  *sharepkg.BenchJob

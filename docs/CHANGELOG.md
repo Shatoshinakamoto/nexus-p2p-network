@@ -1,3 +1,26 @@
+## 2026-12-26 - Sites and private files on other people's computers; the A-10 routes know their caller (DSV batch 1)
+
+### Added
+- `p2phost`: publish a folder as a web site, or keep encrypted files, on computers of people you chose. The site stays online
+  while your computer is off. A provider needs no open port: a relay reaches it. A provider can also follow a site and keep
+  its own checked copy ([features/peer-hosting.md](features/peer-hosting.md), [commands/p2phost.md](commands/p2phost.md)).
+- Limits that a provider sets: folders and bytes per folder, free space to keep, upload per day, speed, hours, owners
+  ([configuration/p2phost-provider.md](configuration/p2phost-provider.md)).
+- Plan for peer-run versions of popular services, with rows DSV-01 to DSV-92, a build order, and what we leave out and why
+  ([roadmap/DECENTRALIZED-SERVICES-PLAN.md](roadmap/DECENTRALIZED-SERVICES-PLAN.md)).
+- A-10 routes: `expires_at` and `ttl_seconds` for capacity reservations, `tenant_id` in the catalog, `gates` in a preview.
+
+### Changed
+- `POST /v1/p2p/deploy-previews` and `/rollback`: `tenant_id` can be left out. **A tenant name you chose yourself is now 403
+  `tenant_mismatch`.** Preview addresses contain the new tenant name.
+- `POST /v1/p2p/capacity/reserve`: a reservation ends after an hour, or after `ttl_seconds` (at most a day), or with its offer.
+- `POST /v1/p2p/usage-receipts`: the receipt must be signed with the key of the provider's current capacity offer.
+- `sharestore`: `Serve` takes any `Reader`; new `List` and `Size`. The free-space check moved from `internal/benchprov` to
+  `internal/diskfree`.
+
+### Security
+- The four A-10 faults in the [SECURITY-LOG](SECURITY-LOG.md) entry of the same day.
+
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security

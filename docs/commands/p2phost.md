@@ -1,0 +1,95 @@
+# p2phost
+
+Publish static sites and keep private files on other people's computers, or lend your own computer for that.
+What it is and why it is safe: [peer-hosting.md](../features/peer-hosting.md). Source: `P2P-AI-Nodes/Go/cmd/p2phost/main.go`.
+
+Privileges: an ordinary user. Never run it as root (CWE-250).
+
+## Synopsis
+
+```
+p2phost init      [--home DIR]
+p2phost provider  list | add PEER | remove PEER | copies N | relay URL | no-relays   [--home DIR]
+p2phost publish   --site NAME --dir DIR [--fallback FILE | --not-found FILE] [--days N] [--note TEXT] [--reviewed FILE]...
+p2phost preview   --site NAME [--listen ADDR]
+p2phost releases  --site NAME
+p2phost rollback  --site NAME --to N [--days N]
+p2phost put       --file FILE [--name NAME]
+p2phost files
+p2phost get       --name NAME --out FILE
+p2phost forget    --name NAME
+p2phost push      [--relay-ca FILE]
+p2phost check     [--samples N] [--relay-ca FILE]
+p2phost recover   [--relay-ca FILE]
+p2phost key       --config FILE
+p2phost serve     --config FILE
+```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `init` | Makes the folder and `owner.secret`, prints `owner_key`. An existing secret is never replaced |
+| `provider` | The list of providers, the number of copies of each private block, and the relays |
+| `publish` | Scans the folder, then makes a new signed release on this computer. Nothing is sent |
+| `preview` | Shows the newest release in your own browser until you press Ctrl+C |
+| `releases`, `rollback` | The history; make an older release the newest one again, with a new number |
+| `put`, `files`, `get`, `forget` | Encrypt a file, list the files, get one back, remove one |
+| `push` | Brings all providers up to date. It is also the repair |
+| `check` | Asks every provider for random blocks and checks them |
+| `recover` | Gets the list of private files from the providers, on a computer that has only `owner.secret` |
+| `key` | Prints the provider's key (made at the first use) |
+| `serve` | Lends this computer within the limits of the [settings file](../configuration/p2phost-provider.md) |
+
+## Options
+
+| Option | Type, default | Meaning | Security |
+|---|---|---|---|
+| `--home DIR` | path; `nexus-p2phost` in the user's settings folder | The owner's folder | Holds `owner.secret`. Whoever reads it can read every private file and publish in your name |
+| `--site NAME` | text | Your own name for the site; visitors never see it | The site's key is made from this name, so the same name gives the same address |
+| `--dir DIR` | path | Folder to publish | Links stop the publish; hidden files are skipped |
+| `--fallback FILE` | path in the site | Answers unknown addresses with this file and status 200, for one-page apps | |
+| `--not-found FILE` | path in the site; `404.html` when there is one | Answers unknown addresses with status 404 | Not together with `--fallback` |
+| `--days N` | 1-400; 180 | Days until the release ends | A short time limits how long an old release can be shown |
+| `--note TEXT` | text | A note in your own history | Stays on this computer |
+| `--reviewed FILE` | path in the site, repeat | Publish this file although the scan stopped it | **Dangerous:** only after you looked at the file. A site is public |
+| `--listen ADDR` | `127.0.0.1:7745` | Address of the preview | Only addresses of this computer are accepted |
+| `--to N` | number | Release to go back to | |
+| `--file FILE`, `--name NAME` | path; the file's name | The file to keep, and its name in your list | The name is encrypted too |
+| `--out FILE` | path | New file to write | An existing file is never overwritten |
+| `--samples N` | 1-1000; 16 | Blocks to ask each provider for | |
+| `--relay-ca FILE` | PEM file | Certificate of a relay with a private authority | Adds this one authority; checking is never turned off |
+| `--config FILE` | JSON file | Settings of a provider | |
+
+`PEER` is `KEY@host:port`, or `KEY@relay`. `KEY` is what `p2phost key` prints on the provider's computer.
+
+## Output and exit codes
+
+JSON on stdout, messages on stderr. No environment variable is read except those that name the user's settings folder.
+
+| Code | Meaning |
+|---|---|
+| 0 | Done |
+| 1 | It failed; for `push` and `check` also when one provider is not in order |
+| 2 | Wrong use; nothing was changed |
+
+## Examples
+
+```bash
+# Basic: a site on one provider
+p2phost init
+p2phost provider add 5f0c...e1@relay
+p2phost provider relay "https://relay.example.org:443/pin/PIN"
+p2phost publish --site blog --dir ./public
+p2phost push
+
+# Common: private files with two copies, and a weekly check
+p2phost provider copies 2
+p2phost put --file photos-2026.zip
+p2phost push && p2phost check --samples 100
+
+# Advanced: a one-page app, and back to release 3
+p2phost publish --site app --dir ./dist --fallback index.html --days 30 --note "new menu"
+p2phost push
+p2phost rollback --site app --to 3 && p2phost push
+```
