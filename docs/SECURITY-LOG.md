@@ -14,7 +14,10 @@
   fetch other people's files or use their offers (OWASP ASVS V4, NIST AC-3), or fill the store (NIST SC-5).
 - **Accepted risk:** the provider that trains can read and keep the data; the pages and the plan say so in plain words. A
   requester can reject a good adapter without paying.
-- **Verification:** VERIFY
+- **Verification:** `go vet` and `go test -race ./...` in the gateway, node and client modules (`HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2`, pass);
+  `scripts/real/train_board_e2e.sh` with the real programs, two providers and a stranger's key (`HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb`, pass);
+  gosec for Linux and Windows, Bandit and Semgrep: no new high finding.
+
 ## 2026-12-26 — CI: the secret scan decides on the change under test and warns about the other branches
 - **Type:** hardening of a gate, with one accepted change of what it blocks
 - **CVE / CWE / advisory:** none; CWE-798 and CWE-312 (what the scan looks for); NIST SP 800-53 IA-5(7), SI-4;

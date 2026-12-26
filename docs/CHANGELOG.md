@@ -20,6 +20,11 @@
 - `llama3.3` and `llama4` are marked `output-naming` in the gateway, the web app, the desktop app, `p2pai` and the benchmark
   provider's list: a model improved with their outputs must have "Llama" at the start of its name (row DST-13).
 - The credits file is written by one writer at a time, and at once after a booking of the training board.
+
+### Tests
+- End to end with a real model: `HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb` (pass). Go suites with the race detector:
+  `HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2` (pass). Web and desktop: `HistoryTest/runs/2026-12-26_155403Z_web_53d5fe2` (pass).
+
 ## 2026-12-26 - Documentation site: the site map names addresses that answer
 
 ### Fixed

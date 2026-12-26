@@ -140,4 +140,7 @@ Go standard library and this repository's own packages, so there was no CVE look
 
 ## 8. Test evidence
 
-EVIDENCE
+| Run | What it shows | Result |
+|---|---|---|
+| [`2026-12-26_154544Z_train-board_9b5c8eb`](../../HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb/RUN.md) | One job over a real board with the real programs and Qwen2.5-0.5B: two offers, choice, sealed data, training, a restart of the gateway, the requester's own check, credits, the ledger on a third machine | pass |
+| [`2026-12-26_155349Z_go_53d5fe2`](../../HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2/RUN.md) | All Go tests of the gateway, node and client modules with the race detector | pass |

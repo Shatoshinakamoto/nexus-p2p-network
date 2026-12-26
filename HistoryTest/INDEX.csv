@@ -2346,3 +2346,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
 2026-12-26_143528Z_site_b95c441,2026-12-26T14:35:28Z,site,b95c441,,cloud container,pass,68,0,0,"Public site: site map, page heads and all pages in a browser"
 2026-12-26_154544Z_train-board_9b5c8eb,2026-12-26T15:45:44Z,train-board,9b5c8eb,,cloud container,pass,,,,"Training board end to end with a real model: job, choice, sealed data, training, own check, credits, ledger exchange"
+2026-12-26_155349Z_go_53d5fe2,2026-12-26T15:53:49Z,go,53d5fe2,,cloud container,pass,70,0,13,"Go modules with the race detector: gateway, node, client, with the training board"
+2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
