@@ -19,6 +19,8 @@
   the 143 tests of the protocol library, the decentralized gateway and the directory, which no job had run.
 - Documents: `DGW_ACCOUNTS_MONTHLY_CAP=none` gives a new account the gateway's cap for new keys, not a key without a cap.
   [production-readiness.md](production-readiness.md) says that CI on GitHub is back.
+- Building `p2p-winbox-codex` on Windows stops when cargo's folder has a path of more than 20 characters, because of long file
+  names in the Codex repository. [features/codex-windows-sandbox.md](features/codex-windows-sandbox.md) section 4 says what to do.
 
 ## 2026-12-26 - Offline security lab: gosec v2.31.0
 

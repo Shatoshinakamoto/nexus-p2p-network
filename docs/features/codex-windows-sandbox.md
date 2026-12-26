@@ -97,6 +97,17 @@ cargo build --locked --release --bins
 rem target\release\ now holds p2p-winbox-codex.exe, codex-command-runner.exe, codex-windows-sandbox-setup.exe
 ```
 
+**Long paths (found on Windows 2026-12-26).** cargo checks out the whole Codex repository, and its longest file name needs 239
+characters below cargo's own folder. Windows stops at 260, so the build fails before it compiles anything when that folder's
+path is longer than 20 characters, which `C:\Users\<name>\.cargo` nearly always is. Before the first build, do one of these:
+
+- `git config --global core.longpaths true`. cargo's own git library reads it, and it needs no administrator. It holds for
+  every repository of your account; `git config --global --unset core.longpaths` takes it back. Recommended by a Cargo
+  maintainer ([rust-lang/cargo#7986](https://github.com/rust-lang/cargo/issues/7986)); not tried on Windows with this build yet.
+- Set `CARGO_HOME` to a folder with a path of at most 20 characters, for this window only. SECURITY: other accounts of the
+  computer can often write to a new folder directly under `C:\`, and cargo builds what lies there. Use one that only your
+  account can change (CWE-732).
+
 One-time setup for `codex-elevated` (shows a UAC prompt), then check:
 
 ```bat
@@ -221,6 +232,7 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
 
 | Result | Meaning and fix |
 |---|---|
+| The build stops with a path or file name that is too long | See "Long paths" in section 4 |
 | `setup_required` | Run `p2p-winbox-codex --setup` once and accept the UAC prompt. Also the answer when the setup was changed since: other settings stored with it than this version uses, or an account that is missing, disabled or has an expired password |
 | `backend_refused` | `codex-restricted` was asked for model work; use `codex-elevated` |
 | `bad_program` | Give the absolute path of an `.exe`; run `npm` as `node.exe npm-cli.js` |
