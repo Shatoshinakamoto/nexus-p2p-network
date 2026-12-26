@@ -198,6 +198,7 @@ type Gateway struct {
 	a10Cap      *ProviderCapacityRegistry
 	a10Deploys  *DeployPreviewRegistry
 	a10Receipts *UsageReceiptLedger
+	buckets     *bucketService // file buckets (buckets_http.go); nil when off
 	// a2a serves the opt-in Agent2Agent 1.0 facade (GATEWAY_A2A, a2a.go); nil when it is off.
 	a2a *a2aServer
 	// a2aPush keeps A2A push notification webhooks (GATEWAY_A2A_PUSH, a2a_push.go); nil when push is off.
@@ -554,6 +555,11 @@ func New(cfg Config) *Gateway {
 		g.a10Cap = NewProviderCapacityRegistry()
 		g.a10Deploys = NewDeployPreviewRegistry()
 		g.a10Receipts = NewUsageReceiptLedger()
+	}
+	if cfg.Buckets && validBucketsConfig(&cfg) == nil { // Validate reports wrong settings before the gateway serves
+		if err := g.initBuckets(); err != nil && g.initErr == nil {
+			g.initErr = fmt.Errorf("buckets (GATEWAY_BUCKETS_DIR): %w", err)
+		}
 	}
 	if cfg.PayQuotes {
 		// SECURITY: its own key (NIST SP 800-57); the plan and node public keys in use are compared by value.
@@ -1155,6 +1161,9 @@ func (g *Gateway) Close() {
 	if srv != nil {
 		_ = srv.Shutdown(ctx)
 	}
+	if g.buckets != nil {
+		g.buckets.close() // no request uses the folder any more (buckets_http.go)
+	}
 	// The ledger is append-only and fsynced per record. Close it only after request handlers have drained,
 	// so Windows can remove the temporary data directory and Unix never leaves a stale descriptor behind.
 	if g.pay != nil && g.pay.ledger != nil {
@@ -1635,6 +1644,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// A-10 opt-in marketplace, capacity adverts/reservations, deploy previews & usage receipts (a10_http.go).
 	if handled, e := g.a10MarketplaceRoute(w, r, ip); handled {
+		return e
+	}
+	// DSV-04 and DSV-06 file buckets, signed links and resumable uploads (buckets_http.go).
+	if handled, e := g.bucketRoute(w, r, ip); handled {
 		return e
 	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.

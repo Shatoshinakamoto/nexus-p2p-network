@@ -556,6 +556,23 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/p2p/deploy-previews` | user | A-10, off unless `GATEWAY_A10_MARKETPLACE=on`: records an immutable artifact preview behind a public HTTPS relay. The tenant is the asking key's: leave `tenant_id` out, another one is 403 `tenant_mismatch`. `secret_scan_ok` and `license_gate_ok` must be true but are the publisher's word (`gates` in the answer says so). At most 200 per key | `a10_http.go`, `deploy_preview.go` |
 | `POST` | `/v1/p2p/deploy-previews/rollback` | user | A-10, off unless `GATEWAY_A10_MARKETPLACE=on`: rolls back the asking key's project to a prior immutable deployment; `tenant_id` as above | `a10_http.go`, `deploy_preview.go` |
 | `POST` | `/v1/p2p/usage-receipts` | user | A-10, off unless `GATEWAY_A10_MARKETPLACE=on`: records an Ed25519-signed `nexus-usage-receipt/v1` meter snapshot with idempotency deduplication per provider and SHA-256 dispute chaining. The signing key must be that of the provider's current capacity offer (403 `receipt_key_unknown`) | `a10_http.go`, `usage_receipt.go` |
+| `GET` | `/v1/buckets` | user | Off unless `GATEWAY_BUCKETS=true` (404 `buckets_off`). The asking key's buckets with files and bytes, `used_bytes`, `limit_bytes` ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `POST` | `/v1/buckets` | user | Make a bucket: `{name, public?}`. 201; 409 `bucket_exists`, `too_many_buckets` (100 per key); 403 `public_buckets_off` ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `GET` | `/v1/buckets/{bucket}` | user | One bucket; another key's is 404 `bucket_not_found` ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `PATCH` | `/v1/buckets/{bucket}` | user | `{public}`: open the bucket for everybody, or close it ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `DELETE` | `/v1/buckets/{bucket}` | user | Delete an empty bucket; `?force=true` deletes its files too ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `GET` | `/v1/buckets/{bucket}/files` | user | List by name: `prefix`, `folders=true`, `after`, `limit` (1-1000, default 100); `next` is the `after` of the next page ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `GET` | `/v1/buckets/{bucket}/files/{name}` | user | Download, with ranges and ETag (also `HEAD`); `?download=true` never shows it in the browser ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `PUT` | `/v1/buckets/{bucket}/files/{name}` | user | Store the body under this name; replaces a file unless `If-None-Match: *`. 413 `file_too_big`, 507 `storage_quota` or `storage_full` ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `DELETE` | `/v1/buckets/{bucket}/files/{name}` | user | Delete a file ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `POST` | `/v1/buckets/{bucket}/uploads` | user | Start a resumable upload (tus 1.0.0: `Upload-Length`, `Upload-Metadata` with `name` and `type`); the address is in `Location` ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `POST` | `/v1/buckets/{bucket}/links` | user | Make a signed link: `{file, method GET or PUT, expires_in 1-604800 (3600), max_bytes, replace, download}` ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `DELETE` | `/v1/buckets/{bucket}/links` | user | End every link of the bucket ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `HEAD` | `/v1/bucket-uploads` | token `u` | Where an upload is. `PATCH` sends the next piece (at least 1 MiB, or the rest), `DELETE` cancels it, `OPTIONS` names the tus features ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `GET` | `/v1/bucket-links` | token `t` | Use a link that reads (also `HEAD`). A link that uploads takes `PUT` with the file or `POST` for a resumable upload. 403 `link_not_valid` ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `GET` | `/v1/bucket-public/{id}/{name}` | none | A file of a public bucket, only with `GATEWAY_BUCKETS_PUBLIC=true` (also `HEAD`) ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `GET` | `/v1/admin/buckets` | admin | Every bucket with its key id, files and bytes; the state of the providers; no file names ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
+| `DELETE` | `/v1/admin/buckets/{id}` | admin | Remove any bucket with its files ([file-buckets.md](../features/file-buckets.md)) | `buckets_http.go` |
 
 ## Other gateway languages (removed)
 

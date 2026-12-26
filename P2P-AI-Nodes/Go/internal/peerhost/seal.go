@@ -62,6 +62,11 @@ func (s Secret) Site(name string) ed25519.PrivateKey {
 // Vault is the signing key of the owner's private file list.
 func (s Secret) Vault() ed25519.PrivateKey { return ed25519.NewKeyFromSeed(s.derive(nil, "vault")) }
 
+// Bucket is the signing key of the file list of one bucket (bucket.go).
+func (s Secret) Bucket(id string) ed25519.PrivateKey {
+	return ed25519.NewKeyFromSeed(s.derive(nil, "bucket/"+id))
+}
+
 func newGCM(key []byte) (cipher.AEAD, error) {
 	b, err := aes.NewCipher(key)
 	if err != nil {
@@ -80,47 +85,96 @@ func blockNonce(i uint64, last bool) []byte {
 	return n
 }
 
-// sealTo encrypts r under a new random key and gives every sealed block to put.
-//
-// Returns the key, the blocks in order and the plain size. An empty file is one block that holds only a tag.
-func sealTo(r io.Reader, put func(sharestore.CID, []byte) error) (key []byte, blocks []sharestore.CID, size int64, err error) {
-	key = make([]byte, 32)
+// sealing is a file on its way to sealed blocks. It can be written down between two blocks and taken up again later.
+type sealing struct {
+	Key    []byte
+	Blocks []sharestore.CID
+	Size   int64 // plain bytes sealed so far
+	Done   bool
+}
+
+// newSealing starts a file with a new random key.
+func newSealing() (*sealing, error) {
+	key := make([]byte, 32)
 	if _, err := rand.Read(key); err != nil {
-		return nil, nil, 0, errors.New("random_failed") // SECURITY: fail closed (CWE-338)
+		return nil, errors.New("random_failed") // SECURITY: fail closed (CWE-338)
 	}
-	g, err := newGCM(key)
+	return &sealing{Key: key}, nil
+}
+
+// errCutOff means that the input ended before the file did. All full blocks before that point were kept.
+var errCutOff = errors.New("the data ended too early")
+
+var errRead = errors.New("read_failed")
+
+// feed seals r and gives every plain part and its sealed block to put. length is the size of the whole file, or -1 when
+// the end of r is the end of the file.
+//
+// SECURITY: a block is sealed only after all its plain bytes arrived, and only once, so no key and nonce pair ever covers
+// two different texts (CWE-323). After any error but errCutOff the caller must throw the sealing away.
+func (s *sealing) feed(r io.Reader, length int64, put func(c sharestore.CID, sealed, plain []byte) error) error {
+	g, err := newGCM(s.Key)
 	if err != nil {
-		return nil, nil, 0, err
+		return err
 	}
 	br := bufio.NewReaderSize(r, 64<<10)
 	buf := make([]byte, sealPlain)
-	for i := uint64(0); ; i++ {
-		n, rerr := io.ReadFull(br, buf)
-		if rerr != nil && rerr != io.EOF && rerr != io.ErrUnexpectedEOF {
-			return nil, nil, 0, errors.New("read_failed")
+	for !s.Done {
+		want := int64(sealPlain)
+		if length >= 0 {
+			want = min(want, length-s.Size)
 		}
-		last := rerr != nil
-		if !last { // a full block: look one byte ahead to know whether it is the last one
+		n, rerr := io.ReadFull(br, buf[:want])
+		last := length >= 0 && s.Size+want == length
+		switch {
+		case length >= 0 && rerr != nil:
+			return errCutOff
+		case rerr == io.EOF || rerr == io.ErrUnexpectedEOF:
+			last = true
+		case rerr != nil:
+			return errRead
+		case length < 0: // a full block: look one byte ahead to know whether it is the last one
 			if _, perr := br.Peek(1); perr == io.EOF {
 				last = true
 			} else if perr != nil {
-				return nil, nil, 0, errors.New("read_failed")
+				return errRead
 			}
 		}
-		if len(blocks) >= maxVaultBlocks {
-			return nil, nil, 0, errors.New("file_too_big")
+		if len(s.Blocks) >= maxVaultBlocks {
+			return errors.New("file_too_big")
 		}
-		sealed := g.Seal(nil, blockNonce(i, last), buf[:n], []byte(sealAAD))
+		sealed := g.Seal(nil, blockNonce(uint64(len(s.Blocks)), last), buf[:n], []byte(sealAAD))
 		c := sharestore.CIDOf(sharestore.CodecRaw, sealed)
-		if err := put(c, sealed); err != nil {
-			return nil, nil, 0, err
+		if err := put(c, sealed, buf[:n]); err != nil {
+			return err
 		}
-		blocks = append(blocks, c)
-		size += int64(n)
-		if last {
-			return key, blocks, size, nil
-		}
+		s.Blocks, s.Size, s.Done = append(s.Blocks, c), s.Size+int64(n), last
 	}
+	return nil
+}
+
+// sealTo encrypts all of r under a new random key and gives every sealed block to put.
+//
+// Returns the key, the blocks in order and the plain size. An empty file is one block that holds only a tag.
+func sealTo(r io.Reader, put func(sharestore.CID, []byte) error) (key []byte, blocks []sharestore.CID, size int64, err error) {
+	s, err := newSealing()
+	if err != nil {
+		return nil, nil, 0, err
+	}
+	err = s.feed(r, -1, func(c sharestore.CID, sealed, _ []byte) error { return put(c, sealed) })
+	return s.Key, s.Blocks, s.Size, err
+}
+
+// openBlock decrypts block i of n.
+func openBlock(g cipher.AEAD, i, n int, sealed []byte) ([]byte, error) {
+	if i < 0 || i >= n {
+		return nil, errors.New("sealed_block_changed")
+	}
+	plain, err := g.Open(nil, blockNonce(uint64(i), i == n-1), sealed, []byte(sealAAD))
+	if err != nil {
+		return nil, errors.New("sealed_block_changed")
+	}
+	return plain, nil
 }
 
 // openTo decrypts blocks in order into w. get returns a block that already matched its hash.
@@ -137,9 +191,9 @@ func openTo(w io.Writer, key []byte, blocks []sharestore.CID, get func(sharestor
 			return err
 		}
 		// SECURITY: nothing is written before its tag was checked (CWE-354).
-		plain, err := g.Open(nil, blockNonce(uint64(i), i == len(blocks)-1), b, []byte(sealAAD))
+		plain, err := openBlock(g, i, len(blocks), b)
 		if err != nil {
-			return errors.New("sealed_block_changed")
+			return err
 		}
 		if _, err := w.Write(plain); err != nil {
 			return errors.New("write_failed")

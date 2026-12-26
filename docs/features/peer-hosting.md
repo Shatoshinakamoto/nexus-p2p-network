@@ -1,8 +1,8 @@
 # Peer hosting: sites and private files on other people's computers
 
-Rows DSV-01, 02, 03, 05, 10, 11, 12, 13 and 71 of [DECENTRALIZED-SERVICES-PLAN.md](../roadmap/DECENTRALIZED-SERVICES-PLAN.md).
+Rows DSV-01, 02, 03, 05, 10, 11, 12, 13, 15, 70 and 71 of [DECENTRALIZED-SERVICES-PLAN.md](../roadmap/DECENTRALIZED-SERVICES-PLAN.md).
 Command: [p2phost.md](../commands/p2phost.md). Provider settings: [p2phost-provider.md](../configuration/p2phost-provider.md).
-File formats: [peer-hosting-formats.md](../files/peer-hosting-formats.md).
+File formats: [peer-hosting-formats.md](../files/peer-hosting-formats.md). Storage for apps: [file-buckets.md](file-buckets.md).
 
 ## 1. Overview
 
@@ -59,7 +59,18 @@ flowchart LR
 
 ## 4. How to use it
 
-Owner:
+**In the desktop app:** the page **Storage and sites**.
+
+1. *Lend this computer:* add a folder, set the limits, enter the publishing keys of people you know, press **Start lending**.
+   It lends until you press **Stop lending** or close the app. New limits hold as soon as they are saved.
+2. *Publish a site:* press **Set up publishing** once, choose the folder of the finished site, press **Make release and
+   preview**. The site opens in your own browser and only this computer can see it. **Send to providers** makes it public.
+
+A folder that seems to hold keys or passwords is stopped, with the file and line. Remove them, or look at each file and confirm.
+The app runs the same `p2phost` with the same folder, so the command line shows the same sites. It never opens a port to other
+computers; whoever wants that writes `listen` in `hosting/provider.json` of the setup folder, and the page keeps it.
+
+**On the command line,** as the owner:
 
 ```bash
 p2phost init                                # prints your owner_key; give it to the provider
@@ -92,7 +103,9 @@ all of this module. CVE status of the module: see the security log of 2026-12-26
   so a hostile provider can show something else under its own domain. Checking in the browser is a later row.
 - **A new follower cannot know the newest number.** It takes the highest among the providers it asks.
 - **Deleting is a request.** A provider we wrote removes blocks an hour after the last claim; a changed program may keep them.
-- Own domain names (DSV-14), a page in the desktop app (DSV-70), takedown lists shared between providers and payment (DSV-80)
+- The desktop page sets storage and network limits. Processor and graphics card limits are the node's own; one place for all of
+  them is DSV-72. Lending from the app ends when the app closes; use `p2phost serve` as a service to lend all the time.
+- Own domain names (DSV-14), takedown lists shared between providers and payment (DSV-80)
   are not built. A provider can refuse a site today with `refused_sites`.
 - X25519 is combined with ML-KEM in the TLS sessions, so recorded traffic stays closed to a later quantum computer; the
   signatures are Ed25519 and are not.
@@ -113,4 +126,5 @@ all of this module. CVE status of the module: see the security log of 2026-12-26
 ## 8. Test evidence
 
 `P2P-AI-Nodes/Go/internal/peerhost/peerhost_test.go`, `cmd/p2phost/main_test.go` and, for the gateway,
-`a10_http_test.go`. Runs: [hosting](../../HistoryTest/runs/2026-12-26_130944Z_node-go_7500757/RUN.md), [gateway](../../HistoryTest/runs/2026-12-26_130950Z_gateway_7500757/RUN.md).
+`a10_http_test.go`. Runs: [hosting](../../HistoryTest/runs/2026-12-26_130944Z_node-go_7500757/RUN.md), [gateway](../../HistoryTest/runs/2026-12-26_130950Z_gateway_7500757/RUN.md),
+and the desktop page: DESK_RUN.

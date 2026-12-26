@@ -256,16 +256,16 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-01 | Tenant from the caller's key, not from the request, in the A-10 routes; reservations have an owner and an end | | network | Done |
 | DSV-02 | Site and file formats with fixed test vectors: `nexus-site-v1`, `nexus-site-head-v1` (kinds `site` and `vault`) | | network | Done |
 | DSV-03 | Private files: encrypted on the owner's computer, blocks on any provider | 02 | network | Done |
-| DSV-04 | Buckets: names, folders, list, delete, over HTTP with the gateway's keys | 03 | network | Open |
+| DSV-04 | Buckets: names, folders, list, delete, over HTTP with the gateway's keys | 03 | network | Done |
 | DSV-05 | Copies on N providers, random possession checks, repair | 03 | network | Done |
-| DSV-06 | Signed links that end; resumable upload | 04 | network, private | Open |
+| DSV-06 | Signed links that end; resumable upload | 04 | network, private | Partial: done in the network, open in private |
 | DSV-07 | Folder sync between a person's own devices | 04 | network, engine | Open |
 | DSV-10 | Static sites: publish a folder, signed release, served and verified by hash | 02 | network | Done |
 | DSV-11 | Rollback and protection against an older release being shown | 10 | network | Done |
 | DSV-12 | A site node fetches from other providers, checks every block, keeps serving when the owner is offline | 10 | network | Done |
 | DSV-13 | The same without an open port, through relays | 12 | network | Done |
 | DSV-14 | Own domain names with a proof of control, and automatic certificates | 12 | private | Open |
-| DSV-15 | "Publish" button for a project's build folder, with preview links | 10 | engine, IDE, desktop | Open |
+| DSV-15 | "Publish" button for a project's build folder, with preview links | 10 | engine, IDE, desktop | Partial: done in the desktop app for any folder; open in engine and IDE |
 | DSV-16 | Publish a page or canvas as a site | 10, 30 | engine | Open |
 | DSV-17 | Smaller image sizes made when publishing | 10 | engine | Open |
 | DSV-18 | Visit counts without cookies or addresses | 12 | network, private | Open |
@@ -306,7 +306,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-60 | Scheduled copy from a source to a table or file | | network, engine | Open |
 | DSV-61 | Connector format with a public test; connectors as community packages | 60 | network | Open |
 | DSV-62 | Questions and charts over a table | 60 | engine | Open |
-| DSV-70 | Provider page in the desktop app: folders, disk, network, hours, CPU, GPU, content, price | 71 | desktop, engine | Open |
+| DSV-70 | Provider page in the desktop app: folders, disk, network, hours, CPU, GPU, content, price | 71 | desktop, engine | Partial: folders, disk, network, hours and people; open are CPU, GPU, content and price (with 72 and 80) |
 | DSV-71 | Limits enforced in the storage and site node | 10 | network | Done |
 | DSV-72 | One limits file read by every provider program | 71 | network | Open |
 | DSV-80 | Prices per GiB-day, GiB sent, compute minute, page and output second in the signed quote | | network | Open |

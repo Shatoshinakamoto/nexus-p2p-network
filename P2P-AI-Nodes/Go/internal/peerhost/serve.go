@@ -157,19 +157,73 @@ func ProviderKey(state string) (ed25519.PrivateKey, error) {
 	return k, err
 }
 
+func (s *Settings) windows() (ws []Window, err error) {
+	for _, t := range s.Hours {
+		w, err := ParseWindow(t)
+		if err != nil {
+			return nil, err
+		}
+		ws = append(ws, w)
+	}
+	return ws, nil
+}
+
+// FolderUsage is what one lent folder holds. Free is the free space of its drive, -1 when that cannot be read.
+type FolderUsage struct {
+	Path     string `json:"path"`
+	MaxBytes int64  `json:"max_bytes"`
+	Used     int64  `json:"used_bytes"`
+	Free     int64  `json:"free_bytes"`
+}
+
+// Usage is what a provider stores and has sent, read from its files; a provider that runs saves its count of sent bytes
+// every 8 MiB, so SentToday can be that much behind.
+type Usage struct {
+	Key       string        `json:"provider_key"`
+	Folders   []FolderUsage `json:"folders"`
+	SentToday int64         `json:"sent_today_bytes"`
+	OpenNow   bool          `json:"open_now"` // by the hours and today's limit
+}
+
+// ReadUsage checks every setting the way Serve does, without a listener or a connection, and reads the counts. It makes the
+// provider's key and the block folders when they are missing, as the first start would.
+func ReadUsage(s *Settings) (Usage, error) {
+	key, err := ProviderKey(s.State)
+	if err != nil {
+		return Usage{}, err
+	}
+	hours, err := s.windows()
+	if err != nil {
+		return Usage{}, err
+	}
+	if _, _, err := relays(s.Relays, s.RelayCAFile); err != nil {
+		return Usage{}, err
+	}
+	pool, err := OpenPool(s.Folders, *s.KeepFreeBytes)
+	if err != nil {
+		return Usage{}, err
+	}
+	m := NewMeter(filepath.Join(s.State, "sent.json"), s.UploadPerDayBytes, s.UploadPerSecond, hours, nil)
+	p := &Provider{opt: ProviderOptions{Owners: s.Owners, Follows: s.Follow, Refused: s.RefusedSites}, owners: map[string]int64{}, refused: map[string]bool{}}
+	if err := p.people(); err != nil {
+		return Usage{}, err
+	}
+	u := Usage{Key: hex.EncodeToString(key.Public().(ed25519.PublicKey)), OpenNow: m.Open(), SentToday: m.sent}
+	for i, f := range pool.folders {
+		u.Folders = append(u.Folders, FolderUsage{s.Folders[i].Path, s.Folders[i].MaxBytes, f.store.Used(), pool.free(f.dir)})
+	}
+	return u, nil
+}
+
 // Serve runs a provider until ctx ends. started is called once everything listens.
 func Serve(ctx context.Context, s *Settings, logf func(string, ...any), started func(Running)) error {
 	key, err := ProviderKey(s.State)
 	if err != nil {
 		return err
 	}
-	var hours []Window
-	for _, t := range s.Hours {
-		w, err := ParseWindow(t)
-		if err != nil {
-			return err
-		}
-		hours = append(hours, w)
+	hours, err := s.windows()
+	if err != nil {
+		return err
 	}
 	pool, err := OpenPool(s.Folders, *s.KeepFreeBytes)
 	if err != nil {

@@ -658,6 +658,15 @@ type Config struct {
 	// A10Marketplace (GATEWAY_A10_MARKETPLACE, default false; a10_http.go) turns on the opt-in A-10
 	// marketplace catalog, signed provider capacity registry, immutable deploy previews, and usage receipts.
 	A10Marketplace bool
+	// Buckets (GATEWAY_BUCKETS, default false; buckets_http.go, DSV-04) offers file buckets to API keys. BucketsDir
+	// (GATEWAY_BUCKETS_DIR, required) is their folder and also a p2phost home folder with the list of providers. BucketsPublic
+	// (GATEWAY_BUCKETS_PUBLIC, default false) allows buckets that everybody can read. The limits are per file, per key and in total.
+	Buckets          bool
+	BucketsDir       string
+	BucketsPublic    bool
+	BucketsFileMaxMB int
+	BucketsKeyMaxGB  int
+	BucketsMaxGB     int
 	// PayFacilitatorURL (GATEWAY_PAY_FACILITATOR_URL; pay_settle.go, NSR-33) turns on paid chat jobs: the x402
 	// facilitator that verifies and settles payments (https). PayFacilitatorTokenFile (optional, 0600) holds its
 	// bearer token. PayLedgerFile (GATEWAY_PAY_LEDGER_FILE, required with the URL) keeps signed payment receipts.
@@ -1517,6 +1526,13 @@ func parseEnv(get func(string) string) (Config, error) {
 	// NSR-31 paid quotes (pay_quotes.go validPayQuotesConfig checks the values).
 	c.PayQuotes = yes(g("PAY_QUOTES", "false"))
 	c.A10Marketplace = yes(g("A10_MARKETPLACE", "false"))
+	// DSV-04 file buckets (buckets_http.go validBucketsConfig checks the values).
+	c.Buckets = yes(g("BUCKETS", "false"))
+	c.BucketsDir = strings.TrimSpace(g("BUCKETS_DIR", ""))
+	c.BucketsPublic = yes(g("BUCKETS_PUBLIC", "false"))
+	c.BucketsFileMaxMB = int(num("BUCKETS_FILE_MAX_MB", 1024))
+	c.BucketsKeyMaxGB = int(num("BUCKETS_KEY_MAX_GB", 5))
+	c.BucketsMaxGB = int(num("BUCKETS_MAX_GB", 50))
 	c.PayQuoteKeyFile = strings.TrimSpace(g("PAY_QUOTE_KEY_FILE", ""))
 	c.PayQuotesFile = strings.TrimSpace(g("PAY_QUOTES_FILE", ""))
 	c.PayQuoteTTL = int(num("PAY_QUOTE_TTL", float64(c.PayQuoteTTL)))
@@ -2253,6 +2269,9 @@ func (c *Config) validateRules() error {
 	}
 	// SECURITY: volunteer relay settings, fail closed (reach_relay_offer.go).
 	if _, err := validRelayOfferConfig(c); err != nil {
+		return err
+	}
+	if err := validBucketsConfig(c); err != nil {
 		return err
 	}
 	if err := validHubAccountsConfig(c); err != nil {

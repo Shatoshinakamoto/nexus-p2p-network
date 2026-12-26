@@ -105,6 +105,9 @@ pub const PROGRAMS: [&str; 3] = ["p2pnode", "p2psandbox", "p2p-nativebox"];
 /// ship it in its SHA256SUMS list; it is never required there.
 pub const WEB_PROGRAM: &str = "p2pweb";
 
+/// Programs an installer may ship besides the engine's three: the web runner, and the hosting program (hosting.rs).
+const OPTIONAL_PROGRAMS: [&str; 2] = [WEB_PROGRAM, crate::hosting::PROGRAM];
+
 /// Environment variables for a child program, as (name, value) pairs. Children get only these (built from scratch,
 /// never the app's own environment), so no secret or proxy setting reaches them by accident (CWE-526).
 pub type EnvList = Vec<(String, String)>;
@@ -115,7 +118,7 @@ pub type EnvList = Vec<(String, String)>;
 /// and a gateway must accept it explicitly).
 pub const WEB_CHOICES: [&str; 3] = ["brokered", "off", "unsandboxed"];
 
-/// `<setup>/native-bin/<name>[.exe]` for a name from [`PROGRAMS`]. SECURITY: fixed names only (CWE-426, CWE-73).
+/// `<setup>/native-bin/<name>[.exe]` for a name from [`PROGRAMS`] or [`OPTIONAL_PROGRAMS`]. SECURITY: fixed names only (CWE-426, CWE-73).
 pub fn program(setup: &Path, name: &'static str) -> PathBuf {
     let file = if cfg!(windows) {
         format!("{name}.exe")
@@ -418,7 +421,7 @@ pub fn node_config(
 
 /// Writes `path` owner-only (0600 on Unix; on Windows the app's folder is in the person's profile).
 /// SECURITY: a new temporary file (`create_new`, no following a planted link, CWE-59), then a rename (CWE-367).
-fn write_private(path: &Path, data: &[u8]) -> Result<(), String> {
+pub(crate) fn write_private(path: &Path, data: &[u8]) -> Result<(), String> {
     use std::io::Write;
     let tmp = path.with_extension("tmp-builtin");
     let _ = std::fs::remove_file(&tmp);
@@ -616,11 +619,11 @@ const MAX_PROGRAM_BYTES: u64 = 256 << 20;
 /// on Windows), nothing else. Returns file name -> hash.
 ///
 /// SECURITY: strict format and an exact set of fixed names (CWE-20, CWE-22): a list that names another file, a path
-/// or a program twice is refused, so the copy below can only ever write the three known names.
+/// or a program twice is refused, so the copy below can only ever write the known names.
 pub fn parse_sums(text: &str) -> Result<BTreeMap<String, String>, String> {
     let want: Vec<String> = PROGRAMS
         .iter()
-        .chain(std::iter::once(&WEB_PROGRAM))
+        .chain(&OPTIONAL_PROGRAMS)
         .map(|n| program(Path::new(""), n))
         .map(|p| {
             p.file_name()
@@ -645,7 +648,7 @@ pub fn parse_sums(text: &str) -> Result<BTreeMap<String, String>, String> {
             return Err("the installer's program list is not valid".into());
         }
     }
-    // The three engine programs are required; the web runner is optional (the last entry of `want`).
+    // The three engine programs are required; the optional ones are the last entries of `want`.
     if !want[..PROGRAMS.len()].iter().all(|w| out.contains_key(w)) {
         return Err("the installer's program list is not complete".into());
     }

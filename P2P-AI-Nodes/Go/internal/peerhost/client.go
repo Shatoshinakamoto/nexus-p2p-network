@@ -263,9 +263,11 @@ func fetchAll(ctx context.Context, dst blockStore, cids []sharestore.CID, source
 	})
 }
 
+var errNobody = errors.New("no provider has this")
+
 // newestHead asks every source for id and returns the valid head with the highest release number.
 func newestHead(ctx context.Context, id string, sources []*Client, now int64) (raw []byte, h Head, err error) {
-	err = errors.New("no provider has this")
+	err = errNobody
 	for _, s := range sources {
 		b, e := s.Head(ctx, id)
 		if e != nil {

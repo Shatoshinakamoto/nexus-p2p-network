@@ -7,6 +7,7 @@
 //	p2phost provider list|add PEER|remove PEER|copies N|relay URL|no-relays
 //	p2phost publish  --site NAME --dir DIR [--fallback FILE | --not-found FILE] [--days N] [--note TEXT] [--reviewed FILE]...
 //	p2phost preview  --site NAME [--listen ADDR]   show a release in your own browser, on this computer only
+//	p2phost sites                                  list the sites and their newest release
 //	p2phost releases --site NAME
 //	p2phost rollback --site NAME --to N [--days N]
 //	p2phost put      --file FILE [--name NAME]     encrypt a private file
@@ -18,7 +19,11 @@
 // For providers:
 //
 //	p2phost key   --config FILE                    print the provider's key (made at the first use)
-//	p2phost serve --config FILE                    lend this computer within the limits of the settings file
+//	p2phost serve --config FILE [--with-parent]    lend this computer within the limits of the settings file
+//	p2phost status --config FILE                   what is stored and sent now, and whether the settings are valid
+//
+// --with-parent (serve, preview) ends the program when its standard input closes. The desktop app uses it, so that nothing keeps
+// running after the app ended in any way (CWE-404).
 //
 // Exit codes: 0 done; 1 it failed, or a provider failed in push or check; 2 wrong use. Output is JSON on stdout.
 //
@@ -34,6 +39,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -84,14 +90,18 @@ func show(v any) error {
 // run is main without the exit codes, so tests can call it.
 func run(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return wrong("p2phost init|provider|publish|preview|releases|rollback|put|files|get|forget|push|check|recover|key|serve")
+		return wrong("p2phost init|provider|publish|preview|sites|releases|rollback|put|files|get|forget|push|check|recover|key|serve|status")
 	}
 	cmd := args[0]
 	fs := flag.NewFlagSet("p2phost "+cmd, flag.ContinueOnError)
-	if cmd == "serve" || cmd == "key" {
+	withParent := fs.Bool("with-parent", false, "end when standard input closes (serve and preview)")
+	if cmd == "serve" || cmd == "key" || cmd == "status" {
 		config := fs.String("config", "", "settings file of the provider")
 		if err := parse(fs, args[1:], 0); err != nil {
 			return err
+		}
+		if *withParent {
+			ctx = untilClosed(ctx, os.Stdin)
 		}
 		return provide(ctx, cmd, *config)
 	}
@@ -125,6 +135,15 @@ func run(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
+	// SECURITY: a command that changes files waits for, and then keeps out, every other program that does (CWE-362). Changing
+	// the list of providers is one whole-file write that a running gateway reads again, so it needs no lock.
+	if slices.Contains([]string{"publish", "rollback", "put", "forget", "recover", "push"}, cmd) {
+		unlock, err := h.Lock()
+		if err != nil {
+			return err
+		}
+		defer unlock()
+	}
 	// connect is called only by the commands that talk to providers.
 	connect := func() (peerhost.Connector, []*peerhost.Client, error) {
 		p, err := h.Providers()
@@ -157,10 +176,31 @@ func run(ctx context.Context, args []string) error {
 			return wrong("publish needs --site and --dir")
 		}
 		s, err := h.Publish(*site, *dir, peerhost.PublishOptions{NotFound: *notFound, Fallback: *fallback, Reviewed: reviewed, Days: *days, Note: *note})
+		var found *peerhost.FoundSecrets
+		if errors.As(err, &found) {
+			rows := []map[string]any{}
+			for _, f := range found.Findings { // SECURITY: the place and the kind only, never the text found (CWE-532)
+				rows = append(rows, map[string]any{"file": f.Path, "line": f.Line, "kind": f.Kind})
+			}
+			if err := show(map[string]any{"stopped": rows}); err != nil {
+				return err
+			}
+		}
 		if err != nil {
 			return err
 		}
 		return showSite(s)
+	case "sites":
+		ss, err := h.Sites()
+		if err != nil {
+			return err
+		}
+		rows := []map[string]any{}
+		for _, s := range ss {
+			r := s.Releases[len(s.Releases)-1]
+			rows = append(rows, map[string]any{"site": s.Name, "id": s.ID, "release": r.Seq, "at": r.At, "files": r.Files, "size": r.Size, "note": r.Note})
+		}
+		return show(rows)
 	case "releases":
 		s, err := h.Site(*site)
 		if err != nil {
@@ -174,6 +214,9 @@ func run(ctx context.Context, args []string) error {
 		}
 		return showSite(s)
 	case "preview":
+		if *withParent {
+			ctx = untilClosed(ctx, os.Stdin)
+		}
 		return preview(ctx, h, *site, *listen)
 	case "put":
 		f, err := os.Open(*file)
@@ -363,6 +406,13 @@ func preview(ctx context.Context, h *peerhost.Home, site, listen string) error {
 	return nil
 }
 
+// untilClosed returns a context that ends when r does. What arrives on r is thrown away.
+func untilClosed(ctx context.Context, r io.Reader) context.Context {
+	ctx, cancel := context.WithCancel(ctx)
+	go func() { _, _ = io.Copy(io.Discard, r); cancel() }()
+	return ctx
+}
+
 func provide(ctx context.Context, cmd, config string) error {
 	if config == "" {
 		return wrong(cmd + " needs --config")
@@ -377,6 +427,13 @@ func provide(ctx context.Context, cmd, config string) error {
 			return err
 		}
 		return show(map[string]string{"provider_key": fmt.Sprintf("%x", []byte(k)[32:])})
+	}
+	if cmd == "status" {
+		u, err := peerhost.ReadUsage(s)
+		if err != nil {
+			return err
+		}
+		return show(u)
 	}
 	return peerhost.Serve(ctx, s, log.New(os.Stderr, "", log.LstdFlags|log.LUTC).Printf, func(r peerhost.Running) { _ = show(r) })
 }

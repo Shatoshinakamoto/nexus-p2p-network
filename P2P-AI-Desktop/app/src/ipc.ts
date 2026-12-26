@@ -653,3 +653,46 @@ export const builtinStart = (dir: string) => call<null>("builtin_start", { dir }
 export const builtinInstallPacks = (dir: string) => call<string[]>("builtin_install_packs", { dir });
 /** Stops the built-in node and runner. */
 export const builtinStop = () => call<null>("builtin_stop", {});
+
+/** The limits a person lends this computer within (hosting.rs, plan row DSV-70). Bytes; 0 means no limit for the uploads. */
+export interface HostingLimits {
+  folders: { path: string; max_bytes: number }[];
+  keep_free_bytes: number; upload_per_day_bytes: number; upload_bytes_per_second: number;
+  hours: string[]; owners: { key: string; max_bytes: number }[]; relays: string[];
+  hole_punching: boolean; show_sites: boolean;
+}
+export interface HostingStatus {
+  program_found: boolean;
+  /** The provider's key and addresses while this computer lends. */
+  lending: { provider_key: string; listen: string; web?: string } | null;
+  messages: string;
+  /** Lending ended by itself since the last look. */
+  ended: boolean;
+  limits: HostingLimits;
+  /** False before the first save: the limits are suggestions then. */
+  saved: boolean;
+  usage: { provider_key: string; folders: { path: string; max_bytes: number; used_bytes: number; free_bytes: number }[]; sent_today_bytes: number; open_now: boolean } | null;
+  problem: string;
+  /** The folder with the owner's secret, to back up. */
+  home: string | null;
+  owner_ready: boolean;
+  /** Name and address of the site that is previewed now. */
+  preview: [string, string] | null;
+}
+/** How a run of p2phost ended; `data` is its JSON answer, also for a failed push. */
+export interface HostingDone { ok: boolean; data: unknown; message: string }
+/** The closed list of actions in hosting.rs; Rust refuses everything else. */
+export type HostingAction =
+  | { do: "init" | "sites" | "providers" | "remove_relays" | "push" | "check" }
+  | { do: "add_provider"; peer: string } | { do: "remove_provider"; key: string } | { do: "add_relay"; url: string }
+  | { do: "publish"; site: string; dir: string; one_page: boolean; days: number; reviewed: string[] }
+  | { do: "releases"; site: string } | { do: "rollback"; site: string; to: number };
+export const hostingStatus = (dir: string) => call<HostingStatus>("hosting_status", { dir });
+/** Saves the limits after p2phost accepted them; a running lender starts again with them. */
+export const hostingSave = (dir: string, limits: HostingLimits) => call<null>("hosting_save", { dir, limits });
+export const hostingStart = (dir: string) => call<null>("hosting_start", { dir });
+export const hostingStop = () => call<null>("hosting_stop", {});
+export const hostingAction = (dir: string, action: HostingAction) => call<HostingDone>("hosting_action", { dir, action });
+/** Opens the newest release of a site in the browser, from this computer only. Returns the address. */
+export const hostingPreview = (dir: string, site: string) => call<string>("hosting_preview", { dir, site });
+export const hostingPreviewStop = () => call<null>("hosting_preview_stop", {});

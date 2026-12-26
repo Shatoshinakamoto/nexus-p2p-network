@@ -1,0 +1,525 @@
+//! hosting_cmds.rs -- the Tauri commands of the "Storage and sites" page: run `p2phost` for the person
+//! (docs/features/peer-hosting.md; plan rows DSV-70 and DSV-15).
+//!
+//! Purpose: own the two programs that keep running (lending, and a preview of a site) and run the short ones. What may be
+//! started, with which arguments, and what a settings file looks like is in the core (`p2p_desktop_core::hosting`).
+//!
+//! Inputs and trust boundaries: limits and actions from the webview (closed types, checked in the core), and the output of
+//! our own program, read up to a fixed size and handed on as JSON; the view renders it as text only.
+//!
+//! Security controls: the program comes from `<setup>/native-bin/` only (CWE-426) and was checked against the installer's
+//! SHA-256 list; no shell (CWE-78); time and output limits (CWE-400); both long-running programs end when the app closes or
+//! dies, because they watch their standard input (CWE-404); messages are masked and cut (CWE-532); only a checked address on
+//! this computer is given to the browser (CWE-601).
+//!
+//! Dependencies: tauri (commands), serde, serde_json, the core crate.
+
+use p2p_desktop_core::{builtin, hosting};
+use serde::Serialize;
+use serde_json::Value;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::{Duration, Instant};
+
+/// Most output kept of one short run: a list of 64 providers or a long history fits many times.
+const MAX_ANSWER: usize = 4 << 20;
+/// Newest messages kept of the lending program.
+const MAX_MESSAGES: usize = 8 << 10;
+
+/// A running `p2phost serve` or `p2phost preview`.
+struct Running {
+    /// The setup folder that lends, or the site that is previewed.
+    what: String,
+    child: Child,
+    /// The first (and only) answer of the program: its key and addresses, or the preview's address.
+    answer: Value,
+    messages: Arc<Mutex<Vec<u8>>>,
+}
+
+static LENDING: Mutex<Option<Running>> = Mutex::new(None);
+static PREVIEW: Mutex<Option<Running>> = Mutex::new(None);
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|p| p.into_inner())
+}
+
+/// Ends a program: closing its input asks it to stop, so it can save today's count; after 8 s it is stopped by force.
+fn end(slot: &Mutex<Option<Running>>) {
+    if let Some(mut r) = lock(slot).take() {
+        drop(r.child.stdin.take());
+        let until = Instant::now() + Duration::from_secs(8);
+        while Instant::now() < until {
+            if !matches!(r.child.try_wait(), Ok(None)) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let _ = r.child.kill();
+        let _ = r.child.wait();
+    }
+}
+
+/// Ends lending and the preview; called when the app closes.
+pub fn stop_all() {
+    end(&PREVIEW);
+    end(&LENDING);
+}
+
+/// True while a copy of p2phost runs, so its file is not replaced (Windows refuses that).
+pub fn busy() -> bool {
+    lock(&LENDING).is_some() || lock(&PREVIEW).is_some()
+}
+
+/// `p2phost` of this setup with the arguments `args`, ready to start: no window, no inherited input.
+fn command(setup: &Path, args: &[String]) -> Result<Command, String> {
+    let prog = builtin::program(setup, hosting::PROGRAM);
+    if !prog.is_file() {
+        return Err("the program p2phost is missing in the setup folder's native-bin".into());
+    }
+    let mut cmd = Command::new(prog);
+    cmd.args(args)
+        .current_dir(setup)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS: lending never slows the person's own work.
+        cmd.creation_flags(0x0800_0000 | 0x0000_4000);
+    }
+    Ok(cmd)
+}
+
+/// Reads `r` to its end and returns at most `max` bytes. The rest is read and dropped, so the program never blocks.
+fn read_all(mut r: impl Read + Send + 'static, max: usize) -> std::thread::JoinHandle<Vec<u8>> {
+    std::thread::spawn(move || {
+        let mut out = Vec::new();
+        let _ = (&mut r).take(max as u64).read_to_end(&mut out);
+        let _ = std::io::copy(&mut r, &mut std::io::sink());
+        out
+    })
+}
+
+/// The program's own words for the person, without its "error: " and masked like all shown output.
+fn message(raw: &[u8]) -> String {
+    let t = crate::safe_output(raw);
+    let t = t.trim();
+    t.strip_prefix("error: ").unwrap_or(t).to_string()
+}
+
+/// What a short run ended with. `data` is there for a failed push or check too: it names the provider that failed.
+#[derive(Serialize)]
+pub struct Done {
+    ok: bool,
+    data: Value,
+    message: String,
+}
+
+/// Runs `p2phost` to its end, at most `limit`.
+fn run(setup: &Path, args: &[String], limit: Duration) -> Result<Done, String> {
+    let mut child = command(setup, args)?
+        .spawn()
+        .map_err(|_| "p2phost could not start".to_string())?;
+    let out = child.stdout.take().map(|r| read_all(r, MAX_ANSWER));
+    let err = child.stderr.take().map(|r| read_all(r, MAX_MESSAGES));
+    let until = Instant::now() + limit;
+    let ok = loop {
+        match child.try_wait() {
+            Ok(Some(s)) => break s.success(),
+            Ok(None) if Instant::now() < until => std::thread::sleep(Duration::from_millis(30)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err("p2phost took too long and was stopped".into());
+            }
+        }
+    };
+    let text = |h: Option<std::thread::JoinHandle<Vec<u8>>>| {
+        h.and_then(|h| h.join().ok()).unwrap_or_default()
+    };
+    let data = serde_json::from_slice(&text(out)).unwrap_or(Value::Null);
+    let message = message(&text(err));
+    Ok(Done { ok, data, message })
+}
+
+/// Starts a program that keeps running and waits at most 60 s for its first answer.
+fn start(setup: &Path, what: String, args: &[String]) -> Result<Running, String> {
+    let mut child = command(setup, args)?
+        .stdin(Stdio::piped()) // it ends when this closes
+        .spawn()
+        .map_err(|_| "p2phost could not start".to_string())?;
+    let messages = Arc::new(Mutex::new(Vec::new()));
+    let reader = child.stderr.take().map(|mut r| {
+        let keep = messages.clone();
+        std::thread::spawn(move || {
+            let mut buf = [0u8; 4096];
+            while let Ok(n) = r.read(&mut buf) {
+                if n == 0 {
+                    break;
+                }
+                let mut k = lock(&keep);
+                let _ = k.write_all(&buf[..n]);
+                // SECURITY: only the newest part is kept, however long the program runs (CWE-400).
+                let cut = k.len().saturating_sub(MAX_MESSAGES);
+                k.drain(..cut);
+            }
+        })
+    });
+    let (tx, rx) = std::sync::mpsc::channel();
+    if let Some(r) = child.stdout.take() {
+        std::thread::spawn(move || {
+            let mut values = serde_json::Deserializer::from_reader(r.take(MAX_ANSWER as u64))
+                .into_iter::<Value>();
+            let _ = tx.send(values.next().and_then(Result::ok));
+        });
+    }
+    match rx.recv_timeout(Duration::from_secs(60)) {
+        Ok(Some(answer)) => Ok(Running {
+            what,
+            child,
+            answer,
+            messages,
+        }),
+        _ => {
+            let _ = child.kill();
+            let _ = child.wait();
+            let _ = reader.map(|r| r.join());
+            let text = message(&lock(&messages));
+            Err(if text.is_empty() {
+                "p2phost did not start".into()
+            } else {
+                text
+            })
+        }
+    }
+}
+
+/// Runs `f` off the main thread.
+async fn blocking<T: Send + 'static>(
+    f: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(f)
+        .await
+        .map_err(|_| "the hosting call stopped unexpectedly".to_string())?
+}
+
+/// What the page shows.
+#[derive(Serialize)]
+pub struct HostingStatus {
+    program_found: bool,
+    /// The answer of the lending program (its key and addresses) while it runs for this setup.
+    lending: Option<Value>,
+    /// The newest messages of the lending program, or why it ended.
+    messages: String,
+    /// True when it ended by itself since the last look.
+    ended: bool,
+    limits: hosting::Limits,
+    /// False before the first save: `limits` are suggestions then.
+    saved: bool,
+    /// Stored and sent bytes from `p2phost status`, once settings are saved.
+    usage: Option<Value>,
+    /// Why there are no counts or limits, in plain text.
+    problem: String,
+    /// The owner's folder, so that the person can back it up.
+    home: Option<PathBuf>,
+    /// The owner's secret is there: publishing was set up.
+    owner_ready: bool,
+    /// Name and address of the site that is previewed now.
+    preview: Option<(String, String)>,
+}
+
+/// Reads the state of lending and publishing. It may copy the installer's programs into native-bin first.
+#[tauri::command]
+pub async fn hosting_status(app: tauri::AppHandle, dir: String) -> Result<HostingStatus, String> {
+    let d = crate::setup_dir(&dir)?;
+    let res = crate::bundled_native_bin(&app);
+    blocking(move || {
+        let mut problem = String::new();
+        if let Some(res) = res {
+            // SECURITY: install_bundled checks every file against the shipped SHA-256 list (CWE-494).
+            if let Err(e) = crate::install_programs(&res, &d) {
+                problem = e;
+            }
+        }
+        let (mut lending, mut messages, mut ended) = (None, String::new(), false);
+        {
+            let mut slot = lock(&LENDING);
+            if let Some(r) = slot.as_mut().filter(|r| Path::new(&r.what) == d) {
+                messages = message(&lock(&r.messages));
+                ended = !matches!(r.child.try_wait(), Ok(None));
+                if !ended {
+                    lending = Some(r.answer.clone());
+                }
+            }
+            if ended {
+                *slot = None;
+            }
+        }
+        let preview = {
+            let mut slot = lock(&PREVIEW);
+            if slot
+                .as_mut()
+                .is_some_and(|r| !matches!(r.child.try_wait(), Ok(None)))
+            {
+                *slot = None;
+            }
+            slot.as_ref()
+                .and_then(|r| Some((r.what.clone(), hosting::preview_url(&r.answer)?)))
+        };
+        let program_found = builtin::program(&d, hosting::PROGRAM).is_file();
+        let limits = hosting::load(&d).unwrap_or_else(|e| {
+            problem = e;
+            None
+        });
+        let mut usage = None;
+        if program_found && limits.is_some() {
+            let args = hosting::status_args(&hosting::settings_file(&d))?;
+            match run(&d, &args, Duration::from_secs(60)) {
+                Ok(r) if r.ok => usage = Some(r.data),
+                Ok(r) => problem = r.message,
+                Err(e) => problem = e,
+            }
+        }
+        let home = hosting::home();
+        Ok(HostingStatus {
+            program_found,
+            lending,
+            messages,
+            ended,
+            saved: limits.is_some(),
+            limits: limits.unwrap_or_default(),
+            usage,
+            problem,
+            owner_ready: home
+                .as_ref()
+                .is_some_and(|h| h.join("owner.secret").is_file()),
+            home,
+            preview,
+        })
+    })
+    .await
+}
+
+/// Saves the limits after `p2phost` itself accepted them. A running lender is started again, so new limits hold at once.
+#[tauri::command]
+pub async fn hosting_save(dir: String, limits: hosting::Limits) -> Result<(), String> {
+    let d = crate::setup_dir(&dir)?;
+    blocking(move || {
+        let staged = hosting::stage(&d, &limits)?;
+        let checked =
+            hosting::status_args(&staged).and_then(|a| run(&d, &a, Duration::from_secs(60)));
+        match checked {
+            Ok(r) if r.ok => {}
+            other => {
+                hosting::discard(&d);
+                return Err(other.map_or_else(|e| e, |r| r.message));
+            }
+        }
+        // SECURITY: the old limits never stay in force behind a page that shows the new ones (CWE-613).
+        let was = lock(&LENDING)
+            .as_ref()
+            .is_some_and(|r| Path::new(&r.what) == d);
+        if was {
+            end(&LENDING);
+        }
+        hosting::commit(&d)?;
+        if was {
+            lend(&d)?;
+        }
+        Ok(())
+    })
+    .await
+}
+
+fn lend(d: &Path) -> Result<(), String> {
+    let mut slot = lock(&LENDING);
+    if slot
+        .as_mut()
+        .is_some_and(|r| matches!(r.child.try_wait(), Ok(None)))
+    {
+        return Err("this computer already lends".into());
+    }
+    if !hosting::settings_file(d).is_file() {
+        return Err("save the limits first".into());
+    }
+    let what = d
+        .to_str()
+        .ok_or("the setup folder's name is not plain text")?;
+    *slot = Some(start(d, what.into(), &hosting::serve_args(d)?)?);
+    Ok(())
+}
+
+/// Starts lending within the saved limits, until Stop or until the app closes.
+#[tauri::command]
+pub async fn hosting_start(dir: String) -> Result<(), String> {
+    let d = crate::setup_dir(&dir)?;
+    blocking(move || lend(&d)).await
+}
+
+/// Stops lending. What is stored stays, for the next start.
+#[tauri::command]
+pub async fn hosting_stop() -> Result<(), String> {
+    blocking(|| {
+        end(&LENDING);
+        Ok(())
+    })
+    .await
+}
+
+/// Runs one action of the owner of sites (the closed list in `hosting::Action`).
+#[tauri::command]
+pub async fn hosting_action(dir: String, action: hosting::Action) -> Result<Done, String> {
+    let d = crate::setup_dir(&dir)?;
+    blocking(move || {
+        let home = hosting::home().ok_or("this system names no settings folder")?;
+        // Sending a large site over a slow line takes long; everything else is work on this computer.
+        let limit = match action {
+            hosting::Action::Push {} | hosting::Action::Check {} => Duration::from_secs(6 * 3600),
+            _ => Duration::from_secs(15 * 60),
+        };
+        run(&d, &hosting::args(&action, &home)?, limit)
+    })
+    .await
+}
+
+/// Shows the newest release of a site in the person's browser, from this computer; returns the address.
+#[tauri::command]
+pub async fn hosting_preview(dir: String, site: String) -> Result<String, String> {
+    let d = crate::setup_dir(&dir)?;
+    blocking(move || {
+        let home = hosting::home().ok_or("this system names no settings folder")?;
+        let args = hosting::preview_args(&site, &home)?;
+        end(&PREVIEW);
+        let mut slot = lock(&PREVIEW);
+        let r = start(&d, site, &args)?;
+        let url = hosting::preview_url(&r.answer);
+        *slot = Some(r);
+        drop(slot);
+        let Some(url) = url else {
+            end(&PREVIEW);
+            return Err("the preview gave no address on this computer".into());
+        };
+        crate::account_cmds::launch(&url);
+        Ok(url)
+    })
+    .await
+}
+
+/// Ends the preview.
+#[tauri::command]
+pub async fn hosting_preview_stop() -> Result<(), String> {
+    blocking(|| {
+        end(&PREVIEW);
+        Ok(())
+    })
+    .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    /// The real program through the same functions the commands use: save, lend, publish, send, preview, stop.
+    /// Run: build p2phost, then `P2PHOST_TEST_PROGRAM=/path/to/p2phost cargo test -- --ignored`.
+    #[test]
+    #[ignore = "needs a built p2phost, see the comment"]
+    fn lend_publish_send_and_preview_with_the_real_program() {
+        let src = std::env::var_os("P2PHOST_TEST_PROGRAM").expect("P2PHOST_TEST_PROGRAM");
+        let d = std::env::temp_dir().join(format!("hosting-e2e-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        for sub in ["native-bin", "lend", "www"] {
+            std::fs::create_dir_all(d.join(sub)).unwrap();
+        }
+        std::fs::copy(src, builtin::program(&d, hosting::PROGRAM)).unwrap();
+        std::fs::write(d.join("www/index.html"), "hello from a peer").unwrap();
+        let home = d.join("home");
+        let act = |a: Value| {
+            let a: hosting::Action = serde_json::from_value(a).unwrap();
+            run(
+                &d,
+                &hosting::args(&a, &home).unwrap(),
+                Duration::from_secs(60),
+            )
+            .unwrap()
+        };
+        let owner = act(json!({"do": "init"})).data["owner_key"]
+            .as_str()
+            .unwrap()
+            .to_string();
+
+        let mut l = hosting::Limits {
+            folders: vec![hosting::LentFolder {
+                path: d.join("lend").to_str().unwrap().into(),
+                max_bytes: 64 << 20,
+            }],
+            keep_free_bytes: 1 << 20,
+            owners: vec![hosting::Owner {
+                key: owner,
+                max_bytes: 32 << 20,
+            }],
+            ..Default::default()
+        };
+        // What the program refuses, the page shows, and nothing is saved.
+        l.hours = vec!["never".into()];
+        let f = hosting::stage(&d, &l).unwrap();
+        let r = run(
+            &d,
+            &hosting::status_args(&f).unwrap(),
+            Duration::from_secs(60),
+        )
+        .unwrap();
+        assert!(!r.ok && r.message.contains("hours"), "{}", r.message);
+        l.hours.clear();
+        hosting::stage(&d, &l).unwrap();
+        hosting::commit(&d).unwrap();
+        lend(&d).unwrap();
+        assert!(lend(&d).is_err(), "two lenders at once");
+        let peer = {
+            let s = lock(&LENDING);
+            let a = &s.as_ref().unwrap().answer;
+            format!(
+                "{}@{}",
+                a["provider_key"].as_str().unwrap(),
+                a["listen"].as_str().unwrap()
+            )
+        };
+        assert!(act(json!({"do": "add_provider", "peer": peer})).ok);
+        let r = act(
+            json!({"do": "publish", "site": "s", "dir": d.join("www"), "one_page": false, "days": 30}),
+        );
+        assert!(r.ok, "{}", r.message);
+        let r = act(json!({"do": "push"}));
+        assert!(r.ok && r.data[0]["ok"] == true, "{} {}", r.message, r.data);
+        assert!(act(json!({"do": "check"})).ok);
+
+        let p = start(&d, "s".into(), &hosting::preview_args("s", &home).unwrap()).unwrap();
+        let url = hosting::preview_url(&p.answer).unwrap();
+        let (host, port) = url["http://".len()..url.len() - 1].split_once(':').unwrap();
+        let mut c = std::net::TcpStream::connect(format!("127.0.0.1:{port}")).unwrap();
+        write!(
+            c,
+            "GET / HTTP/1.1\r\nHost: {host}:{port}\r\nConnection: close\r\n\r\n"
+        )
+        .unwrap();
+        let mut page = String::new();
+        c.read_to_string(&mut page).unwrap();
+        assert!(page.contains("hello from a peer"), "{page}");
+        *lock(&PREVIEW) = Some(p);
+
+        let t = Instant::now();
+        stop_all();
+        // Both ended because their input closed, not by force after 8 s.
+        assert!(!busy() && t.elapsed() < Duration::from_secs(7));
+        assert!(std::net::TcpStream::connect(format!("127.0.0.1:{port}")).is_err());
+        let r = act(json!({"do": "push"}));
+        assert!(
+            !r.ok && r.data[0]["ok"] == false,
+            "a push to a stopped provider must name it"
+        );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+}

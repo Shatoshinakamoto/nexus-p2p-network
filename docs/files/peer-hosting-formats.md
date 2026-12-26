@@ -32,6 +32,14 @@ last one shorter. A path is relative, has no `..`, `\`, `:`, control or invisibl
 - **List:** names, sizes, keys and CIDs of the files, encrypted with a key made from the owner's secret and a random salt of 32
   bytes (HKDF-SHA256, RFC 5869), and signed as a head of kind `vault`.
 
+## Buckets
+
+- **A file** is encrypted like a private file. `type` and `sha256` (of the clear content) are kept beside its name.
+- **The list of a bucket** has the files of one bucket and is sent as a head of kind `vault` with a key of its own, made from the
+  owner's secret and the bucket's id. The main list names the buckets, so `owner.secret` finds them all.
+- **A link** is the base64url text of an AES-256-GCM token: bucket, file, what it allows, until when, the id of the API key that
+  made it, and the bucket's link counter. Ending all links raises the counter. The format is the gateway's own and may change.
+
 ## In the owner's folder
 
 | File | Content |
@@ -40,6 +48,11 @@ last one shorter. A path is relative, has no `..`, `\`, `:`, control or invisibl
 | `providers.json` | Providers, copies, relays |
 | `sites/NAME.json` | One site: its address, the newest head and the last 50 releases |
 | `vault.json` | The list of private files **with their keys**, in clear text. Mode 0600 |
+| `buckets/ID/files/` | One record per file with its key, in clear text, mode 0600. The record's name is a hash, never the file's name |
+| `buckets/ID/list.json` | The list that was sent last |
+| `uploads/` | Unfinished uploads, named by the hash of their token; removed after 24 hours |
+| `gone.json` | Deleted buckets that a provider still has to drop |
+| `home.lock` | Held by the program that changes this folder |
 | `blocks/` | Blocks of your sites and encrypted files |
 
 ## In the provider's folders

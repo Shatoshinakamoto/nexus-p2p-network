@@ -14,7 +14,7 @@ package peerhost
 // files are encrypted before anything leaves), CWE-345 (random blocks are asked back and checked), CWE-494, CWE-73 (an existing file is never
 // overwritten).
 //
-// Dependencies: Go standard library, internal/reach (key file format), internal/teleport (the secret scan), sharestore.
+// Dependencies: Go standard library, internal/fleet (file lock), internal/reach (key file format), internal/teleport (the secret scan), sharestore.
 
 import (
 	"bytes"
@@ -35,8 +35,10 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
@@ -83,12 +85,17 @@ type VaultFile struct {
 	Added  int64    `json:"added"`
 	Key    []byte   `json:"key"`
 	Blocks []string `json:"blocks"`
+	Type   string   `json:"type,omitempty"`   // files in buckets only
+	SHA256 string   `json:"sha256,omitempty"` // files in buckets only: hash of the plain bytes
 }
 
+// vault is an owner's list of private files. The files of each bucket have a list of their own (bucket.go); the main list
+// names the buckets, so one secret brings all of them back.
 type vault struct {
-	Seq   int64           `json:"seq"`
-	Head  json.RawMessage `json:"head,omitempty"`
-	Files []VaultFile     `json:"files"`
+	Seq     int64           `json:"seq"`
+	Head    json.RawMessage `json:"head,omitempty"`
+	Files   []VaultFile     `json:"files"`
+	Buckets []Bucket        `json:"buckets,omitempty"`
 }
 
 // Home is the owner's folder.
@@ -97,6 +104,7 @@ type Home struct {
 	secret Secret
 	store  *sharestore.Store
 	now    func() time.Time
+	mu     sync.Mutex // one change of vault.json at a time in this program; Lock is for other programs
 }
 
 // OpenHome opens the owner's folder; create makes it, with a new secret, when it is not there.
@@ -123,6 +131,16 @@ func OpenHome(dir string, create bool) (*Home, error) {
 		return nil, err
 	}
 	return h, nil
+}
+
+// Lock keeps every other program from changing this folder until the returned function is called. A gateway that offers
+// buckets holds it as long as it runs; the commands of cmd/p2phost that change files hold it for a moment (CWE-362).
+func (h *Home) Lock() (func(), error) {
+	unlock, err := fleet.LockFile(filepath.Join(h.dir, "home.lock"), 2*time.Second)
+	if err != nil {
+		return nil, errors.New("another program uses this home folder, perhaps a gateway with buckets")
+	}
+	return unlock, nil
 }
 
 // DeviceKey is the key a provider puts on its owner list.
@@ -424,8 +442,8 @@ func (h *Home) vault() (vault, error) {
 	return v, h.load("vault.json", &v)
 }
 
-// saveVault writes the list and signs a new head for its encrypted form.
-func (h *Home) saveVault(v vault) error {
+// sealHead encrypts the list v, stores its blocks and signs a new head for them with key.
+func (h *Home) sealHead(v *vault, key ed25519.PrivateKey) error {
 	v.Seq++
 	v.Head = nil
 	plain, err := json.Marshal(v)
@@ -441,10 +459,46 @@ func (h *Home) saveVault(v vault) error {
 		return err
 	}
 	now := h.now().Unix()
-	if v.Head, err = SignHead(h.secret.Vault(), Head{Kind: KindVault, Seq: v.Seq, At: now, Until: now + maxHeadDays*daySeconds, List: list}); err != nil {
+	v.Head, err = SignHead(key, Head{Kind: KindVault, Seq: v.Seq, At: now, Until: now + maxHeadDays*daySeconds, List: list})
+	return err
+}
+
+// saveVault writes the list and signs a new head for its encrypted form.
+func (h *Home) saveVault(v vault) error {
+	if err := h.sealHead(&v, h.secret.Vault()); err != nil {
 		return err
 	}
 	return h.save("vault.json", v)
+}
+
+// changeVault reads the list, lets f change it and saves it. An error of f changes nothing.
+func (h *Home) changeVault(f func(*vault) error) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	v, err := h.vault()
+	if err != nil {
+		return err
+	}
+	if err := f(&v); err != nil {
+		return err
+	}
+	return h.saveVault(v)
+}
+
+// readVault opens the encrypted list a head points at.
+func (h *Home) readVault(head Head) (v vault, err error) {
+	sealed, err := readList(h.store, head)
+	if err != nil {
+		return v, err
+	}
+	plain, err := h.secret.openList(sealed)
+	if err != nil {
+		return v, err
+	}
+	if strictJSON(plain, &v) != nil || v.Seq != head.Seq {
+		return v, errors.New("bad_list")
+	}
+	return v, nil
 }
 
 // Put encrypts r into the vault under name. Nothing is sent yet; Push does that.
@@ -452,6 +506,8 @@ func (h *Home) Put(name string, r io.Reader) (VaultFile, error) {
 	if err := CheckPath(name); err != nil {
 		return VaultFile{}, errors.New("this name is not allowed")
 	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
 	v, err := h.vault()
 	if err != nil {
 		return VaultFile{}, err
@@ -473,7 +529,7 @@ func (h *Home) Put(name string, r io.Reader) (VaultFile, error) {
 	if total > maxVaultBlocks {
 		return VaultFile{}, errors.New("the vault is full (about 240 GiB)")
 	}
-	f := VaultFile{name, size, h.now().Unix(), key, cidTexts(blocks)}
+	f := VaultFile{Name: name, Size: size, Added: h.now().Unix(), Key: key, Blocks: cidTexts(blocks)}
 	v.Files = append(v.Files, f)
 	return f, h.saveVault(v)
 }
@@ -486,16 +542,14 @@ func (h *Home) Files() ([]VaultFile, error) {
 
 // Forget removes a file from the vault. Providers drop its blocks after the next Push.
 func (h *Home) Forget(name string) error {
-	v, err := h.vault()
-	if err != nil {
-		return err
-	}
-	n := len(v.Files)
-	v.Files = slices.DeleteFunc(v.Files, func(f VaultFile) bool { return f.Name == name })
-	if len(v.Files) == n {
-		return errors.New("there is no file with this name")
-	}
-	return h.saveVault(v)
+	return h.changeVault(func(v *vault) error {
+		n := len(v.Files)
+		v.Files = slices.DeleteFunc(v.Files, func(f VaultFile) bool { return f.Name == name })
+		if len(v.Files) == n {
+			return errors.New("there is no file with this name")
+		}
+		return nil
+	})
 }
 
 // Fetch decrypts a file into the new file out, taking blocks from the home folder or, when they are not there, from the
@@ -537,41 +591,47 @@ func (h *Home) Fetch(ctx context.Context, name, out string, sources []*Client) e
 	return err
 }
 
-// Recover rebuilds the list of private files on a new computer from the secret and the providers alone.
+// Recover rebuilds the lists of private files and buckets on a new computer from the secret and the providers alone. It
+// returns how many private files there are; the content of a bucket's files comes back when somebody reads them.
 func (h *Home) Recover(ctx context.Context, sources []*Client) (int, error) {
-	id := SiteID(h.secret.Vault().Public().(ed25519.PublicKey))
-	raw, head, err := newestHead(ctx, id, sources, h.now().Unix())
-	if err != nil {
-		return 0, err
-	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
 	old, err := h.vault()
 	if err != nil {
 		return 0, err
 	}
+	v, err := h.recoverList(ctx, h.secret.Vault(), old, sources)
+	if err != nil {
+		return 0, err
+	}
+	for _, b := range v.Buckets {
+		if err := h.recoverBucket(ctx, b.ID, sources); err != nil {
+			return 0, err
+		}
+	}
+	return len(v.Files), h.save("vault.json", v) // last, so a broken attempt is made again in full
+}
+
+// recoverList returns the newest list signed with key, or old when no provider has a newer one.
+func (h *Home) recoverList(ctx context.Context, key ed25519.PrivateKey, old vault, sources []*Client) (vault, error) {
+	id := SiteID(key.Public().(ed25519.PublicKey))
+	raw, head, err := newestHead(ctx, id, sources, h.now().Unix())
+	if err != nil {
+		return old, err
+	}
 	if old.Seq >= head.Seq {
-		return len(old.Files), nil // this computer is not behind
+		return old, nil // this computer is not behind
 	}
 	list, err := parseCIDs(head.List)
 	if err != nil || head.Kind != KindVault {
-		return 0, errors.New("bad_head")
+		return old, errors.New("bad_head")
 	}
 	if err := fetchAll(ctx, h.store, list, sources); err != nil {
-		return 0, err
+		return old, err
 	}
-	sealed, err := readList(h.store, head)
-	if err != nil {
-		return 0, err
-	}
-	plain, err := h.secret.openList(sealed)
-	if err != nil {
-		return 0, err
-	}
-	var v vault
-	if strictJSON(plain, &v) != nil || v.Seq != head.Seq {
-		return 0, errors.New("bad_list")
-	}
+	v, err := h.readVault(head)
 	v.Head = raw
-	return len(v.Files), h.save("vault.json", v)
+	return v, err
 }
 
 // Connector returns the owner's side of sessions to providers.
@@ -634,28 +694,49 @@ func (h *Home) share(p Peer, peers []Peer, copies int) ([]item, error) {
 	if err != nil {
 		return nil, err
 	}
-	if v.Head != nil {
-		head, err := OpenHead(v.Head, 0)
+	lists := []vault{v}
+	for _, b := range v.Buckets {
+		// A bucket's files can change while this runs, so the list its head points at decides, not the newest records.
+		x, err := h.bucketList(b.ID)
 		if err != nil {
 			return nil, err
 		}
-		it := item{id: head.ID, head: v.Head, extra: []sharestore.CID{}}
-		for _, f := range v.Files {
-			cs, err := parseCIDs(f.Blocks)
-			if err != nil {
-				return nil, err
-			}
-			for _, c := range cs {
-				if slices.ContainsFunc(pick(c, peers, copies), func(q Peer) bool { return q.Key.Equal(p.Key) }) {
-					it.extra = append(it.extra, c)
-				}
-			}
+		lists = append(lists, x)
+	}
+	for _, v := range lists {
+		if v.Head == nil {
+			continue
 		}
-		list, _ := parseCIDs(head.List)
-		it.all = unique(append(list, it.extra...))
+		it, err := v.item(p, peers, copies)
+		if err != nil {
+			return nil, err
+		}
 		out = append(out, it)
 	}
 	return out, nil
+}
+
+// item is the list itself and provider p's share of the blocks of its files.
+func (v vault) item(p Peer, peers []Peer, copies int) (item, error) {
+	head, err := OpenHead(v.Head, 0)
+	if err != nil {
+		return item{}, err
+	}
+	it := item{id: head.ID, head: v.Head, extra: []sharestore.CID{}}
+	for _, f := range v.Files {
+		cs, err := parseCIDs(f.Blocks)
+		if err != nil {
+			return item{}, err
+		}
+		for _, c := range cs {
+			if slices.ContainsFunc(pick(c, peers, copies), func(q Peer) bool { return q.Key.Equal(p.Key) }) {
+				it.extra = append(it.extra, c)
+			}
+		}
+	}
+	list, _ := parseCIDs(head.List)
+	it.all = unique(append(list, it.extra...))
+	return it, nil
 }
 
 // Report is the result of Push or Check for one provider.
@@ -690,15 +771,16 @@ func (h *Home) Push(ctx context.Context, d Connector) ([]Report, error) {
 		return nil, err
 	}
 	if v.Head != nil {
-		if head, err := OpenHead(v.Head, 0); err != nil {
+		if old, err := h.ending(v.Head); err != nil {
 			return nil, err
-		} else if head.Until-h.now().Unix() < maxHeadDays*daySeconds/2 {
-			if err := h.saveVault(v); err != nil {
+		} else if old {
+			if err := h.changeVault(func(*vault) error { return nil }); err != nil {
 				return nil, err
 			}
 		}
 	}
 	return h.forEach(d, func(p Peer, c *Client, items []item, others []*Client) (r Report) {
+		h.dropGone(ctx, p, c)
 		for _, it := range items {
 			have, err := c.Have(ctx, it.all)
 			if err != nil {
@@ -733,6 +815,12 @@ func (h *Home) Push(ctx context.Context, d Connector) ([]Report, error) {
 		r.OK = true
 		return r
 	})
+}
+
+// ending says whether a head is in the second half of its time.
+func (h *Home) ending(raw []byte) (bool, error) {
+	head, err := OpenHead(raw, 0)
+	return head.Until-h.now().Unix() < maxHeadDays*daySeconds/2, err
 }
 
 // Check asks every provider for samples random blocks of what it should keep, and checks each against its hash.
@@ -837,7 +925,8 @@ func (h *Home) Preview(name, domain string) (Site, http.Handler, error) {
 	}, h.store, NewMeter("", 0, 0, nil, h.now), h.now), nil
 }
 
-// Tidy removes blocks that no release in the history and no private file needs, and returns how many.
+// Tidy removes blocks that no release in the history, no private file and no bucket needs, and returns how many. The caller
+// holds Lock.
 func (h *Home) Tidy() (int, error) {
 	need := map[string]bool{}
 	mark := func(texts []string) {
@@ -876,6 +965,9 @@ func (h *Home) Tidy() (int, error) {
 	}
 	for _, f := range v.Files {
 		mark(f.Blocks)
+	}
+	if err := h.markBuckets(v.Buckets, mark); err != nil {
+		return 0, err
 	}
 	held, err := h.store.List()
 	if err != nil {

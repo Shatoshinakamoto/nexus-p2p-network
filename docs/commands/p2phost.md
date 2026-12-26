@@ -11,7 +11,8 @@ Privileges: an ordinary user. Never run it as root (CWE-250).
 p2phost init      [--home DIR]
 p2phost provider  list | add PEER | remove PEER | copies N | relay URL | no-relays   [--home DIR]
 p2phost publish   --site NAME --dir DIR [--fallback FILE | --not-found FILE] [--days N] [--note TEXT] [--reviewed FILE]...
-p2phost preview   --site NAME [--listen ADDR]
+p2phost preview   --site NAME [--listen ADDR] [--with-parent]
+p2phost sites
 p2phost releases  --site NAME
 p2phost rollback  --site NAME --to N [--days N]
 p2phost put       --file FILE [--name NAME]
@@ -22,7 +23,8 @@ p2phost push      [--relay-ca FILE]
 p2phost check     [--samples N] [--relay-ca FILE]
 p2phost recover   [--relay-ca FILE]
 p2phost key       --config FILE
-p2phost serve     --config FILE
+p2phost serve     --config FILE [--with-parent]
+p2phost status    --config FILE
 ```
 
 ## Commands
@@ -33,6 +35,7 @@ p2phost serve     --config FILE
 | `provider` | The list of providers, the number of copies of each private block, and the relays |
 | `publish` | Scans the folder, then makes a new signed release on this computer. Nothing is sent |
 | `preview` | Shows the newest release in your own browser until you press Ctrl+C |
+| `sites` | Your sites with their address and newest release |
 | `releases`, `rollback` | The history; make an older release the newest one again, with a new number |
 | `put`, `files`, `get`, `forget` | Encrypt a file, list the files, get one back, remove one |
 | `push` | Brings all providers up to date. It is also the repair |
@@ -40,6 +43,7 @@ p2phost serve     --config FILE
 | `recover` | Gets the list of private files from the providers, on a computer that has only `owner.secret` |
 | `key` | Prints the provider's key (made at the first use) |
 | `serve` | Lends this computer within the limits of the [settings file](../configuration/p2phost-provider.md) |
+| `status` | Checks the settings file the way `serve` does, and shows the bytes stored per folder and sent today. Nothing is started |
 
 ## Options
 
@@ -60,6 +64,13 @@ p2phost serve     --config FILE
 | `--samples N` | 1-1000; 16 | Blocks to ask each provider for | |
 | `--relay-ca FILE` | PEM file | Certificate of a relay with a private authority | Adds this one authority; checking is never turned off |
 | `--config FILE` | JSON file | Settings of a provider | |
+| `--with-parent` | off | `serve`, `preview`: end when standard input closes. For programs that start `p2phost`, such as the desktop app | Nothing keeps running after the other program ended in any way (CWE-404) |
+
+Commands that change files wait 2 seconds for another program that uses the same folder and then stop. A gateway with
+[file buckets](../features/file-buckets.md) holds its folder while it runs; `provider` works all the same.
+
+When the scan stops `publish`, the answer is `{"stopped": [{"file", "line", "kind"}]}` with exit code 1. The text that was found
+is never printed.
 
 `PEER` is `KEY@host:port`, or `KEY@relay`. `KEY` is what `p2phost key` prints on the provider's computer.
 

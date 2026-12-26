@@ -154,7 +154,7 @@ def native_config(target_os: str) -> dict:
     """Tauri config overlay that ships the built-in sandbox programs as the resource folder native-bin/.
 
     Merged over tauri.conf.json with --config (JSON merge patch), so the resources already listed stay. Only the
-    four fixed names are added (native_bin.file_names + SHA256SUMS); the app copies them into the setup after
+    fixed names are added (native_bin.file_names + SHA256SUMS); the app copies them into the setup after
     checking every hash (builtin::install_bundled).
     """
     names = native_bin.file_names(target_os) + [native_bin.SUMS]

@@ -120,32 +120,40 @@ func NewProvider(opt ProviderOptions) (*Provider, error) {
 	p := &Provider{opt: opt, owners: map[string]int64{}, refused: map[string]bool{}, slots: make(chan struct{}, opt.Uploads),
 		holds: map[string]*hold{}, seen: map[string]int64{}, readers: map[sharestore.CID]map[string]int{},
 		pending: map[string]map[sharestore.CID]waiting{}}
-	for _, o := range opt.Owners {
-		if b, err := hex.DecodeString(o.Key); err != nil || len(b) != 32 || strings.ToLower(o.Key) != o.Key || o.MaxBytes < 1 || p.owners[o.Key] != 0 {
-			return nil, errors.New("every owner needs a key of 64 small hex characters, listed once, and max_bytes")
-		}
-		p.owners[o.Key] = o.MaxBytes
-	}
-	for _, id := range opt.Refused {
-		if _, err := ParseSiteID(id); err != nil {
-			return nil, errors.New("refused_sites must be site ids")
-		}
-		p.refused[id] = true
-	}
-	for _, f := range opt.Follows {
-		if _, err := ParseSiteID(f.Site); err != nil || f.MaxBytes < 1 || len(f.From) == 0 || len(f.From) > 16 {
-			return nil, errors.New("every followed site needs its id, 1 to 16 providers in from, and max_bytes")
-		}
-		for _, s := range f.From {
-			if _, err := ParsePeer(s); err != nil {
-				return nil, err
-			}
-		}
+	if err := p.people(); err != nil {
+		return nil, err
 	}
 	if err := os.MkdirAll(p.holdDir(), 0o700); err != nil {
 		return nil, errors.New("the state folder cannot be made")
 	}
 	return p, p.load()
+}
+
+// people checks the owners, the followed and the refused sites of the settings.
+func (p *Provider) people() error {
+	for _, o := range p.opt.Owners {
+		if b, err := hex.DecodeString(o.Key); err != nil || len(b) != 32 || strings.ToLower(o.Key) != o.Key || o.MaxBytes < 1 || p.owners[o.Key] != 0 {
+			return errors.New("every owner needs a key of 64 small hex characters, listed once, and max_bytes")
+		}
+		p.owners[o.Key] = o.MaxBytes
+	}
+	for _, id := range p.opt.Refused {
+		if _, err := ParseSiteID(id); err != nil {
+			return errors.New("refused_sites must be site ids")
+		}
+		p.refused[id] = true
+	}
+	for _, f := range p.opt.Follows {
+		if _, err := ParseSiteID(f.Site); err != nil || f.MaxBytes < 1 || len(f.From) == 0 || len(f.From) > 16 {
+			return errors.New("every followed site needs its id, 1 to 16 providers in from, and max_bytes")
+		}
+		for _, s := range f.From {
+			if _, err := ParsePeer(s); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 func (p *Provider) holdDir() string { return filepath.Join(p.opt.Dir, "holds") }

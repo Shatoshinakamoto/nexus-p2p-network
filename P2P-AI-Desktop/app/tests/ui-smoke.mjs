@@ -95,7 +95,25 @@ function mock(optionsText) {
         case "setup_folder_info": return { default_root: "D:\\P2P-AI-data", root: "D:\\P2P-AI-data", chosen: false, files: 42, bundle_id: "0123456789abcdef0123" };
         case "prepare_setup": return { root: "D:\\P2P-AI-data", setup_dir: "D:\\P2P-AI-data\\setup", bundle_id: "0123456789abcdef0123",
           first_run: true, written: 42, unchanged: 0, removed: 0, kept_local: [] };
-        case "pick_folder": return null;
+        case "pick_folder": return /lend|of the site/.test(args.title) ? "/home/me/My Site" : null;
+        // Storage and sites (hosting_cmds.rs): nothing saved and no publishing key yet; the first publish is stopped by the scan.
+        case "hosting_status": { const h = (state.host ??= { limits: { folders: [], keep_free_bytes: 21474836480, upload_per_day_bytes: 10737418240, upload_bytes_per_second: 1048576, hours: [], owners: [], relays: [], hole_punching: true, show_sites: false }, saved: false, lending: null, ready: false, sites: [], peers: [], preview: null });
+          return { program_found: true, lending: h.lending, messages: h.lending ? "<b>listening</b>" : "", ended: false, limits: h.limits, saved: h.saved, problem: "", home: "/home/me/.config/nexus-p2phost", owner_ready: h.ready, preview: h.preview,
+            usage: h.saved ? { provider_key: "cd".repeat(32), folders: h.limits.folders.map((f) => ({ ...f, used_bytes: 3e9, free_bytes: 5e10 })), sent_today_bytes: 1e6, open_now: true } : null }; }
+        case "hosting_save": state.host.limits = args.limits; state.host.saved = true; return null;
+        case "hosting_start": state.host.lending = { provider_key: "cd".repeat(32), listen: "127.0.0.1:7743" }; return null;
+        case "hosting_stop": state.host.lending = null; return null;
+        case "hosting_preview": state.host.preview = [args.site, "http://k2abc.localhost:40123/"]; return state.host.preview[1];
+        case "hosting_preview_stop": state.host.preview = null; return null;
+        case "hosting_action": { const h = state.host; const a = args.action; const yes = (data) => ({ ok: true, data, message: "" });
+          if (a.do === "init") { h.ready = true; return yes({ owner_key: "ab".repeat(32) }); }
+          if (a.do === "sites") return yes(h.sites);
+          if (a.do === "providers") return yes({ copies: 2, peers: h.peers, relays: [] });
+          if (a.do === "add_provider") { h.peers.push(a.peer); return yes({}); }
+          if (a.do === "publish" && a.reviewed.length === 0) return { ok: false, data: { stopped: [{ file: "<i>keys</i>.js", line: 3, kind: "private key" }] }, message: "nothing was published" };
+          if (a.do === "publish") { h.sites = [{ site: a.site, id: "k2abc", release: 1, at: 1794850000, files: 4, size: 12000, note: "" }]; return yes({}); }
+          if (a.do === "push") return { ok: false, data: [{ provider: "cd".repeat(32), ok: false, error: "no answer" }], message: "not every provider is in order, see above" };
+          return yes([]); }
         case "load_options": return optionsText;
         case "current_setup": return null;
         // "Sign-ins and keys" (2026-11-17): plain items, a showable secret, a missing one and a never-shown key.
@@ -666,6 +684,46 @@ for (const scheme of ["light", "dark"]) {
     await page.getByRole("button", { name: "Show every request" }).click();
     assert.equal((await calls()).filter((c) => c.cmd === "isolation_check").at(-1).args.dir, "D:\\P2P-AI\\deploy\\volunteer");
     if (scheme === "light") await page.screenshot({ path: join(shots, "security-light.png"), fullPage: true });
+  });
+  await check(`${scheme}: Storage and sites: limits, lending, a stopped publish, preview, send (DSV-70, DSV-15)`, async () => {
+    const last = async (cmd) => (await calls()).filter((c) => c.cmd === cmd).at(-1)?.args;
+    await page.getByRole("button", { name: "Storage and sites", exact: true }).click();
+    await page.getByText("Nobody yet.", { exact: false }).waitFor();
+    await page.getByRole("button", { name: "Start lending" }).click();
+    await page.getByText("Choose at least one folder to lend.").waitFor();
+    assert.equal(await last("hosting_save"), undefined, "wrong limits are never sent");
+    await page.getByRole("button", { name: "Add a folder" }).click();
+    await page.getByLabel("GiB of /home/me/My Site").fill("2,5");
+    await page.getByRole("button", { name: "Add a person" }).click();
+    await page.getByLabel("Key of person 1").fill("ab".repeat(32));
+    await page.getByLabel("Hours (empty = always)").fill("mon-fri 18:00-08:00");
+    await page.getByRole("button", { name: "Start lending" }).click();
+    await page.getByText("Lending", { exact: true }).waitFor();
+    const { limits } = await last("hosting_save");
+    assert.deepEqual([limits.folders[0].max_bytes, limits.owners[0].max_bytes, limits.hours[0], limits.show_sites], [2684354560, 10737418240, "mon-fri 18:00-08:00", false]);
+
+    await page.getByRole("button", { name: "Set up publishing" }).click();
+    await page.getByRole("button", { name: "Choose", exact: true }).click();
+    assert.equal(await page.getByLabel("Name", { exact: true }).inputValue(), "my-site");
+    assert.ok(await page.getByRole("button", { name: "Send to providers" }).isDisabled());
+    await page.getByRole("button", { name: "Make release and preview" }).click();
+    // SECURITY: a finding stops the publish; the file's name is text; Cancel publishes nothing (CWE-79, CWE-200).
+    await page.getByText("<i>keys</i>.js, line 3: private key").waitFor();
+    await page.getByRole("button", { name: "I looked at these files" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+    assert.deepEqual((await last("hosting_action")).action.reviewed, []);
+    if (scheme === "light") await page.screenshot({ path: join(shots, "hosting-light.png"), fullPage: true });
+    await page.getByRole("button", { name: "I looked at these files" }).click();
+    await page.getByRole("button", { name: "I looked at them, make the release" }).click();
+    await page.getByText("http://k2abc.localhost:40123/").waitFor();
+    await page.getByLabel("Address to add").fill("cd".repeat(32) + "@relay");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Send to providers" }).click();
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await page.getByText("no answer", { exact: true }).waitFor();
+    if (scheme === "dark") await page.screenshot({ path: join(shots, "hosting-dark.png"), fullPage: true });
+    await page.getByRole("button", { name: "Stop lending" }).click();
+    await page.getByText("Not lending").waitFor();
   });
   await check(`${scheme}: Node: Network shows the gateway link, joined state and certificate check; no gateway map (R6)`, async () => {
     await page.getByRole("button", { name: "Network", exact: true }).click();

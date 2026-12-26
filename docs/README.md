@@ -195,6 +195,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/settings-shares-relay.md](features/settings-shares-relay.md) | Go gateway: opt-in relay for NEXUS settings share codes (end-to-end encrypted, expiry, use limit, revoke; `GATEWAY_SETTINGS_SHARES`) |
 | [features/tool-shares.md](features/tool-shares.md) | Go gateway: N6 tool shares, a member lends picked local tools to a project's agent runs (`peer` tools, `GATEWAY_TOOL_SHARES`) |
 | [features/peer-hosting.md](features/peer-hosting.md) | Peer hosting (DSV batch 1, 2026-12-26): static sites and encrypted private files on other people's computers, through relays, inside each provider's limits |
+| [features/file-buckets.md](features/file-buckets.md) | File buckets (DSV batch 2, 2026-12-26): encrypted storage for apps over HTTP with API keys, signed links, resumable uploads, copies on peers |
 | [commands/p2phost.md](commands/p2phost.md) | `p2phost`: publish, preview, roll back, push, check and recover for owners; `key` and `serve` for providers |
 | [configuration/p2phost-provider.md](configuration/p2phost-provider.md) | Settings of a hosting provider: folders, free space, upload, hours, owners, followed sites, the web side |
 | [files/peer-hosting-formats.md](files/peer-hosting-formats.md) | The signed head, the release list, encrypted blocks, and every file `p2phost` writes |

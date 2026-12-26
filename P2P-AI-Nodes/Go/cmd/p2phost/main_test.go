@@ -126,6 +126,13 @@ func TestOwnerAndProvider(t *testing.T) {
 	if got := visit(up["web"].(string)); got != "hello" {
 		t.Errorf("the provider shows %q", got)
 	}
+	if m := ok(t, "status", "--config", conf); m["provider_key"] != key || m["open_now"] != true ||
+		m["folders"].([]any)[0].(map[string]any)["used_bytes"].(float64) < 5 {
+		t.Errorf("status: %v", m)
+	}
+	if _, out, err := call(t, "sites", "--home", home); err != nil || !strings.Contains(out, site["id"].(string)) || strings.Contains(out, "head") {
+		t.Errorf("sites: %v %s", err, out)
+	}
 	pre := background(t, "preview", "--home", home, "--site", "s", "--listen", "127.0.0.1:0")["open"].(string)
 	if got := visit("127.0.0.1:" + strings.TrimSuffix(pre[strings.LastIndex(pre, ":")+1:], "/")); got != "hello" {
 		t.Errorf("the preview shows %q", got)
@@ -170,5 +177,49 @@ func TestWrongUseStops(t *testing.T) {
 	}
 	if _, _, err := call(t, "provider", "add", "not-a-peer", "--home", home); err == nil {
 		t.Error("a wrong provider was kept")
+	}
+}
+
+func TestStatusRefusesWhatServeRefuses(t *testing.T) {
+	d := t.TempDir()
+	conf := filepath.Join(d, "p.json")
+	base := `{"state": "` + filepath.ToSlash(d) + `/s", "folders": [{"path": "` + filepath.ToSlash(d) + `/f", "max_bytes": 2000000}]`
+	write(t, conf, base+"}")
+	ok(t, "status", "--config", conf)
+	for _, bad := range []string{`"hours": ["never"]`, `"owners": [{"key": "x", "max_bytes": 1}]`, `"relays": ["ftp://x"]`, `"refused_sites": ["x"]`,
+		`"follow": [{"site": "x"}]`, `"upload_bytes_per_second": 1`, `"unknown": 1`} {
+		write(t, conf, base+", "+bad+"}")
+		if _, _, err := call(t, "status", "--config", conf); err == nil {
+			t.Errorf("%s was accepted", bad)
+		}
+	}
+}
+
+func TestStoppedPublishNamesTheFile(t *testing.T) {
+	d := t.TempDir()
+	home := filepath.Join(d, "h")
+	ok(t, "init", "--home", home)
+	secret := "AKIA" + strings.Repeat("Q7", 8) // shaped like a cloud key, not one
+	write(t, filepath.Join(d, "www", "index.html"), "aws_access_key_id = "+secret)
+	m, out, err := call(t, "publish", "--home", home, "--site", "s", "--dir", filepath.Join(d, "www"))
+	rows, _ := m["stopped"].([]any)
+	if err == nil || len(rows) == 0 || rows[0].(map[string]any)["file"] != "index.html" || strings.Contains(out, secret) {
+		t.Fatalf("%v %s", err, out)
+	}
+	ok(t, "publish", "--home", home, "--site", "s", "--dir", filepath.Join(d, "www"), "--reviewed", "index.html")
+}
+
+func TestEndsWithParent(t *testing.T) {
+	r, w := io.Pipe()
+	ctx := untilClosed(t.Context(), r)
+	_, _ = w.Write([]byte("ignored"))
+	if ctx.Err() != nil {
+		t.Fatal("it ended too early")
+	}
+	_ = w.Close()
+	select {
+	case <-ctx.Done():
+	case <-time.After(5 * time.Second):
+		t.Fatal("it did not end with its parent")
 	}
 }

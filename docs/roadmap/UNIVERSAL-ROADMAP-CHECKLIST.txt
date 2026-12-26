@@ -857,16 +857,16 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:256 (table) DSV-01 | Tenant from the caller's key, not from the request, in the A-10 routes; reservations have an owner and an end |
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:257 (table) DSV-02 | Site and file formats with fixed test vectors: `nexus-site-v1`, `nexus-site-head-v1` (kinds `site` and `vault`) |
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:258 (table) DSV-03 | Private files: encrypted on the owner's computer, blocks on any provider | 02
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:259 (table) DSV-04 | Buckets: names, folders, list, delete, over HTTP with the gateway's keys | 03
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:259 (table) DSV-04 | Buckets: names, folders, list, delete, over HTTP with the gateway's keys | 03
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:260 (table) DSV-05 | Copies on N providers, random possession checks, repair | 03
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:261 (table) DSV-06 | Signed links that end; resumable upload | 04
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:261 (table) DSV-06 | Signed links that end; resumable upload | 04
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:262 (table) DSV-07 | Folder sync between a person's own devices | 04
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:263 (table) DSV-10 | Static sites: publish a folder, signed release, served and verified by hash | 02
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:264 (table) DSV-11 | Rollback and protection against an older release being shown | 10
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:265 (table) DSV-12 | A site node fetches from other providers, checks every block, keeps serving when the owner is offline | 10
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:266 (table) DSV-13 | The same without an open port, through relays | 12
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:267 (table) DSV-14 | Own domain names with a proof of control, and automatic certificates | 12
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:268 (table) DSV-15 | "Publish" button for a project's build folder, with preview links | 10
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:268 (table) DSV-15 | "Publish" button for a project's build folder, with preview links | 10
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:269 (table) DSV-16 | Publish a page or canvas as a site | 10, 30
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:270 (table) DSV-17 | Smaller image sizes made when publishing | 10
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:271 (table) DSV-18 | Visit counts without cookies or addresses | 12
@@ -907,7 +907,7 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:306 (table) DSV-60 | Scheduled copy from a source to a table or file |
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:307 (table) DSV-61 | Connector format with a public test; connectors as community packages | 60
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:308 (table) DSV-62 | Questions and charts over a table | 60
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:309 (table) DSV-70 | Provider page in the desktop app: folders, disk, network, hours, CPU, GPU, content, price | 71
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:309 (table) DSV-70 | Provider page in the desktop app: folders, disk, network, hours, CPU, GPU, content, price | 71
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:310 (table) DSV-71 | Limits enforced in the storage and site node | 10
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:311 (table) DSV-72 | One limits file read by every provider program | 71
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:312 (table) DSV-80 | Prices per GiB-day, GiB sent, compute minute, page and output second in the signed quote |

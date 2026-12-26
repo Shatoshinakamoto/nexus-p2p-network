@@ -69,6 +69,7 @@ pub mod foreground_yield;
 pub mod gwsettings;
 pub mod hardware;
 pub mod host;
+pub mod hosting;
 pub mod insight;
 pub mod issue;
 pub mod join;

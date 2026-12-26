@@ -337,6 +337,11 @@ created owner-only. **Stop** ends both, and closing the app stops them too. The 
 gets a `reach` block and the node dials the relays itself ([native-reach.md](native-reach.md)). Details:
 [native-sandbox.md](native-sandbox.md).
 
+**Storage and sites** (added 2026-12-26, DSV-70 and DSV-15). Lend disk space and upload within your own limits, and publish a
+folder as a site on other people's computers, with a preview in your own browser first. The app runs `p2phost` from
+`native-bin/` as a hidden program of below-normal priority; the settings are in `hosting/` of the setup folder, owner-only.
+Steps and security: [peer-hosting.md](peer-hosting.md).
+
 ## 5. Dependencies
 
 | Name | Version | Purpose | CVE check (2026-11-15) |
