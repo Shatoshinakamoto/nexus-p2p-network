@@ -153,6 +153,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-26 14:59:06 | gateway | `97d632b` | pass | [Gateway full suite with the race detector after the read deadline fix](runs/2026-12-26_145906Z_gateway_97d632b/RUN.md) |
+| 2026-12-26 14:35:28 | site | `b95c441` | pass | [Public site: site map, page heads and all pages in a browser](runs/2026-12-26_143528Z_site_b95c441/RUN.md) |
 | 2026-12-26 14:31:40 | cpp-distributed | `52769f0` | pass | [C++ runtime suite with llama.cpp and a real model](runs/2026-12-26_143140Z_cpp-distributed_52769f0/RUN.md) |
 | 2026-12-26 14:31:16 | split-sessions | `52769f0` | pass | [Three stages through the gateway after merging main](runs/2026-12-26_143116Z_split-sessions_52769f0/RUN.md) |
 | 2026-12-26 14:30:27 | cpp-distributed | `52769f0` | pass | [C++ runtime suite, CI configuration, with p2p_stage_plan](runs/2026-12-26_143027Z_cpp-distributed_52769f0/RUN.md) |

@@ -2364,4 +2364,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_143027Z_cpp-distributed_52769f0,2026-12-26T14:30:27Z,cpp-distributed,52769f0,claude/project-thread-ubjtbh,cloud container,pass,,,,"C++ runtime suite, CI configuration, with p2p_stage_plan"
 2026-12-26_143116Z_split-sessions_52769f0,2026-12-26T14:31:16Z,split-sessions,52769f0,claude/project-thread-ubjtbh,cloud container,pass,,,,Three stages through the gateway after merging main
 2026-12-26_143140Z_cpp-distributed_52769f0,2026-12-26T14:31:40Z,cpp-distributed,52769f0,claude/project-thread-ubjtbh,cloud container,pass,,,,C++ runtime suite with llama.cpp and a real model
+2026-12-26_143528Z_site_b95c441,2026-12-26T14:35:28Z,site,b95c441,,cloud container,pass,68,0,0,"Public site: site map, page heads and all pages in a browser"
 2026-12-26_145906Z_gateway_97d632b,2026-12-26T14:59:06Z,gateway,97d632b,823,cloud container,pass,29,0,5,Gateway full suite with the race detector after the read deadline fix
