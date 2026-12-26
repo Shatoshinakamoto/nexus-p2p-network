@@ -37,8 +37,6 @@ package gateway
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"log"
 	"net/http"
@@ -88,14 +86,10 @@ func (g *Gateway) keepRunArtifact(run *agentRun, step, call int, args, res Map) 
 	data, decoded := writtenContent(args)
 	wpath, _ := args["path"].(string)
 	got, _ := res["structured"].(Map)
-	sum := sha256.Sum256(data)
-	digest := hex.EncodeToString(sum[:])
-	gotPath, _ := got["path"].(string)
-	gotBytes, isNum := got["bytes"].(float64)
-	gotSum, _ := got["sha256"].(string)
+	digest, matched := agent.VerifyArtifactMatch(wpath, data, got)
 	// SECURITY: keep only what the node reports it wrote: same path, length and SHA-256 as
 	// the bytes the gateway sent (NIST SI-7, CWE-345).
-	if !decoded || wpath == "" || gotPath != wpath || !isNum || gotBytes != float64(len(data)) || gotSum != digest {
+	if !decoded || !matched {
 		log.Printf("agent runs: %s did not keep the file of call %d.%d: the node's answer does not match the call", run.ID, step, call)
 		return nil, "content_mismatch"
 	}

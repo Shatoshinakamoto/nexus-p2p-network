@@ -29,6 +29,8 @@ const (
 
 	MaxSandboxLifecycleFiles       = 1024
 	MaxSandboxLifecycleFileBytes   = 4 << 20
+	DefaultSandboxWorkspaceBytes   = 16 << 20
+	MaxSandboxWorkspaceBytes       = 64 << 20
 	MaxSandboxLifecycleEgressRules = 32
 	MaxSandboxLifecycleCommandArgs = 64
 	MaxSandboxLifecycleArgBytes    = 4096
@@ -39,13 +41,14 @@ const (
 // Host ports are intentionally not part of this contract: web previews must use the
 // authenticated proxy in AuthorizeWebviewPreview instead of exposing a peer listener.
 type SandboxLifecycleSpec struct {
-	SessionID       string              `json:"session_id"`
-	WorkspaceID     string              `json:"workspace_id"`
-	TenantID        string              `json:"tenant_id"`
-	CapabilityToken string              `json:"capability_token"`
-	Template        SandboxTemplateSpec `json:"template"`
-	ExposeHostPorts bool                `json:"expose_host_ports"`
-	EgressHosts     []string            `json:"egress_hosts,omitempty"`
+	SessionID         string              `json:"session_id"`
+	WorkspaceID       string              `json:"workspace_id"`
+	TenantID          string              `json:"tenant_id"`
+	CapabilityToken   string              `json:"capability_token"`
+	Template          SandboxTemplateSpec `json:"template"`
+	ExposeHostPorts   bool                `json:"expose_host_ports"`
+	EgressHosts       []string            `json:"egress_hosts,omitempty"`
+	MaxWorkspaceBytes int64               `json:"max_workspace_bytes,omitempty"`
 }
 
 func (s SandboxLifecycleSpec) Validate() error {
@@ -61,6 +64,9 @@ func (s SandboxLifecycleSpec) Validate() error {
 	}
 	if s.ExposeHostPorts {
 		return errors.New("host port exposure is prohibited; use the authenticated webview proxy")
+	}
+	if s.MaxWorkspaceBytes < 0 || s.MaxWorkspaceBytes > MaxSandboxWorkspaceBytes {
+		return fmt.Errorf("max_workspace_bytes must be in 0..%d", MaxSandboxWorkspaceBytes)
 	}
 	if err := s.Template.Validate(); err != nil {
 		return fmt.Errorf("template: %w", err)
@@ -93,16 +99,18 @@ type SandboxLifecycleAuth struct {
 }
 
 type SandboxLifecycleSession struct {
-	SessionID      string `json:"session_id"`
-	WorkspaceID    string `json:"workspace_id"`
-	TenantID       string `json:"tenant_id"`
-	TemplateID     string `json:"template_id"`
-	Kind           string `json:"kind"`
-	Status         string `json:"status"`
-	AllowNetwork   bool   `json:"allow_network"`
-	FileCount      int    `json:"file_count"`
-	LastSnapshotID string `json:"last_snapshot_id,omitempty"`
-	OperationCount int    `json:"operation_count"`
+	SessionID         string `json:"session_id"`
+	WorkspaceID       string `json:"workspace_id"`
+	TenantID          string `json:"tenant_id"`
+	TemplateID        string `json:"template_id"`
+	Kind              string `json:"kind"`
+	Status            string `json:"status"`
+	AllowNetwork      bool   `json:"allow_network"`
+	FileCount         int    `json:"file_count"`
+	UsedBytes         int64  `json:"used_bytes"`
+	MaxWorkspaceBytes int64  `json:"max_workspace_bytes"`
+	LastSnapshotID    string `json:"last_snapshot_id,omitempty"`
+	OperationCount    int    `json:"operation_count"`
 }
 
 type SandboxExecRequest struct {
@@ -170,12 +178,17 @@ func (m *SandboxLifecycleManager) Create(spec SandboxLifecycleSpec) (SandboxLife
 		host, _ := normalizeSandboxEgressHost(raw)
 		egress[host] = struct{}{}
 	}
+	maxBytes := spec.MaxWorkspaceBytes
+	if maxBytes == 0 {
+		maxBytes = DefaultSandboxWorkspaceBytes
+	}
 	digest := sha256.Sum256([]byte(spec.CapabilityToken))
 	rec := &sandboxLifecycleRecord{
 		session: SandboxLifecycleSession{
 			SessionID: spec.SessionID, WorkspaceID: spec.WorkspaceID, TenantID: spec.TenantID,
 			TemplateID: spec.Template.TemplateID, Kind: spec.Template.Kind,
 			Status: SandboxLifecycleCreated, AllowNetwork: spec.Template.AllowNetwork,
+			MaxWorkspaceBytes: maxBytes,
 		},
 		tokenDigest: digest, egressHosts: egress, files: make(map[string][]byte),
 	}
@@ -203,6 +216,9 @@ func (m *SandboxLifecycleManager) Exec(req SandboxExecRequest) (SandboxExecResul
 	}
 	if rec.session.Status == SandboxLifecycleDestroyed {
 		return SandboxExecResult{}, errors.New("sandbox session is destroyed")
+	}
+	if rec.session.Status == SandboxLifecyclePaused {
+		return SandboxExecResult{}, errors.New("sandbox session is paused")
 	}
 	if len(req.Command) == 0 || len(req.Command) > MaxSandboxLifecycleCommandArgs {
 		return SandboxExecResult{}, fmt.Errorf("command must contain 1..%d arguments", MaxSandboxLifecycleCommandArgs)
@@ -241,6 +257,9 @@ func (m *SandboxLifecycleManager) PutFile(req SandboxFileRequest, content []byte
 	if rec.session.Status == SandboxLifecycleDestroyed {
 		return errors.New("sandbox session is destroyed")
 	}
+	if rec.session.Status == SandboxLifecyclePaused {
+		return errors.New("sandbox session is paused")
+	}
 	clean, err := validateSandboxRelativePath(req.Path)
 	if err != nil {
 		return err
@@ -248,11 +267,17 @@ func (m *SandboxLifecycleManager) PutFile(req SandboxFileRequest, content []byte
 	if len(content) > MaxSandboxLifecycleFileBytes {
 		return fmt.Errorf("file exceeds %d bytes", MaxSandboxLifecycleFileBytes)
 	}
-	if _, exists := rec.files[clean]; !exists && len(rec.files) >= MaxSandboxLifecycleFiles {
+	prev, exists := rec.files[clean]
+	if !exists && len(rec.files) >= MaxSandboxLifecycleFiles {
 		return fmt.Errorf("sandbox file limit %d exceeded", MaxSandboxLifecycleFiles)
+	}
+	nextUsed := rec.session.UsedBytes - int64(len(prev)) + int64(len(content))
+	if nextUsed > rec.session.MaxWorkspaceBytes {
+		return fmt.Errorf("workspace quota %d bytes exceeded", rec.session.MaxWorkspaceBytes)
 	}
 	rec.files[clean] = append([]byte(nil), content...)
 	rec.session.FileCount = len(rec.files)
+	rec.session.UsedBytes = nextUsed
 	return nil
 }
 
@@ -331,6 +356,41 @@ func (m *SandboxLifecycleManager) Snapshot(auth SandboxLifecycleAuth) (SandboxSn
 		DigestSHA256: digestHex, FileCount: len(keys)}, nil
 }
 
+func (m *SandboxLifecycleManager) Pause(auth SandboxLifecycleAuth) (SandboxLifecycleSession, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	rec, err := m.authorizeLocked(auth)
+	if err != nil {
+		return SandboxLifecycleSession{}, err
+	}
+	if err := TransitionSandboxLifecycleState(rec.session.Status, SandboxLifecyclePaused); err != nil {
+		return SandboxLifecycleSession{}, err
+	}
+	rec.session.Status = SandboxLifecyclePaused
+	rec.operations++
+	rec.session.OperationCount = rec.operations
+	return rec.session, nil
+}
+
+func (m *SandboxLifecycleManager) Resume(auth SandboxLifecycleAuth) (SandboxLifecycleSession, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	rec, err := m.authorizeLocked(auth)
+	if err != nil {
+		return SandboxLifecycleSession{}, err
+	}
+	if rec.session.Status != SandboxLifecyclePaused {
+		return SandboxLifecycleSession{}, errors.New("only paused sandbox sessions can be resumed")
+	}
+	if err := TransitionSandboxLifecycleState(rec.session.Status, SandboxLifecycleRunning); err != nil {
+		return SandboxLifecycleSession{}, err
+	}
+	rec.session.Status = SandboxLifecycleRunning
+	rec.operations++
+	rec.session.OperationCount = rec.operations
+	return rec.session, nil
+}
+
 func (m *SandboxLifecycleManager) Destroy(auth SandboxLifecycleAuth) (SandboxLifecycleSession, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -341,6 +401,7 @@ func (m *SandboxLifecycleManager) Destroy(auth SandboxLifecycleAuth) (SandboxLif
 	rec.files = make(map[string][]byte)
 	rec.egressHosts = make(map[string]struct{})
 	rec.session.FileCount = 0
+	rec.session.UsedBytes = 0
 	rec.session.Status = SandboxLifecycleDestroyed
 	return rec.session, nil
 }

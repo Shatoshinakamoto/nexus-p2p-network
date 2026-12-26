@@ -1,25 +1,26 @@
 ---
 title: Screenshots
-description: Live captures of NEXUS P2P Network web console, NEXUS P2P Desktop setup app, and NEXUS P2P IDE running against live Go gateway and compute nodes.
+description: Pictures of the chat website, the desktop app and the editor, taken from running programs with a real gateway and a real node.
 layout: wide
 ---
-# Screenshots ({{screenshots.count}} real captures)
+# Screenshots
 
-:::plain About these captures
-Every screenshot below was captured against live local binaries (Go gateway, outbound Go node, NEXUS runtime, and Monaco workspace) with mock modes off. No simulated or fabricated responses are shown.
-:::
+These {{screenshots.count}} pictures were taken from running programs with a gateway and a node behind them. The full tour,
+with an explanation of every screen, is the [user guide](doc:docs/user-guide.md).
 
-## Web Console
+## The website
 
 ```gen gallery group=web
 ```
 
-## Desktop Setup App
+## The desktop app
 
 ```gen gallery group=desktop
 ```
 
-## NEXUS P2P IDE
+## The editor
 
 ```gen gallery group=ide
 ```
+
+The editor is a project of its own, with [its own site](https://nexus-p2p-ide-docs.vercel.app/).
