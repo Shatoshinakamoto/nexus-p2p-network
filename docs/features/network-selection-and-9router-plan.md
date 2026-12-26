@@ -203,6 +203,12 @@ agreement" and "human-set spending caps" of the PAY plan).
   Default stays option 1 because a hub should not start owing money to other operators until both sides agreed; the
   safest switch is per hub and needs paid jobs on. Built in `pay_federation.go`
   ([paid-jobs.md](paid-jobs.md), [federation-member.md](federation-member.md)).
+- NSR-33g **Refund for a streamed answer that breaks off** (open, for the owner to decide, 2026-12-22): a paid job counts as
+  answered as soon as its first words have gone out. When the node is lost or the gateway stops after that, there is no
+  `refund_due` record, and a prepaid session keeps the price. Options: leave it (the client has a part of the answer, and
+  the missing `served` record shows such jobs), or record a refund whenever no `served` record follows. The second one is
+  fairer to the client, but a client could leave just before the end of every answer and ask for the money back, so it
+  must only count when the node or the gateway broke off, not the client.
 - NSR-34 **Fair limits**: paid requests have their own rate/concurrency budget so paying never starves free use.
 - NSR-35 **Desktop core** (`crypto_ledger.rs`): verify the same canonical receipt signatures — **done 2026-12-19** (with `ring`; also fixed zkSync Era / KuCoin wire names that disagreed with the gateway).
 - NSR-36 **All 13 chains**, built as three chain families so every chain is real, not a name in a list:
