@@ -2367,3 +2367,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_165941Z_admin-page_ab7755b,2026-12-26T16:59:41Z,admin-page,ab7755b,,cloud container,pass,,,,Gateway admin pages used by picking and by typing
 2026-12-26_170333Z_desktop_ab7755b,2026-12-26T17:03:33Z,desktop,ab7755b,,cloud container,pass,88,0,0,Desktop app after merging main
 2026-12-26_170541Z_desktop-core_7e97509,2026-12-26T17:05:41Z,desktop-core,7e97509,,cloud container,pass,,,,Desktop core with the refreshed setup file list
+2026-12-26_211549Z_desktop_fc1f0b8,2026-12-26T21:15:49Z,desktop,fc1f0b8,,cloud container,pass,,,,Desktop browser check with the keyboard walk (UIX-27)

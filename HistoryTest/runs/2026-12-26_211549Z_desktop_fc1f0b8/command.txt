@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Desktop/app && npm run build | tail -1 && cd ../.. && bash /tmp/x/psm.sh 2>&1 | grep -E "Tab key|FAIL|passed, "
