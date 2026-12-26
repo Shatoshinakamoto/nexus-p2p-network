@@ -27,7 +27,7 @@ type EnvelopeBytesBuilder func(tag []byte, gatewayID string, issued, expires int
 // VerifierConfig configures pinned limits and transcript formatting for Verifier.
 type VerifierConfig struct {
 	MaxBytes     int
-	MaxTTL       uint64
+	MaxTTL       int64
 	MaxSkew      int64
 	ReplayCap    int
 	CmdTag       []byte
@@ -99,7 +99,7 @@ func (v *Verifier) Verify(raw []byte, hubID string, now int64) (map[string]any, 
 	if hubID == "" || e.GatewayID != hubID {
 		return nil, "untrusted_hub"
 	}
-	if e.ExpiresAtUnix <= e.IssuedAtUnix || uint64(e.ExpiresAtUnix)-uint64(e.IssuedAtUnix) > v.cfg.MaxTTL {
+	if e.IssuedAtUnix < 0 || e.ExpiresAtUnix <= e.IssuedAtUnix || e.ExpiresAtUnix-e.IssuedAtUnix > v.cfg.MaxTTL {
 		return nil, "ttl_too_long"
 	}
 	if e.IssuedAtUnix > now+v.cfg.MaxSkew {

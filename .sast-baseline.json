@@ -1673,16 +1673,6 @@
     },
     {
       "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
-      "line_sha256": "9ce19fbb797ac992",
-      "line_at_review": 356,
-      "reason": "Intended: the check to its left makes sure that expires is greater than issued, and for two's complement numbers the unsigned difference is then exact even where the signed one would overflow. That is why it is written this way (CWE-190). Two findings on one line.",
-      "reviewed_by": "Build embodied AI network in P2P-AI thread",
-      "date": "2026-12-22"
-    },
-    {
-      "tool": "gosec",
       "rule": "G123",
       "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
       "line_sha256": "67efe542b0460488",
