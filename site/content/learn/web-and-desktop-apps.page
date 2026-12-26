@@ -122,7 +122,7 @@ computer: the gateway named in the join file you were given.
 | Pages | For |
 |---|---|
 | Home, Setup, Containers and logs, Settings | Every role: set up, start, stop, read logs |
-| Activity, Models, Files and history | What your node was asked to do, which models it has, which files changed. No contents |
+| Activity, Models, Files and history | What your node was asked to do, which models it has, which files changed. No contents. Here you also open [folders for AI apps](folders-for-ai-apps.html) |
 | Network, Connectivity, Security | Which gateway, whether others can reach this computer, the isolation check |
 | Gateway overview, Usage, Live jobs, Nodes and join files, API keys for people, Audit log and eight more | Only for Both and Gateway |
 | Account, Coding agents | Sign in with an account; point Claude Code or Codex CLI at a gateway |

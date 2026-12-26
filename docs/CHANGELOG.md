@@ -1,4 +1,4 @@
-## 2026-12-26 - Documentation site: two new guides, and the pages follow the safety changes of the evening
+## 2026-12-26 - Documentation site: three new guides, and the pages follow the safety changes of the evening
 
 ### Added
 - Guide "Training board" (`site/content/learn/training-board.page`): post a training job, offer a computer, collect the result.
@@ -6,6 +6,8 @@
 - Guide "Choose where a question runs" (`site/content/learn/choose-tier-and-peer.page`): one memory class, one computer or
   `"model": "auto"`, and the receipt `served` that says what answered. Every answer on the page comes from a run with the gateway,
   two nodes and a small model ([features/client-selection.md](features/client-selection.md)).
+- Guide "Folders for AI apps" (`site/content/learn/folders-for-ai-apps.page`): the four rules of the desktop's file tool, set-up, and
+  what it answered in a run with the real tool code ([features/desktop-file-tool.md](features/desktop-file-tool.md)).
 
 ### Changed
 - About 30 guides, two tutorials and four Visual Labs follow the main branch of 26 December: approval of nodes, owner-only

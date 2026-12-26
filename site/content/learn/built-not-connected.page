@@ -74,7 +74,7 @@ writes.
 | Design | What it describes | State |
 |---|---|---|
 | [A separate box for the gateway's own tools](doc:docs/features/gateway-tool-executor-design.md) | Tools of the gateway run in a closed program of their own | No code |
-| [Small computers as one big one](doc:docs/features/network-selection-and-9router-plan.md) | A group of small computers counts as one node of a higher class; every user sees the list of classes and may pick one computer | Not in the gateway: it has no such settings, and the planned addresses `/v1/tiers` and `/v1/combos` answered 404 |
+| [Small computers as one big one](doc:docs/features/network-selection-and-9router-plan.md) | A group of small computers counts as one node of a higher class | No code for the group. The rest of that plan exists since 26 December: [a client can choose a class or a computer](choose-tier-and-peer.html) |
 | [Projects at the home of your account](doc:docs/features/universal-accounts-design.md) | The later phases: projects with history at your account service, short copies on gateways that you visit, joining old accounts | No code. The [account service](accounts-federation-and-reputation.html) itself exists |
 | [A Codex sandbox on macOS](doc:docs/features/multi-upstream-dev-orchestrators-plan.md) | Running code of agents in a closed box on a Mac | No such part in the code of the sandbox |
 

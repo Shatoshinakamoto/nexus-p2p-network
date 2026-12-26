@@ -61,6 +61,8 @@ Each gateway knows you under another made-up name. Two gateways can not see from
 {"error": {"code": "forbidden", "message": "this route needs an API key, not an account sign-in"}}
 ```
 
+An app needs only the address of a gateway to start: `GET /v1/sign-in` names the gateway's id and the account services that it trusts. It needs no key, and it answers 404 at a gateway that takes no accounts (since 26 December, tested by the gateway's own tests).
+
 You can see your signed-in devices and sign one out. A hub passes this on to its gateways within seconds. A gateway without a hub can ask the service every 30 seconds, if you give it a key for this. Without both, an open token ends after its 5 minutes.
 
 ## Accounts for helpers

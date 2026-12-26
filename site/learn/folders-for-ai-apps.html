@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folders for AI apps · NEXUS P2P Network</title>
+<meta name="description" content="Give Claude Code, Cursor or another AI app files on your computer through P2P-AI Desktop, with a separate rule for each folder.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Folders for AI apps">
+<meta property="og:description" content="Give Claude Code, Cursor or another AI app files on your computer through P2P-AI Desktop, with a separate rule for each folder.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">8</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/choose-tier-and-peer.html">Choose where a question runs</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/licence-rules.html">Only models whose licence fits</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">11</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/training-board.html">Let another computer train for you</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group" open><summary>Apps and packages <span class="count">3</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/folders-for-ai-apps.html" aria-current="page">Folders for AI apps</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Apps and packages</span><span class="sep">/</span><span>Folders for AI apps</span></p>
+<article class="content prose">
+<h1 id="folders-for-ai-apps">Folders for AI apps</h1>
+<div class="page-meta"><p class="meta-status"> <span class="meta-note">Off and empty until you add a folder. The rules on this page were tried on Linux with the real tool code; the Windows code was compiled but has not run on a Windows computer yet.</span></p><p class="meta-links"><a class="pill" href="../reference/features/desktop-file-tool.html">Reference: Desktop: folders for AI apps</a><a class="pill" href="../reference/commands/files-mcp.html">Reference: p2p-desktop files-mcp</a><a class="pill" href="../reference/configuration/file-tool.html">Reference: file-tool.json</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A house with room keys</p><div class="callout-body">
+<p>You let a craftsman into your house. You do not give away the master key: there is one key for the kitchen, one that only opens the letter slot, and the bedroom stays locked. This page is about such keys for the folders on your computer.</p>
+</div></aside>
+<p>AI apps such as Claude Code or Cursor can read and change files through a helper program. Many such helpers have one list of folders, and every folder in it is fully open. <strong>P2P-AI Desktop</strong> has a helper of its own with a rule for each folder. It came on 26 December 2026, so for now you have to <a href="web-and-desktop-apps.html">build the app from the source</a>. Alpha.5 does not have it.</p>
+<h2 id="the-four-rules">The four rules</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>What the AI app can do in the folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Read only</strong></td>
+<td>List, search and read. This is what a new folder gets</td>
+</tr>
+<tr>
+<td><strong>Read and change</strong></td>
+<td>Also write, edit, make folders and move files</td>
+</tr>
+<tr>
+<td><strong>Only add new files</strong></td>
+<td>Make new files and folders. No reading, no listing, no replacing</td>
+</tr>
+<tr>
+<td><strong>No access</strong></td>
+<td>Nothing, even if the folder lies inside an allowed one</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rule of the innermost folder counts. So you can open a project and close one folder in it. A folder without a rule is closed.</p>
+<p>The tool cannot delete a file, run a program or replace something by moving a file.</p>
+<h2 id="set-it-up">Set it up</h2>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Choose the folders<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Open the page <strong>Files and history</strong> in P2P-AI Desktop. Press <strong>Add folder…</strong> and take the smallest folder that does the job. Then choose its rule. Without a tick at <strong>Subfolders</strong>, only the files directly in the folder count.</p>
+</div></section>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Switch it on<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Tick <strong>Let AI apps use these folders</strong>. Until then every request is refused.</p>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Tell the AI app<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Open <strong>Connect an AI app</strong> and press <strong>Copy</strong>. You get a text like this, with the right paths for your computer. Paste it into the settings of your AI app, in the part for MCP servers. MCP is the common language between AI apps and helper programs.</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;mcpServers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;p2p-ai-files&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;command&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/usr/bin/p2p-desktop&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;args&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;files-mcp&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;--settings&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;/home/me/.config/org.p2p-ai.desktop/file-tool.json&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Remove the other file helper<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>If the AI app has another helper for files, remove it. Otherwise the app can simply go around your rules. Claude Code also has file tools of its own, and these rules do not reach them: set its own permissions as well.</p>
+</div></section>
+<p>A change of the rules counts at once. You do not have to restart the AI app.</p>
+<h2 id="what-happened-in-our-test">What happened in our test</h2>
+<p>We opened a folder <code>project</code> with <strong>Read only</strong>, closed <code>project/private</code> with <strong>No access</strong>, and asked for files like an AI app does:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read <code>project/plan.txt</code></td>
+<td>The text of the file</td>
+</tr>
+<tr>
+<td>List <code>project</code></td>
+<td><code>plan.txt</code>. The closed folder and the hidden file <code>.env</code> were not in the list</td>
+</tr>
+<tr>
+<td>Read <code>project/private/pay.txt</code></td>
+<td>refused</td>
+</tr>
+<tr>
+<td>Read a file outside, <code>/etc/hostname</code></td>
+<td>refused</td>
+</tr>
+<tr>
+<td>Write <code>project/new.txt</code></td>
+<td>refused</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each refusal is the same sentence, &quot;The rules of P2P-AI Desktop don't allow this here&quot;, also for files that do not exist. So the app cannot find out what is there.</p>
+<p>Then we changed the rule to <strong>Read and change</strong>. Now the new file was written and a word in <code>plan.txt</code> was changed. Writing over <code>plan.txt</code> as a whole was still refused, with &quot;Something with this name exists already&quot;: the app has to ask for a replacement on purpose. <code>.env</code> stayed closed.</p>
+<h2 id="see-what-was-done">See what was done</h2>
+<p>The page shows the last 50 calls: time, tool, file and result, never the contents. The record starts again at 1 MB, and one older part is kept.</p>
+<h2 id="how-it-is-kept-safe">How it is kept safe</h2>
+<ul>
+<li><strong>Closed until you open it.</strong> No rule means no, and a damaged settings file refuses everything (CWE-636, NIST SP 800-53 <code>AC-3</code>).</li>
+<li><strong>The real place counts.</strong> Links and <code>..</code> are resolved first, and the rule is looked up for the place where the file really is (CWE-22, CWE-59).</li>
+<li><strong>Keys stay closed.</strong> Names that begin with a dot need the extra tick <strong>Hidden files</strong>. Even then, places that are known for keys stay closed, for example <code>.ssh</code>, <code>.aws</code>, <code>.env</code>, key files and <code>.git/config</code>.</li>
+<li><strong>The app cannot open more for itself.</strong> The folder with the settings of P2P-AI Desktop is always closed (CWE-269).</li>
+</ul>
+<aside class="callout honest"><p class="callout-title">What this does not do</p><div class="callout-body">
+<ul>
+<li>Only text files up to 4 MB. No pictures, no PDF files.</li>
+<li>A second name for a file (a hard link) that somebody put into an allowed folder looks like a normal file.</li>
+<li>On Windows and macOS, another program under your account could swap a folder for a link in the short moment between the check and the opening. On Linux a file is compared once more when it is read.</li>
+<li>Network folders are refused on Windows.</li>
+<li>What the AI app reads, it may send to the company behind its model. The rules decide what it can read, not what it does with it.</li>
+<li>The window itself was tested with a browser and stand-in answers, the tool with real files. Nobody has recorded a run with Claude Code or Cursor yet.</li>
+</ul>
+</div></aside>
+<h2 id="go-on">Go on</h2>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Desktop/core/src/files_mcp.rs" rel="noopener noreferrer" class="src-link">Code of the tool</a>, <a href="../reference/commands/files-mcp.html">the command</a> and <a href="../reference/configuration/file-tool.html">its settings file</a>.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_194742Z_desktop_7b7dfcc/RUN.md" rel="noopener noreferrer" class="src-link">The test record</a>: 235 tests of the core, 79 of the pages and 84 in a browser passed on Linux.</li>
+<li><a href="web-and-desktop-apps.html">The web app and the desktop app</a>: all other pages of the app.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/web-and-desktop-apps.html"><span>Previous</span>The web app and the desktop app</a><a class="pager-next" href="../learn/releases-and-packages.html"><span>Next</span>What you can download and how to check it</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-four-rules">The four rules</a></li><li class="toc-l2"><a href="#set-it-up">Set it up</a></li><li class="toc-l3"><a href="#step-1">1. Choose the folders</a></li><li class="toc-l3"><a href="#step-2">2. Switch it on</a></li><li class="toc-l3"><a href="#step-3">3. Tell the AI app</a></li><li class="toc-l3"><a href="#step-4">4. Remove the other file helper</a></li><li class="toc-l2"><a href="#what-happened-in-our-test">What happened in our test</a></li><li class="toc-l2"><a href="#see-what-was-done">See what was done</a></li><li class="toc-l2"><a href="#how-it-is-kept-safe">How it is kept safe</a></li><li class="toc-l2"><a href="#go-on">Go on</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

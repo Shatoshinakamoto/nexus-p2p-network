@@ -1,0 +1,96 @@
+---
+title: Folders for AI apps
+description: Give Claude Code, Cursor or another AI app files on your computer through P2P-AI Desktop, with a separate rule for each folder.
+group: Apps and packages
+order: 612
+status: opt-in
+status_note: Off and empty until you add a folder. The rules on this page were tried on Linux with the real tool code; the Windows code was compiled but has not run on a Windows computer yet.
+ref: docs/features/desktop-file-tool.md, docs/commands/files-mcp.md, docs/configuration/file-tool.md
+---
+# Folders for AI apps
+
+:::plain A house with room keys
+You let a craftsman into your house. You do not give away the master key: there is one key for the kitchen, one that only opens the letter slot, and the bedroom stays locked. This page is about such keys for the folders on your computer.
+:::
+
+AI apps such as Claude Code or Cursor can read and change files through a helper program. Many such helpers have one list of folders, and every folder in it is fully open. **P2P-AI Desktop** has a helper of its own with a rule for each folder. It came on 26 December 2026, so for now you have to [build the app from the source](web-and-desktop-apps.html). Alpha.5 does not have it.
+
+## The four rules
+
+| Rule | What the AI app can do in the folder |
+|---|---|
+| **Read only** | List, search and read. This is what a new folder gets |
+| **Read and change** | Also write, edit, make folders and move files |
+| **Only add new files** | Make new files and folders. No reading, no listing, no replacing |
+| **No access** | Nothing, even if the folder lies inside an allowed one |
+
+The rule of the innermost folder counts. So you can open a project and close one folder in it. A folder without a rule is closed.
+
+The tool cannot delete a file, run a program or replace something by moving a file.
+
+## Set it up
+
+::::step Choose the folders
+Open the page **Files and history** in P2P-AI Desktop. Press **Add folder…** and take the smallest folder that does the job. Then choose its rule. Without a tick at **Subfolders**, only the files directly in the folder count.
+::::
+
+::::step Switch it on
+Tick **Let AI apps use these folders**. Until then every request is refused.
+::::
+
+::::step Tell the AI app
+Open **Connect an AI app** and press **Copy**. You get a text like this, with the right paths for your computer. Paste it into the settings of your AI app, in the part for MCP servers. MCP is the common language between AI apps and helper programs.
+
+```json
+{"mcpServers": {"p2p-ai-files": {"command": "/usr/bin/p2p-desktop",
+  "args": ["files-mcp", "--settings", "/home/me/.config/org.p2p-ai.desktop/file-tool.json"]}}}
+```
+::::
+
+::::step Remove the other file helper
+If the AI app has another helper for files, remove it. Otherwise the app can simply go around your rules. Claude Code also has file tools of its own, and these rules do not reach them: set its own permissions as well.
+::::
+
+A change of the rules counts at once. You do not have to restart the AI app.
+
+## What happened in our test
+
+We opened a folder `project` with **Read only**, closed `project/private` with **No access**, and asked for files like an AI app does:
+
+| Request | Answer |
+|---|---|
+| Read `project/plan.txt` | The text of the file |
+| List `project` | `plan.txt`. The closed folder and the hidden file `.env` were not in the list |
+| Read `project/private/pay.txt` | refused |
+| Read a file outside, `/etc/hostname` | refused |
+| Write `project/new.txt` | refused |
+
+Each refusal is the same sentence, "The rules of P2P-AI Desktop don't allow this here", also for files that do not exist. So the app cannot find out what is there.
+
+Then we changed the rule to **Read and change**. Now the new file was written and a word in `plan.txt` was changed. Writing over `plan.txt` as a whole was still refused, with "Something with this name exists already": the app has to ask for a replacement on purpose. `.env` stayed closed.
+
+## See what was done
+
+The page shows the last 50 calls: time, tool, file and result, never the contents. The record starts again at 1 MB, and one older part is kept.
+
+## How it is kept safe
+
+- **Closed until you open it.** No rule means no, and a damaged settings file refuses everything (CWE-636, NIST SP 800-53 `AC-3`).
+- **The real place counts.** Links and `..` are resolved first, and the rule is looked up for the place where the file really is (CWE-22, CWE-59).
+- **Keys stay closed.** Names that begin with a dot need the extra tick **Hidden files**. Even then, places that are known for keys stay closed, for example `.ssh`, `.aws`, `.env`, key files and `.git/config`.
+- **The app cannot open more for itself.** The folder with the settings of P2P-AI Desktop is always closed (CWE-269).
+
+:::honest What this does not do
+- Only text files up to 4 MB. No pictures, no PDF files.
+- A second name for a file (a hard link) that somebody put into an allowed folder looks like a normal file.
+- On Windows and macOS, another program under your account could swap a folder for a link in the short moment between the check and the opening. On Linux a file is compared once more when it is read.
+- Network folders are refused on Windows.
+- What the AI app reads, it may send to the company behind its model. The rules decide what it can read, not what it does with it.
+- The window itself was tested with a browser and stand-in answers, the tool with real files. Nobody has recorded a run with Claude Code or Cursor yet.
+:::
+
+## Go on
+
+- [Code of the tool](repo:P2P-AI-Desktop/core/src/files_mcp.rs), [the command](doc:docs/commands/files-mcp.md) and [its settings file](doc:docs/configuration/file-tool.md).
+- [The test record](repo:HistoryTest/runs/2026-12-26_194742Z_desktop_7b7dfcc/RUN.md): 235 tests of the core, 79 of the pages and 84 in a browser passed on Linux.
+- [The web app and the desktop app](web-and-desktop-apps.html): all other pages of the app.
