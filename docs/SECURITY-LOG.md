@@ -1,3 +1,13 @@
+## 2026-12-26 — Public test keys in the secret scan's exception list
+- **Type:** accepted risk (false positives)
+- **CVE / CWE / advisory:** none
+- **Severity:** none; no real credential was found
+- **Affected:** `.gitleaksignore`
+- **What changed:** twenty-one exact fingerprints for public keys and one content id in three test vector files. The files are on
+  branches that are not merged yet, but the scan reads every branch, so it turned red for every change.
+- **Why it is secure now:** a fingerprint names one commit, file, rule and line; any other finding still fails the scan (CWE-798, NIST IA-5).
+- **Verification:** `gitleaks git --config .gitleaks.toml` over 3,271 commits, no leaks found.
+
 ## 2026-12-26 — Safety and trust fixes in the gateway, the nodes and the web app (please update)
 - **Type:** patch
 - **CVE / CWE / advisory:** none assigned; the CWE ids are in the table.
