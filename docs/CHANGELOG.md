@@ -1,3 +1,102 @@
+## 2026-12-26 - Repairs after the security review of the DSV batches 1 to 5
+
+### Changed
+- **Hosting provider:** places for requests and on the lists of sites are shared out between owners; visitors have places of their own; a
+  reader that takes nothing for 30 seconds loses its place ([features/peer-hosting.md](features/peer-hosting.md)).
+- **The owner of a site goes first:** `p2phost` shows the provider that it has the site's key. Bring providers up to date before the
+  owners ([files/peer-hosting-formats.md](files/peer-hosting-formats.md)).
+- **File buckets:** an upload that a signed link started ends with the link or the API key; one unfinished upload for each link
+  ([features/file-buckets.md](features/file-buckets.md)).
+- **Web research:** sitemaps only from the site itself, limits for robots.txt rules, for what a watch keeps and for all jobs together
+  ([features/web-research.md](features/web-research.md)).
+- **Shared canvas:** long texts are broken into lines quickly, and drawn with at most 200 lines.
+- Desktop app: closing it also stops a push or check that is under way.
+- A `provider_id` of the capacity directory stays with its key for 30 days after the last offer.
+
+### Fixed
+- The space of an upload that was removed while it was being sent is free at once.
+- [features/shared-pages.md](features/shared-pages.md) says exactly what readers and removed members can still do.
+
+## 2026-12-26 - Shared tables, forms and a canvas (DSV batch 5)
+
+### Added
+- **Shared tables:** columns with types, and the same rows as a table, board, calendar or gallery, with sorting and conditions. CSV in and
+  out. Works offline and with the members and codes of shared pages ([features/shared-tables.md](features/shared-tables.md)).
+- **Forms:** people who are not members send a row. Only the owner of the table can read an answer, not the provider.
+- **Shared canvas:** shapes, notes, pen, frames and comments, by mouse or keyboard, with undo. Save it as an SVG picture or a web page, or
+  make a site of it ([features/shared-canvas.md](features/shared-canvas.md)).
+- `p2phost page`: `--kind`, `--part`, `form`, `fill`, and export to `.csv` and `.svg` ([commands/p2phost.md](commands/p2phost.md#shared-pages)).
+- A hosting provider keeps inboxes for forms, inside the owner's space and with caps
+  ([files/shared-page-formats.md](files/shared-page-formats.md#inboxes-of-forms-stateinboxesnamejson)).
+
+## 2026-12-26 - Shared pages, and limits by clicking (DSV batch 4)
+
+### Added
+- **Shared pages:** several people write a page of blocks together, each on their own computer, also offline. Computers of people you
+  chose carry sealed copies. Invite codes, readers and editors, Markdown in and out, and a page can become a web site. Desktop page
+  **Shared pages** and `p2phost page` ([features/shared-pages.md](features/shared-pages.md)).
+- Desktop app, page **Storage and sites**: the limits of the whole computer by clicking, with one button that pauses all lending
+  ([configuration/lend-limits.md](configuration/lend-limits.md)). `p2phost limits` checks the file.
+- A hosting provider lets an owner's shared pages into the owner's space, without a new entry in its settings
+  ([files/shared-page-formats.md](files/shared-page-formats.md)).
+
+### Changed
+- `p2pshard`, `p2psplit`, `p2pegress` and `p2phands` follow the limits file too. **All programs that lend now do.** A computer without the
+  file behaves as before.
+
+## 2026-12-26 - One limits file, takedown, prices per unit, web research and a provider directory (DSV batch 3)
+
+### Added
+- **Limits file:** one file says how much of a computer is lent, over all programs: pause, kinds, hours, free space, one upload budget
+  a day, jobs, processor, memory, graphics card ([configuration/lend-limits.md](configuration/lend-limits.md)).
+- **Reports and takedown:** visitors can report a site; a provider stops it with `p2phost refuse`, without a restart
+  ([features/peer-hosting.md](features/peer-hosting.md)).
+- **Prices per unit:** a GiB kept a day, a GiB sent, a computing minute, a page, a second of output, in the signed x402 quote
+  ([features/pay-quotes.md](features/pay-quotes.md#units)). Storage providers sign prices for each owner, and `p2phost bill` counts only
+  days on which every check passed. No money moves by itself.
+- **Web research** over HTTP with an API key: read a page, extract fields with their source, map, crawl, watch, research
+  ([features/web-research.md](features/web-research.md)). Off by default: `GATEWAY_WEB_JOBS`.
+- **Directory of providers** with the reach this gateway measured, without scores
+  ([features/provider-directory.md](features/provider-directory.md)). Off by default: `GATEWAY_DIRECTORY_FILE`.
+- Web runner 0.3.0: a page as Markdown, and up to 1000 links.
+
+## 2026-12-26 - File buckets for apps, and lending and publishing from the desktop app (DSV batch 2)
+
+### Added
+- File buckets: an app with an API key keeps encrypted files under names, over HTTP, with copies on computers the operator chose.
+  Signed links for one file and a limited time, and uploads that go on after a break (tus 1.0.0). Off by default:
+  `GATEWAY_BUCKETS` ([features/file-buckets.md](features/file-buckets.md)).
+- Desktop app, page **Storage and sites**: set how much disk, upload and which hours you lend and to whom, and publish a folder
+  as a site with a preview first ([features/peer-hosting.md](features/peer-hosting.md)).
+- `p2phost sites`, `p2phost status`, and `--with-parent` for programs that start it ([commands/p2phost.md](commands/p2phost.md)).
+- Installers built with `--native-bin` ship `p2phost` ([commands/native-bin.md](commands/native-bin.md)).
+
+### Changed
+- `p2phost`: only one program at a time changes a home folder; a second one stops with a message.
+
+## 2026-12-26 - Sites and private files on other people's computers; the A-10 routes know their caller (DSV batch 1)
+
+### Added
+- `p2phost`: publish a folder as a web site, or keep encrypted files, on computers of people you chose. The site stays online
+  while your computer is off. A provider needs no open port: a relay reaches it. A provider can also follow a site and keep
+  its own checked copy ([features/peer-hosting.md](features/peer-hosting.md), [commands/p2phost.md](commands/p2phost.md)).
+- Limits that a provider sets: folders and bytes per folder, free space to keep, upload per day, speed, hours, owners
+  ([configuration/p2phost-provider.md](configuration/p2phost-provider.md)).
+- Plan for peer-run versions of popular services, with rows DSV-01 to DSV-92, a build order, and what we leave out and why
+  ([roadmap/DECENTRALIZED-SERVICES-PLAN.md](roadmap/DECENTRALIZED-SERVICES-PLAN.md)).
+- A-10 routes: `expires_at` and `ttl_seconds` for capacity reservations, `tenant_id` in the catalog, `gates` in a preview.
+
+### Changed
+- `POST /v1/p2p/deploy-previews` and `/rollback`: `tenant_id` can be left out. **A tenant name you chose yourself is now 403
+  `tenant_mismatch`.** Preview addresses contain the new tenant name.
+- `POST /v1/p2p/capacity/reserve`: a reservation ends after an hour, or after `ttl_seconds` (at most a day), or with its offer.
+- `POST /v1/p2p/usage-receipts`: the receipt must be signed with the key of the provider's current capacity offer.
+- `sharestore`: `Serve` takes any `Reader`; new `List` and `Size`. The free-space check moved from `internal/benchprov` to
+  `internal/diskfree`.
+
+### Security
+- The four A-10 faults in the [SECURITY-LOG](SECURITY-LOG.md) entry of the same day.
+
 ## 2026-12-26 - Clients choose tier, peer or "auto" and see what answered; policy file guard, safer test records
 
 ### Added

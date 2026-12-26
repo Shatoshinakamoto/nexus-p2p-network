@@ -27,6 +27,7 @@ package webrunner
 import (
 	"html"
 	"net/url"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -319,6 +320,64 @@ func oneLine(s string, maxRunes int) string {
 //
 // Security: see the file header. The result is untrusted text.
 func HTMLToText(src string, base *url.URL, maxText, maxLinks int) (title, text string, links []Link, cut bool) {
+	return htmlToText(src, base, maxText, maxLinks, false)
+}
+
+// HTMLToMarkdown is HTMLToText with the page's shape kept as Markdown: links in the text, inline code, numbered
+// lists and table headers. Pictures are left out.
+//
+// SECURITY: only http and https addresses become links, and no picture is ever named: a program that shows Markdown would
+// load it, and its address can carry data out (OWASP LLM02, LLM05).
+func HTMLToMarkdown(src string, base *url.URL, maxText, maxLinks int) (title, text string, links []Link, cut bool) {
+	return htmlToText(src, base, maxText, maxLinks, true)
+}
+
+// pageLink returns the absolute address of a link on a page, or "" when it is not one a reader may follow.
+func pageLink(base *url.URL, href string) string {
+	href = strings.TrimSpace(html.UnescapeString(href))
+	if base == nil || href == "" || len(href) > maxLinkURLBytes || strings.HasPrefix(href, "#") {
+		return ""
+	}
+	u, err := base.Parse(href)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
+		return ""
+	}
+	u.Fragment = ""
+	if abs := u.String(); len(abs) <= maxLinkURLBytes {
+		return abs
+	}
+	return ""
+}
+
+// mdLabel makes text safe inside the brackets of a link, and mdAddress an address inside its parentheses.
+var (
+	mdLabel   = strings.NewReplacer("[", "\\[", "]", "\\]", "`", "'")
+	mdAddress = strings.NewReplacer("(", "%28", ")", "%29", "<", "%3C", ">", "%3E", " ", "%20")
+)
+
+// linkFrom turns the text written since start into a Markdown link to abs. Text with a line break inside (a whole card that
+// is one link) becomes one line. A cut text is left as it is.
+func (t *textOut) linkFrom(start int, abs string) {
+	if t.full || start < 0 || start > len(t.b) {
+		return
+	}
+	piece := string(t.b[start:])
+	lead := len(piece) - len(strings.TrimLeft(piece, " \n"))
+	label := strings.TrimLeft(oneLine(piece, maxLinkTextRunes), "#-* ")
+	if label == "" {
+		return
+	}
+	keep := t.b[:start+lead]
+	t.b = keep
+	t.space = false
+	t.put("[" + mdLabel.Replace(label) + "](" + mdAddress.Replace(abs) + ")")
+	if t.nl = 0; t.full { // no room for the address: the words are worth more
+		t.full = false
+		t.put(label)
+	}
+}
+
+func htmlToText(src string, base *url.URL, maxText, maxLinks int, md bool) (title, text string, links []Link, cut bool) {
 	all := &textOut{max: maxText}
 	mainOut := &textOut{max: maxText}
 	mainDepth, preDepth := 0, 0
@@ -354,32 +413,44 @@ func HTMLToText(src string, base *url.URL, maxText, maxLinks int) (title, text s
 		}
 	}
 	seen := map[string]bool{}
-	linkStart, linkHref := -1, ""
+	linkStart, linkMain, linkHref := -1, -1, ""
 	closeLink := func() {
 		if linkStart < 0 {
 			return
 		}
-		start, href := linkStart, linkHref
+		start, abs := linkStart, pageLink(base, linkHref)
 		linkStart, linkHref = -1, ""
-		if base == nil || len(links) >= maxLinks || start > len(all.b) {
+		if abs == "" || start > len(all.b) {
 			return
 		}
 		label := oneLine(string(all.b[start:]), maxLinkTextRunes)
-		href = strings.TrimSpace(html.UnescapeString(href))
-		if label == "" || href == "" || len(href) > maxLinkURLBytes || strings.HasPrefix(href, "#") {
-			return
+		if md {
+			all.linkFrom(start, abs)
+			if mainDepth > 0 {
+				mainOut.linkFrom(linkMain, abs)
+			}
 		}
-		u, err := base.Parse(href)
-		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
-			return
-		}
-		u.Fragment = ""
-		abs := u.String()
-		if len(abs) > maxLinkURLBytes || seen[abs] {
+		if label == "" || len(links) >= maxLinks || seen[abs] {
 			return
 		}
 		seen[abs] = true
 		links = append(links, Link{Text: label, URL: abs})
+	}
+
+	// Markdown only: the numbers of open lists (-1 for a list with marks), and the cells of the first table row.
+	var lists []int
+	cells, headRow := 0, false
+	// mark writes an inline sign such as ` next to a word, never on its own between spaces.
+	mark := func(s string, opening bool) {
+		if !md || preDepth > 0 || linkStart >= 0 {
+			return
+		}
+		if !opening {
+			for _, t := range []*textOut{all, mainOut} {
+				t.space = false // "word `" is no closing sign
+			}
+		}
+		lit(s)
 	}
 
 	n := len(src)
@@ -433,6 +504,18 @@ func HTMLToText(src string, base *url.URL, maxText, maxLinks int) (title, text s
 			switch t.name {
 			case "a":
 				closeLink()
+			case "code":
+				mark("`", false)
+			case "ul", "ol":
+				if len(lists) > 0 {
+					lists = lists[:len(lists)-1]
+				}
+			case "tr":
+				if md && headRow && cells > 0 {
+					brk(1)
+					lit("|" + strings.Repeat(" --- |", min(cells, 64)))
+				}
+				headRow, cells = false, 0
 			case "pre":
 				if preDepth > 0 {
 					brk(1)
@@ -490,10 +573,33 @@ func HTMLToText(src string, base *url.URL, maxText, maxLinks int) (title, text s
 			mainOut.brk(1)
 		case "h1", "h2", "h3", "h4", "h5", "h6":
 			lit(strings.Repeat("#", int(t.name[1]-'0')) + " ")
+		case "ul":
+			if len(lists) < 64 {
+				lists = append(lists, -1)
+			}
+		case "ol":
+			if len(lists) < 64 {
+				lists = append(lists, 0)
+			}
 		case "li":
+			if d := len(lists) - 1; md && d >= 0 {
+				lit(strings.Repeat("  ", d))
+				if lists[d] >= 0 {
+					lists[d]++
+					lit(strconv.Itoa(lists[d]) + ". ")
+					continue
+				}
+			}
 			lit("- ")
+		case "code":
+			mark("`", true)
+		case "table":
+			headRow = true
 		case "td", "th":
-			if !all.lineEmpty() {
+			if cells++; md && cells == 1 {
+				lit("| ")
+			}
+			if !all.lineEmpty() && (!md || cells > 1) {
 				all.space, mainOut.space = false, false
 				lit(" | ")
 			}
@@ -502,8 +608,8 @@ func HTMLToText(src string, base *url.URL, maxText, maxLinks int) (title, text s
 			lit("```\n")
 		case "a":
 			closeLink() // a link inside a link is not valid HTML: the first one ends here
-			if maxLinks > 0 && t.href != "" {
-				linkStart, linkHref = len(all.b), t.href
+			if (md || maxLinks > 0) && t.href != "" {
+				linkStart, linkMain, linkHref = len(all.b), len(mainOut.b), t.href
 			}
 		}
 	}

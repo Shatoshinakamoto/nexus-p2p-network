@@ -2190,6 +2190,116 @@
       "reason": "payLedger.begin takes the lock for its caller and returns the function that gives it back. All four callers (add, ready, appendPaid, appendSession) have 'defer end()' on the next line, also when begin returns an error.",
       "reviewed_by": "Audit and finish all roadmaps thread",
       "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phost/main.go",
+      "line_sha256": "26f7d092aad701ab",
+      "line_at_review": 179,
+      "reason": "The owner's own --file flag on their own computer: the command's purpose is to read the file they name. No network value reaches it; anything but a regular file is refused two lines below.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/peerhost/limits.go",
+      "line_sha256": "b170592e7204c1cd",
+      "line_at_review": 242,
+      "reason": "writeFile renames a temporary file it made itself (os.CreateTemp, mode 0600) onto a path of the program's own state folder: a fixed name, a site id checked by ParseSiteID, a site name checked by siteNameRe, or an inbox name checked by tokenOK.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/peerhost/limits.go",
+      "line_sha256": "c4d6afa736d103ca",
+      "line_at_review": 243,
+      "reason": "Removes the temporary file that os.CreateTemp named a few lines above, nothing else.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/peerhost/provider.go",
+      "line_sha256": "04e0fa695700b992",
+      "line_at_review": 541,
+      "reason": "The id must already be a key of p.holds, checked just above; keys get there only through ParseSiteID (53 characters of a-z and 2-7), so it cannot leave the holds folder (CWE-22).",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lendlimits/limits.go",
+      "line_at_review": 119,
+      "line_sha256": "4a83c3dab2eb5159",
+      "reason": "The path is the setting P2P_LEND_LIMITS or the settings folder of the person who runs the program, never a value from the network. It must be a full path to a regular file that other users cannot change.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lendlimits/limits.go",
+      "line_at_review": 131,
+      "line_sha256": "378b1b60131a95bc",
+      "reason": "The path is the setting P2P_LEND_LIMITS or the settings folder of the person who runs the program, never a value from the network. It must be a full path to a regular file that other users cannot change.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/internal/peerhost/client.go",
+      "line_at_review": 74,
+      "line_sha256": "836744afeea0ddf8",
+      "reason": "The host is the constant peer.invalid. The ADDRESS of the provider comes from the person, an invite code, a form code or a later member list, so a TCP connection can open to it before a key is proven; nothing is sent until the other side proves the expected key. The path is a constant and a content id, page id or hex key in a checked format; redirects are not followed.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/internal/peerhost/client.go",
+      "line_at_review": 78,
+      "line_sha256": "c66cda8807cb863c",
+      "reason": "The host is the constant peer.invalid. The ADDRESS of the provider comes from the person, an invite code, a form code or a later member list, so a TCP connection can open to it before a key is proven; nothing is sent until the other side proves the expected key. The path is a constant and a content id, page id or hex key in a checked format; redirects are not followed.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phost/page.go",
+      "line_at_review": 295,
+      "line_sha256": "fc854476994b85f6",
+      "reason": "The fixed name index.html in a temporary folder that the program just made for itself.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phost/page.go",
+      "line_at_review": 266,
+      "line_sha256": "c33ed157e1270771",
+      "reason": "The new file that the person names with --out on their own command line; O_EXCL never writes over an existing one.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phost/page.go",
+      "line_at_review": 190,
+      "line_sha256": "9e9c62caa2d97c61",
+      "reason": "The file that the person names with --file on their own command line, opened for reading only; the size is capped.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
     }
   ]
 }

@@ -49,7 +49,7 @@ import (
 )
 
 // Version of the web runner, reported in its info record.
-const Version = "0.2.0"
+const Version = "0.3.0"
 
 // MaxURLBytes is the longest URL a fetch accepts. SECURITY: a long URL is a way to carry data
 // out (OWASP LLM02); 2048 holds every ordinary documentation address.
@@ -96,8 +96,9 @@ type Result struct {
 	Title       string `json:"title,omitempty"`
 	Text        string `json:"text"`
 	Links       []Link `json:"links,omitempty"`
-	Bytes       int    `json:"bytes"`     // body bytes read
-	Truncated   bool   `json:"truncated"` // the body or the text was cut at a limit
+	Format      string `json:"format,omitempty"` // "markdown" when the text is Markdown
+	Bytes       int    `json:"bytes"`            // body bytes read
+	Truncated   bool   `json:"truncated"`        // the body or the text was cut at a limit
 	// RedirectTo is set when the server redirected to another host: that address was NOT fetched.
 	RedirectTo string `json:"redirect_to,omitempty"`
 }
@@ -288,11 +289,26 @@ func decodeText(body []byte, charset string) string {
 	return strings.ToValidUTF8(string(body), "")
 }
 
+// Options are what a caller asks of one page.
+type Options struct {
+	Links    bool // the page's links as well
+	MaxLinks int  // 0: the runner's own limit; at most MaxLinksAsked
+	Markdown bool // the page's shape kept as Markdown
+}
+
+// MaxLinksAsked is the most links a caller can ask for: enough to find the pages of a site.
+const MaxLinksAsked = 1000
+
 // Fetch gets one page. wantLinks asks for the page's links as well.
 //
 // Returns a Result (also for 4xx and 5xx answers: the status tells the model what happened) or
 // an Error with a fixed code. A redirect to another host ends the fetch with RedirectTo set.
 func (f *Fetcher) Fetch(ctx context.Context, raw string, wantLinks bool) (*Result, *Error) {
+	return f.FetchAs(ctx, raw, Options{Links: wantLinks})
+}
+
+// FetchAs is Fetch with more to choose.
+func (f *Fetcher) FetchAs(ctx context.Context, raw string, opt Options) (*Result, *Error) {
 	u, ferr := CheckURL(raw)
 	if ferr != nil {
 		return nil, ferr
@@ -353,7 +369,7 @@ func (f *Fetcher) Fetch(ctx context.Context, raw string, wantLinks bool) (*Resul
 			u = next
 			continue
 		}
-		out, ferr := f.read(res, u, wantLinks)
+		out, ferr := f.read(res, u, opt)
 		res.Body.Close()
 		if ferr != nil && ctx.Err() != nil {
 			return nil, fetchErr(CodeTimeout, "", "the page did not answer in time")
@@ -364,7 +380,7 @@ func (f *Fetcher) Fetch(ctx context.Context, raw string, wantLinks bool) (*Resul
 
 // read turns an answer into a Result: checks the media type, reads at most MaxBodyBytes and
 // makes text of it.
-func (f *Fetcher) read(res *http.Response, u *url.URL, wantLinks bool) (*Result, *Error) {
+func (f *Fetcher) read(res *http.Response, u *url.URL, opt Options) (*Result, *Error) {
 	out := &Result{URL: u.String(), Status: res.StatusCode}
 	mt, params, err := mime.ParseMediaType(res.Header.Get("Content-Type"))
 	if err != nil {
@@ -396,10 +412,16 @@ func (f *Fetcher) read(res *http.Response, u *url.URL, wantLinks bool) (*Result,
 	var cut bool
 	if isHTML {
 		links := 0
-		if wantLinks {
+		if opt.Links {
 			links = f.Limits.MaxLinks
+			if opt.MaxLinks > 0 {
+				links = min(opt.MaxLinks, MaxLinksAsked)
+			}
 		}
-		out.Title, out.Text, out.Links, cut = HTMLToText(src, u, f.Limits.MaxTextBytes, links)
+		out.Title, out.Text, out.Links, cut = htmlToText(src, u, f.Limits.MaxTextBytes, links, opt.Markdown)
+		if opt.Markdown {
+			out.Format = "markdown"
+		}
 	} else {
 		out.Text, cut = PlainText(src, f.Limits.MaxTextBytes)
 	}

@@ -1,0 +1,11 @@
+id: 2026-12-26_152439Z_node-go_4a2783a
+verdict: partial
+verdict_reason: not recorded
+passed: 101
+failed: 1
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 4a2783a3b9a44774165b41328dfe3d77ac66182c
+machine: cloud

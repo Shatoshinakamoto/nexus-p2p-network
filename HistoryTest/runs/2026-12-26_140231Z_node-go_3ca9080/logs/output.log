@@ -1,0 +1,160 @@
+=== RUN   TestBucketSizesAndReader
+--- PASS: TestBucketSizesAndReader (1.22s)
+=== RUN   TestBucketReaderSurvivesDelete
+--- PASS: TestBucketReaderSurvivesDelete (0.08s)
+=== RUN   TestBucketLimits
+--- PASS: TestBucketLimits (0.34s)
+=== RUN   TestBucketPages
+--- PASS: TestBucketPages (0.01s)
+=== RUN   TestBucketFileCheck
+--- PASS: TestBucketFileCheck (0.01s)
+=== RUN   TestUploadBreaksAndRestarts
+--- PASS: TestUploadBreaksAndRestarts (0.11s)
+=== RUN   TestUploadEndsInTime
+--- PASS: TestUploadEndsInTime (0.02s)
+=== RUN   TestBucketLinksEnd
+--- PASS: TestBucketLinksEnd (0.01s)
+=== RUN   TestBucketsAtProviders
+    provider.go:525: peerhost hold=sydw7nop66klezvi7yrcpm4hvt3lwsoenkmjprznvqb72hhprrr5q kind=vault release=1 bytes=170 outcome=kept
+    provider.go:525: peerhost hold=sj3vbzdijqkltqvqllk42rqxjn2ik4zbjnefi65tn7hg4t22mv6ea kind=vault release=1 bytes=3146332 outcome=kept
+    provider.go:525: peerhost hold=sydw7nop66klezvi7yrcpm4hvt3lwsoenkmjprznvqb72hhprrr5q kind=vault release=1 bytes=170 outcome=kept
+    provider.go:525: peerhost hold=sj3vbzdijqkltqvqllk42rqxjn2ik4zbjnefi65tn7hg4t22mv6ea kind=vault release=1 bytes=3146332 outcome=kept
+    provider.go:554: peerhost hold=sj3vbzdijqkltqvqllk42rqxjn2ik4zbjnefi65tn7hg4t22mv6ea outcome=dropped
+    provider.go:525: peerhost hold=sydw7nop66klezvi7yrcpm4hvt3lwsoenkmjprznvqb72hhprrr5q kind=vault release=2 bytes=68 outcome=kept
+    provider.go:554: peerhost hold=sj3vbzdijqkltqvqllk42rqxjn2ik4zbjnefi65tn7hg4t22mv6ea outcome=dropped
+    provider.go:525: peerhost hold=sydw7nop66klezvi7yrcpm4hvt3lwsoenkmjprznvqb72hhprrr5q kind=vault release=2 bytes=68 outcome=kept
+--- PASS: TestBucketsAtProviders (3.02s)
+=== RUN   TestSitePublishedServedAndRolledBack
+    provider.go:525: peerhost hold=sg6roy636cp3sr3d6alcmnoudaucnyukjle4ey7qxiyexd36ivabq kind=site release=1 bytes=263309 outcome=kept
+    provider.go:525: peerhost hold=sg6roy636cp3sr3d6alcmnoudaucnyukjle4ey7qxiyexd36ivabq kind=site release=2 bytes=177 outcome=kept
+    provider.go:525: peerhost hold=sg6roy636cp3sr3d6alcmnoudaucnyukjle4ey7qxiyexd36ivabq kind=site release=3 bytes=263309 outcome=kept
+--- PASS: TestSitePublishedServedAndRolledBack (0.20s)
+=== RUN   TestOnePageAppFallback
+--- PASS: TestOnePageAppFallback (0.00s)
+=== RUN   TestPublishStopsOnSecretsAndLinks
+--- PASS: TestPublishStopsOnSecretsAndLinks (0.01s)
+=== RUN   TestPrivateFilesAcrossProviders
+    provider.go:525: peerhost hold=siflmwoudzof56rwwumgwu5fmdh7e3xwkvyvbasboyetivrz3en3q kind=vault release=2 bytes=3503673 outcome=kept
+    provider.go:525: peerhost hold=siflmwoudzof56rwwumgwu5fmdh7e3xwkvyvbasboyetivrz3en3q kind=vault release=2 bytes=2097897 outcome=kept
+    provider.go:525: peerhost hold=siflmwoudzof56rwwumgwu5fmdh7e3xwkvyvbasboyetivrz3en3q kind=vault release=2 bytes=5600841 outcome=kept
+    provider.go:525: peerhost hold=siflmwoudzof56rwwumgwu5fmdh7e3xwkvyvbasboyetivrz3en3q kind=vault release=2 bytes=3503673 outcome=kept
+    provider.go:525: peerhost hold=siflmwoudzof56rwwumgwu5fmdh7e3xwkvyvbasboyetivrz3en3q kind=vault release=2 bytes=5600841 outcome=kept
+    provider.go:525: peerhost hold=siflmwoudzof56rwwumgwu5fmdh7e3xwkvyvbasboyetivrz3en3q kind=vault release=2 bytes=2097897 outcome=kept
+    provider.go:525: peerhost hold=siflmwoudzof56rwwumgwu5fmdh7e3xwkvyvbasboyetivrz3en3q kind=vault release=3 bytes=238 outcome=kept
+    provider.go:525: peerhost hold=siflmwoudzof56rwwumgwu5fmdh7e3xwkvyvbasboyetivrz3en3q kind=vault release=3 bytes=254 outcome=kept
+    provider.go:525: peerhost hold=siflmwoudzof56rwwumgwu5fmdh7e3xwkvyvbasboyetivrz3en3q kind=vault release=3 bytes=254 outcome=kept
+--- PASS: TestPrivateFilesAcrossProviders (1.52s)
+=== RUN   TestCheckFindsAProviderThatLostOrChangedBlocks
+    provider.go:525: peerhost hold=s5smm6ml2vgqywjg4mbzcixkegjrfzfy7acykml5fwqkvfjjcdkaq kind=vault release=1 bytes=3146218 outcome=kept
+    provider.go:525: peerhost hold=s5smm6ml2vgqywjg4mbzcixkegjrfzfy7acykml5fwqkvfjjcdkaq kind=vault release=1 bytes=3146218 outcome=kept
+--- PASS: TestCheckFindsAProviderThatLostOrChangedBlocks (0.56s)
+=== RUN   TestWhoMayDoWhat
+    provider.go:525: peerhost hold=sj2eioiaxljsadcdqq4h5ginvgbc25qbrfdh77ih7mq7wnmlpyl3q kind=site release=1 bytes=179 outcome=kept
+    provider.go:525: peerhost hold=s4jk4yuqjvgvbyfid5rr2urvrhoraenksmkhpjjh5r3cbeznuxp5q kind=vault release=1 bytes=254 outcome=kept
+--- PASS: TestWhoMayDoWhat (0.08s)
+=== RUN   TestSpacePerOwner
+    provider.go:525: peerhost hold=sl2zbaxzgj3cq4zzrvltk5ohgr4uh5gmdk4miexw5owme65l43soq kind=vault release=1 bytes=2097456 outcome=kept
+--- PASS: TestSpacePerOwner (0.20s)
+=== RUN   TestFollowKeepsASiteOnline
+    provider.go:525: peerhost hold=s7dgllskqpgi5nuiwdnpsh5fj3lytqrbriqkgddu2guu4c7oxvufa kind=site release=1 bytes=176 outcome=kept
+    provider.go:525: peerhost hold=s7dgllskqpgi5nuiwdnpsh5fj3lytqrbriqkgddu2guu4c7oxvufa kind=site release=1 bytes=176 outcome=kept
+    provider.go:525: peerhost hold=s7dgllskqpgi5nuiwdnpsh5fj3lytqrbriqkgddu2guu4c7oxvufa kind=site release=2 bytes=176 outcome=kept
+    provider.go:525: peerhost hold=s7dgllskqpgi5nuiwdnpsh5fj3lytqrbriqkgddu2guu4c7oxvufa kind=site release=2 bytes=176 outcome=kept
+    provider.go:614: peerhost follow=s7dgllskqpgi5nuiwdnpsh5fj3lytqrbriqkgddu2guu4c7oxvufa outcome=failed reason="no provider has this"
+    provider.go:614: peerhost follow=s7dgllskqpgi5nuiwdnpsh5fj3lytqrbriqkgddu2guu4c7oxvufa outcome=failed reason="site_too_big"
+    provider.go:614: peerhost follow=s7dgllskqpgi5nuiwdnpsh5fj3lytqrbriqkgddu2guu4c7oxvufa outcome=failed reason="site_refused"
+--- PASS: TestFollowKeepsASiteOnline (0.11s)
+=== RUN   TestFollowedSiteCannotExposePrivateBlocks
+    provider.go:525: peerhost hold=s3wgqhxisi3wg2x67hkbpv7adz6atcd6y4y5yqmq737fibawp4kjq kind=vault release=1 bytes=251 outcome=kept
+    provider.go:614: peerhost follow=so4o2m7ac7vt3t5nwk2h6yqcycafudplulkaqap7iahd5qigtih6q outcome=failed reason="the provider does not have the block"
+--- PASS: TestFollowedSiteCannotExposePrivateBlocks (0.04s)
+=== RUN   TestHostileProvider
+--- PASS: TestHostileProvider (0.04s)
+=== RUN   TestThroughARelayFromSettings
+    peerhost_test.go:655: first reach tunnel kind=register outcome=ok gateway=049a0effd6572095f7b6fa631e03dc8fd0e3eb65
+    peerhost_test.go:655: first peerhost hold=su7fxsmiwu5f323tdksydalqq34ek5sptwwtvb2cgj4xvzwofimsq kind=site release=1 bytes=183 outcome=kept
+    peerhost_test.go:655: first peerhost hold=sbz75a3quyxlhxyyyyywddum56mwjgdgrlhsd3xmemutytr5jipxa kind=vault release=1 bytes=2097568 outcome=kept
+    peerhost_test.go:655: first reach tunnel kind=connect port=7743 outcome=ok bytes_in=2269 bytes_out=2084 ms=121 key_exchange="post-quantum hybrid"
+    peerhost_test.go:655: first reach tunnel kind=connect port=7743 outcome=ok bytes_in=2269 bytes_out=2060 ms=115 key_exchange="post-quantum hybrid"
+    peerhost_test.go:655: first reach tunnel kind=connect port=7743 outcome=ok bytes_in=1054871 bytes_out=3384 ms=165 key_exchange="post-quantum hybrid"
+    peerhost_test.go:655: first reach tunnel kind=connect port=7743 outcome=ok bytes_in=1053346 bytes_out=2370 ms=135 key_exchange="post-quantum hybrid"
+    peerhost_test.go:655: first reach tunnel kind=connect port=7743 outcome=ok bytes_in=3595 bytes_out=2106980 ms=118 key_exchange="post-quantum hybrid"
+    peerhost_test.go:655: edge reach tunnel kind=register outcome=ok gateway=815670a604c6f71f8522b7e63fcacc5b49ccd3eb
+    peerhost_test.go:655: edge peerhost hold=su7fxsmiwu5f323tdksydalqq34ek5sptwwtvb2cgj4xvzwofimsq kind=site release=1 bytes=183 outcome=kept
+    peerhost_test.go:655: first reach tunnel kind=connect port=7743 outcome=ok bytes_in=2764 bytes_out=3212 ms=22 key_exchange="post-quantum hybrid"
+--- PASS: TestThroughARelayFromSettings (0.56s)
+=== RUN   TestHeadReaderIsStrict
+--- PASS: TestHeadReaderIsStrict (0.01s)
+=== RUN   TestReleaseReaderIsStrict
+--- PASS: TestReleaseReaderIsStrict (0.00s)
+=== RUN   TestSealedFileRefusesEveryChange
+--- PASS: TestSealedFileRefusesEveryChange (0.13s)
+=== RUN   TestHours
+--- PASS: TestHours (0.00s)
+=== RUN   TestMeterBudgetSpeedAndRestart
+--- PASS: TestMeterBudgetSpeedAndRestart (0.00s)
+=== RUN   TestDailyBudgetClosesTheProvider
+    provider.go:525: peerhost hold=snivhyfk4c5lflcw5lxivrasjv22mswp6f4om53f67socyi4tv3da kind=site release=1 bytes=1177 outcome=kept
+--- PASS: TestDailyBudgetClosesTheProvider (0.03s)
+=== RUN   TestPoolKeepsSpaceFree
+--- PASS: TestPoolKeepsSpaceFree (0.01s)
+=== RUN   TestSettingsFailClosed
+--- PASS: TestSettingsFailClosed (0.00s)
+=== RUN   TestVectors
+--- PASS: TestVectors (0.00s)
+=== RUN   FuzzForeignRecords
+=== RUN   FuzzForeignRecords/seed#0
+=== RUN   FuzzForeignRecords/seed#1
+--- PASS: FuzzForeignRecords (0.00s)
+    --- PASS: FuzzForeignRecords/seed#0 (0.00s)
+    --- PASS: FuzzForeignRecords/seed#1 (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/peerhost	9.366s
+=== RUN   TestOwnerAndProvider
+2026/12/26 14:02:34 peerhost hold=swgs7hx6sp6ayxc4oaqsj5ryw7hi3in5wizdoawsirgmxpx4gwrea kind=site release=1 bytes=179 outcome=kept
+2026/12/26 14:02:34 peerhost hold=sxthcu3bdxyvcymaamh2n3dyeg3w7tavokpncodnvn5zvnufjqmjq kind=vault release=1 bytes=272 outcome=kept
+--- PASS: TestOwnerAndProvider (0.12s)
+=== RUN   TestWrongUseStops
+flag provided but not defined: -homes
+Usage of p2phost push:
+  -days int
+    	days until the release ends (1-400) (default 180)
+  -dir string
+    	folder to publish
+  -fallback string
+    	file that answers every unknown address (one-page apps)
+  -file string
+    	file to encrypt and keep
+  -home string
+    	folder with the owner's secret (default "/root/.config/nexus-p2phost")
+  -listen string
+    	address of the preview, on this computer (default "127.0.0.1:7745")
+  -name string
+    	name in the list of private files
+  -not-found string
+    	file for unknown addresses (default 404.html when there is one)
+  -note string
+    	a note for your own history
+  -out string
+    	new file to write
+  -relay-ca string
+    	certificate file of a relay with a private CA
+  -reviewed value
+    	a file you looked at and want to publish although the scan stopped it (repeat)
+  -samples int
+    	blocks to ask each provider for (1-1000) (default 16)
+  -site string
+    	name of the site
+  -to int
+    	release number to go back to
+  -with-parent
+    	end when standard input closes (serve and preview)
+--- PASS: TestWrongUseStops (0.00s)
+=== RUN   TestStatusRefusesWhatServeRefuses
+--- PASS: TestStatusRefusesWhatServeRefuses (0.01s)
+=== RUN   TestStoppedPublishNamesTheFile
+--- PASS: TestStoppedPublishNamesTheFile (0.01s)
+=== RUN   TestEndsWithParent
+--- PASS: TestEndsWithParent (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phost	1.157s

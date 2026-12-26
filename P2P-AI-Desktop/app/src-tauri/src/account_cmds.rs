@@ -202,6 +202,12 @@ fn open_browser(url: &str) -> bool {
     {
         return false;
     }
+    launch(url)
+}
+
+/// Hands `url` to the system's browser. Precondition: the caller checked its whole shape (`open_browser`, or
+/// `hosting::preview_url` in the core).
+pub(crate) fn launch(url: &str) -> bool {
     #[cfg(target_os = "windows")]
     let r = Command::new("rundll32")
         .args(["url.dll,FileProtocolHandler", url])

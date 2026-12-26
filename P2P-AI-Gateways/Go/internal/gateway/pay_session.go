@@ -654,20 +654,9 @@ func (g *Gateway) paySessionGate(w http.ResponseWriter, r *http.Request, k *APIK
 			defer g.pay.dropPayNonce(c.payAttest)
 		}
 		if jobErr != nil {
-			_, rerr := g.pay.ledger.appendSession(func(*payLedger) (PaySessionRec, error) {
-				ret := newSessionRec(paySessReturn, sid, k.ID, time.Now())
-				ret.DrawID, ret.MicroUSD = draw.RecordID, draw.MicroUSD+draw.FeeMicroUSD
-				return ret, nil
-			}, g.signSession)
-			if rerr != nil {
-				log.Printf("pay session return FAILED session=%s draw=%s: %v", sid, draw.RecordID, rerr)
-			}
+			g.sessionGiveBack(draw)
 		}
-		g.pay.ledger.mu.Lock()
-		if s := g.pay.ledger.sessions[sid]; s != nil && s.inflight > 0 {
-			s.inflight--
-		}
-		g.pay.ledger.mu.Unlock()
+		g.sessionRelease(sid)
 	}
 	return false, nil, after
 }

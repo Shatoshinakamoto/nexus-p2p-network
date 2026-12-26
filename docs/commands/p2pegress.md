@@ -84,6 +84,9 @@ not (there is no TCP listener and no request to read).
 | `P2P_EGRESS_MAX_CONNS` | integer | `8` | 1-64 | Connections at the same time. | CWE-770. |
 | `P2P_EGRESS_IDLE_S` | integer | `3900` | 60-7200 | A connection with no bytes in either direction for this long is closed. | CWE-400. Longer than the runner's longest job (3600 s): the node waits silently for a job's answer. |
 
+**Limits file:** this program follows the computer's [limits file](../configuration/lend-limits.md) (`P2P_LEND_LIMITS`), row DSV-72. Modes `docs` and `open` answer 503 `not_lending` while
+web reading is not lent. The modes `gateway` and `socket` do not read it. With an invalid file it does not start.
+
 ### Exit codes
 
 | Code | Meaning |

@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Desktop/app/src-tauri`, as an argument list (no shell)
+env P2PHOST_TEST_PROGRAM=/tmp/p2phost cargo test -- --include-ignored

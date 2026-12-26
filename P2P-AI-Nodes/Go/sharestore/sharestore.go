@@ -45,6 +45,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 )
 
 const (
@@ -235,6 +236,15 @@ func (s *Store) Has(c CID) bool {
 	return err == nil && fi.Mode().IsRegular()
 }
 
+// Size returns the stored size of c.
+func (s *Store) Size(c CID) (int64, bool) {
+	fi, err := os.Lstat(s.path(c))
+	if err != nil || !fi.Mode().IsRegular() {
+		return 0, false
+	}
+	return fi.Size(), true
+}
+
 // Read returns the block of c, re-hashed; a changed file is removed and reported as missing.
 func (s *Store) Read(c CID) ([]byte, bool) {
 	p := s.path(c)
@@ -252,6 +262,40 @@ func (s *Store) Read(c CID) ([]byte, bool) {
 		return nil, false
 	}
 	return b, true
+}
+
+// Reader is what the exchange answers need to know about held blocks: a Store, or a caller's narrower view of one that
+// hides what the asking peer may not have.
+type Reader interface {
+	Has(c CID) bool
+	Read(c CID) ([]byte, bool)
+}
+
+// Held describes one stored block for housekeeping.
+type Held struct {
+	CID     CID
+	Size    int64
+	ModTime time.Time
+}
+
+// List returns every stored block. Files whose name is not a CID are not ours and are left out, so housekeeping can
+// never delete a person's own file (CWE-73).
+func (s *Store) List() ([]Held, error) {
+	ents, err := os.ReadDir(s.dir)
+	if err != nil {
+		return nil, errors.New("store_open_failed")
+	}
+	var out []Held
+	for _, e := range ents {
+		c, err := ParseCID(e.Name())
+		if err != nil {
+			continue
+		}
+		if fi, err := e.Info(); err == nil && fi.Mode().IsRegular() {
+			out = append(out, Held{c, fi.Size(), fi.ModTime()})
+		}
+	}
+	return out, nil
 }
 
 // Remove deletes one block; true when it was held.
@@ -604,7 +648,7 @@ func readWireCID(b []byte, pos *int) (CID, bool) {
 //
 // Wire: request = version(1)=1 | type(1) | body; HAVE body = count u16 BE (1..256) | count x (len u8 | CID);
 // GET body = len u8 | CID. Answer = status(1) | payload (HAVE: bitmap, bit i = CID i held, LSB first; GET: block).
-func Serve(s *Store, req []byte, access Access) []byte {
+func Serve(s Reader, req []byte, access Access) []byte {
 	if len(req) < 3 || req[0] != Version {
 		return []byte{StatusBadRequest}
 	}

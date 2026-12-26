@@ -34,6 +34,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard"
 )
 
@@ -167,8 +168,17 @@ func serve(cfg *shard.Config, key []byte, enroll string, stderr io.Writer) int {
 		}
 		runner = res
 	}
+	// The computer's own limits over all programs that lend (DSV-72). p2psplit starts this program, so it follows them too.
+	lend, err := lendlimits.Open(func(f string, a ...any) { log.Info(fmt.Sprintf(f, a...)) })
+	if err != nil {
+		fmt.Fprintln(stderr, "p2pshard:", err)
+		return 2
+	}
+	defer lend.Close()
+	handler := shard.NewServer(cfg, key, runner, log)
+	handler.Lend = lend
 	srv := &http.Server{
-		Handler: shard.NewServer(cfg, key, runner, log),
+		Handler: handler,
 		// SECURITY: header and idle timeouts against slow clients (CWE-400). No write timeout: one answer can take
 		// as long as run_timeout_s, which bounds the handler itself.
 		ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 60 * time.Second, IdleTimeout: 120 * time.Second,

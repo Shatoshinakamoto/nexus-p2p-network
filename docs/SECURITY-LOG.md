@@ -1,3 +1,141 @@
+## 2026-12-26 — Repairs after a security review of peer hosting, buckets, web research and the canvas
+- **Type:** patch and hardening, before the first release of these parts (DSV batches 1 to 5)
+- **CVE / CWE / advisory:** none; CWE-400, CWE-407, CWE-441, CWE-613, CWE-639, CWE-770, CWE-772
+- **Severity:** not scored; the code was not in a release. KEV: no
+- **Affected:** `internal/peerhost`, `internal/shareddoc` (nodes); `buckets_http.go`, `web_jobs.go`, `web_jobs_run.go`, `internal/webread`,
+  `provider_capacity.go` (gateway); desktop `canvas.ts`, `SharedCanvas.tsx`, `hosting_cmds.rs`
+- **What changed:** answers have a time limit, and places and lists have a share for each owner. The key of a site decides whose it is.
+  Uploads end with the permission that started them. A crawl reads lists of pages from its own site only. Work on foreign rules and
+  texts, and what jobs store, is bounded. Short runs of the desktop app end with it.
+- **Why it is secure now:** one person's use has a limit below that of all (NIST SC-5), a permission ends everywhere at once (CWE-613,
+  NIST AC-3), and time grows in line with the size of foreign input (CWE-407).
+- **Accepted risk:** many visitors with many keys can use up the visitors' places; every member of a shared page can delete its stored
+  copies, and a removed member can open new member lists; who owns a `provider_id` is forgotten at a restart of the gateway.
+- **Verification:** node and gateway packages with the race detector: [node programs](../HistoryTest/runs/2026-12-26_182748Z_node-go_b6c7939/RUN.md), [gateway](../HistoryTest/runs/2026-12-26_183108Z_gateway_b6c7939/RUN.md);
+  [desktop logic](../HistoryTest/runs/2026-12-26_183636Z_desktop_b6c7939/RUN.md), [desktop with the real program](../HistoryTest/runs/2026-12-26_183638Z_desktop_b6c7939/RUN.md),
+  [pages in a browser](../HistoryTest/runs/2026-12-26_183656Z_desktop_b6c7939/RUN.md), [Windows builds under Wine](../HistoryTest/runs/2026-12-26_184348Z_node-go_b6c7939/RUN.md) (the two failures appear only under Wine);
+  [SAST gate](../HistoryTest/runs/2026-12-26_183839Z_security-scan_b6c7939/RUN.md), [govulncheck](../HistoryTest/runs/2026-12-26_184239Z_security-scan_b6c7939/RUN.md) (2026-12-26): no new finding. No new dependency. Each repair
+  has a permanent test. Not tested: a real Windows PC and two homes behind real routers.
+
+## 2026-12-26 — Shared tables, sealed forms, inboxes at a provider, shared canvas
+- **Type:** hardening of new features (DSV-16, 31, 32, 35, 38)
+- **CVE / CWE / advisory:** none
+- **Severity:** not applicable
+- **Affected:** `internal/shareddoc` (`record.go`, `table.go`, `form.go`, `canvas.go`), `internal/peerhost` (`forms.go`, `inbox.go`, `pages.go`,
+  `provider.go`), `cmd/p2phost`; desktop `pages.rs`, `hosting_cmds.rs`, `SharedTable.tsx`, `SharedCanvas.tsx`, `table.ts`, `canvas.ts`
+- **What changed:** members share tables and drawings. **New way in:** anybody who has a form code can leave a sealed answer at a provider.
+- **Why it is secure:** answers are sealed for the owner with HPKE of the Go standard library, ML-KEM-768 with X25519 (CWE-311, NIST SC-13);
+  table and form are part of the seal and an answer becomes a row once (CWE-345, CWE-294). Only an owner on the provider's list makes an
+  inbox, and a wrong name and somebody else's inbox answer the same (CWE-862, CWE-204). Rate, number and size are capped inside the
+  owner's space (CWE-770). Records have closed fields with a check each (CWE-20). CSV cells cannot start a formula (CWE-1236). Pictures and
+  pages hold only checked numbers, closed words and escaped text (CWE-79).
+- **Accepted risk:** an answer does not prove who sent it, and whoever has the code can fill the inbox. A provider sees the network
+  address of a sender. The name on a canvas comment is what the writer's app says.
+- **Verification:** all node packages with the race detector ([run](../HistoryTest/runs/2026-12-26_175702Z_node-go_352eaea/RUN.md)); desktop [with the real program](../HistoryTest/runs/2026-12-26_175952Z_desktop_352eaea/RUN.md),
+  [core](../HistoryTest/runs/2026-12-26_180000Z_desktop_352eaea/RUN.md), [interface logic](../HistoryTest/runs/2026-12-26_180007Z_desktop_352eaea/RUN.md) and [interface in a browser](../HistoryTest/runs/2026-12-26_180009Z_desktop_352eaea/RUN.md); Windows builds under [Wine](../HistoryTest/runs/2026-12-26_180240Z_node-go_352eaea/RUN.md), where
+  two tests fail that fail only under Wine.
+  [SAST gate](../HistoryTest/runs/2026-12-26_180147Z_security-scan_352eaea/RUN.md): no new finding. [govulncheck](../HistoryTest/runs/2026-12-26_180147Z_security-scan_352eaea-2/RUN.md) and `npm audit`: none
+  (2026-12-26). No new dependency. Not tested: a real Windows PC, two homes behind real routers, a form with thousands of answers.
+
+## 2026-12-26 — Shared pages, guests at a provider, and the limits file in every lending program
+- **Type:** hardening of new features (DSV-30, 70, 72)
+- **CVE / CWE / advisory:** none
+- **Severity:** not applicable
+- **Affected:** `internal/shareddoc`, `internal/peerhost` (`pages.go`, `guests.go`, `provider.go`), `cmd/p2phost`, `internal/shard`,
+  `internal/egress`, `cmd/p2pegress`, `cmd/p2phands`; desktop `pages.rs`, `lending.rs`, `hosting_cmds.rs`, `SharedPages.tsx`
+- **What changed:** people write pages together through providers that cannot read them. The last four programs that lend follow the
+  limits file, and the desktop app edits it.
+- **Why it is secure:** copies and the member list are sealed and signed; a copy counts only from a member whom the owner's list lets
+  write (CWE-862, CWE-345), and older ones are ignored (CWE-294). Removing a member makes a new reading key. The joined document has one
+  accepted spelling and caps (CWE-20, CWE-770), and a clock far ahead is refused. Text is never markup (CWE-79). Codes go through standard
+  input (CWE-214). Only an owner on a provider's list may bring a guest, inside the owner's own space. An invalid limits file stops the
+  lending in the four programs too (CWE-636).
+- **Accepted risk:** a removed member can still delete the stored copies of that page; members store them again. The owner knows the
+  members' secrets. An invite code is a key for whoever holds it. `owner.secret` alone does not restore pages.
+- **Verification:** all node packages with the race detector ([run](../HistoryTest/runs/2026-12-26_160810Z_node-go_ff2c40f/RUN.md), and
+  [one package again](../HistoryTest/runs/2026-12-26_161115Z_node-go_ff2c40f/RUN.md)); desktop [core](../HistoryTest/runs/2026-12-26_161126Z_desktop_ff2c40f/RUN.md),
+  [with the real program](../HistoryTest/runs/2026-12-26_161119Z_desktop_ff2c40f/RUN.md), [interface](../HistoryTest/runs/2026-12-26_161134Z_desktop_ff2c40f/RUN.md);
+  [SAST gate](../HistoryTest/runs/2026-12-26_161402Z_security-scan_ff2c40f/RUN.md) with five reviewed findings (G703, G704);
+  [govulncheck](../HistoryTest/runs/2026-12-26_161402Z_security-scan_ff2c40f-2/RUN.md) and `npm audit`: none (2026-12-26). No new dependency. Windows builds
+  ran under [Wine](../HistoryTest/runs/2026-12-26_161428Z_node-go_ff2c40f/RUN.md) only. Not tested: a real Windows PC, two homes behind real routers.
+
+## 2026-12-26 — Limits file, takedown, unit prices, web research, provider directory
+- **Type:** hardening of new features (DSV-22 to 26, 72, 80, 81, 91, 92)
+- **CVE / CWE / advisory:** none
+- **Severity:** not applicable
+- **Affected:** node module `internal/lendlimits`, `internal/peerhost`, `internal/webrunner`, `internal/node`; gateway `web_jobs*.go`,
+  `internal/webread`, `pay_units.go`, `provider_directory.go`
+- **What changed:** a computer that lends obeys one file of limits. A site can be reported and refused. Quotes and storage
+  statements know prices per unit. The gateway reads websites for its API keys, through the web runners of nodes.
+- **Why it is secure:** an invalid limits file stops the lending (CWE-636). Reports are untrusted text with a slow rate and caps, and
+  no address is kept (CWE-770, CWE-359). A price is signed for one owner and a time, the owner's limit starts at zero, and only days
+  that the owner measured count (CWE-345, CWE-294). The gateway opens no website itself, and every address passes three checks
+  (CWE-918). The model that reads pages has no tools, and what it says counts only with words on the page (OWASP LLM01, LLM09). Jobs
+  belong to one key (CWE-639), and one pace per site protects websites (CWE-406). New routes are off by default (NIST CM-7).
+- **Accepted risk:** a quote does not prove that a sentence follows from it. A node can change a page it reads. A provider has to trust
+  the owner's measure. `p2pshard`, `p2psplit`, `p2pegress` and `p2phands` do not read the limits file yet (done in batch 4, above).
+- **Verification:** all packages of both Go modules with the race detector ([gateway](../HistoryTest/runs/2026-12-26_151143Z_gateway_4a2783a/RUN.md),
+  [node](../HistoryTest/runs/2026-12-26_151641Z_node-go_4a2783a/RUN.md)); [SAST gate](../HistoryTest/runs/2026-12-26_152312Z_security-scan_4a2783a/RUN.md) with two reviewed
+  G703 findings (the path of the limits file); [govulncheck](../HistoryTest/runs/2026-12-26_152313Z_security-scan_4a2783a/RUN.md): none
+  (2026-12-26). No new dependency. Not tested: a real Windows PC, a real website through a volunteer, a real model.
+
+## 2026-12-26 — File buckets and the hosting page: new routes, tokens and programs
+- **Type:** hardening of a new feature (DSV-04, 06, 15, 70)
+- **CVE / CWE / advisory:** none
+- **Severity:** not applicable
+- **Affected:** `internal/peerhost`, `bucketstore`, gateway `buckets_http.go`, desktop `hosting.rs`, `hosting_cmds.rs`
+- **What changed:** the gateway can store files of its API keys, encrypted, and three kinds of address work without a key: a
+  signed link, an upload in progress, a file of a public bucket. The desktop app runs `p2phost`.
+- **Why it is secure:** off by default; public buckets need a second switch. A bucket is found by key and name together (CWE-639).
+  Links are authenticated tokens that end with their time or their key (CWE-613); tokens stay out of the access log (CWE-532).
+  Uploaded content cannot run on the gateway's address (CWE-79). Limits per file, key and gateway hold under parallel uploads
+  (CWE-367, CWE-770). The app starts one fixed program with values that cannot become options (CWE-88), saves limits only after
+  that program accepted them, and the program ends with the app (CWE-404).
+- **Accepted risk:** the gateway's operator holds the keys and can read bucket files; the page says so. Two transfers may change
+  the same name at once: the last one to finish wins.
+- **Verification:** tests with a second key, changed links, active content, parallel uploads at the limit, a crash during an
+  upload and recovery on an empty computer ([engine](../HistoryTest/runs/2026-12-26_140231Z_node-go_3ca9080/RUN.md), [gateway](../HistoryTest/runs/2026-12-26_140245Z_gateway_3ca9080/RUN.md),
+  [desktop](../HistoryTest/runs/2026-12-26_140332Z_desktop_3ca9080/RUN.md)); SAST gate without a new finding; govulncheck of both Go modules and
+  `npm audit`: none (2026-12-26). Not tested: a Windows PC, and two homes behind real routers.
+
+## 2026-12-26 — A-10 marketplace routes: the caller's key decides the tenant
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned; CWE-639, CWE-862, CWE-345, CWE-190, CWE-770, CWE-772; OWASP API1:2023
+- **Severity:** our own assessment: 5.4 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:L`; no EPSS without a CVE; KEV no
+- **Affected:** gateways built from `main` since 2026-12-26 (`fce20e38`), only with `GATEWAY_A10_MARKETPLACE=true` (off by
+  default). Files `a10_http.go`, `provider_capacity.go`, `deploy_preview.go`, `usage_receipt.go`. Found by our own review
+  (row DSV-01); no report of misuse.
+- **What was wrong:** the routes checked that a caller had an API key and then forgot whose it was.
+  (1) `tenant_id` came from the request, so any key could publish previews for, and roll back, another tenant.
+  (2) Any key could release anybody's capacity reservation, and none ever ended, so capacity could be blocked for good.
+  (3) Reserved amounts had no upper limit, so their sums could overflow and pass the budget check.
+  (4) A usage receipt was accepted from any key that signed it, in any provider's name.
+- **What changed:** the tenant is a hash of the API key's id, and another `tenant_id` in the body is refused. Reservations and
+  previews are stored per tenant, so ids of others are neither blocked nor revealed. Reservations end by themselves, are
+  bounded like an offer, and are limited to 100 per key; previews to 200. A receipt must carry the key of the provider's
+  current offer.
+- **Why it is secure now:** authorization on every object from the authenticated identity (NIST AC-3, ASVS V4.2.1), limits on
+  what one caller can hold (NIST SC-5).
+- **Residual risk:** `secret_scan_ok` and `license_gate_ok` are still the publisher's word, because the gateway never sees the
+  files; every answer now says so. The preview address is a record: the gateway serves nothing there.
+- **Verification:** `TestA10MarketplaceHTTPRoutesAuthGateAndLifecycle` with a second key that attacks the first, and
+  `TestReservationsBelongToATenantAndEnd` ([run](../HistoryTest/runs/2026-12-26_130950Z_gateway_7500757/RUN.md)).
+
+## 2026-12-26 — Peer hosting: new listener and stored data of other people
+- **Type:** hardening of a new feature (`p2phost`, DSV-02, 03, 05, 10 to 13, 71)
+- **CVE / CWE / advisory:** none
+- **Severity:** not applicable
+- **Affected:** `P2P-AI-Nodes/Go/internal/peerhost`, `cmd/p2phost`
+- **What changed:** a program that keeps blocks for named owners and can show public sites. It is not part of the node: nothing
+  runs until a person starts it with their own settings file. Defaults: this computer only, no owners, no web side.
+- **Why it is secure now:** the controls are in the table of [peer-hosting.md](features/peer-hosting.md#3-how-it-is-secure).
+- **Dependencies:** none added. `govulncheck` on both modules: no known vulnerability on 2026-12-26 (govulncheck v1.9.0, Go 1.27.5). gosec: 4 path
+  findings, read and accepted with reasons in `.sast-baseline.json`; Semgrep: none.
+- **Residual risk:** a visitor's browser does not check the signed release itself; signatures are Ed25519 and not
+  post-quantum; a changed provider program may keep blocks it was asked to delete.
+- **Verification:** hostile records, a hostile provider, strangers and other owners, restart, a relay in between
+  ([run](../HistoryTest/runs/2026-12-26_130944Z_node-go_7500757/RUN.md)).
+
 ## 2026-12-26 — A client's choice of tier, peer or model only narrows
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; design against CWE-863, CWE-636, CWE-204, CWE-200, CWE-639, CWE-113

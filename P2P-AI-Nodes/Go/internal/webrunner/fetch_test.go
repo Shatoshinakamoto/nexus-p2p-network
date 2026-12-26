@@ -690,6 +690,46 @@ func TestServerFetchAndRefusals(t *testing.T) {
 	}
 }
 
+// The options "format" and "max_links" of a signed command: honoured, bounded, and ignored when they make no sense.
+func TestServerFormatAndLinks(t *testing.T) {
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		fmt.Fprint(w, "<h2>Head</h2>")
+		for i := range 60 {
+			fmt.Fprintf(w, `<a href="/p%d">page %d</a> `, i, i)
+		}
+	}))
+	defer up.Close()
+	w := newWorld(t, "", Limits{})
+	w.site("docs.example.org", "93.184.216.34", 80, up)
+	g := newSigner(t)
+	srv := NewServer(w.f, node.NewEnvelopeVerifier(g.id, g.pub), "internal", 2)
+	srv.Logf = func(string, ...any) {}
+	ts := httptest.NewServer(srv)
+	defer ts.Close()
+	ask := func(opts map[string]any) map[string]any {
+		t.Helper()
+		cmd := fetchCmd("http://docs.example.org/", true)
+		for k, v := range opts {
+			cmd["web_fetch"].(map[string]any)[k] = v
+		}
+		status, m := postEnvelope(t, ts.URL, g.envelope(cmd))
+		if status != 200 {
+			t.Fatalf("%v: %d %v", opts, status, m)
+		}
+		return m["result"].(map[string]any)
+	}
+	r := ask(map[string]any{"format": "markdown", "max_links": 50})
+	if r["format"] != "markdown" || !strings.Contains(r["text"].(string), "## Head") || len(r["links"].([]any)) != 50 {
+		t.Errorf("%v", r)
+	}
+	for _, o := range []map[string]any{nil, {"max_links": 100000}, {"max_links": -1}, {"max_links": "50"}, {"format": "exe"}} {
+		if r = ask(o); r["format"] == "markdown" || len(r["links"].([]any)) != 40 {
+			t.Errorf("%v: %v links, format %v", o, len(r["links"].([]any)), r["format"])
+		}
+	}
+}
+
 func TestServerBusy(t *testing.T) {
 	hold, entered := make(chan struct{}), make(chan struct{}, 4)
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

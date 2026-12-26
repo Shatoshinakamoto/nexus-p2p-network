@@ -2,14 +2,14 @@
 """native_bin.py: build and check the built-in sandbox programs the desktop installers ship (ADR-057).
 
 Purpose
-    The desktop app's Built-in sandbox engine (P2P-AI-Desktop/core/src/builtin.rs) runs three programs (and, on Linux, the web runner p2pweb, NB7) from
+    The desktop app's Built-in sandbox engine (P2P-AI-Desktop/core/src/builtin.rs) runs three programs (and, on Linux, the web runner p2pweb, NB7) and the hosting program p2phost from
     `<setup>/native-bin/`: the Go node `p2pnode`, the sandbox runner `p2psandbox` and the Rust helper
     `p2p-nativebox`. This script builds them for the host operating system into one folder with a
     `SHA256SUMS` list, and checks such a folder. `scripts/release_app.py build --native-bin <folder>` then
     puts the folder into the installer as the resource `native-bin/`, and the app copies the programs into
     the setup after checking every hash (builtin::install_bundled).
     Subcommands:
-      build   --out DIR   build the programs for this OS (Linux or Windows; p2pweb on Linux too) into DIR and write SHA256SUMS.
+      build   --out DIR   build the programs for this OS (Linux or Windows; p2phost on both, p2pweb on Linux) into DIR and write SHA256SUMS.
       verify  --dir DIR   check that DIR holds exactly the programs for --os and that they match SHA256SUMS.
     Docs: docs/commands/native-bin.md.
 
@@ -47,9 +47,10 @@ GO_DIR = ROOT / "P2P-AI-Nodes" / "Go"
 NATIVEBOX_DIR = ROOT / "P2P-AI-Nodes" / "nativebox"
 # The three programs, in the order builtin.rs lists them (builtin::PROGRAMS).
 PROGRAMS = ("p2pnode", "p2psandbox", "p2p-nativebox")
-# Go programs shipped only for some OSes (ADR-057 NB7): the brokered web runner p2pweb exists on Linux only so far.
-# builtin.rs treats it as optional in SHA256SUMS, but when it is listed its hash is checked like the others.
-EXTRA_GO = {"linux": ("p2pweb",), "windows": ()}
+# Go programs besides the engine's three: the brokered web runner p2pweb (ADR-057 NB7, Linux only so far) and the hosting
+# program p2phost (the app's Storage and sites page, docs/features/peer-hosting.md).
+# builtin.rs treats them as optional in SHA256SUMS, but when one is listed its hash is checked like the others.
+EXTRA_GO = {"linux": ("p2pweb", "p2phost"), "windows": ("p2phost",)}
 OSES = ("linux", "windows")
 SUMS = "SHA256SUMS"
 # Largest program accepted (the app refuses anything larger too, builtin::MAX_PROGRAM_BYTES).
@@ -165,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     """Parse arguments and run one subcommand. Exit 0 on success, 1 on failure, 2 on usage."""
     ap = argparse.ArgumentParser(description="Build and check the built-in sandbox programs for the desktop installers.")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    b = sub.add_parser("build", help="build the programs for this OS (three, plus p2pweb on Linux)")
+    b = sub.add_parser("build", help="build the programs for this OS (three, plus p2phost, and p2pweb on Linux)")
     b.add_argument("--out", required=True, help="new or empty folder for the programs and SHA256SUMS")
     v = sub.add_parser("verify", help="check a native-bin folder")
     v.add_argument("--dir", required=True, help="folder written by build")

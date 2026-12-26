@@ -1,0 +1,62 @@
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/bucketstore	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.058s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.081s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.202s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	2.667s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phost	1.378s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.019s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	27.080s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	13.966s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.044s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	1.028s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.048s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	5.522s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	4.844s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	1.092s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/diskfree	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	1.788s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	(cached)
+p2plab: 17 findings over 0 files; report in /tmp/TestRunScanWithHARAndApprovedWhatWeb3518770322/002
+--- FAIL: TestRealToolsOffline (8.96s)
+    catalog_test.go:464: semgrep: not installed, skipped
+    catalog_test.go:464: bandit: not installed, skipped
+    catalog_test.go:473: gosec: [Go could not fully load 1 package(s), results there may be incomplete (dependencies not vendored or cached; the lab has no network)]
+p2plab: 6 findings over 3 files; report in /tmp/TestRunWritesReport1814205387/002
+FAIL
+FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	13.029s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab/testhelpers	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	2.442s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	1.046s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits	1.051s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	66.473s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/peerhost	12.561s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	50.307s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	20.715s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	17.383s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shareddoc	45.054s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	1.132s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport	102.291s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	5.924s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard	(cached)
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/workflowcontract	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	(cached)
+FAIL

@@ -1,0 +1,11 @@
+id: 2026-12-26_140332Z_desktop_3ca9080
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 4.7
+commit: 3ca9080fc4f2d001b349938169a83875caeead40
+machine: cloud

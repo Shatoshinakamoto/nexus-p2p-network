@@ -16,7 +16,7 @@ export const ROLES: readonly Role[] = ["node", "both", "gateway"];
 /** Every page in the sidebar. `built` is false for pages the plan adds in later phases (R3 onwards). */
 export type PageId =
   | "home" | "overview" | "usage" | "jobs" | "tools" | "catalog" | "explain" | "agents" | "missions" | "federation" | "experimental" | "gwsettings" | "activity" | "files" | "models" | "coding" | "nodes" | "keys" | "audit"
-  | "network" | "connectivity" | "security" | "containers" | "account" | "setup" | "settings";
+  | "network" | "pages" | "hosting" | "connectivity" | "security" | "containers" | "account" | "setup" | "settings";
 
 export interface PageDef {
   id: PageId;
@@ -52,6 +52,8 @@ export const PAGES: readonly PageDef[] = [
   { id: "keys", label: "API keys for people", gatewayOnly: true, bottom: false, built: true, sub: "Keys for the people who send prompts to your gateway." },
   { id: "audit", label: "Audit log", gatewayOnly: true, bottom: false, built: true, sub: "Every admin change and every refused admin request: when, what, which key, from where." },
   { id: "network", label: "Network", gatewayOnly: false, bottom: false, built: true, sub: "The gateway this computer's node is joined to and how it reaches it, and a map of this gateway's hub, member gateways and nodes." },
+  { id: "pages", label: "Shared pages", gatewayOnly: false, bottom: false, built: true, sub: "Write pages with other people, also offline. Providers carry them between you and can only see sealed blocks." },
+  { id: "hosting", label: "Storage and sites", gatewayOnly: false, bottom: false, built: true, sub: "Lend disk space and upload within your own limits, and publish your sites on other people's computers." },
   { id: "connectivity", label: "Connectivity", gatewayOnly: false, bottom: false, built: true, sub: "Can others reach this computer without a forwarded port? The NAT check, this setup's relays and rendezvous services, and the direct or relayed paths its agents use." },
   { id: "security", label: "Security", gatewayOnly: false, bottom: false, built: true, sub: "Run the isolation check again, see every request web tools sent out and what was refused." },
   { id: "containers", label: "Containers and logs", gatewayOnly: false, bottom: false, built: true, sub: "Every container of this setup with its state, health and image, and each one's newest log lines." },

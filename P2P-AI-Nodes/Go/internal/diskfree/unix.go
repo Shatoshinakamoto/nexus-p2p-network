@@ -1,14 +1,14 @@
 //go:build !windows
 
-package benchprov
+package diskfree
 
-// disk_unix.go — free disk space for the fit check on Linux and macOS (statfs; NBS-17).
-// Security: read-only system call on the provider's own scratch folder; no input from the network.
+// unix.go — free disk space on Linux and macOS (statfs; NBS-17, and the storage limits of internal/peerhost, DSV-71).
+// Security: read-only system call on a folder the provider chose; no input from the network.
 
 import "golang.org/x/sys/unix"
 
-// freeDiskBytes returns the bytes an unprivileged user may still write under path, or -1 on error.
-func freeDiskBytes(path string) int64 {
+// Bytes returns the bytes an unprivileged user may still write under path, or -1 on error.
+func Bytes(path string) int64 {
 	var s unix.Statfs_t
 	if err := unix.Statfs(path, &s); err != nil {
 		return -1

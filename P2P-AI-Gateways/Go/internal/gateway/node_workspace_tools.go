@@ -120,6 +120,9 @@ type toolCall struct {
 	// peerID and node name the tools node that ran the call (set by runHostTool once queued; "" when the call ran
 	// in the gateway or on a runner without a contributor). Read by the solved-run bonus (run_bonus.go, P11-8).
 	peerID, node string
+	// maxLinks raises the most links of a web page above netMaxLinks (0: not). Set by the gateway's own web jobs only
+	// (web_jobs.go), never from a request.
+	maxLinks int
 }
 
 // toolRunner runs a checked call and returns the JSON answer for the client.

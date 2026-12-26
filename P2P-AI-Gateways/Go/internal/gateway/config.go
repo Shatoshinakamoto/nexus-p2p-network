@@ -658,6 +658,27 @@ type Config struct {
 	// A10Marketplace (GATEWAY_A10_MARKETPLACE, default false; a10_http.go) turns on the opt-in A-10
 	// marketplace catalog, signed provider capacity registry, immutable deploy previews, and usage receipts.
 	A10Marketplace bool
+	// Buckets (GATEWAY_BUCKETS, default false; buckets_http.go, DSV-04) offers file buckets to API keys. BucketsDir
+	// (GATEWAY_BUCKETS_DIR, required) is their folder and also a p2phost home folder with the list of providers. BucketsPublic
+	// (GATEWAY_BUCKETS_PUBLIC, default false) allows buckets that everybody can read. The limits are per file, per key and in total.
+	Buckets          bool
+	BucketsDir       string
+	BucketsPublic    bool
+	BucketsFileMaxMB int
+	BucketsKeyMaxGB  int
+	BucketsMaxGB     int
+	// DirectoryFile (GATEWAY_DIRECTORY_FILE, empty = off; provider_directory.go, DSV-91) keeps how often nodes were reachable
+	// and turns on GET /v1/p2p/directory.
+	DirectoryFile string
+	// WebJobs (GATEWAY_WEB_JOBS, default false; web_jobs.go, DSV-22 to DSV-26) offers reading, extracting, crawling, watching and
+	// researching web pages through the web runners of nodes; it needs NetTools. WebJobsDir (GATEWAY_WEB_JOBS_DIR, required)
+	// keeps the jobs. WebJobsMaxPages is the most pages of one job, WebPagesPerDay of one key and day, and WebSitePaceMS
+	// the shortest time between two requests to one site over all jobs and nodes.
+	WebJobs         bool
+	WebJobsDir      string
+	WebJobsMaxPages int
+	WebPagesPerDay  int
+	WebSitePaceMS   int
 	// PayFacilitatorURL (GATEWAY_PAY_FACILITATOR_URL; pay_settle.go, NSR-33) turns on paid chat jobs: the x402
 	// facilitator that verifies and settles payments (https). PayFacilitatorTokenFile (optional, 0600) holds its
 	// bearer token. PayLedgerFile (GATEWAY_PAY_LEDGER_FILE, required with the URL) keeps signed payment receipts.
@@ -1517,6 +1538,20 @@ func parseEnv(get func(string) string) (Config, error) {
 	// NSR-31 paid quotes (pay_quotes.go validPayQuotesConfig checks the values).
 	c.PayQuotes = yes(g("PAY_QUOTES", "false"))
 	c.A10Marketplace = yes(g("A10_MARKETPLACE", "false"))
+	// DSV-04 file buckets (buckets_http.go validBucketsConfig checks the values).
+	c.Buckets = yes(g("BUCKETS", "false"))
+	c.BucketsDir = strings.TrimSpace(g("BUCKETS_DIR", ""))
+	c.BucketsPublic = yes(g("BUCKETS_PUBLIC", "false"))
+	c.BucketsFileMaxMB = int(num("BUCKETS_FILE_MAX_MB", 1024))
+	c.BucketsKeyMaxGB = int(num("BUCKETS_KEY_MAX_GB", 5))
+	c.BucketsMaxGB = int(num("BUCKETS_MAX_GB", 50))
+	// DSV-22 to DSV-26 web research (web_jobs.go validWebJobsConfig checks the values).
+	c.DirectoryFile = strings.TrimSpace(g("DIRECTORY_FILE", "")) // DSV-91 (provider_directory.go)
+	c.WebJobs = yes(g("WEB_JOBS", "false"))
+	c.WebJobsDir = strings.TrimSpace(g("WEB_JOBS_DIR", ""))
+	c.WebJobsMaxPages = int(num("WEB_JOBS_MAX_PAGES", 200))
+	c.WebPagesPerDay = int(num("WEB_PAGES_PER_DAY", 2000))
+	c.WebSitePaceMS = int(num("WEB_SITE_PACE_MS", 1000))
 	c.PayQuoteKeyFile = strings.TrimSpace(g("PAY_QUOTE_KEY_FILE", ""))
 	c.PayQuotesFile = strings.TrimSpace(g("PAY_QUOTES_FILE", ""))
 	c.PayQuoteTTL = int(num("PAY_QUOTE_TTL", float64(c.PayQuoteTTL)))
@@ -2253,6 +2288,15 @@ func (c *Config) validateRules() error {
 	}
 	// SECURITY: volunteer relay settings, fail closed (reach_relay_offer.go).
 	if _, err := validRelayOfferConfig(c); err != nil {
+		return err
+	}
+	if err := validDirectoryConfig(c); err != nil {
+		return err
+	}
+	if err := validWebJobsConfig(c); err != nil {
+		return err
+	}
+	if err := validBucketsConfig(c); err != nil {
 		return err
 	}
 	if err := validHubAccountsConfig(c); err != nil {

@@ -204,6 +204,9 @@ type Gateway struct {
 	a10Cap      *ProviderCapacityRegistry
 	a10Deploys  *DeployPreviewRegistry
 	a10Receipts *UsageReceiptLedger
+	directory   *providerDirectory // measured reach of providers (provider_directory.go); nil when off
+	web         *webJobs           // web research (web_jobs.go); nil when off
+	buckets     *bucketService     // file buckets (buckets_http.go); nil when off
 	// a2a serves the opt-in Agent2Agent 1.0 facade (GATEWAY_A2A, a2a.go); nil when it is off.
 	a2a *a2aServer
 	// a2aPush keeps A2A push notification webhooks (GATEWAY_A2A_PUSH, a2a_push.go); nil when push is off.
@@ -569,6 +572,21 @@ func New(cfg Config) *Gateway {
 		g.a10Cap = NewProviderCapacityRegistry()
 		g.a10Deploys = NewDeployPreviewRegistry()
 		g.a10Receipts = NewUsageReceiptLedger()
+	}
+	if cfg.DirectoryFile != "" && validDirectoryConfig(&cfg) == nil {
+		if err := g.initDirectory(); err != nil && g.initErr == nil {
+			g.initErr = fmt.Errorf("provider directory (GATEWAY_DIRECTORY_FILE): %w", err)
+		}
+	}
+	if cfg.WebJobs && validWebJobsConfig(&cfg) == nil { // Validate reports wrong settings before the gateway serves
+		if err := g.initWebJobs(); err != nil && g.initErr == nil {
+			g.initErr = fmt.Errorf("web jobs (GATEWAY_WEB_JOBS_DIR): %w", err)
+		}
+	}
+	if cfg.Buckets && validBucketsConfig(&cfg) == nil { // Validate reports wrong settings before the gateway serves
+		if err := g.initBuckets(); err != nil && g.initErr == nil {
+			g.initErr = fmt.Errorf("buckets (GATEWAY_BUCKETS_DIR): %w", err)
+		}
 	}
 	if cfg.PayQuotes {
 		// SECURITY: its own key (NIST SP 800-57); the plan and node public keys in use are compared by value.
@@ -1134,6 +1152,12 @@ func (g *Gateway) shutdown() {
 	if g.channels != nil {
 		g.channels.close() // stops the Telegram poll and waits for channel answers in flight (channels.go)
 	}
+	if g.directory != nil {
+		g.directory.close()
+	}
+	if g.web != nil {
+		g.web.close() // stops web jobs; before the listeners, over which nodes send pages (web_jobs.go)
+	}
 	if g.missions != nil {
 		g.missions.close() // stops the clock and any cycle in flight, then saves
 	}
@@ -1186,6 +1210,9 @@ func (g *Gateway) shutdown() {
 	g.saveState()
 	if g.shared != nil {
 		_ = g.shared.Close() // after the last request, which still records its use and gives its lease back there
+	}
+	if g.buckets != nil {
+		g.buckets.close() // after the last request, so that nothing uses the folder any more (buckets_http.go)
 	}
 	// Wait (bounded by ctx) for the upload sweep and scan workers, so nothing writes to the
 	// data directories after Close returns.
@@ -1749,8 +1776,23 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	if handled, e := g.payQuotesRoute(w, r, ip); handled {
 		return e
 	}
+	if handled, e := g.payUnitsRoute(w, r, ip); handled { // DSV-80 prices of units (pay_units.go)
+		return e
+	}
 	// A-10 opt-in marketplace, capacity adverts/reservations, deploy previews & usage receipts (a10_http.go).
 	if handled, e := g.a10MarketplaceRoute(w, r, ip); handled {
+		return e
+	}
+	// DSV-91 list of providers with measured reach (provider_directory.go).
+	if handled, e := g.directoryRoute(w, r, ip); handled {
+		return e
+	}
+	// DSV-22 to DSV-26 web research (web_jobs.go).
+	if handled, e := g.webRoute(w, r, ip); handled {
+		return e
+	}
+	// DSV-04 and DSV-06 file buckets, signed links and resumable uploads (buckets_http.go).
+	if handled, e := g.bucketRoute(w, r, ip); handled {
 		return e
 	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.

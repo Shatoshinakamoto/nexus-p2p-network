@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "af6404712c819d8fcc9b47149188ab8a1182d369286acdf9ed6b7bc5d8461b19",
+   "size": 1435
+  },
+  "command.txt": {
+   "sha256": "96c98cfdba2436ab9973ac5af563f0c83ba371c05270a2e504c22ee820158928",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "b20ec6645d328e636772743f586fd372d72ba21795ca7724bc0e941e88015320",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "c2b860d4ead5a0fdf2413c0080993595623ee089b562254b46cbe2adfd44a691",
+   "size": 93
+  },
+  "results/summary.txt": {
+   "sha256": "eeb787f5f9f9465920bbace88cacbf4a89e467cc657ce2cfaad0d049dca46658",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "53402b6fddded9a840426d696c0f8f9f50349603eed438bda142d7a722612b95",
+  "run_id": "2026-12-26_183839Z_security-scan_b6c7939"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "claude/project-thread-teq3go,PR815",
+  "collected_utc": "",
+  "commit": "b6c7939071bf7dcc678f80f14c211b18045637c2",
+  "count_unit": "",
+  "date_utc": "2026-12-26T18:42:39Z",
+  "dirty": false,
+  "duration_s": 5.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_184239Z_security-scan_b6c7939",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "govulncheck after the repairs",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

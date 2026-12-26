@@ -167,6 +167,16 @@ func realPassword(v []byte) bool {
 		strings.ContainsAny(low, "abcdefghijklmnopqrstuvwxyz")
 }
 
+// ScanFile is the scan for other programs of this module (publishing a site, internal/peerhost): the name rule and the
+// content rules on one file. rel is the slash-separated path below the scanned folder. No content is ever returned.
+func ScanFile(rel string, b []byte) []Finding {
+	out := scanContent(rel, b)
+	if secretName(rel) {
+		out = append(out, Finding{Path: rel, Kind: kindName, Name: true})
+	}
+	return out
+}
+
 // scanContent returns the keys it sees in one file, at most a few per kind.
 func scanContent(p string, b []byte) []Finding {
 	var out []Finding

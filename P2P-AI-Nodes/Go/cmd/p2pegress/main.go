@@ -86,6 +86,7 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 )
 
@@ -406,6 +407,20 @@ func healthcheck(listen string) error {
 	return nil
 }
 
+// notLending is the proxy's question to the limits file (DSV-72). The proxy does not see which gateway a request belongs
+// to. When the person named gateways of their own, only the node in front can tell their work from other people's; it asks
+// the same file before every job, so the proxy leaves the answer to it instead of cutting the person off.
+// SECURITY: an unreadable file still stops the proxy (CWE-636).
+func notLending(g *lendlimits.Guard) func() string {
+	return func() string {
+		why := g.Refuse(lendlimits.Web)
+		if why != "" && why != "limits_unreadable" && len(g.Now().OwnGateways) > 0 {
+			return ""
+		}
+		return why
+	}
+}
+
 func main() {
 	check := flag.Bool("check", false, "validate the configuration and exit")
 	health := flag.Bool("healthcheck", false, "ask the running proxy for /healthz and exit 0 or 1")
@@ -452,7 +467,12 @@ func main() {
 	if gatewayMode {
 		handler, err = egress.NewRelay(relay)
 	} else {
-		handler, err = egress.New(cfg)
+		// Only docs and open read websites. Mode gateway is the node's own way to its gateway and is never cut here.
+		var lend *lendlimits.Guard
+		if lend, err = lendlimits.Open(log.Printf); err == nil {
+			cfg.NotLending = notLending(lend)
+			handler, err = egress.New(cfg)
+		}
 	}
 	if err != nil {
 		log.Printf("p2pegress: configuration: %v", err)

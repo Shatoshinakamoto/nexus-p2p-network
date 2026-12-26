@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7988b315beedfc39719cab3f2564437c9ab9279bdec621e62eb5d47a98823139",
+   "size": 1482
+  },
+  "command.txt": {
+   "sha256": "e73e0fb2f56de27f204da55b23fcc7f84badfce3c6a9e2cdb87ac190218a0fb2",
+   "size": 110
+  },
+  "environment.md": {
+   "sha256": "9bcb92da0afa09ffc7209252722d7ed45234657f5b572baad19ab940165384f7",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "cfe8cc0c98286fa0c5e2e4bc7143a6da9b2c8b2a069e8ebe0418329efcd8a486",
+   "size": 3849
+  },
+  "results/summary.txt": {
+   "sha256": "361b11274ce5299ca194c77723733e748a8fde1d34abe6da6423e83a50b1fd00",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "06dbbf154f967147f679bbea28557cf52f56feb2c82a4901378eeaff09817474",
+  "run_id": "2026-12-26_151143Z_gateway_4a2783a"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "4a2783a3b9a44774165b41328dfe3d77ac66182c",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T15:16:41Z",
+  "dirty": true,
+  "duration_s": 263.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_151641Z_node-go_4a2783a",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 43,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 10,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go node module: all packages, with the limits file, takedown and signed prices",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

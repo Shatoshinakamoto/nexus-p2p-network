@@ -35,6 +35,9 @@ Privileges: an ordinary user. Never run it as root or Administrator: the executo
 | `P2P_HANDS_GATEWAY` | gateway base URL; `https://` (plain `http://` only with `--allow-http`) |
 | `P2P_HANDS_KEY_FILE` | file with the gateway API key; refused when group/other can read it (not checked on Windows) |
 
+**Limits file:** this program follows the computer's [limits file](../configuration/lend-limits.md) (`P2P_LEND_LIMITS`), row DSV-72. `serve` gives way as if you sat at the computer: new tasks
+are refused and a running one stops before its next step. The kind is `sandbox`.
+
 ## keygen
 
 | Flag | Type | Default | Meaning |

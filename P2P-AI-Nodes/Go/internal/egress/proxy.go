@@ -79,6 +79,8 @@ type Config struct {
 	Dial           DialFunc      // default: a dialer guarded by PublicControl
 	Logf           func(format string, args ...any)
 	Now            func() time.Time
+	// NotLending, when set, says why this computer reads no websites for others now, or "" (DSV-72).
+	NotLending func() string
 }
 
 // Proxy is an http.Handler. Create it with New.
@@ -178,6 +180,10 @@ func New(cfg Config) (*Proxy, error) {
 // admit applies the volunteer's limits to a new request and takes a connection slot.
 // The caller must call release() when admit returned nil.
 func (p *Proxy) admit() *Refusal {
+	// SECURITY: the person's pause comes first and costs no name lookup and no connection (NIST AC-3).
+	if p.cfg.NotLending != nil && p.cfg.NotLending() != "" {
+		return refuse(CodeNotLending, 503)
+	}
 	now := p.cfg.Now()
 	p.mu.Lock()
 	p.rollDay(now)

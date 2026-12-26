@@ -67,6 +67,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
 )
 
@@ -196,6 +197,11 @@ func run() int {
 			return 1
 		}
 	}
+	if cfg.Lend, err = lendlimits.Open(func(f string, a ...any) { fmt.Fprintf(os.Stderr, f+"\n", a...) }); err != nil {
+		fmt.Fprintln(os.Stderr, "config error:", err)
+		return 2
+	}
+	base.Lend = cfg.Lend
 	stop := make(chan struct{}) // closed by SIGINT/SIGTERM: the process is ending, not switching gateways
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)

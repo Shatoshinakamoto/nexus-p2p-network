@@ -68,6 +68,7 @@ type schedWaiter struct {
 type Scheduler struct {
 	mu       sync.Mutex
 	pol      SchedPolicy
+	reserve  int            // reserve_for_main as set, for setCap
 	order    []string       // upstream ids; order[0] is main in main-first mode
 	weight   map[string]int // parallel weights (>= 1)
 	online   map[string]bool
@@ -98,7 +99,7 @@ func NewScheduler(pol SchedPolicy, upstreams []string, weights map[string]int) *
 	// SECURITY: the reserve can never take every slot from standby upstreams' view of the cap below zero, nor
 	// exceed cap-1 (so standby work is possible at all when cap >= 2).
 	pol.ReserveForMain = max(0, min(pol.ReserveForMain, pol.MaxConcurrent-1))
-	s := &Scheduler{pol: pol, weight: map[string]int{}, online: map[string]bool{}, running: map[string]int{},
+	s := &Scheduler{pol: pol, reserve: pol.ReserveForMain, weight: map[string]int{}, online: map[string]bool{}, running: map[string]int{},
 		queues: map[string][]*schedWaiter{}, now: time.Now}
 	for _, u := range upstreams {
 		if _, dup := s.weight[u]; dup {
@@ -396,11 +397,17 @@ func (s *Scheduler) States() []UpstreamState {
 	return out
 }
 
-// setCap changes max_concurrent_jobs (tests only; the config is fixed at start).
+// setCap changes the number of jobs at once: the computer's limits file may lower it while the node runs (lend.go). Jobs that
+// run already are not stopped.
 func (s *Scheduler) setCap(n int) {
+	n = max(0, n)
 	s.mu.Lock()
-	s.pol.MaxConcurrent = max(0, n)
-	s.pol.ReserveForMain = max(0, min(s.pol.ReserveForMain, s.pol.MaxConcurrent-1))
+	if n == s.pol.MaxConcurrent {
+		s.mu.Unlock()
+		return
+	}
+	s.pol.MaxConcurrent = n
+	s.pol.ReserveForMain = max(0, min(s.reserve, n-1))
 	s.mu.Unlock()
 	s.Kick()
 }

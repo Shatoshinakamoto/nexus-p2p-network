@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b0562be85b6adfa01d2bd62c5e9642b7f3530013714f070c6ca46c98f1c9202f",
+   "size": 1447
+  },
+  "command.txt": {
+   "sha256": "fd5a8acb299b1d8e2afa54dc866d4e1e851bb67266e06754e08d32274b8af6a5",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "9165aee6bfe9dcad3044e625b7846dcc94174d5b6b9c02e47b4f5a90028ca701",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "071c34c7189aea0431c2fb9c7d34480a80373c7077d0cdaf14dd1929dccf0874",
+   "size": 2512
+  },
+  "results/summary.txt": {
+   "sha256": "446a5762f674a8bc63009cac5a8205a8d70a22eec24e74084ca6e22c90066416",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f95c983ec849c9b1a84d144ee43c6961a3a6321ca1f839842bcf06f6f1ed6c77",
+  "run_id": "2026-12-26_182748Z_node-go_b6c7939"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-teq3go,PR815",
+  "collected_utc": "",
+  "commit": "b6c7939071bf7dcc678f80f14c211b18045637c2",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T18:31:08Z",
+  "dirty": false,
+  "duration_s": 327.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_183108Z_gateway_b6c7939",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 29,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway after the repairs",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

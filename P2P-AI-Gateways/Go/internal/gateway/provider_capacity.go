@@ -8,7 +8,8 @@
 //   - Public HTTPS/WSS URL validation blocking private/loopback/link-local/metadata hosts, userinfo, query & fragment.
 //   - Domain-separated Ed25519 signatures ("NEXUS-PROVIDER-CAPACITY-v1\x00"), expiry window <= 24h, replay nonce map.
 //   - Quote-only nexus-credit pricing metadata (zero wallets, seeds, private keys, or transfers).
-//   - Resource reservations cannot exceed an active offer's declared idle budgets.
+//   - Resource reservations cannot exceed an active offer's declared idle budgets, belong to the tenant that made them
+//     (CWE-639), are bounded before they are added up (CWE-190), limited per tenant, and end by themselves (CWE-772).
 package gateway
 
 import (
@@ -50,6 +51,11 @@ const (
 	maxCapacityURLLen         = 512
 	maxCapacityRegistryOffers = 10_000
 	maxCapacityReservations   = 10_000
+	maxReservationsPerTenant  = 100
+	defaultReservationTTLSec  = 3_600
+	maxReservationTTLSec      = 86_400
+	capacityOwnerKeepSec      = 30 * 86_400 // a provider_id stays with its key so long after its last offer
+	maxCapacityOwners         = 100_000
 )
 
 var (
@@ -118,6 +124,14 @@ type ProviderReservationRequest struct {
 	GPUVRAMBytes   int64  `json:"gpu_vram_bytes"`
 	Jobs           int64  `json:"jobs"`
 	Sandboxes      int64  `json:"sandboxes"`
+	TTLSeconds     int64  `json:"ttl_seconds,omitempty"` // 0: one hour; at most a day
+}
+
+// capacityReservation is a request that was granted: whose it is and when it ends.
+type capacityReservation struct {
+	ProviderReservationRequest
+	tenant  string
+	expires int64
 }
 
 // ParseProviderCapacityOfferJSON strictly decodes and validates raw JSON bytes against nexus-provider-capacity/v1.
@@ -376,17 +390,25 @@ type providerCapacityUsage struct {
 type ProviderCapacityRegistry struct {
 	mu           sync.Mutex
 	adverts      map[string]SignedProviderCapacityAdvert
-	seenNonces   map[string]int64 // nonce -> expires_at
-	reservations map[string]ProviderReservationRequest
+	seenNonces   map[string]int64               // nonce -> expires_at
+	reservations map[string]capacityReservation // tenant + "/" + reservation_id ('/' is not allowed in an id)
 	usage        map[string]providerCapacityUsage
+	owners       map[string]capacityOwner // provider_id -> whose it is, also for a while after its last offer
+}
+
+// capacityOwner is the key that a provider_id belongs to, until a time.
+type capacityOwner struct {
+	key   string // lower case
+	until int64
 }
 
 func NewProviderCapacityRegistry() *ProviderCapacityRegistry {
 	return &ProviderCapacityRegistry{
 		adverts:      make(map[string]SignedProviderCapacityAdvert),
 		seenNonces:   make(map[string]int64),
-		reservations: make(map[string]ProviderReservationRequest),
+		reservations: make(map[string]capacityReservation),
 		usage:        make(map[string]providerCapacityUsage),
+		owners:       make(map[string]capacityOwner),
 	}
 }
 
@@ -401,9 +423,28 @@ func (r *ProviderCapacityRegistry) pruneLocked(now int64) {
 			delete(r.seenNonces, nonce)
 		}
 	}
+	// After the offers, because a reservation ends with the offer it was made on.
+	for key, res := range r.reservations {
+		if _, live := r.adverts[res.ProviderID]; !live || now >= res.expires {
+			r.freeLocked(key, res)
+		}
+	}
 }
 
-// Register verifies and stores a signed advert, refusing replayed nonces or key takeover for a live provider_id.
+// SignedBy reports whether publicKeyHex is the key of the provider's current offer.
+func (r *ProviderCapacityRegistry) SignedBy(providerID, publicKeyHex string, now int64) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.pruneLocked(now)
+	ad, ok := r.adverts[providerID]
+	return ok && strings.EqualFold(strings.TrimSpace(ad.PublicKeyHex), strings.TrimSpace(publicKeyHex))
+}
+
+// Register verifies and stores a signed advert, refusing replayed nonces. A provider_id belongs to the key that used it first,
+// until 30 days after its last offer.
+//
+// SECURITY: a provider that is off for a day must not lose its name, and its chain of receipts, to another key (CWE-345).
+// The table is kept in memory: after a restart of the gateway the first key counts again.
 func (r *ProviderCapacityRegistry) Register(ad SignedProviderCapacityAdvert, now int64) error {
 	if err := VerifySignedProviderCapacityAdvert(&ad, now); err != nil {
 		return err
@@ -415,42 +456,82 @@ func (r *ProviderCapacityRegistry) Register(ad SignedProviderCapacityAdvert, now
 	if _, seen := r.seenNonces[nonceKey]; seen {
 		return errors.New("replayed provider capacity advert nonce")
 	}
+	key := strings.ToLower(strings.TrimSpace(ad.PublicKeyHex))
+	if own, ok := r.owners[ad.Offer.ProviderID]; ok && now <= own.until && own.key != key {
+		return errors.New("provider_id is already bound to a different signing key")
+	}
 	if prev, ok := r.adverts[ad.Offer.ProviderID]; ok {
-		if !strings.EqualFold(prev.PublicKeyHex, ad.PublicKeyHex) {
-			return errors.New("provider_id is already bound to a different signing key")
-		}
 		if ad.Offer.IssuedAt < prev.Offer.IssuedAt {
 			return errors.New("stale provider capacity advert")
 		}
 	} else if len(r.adverts) >= maxCapacityRegistryOffers {
 		return errors.New("provider capacity registry full")
 	}
+	if _, known := r.owners[ad.Offer.ProviderID]; !known && len(r.owners) >= maxCapacityOwners {
+		r.forgetOwnerLocked()
+	}
+	r.owners[ad.Offer.ProviderID] = capacityOwner{key, ad.Offer.ExpiresAt + capacityOwnerKeepSec}
 	r.adverts[ad.Offer.ProviderID] = ad
 	r.seenNonces[nonceKey] = ad.Offer.ExpiresAt
 	return nil
 }
 
-// Reserve allocates capacity against an active offer without exceeding its declared idle budgets.
-func (r *ProviderCapacityRegistry) Reserve(req ProviderReservationRequest, now int64) (ProviderReachDecision, error) {
+// forgetOwnerLocked drops the entry of owners that ends first among those without an offer (CWE-770). There is always one,
+// because far fewer offers than owners are kept.
+func (r *ProviderCapacityRegistry) forgetOwnerLocked() {
+	first, until := "", int64(0)
+	for id, own := range r.owners {
+		if _, live := r.adverts[id]; !live && (first == "" || own.until < until) {
+			first, until = id, own.until
+		}
+	}
+	delete(r.owners, first)
+}
+
+// Reserve allocates capacity for tenant against an active offer without exceeding its declared idle budgets. It returns the
+// path to the provider and the Unix time at which the reservation ends by itself.
+func (r *ProviderCapacityRegistry) Reserve(tenant string, req ProviderReservationRequest, now int64) (ProviderReachDecision, int64, error) {
+	if tenant == "" {
+		return ProviderReachDecision{}, 0, errors.New("a reservation needs a tenant")
+	}
 	if !capacityResIDRe.MatchString(req.ReservationID) {
-		return ProviderReachDecision{}, errors.New("invalid reservation_id")
+		return ProviderReachDecision{}, 0, errors.New("invalid reservation_id")
 	}
 	if req.StorageBytes < 0 || req.WorkspaceBytes < 0 || req.WorkspaceBytes > req.StorageBytes ||
-		req.CPUMillis < 0 || req.GPUCount < 0 || req.GPUVRAMBytes < 0 || req.Jobs < 0 || req.Sandboxes < 0 {
-		return ProviderReachDecision{}, errors.New("invalid reservation resource bounds")
+		req.CPUMillis < 0 || req.GPUCount < 0 || req.GPUVRAMBytes < 0 || req.Jobs < 0 || req.Sandboxes < 0 ||
+		// SECURITY: the same limits as an offer, so the sums below cannot overflow (CWE-190).
+		req.StorageBytes > maxCapacityStorageBytes || req.CPUMillis > maxCapacityCPUMillis || req.GPUCount > maxCapacityGPUCount ||
+		req.GPUVRAMBytes > maxCapacityGPUVRAMBytes || req.Jobs > maxCapacityJobs || req.Sandboxes > maxCapacitySandboxes {
+		return ProviderReachDecision{}, 0, errors.New("invalid reservation resource bounds")
+	}
+	if req.TTLSeconds == 0 {
+		req.TTLSeconds = defaultReservationTTLSec
+	}
+	if req.TTLSeconds < 1 || req.TTLSeconds > maxReservationTTLSec {
+		return ProviderReachDecision{}, 0, errors.New("ttl_seconds must be 1-86400")
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.pruneLocked(now)
-	if _, exists := r.reservations[req.ReservationID]; exists {
-		return ProviderReachDecision{}, errors.New("duplicate reservation_id")
+	key := tenant + "/" + req.ReservationID
+	if _, exists := r.reservations[key]; exists {
+		return ProviderReachDecision{}, 0, errors.New("duplicate reservation_id")
 	}
 	if len(r.reservations) >= maxCapacityReservations {
-		return ProviderReachDecision{}, errors.New("reservation table full")
+		return ProviderReachDecision{}, 0, errors.New("reservation table full")
+	}
+	held := 0
+	for _, res := range r.reservations {
+		if res.tenant == tenant {
+			held++
+		}
+	}
+	if held >= maxReservationsPerTenant {
+		return ProviderReachDecision{}, 0, errors.New("this API key has too many open reservations")
 	}
 	ad, ok := r.adverts[req.ProviderID]
 	if !ok {
-		return ProviderReachDecision{}, errors.New("provider offer not found or expired")
+		return ProviderReachDecision{}, 0, errors.New("provider offer not found or expired")
 	}
 	u := r.usage[req.ProviderID]
 	next := providerCapacityUsage{
@@ -466,25 +547,34 @@ func (r *ProviderCapacityRegistry) Reserve(req ProviderReservationRequest, now i
 	if next.storageBytes > o.StorageBytes || next.workspaceBytes > o.WorkspaceBytes ||
 		next.cpuMillis > o.CPUMillis || next.gpuCount > o.GPUCount || next.gpuVRAMBytes > o.GPUVRAMBytes ||
 		next.jobs > o.MaxConcurrentJobs || next.sandboxes > o.MaxSandboxes {
-		return ProviderReachDecision{}, errors.New("reservation exceeds provider declared idle budget")
+		return ProviderReachDecision{}, 0, errors.New("reservation exceeds provider declared idle budget")
 	}
 	decision, ok := ChooseReachabilityPath(o.Reachability)
 	if !ok {
-		return ProviderReachDecision{}, errors.New("provider has no reachable endpoint")
+		return ProviderReachDecision{}, 0, errors.New("provider has no reachable endpoint")
 	}
-	r.reservations[req.ReservationID] = req
+	expires := now + req.TTLSeconds
+	r.reservations[key] = capacityReservation{req, tenant, expires}
 	r.usage[req.ProviderID] = next
-	return decision, nil
+	return decision, expires, nil
 }
 
-// Release frees an active reservation and restores the provider's available idle budget.
-func (r *ProviderCapacityRegistry) Release(reservationID string) error {
+// Release frees tenant's own reservation. Another tenant's reservation is "not found", like one that never was (CWE-204).
+func (r *ProviderCapacityRegistry) Release(tenant, reservationID string, now int64) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	req, ok := r.reservations[reservationID]
+	r.pruneLocked(now)
+	key := tenant + "/" + reservationID
+	res, ok := r.reservations[key]
 	if !ok {
 		return errors.New("reservation not found")
 	}
+	r.freeLocked(key, res)
+	return nil
+}
+
+// freeLocked removes a reservation and gives its capacity back to the provider's budget.
+func (r *ProviderCapacityRegistry) freeLocked(key string, req capacityReservation) {
 	u := r.usage[req.ProviderID]
 	u.storageBytes -= req.StorageBytes
 	u.workspaceBytes -= req.WorkspaceBytes
@@ -493,7 +583,10 @@ func (r *ProviderCapacityRegistry) Release(reservationID string) error {
 	u.gpuVRAMBytes -= req.GPUVRAMBytes
 	u.jobs -= req.Jobs
 	u.sandboxes -= req.Sandboxes
-	r.usage[req.ProviderID] = u
-	delete(r.reservations, reservationID)
-	return nil
+	if u == (providerCapacityUsage{}) {
+		delete(r.usage, req.ProviderID)
+	} else {
+		r.usage[req.ProviderID] = u
+	}
+	delete(r.reservations, key)
 }

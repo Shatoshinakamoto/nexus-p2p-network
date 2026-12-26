@@ -305,7 +305,7 @@ func accountRouteScope(method, p string) string {
 	case p == "/v1/projects" || strings.HasPrefix(p, "/v1/projects/") || strings.HasPrefix(p, "/v1/sessions/") ||
 		p == "/v1/files" || strings.HasPrefix(p, "/v1/files/") || p == "/v1/uploads" || strings.HasPrefix(p, "/v1/uploads/") ||
 		p == "/v1/artifacts" || strings.HasPrefix(p, "/v1/artifacts/") || jobFilesPathRe.MatchString(p) ||
-		p == "/v1/exports" || p == "/v1/workspaces" || strings.HasPrefix(p, "/v1/workspaces/"):
+		p == "/v1/exports" || p == "/v1/buckets" || strings.HasPrefix(p, "/v1/buckets/") || p == "/v1/workspaces" || strings.HasPrefix(p, "/v1/workspaces/"):
 		if read {
 			return "projects:read"
 		}
