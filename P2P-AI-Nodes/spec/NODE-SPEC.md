@@ -107,6 +107,11 @@ Optional model sizes (Go node, added 2026-12-06, ADR-039 M3): each `loaded` entr
 `model_class: {model, params_b, class}` for the biggest one (`class` small < 30B, medium < 600B, big). The node works
 these out itself, so its owner sets no class. A gateway uses them only to choose a Dev-Orchestrator slot pool and
 measures the class before using the slot; older gateways ignore them.
+Optional `quantities` (Go node, added 2026-12-26, OMS-N2): `{vram, ram, bandwidth, latency}`, each a text with its unit, for
+example `{"vram": "24GiB", "ram": "64GiB", "bandwidth": "12.5MB/s", "latency": "20ms"}`. `vram` is the largest single device.
+Units: `B kB KB MB GB TB KiB MiB GiB TiB bit`, `ns us µs ms s min h d`, and one of each for a rate. A gateway that reads the
+field answers 400 to a wrong dimension, an unknown unit, a bare number or an unknown name (CWE-1284); `vram` and `ram`
+can only lower the byte fields. Older gateways ignore it; a node that leaves it out is treated as before.
 Optional `platform`: the capability record v1 read from `platform_file` (section 10), sent unchanged. The Go gateway
 validates it field by field and uses it only as a routing hint (`docs/features/peer-capabilities.md`).
 Optional `sandbox` (all five nodes, when `sandbox_socket` is set and the runner answers): the runner's own
@@ -840,7 +845,7 @@ mode, max_loaded_models, allowed_models, allow_pull, max_model_disk_gb (section 
 max_ram_util_pct, heartbeat_interval_s, rate_limit_per_min, max_concurrent_jobs, compress_min_bytes, compress_results,
 result_copy (always|on_request, ADR-048 A6), ctx_buckets (bool, ADR-048 D32), concurrency_from_ollama (bool, ADR-048 A7),
 max_decompressed_bytes, max_prompt_bytes, max_output_tokens, ollama_allow_remote, tls{ca_file,client_cert_file,client_key_file,pin_sha256,pin_only},
-status_listen, hardware{cpu_cores,ram_gb,gpus[{vendor,model,vram_gb}]}, platform_file. All nodes: sandbox_socket. Go node only: sandbox_addr (loopback `127.0.0.1:<port>` of a Windows runner on the same computer, instead of sandbox_socket; ADR-036). Go and Python nodes: workspace_root (section 3.4). Python node only: gateway_dial, workspace_max_bytes. Python and Go nodes (Go since 2026-12-07): reach{relays,ca_file,allow_private_relay,punch,rendezvous,stun}. Go node only: web_socket, web_allow_unconfined (NB7), compose_socket, gateway_proxy,
+status_listen, hardware{cpu_cores,ram_gb,gpus[{vendor,model,vram_gb}]}, platform_file. Go node only (OMS-N2): link_bandwidth ("12.5MB/s"), link_latency ("20ms"). All nodes: sandbox_socket. Go node only: sandbox_addr (loopback `127.0.0.1:<port>` of a Windows runner on the same computer, instead of sandbox_socket; ADR-036). Go and Python nodes: workspace_root (section 3.4). Python node only: gateway_dial, workspace_max_bytes. Python and Go nodes (Go since 2026-12-07): reach{relays,ca_file,allow_private_relay,punch,rendezvous,stun}. Go node only: web_socket, web_allow_unconfined (NB7), compose_socket, gateway_proxy,
 mcp_host{enabled,node_path,read_only,call_timeout_s,max_concurrent,max_output_bytes,network_isolation} (section 3.4,
 `workspace_tool`; guide `docs/features/node-workspace-tools.md`).
 Go node only (ADR-038 E1, added 2026-12-01): model_engine (`auto` default | `ollama` | `nexus-proxy`; `nexus-runtime`

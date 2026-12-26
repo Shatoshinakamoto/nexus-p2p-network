@@ -40,7 +40,7 @@ sequenceDiagram
 ### Admin endpoints (API port, admin key)
 | Method and path | Body | Answer |
 |---|---|---|
-| `GET /v1/admin/nodes/attached` | none | `{approval_required, nodes:[{peer_id, node_name, capabilities_received, routed, approved?, claimed:{vram_gb, ram_gb, cpu_cores}, models, last_seen_s}], approvals?:[...]}`. Works with approval off too (lists attached nodes and their claims). |
+| `GET /v1/admin/nodes/attached` | none | `{approval_required, nodes:[{peer_id, node_name, capabilities_received, routed, approved?, claimed:{vram_gb, ram_gb, cpu_cores, attestation_status, quantities?}, models, last_seen_s}], approvals?:[...]}`. Works with approval off too (lists attached nodes and their claims). |
 | `POST /v1/admin/nodes/approve` | `{peer_id, max_vram_gb?, max_ram_gb?, max_cpu_cores?, trust?, contributor_key?, terms_version?}` | 200 `{approved:{peer_id, node_name, max_vram_gb, max_ram_gb, max_cpu_cores, approved_at, approved_by, trust?, contributor_key?, terms_version?}}`. `contributor_key` (id of an existing non-admin key) earns credits for the node's work, and `terms_version` must equal `GATEWAY_CONTRIBUTOR_TERMS_VERSION` when that is set; an approval under another version gives no work and is listed with `terms_outdated: true` ([contributor-credits.md](contributor-credits.md), added 2026-11-23). Approving again replaces the limits and the level. `trust` (`private`, `trusted` or `public`, exact) is the node's trust level while the approval stands; without it the node gets `GATEWAY_NODE_TRUST` ([gateway-trust-levels.md](gateway-trust-levels.md)). |
 | `DELETE /v1/admin/nodes/approved/{peer_id}` | none | 200 `{revoked:true}`; 404 when there is no approval. |
 

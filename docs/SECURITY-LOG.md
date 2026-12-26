@@ -1,3 +1,20 @@
+## 2026-12-26 — Money without floating point, and node numbers that carry their unit
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-681, CWE-682, CWE-1284, CWE-367, CWE-345, CWE-1236
+- **Severity:** not scored; no way to gain credits or pay less was found in the old code. A split lost at most one token per
+  contributor. No new dependency (Go and Python standard library only).
+- **Affected:** gateway `credits.go`, `run_bonus.go`, `pay_prices.go`, `pay_quotes.go`, `bench_hf.go`, `bench_hf_store.go`,
+  `node_attach.go`, `node_approval.go`; Go node `config.go`, `node.go`.
+- **What changed:** credit amounts are whole numbers from the moment a node's count is read; a quote converts every option
+  from one dated copy of the rates; a node's `quantities` with a wrong or missing unit refuse the whole message; the
+  benchmark API states the standard error of a score; a report program reads the test index.
+- **Why it is secure now:** a test reads the source of the money files and fails when a new function uses a float
+  (CWE-681). A price refresh cannot mix two rates in one quote (CWE-367). A unit mistake can't reach routing, and the new
+  numbers can only lower what a node claims (CWE-1284, CWE-345, NIST SI-10, AC-6). Text from the test index can't become
+  a formula (CWE-1236).
+- **Residual risk:** `ratesAsOf` is information beside the signed amount, like `usdPrice`; it is not signed. Hardware numbers
+  are still the node's own word.
+- **Verification:** `HistoryTest/runs/@RUN@`.
 ## 2026-12-22 — Documentation site: pages may connect to the site only
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-693, CWE-200, CWE-1021, CWE-798
