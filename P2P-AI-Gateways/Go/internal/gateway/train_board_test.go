@@ -294,28 +294,29 @@ func TestTrainBoardWholeJob(t *testing.T) {
 	b.want(b.put(second, sharepkg.CIDOf(adapter), adapter), 404, "not_found")
 	b.want(b.put(work, sharepkg.CIDOf(adapter), adapter), 201, "")
 	b.want(b.put(work, sharepkg.CIDOf(receipt), receipt), 201, "")
-	b.gw.train.sweep()
-	b.want(b.call("GET", "/v1/training/files/"+claim, work, nil), 404, "not_found") // sealed data is gone with the result
+	b.want(b.call("GET", "/v1/training/files/"+claim, work, nil), 404, "not_found") // sealed data went with the result
 	if r := b.call("GET", "/v1/training/files/"+sharepkg.CIDOf(adapter), ask, nil); r.text != string(adapter) {
 		t.Fatalf("the requester cannot fetch the adapter: %d", r.status)
 	}
 	b.want(b.call("GET", "/v1/training/files/"+sharepkg.CIDOf(adapter), stranger, nil), 404, "not_found")
 
-	// The verdict pays the provider its price and gives the rest back once the other claim has run out.
+	// The verdict pays the provider its price, ends the other claim and gives the rest back.
 	wordRaw := b.verdict(asker, result, true)
 	b.want(b.post(work, wordRaw), 403, "forbidden")
 	b.want(b.post(ask, wordRaw), 201, "")
 	b.want(b.post(ask, b.verdict(asker, result, false)), 409, "conflict")
-	if _, pending := b.credits(work); pending != 300 {
-		t.Fatalf("the provider's pending credit: %d", pending)
+	paid := func() {
+		t.Helper()
+		bal, _ := b.credits(ask)
+		if _, pending := b.credits(work); bal != 700 || pending != 300 {
+			t.Fatalf("after the job: requester %d, provider %d pending", bal, pending)
+		}
 	}
-	b.now = b.now.Add(13 * time.Hour)
+	paid()
+	b.now = b.now.Add(13 * time.Hour) // the other claim would have run out by now: nothing is booked twice
 	b.gw.train.sweep()
 	b.gw.train.sweep()
-	bal, _ := b.credits(ask)
-	if _, pending := b.credits(work); bal != 700 || pending != 300 {
-		t.Fatalf("after the job: requester %d, provider %d pending", bal, pending)
-	}
+	paid()
 	if v := b.call("GET", "/v1/training/records?job="+job, stranger, nil); !strings.Contains(v.text, `"state":"done"`) ||
 		!strings.Contains(v.text, `"accepted":true`) || len(v.json["data"].([]any)) != 5 {
 		t.Fatalf("the finished job: %s", v.text)
@@ -539,9 +540,9 @@ func TestTrainBoardLimits(t *testing.T) {
 		jobs = append(jobs, sharepkg.CIDOf(raw))
 	}
 	b.want(b.post(ask, b.job(asker, 0)), 409, "limit_reached")
-	// Two files of 1 MiB fill the quota of 2 MiB together with the packages.
+	// Two files of 1 MiB do not fit into the quota of 2 MiB beside the package of a third job.
 	claims := []string{}
-	for i := 0; i < 2; i++ {
+	for i := 0; i < 3; i++ {
 		raw := b.claim(worker, jobs[i])
 		b.want(b.post(work, raw), 201, "")
 		claims = append(claims, sharepkg.CIDOf(raw))
@@ -555,7 +556,6 @@ func TestTrainBoardLimits(t *testing.T) {
 	big2 := bytes.Repeat([]byte{1}, 1<<20)
 	b.want(b.post(work, b.result(worker, jobs[1], claims[1], big2, []byte("receipt two"))), 201, "")
 	b.want(b.put(work, sharepkg.CIDOf(big2), big2), 507, "storage_full")
-	b.gw.train.sweep() // both packages go: their jobs have results
 	b.now = b.now.Add(trainKeepFiles + time.Hour)
 	b.gw.train.sweep()
 	if b.gw.train.stored != 0 || len(b.gw.train.files) != 0 || b.gw.train.incoming != 0 {

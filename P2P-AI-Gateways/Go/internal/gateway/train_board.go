@@ -671,7 +671,16 @@ func (b *trainBoard) workingLocked(claim *trainRecord) bool {
 	if claim.Sent != 0 {
 		return b.now().Sub(time.UnixMilli(claim.Sent)) < trainWorkWait
 	}
-	return !b.pastLocked(claim.dist.ExpiresAt)
+	if b.pastLocked(claim.dist.ExpiresAt) {
+		return false
+	}
+	// An accepted adapter ends the job, so claims that got no data are over and what is left of the credits goes back.
+	for _, r := range b.threads[claim.job] {
+		if r.kind == sharepkg.LoraVerdictFormat && r.dist.Kept {
+			return false
+		}
+	}
+	return true
 }
 
 // post handles POST /v1/training/records: one signed record as the request body, byte for byte.
@@ -721,6 +730,9 @@ func (b *trainBoard) post(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	if rec.offer != nil && old != nil {
 		b.dropRecord(old) // one offer per provider: the newest
 		b.offers[rec.signer] = rec
+	}
+	if rec.kind == sharepkg.LoraResultFormat {
+		b.dropFile(rec.dist.ClaimCID) // SECURITY: the training is over, so the sealed data goes now (NIST SI-12)
 	}
 	b.settleLocked(b.recs[rec.job], now)
 	if err := b.saveLocked(); err != nil {

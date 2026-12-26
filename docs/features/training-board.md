@@ -53,7 +53,7 @@ sequenceDiagram
 | Client library and commands | `P2P-AI-Clients/Go/p2pai/training.go`, `cmd/p2pai/train.go`, `train_provide.go` |
 
 **States of a job.** `open`, `claimed`, `sent` (data is here or with the provider), `trained`, `done` (accepted) or `expired`.
-A failed training or a rejected adapter puts the job back to `open`, so another provider can still take it.
+An accepted adapter ends the job and every claim that got no data. A failed training or a rejected adapter puts the job back to `open`, so another provider can still take it.
 
 **Who chooses.** The requester's own program, by accepted earlier work and, when the job asks for one, a benchmark score proven
 on that machine. Up to 64 providers may claim one job.

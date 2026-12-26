@@ -47,7 +47,7 @@ settings = {
     "PATH": env["PATH"], "HOME": w, "GATEWAY_LISTEN": f"127.0.0.1:{port}", "GATEWAY_NODE_LISTEN": f"127.0.0.1:{node_port}",
     "GATEWAY_ADMIN_KEY": admin, "GATEWAY_ENROLL_TOKEN": secrets.token_hex(24), "GATEWAY_SIGNING_KEY": secrets.token_hex(24),
     "GATEWAY_STATE_FILE": f"{w}/state.json", "GATEWAY_ATTACHMENT_DIR": f"{w}/attachments",
-    "GATEWAY_WORKSPACE_DIR": f"{w}/workspaces", "GATEWAY_REPUTATION": "on", "GATEWAY_NODE_REQUIRE_APPROVAL": "true",
+    "GATEWAY_WORKSPACE_DIR": f"{w}/workspaces", "GATEWAY_NODE_KEY_FILE": f"{w}/node.key", "GATEWAY_REPUTATION": "on", "GATEWAY_NODE_REQUIRE_APPROVAL": "true",
     "GATEWAY_CREDITS": "on", "GATEWAY_CREDITS_FILE": f"{w}/credits.json",
 }
 board_on = {"GATEWAY_TRAIN_BOARD": "on", "GATEWAY_TRAIN_BOARD_DIR": f"{w}/board"}
@@ -148,8 +148,8 @@ try:
         p.step = lambda p=p: tool("nexus-runtime", "lora-provider", "--config", f"{p.d}/provider.json")
         p.carry = lambda p=p: p.train("provide", "--inbox", p.c["inbox"], "--outbox", p.c["outbox"], "--once").stdout
         assert p.step()["state"] == "nothing_to_do"
+        stranger.refused("other_account", "post", f"{p.c['outbox']}/offer.json")
         assert "offer posted" in p.carry()
-    stranger.refused("other_account", "post", f"{two[0].c['outbox']}/offer.json")
     print("two providers signed their offers; another account cannot post one of them")
 
     # --- One job --------------------------------------------------------------------------------------------------------
