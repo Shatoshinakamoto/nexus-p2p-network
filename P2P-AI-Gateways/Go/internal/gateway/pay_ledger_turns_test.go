@@ -117,6 +117,10 @@ func TestGatewaysOnOneLedgerTakeTurns(t *testing.T) {
 	const each = 25
 	var wg sync.WaitGroup
 	for i, l := range open {
+		// Three writers without a pause, far more than gateways do: the lock has no queue, so on a slow disk one of them
+		// can lose the draw for longer than the usual 5 seconds (Windows CI, 2026-12-26). This test is about the records;
+		// TestLedgerWithoutItsTurn checks the limit of the wait.
+		l.patience = time.Minute
 		wg.Go(func() {
 			for n := range each {
 				if err := l.ready(2); err != nil {
