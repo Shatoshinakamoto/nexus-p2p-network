@@ -513,7 +513,8 @@ func TestBenchJobFromTheNetworkHere(t *testing.T) {
 	p := n.own(5)
 	x := n.job(8, nil)
 	n.now = n.now.Add(time.Minute)
-	if err := n.gw.benchSwarmQueue(x, n.rt.records[x.CID], n.b, n.now); err != nil || len(n.b.order) != 1 {
+	n.gw.benchSwarm.hold(&benchHeldJob{job: x, raw: n.rt.records[x.CID], key: benchPeerKey(x.Key), at: n.now})
+	if err := n.gw.benchSwarmQueue(n.b, n.now); err != nil || len(n.b.order) != 1 {
 		t.Fatalf("%v, %d jobs", err, len(n.b.order))
 	}
 	status, l := n.claimHere(p.key)

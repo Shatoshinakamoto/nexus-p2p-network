@@ -254,14 +254,17 @@ func TestBenchSharedJobsThroughAReplicaThatIsBehind(t *testing.T) {
 	}
 	benchSubmit(t, a, sub, "bbh", 1)
 	b.gw.share = &communityHub{listings: map[string]*hubListing{job.ModelCID: l}}
-	b.gw.benchSwarm = newBenchSwarmRelay(nil)
-	if err := b.gw.benchSwarmQueue(job, []byte(recs[0]), b.gw.benchBook(), time.Now()); err != nil || b.gw.benchSwarm.jobsQueued != 1 {
-		t.Fatalf("network job: %v, %d queued", err, b.gw.benchSwarm.jobsQueued)
+	s := newBenchSwarmRelay(nil)
+	b.gw.benchSwarm = s
+	s.hold(&benchHeldJob{job: job, raw: []byte(recs[0]), key: benchPeerKey(job.Key), at: benchSwarmJobNow})
+	if err := b.gw.benchSwarmQueue(b.gw.benchBook(), benchSwarmJobNow); err != nil || s.jobsQueued != 1 || len(s.waiting) != 0 {
+		t.Fatalf("network job: %v, %d queued, %d wait", err, s.jobsQueued, len(s.waiting))
 	}
-	// A queue that is not available: the round fails and looks at the job again, instead of taking it for skipped.
+	// A queue that is not available: the round fails and the job waits for the next one, instead of being skipped.
 	b.gw.benchBook().loadErr = errors.New("test")
-	if err := b.gw.benchSwarmQueue(job, []byte(recs[0]), b.gw.benchBook(), time.Now()); err == nil || b.gw.benchSwarm.jobsSkipped != 0 {
-		t.Fatalf("a stopped queue: %v, %d skipped", err, b.gw.benchSwarm.jobsSkipped)
+	s.hold(&benchHeldJob{job: job, raw: []byte(recs[0]), key: benchPeerKey(job.Key), at: benchSwarmJobNow})
+	if err := b.gw.benchSwarmQueue(b.gw.benchBook(), benchSwarmJobNow); err == nil || s.jobsSkipped != 0 || len(s.waiting) != 1 {
+		t.Fatalf("a stopped queue: %v, %d skipped, %d wait", err, s.jobsSkipped, len(s.waiting))
 	}
 	if m := b.gw.hubBenchAuto(l); m["queued"] != 0 || m["reason"] == nil {
 		t.Fatalf("a stopped queue: %v", m)

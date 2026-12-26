@@ -39,8 +39,12 @@ import (
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 )
 
-// benchClaimsHeld caps the claims that wait for the next round of the relay.
-const benchClaimsHeld = 1024
+const (
+	benchClaimsHeld   = 1024  // claims that wait for the next round of the relay
+	benchExportNew    = 64    // new results handed to the runtime per round, the newest first
+	benchExportFedNew = 256   // and to the queue of a federation
+	benchHandedMax    = 50000 // results remembered as handed over
+)
 
 // networkRecord returns the signed record of job j in the peer network, or nil when j is not there or this gateway no
 // longer has the record. Caller holds b.mu.
@@ -143,23 +147,48 @@ func (s *benchSwarmRelay) addClaim(raw []byte) {
 // benchOwn is one record of this gateway's providers for the peer network.
 type benchOwn struct {
 	digest string
-	shard  bool // one shard of several: goes out only with its part record
+	shard  bool      // one shard of several: goes out only with its part record
+	begun  time.Time // when its run began
+}
+
+// lastCheck returns the run that settled the verdict on primary shard i of j. It agrees with the record that stands. Nil
+// when there was none. Caller holds b.mu.
+func (j *benchJob) lastCheck(i int) *benchShard {
+	if v := j.Shards[i].Verdict; v != "verified" && v != "corrected" {
+		return nil
+	}
+	var last *benchShard
+	for _, s := range j.Shards[j.Primary:] {
+		if s.Of == i && s.State == "submitted" {
+			last = s
+		}
+	}
+	return last
 }
 
 // benchForPeers lists what this gateway has for the peer network, sorted by digest: the records it stands by (standing)
 // of finished jobs, and of jobs that are known in the network already each shard as soon as it is settled. What came from
 // there is left out.
-func (b *benchBook) benchForPeers() []benchOwn {
+//
+// fed is true for the queue of a federation. It gets only runs of jobs that are known there, and with a checked one also
+// the run that confirmed it, so that the other gateways can compare the two themselves.
+func (b *benchBook) benchForPeers(fed bool) []benchOwn {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	var out []benchOwn
 	for _, j := range b.order {
-		if j.Cancelled || j.Reference != "" || (!j.finished() && j.networkJob() == "") {
+		if j.Cancelled || j.Reference != "" || (j.networkJob() == "" && (fed || !j.finished())) {
 			continue
 		}
+		add := func(s *benchShard) {
+			if s != nil && !strings.HasPrefix(s.Provider, benchPeerPrefix) {
+				out = append(out, benchOwn{s.Result, j.Primary > 1, s.Leased})
+			}
+		}
 		for i := range j.Primary {
-			if s := j.standing(i); s != nil && !strings.HasPrefix(s.Provider, benchPeerPrefix) {
-				out = append(out, benchOwn{s.Result, j.Primary > 1})
+			s := j.standing(i)
+			if add(s); s != nil && fed {
+				add(j.lastCheck(i))
 			}
 		}
 	}
@@ -167,8 +196,9 @@ func (b *benchBook) benchForPeers() []benchOwn {
 	return slices.CompactFunc(out, func(a, c benchOwn) bool { return a.digest == c.digest })
 }
 
-// benchSwarmExportStep hands claims, then results with their part records, to the runtime. The results go round: each
-// round continues behind the last one, so a runtime that lost some gets them again.
+// benchSwarmExportStep hands claims, then results with their part records, to the runtime. New results go first: somebody
+// may be waiting for them, or be about to run the same shard. Those from before go round: each round continues behind the
+// last one, so a runtime that lost some gets them again. The queue of a federation loses none.
 func (g *Gateway) benchSwarmExportStep(ctx context.Context, base, tok string) error {
 	s, b := g.benchSwarm, g.benchBook()
 	// send says false when the runtime doesn't want this record, now or ever.
@@ -202,30 +232,58 @@ func (g *Gateway) benchSwarmExportStep(ctx context.Context, base, tok string) er
 	if b.down() != nil || b.resultsDir == "" {
 		return nil
 	}
-	s.mu.Lock()
-	last := s.cursor
-	s.mu.Unlock()
-	own, sent := b.benchForPeers(), 0
-	start, _ := slices.BinarySearchFunc(own, last+"\x00", func(o benchOwn, after string) int { return cmp.Compare(o.digest, after) })
-	for i := 0; i < len(own) && sent < benchSwarmBatch; i++ {
-		o := own[(start+i)%len(own)]
-		last = o.digest
+	// give hands over one result, and says false when it isn't fit for the network or not wanted there.
+	give := func(o benchOwn) (bool, error) {
 		raw := b.ownRecord(o.digest)
 		if raw == nil {
-			continue
+			return false, nil
 		}
 		part, err := os.ReadFile(b.partPath(o.digest)) // SECURITY: the name is a digest from the signed log (CWE-22)
 		said := false
 		if err == nil && len(part) <= sharepkg.MaxBenchQueueRecord {
 			// The part record goes first, so nobody sees the result without it.
 			if said, err = send(part); err != nil {
-				return err
+				return false, err
 			}
 		}
 		if o.shard && !said {
-			continue
+			return false, nil
 		}
 		took, err := send(raw)
+		if took {
+			s.count(&s.sent)
+		}
+		return took, err
+	}
+	own, most := b.benchForPeers(s.store != nil), benchExportNew
+	if s.store != nil {
+		most = benchExportFedNew
+	}
+	fresh := slices.DeleteFunc(slices.Clone(own), func(o benchOwn) bool { return s.handed[o.digest] })
+	slices.SortStableFunc(fresh, func(a, c benchOwn) int { return c.begun.Compare(a.begun) })
+	just := map[string]bool{}
+	for _, o := range fresh[:min(len(fresh), most)] {
+		if _, err := give(o); err != nil {
+			return err
+		}
+		if len(s.handed) >= benchHandedMax {
+			clear(s.handed) // SECURITY: bounded memory (CWE-770); a record that is handed over twice does no harm
+		}
+		s.handed[o.digest], just[o.digest] = true, true
+	}
+	if s.store != nil {
+		return nil
+	}
+	s.mu.Lock()
+	last := s.cursor
+	s.mu.Unlock()
+	start, _ := slices.BinarySearchFunc(own, last+"\x00", func(o benchOwn, after string) int { return cmp.Compare(o.digest, after) })
+	for i, sent := 0, 0; i < len(own) && sent < benchSwarmBatch; i++ {
+		o := own[(start+i)%len(own)]
+		if last = o.digest; just[last] {
+			continue
+		}
+		took, err := give(o)
 		if err != nil {
 			return err
 		}
@@ -234,7 +292,7 @@ func (g *Gateway) benchSwarmExportStep(ctx context.Context, base, tok string) er
 		}
 	}
 	s.mu.Lock()
-	s.cursor, s.sent = last, s.sent+sent
+	s.cursor = last
 	s.mu.Unlock()
 	return nil
 }

@@ -55,7 +55,7 @@ import (
 
 const (
 	benchSwarmOrigin    = "swarm" // origin label of imported records; member ids are "m-<12 hex>", so it can't clash
-	benchSwarmBatch     = 8       // own records handed over per round
+	benchSwarmBatch     = 8       // own records from before that are handed over again per round
 	benchSwarmPages     = 5       // list pages read per round
 	benchSwarmPageSize  = 200
 	benchSwarmFetchMax  = 64 // records fetched per round
@@ -79,10 +79,11 @@ type benchSwarmRelay struct {
 	jobEpoch                                        string
 	jobAfter                                        uint64
 	witnessed, jobsQueued, jobsSkipped, jobsRefused int
+	jobsWaiting                                     int // accepted ones that are not in the queue yet
 	sent                                            int
 	learned                                         int
 	refused                                         int
-	offered, taken                                  int      // bench_swarm_offer.go: job records signed, runs taken over
+	offered, taken, yielded                         int      // bench_swarm_offer.go: job records signed, runs taken over, shards given back
 	claims                                          [][]byte // of own providers, for the next round (bench_swarm_parts.go)
 	lastOK                                          time.Time
 	lastErr                                         string // fixed code, never runtime text
@@ -91,6 +92,9 @@ type benchSwarmRelay struct {
 	link      benchFedLink                         // bench_fed_queue.go
 	offers    benchOffers                          // bench_swarm_offer.go
 	witnesses benchnet.Kept[sharepkg.BenchWitness] // this gateway's own ones in the network (bench_swarm_jobs.go)
+	waiting   map[string]*benchHeldJob             // job id -> an accepted job that is not in the queue yet (bench_swarm_jobs.go)
+	arrived   int                                  // how many of them there were
+	handed    map[string]bool                      // digests of own results that were handed over since the start (bench_swarm_parts.go)
 }
 
 // count adds one to a counter of the relay.
@@ -109,6 +113,7 @@ func newBenchSwarmRelay(store *benchnet.Store) *benchSwarmRelay {
 		tr = store
 	}
 	return &benchSwarmRelay{store: store, link: benchFedLink{run: randHex(8)}, seen: map[string]bool{},
+		waiting: map[string]*benchHeldJob{}, handed: map[string]bool{},
 		client: &http.Client{Transport: tr, Timeout: benchSwarmCallTime,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
@@ -258,12 +263,12 @@ func (g *Gateway) benchSwarmSteps(ctx context.Context, c *benchnet.Client, base,
 			return err
 		}
 	}
-	if f.benchSwarmWitness() {
+	if f.benchSwarmReadsJobs() {
 		if err := g.benchSwarmJobs(ctx, c, base, tok, now); err != nil {
 			return err
 		}
 	}
-	if f.benchSwarmOffers() {
+	if f.benchSwarmFollows() {
 		return g.benchSwarmOffer(ctx, c, now)
 	}
 	return nil
@@ -355,10 +360,19 @@ func (g *Gateway) benchSwarmPull(ctx context.Context, base, tok string, now time
 
 // benchSwarmFetch gets one record and stores it when it verifies. ok is false for a record this gateway refuses.
 //
-// SECURITY: the bytes must hash to the listed id (CWE-345) and pass the signature check (CWE-347) before storage.
+// SECURITY: the bytes must hash to the listed id (CWE-345) and pass the signature check (CWE-347) before storage. The label
+// of who brought a record comes from the federation's hub, never from the record (CWE-807).
 func (g *Gateway) benchSwarmFetch(ctx context.Context, base, tok, cid string, size int, pol sharepkg.Policy, now time.Time) (bool, error) {
 	if size <= 0 || size > benchFedMaxRecord {
 		return false, nil
+	}
+	from := benchSwarmOrigin
+	if store := g.benchSwarm.store; store != nil {
+		h := store.Get(cid)
+		if h == nil || h.Origin.Label == "" {
+			return h != nil, nil // of this gateway itself, so it is not news
+		}
+		from = h.Origin.Label
 	}
 	code, raw, err := g.benchSwarm.call(ctx, http.MethodGet, base+"/record?cid="+url.QueryEscape(cid), tok, nil, benchFedMaxRecord)
 	if err != nil {
@@ -388,8 +402,8 @@ func (g *Gateway) benchSwarmFetch(ctx context.Context, base, tok, cid string, si
 		old.seen = now
 		return true, nil
 	}
-	f.pruneLocked(benchSwarmOrigin, len(raw))
-	f.learned[d] = &fedBenchRecord{digest: d, from: benchSwarmOrigin, seen: now, raw: raw, sum: sum}
+	f.pruneLocked(from, len(raw))
+	f.learned[d] = &fedBenchRecord{digest: d, from: from, seen: now, raw: raw, sum: sum}
 	f.bytes += len(raw)
 	return true, nil
 }
@@ -453,8 +467,9 @@ func (g *Gateway) benchSwarmStatus(w http.ResponseWriter, r *http.Request) *apiE
 	out := Map{"object": "bench.swarm_relay", "mode": g.Cfg.Fabric.BenchSwarm, "sent": s.sent, "learned": s.learned,
 		"via": via, "records": records,
 		"refused": s.refused, "last_error": s.lastErr, "last_ok_at": nil, "jobs": jobsMode,
-		"witnessed": s.witnessed, "jobs_queued": s.jobsQueued, "jobs_skipped": s.jobsSkipped, "jobs_refused": s.jobsRefused,
-		"offer_after_min": g.Cfg.Fabric.BenchSwarmOfferMin, "offered": s.offered, "taken": s.taken}
+		"witnessed": s.witnessed, "jobs_queued": s.jobsQueued, "jobs_waiting": s.jobsWaiting,
+		"jobs_skipped": s.jobsSkipped, "jobs_refused": s.jobsRefused,
+		"offer_after_min": g.Cfg.Fabric.BenchSwarmOfferMin, "offered": s.offered, "taken": s.taken, "yielded": s.yielded}
 	if !s.lastOK.IsZero() {
 		out["last_ok_at"] = s.lastOK.UTC().Format(time.RFC3339)
 	}
@@ -466,6 +481,9 @@ func benchSwarmStartLog(f FabricConfig) string {
 	out := fmt.Sprintf("benchmark swarm relay on (GATEWAY_BENCH_SWARM=%s, every %d s)", f.BenchSwarm, f.BenchSwarmPollSec)
 	if f.benchSwarmFederated() {
 		out += "; with the queue that the federation shares"
+	}
+	if f.benchSwarmAccept() {
+		out += "; jobs from there are run here too"
 	}
 	if f.benchSwarmOffers() {
 		out += fmt.Sprintf("; jobs that wait %d min are offered to peers", f.BenchSwarmOfferMin)

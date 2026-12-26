@@ -205,18 +205,43 @@ func (b *benchBook) setVerdict(j *benchJob, prim int, v string, use int, strike 
 	}
 }
 
+// rerun queues one more run of primary shard of of j and says whether it could. Caller holds b.mu.
+func (b *benchBook) rerun(j *benchJob, of int, role string) bool {
+	if err := b.append(&benchLogEntry{Op: "rerun", Job: j.ID, Shard: len(j.Shards), Of: of, Role: role}); err != nil {
+		log.Printf("bench: could not queue a re-run for job %s (%v)", j.ID, err)
+		return false
+	}
+	return true
+}
+
+// askCheck has primary shard i of j, which has a result now, run once more by somebody else, and says whether that could
+// be queued. Caller holds b.mu.
+func (b *benchBook) askCheck(j *benchJob, i int) bool {
+	if !b.rerun(j, i, "verify") {
+		return false
+	}
+	b.setVerdict(j, i, "pending", i, "")
+	return true
+}
+
+// checkRate is the share of the runs of j that somebody else makes too, in permille: this gateway's own, or that of the
+// job when another gateway of the federation asks for more. Among peers without a gateway those who check draw for
+// themselves. Caller holds b.mu.
+func (b *benchBook) checkRate(j *benchJob) int {
+	rate := b.verifyPermille
+	if from, peer := strings.CutPrefix(j.KeyID, benchPeerPrefix); peer && benchSyncFromRe.MatchString(from) {
+		if x, err := sharepkg.VerifyBenchJob(b.networkRecord(j), sharepkg.Policy{}); err == nil {
+			rate = max(rate, int(x.VerifyPermille))
+		}
+	}
+	return rate
+}
+
 // afterResult takes the verification step after shard idx of j was submitted. Caller holds b.mu.
 func (b *benchBook) afterResult(j *benchJob, idx int) {
 	s := j.Shards[idx]
 	verdict := func(prim int, v string, use int, strike string, credit ...string) {
 		b.setVerdict(j, prim, v, use, strike, credit...)
-	}
-	rerun := func(of int, role string) bool {
-		if err := b.append(&benchLogEntry{Op: "rerun", Job: j.ID, Shard: len(j.Shards), Of: of, Role: role}); err != nil {
-			log.Printf("bench: could not queue a re-run for job %s (%v)", j.ID, err)
-			return false
-		}
-		return true
 	}
 	if idx < j.Primary {
 		switch {
@@ -232,12 +257,12 @@ func (b *benchBook) afterResult(j *benchJob, idx int) {
 			default:
 				verdict(idx, "calibration_failed", idx, s.Provider)
 			}
-		case j.Verify && b.verifyPermille > 0 && b.randIntn(1000) < b.verifyPermille:
-			if rerun(idx, "verify") {
-				verdict(idx, "pending", idx, "")
-			}
 		case j.Verify:
-			verdict(idx, "unsampled", idx, "")
+			if rate := b.checkRate(j); rate > 0 && b.randIntn(1000) < rate {
+				b.askCheck(j, idx)
+			} else {
+				verdict(idx, "unsampled", idx, "")
+			}
 		}
 		return
 	}
@@ -256,8 +281,8 @@ func (b *benchBook) afterResult(j *benchJob, idx int) {
 			verdict(p, "verified", p, "", prim.Provider, s.Provider)
 		case !benchComparable(first, rec):
 			log.Printf("bench: job %s shard %d was checked with other settings or items; asking for one more run", j.ID, p)
-			rerun(p, "verify") // the verdict stays "pending"
-		case rerun(p, "tiebreak"):
+			b.rerun(j, p, "verify") // the verdict stays "pending"
+		case b.rerun(j, p, "tiebreak"):
 			verdict(p, "disputed", p, "")
 		}
 		return

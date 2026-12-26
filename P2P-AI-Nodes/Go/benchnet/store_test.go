@@ -122,9 +122,28 @@ func TestStoreKeepsWhatVerifies(t *testing.T) {
 			t.Errorf("%.60s: %v, %v, not %q", x.raw, fresh, err, x.want)
 		}
 	}
-	parts := s.Signers(func(h *Held) bool { return h.Kind == "part" })
-	if none := s.Signers(func(*Held) bool { return false }); s.Len() != len(recs) || !slices.Equal(parts, []string{pub}) || len(none) != 0 {
+	parts := s.Signers(9, func(h *Held) bool { return h.Kind == "part" })
+	if none := s.Signers(9, func(*Held) bool { return false }); s.Len() != len(recs) || !slices.Equal(parts, []string{pub}) || len(none) != 0 {
 		t.Fatalf("%d records, signers %v, %v", s.Len(), parts, none)
+	}
+}
+
+// The list of signers has room for a few of each origin: whoever makes up many keys pushes out nobody else's (CWE-770).
+func TestStoreSignersPerOrigin(t *testing.T) {
+	s, now := testStore()
+	old, oldPub := storeKey("z")
+	mustAdd(t, s, hubB, partRec(old, *now))
+	want := []string{oldPub}
+	for i, c := range []string{"a", "b", "c", "d"} {
+		k, pub := storeKey(c)
+		mustAdd(t, s, hubA, partRec(k, now.Add(time.Duration(i)*time.Second)), partRec(k, now.Add(time.Minute)))
+		if i > 1 {
+			want = append(want, pub) // the two newest keys of this origin
+		}
+	}
+	slices.Sort(want)
+	if got := s.Signers(2, func(h *Held) bool { return h.Kind == "part" }); !slices.Equal(got, want) {
+		t.Fatalf("signers %v, not %v", got, want)
 	}
 }
 
@@ -333,7 +352,7 @@ func TestStoreAtOnce(t *testing.T) {
 			for i := range 30 {
 				_, _ = s.Add(witnessRec(k, storeDay0.Add(-time.Duration(i)*time.Second)), Origin{Label: fmt.Sprint("m-", n)})
 				_ = s.Since("", 0, 5, 1000, nil)
-				_ = s.Signers(func(h *Held) bool { return h.Kind == "witness" })
+				_ = s.Signers(9, func(h *Held) bool { return h.Kind == "witness" })
 			}
 			if n == 0 {
 				s.Drop(func(l string) bool { return l == "m-1" })

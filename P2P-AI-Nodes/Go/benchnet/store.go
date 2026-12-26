@@ -324,15 +324,20 @@ func (s *Store) Get(cid string) *Held {
 	return s.byCID[cid]
 }
 
-// Signers lists the keys that signed the records that match names, sorted.
-func (s *Store) Signers(match func(*Held) bool) []string {
+// Signers lists the keys that signed the records that match names, sorted: at most n of each origin, those with the
+// newest records, so that nobody can fill the list alone (CWE-770).
+func (s *Store) Signers(n int, match func(*Held) bool) []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	out := []string{}
-	for _, h := range s.recs {
-		if match(h) {
-			out = append(out, h.Signer)
+	out, of, known := []string{}, map[string]int{}, map[[2]string]bool{}
+	for _, h := range slices.Backward(s.recs) {
+		k := [2]string{h.Origin.Label, h.Signer}
+		if of[h.Origin.Label] == n || known[k] || !match(h) {
+			continue
 		}
+		known[k] = true
+		of[h.Origin.Label]++
+		out = append(out, h.Signer)
 	}
 	slices.Sort(out)
 	return slices.Compact(out)

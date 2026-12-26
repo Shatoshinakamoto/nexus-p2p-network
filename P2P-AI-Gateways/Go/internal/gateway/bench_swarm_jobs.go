@@ -9,17 +9,28 @@
 //	  accept:  also puts jobs of ALLOWED submitter keys into its own queue, so its providers run them. The
 //	           results then go back to the peer network through the export step of the relay.
 //
-// Inputs / trust boundaries: job records from the runtime are UNTRUSTED (anyone on the peer network wrote them).
+//	With the queue of a federation (NBS-27, bench_fed_queue.go) the submitters are its other gateways. Their jobs take
+//	the place in this queue that they have there, by the time at which they were posted. So all gateways have one order,
+//	and witnesses are not needed.
+//
+//	A job that can't be queued yet, because its model is not listed here or its submitter has too many unfinished jobs,
+//	keeps its place and is tried again in every round.
+//
+// Inputs / trust boundaries: job records from the runtime are UNTRUSTED (anyone on the peer network wrote them). The hub
+//
+//	of a federation vouches for which gateway brought a record.
+//
 // Outputs: witness records POSTed to the loopback runtime; jobs in this gateway's queue.
 // Security controls (CWE-285, CWE-345, CWE-347, CWE-400, CWE-770; NIST AC-3, SI-7, SC-5):
 //   - CWE-347 / CWE-345: a job is used only when its bytes hash to the listed id and sharepkg.VerifyBenchJob accepts
 //     it (signature, canonical form, every field rule).
 //   - CWE-285 / NIST AC-3: accept is deny by default: only submitter keys on GATEWAY_BENCH_SWARM_JOB_KEYS can put
 //     work on this gateway's providers, the model must be a model listing of this gateway's own hub, and the order
-//     time is this gateway's own sighting, never the submitter's posted_at.
+//     time is this gateway's own sighting, never the submitter's posted_at. In a federation without such a list, every
+//     gateway that its hub trusts may, and its clock counts; what one of them brings is never queued in another's name.
 //   - CWE-400 / CWE-770: 64 jobs looked at per round; jobs posted more than 30 days ago or more than 5 minutes in
-//     the future are ignored; the queue's own caps per key and in total apply; ids looked at are remembered; one
-//     witness record per job and at most 4,000 in all.
+//     the future are ignored; the queue's own caps per key and in total apply; at most 1,024 jobs wait for a place in the
+//     queue; ids looked at are remembered; one witness record per job and at most 4,000 in all.
 //   - A stable key is required (GATEWAY_BENCH_KEY_FILE): a witness from a throw-away key says nothing.
 //
 // Dependencies: standard library and the repository's own sharepkg and benchnet. No new third-party code.
@@ -27,6 +38,7 @@
 package gateway
 
 import (
+	"cmp"
 	"context"
 	"encoding/hex"
 	"encoding/json"
@@ -53,11 +65,17 @@ const (
 	benchSwarmWitnessMax = 4000
 	// benchSwarmReqPrefix starts the request id of a job from the network; its content id follows.
 	benchSwarmReqPrefix = "sw-"
+
+	benchSwarmWaitMax  = 1024 // jobs that wait for a place in the queue
+	benchSwarmQueueMax = 64   // of them queued per round: each is a line in the signed log
 )
 
-func (f FabricConfig) benchSwarmWitness() bool {
+// benchSwarmReadsJobs says whether the relay looks at the jobs of the network.
+func (f FabricConfig) benchSwarmReadsJobs() bool {
 	return f.BenchSwarm != "" && f.BenchSwarm != "off" && (f.BenchSwarmJobs == "witness" || f.BenchSwarmJobs == "accept")
 }
+
+// benchSwarmAccept says whether it also puts them into the queue.
 func (f FabricConfig) benchSwarmAccept() bool {
 	return f.BenchSwarm != "" && f.BenchSwarm != "off" && f.BenchSwarmJobs == "accept"
 }
@@ -88,7 +106,11 @@ func (f FabricConfig) validateBenchSwarmJobs() error {
 	switch f.BenchSwarmJobs {
 	case "", "off":
 		return nil
-	case "witness", "accept":
+	case "witness":
+		if f.benchSwarmFederated() {
+			return errors.New("GATEWAY_BENCH_SWARM_JOBS must be off or accept with GATEWAY_BENCH_SWARM_URL=federation (its gateways need no witnesses)")
+		}
+	case "accept":
 	default:
 		return errors.New("GATEWAY_BENCH_SWARM_JOBS must be off, witness or accept")
 	}
@@ -103,24 +125,69 @@ func (f FabricConfig) validateBenchSwarmJobs() error {
 		return err
 	}
 	if f.BenchSwarmJobs == "accept" {
-		// SECURITY: deny by default; without a list anyone on the peer network could put work on this gateway (CWE-285).
-		if len(keys) == 0 {
+		// SECURITY: deny by default; without a list anyone on the peer network could put work on this gateway (CWE-285). In
+		// a federation the operator of the hub decides who is trusted.
+		if len(keys) == 0 && !f.benchSwarmFederated() {
 			return errors.New("GATEWAY_BENCH_SWARM_JOBS=accept needs GATEWAY_BENCH_SWARM_JOB_KEYS (whose jobs to run)")
 		}
 		if f.Hub != "on" {
 			return errors.New("GATEWAY_BENCH_SWARM_JOBS=accept needs GATEWAY_HUB=on (only models listed here are run)")
 		}
+		if f.benchSwarmFederated() && !f.benchSwarmExport() {
+			return errors.New("GATEWAY_BENCH_SWARM_JOBS=accept needs GATEWAY_BENCH_SWARM=export or both with GATEWAY_BENCH_SWARM_URL=federation (or nobody would see what was run)")
+		}
 	}
 	return nil
 }
 
+// benchHeldJob is a job of the network that may be run here and is not in the queue yet.
+type benchHeldJob struct {
+	job *sharepkg.BenchJob
+	raw []byte    // its record
+	key string    // its submitter in the queue
+	at  time.Time // its place in the queue
+	n   int       // the order in which such jobs came
+}
+
+func (x *benchHeldJob) compare(y *benchHeldJob) int {
+	return cmp.Or(x.at.Compare(y.at), cmp.Compare(x.n, y.n))
+}
+
+// hold keeps x until benchSwarmQueue finds room for it.
+//
+// SECURITY: when too many wait, the last one in the order gives way (CWE-770).
+func (s *benchSwarmRelay) hold(x *benchHeldJob) {
+	s.arrived++
+	x.n = s.arrived
+	s.waiting[x.job.CID] = x
+	if len(s.waiting) <= benchSwarmWaitMax {
+		return
+	}
+	last := x
+	for _, y := range s.waiting {
+		if y.compare(last) > 0 {
+			last = y
+		}
+	}
+	delete(s.waiting, last.job.CID)
+	s.count(&s.jobsSkipped)
+}
+
 // benchSwarmJobs reads new job records from the runtime, witnesses them and queues the allowed ones.
 func (g *Gateway) benchSwarmJobs(ctx context.Context, c *benchnet.Client, base, tok string, now time.Time) error {
-	s, f := g.benchSwarm, g.Cfg.Fabric
 	b := g.benchBook()
 	if b.down() != nil {
 		return errors.New("queue_unavailable")
 	}
+	if err := g.benchSwarmRead(ctx, c, base, tok, b, now); err != nil {
+		return err
+	}
+	return g.benchSwarmQueue(b, now)
+}
+
+// benchSwarmRead looks at the job records that are new since the last round.
+func (g *Gateway) benchSwarmRead(ctx context.Context, c *benchnet.Client, base, tok string, b *benchBook, now time.Time) error {
+	s, f := g.benchSwarm, g.Cfg.Fabric
 	allowed, _ := benchSwarmKeys("", f.BenchSwarmJobKeys) // checked at start
 	pol := sharepkg.PolicyFromEnv()
 	looked := 0
@@ -163,7 +230,7 @@ func (g *Gateway) benchSwarmJobs(ctx context.Context, c *benchnet.Client, base, 
 			if looked >= benchSwarmJobsPerRound {
 				return nil // the cursor stays, the rest is read next round
 			}
-			if looked == 0 { // the first new job of this round: which ones did we witness before the last start?
+			if looked == 0 && s.store == nil { // the first new job of this round: which ones did we witness before the last start?
 				if err := s.readWitnesses(ctx, c, hex.EncodeToString(b.pub)); err != nil {
 					return benchNetErr(ctx, err)
 				}
@@ -217,7 +284,7 @@ func (s *benchSwarmRelay) mayWitness(job string) bool {
 	return n < benchSwarmWitnessMax
 }
 
-// benchSwarmJob handles one listed job id: fetch, verify, witness, and queue it when it is allowed.
+// benchSwarmJob handles one listed job id: fetch, verify, hold it for the queue when it is allowed, and witness it.
 //
 // SECURITY: see the file header. An error is returned only for a failing runtime; a job this gateway does not want
 // is skipped without one.
@@ -253,13 +320,32 @@ func (g *Gateway) benchSwarmJob(ctx context.Context, base, tok, cid string, size
 		s.count(&s.jobsRefused) // SECURITY: neither old jobs replayed nor jobs from the future (CWE-294, CWE-400)
 		return nil
 	}
-	// SECURITY: deny by default: only the submitters on the operator's list (CWE-285).
-	if g.Cfg.Fabric.benchSwarmAccept() && slices.Contains(allowed, job.Key) {
-		// Before the witness: when the queue is not available, the next round does all of this again, and it must not sign
-		// another record each time (CWE-770).
-		if err := g.benchSwarmQueue(job, raw, b, now); err != nil {
-			return err
+	// The key id names the submitter's key, so the queue's own cap per key holds for each submitter. The order time is now:
+	// this gateway's own sighting.
+	x := &benchHeldJob{job: job, raw: raw, key: benchPeerKey(job.Key), at: now}
+	may := slices.Contains(allowed, job.Key)
+	if s.store != nil {
+		h := s.store.Get(cid)
+		if h == nil || h.Origin.Label == "" {
+			return nil // gone, or from an earlier run of this gateway
 		}
+		x.key = benchPeerPrefix + h.Origin.Label
+		if posted.Before(now) {
+			x.at = posted
+		}
+		may = may || len(allowed) == 0
+	}
+	// SECURITY: deny by default: only the submitters on the operator's list, or the trusted gateways of the federation
+	// (CWE-285).
+	if g.Cfg.Fabric.benchSwarmAccept() && may {
+		if job.Shards > benchMaxShards {
+			s.count(&s.jobsSkipped)
+		} else {
+			s.hold(x)
+		}
+	}
+	if s.store != nil {
+		return nil
 	}
 	// SECURITY: one witness per job, and not more than the cap: a flood of jobs must not use up this gateway's room in
 	// the network (CWE-770). Other witnesses still put the job in order.
@@ -286,45 +372,81 @@ func (g *Gateway) benchSwarmJob(ctx context.Context, base, tok, cid string, size
 	return nil
 }
 
-// benchSwarmQueue puts a job of an allowed submitter into this gateway's queue; raw is its record. The error means that
-// the queue is not available now; a job that can't be run here is skipped without one.
-func (g *Gateway) benchSwarmQueue(job *sharepkg.BenchJob, raw []byte, b *benchBook, now time.Time) error {
+// benchSwarmQueue puts the jobs that wait into this gateway's queue, in their order. One waits on when its model is not
+// listed here (yet), or when its submitter has as many unfinished jobs here as it may have. The error means that the
+// queue is not available now.
+func (g *Gateway) benchSwarmQueue(b *benchBook, now time.Time) error {
 	s, h := g.benchSwarm, g.share
-	if h == nil {
+	if h == nil || len(s.waiting) == 0 {
 		return nil
+	}
+	var ready []*benchHeldJob
+	for cid, x := range s.waiting {
+		switch {
+		case now.Sub(time.Unix(x.job.PostedAt, 0)) > benchSwarmJobMaxAge:
+			delete(s.waiting, cid)
+			s.count(&s.jobsSkipped)
+		case s.store != nil && s.store.Get(cid) == nil:
+			// SECURITY: the hub took it away, for example because it no longer trusts whoever brought it (CWE-613). When it comes
+			// back it is a new one.
+			delete(s.waiting, cid)
+			s.mu.Lock()
+			delete(s.seen, cid)
+			s.mu.Unlock()
+		default:
+			ready = append(ready, x)
+		}
 	}
 	// SECURITY: only a model this gateway's own hub lists as a model, so its providers know where to get it and the
 	// operator's listing rules (licence, size) already applied (CWE-285).
 	h.mu.Lock()
-	l := h.listings[job.ModelCID]
-	runs := l != nil && l.Kind == "model" && job.Shards <= benchMaxShards
+	ready = slices.DeleteFunc(ready, func(x *benchHeldJob) bool {
+		l := h.listings[x.job.ModelCID]
+		return l == nil || l.Kind != "model"
+	})
 	h.mu.Unlock()
-	created := false
-	if runs {
-		needs := benchNeeds{DiskMB: job.DiskMB, RAMMB: job.RAMMB, VRAMMB: job.VRAMMB, Modality: job.Modality}
-		// The key id names the submitter's key, so the queue's own cap per key holds for each submitter. The request id
-		// is the job id, so the same job is never queued twice. The order time is now: this gateway's own sighting.
-		ae := b.locked(func(time.Time) (e *apiErr) {
-			_, created, e = b.enqueueLocked(benchPeerKey(job.Key), job.ModelCID, job.Benchmark, job.Tier,
-				benchSwarmReqPrefix+job.CID, int(job.Shards), needs, now)
-			if e == nil && b.resultsDir != "" {
-				e = b.keepRecord(sharepkg.CIDDigest(job.CID), raw) // providers get it with their lease (bench_swarm_parts.go)
-			}
-			return e
-		})
-		if ae != nil && ae.status >= 500 {
-			return errors.New("queue_unavailable")
-		}
-		runs = ae == nil
+	slices.SortFunc(ready, (*benchHeldJob).compare)
+	var ae *apiErr
+	if len(ready) > 0 {
+		ae = b.locked(func(time.Time) *apiErr { return s.enqueue(b, ready) })
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	if !runs {
-		s.jobsSkipped++
-	} else if created {
-		s.jobsQueued++
-		// SECURITY: ids and a key prefix only; nothing a peer wrote freely is logged (CWE-117).
-		log.Printf("bench swarm relay: queued job %s of key %s", job.CID, job.Key[:16])
+	s.jobsWaiting = len(s.waiting)
+	s.mu.Unlock()
+	if ae != nil {
+		return errors.New("queue_unavailable")
+	}
+	return nil
+}
+
+// enqueue queues the jobs of list as far as there is room for them, and keeps their records. The request id is the job's
+// content id, so the same job is never queued twice. Caller holds b.mu.
+func (s *benchSwarmRelay) enqueue(b *benchBook, list []*benchHeldJob) *apiErr {
+	full, queued := map[string]bool{}, 0 // full: submitters with as many unfinished jobs as they may have
+	for _, x := range list {
+		if j := x.job; !full[x.key] && queued < benchSwarmQueueMax {
+			_, created, e := b.enqueueJob(x.key, j.ModelCID, j.Benchmark, j.Tier, benchSwarmReqPrefix+j.CID, int(j.Shards),
+				benchNeeds{DiskMB: j.DiskMB, RAMMB: j.RAMMB, VRAMMB: j.VRAMMB, Modality: j.Modality}, x.at,
+				b.verifyPermille > 0 || (s.store != nil && j.VerifyPermille > 0), "")
+			if e == nil && b.resultsDir != "" {
+				e = b.keepRecord(sharepkg.CIDDigest(j.CID), x.raw) // providers get it with their lease (bench_swarm_parts.go)
+			}
+			switch {
+			case e == nil:
+			case e.status >= 500:
+				return e
+			default:
+				full[x.key] = true
+				continue
+			}
+			delete(s.waiting, j.CID)
+			if created {
+				queued++
+				s.count(&s.jobsQueued)
+				// SECURITY: ids of a fixed form only; nothing a peer wrote freely is logged (CWE-117).
+				log.Printf("bench swarm relay: queued job %s of %s", j.CID, x.key)
+			}
+		}
 	}
 	return nil
 }

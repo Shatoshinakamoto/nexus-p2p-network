@@ -56,6 +56,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -134,7 +135,7 @@ type benchShard struct {
 	offerUntil time.Time       // the offer ends here; then the shard is drawn again without that key
 	passed     map[string]bool // keys that let an offer for this shard lapse
 
-	// Until then a peer without a server runs this shard, or its run waits for a check, so own providers leave it alone
+	// Until then a peer runs this shard, or its run waits for a check, so own providers leave it alone
 	// (bench_swarm_offer.go). Memory only.
 	peerUntil time.Time
 }
@@ -716,6 +717,16 @@ func (j *benchJob) networkJob() string {
 	return j.netJob
 }
 
+// firstShard is the primary shard of j with which this gateway begins. For net, a job that other gateways may be working on
+// as well, each one begins somewhere else, so that they seldom start the same shard at the same time.
+func (b *benchBook) firstShard(j *benchJob, net string) int {
+	if net == "" || j.Primary < 2 {
+		return 0
+	}
+	h := sha256.Sum256(append(slices.Clone([]byte(b.pub)), net...))
+	return (int(h[0])<<8 | int(h[1])) % j.Primary
+}
+
 // sweep returns expired leases to the queue at their original position.
 func (b *benchBook) sweep(now time.Time) {
 	for _, j := range b.order {
@@ -1164,9 +1175,19 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 		if j.Cancelled || j.KeyID == k.ID || !caps.fits(j.Needs) || j.refused[k.ID] {
 			continue
 		}
+		net := j.networkJob()
+		if j.Primary > 1 && node == "" && net != "" && strings.HasPrefix(j.KeyID, benchPeerPrefix) {
+			continue // without a node key the provider can't sign which shard its result is, so whoever asked could not use it
+		}
 		var owner func(key, node string) bool // of the model; looked up once, only when a shard waits
 		var hf *benchHFManifest               // NBS-41: the same
-		for i, s := range j.Shards {
+		start := b.firstShard(j, net)
+		for n := range j.Shards {
+			i := n
+			if n < j.Primary {
+				i = (n + start) % j.Primary
+			}
+			s := j.Shards[i]
 			// SECURITY: NBS-18 a re-run never goes to a provider that already ran that shard (CWE-345).
 			if s.State != "queued" || (i >= j.Primary && j.ranBy(s.Of, k.ID)) || now.Before(s.peerUntil) {
 				continue
