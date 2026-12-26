@@ -1,0 +1,11 @@
+id: 2026-12-26_194742Z_desktop_7b7dfcc
+verdict: pass
+verdict_reason: every command ended with 0
+passed: 401
+failed: 0
+skipped: 13
+count_unit: not recorded
+exit_code: not recorded
+duration_s: 107.0
+commit: 7b7dfcc088a13bd0ce9dae37b8b145c17c1c9b1e
+machine: cloud

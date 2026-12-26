@@ -1,0 +1,1 @@
+gosec, bandit and semgrep with scripts/sast_gate.py as in the SAST job; the script checks of ci.yml
