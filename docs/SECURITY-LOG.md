@@ -14,6 +14,7 @@
   walk gives nothing (CWE-22, CWE-59, CWE-367; found by gosec G703 in `internal/lab/profile.go`).
 - **Dependencies:** none added.
 - **Verification:** [gateway suite](../HistoryTest/runs/2026-12-26_141041Z_gateway_03850ed/RUN.md), [node suite and offline lab](../HistoryTest/runs/2026-12-26_141049Z_node-go_03850ed/RUN.md), [code, secret and vulnerability scans](../HistoryTest/runs/2026-12-26_141050Z_security-scan_03850ed/RUN.md).
+
 ## 2026-12-26 — CI: the secret scan decides on the change under test and warns about the other branches
 - **Type:** hardening of a gate, with one accepted change of what it blocks
 - **CVE / CWE / advisory:** none; CWE-798 and CWE-312 (what the scan looks for); NIST SP 800-53 IA-5(7), SI-4;

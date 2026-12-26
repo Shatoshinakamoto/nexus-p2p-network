@@ -9,6 +9,7 @@
 - 54 more source and patch file types can be uploaded (for example `.patch`, `.sol`, `.tf`, `.v`, `.dts`), as plain text only.
 - Pages: [features/any-project-audit.md](features/any-project-audit.md),
   [files/audit-playbooks-catalog.md](files/audit-playbooks-catalog.md).
+
 ## 2026-12-26 - CI: the secret scan judges the change itself, not other people's unfinished branches
 
 ### Changed
