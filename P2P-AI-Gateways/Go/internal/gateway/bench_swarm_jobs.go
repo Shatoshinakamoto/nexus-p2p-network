@@ -214,6 +214,14 @@ func (g *Gateway) benchSwarmJob(ctx context.Context, base, tok, cid string, size
 		count(&s.jobsRefused) // SECURITY: neither old jobs replayed nor jobs from the future (CWE-294, CWE-400)
 		return nil
 	}
+	// SECURITY: deny by default: only the submitters on the operator's list (CWE-285).
+	if g.Cfg.Fabric.benchSwarmAccept() && slices.Contains(allowed, job.Key) {
+		// Before the witness: when the queue is not available, the next round does all of this again, and it must not sign
+		// another record each time (CWE-770).
+		if err := g.benchSwarmQueue(job, b, now); err != nil {
+			return err
+		}
+	}
 	// Witness: this gateway saw the job now. The job's own signer gains nothing from its own witness (the rule
 	// ignores it), and a key's earliest sighting counts once, so a repeat after a restart changes nothing.
 	wit, err := sharepkg.SignRecord(map[string]any{"format": sharepkg.BenchWitnessFormat, "job_cid": job.CID,
@@ -228,35 +236,43 @@ func (g *Gateway) benchSwarmJob(ctx context.Context, base, tok, cid string, size
 	if code == http.StatusOK {
 		count(&s.witnessed)
 	}
-	if !g.Cfg.Fabric.benchSwarmAccept() || !slices.Contains(allowed, job.Key) {
+	return nil
+}
+
+// benchSwarmQueue puts a job of an allowed submitter into this gateway's queue. The error means that the queue is not
+// available now; a job that can't be run here is skipped without one.
+func (g *Gateway) benchSwarmQueue(job *sharepkg.BenchJob, b *benchBook, now time.Time) error {
+	s, h := g.benchSwarm, g.share
+	if h == nil {
 		return nil
 	}
 	// SECURITY: only a model this gateway's own hub lists as a model, so its providers know where to get it and the
 	// operator's listing rules (licence, size) already applied (CWE-285).
-	h := g.share
-	if h == nil {
-		return nil
-	}
 	h.mu.Lock()
 	l := h.listings[job.ModelCID]
-	isModel := l != nil && l.Kind == "model"
+	runs := l != nil && l.Kind == "model" && job.Shards <= benchMaxShards
 	h.mu.Unlock()
-	if !isModel || job.Shards > benchMaxShards {
-		count(&s.jobsSkipped)
-		return nil
+	created := false
+	if runs {
+		needs := benchNeeds{DiskMB: job.DiskMB, RAMMB: job.RAMMB, VRAMMB: job.VRAMMB, Modality: job.Modality}
+		// The key id names the submitter's key, so the queue's own cap per key holds for each submitter. The request id
+		// is the job id, so the same job is never queued twice. The order time is now: this gateway's own sighting.
+		ae := b.locked(func(time.Time) (e *apiErr) {
+			_, created, e = b.enqueueLocked("swarm:"+job.Key[:32], job.ModelCID, job.Benchmark, job.Tier, "sw-"+job.CID,
+				int(job.Shards), needs, now)
+			return e
+		})
+		if ae != nil && ae.status >= 500 {
+			return errors.New("queue_unavailable")
+		}
+		runs = ae == nil
 	}
-	needs := benchNeeds{DiskMB: job.DiskMB, RAMMB: job.RAMMB, VRAMMB: job.VRAMMB, Modality: job.Modality}
-	b.mu.Lock()
-	// The key id names the submitter's key, so the queue's own cap per key holds for each submitter. The request id
-	// is the job id, so the same job is never queued twice. The order time is now: this gateway's own sighting.
-	_, created, ae := b.enqueueLocked("swarm:"+job.Key[:32], job.ModelCID, job.Benchmark, job.Tier, "sw-"+job.CID,
-		int(job.Shards), needs, now)
-	b.mu.Unlock()
-	switch {
-	case ae != nil:
-		count(&s.jobsSkipped)
-	case created:
-		count(&s.jobsQueued)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !runs {
+		s.jobsSkipped++
+	} else if created {
+		s.jobsQueued++
 		// SECURITY: ids and a key prefix only; nothing a peer wrote freely is logged (CWE-117).
 		log.Printf("bench swarm relay: queued job %s of key %s", job.CID, job.Key[:16])
 	}
