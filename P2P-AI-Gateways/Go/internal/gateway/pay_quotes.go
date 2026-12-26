@@ -158,6 +158,8 @@ type payQuotesFile struct {
 	Accepts            []PayAccept      `json:"accepts"`
 	// PriceRefreshS is how often exchange tickers are read (10-300 s, default 30); only used with price feeds.
 	PriceRefreshS int `json:"price_refresh_s,omitempty"`
+	// Units prices work that is not counted in tokens, in micro-USD for one unit; absent or 0 is free (pay_units.go).
+	Units map[string]uint64 `json:"units,omitempty"`
 }
 
 // loadPayQuotesFile reads and validates the price list. Any problem stops the start (fail closed, NIST CM-6).
@@ -190,6 +192,9 @@ func (pf *payQuotesFile) validate() error {
 	default:
 		// per_tool_call / per_sandbox_second cannot be priced before the job runs; quotes cover tokens + flat.
 		return errors.New(`rate_card.strategy must be free, per_token_linear, per_token_block, flat_per_run or hybrid_token_and_tool`)
+	}
+	if err := validPayUnits(pf.Units); err != nil {
+		return err
 	}
 	if pf.PriceRefreshS == 0 {
 		pf.PriceRefreshS = payPriceDefaultRefresh
@@ -418,6 +423,9 @@ type payQuoteRequest struct {
 	Model               string `json:"model"`
 	MaxPromptTokens     uint64 `json:"max_prompt_tokens"`
 	MaxCompletionTokens uint64 `json:"max_completion_tokens"`
+
+	units []UnitLine // work that is not counted in tokens (pay_units.go); never read from a body
+	path  string     // the route such work is paid at
 }
 
 // errPayQuoteFull is answered as 503 when too many quotes are open (CWE-770).
@@ -438,6 +446,16 @@ func (pq *payQuoter) quote(keyID string, req payQuoteRequest) (*PayQuote, error)
 // priceOf is the job's price from the rate card and the gateway fee, both in micro-USD (overflow-checked, CWE-190).
 // Session draws (pay_session.go) use it to charge a job against a prepaid balance without a stored quote.
 func (pq *payQuoter) priceOf(req payQuoteRequest) (uint64, uint64, error) {
+	if req.units != nil {
+		price, err := payUnitsPrice(req.units)
+		if err != nil || price == 0 { // free work has no fee
+			return 0, 0, err
+		}
+		if _, carry := bits.Add64(price, pq.prices.GatewayFeeMicroUSD, 0); carry != 0 {
+			return 0, 0, errors.New("price overflow")
+		}
+		return price, pq.prices.GatewayFeeMicroUSD, nil
+	}
 	card := pq.prices.RateCard
 	// SECURITY: overflow-checked price (CWE-190). ComputeChargeMicroUSD multiplies tokens by per-1M rates;
 	// with tokens <= 2e6 the product fits when the rate is below MaxUint64/2e6, checked here first.
@@ -460,7 +478,7 @@ func (pq *payQuoter) signQuote(keyID string, req payQuoteRequest, price, fee uin
 	now := pq.now()
 	q := PayQuote{
 		GatewayID: pq.gatewayID, KeyID: keyID, Model: req.Model,
-		JobHash:         payJobHash(keyID, req.Model, req.MaxPromptTokens, req.MaxCompletionTokens),
+		JobHash:         req.hash(keyID),
 		MaxPromptTokens: req.MaxPromptTokens, MaxCompletionTokens: req.MaxCompletionTokens,
 		PriceMicroUSD: price, FeeMicroUSD: fee,
 		IssuedAt: now.Unix(), ExpiresAt: now.Add(pq.ttl).Unix(),
@@ -606,7 +624,11 @@ func paymentRequired(q *PayQuote, resourcePath, reason string) map[string]any {
 // writePaymentRequired answers HTTP 402 with the x402 v2 PAYMENT-REQUIRED header (base64 JSON) and the same
 // object as the body, for clients that read either. Used by the paid chat path (NSR-33).
 func writePaymentRequired(w http.ResponseWriter, q *PayQuote, resourcePath, reason string) {
-	pr := paymentRequired(q, resourcePath, reason)
+	sendPaymentRequired(w, paymentRequired(q, resourcePath, reason))
+}
+
+// sendPaymentRequired writes a 402 with its header.
+func sendPaymentRequired(w http.ResponseWriter, pr map[string]any) {
 	raw, _ := json.Marshal(pr)
 	send(w, http.StatusPaymentRequired, raw, map[string]string{
 		"PAYMENT-REQUIRED": base64.StdEncoding.EncodeToString(raw),

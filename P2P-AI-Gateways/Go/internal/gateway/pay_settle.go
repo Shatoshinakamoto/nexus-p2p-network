@@ -619,7 +619,7 @@ func (g *Gateway) payRefuse(w http.ResponseWriter, k *APIKey, job payQuoteReques
 	if err != nil || q == nil {
 		return newErr(402, "payment refused: "+reason, "payment_required")
 	}
-	writePaymentRequired(w, q, "/v1/chat/completions", reason)
+	sendPaymentRequired(w, withUnits(paymentRequired(q, job.resource(), reason), job))
 	return nil
 }
 
@@ -676,14 +676,7 @@ func (g *Gateway) payGate(w http.ResponseWriter, r *http.Request, k *APIKey, c *
 		if jobErr == nil {
 			return
 		}
-		ref := rec
-		ref.Status, ref.At, ref.Signature = "refund_due", time.Now().Unix(), ""
-		ref.ReceiptID = "r_" + hex.EncodeToString(mustRand16())
-		ref.Signature = hex.EncodeToString(ed25519.Sign(g.payQuotes.priv, payReceiptCanonical(ref)))
-		if err := g.pay.ledger.append(ref); err != nil {
-			log.Printf("pay ledger write FAILED refund_due quote=%s tx=%s: %v", ref.QuoteID, ref.Transaction, err)
-		}
-		log.Printf("pay refund_due key=%s quote=%s tx=%s (job failed before answering)", k.ID, ref.QuoteID, ref.Transaction)
+		g.payRefundDue(rec)
 	}
 	return false, nil, after
 }

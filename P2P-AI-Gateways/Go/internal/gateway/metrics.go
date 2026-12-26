@@ -78,6 +78,10 @@ func classifyRoute(p string) string {
 		p == "/v1/bucket-links" || strings.HasPrefix(p, "/v1/bucket-public/"):
 		// One class for file routes; ids stay out of labels (bounded cardinality, CWE-400).
 		return "files"
+	case p == "/v1/web/read" || p == "/v1/web/extract" || p == "/v1/web/jobs" || strings.HasPrefix(p, "/v1/web/jobs/"):
+		return "web" // web research (web_jobs.go); job ids stay out of labels (CWE-400)
+	case strings.HasPrefix(p, "/v1/p2p/pay/"):
+		return "pay" // quotes, sessions and receipts; ids stay out of labels
 	case p == "/v1/projects" || strings.HasPrefix(p, "/v1/projects/") || strings.HasPrefix(p, "/v1/sessions/"):
 		// One class for project routes; ids and paths stay out of labels (CWE-400).
 		return "projects"

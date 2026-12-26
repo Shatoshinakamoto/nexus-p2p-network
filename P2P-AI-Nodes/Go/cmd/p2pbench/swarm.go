@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 )
 
 // swarmPublishCmd parses the flags and prints one line with the counts.
@@ -128,12 +129,22 @@ func swarmWorkCmd(args []string, stdout, stderr io.Writer) int {
 	if err := w.Check(); err != nil {
 		return fail(err)
 	}
+	lend, err := lendlimits.Open(logger.Printf)
+	if err != nil {
+		return fail(err)
+	}
 	(&benchprov.Config{ScratchRoot: w.Scratch}).SweepStale()
 	ctx, stop := benchprov.SignalContext()
 	defer stop()
 	last := ""
 	for ctx.Err() == nil {
-		rep, err := w.Pass(ctx)
+		var rep benchprov.SwarmWorkReport
+		var err error
+		if why := lend.Refuse(lendlimits.Compute); why != "" {
+			err = errors.New("this computer does not lend now: " + why) // its owner's limits file (DSV-72)
+		} else {
+			rep, err = w.Pass(ctx)
+		}
 		if err == nil && (rep.Jobs > 0 || *once) {
 			_ = json.NewEncoder(stdout).Encode(rep)
 		}

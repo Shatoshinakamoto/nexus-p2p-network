@@ -3,7 +3,8 @@ package peerhost
 // limits.go -- what a provider is willing to give, enforced where the bytes move (DSV-71).
 //
 // Purpose: a person who lends a computer decides how much is sent per day, how fast, and at which hours. The storage caps
-// are in pool.go. Every byte that leaves through an answer passes Meter.
+// are in pool.go. Every byte that leaves through an answer passes Meter. The computer-wide limits file (DSV-72,
+// internal/lendlimits) can only make this less.
 //
 // Inputs / trust boundaries: the provider's own settings (checked, fail closed). Outputs: yes or no, a wait, and a small
 // state file with today's count, so a restart does not give the day's budget again.
@@ -11,7 +12,7 @@ package peerhost
 // Security controls: CWE-770 / CWE-400 (NIST SC-5) daily budget and speed; CWE-20 strict reading of hours; the state file
 // is written with a new name and a rename (CWE-367).
 //
-// Dependencies: Go standard library.
+// Dependencies: Go standard library, internal/lendlimits.
 
 import (
 	"encoding/json"
@@ -20,84 +21,18 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
 	"sync"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 )
-
-// Window is one time of the week at which the provider works, in the computer's local time. To before From means the
-// window goes over midnight and belongs to the day it starts on.
-type Window struct {
-	days     [7]bool // Sunday = 0
-	from, to int     // minutes of the day; to may be 1440
-}
-
-var dayNames = map[string]int{"sun": 0, "mon": 1, "tue": 2, "wed": 3, "thu": 4, "fri": 5, "sat": 6}
-
-// ParseWindow reads "daily 00:00-24:00", "mon-fri 18:00-08:00" or "sat,sun 09:30-23:00".
-func ParseWindow(s string) (Window, error) {
-	var w Window
-	bad := errors.New(`hours must look like "mon-fri 18:00-08:00" or "daily 00:00-24:00"`)
-	days, times, ok := strings.Cut(s, " ")
-	from, to, ok2 := strings.Cut(times, "-")
-	if !ok || !ok2 {
-		return w, bad
-	}
-	for _, part := range strings.Split(days, ",") {
-		if part == "daily" {
-			w.days = [7]bool{true, true, true, true, true, true, true}
-			continue
-		}
-		a, b, span := strings.Cut(part, "-")
-		if !span {
-			b = a
-		}
-		i, ok := dayNames[a]
-		j, ok2 := dayNames[b]
-		if !ok || !ok2 {
-			return w, bad
-		}
-		for ; ; i = (i + 1) % 7 {
-			w.days[i] = true
-			if i == j {
-				break
-			}
-		}
-	}
-	var ok3 bool
-	if w.from, ok = minuteOf(from); !ok || w.from == 1440 {
-		return w, bad
-	}
-	if w.to, ok3 = minuteOf(to); !ok3 || w.to == w.from {
-		return w, bad
-	}
-	return w, nil
-}
-
-func minuteOf(s string) (int, bool) {
-	if s == "24:00" {
-		return 1440, true
-	}
-	t, err := time.Parse("15:04", s)
-	if err != nil || len(s) != 5 {
-		return 0, false
-	}
-	return t.Hour()*60 + t.Minute(), true
-}
-
-func (w Window) open(t time.Time) bool {
-	m, d := t.Hour()*60+t.Minute(), int(t.Weekday())
-	if w.from < w.to {
-		return w.days[d] && m >= w.from && m < w.to
-	}
-	return (w.days[d] && m >= w.from) || (w.days[(d+6)%7] && m < w.to)
-}
 
 // Meter counts and paces the bytes a provider sends.
 type Meter struct {
-	PerDay    int64    // 0 = no daily limit
-	PerSecond int64    // 0 = no speed limit
-	Hours     []Window // none = always
+	PerDay    int64               // 0 = no daily limit
+	PerSecond int64               // 0 = no speed limit
+	Hours     []lendlimits.Window // none = always
+	Lend      *lendlimits.Guard   // the limits of the whole computer; nil = none
 	file      string
 	now       func() time.Time
 
@@ -114,7 +49,7 @@ type meterState struct {
 }
 
 // NewMeter reads today's count from file when there is one. now nil means the real clock.
-func NewMeter(file string, perDay, perSecond int64, hours []Window, now func() time.Time) *Meter {
+func NewMeter(file string, perDay, perSecond int64, hours []lendlimits.Window, now func() time.Time) *Meter {
 	if now == nil {
 		now = time.Now
 	}
@@ -128,13 +63,11 @@ func NewMeter(file string, perDay, perSecond int64, hours []Window, now func() t
 
 // Open reports whether the provider works now and has something left for today.
 func (m *Meter) Open() bool {
-	t := m.now()
-	open := len(m.Hours) == 0
-	for _, w := range m.Hours {
-		open = open || w.open(t)
-	}
-	return open && m.Left() > 0
+	return lendlimits.AnyOpen(m.Hours, m.now()) && m.Left() > 0 && m.Lend.UploadLeft()
 }
+
+// OpenFor is Open for one way of lending (lendlimits.Storage or Sites), which the computer's limits file can switch off.
+func (m *Meter) OpenFor(service string) bool { return m.Lend.Refuse(service) == "" && m.Open() }
 
 // Left is what may still be sent today.
 func (m *Meter) Left() int64 {
@@ -161,11 +94,15 @@ func (m *Meter) take(n int64) (time.Duration, bool) {
 	if m.PerDay > 0 && m.sent+n > m.PerDay {
 		return 0, false
 	}
+	if !m.Lend.TakeUpload(n) {
+		return 0, false
+	}
 	m.sent += n
 	if m.sent-m.saved >= 8<<20 {
 		m.save()
 	}
-	if m.PerSecond <= 0 {
+	speed := lendlimits.Tighter(m.PerSecond, m.Lend.Now().UploadPerSecond)
+	if speed <= 0 {
 		return 0, true
 	}
 	t := m.now()
@@ -173,7 +110,7 @@ func (m *Meter) take(n int64) (time.Duration, bool) {
 		m.next = t
 	}
 	wait := m.next.Sub(t)
-	m.next = m.next.Add(time.Duration(float64(n) / float64(m.PerSecond) * float64(time.Second)))
+	m.next = m.next.Add(time.Duration(float64(n) / float64(speed) * float64(time.Second)))
 	return wait, true
 }
 

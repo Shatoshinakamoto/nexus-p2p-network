@@ -30,6 +30,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 )
 
@@ -58,7 +59,10 @@ type Settings struct {
 	Owners            []Owner     `json:"owners"`
 	Follow            []Follow    `json:"follow"`
 	RefusedSites      []string    `json:"refused_sites"`
+	Prices            Prices      `json:"prices"`
 	Web               WebSettings `json:"web"`
+
+	Lend *lendlimits.Guard `json:"-"` // the limits of the whole computer (DSV-72), set by the program that starts
 }
 
 const defaultKeepFree = int64(5) << 30
@@ -91,6 +95,8 @@ func ReadSettings(path string) (*Settings, error) {
 		return nil, errors.New("state must be a full path")
 	case s.UploadPerDayBytes < 0 || s.UploadPerSecond < 0 || (s.UploadPerSecond > 0 && s.UploadPerSecond < 16<<10):
 		return nil, errors.New("upload limits must be 0 (none) or positive, and a speed at least 16384 bytes per second")
+	case !s.Prices.valid():
+		return nil, errors.New("prices must be 0-1000000000 millionths of a dollar for one GiB")
 	case len(s.Relays) > 4:
 		return nil, errors.New("at most 4 relays")
 	case s.Web.MaxOpen < 1 || s.Web.MaxOpen > 4096:
@@ -157,17 +163,6 @@ func ProviderKey(state string) (ed25519.PrivateKey, error) {
 	return k, err
 }
 
-func (s *Settings) windows() (ws []Window, err error) {
-	for _, t := range s.Hours {
-		w, err := ParseWindow(t)
-		if err != nil {
-			return nil, err
-		}
-		ws = append(ws, w)
-	}
-	return ws, nil
-}
-
 // FolderUsage is what one lent folder holds. Free is the free space of its drive, -1 when that cannot be read.
 type FolderUsage struct {
 	Path     string `json:"path"`
@@ -183,6 +178,9 @@ type Usage struct {
 	Folders   []FolderUsage `json:"folders"`
 	SentToday int64         `json:"sent_today_bytes"`
 	OpenNow   bool          `json:"open_now"` // by the hours and today's limit
+	// ClosedBy says which rule of the computer's limits file stops the lending now; empty when none does.
+	ClosedBy string `json:"closed_by,omitempty"`
+	Prices   Prices `json:"prices"` // what owners are asked
 }
 
 // ReadUsage checks every setting the way Serve does, without a listener or a connection, and reads the counts. It makes the
@@ -192,7 +190,7 @@ func ReadUsage(s *Settings) (Usage, error) {
 	if err != nil {
 		return Usage{}, err
 	}
-	hours, err := s.windows()
+	hours, err := lendlimits.ParseWindows(s.Hours)
 	if err != nil {
 		return Usage{}, err
 	}
@@ -204,11 +202,13 @@ func ReadUsage(s *Settings) (Usage, error) {
 		return Usage{}, err
 	}
 	m := NewMeter(filepath.Join(s.State, "sent.json"), s.UploadPerDayBytes, s.UploadPerSecond, hours, nil)
-	p := &Provider{opt: ProviderOptions{Owners: s.Owners, Follows: s.Follow, Refused: s.RefusedSites}, owners: map[string]int64{}, refused: map[string]bool{}}
+	m.Lend = s.Lend
+	p := &Provider{opt: ProviderOptions{Owners: s.Owners, Follows: s.Follow, Refused: s.RefusedSites}, owners: map[string]int64{}, refused: &refusals{fixed: map[string]bool{}}}
 	if err := p.people(); err != nil {
 		return Usage{}, err
 	}
-	u := Usage{Key: hex.EncodeToString(key.Public().(ed25519.PublicKey)), OpenNow: m.Open(), SentToday: m.sent}
+	u := Usage{Key: hex.EncodeToString(key.Public().(ed25519.PublicKey)), OpenNow: m.OpenFor(lendlimits.Storage), SentToday: m.sent,
+		ClosedBy: s.Lend.Refuse(lendlimits.Storage), Prices: s.Prices}
 	for i, f := range pool.folders {
 		u.Folders = append(u.Folders, FolderUsage{s.Folders[i].Path, s.Folders[i].MaxBytes, f.store.Used(), pool.free(f.dir)})
 	}
@@ -221,7 +221,7 @@ func Serve(ctx context.Context, s *Settings, logf func(string, ...any), started 
 	if err != nil {
 		return err
 	}
-	hours, err := s.windows()
+	hours, err := lendlimits.ParseWindows(s.Hours)
 	if err != nil {
 		return err
 	}
@@ -235,8 +235,10 @@ func Serve(ctx context.Context, s *Settings, logf func(string, ...any), started 
 		return err
 	}
 	meter := NewMeter(filepath.Join(s.State, "sent.json"), s.UploadPerDayBytes, s.UploadPerSecond, hours, nil)
+	meter.Lend, pool.Lend = s.Lend, s.Lend
+	defer s.Lend.Close()
 	p, err := NewProvider(ProviderOptions{Dir: s.State, Pool: pool, Meter: meter, Owners: s.Owners, Refused: s.RefusedSites,
-		Follows: s.Follow, Connect: Connector{key, dialer}, Logf: logf})
+		Follows: s.Follow, Prices: s.Prices, Connect: Connector{key, dialer}, Logf: logf})
 	if err != nil {
 		return err
 	}

@@ -27,6 +27,7 @@ type (
 	Upload  = peerhost.UploadState
 	Reader  = peerhost.BucketReader
 	Error   = peerhost.BucketError
+	Record  = peerhost.Record
 )
 
 // Limits and refusals a gateway needs by name.

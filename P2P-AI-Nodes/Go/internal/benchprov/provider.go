@@ -46,6 +46,7 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/diskfree"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 )
 
 const (
@@ -71,19 +72,20 @@ var (
 
 // Config is one provider's settings. All paths must be absolute.
 type Config struct {
-	Gateway     string        // https://host[:port] (http only to a loopback address)
-	APIKey      string        // read by the caller from an owner-only file; never logged
-	ScratchRoot string        // workspaces are created here and deleted after each job
-	FloorMB     int64         // free disk kept for the system; never offered to jobs
-	RAMMB       int64         // override of available RAM in MiB (0 = measure)
-	VRAMMB      int64         // free VRAM offered to jobs in MiB (0 = none)
-	Modalities  []string      // what the runner can benchmark
-	Runner      []string      // argv of the operator's runner; Runner[0] absolute
-	PassEnv     []string      // names of extra environment variables passed to the runner
-	RunTimeout  time.Duration // whole job
-	Heartbeat   time.Duration // between heartbeats (below the gateway's lease period)
-	Upload      bool          // also send result.json (at most 1 MiB) for the job's owner to download
-	KeepDir     string        // opt-in: copy result.json here as <sha256>.json (empty = keep nothing)
+	Gateway     string            // https://host[:port] (http only to a loopback address)
+	APIKey      string            // read by the caller from an owner-only file; never logged
+	ScratchRoot string            // workspaces are created here and deleted after each job
+	FloorMB     int64             // free disk kept for the system; never offered to jobs
+	RAMMB       int64             // override of available RAM in MiB (0 = measure)
+	VRAMMB      int64             // free VRAM offered to jobs in MiB (0 = none)
+	Modalities  []string          // what the runner can benchmark
+	Runner      []string          // argv of the operator's runner; Runner[0] absolute
+	PassEnv     []string          // names of extra environment variables passed to the runner
+	RunTimeout  time.Duration     // whole job
+	Lend        *lendlimits.Guard // the computer's limits file; nil = none
+	Heartbeat   time.Duration     // between heartbeats (below the gateway's lease period)
+	Upload      bool              // also send result.json (at most 1 MiB) for the job's owner to download
+	KeepDir     string            // opt-in: copy result.json here as <sha256>.json (empty = keep nothing)
 	HTTP        *http.Client
 	FreeDisk    func(string) int64 // injectable for tests; nil = the OS reading
 	FreeRAM     func() int64       // bytes; nil = unknown unless RAMMB is set
@@ -227,7 +229,7 @@ func (c *Config) caps() (disk, ram int64) {
 	if fd == nil {
 		fd = diskfree.Bytes
 	}
-	disk = fd(c.ScratchRoot)/mib - c.FloorMB
+	disk = fd(c.ScratchRoot)/mib - max(c.FloorMB, c.Lend.Now().KeepFreeBytes/mib)
 	if disk < 0 {
 		disk = 0
 	}
@@ -287,6 +289,9 @@ func validLease(l *Lease) bool {
 
 // RunOnce claims at most one shard, runs it and submits. It never leaves a workspace behind.
 func (c *Config) RunOnce(ctx context.Context) Outcome {
+	if c.Lend.Refuse(lendlimits.Compute) != "" {
+		return Outcome{Idle: true} // the owner's limits for the whole computer (DSV-72): ask for nothing now
+	}
 	disk, ram := c.caps()
 	if err := c.advertise(ctx, disk, ram, time.Now()); err != nil {
 		return Outcome{Err: err}

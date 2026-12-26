@@ -54,6 +54,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
 )
@@ -413,7 +414,7 @@ func isLoopback(addr string) bool {
 }
 
 // exchangeHandler answers POST /v1/share/exchange with sharestore.Serve. A full in-flight set answers Busy for GET.
-func exchangeHandler(s *sharestore.Store, slots chan struct{}) http.Handler {
+func exchangeHandler(s *sharestore.Store, slots chan struct{}, lend *lendlimits.Guard) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/v1/share/exchange", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -434,7 +435,14 @@ func exchangeHandler(s *sharestore.Store, slots chan struct{}) http.Handler {
 		default:
 			access = sharestore.Busy // upload budget used up for now (CWE-770)
 		}
+		if lend.Refuse(lendlimits.Storage) != "" || !lend.UploadLeft() {
+			access = sharestore.Busy // the computer's own limits (DSV-72)
+		}
 		ans := sharestore.Serve(s, body, access)
+		if !lend.TakeUpload(int64(len(ans))) {
+			http.Error(w, "nothing left to send today", http.StatusServiceUnavailable)
+			return
+		}
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -457,8 +465,13 @@ func serve(args []string) error {
 	if !isLoopback(*listen) && !*allowRemote {
 		bad("--listen is not a loopback address; add --allow-remote to serve other machines")
 	}
+	lend, err := lendlimits.Open(func(f string, a ...any) { fmt.Fprintf(os.Stderr, "p2pshare: "+f+"\n", a...) })
+	if err != nil {
+		bad(err.Error())
+	}
+	defer lend.Close()
 	s := openStore(*dir, defaultStoreBytes)
-	srv := &http.Server{Addr: *listen, Handler: exchangeHandler(s, make(chan struct{}, *inflight)),
+	srv := &http.Server{Addr: *listen, Handler: exchangeHandler(s, make(chan struct{}, *inflight), lend),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 60 * time.Second,
 		IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	ln, err := net.Listen("tcp", *listen)

@@ -21,6 +21,7 @@ import (
 	"net/http"
 	"regexp"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
@@ -39,11 +40,12 @@ const (
 type Client struct {
 	Peer Peer
 	http *http.Client
+	got  atomic.Int64 // bytes of right blocks received, for the statement (money.go)
 }
 
 // NewClient returns a client; no connection is made yet.
 func (d Connector) NewClient(p Peer) *Client {
-	return &Client{p, &http.Client{Timeout: 5 * time.Minute,
+	return &Client{Peer: p, http: &http.Client{Timeout: 5 * time.Minute,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		Transport: &http.Transport{MaxConnsPerHost: parallel, MaxIdleConnsPerHost: parallel, IdleConnTimeout: 30 * time.Second,
 			ResponseHeaderTimeout: 60 * time.Second, DisableCompression: true,
@@ -137,6 +139,7 @@ func (c *Client) Get(ctx context.Context, cid sharestore.CID) ([]byte, error) {
 	case !cid.Verify(b[1:]): // SECURITY: the hash decides, not the provider (CWE-345)
 		return nil, errForged
 	}
+	c.got.Add(int64(len(b) - 1))
 	return b[1:], nil
 }
 
@@ -179,12 +182,14 @@ type Status struct {
 	Open  bool  `json:"open"`  // the provider works now
 	Used  int64 `json:"used"`  // bytes held for this owner
 	Limit int64 `json:"limit"` // 0: this owner may not store here
+
+	Price *SignedPrices `json:"price,omitempty"` // absent: free (money.go)
 }
 
 // Status asks for the owner's account.
 func (c *Client) Status(ctx context.Context) (Status, error) {
 	var st Status
-	b, err := c.do(ctx, http.MethodGet, pathStatus, nil, 1024)
+	b, err := c.do(ctx, http.MethodGet, pathStatus, nil, 2048)
 	if err == nil {
 		err = strictJSON(b, &st)
 	}

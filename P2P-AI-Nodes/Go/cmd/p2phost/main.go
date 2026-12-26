@@ -21,6 +21,8 @@
 //	p2phost key   --config FILE                    print the provider's key (made at the first use)
 //	p2phost serve --config FILE [--with-parent]    lend this computer within the limits of the settings file
 //	p2phost status --config FILE                   what is stored and sent now, and whether the settings are valid
+//	p2phost reports --config FILE                  what visitors reported, and what you refused
+//	p2phost refuse --config FILE --site ID [--note TEXT] | allow --site ID | dismiss --site ID
 //
 // --with-parent (serve, preview) ends the program when its standard input closes. The desktop app uses it, so that nothing keeps
 // running after the app ended in any way (CWE-404).
@@ -52,6 +54,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/peerhost"
 )
 
@@ -90,20 +93,22 @@ func show(v any) error {
 // run is main without the exit codes, so tests can call it.
 func run(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return wrong("p2phost init|provider|publish|preview|sites|releases|rollback|put|files|get|forget|push|check|recover|key|serve|status")
+		return wrong("p2phost init|provider|publish|preview|sites|releases|rollback|put|files|get|forget|push|check|bill|recover|key|serve|status|reports|refuse|allow|dismiss")
 	}
 	cmd := args[0]
 	fs := flag.NewFlagSet("p2phost "+cmd, flag.ContinueOnError)
 	withParent := fs.Bool("with-parent", false, "end when standard input closes (serve and preview)")
-	if cmd == "serve" || cmd == "key" || cmd == "status" {
+	if slices.Contains([]string{"serve", "key", "status", "reports", "refuse", "allow", "dismiss"}, cmd) {
 		config := fs.String("config", "", "settings file of the provider")
+		site := fs.String("site", "", "site id (refuse, allow, dismiss)")
+		note := fs.String("note", "", "why, for your own list (refuse)")
 		if err := parse(fs, args[1:], 0); err != nil {
 			return err
 		}
 		if *withParent {
 			ctx = untilClosed(ctx, os.Stdin)
 		}
-		return provide(ctx, cmd, *config)
+		return provide(ctx, cmd, *config, *site, *note)
 	}
 	home := fs.String("home", defaultHome(), "folder with the owner's secret")
 	site := fs.String("site", "", "name of the site")
@@ -121,6 +126,9 @@ func run(ctx context.Context, args []string) error {
 	out := fs.String("out", "", "new file to write")
 	samples := fs.Int("samples", 16, "blocks to ask each provider for (1-1000)")
 	relayCA := fs.String("relay-ca", "", "certificate file of a relay with a private CA")
+	from := fs.String("from", "", "first day of the statement, such as 2026-12-01 (bill)")
+	until := fs.String("until", "", "last day of the statement (bill; default yesterday)")
+	details := fs.Bool("details", false, "show every day with the provider's signed price (bill)")
 	extra := 0
 	if cmd == "provider" {
 		extra = 2
@@ -257,6 +265,12 @@ func run(ctx context.Context, args []string) error {
 			return err
 		}
 		return show(map[string]string{"written": *out})
+	case "bill":
+		bills, err := h.Bills(*from, *until, *details)
+		if err != nil {
+			return err
+		}
+		return show(bills)
 	case "forget":
 		if err := h.Forget(*name); err != nil {
 			return err
@@ -367,12 +381,21 @@ func providers(h *peerhost.Home, words []string) error {
 		if p.Copies, err = strconv.Atoi(arg); err != nil {
 			return wrong("copies needs a number")
 		}
+	case verb == "limit":
+		// The most a provider may ask, in millionths of a dollar: for a GiB kept a day, and for a GiB sent.
+		day, sent, ok := strings.Cut(arg, ",")
+		a, err1 := strconv.ParseInt(day, 10, 64)
+		b, err2 := strconv.ParseInt(sent, 10, 64)
+		if !ok || err1 != nil || err2 != nil {
+			return wrong("limit needs two whole numbers such as 500,2000: millionths of a dollar for a GiB kept a day, and for a GiB sent")
+		}
+		p.Limit = peerhost.Prices{GiBDay: a, GiBSent: b}
 	case verb == "relay" && arg != "":
 		p.Relays = append(p.Relays, arg)
 	case verb == "no-relays" && arg == "":
 		p.Relays = nil
 	default:
-		return wrong("provider list|add PEER|remove PEER|copies N|relay URL|no-relays")
+		return wrong("provider list|add PEER|remove PEER|copies N|limit DAY,SENT|relay URL|no-relays")
 	}
 	if err := h.SetProviders(p); err != nil {
 		return err
@@ -413,7 +436,7 @@ func untilClosed(ctx context.Context, r io.Reader) context.Context {
 	return ctx
 }
 
-func provide(ctx context.Context, cmd, config string) error {
+func provide(ctx context.Context, cmd, config, site, note string) error {
 	if config == "" {
 		return wrong(cmd + " needs --config")
 	}
@@ -428,6 +451,36 @@ func provide(ctx context.Context, cmd, config string) error {
 		}
 		return show(map[string]string{"provider_key": fmt.Sprintf("%x", []byte(k)[32:])})
 	}
+	switch cmd {
+	case "reports":
+		rs, err := peerhost.Reports(s.State)
+		if err != nil {
+			return err
+		}
+		no, err := peerhost.Refusals(s.State)
+		if err != nil {
+			return err
+		}
+		return show(map[string]any{"reports": append([]peerhost.SiteReport{}, rs...), "refused": append([]peerhost.Refusal{}, no...)})
+	case "refuse":
+		err = peerhost.Refuse(s.State, site, note, time.Now())
+	case "allow":
+		err = peerhost.Allow(s.State, site)
+	case "dismiss":
+		err = peerhost.Dismiss(s.State, site)
+	default:
+		site = ""
+	}
+	if err != nil {
+		return err
+	}
+	if site != "" {
+		return show(map[string]string{"site": site, "done": cmd})
+	}
+	logf := log.New(os.Stderr, "", log.LstdFlags|log.LUTC).Printf
+	if s.Lend, err = lendlimits.Open(logf); err != nil {
+		return err
+	}
 	if cmd == "status" {
 		u, err := peerhost.ReadUsage(s)
 		if err != nil {
@@ -435,5 +488,5 @@ func provide(ctx context.Context, cmd, config string) error {
 		}
 		return show(u)
 	}
-	return peerhost.Serve(ctx, s, log.New(os.Stderr, "", log.LstdFlags|log.LUTC).Printf, func(r peerhost.Running) { _ = show(r) })
+	return peerhost.Serve(ctx, s, logf, func(r peerhost.Running) { _ = show(r) })
 }

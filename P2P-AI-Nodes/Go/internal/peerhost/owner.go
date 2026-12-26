@@ -58,6 +58,8 @@ type Providers struct {
 	Copies int      `json:"copies"` // how many providers keep each block of a private file
 	Peers  []string `json:"peers"`
 	Relays []string `json:"relays,omitempty"` // relay URLs for peers written as KEY@relay
+
+	Limit Prices `json:"price_limit"` // the most a provider may ask; zero: only free ones (money.go)
 }
 
 // SiteRelease is one entry of a site's history.
@@ -178,6 +180,9 @@ func (h *Home) Providers() (Providers, error) {
 func (h *Home) SetProviders(p Providers) error {
 	if p.Copies < 1 || p.Copies > 16 || len(p.Peers) > 64 || len(p.Relays) > 4 {
 		return errors.New("copies must be 1-16, with at most 64 providers and 4 relays")
+	}
+	if !p.Limit.valid() {
+		return errors.New("a price limit must be 0-1000000000 millionths of a dollar")
 	}
 	keys := map[string]bool{}
 	for _, s := range p.Peers {
@@ -567,7 +572,9 @@ func (h *Home) Fetch(ctx context.Context, name, out string, sources []*Client) e
 	if err != nil {
 		return err
 	}
-	if err := fetchAll(ctx, h.store, blocks, sources); err != nil {
+	err = fetchAll(ctx, h.store, blocks, sources)
+	h.noteGot(sources)
+	if err != nil {
 		return err
 	}
 	// SECURITY: a new file only (O_EXCL), readable by its owner; a failure removes it, so no half file stays (CWE-73, CWE-459).
@@ -779,8 +786,17 @@ func (h *Home) Push(ctx context.Context, d Connector) ([]Report, error) {
 			}
 		}
 	}
-	return h.forEach(d, func(p Peer, c *Client, items []item, others []*Client) (r Report) {
+	return h.forEach(d, func(p Peer, c *Client, items []item, others []*Client, limit Prices) (r Report) {
 		h.dropGone(ctx, p, c)
+		// SECURITY: the price is known and within the owner's limit before anything new is sent.
+		st, err := c.Status(ctx)
+		if err == nil {
+			_, err = h.offer(st.Price, p, limit)
+		}
+		if err != nil {
+			r.Error = err.Error()
+			return r
+		}
 		for _, it := range items {
 			have, err := c.Have(ctx, it.all)
 			if err != nil {
@@ -831,8 +847,25 @@ func (h *Home) Check(ctx context.Context, d Connector, samples int) ([]Report, e
 	if samples < 1 || samples > 1000 {
 		return nil, errors.New("samples must be 1-1000")
 	}
-	return h.forEach(d, func(p Peer, c *Client, items []item, _ []*Client) (r Report) {
+	return h.forEach(d, func(p Peer, c *Client, items []item, _ []*Client, limit Prices) (r Report) {
+		st, err := c.Status(ctx)
+		if err != nil {
+			r.Error = err.Error()
+			return r // nobody answered: the day is not owed, because no check of it passed
+		}
+		price, err := h.offer(st.Price, p, limit)
+		if err != nil && price == nil {
+			r.Error = err.Error()
+			return r
+		}
+		over := err != nil
 		var all []sharestore.CID
+		var kept int64
+		defer func() {
+			if err := h.noteCheck(p, r.OK, kept, c.got.Swap(0), price, over); err != nil && r.Error == "" {
+				r.OK, r.Error = false, err.Error()
+			}
+		}()
 		for _, it := range items {
 			raw, err := c.Head(ctx, it.id)
 			if err != nil {
@@ -842,6 +875,10 @@ func (h *Home) Check(ctx context.Context, d Connector, samples int) ([]Report, e
 			if !bytes.Equal(raw, it.head) {
 				r.Error = "the provider has another release; push again"
 				return r
+			}
+			for _, b := range it.all {
+				n, _ := h.store.Size(b) // SECURITY: the owner's own count, not the provider's (CWE-345)
+				kept += n
 			}
 			all = append(all, it.all...)
 			r.Items++
@@ -869,7 +906,7 @@ func (h *Home) Check(ctx context.Context, d Connector, samples int) ([]Report, e
 	})
 }
 
-func (h *Home) forEach(d Connector, f func(Peer, *Client, []item, []*Client) Report) ([]Report, error) {
+func (h *Home) forEach(d Connector, f func(Peer, *Client, []item, []*Client, Prices) Report) ([]Report, error) {
 	pr, err := h.Providers()
 	if err != nil {
 		return nil, err
@@ -892,9 +929,10 @@ func (h *Home) forEach(d Connector, f func(Peer, *Client, []item, []*Client) Rep
 		if err != nil {
 			return nil, err
 		}
-		out[i] = f(p, clients[i], items, slices.Delete(slices.Clone(clients), i, i+1))
+		out[i] = f(p, clients[i], items, slices.Delete(slices.Clone(clients), i, i+1), pr.Limit)
 		out[i].Provider = p.String()
 	}
+	h.noteGot(clients) // blocks fetched for another provider
 	return out, nil
 }
 

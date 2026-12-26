@@ -223,3 +223,24 @@ func TestEndsWithParent(t *testing.T) {
 		t.Fatal("it did not end with its parent")
 	}
 }
+
+func TestRefuseAndAllowByCommand(t *testing.T) {
+	d := t.TempDir()
+	conf := filepath.Join(d, "p.json")
+	write(t, conf, `{"state": "`+filepath.ToSlash(d)+`/s", "folders": [{"path": "`+filepath.ToSlash(d)+`/f", "max_bytes": 2000000}]}`)
+	home := filepath.Join(d, "h")
+	ok(t, "init", "--home", home)
+	write(t, filepath.Join(d, "www", "index.html"), "hello")
+	id, _ := ok(t, "publish", "--home", home, "--site", "s", "--dir", filepath.Join(d, "www"))["id"].(string)
+	ok(t, "refuse", "--config", conf, "--site", id, "--note", "not here")
+	if m := ok(t, "reports", "--config", conf); len(m["refused"].([]any)) != 1 || len(m["reports"].([]any)) != 0 {
+		t.Errorf("%v", m)
+	}
+	ok(t, "dismiss", "--config", conf, "--site", id)
+	ok(t, "allow", "--config", conf, "--site", id)
+	for _, a := range [][]string{{"allow", "--site", id}, {"refuse", "--site", "x"}, {"refuse"}} {
+		if _, _, err := call(t, append(a, "--config", conf)...); err == nil {
+			t.Errorf("%v was accepted", a)
+		}
+	}
+}

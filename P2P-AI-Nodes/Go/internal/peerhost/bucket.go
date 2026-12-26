@@ -583,6 +583,9 @@ func (b *Buckets) Remove(id string, force bool) error {
 	return b.h.addGone(SiteID(b.h.secret.Bucket(id).Public().(ed25519.PublicKey)))
 }
 
+// Records tells how often the checks of each provider passed in the last days (money.go).
+func (b *Buckets) Records(days int) ([]Record, error) { return b.h.Records(days) }
+
 // addGone notes that the providers of now have a hold to drop. A hold that nobody drops ends with its head.
 func (h *Home) addGone(id string) error {
 	h.mu.Lock()
@@ -952,7 +955,9 @@ func (b *Buckets) block(ctx context.Context, blocks []sharestore.CID, i int) ([]
 			c.Close()
 		}
 	}()
-	if err := fetchAll(ctx, b.h.store, blocks[i:min(i+8, len(blocks))], cs); err != nil {
+	err = fetchAll(ctx, b.h.store, blocks[i:min(i+8, len(blocks))], cs)
+	b.h.noteGot(cs)
+	if err != nil {
 		return nil, err
 	}
 	if s, ok := b.h.store.Read(blocks[i]); ok {

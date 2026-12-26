@@ -24,6 +24,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
 )
@@ -184,7 +185,7 @@ func TestSitePublishedServedAndRolledBack(t *testing.T) {
 	if w := browse(web, "POST", host, "/"); w.Code != 405 {
 		t.Errorf("POST: %d", w.Code)
 	}
-	for _, other := range []string{"sites.example.org", "x.sites.example.org", s.ID + ".evil.example", s.ID} {
+	for _, other := range []string{"x.sites.example.org", s.ID + ".evil.example", s.ID} {
 		if w := browse(web, "GET", other, "/"); w.Code != 404 {
 			t.Errorf("host %s: %d", other, w.Code)
 		}
@@ -518,8 +519,8 @@ func TestFollowKeepsASiteOnline(t *testing.T) {
 		o.Refused = []string{s.ID}
 	})
 	refused.p.FollowOnce(ctx)
-	for _, r := range []*rig{small, refused} {
-		if w := browse(r.p.WebHandler("localhost", 4), "GET", s.ID+".localhost", "/"); w.Code != 404 {
+	for r, want := range map[*rig]int{small: 404, refused: 451} {
+		if w := browse(r.p.WebHandler("localhost", 4), "GET", s.ID+".localhost", "/"); w.Code != want {
 			t.Errorf("shown although not wanted: %d", w.Code)
 		}
 	}
@@ -840,13 +841,13 @@ func TestHours(t *testing.T) {
 	}{{"mon-fri 18:00-08:00", "2026-12-25 19:00", true}, {"mon-fri 18:00-08:00", "2026-12-26 07:59", true}, {"mon-fri 18:00-08:00", "2026-12-26 08:00", false},
 		{"mon-fri 18:00-08:00", "2026-12-27 07:00", false}, {"mon-fri 18:00-08:00", "2026-12-28 07:00", false}, {"sat,sun 09:30-23:00", "2026-12-26 09:30", true},
 		{"daily 00:00-24:00", "2026-12-26 23:59", true}, {"fri-mon 10:00-11:00", "2026-12-27 10:30", true}, {"fri-mon 10:00-11:00", "2026-12-29 10:30", false}} {
-		w, err := ParseWindow(c.w)
-		if err != nil || w.open(at(c.t)) != c.open {
+		w, err := lendlimits.ParseWindow(c.w)
+		if err != nil || w.Open(at(c.t)) != c.open {
 			t.Errorf("%s at %s: %v", c.w, c.t, err)
 		}
 	}
 	for _, s := range []string{"", "daily", "daily 8:00-9:00", "daily 24:00-08:00", "daily 08:00-08:00", "noday 08:00-09:00", "mon- 08:00-09:00", "daily 08:00-25:00"} {
-		if _, err := ParseWindow(s); err == nil {
+		if _, err := lendlimits.ParseWindow(s); err == nil {
 			t.Errorf("%q accepted", s)
 		}
 	}
@@ -1007,6 +1008,6 @@ func FuzzForeignRecords(f *testing.F) {
 			x.find("/" + r.Files[0].Path)
 		}
 		_, _ = ParsePeer(string(b))
-		_, _ = ParseWindow(string(b))
+		_, _ = lendlimits.ParseWindow(string(b))
 	})
 }

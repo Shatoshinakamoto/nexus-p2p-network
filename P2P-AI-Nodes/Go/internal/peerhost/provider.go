@@ -33,6 +33,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
 )
 
@@ -66,7 +67,8 @@ type ProviderOptions struct {
 	Refused []string // site ids this provider never holds or shows
 	Follows []Follow
 	Connect Connector
-	Uploads int // block uploads and downloads at once (default 16)
+	Prices  Prices // what owners are asked for storage and traffic; zero: free (money.go)
+	Uploads int    // block uploads and downloads at once (default 16)
 	Logf    func(format string, args ...any)
 	Now     func() time.Time
 }
@@ -92,7 +94,7 @@ type waiting struct {
 type Provider struct {
 	opt     ProviderOptions
 	owners  map[string]int64
-	refused map[string]bool
+	refused *refusals
 	slots   chan struct{}
 
 	mu      sync.Mutex
@@ -114,10 +116,10 @@ func NewProvider(opt ProviderOptions) (*Provider, error) {
 	if opt.Uploads == 0 {
 		opt.Uploads = 16
 	}
-	if opt.Pool == nil || opt.Meter == nil || opt.Uploads < 1 || opt.Uploads > 256 || len(opt.Owners) > 10_000 || len(opt.Follows) > 1000 {
+	if opt.Pool == nil || opt.Meter == nil || opt.Uploads < 1 || opt.Uploads > 256 || len(opt.Owners) > 10_000 || len(opt.Follows) > 1000 || !opt.Prices.valid() {
 		return nil, errors.New("bad provider settings")
 	}
-	p := &Provider{opt: opt, owners: map[string]int64{}, refused: map[string]bool{}, slots: make(chan struct{}, opt.Uploads),
+	p := &Provider{opt: opt, owners: map[string]int64{}, refused: &refusals{fixed: map[string]bool{}, file: refusalsFile(opt.Dir)}, slots: make(chan struct{}, opt.Uploads),
 		holds: map[string]*hold{}, seen: map[string]int64{}, readers: map[sharestore.CID]map[string]int{},
 		pending: map[string]map[sharestore.CID]waiting{}}
 	if err := p.people(); err != nil {
@@ -126,7 +128,15 @@ func NewProvider(opt ProviderOptions) (*Provider, error) {
 	if err := os.MkdirAll(p.holdDir(), 0o700); err != nil {
 		return nil, errors.New("the state folder cannot be made")
 	}
-	return p, p.load()
+	// SECURITY: a list that cannot be read stops the start; without it a refused site could be shown again (CWE-636).
+	if _, err := Refusals(opt.Dir); err != nil {
+		return nil, err
+	}
+	if err := p.load(); err != nil {
+		return nil, err
+	}
+	p.dropRefused()
+	return p, nil
 }
 
 // people checks the owners, the followed and the refused sites of the settings.
@@ -141,7 +151,7 @@ func (p *Provider) people() error {
 		if _, err := ParseSiteID(id); err != nil {
 			return errors.New("refused_sites must be site ids")
 		}
-		p.refused[id] = true
+		p.refused.fixed[id] = true
 	}
 	for _, f := range p.opt.Follows {
 		if _, err := ParseSiteID(f.Site); err != nil || f.MaxBytes < 1 || len(f.From) == 0 || len(f.From) > 16 {
@@ -308,7 +318,7 @@ func (p *Provider) exchange(w http.ResponseWriter, r *http.Request) {
 	select {
 	case p.slots <- struct{}{}:
 		defer func() { <-p.slots }()
-		if p.opt.Meter.Open() {
+		if p.opt.Meter.OpenFor(lendlimits.Storage) {
 			access = sharestore.Allow
 		}
 	default:
@@ -337,7 +347,11 @@ func (p *Provider) status(w http.ResponseWriter, r *http.Request) {
 	p.mu.Lock()
 	st := Status{Used: p.used(o), Limit: p.owners[o]}
 	p.mu.Unlock()
-	st.Open = p.opt.Meter.Open()
+	st.Open = p.opt.Meter.OpenFor(lendlimits.Storage)
+	if st.Limit > 0 && p.opt.Prices != (Prices{}) { // only somebody who may store here is asked for money
+		s := signPrices(p.opt.Connect.Key, o, p.opt.Prices, p.opt.Now())
+		st.Price = &s
+	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(st)
 }
@@ -399,6 +413,8 @@ func (p *Provider) putBlock(w http.ResponseWriter, r *http.Request) {
 		status := http.StatusBadRequest
 		if code == "store_full" {
 			status = http.StatusInsufficientStorage
+		} else if code == "closed" {
+			status = http.StatusServiceUnavailable
 		}
 		refuse(w, status, code)
 		return
@@ -437,7 +453,7 @@ func (p *Provider) keep(owner, id string, req holdRequest, limit int64) (int, st
 	if head.ID != id {
 		return http.StatusBadRequest, "wrong_id"
 	}
-	if p.refused[id] {
+	if p.refused.has(id) {
 		return http.StatusForbidden, "site_refused"
 	}
 	p.mu.Lock()
@@ -559,7 +575,7 @@ func (p *Provider) getHead(w http.ResponseWriter, r *http.Request) {
 	p.mu.Lock()
 	h := p.holds[r.PathValue("id")]
 	p.mu.Unlock()
-	if h == nil || (h.head.Kind != KindSite && h.Owner != peerOf(r)) {
+	if h == nil || p.refused.has(r.PathValue("id")) || (h.head.Kind != KindSite && h.Owner != peerOf(r)) {
 		refuse(w, http.StatusNotFound, "not_held")
 		return
 	}
@@ -609,6 +625,9 @@ func (p *Provider) FollowOnce(ctx context.Context) {
 	for _, f := range p.opt.Follows {
 		if ctx.Err() != nil {
 			return
+		}
+		if p.refused.has(f.Site) {
+			continue
 		}
 		if err := p.follow(ctx, f); err != nil {
 			p.opt.Logf("peerhost follow=%s outcome=failed reason=%q", f.Site, err.Error())
@@ -715,11 +734,15 @@ func (p *Provider) Run(ctx context.Context) {
 	follow, clean := time.NewTicker(5*time.Minute), time.NewTicker(10*time.Minute)
 	defer follow.Stop()
 	defer clean.Stop()
+	look := time.NewTicker(lookAgain)
+	defer look.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			p.opt.Meter.Save()
 			return
+		case <-look.C:
+			p.dropRefused()
 		case <-follow.C:
 			p.FollowOnce(ctx)
 		case <-clean.C:

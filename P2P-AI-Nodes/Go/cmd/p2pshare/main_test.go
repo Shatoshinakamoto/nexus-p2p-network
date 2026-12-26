@@ -33,7 +33,7 @@ func TestExchangeHandler(t *testing.T) {
 		t.Fatal(err)
 	}
 	slots := make(chan struct{}, 1)
-	srv := httptest.NewServer(exchangeHandler(s, slots))
+	srv := httptest.NewServer(exchangeHandler(s, slots, nil))
 	defer srv.Close()
 	post := func(b []byte) (int, []byte) {
 		r, err := http.Post(srv.URL+"/v1/share/exchange", "application/octet-stream", bytes.NewReader(b))

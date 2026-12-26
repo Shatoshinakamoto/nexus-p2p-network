@@ -9,13 +9,14 @@ package peerhost
 // Security controls: CWE-770 / CWE-400 caps and a floor of free space before every write; CWE-59 a store folder that is a
 // link is refused (sharestore.Open); CWE-73 only files named by a CID are ever ours to remove.
 //
-// Dependencies: sharestore, internal/diskfree.
+// Dependencies: sharestore, internal/diskfree, internal/lendlimits.
 
 import (
 	"errors"
 	"path/filepath"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/diskfree"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
 )
 
@@ -37,6 +38,7 @@ type Pool struct {
 	folders  []poolFolder
 	keepFree int64
 	free     func(string) int64
+	Lend     *lendlimits.Guard // the limits of the whole computer; nil = none
 }
 
 // OpenPool opens every folder. keepFree is the space that must stay free on each drive.
@@ -93,15 +95,25 @@ func (p *Pool) Read(c sharestore.CID) ([]byte, bool) {
 
 // Write stores b in the first folder with room.
 //
-// Errors: bad_block, block_too_big, write_failed, store_full (no folder has room under its cap and the free-space floor).
+// Errors: closed (the computer does not lend storage now), bad_block, block_too_big, write_failed, store_full
+// (no folder has room under its cap and the free-space floor).
 func (p *Pool) Write(c sharestore.CID, b []byte) error {
 	if p.Has(c) {
 		return nil
 	}
+	// SECURITY: the computer's own limits come before the settings of this program and only make them stricter (CWE-770).
+	if p.Lend.Refuse(lendlimits.Storage) != "" {
+		return errors.New("closed")
+	}
+	l := p.Lend.Now()
 	last := errors.New("store_full")
+	if l.StorageMaxBytes > 0 && p.Used() > l.StorageMaxBytes-int64(len(b)) {
+		return last
+	}
+	keep := max(p.keepFree, l.KeepFreeBytes)
 	for _, f := range p.folders {
 		// SECURITY: an unknown amount of free space (-1) counts as none, so a drive is never filled by mistake (CWE-636).
-		if free := p.free(f.dir); free < 0 || free-int64(len(b)) < p.keepFree {
+		if free := p.free(f.dir); free < 0 || free-int64(len(b)) < keep {
 			continue
 		}
 		err := f.store.Write(c, b)

@@ -20,12 +20,12 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
-	"net"
 	"net/http"
 	"net/url"
 	"strings"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
 )
 
@@ -125,7 +125,25 @@ func (p *Provider) WebHandler(domain string, maxOpen int) http.Handler {
 		}
 		return nil
 	}
-	return serveSites(domain, maxOpen, lookup, p.opt.Pool, p.opt.Meter, p.opt.Now)
+	sites := serveSites(domain, maxOpen, lookup, p.opt.Pool, p.opt.Meter, p.opt.Now)
+	domain = strings.ToLower(domain)
+	reports := &reporter{state: p.opt.Dir, held: func(id string) bool { return lookup(id) != nil }, now: p.opt.Now, logf: p.opt.Logf,
+		tokens: reportBurst, last: p.opt.Now()}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host := hostOf(r)
+		if host == domain {
+			reports.ServeHTTP(w, r)
+			return
+		}
+		// Asked for at every request, so a site is gone the moment the provider refuses it, before its blocks are.
+		if id, ok := strings.CutSuffix(host, "."+domain); ok && p.refused.has(id) {
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+			w.Header().Set("Content-Security-Policy", reportPolicy)
+			page(w, http.StatusUnavailableForLegalReasons, "The person who runs this computer does not show this site.")
+			return
+		}
+		sites.ServeHTTP(w, r)
+	})
 }
 
 func serveSites(domain string, maxOpen int, lookup func(string) *siteIndex, src sharestore.Reader, m *Meter, now func() time.Time) http.Handler {
@@ -142,11 +160,7 @@ func serveSites(domain string, maxOpen int, lookup func(string) *siteIndex, src 
 			page(w, http.StatusMethodNotAllowed, "This site can only be read.")
 			return
 		}
-		host := strings.ToLower(r.Host)
-		if a, _, err := net.SplitHostPort(host); err == nil {
-			host = a
-		}
-		id, ok := strings.CutSuffix(host, domain)
+		id, ok := strings.CutSuffix(hostOf(r), domain)
 		x := (*siteIndex)(nil)
 		if ok {
 			x = lookup(id)
@@ -167,7 +181,7 @@ func serveSites(domain string, maxOpen int, lookup func(string) *siteIndex, src 
 			page(w, http.StatusServiceUnavailable, "Too many visitors at once. Try again soon.")
 			return
 		}
-		if !m.Open() {
+		if !m.OpenFor(lendlimits.Sites) {
 			h.Set("Retry-After", "600")
 			page(w, http.StatusServiceUnavailable, "This provider is closed now or has given all it can today.")
 			return
