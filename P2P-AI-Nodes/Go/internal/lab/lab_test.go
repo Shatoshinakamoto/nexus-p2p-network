@@ -29,15 +29,23 @@ func writeTree(t *testing.T) string {
 	return d
 }
 
-func TestScanTree(t *testing.T) {
-	d := writeTree(t)
-	audit, err := auditplan.Load()
+// auditCatalog is the shared audit catalogue, as Run loads it.
+func auditCatalog(t *testing.T) *auditplan.Catalog {
+	t.Helper()
+	c, err := auditplan.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, fnd := scanTree(audit, d, 1000)
-	if files < 3 {
-		t.Fatalf("files=%d", files)
+	return c
+}
+
+func TestScanTree(t *testing.T) {
+	d := writeTree(t)
+	rep := &Report{}
+	scanTree(auditCatalog(t), d, 1000, rep)
+	fnd := rep.Findings
+	if rep.Files < 3 || rep.SkippedCount != 0 {
+		t.Fatalf("files=%d skipped=%v", rep.Files, rep.Skipped)
 	}
 	ids := map[string]bool{}
 	for _, f := range fnd {

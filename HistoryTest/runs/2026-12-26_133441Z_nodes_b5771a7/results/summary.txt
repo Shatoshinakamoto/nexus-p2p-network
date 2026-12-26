@@ -1,0 +1,11 @@
+id: 2026-12-26_133441Z_nodes_b5771a7
+verdict: pass
+verdict_reason: not recorded
+passed: 3620
+failed: 0
+skipped: 29
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: b5771a7dc
+machine: cloud

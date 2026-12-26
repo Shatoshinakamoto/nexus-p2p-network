@@ -84,6 +84,10 @@ flowchart TD
 6. Both refusals reach the gateway as error code `resource_exhausted`, with the fixed reason text, so the scheduler
    can pick another node.
 
+Since 2026-12-26 all five nodes check the other three limits at start too: `max_cpu_util_pct` and `max_gpu_util_pct` above 100 are
+set to 100 and `max_temp_c` above 110 to 110, each with a `config: ... is above ...` line on stderr (before, such a value
+silently switched the check off). A negative value or one that is not a number stops the node.
+
 Config `max_ram_util_pct` is a number from 1 to 100 (default 95). 100 turns the RAM use check off; the memory fit check
 on load stays on. Anything else stops the node at start with exit code 2 (bad config).
 
@@ -97,7 +101,7 @@ on load stays on. Anything else stops the node at start with exit code 2 (bad co
 | Malformed or hostile `/proc/meminfo` or `vm_stat` output | Strict line grammar, 15-digit limit, results under 2^53, checked multiplication, 64 KiB read cap; anything else is "unknown" | CWE-1287, CWE-190, CWE-20 |
 | A reading failure blocks every job | Unknown RAM (−1) or unknown size (0) skips the memory check, and unknown RAM use counts as 0, so a probe failure degrades to the old behaviour instead of a denial of service | NIST SC-5 (availability) |
 | A refusal unloads a model the supplier is using | Load and memory checks apply only to digests that aren't loaded yet | fail safe |
-| A config typo disables the check silently | `max_ram_util_pct` must be a number in 1..100 (booleans, strings, NaN refused) | CWE-20 |
+| A config typo disables the check silently | `max_ram_util_pct` must be a number in 1..100 (booleans, strings, NaN refused); the CPU, GPU and temperature limits are held to 100, 100 and 110 with a message | CWE-20 |
 | Error text leaks internals | Only fixed reason strings (`overloaded`, `insufficient_memory`) | OWASP ASVS V7.4 |
 
 Following these references does not by itself make the project compliant; that needs a formal assessment.

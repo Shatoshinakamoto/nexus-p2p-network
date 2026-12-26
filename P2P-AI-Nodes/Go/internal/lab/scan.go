@@ -16,6 +16,7 @@ package lab
 
 import (
 	"bufio"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -61,43 +62,54 @@ var scanExt = map[string]bool{
 var skipDir = map[string]bool{".git": true, "node_modules": true, "vendor": true, ".venv": true, "venv": true,
 	"target": true, "dist": true, "build": true, "__pycache__": true}
 
-// scanTree walks target and returns the file count and the native findings (capped at max).
-func scanTree(cat *auditplan.Catalog, target string, max int) (int, []Finding) {
-	var files int
+// scanTree walks target and adds the file count, the native findings (at most max in all) and the files it left out to
+// rep. A link and a file of another type are not "left out": the first is outside the target, the second is not source.
+func scanTree(cat *auditplan.Catalog, target string, max int, rep *Report) {
 	perRule := map[string]int{}
-	var out []Finding
 	_ = filepath.Walk(target, func(path string, info os.FileInfo, err error) error {
-		if err != nil || len(out) >= max || files >= maxScanFiles {
-			if files >= maxScanFiles || len(out) >= max {
-				return filepath.SkipAll
-			}
+		rel := relOrDot(target, path)
+		if err != nil {
+			rep.skip(rel, "cannot be read")
 			return nil
 		}
 		if info.IsDir() {
-			if skipDir[info.Name()] {
+			if skipDir[info.Name()] && path != target {
 				return filepath.SkipDir
 			}
 			return nil
 		}
 		// SECURITY: never follow a symlink (CWE-59); scan regular files only.
-		if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() {
+		if !info.Mode().IsRegular() {
 			return nil
 		}
-		if info.Size() > maxFileBytes {
-			return nil
-		}
-		rel := filepath.ToSlash(relOrDot(target, path))
 		own := scanExt[strings.ToLower(filepath.Ext(path))]
-		extra := cat.RulesFor(rel)
+		extra := cat.RulesFor(filepath.ToSlash(rel))
 		// The catalogue's rules for keys apply to every file; alone they are no reason to read data files.
 		if !own && !namesFile(extra) {
 			return nil
 		}
-		files++
-		out = append(out, scanFile(path, rel, max-len(out), own, extra, perRule)...)
+		// SECURITY: the bounds stay (CWE-770), but the reader learns that the rest was not looked at (CWE-754).
+		if len(rep.Findings) >= max {
+			rep.skip(rel, "this file and all after it: the limit of findings was reached")
+			return filepath.SkipAll
+		}
+		if rep.Files >= maxScanFiles {
+			rep.skip(rel, "this file and all after it: the limit of files was reached")
+			return filepath.SkipAll
+		}
+		if info.Size() > maxFileBytes {
+			rep.skip(rel, "larger than 2 MiB")
+			return nil
+		}
+		fnd, reason := scanFile(path, filepath.ToSlash(rel), max-len(rep.Findings), own, extra, perRule)
+		rep.Findings = append(rep.Findings, fnd...)
+		if reason != "" {
+			rep.skip(rel, reason)
+			return nil
+		}
+		rep.Files++
 		return nil
 	})
-	return files, out
 }
 
 // maxPerCatalogRule bounds the findings of one catalogue rule, so that a noisy one cannot hide the others (CWE-770).
@@ -114,18 +126,24 @@ func namesFile(rs []*auditplan.Rule) bool {
 }
 
 // scanFile reads one file line by line and applies the rules, up to budget findings: the ones above when own is true,
-// and extra, the catalogue rules that fit the file. perRule counts catalogue findings over the whole tree.
-func scanFile(path, rel string, budget int, own bool, extra []*auditplan.Rule, perRule map[string]int) []Finding {
+// and extra, the catalogue rules that fit the file. perRule counts catalogue findings over the whole tree. The second
+// value is "" when the whole file was read, else why the rest was not.
+func scanFile(path, rel string, budget int, own bool, extra []*auditplan.Rule, perRule map[string]int) ([]Finding, string) {
 	f, err := os.Open(path)
 	if err != nil {
-		return nil
+		return nil, "cannot be read"
 	}
 	defer f.Close()
 	var out []Finding
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 0, 64<<10), 1<<20)
+	// SECURITY: a file is at most maxFileBytes, so with this buffer no single line can end the scan early and hide what
+	// follows it (CWE-754). The reader is bounded too, because the file may grow after its size was checked (CWE-367).
+	sc := bufio.NewScanner(io.LimitReader(f, maxFileBytes+1))
+	sc.Buffer(make([]byte, 0, 64<<10), maxFileBytes+2)
 	ln := 0
-	for sc.Scan() && len(out) < budget {
+	for sc.Scan() {
+		if len(out) >= budget {
+			return out, "only in part: the limit of findings was reached"
+		}
 		ln++
 		line := sc.Text()
 		seen := map[string]bool{}
@@ -154,5 +172,8 @@ func scanFile(path, rel string, budget int, own bool, extra []*auditplan.Rule, p
 				Evidence: strings.TrimSpace(line), Source: "p2plab", Secret: secret})
 		}
 	}
-	return out
+	if sc.Err() != nil {
+		return out, "only in part: reading stopped with an error"
+	}
+	return out, ""
 }

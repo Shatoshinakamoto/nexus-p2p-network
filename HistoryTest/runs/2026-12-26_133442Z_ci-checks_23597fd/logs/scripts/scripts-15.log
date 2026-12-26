@@ -1,0 +1,18 @@
+test_apply_on_linux_changes_nothing_and_prints_the_drop_in (__main__.Hardware.test_apply_on_linux_changes_nothing_and_prints_the_drop_in) ... ok
+test_apply_on_windows_saves_sets_and_restores (__main__.Hardware.test_apply_on_windows_saves_sets_and_restores) ... ok
+test_apply_skips_restart_while_a_model_is_loaded (__main__.Hardware.test_apply_skips_restart_while_a_model_is_loaded) ... ok
+test_auto_cpu_with_bundled_ollama (__main__.Hardware.test_auto_cpu_with_bundled_ollama) ... ok
+test_auto_gpu_small_and_large_with_nvidia (__main__.Hardware.test_auto_gpu_small_and_large_with_nvidia) ... ok
+test_host_ollama_gets_context_through_the_guard_only (__main__.Hardware.test_host_ollama_gets_context_through_the_guard_only) ... ok
+test_models_option_wins (__main__.Hardware.test_models_option_wins) ... ok
+test_own_gateway_gets_embedding_model_and_context_pool (__main__.Hardware.test_own_gateway_gets_embedding_model_and_context_pool) ... ok
+test_refusals (__main__.Hardware.test_refusals) ... ok
+test_unified_128_falls_back_when_memory_is_short (__main__.Hardware.test_unified_128_falls_back_when_memory_is_short) ... ok
+test_unified_profile_sets_large_code_search_with_own_gateway (__main__.Hardware.test_unified_profile_sets_large_code_search_with_own_gateway) ... ok
+test_untagged_model_names_get_latest (__main__.Hardware.test_untagged_model_names_get_latest) ... ok
+test_windows_warns_when_the_host_ollama_listens_on_all_addresses (__main__.Hardware.test_windows_warns_when_the_host_ollama_listens_on_all_addresses) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 2.788s
+
+OK

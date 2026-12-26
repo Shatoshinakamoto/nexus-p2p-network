@@ -84,6 +84,12 @@ sequenceDiagram
   tokens of pending credit, under the pseudo node `bench:<key id>`; a benchmark strike voids it. Shown as `bench` in
   `/v1/usage`. See [benchmark-queue.md](benchmark-queue.md#credits-for-checked-work-nbs-18-follow-up).
 
+* **Training credits (LTS-6, with `GATEWAY_TRAIN_BOARD=on`).** A LoRA job on the [training board](training-board.md#credits)
+  may name the most credits it spends; they are taken from the balance of the key that posts it. When the adapter is accepted
+  the provider's price becomes pending credit of the provider's key, under the pseudo node `train:<first 48 characters of its
+  signing key>`, and the rest goes back. Credits are only moved, never made. Shown as `train` in `/v1/usage`. The board writes
+  the ledger file at once after each booking, so a crash cannot bring back credits that it holds.
+
 ## 3. How it is secure
 
 | Threat | Control | Reference |
@@ -136,8 +142,8 @@ Approval body fields (admin only): `contributor_key` (optional, id of an existin
 ### Ledger file (`GATEWAY_CREDITS_FILE`)
 
 JSON, version 1: `{"version": 1, "records": {"<key id>": {"months": {...}, "pending": [{"node", "tokens", "at"}],
-"balance", "earned", "spent", "voided", "bonus", "nexus_saved", "bench", "charged": {...}}}}` (`bonus` and `nexus_saved` are
-left out while 0). Written by the gateway only; do not edit it by hand
+"balance", "earned", "spent", "voided", "bonus", "nexus_saved", "bench", "train", "charged": {...}}}}` (`bonus`,
+`nexus_saved`, `bench` and `train` are left out while 0). Written by the gateway only; do not edit it by hand
 (an invalid value stops start-up). Back it up with the approvals file. Who may change it: nobody but the gateway.
 
 ## 5. Dependencies

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "23bc57028633670c2ead3e90eb02cb81661ea7c4f961a73c4832480ffb2f4be6",
+   "size": 1798
+  },
+  "command.txt": {
+   "sha256": "9df21bd29ce1fc9db3dfaa1bbac263e64138eb182dad4c9922666cb308e73b90",
+   "size": 77
+  },
+  "environment.md": {
+   "sha256": "d2657416d4b027e660a4f25dbf779d75637792812a0114255951e0c590a49ed6",
+   "size": 123
+  },
+  "logs/sast.log": {
+   "sha256": "43a8d16e41193f0028488e9ed5f7beb38fbc4304266db79b2ebf2a550ef46a9c",
+   "size": 1394
+  },
+  "results/summary.txt": {
+   "sha256": "115e69e10ac58814dfba7b986eeb7bf55984533f435a54aae9aa9f5ca731ff3c",
+   "size": 228
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6bc8fd35e10096a901436bae1f32ffcfd59b0c04446a1e7ee4d7b7dba99a397c",
+  "run_id": "2026-12-26_133441Z_nodes_b5771a7"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "claude/project-thread-asvsel",
+  "collected_utc": "2026-12-26T13:34:41Z",
+  "commit": "b5771a7dc",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:34:41Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_133441Z_sast_b5771a7",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Code scan before the review of one new finding: the gate stops",
+  "verdict": "fail",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

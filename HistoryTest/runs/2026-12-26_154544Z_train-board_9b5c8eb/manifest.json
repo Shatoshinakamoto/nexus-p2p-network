@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "672559ac68a1cb407f5fb3f3394cde17f81629105d5702760be55239629bb387",
+   "size": 1888
+  },
+  "command.txt": {
+   "sha256": "4da306b084252748ac4fa58fcbef0ff6c2447259f759fad1074b2f6ce2a3a04a",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "0275d04da172078f0b8e3acdd6b3eecf7e276b574ae6b2e54c27a5f56563bf0c",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "53a93a2d955e56cc2bf151ec7eb9eabf5686e3a4e029b17f2c76bfd9c1ef9ab6",
+   "size": 630
+  },
+  "results/summary.txt": {
+   "sha256": "768f1351dcb6f438d09bbf72312134a8deeb3f0e395a51d26575b273769281f5",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4e59c48f0025968aa04c3be7b30d83c213330cb6a15561561ad42a1477cacf70",
+  "run_id": "2026-12-26_143528Z_site_b95c441"
+ },
+ "run": {
+  "area": "train-board",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9b5c8ebd1b67270796ab3ef2cfdbb9294d16b080",
+  "count_unit": "",
+  "date_utc": "2026-12-26T15:45:44Z",
+  "dirty": false,
+  "duration_s": 465.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_154544Z_train-board_9b5c8eb",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Training board end to end with a real model: job, choice, sealed data, training, own check, credits, ledger exchange",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
