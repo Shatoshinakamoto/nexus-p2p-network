@@ -301,7 +301,7 @@ func (g *Gateway) benchCalibration(w http.ResponseWriter, r *http.Request, b *be
 	if b.resultsDir == "" {
 		return newErr(400, "calibration needs GATEWAY_BENCH_RESULTS_DIR", "invalid_request")
 	}
-	body, e := g.readBodyLimit(w, r, 2<<20)
+	body, e := g.readBodyLimit(w, r, benchBodyMax)
 	if e != nil {
 		return e
 	}
