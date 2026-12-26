@@ -2368,3 +2368,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
 2026-12-26_184828Z_gateway_ae1b7ea,2026-12-26T18:48:28Z,gateway,ae1b7ea,PR 829,cloud container,fail,2133,1,18,"GitHub's Windows job on PR 829, and the gateway suite with the fix"
+2026-12-26_185709Z_gateway_68a9b5d,2026-12-26T18:57:09Z,gateway,68a9b5d,PR 829,cloud container,pass,4285,0,35,The second fault branch with main 543e46957
