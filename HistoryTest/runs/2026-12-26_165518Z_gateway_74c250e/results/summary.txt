@@ -1,0 +1,11 @@
+id: 2026-12-26_165518Z_gateway_74c250e
+verdict: pass
+verdict_reason: Both tests fail without the change and pass with it.
+passed: 2132
+failed: 0
+skipped: 18
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 74c250eb3
+machine: cloud

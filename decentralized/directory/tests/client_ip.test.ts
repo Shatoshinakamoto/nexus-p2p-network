@@ -1,4 +1,4 @@
-// File: tests/client_ip.test.ts (identical in P2P-AI decentralized/directory and P2P-AI-Private master/registry)
+// File: tests/client_ip.test.ts (identical in P2P-AI decentralized/directory and the private master repository, master/registry)
 // Purpose: hostile-header tests for client_ip.ts (finding P7-S1): spoofed X-Forwarded-For from an untrusted peer,
 //   entries typed in front of a trusted proxy's entry, malformed and oversized headers, /0 and bad settings, and the
 //   server end to end with a loopback "tunnel" peer. Security: CWE-348, CWE-290, CWE-20, CWE-400, CWE-770.

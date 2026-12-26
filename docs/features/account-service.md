@@ -12,7 +12,7 @@
 
 `p2p-accounts` is the **home** of universal accounts. It is a small Go program that runs beside a federation hub. It
 keeps the accounts, signs people in on its own page, and gives apps short tokens that work at one gateway each.
-Gateways do not accept these tokens yet; that comes in phase A2. A1 is the part everything else builds on:
+The Go gateway accepts these tokens (phase A2a, [gateway-universal-accounts.md](gateway-universal-accounts.md)). A1 is the part everything else builds on:
 
 * email + password accounts, with the NIST SP 800-63B rules already used by the TypeScript gateway's accounts, and
   optional two-step sign-in (TOTP);

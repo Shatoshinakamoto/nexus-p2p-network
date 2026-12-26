@@ -3,7 +3,7 @@
 Date: 2026-12-04. Status: **Proposed / planning record** (no runtime code change in this commit).
 
 This page turns the 2026-12-04 brainstorm request into concrete, testable work items across
-`P2P-AI`, `nexus-engine`, `P2P-AI-IDE`, and `P2P-AI-Private` (with `arena-nexus-engine` used as
+`P2P-AI`, `nexus-engine`, `P2P-AI-IDE`, and the private master repository (with `arena-nexus-engine` used as
 context only). It follows the project rule: **no hardware changes, no model-weight changes**.
 All gains come from runtime execution, scheduling, routing, memory layout, context handling,
 protocol/tooling, packaging, and operator UX.
@@ -31,7 +31,7 @@ These are software-only levers. Each must be measured before becoming default (S
 | Speculative small->large ladder | Cheap model drafts/filters; expensive model verifies/solves hard cases only. | D22 ladder table/eval set; cost and pass-rate. | P2P-AI |
 | Tool-only sandbox nodes | Separate "can execute tools" from "can generate tokens"; schedule both. | D18/D19; no model required on tool node. | P2P-AI |
 | Automatic cluster formation | Removes manual pool tuning; keeps shard sizes stable as volunteers join/leave. | D17 simulation + Erlang C sizing; off by default. | P2P-AI |
-| Prebuilt artifact/cache lanes | Reuse build/test/container layers by digest; compile once, fan out. | Build minutes saved; digest-pinned inputs. | P2P-AI, P2P-AI-Private |
+| Prebuilt artifact/cache lanes | Reuse build/test/container layers by digest; compile once, fan out. | Build minutes saved; digest-pinned inputs. | P2P-AI, the private master repository |
 
 ## 2. Runtime math (use as upper bounds, not promises)
 
@@ -129,10 +129,10 @@ Concrete Nexus-facing work (details in nexus-engine roadmap/docs):
   model node via run grant and sync fabric (D18/D19).
 - Auto clustering: bounded shard/cluster manager (D17) with explicit max size and churn dampening.
 
-## 8. Repo split and private frontend (P2P-AI-Private)
+## 8. Repo split and private frontend (the private master repository)
 
 - Keep public P2P-AI as the protocol/gateway/node public release surface.
-- P2P-AI-Private consumes public gateway module; do not fork protocol logic.
+- The private master repository consumes public gateway module; do not fork protocol logic.
 - Private adds: master admin UI, routing studio, run explorer, policy/licence/profile editors,
   operator audit views. No secrets in docs.
 - P2P-AI-IDE remains public product; private fork only after explicit release/maintainer decision.
@@ -164,4 +164,4 @@ Findings/notes:
 4. D18 tool-only node advert + gateway pairing contract (no model required).
 5. D17 cluster simulation + bounded auto-cluster manager behind feature flag.
 6. Nexus `.nxm` import parity matrix and token-reduction benchmark harness (nexus-engine).
-7. P2P-AI-Private routing studio skeleton consuming public profile schema (private repo).
+7. The private master's routing studio skeleton consuming public profile schema (private repo).

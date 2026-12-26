@@ -7,7 +7,7 @@
 | v0.1.0 (current) | Yes | Pre-release; not for production use |
 | Unreleased | Yes | Active development |
 
-> **Warning:** This project is in pre-release (v0.1.0). It is **not** suitable for production use, especially on untrusted networks. No authenticated or encrypted transport is implemented yet by default. `PlainTcpTransport` and `DenyAllVerifier` are labeled **INSECURE — DEV ONLY**.
+> **Warning:** This project is in pre-release (v0.1.0). It is **not** suitable for production use, especially on untrusted networks. Attached nodes sign in with their own key and every job is signed, but the gateway speaks plain HTTP until you give it a certificate (`GATEWAY_TLS_CERT` and `GATEWAY_TLS_KEY`) or put a TLS proxy in front. In the C++ runtime `PlainTcpTransport` and `DenyAllVerifier` are labeled **INSECURE — DEV ONLY**.
 
 ## Reporting a Vulnerability
 

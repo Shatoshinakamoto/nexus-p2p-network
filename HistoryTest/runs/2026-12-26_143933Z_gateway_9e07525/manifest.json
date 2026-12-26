@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6bef3263d6a2b8c8de1c14dee60707961d28fb9d583cf5092c43eed6ecbf1781",
+   "size": 1780
+  },
+  "command.txt": {
+   "sha256": "7dd618002fd74698a54335b4c1e10149146653c1ec47c974db9401fd11ac979c",
+   "size": 20
+  },
+  "environment.md": {
+   "sha256": "33262956487bec53b66711745b43dcec8170f6b92b44f2f24a07e613105af458",
+   "size": 126
+  },
+  "results/clients-go-tests.txt": {
+   "sha256": "dcea77f58dacd9f2b88558a6300774cde22ed6cdaf96b3af3eb98ef326ee836f",
+   "size": 938
+  },
+  "results/gateway-go-tests.txt": {
+   "sha256": "f6bb1537eed842d8df8689e6db2043e29bfd4398b2fcfcfcb04d28ef7b605d32",
+   "size": 126136
+  },
+  "results/summary.txt": {
+   "sha256": "177e51ab28a70734d512c98313c4143c284ae2c4ff0249a6ad23606d5ea00e0b",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b7cbfe326fa3f8d92e07b9473a516132f0727f9a71124f3601d998ee12bcd8ee",
+  "run_id": "2026-12-26_143637Z_nodes-windows_ccabe37"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-asvsel",
+  "collected_utc": "2026-12-26T14:39:33Z",
+  "commit": "9e07525fa1f649aff0e7cf3e42d991cdd3e25009",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:39:33Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_143933Z_gateway_9e07525",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2628,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 20,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway and Go client race tests: sections B to E of the fault list",
+  "verdict": "pass",
+  "verdict_reason": "All passed."
+ },
+ "schema": 1
+}
