@@ -9,10 +9,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -26,6 +28,9 @@ type fakeBenchRuntime struct {
 	mu      sync.Mutex
 	token   string
 	off     bool              // answer 409 as with share_bench off
+	keep    bool              // list the records that are posted, as the real one does
+	unknown string            // a kind of record that this runtime does not know
+	onGet   func(cid string)  // called before a record is served, with mu held
 	list    []Map             // records of the list answer, in order
 	records map[string][]byte // id -> bytes served
 	posted  [][]byte
@@ -49,24 +54,33 @@ func newFakeBenchRuntime(t *testing.T) *fakeBenchRuntime {
 		}
 		switch {
 		case r.URL.Path == benchSwarmBasePath+"/records" && r.Method == http.MethodPost:
-			raw := make([]byte, r.ContentLength)
-			_, _ = r.Body.Read(raw)
+			raw, _ := io.ReadAll(r.Body)
 			f.posted = append(f.posted, raw)
+			if f.keep {
+				f.holdLocked(raw)
+			}
 			_, _ = w.Write([]byte(`{"ok":true,"cid":"x","new":true}`))
 		case r.URL.Path == benchSwarmBasePath+"/records":
-			after, kind := r.URL.Query().Get("after"), r.URL.Query().Get("kind")
+			kind := r.URL.Query().Get("kind")
+			next, _ := strconv.Atoi(r.URL.Query().Get("after"))
+			limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+			if kind == f.unknown && kind != "" {
+				w.WriteHeader(http.StatusUnprocessableEntity)
+				return
+			}
 			out := []Map{}
-			if after == "" || after == "0" { // everything is in the first page
-				for _, x := range f.list {
-					if x["kind"] == kind {
-						out = append(out, x)
-					}
+			for ; next < len(f.list) && len(out) < limit; next++ {
+				if f.list[next]["kind"] == kind {
+					out = append(out, f.list[next])
 				}
 			}
-			_ = json.NewEncoder(w).Encode(Map{"ok": true, "epoch": "00000000000000aa", "next": len(f.list), "records": out})
+			_ = json.NewEncoder(w).Encode(Map{"ok": true, "epoch": "00000000000000aa", "next": next, "records": out})
 		case r.URL.Path == benchSwarmBasePath+"/record":
 			cid := r.URL.Query().Get("cid")
 			f.gets[cid]++
+			if f.onGet != nil {
+				f.onGet(cid)
+			}
 			raw, has := f.records[cid]
 			if !has {
 				w.WriteHeader(http.StatusNotFound)
@@ -79,6 +93,31 @@ func newFakeBenchRuntime(t *testing.T) *fakeBenchRuntime {
 	}))
 	t.Cleanup(f.srv.Close)
 	return f
+}
+
+// holdLocked lists raw with its kind and signer, as the real runtime lists what it was given. Caller holds f.mu.
+func (f *fakeBenchRuntime) holdLocked(raw []byte) string {
+	var v struct {
+		Format string `json:"format"`
+		Sig    struct {
+			PublicKey string `json:"public_key"`
+		} `json:"sig"`
+	}
+	_ = json.Unmarshal(raw, &v)
+	cid := sharepkg.CIDOf(raw)
+	if f.records[cid] == nil {
+		f.list = append(f.list, Map{"cid": cid, "bytes": len(raw), "signer": v.Sig.PublicKey,
+			"kind": strings.TrimSuffix(strings.TrimPrefix(v.Format, "nexus-bench-"), "-v1")})
+		f.records[cid] = raw
+	}
+	return cid
+}
+
+// hold is holdLocked for records that peers wrote.
+func (f *fakeBenchRuntime) hold(raw []byte) string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.holdLocked(raw)
 }
 
 // offer lists raw under its true id; with as != "" it is listed under that id instead (a lying peer).

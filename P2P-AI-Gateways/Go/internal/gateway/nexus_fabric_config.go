@@ -195,6 +195,12 @@ type FabricConfig struct {
 	// (GATEWAY_BENCH_SWARM_JOB_KEYS, 64-hex submitter keys): job side of the relay (bench_swarm_jobs.go).
 	BenchSwarmJobs, BenchSwarmJobKeys string
 	BenchSwarmPollSec                 int
+	// BenchSwarmOfferMin (GATEWAY_BENCH_SWARM_OFFER_MIN, 0..43200 minutes, default 0 = off): this gateway's own jobs that
+	// have waited that long are also offered to providers without a server (bench_swarm_offer.go). BenchSwarmProviders
+	// (GATEWAY_BENCH_SWARM_PROVIDERS, 64-hex keys) names the providers whose runs it takes over, BenchSwarmPacks
+	// (GATEWAY_BENCH_SWARM_PACKS, suite=CID,...) the benchmarks that may be offered, each with its item pack.
+	BenchSwarmOfferMin                   int
+	BenchSwarmProviders, BenchSwarmPacks string
 	// HubRevocationsURL (GATEWAY_HUB_REVOCATIONS_URL, https or loopback http, default empty = off) and
 	// HubRevocationsKey (GATEWAY_HUB_REVOCATIONS_KEY, the master's 64-hex hub authority public key): CSH-18 reader;
 	// polls <url>/v1/hub/revocations every HubRevocationsPollSec (GATEWAY_HUB_REVOCATIONS_POLL_SEC, 30-86400,
@@ -337,6 +343,9 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.BenchSwarmPollSec = intv("BENCH_SWARM_POLL_SEC", 60)
 	f.BenchSwarmJobs = strings.ToLower(strings.TrimSpace(g("BENCH_SWARM_JOBS", "off")))
 	f.BenchSwarmJobKeys = strings.TrimSpace(g("BENCH_SWARM_JOB_KEYS", ""))
+	f.BenchSwarmOfferMin = intv("BENCH_SWARM_OFFER_MIN", 0)
+	f.BenchSwarmProviders = strings.TrimSpace(g("BENCH_SWARM_PROVIDERS", ""))
+	f.BenchSwarmPacks = strings.TrimSpace(g("BENCH_SWARM_PACKS", ""))
 	f.HubRevocationsURL = strings.TrimSpace(g("HUB_REVOCATIONS_URL", ""))
 	f.HubRevocationsKey = strings.ToLower(strings.TrimSpace(g("HUB_REVOCATIONS_KEY", "")))
 	f.HubRevocationsPollSec = intv("HUB_REVOCATIONS_POLL_SEC", 300)

@@ -46,6 +46,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/benchnet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 )
 
@@ -61,7 +62,7 @@ const (
 	benchSwarmBasePath  = "/v1/nexus/swarm/bench"
 )
 
-// benchSwarmRelay is the relay's state. All fields after client are guarded by mu.
+// benchSwarmRelay is the relay's state. All fields after client are guarded by mu, unless they say otherwise.
 type benchSwarmRelay struct {
 	client *http.Client
 
@@ -77,8 +78,20 @@ type benchSwarmRelay struct {
 	sent                                            int
 	learned                                         int
 	refused                                         int
+	offered, taken                                  int // bench_swarm_offer.go: job records signed, runs taken over
 	lastOK                                          time.Time
 	lastErr                                         string // fixed code, never runtime text
+
+	// Used by the round alone, without mu.
+	offers    benchOffers                          // bench_swarm_offer.go
+	witnesses benchnet.Kept[sharepkg.BenchWitness] // this gateway's own ones in the network (bench_swarm_jobs.go)
+}
+
+// count adds one to a counter of the relay.
+func (s *benchSwarmRelay) count(n *int) {
+	s.mu.Lock()
+	*n++
+	s.mu.Unlock()
 }
 
 // newBenchSwarmRelay builds the relay with a client that cannot leave the machine.
@@ -101,7 +114,10 @@ func (f FabricConfig) benchSwarmImport() bool {
 func (f FabricConfig) validateBenchSwarm() error {
 	switch f.BenchSwarm {
 	case "", "off":
-		return f.validateBenchSwarmJobs() // refuses job settings without the relay
+		if err := f.validateBenchSwarmJobs(); err != nil { // refuses job settings without the relay
+			return err
+		}
+		return f.validateBenchSwarmOffer()
 	case "export", "import", "both":
 	default:
 		return errors.New("GATEWAY_BENCH_SWARM must be off, export, import or both")
@@ -122,7 +138,10 @@ func (f FabricConfig) validateBenchSwarm() error {
 	if f.BenchSwarmPollSec < 10 || f.BenchSwarmPollSec > 3600 {
 		return errors.New("GATEWAY_BENCH_SWARM_POLL_SEC must be 10 to 3600")
 	}
-	return f.validateBenchSwarmJobs()
+	if err := f.validateBenchSwarmJobs(); err != nil {
+		return err
+	}
+	return f.validateBenchSwarmOffer()
 }
 
 // benchSwarmToken reads the runtime's management token from an operator-owned file.
@@ -185,7 +204,7 @@ func (s *benchSwarmRelay) call(ctx context.Context, method, full, tok string, bo
 	return res.StatusCode, raw, nil
 }
 
-// benchSwarmRound does one export and one import step. It returns a fixed code on failure.
+// benchSwarmRound does the steps that are turned on: export, import, jobs and offers. It returns a fixed code on failure.
 func (g *Gateway) benchSwarmRound(ctx context.Context, now time.Time) error {
 	s, f := g.benchSwarm, g.Cfg.Fabric
 	tok, err := benchSwarmToken(f.BenchSwarmTokenFile)
@@ -222,10 +241,21 @@ func (g *Gateway) benchSwarmRound(ctx context.Context, now time.Time) error {
 			return err
 		}
 	}
+	if !f.benchSwarmWitness() && !f.benchSwarmOffers() {
+		return nil
+	}
+	c, err := benchnet.New(f.BenchSwarmURL, tok)
+	if err != nil {
+		return errors.New("request") // can't happen: the address was checked at start
+	}
+	defer c.Close()
 	if f.benchSwarmWitness() {
-		if err := g.benchSwarmJobs(ctx, base, tok, now); err != nil {
+		if err := g.benchSwarmJobs(ctx, c, base, tok, now); err != nil {
 			return err
 		}
+	}
+	if f.benchSwarmOffers() {
+		return g.benchSwarmOffer(ctx, c, now)
 	}
 	return nil
 }
@@ -409,7 +439,8 @@ func (g *Gateway) benchSwarmStatus(w http.ResponseWriter, r *http.Request) *apiE
 	defer s.mu.Unlock()
 	out := Map{"object": "bench.swarm_relay", "mode": g.Cfg.Fabric.BenchSwarm, "sent": s.sent, "learned": s.learned,
 		"refused": s.refused, "last_error": s.lastErr, "last_ok_at": nil, "jobs": jobsMode,
-		"witnessed": s.witnessed, "jobs_queued": s.jobsQueued, "jobs_skipped": s.jobsSkipped, "jobs_refused": s.jobsRefused}
+		"witnessed": s.witnessed, "jobs_queued": s.jobsQueued, "jobs_skipped": s.jobsSkipped, "jobs_refused": s.jobsRefused,
+		"offer_after_min": g.Cfg.Fabric.BenchSwarmOfferMin, "offered": s.offered, "taken": s.taken}
 	if !s.lastOK.IsZero() {
 		out["last_ok_at"] = s.lastOK.UTC().Format(time.RFC3339)
 	}
@@ -418,5 +449,9 @@ func (g *Gateway) benchSwarmStatus(w http.ResponseWriter, r *http.Request) *apiE
 
 // benchSwarmStartLog is the one start line; the URL is the operator's own loopback address.
 func benchSwarmStartLog(f FabricConfig) string {
-	return fmt.Sprintf("benchmark swarm relay on (GATEWAY_BENCH_SWARM=%s, every %d s)", f.BenchSwarm, f.BenchSwarmPollSec)
+	out := fmt.Sprintf("benchmark swarm relay on (GATEWAY_BENCH_SWARM=%s, every %d s)", f.BenchSwarm, f.BenchSwarmPollSec)
+	if f.benchSwarmOffers() {
+		out += fmt.Sprintf("; jobs that wait %d min are offered to peers", f.BenchSwarmOfferMin)
+	}
+	return out
 }

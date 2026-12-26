@@ -164,6 +164,7 @@ type BenchIndex struct {
 	said    map[[2]string]*BenchPart // (job, result) -> what the result's producer says about it
 	byJob   map[string][]*BenchPart  // the same statements per job, oldest first
 	filed   map[string]bool          // results with any statement of their producer, also about jobs not in the index
+	byTest  map[[2]string][]string   // (model, benchmark) -> CIDs of the results
 	// Unused counts statements that could not be used.
 	Unused int
 	// NoParts says that the source of the records does not know part records, so that waiting for one is useless (State).
@@ -178,9 +179,13 @@ type BenchIndex struct {
 // Security: see the file header. The caller bounds the number of records (CWE-400); the work grows with it.
 func NewBenchIndex(jobs []*BenchJob, parts []*BenchPart, results map[string]*BenchResult) *BenchIndex {
 	x := &BenchIndex{jobs: map[string]*BenchJob{}, results: results, said: map[[2]string]*BenchPart{},
-		byJob: map[string][]*BenchPart{}, filed: map[string]bool{}}
+		byJob: map[string][]*BenchPart{}, filed: map[string]bool{}, byTest: map[[2]string][]string{}}
 	for _, j := range jobs {
 		x.jobs[j.CID] = j
+	}
+	for cid, r := range results {
+		k := [2]string{r.ModelCID, r.Benchmark}
+		x.byTest[k] = append(x.byTest[k], cid)
 	}
 	contradicted := map[[2]string]bool{}
 	for _, p := range parts {
@@ -410,8 +415,9 @@ type BenchRun struct {
 	CID     string // of the result record
 	Result  *BenchResult
 	Trusted bool // made by a key the caller trusts
-	// Checked is what re-runs say about the first run of the shard (Finding); empty without a list of trusted keys. After
-	// `rejected` this run is the one that stands instead of the first one.
+	// First is the run that was made for the shard, and Checked what re-runs say about it (Finding; empty without a list
+	// of trusted keys). After `rejected` the run above is the one that stands instead of the first one.
+	First   string
 	Checked BenchFinding
 }
 
@@ -496,7 +502,7 @@ func (x *BenchIndex) Runs(job string, trusted []string, tolPermille int64) []Ben
 			continue
 		}
 		k := r.Settings()
-		groups[k] = append(groups[k], BenchRun{p.Shard, cid, r, trusted == nil || contains(trusted, r.ProducerKey), f})
+		groups[k] = append(groups[k], BenchRun{p.Shard, cid, r, trusted == nil || contains(trusted, r.ProducerKey), p.ResultCID, f})
 	}
 	var best []BenchRun
 	var bestSize [3]int64
@@ -628,8 +634,9 @@ func (x *BenchIndex) whole(j *BenchJob, trusted []string, tolPermille, now int64
 	}
 	var best BenchRun
 	bestRank := ""
-	for cid, r := range x.results {
-		if r.ModelCID != j.ModelCID || r.Benchmark != j.Benchmark || r.ProducerKey == j.Key || !contains(trusted, r.ProducerKey) {
+	for _, cid := range x.byTest[[2]string{j.ModelCID, j.Benchmark}] {
+		r := x.results[cid]
+		if r.ProducerKey == j.Key || !contains(trusted, r.ProducerKey) {
 			continue
 		}
 		at, ok := benchUnix(r.CreatedAt)
@@ -641,7 +648,7 @@ func (x *BenchIndex) whole(j *BenchJob, trusted []string, tolPermille, now int64
 		// Every reader picks the same one, so checks are made against the same result.
 		rank := BenchClaimRank(j.CID, 0, "primary", r.ProducerKey) + cid
 		if bestRank == "" || rank < bestRank {
-			best, bestRank = BenchRun{CID: cid, Result: r, Trusted: true}, rank
+			best, bestRank = BenchRun{CID: cid, Result: r, Trusted: true, First: cid}, rank
 		}
 	}
 	if bestRank == "" {

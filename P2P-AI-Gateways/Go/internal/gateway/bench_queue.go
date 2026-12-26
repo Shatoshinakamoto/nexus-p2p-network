@@ -133,6 +133,10 @@ type benchShard struct {
 	offerTo    string          // key id the shard is offered to
 	offerUntil time.Time       // the offer ends here; then the shard is drawn again without that key
 	passed     map[string]bool // keys that let an offer for this shard lapse
+
+	// Until then a peer without a server runs this shard, or its run waits for a check, so own providers leave it alone
+	// (bench_swarm_offer.go). Memory only.
+	peerUntil time.Time
 }
 
 // benchJob is one queued benchmark job. State: queued | running | submitted | cancelled.
@@ -148,6 +152,7 @@ type benchJob struct {
 	Verify                                      bool            // NBS-18: results of this job are verified
 	Reference                                   string          // NBS-18: SHA-256 of the reference record of a calibration job
 	refused                                     map[string]bool // NBS-41: provider keys that said they will never run it (memory only)
+	netJob                                      string          // CID of the peer network's job whose runs count for it (memory only)
 }
 
 // benchLogEntry is one line of the queue file. Sig covers benchLogDomain + the line marshalled with Sig empty.
@@ -645,7 +650,9 @@ func (b *benchBook) apply(e *benchLogEntry) error {
 			return errors.New("bad result entry")
 		}
 		s.State, s.Result, s.Bytes, s.TokenHash = "submitted", e.Result, e.Bytes, ""
-		b.durations = append(b.durations, at.Sub(s.Leased).Seconds())
+		if !strings.HasPrefix(s.Provider, benchPeerPrefix) { // when a peer started its run is not known here
+			b.durations = append(b.durations, at.Sub(s.Leased).Seconds())
+		}
 		if len(b.durations) > benchETASamples {
 			b.durations = b.durations[len(b.durations)-benchETASamples:]
 		}
@@ -696,6 +703,16 @@ func (j *benchJob) state() string {
 func (j *benchJob) live() bool {
 	s := j.state()
 	return s == "queued" || s == "running" || s == "verifying"
+}
+
+// networkJob is the content id of the job record in the peer network that this job came from (bench_swarm_jobs.go) or
+// was offered as (bench_swarm_offer.go), or "". Caller holds b.mu.
+func (j *benchJob) networkJob() string {
+	// SECURITY: anybody may choose such a request id, but only the relay has such a key id (CWE-345).
+	if cid, has := strings.CutPrefix(j.RequestID, benchSwarmReqPrefix); has && strings.HasPrefix(j.KeyID, benchPeerPrefix) {
+		return cid
+	}
+	return j.netJob
 }
 
 // sweep returns expired leases to the queue at their original position.
@@ -754,6 +771,9 @@ func (b *benchBook) view(j *benchJob, now time.Time) Map {
 			"public_key": hex.EncodeToString(b.pub), "domain": strings.TrimSuffix(benchReceiptDomain, "\x00")}}
 	if j.RequestID != "" {
 		m["request_id"] = j.RequestID
+	}
+	if cid := j.networkJob(); cid != "" {
+		m["network_job"] = cid
 	}
 	b.verifyView(j, m) // NBS-18: verdicts, re-runs, the record that stands per shard
 	if st == "queued" || st == "running" {
@@ -1143,7 +1163,7 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 		var hf *benchHFManifest // NBS-41: looked up once, only when a shard could be leased
 		for i, s := range j.Shards {
 			// SECURITY: NBS-18 a re-run never goes to a provider that already ran that shard (CWE-345).
-			if s.State != "queued" || (i >= j.Primary && j.ranBy(s.Of, k.ID)) {
+			if s.State != "queued" || (i >= j.Primary && j.ranBy(s.Of, k.ID)) || now.Before(s.peerUntil) {
 				continue
 			}
 			if b.otherTest(j, s, p, now) {
@@ -1317,15 +1337,23 @@ func (b *benchBook) storeResult(v any, digest string, size int64, j *benchJob, s
 		}
 		test = sha256Hex([]byte(rec.Settings()))
 	}
+	if ae := b.keepRecord(digest, raw); ae != nil {
+		return ae
+	}
+	if test != "" {
+		b.learnTest(j, sh, test, now)
+	}
+	return nil
+}
+
+// keepRecord stores a checked result record under digest, the SHA-256 of raw. Caller holds b.mu.
+func (b *benchBook) keepRecord(digest string, raw []byte) *apiErr {
 	if err := writeFileAtomic(filepath.Join(b.resultsDir, digest+".json"), raw); err != nil {
 		log.Printf("bench: could not store a result record (%v)", err)
 		return newErr(503, "the result record could not be stored; try again", "unavailable")
 	}
 	if b.sh != nil {
 		b.sharedPutRecord(digest, raw) // any replica can verify or serve it (bench_shared.go)
-	}
-	if test != "" {
-		b.learnTest(j, sh, test, now)
 	}
 	return nil
 }

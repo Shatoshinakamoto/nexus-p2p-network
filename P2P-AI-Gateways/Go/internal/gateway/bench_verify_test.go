@@ -506,6 +506,9 @@ func TestBenchShardsOfAJobGoToFittingProviders(t *testing.T) {
 			b.randIntn = func(int) int { return 0 }
 			b.mu.Unlock()
 			sub, a, bk := e.userKey(-1), e.userKey(-1), e.userKey(-1)
+			if standing(e, a)["key_id"].(string) > standing(e, bk)["key_id"].(string) {
+				a, bk = bk, a // the pinned draw takes the first id: A wherever both are candidates
+			}
 			// B runs a first job and is known for its settings now. A's check with its own settles nothing.
 			benchSubmit(t, e, sub, "gsm8k", 1)
 			submitRec(t, e, bk, benchClaim(t, e, bk), honest, 200, otherSeed)

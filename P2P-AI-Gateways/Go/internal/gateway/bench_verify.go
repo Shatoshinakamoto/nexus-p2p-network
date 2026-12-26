@@ -184,26 +184,32 @@ func (b *benchBook) otherTest(j *benchJob, s *benchShard, p *benchProv, now time
 	return fit != nil && fit.test != "" && fit.test != mine && now.Sub(fit.done) < benchOtherTestWait
 }
 
+// setVerdict records verdict v for primary shard prim of j: use is the shard whose record stands, strike the provider
+// key whose run others contradicted ("" for none), credit the keys whose runs agree. Caller holds b.mu.
+func (b *benchBook) setVerdict(j *benchJob, prim int, v string, use int, strike string, credit ...string) {
+	if err := b.append(&benchLogEntry{Op: "verdict", Job: j.ID, Shard: prim, Verdict: v, Use: use,
+		Strike: strike, Credit: credit}); err != nil {
+		log.Printf("bench: could not record a verdict for job %s (%v)", j.ID, err)
+		return
+	}
+	if strike != "" {
+		log.Printf("bench: strike for provider key %s (job %s shard %d: %s)", strike, j.ID, prim, v)
+		if b.onStrike != nil {
+			b.onStrike(strike) // SECURITY: a strike voids the key's pending benchmark credit (design 5)
+		}
+	}
+	if b.onCredit != nil {
+		for _, c := range credit {
+			b.onCredit(c) // live verdict only: replay never calls this, so a restart books nothing twice
+		}
+	}
+}
+
 // afterResult takes the verification step after shard idx of j was submitted. Caller holds b.mu.
 func (b *benchBook) afterResult(j *benchJob, idx int) {
 	s := j.Shards[idx]
 	verdict := func(prim int, v string, use int, strike string, credit ...string) {
-		if err := b.append(&benchLogEntry{Op: "verdict", Job: j.ID, Shard: prim, Verdict: v, Use: use,
-			Strike: strike, Credit: credit}); err != nil {
-			log.Printf("bench: could not record a verdict for job %s (%v)", j.ID, err)
-			return
-		}
-		if strike != "" {
-			log.Printf("bench: strike for provider key %s (job %s shard %d: %s)", strike, j.ID, prim, v)
-			if b.onStrike != nil {
-				b.onStrike(strike) // SECURITY: a strike voids the key's pending benchmark credit (design 5)
-			}
-		}
-		if b.onCredit != nil {
-			for _, c := range credit {
-				b.onCredit(c) // live verdict only: replay never calls this, so a restart books nothing twice
-			}
-		}
+		b.setVerdict(j, prim, v, use, strike, credit...)
 	}
 	rerun := func(of int, role string) bool {
 		if err := b.append(&benchLogEntry{Op: "rerun", Job: j.ID, Shard: len(j.Shards), Of: of, Role: role}); err != nil {

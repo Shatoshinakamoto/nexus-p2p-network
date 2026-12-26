@@ -63,6 +63,8 @@ var (
 	ErrKind = errors.New("the runtime does not know this kind of record")
 	// ErrRefused means that the runtime will never take a record. Every other failure may pass.
 	ErrRefused = errors.New("the runtime refused a record")
+	// ErrGone means that the runtime does not have a record that it listed, or gave other bytes for it.
+	ErrGone = errors.New("the runtime does not have a listed record")
 )
 
 // LoopbackOK reports whether raw is http(s) on a literal loopback address with nothing else in it.
@@ -222,7 +224,7 @@ func (c *Client) Manifest(ctx context.Context, cid string) ([]byte, error) {
 	return []byte(a.Manifest), nil
 }
 
-// Record returns the bytes of one record, or an error when the runtime does not have it.
+// Record returns the bytes of one record, or ErrGone when the runtime does not have it.
 //
 // Security: the bytes must hash to cid (CWE-345). The caller still verifies the signature.
 func (c *Client) Record(ctx context.Context, cid string) ([]byte, error) {
@@ -231,7 +233,7 @@ func (c *Client) Record(ctx context.Context, cid string) ([]byte, error) {
 		err = refusal(code)
 	}
 	if err == nil && (code != http.StatusOK || sharepkg.CIDOf(raw) != cid) {
-		err = errors.New("the runtime does not have a listed record")
+		err = ErrGone
 	}
 	if err != nil {
 		return nil, err

@@ -18,15 +18,17 @@
 //     work on this gateway's providers, the model must be a model listing of this gateway's own hub, and the order
 //     time is this gateway's own sighting, never the submitter's posted_at.
 //   - CWE-400 / CWE-770: 64 jobs looked at per round; jobs posted more than 30 days ago or more than 5 minutes in
-//     the future are ignored; the queue's own caps per key and in total apply; ids looked at are remembered.
+//     the future are ignored; the queue's own caps per key and in total apply; ids looked at are remembered; one
+//     witness record per job and at most 4,000 in all.
 //   - A stable key is required (GATEWAY_BENCH_KEY_FILE): a witness from a throw-away key says nothing.
 //
-// Dependencies: standard library and the repository's own sharepkg. No new third-party code.
+// Dependencies: standard library and the repository's own sharepkg and benchnet. No new third-party code.
 // =============================================================================
 package gateway
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"log"
@@ -37,6 +39,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/benchnet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 )
 
@@ -44,7 +47,12 @@ const (
 	benchSwarmJobsPerRound = 64
 	benchSwarmJobMaxAge    = 30 * 24 * time.Hour
 	benchSwarmJobSkew      = 5 * time.Minute
-	benchSwarmJobKeysMax   = 256
+	benchSwarmKeysMax      = 256
+	// benchSwarmWitnessMax caps this gateway's witness records in the network: a runtime holds at most 5,000 records of
+	// one key, and the jobs that this gateway offers need room too.
+	benchSwarmWitnessMax = 4000
+	// benchSwarmReqPrefix starts the request id of a job from the network; its content id follows.
+	benchSwarmReqPrefix = "sw-"
 )
 
 func (f FabricConfig) benchSwarmWitness() bool {
@@ -54,8 +62,8 @@ func (f FabricConfig) benchSwarmAccept() bool {
 	return f.BenchSwarm != "" && f.BenchSwarm != "off" && f.BenchSwarmJobs == "accept"
 }
 
-// benchSwarmJobKeys parses GATEWAY_BENCH_SWARM_JOB_KEYS: 64-hex Ed25519 keys of submitters whose jobs are accepted.
-func benchSwarmJobKeys(raw string) ([]string, error) {
+// benchSwarmKeys parses the setting called name: 64-hex Ed25519 keys of peers, separated by commas.
+func benchSwarmKeys(name, raw string) ([]string, error) {
 	var out []string
 	for _, k := range strings.Split(raw, ",") {
 		k = strings.ToLower(strings.TrimSpace(k))
@@ -63,14 +71,14 @@ func benchSwarmJobKeys(raw string) ([]string, error) {
 			continue
 		}
 		if !fitHex64Re.MatchString(k) {
-			return nil, errors.New("GATEWAY_BENCH_SWARM_JOB_KEYS must list 64-hex Ed25519 public keys, comma-separated")
+			return nil, errors.New(name + " must list 64-hex Ed25519 public keys, comma-separated")
 		}
 		if !slices.Contains(out, k) {
 			out = append(out, k)
 		}
 	}
-	if len(out) > benchSwarmJobKeysMax {
-		return nil, errors.New("GATEWAY_BENCH_SWARM_JOB_KEYS lists more than 256 keys")
+	if len(out) > benchSwarmKeysMax {
+		return nil, errors.New(name + " lists more than 256 keys")
 	}
 	return out, nil
 }
@@ -90,7 +98,7 @@ func (f FabricConfig) validateBenchSwarmJobs() error {
 	if f.BenchKeyFile == "" {
 		return errors.New("GATEWAY_BENCH_SWARM_JOBS needs GATEWAY_BENCH_KEY_FILE (witnesses are signed with a lasting key)")
 	}
-	keys, err := benchSwarmJobKeys(f.BenchSwarmJobKeys)
+	keys, err := benchSwarmKeys("GATEWAY_BENCH_SWARM_JOB_KEYS", f.BenchSwarmJobKeys)
 	if err != nil {
 		return err
 	}
@@ -107,13 +115,13 @@ func (f FabricConfig) validateBenchSwarmJobs() error {
 }
 
 // benchSwarmJobs reads new job records from the runtime, witnesses them and queues the allowed ones.
-func (g *Gateway) benchSwarmJobs(ctx context.Context, base, tok string, now time.Time) error {
+func (g *Gateway) benchSwarmJobs(ctx context.Context, c *benchnet.Client, base, tok string, now time.Time) error {
 	s, f := g.benchSwarm, g.Cfg.Fabric
 	b := g.benchBook()
 	if b.down() != nil {
 		return errors.New("queue_unavailable")
 	}
-	allowed, _ := benchSwarmJobKeys(f.BenchSwarmJobKeys)
+	allowed, _ := benchSwarmKeys("", f.BenchSwarmJobKeys) // checked at start
 	pol := sharepkg.PolicyFromEnv()
 	looked := 0
 	for page := 0; page < benchSwarmPages && looked < benchSwarmJobsPerRound; page++ {
@@ -155,6 +163,11 @@ func (g *Gateway) benchSwarmJobs(ctx context.Context, base, tok string, now time
 			if looked >= benchSwarmJobsPerRound {
 				return nil // the cursor stays, the rest is read next round
 			}
+			if looked == 0 { // the first new job of this round: which ones did we witness before the last start?
+				if err := s.readWitnesses(ctx, c, hex.EncodeToString(b.pub)); err != nil {
+					return benchNetErr(ctx, err)
+				}
+			}
 			looked++
 			if err := g.benchSwarmJob(ctx, base, tok, r.CID, r.Bytes, pol, allowed, b, now); err != nil {
 				return err
@@ -176,6 +189,34 @@ func (g *Gateway) benchSwarmJobs(ctx context.Context, base, tok string, now time
 	return nil
 }
 
+// readWitnesses brings s.witnesses up to date: the records of this gateway's key own that the runtime holds.
+func (s *benchSwarmRelay) readWitnesses(ctx context.Context, c *benchnet.Client, own string) error {
+	return s.witnesses.Read(ctx, c, "witness",
+		func(l benchnet.Listed) bool { return l.Signer == "" || l.Signer == own },
+		func(raw []byte) (*sharepkg.BenchWitness, error) {
+			x, err := sharepkg.VerifyBenchWitness(raw, sharepkg.Policy{})
+			if err != nil || x.Key != own {
+				return nil, err
+			}
+			return x, nil
+		})
+}
+
+// mayWitness says whether this gateway should sign a witness for job: it has none yet, and there is room for one.
+func (s *benchSwarmRelay) mayWitness(job string) bool {
+	n := 0
+	for _, x := range s.witnesses.Recs {
+		if x == nil {
+			continue
+		}
+		if x.JobCID == job {
+			return false
+		}
+		n++
+	}
+	return n < benchSwarmWitnessMax
+}
+
 // benchSwarmJob handles one listed job id: fetch, verify, witness, and queue it when it is allowed.
 //
 // SECURITY: see the file header. An error is returned only for a failing runtime; a job this gateway does not want
@@ -183,35 +224,33 @@ func (g *Gateway) benchSwarmJobs(ctx context.Context, base, tok string, now time
 func (g *Gateway) benchSwarmJob(ctx context.Context, base, tok, cid string, size int, pol sharepkg.Policy,
 	allowed []string, b *benchBook, now time.Time) error {
 	s := g.benchSwarm
-	count := func(n *int) {
-		s.mu.Lock()
-		*n++
-		s.mu.Unlock()
-	}
 	if size <= 0 || size > sharepkg.MaxBenchQueueRecord {
-		count(&s.jobsRefused)
+		s.count(&s.jobsRefused)
 		return nil
 	}
 	code, raw, err := s.call(ctx, http.MethodGet, base+"/record?cid="+url.QueryEscape(cid), tok, nil, sharepkg.MaxBenchQueueRecord)
 	if err != nil {
 		if err.Error() == "answer_too_long" {
-			count(&s.jobsRefused)
+			s.count(&s.jobsRefused)
 			return nil
 		}
 		return err
 	}
 	if code != http.StatusOK || sharepkg.CIDOf(raw) != cid {
-		count(&s.jobsRefused)
+		s.count(&s.jobsRefused)
 		return nil
 	}
 	job, err := sharepkg.VerifyBenchJob(raw, pol)
 	if err != nil {
-		count(&s.jobsRefused)
+		s.count(&s.jobsRefused)
 		return nil
+	}
+	if job.Key == hex.EncodeToString(b.pub) {
+		return nil // offered by this gateway itself (bench_swarm_offer.go): it is in the queue here already
 	}
 	posted := time.Unix(job.PostedAt, 0)
 	if posted.After(now.Add(benchSwarmJobSkew)) || posted.Before(now.Add(-benchSwarmJobMaxAge)) {
-		count(&s.jobsRefused) // SECURITY: neither old jobs replayed nor jobs from the future (CWE-294, CWE-400)
+		s.count(&s.jobsRefused) // SECURITY: neither old jobs replayed nor jobs from the future (CWE-294, CWE-400)
 		return nil
 	}
 	// SECURITY: deny by default: only the submitters on the operator's list (CWE-285).
@@ -222,8 +261,13 @@ func (g *Gateway) benchSwarmJob(ctx context.Context, base, tok, cid string, size
 			return err
 		}
 	}
+	// SECURITY: one witness per job, and not more than the cap: a flood of jobs must not use up this gateway's room in
+	// the network (CWE-770). Other witnesses still put the job in order.
+	if !s.mayWitness(job.CID) {
+		return nil
+	}
 	// Witness: this gateway saw the job now. The job's own signer gains nothing from its own witness (the rule
-	// ignores it), and a key's earliest sighting counts once, so a repeat after a restart changes nothing.
+	// ignores it).
 	wit, err := sharepkg.SignRecord(map[string]any{"format": sharepkg.BenchWitnessFormat, "job_cid": job.CID,
 		"seen_at": now.UTC().Format("2006-01-02T15:04:05Z")}, b.priv, now.Unix())
 	if err != nil {
@@ -234,7 +278,10 @@ func (g *Gateway) benchSwarmJob(ctx context.Context, base, tok, cid string, size
 		return err
 	}
 	if code == http.StatusOK {
-		count(&s.witnessed)
+		s.count(&s.witnessed)
+		if x, err := sharepkg.VerifyBenchWitness(wit, sharepkg.Policy{}); err == nil {
+			s.witnesses.Recs[x.CID] = x
+		}
 	}
 	return nil
 }
@@ -258,8 +305,8 @@ func (g *Gateway) benchSwarmQueue(job *sharepkg.BenchJob, b *benchBook, now time
 		// The key id names the submitter's key, so the queue's own cap per key holds for each submitter. The request id
 		// is the job id, so the same job is never queued twice. The order time is now: this gateway's own sighting.
 		ae := b.locked(func(time.Time) (e *apiErr) {
-			_, created, e = b.enqueueLocked("swarm:"+job.Key[:32], job.ModelCID, job.Benchmark, job.Tier, "sw-"+job.CID,
-				int(job.Shards), needs, now)
+			_, created, e = b.enqueueLocked(benchPeerKey(job.Key), job.ModelCID, job.Benchmark, job.Tier,
+				benchSwarmReqPrefix+job.CID, int(job.Shards), needs, now)
 			return e
 		})
 		if ae != nil && ae.status >= 500 {
