@@ -82,10 +82,12 @@ type Config struct {
 	KeepDir     string        // opt-in: copy result.json here as <sha256>.json (empty = keep nothing)
 	// RunnerOutput also sends what the runner prints to Log (runnerout.go). Off: it can contain test questions.
 	RunnerOutput bool
-	HTTP         *http.Client
-	FreeDisk     func(string) int64 // injectable for tests; nil = the OS reading
-	FreeRAM      func() int64       // bytes; nil = unknown unless RAMMB is set
-	Log          func(string, ...any)
+	// LowPriority runs the runner and everything it starts after the computer's other programs (stop_unix.go).
+	LowPriority bool
+	HTTP        *http.Client
+	FreeDisk    func(string) int64 // injectable for tests; nil = the OS reading
+	FreeRAM     func() int64       // bytes; nil = unknown unless RAMMB is set
+	Log         func(string, ...any)
 	// AdvertKey (optional, NBS-16): the provider's result-signing Ed25519 key. When set, a signed capability advert
 	// is posted before claiming and the lease must be bound to this key.
 	AdvertKey ed25519.PrivateKey
@@ -246,7 +248,10 @@ func (c *Config) do(ctx context.Context, method, path string, body any) (int, []
 	req.Header.Set("Content-Type", "application/json")
 	hc := c.HTTP
 	if hc == nil {
-		hc = &http.Client{Timeout: 60 * time.Second}
+		// SECURITY: no redirects. Go would send the API key along to the same host, also from https to http (CWE-319).
+		hc = &http.Client{Timeout: 60 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		}}
 	}
 	resp, err := hc.Do(req)
 	if err != nil {
@@ -526,9 +531,12 @@ func (c *Config) runRunner(ctx context.Context, ws string, l *Lease) error {
 	}
 	cmd.Stdout, cmd.Stderr = w, w // one writer for both: exec then never calls it twice at the same time
 	cmd.WaitDelay = 5 * time.Second
-	ownGroup(cmd) // a stopped job also ends the runner's own children (stop_unix.go, stop_windows.go)
-	defer endGroup(cmd)
-	err = cmd.Run()
+	// A stopped job, and a job that ended, also end the runner's own children (stop_unix.go, stop_windows.go).
+	end, err := startGroup(cmd, c.LowPriority)
+	if err == nil {
+		defer end()
+		err = cmd.Wait()
+	}
 	if err != nil && !c.RunnerOutput {
 		return fmt.Errorf("%w (--runner-output shows what it printed)", err)
 	}

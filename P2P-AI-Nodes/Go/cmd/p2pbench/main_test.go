@@ -1,19 +1,22 @@
 package main
 
 // main_test.go — tests for readAdvertKey (NBS-16): an owner-only Ed25519 PKCS#8 file (DER as nexus-bench writes it,
-// or PEM) is read; a group-readable file, a link, a non-Ed25519 key and junk are refused.
+// or PEM) is read; a group-readable file, a link, a non-Ed25519 key and junk are refused. And for --stop-with-stdin.
 
 import (
+	"context"
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/x509"
 	"encoding/pem"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 )
 
 func TestReadAdvertKey(t *testing.T) {
@@ -49,5 +52,21 @@ func TestReadAdvertKey(t *testing.T) {
 		if _, err := readAdvertKey(p); err == nil {
 			t.Fatalf("%s accepted", filepath.Base(p))
 		}
+	}
+}
+
+// --stop-with-stdin: the run ends when the program that holds the other end of the pipe closes it or ends itself.
+func TestUntilClosed(t *testing.T) {
+	r, w := io.Pipe()
+	ctx, stop := untilClosed(context.Background(), r)
+	defer stop()
+	if _, err := w.Write([]byte("anything that is written means nothing\n")); err != nil || ctx.Err() != nil {
+		t.Fatalf("write: %v, context: %v", err, ctx.Err())
+	}
+	w.Close()
+	select {
+	case <-ctx.Done():
+	case <-time.After(5 * time.Second):
+		t.Fatal("the context did not end with the pipe")
 	}
 }

@@ -364,3 +364,19 @@ echo '{}' > result.json`))
 		t.Fatalf("required upload missing or wrong shard: %v", f.submitted)
 	}
 }
+
+// A redirect would carry the API key along, to the same host even from https to http (CWE-319), so none is followed.
+func TestNoRedirectIsFollowed(t *testing.T) {
+	var second int
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		second++
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer other.Close()
+	srv := httptest.NewServer(http.RedirectHandler(other.URL+"/v1/bench/claim", http.StatusTemporaryRedirect))
+	defer srv.Close()
+	c, _ := newCfg(t, srv.URL, "/nowhere")
+	if out := c.RunOnce(context.Background()); out.Err == nil || out.Idle || second != 0 {
+		t.Fatalf("%+v, %d request(s) went to the other address", out, second)
+	}
+}

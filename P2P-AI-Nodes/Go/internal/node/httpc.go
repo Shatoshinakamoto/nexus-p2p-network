@@ -139,6 +139,19 @@ func NewGatewayClientReach(base string, t TLSConfig, timeout time.Duration, prox
 	return c, nil
 }
 
+// GatewayHTTPClient returns an HTTP client that trusts the gateway at base by the node's own TLS rules (CA file, pinned
+// certificate), for other programs of this module that talk to the same gateway (p2pbench). It follows no redirect and
+// uses no proxy. Errors: a bad URL, a TLS setting without https, an unreadable CA file, a malformed pin.
+//
+// SECURITY: the same checks as the node itself (validateTLSConfig, CWE-295); there is no way to switch them off.
+func GatewayHTTPClient(base string, t TLSConfig, timeout time.Duration) (*http.Client, error) {
+	c, err := newClient(base, t, timeout, nil)
+	if err != nil {
+		return nil, err
+	}
+	return c.hc, nil
+}
+
 // newClient builds the client; control, when non-nil, is installed as the dialer's Control hook so every
 // resolved address is checked right before connect (NODE-SPEC 10.1 ollama_url policy, CWE-918).
 func newClient(base string, t TLSConfig, timeout time.Duration, control func(string, string, syscall.RawConn) error) (*Client, error) {

@@ -39,7 +39,9 @@ Privileges: an ordinary user. It refuses to run as root (CWE-250): it needs only
 
 | Flag | Type | Default | Allowed | What it does | Security note |
 |---|---|---|---|---|---|
-| `--gateway` | URL | (required) | `https://host[:port]`; `http://` only to a loopback address | The gateway with `GATEWAY_BENCH=on` | No user info, path or query; the API key never goes over plain http to another host (CWE-319) |
+| `--gateway` | URL | (required) | `https://host[:port]`; `http://` only to a loopback address | The gateway with `GATEWAY_BENCH=on` | No user info, path or query; the API key never goes over plain http to another host, and redirects are not followed (CWE-319) |
+| `--ca-file` | path | the system's CAs | PEM file | The CA that signed the gateway's certificate, for a gateway with its own CA. No proxy from the environment is used with this option or `--pin-sha256` | Only this CA is trusted then (CWE-295) |
+| `--pin-sha256` | hex | none | SHA-256 of a certificate, 64 hex digits, colons allowed; up to 4, separated by commas | Accept only a gateway with one of these certificates, as in a node's join file | Checked in addition to the CA, never instead of it (CWE-295) |
 | `--key-file` | path | (required for run/once) | regular file, mode 0600 on POSIX, ≤ 1 KiB | This provider's gateway API key | Never logged, never passed to the runner (CWE-522, CWE-526) |
 | `--scratch` | path | (required) | existing absolute folder (not a link) | Parent of the per-job workspaces `nexus-bench-<16 hex>` (0700) and their lock files; may be shared by several `p2pbench` programs | Only that exact name pattern is ever deleted, never a workspace in use, and links are not followed (CWE-59, CWE-362) |
 | `--floor-mb` | int | 20480 | ≥ 0 | Free disk always kept for the system | Free space is measured with the unprivileged figure (statfs `Bavail`, `GetDiskFreeSpaceEx`) |
@@ -56,6 +58,8 @@ Privileges: an ordinary user. It refuses to run as root (CWE-250): it needs only
 | `--keep-dir` | path | empty | absolute folder | Opt-in copy of each `result.json` as `<sha256>.json` (0600) | Default keeps nothing |
 | `--advert-key` | path | empty | regular file, mode 0600 on POSIX, Ed25519 PKCS#8 (DER as `nexus-bench` writes `bench-ed25519.pk8`, or PEM) | NBS-16: before claiming, sign and post a capability advert (free disk, RAM, VRAM, modalities, 1 slot; 1 hour, renewed every 10 minutes or when the caps grow); leases bound to another key are given back | Use the same key the runner signs results with, or the gateway refuses the uploaded record; the key stays in memory and never reaches the runner (CWE-522) |
 | `--hf` | bool | true | `--hf=false` turns it off | NBS-41: take Hugging Face jobs. The pinned model is downloaded from huggingface.co into the workspace, checked, and deleted with it ([feature page](../features/benchmark-hf-provider.md)) | Off = no connection to Hugging Face, such leases are given back. Hosts, files and licences are fixed lists ([hf-provider-lists](../files/hf-provider-lists.md)) |
+| `--low-priority` | bool | false | | Run the runner and everything it starts after the computer's other programs (nice 10 on Linux and macOS, "below normal" on Windows) | Keeps a computer in use responsive; it does not lower the memory a run needs |
+| `--stop-with-stdin` | bool | false | | Stop as on Ctrl+C when standard input is closed. For a program that starts `p2pbench` through a pipe: it can stop it on every system, and `p2pbench` ends when that program ends in any way. With `</dev/null` it stops at once | Nothing keeps running unnoticed (CWE-404) |
 
 Claims always send `slots: 1` (this client runs one shard at a time), so a gateway with random assignment never
 draws it while it is busy.
@@ -138,7 +142,7 @@ waits 1 hour, then longer, up to 24 hours.
 your `NBS_ENDPOINT` may. If that card also draws your screen, long runs can make the display slow: use a CPU server
 or a second card, or don't use `own`.
 
-**Windows.** Built and checked with `go vet` for Windows, not yet run there. Ending a runner uses `taskkill /T`.
+**Windows.** Built and checked with `go vet` for Windows, not yet run there. A runner and its children are in one job object, which ends them all when the run is over, stopped, or `p2pbench` itself is ended.
 
 Exit codes: 0 done or stopped by a signal, 1 `--once` could not score or a `--source` did not take the scores (the last
 lines say why), 2 bad arguments or run as root. Real check: [nbs-own-score-e2e](nbs-own-score-e2e.md).
@@ -306,7 +310,8 @@ workspace (capped at 1 MiB) and is deleted with it; to see it, start `p2pbench` 
 
 ## Exit codes and output
 
-Ctrl+C, SIGTERM and SIGHUP (a closed terminal) stop the job, give the shard back and delete the workspace.
+Ctrl+C, SIGTERM and SIGHUP (a closed terminal) stop the job, give the shard back and delete the workspace. So does the end of
+standard input with `--stop-with-stdin`. After every job the runner's leftover child processes are ended too.
 
 0 success (or idle for `once`); 1 a job failed (`once`); 2 bad arguments, bad config or running as root. Log lines go
 to stderr and name only job ids, shard numbers and byte counts.
@@ -327,6 +332,9 @@ p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --sc
 p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --scratch /srv/bench \
   --vram-mb 22000 --modality text --modality vision --upload --pass-env HF_TOKEN \
   --runner /opt/bench/run-shard.sh --runner-arg --threads --runner-arg 8
+# A gateway with its own CA (both values are in the join file of a node), on a computer that somebody works on
+p2pbench run --gateway https://gw.home:8443 --ca-file ~/.config/p2pbench/ca.crt --key-file ~/.config/p2pbench/key \
+  --scratch /srv/bench --runner /opt/bench/run-shard.sh --low-priority
 # A run fails and says only "exit status 1": show what the runner prints, for one shard
 p2pbench once --gateway https://gw.example --key-file ~/.config/p2pbench/key --scratch /srv/bench \
   --runner /opt/bench/run-shard.sh --runner-output

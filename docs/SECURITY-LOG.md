@@ -50,6 +50,24 @@
 - **Found by:** our own review and the check with the real programs. We know of no use of any of these faults.
 - **Verification:** a test for each fault: @@VERIFYQUEUE@@
 
+## 2026-12-26 — `p2pbench`: redirects, and runners that kept running on Windows
+- **Type:** patch
+- **CVE / CWE / advisory:** none. CWE-319 and CWE-522 (1), CWE-404 (2).
+- **Severity:** not scored; KEV n/a. (1) needs a gateway, or somebody who can answer in its name, that sends a redirect.
+- **Affected:** `p2pbench run` and `once` before this change; (2) only on Windows.
+- **What was wrong:**
+  1. `p2pbench` followed redirects of the gateway. Go sends the API key along when the host stays the same, also when the
+     redirect leads from https to http, so the key could cross the network in clear text.
+  2. A runner's child processes, such as a model server, were ended with `taskkill /T` when a job was stopped. When the runner
+     had ended first, or `p2pbench` itself was ended, they went on running.
+- **Why it is secure now:** (1) No redirect is followed; the answer counts as a failed request (NIST SP 800-53 SC-8). (2) On
+  Windows the runner starts in a job object that ends every process in it when the job is over or `p2pbench` ends. On Linux and
+  macOS the whole process group is ended after every job, as before.
+- **New options:** `--ca-file` and `--pin-sha256` use the node's own certificate rules, so a gateway with a private CA needs no
+  weaker setting. `--stop-with-stdin` ties `p2pbench` to the program that started it.
+- **Dependencies:** none added or changed (`golang.org/x/sys` was in use already).
+- **Verification:** @@VERIFYOPTS@@ The Windows part is compiled and vetted here, not run on Windows yet.
+
 ## 2026-12-26 — `p2pbench`: programs that share a work folder, and what a runner prints
 - **Type:** patch; hardening
 - **CVE / CWE / advisory:** none. CWE-362 and CWE-459 (work folder), CWE-532, CWE-117, CWE-150 and CWE-400 (runner output).

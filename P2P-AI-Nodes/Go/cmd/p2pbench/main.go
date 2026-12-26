@@ -25,6 +25,7 @@
 package main
 
 import (
+	"context"
 	"crypto/ed25519"
 	"crypto/x509"
 	"encoding/pem"
@@ -52,6 +53,21 @@ func (m *multi) String() string     { return strings.Join(*m, ",") }
 func (m *multi) Set(v string) error { *m = append(*m, v); return nil }
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
+
+// stdin is what --stop-with-stdin watches; tests put a pipe here.
+var stdin io.Reader = os.Stdin
+
+// untilClosed returns a context that also ends when r ends. A program that starts p2pbench with a pipe as standard input
+// can so stop it on every system without a signal, and p2pbench does not outlive that program: the system closes the pipe
+// then (CWE-404). What is written to r is thrown away.
+func untilClosed(ctx context.Context, r io.Reader) (context.Context, context.CancelFunc) {
+	ctx, stop := context.WithCancel(ctx)
+	go func() {
+		_, _ = io.Copy(io.Discard, r)
+		stop()
+	}()
+	return ctx, stop
+}
 
 // readKey reads the API key from an owner-only regular file (CWE-522, CWE-732).
 func readKey(path string) (string, error) {
@@ -165,6 +181,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 	keep := fs.String("keep-dir", "", "opt-in: keep a copy of each result.json here (default: keep nothing)")
 	advKey := fs.String("advert-key", "", "owner-only Ed25519 PKCS#8 file (nexus-bench bench-ed25519.pk8): sign capability adverts with the result-signing key")
 	hf := fs.Bool("hf", true, "take Hugging Face jobs: download the pinned model from huggingface.co, delete it afterwards (false = refuse them)")
+	caFile := fs.String("ca-file", "", "PEM file with the CA that signed the gateway's certificate (default: the system's CAs)")
+	pins := fs.String("pin-sha256", "", "SHA-256 of the gateway's certificate, up to 4 separated by commas; any other certificate is refused")
+	withStdin := fs.Bool("stop-with-stdin", false, "stop as on Ctrl+C when standard input is closed (for a program that starts p2pbench)")
+	low := fs.Bool("low-priority", false, "run the runner after the computer's other programs")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
 	}
@@ -187,7 +207,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 	c := &benchprov.Config{Gateway: *gw, APIKey: key, ScratchRoot: *scratch, FloorMB: *floor, RAMMB: *ram,
 		VRAMMB: *vram, Modalities: mods, Runner: append([]string{*runner}, runnerArgs...), PassEnv: pass,
 		RunTimeout: *timeout, Heartbeat: *beat, Upload: *upload, KeepDir: *keep, NoHF: !*hf, FreeRAM: node.AvailableRAM,
-		RunnerOutput: *runnerOut, Log: logger.Printf}
+		RunnerOutput: *runnerOut, LowPriority: *low, Log: logger.Printf}
+	if *caFile != "" || *pins != "" {
+		// The node's own rules for a gateway with a private CA or a pinned certificate (join files carry both).
+		hc, err := node.GatewayHTTPClient(*gw, node.TLSConfig{CAFile: *caFile, PinSHA256: *pins}, time.Minute)
+		if err != nil {
+			fmt.Fprintln(stderr, "p2pbench: --ca-file or --pin-sha256:", err)
+			return 2
+		}
+		c.HTTP = hc
+	}
 	if *advKey != "" {
 		ak, err := readAdvertKey(*advKey)
 		if err != nil {
@@ -209,6 +238,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 	ctx, stop := benchprov.SignalContext()
 	defer stop()
+	if *withStdin {
+		ctx, stop = untilClosed(ctx, stdin)
+		defer stop()
+	}
 	if cmd == "once" {
 		out := c.RunOnce(ctx)
 		if out.Err != nil {
