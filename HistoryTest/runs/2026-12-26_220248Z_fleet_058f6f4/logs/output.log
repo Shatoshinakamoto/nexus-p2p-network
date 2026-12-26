@@ -1,0 +1,16 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	141.667s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi	22.462s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci	147.296s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	11.155s
+check_dco: 4 commit(s) checked, 0 unsigned
+[90m10:06PM[0m [32mINF[0m [1m2 commits scanned.[0m
+[90m10:06PM[0m [32mINF[0m [1mscanned ~36519 bytes (36.52 KB) in 540ms[0m
+[90m10:06PM[0m [32mINF[0m [1mno leaks found[0m
+setup_bundle: list is current
+== sast job: bandit 1.9.4, gosec v2.31.0, semgrep 1.184.0, then the gate (gosec for Linux, Windows and macOS)
+OK
+high-severity findings: 233  in baseline: 232  new: 1  baseline entries no longer found: 0
+note: Semgrep could not parse a part of 3 file(s) and read the rest: P2P-AI-Clients/TypeScript/src/index.ts, deploy/volunteer/setup.sh, scripts/volunteer_stack_e2e.sh
+NEW gosec G115 P2P-AI-Nodes/Go/internal/hostapi/realpath_windows.go:30 (line sha256 bd8d8065fd0e55bd)
+SAST gate: FAIL. Fix each new finding, or review it and add it to the baseline with its reason (docs/files/sast-baseline.md).
+STEP-FAILED: sast gate

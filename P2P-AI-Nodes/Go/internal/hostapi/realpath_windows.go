@@ -14,6 +14,9 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+// maxName is the longest name Windows gives, in UTF-16 units.
+const maxName = 32768
+
 // resolve opens p for no access at all, follows every reparse point and asks for the final name.
 func resolve(p string) (string, error) {
 	name, err := windows.UTF16PtrFromString(p)
@@ -26,9 +29,9 @@ func resolve(p string) (string, error) {
 		return "", err
 	}
 	defer func() { _ = windows.CloseHandle(h) }()
-	buf := make([]uint16, 32768)
-	n, err := windows.GetFinalPathNameByHandle(h, &buf[0], uint32(len(buf)), 0)
-	if err != nil || n == 0 || int(n) >= len(buf) {
+	var buf [maxName]uint16
+	n, err := windows.GetFinalPathNameByHandle(h, &buf[0], maxName, 0) // SECURITY: the size is a constant, so no conversion can wrap (CWE-190)
+	if err != nil || n == 0 || n >= maxName {
 		return "", errors.New("no final name")
 	}
 	s := windows.UTF16ToString(buf[:n])

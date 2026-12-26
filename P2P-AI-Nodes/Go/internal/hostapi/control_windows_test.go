@@ -49,13 +49,24 @@ func TestOtherNamesOfAFolderOnWindows(t *testing.T) {
 		_, err := AccessFile{File: m.accessFile(), Log: m.log()}.Load()
 		return err
 	}
-	for _, p := range []string{held, strings.ToUpper(held), filepath.ToSlash(held), short(t, held), short(t, filepath.Dir(held)), way, over,
-		filepath.Join(over, "configuration")} {
+	for _, p := range []string{held, strings.ToUpper(held), filepath.ToSlash(held), way, over, filepath.Join(over, "configuration")} {
 		if load(p) == nil {
 			t.Errorf("%s was taken", p)
 		}
 	}
 	must(t, load(free))
+	// A part of its own, so that a drive without short names shows as skipped and never as passed.
+	t.Run("short names", func(t *testing.T) {
+		s := short(t, held)
+		if strings.EqualFold(s, held) {
+			t.Skip("this drive makes no short 8.3 names, so there is no second name to try")
+		}
+		for _, p := range []string{s, short(t, filepath.Dir(held))} {
+			if load(p) == nil {
+				t.Errorf("%s was taken", p)
+			}
+		}
+	})
 	// The runner named its file through a junction: the folder where it really lies is held all the same.
 	other := filepath.Join(m.dir, "second", "inner")
 	must(t, os.MkdirAll(other, 0o700))

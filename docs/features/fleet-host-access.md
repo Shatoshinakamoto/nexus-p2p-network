@@ -112,7 +112,10 @@ vulnerabilities.
 * What a shell prints reaches your window as it is, as with SSH.
 * Another program **on the reached machine** that writes the same file in the moment between check and rename can lose its change.
 * New files have mode 0600; a replaced file keeps its own.
-* **Windows and macOS are not tested** (PC check SHP-PC-N10 in the plan).
+* **Windows** was tested with the Go tests of the node program on a Windows 11 PC (2026-12-26, PC check SHP-PC-N10 in the plan).
+  `TestHostKeepsTheRunnersFiles` is skipped there, because its checks file names Unix programs: the protection of the runner's
+  own files has no Windows proof. Short 8.3 folder names are checked only on a drive that makes them.
+* **macOS is not tested.**
 
 ## 7. Troubleshooting
 
