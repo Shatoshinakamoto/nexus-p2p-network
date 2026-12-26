@@ -1,6 +1,7 @@
 """Node configuration (NODE-SPEC section 10). Validates every field; unknown keys are ignored, bad values rejected."""
 import json
 import os
+import sys
 
 from . import netpolicy, reach, selftrain
 
@@ -91,6 +92,17 @@ def validate(cfg):
     # that refuses gateway overcommit (NODE-SPEC section 4; CWE-1287, CWE-770). 100 turns the check off on purpose.
     if isinstance(mru, bool) or not isinstance(mru, (int, float)) or not 1 <= mru <= 100:
         raise ConfigError("max_ram_util_pct must be a number from 1 to 100")
+    # SECURITY: numbers only and never negative. A value no reading reaches (above 100 %, above 110 degrees C) used to
+    # switch the check off without a word (CWE-1284, CWE-770); it becomes the bound and is reported, so a node with such
+    # a file still starts after an update. 100 % stays the way to switch a check off.
+    for key, top in (("max_cpu_util_pct", 100), ("max_gpu_util_pct", 100), ("max_temp_c", 110)):
+        val = cfg[key]
+        if isinstance(val, bool) or not isinstance(val, (int, float)) or not val >= 0:
+            raise ConfigError(f"{key} must be a number from 0 to {top}")
+        if val > top:
+            print(f"config: {key} is above {top}, which no reading reaches; using {top}. Please correct the config file.",
+                  file=sys.stderr)
+            cfg[key] = top
     mdq = cfg["max_model_disk_gb"]
     # SECURITY: the model disk quota bounds what a gateway can make the node download (NODE-SPEC section 4.1;
     # CWE-400, CWE-770). A number only: a string or boolean must not silently change it. 0 = no quota, so pulls are
