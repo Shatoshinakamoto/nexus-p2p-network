@@ -1,0 +1,64 @@
+Internal ctest changing into directory: /tmp/build-rt
+Test project /tmp/build-rt
+      Start  8: sharded_inference
+      Start 12: mtls_loopback
+      Start 23: fuzz_gguf
+ 1/25 Test #23: fuzz_gguf ........................   Passed    1.93 sec
+      Start 10: stage_bench_collectives
+ 2/25 Test #10: stage_bench_collectives ..........   Passed    1.68 sec
+      Start  7: gpu_option_configure
+ 3/25 Test  #7: gpu_option_configure .............   Passed    0.80 sec
+      Start 24: fuzz_decompress
+ 4/25 Test #24: fuzz_decompress ..................   Passed    0.68 sec
+      Start 25: fuzz_text
+ 5/25 Test #25: fuzz_text ........................   Passed    0.50 sec
+      Start  2: integration
+ 6/25 Test #12: mtls_loopback ....................   Passed    5.72 sec
+      Start  9: stage_pipeline
+ 7/25 Test  #2: integration ......................   Passed    0.34 sec
+      Start  1: runtime_unit
+ 8/25 Test  #9: stage_pipeline ...................   Passed    0.31 sec
+      Start  5: verified_model_toctou
+ 9/25 Test  #1: runtime_unit .....................   Passed    0.18 sec
+      Start 17: interop_python
+10/25 Test #17: interop_python ...................   Passed    0.03 sec
+      Start 18: control_vectors_python
+11/25 Test  #5: verified_model_toctou ............   Passed    0.12 sec
+      Start 16: stage_worker_print_public_key
+12/25 Test #18: control_vectors_python ...........   Passed    0.02 sec
+      Start 21: fuzz_frame
+13/25 Test #16: stage_worker_print_public_key ....   Passed    0.02 sec
+      Start 20: fuzz_plan
+14/25 Test #20: fuzz_plan ........................   Passed    0.01 sec
+      Start 22: fuzz_messages
+15/25 Test #21: fuzz_frame .......................   Passed    0.01 sec
+      Start  6: cluster_runtime
+16/25 Test  #6: cluster_runtime ..................   Passed    0.00 sec
+      Start 13: stage_worker_usage
+17/25 Test #13: stage_worker_usage ...............   Passed    0.00 sec
+      Start 15: stage_head_no_argv_prompt
+18/25 Test #22: fuzz_messages ....................   Passed    0.01 sec
+      Start 14: stage_head_usage
+19/25 Test #15: stage_head_no_argv_prompt ........   Passed    0.00 sec
+      Start 11: smoke_two_stage
+20/25 Test #14: stage_head_usage .................   Passed    0.00 sec
+      Start  4: gguf_inference_boundaries
+21/25 Test #11: smoke_two_stage ..................   Passed    0.00 sec
+      Start  3: backend_selection
+22/25 Test  #3: backend_selection ................   Passed    0.00 sec
+      Start 19: stage_plan
+23/25 Test  #4: gguf_inference_boundaries ........***Failed    0.00 sec
+llama enabled=0 version=
+FAIL real-model smoke requested but binary built without -DP2PGPU_WITH_LLAMA=ON
+55 passed, 1 failed
+
+24/25 Test #19: stage_plan .......................   Passed    0.08 sec
+25/25 Test  #8: sharded_inference ................   Passed   36.56 sec
+
+96% tests passed, 1 tests failed out of 25
+
+Total Test time (real) =  36.56 sec
+
+The following tests FAILED:
+	  4 - gguf_inference_boundaries (Failed)
+Errors while running CTest

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5ac7f3a3a9e8577f12414dd754141110d951b70bbf37dff41930fcbf7dd73005",
+   "size": 1433
+  },
+  "command.txt": {
+   "sha256": "d6315a1e21a533c7d12ee76226a6627545c6f5b8d8d6e3276167f62c21479431",
+   "size": 369
+  },
+  "environment.md": {
+   "sha256": "24b1444fe7e1891c90965d687de33601c2c194f96ccb23f5a4b7250dc1ca14cd",
+   "size": 244
+  },
+  "logs/output.log": {
+   "sha256": "6ffe58329a01c8d97502322c72745efadb664424af2d3f799e5e5cd8f9432a11",
+   "size": 948
+  },
+  "results/summary.txt": {
+   "sha256": "be9735ea01aba458c663e56225a497a0c593aedf96975507abb05afef7c1c2f7",
+   "size": 295
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4a3df156b93e8a01d5d1d8d949578f9b93dc89c130b6e57874ba5b64a0316a23",
+  "run_id": "2026-12-26_143027Z_cpp-distributed_52769f0"
+ },
+ "run": {
+  "area": "split-sessions",
+  "branch_or_pr": "claude/project-thread-ubjtbh",
+  "collected_utc": "",
+  "commit": "52769f024e941a6454db286f35fb0b0a80f26454",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:31:16Z",
+  "dirty": false,
+  "duration_s": 23.6,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_143116Z_split-sessions_52769f0",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish network distributed runtime rows",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Three stages through the gateway after merging main",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -114,4 +114,8 @@ None new. libsodium, zstd, lz4 and OpenSSL at the versions pinned in `P2P-AI-Dis
   UndefinedBehaviorSanitizer, no model ([run](../../HistoryTest/runs/2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e/RUN.md)).
 * Real programs, gateway included, with a killed head and a lost tail: 18 of 18
   ([run](../../HistoryTest/runs/2026-12-26_135343Z_split-sessions_bec0678/RUN.md)).
+* After the merge with main and with `p2p_stage_plan`: 25 of 25 without and with a real model
+  ([run](../../HistoryTest/runs/2026-12-26_143027Z_cpp-distributed_52769f0/RUN.md),
+  [run](../../HistoryTest/runs/2026-12-26_143140Z_cpp-distributed_52769f0/RUN.md)), real programs 18 of 18
+  ([run](../../HistoryTest/runs/2026-12-26_143116Z_split-sessions_52769f0/RUN.md)).
 * Speed: [split-pipeline-benchmarks.md](split-pipeline-benchmarks.md).

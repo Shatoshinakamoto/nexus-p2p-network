@@ -1,0 +1,11 @@
+id: 2026-12-26_142939Z_cpp-distributed_52769f0
+verdict: fail
+verdict_reason: The command ended with exit code 8.
+passed: 0
+failed: 1
+skipped: 0
+count_unit: packages
+exit_code: 8
+duration_s: 36.6
+commit: 52769f024e941a6454db286f35fb0b0a80f26454
+machine: cloud
