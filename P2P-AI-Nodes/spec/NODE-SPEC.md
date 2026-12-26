@@ -211,7 +211,9 @@ so a node SHOULD NOT run them on its heartbeat loop, or it stops heartbeating an
 until the command ends. The node queues each verified model command for one background model worker and goes on with
 the loop. The worker runs them one at a time, **in the order received**, and the policy check (section 4, the
 allow-list, the model cap, memory and the disk quota of section 4.1) runs when a command's turn comes, so an
-`unload_model` ahead of a `load_model` frees its slot as before. At most 8 commands wait behind the running one; one
+`unload_model` ahead of a `load_model` frees its slot as before. A Go node with several upstreams in `main-first` mode
+refuses `unload_model` from a standby upstream with `resource_exhausted` / `main upstream busy` while the main one has work
+(since 2026-12-26; checked on receipt and again when the command runs). At most 8 commands wait behind the running one; one
 more is refused with `resource_exhausted` / `model queue full` (CWE-770). After shutdown began no queued command starts
 (`unavailable` / `shutting down`), and a running pull stops at its next progress line with the same answer; the node
 waits for the worker as long as for running jobs (section 11). Work on the heartbeat loop never waits for the worker:
@@ -953,6 +955,9 @@ direct path. Guide: `docs/features/python-node-reach.md`.
 
 `max_ram_util_pct` (number 1-100, default 95; all five nodes): RAM use above this refuses `load_model` and
 `run_inference` with `overloaded` (section 4). 100 turns the RAM check off. Anything else is a config error.
+`max_cpu_util_pct`, `max_gpu_util_pct` (at most 100) and `max_temp_c` (at most 110), all five nodes since 2026-12-26: a larger value
+is set to the bound with a line on stderr, because it would switch the check off unnoticed; a negative value or one that is
+not a number is a config error.
 
 `enroll_token_file` (string, default empty; all five nodes): path of a file holding the gateway enrollment token
 (16-512 visible ASCII characters, surrounding whitespace ignored; relative paths resolve next to the config). When set,

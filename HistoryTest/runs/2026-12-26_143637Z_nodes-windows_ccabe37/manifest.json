@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fa48d0242e7afdb0ee91eab0f28eacdb7ad2b4543cab6a1dbd88f486fc8188db",
+   "size": 1841
+  },
+  "command.txt": {
+   "sha256": "510e67749b5eb3e5c9de4e53145821ba3ace46cda143b248188dfe82360aecb1",
+   "size": 23
+  },
+  "environment.md": {
+   "sha256": "24ad71e6c3c60be65efef1b204453d604fa1b8b873a831a715bbb4a446ff9458",
+   "size": 126
+  },
+  "logs/win-tail.log": {
+   "sha256": "162cd809d5355d9dea816416096b63a28bec4be26721d314646f14234f15c5cf",
+   "size": 4306
+  },
+  "logs/win-test.log": {
+   "sha256": "a9296354aec1f277f8cf777cb9c9a72d39c49d4dd4fd49fe237b7ab02c538ff5",
+   "size": 1230
+  },
+  "results/summary.txt": {
+   "sha256": "ebc2cdb858a1129d8a08e33a525c50346743f10797ace5a0195885b1e0ab28e3",
+   "size": 272
+  }
+ },
+ "previous": {
+  "manifest_sha256": "11682d5a2611977d7a550937a644a7f6178188c83dbf2dc7a6c303018e6f2351",
+  "run_id": "2026-12-26_141638Z_ci-replay_12ac6df"
+ },
+ "run": {
+  "area": "nodes-windows",
+  "branch_or_pr": "PR 817",
+  "collected_utc": "2026-12-26T14:36:37Z",
+  "commit": "ccabe377f9e43aff6618b6513e856b41e68bdd24",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:36:37Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_143637Z_nodes-windows_ccabe37",
+  "kind": "unit",
+  "machine": "ci",
+  "passed": 2731,
+  "record": "imported",
+  "redactions": {
+   "logs/win-test.log": {
+    "username": 1
+   }
+  },
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows job of pull request 817: a test used a file name that Windows does not allow",
+  "verdict": "fail",
+  "verdict_reason": "One test failed."
+ },
+ "schema": 1
+}

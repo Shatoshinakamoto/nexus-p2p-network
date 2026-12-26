@@ -120,12 +120,18 @@ instrumentation).
 
 ## Output
 
-- `findings.json` — the whole report: `engine`, `target`, `files_scanned`, `tools` (ids that ran), `findings[]`
+- `findings.json` — the whole report: `engine`, `target`, `network` (`none`, `present` or `unknown`, from the interfaces the
+  engine saw), `files_scanned`, `skipped_files` (up to 200, with the reason) and `skipped_count`, `tools` (ids that ran), `findings[]`
   (`rule_id`, `severity`, `cwe`, `message`, `file` relative to the target, `line`, `evidence`, `source` = catalogue
   id, `secret` when it is about a credential), `tool_plan` (the plan above), `tool_errors`, `model_note`.
-- `findings.sarif` — SARIF 2.1.0 for CI / code-scanning tools (no evidence text).
-- `report.md` — a human report with a "Tool plan" table (every tool, ran or not, and why), tool errors, and the
-  findings. All text is escaped (CWE-79) because the target (and any model answer) is untrusted.
+- `findings.sarif` — SARIF 2.1.0 for CI / code-scanning tools (no evidence text); files that were not scanned are tool
+  execution notifications.
+- `report.md` — a human report with a "Tool plan" table (every tool, ran or not, and why), tool errors, a "Not scanned"
+  list, what is known about the network during the run, and the findings. All text is escaped (CWE-79) because the target (and any model answer) is untrusted.
+
+**Coverage (since 2026-12-26):** the built-in rules read lines up to 2 MiB; a file with a longer line, a file that is too large
+or cannot be read, and files past the limit are listed as not scanned instead of being passed over. The last line on stdout
+says `over N files (M not scanned)`. "No findings" therefore never hides an unread file (CWE-636, CWE-754).
 
 **Redaction (all three files, `internal/lab/redact.go`):** a credential finding (a secrets tool, or CWE-798 /
 CWE-259 / CWE-321) keeps its location only: evidence removed, quoted values in its message replaced by
@@ -134,7 +140,8 @@ replaced in every finding, and the target's absolute path and the scratch path a
 2026-12-12, `findings.json` kept the matching line of the built-in secret rules and bandit's quoted password.
 
 Exit codes: `0` the mode completed (scan: the report was written, even if some tools had errors — they are in the
-report); `1` an unknown mode, an invalid catalogue, an unwritable output folder or another runtime failure (message
+report); `1` an unknown mode, an invalid catalogue, a target that does not exist or is a link (no report is written; `plan`
+checks it too), an unwritable output folder or another runtime failure (message
 on stderr, no secrets or source in it, CWE-532).
 
 ## Examples
