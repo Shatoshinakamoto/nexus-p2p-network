@@ -11,9 +11,11 @@
    admin key), and no row is readable in the board's folder;
 5. the provider trains; the gateway is restarted; the requester fetches the adapter, measures it on rows of its own and
    accepts it; the price goes to the provider as pending credit, the rest goes back, nothing is made;
-6. the provider's own switch takes its offer from the board;
-7. the public distillation ledger goes over the board to a third machine, which verifies it;
-8. no row and no key appears in any output or in the gateway's log.
+6. the same provider takes a second job with the same data key, and the requester finds that key and can send its data
+   (`TRAIN_VIA=commands` only);
+7. the provider's own switch takes its offer from the board;
+8. the public distillation ledger goes over the board to a third machine, which verifies it;
+9. no row and no key appears in any output or in the gateway's log.
 
 With `TRAIN_VIA=desktop` the requester works the way NEXUS Desktop does: a runtime server signs the order, shows the offers,
 releases the data only after a confirmed yes and checks the adapter, all through `/v1/nexus/training/orders`, and

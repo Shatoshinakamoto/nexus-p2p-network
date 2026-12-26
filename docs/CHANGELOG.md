@@ -1,3 +1,18 @@
+## 2026-12-26 - Training board: one provider can serve many jobs
+
+### Fixed
+- A provider's data key, host card and benchmark results stayed with the first claim they were posted for. The requester of a
+  second job got the claim without the key and could not seal any data, so a provider was good for one job per data key
+  (30 days). The board now keeps such a record with every claim it is posted for, also over a restart, and removes it with the
+  last one ([features/training-board.md](features/training-board.md)). An existing board folder is read as it is. A provider
+  whose claim lacks its key only has to post it again; `p2pai train provide` does that by itself when its outbox still has it.
+- `p2pai train push` counted all ledger records of the board as "already there"; it now counts those of your folder.
+- `p2pai --help` names `train carry`, and the usage line of `train list` names the kinds `repeat` and `effect`.
+
+### Changed
+- The page of the training board says that the finished adapter is not sealed on the gateway's disk, that an admin key sees
+  jobs for named machines, and how long credits stay held after a failed training.
+
 ## 2026-12-26 - Clients choose tier, peer or "auto" and see what answered; policy file guard, safer test records
 
 ### Added

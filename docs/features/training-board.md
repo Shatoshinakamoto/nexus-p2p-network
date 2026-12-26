@@ -60,6 +60,9 @@ sign whether the two adapters agree (`nexus-runtime lora-compare`). The board ta
 both jobs, only when it holds both results and both were kept, and once per pair. Everybody who may see the job sees the
 record, and it stays like a verdict. No credits depend on it.
 
+**One data key, many claims.** A provider signs one data key for up to 30 days, one host card and its benchmark results. The board
+keeps each of them with every claim they are posted for, so every requester finds them; the last claim that goes takes them along.
+
 **Who chooses.** The requester's own program, by accepted earlier work and, when the job asks for one, a benchmark score proven
 on that machine. Up to 64 providers may claim one job.
 
@@ -72,7 +75,9 @@ removes them. An offer ends by itself, after 30 days at most.
 The [contributor credits](contributor-credits.md) of the gateway, not money. A job may name a `price_cap`; that many credits
 of its poster are held at once. A provider's offer names its price. On the verdict `accepted` the price goes to the provider's
 key as pending credit, and the rest goes back. When the requester fetches the adapter and says nothing for seven days, the
-provider is paid as well. On `rejected`, or when nothing came, nothing is paid. The board only moves credits and never makes
+provider is paid as well. On `rejected`, or when nothing came, nothing is paid. The held credits then stay held until the job's
+own end date, because another provider may still take the job, and a job whose data was sent cannot be withdrawn (409). So give
+a job with a price an early end date. The board only moves credits and never makes
 any, so two keys of one person gain nothing by working for each other. Without `GATEWAY_CREDITS=on` jobs must have a price
 cap of 0.
 
@@ -91,10 +96,11 @@ trained first.
 | Forged or changed records | The same checks as the Rust programs before storing and again at every start; a changed file stops the start | NIST SI-7; CWE-345, CWE-347, CWE-636 |
 | Somebody else's data or adapter is read | Files are served to the requester's key and the provider's key only, not even to an admin key; all others get 404 | CWE-639, CWE-204 |
 | The operator reads the training data | The board holds only data sealed to the provider's key (X25519 with ML-KEM-768, AES-256-GCM), and `p2pai train send` refuses a file that is not sealed | NIST AC-4, SC-8; CWE-200 |
+| The operator reads the finished adapter | **Not prevented.** Adapter and receipt lie on the gateway's disk as they are, for at most 30 days, in a folder for the gateway's account only (0700). Parts of the training text can sometimes be read back out of an adapter | CWE-311, CWE-732; section 6 |
 | Private data on its way out | A job with private data, or whose class forbids its placement, is refused even with a valid signature | CWE-200 |
 | A copied offer or claim collects work or credits | An offer names one board and one account in its signed text; claims and results count only from that account | CWE-294, CWE-863 |
 | An old, cheap or dear offer is brought back | Only a newer offer replaces an offer | CWE-294 |
-| Jobs for named machines become known | Shown to the machines they name and their poster only; a wrong key gets the answer for a job that does not exist | NIST AC-3; CWE-204 |
+| Jobs for named machines become known | Shown to the machines they name, their poster and the gateway's admin keys only; a wrong key gets the answer for a job that does not exist | NIST AC-3; CWE-204 |
 | Other bytes under a name | Adapter and receipt must have the content id in the signed result; a package's signed header must fit the claim, and its length must be exact | CWE-345 |
 | A provider is called dishonest by a stranger | Only the one who asked for both trainings may post a comparison, and `agrees` must follow from the signed distance | CWE-863, CWE-345 |
 | Credits from nothing, or paid twice | Transfers only; each claim is settled once under one lock | CWE-362 |
@@ -131,6 +137,7 @@ Go standard library and this repository's own packages, so there was no CVE look
 | Training on the processor only, plain LoRA only, at most 16 MiB of rows per job | Limits of the engine's provider program |
 | A provider whose claim was not chosen waits until its claim runs out (24 hours unless set) | Lower `claim_hours` in the provider file |
 | Jobs and claims are visible to every key when the placement is `open` | Name the machines (`trusted`) |
+| The finished adapter is not sealed, so the operator of the gateway can read it. Sealing it needs a key of the requester in the signed job and a new version of the job and result records in nexus-engine | Use a gateway whose operator may see the adapter, or one of your own; or carry the files without a board |
 | Benchmark proof is checked by the requester's program, not by the board | `nexus-distil claims` |
 | The board does not check that two compared jobs asked for the same training | `nexus-distil` does, before it counts the record |
 | A requester could sign a false distance to harm a provider | Its signature stands under it, and whoever holds the data can replay the training from the provider's receipt |

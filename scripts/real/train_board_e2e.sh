@@ -337,6 +337,27 @@ try:
         carry()
         assert job in me.train("list", "--kind", "job").stdout, "a finished job must stay on the board"
         assert os.listdir(f"{window.exchange}/in") == []
+    if not desktop:
+        # The provider signed its data key once. The next requester has to find it with the new claim as well.
+        with open(f"{me.d}/spec.json") as f:
+            spec = json.load(f)
+        spec["settings"]["seed"], spec["price_cap"] = 2, PRICE
+        with open(f"{me.d}/spec.json", "w") as f:
+            json.dump(spec, f)
+        again = tool("nexus-distil", "job", f"{me.d}/spec.json", *mine)["job_cid"]
+        me.train("post", f"{me.d}/ledger/{again}.json")
+        assert f"job brought {again}" in p.carry()
+        s = p.step()
+        assert s["state"] == "claimed" and s["job_cid"] == again, s
+        assert "claimed" in p.carry()
+        folders = me.train("fetch", again, "--out", f"{me.d}/offers").stdout.split()
+        got = tool("nexus-distil", "claims", f"{me.d}/ledger/{again}.json", *folders, *mine)
+        assert got["pick"]["provider"] == p.signer and not got["refused"], got
+        tool("nexus-distil", "release", f"{me.d}/ledger/{again}.json", *folders, "--data", f"{me.d}/train.jsonl",
+             "--out", f"{me.d}/{again}.nxl", *mine, "--release-yes")
+        me.train("send", os.path.basename(folders[0]), f"{me.d}/{again}.nxl")
+        assert "data arrived" in p.carry()
+        print("the same provider, with the same data key, gets the data of a second job")
     # The provider's own switch takes its offer from the board.
     p.write(level="off")
     assert p.step()["state"] == "off"
@@ -351,7 +372,8 @@ try:
     got = tool("nexus-distil", "import", *records, "--ledger", f"{two[0].d}/lessons")
     assert got["new"] == 3, got
     two[0].train("push", "--ledger", f"{two[0].d}/lessons")
-    assert "posted 0," in me.train("push", "--ledger", f"{at}/ledger").stdout, "LoRA records are not ledger records"
+    # LoRA records are not ledger records, and "already there" counts this folder only, not the whole board.
+    assert "posted 0, refused 0, already there 0\n" == me.train("push", "--ledger", f"{at}/ledger").stdout
     stranger.train("pull", "--out", f"{stranger.d}/pulled")
     files = [f"{stranger.d}/pulled/{f}" for f in sorted(os.listdir(f"{stranger.d}/pulled"))]
     got = tool("nexus-distil", "import", *files, "--ledger", f"{stranger.d}/ledger")

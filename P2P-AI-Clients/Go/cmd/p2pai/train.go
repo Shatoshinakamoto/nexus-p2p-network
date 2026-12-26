@@ -190,7 +190,7 @@ func (c *cli) trainList(ctx context.Context, args []string) error {
 	fs := newFlags("train list")
 	kind, job, signer := fs.String("kind", "", ""), fs.String("job", "", ""), fs.String("signer", "", "")
 	if fs.Parse(args) != nil || fs.NArg() != 0 || (*kind != "" && trainKinds[*kind] == "") {
-		return usagef("train list: usage: p2pai train list [--kind offer|job|claim|result|verdict|plan|lesson|check] [--job CID] [--signer HEX]")
+		return usagef("train list: usage: p2pai train list [--kind offer|job|claim|result|verdict|repeat|plan|lesson|check|effect] [--job CID] [--signer HEX]")
 	}
 	list, err := c.client.TrainingRecords(ctx, p2pai.TrainingFilter{Kind: trainKinds[*kind], Job: *job, Signer: *signer})
 	if err != nil {
@@ -362,10 +362,14 @@ func (c *cli) trainPush(ctx context.Context, dir string) error {
 	for _, k := range trainLedgerKinds {
 		public[trainKinds[k]] = true
 	}
-	posted, refused := 0, 0
+	posted, refused, there := 0, 0, 0
 	for _, f := range files {
 		cid := strings.TrimSuffix(filepath.Base(f), ".json")
-		if !p2pai.ValidContentID(cid) || held[cid] {
+		if !p2pai.ValidContentID(cid) {
+			continue
+		}
+		if held[cid] {
+			there++
 			continue
 		}
 		raw, err := readRecordFile(f)
@@ -389,7 +393,7 @@ func (c *cli) trainPush(ctx context.Context, dir string) error {
 		}
 		posted++
 	}
-	fmt.Fprintf(c.out, "posted %d, refused %d, already there %d\n", posted, refused, len(held))
+	fmt.Fprintf(c.out, "posted %d, refused %d, already there %d\n", posted, refused, there)
 	return nil
 }
 

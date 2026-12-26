@@ -126,7 +126,11 @@ func (b *boardTest) job(key byte, price int64, providers ...string) []byte {
 }
 
 func (b *boardTest) claim(key byte, job string) []byte {
-	return b.record(key, sharepkg.LoraClaimFormat, map[string]any{"job_cid": job, "data_key": cidOf("data key"),
+	return b.claimWith(key, job, cidOf("data key"))
+}
+
+func (b *boardTest) claimWith(key byte, job, dataKey string) []byte {
+	return b.record(key, sharepkg.LoraClaimFormat, map[string]any{"job_cid": job, "data_key": dataKey,
 		"valid_until": b.time(12 * time.Hour)})
 }
 
@@ -429,6 +433,66 @@ func TestTrainBoardCreditsAreMovedNeverMade(t *testing.T) {
 	ask = b.userKey(-1)
 	b.want(b.post(ask, b.job(asker, 1)), 409, "credits_off")
 	b.want(b.post(ask, b.job(asker, 0)), 201, "")
+}
+
+// A provider signs one data key for a month. Every requester whose job it claims has to find that key with the claim.
+func TestTrainBoardOneDataKeyServesManyClaims(t *testing.T) {
+	const asker, worker = 4, 5
+	dir := t.TempDir()
+	b := newBoardTest(t, dir, nil)
+	ask, work, other := b.userKey(-1), b.userKey(-1), b.userKey(-1)
+	b.want(b.post(work, b.offer(worker, b.id(work), nil)), 201, "")
+	keyRaw := b.sign(worker, sharepkg.LoraDataKeyFormat, map[string]any{"suite": sharepkg.LoraSuite, "x25519": strings.Repeat("ab", 32),
+		"mlkem768": strings.Repeat("cd", 1184), "created_at": b.time(0), "expires_at": b.time(720 * time.Hour)})
+	keyCID := sharepkg.CIDOf(keyRaw)
+	var claims, jobs []string
+	for range 2 {
+		// For this machine only, so the second job also shows who may read the shared record.
+		jobRaw := b.job(asker, 0, trainPub(worker))
+		b.want(b.post(ask, jobRaw), 201, "")
+		claimRaw := b.claimWith(worker, sharepkg.CIDOf(jobRaw), keyCID)
+		b.want(b.post(work, claimRaw), 201, "")
+		jobs, claims = append(jobs, sharepkg.CIDOf(jobRaw)), append(claims, sharepkg.CIDOf(claimRaw))
+		b.want(b.post(work, keyRaw, "?claim="+claims[len(claims)-1]), 201, "")
+		b.want(b.post(work, keyRaw, "?claim="+claims[len(claims)-1]), 200, "") // the same again changes nothing
+	}
+	b.want(b.post(ask, keyRaw, "?claim="+claims[1]), 200, "") // already there, and visible to the requester
+	b.want(b.post(other, keyRaw, "?claim="+claims[1]), 409, "conflict")
+	found := func(when string, n int) {
+		t.Helper()
+		for i := range n {
+			r := b.call("GET", "/v1/training/records?kind="+sharepkg.LoraDataKeyFormat+"&job="+jobs[i], ask, nil)
+			if data := r.json["data"].([]any); len(data) != 1 || data[0].(map[string]any)["claim"] != claims[i] {
+				t.Fatalf("%s: job %d has no key for its claim: %s", when, i, r.text)
+			}
+		}
+		if r := b.call("GET", "/v1/training/records/"+keyCID, ask, nil); r.text != string(keyRaw) {
+			t.Fatalf("%s: %d", when, r.status)
+		}
+		b.want(b.call("GET", "/v1/training/records/"+keyCID, other, nil), 404, "not_found")
+	}
+	found("posted", 2)
+	b.want(b.call("DELETE", "/v1/training/records/"+keyCID, work, nil), 409, "conflict")
+
+	again, err := newTrainBoard(dir, 1, 2, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	again.now = b.gw.train.now
+	b.gw.train = again
+	found("after a restart", 2)
+
+	// The key goes with the last claim that needs it, not with the first.
+	file := filepath.Join(dir, "records", keyCID+".json")
+	b.want(b.call("DELETE", "/v1/training/records/"+claims[1], work, nil), 200, "")
+	found("after one claim went", 1)
+	b.want(b.call("DELETE", "/v1/training/records/"+jobs[0], ask, nil), 200, "")
+	if _, err := os.Stat(file); !os.IsNotExist(err) {
+		t.Fatalf("the file of a record without a claim stays: %v", err)
+	}
+	if n := len(again.recs) + len(again.shared); n != 2 { // the offer and the second job
+		t.Fatalf("%d entries are left", n)
+	}
 }
 
 func TestTrainBoardJobsForNamedMachinesStayPrivate(t *testing.T) {

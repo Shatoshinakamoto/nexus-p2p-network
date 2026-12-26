@@ -174,9 +174,10 @@ type trainBoard struct {
 	now     func() time.Time // clock; tests replace it
 
 	mu       sync.Mutex
-	recs     map[string]*trainRecord
-	threads  map[string][]*trainRecord // job -> its claims, results, verdicts and evidence, in order of arrival
-	offers   map[string]*trainRecord   // signer -> its newest offer
+	recs     map[string]*trainRecord            // by trainRecord.key
+	shared   map[string]map[string]*trainRecord // content id -> its entries by claim, for records that go with a claim
+	threads  map[string][]*trainRecord          // job -> its claims, results, verdicts and evidence, in order of arrival
+	offers   map[string]*trainRecord            // signer -> its newest offer
 	files    map[string]*trainFile
 	money    map[string]*trainHold
 	next     int64
@@ -189,6 +190,7 @@ type trainBoard struct {
 func newTrainBoard(dir string, fileMB, quotaMB int, ledger *creditLedger) (*trainBoard, error) {
 	b := &trainBoard{dir: dir, maxFile: int64(fileMB) << 20, quota: int64(quotaMB) << 20, ledger: ledger,
 		slots: make(chan struct{}, trainUploads), now: time.Now, recs: map[string]*trainRecord{},
+		shared:  map[string]map[string]*trainRecord{},
 		threads: map[string][]*trainRecord{}, offers: map[string]*trainRecord{}, files: map[string]*trainFile{},
 		money: map[string]*trainHold{}, next: 1, posts: map[string][]time.Time{}}
 	// SECURITY: owner-only folders, re-applied at every start (CWE-732; accounts.RestrictDir sets the DACL on Windows).
@@ -278,7 +280,7 @@ func (b *trainBoard) dropStrays() error {
 			known := b.files[e.Name()] != nil
 			if sub == "records" {
 				cid, _ := cutSuffix(e.Name(), ".json")
-				known = b.recs[cid] != nil
+				known = b.recs[cid] != nil || b.shared[cid] != nil
 			}
 			if !known && !e.IsDir() {
 				if err := os.Remove(b.path(sub, e.Name())); err != nil {
@@ -380,6 +382,20 @@ func (r *trainRecord) parse(raw []byte) error {
 	return err
 }
 
+// goesWithClaim reports whether a record of kind k is posted for a claim: a data key, a host card or a benchmark result.
+func goesWithClaim(k string) bool {
+	return k == sharepkg.LoraDataKeyFormat || k == trainKindCard || k == trainKindResult
+}
+
+// key is the name of the entry in recs. A provider signs one data key and one card for many jobs, so such a record has
+// one entry for each claim it was posted for. A content id has no slash, so the two forms never meet.
+func (r *trainRecord) key() string {
+	if goesWithClaim(r.kind) {
+		return r.Claim + "/" + r.CID
+	}
+	return r.CID
+}
+
 // jobOf returns the job a verified record belongs to, or "" when the board does not hold what it refers to.
 func (b *trainBoard) jobOf(r *trainRecord) string {
 	of := func(cid, kind string) string {
@@ -400,14 +416,21 @@ func (b *trainBoard) jobOf(r *trainRecord) string {
 		return of(r.dist.ClaimCID, sharepkg.LoraClaimFormat)
 	case sharepkg.LoraVerdictFormat, sharepkg.LoraReplayFormat:
 		return of(r.dist.ResultCID, sharepkg.LoraResultFormat)
-	case sharepkg.LoraDataKeyFormat, trainKindCard, trainKindResult:
+	}
+	if goesWithClaim(r.kind) {
 		return of(r.Claim, sharepkg.LoraClaimFormat)
 	}
 	return ""
 }
 
 func (b *trainBoard) addLocked(r *trainRecord) {
-	b.recs[r.CID] = r
+	b.recs[r.key()] = r
+	if goesWithClaim(r.kind) {
+		if b.shared[r.CID] == nil {
+			b.shared[r.CID] = map[string]*trainRecord{}
+		}
+		b.shared[r.CID][r.Claim] = r
+	}
 	if r.job != "" && r.job != r.CID {
 		b.threads[r.job] = append(b.threads[r.job], r)
 	}
@@ -416,9 +439,22 @@ func (b *trainBoard) addLocked(r *trainRecord) {
 	}
 }
 
-// dropRecord forgets a record and removes its file.
+// forget removes the entry of a record, and its file when no other claim uses the same record.
+func (b *trainBoard) forget(r *trainRecord) {
+	delete(b.recs, r.key())
+	if uses := b.shared[r.CID]; uses != nil {
+		if delete(uses, r.Claim); len(uses) > 0 {
+			return
+		}
+		delete(b.shared, r.CID)
+	}
+	if err := os.Remove(b.path("records", r.CID+".json")); err != nil && !errors.Is(err, os.ErrNotExist) {
+		log.Printf("training board: a record file could not be removed") // a later start removes it (dropStrays)
+	}
+}
+
+// dropRecord forgets a record and takes it out of its job.
 func (b *trainBoard) dropRecord(r *trainRecord) {
-	delete(b.recs, r.CID)
 	if t := b.threads[r.job]; len(t) > 0 {
 		keep := make([]*trainRecord, 0, len(t))
 		for _, x := range t {
@@ -431,9 +467,7 @@ func (b *trainBoard) dropRecord(r *trainRecord) {
 	if b.offers[r.signer] == r {
 		delete(b.offers, r.signer)
 	}
-	if err := os.Remove(b.path("records", r.CID+".json")); err != nil && !errors.Is(err, os.ErrNotExist) {
-		log.Printf("training board: a record file could not be removed") // a later start removes it (dropStrays)
-	}
+	b.forget(r)
 }
 
 // dropFile forgets a file and removes it.
@@ -457,8 +491,7 @@ func (b *trainBoard) dropJob(job *trainRecord) {
 				b.dropFile(cid)
 			}
 		}
-		delete(b.recs, r.CID)
-		_ = os.Remove(b.path("records", r.CID+".json"))
+		b.forget(r)
 	}
 	delete(b.threads, job.CID)
 	delete(b.money, job.CID)
@@ -709,7 +742,7 @@ func (b *trainBoard) post(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if held := b.recs[rec.CID]; held != nil {
+	if held := b.recs[rec.key()]; held != nil {
 		if !b.visibleLocked(held, k) {
 			return newErr(409, "this record cannot be posted by this key", "conflict")
 		}
@@ -863,7 +896,7 @@ func (b *trainBoard) admitLocked(rec *trainRecord, k *APIKey, now time.Time) *ap
 				return refuse(409, "these two results were already compared", "conflict")
 			}
 		}
-	case sharepkg.LoraDataKeyFormat, trainKindCard, trainKindResult:
+	case sharepkg.LoraDataKeyFormat, trainKindCard, trainKindResult: // goesWithClaim
 		claim := b.recs[rec.Claim]
 		if claim.By != k.ID {
 			return refuse(403, "only the claim's own key may add to it", "forbidden")
@@ -975,6 +1008,11 @@ func (b *trainBoard) get(w http.ResponseWriter, k *APIKey, cid string) *apiErr {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	r := b.recs[cid]
+	for _, x := range b.shared[cid] {
+		if r = x; b.visibleLocked(x, k) { // the same bytes for every claim; one that the key may see is enough
+			break
+		}
+	}
 	// SECURITY: an offer's bytes name the provider's API key id, so they go to that key only (CWE-359).
 	if r == nil || !b.visibleLocked(r, k) || (r.offer != nil && r.By != k.ID) {
 		return newErr(404, "no such record", "not_found")
@@ -995,6 +1033,11 @@ func (b *trainBoard) takeBack(w http.ResponseWriter, k *APIKey, cid string) *api
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	r := b.recs[cid]
+	for _, x := range b.shared[cid] { // stays as long as its claims; the answer below says so to the one who posted it
+		if r = x; x.By == k.ID {
+			break
+		}
+	}
 	if r == nil || (r.By != k.ID && k.Role != "admin") {
 		return newErr(404, "no such record", "not_found")
 	}
