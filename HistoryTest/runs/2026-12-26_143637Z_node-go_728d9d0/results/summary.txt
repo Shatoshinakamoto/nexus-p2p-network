@@ -1,0 +1,11 @@
+id: 2026-12-26_143637Z_node-go_728d9d0
+verdict: pass
+verdict_reason: The package passes.
+passed: 1
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 728d9d0724e034acaa1fadc9f43ba3f8554f7376
+machine: cloud

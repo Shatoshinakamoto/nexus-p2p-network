@@ -46,7 +46,7 @@ never calls them.
 | `CLIENT_IP_HEADER` | `x-forwarded-for` | **Go gateway.** `x-forwarded-for`, `cf-connecting-ip` (Cloudflare Tunnel) or `x-real-ip`: where the trusted proxies put the client address. A single-value header must hold exactly one address |
 | `KEY_RATE_RPS` / `KEY_RATE_BURST` | `5` / `10` | default per-user-key bucket |
 | `MAX_CONCURRENT_PER_KEY` / `MAX_CONCURRENT_GLOBAL` | `4` / `256` | in-flight caps |
-| `AUTH_FAIL_LIMIT` | `10` | failed auths per IP per 60 s before 60 s lockout |
+| `AUTH_FAIL_LIMIT` | `10` | failed auths per IP per 60 s before 60 s lockout. **Go gateway** since 2026-12-26: two separate counters with this limit, one for API clients and one for nodes (node port, `POST /v1/nodes/register`, `POST /v1/nodes/heartbeat`) |
 | `DEFAULT_MONTHLY_TOKENS` | `1000000` | default monthly token cap for user keys |
 | `HEARTBEAT_TIMEOUT_SEC` | `30` | node offline after this silence |
 | `REBALANCE_INTERVAL_SEC` | `15` | background rebalance period |

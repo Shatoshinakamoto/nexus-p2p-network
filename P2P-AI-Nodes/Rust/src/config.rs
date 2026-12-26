@@ -202,7 +202,7 @@ pub fn parse(text: &str) -> Result<Config, String> {
     // SECURITY: the block is checked whether or not it is enabled; any problem stops the node at start-up (CWE-1287).
     let self_training = crate::selftrain::parse_block(get(&v, "self_training"))?;
     let hw = get(&v, "hardware").cloned().unwrap_or(json!({}));
-    let c = Config {
+    let mut c = Config {
         node_name: s(&v, "node_name", "")?,
         gateway_url: s(&v, "gateway_url", "")?,
         gateway_id: s(&v, "gateway_id", "")?,
@@ -313,6 +313,22 @@ pub fn parse(text: &str) -> Result<Config, String> {
     // that refuses gateway overcommit (NODE-SPEC section 4; CWE-1287, CWE-770). 100 turns it off on purpose.
     if !(1.0..=100.0).contains(&c.max_ram_util_pct) {
         return Err("max_ram_util_pct must be a number from 1 to 100".into());
+    }
+    // SECURITY: never negative. A value no reading reaches (above 100 %, above 110 degrees C) used to switch the check
+    // off without a word (CWE-1284, CWE-770); it becomes the bound and is reported, so a node with such a file still
+    // starts after an update. 100 % stays the way to switch a check off.
+    for (k, val, top) in [
+        ("max_cpu_util_pct", &mut c.max_cpu_util_pct, 100.0),
+        ("max_gpu_util_pct", &mut c.max_gpu_util_pct, 100.0),
+        ("max_temp_c", &mut c.max_temp_c, 110.0),
+    ] {
+        if val.is_nan() || *val < 0.0 {
+            return Err(format!("{k} must be a number from 0 to {top}"));
+        }
+        if *val > top {
+            eprintln!("config: {k} is above {top}, which no reading reaches; using {top}. Please correct the config file.");
+            *val = top;
+        }
     }
     // SECURITY: the model disk quota bounds what a gateway can make the node download (NODE-SPEC section 4.1;
     // CWE-400, CWE-770). `f` already refuses strings and booleans; the range refuses negatives and typos far above

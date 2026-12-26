@@ -1,0 +1,11 @@
+id: 2026-12-26_155403Z_web_53d5fe2
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 77
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 42.1
+commit: 53d5fe2c4b9feb040e8dd894a19a1a50aa45e0ea
+machine: cloud

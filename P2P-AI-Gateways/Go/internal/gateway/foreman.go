@@ -37,8 +37,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence"
 )
 
 const (
@@ -416,10 +414,24 @@ func (a *nodeAttach) nodeModelCall(w http.ResponseWriter, r *http.Request, ip st
 		release(0, true)
 		return e
 	}
+	// SECURITY: the licence rule of the grant's project holds for the foreman's own model calls as it does for the
+	// steps of a run (CWE-863); a project that is gone, or a flow that cannot be read, stops the call (NIST SC-24).
+	var lic parsedLicencePolicy
+	if fg.ProjectID != "" {
+		pr, _, err := g.projects.Get(owner, fg.ProjectID)
+		if err != nil {
+			release(0, true)
+			return projectErr(err)
+		}
+		if lic, e = g.projectLicencePolicy(pr); e != nil {
+			release(0, true)
+			return e
+		}
+	}
 	ctx, cancel := context.WithDeadline(r.Context(), now.Add(foremanMaxTTL))
 	defer cancel()
 	res, jobID, _, pt, ct, e := g.completeOnceEngine(withRunID(ctx, id), key, stricterTrust(need, g.Keys.TrustOf(key)), model, "",
-		c.Messages, c.Tools, c.Options, nil, true, nil, licence.Accepted{})
+		c.Messages, c.Tools, c.Options, nil, true, lic)
 	release(pt+ct, e != nil && jobID == "")
 	if e != nil {
 		return e

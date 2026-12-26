@@ -265,3 +265,25 @@ func TestWorkflowDispatchTamperedDigestFailsAndCancelRoutes(t *testing.T) {
 		waitFor(t, func() bool { return len(cancelled) > 0 }, "wait cancel_workflow_task")
 	}
 }
+
+// The limits of a key hold for a workflow step: the trust header can only raise the level, and the key's model list and
+// licence rule are checked (CWE-639, CWE-863).
+func TestWorkflowDispatchKeepsTheKeysLimits(t *testing.T) {
+	ae, _, _, _ := wfDispatchEnv(t, true)
+	try := func(limits Map, model string, hdr ...string) resp {
+		t.Helper()
+		made := ae.call("POST", "/v1/admin/keys", adminKey, limits)
+		mustStatus(t, made, 201, "key")
+		body := validDispatchBody(made.json["id"].(string), "a.json")
+		body["model"] = model
+		return ae.call("POST", "/v1/workflows/dispatch", made.json["key"].(string), body, hdr...)
+	}
+	private := Map{"name": "p", "min_trust": "private"}
+	mustStatus(t, try(private, ""), 503, "no private worker")
+	mustStatus(t, try(private, "", "X-P2P-Trust", "public"), 503, "the header lowered the key's level")
+	mustStatus(t, try(Map{"name": "q"}, "", "X-P2P-Trust", "private"), 503, "the header raises the level")
+	mustStatus(t, try(Map{"name": "r"}, "", "X-P2P-Trust", "odd"), 400, "unknown level")
+	mustStatus(t, try(Map{"name": "s", "models": []string{"other"}}, "qwen-small"), 404, "a model outside the key's list")
+	mustStatus(t, try(Map{"name": "u", "models": []string{"qwen-small"}}, "qwen-small"), 202, "a model of the key's list")
+	mustStatus(t, try(Map{"name": "v", "licence": Map{"accepted": []string{"mit"}}}, "qwen-small"), 503, "a model without a known licence")
+}

@@ -1,0 +1,51 @@
+........................................................................ [  6%]
+........................................................................ [ 13%]
+...............................................s........................ [ 19%]
+.................sss.................................................... [ 26%]
+........................................................................ [ 32%]
+.............................s.........s................................ [ 39%]
+........................................................................ [ 46%]
+........................................................................ [ 52%]
+....................................................................s... [ 59%]
+........................................F............................... [ 65%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+...............s........................................................ [ 92%]
+........................................................................ [ 98%]
+..............                                                           [100%]
+=================================== FAILURES ===================================
+____________________ test_fake_toolkit_ping_and_crash_loop _____________________
+
+fake = (<function fake.<locals>.make at 0x7f05502637e0>, <function fake.<locals>.set_mode at 0x7f0550261440>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f05511b1240>
+
+    @pytestmark_posix
+    def test_fake_toolkit_ping_and_crash_loop(fake, monkeypatch):
+        make, set_mode = fake
+        monkeypatch.setattr(toolhost.ToolHost, "ping_every", 0.3)
+        monkeypatch.setattr(toolhost.ToolHost, "restart_backoff", 0.05)
+        monkeypatch.setattr(toolhost, "PING_TIMEOUT_S", 0.5)
+        h = make()
+        first = h.proc
+        set_mode("no-ping")  # a child that stops answering pings is replaced
+        assert wait_for(lambda: first.done.is_set(), timeout=10)
+        set_mode("crash")  # every restart now fails: after the crash-loop limit the tools stay off
+>       assert wait_for(lambda: h.state == "failed", timeout=30)
+E       assert False
+E        +  where False = wait_for(<function test_fake_toolkit_ping_and_crash_loop.<locals>.<lambda> at 0x7f0550261d00>, timeout=30)
+
+tests/test_toolhost.py:357: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-26 16:23:44,303 INFO p2pnode.toolhost workspace tools: fs-workspace 1.4.0 ready (Node.js v22.13.0, 16 tools, read-only False, network isolated False)
+2026-12-26 16:23:45,104 WARNING p2pnode.toolhost workspace tools: the toolkit did not answer a ping; restarting it
+2026-12-26 16:23:45,105 WARNING p2pnode.toolhost workspace tools: the toolkit stopped; restarting in 0.1 s
+2026-12-26 16:23:45,228 INFO p2pnode.toolhost workspace tools: toolkit restarted
+------------------------------ Captured log call -------------------------------
+INFO     p2pnode.toolhost:toolhost.py:570 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.13.0, 16 tools, read-only False, network isolated False)
+WARNING  p2pnode.toolhost:toolhost.py:701 workspace tools: the toolkit did not answer a ping; restarting it
+WARNING  p2pnode.toolhost:toolhost.py:694 workspace tools: the toolkit stopped; restarting in 0.1 s
+INFO     p2pnode.toolhost:toolhost.py:681 workspace tools: toolkit restarted
+=========================== short test summary info ============================
+FAILED tests/test_toolhost.py::test_fake_toolkit_ping_and_crash_loop - assert...
+1 failed, 1085 passed, 8 skipped in 217.53s (0:03:37)

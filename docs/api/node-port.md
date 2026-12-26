@@ -77,7 +77,9 @@ any envelope whose signature, gateway id, expiry or nonce is wrong.
   digest, limits, allowed operations) independently of the gateway (ADR-004, ADR-006, CWE-345).
 * **Scoped file grants.** File routes need a grant that names the file or collection, the node and the job, and it expires
   (CWE-639, CWE-284).
-* **Pre-auth limits.** Per-IP rate limit, body caps and lockout match the main API (CWE-770, CWE-307). A request with a
+* **Pre-auth limits.** Per-IP rate limit, body caps and lockout match the main API (CWE-770, CWE-307). Failed node
+  sign-ins have their own counter since 2026-12-26: they no longer lock out API clients behind the same address, nor the other
+  way round, and a good node sign-in does not clear the clients' count. A request with a
   live session token is charged to that node's own bucket instead, ten times the per-IP rate and burst (200/s and 400
   with the defaults; added 2026-11-12), so clients and other nodes behind the same address cannot use up a node's
   allowance and its token events are not refused with 429 under load (NIST SC-5).

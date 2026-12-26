@@ -38,7 +38,7 @@ p2preach dial --relays-file FILE --relays-key KEY [--relays-seen FILE] [--to-rel
               --to ID.reach.p2p-ai.invalid:PORT [--dialer-key-file FILE --to-key KEY] [--listen 127.0.0.1:18090]
               [--allow-private-relay]
 p2preach serve ... --port-forward-ports PORT[,...] [--port-forward-keys FILE] [--port-forward-service 4700]
-               [--port-forward-max 8] [--port-forward-max-conns 16] [--port-forward-idle 10m] [--port-forward-admin SOCKET]
+               [--port-forward-max 8] [--port-forward-max-per-device 0] [--port-forward-max-conns 16] [--port-forward-idle 10m] [--port-forward-admin SOCKET]
 p2preach forward --to ID.reach.p2p-ai.invalid:4700 --remote-port PORT --device-key-file FILE --server-key KEY
                  [--listen 127.0.0.1:PORT] [--idle 10m] plus the relay flags of dial (and --require-post-quantum on|off)
 p2preach forwards list --admin SOCKET [--json]
@@ -446,6 +446,7 @@ a walk-through: [features/reach-port-forward.md](../features/reach-port-forward.
 | `--port-forward-keys` | file | the `--dial-allow` / `--dial-allow-fleet` list | one canonical base64 Ed25519 public key per line, `#` comments, at most 64 | The devices that may open forwards. Re-read on `kill -HUP`; a removed device's forwards close at once; a file that does not parse leaves the list unchanged. With no list at all the agent does not start (deny by default, NIST AC-3) |
 | `--port-forward-service` | int | `4700` | 1 to 65535, not a `--forward` port | The tunnel port devices dial for the service (the port in the device's `--to`). It is not a port of this machine: the agent maps it to its own loopback listener |
 | `--port-forward-max` | int | `8` | 1 to 64 | Forwards open at once (CWE-770) |
+| `--port-forward-max-per-device` | int | `0` (automatic) | 0 to `--port-forward-max` | Forwards one device may have open. Automatic: all of them while one device is allowed, otherwise half of `--port-forward-max`, rounded up, so one device cannot use up everybody's (CWE-770) |
 | `--port-forward-max-conns` | int | `16` | 1 to 256 | TCP connections per forward at once (CWE-770) |
 | `--port-forward-idle` | duration | `10m` | 1m to 24h | A forward that carried no connection for this long is closed, and so is a connection silent this long (CWE-613) |
 | `--port-forward-admin` | path | empty (off) | an absolute path of at most 100 characters in a directory closed to group and others | A Unix socket (mode 0600) for `forwards list` and `forwards close`. A directory others can enter, a relative path, an existing file or link, or a socket another agent answers on stops the start (CWE-732, CWE-59) |

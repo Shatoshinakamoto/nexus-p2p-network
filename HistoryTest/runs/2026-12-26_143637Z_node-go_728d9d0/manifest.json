@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "dc4d8abf25b8d211d22d9f9cd9acd9a3e9741dc898bbf568c81dd843babe3ecb",
+   "size": 1524
+  },
+  "command.txt": {
+   "sha256": "a0eeea8251d70f09639cdca67f49d08a8f495a92f66b3d059b858170376a3c1f",
+   "size": 29
+  },
+  "environment.md": {
+   "sha256": "f2a94a5fa949ec08096271a523e8e545c76326346be6983441b76f7369335017",
+   "size": 126
+  },
+  "logs/lab.log": {
+   "sha256": "a34f852d6c3696821635f994800199747c189ed340c86329a1b625b5ddc5a2a9",
+   "size": 70
+  },
+  "results/summary.txt": {
+   "sha256": "7b5c28a0d9d0d4df3de69babc6d572465b238dfbe3423615fbfd667271647e3f",
+   "size": 269
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b7cbfe326fa3f8d92e07b9473a516132f0727f9a71124f3601d998ee12bcd8ee",
+  "run_id": "2026-12-26_143637Z_nodes-windows_ccabe37"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "PR 817",
+  "collected_utc": "2026-12-26T14:36:37Z",
+  "commit": "728d9d0724e034acaa1fadc9f43ba3f8554f7376",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:36:37Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_143637Z_node-go_728d9d0",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Lab tests after the repair of the Windows file name",
+  "verdict": "pass",
+  "verdict_reason": "The package passes."
+ },
+ "schema": 1
+}

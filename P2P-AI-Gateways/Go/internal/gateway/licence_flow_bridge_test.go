@@ -145,30 +145,75 @@ func TestStepLicenceNilProjectNoOp(t *testing.T) {
 	g := &Gateway{Cfg: *flowLicencePolicy()}
 	// stepLicence with a nil project (no re-authorized project for this step) must be a no-op:
 	// legacy unfiltered routing, no error.
-	req, acc, e := g.stepLicence(nil, nil)
+	pol, e := g.stepLicence(nil, nil)
 	if e != nil {
 		t.Fatalf("nil project must not error, got %v", e)
 	}
-	if req != nil || len(acc.Licences) != 0 {
-		t.Fatalf("nil project must be a no-op: req=%v acc=%+v", req, acc)
+	if pol.Active {
+		t.Fatalf("nil project must be a no-op: %+v", pol)
 	}
 }
 
-// TestStepLicenceRunLicenceNarrowsTheProject: a run constraint that names no fields is a no-op
-// against the project's filter. This is the most common case (a run body that omits "licence"
-// stores nothing on agentRun.Licence), and the project block still applies unchanged.
-func TestStepLicenceRunLicenceEmptyNoOp(t *testing.T) {
-	// No project block -> no filter, even when the run stored a constraint.
+// A run constraint holds by itself, in a project without a licence block and without a project. Until 2026-12-26 this
+// test asked for the opposite, and a run whose request named a licence rule ran without it (CWE-863).
+func TestStepLicenceRunConstraintHoldsAlone(t *testing.T) {
 	g := &Gateway{Cfg: *flowLicencePolicy()}
-	pr := &Project{ID: "p1"}
-	run := &agentRun{ID: "run1", ProjectID: pr.ID, Licence: Map{
-		"required": []any{"commercial-allowed"},
-	}}
-	req, acc, e := g.stepLicence(run, pr)
-	if e != nil {
-		t.Fatalf("stepLicence must not error, got %v", e)
+	run := &agentRun{ID: "run1", ProjectID: "p1", Licence: Map{"required": []any{"commercial-allowed"}}}
+	for _, pr := range []*Project{nil, {ID: "p1"}} {
+		pol, e := g.stepLicence(run, pr)
+		if e != nil || !pol.Active || !contains(pol.Required, "commercial-allowed") {
+			t.Fatalf("the run's own rule is gone: %+v %v", pol, e)
+		}
 	}
-	if req != nil || len(acc.Licences) > 0 || len(acc.Uses) > 0 {
-		t.Fatalf("no project block means no filter even with a run constraint: req=%v acc=%+v", req, acc)
+	if pol, e := g.stepLicence(&agentRun{ID: "run2", ProjectID: "p1"}, &Project{ID: "p1"}); e != nil || pol.Active {
+		t.Fatalf("no rule anywhere must stay no rule: %+v %v", pol, e)
 	}
+}
+
+// The whole way, with a real node: the project's flow, the request body and a header each keep a model whose licence is
+// not accepted out of an agent run and of a chat with gateway tools, and an accepted model still runs.
+func TestLicenceRulesHoldInAgentRuns(t *testing.T) {
+	facts := writeFacts(t, `{"version":1,"models":{"m":{"licence":"gemma","source":"x","verified":true}}}`)
+	ae := agentEnv(t, func(c *Config) { c.LicenceFacts.File = facts })
+	newToolNode(t, ae, toolCaps(false))
+	model := newFakeNode(t, ae)
+	model.attach(enroll)
+	model.run()
+	defer func() { close(model.stop); <-model.done }()
+	owner, _, pid := copiedProject(t, ae)
+	body := func(lic any) Map {
+		b := Map{"project_id": pid, "model": "m", "messages": []Map{{"role": "user", "content": "go"}}, "tools": []string{"read_file"}}
+		if lic != nil {
+			b["licence"] = lic
+		}
+		return b
+	}
+	run := func(want string, b Map, hdr ...string) {
+		t.Helper()
+		r := mustStatus(t, ae.call("POST", "/v1/agents/runs", owner, b, hdr...), 202, "start")
+		got := waitRun(t, ae, owner, r.json["id"].(string))
+		if got["state"] != want {
+			t.Fatalf("state %v, want %s: %v", got["state"], want, got)
+		}
+	}
+	apache := Map{"accepted": []string{"apache-2.0"}}
+	run(agentCompleted, body(nil))
+	run(agentCompleted, body(Map{"accepted": []string{"gemma"}}))
+	run(agentFailed, body(apache))
+	run(agentFailed, body(nil), "X-P2P-Accept-Licenses", "apache-2.0")
+	tools := func(lic any) resp {
+		b := chat("go", Map{"model": "m", "p2p": Map{"project_id": pid, "tools": []string{"read_file"}}})
+		if lic != nil {
+			b["licence"] = lic
+		}
+		return ae.call("POST", "/v1/chat/completions", owner, b)
+	}
+	mustStatus(t, tools(Map{"accepted": []string{"gemma"}}), 200, "chat with tools and a licence rule")
+	if r := tools(apache); r.status == 200 || r.status == 400 {
+		t.Fatalf("chat with tools: %d %s", r.status, r.text)
+	}
+	fl := simpleUpload(t, ae.env, owner, "flow.json", []byte(`{"p2p_flow":1,"licence":{"accepted":["apache-2.0"]}}`))
+	mustStatus(t, commitFlowTo(ae.env, owner, pid, 1, Map{"path": ".p2p-ai/flow.json", "file_id": fl}), 200, "flow")
+	run(agentFailed, body(nil))
+	run(agentFailed, body(Map{"accepted": []string{"gemma"}})) // a request cannot widen the project's list
 }

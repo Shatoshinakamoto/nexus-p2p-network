@@ -162,6 +162,9 @@ func run() int {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
 	}
+	for _, n := range cfg.Notes { // fixed text about numbers in the owner's own file: safe to print (CWE-532)
+		fmt.Fprintln(os.Stderr, "config:", n)
+	}
 	if *contribAction != "" {
 		return contributorRun(cfg, *contribAction, *contribPeer)
 	}

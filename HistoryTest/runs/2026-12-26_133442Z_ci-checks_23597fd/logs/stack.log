@@ -1,0 +1,433 @@
+ Image p2p-ai/node:python Building 
+ Image p2p-ai/gateway:dev Building 
+ Image p2p-ai/node:dev Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 3.09kB done
+#1 DONE 0.0s
+
+#2 [mock-ollama internal] load build definition from Dockerfile.node
+#2 transferring dockerfile: 3.10kB 0.0s done
+#2 DONE 0.0s
+
+#3 [node internal] load build definition from Dockerfile.node.python
+#3 transferring dockerfile: 3.69kB done
+#3 DONE 0.0s
+
+#4 [gateway internal] load build definition from Dockerfile.gateway
+#4 transferring dockerfile: 3.08kB 0.0s done
+#4 DONE 0.0s
+
+#5 [mock-ollama internal] load metadata for docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+#5 DONE 1.1s
+
+#6 [gateway internal] load metadata for docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#6 DONE 1.1s
+
+#7 [node internal] load .dockerignore
+#7 transferring context: 311B done
+#7 DONE 0.0s
+
+#8 [node internal] load build context
+#8 transferring context: 898.86kB 0.0s done
+#8 DONE 0.1s
+
+#9 [mock-ollama internal] load build context
+#9 transferring context: 1.12MB 0.1s done
+#9 DONE 0.1s
+
+#10 [node stage-1  1/10] FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+#10 resolve docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534 0.0s done
+#10 ...
+
+#7 [gateway internal] load .dockerignore
+#7 transferring context: 311B done
+#7 DONE 0.0s
+
+#11 [node apt-installer 1/1] COPY deploy/apt-install-pinned.sh /apt-install-pinned.sh
+#11 DONE 0.0s
+
+#12 [node stage-1  2/10] COPY ccr-ca.crt /etc/ssl/certs/ca-certificates.crt
+#12 CANCELED
+
+#13 [gateway internal] load metadata for docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
+#13 DONE 1.3s
+
+#10 [node stage-1  1/10] FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+#10 sha256:4eff9693f1435b414630d37beac9b4d9a344001ea5021e198783314a590da22a 249B / 249B 0.1s done
+#10 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0B / 29.93MB 0.2s
+#10 sha256:44740977dfa3d34a6f7cd431e351d7c1b9e4db04e8ae10c500ecc517ebeb90d7 1.25MB / 1.25MB 0.2s done
+#10 sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42 0B / 11.93MB 0.2s
+#10 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 7.34MB / 29.93MB 0.3s
+#10 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 17.83MB / 29.93MB 0.5s
+#10 sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42 6.29MB / 11.93MB 0.5s
+#10 ...
+
+#14 [gateway internal] load build context
+#14 transferring context: 17.20MB 0.4s done
+#14 DONE 0.4s
+
+#15 [gateway stage-1 1/5] FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#15 resolve docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf 0.0s done
+#15 sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17 3.85MB / 3.85MB 0.2s done
+#15 extracting sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17 0.2s done
+#15 DONE 0.4s
+
+#10 [node stage-1  1/10] FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+#10 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.8s
+#10 sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42 11.93MB / 11.93MB 0.6s done
+#10 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.9s done
+#10 ...
+
+#16 [gateway stage-1 2/5] COPY ccr-ca.crt /etc/ssl/certs/ca-certificates.crt
+#16 DONE 0.5s
+
+#10 [node stage-1  1/10] FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+#10 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b
+#10 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 1.0s done
+#10 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 1.0s done
+#10 extracting sha256:44740977dfa3d34a6f7cd431e351d7c1b9e4db04e8ae10c500ecc517ebeb90d7 0.1s done
+#10 extracting sha256:44740977dfa3d34a6f7cd431e351d7c1b9e4db04e8ae10c500ecc517ebeb90d7 0.1s done
+#10 extracting sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42
+#10 extracting sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42 0.6s done
+#10 extracting sha256:4eff9693f1435b414630d37beac9b4d9a344001ea5021e198783314a590da22a
+#10 ...
+
+#17 [gateway stage-1 3/5] RUN apk upgrade --no-cache
+#17 0.822 Preupgrading:
+#17 0.822 (1/2) Upgrading libapk (3.0.9-r0 -> 3.0.15-r0)
+#17 0.846 (2/2) Upgrading apk-tools (3.0.9-r0 -> 3.0.15-r0)
+#17 0.866 Executing busybox-1.37.0-r31.trigger
+#17 0.907 Continuing with the main upgrade transaction:
+#17 1.359 (1/6) Upgrading busybox (1.37.0-r31 -> 1.37.0-r35)
+#17 1.392   Executing busybox-1.37.0-r35.post-upgrade
+#17 1.436 (2/6) Upgrading busybox-binsh (1.37.0-r31 -> 1.37.0-r35)
+#17 1.453 (3/6) Upgrading libcrypto3 (3.5.9-r0 -> 3.5.10-r0)
+#17 1.521 (4/6) Upgrading libssl3 (3.5.9-r0 -> 3.5.10-r0)
+#17 1.545 (5/6) Upgrading ssl_client (1.37.0-r31 -> 1.37.0-r35)
+#17 1.562 (6/6) Upgrading zlib (1.3.2-r1 -> 1.4-r0)
+#17 1.580 Executing busybox-1.37.0-r35.trigger
+#17 1.592 OK: 8240 KiB in 16 packages
+#17 DONE 1.8s
+
+#10 [node stage-1  1/10] FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+#10 extracting sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42 0.6s done
+#10 extracting sha256:4eff9693f1435b414630d37beac9b4d9a344001ea5021e198783314a590da22a 0.1s done
+#10 extracting sha256:4eff9693f1435b414630d37beac9b4d9a344001ea5021e198783314a590da22a 0.1s done
+#10 DONE 2.9s
+
+#18 [mock-ollama 2/9] COPY ccr-ca.crt /etc/ssl/certs/ca-certificates.crt
+#18 DONE 0.0s
+
+#19 [gateway build 1/7] FROM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
+#19 resolve docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa 0.0s done
+#19 sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 32B / 32B 0.1s done
+#19 sha256:690722e8f1df5048295007d73ea58a54f9aa14d3b57620d0c399b4aea0e5ad19 71.31MB / 71.31MB 0.8s done
+#19 sha256:529755a50dabfd72137e4ded7c6cd0cb7e973a80653d457c7b95d19883c2e659 244.47kB / 244.47kB 0.2s done
+#19 sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 3.87MB / 3.87MB 0.4s done
+#19 sha256:852e6a3346083c22030da3d28792cb920a32718361f00f7a5a353c1012462881 126B / 126B 0.1s done
+#19 extracting sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 0.2s done
+#19 extracting sha256:529755a50dabfd72137e4ded7c6cd0cb7e973a80653d457c7b95d19883c2e659 0.1s done
+#19 extracting sha256:690722e8f1df5048295007d73ea58a54f9aa14d3b57620d0c399b4aea0e5ad19
+#19 ...
+
+#20 [gateway stage-1 4/5] RUN adduser -D -H -u 10001 p2p  && mkdir -p /data /pub && chown 10001:10001 /data /pub && chmod 0700 /data && chmod 0755 /pub
+#20 DONE 0.3s
+
+#21 [mock-ollama 3/9] RUN useradd --system --uid 10001 --no-create-home p2p && mkdir /data /pub /site /dirtls && chown 10001:10001 /data /pub /site /dirtls
+#21 0.242 useradd warning: p2p's uid 10001 is greater than SYS_UID_MAX 999
+#21 DONE 0.3s
+
+#22 [node stage-1  3/10] RUN --mount=type=bind,from=apt-installer,source=/apt-install-pinned.sh,target=/tmp/apt-install-pinned.sh     APT_SNAPSHOT="20261218T000000Z" sh /tmp/apt-install-pinned.sh
+#22 ...
+
+#23 [mock-ollama 4/9] WORKDIR /app
+#23 DONE 0.0s
+
+#24 [mock-ollama 5/9] COPY deploy/requirements/node.txt /tmp/requirements.txt
+#24 DONE 0.0s
+
+#22 [node stage-1  3/10] RUN --mount=type=bind,from=apt-installer,source=/apt-install-pinned.sh,target=/tmp/apt-install-pinned.sh     APT_SNAPSHOT="20261218T000000Z" sh /tmp/apt-install-pinned.sh
+#22 0.416 Get:1 http://snapshot.debian.org/archive/debian/20261218T000000Z trixie InRelease [140 kB]
+#22 0.476 Get:2 http://snapshot.debian.org/archive/debian/20261218T000000Z trixie-updates InRelease [47.3 kB]
+#22 0.527 Get:3 http://snapshot.debian.org/archive/debian-security/20261218T000000Z trixie-security InRelease [43.4 kB]
+#22 0.692 Get:4 http://snapshot.debian.org/archive/debian/20261218T000000Z trixie/main amd64 Packages [9679 kB]
+#22 0.860 Get:5 http://snapshot.debian.org/archive/debian/20261218T000000Z trixie-updates/main amd64 Packages [1108 B]
+#22 0.904 Get:6 http://snapshot.debian.org/archive/debian-security/20261218T000000Z trixie-security/main amd64 Packages [331 kB]
+#22 ...
+
+#19 [gateway build 1/7] FROM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
+#19 extracting sha256:690722e8f1df5048295007d73ea58a54f9aa14d3b57620d0c399b4aea0e5ad19 3.2s done
+#19 extracting sha256:852e6a3346083c22030da3d28792cb920a32718361f00f7a5a353c1012462881 done
+#19 extracting sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 done
+#19 DONE 4.4s
+
+#25 [gateway build 2/7] COPY ccr-ca.crt /etc/ssl/certs/ca-certificates.crt
+#25 DONE 0.1s
+
+#26 [gateway build 3/7] WORKDIR /src/P2P-AI-Gateways/Go
+#26 DONE 0.0s
+
+#27 [gateway build 4/7] COPY P2P-AI-Nodes/Go/ /src/P2P-AI-Nodes/Go/
+#27 DONE 0.1s
+
+#28 [mock-ollama 6/9] RUN pip install --require-hashes --only-binary=:all: -r /tmp/requirements.txt && rm /tmp/requirements.txt     && python -m pip uninstall -y pip
+#28 ...
+
+#29 [gateway build 5/7] COPY P2P-AI-Gateways/Go/ ./
+#29 DONE 0.1s
+
+#30 [gateway build 6/7] RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/gateway ./cmd/gateway
+#30 0.493 go: downloading github.com/redis/go-redis/v9 v9.23.0
+#30 0.500 go: downloading go.yaml.in/yaml/v3 v3.0.6
+#30 0.573 go: downloading github.com/pelletier/go-toml/v2 v2.4.3
+#30 0.697 go: downloading golang.org/x/net v0.64.0
+#30 0.705 go: downloading github.com/klauspost/compress v1.20.5
+#30 1.075 go: downloading github.com/pion/logging v0.2.4
+#30 1.130 go: downloading github.com/pion/turn/v4 v4.1.4
+#30 1.329 go: downloading github.com/quic-go/quic-go v0.65.0
+#30 1.689 go: downloading golang.org/x/sys v0.50.0
+#30 1.856 go: downloading github.com/pion/randutil v0.1.0
+#30 1.896 go: downloading github.com/pion/stun/v3 v3.1.7
+#30 2.050 go: downloading github.com/pion/transport/v4 v4.1.3
+#30 2.384 go: downloading github.com/pion/dtls/v3 v3.1.16
+#30 3.030 go: downloading github.com/wlynxg/anet v0.0.5
+#30 3.175 go: downloading github.com/cespare/xxhash/v2 v2.3.0
+#30 3.177 go: downloading go.uber.org/atomic v1.12.0
+#30 3.220 go: downloading github.com/pion/transport/v5 v5.0.0
+#30 3.326 go: downloading golang.org/x/crypto v0.60.0
+#30 ...
+
+#22 [node stage-1  3/10] RUN --mount=type=bind,from=apt-installer,source=/apt-install-pinned.sh,target=/tmp/apt-install-pinned.sh     APT_SNAPSHOT="20261218T000000Z" sh /tmp/apt-install-pinned.sh
+#22 2.423 Fetched 10.2 MB in 2s (4765 kB/s)
+#22 2.423 Reading package lists...
+#22 3.688 Reading package lists...
+#22 4.965 Building dependency tree...
+#22 5.169 Reading state information...
+#22 5.212 Calculating upgrade...
+#22 5.427 0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+#22 5.432 apt-install-pinned: snapshot 20261218T000000Z: 87 packages installed in total
+#22 DONE 5.6s
+
+#31 [node stage-1  4/10] RUN useradd --system --uid 10001 --no-create-home p2p && mkdir -p /data && chown 10001:10001 /data
+#31 0.113 useradd warning: p2p's uid 10001 is greater than SYS_UID_MAX 999
+#31 DONE 0.1s
+
+#32 [node stage-1  5/10] WORKDIR /app
+#32 DONE 0.0s
+
+#33 [node stage-1  6/10] COPY deploy/requirements/node.txt /tmp/requirements.txt
+#33 DONE 0.0s
+
+#34 [node stage-1  7/10] RUN pip install --require-hashes --only-binary=:all: -r /tmp/requirements.txt && rm /tmp/requirements.txt     && python -m pip uninstall -y pip
+#34 ...
+
+#28 [mock-ollama 6/9] RUN pip install --require-hashes --only-binary=:all: -r /tmp/requirements.txt && rm /tmp/requirements.txt     && python -m pip uninstall -y pip
+#28 2.050 Collecting cffi==2.1.1 (from -r /tmp/requirements.txt (line 15))
+#28 2.144   Downloading cffi-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#28 2.632 Collecting cryptography==50.0.2 (from -r /tmp/requirements.txt (line 117))
+#28 2.656   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+#28 2.701      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 152.7 MB/s  0:00:00
+#28 2.748 Collecting pycparser==3.12 (from -r /tmp/requirements.txt (line 178))
+#28 2.771   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#28 2.915 Installing collected packages: pycparser, cffi, cryptography
+#28 3.390 
+#28 3.393 Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.12
+#28 3.394 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#28 3.396 
+#28 3.396 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#28 3.396 [notice] To update, run: pip install --upgrade pip
+#28 5.762 Found existing installation: pip 26.2.2
+#28 5.815 Uninstalling pip-26.2.2:
+#28 5.887   Successfully uninstalled pip-26.2.2
+#28 5.906 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#28 DONE 6.1s
+
+#35 [mock-ollama 7/9] COPY P2P-AI-Nodes/Python/p2pnode ./p2pnode
+#35 DONE 0.0s
+
+#36 [mock-ollama 8/9] COPY P2P-AI-Nodes/Python/tests/mocks.py ./tests/mocks.py
+#36 DONE 0.0s
+
+#37 [mock-ollama 9/9] COPY deploy/mock_ollama.py deploy/smoke.py deploy/smoke_multi.py deploy/smoke_negative.py deploy/rogue_gateway.py      deploy/smoke_restart.py deploy/fed_init.py deploy/smoke_federation.py deploy/smoke_hub_site.py deploy/smoke_autopilot.py deploy/autopilot_evals.py deploy/smoke_toolkits.py deploy/smoke_web.py deploy/smoke_selftrain.py ./
+#37 DONE 0.2s
+
+#34 [node stage-1  7/10] RUN pip install --require-hashes --only-binary=:all: -r /tmp/requirements.txt && rm /tmp/requirements.txt     && python -m pip uninstall -y pip
+#34 ...
+
+#38 [mock-ollama] exporting to image
+#38 exporting layers 0.9s done
+#38 exporting manifest sha256:4aca9f99974ff2075be2f0731649aa7428f41f05bd5ce6ab633827bc5153c9d7 done
+#38 exporting config sha256:2b29db028f3b538f7e42fb007c40ecc2c44c73348e22fd9ada665fdc284d5794 done
+#38 exporting attestation manifest sha256:1ea3e25470f689440c3b769ffe1d9c2967ad34b19c8128a6e5017d1dfc674269 0.0s done
+#38 exporting manifest list sha256:7f0cf0851ea172c1116c6145aca75c89be39f3e32926992cd81021e4df367f4e 0.0s done
+#38 naming to docker.io/p2p-ai/node:dev done
+#38 unpacking to docker.io/p2p-ai/node:dev 0.2s done
+#38 DONE 1.2s
+
+#39 [mock-ollama] resolving provenance for metadata file
+#39 DONE 0.0s
+
+#30 [gateway build 6/7] RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/gateway ./cmd/gateway
+#30 ...
+
+#34 [node stage-1  7/10] RUN pip install --require-hashes --only-binary=:all: -r /tmp/requirements.txt && rm /tmp/requirements.txt     && python -m pip uninstall -y pip
+#34 2.626 Collecting cffi==2.1.1 (from -r /tmp/requirements.txt (line 15))
+#34 2.696   Downloading cffi-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#34 3.003 Collecting cryptography==50.0.2 (from -r /tmp/requirements.txt (line 117))
+#34 3.029   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+#34 10.93      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 578.7 kB/s  0:00:07
+#34 10.97 Collecting pycparser==3.12 (from -r /tmp/requirements.txt (line 178))
+#34 11.02   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#34 11.18 Installing collected packages: pycparser, cffi, cryptography
+#34 11.63 
+#34 11.63 Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.12
+#34 11.63 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#34 11.63 
+#34 11.63 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#34 11.63 [notice] To update, run: pip install --upgrade pip
+#34 13.47 Found existing installation: pip 26.2.2
+#34 13.51 Uninstalling pip-26.2.2:
+#34 13.58   Successfully uninstalled pip-26.2.2
+#34 13.59 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#34 DONE 13.8s
+
+#30 [gateway build 6/7] RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/gateway ./cmd/gateway
+#30 ...
+
+#40 [node stage-1  8/10] COPY P2P-AI-Nodes/Python/p2pnode ./p2pnode
+#40 DONE 0.0s
+
+#41 [node stage-1  9/10] COPY deploy/node-native-entrypoint.sh /app/node-native-entrypoint.sh
+#41 DONE 0.0s
+
+#42 [node stage-1 10/10] COPY deploy/probe-platform.sh /app/probe-platform.sh
+#42 DONE 0.0s
+
+#43 [node] exporting to image
+#43 exporting layers
+#43 exporting layers 1.0s done
+#43 exporting manifest sha256:51e14ff935ec01baacc0c3b1f14a1728e5a40c5e3d98d83d16ab7ca6e3354d5c
+#43 exporting manifest sha256:51e14ff935ec01baacc0c3b1f14a1728e5a40c5e3d98d83d16ab7ca6e3354d5c 0.0s done
+#43 exporting config sha256:1d67472004e8128cc391d4e4b59a9740f62cc558c58c531bad6b8119319f7a82 0.0s done
+#43 exporting attestation manifest sha256:b721023bd8be9656557cd7a551992ff69cb695a9e2fb9a201ccb1b7351a59c5f 0.0s done
+#43 exporting manifest list sha256:ce72bd96c50f1058bc84bc4104f0234952870a76c2095154f5657d4efcb6f848 done
+#43 naming to docker.io/p2p-ai/node:python done
+#43 unpacking to docker.io/p2p-ai/node:python
+#43 unpacking to docker.io/p2p-ai/node:python 0.2s done
+#43 DONE 1.3s
+
+#44 [node] resolving provenance for metadata file
+#44 DONE 0.0s
+
+#30 [gateway build 6/7] RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/gateway ./cmd/gateway
+#30 DONE 72.8s
+
+#45 [gateway build 7/7] RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/federation-hub ./cmd/federation-hub
+#45 DONE 3.4s
+
+#46 [gateway stage-1 5/5] COPY --from=build /out/gateway /out/federation-hub /usr/local/bin/
+#46 DONE 0.1s
+
+#47 [gateway] exporting to image
+#47 exporting layers
+#47 exporting layers 3.3s done
+#47 exporting manifest sha256:caaf946dcdb70dbebe41bdcae29ed9ef89df8cbbb2d7e314fd3bfd1c2da096ca 0.0s done
+#47 exporting config sha256:afe9e1d4df2cd1d70c4d44dab15bfce24a8357fe573d8128d7ce56cc604d31ce 0.0s done
+#47 exporting attestation manifest sha256:d6ae930f622705736e3b84b8e00dbcf485e73fc96684d36ed75f0965a7616cf2 done
+#47 exporting manifest list sha256:2b9fa9cc6bcfa6a89ffe32f00f27debbb2eea1ac82922c0e12165b40c1172450 done
+#47 naming to docker.io/p2p-ai/gateway:dev done
+#47 unpacking to docker.io/p2p-ai/gateway:dev
+#47 unpacking to docker.io/p2p-ai/gateway:dev 0.5s done
+#47 DONE 3.8s
+
+#48 [gateway] resolving provenance for metadata file
+#48 DONE 0.0s
+ Image p2p-ai/gateway:dev Built 
+ Image p2p-ai/node:dev Built 
+ Image p2p-ai/node:python Built 
+ Volume p2p-ai-integration_node_data Creating 
+ Network p2p-ai-integration_p2p Creating 
+ Volume p2p-ai-integration_web_sock Creating 
+ Volume p2p-ai-integration_sandbox_sock Creating 
+ Volume p2p-ai-integration_gateway_data Creating 
+ Volume p2p-ai-integration_gateway_pub Creating 
+ Volume p2p-ai-integration_node_data Created 
+ Volume p2p-ai-integration_gateway_pub Created 
+ Volume p2p-ai-integration_gateway_data Created 
+ Volume p2p-ai-integration_sandbox_sock Created 
+ Volume p2p-ai-integration_web_sock Created 
+ Network p2p-ai-integration_p2p Created 
+ Container p2p-ai-integration-gateway-1 Creating 
+ Container p2p-ai-integration-mock-ollama-1 Creating 
+ Container p2p-ai-integration-gateway-1 Created 
+ Container p2p-ai-integration-mock-ollama-1 Created 
+ Container p2p-ai-integration-node-1 Creating 
+ Container p2p-ai-integration-node-1 Created 
+Attaching to gateway-1, mock-ollama-1, node-1
+ Container p2p-ai-integration-gateway-1 Starting 
+ Container p2p-ai-integration-mock-ollama-1 Starting 
+ Container p2p-ai-integration-gateway-1 Started 
+ Container p2p-ai-integration-gateway-1 Waiting 
+gateway-1  | 2026/12/26 13:09:19 master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master
+gateway-1  | 2026/12/26 13:09:19 p2p-gateway listening on 0.0.0.0:8080
+gateway-1  | 2026/12/26 13:09:19 node attachment listening on 0.0.0.0:8090 (gateway_id=p2p-gateway gateway_public_key_hex=936f902dc336cddb189b3a46f372b3d8ff2b709bd20be6325cc5d63ec6a2e1d4)
+ Container p2p-ai-integration-mock-ollama-1 Started 
+ Container p2p-ai-integration-mock-ollama-1 Waiting 
+ Container p2p-ai-integration-gateway-1 Healthy 
+ Container p2p-ai-integration-mock-ollama-1 Healthy 
+ Container p2p-ai-integration-node-1 Starting 
+ Container p2p-ai-integration-node-1 Started 
+ Container p2p-ai-integration-node-1 Waiting 
+ Container p2p-ai-integration-gateway-1 Waiting 
+ Container p2p-ai-integration-mock-ollama-1 Waiting 
+node-1     | node-native-entrypoint: starting python node compose-node
+ Container p2p-ai-integration-mock-ollama-1 Healthy 
+ Container p2p-ai-integration-node-1 Healthy 
+ Container p2p-ai-integration-gateway-1 Healthy 
+ Container p2p-ai-integration-node-1 Running 
+ Container p2p-ai-integration-gateway-1 Running 
+ Container p2p-ai-integration-mock-ollama-1 Running 
+ Container p2p-ai-integration-mock-ollama-1 Waiting 
+ Container p2p-ai-integration-gateway-1 Waiting 
+ Container p2p-ai-integration-mock-ollama-1 Healthy 
+ Container p2p-ai-integration-gateway-1 Healthy 
+ Container p2p-ai-integration-smoke-run-245af3992624 Creating 
+ Container p2p-ai-integration-smoke-run-245af3992624 Created 
+PASS gateway health
+PASS attached node reports its CPU cores and RAM
+PASS approval is off unless configured
+PASS exactly one online P2P node attached to the gateway (no static Ollama node)
+PASS provider node advertises selected model
+PASS request without key rejected (401)
+PASS wrong admin key rejected
+PASS admin creates user key
+PASS non-empty completion routed gateway->node->ollama
+PASS peer capability listing shows the node's platform record
+PASS request with met requirements is routed (200)
+PASS request with unmet requirements is refused (503)
+PASS request with an unknown requirements key is refused (400)
+PASS chat answer names its job (X-P2P-Job-Id)
+PASS admin job record attributes the run to the attached node
+PASS the job owner's view names no node (CWE-200)
+PASS unknown model is refused with a stable code (404 model_not_found, or 503 no_capacity without a catalog)
+PASS live /v1/models lists the routed model
+PASS /api/ps lists the routed model
+PASS /api/show answers without the modelfile
+PASS /v1/completions returns text through the node
+PASS /v1/embeddings refuses a model without the embedding capability (an error, no vectors)
+PASS user key cannot pull (403)
+PASS key limited to another model neither lists nor calls it (404)
+PASS /v1/chat/completions streams SSE text, a finish_reason, usage, then [DONE]
+PASS /v1/completions streams SSE text, then [DONE]
+PASS /api/chat streams NDJSON text ending in done: true
+PASS /api/generate answers without streaming
+PASS /api/generate streams NDJSON text ending in done: true
+PASS status reports the per-key concurrency limit
+PASS 6 abandoned streams each got a slot within 8 s (per-key limit 4)
+PASS node in-flight count is back to 0 after the clients went away
+PASS a normal request completes right after the abandoned streams
+PASS the node closed its Ollama request for every abandoned stream
+PASS smoke API key revoked
+PASS revoked smoke key rejected
+36/36 checks passed
+stack rc=0

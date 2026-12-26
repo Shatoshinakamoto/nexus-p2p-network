@@ -1,0 +1,8 @@
+OK  test_fingerprint_drift_detected
+OK  test_real_repo_passes
+OK  test_corrupted_spdx_detected
+OK  test_missing_flag_detected
+OK  test_missing_id_detected
+OK  test_extra_id_detected
+6/6 passed
+licence_mirror_sync_check: OK -- 26 ids match across 3 mirror(s)

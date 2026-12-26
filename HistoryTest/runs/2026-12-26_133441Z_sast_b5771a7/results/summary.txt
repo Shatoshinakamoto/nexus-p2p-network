@@ -1,0 +1,11 @@
+id: 2026-12-26_133441Z_sast_b5771a7
+verdict: fail
+verdict_reason: not recorded
+passed: 0
+failed: 1
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: b5771a7dc
+machine: cloud
