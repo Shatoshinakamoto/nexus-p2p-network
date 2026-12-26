@@ -2409,3 +2409,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_212559Z_gateway_413c012,2026-12-26T21:25:59Z,gateway,413c012,third fault branch,cloud container,pass,4650,0,39,Third fault branch on main 2d880ac4c
 2026-12-26_214627Z_node-go_166146a,2026-12-26T21:46:27Z,node-go,166146a,PR 837,cloud container,pass,42,0,0,Lab package after the Windows path repair
 2026-12-26_215737Z_test-all_43f552a,2026-12-26T21:57:37Z,test-all,43f552a,PR 837,user PC (Windows),partial,,,,Windows job of PR 837 on the owner's PC (report)
+2026-12-26_220140Z_go_593fe71,2026-12-26T22:01:40Z,go,593fe71,,cloud container,pass,76,0,14,All Go tests with the race detector after merging main 9eac6e7c
+2026-12-26_221025Z_ci-checks_593fe71,2026-12-26T22:10:25Z,ci-checks,593fe71,,cloud container,pass,69,0,1,"Script checks, API docs, licence mirrors and secret scan for the training board repair"
+2026-12-26_221036Z_sast_593fe71,2026-12-26T22:10:36Z,sast,593fe71,,cloud container,pass,,,,Code scan and its gate after merging main 9eac6e7c
+2026-12-26_221923Z_train-board_593fe71,2026-12-26T22:19:23Z,train-board,593fe71,,cloud container,pass,,,,"Training board up to the training, after merging main 9eac6e7c"
