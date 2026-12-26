@@ -22,7 +22,7 @@
 
 ### Fixed
 - Gateway: after a refused request, the next one on the same connection could come late and be cancelled ("the call was
-  abandoned", or a 502). Seen on Windows only, in three GitHub test runs. An error answer no longer sets a time limit on a
+  abandoned", or a 502). Seen on Windows only, in two GitHub test runs. An error answer no longer sets a time limit on a
   connection whose request was already read to its end.
 
 ## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
