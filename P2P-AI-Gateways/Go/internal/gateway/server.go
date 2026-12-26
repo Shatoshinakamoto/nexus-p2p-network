@@ -111,6 +111,7 @@ type Gateway struct {
 	benchHostOnce   sync.Once        // NBS-45 parsed settings (bench_hosts.go hostRules)
 	benchHostRules  *benchHostRules
 	hands           *embodiedHands  // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
+	train           *trainBoard     // /v1/training/* (train_board.go); nil unless GATEWAY_TRAIN_BOARD=on
 	gaps            *embodiedGaps   // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
 	embFed          *embodiedFed    // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
 	toolShares      *shareStore     // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
@@ -754,6 +755,18 @@ func New(cfg Config) *Gateway {
 		g.benchSwarm = newBenchSwarmRelay()
 		log.Print(benchSwarmStartLog(cfg.Fabric))
 	}
+	if cfg.Fabric.trainBoardOn() {
+		// DST-10b, LTS-6: signed training records and sealed files between machines (train_board.go).
+		b, err := newTrainBoard(cfg.Fabric.TrainBoardDir, cfg.Fabric.TrainBoardFileMB, cfg.Fabric.TrainBoardQuotaMB, g.credits)
+		if err != nil {
+			if g.initErr == nil {
+				g.initErr = fmt.Errorf("training board (GATEWAY_TRAIN_BOARD_DIR): %w", err)
+			}
+		} else {
+			g.train = b
+			log.Printf("training board on (GATEWAY_TRAIN_BOARD=on)")
+		}
+	}
 	if cfg.Fabric.embodiedCommonsOn() {
 		// EMB-40..42 skill and atlas commons of the embodied network (embodied_commons.go).
 		c, err := newEmbodiedCommons(cfg.Fabric.EmbodiedCommonsDir, cfg.Fabric.EmbodiedWarnK)
@@ -1284,6 +1297,7 @@ func (g *Gateway) maintainLoop() {
 			g.attach.slotSweep()                     // Dev-Orchestrator slot leases and promotions (orchestrator_slots.go); no-op otherwise
 			g.trainingGrantTick(time.Now())          // ADR-038 E9d training groups (nexus_swarm.go); no-op unless switched on
 			g.replaceExpiredPlans(time.Now().Unix()) // PRC-A-22: re-place auto plans whose lease expired (plan_place.go); no-op without a journal
+			g.train.sweep()                          // training board: old files, overdue verdicts (train_files.go); before the ledger is saved
 			g.saveState()
 			// NSR-33d: close expired pay sessions, refund_due the rest (pay_session.go). SECURITY: these are two records per
 			// session, so the stop waits for this like for a payment before it closes the ledger (NIST AU-10).
@@ -1868,6 +1882,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.handleExperience(w, r, ip)
 	case isSelfTrainRoute(p):
 		return g.handleSelfTrain(w, r, ip)
+	case isTrainRoute(p):
+		return g.handleTraining(w, r, ip)
 	case isEmbodiedRoute(p):
 		return g.handleEmbodied(w, r, ip)
 	case isCommunityHubRoute(p):

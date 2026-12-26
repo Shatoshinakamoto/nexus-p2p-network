@@ -20,6 +20,33 @@
 - `setup.sh --node-role tools` accepts `--spaces` as the node's work.
 - The compose broker's memory and process limits can be set (`P2P_COMPOSE_BROKER_MEMORY`, `P2P_COMPOSE_BROKER_PIDS`).
 
+## 2026-12-26 - Training board: LoRA training on other machines, and the shared distillation ledger
+
+### Added
+- Gateway: a training board, `/v1/training/*`, off by default (`GATEWAY_TRAIN_BOARD`). Providers post signed offers, requesters
+  post signed LoRA jobs; claims, sealed training data, adapters and verdicts travel over it. It decides nothing and cannot read
+  the data. It also carries the records of the distillation ledger (rows LTS-6, DST-10b). Page:
+  [features/training-board.md](features/training-board.md).
+- Credits for training: a job may hold credits of its poster, and an accepted adapter moves the provider's price to the
+  provider. Nothing is created. Shown as `train` in `/v1/usage`.
+- `GET /v1/training/demand`: which kinds of tasks fail most on this gateway (row DST-10c).
+- `p2pai train` with eleven subcommands for both sides, among them `provide`, which works together with nexus-engine's
+  `nexus-runtime lora-provider`. Page: [commands/p2pai-train.md](commands/p2pai-train.md). The Go client library has the same
+  calls as methods.
+- `sharepkg` reads LoRA claims, results, verdicts, offers, data keys and the front of sealed packages, tested with files signed
+  by the Rust programs.
+- `scripts/real/train_board_e2e.sh` runs one job over a real board with the real programs and a real model. Page:
+  [commands/train-board-e2e.md](commands/train-board-e2e.md).
+
+### Changed
+- `llama3.3` and `llama4` are marked `output-naming` in the gateway, the web app, the desktop app, `p2pai` and the benchmark
+  provider's list: a model improved with their outputs must have "Llama" at the start of its name (row DST-13).
+- The credits file is written by one writer at a time, and at once after a booking of the training board.
+
+### Tests
+- End to end with a real model: `HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb` (pass). Go suites with the race detector:
+  `HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2` (pass). Web and desktop: `HistoryTest/runs/2026-12-26_155403Z_web_53d5fe2` (pass).
+
 ## 2026-12-26 - Documentation site: the site map names addresses that answer
 
 ### Fixed
