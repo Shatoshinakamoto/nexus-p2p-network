@@ -156,23 +156,30 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 20:30:15 | sast | `8388b18` | pass | [Static scan of the long text branch](runs/2026-12-26_203015Z_sast_8388b18/RUN.md) |
 | 2026-12-26 20:30:14 | desktop | `8388b18` | pass | [File tool tests with the plain path form](runs/2026-12-26_203014Z_desktop_8388b18/RUN.md) |
 | 2026-12-26 20:30:13 | gateway | `8388b18` | pass | [Gateway tests with the long text mode](runs/2026-12-26_203013Z_gateway_8388b18/RUN.md) |
+| 2026-12-26 20:23:36 | fleet | `3d14fe2` | pass | [Fleet rows after joining main: Go packages with the race detector, bundle list, scanners](runs/2026-12-26_202336Z_fleet_3d14fe2/RUN.md) |
 | 2026-12-26 20:23:29 | site | `6cfcd0e` | pass | [Whole P2P site after the comparison with main of 26 December, 20:30 UTC](runs/2026-12-26_202329Z_site_6cfcd0e/RUN.md) |
 | 2026-12-26 20:14:45 | gateway | `a195a9d` | pass | [The second fault branch with main 52c2b70c3](runs/2026-12-26_201445Z_gateway_a195a9d/RUN.md) |
 | 2026-12-26 20:07:37 | gateway | `2eb600f` | pass | [The second fault branch with main 6b7836c25](runs/2026-12-26_200737Z_gateway_2eb600f/RUN.md) |
 | 2026-12-26 20:07:20 | site | `0e4da15` | pass | [Whole P2P site after the comparison with main of 26 December, 20:00 UTC](runs/2026-12-26_200720Z_site_0e4da15/RUN.md) |
+| 2026-12-26 20:03:14 | fleet | `115d4e3` | fail | [Fleet rows: the steps that failed in 2026-12-26_191633Z_fleet_020dea0, after the fixes](runs/2026-12-26_200314Z_fleet_115d4e3/RUN.md) |
 | 2026-12-26 19:57:59 | ci-checks | `7b7dfcc` | pass | [SAST gate replay and script checks of the 9router sign-in branch](runs/2026-12-26_195759Z_ci-checks_7b7dfcc/RUN.md) |
 | 2026-12-26 19:57:58 | go | `7b7dfcc` | pass | [Both Go modules of the 9router sign-in branch after merging main](runs/2026-12-26_195758Z_go_7b7dfcc/RUN.md) |
 | 2026-12-26 19:47:42 | desktop | `7b7dfcc` | pass | [Desktop file tool for AI apps: core, page, real program](runs/2026-12-26_194742Z_desktop_7b7dfcc/RUN.md) |
+| 2026-12-26 19:16:33 | fleet | `020dea0` | fail | [Fleet rows SHP-N6, N7, N10 to N14 joined with main: full local replay](runs/2026-12-26_191633Z_fleet_020dea0/RUN.md) |
 | 2026-12-26 18:57:09 | gateway | `68a9b5d` | pass | [The second fault branch with main 543e46957](runs/2026-12-26_185709Z_gateway_68a9b5d/RUN.md) |
 | 2026-12-26 18:48:28 | gateway | `ae1b7ea` | fail | [GitHub's Windows job on PR 829, and the gateway suite with the fix](runs/2026-12-26_184828Z_gateway_ae1b7ea/RUN.md) |
 | 2026-12-26 18:39:43 | ci-checks | `62900df` | pass | [Script checks and secret scan of the training board batch](runs/2026-12-26_183943Z_ci-checks_62900df/RUN.md) |
 | 2026-12-26 18:23:05 | train-board | `8d1ee0c` | pass | [Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits](runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md) |
 | 2026-12-26 18:13:41 | go | `8d1ee0c` | pass | [All three Go modules with the race detector: carry command, repeat and effect records](runs/2026-12-26_181341Z_go_8d1ee0c/RUN.md) |
+| 2026-12-26 17:28:39 | fleet | `09b59ed` | fail | [Fleet rows SHP-N6, N7, N11, N12, N14 joined with main: full local replay](runs/2026-12-26_172839Z_fleet_09b59ed/RUN.md) |
 | 2026-12-26 16:55:18 | gateway | `74c250e` | pass | [Context pool vectors after a passing read error, and the lab's gosec test](runs/2026-12-26_165518Z_gateway_74c250e/RUN.md) |
 | 2026-12-26 16:42:05 | gateway | `afd3dca` | pass | [All local checks of the second fault branch on main d1981e10a](runs/2026-12-26_164205Z_gateway_afd3dca/RUN.md) |
+| 2026-12-26 16:38:44 | fleet-ci | `e2d27f8` | pass | [My fleet as local CI runners (SHP-N14) and the dispatch client (SHP-N6), final code](runs/2026-12-26_163844Z_fleet-ci_e2d27f8/RUN.md) |
 | 2026-12-26 16:26:49 | gateway | `4b7baed` | pass | [All local checks after merging main ec2e4480b (training board)](runs/2026-12-26_162649Z_gateway_4b7baed/RUN.md) |
+| 2026-12-26 16:25:43 | fleet-ci | `bfef2ce` | pass | [My fleet as local CI runners (SHP-N14) and the dispatch client (SHP-N6)](runs/2026-12-26_162543Z_fleet-ci_bfef2ce/RUN.md) |
 | 2026-12-26 16:22:54 | fuzz | `dd9ccf1` | pass | [All 36 Go fuzz tests, ten seconds each](runs/2026-12-26_162254Z_fuzz_dd9ccf1/RUN.md) |
 | 2026-12-26 16:21:55 | gateway | `dd9ccf1` | pass | [All gateway tests with the sign-in route](runs/2026-12-26_162155Z_gateway_dd9ccf1/RUN.md) |
+| 2026-12-26 16:14:29 | fleet-views | `3c4e4c2` | pass | [Layout, sessions and use between my machines (SHP-N12, SHP-N11): checks of the changed Go packages](runs/2026-12-26_161429Z_fleet-views_3c4e4c2/RUN.md) |
 | 2026-12-26 15:57:18 | sast | `1ae939f` | pass | [SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0](runs/2026-12-26_155718Z_sast_1ae939f/RUN.md) |
 | 2026-12-26 15:54:03 | web | `53d5fe2` | pass | [Web app and desktop view: lint, types, tests, production build](runs/2026-12-26_155403Z_web_53d5fe2/RUN.md) |
 | 2026-12-26 15:53:49 | go | `53d5fe2` | pass | [Go modules with the race detector: gateway, node, client, with the training board](runs/2026-12-26_155349Z_go_53d5fe2/RUN.md) |
@@ -206,6 +213,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 12:59:17 | gateway | `271869e` | pass | [Go gateway module on Linux with the race detector, with main of 2026-12-26 merged in (pull request 773)](runs/2026-12-26_125917Z_gateway_271869e/RUN.md) |
 | 2026-12-26 12:53:00 | sast | `271869e` | pass | [SAST gate on pull request 773 (gateway stop, paid jobs, queue files), with the workflow's own steps](runs/2026-12-26_125300Z_sast_271869e/RUN.md) |
 | 2026-12-22 19:15:31 | gateway | `bec3b7e` | pass | [Go gateway module on Linux with the race detector, after the review of the Windows repair (pull request 773)](runs/2026-12-22_191531Z_gateway_bec3b7e/RUN.md) |
+| 2026-12-22 18:47:36 | teleport | `314b1c0` | pass | [Teleport (SHP-N7), follow-up for other versions of git and for Windows: CI replay (Go, Python, scripts, DCO, SAST) and t](runs/2026-12-22_184736Z_teleport_314b1c0/RUN.md) |
 | 2026-12-22 18:47:31 | sast | `be37089` | pass | [SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps](runs/2026-12-22_184731Z_sast_be37089/RUN.md) |
 | 2026-12-22 18:42:20 | sandbox-job-env | `be37089` | pass | [Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)](runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md) |
 | 2026-12-22 17:51:08 | teleport | `cd28461` | pass | [Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks](runs/2026-12-22_175108Z_teleport_cd28461/RUN.md) |
@@ -214,6 +222,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-22 17:20:22 | teleport | `6f0a523` | fail | [Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks](runs/2026-12-22_172022Z_teleport_6f0a523/RUN.md) |
 | 2026-12-22 17:09:12 | gateway-conformance | `6726078` | partial | [Shared API test cases on both gateways after the node address change](runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md) |
 | 2026-12-22 17:08:47 | sast | `6726078` | pass | [SAST gate with gosec v2.31.0: complete scans of all three Go modules, no finding without a review](runs/2026-12-22_170847Z_sast_6726078/RUN.md) |
+| 2026-12-22 17:08:41 | ci-reach-windows | `fef9381` | partial | [Post-quantum key exchange (SHP-N3): what GitHub's own CI showed, with the Go tests on a real Windows machine](runs/2026-12-22_170841Z_ci-reach-windows_fef9381/RUN.md) |
 | 2026-12-22 17:05:48 | node-address-guard | `6726078` | pass | [Gateways and nodes judge the address of every connection; uploads leave no copies](runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md) |
 | 2026-12-22 16:58:08 | gateway | `7666d32` | partial | [The gateway's Windows build under Wine: the 35 tests that were red on windows-latest](runs/2026-12-22_165808Z_gateway_7666d32/RUN.md) |
 | 2026-12-22 16:56:30 | gateway | `7666d32` | pass | [Go gateway module on Linux with the race detector, after the stop, queue, ledger and file replacement fix](runs/2026-12-22_165630Z_gateway_7666d32/RUN.md) |

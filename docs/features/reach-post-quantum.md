@@ -234,7 +234,8 @@ part of the runs in section 8.
 * **The desktop app does not show the word yet.** Its Connectivity page still reads the log lines.
 * **Not covered:** the TLS to relays, rendezvous and TURN servers has no switch (Go offers the hybrid there too), nor
   has traffic outside reach, such as the hub links.
-* **Windows and macOS are not tested** (PC check SHP-PC-N3 in the plan).
+* **On Windows only the Go tests ran**, on GitHub's machine; nobody has tried the programs there yet (PC check SHP-PC-N3 in the
+  plan). For macOS the code is only compiled.
 
 ## 7. Troubleshooting
 
@@ -257,6 +258,7 @@ part of the runs in section 8.
 |---|---|---|
 | [`2026-12-22_153801Z_reach_4b682df`](../../HistoryTest/runs/2026-12-22_153801Z_reach_4b682df/RUN.md) | pass | The workflow's Go, Python, scripts, DCO, secret scan and SAST jobs replayed locally on commit `4b682df`; the pushed commits hold the same code, they were only rebased over changes to the website and the documentation (69 Go package results `ok` with the race detector where the workflow uses it, 1082 + 12 Python tests passed and 11 skipped, govulncheck without a finding, SAST gate `new: 0`), the row's own tests repeated, the hello parser fuzzed for a minute (613,371 inputs) and the measurement of the Python node |
 | [`2026-12-22_151440Z_reach_ad10588`](../../HistoryTest/runs/2026-12-22_151440Z_reach_ad10588/RUN.md) | fail | The first full replay. Two steps failed: two new integer conversion findings of gosec in the hello parser, corrected since, and a test of another area that only failed because the recorder had put gitleaks on the PATH. Its note says more |
+| [`2026-12-22_170841Z_ci-reach-windows_fef9381`](../../HistoryTest/runs/2026-12-22_170841Z_ci-reach-windows_fef9381/RUN.md) | partial | GitHub's own CI on a pull request of another area that holds all of this feature. The Go tests ran on Windows Server 2025 and none of this feature's is named as failed; the job is red because of a test of another area. Its Go, Python, SAST and scan jobs on Linux passed |
 
 What the tests cover:
 
@@ -276,4 +278,4 @@ What the tests cover:
 | `TestOnePlaceSetsTheGroups` | No other file of the Go node module sets key exchange groups |
 | `TestPythonDialerInterop`, `TestPythonSSLKeyExchange` | The measurements of the Python node; they run only when a Python is named in `P2P_PY_DIALER` |
 
-Not tested: Windows and macOS; a real relay on the internet; the Python node's container image; FIPS mode.
+Not tested: the programs by hand on Windows; macOS; a real relay on the internet; the Python node's container image; FIPS mode.

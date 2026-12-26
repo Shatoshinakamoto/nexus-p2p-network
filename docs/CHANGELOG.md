@@ -24,6 +24,42 @@
 - Documents: where `effective_trust` stands in the answer to an approval, and who serves the revocation list of `p2phands`.
 - Tests that depended on the speed of the computer.
 
+## 2026-12-26 - The way between my machines opens by itself
+
+### Added
+- `p2pnode --view-op`, `--ci-op`, `--teleport-op` and `--host-op` take `--relays-file` and `--relays-key`: the way to the other machine
+  opens over the relays of the signed list. Nobody has to start `p2preach serve` and `p2preach forward` first. Only members of the
+  fleet get through, as before ([features/fleet-way.md](features/fleet-way.md)).
+
+## 2026-12-26 - Chats, files and a terminal of my machine without SSH (SHP-N10)
+
+### Added
+- `p2pnode --host-op serve|sessions|end` and `can|ls|get|put|chats|chat|terminal`: a machine whose SSH is off can be used by the devices
+  that its owner writes into an access file, each ability by itself. The owner sees who is in and can end it at once. Off by
+  default; a shell needs a switch of its own ([features/fleet-host-access.md](features/fleet-host-access.md),
+  [commands/p2pnode-host.md](commands/p2pnode-host.md), [configuration/host-access.md](configuration/host-access.md)).
+
+## 2026-12-26 - Show a conversation with an agent to a guest, read-only (SHP-N13)
+
+### Added
+- `p2pnode --share-op prepare|start|list|revoke|view|guest-key`: a fixed copy or a live view of an agent conversation for a guest,
+  encrypted end to end. You read and change a draft first; known kinds of secrets are taken out. Each guest has a link of
+  their own with expiry and a limit of views, and each can be ended at once
+  ([features/session-sharing.md](features/session-sharing.md), [commands/p2pnode-share.md](commands/p2pnode-share.md)).
+- The gateway's settings-share relay carries the sealed parts; it needs no change.
+
+## 2026-12-26 - My machines show each other what is open and what they did (SHP-N12, SHP-N11)
+
+### Added
+- `p2pnode --view-op layout-show|layout-set|layout-remove|layout-put|layout-watch`: one small document per machine with its
+  workspaces and agent tabs (id, short title, state). Two clients cannot lose each other's change. With `--view-to` it works
+  for another machine of the fleet ([features/fleet-views.md](features/fleet-views.md)).
+- `p2pnode --view-op usage-show|usage-sync`: agent sessions, model jobs and tokens of all your machines, by label, day and
+  model. A machine can only report about itself; a removed machine is marked and left out of the totals.
+- `p2pnode --view-op serve`: answers the other machines of the fleet on a loopback port, only for the views you name
+  ([commands/p2pnode-view.md](commands/p2pnode-view.md)).
+- Go node config `fleet_usage_file` (default off): the node counts its model jobs, tokens and agent loops there.
+
 ## 2026-12-26 - A question about a text longer than one model can hold
 
 ### Added
@@ -310,6 +346,7 @@
 - End to end with a real model: `HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb` (pass). Go suites with the race detector:
   `HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2` (pass). Web and desktop: `HistoryTest/runs/2026-12-26_155403Z_web_53d5fe2` (pass).
 
+
 ## 2026-12-26 - Documentation site: the site map names addresses that answer
 
 ### Fixed
@@ -326,6 +363,29 @@
 - `site/tools/browse.mjs --live` opens one page at a time with a pause of two seconds, and stops after the host of the
   site refused three pages in a row. A refused page is reported as `refused` instead of as three faults of the page
   ([commands/site-browse.md](commands/site-browse.md)).
+
+## 2026-12-26 - My fleet as local CI runners (SHP-N14)
+
+### Added
+- `p2pnode --ci-op offer|run|list|fetch|cancel|verify`: a machine of my fleet runs a check for a commit of another one and answers
+  with a result it signed. Off by default. The runner's owner writes the allow-list; the asker names a check and never sends a
+  command. The commit travels as a teleport pack, runs in a fresh folder with a small environment and limits on time, output,
+  disk and processes, and the folder and every process are gone afterwards. The code of a commit runs as the runner's account:
+  read [features/fleet-ci-runners.md](features/fleet-ci-runners.md) first. Commands:
+  [commands/p2pnode-ci.md](commands/p2pnode-ci.md), the runner's file:
+  [configuration/fleet-ci-checks.md](configuration/fleet-ci-checks.md).
+- `--ci-to best` takes the first machine of the gateway's ranking that has the check and room.
+- `internal/teleport`: a pack of a commit alone (`CommitOnly`), used by the above.
+
+Not on Windows or macOS yet beyond compiling (check SHP-PC-N14). Test run:
+[`2026-12-26_163844Z_fleet-ci_e2d27f8`](../HistoryTest/runs/2026-12-26_163844Z_fleet-ci_e2d27f8/RUN.md).
+
+## 2026-12-26 - Ask the gateway where a job should run (SHP-N6)
+
+### Added
+- `p2pnode --fleet-op dispatch` signs the ask for `POST /v1/fleet/dispatch` with this node's key and prints the ranking of my
+  machines as a table or with `--json`. Flags: `--fleet-model`, `--fleet-label`, `--fleet-min-vram-gb`
+  ([commands/p2pnode-fleet.md](commands/p2pnode-fleet.md), [features/fleet-dispatch.md](features/fleet-dispatch.md)).
 
 ## 2026-12-26 - Documentation site: every Visual Lab follows the code
 
@@ -352,6 +412,7 @@
 ### Changed
 - `site/tools/serve.mjs` does the slash step before the redirects, as the public host does, and a test follows every old
   address in `site/vercel.json` to a page.
+
 ## 2026-12-26 - CI: the secret scan judges the change itself, not other people's unfinished branches
 
 ### Changed
@@ -424,6 +485,23 @@
 - `scripts/test-all.sh` prints the last lines of a failed Go test, as `scripts/test-all.ps1` does. Until now the log of the
   Linux and macOS jobs said only that a test had failed.
 
+## 2026-12-22 - Teleport: newer versions of git, and Windows (SHP-N7)
+
+### Fixed
+- With git 2.55 the refusal of a pack that names an impossibly large object said "damaged" (`bad_bundle`) instead of
+  `too_large`. It was refused either way, before git took any memory.
+- On Windows, the private folder with the copies of your changes stayed until the next run when another program, such as a virus
+  scanner, had a file in it open at the end. The removal is now tried again for three seconds. Found by reading the code, not
+  seen on a PC yet.
+- Your own list of ignored files is looked for in `HOME` before the profile folder, as git does it. On Windows with `HOME` set,
+  files that `git status` hides from you could have been listed as new.
+- The receiving side names the kind of commit ids when it makes the new repository, so a later git with another default (planned
+  for git 3.0) takes in packs as before.
+
+### Changed
+- The tests of teleport no longer depend on what Git for Windows sets, on the right to make links or on the version of git. They
+  ran with git 2.34.1, 2.43.0 and 2.55.0 on Linux.
+
 ## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
 
 ### Added
@@ -460,6 +538,7 @@
 ### Security
 - The pages of the site can no longer open connections to the reader's own computer (`connect-src 'self'`). See
   [SECURITY-LOG.md](SECURITY-LOG.md).
+
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security
