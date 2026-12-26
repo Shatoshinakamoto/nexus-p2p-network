@@ -10,7 +10,7 @@ output; no project code links to it.
 | semgrep (engine and CLI) | 1.189.0 | LGPL-2.1-or-later | PyPI `semgrep==1.189.0`; licence in `/opt/p2p-lab/venv/lib/python3.13/site-packages/semgrep-1.189.0.dist-info/` |
 | bandit | 1.9.4 | Apache-2.0 | PyPI `bandit==1.9.4`; licence in the venv's `bandit-1.9.4.dist-info/` |
 | Python packages semgrep and bandit need | see `deploy/requirements/sandbox-lab-toolbox.txt` | each in its `*.dist-info/` folder in the venv | PyPI, the exact versions and hashes in that lock |
-| gosec | v2.30.0 | Apache-2.0 | `github.com/securego/gosec/v2`, built from source (`deploy/lab/gotools`) |
+| gosec | v2.31.0 | Apache-2.0 | `github.com/securego/gosec/v2`, built from source (`deploy/lab/gotools`) |
 | gitleaks | v8.30.1 | MIT | `github.com/zricethezav/gitleaks/v8`, built from source (`deploy/lab/gotools`) |
 | Go modules built into gosec and gitleaks | see `deploy/lab/gotools/go.sum` | see `docs/files/dependency-licences.md` | the Go module proxy, the exact versions and hashes in that go.sum |
 | Go toolchain | 1.27.5 | BSD-3-Clause | `/usr/local/go/LICENSE`; https://go.dev/dl/ |
