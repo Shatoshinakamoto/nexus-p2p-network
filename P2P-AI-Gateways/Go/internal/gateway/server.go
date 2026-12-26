@@ -1675,6 +1675,15 @@ func (g *Gateway) enforce(k *APIKey) *apiErr {
 		e.retry = ra
 		return e
 	}
+	return g.enforceQuota(k)
+}
+
+// enforceQuota is the monthly half of enforce. Work that makes many model calls for one request asks it before each call
+// (long_text.go), without spending the key's request rate.
+func (g *Gateway) enforceQuota(k *APIKey) *apiErr {
+	if k.Role == "admin" {
+		return nil
+	}
 	if k.MonthlyCap != nil {
 		p, c, req, err := g.Keys.UsedChecked(k.ID)
 		if err != nil {
@@ -2617,6 +2626,9 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		p2pPol, le := extractP2PLicense(b)
 		if le != nil {
 			return le
+		}
+		if isLongText(b) { // p2p.mode "map_reduce" (long_text.go)
+			return g.chatLongText(w, r, k, p, b, p2pPol)
 		}
 		if _, withTools := b["p2p"]; withTools {
 			// SECURITY: tool runs do not carry requirements, so a minimum score must not be dropped unseen (CWE-636).

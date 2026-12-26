@@ -554,6 +554,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/linux_backends_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/logging.go
 644 P2P-AI-Gateways/Go/internal/gateway/logging_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/long_text.go
+644 P2P-AI-Gateways/Go/internal/gateway/long_text_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/master.go
 644 P2P-AI-Gateways/Go/internal/gateway/master_grants.go
 644 P2P-AI-Gateways/Go/internal/gateway/master_grants_test.go
