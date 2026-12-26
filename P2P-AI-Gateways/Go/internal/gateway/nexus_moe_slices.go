@@ -259,6 +259,16 @@ func (g *Gateway) nexusSwarmMoEPlan(w http.ResponseWriter, r *http.Request, ip s
 	if payload.Request.MinTrust < need {
 		payload.Request.MinTrust = need
 	}
+	// SECURITY: the trust of a node is what this gateway gave it, never what the caller writes about it: an unknown node
+	// counts as public (CWE-807, CWE-863, NIST AC-3). Before 2026-12-26 the caller's value was used.
+	g.Reg.View(func(v RegView) {
+		for i := range payload.Adverts {
+			payload.Adverts[i].Trust = TrustPublic
+			if n := v.Node(payload.Adverts[i].NodeID); n != nil {
+				payload.Adverts[i].Trust = n.Trust()
+			}
+		}
+	})
 	plan, err := PlanMoEExpertSlices(payload.Request, payload.Adverts)
 	if err != nil {
 		return newErr(422, err.Error(), "no_capacity")

@@ -761,7 +761,7 @@ var (
 )
 
 const (
-	maxProposedSettings = 128  // more keys than the schema has is never legitimate
+	maxProposedSettings = 1024 // more keys than the gateway reads is never legitimate
 	maxProposedValue    = 4096 // longest accepted value (cluster specs and JSON included)
 )
 
@@ -791,20 +791,33 @@ func validateProposedConfig(b Map, base func(string) string) (Map, *apiErr) {
 		if !envKeyRe.MatchString(k) || !isStr || len(s) > maxProposedValue {
 			return nil, newErr(400, "settings must be known GATEWAY_* keys with string values", "invalid_request")
 		}
-		if _, known := configSchemaByKey[strings.TrimPrefix(k, "GATEWAY_")]; !known {
-			return nil, newErr(400, "unknown setting "+k, "invalid_request")
-		}
 		env[k] = strings.TrimSpace(s)
 		keys = append(keys, k)
 	}
 	sort.Strings(keys) // deterministic: the first failing key is always the same one
+	// A key is known when the page describes it or when the gateway's own parser asks for it, with this proposal or
+	// with nothing set. The parser is the only complete list; the page's list covers the common settings.
+	// SECURITY: still an allow-list (CWE-20); parseEnv reads no files and opens no connection.
+	read := map[string]bool{}
+	for _, from := range []map[string]string{{}, env} {
+		_, _ = parseEnv(func(k string) string { read[k] = true; return from[k] })
+	}
+	for _, k := range keys {
+		if _, described := configSchemaByKey[strings.TrimPrefix(k, "GATEWAY_")]; !described && !read[k] {
+			return nil, newErr(400, "unknown setting "+k, "invalid_request")
+		}
+	}
 	// Schema checks first: types and wizard ranges, which are at least as strict as start-up.
 	for _, k := range keys {
 		v := env[k]
 		if v == "" {
 			continue
 		}
-		if msg := checkSetting(configSchemaByKey[strings.TrimPrefix(k, "GATEWAY_")], v); msg != "" {
+		s, described := configSchemaByKey[strings.TrimPrefix(k, "GATEWAY_")]
+		if !described {
+			continue // the gateway's own parse and rules below judge it
+		}
+		if msg := checkSetting(s, v); msg != "" {
 			return Map{"valid": false, "key": k, "error": k + " " + msg}, nil
 		}
 	}

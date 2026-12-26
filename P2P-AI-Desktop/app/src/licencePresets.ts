@@ -54,7 +54,9 @@ export const LICENCE_PRESET_DOORS: readonly PresetDoor[] = [
     title: "Open & share-alike",
     summary: "Strict OSI permissive & copyleft only (no open-weights policy terms).",
     accepted: STRICT_OPEN_IDS,
-    required: ["commercial-allowed"],
+    // No required property: the registry marks copyleft licences without "commercial-allowed", so requiring it refused
+    // every copyleft model this preset names.
+    required: [],
     denyUse: [],
     unknown: "stop",
     onUnresolved: "stop",
@@ -114,7 +116,8 @@ export function computeUsableShare(
     const flags = byId.get(id) ?? [];
     if (sharedNetwork && flags.includes("no-host")) continue;
     if (sel.required.some((r) => !flags.includes(r))) continue;
-    if (sel.accepted.length > 0 && !sel.accepted.includes(id)) continue;
+    // As the gateway judges it: an empty accepted list matches no known licence.
+    if (!sel.accepted.includes(id)) continue;
     if (sel.denyUse.includes("train") && (flags.includes("use-restrictions") || flags.includes("rail"))) continue;
     usableIds.push(m.id);
   }

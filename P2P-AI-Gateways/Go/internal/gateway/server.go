@@ -4375,7 +4375,9 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		c.Files = nodeFiles
 	}
 	body := c.nodeBody(msgs, c.Stream, c.Tools, c.Options)
-	w.Header().Set("X-P2P-Workspace-Id", c.WorkspaceID)
+	if c.WorkspaceID != "" { // only a request with a workspace has one; an empty header says nothing
+		w.Header().Set("X-P2P-Workspace-Id", c.WorkspaceID)
+	}
 	w.Header().Set("X-P2P-Job-Id", j.ID)
 	g.setLicenceReceipt(w.Header(), c.Model) // ADR-056 D59 receipts (licence_facts.go)
 	g.metrics.observeLatency(latDispatch, "", time.Since(accepted).Seconds())

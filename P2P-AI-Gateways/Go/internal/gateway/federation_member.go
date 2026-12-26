@@ -76,6 +76,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -399,8 +400,33 @@ func newFedMember(g *Gateway) (*fedMember, error) {
 }
 
 // readSecretFile reads a short secret from path (forwarded to internal/federation).
+//
+// SECURITY: on Unix a file that others can read is refused. On Windows file modes say nothing, so the access list is
+// read and other users with access are named in the log (CWE-732, NIST AC-6). It is a warning and not a refusal,
+// because gateways that work today would no longer start; the file's content and path are never logged (CWE-532).
 func readSecretFile(path, label string) (string, error) {
-	return federation.ReadSecretFile(path, label, fedMaxTokenFile)
+	s, err := federation.ReadSecretFile(path, label, fedMaxTokenFile)
+	if err == nil && runtime.GOOS == "windows" {
+		if werr := secretFileShared(path); werr != nil {
+			log.Printf("SECURITY-WARNING: other users of this computer may be able to read %s: %v. Give only your own user access to it.", label, werr)
+		}
+	}
+	return s, err
+}
+
+// secretFileShared reports why somebody besides this user, SYSTEM and the administrators may read the file at path;
+// nil means that nobody else can. The rules are those of the bench swarm's token file.
+func secretFileShared(path string) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return errors.New("its access list cannot be read")
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return errors.New("its access list cannot be read")
+	}
+	return checkBenchSwarmTokenPermissions(f, st)
 }
 
 // fedHTTPClient builds the TLS client for the hub link.

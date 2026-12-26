@@ -52,8 +52,9 @@ export const LICENCE_PRESET_DOORS: readonly PresetDoor[] = [
     id: "copyleft-strict",
     title: "Open & share-alike",
     summary: "Strict OSI permissive & copyleft only (no open-weights policy terms).",
+    // No required property: the registry marks copyleft licences without "commercial-allowed", so requiring it refused
+    // every copyleft model this preset names.
     block: {
-      required: ["commercial-allowed"],
       accepted: STRICT_OPEN_IDS,
       unknown: "stop",
       on_unresolved: "stop",
@@ -129,7 +130,9 @@ function modelMatchesBlock(rawLicence: string | null | undefined, block: {
   for (const r of block.required ?? []) {
     if (!flags.has(r)) return false;
   }
-  if (block.accepted && block.accepted.length > 0 && !block.accepted.includes(id)) {
+  // As the gateway judges it (internal/licence Evaluate): with a rule, a model needs its licence in the accepted list, so
+  // an empty list matches no known licence.
+  if (!block.accepted?.includes(id)) {
     return false;
   }
   if (block.deny_use?.includes("train") && (flags.has("use-restrictions") || flags.has("rail"))) {

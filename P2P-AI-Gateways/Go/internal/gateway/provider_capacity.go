@@ -49,6 +49,7 @@ const (
 	maxCapacityURLsPerKind    = 8
 	maxCapacityURLLen         = 512
 	maxCapacityRegistryOffers = 10_000
+	maxCapacitySeenNonces     = 100_000 // about 10 renewals of every offer within one advert lifetime
 	maxCapacityReservations   = 10_000
 )
 
@@ -229,17 +230,29 @@ func isPublicProviderURL(raw string, allowWSS bool) bool {
 	if u.User != nil || u.RawQuery != "" || u.Fragment != "" {
 		return false
 	}
-	host := strings.ToLower(u.Hostname())
-	if host == "" || host == "localhost" || strings.HasSuffix(host, ".local") || host == "metadata.google.internal" {
+	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".") // "localhost." is the same name as "localhost"
+	if ip := net.ParseIP(host); ip != nil {
+		v4 := ip.To4()
+		cgnat := v4 != nil && v4[0] == 100 && v4[1]&0xc0 == 64 // 100.64.0.0/10, the shared address space of RFC 6598
+		return !(cgnat || ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() || ip.IsMulticast())
+	}
+	dot := strings.LastIndexByte(host, '.')
+	if dot < 1 {
+		return false // no name on the internet has no dot; "2130706433" is 127.0.0.1 to many programs
+	}
+	// SECURITY: a last part that starts with a digit is a short or odd form of an address ("127.1", "0x7f.1"), which
+	// net.ParseIP does not read but resolvers do (CWE-918). No top-level domain starts with a digit.
+	last := host[dot+1:]
+	if last == "" || (last[0] >= '0' && last[0] <= '9') {
 		return false
 	}
-	if ip := net.ParseIP(host); ip != nil {
-		if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() || ip.IsMulticast() {
-			return false
-		}
-	}
-	return true
+	return !privateNameEndings[last] && !strings.HasSuffix(host, ".home.arpa")
 }
+
+// privateNameEndings are last parts of names that only a local network answers (RFC 6761, RFC 6762, RFC 8375 and common
+// router and company defaults). SECURITY: such an address in a public list would point its reader at the reader's own
+// network (CWE-918).
+var privateNameEndings = map[string]bool{"localhost": true, "local": true, "internal": true, "lan": true, "home": true, "corp": true, "intranet": true, "private": true, "localdomain": true}
 
 // ChooseReachabilityPath selects direct -> rendezvous -> relay without requiring inbound port forwarding.
 func ChooseReachabilityPath(r ProviderReachability) (ProviderReachDecision, bool) {
@@ -414,6 +427,11 @@ func (r *ProviderCapacityRegistry) Register(ad SignedProviderCapacityAdvert, now
 	nonceKey := ad.Offer.ProviderID + ":" + ad.NonceHex
 	if _, seen := r.seenNonces[nonceKey]; seen {
 		return errors.New("replayed provider capacity advert nonce")
+	}
+	// SECURITY: a nonce is remembered until its advert expires, so one provider that keeps renewing could fill the
+	// memory (CWE-770). Refuse new adverts then; forgetting a nonce early would allow a replay (CWE-294).
+	if len(r.seenNonces) >= maxCapacitySeenNonces {
+		return errors.New("provider capacity registry full")
 	}
 	if prev, ok := r.adverts[ad.Offer.ProviderID]; ok {
 		if !strings.EqualFold(prev.PublicKeyHex, ad.PublicKeyHex) {

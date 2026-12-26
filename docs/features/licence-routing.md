@@ -47,6 +47,10 @@ licence:
 
 All five keys are optional; a block with only `unknown: stop` is valid. The block is validated against the registry vocabulary at parse time (`flow_invalid` on a flag or id the registry does not know), and the flow's values are checked against the owner's ceiling at policy-apply time (`policy_narrow_only` when the flow tries to widen the accepted set, loosen an unknown policy, or drop a deny_use entry).
 
+**An empty or missing `accepted` list accepts nothing.** As soon as the block has any key, a model with a known licence runs only when that licence is in `accepted`. A block with only `unknown: stop` or only `required` therefore refuses every known licence. Name the licences you accept.
+
+Of the three uses in `deny_use`, only `train` changes the choice of a model (it refuses licences with use restrictions). `redistribute` and `copy-outputs` are stored and shown, but refuse nothing today.
+
 The effective block is the key-by-key intersection of the preset, the file, and the policy, recorded in `Sources` as `file` or `file+policy`.
 
 ### Files
@@ -201,7 +205,7 @@ as routing fails closed in the same case. Used by the P2P-AI-IDE licence display
 | `--licence` | ID or SPDX expression | yes | Adds the id/expression to the request's accepted set. Narrows the project's set; never widens it. |
 | `--licence-any` | `ID1,ID2` (OR expression) | yes | Adds an OR expression to the accepted set: the gateway routes to a model whose licence matches any of the named ids. |
 | `--licence-required` | FLAG (from `Flags()`) | yes | Adds a required flag the model must carry (e.g. `commercial-allowed`). |
-| `--licence-deny-use` | USE (`train`, `redistribute`, `copy-outputs`) | yes | Adds a use to the `deny_use` list; the gateway refuses the model for that use. |
+| `--licence-deny-use` | USE (`train`, `redistribute`, `copy-outputs`) | yes | Adds a use to the `deny_use` list. Only `train` refuses models today (section 3). |
 | `--licence-unknown` | `stop`, `ask`, or `allow-this-request` | no (last wins) | Sets the `unknown` policy: `stop` = never route an unknown-licence model; `ask` = stop and show the panel; `allow-this-request` = deliberately accept unknown for this run only. |
 | `--explain-licences` | — | no | Prints a one-line plain-language description for each id in `--licence` and `--licence-any`, then exits without sending a request. Uses a local mirror of the 17-id registry; unknown ids are shown as-is with a note. |
 

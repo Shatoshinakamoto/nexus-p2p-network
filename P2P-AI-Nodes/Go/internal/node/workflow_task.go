@@ -7,6 +7,8 @@
 //   - Worker validates its own clock against lease expiry, binds WorkerID/JobID/TaskID, enforces capability
 //     subsets, forbids arbitrary shell execution, enforces local network egress policy, and caps tokens/wall/bytes.
 //   - Replay protection: bounded FIFO cache of seen lease IDs prevents stale or duplicated lease replay.
+//   - A step with a model passes the same checks as an ordinary run (Authorize): the owner's mode, allowed and loaded
+//     models and load limits, and it holds a slot of the executor while it runs (CWE-863, CWE-770, NIST AC-3, SC-5).
 //   - Output artifacts are confined to safe single-segment filenames and sealed with SHA-256 digests.
 package node
 
@@ -17,6 +19,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"math"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -306,6 +309,12 @@ func (n *Node) handleRunWorkflowTask(cid string, body map[string]any) {
 		n.result(cid, false, "resource_exhausted", "requested artifact budget exceeds worker max_artifact_bytes", nil)
 		return
 	}
+	// A step names a model and a prompt, or neither (then it only seals its own identifiers). One without the other used
+	// to run nothing and still be reported as completed.
+	if (env.Model == "") != (env.Prompt == "") {
+		n.result(cid, false, "invalid_argument", "model and prompt must be given together", nil)
+		return
+	}
 	if env.Model != "" {
 		if !n.servesModels() {
 			n.result(cid, false, "permission_denied", "tools-only node refuses model inference task", nil)
@@ -315,6 +324,11 @@ func (n *Node) handleRunWorkflowTask(cid string, body map[string]any) {
 			n.result(cid, false, "permission_denied", "model is not allowed by worker workflow policy", nil)
 			return
 		}
+		// SECURITY: the owner's own rules for runs hold for a workflow step too (CWE-863, NIST AC-3).
+		if code, msg := n.authorizeWorkflowModel(env.Model, env.Origin); code != "" {
+			n.result(cid, false, code, msg, nil)
+			return
+		}
 	}
 
 	leaseRemaining := expiresAt.Sub(now)
@@ -322,9 +336,17 @@ func (n *Node) handleRunWorkflowTask(cid string, body map[string]any) {
 	if leaseRemaining < runDur {
 		runDur = leaseRemaining
 	}
+	// SECURITY: a step takes one of the node's slots like any run, so steps cannot pass the owner's limit on jobs at the
+	// same time (CWE-770, NIST SC-5). Taken before the lease is claimed: a refused step may be sent again.
+	free, code := n.admitWorkflowModel(env)
+	if code != "" {
+		n.result(cid, false, code, "busy", nil)
+		return
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), runDur)
 	if !n.wf.claimLease(env.Lease.LeaseID, cancel) {
 		cancel()
+		free()
 		n.result(cid, false, "permission_denied", "replayed workflow lease", nil)
 		return
 	}
@@ -332,10 +354,63 @@ func (n *Node) handleRunWorkflowTask(cid string, body map[string]any) {
 	n.wg.Add(1)
 	go func() {
 		defer n.wg.Done()
+		defer free()
 		defer cancel()
 		defer n.wf.clearActive(env.Lease.LeaseID)
 		n.executeWorkflowTask(ctx, cid, env, maxTokens, cfg.MaxArtifactBytes)
 	}()
+}
+
+// authorizeWorkflowModel applies the node's policy for ordinary runs to the model of a workflow step: mode, origin,
+// allowed models, loaded models and load limits (Authorize, policy.go). name is the model's name; origin as in
+// run_inference ("" counts as public). It returns "" or the result's error code and a fixed text.
+// SECURITY: load readings and the list of loaded models are the node's own, never the gateway's (CWE-807).
+func (n *Node) authorizeWorkflowModel(name, origin string) (code, msg string) {
+	pol, _ := n.policy(nil)
+	digest := ""
+	var ld []string
+	for _, m := range n.loaded() {
+		ld = append(ld, m.Digest)
+		if m.Name == name {
+			digest = m.Digest
+		}
+	}
+	u, t, _, live := n.liveGPUs()
+	ramPct, ramAvail := ramStatus(int64(n.HW.RAMGB * gb))
+	verdict := Authorize(pol, PRequest{GatewayID: n.Cfg.GatewayID, Op: "RUN_INFERENCE", ModelDigest: digest, Origin: origin},
+		PState{Loaded: ld, GPUUtilPct: u, CPUUtilPct: cpuUtilPct(), TempC: t, RAMUtilPct: ramPct, MemFreeBytes: memFreeBytes(ramAvail, int64(n.HW.RAMGB*gb), live)})
+	switch verdict {
+	case "ok":
+		return "", ""
+	case "overloaded":
+		return "resource_exhausted", verdict
+	}
+	return "permission_denied", verdict
+}
+
+// admitWorkflowModel takes one slot of the node for a step with a model and returns the function that gives it back
+// (safe to call once). A step without a model needs none. code is "" or the refusal, as for run_inference.
+func (n *Node) admitWorkflowModel(env workflowTaskEnvelope) (free func(), code string) {
+	if env.Model == "" {
+		return func() {}, ""
+	}
+	if n.stopping() {
+		return nil, "unavailable" // NODE-SPEC 11: no work starts once shutdown has begun
+	}
+	// SECURITY: the key carries this session's upstream and a prefix of its own, so a step never shares or ends the slot
+	// of another gateway's job or of an ordinary job (ADR-039 M1b, NIST AC-4).
+	key, ok := execKey(n.Upstream(), "wf_"+env.Lease.LeaseID)
+	if !ok {
+		return nil, "invalid_argument"
+	}
+	if !n.slots.acquire(env.Model) {
+		return nil, "resource_exhausted"
+	}
+	if code := n.Exec.AdmitFrom(n.Upstream(), key); code != "" {
+		n.slots.release(env.Model)
+		return nil, code
+	}
+	return func() { n.Exec.Release(key); n.slots.release(env.Model) }, ""
 }
 
 func (n *Node) executeWorkflowTask(ctx context.Context, cid string, env workflowTaskEnvelope, maxTokens int, maxArtBytes int64) {
@@ -344,6 +419,7 @@ func (n *Node) executeWorkflowTask(ctx context.Context, cid string, env workflow
 
 	var outBuf strings.Builder
 	tokensUsed := 0
+	tooBig := false // the answer passed max_artifact_bytes: the step fails, a cut answer is never sealed as complete
 	if env.Model != "" && env.Prompt != "" {
 		cmdMap := map[string]any{
 			"prompt":  env.Prompt,
@@ -355,6 +431,7 @@ func (n *Node) executeWorkflowTask(ctx context.Context, cid string, env workflow
 			}
 			if tok := str(chunk, "response"); tok != "" {
 				if int64(outBuf.Len()+len(tok)) > maxArtBytes {
+					tooBig = true
 					return false
 				}
 				outBuf.WriteString(tok)
@@ -363,14 +440,24 @@ func (n *Node) executeWorkflowTask(ctx context.Context, cid string, env workflow
 			if msg := sub(chunk, "message"); msg != nil {
 				if tok := str(msg, "content"); tok != "" {
 					if int64(outBuf.Len()+len(tok)) > maxArtBytes {
+						tooBig = true
 						return false
 					}
 					outBuf.WriteString(tok)
 					tokensUsed++
 				}
 			}
+			// The backend's own count, when it is a whole number within the budget; a piece can hold several tokens.
+			if v, ok := chunk["eval_count"].(float64); ok && v == math.Trunc(v) && v >= 0 && v <= float64(maxTokens) {
+				tokensUsed = int(v)
+			}
 			return true
 		})
+		if tooBig {
+			n.emitWorkflowEvent(env, "task.failed", 2, map[string]any{"error": "artifact_too_large"})
+			n.result(cid, false, "resource_exhausted", "workflow output exceeds max_artifact_bytes", nil)
+			return
+		}
 		if ctx.Err() != nil {
 			n.emitWorkflowEvent(env, "task.cancelled", 2, map[string]any{"reason": ctx.Err().Error()})
 			n.result(cid, false, "cancelled", "workflow task cancelled or timed out", nil)
