@@ -57,6 +57,10 @@ func keyIssuerRoute(method, path string) bool {
 		return true
 	case method == "DELETE" && keyIDRe.MatchString(path):
 		return true
+	case method == "GET" && path == "/v1/models":
+		// The web app has only this key when every person has an own one, and needs the model list for its menus.
+		// SECURITY: no new reach: the issuer could mint a user key and read the same list with it (NIST AC-6).
+		return true
 	}
 	return false
 }

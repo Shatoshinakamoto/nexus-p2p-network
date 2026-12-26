@@ -1,6 +1,6 @@
 # Turn inspector, token savings, memory and add-to-answer for the chat app (design, ADR-061)
 
-Status: **accepted** (2026-12-07; C1-C3 answered by the maintainer, section 9). NI1 with the C1 B admin list and NI3 (C3 B memory store) **built** 2026-12-07: [nexus-receipts-chat-memory.md](nexus-receipts-chat-memory.md); NI2 (chat app) is in P2P-AI-Private. It is the gateway part of the P2P-AI-Private chat
+Status: **accepted** (2026-12-07; C1-C3 answered by the maintainer, section 9). NI1 with the C1 B admin list and NI3 (C3 B memory store) **built** 2026-12-07: [nexus-receipts-chat-memory.md](nexus-receipts-chat-memory.md); NI2 (chat app) is in the private master repository. It is the gateway part of the private master's chat
 frontend phase PRV-23i (plan items X1 memory, X3 add to the answer, X4 turn inspector, X5 token savings, X6
 embeddings, X7 session memory). The maintainer asked on 2026-12-07 to support it after scheduled prompts (ADR-059).
 Building starts after the maintainer answers the choices in section 9.
@@ -89,7 +89,7 @@ Go standard library only (node and gateway); no new browser libraries.
 | Phase | What | Repo |
 |---|---|---|
 | NI1 | Node receipt allow-list, gateway job `nexus` field, stream comment, monthly saved tokens | P2P-AI |
-| NI2 | Chat app inspector, savings view, Add to the answer, Memory view, per-chat summary (PRV-23i) | P2P-AI-Private |
+| NI2 | Chat app inspector, savings view, Add to the answer, Memory view, per-chat summary (PRV-23i) | The private master repository |
 | NI3 | (option C3 B) sealed per-key memory store on the gateway | P2P-AI |
 
 ## 8. Troubleshooting (planned messages)

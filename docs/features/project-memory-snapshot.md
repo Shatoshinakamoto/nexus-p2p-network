@@ -44,7 +44,7 @@ paths, internal ids and a few personal details. Three repositories (nexus-engine
 
 | Threat | Control | Reference |
 |---|---|---|
-| Personal or internal details published in a public repo | Public copies are redacted: R01 hashed deny list of personal and machine words, R02-R04 Windows paths and drive letters, R05 internal thread/session ids, R06 e-mail addresses, R07 UUID-shaped references, R08 hosting deployment ids. Private repos (P2P-AI-Private, TandemForge, arena-nexus-engine) get the full copy. | CWE-200, CWE-359, NIST SP 800-53 AC-22, SC-28 |
+| Personal or internal details published in a public repo | Public copies are redacted: R01 hashed deny list of personal and machine words, R02-R04 Windows paths and drive letters, R05 internal thread/session ids, R06 e-mail addresses, R07 UUID-shaped references, R08 hosting deployment ids. Private repos (the private master repository, TandemForge, arena-nexus-engine) get the full copy. | CWE-200, CWE-359, NIST SP 800-53 AC-22, SC-28 |
 | The redaction script itself publishing the names it hides | Deny-list words are stored only as SHA-256 of the lower-cased word; more words can be passed with `--extra-terms FILE` kept outside the repo. | CWE-200 |
 | A redaction rule missing something later | `check` re-runs every rule on the public copy and fails on any match; `gitleaks detect` runs on the folder before each commit. | NIST SI-7, SA-11 |
 | Tampered or stale copy | `manifest.json` holds SHA-256 of every file; `check` recomputes them and reports files not in the manifest. | NIST SI-7, AU-10 |

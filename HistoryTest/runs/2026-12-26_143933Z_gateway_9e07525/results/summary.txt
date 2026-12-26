@@ -1,0 +1,11 @@
+id: 2026-12-26_143933Z_gateway_9e07525
+verdict: pass
+verdict_reason: All passed.
+passed: 2628
+failed: 0
+skipped: 20
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 9e07525fa1f649aff0e7cf3e42d991cdd3e25009
+machine: cloud

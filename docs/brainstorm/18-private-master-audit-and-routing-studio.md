@@ -1,8 +1,8 @@
 # 18 · The private master's code: audit, fixes, the routing studio and the ladder result
 
 <!--
-  Purpose: Pass 7 of the brainstorm. For the first time the brainstorm reads P2P-AI-Private's actual code (master
-  registry, master web app, deploy). The maintainer uploaded it as a zip, and it now sits in P2P-AI-Private/ as a local mirror. This page
+  Purpose: Pass 7 of the brainstorm. For the first time the brainstorm reads the private master repository's actual code (master
+  registry, master web app, deploy). The maintainer uploaded it as a zip, and it now sits in its own folder as a local mirror. This page
   records what the code is, the security findings and their fixes (P7-S1 to P7-S3, P7-F2), the routing studio
   built from page 08, and a calculation (calculations.md section 17) that changes page 08's default strategy.
   Part of the Brainstormed.md notebook.
@@ -16,10 +16,10 @@
 
 ## 1. What the private repository contains (measured)
 
-**Update 2026-12-05:** the `P2P-AI-Private/` mirror from PR 658 was **not merged** into public P2P-AI (maintainer's decision 2026-12-05); its changes stay on branch `arena/ba6119b1-p2p-ai` until ported to the real P2P-AI-Private repository. The text below describes the branch.
+**Update 2026-12-05:** the mirror of the private repository from PR 658 was **not merged** into public P2P-AI (maintainer's decision 2026-12-05); its changes stay on branch `arena/ba6119b1-p2p-ai` until ported to the real private master repository. The text below describes the branch.
 
-The private code was read from a mirror at `P2P-AI-Private/` on that branch. It was imported from
-`P2P-AI-Private-main.zip` (commit `bcbec64`, 136 entries). The Arena GitHub app gets HTTP 403 on the real
+The private code was read from a mirror at the folder with the mirror of the private repository on that branch. It was imported from
+the uploaded zip of the private master repository (commit `bcbec64`, 136 entries). The Arena GitHub app gets HTTP 403 on the real
 repository, so this local mirror is how agent sessions work on it. The mirror page has the sync-back steps and
 the **remove before going public** gate (RS-5).
 
@@ -170,6 +170,6 @@ shape:
    compare `PROTOCOL_PIN` with public `main` weekly.
 3. **Experiment queue row 21.** Measure V (prompt re-read plus tests) per task kind and the accuracy of the
    "previous task's class" signal, from `route` records.
-4. **Sync the mirror back** to the real P2P-AI-Private when a session or machine can push to it
+4. **Sync the mirror back** to the real private master repository when a session or machine can push to it
    (LOCAL-MIRROR.md).
-5. **RS-5 gate.** Remove `P2P-AI-Private/` and the zip, and rewrite history, before P2P-AI goes public.
+5. **RS-5 gate.** Remove the folder with the mirror of the private repository and the zip, and rewrite history, before P2P-AI goes public.

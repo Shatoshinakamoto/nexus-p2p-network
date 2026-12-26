@@ -1,0 +1,122 @@
+
+> p2p-decentralized-protocol@0.1.0 test
+> tsc -p . && node --test dist/tests/protocol.test.js dist/tests/placement.test.js
+
+TAP version 13
+# Subtest: placement vectors: u values
+ok 1 - placement vectors: u values
+  ---
+  duration_ms: 1.100072
+  type: 'test'
+  ...
+# Subtest: placement vectors: order, scores and placed members for every case
+ok 2 - placement vectors: order, scores and placed members for every case
+  ---
+  duration_ms: 4.127545
+  type: 'test'
+  ...
+# Subtest: placement: N below 1 counts as 1, an empty pool places nothing
+ok 3 - placement: N below 1 counts as 1, an empty pool places nothing
+  ---
+  duration_ms: 0.234294
+  type: 'test'
+  ...
+# Subtest: canonical JSON sorts keys, drops whitespace, refuses floats and duplicates
+ok 4 - canonical JSON sorts keys, drops whitespace, refuses floats and duplicates
+  ---
+  duration_ms: 1.602099
+  type: 'test'
+  ...
+# Subtest: a valid advertisement verifies
+ok 5 - a valid advertisement verifies
+  ---
+  duration_ms: 2.645769
+  type: 'test'
+  ...
+# Subtest: tampering, wrong id, wrong key, unknown field, bad enrollment and bad endpoints are refused
+ok 6 - tampering, wrong id, wrong key, unknown field, bad enrollment and bad endpoints are refused
+  ---
+  duration_ms: 10.553468
+  type: 'test'
+  ...
+# Subtest: expiry, future issue, lifetime over 24h and replayed seq
+ok 7 - expiry, future issue, lifetime over 24h and replayed seq
+  ---
+  duration_ms: 2.698849
+  type: 'test'
+  ...
+# Subtest: endpoint validation refuses SSRF targets, userinfo, fragments and non-https
+ok 8 - endpoint validation refuses SSRF targets, userinfo, fragments and non-https
+  ---
+  duration_ms: 0.338667
+  type: 'test'
+  ...
+# Subtest: probe: right key verifies; replay, wrong nonce, wrong key, bad nonce and old timestamp fail
+ok 9 - probe: right key verifies; replay, wrong nonce, wrong key, bad nonce and old timestamp fail
+  ---
+  duration_ms: 1.437742
+  type: 'test'
+  ...
+# Subtest: shared vectors verify (other languages must reproduce these bytes)
+ok 10 - shared vectors verify (other languages must reproduce these bytes)
+  ---
+  duration_ms: 1.727432
+  type: 'test'
+  ...
+# Subtest: reach vectors: the relayed advert verifies and every refusal case fails with its code
+ok 11 - reach vectors: the relayed advert verifies and every refusal case fails with its code
+  ---
+  duration_ms: 5.733699
+  type: 'test'
+  ...
+# Subtest: rendezvous-only reach vectors (2026-12-07): no relay, rendezvous plus STUN verifies; every refusal fails on shape
+ok 12 - rendezvous-only reach vectors (2026-12-07): no relay, rendezvous plus STUN verifies; every refusal fails on shape
+  ---
+  duration_ms: 2.270243
+  type: 'test'
+  ...
+# Subtest: client_access vectors: the listed-for-users record verifies, every refused case fails on shape
+ok 13 - client_access vectors: the listed-for-users record verifies, every refused case fails on shape
+  ---
+  duration_ms: 5.687837
+  type: 'test'
+  ...
+# Subtest: offers vectors: the own-sandbox record verifies, every refused case fails on shape
+ok 14 - offers vectors: the own-sandbox record verifies, every refused case fails on shape
+  ---
+  duration_ms: 2.054164
+  type: 'test'
+  ...
+# Subtest: tls pin vectors (ADR-037 P4): the pinned record verifies, every malformed pin fails on shape
+ok 15 - tls pin vectors (ADR-037 P4): the pinned record verifies, every malformed pin fails on shape
+  ---
+  duration_ms: 1.811392
+  type: 'test'
+  ...
+# Subtest: signAdvert refuses a relay name for another gateway and accepts plain adverts without reach
+ok 16 - signAdvert refuses a relay name for another gateway and accepts plain adverts without reach
+  ---
+  duration_ms: 0.760715
+  type: 'test'
+  ...
+# Subtest: connect-time check: private, mapped and odd resolved addresses are blocked; public ones pass (DNS rebinding, CWE-918, CWE-367)
+ok 17 - connect-time check: private, mapped and odd resolved addresses are blocked; public ones pass (DNS rebinding, CWE-918, CWE-367)
+  ---
+  duration_ms: 30.76311
+  type: 'test'
+  ...
+# Subtest: ADR-039 M0 vectors: sandbox_os and dev-orchestrator records verify, every refused case fails on shape
+ok 18 - ADR-039 M0 vectors: sandbox_os and dev-orchestrator records verify, every refused case fails on shape
+  ---
+  duration_ms: 5.340055
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157.440309

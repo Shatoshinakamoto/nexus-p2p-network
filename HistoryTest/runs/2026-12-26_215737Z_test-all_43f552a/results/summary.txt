@@ -1,0 +1,11 @@
+id: 2026-12-26_215737Z_test-all_43f552a
+verdict: partial
+verdict_reason: Red stages from main remain.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 43f552af6
+machine: pc
