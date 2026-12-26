@@ -15,16 +15,15 @@
 //   - GATEWAY_EXEC other than "off": no code or tool execution on a hub (no runs across networks
 //     in federation v1).
 //
-// Dependencies: the gateway package only (Go standard library).
+// Dependencies: the gateway packages only (Go standard library).
 package main
 
 import (
 	"fmt"
 	"log"
 	"os"
-	"os/signal"
-	"syscall"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway"
 )
 
@@ -47,14 +46,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, "startup error:", err)
 		os.Exit(1)
 	}
-	go func() {
-		c := make(chan os.Signal, 1)
-		signal.Notify(c, os.Interrupt, syscall.SIGTERM)
-		<-c
-		gw.Close()
-	}()
 	log.Printf("p2p federation hub: API on %s, members on %s", cfg.Listen, cfg.FederationHubListen)
-	if err := gw.ListenAndServe(); err != nil && err.Error() != "http: Server closed" {
+	if err := gatewayrun.Serve(gw); err != nil {
 		fmt.Fprintln(os.Stderr, "server error:", err)
 		os.Exit(1)
 	}

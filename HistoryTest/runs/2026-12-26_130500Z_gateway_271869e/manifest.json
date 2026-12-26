@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ade2fbfd1fc703089d693f8905090a0f247b7f526d0fdcff4fafffaeb1ca044c",
+   "size": 2330
+  },
+  "artifacts/old_faults.py": {
+   "sha256": "47f9706383682e5a9b871331ac9da1c2c1d67553a0cf3d4b373df38ba9541fe3",
+   "size": 5690
+  },
+  "command.txt": {
+   "sha256": "51011764d7fe4543d831c1a88911cd1a15bab80fa02c78699c89a0a8f3e85101",
+   "size": 22
+  },
+  "environment.md": {
+   "sha256": "2ded48f2635050cdfabc8065156a005c33f8dd9a5668136ed697e099fc1c1b82",
+   "size": 101
+  },
+  "logs/old-faults.log": {
+   "sha256": "06413a16fb645dedec123a29b89f8a0525fb416ad061ae66820e3b839dd4410d",
+   "size": 8124
+  },
+  "results/summary.txt": {
+   "sha256": "70d24cac2616d261a62b9c8e2f20b2e31574a8f9dd1f3077c3018c345ba8b548",
+   "size": 214
+  }
+ },
+ "previous": {
+  "manifest_sha256": "44bbe547d32a3dd5645f19e67e3bc8541e46fb41f9d3d9b539c9294e473ebb97",
+  "run_id": "2026-12-26_130214Z_gateway_271869e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-windows-gateway-files-1797948600",
+  "collected_utc": "2026-12-26T13:14:19Z",
+  "commit": "271869ed1",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:05:00Z",
+  "dirty": false,
+  "duration_s": 480.0,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_130500Z_gateway_271869e",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 20,
+  "record": "imported",
+  "redactions": {
+   "logs/old-faults.log": {
+    "email": 3
+   }
+  },
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Every old fault of the gateway's stop, ledger and queue makes a test fail (pull request 773)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}
