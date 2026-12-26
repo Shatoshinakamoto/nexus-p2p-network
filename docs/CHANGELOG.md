@@ -31,6 +31,8 @@
   alone removes inherited entries only, so an entry set on the file itself, such as one for "Users", stayed.
   Each place now has one form for Command Prompt and one for PowerShell, which does not fill in `%USERNAME%`, ends
   with `icacls FILE` to check the list, and says to set the rights before the secret goes in.
+- `scripts/p2p.py` (files it overwrites) and `scripts/release-pc.ps1 rotate-key` (a key folder that exists already) run
+  `/reset` first too; `rotate-key` now locks each folder before the key goes into it.
 
 ## 2026-12-26 - The way between my machines opens by itself
 

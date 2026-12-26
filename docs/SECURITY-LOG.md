@@ -26,7 +26,9 @@
 - **Severity:** low (not scored); needs a file that already has its own entry for another account; EPSS n/a, KEV no
 - **Affected:** node key, stage worker, split session, gateway data folder and release key folder documents; the
   permission messages of the Go shard programs and the C++ runtime
-- **What changed:** `icacls ... /reset` (with `/t` for folders) runs before `/inheritance:r /grant:r`.
+- **What changed:** `icacls ... /reset` (with `/t` for folders) runs before `/inheritance:r /grant:r`, also in
+  `scripts/p2p.py` (`secure_temp_file`) and `scripts/release-pc.ps1` (`rotate-key`, which now sets the rights before
+  the key is written). `scripts/backup.py` only restricts files and folders it has just created and is unchanged.
 - **Why it is secure now:** `/reset` replaces the file's own entries with inherited ones, which `/inheritance:r` then
   removes (NIST AC-3, AC-6). Anyone who used the old command should run `icacls FILE` and check who is listed.
 - **Verification:** the gap was seen on Windows (check NF-PC-1, 2026-12-26). The `/reset` and grant pair was then run on Windows
