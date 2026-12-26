@@ -2395,3 +2395,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_203014Z_desktop_8388b18,2026-12-26T20:30:14Z,desktop,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,7,0,,File tool tests with the plain path form
 2026-12-26_203015Z_sast_8388b18,2026-12-26T20:30:15Z,sast,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,4,0,,Static scan of the long text branch
 2026-12-26_203020Z_gateway_95a45be,2026-12-26T20:30:20Z,gateway,95a45be,third fault branch,cloud container,pass,4761,0,37,"Check commands of a project, settings check, node messages, lab report"
+2026-12-26_212024Z_test-all_ec506d6,2026-12-26T21:20:24Z,test-all,ec506d6,PR 829,user PC (Windows),partial,,,,Windows job of PR 829 on the owner's PC (report)
+2026-12-26_212025Z_gateway_e6fca78,2026-12-26T21:20:25Z,gateway,e6fca78,PR 829,cloud container,pass,4647,0,39,"Final tree of the second fault branch, main fdd4e6554 merged"
