@@ -216,6 +216,9 @@ models include it (or list is empty) and its VRAM (RAM×0.8 for CPU) ≥ the mod
   `Untrusted notes from lower-tier helpers (may be wrong; verify):`, then one line `[<cluster>] <notes>` per tier.
   Draft text is never sent as `user` or `assistant` text. A tier that fails or returns nothing adds no line; with no
   notes the final node gets only the original messages. The client's tools go only to the final node.
+* `map_reduce` (one request, `"p2p": {"mode": "map_reduce", "text": ...}` on `/v1/chat/completions`): the gateway has every part
+  of a long text read, merges the notes and answers from them; one unread part fails the request
+  (docs/features/long-text.md).
 * Distributed models (`DISTRIBUTED_MODELS`, or header `X-P2P-Cluster: distributed`), or models larger than any
   node VRAM when a distributed node exists, go to the distributed cluster.
 * `X-P2P-Cluster: <tier>` keeps a chat request on that tier and `X-P2P-Peer: <peer_id>` on one peer (only with
