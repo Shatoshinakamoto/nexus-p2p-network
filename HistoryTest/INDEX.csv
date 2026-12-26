@@ -2396,3 +2396,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_203013Z_gateway_8388b18,2026-12-26T20:30:13Z,gateway,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,2219,0,,Gateway tests with the long text mode
 2026-12-26_203014Z_desktop_8388b18,2026-12-26T20:30:14Z,desktop,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,7,0,,File tool tests with the plain path form
 2026-12-26_203015Z_sast_8388b18,2026-12-26T20:30:15Z,sast,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,4,0,,Static scan of the long text branch
+2026-12-26_210024Z_gateway-go_cc68ddd,2026-12-26T21:00:24Z,gateway-go,cc68ddd,claude/project-thread-1v2ag8,cloud container,pass,28,0,5,"Gateway: vet, build, all tests with race detection after the merge with #836"
+2026-12-26_210025Z_node-go_cc68ddd,2026-12-26T21:00:25Z,node-go,cc68ddd,claude/project-thread-1v2ag8,cloud container,pass,46,0,9,"Node: vet, build, all tests with race detection after the merge with #836"
+2026-12-26_210026Z_ci-checks_cc68ddd,2026-12-26T21:00:26Z,ci-checks,cc68ddd,claude/project-thread-1v2ag8,cloud container,pass,73,0,0,"Docs, DCO, contract and script checks after the merge with #836"

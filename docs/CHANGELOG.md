@@ -24,6 +24,11 @@
 - `GET /v1/hub/listings/{cid}/votes` has a new field `scored_by`: `votes` or `replays`
   ([features/community-hub.md](features/community-hub.md), section 13).
 
+Checked again after the merge with #832, #835 and #836:
+[gateway](../HistoryTest/runs/2026-12-26_210024Z_gateway-go_cc68ddd/RUN.md),
+[node](../HistoryTest/runs/2026-12-26_210025Z_node-go_cc68ddd/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_210026Z_ci-checks_cc68ddd/RUN.md).
+
 ## 2026-12-26 - The way between my machines opens by itself
 
 ### Added
