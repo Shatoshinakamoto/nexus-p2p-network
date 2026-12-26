@@ -2387,3 +2387,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_164624Z_gateway_65abad2,2026-12-26T16:46:24Z,gateway,65abad2,,cloud container,pass,2605,0,20,Gateway: full Go suite after merging main 817 and 827
 2026-12-26_164637Z_sast_65abad2,2026-12-26T16:46:37Z,sast,65abad2,,cloud container,pass,,,,SAST gate after merging main 817 and 827: 0 new findings
 2026-12-26_164849Z_node-go_65abad2,2026-12-26T16:48:49Z,node-go,65abad2,,cloud container,pass,1,0,0,"Go node: lab package again without scanners on PATH, as in CI"
+2026-12-26_182419Z_gateway_dd8f0e1,2026-12-26T18:24:19Z,gateway,dd8f0e1,,cloud container,pass,29,0,5,Gateway: full Go suite with the race detector after the community hub test fix
