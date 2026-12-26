@@ -9,7 +9,8 @@ checks). The Go gateway reads it, together with the `run` lists of the project's
 exactly one of these commands is approved by the window; everything else goes to a person.
 
 * Location: `.p2p/checks.json` at the root of the project's **main version** (drafts and copies are not read).
-* Read by: `approval_window.go` (`projectChecks`), at every window decision.
+* Read by: `approval_window.go` (`projectChecks`), when a window is opened and at every window decision.
+* Changed by: the project's owner only, with `confirm_flow_change: true` (`flow_guard.go`), like the flow file.
 * Added: 2026-12-07, requested by the maintainer's ADR-060 B1 answer ("writes plus checks by default").
 
 ## Format
@@ -38,7 +39,15 @@ person watching (it should only read the workspace and print results).
 
 ## How to change it safely
 
-* Only owners and editors can change the project's main version; review changes to this file like CI configuration.
+* Only the **project owner** can change it, and only with `confirm_flow_change: true` in the request. This holds for a commit, a
+  snapshot restore, the promote of a draft and the changes collected from a node's copy
+  ([project-drafts.md](../features/project-drafts.md)). An editor gets 403 `flow_change_needs_owner`. The owner's first commit
+  into an empty project needs no confirmation.
+* Up to 2026-12-26 editors could change it too. After the update, the owner should read the file once: the commands that are in it
+  stay in force.
+* A change does not reach windows that are open: they hold every check command for a person (reason `checks_changed`) until a new
+  window is opened.
+* Review changes to this file like CI configuration.
 * Keep commands narrow: a test runner, not an interpreter that runs any script (`["bash", "-c", "..."]` would let a
   model run anything a window approves).
 
@@ -46,4 +55,6 @@ person watching (it should only read the workspace and print results).
 
 * A broad command (a shell, `python3` with no fixed script, `make` targets that download and run code) turns the
   window into an any-command window for that command.
+* A command such as `make test` runs what the workspace copy says, and a run may edit that. Name commands whose steps you would let
+  the run write itself.
 * A command that writes outside the workspace or reaches the network is only limited by the sandbox runner.

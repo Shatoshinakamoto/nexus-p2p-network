@@ -9520,7 +9520,7 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](do
 | `GET` | `/v1/projects/{id}/workspace/versions[/{n}]` | viewer | Version history (counts, key id, source; paths in the detail), `?limit=` | [projects-and-workspaces.md](docs/features/projects-and-workspaces.md#workspace-version-history) |
 | `GET` | `/v1/projects/{id}/workspace/files` | viewer | Manifest entries, `?prefix=` | |
 | `GET` · `HEAD` | `/v1/projects/{id}/workspace/files/{path}` | viewer | Entry metadata; `?download=1` returns the content | |
-| `POST` | `/v1/projects/{id}/workspace/commit` | editor | Commit changes `{base_version, changes[], confirm_flow_change?}`; each change adds a file id, copies a path or deletes. Flow and instruction files: owner only, with `confirm_flow_change: true` (403 `flow_change_needs_owner`, 409 `flow_change_needs_confirmation`) | |
+| `POST` | `/v1/projects/{id}/workspace/commit` | editor | Commit changes `{base_version, changes[], confirm_flow_change?}`; each change adds a file id, copies a path or deletes. Flow, instruction and check files (`.p2p/checks.json`): owner only, with `confirm_flow_change: true` (403 `flow_change_needs_owner`, 409 `flow_change_needs_confirmation`) | |
 | `POST` | `/v1/projects/{id}/workspace/sync` | editor | Copy the current version to an attached Go node; optional body `{"os": "windows"}` puts it on a confirmed Windows sandbox runner (only then); `{"draft_id"}` copies a draft instead of main | `WORKSPACE_SYNC`; [node-workspace-sync.md](docs/features/node-workspace-sync.md) |
 | `GET` | `/v1/projects/{id}/workspace/sync` | viewer | State of the copy and its delta; `?os=windows` names the Windows copy | `WORKSPACE_SYNC` |
 | `GET` | `/v1/projects/{id}/copies` | viewer | Every node copy of the project, one per kind (default, windows), with state, version and `behind_main` | `WORKSPACE_SYNC`; [node-workspace-sync.md](docs/features/node-workspace-sync.md#one-copy-per-kind-adr-035-u1b-2026-11-24) |
@@ -9538,7 +9538,7 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](do
 | `GET` | `/v1/projects/{id}/licence` | viewer | The project's effective licence acceptance as model routing applies it: `{object:"project.licence", project_id, active, required_flags, required_licences, accepted_licences, uses, allow_unknown, redistribute, registry{id:{spdx, flags}}}`; `active:false` = no licence block (built-in rules still apply); 503 `licence_unresolved` when the flow cannot be read | |
 | `PUT` | `/v1/projects/{id}/flow/settings` | owner | Replace the owner's flow settings (`copy_kinds`, `sync_methods`, `public`, `allow_registries`, `auto_writes`, `auto_exec`, `default_preset`, `persist_universal`, `windows_backends`, `linux_backends`) | |
 | `GET` | `/v1/projects/{id}/approval-window` | member | This key's approval window in the project (open, mode, ends_at, approved_calls) and the gateway's lengths and modes | `APPROVAL_WINDOW`; [approval-window-run-trees.md](docs/features/approval-window-run-trees.md) |
-| `POST` | `/v1/projects/{id}/approval-window` | owner or editor (owner only when `owner_only`) | Open or replace this key's window `{minutes: 15\|30\|60 (120\|240 with APPROVAL_WINDOW_LONG), mode?: writes_checks\|writes_only\|any_command}` | `APPROVAL_WINDOW` |
+| `POST` | `/v1/projects/{id}/approval-window` | owner or editor (owner only when `owner_only`) | Open or replace this key's window; it keeps to the project's check commands of this moment `{minutes: 15\|30\|60 (120\|240 with APPROVAL_WINDOW_LONG), mode?: writes_checks\|writes_only\|any_command}` | `APPROVAL_WINDOW` |
 | `DELETE` | `/v1/projects/{id}/approval-window` | member | Close this key's window now | `APPROVAL_WINDOW` |
 | `PUT` | `/v1/projects/{id}/approval-window/settings` | owner | `{owner_only: true\|false}`: only the owner may open windows in this project | `APPROVAL_WINDOW` |
 | `POST` | `/v1/projects/{id}/drafts` | editor | Start a draft line from the current main version `{label?}`; at most 16 per project | [project-drafts.md](docs/features/project-drafts.md) |
@@ -9552,7 +9552,7 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](do
 | `POST` | `/v1/projects/{id}/snapshots` | editor | Take a snapshot `{label?}` | [workspace-snapshots.md](docs/features/workspace-snapshots.md) |
 | `GET` | `/v1/projects/{id}/snapshots` | viewer | List snapshots | |
 | `DELETE` | `/v1/projects/{id}/snapshots/{snapshot_id}` | editor | Delete a snapshot | |
-| `POST` | `/v1/projects/{id}/restore` | editor | Restore `{snapshot_id, base_version, confirm_flow_change?}` as the next version; flow and instruction files as for a commit | |
+| `POST` | `/v1/projects/{id}/restore` | editor | Restore `{snapshot_id, base_version, confirm_flow_change?}` as the next version; flow, instruction and check files as for a commit | |
 | `GET` | `/v1/projects/{id}/checkpoints` | viewer | `git_commit` checkpoints, newest first; `?local=pending` lists only those waiting for the person's own app to commit | [git-commit-tool.md](docs/features/git-commit-tool.md) |
 | `GET` | `/v1/projects/{id}/checkpoints/{checkpoint_id}/patch` | viewer | The checkpoint's change as a `text/plain` patch, for review before it is applied | |
 | `POST` | `/v1/projects/{id}/checkpoints/{checkpoint_id}/local` | editor | The app's outcome `{state: committed\|rejected\|failed, commit?, note?}`; accepted once, only for a pending checkpoint | |
@@ -13001,7 +13001,9 @@ sequenceDiagram
   project; `writes_only`; `any_command` approves any sandbox command and is offered only with
   `GATEWAY_APPROVAL_WINDOW_ANY_COMMAND=on`.
 * Check commands are every `run` list of the project's flow file stages ([flow-file.md](docs/files/flow-file.md)) plus
-  [`.p2p/checks.json`](docs/files/project-checks.md), read from the project's main version, at most 32.
+  [`.p2p/checks.json`](docs/files/project-checks.md), read from the project's main version, at most 32. Only
+  the project's owner can change them. A window keeps to the list it was opened with: when the list changes, check commands wait for
+  a person (`checks_changed`) until a new window is opened.
 * Who (B3): owner and editors; `PUT …/approval-window/settings {"owner_only": true}` limits it to the owner.
 * At every approval the gateway looks the key up again and checks its role; a key that was deleted or lost its role
   (or a project switched to owner-only) closes the window and the call goes to the person.
@@ -13029,7 +13031,7 @@ sequenceDiagram
 |---|---|---|
 | Unreviewed changes for too long | Off by default; 60 minutes at most (4 h only behind an operator switch); one key, one project; memory only | NIST CM-7, AC-12; OWASP LLM06 |
 | Writes to sensitive files | Autopilot guard: CI files, VCS internals, `.env`, credential-looking content always go to a person; restoring or dropping versions too | CWE-732, CWE-798 |
-| Arbitrary commands | Only argv lists equal to a project check, compared element by element; any-command mode only behind an operator switch | CWE-78, CWE-88 |
+| Arbitrary commands | Only argv lists equal to a project check, compared element by element; any-command mode only behind an operator switch. The list is the owner's, and a list that changes during a window is not used by it | CWE-78, CWE-88, CWE-269, CWE-367 |
 | Data leaving or prompt injection | Internet and connector calls, and every call of a run that holds web or connector content, always ask | NIST AC-4; OWASP LLM01 |
 | Role changes during a window | Key and role checked at every approval; loss closes the window | NIST AC-3, CWE-613, CWE-639 |
 | Not knowing what was approved | Audit line (key, run, tool, digest; never arguments) and run event per call; the window counts them | NIST AU-2, AU-3, AU-12; CWE-532 |
@@ -13086,7 +13088,7 @@ Go standard library and the repository's own `internal/flow` package. No new thi
 * `window_too_long` / `mode_not_allowed`: the operator has not set `GATEWAY_APPROVAL_WINDOW_LONG` /
   `GATEWAY_APPROVAL_WINDOW_ANY_COMMAND`.
 * A write still asks during a window: the run's events show `tool.window_held` with the reason (`guard`, `command`,
-  `net`, `connector`, `web_content`, `versions`, ...).
+  `checks_changed`, `net`, `connector`, `web_content`, `versions`, ...).
 * `spawn_off` (403): `GATEWAY_SPAWN_AGENT` is off. `budget_exhausted` in a tool result: the parent has no steps, calls
   or time left for a helper. `child_limit`: 4 helpers already ran.
 * A helper seems stuck: it is waiting for an approval. The parent's events show `run.child_waiting`; decide the card
@@ -13096,6 +13098,7 @@ Go standard library and the repository's own `internal/flow` package. No new thi
 
 - [2026-12-07_115400Z_gateway_8f647b7](HistoryTest/runs/2026-12-07_115400Z_gateway_8f647b7/RUN.md): go vet, all 8 Go gateway packages pass, including the new window and run-tree tests; API docs 0 missing.
 - [2026-12-07_120130Z_gateway_98ab348](HistoryTest/runs/2026-12-07_120130Z_gateway_98ab348/RUN.md): go vet, 8/8 Go gateway packages pass, including `TestSpawnChildWaiting` (helper approval cards announced on the parent).
+- [2026-12-26_203020Z_gateway_95a45be](HistoryTest/runs/2026-12-26_203020Z_gateway_95a45be/RUN.md): the owner's check list and `checks_changed`.
 
 
 <!-- source: docs/features/artifacts-and-exports.md -->
@@ -26870,7 +26873,9 @@ allowed by default, and irreversible actions cannot be expressed at all.
    scope ids and requester keys (`P2P-EMBODIED-REVOCATIONS-V1\n`); a node pins the master keys. `Session.Revoke`
    stops a live session. On the wire the list is `{"list": "<canonical text>", "sig": "<hex>"}`; the list text has sorted keys
    (`issued_at, keys, scopes, v`) so it equals the master's `canonicalize()` (the private master repository
-   `GET /v1/embodied/revocations`, `MASTER_EMBODIED_REVOCATIONS=on`); `TestMasterVector` checks the master's vector.
+   `GET /v1/embodied/revocations`, `MASTER_EMBODIED_REVOCATIONS=on`); `TestMasterVector` checks the master's vector. That
+   address and that switch belong to the private master gateway. Nothing in this repository serves or writes a list: without a master,
+   write one with `SignRevocations` and give its file to `p2phands serve --revocations`.
 
 ### 3. How it is secure
 
@@ -42375,7 +42380,7 @@ again. A registration from another address cannot push out a working node of the
 | Method and path | Body | Answer |
 |---|---|---|
 | `GET /v1/admin/nodes/attached` | none | `{approval_required, nodes:[{peer_id, node_name, capabilities_received, routed, approved?, claimed:{vram_gb, ram_gb, cpu_cores}, models, last_seen_s}], approvals?:[...]}`. Works with approval off too (lists attached nodes and their claims). |
-| `POST /v1/admin/nodes/approve` | `{peer_id, max_vram_gb?, max_ram_gb?, max_cpu_cores?, trust?, contributor_key?, terms_version?}` | 200 `{approved:{peer_id, node_name, max_vram_gb, max_ram_gb, max_cpu_cores, approved_at, approved_by, trust?, contributor_key?, terms_version?, effective_trust?}}`. `effective_trust` is the level the node really gets: a node that came in without the token (open enrollment) stays `public` whatever `trust` says. `contributor_key` (id of an existing non-admin key) earns credits for the node's work, and `terms_version` must equal `GATEWAY_CONTRIBUTOR_TERMS_VERSION` when that is set; an approval under another version gives no work and is listed with `terms_outdated: true` ([contributor-credits.md](docs/features/contributor-credits.md), added 2026-11-23). Approving again replaces the limits and the level. `trust` (`private`, `trusted` or `public`, exact) is the node's trust level while the approval stands; without it the node gets `GATEWAY_NODE_TRUST` ([gateway-trust-levels.md](docs/features/gateway-trust-levels.md)). |
+| `POST /v1/admin/nodes/approve` | `{peer_id, max_vram_gb?, max_ram_gb?, max_cpu_cores?, trust?, contributor_key?, terms_version?}` | 200 `{approved:{peer_id, node_name, max_vram_gb, max_ram_gb, max_cpu_cores, approved_at, approved_by, trust?, contributor_key?, terms_version?}, effective_trust}`. `effective_trust` stands beside `approved` and is the level the node really gets: a node that came in without the token (open enrollment) stays `public` whatever `trust` says. `contributor_key` (id of an existing non-admin key) earns credits for the node's work, and `terms_version` must equal `GATEWAY_CONTRIBUTOR_TERMS_VERSION` when that is set; an approval under another version gives no work and is listed with `terms_outdated: true` ([contributor-credits.md](docs/features/contributor-credits.md), added 2026-11-23). Approving again replaces the limits and the level. `trust` (`private`, `trusted` or `public`, exact) is the node's trust level while the approval stands; without it the node gets `GATEWAY_NODE_TRUST` ([gateway-trust-levels.md](docs/features/gateway-trust-levels.md)). |
 | `DELETE /v1/admin/nodes/approved/{peer_id}` | none | 200 `{revoked:true}`; 404 when there is no approval. |
 
 Errors: 401/403 without a valid admin key; 400 for a bad peer id (it must be 40 lowercase hex), limit or `trust`; 409 when approval is off; 503 when the approvals file cannot be written (nothing changes then); 404 "node attachment is off" when `GATEWAY_NODE_LISTEN` is not set; 400 for an unknown or admin `contributor_key` or a `terms_version` other than the one in force.
@@ -45727,7 +45732,7 @@ sequenceDiagram
 | `POST` | `/v1/projects/{id}/workspace/sync` | editor | 202 copy started (`state: pending`); 200 when the current version is already on a live node (nothing is sent). Optional body `{"os": "windows"}`: the copy goes to a node whose sandbox runner the probe confirmed as Windows, and the view shows `"os": "windows"`; without it the copy never goes to a Windows runner | 400 `invalid_request` (a body with another field or value), 403 viewer, 404 no access, 409 `sync_in_progress`, 413 `too_large` (over 10000 files, or a body over 1 KiB), 503 `service_unavailable` (feature off), `no_capacity` (no eligible node; for Windows: no confirmed Windows runner, or still being probed), `busy` (16 copies running, or the node's command queue is full) |
 | `GET` | `/v1/projects/{id}/workspace/sync` | viewer | 200 state of the copy, with `delta` once a collection has run; `?os=windows` names the Windows copy | 400 another `os`, 404 no access, 503 feature off |
 | `GET` | `/v1/projects/{id}/copies` | viewer | 200 every copy of the project, one per kind (`kind`, `state`, `version`, `behind_main`, `runner_os`, `delta`) | 404 no access, 503 feature off |
-| `POST` | `/v1/projects/{id}/workspace/sync/delta` | editor | Optional body `{"os": "windows"}` collects from the Windows copy; `"confirm_flow_change": true` (owner only) allows changes to flow and instruction files, otherwise the collection fails with `flow_change_needs_owner` or `flow_change_needs_confirmation` and main stays as it is. 202 collection started (`object: workspace.delta`, `state: pending`) | 403 viewer, 404 no access, 409 `no_copy` (no ready copy), `sync_in_progress`, `delta_in_progress`, `copy_stale` (the node left or restarted), `delta_unsupported` (the node does not advertise `delta_v1` or is no longer approved), 429 `quota_exceeded` (the owner's quota is used up), 503 `service_unavailable`, `busy` |
+| `POST` | `/v1/projects/{id}/workspace/sync/delta` | editor | Optional body `{"os": "windows"}` collects from the Windows copy; `"confirm_flow_change": true` (owner only) allows changes to flow, instruction and check files, otherwise the collection fails with `flow_change_needs_owner` or `flow_change_needs_confirmation` and main stays as it is. 202 collection started (`object: workspace.delta`, `state: pending`) | 403 viewer, 404 no access, 409 `no_copy` (no ready copy), `sync_in_progress`, `delta_in_progress`, `copy_stale` (the node left or restarted), `delta_unsupported` (the node does not advertise `delta_v1` or is no longer approved), 429 `quota_exceeded` (the owner's quota is used up), 503 `service_unavailable`, `busy` |
 
 The 200 answer to `POST` needs the same version and manifest, a node that is still online and approved, and the
 same node session the copy was made on. A node that authenticated again may have restarted with an empty folder, so
@@ -49901,7 +49906,7 @@ flowchart LR
 |---|---|---|
 | A run or a helper breaks main with a half-done change | Changes go to a draft; only promote touches main | NIST SI-7, CM-3 |
 | Promote overwrites commits made on main after the draft started | `version_conflict` (409) unless main's version equals the draft's base | CWE-362 |
-| A model or an editor rewrites what steers future runs (`P2P-AI.md`, `AGENTS.md`, `.p2p-ai/`) | Whoever changes those paths (case-insensitive) or the file a flow names under `instructions` must be the owner (`flow_change_needs_owner`, 403) and say `confirm_flow_change: true` (`flow_change_needs_confirmation`, 409). Since 2026-12-26 this holds for every way to write main: promote, a direct commit, a snapshot restore and a node copy's changes (`flow_guard.go`). The owner's first commit into an empty project needs no confirmation | CWE-15, CWE-269, CWE-862, NIST AC-6, CM-5 |
+| A model or an editor rewrites what steers future runs (`P2P-AI.md`, `AGENTS.md`, `.p2p-ai/`) or names the commands an approval window runs (`.p2p/checks.json`) | Whoever changes those paths (case-insensitive) or the file a flow names under `instructions` must be the owner (`flow_change_needs_owner`, 403) and say `confirm_flow_change: true` (`flow_change_needs_confirmation`, 409). Since 2026-12-26 this holds for every way to write main: promote, a direct commit, a snapshot restore and a node copy's changes (`flow_guard.go`). The owner's first commit into an empty project needs no confirmation | CWE-15, CWE-269, CWE-862, NIST AC-6, CM-5 |
 | Path traversal through a draft | Every path goes through the workspace path checks on commit, and the manifest is checked again on every read and promote; a damaged file gives "draft is damaged" | CWE-22 |
 | A tampered manifest file on disk | Re-validated on load (paths, file ids, case collisions), logged, refused | CWE-345 |
 | Resource exhaustion | At most 16 drafts per project; the project's file and byte limits apply to drafts; label length bounded | CWE-770 |
@@ -49969,7 +49974,7 @@ None new. Standard library and the gateway's existing project store.
 |---|---|---|
 | `version_conflict` (409) on commit | The draft's version is not the `base_version` you sent | Read the draft, retry with its `version` |
 | `version_conflict` (409) on promote | Main changed since the draft started | Start a new draft from main |
-| `flow_change_needs_owner` (403) | The draft, commit, restore or collection changes `P2P-AI.md`, `AGENTS.md`, `.p2p-ai/` or a flow's `instructions` file | Ask the owner to do it, or leave those files out |
+| `flow_change_needs_owner` (403) | The draft, commit, restore or collection changes `P2P-AI.md`, `AGENTS.md`, `.p2p-ai/`, `.p2p/checks.json` or a flow's `instructions` file | Ask the owner to do it, or leave those files out |
 | `flow_change_needs_confirmation` (409) | Same, owner did not confirm | Look at the change, then send the same request with `confirm_flow_change: true` |
 | `limit_reached` (409) | 16 drafts already, or file limits | Delete old drafts |
 | `copy_not_from_draft` (409) on a delta | The node copy was made from main or another draft | Copy the draft with `{"draft_id"}` first |
@@ -50286,7 +50291,7 @@ owner sees the member list.
 | `GET` | `/v1/projects/{id}/workspace` | viewer | | 200 `{version, file_count, bytes, updated_at}` |
 | `GET` | `/v1/projects/{id}/workspace/files` | viewer | `?prefix=` (optional, plain string prefix) | 200 list of entries, sorted by path, with `version` |
 | `GET`, `HEAD` | `/v1/projects/{id}/workspace/files/{path}` | viewer | `?download=1` for content | 200 entry metadata; with `download=1` or `HEAD` the content (Range, ETag), same headers as `/v1/files/{id}/content` |
-| `POST` | `/v1/projects/{id}/workspace/commit` | editor | `base_version`, `changes` (1-1000), `confirm_flow_change?` (owner, for flow and instruction files; [project-drafts.md](docs/features/project-drafts.md)) | 200 `{version, file_count, bytes}` |
+| `POST` | `/v1/projects/{id}/workspace/commit` | editor | `base_version`, `changes` (1-1000), `confirm_flow_change?` (owner, for flow, instruction and check files; [project-drafts.md](docs/features/project-drafts.md)) | 200 `{version, file_count, bytes}` |
 | `POST`, `GET` | `/v1/projects/{id}/workspace/sync` | editor (`POST`), viewer (`GET`) | | Copy the current version to an attached Go node, or its state; off unless `GATEWAY_WORKSPACE_SYNC=true` ([node-workspace-sync.md](docs/features/node-workspace-sync.md)) |
 | `POST` | `/v1/projects/{id}/workspace/sync/delta` | editor | | Bring the node copy's changes back as the next version, with the same `base_version` rule (a conflict commits nothing); state under `delta` in the `GET` above ([node-workspace-sync.md](docs/features/node-workspace-sync.md#bringing-changes-back)) |
 | `GET` | `/v1/projects/{id}/workspace/tools` | viewer | | The workspace tools, whether the copy's node offers each and whether your role allows it; off unless `GATEWAY_WORKSPACE_TOOLS=true` ([node-workspace-tools.md](docs/features/node-workspace-tools.md#calling-tools-through-the-gateway)) |
@@ -71884,7 +71889,7 @@ Privileges: an ordinary user. Never run it as root or Administrator: the executo
 | `--yield-wait-s` | whole number | 0 (off) | yield and resume (ENW-31): 5 to 600. A running task pauses up to this many seconds in total while the person is there, then resumes after the executor re-reads the screen; 0 stops at once. Needs `--yield-idle-s` or `--presence-file`. Security: after a pause every gate check runs again, so a pause never extends the requester's lease or scope |
 | `--executor-score` | path | empty (off) | ENW-22: a benchmark host bundle (`p2pbench host-card --node-id $(p2phands node-id ...)`) for the model the executor falls back to. Verified for this node before it is sent; refused at start if it was made for another node id. Holds signed public records only. The gateway needs `GATEWAY_BENCH_HOSTS=on` |
 | `--presence-file` | absolute path | empty (off) | people first: while this file exists, refuse and stop remote tasks. Only its existence is tested; it is never read. Any OS. Either switch being true is enough |
-| `--revocations` | https URL or absolute file path | empty (off) | the master's signed list of withdrawn scopes and requester keys (`GET /v1/embodied/revocations`). With it every task needs a fresh list: `serve` does not start without a first one, reads it again twelve times per `--revocations-max-age-s`, refuses an older list than the one it has (CWE-294) and answers `revocations_stale` when no fresh one can be had (fail closed, CWE-636). Without it a note on stderr says that a withdrawn key or scope stays valid until it expires. **Recommended** |
+| `--revocations` | https URL or absolute file path | empty (off) | the master's signed list of withdrawn scopes and requester keys. The private master gateway serves it at `/v1/embodied/revocations` when its operator turns that on. No program in this repository writes or serves such a list, so ask your master's operator for the address and the key, or build your own with [`embodiedscope.SignRevocations`](docs/features/embodied-remote-hands-scope.md). With it every task needs a fresh list: `serve` does not start without a first one, reads it again twelve times per `--revocations-max-age-s`, refuses an older list than the one it has (CWE-294) and answers `revocations_stale` when no fresh one can be had (fail closed, CWE-636). Without it a note on stderr says that a withdrawn key or scope stays valid until it expires. **Recommended** |
 | `--revocations-key` | hex list | required with `--revocations` | the master's Ed25519 public keys; a list signed by any other key is refused (CWE-347) |
 | `--revocations-max-age-s` | whole number | 3600 | 60 to 86400: how old the newest list may be |
 | `--allow-http` | bool | false | **INSECURE, DEV ONLY**: allow a plain-http gateway (loopback tests) |
@@ -72322,17 +72327,20 @@ instrumentation).
 ### Output
 
 - `findings.json` — the whole report: `engine`, `target`, `network` (`none`, `present` or `unknown`, from the interfaces the
-  engine saw), `files_scanned`, `skipped_files` (up to 200, with the reason) and `skipped_count`, `tools` (ids that ran), `findings[]`
+  engine saw), `files_scanned`, `skipped_files` (up to 200 files and folders, a folder with `/` at the end, with the reason) and `skipped_count`, `tools`
+  (ids of the catalogue tools that ran; `[]` when only the built-in rules ran, which are not listed), `findings[]`
   (`rule_id`, `severity`, `cwe`, `message`, `file` relative to the target, `line`, `evidence`, `source` = catalogue
   id, `secret` when it is about a credential), `tool_plan` (the plan above), `tool_errors`, `model_note`.
-- `findings.sarif` — SARIF 2.1.0 for CI / code-scanning tools (no evidence text); files that were not scanned are tool
+- `findings.sarif` — SARIF 2.1.0 for CI / code-scanning tools (no evidence text); files and folders that were not scanned are tool
   execution notifications.
 - `report.md` — a human report with a "Tool plan" table (every tool, ran or not, and why), tool errors, a "Not scanned"
   list, what is known about the network during the run, and the findings. All text is escaped (CWE-79) because the target (and any model answer) is untrusted.
 
 **Coverage (since 2026-12-26):** the built-in rules read lines up to 2 MiB; a file with a longer line, a file that is too large
-or cannot be read, and files past the limit are listed as not scanned instead of being passed over. The last line on stdout
-says `over N files (M not scanned)`. "No findings" therefore never hides an unread file (CWE-636, CWE-754).
+or cannot be read, and files past the limit are listed as not scanned instead of being passed over. Folders named
+`.git`, `node_modules`, `vendor`, `venv`, `.venv`, `target`, `dist`, `build` or `__pycache__` are not read by the built-in rules. Each
+one is a single entry in the list, whatever it holds. To check such a folder, name it as the target. The last line on stdout
+says `over N files (M not scanned)`; M counts a folder once. Links and files that are not source are not counted.
 
 **Redaction (all three files, `internal/lab/redact.go`):** a credential finding (a secrets tool, or CWE-798 /
 CWE-259 / CWE-321) keeps its location only: evidence removed, quoted values in its message replaced by
@@ -85487,7 +85495,7 @@ key blocks, bearer tokens) in the header or the body are refused with the line n
 ### How to change it safely, who approves
 
 - The file is edited like any project file, but only the **project owner** can change `P2P-AI.md`, `AGENTS.md`, anything
-  under `.p2p-ai/` or the file a flow names under `instructions`, and only with `confirm_flow_change: true` in the request
+  under `.p2p-ai/`, `.p2p/checks.json` or the file a flow names under `instructions`, and only with `confirm_flow_change: true` in the request
   ([project-drafts.md](docs/features/project-drafts.md)). Since 2026-12-26 this holds for a promote, a direct commit, a snapshot
   restore and the changes collected from a node's copy; the owner's first commit into an empty project needs no
   confirmation. The `git_commit` tool can never confirm, so a model cannot widen its own next run.
@@ -87803,7 +87811,8 @@ checks). The Go gateway reads it, together with the `run` lists of the project's
 exactly one of these commands is approved by the window; everything else goes to a person.
 
 * Location: `.p2p/checks.json` at the root of the project's **main version** (drafts and copies are not read).
-* Read by: `approval_window.go` (`projectChecks`), at every window decision.
+* Read by: `approval_window.go` (`projectChecks`), when a window is opened and at every window decision.
+* Changed by: the project's owner only, with `confirm_flow_change: true` (`flow_guard.go`), like the flow file.
 * Added: 2026-12-07, requested by the maintainer's ADR-060 B1 answer ("writes plus checks by default").
 
 ### Format
@@ -87832,7 +87841,15 @@ person watching (it should only read the workspace and print results).
 
 ### How to change it safely
 
-* Only owners and editors can change the project's main version; review changes to this file like CI configuration.
+* Only the **project owner** can change it, and only with `confirm_flow_change: true` in the request. This holds for a commit, a
+  snapshot restore, the promote of a draft and the changes collected from a node's copy
+  ([project-drafts.md](docs/features/project-drafts.md)). An editor gets 403 `flow_change_needs_owner`. The owner's first commit
+  into an empty project needs no confirmation.
+* Up to 2026-12-26 editors could change it too. After the update, the owner should read the file once: the commands that are in it
+  stay in force.
+* A change does not reach windows that are open: they hold every check command for a person (reason `checks_changed`) until a new
+  window is opened.
+* Review changes to this file like CI configuration.
 * Keep commands narrow: a test runner, not an interpreter that runs any script (`["bash", "-c", "..."]` would let a
   model run anything a window approves).
 
@@ -87840,6 +87857,8 @@ person watching (it should only read the workspace and print results).
 
 * A broad command (a shell, `python3` with no fixed script, `make` targets that download and run code) turns the
   window into an any-command window for that command.
+* A command such as `make test` runs what the workspace copy says, and a run may edit that. Name commands whose steps you would let
+  the run write itself.
 * A command that writes outside the workspace or reaches the network is only limited by the sandbox runner.
 
 

@@ -85,7 +85,7 @@ const (
 const (
 	FwdUnknownKey      = "unknown_key"       // the device's key is not on the serving side's key list
 	FwdPortNotAllowed  = "port_not_allowed"  // the port is not on the serving side's port allow-list
-	FwdTooManyForwards = "too_many_forwards" // the cap on open forwards is reached
+	FwdTooManyForwards = "too_many_forwards" // the cap on open forwards, for one device or for all, is reached
 	FwdTooManyConns    = "too_many_conns"    // the forward's cap on connections at once is reached
 	FwdUnknownForward  = "unknown_forward"   // no such forward for this key (closed, idle, or never opened)
 	FwdTargetDown      = "target_down"       // nothing listens on the loopback port right now
@@ -727,7 +727,7 @@ func ForwardRefusalText(code string) string {
 	case FwdPortNotAllowed:
 		return "the serving machine does not expose this port (its --port-forward-ports list)"
 	case FwdTooManyForwards:
-		return "the serving machine has reached its cap on open forwards"
+		return "no more forwards are free: this device has its share open, or the serving machine has reached its cap for all devices"
 	case FwdTooManyConns:
 		return "this forward has reached its cap on connections at once"
 	case FwdUnknownForward:
