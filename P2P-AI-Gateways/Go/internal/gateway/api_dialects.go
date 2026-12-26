@@ -166,6 +166,9 @@ func (g *Gateway) routeDialects(w http.ResponseWriter, r *http.Request, ip strin
 		}
 		return ok(w, Map{"input_tokens": n}), true
 	}
+	if e := g.resolveAuto(r, k, c); e != nil { // model "auto" (client_selection.go)
+		return e, true
+	}
 	return g.infer(w, r, k, c), true
 }
 

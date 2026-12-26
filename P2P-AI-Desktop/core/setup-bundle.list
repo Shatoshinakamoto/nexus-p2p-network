@@ -303,6 +303,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/chat_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/client_ip.go
 644 P2P-AI-Gateways/Go/internal/gateway/client_ip_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/client_selection.go
+644 P2P-AI-Gateways/Go/internal/gateway/client_selection_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/climb_best.go
 644 P2P-AI-Gateways/Go/internal/gateway/climb_best_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/cluster_autoscaler.go
@@ -810,6 +812,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/selftrain_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/served_engine.go
 644 P2P-AI-Gateways/Go/internal/gateway/served_engine_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/server.go
+644 P2P-AI-Gateways/Go/internal/gateway/server.go
 644 P2P-AI-Gateways/Go/internal/gateway/server.go
 644 P2P-AI-Gateways/Go/internal/gateway/service_marketplace.go
 644 P2P-AI-Gateways/Go/internal/gateway/service_marketplace_test.go

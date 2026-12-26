@@ -2318,6 +2318,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_153801Z_reach_4b682df,2026-12-22T15:38:01Z,reach,4b682df,,cloud container,pass,3,0,0,"Post-quantum key exchange between two machines (SHP-N3): CI replay (Go, Python, scripts, DCO, SAST) and the row's own ch"
 2026-12-22_154434Z_site_9b05e8a,2026-12-22T15:44:34Z,site,9b05e8a,,cloud container,pass,44,0,0,Documentation site: every diagram draws and keeps its signs
 2026-12-22_160619Z_bench_aae0403,2026-12-22T16:06:19Z,bench,aae0403,,cloud container,pass,113,0,1,p2pbench waits when Hugging Face answers too many requests: Go tests of the provider with the race detector
+2026-12-22_162620Z_reach-tcp-punch_276a52e,2026-12-22T16:26:20Z,reach-tcp-punch,276a52e,,user PC (Windows),pass,90,0,2,"internal/reach tests on Windows, recheck"
+2026-12-22_162623Z_embodied-hands_276a52e,2026-12-22T16:26:23Z,embodied-hands,276a52e,,user PC (Windows),partial,3,0,4,"ENW-PC-5 recheck without the mouse: long task, gateway restart, stop"
 2026-12-22_165213Z_gateway_7666d32,2026-12-22T16:52:13Z,gateway,7666d32,claude/net-windows-gateway-files-1797948600,cloud container,invalid,2200,0,20,"INVALID (The verdict is not usable: every test passed (2,200 passed, 0 failed, every part ended with exit code 0, no data race), but the recording script looked for the words 'exit' and a number anywh"
 2026-12-22_165630Z_gateway_7666d32,2026-12-22T16:56:30Z,gateway,7666d32,claude/net-windows-gateway-files-1797948600,cloud container,pass,1985,0,20,"Go gateway module on Linux with the race detector, after the stop, queue, ledger and file replacement fix"
 2026-12-22_165808Z_gateway_7666d32,2026-12-22T16:58:08Z,gateway,7666d32,claude/net-windows-gateway-files-1797948600,cloud container,partial,1774,6,54,The gateway's Windows build under Wine: the 35 tests that were red on windows-latest
@@ -2356,6 +2358,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_143933Z_gateway_9e07525,2026-12-26T14:39:33Z,gateway,9e07525,claude/project-thread-asvsel,cloud container,pass,2628,0,20,Gateway and Go client race tests: sections B to E of the fault list
 2026-12-26_143933Z_nodes_8aa3518,2026-12-26T14:39:33Z,nodes,8aa3518,claude/project-thread-asvsel,cloud container,pass,1860,0,17,"Node, client, desktop and web suites: sections B to E of the fault list"
 2026-12-26_143934Z_ci-checks_8aa3518,2026-12-26T14:39:34Z,ci-checks,8aa3518,claude/project-thread-asvsel,cloud container,pass,56,0,0,"Code scan, script checks and container stack: sections B to E of the fault list"
+2026-12-26_150205Z_gateway_1bfe773,2026-12-26T15:02:05Z,gateway,1bfe773,,cloud container,pass,31,0,0,"Policy file guard, package updates and test recorder: checks before the pull request"
+2026-12-26_153031Z_gateway_b03f8c8,2026-12-26T15:30:31Z,gateway,b03f8c8,,cloud container,pass,28,0,0,"Client selection: tiers, combos, peers, auto and the served record"
 2026-12-26_153818Z_ci-checks_92b79ee,2026-12-26T15:38:18Z,ci-checks,92b79ee,PR 817,cloud container,pass,20,0,0,Script checks and secret scan after merging main ee32cb1c5
 2026-12-26_154544Z_train-board_9b5c8eb,2026-12-26T15:45:44Z,train-board,9b5c8eb,,cloud container,pass,,,,"Training board end to end with a real model: job, choice, sealed data, training, own check, credits, ledger exchange"
 2026-12-26_155349Z_go_53d5fe2,2026-12-26T15:53:49Z,go,53d5fe2,,cloud container,pass,70,0,13,"Go modules with the race detector: gateway, node, client, with the training board"

@@ -170,7 +170,7 @@ func TestMetricsErrorCodeCap(t *testing.T) {
 
 func TestRouteClassesAreFixed(t *testing.T) {
 	for p, want := range map[string]string{
-		"/v1/chat/completions": "inference", "/api/generate": "inference", "/api/tags": "models",
+		"/v1/chat/completions": "inference", "/api/generate": "inference", "/api/tags": "models", "/v1/tiers": "models", "/v1/combos": "models",
 		"/v1/admin/keys/k123": "admin", "/v1/nodes/heartbeat": "nodes", "/v1/jobs/j1": "jobs",
 		"/health": "health", "/metrics": "metrics", "/admin/app.js": "ui",
 		"/anything/" + strings.Repeat("x", 100): "other", "/v1/../../etc/passwd": "other",

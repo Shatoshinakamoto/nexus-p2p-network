@@ -48,7 +48,9 @@ setting off, the route answers 404 or 503.
 | `POST` | `/api/embed` | key | Ollama embeddings (current form) | |
 | `POST` | `/api/embeddings` | key | Ollama embeddings (older form) | |
 | `POST` | `/api/pull` | admin | Ask chosen nodes (or the gateway's own Ollama) to download and load a model, digest checked | [model-catalog.md](../features/model-catalog.md) |
-| `GET` | `/v1/peers/capabilities` | key | Online routable peers with their self-reported platform record (languages, tools, OS) and sandbox probe state. No peer ids or hardware | [peer-capabilities.md](../features/peer-capabilities.md), [probe-jobs.md](../features/probe-jobs.md) |
+| `GET` | `/v1/tiers` | key | VRAM tiers in order with their smallest VRAM and the number of peers in service, then the split-model cluster. Counts only | [client-selection.md](../features/client-selection.md) |
+| `GET` | `/v1/combos` | key | The owner's combos this key can use, with the number of models | [client-selection.md](../features/client-selection.md) |
+| `GET` | `/v1/peers/capabilities` | key | Online routable peers with their self-reported platform record (languages, tools, OS) and sandbox probe state. No network ids or hardware; with `GATEWAY_PEER_PICK` on, a `peer_id` for `X-P2P-Peer` | [peer-capabilities.md](../features/peer-capabilities.md), [probe-jobs.md](../features/probe-jobs.md) |
 
 Since 2026-12-08 every chat answer (`/v1/chat/completions`, `/v1/completions`, `/api/chat`, `/api/generate`; since 2026-12-12 also `/v1/messages` in the body or the `message_delta` event and `/v1/responses` in the response object) carries `served_model_engine` (`ollama`, `nexus-proxy` or, for a `nexus/` model, `nexus-native`; the engine kind only, never a node): in the non-stream body, and in the last stream chunk (the one with `finish_reason`; the last JSON line for Ollama-style streams). Headers cannot carry it because they leave before a node is picked ([served_engine.go](../../P2P-AI-Gateways/Go/internal/gateway/served_engine.go)).
 

@@ -69,20 +69,23 @@ is left out on purpose, because it repeats every page.
 | [features/egress-proxy.md](../features/egress-proxy.md) | Feature designs | Egress proxy |
 | [features/git-commit-tool.md](../features/git-commit-tool.md) | Feature designs | Git commit tool |
 | [files/mcp-toolkits.md](../files/mcp-toolkits.md) | Feature designs | MCP toolkits |
-| [history/p2p-ai-model-network/TODO.md](../history/p2p-ai-model-network/TODO.md) | Historical | The retired model-network to-do, kept for the record |
+| [features/network-selection-and-9router-plan.md](../features/network-selection-and-9router-plan.md) | Feature designs | Network, model and provider selection (NSR rows) |
+| [POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md](POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md) | Feature designs | RustyFiles, loop envelope, payments, transport fallbacks |
+
+Not counted since 2026-12-26: [history/p2p-ai-model-network/TODO.md](../history/p2p-ai-model-network/TODO.md), the to-do list of a
+folder that was removed on 2026-11-12. Its 7 open rows were for code that no longer exists.
 
 Pages that plan in prose only (for example [platform-roadmap.md](../platform-roadmap.md),
 [latency-roadmap.md](../latency-roadmap.md), [gui-roadmap.md](../gui-roadmap.md) and
 [language-roadmap.md](../language-roadmap.md)) have their open items copied into MASTER-TODO, which is counted.
 
-## Recent documents added after the current census snapshot
+## Feature pages without rows to count
 
-The following active plans were added after the original 2026-12-05 source registration. They are linked here for discoverability, but **are not included in the generated 1,236-entry census yet**. Do not treat the current totals as a complete count of these workstreams. The generator source registry and generated checklist/totals must be updated together in a checkout where `python3 scripts/universal_roadmap_inventory.py` can be run and its `--check` result verified.
+Two of the five plans that were listed here are counted since 2026-12-26 (network selection and RustyFiles/loop/payments). The
+three pages below describe a feature and have no status rows. Their open work is in the counted plans.
 
 | Document | Scope | Current implementation signal |
 |---|---|---|
-| [POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md](POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md) | RustyFiles MCP, Loop Engineering, dual-ledger payments and zero-trust transport fallbacks | Mixed: filesystem policy and loop envelope exist; native execution, desktop policy UI, remote loop dispatch and payment settlement remain partial/planned. |
-| [network-selection-and-9router-plan.md](../features/network-selection-and-9router-plan.md) | Network/model/provider selection and 9Router paid/free routing | Implementation is distributed across gateway and 9router code; each NSR milestone still needs its own evidence review. |
 | [pay-quotes.md](../features/pay-quotes.md) | Signed price quotes for paid jobs | Quote/pricing surface only; does not itself settle payment. |
 | [paid-jobs.md](../features/paid-jobs.md) | x402 payment verification, settlement and receipts | Partial/opt-in; verify every chain/facilitator path and replay/refund behavior before production claims. |
 | [nexus-agent-workflow-integration.md](../features/nexus-agent-workflow-integration.md) | NEXUS workflow contract at the P2P gateway/node boundary | Partial: shared strict Go validator now lives in `P2P-AI-Nodes/Go/workflowcontract` and the gateway delegates to it; common positive/negative fixtures are consumed by Rust and Go. Dispatch, signed leases and worker-local policy enforcement remain open. |
