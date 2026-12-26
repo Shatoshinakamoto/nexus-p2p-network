@@ -111,6 +111,12 @@ func TestGoSignedRecordsAndFieldRules(t *testing.T) {
 	if l, err := VerifyManifest(b, Policy{}); err != nil || l.Name != "go-made" {
 		t.Fatalf("%v %+v", err, l)
 	}
+	// CSH-53: a collection (a signed list of items) is a listing like every other; its list is in the package files.
+	if b, err := SignRecord(goManifest("collection", "starter-kit"), ed, leaseNow); err != nil {
+		t.Fatal(err)
+	} else if l, err := VerifyManifest(b, Policy{}); err != nil || l.Kind != "collection" {
+		t.Fatalf("collection: %v %+v", err, l)
+	}
 	for _, c := range []struct {
 		field string
 		value any

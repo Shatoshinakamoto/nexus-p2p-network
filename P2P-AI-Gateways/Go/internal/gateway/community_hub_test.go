@@ -269,3 +269,70 @@ func TestHubModelQueuesBenchmark(t *testing.T) {
 		t.Fatalf("jobs owned by the publisher key: %d", n)
 	}
 }
+
+// TestHubNeedsKeepers: the list of items too few people keep (CSH-51) starts with the item nobody keeps, leaves out what
+// three people keep long enough, what is hosted elsewhere, what came from another member, and mature items.
+func TestHubNeedsKeepers(t *testing.T) {
+	e := shareHubEnv(t, "", false)
+	_, ed, _ := ed25519.GenerateKey(rand.Reader)
+	now := time.Now().Unix()
+	list := func(name string, mod func(map[string]any)) string {
+		t.Helper()
+		r := e.call("POST", "/v1/hub/listings", e.userKey(-1), Map{"manifest": goShare(t, ed, "prompt", name, "1.0.0", mod)})
+		if r.status != 201 {
+			t.Fatalf("list %s: %s", name, r.text)
+		}
+		return r.json["cid"].(string)
+	}
+	keep := func(cid string, n int, days int64) {
+		t.Helper()
+		for range n {
+			_, p, _ := ed25519.GenerateKey(rand.Reader)
+			lease := goLease(t, p, cid, "bafybeigiabaqa67ds4i4e443kygc7jjj4kn2iclk45jfjnbpebohqziz3y", now-60, now+days*86400)
+			if r := e.call("POST", "/v1/hub/leases", e.userKey(-1), Map{"lease": lease}); r.status != 201 {
+				t.Fatalf("lease: %s", r.text)
+			}
+		}
+	}
+	healthy, ends := list("healthy", nil), list("ends", nil)
+	two, none, newest := list("two", nil), list("none", nil), list("newest", nil)
+	learned := list("learned", nil)
+	adult := list("adult", func(m map[string]any) { m["labels"] = map[string]any{"contains_scripts": false, "mature": true} })
+	keep(healthy, 3, 14)
+	keep(ends, 3, 1)
+	keep(two, 2, 14)
+	e.gw.share.mu.Lock()
+	e.gw.share.listings[learned].Origin = "m-0123456789ab"
+	// Listings of the same second are ordered by their address, which is random here. One second apart, the order is known.
+	for i, cid := range []string{healthy, ends, two, none, newest, learned, adult} {
+		l := e.gw.share.listings[cid]
+		l.AddedAt, e.gw.share.order[i] = now+int64(i), l
+	}
+	e.gw.share.mu.Unlock()
+
+	got := func(query string) (cids []string) {
+		t.Helper()
+		r := e.call("GET", "/v1/hub/listings?needs_keepers=true"+query, e.userKey(-1), nil)
+		if r.status != 200 {
+			t.Fatalf("needs_keepers%s: %d %s", query, r.status, r.text)
+		}
+		for _, x := range r.json["data"].([]any) {
+			cids = append(cids, x.(map[string]any)["cid"].(string))
+		}
+		return cids
+	}
+	want := []string{newest, none, two, ends}
+	if g := got(""); strings.Join(g, " ") != strings.Join(want, " ") {
+		t.Fatalf("got %v, want %v", g, want)
+	}
+	// The ordinary filters and pages work on this list too.
+	if g := got("&limit=2&offset=1"); strings.Join(g, " ") != none+" "+two {
+		t.Fatalf("page: %v", g)
+	}
+	if g := got("&mature=true"); len(g) != 5 {
+		t.Fatalf("mature=true shows the adult item too: %v", g)
+	}
+	if g := got("&kind=skill"); len(g) != 0 {
+		t.Fatalf("kind: %v", g)
+	}
+}

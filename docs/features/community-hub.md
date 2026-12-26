@@ -8,7 +8,7 @@ rows owned here: [roadmap/COMMUNITY-SHARING-HUB.md](../roadmap/COMMUNITY-SHARING
 ## 1. Overview
 
 NEXUS nodes share quorums, LoRA adapters (with which base model and family they fit), skills, MoE router setups,
-prompts, settings and models as signed `nexus-share-v1` packages (built in nexus-engine `crates/nexus-share`). The
+prompts, settings, models and collections (signed lists of such items) as signed `nexus-share-v1` packages (built in nexus-engine `crates/nexus-share`). The
 gateway hub is the place a node can **list** such a package for everyone on the network, **find** listings (search
 words, kind, category, publisher, mature switch), **download** the exact signed manifest, and post or read signed
 **provider leases** ("I keep serving this package until ...") so readers see how many peers keep an item available.
@@ -44,7 +44,9 @@ sequenceDiagram
 - **Leases**: a lease must name a manifest listed on this hub and that manifest's root CID; one lease per provider
   key per manifest (a newer `from` replaces the older); up to 64 providers per listing. Availability is the number
   of active leases and the latest end time; `recruit` is true below 3 providers or when coverage ends within 2 days
-  (the same rule as nexus-share `lease.rs`).
+  (the same rule as nexus-share `lease.rs`). `GET /v1/hub/listings?needs_keepers=true` lists those items, fewest keepers
+  first (CSH-51). Items whose files are hosted elsewhere, and items learned from another member (only a part of their leases
+  travels), are left out. It is a hint for people who want to help and obliges nobody.
 - **Benchmark hook**: a `model` listing calls the NBS-16 automatic Quick path in-process: modality from a
   `models/<modality>` category (else `text`), size from the manifest's file sizes, owner = the publisher key, order
   time = the hub's listing time. Repeating it joins the same jobs.
@@ -303,7 +305,7 @@ Votes are made with `nexus-share vote` (nexus-engine) or `sharepkg.SignRecord` i
 | Method | Path | Body / answer |
 |---|---|---|
 | `POST` | `/v1/hub/votes` | `{"vote": "<signed text>"}` -> 201 `{accepted, tally}` |
-| `GET` | `/v1/hub/listings/{cid}/votes` | `{object, data: [newest 500 signed vote texts], total, tally: [{with, works, broken, score}]}` |
+| `GET` | `/v1/hub/listings/{cid}/votes` | `{object, data: [newest 500 signed vote texts], total, scored_by, tally: [{with, works, broken, score}]}` |
 
 ```bash
 nexus-share vote --manifest manifest.json --key-dir ~/.nexus/share-keys --out vote.json \
@@ -316,6 +318,12 @@ curl -sS -H "Authorization: Bearer $KEY" https://gw.example.org/v1/hub/listings/
 The tally keeps one vote per voter key and target (newest `at` wins; a tie counts as broken) and ranks targets by
 the Wilson lower bound (95 %), the same rule as nexus-engine `vote.rs` and `sharepkg.TallyVotes`. Readers can verify
 and tally the served texts again.
+
+**Packs have one score (CSH-37).** Items of kind `embodied-pack` and `nxdb-pack` take no votes here: a vote for one is
+refused with `scored_by_replays`, and their votes answer has `"scored_by": "replays"` with an empty tally (every other
+kind: `"votes"`). The embodied commons replays packs and scores them from the results; read that score at
+`GET /v1/embodied/hub?cid=<cid>` ([embodied-commons.md](embodied-commons.md)). A second score that nobody measured
+could disagree with it. Pack votes that an older version stored in `votes.json` are dropped at start.
 
 How it is secure: votes verify before they are stored and again when `GATEWAY_HUB_DIR/votes.json` is loaded (a vote
 changed on disk is dropped) (CWE-347, NIST SI-7); own signature domain, so a vote is never a manifest or lease
@@ -332,10 +340,11 @@ runtime's load check is the final word on "works with". Votes are not shared bet
 |---|---|
 | 400 `bad_vote (post_dated)` | the signer's clock is more than 10 minutes ahead |
 | 403 `forbidden` | the publisher's own key cannot vote on its item |
+| 409 `scored_by_replays` | the item is a pack; replay it and vote in the embodied commons instead |
 | 409 `conflict` | an equal or newer vote from this key for this target is held; sign a newer one |
 | 429 `rate_limited` | 120 votes per API key per hour |
 
-Test evidence: HistoryTest run for this change (area `hub`), `hub_votes_test.go` and `sharepkg/vote_test.go`.
+Test evidence: [2026-12-26_132846Z_hub_69cf454](../../HistoryTest/runs/2026-12-26_132846Z_hub_69cf454/RUN.md) (whole gateway suite), `hub_votes_test.go` and `sharepkg/vote_test.go`.
 
 ## 14. Package mirrors (CSH-14)
 

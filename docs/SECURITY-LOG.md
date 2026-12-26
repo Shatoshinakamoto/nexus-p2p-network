@@ -1,3 +1,14 @@
+## 2026-12-26 — Community hub: votes cannot give a pack a second score (CSH-37)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-345; OWASP API6
+- **Severity:** not scored; a vote was never a trust signal.
+- **Affected:** `internal/gateway/hub_votes.go`, `embodied_hub_bridge.go`
+- **What changed:** votes for `embodied-pack` and `nxdb-pack` listings are refused, and dropped when `votes.json` is loaded.
+- **Why it is secure now:** a pack's only score is the one that replays in the embodied commons give it, so many made-up
+  voter keys cannot show a good score beside a bad measured one. The kind is read from the signed manifest of the listing.
+- **Dependencies:** none added.
+- **Verification:** `TestHubPacksTakeNoVotes` and the gateway's whole test suite ([run](../HistoryTest/runs/2026-12-26_132846Z_hub_69cf454/RUN.md)).
+
 ## 2026-12-26 — A client's choice of tier, peer or model only narrows
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; design against CWE-863, CWE-636, CWE-204, CWE-200, CWE-639, CWE-113

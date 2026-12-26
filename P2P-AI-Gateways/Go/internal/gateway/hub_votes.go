@@ -6,6 +6,10 @@ package gateway
 //	POST /v1/hub/votes                     {vote}   post a signed nexus-share-vote-v1 record for a listed item
 //	GET  /v1/hub/listings/{cid}/votes               the tally per target and the newest signed vote texts
 //
+// One score per pack (CSH-37): `embodied-pack` and `nxdb-pack` listings take no votes here. The embodied commons
+// already replays packs and scores them (GET /v1/embodied/hub, embodied_hub_bridge.go); a second, unmeasured score
+// for the same pack could disagree with it.
+//
 // Inputs / trust boundaries: vote texts from any key holder (UNTRUSTED). The hub is not a trust anchor: it serves the
 // signed texts so readers can verify and tally them again (nexus-share votes, sharepkg.TallyVotes).
 //
@@ -14,7 +18,7 @@ package gateway
 //     domain, NEXUS_REQUIRE_PQ) before anything is stored, and again when votes.json is loaded.
 //   - Vote stuffing (OWASP API6, plan section 9): one vote per voter key and target, only a newer one replaces it
 //     (replay, CWE-294); the publisher's own key is refused; revoked voter keys are refused (CSH-18 list); the tally
-//     counts each key once per target and ranks by the Wilson lower bound.
+//     counts each key once per target and ranks by the Wilson lower bound. Packs take none: only replays score them.
 //   - Resource limits (CWE-400, CWE-770): 16 KiB per vote, 2,000 votes per listing, 64 MiB of vote text per gateway,
 //     120 votes per API key per hour; 500 vote texts per answer.
 //   - Storage (CWE-732): votes.json in the owner-only hub folder, written atomically.
@@ -55,6 +59,10 @@ type hubVoteWindow struct {
 	start time.Time
 	n     int
 }
+
+// hubScoredByReplays says whether items of this kind get their score from the replays of the embodied commons and not
+// from votes on the hub (CSH-37). The kind is the listing's, taken from its signed manifest, never from the voter.
+func hubScoredByReplays(kind string) bool { return kind == "embodied-pack" || kind == "nxdb-pack" }
 
 func hubVoteKey(v *sharepkg.Vote) string {
 	if v.With == nil {
@@ -134,7 +142,8 @@ func (h *communityHub) loadVotes(now time.Time) error {
 			continue
 		}
 		l := h.listings[v.ManifestCID]
-		if l == nil || v.Voter == l.Publisher || !h.putVoteLocked(v, []byte(t)) {
+		// Votes for packs that an older version stored are dropped here (CSH-37).
+		if l == nil || v.Voter == l.Publisher || hubScoredByReplays(l.Kind) || !h.putVoteLocked(v, []byte(t)) {
 			dropped++
 		}
 	}
@@ -163,7 +172,8 @@ func (h *communityHub) saveVotesLocked() error {
 	return writeFileAtomic(filepath.Join(h.dir, hubVotesFile), b)
 }
 
-// votesViewLocked is the answer of GET /v1/hub/listings/{cid}/votes.
+// votesViewLocked is the answer of GET /v1/hub/listings/{cid}/votes. `scored_by` tells a reader where the score of this
+// item comes from: "votes" (the tally here) or "replays" (GET /v1/embodied/hub?cid=, the tally here is empty).
 func (h *communityHub) votesViewLocked(l *hubListing) Map {
 	list := make([]*hubVote, 0, len(h.votes[l.CID]))
 	vs := make([]*sharepkg.Vote, 0, len(h.votes[l.CID]))
@@ -184,7 +194,11 @@ func (h *communityHub) votesViewLocked(l *hubListing) Map {
 		}
 		data = append(data, string(x.raw))
 	}
-	return Map{"object": "list", "data": data, "total": len(list), "tally": sharepkg.TallyVotes(vs, l.CID, l.Publisher)}
+	by := "votes"
+	if hubScoredByReplays(l.Kind) {
+		by = "replays"
+	}
+	return Map{"object": "list", "data": data, "total": len(list), "scored_by": by, "tally": sharepkg.TallyVotes(vs, l.CID, l.Publisher)}
 }
 
 // hubVotePost handles POST /v1/hub/votes {vote}.
@@ -213,6 +227,10 @@ func (g *Gateway) hubVotePost(w http.ResponseWriter, r *http.Request, k *APIKey)
 	// SECURITY: the publisher cannot vote for its own item (OWASP API6).
 	if v.Voter == l.Publisher {
 		return newErr(403, "the publisher cannot vote on its own item", "forbidden")
+	}
+	// CSH-37: one score per pack, the measured one. SECURITY: votes cannot be used to talk a pack up (OWASP API6).
+	if hubScoredByReplays(l.Kind) {
+		return newErr(409, "packs are scored by replays in the embodied commons, not by votes", "scored_by_replays")
 	}
 	// SECURITY: per-key rate limit (CWE-770).
 	win := h.voteRate[k.ID]

@@ -1,0 +1,11 @@
+id: 2026-12-26_175223Z_docs_b6360ca
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 59
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 13.5
+commit: b6360caec402c73433eedf04641ff1efee1bd05a
+machine: cloud

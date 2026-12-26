@@ -1,3 +1,29 @@
+## 2026-12-26 - Community hub: the items that too few people keep (CSH-51)
+
+### Added
+- `GET /v1/hub/listings?needs_keepers=true`: only items with fewer than 3 keepers or with a promise that ends within 2 days, fewest
+  keepers first. The other filters and pages work as before ([features/community-hub.md](features/community-hub.md)). Older
+  gateways ignore the option and send the ordinary list, so a reader checks `availability.recruit` of each row. Runs: [gateway](../HistoryTest/runs/2026-12-26_175237Z_gateway_b6360ca/RUN.md),
+  [nodes](../HistoryTest/runs/2026-12-26_175932Z_node-go_b6360ca/RUN.md), [scripts](../HistoryTest/runs/2026-12-26_175932Z_docs_b6360ca/RUN.md); after the merge with
+  #825 and #831: [gateway](../HistoryTest/runs/2026-12-26_191658Z_gateway-go_c187cde/RUN.md),
+  [nodes](../HistoryTest/runs/2026-12-26_191659Z_node-go_c187cde/RUN.md) (one subtest of a package that this change does not touch
+  ran out of time; [it passes three times alone](../HistoryTest/runs/2026-12-26_192429Z_node-go_c187cde/RUN.md)).
+
+## 2026-12-26 - Community hub: collections can be listed (CSH-53)
+
+### Added
+- The hub and `p2pshare` accept the package kind `collection`: a signed list of community items, made with NEXUS. The hub reads
+  the signed description like for every other kind and does not open the list
+  ([features/community-hub.md](features/community-hub.md)). Older gateways answer `bad_manifest (bad_kind)`.
+
+## 2026-12-26 - Community hub: a pack has one score, the measured one (CSH-37)
+
+### Changed
+- `POST /v1/hub/votes` refuses votes for `embodied-pack` and `nxdb-pack` items (409 `scored_by_replays`). Their score comes from
+  the replays in the embodied commons (`GET /v1/embodied/hub?cid=`). Pack votes stored by an older version are dropped at start.
+- `GET /v1/hub/listings/{cid}/votes` has a new field `scored_by`: `votes` or `replays`
+  ([features/community-hub.md](features/community-hub.md), section 13).
+
 ## 2026-12-26 - Clients choose tier, peer or "auto" and see what answered; policy file guard, safer test records
 
 ### Added

@@ -1,0 +1,11 @@
+id: 2026-12-26_132846Z_hub_69cf454
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 2475
+failed: 0
+skipped: 19
+count_unit: tests
+exit_code: 0
+duration_s: 204.4
+commit: 69cf4544a2a8d797b5954b40e83bb407fc61712d
+machine: cloud
