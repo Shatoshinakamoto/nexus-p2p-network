@@ -12,6 +12,7 @@ import (
 	"os"
 	"slices"
 	"testing"
+	"time"
 )
 
 type benchPartVectors struct {
@@ -405,5 +406,68 @@ func TestSignJobAndPart(t *testing.T) {
 	job["shards"] = int64(0)
 	if _, err := SignRecord(job, key, 0); err == nil || err.Error() != "bad_shards" {
 		t.Errorf("a job without shards: %v", err)
+	}
+}
+
+// State: a job is done when every shard has a run by a trusted key; a one-shard job also counts an older program's
+// result without a part record, but never one that may be a single shard, or the submitter's own.
+func TestBenchState(t *testing.T) {
+	const day = 1_800_000_000
+	stamp := func(at int64) string { return time.Unix(at, 0).UTC().Format("2006-01-02T15:04:05Z") }
+	res := func(key string, at int64) *BenchResult {
+		return &BenchResult{ProducerKey: key, ModelCID: "m", Benchmark: "gsm8k", ValueMicro: 500_000, NItems: 2,
+			ItemScoresMicro: []int64{0, 1_000_000}, CreatedAt: stamp(at)}
+	}
+	part := func(job, result, key string, shard int64) *BenchPart {
+		return &BenchPart{CID: job + result, Key: key, JobCID: job, Shard: shard, Role: "primary", ResultCID: result, CreatedAt: day}
+	}
+	one := &BenchJob{CID: "one", Key: "s", ModelCID: "m", Benchmark: "gsm8k", Shards: 1, PostedAt: day}
+	two := &BenchJob{CID: "two", Key: "s", ModelCID: "m", Benchmark: "gsm8k", Shards: 2, PostedAt: day}
+	trusted := []string{"a", "b", "s"}
+	for name, c := range map[string]struct {
+		job     *BenchJob
+		parts   []*BenchPart
+		results map[string]*BenchResult
+		noParts bool
+		after   int64 // seconds after the job was posted
+		runs    int
+		done    bool
+		latest  int64
+	}{
+		"nothing yet":                  {job: one, after: 9999},
+		"a filed run":                  {one, []*BenchPart{part("one", "r", "a", 0)}, map[string]*BenchResult{"r": res("a", day+5)}, false, 6, 1, true, day + 5},
+		"a stranger's run":             {one, []*BenchPart{part("one", "r", "x", 0)}, map[string]*BenchResult{"r": res("x", day+5)}, false, 9999, 0, false, 0},
+		"the submitter's own":          {one, nil, map[string]*BenchResult{"r": res("s", day+5)}, false, 9999, 0, false, 0},
+		"its part record may come":     {one, nil, map[string]*BenchResult{"r": res("a", day+5)}, false, 600, 0, false, 0},
+		"no part record after 10 min":  {one, nil, map[string]*BenchResult{"r": res("a", day+5)}, false, 606, 1, true, day + 5},
+		"no part records at all":       {one, nil, map[string]*BenchResult{"r": res("a", day+5)}, true, 6, 1, true, day + 5},
+		"made before the job":          {one, nil, map[string]*BenchResult{"r": res("a", day-301)}, true, 9999, 0, false, 0},
+		"it is a shard of another job": {one, []*BenchPart{part("two", "r", "a", 1)}, map[string]*BenchResult{"r": res("a", day+5)}, true, 9999, 0, false, 0},
+		"one shard of two":             {two, []*BenchPart{part("two", "r", "a", 1)}, map[string]*BenchResult{"r": res("a", day+5)}, false, 9999, 1, false, day + 5},
+		"both shards": {two, []*BenchPart{part("two", "r", "a", 1), part("two", "q", "b", 0)},
+			map[string]*BenchResult{"r": res("a", day+5), "q": res("b", day+7)}, false, 9, 2, true, day + 7},
+	} {
+		// The index knows only the job in question, as a reader that asks for some benchmarks does.
+		x := NewBenchIndex([]*BenchJob{c.job}, c.parts, c.results)
+		x.NoParts = c.noParts
+		if st := x.State(c.job.CID, trusted, BenchTolerance, day+c.after); len(st.Runs) != c.runs || st.Complete != c.done || st.Latest != c.latest {
+			t.Errorf("%s: %+v", name, st)
+		}
+	}
+	if st := NewBenchIndex(nil, nil, nil).State("one", trusted, BenchTolerance, day); st.Complete || st.Runs != nil {
+		t.Errorf("an unknown job: %+v", st)
+	}
+}
+
+func TestBenchClaimStalled(t *testing.T) {
+	win := &BenchClaim{Key: "a", JobCID: "j", Shard: 1, Role: "primary"}
+	other := func(f func(c *BenchClaim)) *BenchClaim { c := *win; f(&c); return &c }
+	l := []*BenchClaim{win, win, nil, other(func(c *BenchClaim) { c.Key = "b" }), other(func(c *BenchClaim) { c.Shard = 0 }),
+		other(func(c *BenchClaim) { c.Role = "verify" }), other(func(c *BenchClaim) { c.JobCID = "k" })}
+	if BenchClaimStalled(l, win) {
+		t.Error("two claims are no stall")
+	}
+	if !BenchClaimStalled(append(l, win), win) {
+		t.Error("a third claim without a result does not count")
 	}
 }

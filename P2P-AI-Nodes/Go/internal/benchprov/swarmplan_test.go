@@ -118,23 +118,23 @@ func swarmKind(raw []byte) string {
 func swarmFill(t *testing.T, recs ...[]byte) *swarmNet {
 	t.Helper()
 	n := &swarmNet{model: swarmCID(swarmModel)}
-	n.jobs.Recs, n.witnesses.Recs = map[string]*sharepkg.BenchJob{}, map[string]*sharepkg.BenchWitness{}
-	n.claims.Recs, n.results.Recs = map[string]*sharepkg.BenchClaim{}, map[string]*sharepkg.BenchResult{}
-	n.parts.Recs = map[string]*sharepkg.BenchPart{}
+	n.Jobs.Recs, n.Witnesses.Recs = map[string]*sharepkg.BenchJob{}, map[string]*sharepkg.BenchWitness{}
+	n.Claims.Recs, n.Results.Recs = map[string]*sharepkg.BenchClaim{}, map[string]*sharepkg.BenchResult{}
+	n.Parts.Recs = map[string]*sharepkg.BenchPart{}
 	for _, raw := range recs {
 		var err error
 		cid, pol := sharepkg.CIDOf(raw), sharepkg.Policy{}
 		switch swarmKind(raw) {
 		case "job":
-			n.jobs.Recs[cid], err = sharepkg.VerifyBenchJob(raw, pol)
+			n.Jobs.Recs[cid], err = sharepkg.VerifyBenchJob(raw, pol)
 		case "witness":
-			n.witnesses.Recs[cid], err = sharepkg.VerifyBenchWitness(raw, pol)
+			n.Witnesses.Recs[cid], err = sharepkg.VerifyBenchWitness(raw, pol)
 		case "claim":
-			n.claims.Recs[cid], err = sharepkg.VerifyBenchClaim(raw, pol)
+			n.Claims.Recs[cid], err = sharepkg.VerifyBenchClaim(raw, pol)
 		case "result":
-			n.results.Recs[cid], err = sharepkg.VerifyBenchResult(raw, pol)
+			n.Results.Recs[cid], err = sharepkg.VerifyBenchResult(raw, pol)
 		case "part":
-			n.parts.Recs[cid], err = sharepkg.VerifyBenchPart(raw, pol)
+			n.Parts.Recs[cid], err = sharepkg.VerifyBenchPart(raw, pol)
 		default:
 			t.Fatalf("a record of no known kind: %.80s", raw)
 		}
@@ -239,7 +239,7 @@ func TestSwarmPlanFollowsTheSettingsOfTheJob(t *testing.T) {
 	}
 	// What the last run here used counts more than older records.
 	if got, _ := open(func(p *swarmPlanner) {
-		p.learned = map[string]string{"gsm8k\nquick": p.net.results.Recs[sharepkg.CIDOf(r0)].Settings()}
+		p.learned = map[string]string{"gsm8k\nquick": p.net.Results.Recs[sharepkg.CIDOf(r0)].Settings()}
 	}, mine...); !slices.Equal(got, []string{"primary 2"}) {
 		t.Errorf("after the settings were changed: %v", got)
 	}
@@ -290,9 +290,9 @@ func TestSwarmPlanChecksAndTiebreaks(t *testing.T) {
 	no = append(no, tie, swarmPart(d, job, 0, "tiebreak", tie, r0, at.Add(2*time.Minute)))
 	check("after the tiebreak", plan("C", no...))
 	p := swarmLook(t, "C", "ABCD", nil, append(slices.Clone(done), no...)...)
-	if st := p.state(p.index.Job(sharepkg.CIDOf(job))); !st.complete ||
-		(st.runs[0].CID != sharepkg.CIDOf(other) && st.runs[0].CID != sharepkg.CIDOf(tie)) {
-		t.Errorf("the rejected run still counts: %+v", st.runs)
+	if st := p.state(p.index.Job(sharepkg.CIDOf(job))); !st.Complete ||
+		(st.Runs[0].CID != sharepkg.CIDOf(other) && st.Runs[0].CID != sharepkg.CIDOf(tie)) {
+		t.Errorf("the rejected run still counts: %+v", st.Runs)
 	}
 	// Our settings differ from those of the results: our run would prove nothing.
 	p = swarmLook(t, "A", "ABCD", func(p *swarmPlanner) { p.learned = map[string]string{"gsm8k\nquick": "others"} }, done...)
@@ -505,7 +505,7 @@ func TestSwarmPlanWithAnOlderRuntime(t *testing.T) {
 	always := func(o map[string]any) { o["verify_permille"] = int64(1000) }
 	one, many := swarmJobRec(sub, "gsm8k", 1, ago(3*time.Hour), always), swarmJobRec(sub, "bbh", 2, ago(3*time.Hour), always)
 	recs := [][]byte{one, many, swarmWitness(a, one, ago(time.Hour)), swarmWitness(a, many, ago(time.Hour))}
-	older := func(p *swarmPlanner) { p.net.noParts = true }
+	older := func(p *swarmPlanner) { p.net.NoParts = true }
 	plan := swarmLook(t, "A", "AB", older, recs...).plan(9, nil)
 	if !slices.Equal(swarmIDs(plan.tasks), []string{"primary 0"}) || plan.skipped[sharepkg.CIDOf(many)] != "runtime_without_parts" {
 		t.Errorf("tasks %v, skipped %v", swarmIDs(plan.tasks), plan.skipped)
@@ -519,7 +519,7 @@ func TestSwarmPlanWithAnOlderRuntime(t *testing.T) {
 func TestSwarmPlanCountsOnlyAdmittedWitnesses(t *testing.T) {
 	a, sub := swarmTestKey("A"), swarmTestKey("S")
 	job := swarmJobRec(sub, "gsm8k", 1, ago(3*time.Hour), nil)
-	j := swarmFill(t, job).jobs.Recs[sharepkg.CIDOf(job)]
+	j := swarmFill(t, job).Jobs.Recs[sharepkg.CIDOf(job)]
 	wit := func(k ed25519.PrivateKey, at time.Time) *sharepkg.BenchWitness {
 		x, err := sharepkg.VerifyBenchWitness(swarmWitness(k, job, at), sharepkg.Policy{})
 		if err != nil {

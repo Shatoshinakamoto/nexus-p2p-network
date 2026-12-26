@@ -31,6 +31,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -221,6 +222,23 @@ func (c *Client) Manifest(ctx context.Context, cid string) ([]byte, error) {
 	return []byte(a.Manifest), nil
 }
 
+// Record returns the bytes of one record, or an error when the runtime does not have it.
+//
+// Security: the bytes must hash to cid (CWE-345). The caller still verifies the signature.
+func (c *Client) Record(ctx context.Context, cid string) ([]byte, error) {
+	raw, code, err := c.call(ctx, http.MethodGet, RecordPath+"?cid="+url.QueryEscape(cid), nil, sharepkg.MaxBenchRecord)
+	if err == nil {
+		err = refusal(code)
+	}
+	if err == nil && (code != http.StatusOK || sharepkg.CIDOf(raw) != cid) {
+		err = errors.New("the runtime does not have a listed record")
+	}
+	if err != nil {
+		return nil, err
+	}
+	return raw, nil
+}
+
 // Kept are the records of one kind that were read, by content id. A record that did not verify is remembered as
 // refused, and one that is fine but not needed as nil, so neither is fetched again.
 type Kept[T any] struct {
@@ -234,7 +252,8 @@ func (k *Kept[T]) Refused() int { return len(k.refused) }
 // Read brings the kept records up to date with the runtime's list.
 //
 // Parameters: want says whether a listed record is of interest now (nil: every record); parse verifies the bytes and
-// returns nil for a record that will never be needed. Records the runtime no longer lists are dropped.
+// returns nil for a record that will never be needed. Records the runtime no longer lists are dropped. What was read
+// before ctx ended stays, so a long list is worked off over several calls.
 //
 // Security: the bytes must hash to the listed id (CWE-345). A record that can't be fetched now is tried again in the
 // next call.
@@ -244,41 +263,121 @@ func (k *Kept[T]) Read(ctx context.Context, c *Client, kind string, want func(Li
 	if err != nil {
 		return err
 	}
-	recs, refused := make(map[string]*T, len(l)), map[string]bool{}
+	if k.Recs == nil {
+		k.Recs, k.refused = map[string]*T{}, map[string]bool{}
+	}
+	listed := make(map[string]bool, len(l))
 	for _, r := range l {
-		if old, ok := k.Recs[r.CID]; ok {
-			recs[r.CID] = old
+		listed[r.CID] = true
+	}
+	maps.DeleteFunc(k.Recs, func(cid string, _ *T) bool { return !listed[cid] })
+	maps.DeleteFunc(k.refused, func(cid string, _ bool) bool { return !listed[cid] })
+	for _, r := range l {
+		if _, has := k.Recs[r.CID]; has || k.refused[r.CID] || (want != nil && !want(r)) {
 			continue
 		}
-		if k.refused[r.CID] {
-			refused[r.CID] = true
-			continue
-		}
-		if want != nil && !want(r) {
-			continue
-		}
-		raw, code, err := c.call(ctx, http.MethodGet, RecordPath+"?cid="+url.QueryEscape(r.CID), nil, sharepkg.MaxBenchRecord)
+		raw, err := c.Record(ctx, r.CID)
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		if err != nil || code != http.StatusOK || sharepkg.CIDOf(raw) != r.CID {
+		if err != nil {
 			continue
 		}
 		if rec, err := parse(raw); err != nil {
-			refused[r.CID] = true
+			k.refused[r.CID] = true
 		} else {
-			recs[r.CID] = rec
+			k.Recs[r.CID] = rec
 		}
 	}
-	k.Recs, k.refused = recs, refused
 	return nil
 }
 
-// By is a want function for records of the signers that admits names. A runtime that does not say who signed a record
-// leaves the decision to the parse function.
-func By(admits func(signer string) bool) func(Listed) bool {
-	return func(l Listed) bool { return l.Signer == "" || admits(l.Signer) }
+// View is what one reader knows of the network: the records that matter to it, each verified once.
+type View struct {
+	Jobs      Kept[sharepkg.BenchJob]
+	Witnesses Kept[sharepkg.BenchWitness]
+	Claims    Kept[sharepkg.BenchClaim]
+	Results   Kept[sharepkg.BenchResult]
+	Parts     Kept[sharepkg.BenchPart]
+	NoParts   bool // the runtime does not know part records
 }
+
+// Refused is the number of listed records that did not verify.
+func (v *View) Refused() int {
+	return v.Jobs.Refused() + v.Witnesses.Refused() + v.Claims.Refused() + v.Results.Refused() + v.Parts.Refused()
+}
+
+// Reader says whose records count, and which results are of interest.
+type Reader struct {
+	Client  *Client
+	Admits  func(key string) bool              // the operator's list of provider keys
+	Results func(r *sharepkg.BenchResult) bool // false: this result will never be needed
+	Policy  sharepkg.Policy
+}
+
+// Update reads jobs, claims, results and part records, and with witnesses also those. Results come before part
+// records: a producer posts them in this order, so a result whose part record is missing here is rarely one shard that
+// looks like a whole run.
+//
+// Security: anyone can write jobs. All other records are used, and even fetched, only when an admitted key signed
+// them, so strangers neither decide anything nor fill the memory (CWE-345, CWE-770). With made-up witnesses, for
+// instance, a job could name an early time and pass everybody else.
+func (v *View) Update(ctx context.Context, r Reader, witnesses bool) error {
+	if err := v.Jobs.Read(ctx, r.Client, "job", nil, func(raw []byte) (*sharepkg.BenchJob, error) {
+		return sharepkg.VerifyBenchJob(raw, r.Policy)
+	}); err != nil {
+		return err
+	}
+	if witnesses {
+		if err := v.Witnesses.Read(ctx, r.Client, "witness", r.signed, func(raw []byte) (*sharepkg.BenchWitness, error) {
+			x, err := sharepkg.VerifyBenchWitness(raw, r.Policy)
+			if err != nil || !r.Admits(x.Key) {
+				return nil, err
+			}
+			return x, nil
+		}); err != nil {
+			return err
+		}
+	}
+	if err := v.UpdateClaims(ctx, r); err != nil {
+		return err
+	}
+	if err := v.Results.Read(ctx, r.Client, "result", r.signed, func(raw []byte) (*sharepkg.BenchResult, error) {
+		x, err := sharepkg.VerifyBenchResult(raw, r.Policy)
+		if err != nil || !r.Admits(x.ProducerKey) || !r.Results(x) {
+			return nil, err
+		}
+		return x, nil
+	}); err != nil {
+		return err
+	}
+	err := v.Parts.Read(ctx, r.Client, "part", r.signed, func(raw []byte) (*sharepkg.BenchPart, error) {
+		x, err := sharepkg.VerifyBenchPart(raw, r.Policy)
+		if err != nil || !r.Admits(x.Key) {
+			return nil, err
+		}
+		return x, nil
+	})
+	if v.NoParts = errors.Is(err, ErrKind); v.NoParts {
+		return nil
+	}
+	return err
+}
+
+// UpdateClaims reads the claims alone: they change while a provider waits for its turn.
+func (v *View) UpdateClaims(ctx context.Context, r Reader) error {
+	return v.Claims.Read(ctx, r.Client, "claim", r.signed, func(raw []byte) (*sharepkg.BenchClaim, error) {
+		x, err := sharepkg.VerifyBenchClaim(raw, r.Policy)
+		if err != nil || !r.Admits(x.Key) {
+			return nil, err
+		}
+		return x, nil
+	})
+}
+
+// signed says whether a listed record is signed by an admitted key. A runtime that does not say who signed a record
+// leaves the decision to the check of its bytes.
+func (r Reader) signed(l Listed) bool { return l.Signer == "" || r.Admits(l.Signer) }
 
 // Stamp writes a time as benchmark records do.
 func Stamp(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05Z") }

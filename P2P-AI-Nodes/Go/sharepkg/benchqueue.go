@@ -175,6 +175,7 @@ const (
 	BenchClaimFormat = "nexus-bench-claim-v1"
 	// BenchMaxClaimSecs is the longest life of one claim; a longer lease is a newer claim.
 	BenchMaxClaimSecs = 3600
+	benchHoldClaims   = 3 // see BenchClaimStalled
 )
 
 var benchRoles = []string{"primary", "verify", "tiebreak"}
@@ -310,4 +311,19 @@ func BenchClaimWinner(claims []*BenchClaim, q BenchClaimQuery) *BenchClaim {
 		}
 	}
 	return best
+}
+
+// BenchClaimStalled says whether the signer of claim win signed so many claims for the same run without a result that
+// others need no longer leave the run to it.
+//
+// Security: a provider that signs claim after claim does not keep a run for ever (CWE-400).
+func BenchClaimStalled(claims []*BenchClaim, win *BenchClaim) bool {
+	n := 0
+	for _, c := range claims {
+		if c != nil && c.Key == win.Key && c.JobCID == win.JobCID && c.Shard == win.Shard && c.Role == win.Role &&
+			c.ResultCID == win.ResultCID {
+			n++
+		}
+	}
+	return n >= benchHoldClaims
 }

@@ -1,6 +1,6 @@
 //go:build !windows
 
-// swarmwork_test.go — tests for swarmwork.go and swarmrecords.go (NBS-36) with a stand-in runtime (an in-memory record
+// swarmwork_test.go — tests for swarmwork.go (NBS-36) with a stand-in runtime (an in-memory record
 // store behind the runtime's three routes) and shell runners. Providers share one store, as peers do after their
 // runtimes synced. What is open for whom is tested in swarmplan_test.go.
 //
@@ -282,7 +282,7 @@ func TestSwarmWorkProvidersFinishAJobTogether(t *testing.T) {
 	if !ok || n != 11 || value != 727273 {
 		t.Errorf("score %d over %d items (%v)", value, n, ok)
 	}
-	for _, r := range look.state(look.jobs[0]).runs {
+	for _, r := range look.state(look.jobs[0]).Runs {
 		if f := look.index.Finding(cid, r.CID, look.trusted, sharepkg.BenchTolerance); f.Verdict != "confirmed" || len(f.For) != 1 {
 			t.Errorf("shard %d: %+v", r.Shard, f)
 		}
@@ -341,10 +341,10 @@ func TestSwarmWorkReplacesAProviderThatLies(t *testing.T) {
 		slices.Concat(rt.of("job"), rt.of("result"), rt.of("part"))...)
 	for _, j := range look.jobs {
 		st := look.state(j)
-		if value, _, ok := sharepkg.BenchCombine(st.runs); !st.complete || !ok || value != 875000 {
-			t.Errorf("%s: complete %v, score %d", j.Benchmark, st.complete, value)
+		if value, _, ok := sharepkg.BenchCombine(st.Runs); !st.Complete || !ok || value != 875000 {
+			t.Errorf("%s: complete %v, score %d", j.Benchmark, st.Complete, value)
 		}
-		for _, r := range st.runs {
+		for _, r := range st.Runs {
 			if r.Result.ProducerKey == pubHex(b.Key) {
 				t.Errorf("%s shard %d: the wrong run still counts", j.Benchmark, r.Shard)
 			}
@@ -736,9 +736,9 @@ func TestSwarmWorkWitnessLimits(t *testing.T) {
 	// Pretend that many more of our witnesses are out there.
 	for i := range swarmMaxWitness {
 		cid := "w" + strconv.Itoa(i)
-		a.net.witnesses.Recs[cid] = &sharepkg.BenchWitness{CID: cid, JobCID: cid, Key: a.own()}
+		a.net.Witnesses.Recs[cid] = &sharepkg.BenchWitness{CID: cid, JobCID: cid, Key: a.own()}
 		rt.recs = append(rt.recs, fakeRecord{swarmCID(cid), "witness", a.own(), nil})
-		a.net.witnesses.Recs[swarmCID(cid)] = a.net.witnesses.Recs[cid]
+		a.net.Witnesses.Recs[swarmCID(cid)] = a.net.Witnesses.Recs[cid]
 	}
 	next := swarmJobRec(swarmTestKey("S"), "gsm8k", 1, at, func(o map[string]any) { o["tier"] = "full" })
 	a.answer("gsm8k", 0, 2, 1, 1, 1)

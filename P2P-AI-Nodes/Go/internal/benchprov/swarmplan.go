@@ -6,7 +6,7 @@
 //	the same public records and works out by itself what is open: shards nobody ran yet, results that a draw
 //	picked for a second run, and two runs that contradict each other. Pure functions: no I/O and no clock.
 //
-// Inputs / trust boundaries: verified records of UNTRUSTED peers (swarmrecords.go) and the operator's own settings.
+// Inputs / trust boundaries: verified records of UNTRUSTED peers (benchnet.View) and the operator's own settings.
 // Outputs: the runs this provider may claim now, best first, and a reason for every job without one.
 // Security controls:
 //   - CWE-345 (Sybil): only runs, checks and claims of providers on the operator's admitted list count, and a provider
@@ -17,7 +17,7 @@
 //     copies of one job. The number of re-runs of one result is capped.
 //   - CWE-636: fail closed: a job with a need this provider can't meet, or with any doubt, is not run.
 //
-// Dependencies: sharepkg (the rules shared with nexus-bench); standard library otherwise.
+// Dependencies: benchnet (the records), sharepkg (the rules shared with nexus-bench); standard library otherwise.
 // =============================================================================
 package benchprov
 
@@ -28,22 +28,18 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/benchnet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 )
 
 const (
 	swarmJobMaxAge = 30 * 24 * time.Hour
 	swarmSkew      = 5 * time.Minute
-	// swarmUnfiled is how old a result must be before a missing part record means "its producer writes none" and not
-	// "it is still on its way".
-	swarmUnfiled = 10 * time.Minute
 	// swarmStall is how long a job may stand still before equal jobs stop waiting for it, and before providers with
 	// other settings start it over.
 	swarmStall = 24 * time.Hour
 	// swarmMaxReruns is how many runs of one result are compared before it stays disputed.
 	swarmMaxReruns = 7
-	// swarmHoldClaims is how many claims for one run a provider may sign before others stop leaving it to them.
-	swarmHoldClaims = 3
 )
 
 var swarmTiers = map[string]int{"quick": 1, "standard": 2, "full": 3}
@@ -67,6 +63,12 @@ func (t *swarmTask) id() string {
 func (t *swarmTask) query(trusted []string, now time.Time) sharepkg.BenchClaimQuery {
 	return sharepkg.BenchClaimQuery{JobCID: t.job.CID, Shard: t.shard, Role: t.role, Now: now.Unix(), Exclude: t.exclude,
 		Admitted: trusted, ResultCID: t.target, VerifyPermille: t.job.VerifyPermille}
+}
+
+// swarmNet is this provider's view of the network, kept between passes.
+type swarmNet struct {
+	model string // the view belongs to this model; another model starts a new one
+	benchnet.View
 }
 
 // swarmTest names what a job measures on a given model. Settings of a runner may depend on it.
@@ -93,57 +95,48 @@ type swarmPlanner struct {
 	struck   []string
 	jobs     []*sharepkg.BenchJob // for this model and these benchmarks
 	index    *sharepkg.BenchIndex
-	filed    map[string]bool // results with a part record of their producer, for whatever job
 	wits     map[string][]*sharepkg.BenchWitness
 	claims   map[string][]*sharepkg.BenchClaim
 	settings map[string]string // test -> settings of our own newest run
-	states   map[string]*swarmJobState
+	states   map[string]*sharepkg.BenchState
 	scored   map[string]int64 // test -> time of the newest complete score
-}
-
-// swarmJobState is how far a job is.
-type swarmJobState struct {
-	runs     []sharepkg.BenchRun // the run that counts for each shard that has one, by trusted keys only
-	complete bool
-	latest   int64 // when the newest of these runs was made
 }
 
 // prepare links the records. Call it once, before every other method.
 func (p *swarmPlanner) prepare() {
-	p.filed, p.states = map[string]bool{}, map[string]*swarmJobState{}
+	p.states = map[string]*sharepkg.BenchState{}
 	p.settings, p.scored = map[string]string{}, map[string]int64{}
 	p.wits, p.jobs = map[string][]*sharepkg.BenchWitness{}, nil
-	for _, j := range p.net.jobs.Recs {
+	for _, j := range p.net.Jobs.Recs {
 		if j != nil && j.ModelCID == p.net.model && containsStr(p.suites, j.Benchmark) {
 			p.jobs = append(p.jobs, j)
 		}
 	}
 	slices.SortFunc(p.jobs, func(a, b *sharepkg.BenchJob) int { return cmp.Compare(a.CID, b.CID) })
-	for _, x := range p.net.witnesses.Recs {
+	for _, x := range p.net.Witnesses.Recs {
 		if x != nil {
 			p.wits[x.JobCID] = append(p.wits[x.JobCID], x)
 		}
 	}
 	p.setClaims()
 	results := map[string]*sharepkg.BenchResult{}
-	for cid, r := range p.net.results.Recs {
+	for cid, r := range p.net.Results.Recs {
 		if r != nil && r.ModelCID == p.net.model {
 			results[cid] = r
 		}
 	}
 	var parts []*sharepkg.BenchPart
 	newest := map[string]string{} // test -> time of our newest run
-	for _, q := range p.net.parts.Recs {
+	for _, q := range p.net.Parts.Recs {
 		if q == nil {
 			continue
 		}
 		parts = append(parts, q)
-		r, j := p.net.results.Recs[q.ResultCID], p.net.jobs.Recs[q.JobCID]
+		r, j := p.net.Results.Recs[q.ResultCID], p.net.Jobs.Recs[q.JobCID]
 		// SECURITY: only the producer can say what its result is (CWE-345).
 		if r == nil || r.ProducerKey != q.Key {
 			continue
 		}
-		p.filed[q.ResultCID] = true
 		if j != nil && q.Key == p.own && r.CreatedAt > newest[swarmTest(j)] {
 			newest[swarmTest(j)], p.settings[swarmTest(j)] = r.CreatedAt, r.Settings()
 		}
@@ -152,10 +145,11 @@ func (p *swarmPlanner) prepare() {
 		p.settings[test] = s
 	}
 	p.index = sharepkg.NewBenchIndex(p.jobs, parts, results)
+	p.index.NoParts = p.net.NoParts
 	p.trusted, p.struck = p.index.Strikes(p.admitted, p.maxStrikes, sharepkg.BenchTolerance)
 	for _, j := range p.jobs {
-		if s := p.state(j); s.complete {
-			p.scored[swarmTest(j)] = max(p.scored[swarmTest(j)], s.latest)
+		if s := p.state(j); s.Complete {
+			p.scored[swarmTest(j)] = max(p.scored[swarmTest(j)], s.Latest)
 		}
 	}
 }
@@ -163,71 +157,22 @@ func (p *swarmPlanner) prepare() {
 // setClaims groups the claims by job; called again after the claims were read again.
 func (p *swarmPlanner) setClaims() {
 	p.claims = map[string][]*sharepkg.BenchClaim{}
-	for _, c := range p.net.claims.Recs {
+	for _, c := range p.net.Claims.Recs {
 		if c != nil {
 			p.claims[c.JobCID] = append(p.claims[c.JobCID], c)
 		}
 	}
 }
 
-// state says how far job j is.
-func (p *swarmPlanner) state(j *sharepkg.BenchJob) *swarmJobState {
-	if s := p.states[j.CID]; s != nil {
-		return s
+// state says how far job j is: which shards have a run by a trusted provider (sharepkg.BenchIndex.State).
+func (p *swarmPlanner) state(j *sharepkg.BenchJob) *sharepkg.BenchState {
+	s := p.states[j.CID]
+	if s == nil {
+		st := p.index.State(j.CID, p.trusted, sharepkg.BenchTolerance, p.now.Unix())
+		s = &st
+		p.states[j.CID] = s
 	}
-	s := &swarmJobState{}
-	for _, r := range p.index.Runs(j.CID, p.trusted, sharepkg.BenchTolerance) {
-		if r.Trusted { // SECURITY: a struck provider's run doesn't finish a shard (CWE-345)
-			s.runs = append(s.runs, r)
-		}
-	}
-	if len(s.runs) == 0 && j.Shards == 1 {
-		s.runs = p.whole(j)
-	}
-	s.complete = int64(len(s.runs)) == j.Shards
-	for _, r := range s.runs {
-		if at, ok := sharepkg.BenchUnix(r.Result.CreatedAt); ok {
-			s.latest = max(s.latest, at)
-		}
-	}
-	p.states[j.CID] = s
 	return s
-}
-
-// whole finds a run of the whole test for a one-shard job when no part record leads to one: a result filed for the job
-// whose value can't be worked out again from its items (very long lists have none), or a result without any part
-// record that was made after the job was posted, as older programs and gateways publish them.
-//
-// Security: never the submitter's own result, and never one that is, or may be, only a shard (CWE-345).
-func (p *swarmPlanner) whole(j *sharepkg.BenchJob) []sharepkg.BenchRun {
-	filed := map[string]bool{}
-	for _, q := range p.index.Parts(j.CID) {
-		filed[q.ResultCID] = filed[q.ResultCID] || q.Role == "primary"
-	}
-	var best sharepkg.BenchRun
-	bestRank := ""
-	for cid, r := range p.net.results.Recs {
-		if r == nil || r.ModelCID != j.ModelCID || r.Benchmark != j.Benchmark || r.ProducerKey == j.Key ||
-			!containsStr(p.trusted, r.ProducerKey) {
-			continue
-		}
-		at, ok := sharepkg.BenchUnix(r.CreatedAt)
-		// Waiting for a part record makes sense only when the runtime could show it.
-		free := ok && !p.filed[cid] && at >= j.PostedAt-int64(swarmSkew/time.Second) &&
-			(p.net.noParts || p.now.Unix()-at > int64(swarmUnfiled/time.Second))
-		if !filed[cid] && !free {
-			continue
-		}
-		// Every provider picks the same one, so checks are made against the same result.
-		rank := sharepkg.BenchClaimRank(j.CID, 0, "primary", r.ProducerKey) + cid
-		if bestRank == "" || rank < bestRank {
-			best, bestRank = sharepkg.BenchRun{CID: cid, Result: r, Trusted: true}, rank
-		}
-	}
-	if bestRank == "" {
-		return nil
-	}
-	return []sharepkg.BenchRun{best}
 }
 
 // answered says whether another job already led to a score of the same test, or of a larger one, that is new enough.
@@ -275,7 +220,7 @@ type swarmQueued struct {
 // are left out.
 func (p *swarmPlanner) queue(skipped map[string]string) []swarmQueued {
 	var out []swarmQueued
-	for _, j := range p.net.jobs.Recs {
+	for _, j := range p.net.Jobs.Recs {
 		if j == nil {
 			continue
 		}
@@ -296,11 +241,11 @@ func (p *swarmPlanner) queue(skipped map[string]string) []swarmQueued {
 			why = "needs_more_memory"
 		case p.diskMB < j.DiskMB:
 			why = "needs_more_disk"
-		case !p.state(j).complete && p.answered(j):
+		case !p.state(j).Complete && p.answered(j):
 			why = "already_scored" // before the witnesses: a job that needs no place in the queue gets none (swarmwork.go)
 		case !ordered:
 			why = "waiting_for_witnesses"
-		case j.Shards > 1 && p.net.noParts:
+		case j.Shards > 1 && p.net.NoParts:
 			why = "runtime_without_parts" // nobody could tell which shard a result is
 		}
 		if why != "" {
@@ -334,12 +279,12 @@ func (p *swarmPlanner) plan(limit int, tried map[string]bool) swarmPlan {
 		case p.failed(j.CID):
 			out.skipped[j.CID] = "failed_before"
 			continue
-		case !st.complete && ahead[swarmTest(j)]:
+		case !st.Complete && ahead[swarmTest(j)]:
 			out.skipped[j.CID] = "same_test_queued"
 			continue
 		}
 		// Equal jobs wait for this one while it moves: its score answers them too.
-		if !st.complete && p.now.Unix()-max(q.at, st.latest) < int64(swarmStall/time.Second) {
+		if !st.Complete && p.now.Unix()-max(q.at, st.Latest) < int64(swarmStall/time.Second) {
 			ahead[swarmTest(j)] = true
 		}
 		open, why := p.open(j, st)
@@ -369,7 +314,7 @@ func (p *swarmPlanner) plan(limit int, tried map[string]bool) swarmPlan {
 
 // open lists the runs that job j still needs and this provider could do: shards without a run first, then disputes,
 // then checks. Without any it says why.
-func (p *swarmPlanner) open(j *sharepkg.BenchJob, st *swarmJobState) ([]swarmTask, string) {
+func (p *swarmPlanner) open(j *sharepkg.BenchJob, st *sharepkg.BenchState) ([]swarmTask, string) {
 	ran := map[int64][]string{} // shard -> keys that ran it, in any role
 	primary := map[string]bool{}
 	for _, q := range p.index.Parts(j.CID) {
@@ -377,14 +322,14 @@ func (p *swarmPlanner) open(j *sharepkg.BenchJob, st *swarmJobState) ([]swarmTas
 		primary[q.ResultCID] = primary[q.ResultCID] || q.Role == "primary"
 	}
 	have := map[int64]bool{}
-	for _, r := range st.runs {
+	for _, r := range st.Runs {
 		have[r.Shard] = true
 	}
 	// Runs with other settings can't be put together. So the job goes on with the settings most shards have, unless
 	// nobody goes on with them.
 	mine, foreign := p.settings[swarmTest(j)], false
-	if len(st.runs) > 0 && mine != "" && mine != st.runs[0].Result.Settings() {
-		foreign = p.now.Unix()-st.latest < int64(swarmStall/time.Second)
+	if len(st.Runs) > 0 && mine != "" && mine != st.Runs[0].Result.Settings() {
+		foreign = p.now.Unix()-st.Latest < int64(swarmStall/time.Second)
 	}
 	why := "already_done"
 	type placed struct {
@@ -414,14 +359,14 @@ func (p *swarmPlanner) open(j *sharepkg.BenchJob, st *swarmJobState) ([]swarmTas
 	for _, t := range first {
 		out = append(out, t.swarmTask)
 	}
-	if p.net.noParts {
+	if p.net.NoParts {
 		return out, why // a check that nobody can see is no check
 	}
 	var checks []swarmTask
-	for _, r := range st.runs {
+	for _, r := range st.Runs {
 		// Only a first run is checked (a run that already replaced a wrong one was compared with others), never our own,
 		// never a second time by us, and only with the same settings.
-		if (p.filed[r.CID] && !primary[r.CID]) || r.Result.ProducerKey == p.own || containsStr(ran[r.Shard], p.own) ||
+		if (p.index.Filed(r.CID) && !primary[r.CID]) || r.Result.ProducerKey == p.own || containsStr(ran[r.Shard], p.own) ||
 			(mine != "" && mine != r.Result.Settings()) || len(r.Result.ItemScoresMicro) == 0 {
 			continue
 		}
@@ -457,8 +402,8 @@ func (p *swarmPlanner) place(t *swarmTask) (int, string) {
 // taken says whether a claim for t would be useless: a provider with a better rank holds it, or another one holds it
 // for longer than the settle time and so is running already.
 //
-// Security: a provider that signs claim after claim without a result does not keep a run for ever: after
-// swarmHoldClaims claims only its rank counts (CWE-400).
+// Security: a provider that signs claim after claim without a result does not keep a run for ever: after a few claims
+// only its rank counts (sharepkg.BenchClaimStalled, CWE-400).
 func (p *swarmPlanner) taken(t *swarmTask) bool {
 	win := sharepkg.BenchClaimWinner(p.claims[t.job.CID], t.query(p.trusted, p.now))
 	if win == nil || win.NodeKey == p.own {
@@ -468,12 +413,6 @@ func (p *swarmPlanner) taken(t *swarmTask) bool {
 	if rank(win.NodeKey) < rank(p.own) {
 		return true
 	}
-	signed := 0
-	for _, c := range p.claims[t.job.CID] {
-		if c.Key == win.Key && c.Shard == t.shard && c.Role == t.role && c.ResultCID == t.target {
-			signed++
-		}
-	}
 	// One second more: claims state whole seconds.
-	return p.now.Unix()-win.ClaimedAt > int64(p.settle/time.Second)+1 && signed < swarmHoldClaims
+	return p.now.Unix()-win.ClaimedAt > int64(p.settle/time.Second)+1 && !sharepkg.BenchClaimStalled(p.claims[t.job.CID], win)
 }

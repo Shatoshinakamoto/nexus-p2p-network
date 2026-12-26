@@ -39,7 +39,7 @@ sequenceDiagram
 
 ### One pass
 
-The code is in `P2P-AI-Nodes/Go/internal/benchprov`: `swarmrecords.go` (reading), `swarmplan.go` (deciding) and
+The code is in `P2P-AI-Nodes/Go`: package `benchnet` (reading), and in `internal/benchprov` `swarmplan.go` (deciding) and
 `swarmwork.go` (doing). A pass has these steps:
 
 1. **Read and verify.** The lists of jobs, witnesses, claims, results and part records are read from the runtime on

@@ -161,7 +161,7 @@ func TestKept(t *testing.T) {
 	var k Kept[string]
 	read := func() {
 		t.Helper()
-		if err := k.Read(context.Background(), c, "job", By(func(s string) bool { return s == "a" }), func(raw []byte) (*string, error) {
+		if err := k.Read(context.Background(), c, "job", func(l Listed) bool { return l.Signer == "a" }, func(raw []byte) (*string, error) {
 			switch s := string(raw); s {
 			case "bad":
 				return nil, errors.New("bad")
@@ -193,5 +193,42 @@ func TestKept(t *testing.T) {
 	read()
 	if len(k.Recs) != 1 {
 		t.Fatalf("a record that is gone is still kept: %v", k.Recs)
+	}
+}
+
+// A read that is stopped keeps what it has, so a long list is worked off over several calls.
+func TestKeptGoesOn(t *testing.T) {
+	var recs [][]byte
+	for i := range 5 {
+		recs = append(recs, []byte{'0' + byte(i)})
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	gets := 0
+	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == RecordsPath {
+			var l []Listed
+			for _, x := range recs {
+				l = append(l, Listed{CID: sharepkg.CIDOf(x)})
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"records": l})
+			return
+		}
+		if gets++; gets == 3 {
+			stop()
+		}
+		for _, x := range recs {
+			if sharepkg.CIDOf(x) == r.URL.Query().Get("cid") {
+				_, _ = w.Write(x)
+			}
+		}
+	})
+	var k Kept[string]
+	parse := func(raw []byte) (*string, error) { s := string(raw); return &s, nil }
+	if err := k.Read(ctx, c, "job", nil, parse); !errors.Is(err, context.Canceled) || len(k.Recs) < 2 || len(k.Recs) > 3 {
+		t.Fatalf("%d kept, %v", len(k.Recs), err)
+	}
+	have := len(k.Recs)
+	if err := k.Read(context.Background(), c, "job", nil, parse); err != nil || len(k.Recs) != 5 || gets != 3+5-have {
+		t.Fatalf("%d kept, %d fetched, %v", len(k.Recs), gets, err)
 	}
 }

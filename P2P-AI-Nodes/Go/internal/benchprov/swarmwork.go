@@ -3,7 +3,7 @@
 // Purpose: a provider takes benchmark jobs straight from the peer network, with NO gateway (network benchmark
 //
 //	scoring NBS-36, plan section 8.7). One pass: read the signed records that this machine's own nexus-runtime
-//	collected from community peers (swarmrecords.go); say with our key when we first saw each job (witness); work
+//	collected from community peers (package benchnet); say with our key when we first saw each job (witness); work
 //	out what is open and for us (swarmplan.go): shards nobody ran, results a draw picked for a second run, and
 //	runs that contradict each other; publish a short claim; wait; and only if the claim rule every peer computes
 //	names us the winner, run the operator's runner and publish the signed result with a signed statement which
@@ -278,9 +278,8 @@ func (w *SwarmWork) modelCID(ctx context.Context, again bool) (string, error) {
 }
 
 // look reads the network and prepares the plan.
-func (w *SwarmWork) look(ctx context.Context, c *benchnet.Client, admits func(string) bool) (*swarmPlanner, error) {
-	suite := func(b string) bool { return containsStr(w.Suites, b) }
-	if err := w.net.read(ctx, c, admits, suite, w.own(), sharepkg.PolicyFromEnv()); err != nil {
+func (w *SwarmWork) look(ctx context.Context, net benchnet.Reader) (*swarmPlanner, error) {
+	if err := w.net.Update(ctx, net, true); err != nil {
 		return nil, err
 	}
 	free := w.FreeDisk
@@ -329,13 +328,17 @@ func (w *SwarmWork) Pass(ctx context.Context) (SwarmWorkReport, error) {
 	for _, k := range w.Admitted {
 		set[k] = true
 	}
-	admits := func(k string) bool { return set[k] }
+	net := benchnet.Reader{Client: c, Policy: sharepkg.PolicyFromEnv(), Admits: func(k string) bool { return set[k] },
+		// Own results of any model show which settings our runner uses.
+		Results: func(r *sharepkg.BenchResult) bool {
+			return containsStr(w.Suites, r.Benchmark) && (r.ModelCID == model || r.ProducerKey == w.own())
+		}}
 
 	why, lost := map[string]string{}, map[string]bool{}
 	var plan swarmPlan
 	ran, signed := 0, 0
 	for first := true; ctx.Err() == nil; first = false {
-		p, err := w.look(ctx, c, admits)
+		p, err := w.look(ctx, net)
 		if err != nil && first {
 			return rep, err
 		}
@@ -351,7 +354,7 @@ func (w *SwarmWork) Pass(ctx context.Context) (SwarmWorkReport, error) {
 		if len(plan.tasks) == 0 {
 			break
 		}
-		won, n := w.contest(ctx, c, p, admits, plan.tasks, why, lost)
+		won, n := w.contest(ctx, net, p, plan.tasks, why, lost)
 		signed += n
 		for i := range plan.tasks {
 			tried[plan.tasks[i].id()] = true
@@ -362,7 +365,7 @@ func (w *SwarmWork) Pass(ctx context.Context) (SwarmWorkReport, error) {
 			}
 			t := &won[i]
 			// The runs before this one took time: another provider may hold it now.
-			if i > 0 && !w.renew(ctx, c, p, admits, t) {
+			if i > 0 && !w.renew(ctx, net, p, t) {
 				lost[t.job.CID] = true
 				continue
 			}
@@ -374,12 +377,12 @@ func (w *SwarmWork) Pass(ctx context.Context) (SwarmWorkReport, error) {
 			break
 		}
 	}
-	for _, j := range w.net.jobs.Recs {
+	for _, j := range w.net.Jobs.Recs {
 		if j != nil {
 			rep.Jobs++
 		}
 	}
-	rep.Refused = w.net.refused()
+	rep.Refused = w.net.Refused()
 	for cid, reason := range plan.skipped {
 		rep.Skipped[cid] = reason
 	}
@@ -431,7 +434,7 @@ func (w *SwarmWork) deliver(ctx context.Context, c *benchnet.Client, rep *SwarmW
 // can't use up the room for our results (CWE-770).
 func (w *SwarmWork) witness(ctx context.Context, c *benchnet.Client, p *swarmPlanner, rep *SwarmWorkReport) {
 	mine, saw := 0, map[string]bool{}
-	for _, x := range w.net.witnesses.Recs {
+	for _, x := range w.net.Witnesses.Recs {
 		if x != nil && x.Key == p.own {
 			mine++
 			saw[x.JobCID] = true
@@ -442,12 +445,12 @@ func (w *SwarmWork) witness(ctx context.Context, c *benchnet.Client, p *swarmPla
 		ours bool
 	}
 	var todo []seen
-	for _, j := range w.net.jobs.Recs {
+	for _, j := range w.net.Jobs.Recs {
 		if j == nil || saw[j.CID] || j.Key == p.own {
 			continue
 		}
 		ours := j.ModelCID == w.net.model && containsStr(w.Suites, j.Benchmark)
-		if ours && !p.state(j).complete && p.answered(j) {
+		if ours && !p.state(j).Complete && p.answered(j) {
 			continue // it needs no place in the queue
 		}
 		todo = append(todo, seen{j, ours})
@@ -480,7 +483,7 @@ func (w *SwarmWork) witness(ctx context.Context, c *benchnet.Client, p *swarmPla
 			return
 		}
 		if x, err := sharepkg.VerifyBenchWitness(raw, sharepkg.Policy{}); err == nil {
-			w.net.witnesses.Recs[x.CID] = x
+			w.net.Witnesses.Recs[x.CID] = x
 			p.wits[x.JobCID] = append(p.wits[x.JobCID], x)
 			mine++
 			rep.Witnessed++
@@ -521,8 +524,8 @@ func (p *swarmPlanner) held(t *swarmTask, now time.Time) (at, until int64) {
 
 // wins asks the shared rule (sharepkg.BenchClaimWinner, the same answer as nexus-bench decentral.rs claim_winner)
 // whether t is ours, from the claims the runtime holds now.
-func (w *SwarmWork) wins(ctx context.Context, c *benchnet.Client, p *swarmPlanner, admits func(string) bool) (func(t *swarmTask) bool, error) {
-	if err := w.net.readClaims(ctx, c, admits, sharepkg.PolicyFromEnv()); err != nil {
+func (w *SwarmWork) wins(ctx context.Context, net benchnet.Reader, p *swarmPlanner) (func(t *swarmTask) bool, error) {
+	if err := w.net.UpdateClaims(ctx, net); err != nil {
 		return nil, err
 	}
 	p.setClaims()
@@ -540,8 +543,8 @@ func (w *SwarmWork) wins(ctx context.Context, c *benchnet.Client, p *swarmPlanne
 //
 // Security: claims that do not verify are ignored (CWE-347); only admitted keys count and the job's submitter never
 // does (CWE-345); the winner is decided after the settle time, from what the runtime holds then (CWE-362).
-func (w *SwarmWork) contest(ctx context.Context, c *benchnet.Client, p *swarmPlanner, admits func(string) bool,
-	tasks []swarmTask, why map[string]string, lost map[string]bool) ([]swarmTask, int) {
+func (w *SwarmWork) contest(ctx context.Context, net benchnet.Reader, p *swarmPlanner, tasks []swarmTask,
+	why map[string]string, lost map[string]bool) ([]swarmTask, int) {
 	signed, wait := 0, false
 	var claimed []swarmTask
 	for i := range tasks {
@@ -549,7 +552,7 @@ func (w *SwarmWork) contest(ctx context.Context, c *benchnet.Client, p *swarmPla
 		at, until := p.held(t, now)
 		if until >= now.Add(w.RunTimeout+w.Settle).Unix() {
 			wait = wait || now.Unix()-at <= int64(w.Settle/time.Second)
-		} else if err := w.claim(ctx, c, t); err != nil {
+		} else if err := w.claim(ctx, net.Client, t); err != nil {
 			why[t.job.CID] = "claim_failed"
 			w.logf("swarm-work: claim for %s failed: %v", t.job.CID, err)
 			continue
@@ -561,7 +564,7 @@ func (w *SwarmWork) contest(ctx context.Context, c *benchnet.Client, p *swarmPla
 	if wait && !pause(ctx, w.Settle) {
 		return nil, signed
 	}
-	wins, err := w.wins(ctx, c, p, admits)
+	wins, err := w.wins(ctx, net, p)
 	if err != nil {
 		w.logf("swarm-work: %v", err)
 		return nil, signed
@@ -578,14 +581,14 @@ func (w *SwarmWork) contest(ctx context.Context, c *benchnet.Client, p *swarmPla
 }
 
 // renew makes sure that t is still ours and that our claim covers another whole run.
-func (w *SwarmWork) renew(ctx context.Context, c *benchnet.Client, p *swarmPlanner, admits func(string) bool, t *swarmTask) bool {
-	wins, err := w.wins(ctx, c, p, admits)
+func (w *SwarmWork) renew(ctx context.Context, net benchnet.Reader, p *swarmPlanner, t *swarmTask) bool {
+	wins, err := w.wins(ctx, net, p)
 	if err != nil || !wins(t) {
 		return false
 	}
 	now := w.now()
 	if _, until := p.held(t, now); until < now.Add(w.RunTimeout).Unix() {
-		return w.claim(ctx, c, t) == nil
+		return w.claim(ctx, net.Client, t) == nil
 	}
 	return true
 }
@@ -690,11 +693,11 @@ func (w *SwarmWork) run(ctx context.Context, p *swarmPlanner, t *swarmTask) (*sw
 		run: SwarmRun{Job: j.CID, Shard: t.shard, Role: t.role, ResultCID: sharepkg.CIDOf(raw)}}
 	// SECURITY: one result filed for two shards would void both. A runner that hands over an old file does that
 	// (CWE-345).
-	if w.net.results.Recs[d.run.ResultCID] != nil {
+	if w.net.Results.Recs[d.run.ResultCID] != nil {
 		return nil, errors.New("the runner handed over a result that is published already")
 	}
-	w.net.results.Recs[d.run.ResultCID] = r
-	if p.net.noParts {
+	w.net.Results.Recs[d.run.ResultCID] = r
+	if p.net.NoParts {
 		return d, nil // an older runtime; the plan offers only first runs of one-shard jobs then
 	}
 	o := map[string]any{"format": sharepkg.BenchPartFormat, "job_cid": j.CID, "shard": t.shard, "role": t.role,

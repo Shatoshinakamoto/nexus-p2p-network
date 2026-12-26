@@ -163,8 +163,11 @@ type BenchIndex struct {
 	results map[string]*BenchResult
 	said    map[[2]string]*BenchPart // (job, result) -> what the result's producer says about it
 	byJob   map[string][]*BenchPart  // the same statements per job, oldest first
+	filed   map[string]bool          // results with any statement of their producer, also about jobs not in the index
 	// Unused counts statements that could not be used.
 	Unused int
+	// NoParts says that the source of the records does not know part records, so that waiting for one is useless (State).
+	NoParts bool
 }
 
 // NewBenchIndex links statements with their jobs and results, by the rule of nexus-bench parts.rs `Index::build`.
@@ -175,7 +178,7 @@ type BenchIndex struct {
 // Security: see the file header. The caller bounds the number of records (CWE-400); the work grows with it.
 func NewBenchIndex(jobs []*BenchJob, parts []*BenchPart, results map[string]*BenchResult) *BenchIndex {
 	x := &BenchIndex{jobs: map[string]*BenchJob{}, results: results, said: map[[2]string]*BenchPart{},
-		byJob: map[string][]*BenchPart{}}
+		byJob: map[string][]*BenchPart{}, filed: map[string]bool{}}
 	for _, j := range jobs {
 		x.jobs[j.CID] = j
 	}
@@ -184,6 +187,9 @@ func NewBenchIndex(jobs []*BenchJob, parts []*BenchPart, results map[string]*Ben
 		j, r := x.jobs[p.JobCID], results[p.ResultCID]
 		// SECURITY: only the producer can say what its result is, and only about a job for that model and benchmark;
 		// the submitter's own run never counts (CWE-345).
+		if r != nil && p.Key == r.ProducerKey {
+			x.filed[p.ResultCID] = true
+		}
 		if j == nil || r == nil || p.Key != r.ProducerKey || p.Key == j.Key || p.Shard >= j.Shards ||
 			r.ModelCID != j.ModelCID || r.Benchmark != j.Benchmark {
 			x.Unused++
@@ -221,6 +227,9 @@ func (x *BenchIndex) Job(cid string) *BenchJob { return x.jobs[cid] }
 
 // Result returns the result with this CID, or nil.
 func (x *BenchIndex) Result(cid string) *BenchResult { return x.results[cid] }
+
+// Filed says whether the producer of a result made any statement about it.
+func (x *BenchIndex) Filed(result string) bool { return x.filed[result] }
 
 // Parts returns the usable statements about results of job, oldest first. The caller must not change the slice.
 func (x *BenchIndex) Parts(job string) []*BenchPart { return x.byJob[job] }
@@ -401,6 +410,9 @@ type BenchRun struct {
 	CID     string // of the result record
 	Result  *BenchResult
 	Trusted bool // made by a key the caller trusts
+	// Checked is what re-runs say about the first run of the shard (Finding); empty without a list of trusted keys. After
+	// `rejected` this run is the one that stands instead of the first one.
+	Checked BenchFinding
 }
 
 // benchMean is the mean of item scores in millionths, rounded half away from zero; false without items.
@@ -473,8 +485,9 @@ func (x *BenchIndex) Runs(job string, trusted []string, tolPermille int64) []Ben
 		}
 		cid := p.ResultCID
 		// SECURITY: without a list of trusted keys no re-run takes a result out (CWE-345).
+		var f BenchFinding
 		if trusted != nil {
-			if f := x.Finding(job, cid, trusted, tolPermille); f.Verdict == "rejected" {
+			if f = x.Finding(job, cid, trusted, tolPermille); f.Verdict == "rejected" {
 				cid = f.ReplacedBy
 			}
 		}
@@ -483,7 +496,7 @@ func (x *BenchIndex) Runs(job string, trusted []string, tolPermille int64) []Ben
 			continue
 		}
 		k := r.Settings()
-		groups[k] = append(groups[k], BenchRun{p.Shard, cid, r, trusted == nil || contains(trusted, r.ProducerKey)})
+		groups[k] = append(groups[k], BenchRun{p.Shard, cid, r, trusted == nil || contains(trusted, r.ProducerKey), f})
 	}
 	var best []BenchRun
 	var bestSize [3]int64
@@ -563,4 +576,77 @@ func BenchCombine(runs []BenchRun) (valueMicro, items int64, ok bool) {
 	}
 	valueMicro, ok = benchMean(all)
 	return valueMicro, int64(len(all)), ok
+}
+
+// benchUnfiledSecs is how old a result must be before a missing part record means "its producer writes none" and not
+// "it is still on its way".
+const benchUnfiledSecs = 600
+
+// BenchState says how far a job is.
+type BenchState struct {
+	Runs     []BenchRun // the run that counts for each shard that has one, by shard
+	Complete bool       // every shard has one
+	Latest   int64      // when the newest of these runs was made, seconds since 1970
+}
+
+// State says how far a job is at time now (seconds since 1970). Only runs by trusted keys finish a shard. Providers and
+// gateways use this one rule, so they agree on what is still to be done.
+//
+// Parameters: trusted must not be nil; tolPermille as in Finding.
+func (x *BenchIndex) State(job string, trusted []string, tolPermille, now int64) BenchState {
+	var s BenchState
+	j := x.jobs[job]
+	if j == nil {
+		return s
+	}
+	for _, r := range x.Runs(job, trusted, tolPermille) {
+		if r.Trusted { // SECURITY: a stranger's run doesn't finish a shard (CWE-345)
+			s.Runs = append(s.Runs, r)
+		}
+	}
+	if len(s.Runs) == 0 && j.Shards == 1 {
+		s.Runs = x.whole(j, trusted, tolPermille, now)
+	}
+	s.Complete = int64(len(s.Runs)) == j.Shards
+	for _, r := range s.Runs {
+		if at, ok := benchUnix(r.Result.CreatedAt); ok {
+			s.Latest = max(s.Latest, at)
+		}
+	}
+	return s
+}
+
+// whole finds a run of the whole test for a one-shard job when no part record leads to one: a result filed for the job
+// whose value can't be worked out again from its items (very long lists have none), or a result without any part
+// record that was made after the job was posted, as older programs and gateways publish them.
+//
+// Security: never the submitter's own result, and never one that is, or may be, only a shard (CWE-345).
+func (x *BenchIndex) whole(j *BenchJob, trusted []string, tolPermille, now int64) []BenchRun {
+	filed := map[string]bool{}
+	for _, p := range x.byJob[j.CID] {
+		filed[p.ResultCID] = filed[p.ResultCID] || p.Role == "primary"
+	}
+	var best BenchRun
+	bestRank := ""
+	for cid, r := range x.results {
+		if r.ModelCID != j.ModelCID || r.Benchmark != j.Benchmark || r.ProducerKey == j.Key || !contains(trusted, r.ProducerKey) {
+			continue
+		}
+		at, ok := benchUnix(r.CreatedAt)
+		// Waiting for a part record makes sense only when the source of the records could show it.
+		free := ok && !x.filed[cid] && at >= j.PostedAt-benchSkewSecs && (x.NoParts || now-at > benchUnfiledSecs)
+		if !filed[cid] && !free {
+			continue
+		}
+		// Every reader picks the same one, so checks are made against the same result.
+		rank := BenchClaimRank(j.CID, 0, "primary", r.ProducerKey) + cid
+		if bestRank == "" || rank < bestRank {
+			best, bestRank = BenchRun{CID: cid, Result: r, Trusted: true}, rank
+		}
+	}
+	if bestRank == "" {
+		return nil
+	}
+	best.Checked = x.Finding(j.CID, best.CID, trusted, tolPermille)
+	return []BenchRun{best}
 }
