@@ -163,8 +163,11 @@ res = [json.load(open(f)) for f in glob.glob(f"{w}/got/result-*.json")]
 assert len(res) == 1, len(res)
 r = res[0]["record"] if "record" in res[0] else res[0]
 assert r["model_cid"] == model and r["benchmark"] == "gsm8k" and r["n_items"] == int(limit), r
-got = run("queue", "parts", f"{w}/rec", f"{w}/got", "--job", won, "--admitted", adm)["jobs"]
-assert len(got) == 1 and got[0]["complete"] and got[0]["value_micro"] == r["value_micro"], got
+# Our statement what the result is. nexus-bench finds it right (none unused) and puts nothing together: there is one shard.
+part = [json.load(open(f)) for f in glob.glob(f"{w}/got/part-*.json")]
+assert [(p["job_cid"], p["shard"], p["role"]) for p in part] == [(won, 0, "primary")], part
+got = run("queue", "parts", f"{w}/rec", f"{w}/got", "--admitted", adm)
+assert (got["jobs"], got["unused_parts"], got["skipped_unverified"]) == ([], 0, 0), got
 print(f'nexus-bench agrees: both jobs ordered by our witnesses, the winners are the rival (job 1) and our key (job 2), result {r["value_micro"] / 1e6:.2f} on {limit} questions for the model file')
 PY
 
@@ -198,24 +201,25 @@ rm -- "\$NEXUS_BENCH_WORKSPACE/result.json"
 "$B" sign-result "\$NEXUS_BENCH_WORKSPACE/run/result.unsigned.json" --key-dir "\$NBS_KEY_DIR" --out "\$NEXUS_BENCH_WORKSPACE/result.json" --pq >/dev/null
 SH
 chmod 700 "$W/liar.sh"
-JS="$(job js "$MODEL_CID" 9 full 2 1000)" || fail "fourth job"
-JE="$(job je "$MODEL_CID" 5 full)" || fail "fifth job"
-ALL=("$OWN" "$KL" "$KC" "$RA" "$RB"); ITEMS=$((2 * LIMIT)); JOBS=2
-part() { # part REPORT ROLE STRUCK_KEY|- EQUAL_JOB_REASON: both shards of the fourth job were run in this role
+JS="$(job js "$MODEL_CID" 9 full 2 1000)" || fail "fourth job"; JE=none
+# An odd number of questions: turning all answers around then always gives another score.
+ALL=("$OWN" "$KL" "$KC" "$RA" "$RB"); ITEMS=$((2 * LIMIT + 1)); JOBS=2
+part() { # part REPORT ROLE|none STRUCK_KEY|- EQUAL_JOB_REASON|-: both shards of the fourth job were run in this role
   python3 -I - "$1" "$2" "$3" "$4" "$JS" "$JE" <<'PY'
 import json, sys
 r = json.loads(sys.argv[1]); role, struck, why, js, je = sys.argv[2:]
 want = [] if role == "none" else [(js, 0, role), (js, 1, role)]
 assert sorted((x["job"], x["shard"], x["role"]) for x in r["runs"]) == want, r
-assert r.get("struck", []) == ([] if struck == "-" else [struck]) and r["skipped"].get(je) == why, r
+assert r.get("struck", []) == ([] if struck == "-" else [struck]) and r["skipped"].get(je, "-") == why, r
 PY
 }
 KEY="$W/liar" RUNNER="$W/liar.sh"; REP="$(work "${ALL[@]}")" || fail "swarm-work (the provider that lies)"
-part "$REP" primary - same_test_queued || fail "the provider that lies: $REP"
+part "$REP" primary - - || fail "the provider that lies: $REP"
+JE="$(job je "$MODEL_CID" 5 full)" || fail "fifth job" # now, because the order of two jobs seen in one second depends on their ids
 KEY="$W/key" RUNNER="$ROOT/scripts/bench/p2pbench-nexus-runner.sh"; REP="$(work "${ALL[@]}")" || fail "swarm-work (checks)"
 part "$REP" verify - already_scored || fail "checks: $REP"
 KEY="$W/third"; REP="$(work "${ALL[@]}")" || fail "swarm-work (tiebreaks)"
-part "$REP" tiebreak "$KL" already_scored || fail "tiebreaks: $REP"
+part "$REP" tiebreak - already_scored || fail "tiebreaks: $REP" # it looked at the records before its own two runs
 KEY="$W/key"; REP="$(work "${ALL[@]}")" || fail "swarm-work (after the tiebreaks)"
 part "$REP" none "$KL" already_scored || fail "after the tiebreaks: $REP"
 [[ "$REP" == *"\"$JS\":\"already_done\""* && "$REP" == *"\"$JL\":\"already_scored\""* ]] || fail "after the tiebreaks: $REP"
@@ -229,11 +233,14 @@ run = lambda *a: json.loads(subprocess.check_output([b, *a]))
 adm = f"{liar},{own},{third}"
 j = run("queue", "parts", f"{w}/rec", f"{w}/got3", "--job", job, "--admitted", adm)["jobs"][0]
 assert j["complete"] and j["n_items"] == int(items) and liar not in j["producers"] and j["reproduced"], j
-recs = [json.load(open(f)) for f in glob.glob(f"{w}/got3/result-*.json")]
-mean = lambda key: [sum(r["item_scores_micro"]) for r in recs if r["sig"]["public_key"] == key and r["n_items"] == int(items) // 2]
-lied, true = sum(mean(liar)), sum(mean(third))
-assert len(mean(liar)) == len(mean(third)) == 2 and lied + true == int(items) * 1000000 and lied != true, (lied, true)
-assert j["value_micro"] == (2 * true + int(items)) // (2 * int(items)), (j["value_micro"], true)
+parts = [json.load(open(f)) for f in glob.glob(f"{w}/got3/part-*.json")]
+points = {(p["sig"]["public_key"], p["shard"]): json.load(open(f'{w}/got3/result-{p["result_cid"]}.json'))["item_scores_micro"]
+          for p in parts if p["job_cid"] == job}
+assert sorted(points) == sorted((k, s) for k in (liar, own, third) for s in (0, 1)), sorted(points)
+for s in (0, 1):  # question by question
+    assert points[own, s] == points[third, s] == [1000000 - x for x in points[liar, s]], (s, points)
+lied, true = (sum(sum(points[k, s]) for s in (0, 1)) for k in (liar, third))
+assert j["value_micro"] == (2 * true + int(items)) // (2 * int(items)) and lied != true, (j["value_micro"], true, lied)
 who = run("queue", "tally", f"{w}/rec", f"{w}/got3", "--admitted", adm)["keys"]
 assert (who[liar]["strikes"], who[liar]["rejected"]) == (2, 2) and who[own]["strikes"] == who[third]["strikes"] == 0, who
 print(f'nexus-bench agrees: job 4 is complete without the runs of the provider that lied, score {j["value_micro"] / 1e6:.3f} '

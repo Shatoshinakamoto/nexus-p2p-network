@@ -325,6 +325,8 @@ func (p *swarmPlanner) queue(skipped map[string]string) []swarmQueued {
 			why = "needs_more_memory"
 		case p.diskMB < j.DiskMB:
 			why = "needs_more_disk"
+		case !p.state(j).complete && p.answered(j):
+			why = "already_scored" // before the witnesses: a job that needs no place in the queue gets none (swarmwork.go)
 		case !ordered:
 			why = "waiting_for_witnesses"
 		case j.Shards > 1 && p.net.noParts:
@@ -358,9 +360,6 @@ func (p *swarmPlanner) plan(limit int, tried map[string]bool) swarmPlan {
 	for _, q := range p.queue(out.skipped) {
 		j, st := q.job, p.state(q.job)
 		switch {
-		case !st.complete && p.answered(j):
-			out.skipped[j.CID] = "already_scored"
-			continue
 		case p.failed(j.CID):
 			out.skipped[j.CID] = "failed_before"
 			continue

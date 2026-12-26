@@ -394,6 +394,14 @@ func TestSwarmPlanRunsATestOnce(t *testing.T) {
 		got.skipped[id(two)] != "already_scored" {
 		t.Errorf("with a full score: %v, skipped %v", swarmIDs(got.tasks), got.skipped)
 	}
+	// Nobody witnesses a job that is answered already, so this is the reason and not the missing witness.
+	unseen := swarmJobRec(sub, "gsm8k", 1, ago(3*time.Hour), nil)
+	if got = plan(nil, append(slices.Clone(parts), unseen)...); got.skipped[id(unseen)] != "already_scored" {
+		t.Errorf("answered, without a witness: %v", got.skipped)
+	}
+	if got = plan(nil, unseen); got.skipped[id(unseen)] != "waiting_for_witnesses" {
+		t.Errorf("open, without a witness: %v", got.skipped)
+	}
 	// A score from before the job was posted answers it only within the time the operator allows.
 	late := swarmJobRec(sub, "gsm8k", 1, ago(time.Minute), nil)
 	more := append(slices.Clone(parts), late, swarmWitness(a, late, ago(time.Minute)))
