@@ -21,6 +21,18 @@
   two runs before it show the lz4 fault), `HistoryTest/runs/2026-12-26_135844Z_gateway_2b10267`,
   `HistoryTest/runs/2026-12-26_135343Z_split-sessions_bec0678`
 
+## 2026-12-26 — Training board: the finished adapter is readable for the operator (now documented)
+- **Type:** accepted risk
+- **CVE / CWE / advisory:** none; CWE-311
+- **Severity:** not scored; needs access to the gateway's disk or account
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/train_files.go`, boards with `GATEWAY_TRAIN_BOARD=on` (off by default)
+- **What changed:** documentation only. The risk table covered the sealed training data and did not say that adapter and
+  receipt lie unsealed on the disk for at most 30 days. Training text can sometimes be read back out of an adapter.
+- **Why it is accepted:** sealing needs a requester's key inside the signed job and new record versions in nexus-engine. Until
+  then the folder is for the gateway's account only (NIST SP 800-53 AC-3), files are served to the two parties only, and the
+  page tells users to choose a gateway whose operator may see the adapter.
+- **Verification:** read in the code; the access rules are tested in `train_board_test.go` (`TestTrainBoardWholeJob`).
+
 ## 2026-12-26 — A project's check commands belong to its owner
 - **Type:** patch
 - **CVE / CWE / advisory:** none assigned; CWE-269, CWE-862, CWE-367

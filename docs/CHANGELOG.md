@@ -32,6 +32,41 @@
   now uses the Windows file calls and, as on Linux, writes to disk before it replaces the old file.
 - lz4 frames of size 0 no longer lead to arithmetic on a null pointer in the C++ runtime.
 
+## 2026-12-26 - The gap board gives the same answers as NXDB's own server
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/embodied_nxdb_gaps_test.go` and the vector
+  `P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-gaps-vector.json`, written by nexus-database: the accessibility gap board
+  here and the one in `nxdb serve --embodied` (NXDB-68) read a report the same way and hide the same things, so a
+  node's reports mean the same on both. 58 single report bodies with whether a board takes them, 360 reports of 14
+  reporters with the lists they lead to, and one signed report as `nxdb serve` wants it (Ed25519 over
+  `NXDB-GAP-REPORT-V1`, CWE-347). The gateway's own rules are unchanged; this only pins them down.
+  Page: [features/embodied-commons.md](features/embodied-commons.md) section 10. Test evidence:
+  [`HistoryTest/runs/2026-12-26_154729Z_gateway-embodied_4092e21`](../HistoryTest/runs/2026-12-26_154729Z_gateway-embodied_4092e21/RUN.md)
+  (whole `internal/gateway` package, 1,803 test functions, 0 failures).
+
+## 2026-12-26 - Training board: one provider can serve many jobs
+
+### Fixed
+- A provider's data key, host card and benchmark results stayed with the first claim they were posted for. The requester of a
+  second job got the claim without the key and could not seal any data, so a provider was good for one job per data key
+  (30 days). The board now keeps such a record with every claim it is posted for, also over a restart, and removes it with the
+  last one ([features/training-board.md](features/training-board.md)). An existing board folder is read as it is. A claim
+  that already lacks its key is not repaired: it ends by itself, or its provider takes it back (`p2pai train withdraw CLAIM`).
+- After a job was taken back or given to somebody else, `p2pai train provide` left it in the provider's inbox, so the provider
+  program counted its claim as open for up to 24 hours and refused the same requester's next job. The file now goes at once. The
+  provider program of nexus-engine needs its own update for this.
+- `p2pai train push` counted all ledger records of the board as "already there"; it now counts those of your folder.
+- On Windows `p2pai train provide` and `train carry` could stop with "board-state.json cannot be written". Windows often refuses to
+  rename a file that was just made by a hard link; the state file is now written without one.
+- `p2pai --help` names `train carry`, and the usage line of `train list` names the kinds `repeat` and `effect`.
+
+### Changed
+- `scripts/real/train_board_e2e.sh` checks a second job for the same providers, and `TRAIN_SKIP=1` runs only the part before the
+  training, in under a minute. `TRAIN_SECOND=1` trains the second job as well.
+- The page of the training board says that the finished adapter is not sealed on the gateway's disk, that an admin key sees
+  jobs for named machines, and how long credits stay held after a failed training.
+
 ## 2026-12-26 - A project's check commands belong to its owner; messages and documents that were wrong
 
 ### Security
@@ -130,6 +165,7 @@
 ### Fixed
 - `gen flags` in a page: a named option that belongs to another command of the program now stops the build. It used to vanish from
   the page without a message ([features/site-pages.md](features/site-pages.md)). Test in `site/tools/page-checks.test.mjs`.
+
 ## 2026-12-26 - Folder rules for AI apps; 9Router can sign in with an account; a weekly search for inputs that break the parsers
 
 ### Added
