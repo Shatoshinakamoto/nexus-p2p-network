@@ -1,23 +1,11 @@
 ---
-title: Public Telemetry PII & Path Redactor
-description: Strips usernames, hostnames, absolute paths, and secrets before swarm sharing.
-group: NEXUS Engine & Security
-order: 144
+title: Taking private details out of a text before it is kept or shown
+description: Debug lines, comments and test reports can hold access keys, e-mail addresses or file paths by accident. Three parts of this project remove such details with fixed patterns. Each one looks for different things. This lab shows what each filter finds and what it leaves in the text.
+group: Accounts, keys and protection
+order: 608
 scene: p2p-telemetry-redactor
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Public Telemetry PII & Path Redactor
+# Taking private details out of a text before it is kept or shown
 
-```lab p2p-telemetry-redactor
+```gen lab-spec p2p-telemetry-redactor
 ```
-
-:::plain In plain English
-Strips usernames, hostnames, absolute paths, and secrets before swarm sharing.
-:::
-
-:::math Core equations & invariants
-```text
-pii_matches(redacted_report) == 0
-```
-:::

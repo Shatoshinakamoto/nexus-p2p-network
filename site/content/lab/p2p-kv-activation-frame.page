@@ -1,8 +1,8 @@
 ---
 title: The frame that carries results between two model halves
 description: A model can be split so one machine runs the first layers and another runs the rest. After its layers, the first machine sends a list of numbers for each piece of text. The frame is signed, limited in size, and checked before the second machine uses it.
-group: Inference & Pipelines
-order: 102
+group: One model on several computers
+order: 203
 scene: p2p-kv-activation-frame
 ---
 # The frame that carries results between two model halves

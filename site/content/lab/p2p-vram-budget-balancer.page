@@ -1,8 +1,8 @@
 ---
 title: Sharing one model between two GPUs
 description: A model is a stack of layers. The planner works out how many layers fit in the free memory of each GPU, keeps a small reserve, and shares the layers in proportion. It never adds the memory of two GPUs into one big pool. A link that is too slow is refused.
-group: Inference & Pipelines
-order: 106
+group: One model on several computers
+order: 205
 scene: p2p-vram-budget-balancer
 ---
 # Sharing one model between two GPUs

@@ -157,6 +157,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 14:30:27 | cpp-distributed | `52769f0` | pass | [C++ runtime suite, CI configuration, with p2p_stage_plan](runs/2026-12-26_143027Z_cpp-distributed_52769f0/RUN.md) |
 | 2026-12-26 14:29:39 | cpp-distributed | `52769f0` | fail | [C++ runtime suite with the new stage planner command](runs/2026-12-26_142939Z_cpp-distributed_52769f0/RUN.md) |
 | 2026-12-26 14:19:15 | gateway | `66fa715` | pass | [Gateway full suite with the race detector after merging main (#773)](runs/2026-12-26_141915Z_gateway_66fa715/RUN.md) |
+| 2026-12-26 14:16:38 | ci-replay | `12ac6df` | pass | [CI job 'Script and Compose validation', replayed before the push](runs/2026-12-26_141638Z_ci-replay_12ac6df/RUN.md) |
+| 2026-12-26 14:14:17 | site | `12ac6df` | pass | [Public site: all 64 Visual Labs, page checks and a browser check of every lab](runs/2026-12-26_141417Z_site_12ac6df/RUN.md) |
 | 2026-12-26 14:04:22 | stage-bench | `c57ba5e` | pass | [Ring all-reduce and the tensor-parallel estimate](runs/2026-12-26_140422Z_stage-bench_c57ba5e/RUN.md) |
 | 2026-12-26 14:01:26 | cpp-distributed | `c57ba5e` | pass | [C++ runtime: ctest as in CI (no llama.cpp), final sources](runs/2026-12-26_140126Z_cpp-distributed_c57ba5e/RUN.md) |
 | 2026-12-26 14:00:49 | cpp-distributed-sanitizers | `c57ba5e` | pass | [C++ runtime under the sanitizers, after both lz4 empty-size fixes](runs/2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e/RUN.md) |

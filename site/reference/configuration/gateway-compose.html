@@ -111,6 +111,11 @@
 <td>CIS Docker 5.10, 5.11, 5.21, 5.28; NIST SC-5</td>
 </tr>
 <tr>
+<td>Records or a payment's receipt lost when the container stops</td>
+<td><code>stop_grace_period: 1m</code>: the gateway lets the last requests end, waits for a payment that is being settled and closes its files; Docker's default would kill it after 10 seconds (added 2026-12-22)</td>
+<td>CWE-404, NIST AU-9</td>
+</tr>
+<tr>
 <td>HTTP-registered node pointing at internal hosts</td>
 <td><code>GATEWAY_ALLOW_PRIVATE_NODES=false</code>; the address is checked on every connection (<a href="../features/node-endpoint-guard.html">features/node-endpoint-guard.md</a>). <code>GATEWAY_NODE_PRIVATE_HOSTS</code> opens single <code>host:port</code> pairs</td>
 <td>CWE-918</td>
@@ -724,7 +729,7 @@ curl --fail -sS -X POST https://gw.example.org:8080/v1/admin/nodes/approve --res
 <td>empty</td>
 <td>file path</td>
 <td>with the facilitator URL</td>
-<td>Append-only JSON-lines receipt ledger (0600, created if missing, fsync per line). <strong>Security:</strong> every line must verify with the pay key at start or the gateway stops (NIST AU-9); back it up with the key.</td>
+<td>Append-only JSON-lines receipt ledger (0600, created if missing, fsync per line). The gateway holds it open until it stops, so stop the gateway before you move or restore the file. <strong>Security:</strong> every line must verify with the pay key at start or the gateway stops (NIST AU-9); back it up with the key.</td>
 </tr>
 <tr>
 <td><code>GATEWAY_A2A</code></td>
