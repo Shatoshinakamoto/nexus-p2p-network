@@ -261,7 +261,10 @@ or benchmark queue. The score says what the model can do; it does not prove the 
 - Yield and resume (ENW-31): while a task is paused the gateway still shows it as `running`, so the requester
   cannot tell a pause from a slow step. The executor must really re-read the screen after `resync`; the provider
   cannot check that it did. The first run on a real Windows desktop (PC check ENW-PC-5, 2026-12-22) paused,
-  resumed and stopped as designed and found the two faults fixed above; the recheck of the fix is still to come.
+  resumed and stopped as designed and found the two faults fixed above. The recheck of the fix began the same day with
+  276a52e08: a task of twelve steps in 120 s ended `done`, the provider came back 2.6 s after a gateway restart, and
+  Ctrl-C and closing the window both removed its registration. The steps with a long pause need a person at the mouse
+  and are still to come.
 - Long tasks (ENW-PC-5): a step in flight is not interrupted when the task is cancelled or its lease lapses; the
   executor is told at its next gate call. The lease compares the gateway's heartbeat times with the provider's
   clock, so clocks that differ by more than a few seconds shorten or lengthen a lease by that much. An executor

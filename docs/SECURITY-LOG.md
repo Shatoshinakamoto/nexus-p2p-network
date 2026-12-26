@@ -1,4 +1,22 @@
-## 2026-12-22 — Release workflow: least rights, pinned actions, no hidden build error
+## 2026-12-26 — Offline security lab: gosec v2.31.0 in the lab images
+- **Type:** update of a scanner
+- **CVE / CWE / advisory:** none; CWE-754
+- **Severity:** not scored; an incomplete scan, which the lab's report named as such.
+- **Affected:** lab images built from `deploy/Dockerfile.sandbox.lab-debian12` or
+  `deploy/Dockerfile.sandbox.lab-toolbox-debian13` before this change. They are built on the volunteer's machine; none is
+  published.
+- **What was wrong:** gosec v2.30.0 and older read a Go package with a very long list of files only in part (entry "SAST gate: a
+  scan that skipped code" of 2026-12-22). The lab then said that results may be incomplete.
+- **What changed:** both images build gosec v2.31.0 from source, with the hash of every module in `deploy/lab/gotools/go.sum`
+  or checked against sum.golang.org. **What to do:** build your lab image again.
+- **Dependencies:** gosec v2.31.0 (released 2026-12-21) instead of v2.30.0, gitleaks v8.30.1 as before. OSV.dev has no entry for
+  the 105 modules of the two, and `govulncheck` finds nothing in the two programs, built with Go 1.27.5 (2026-12-26).
+  Licences: none that needs a review ([files/dependency-licences.md](files/dependency-licences.md)).
+- **Residual risk:** the two images were not built here, for lack of a container engine; the tools were built and run the way
+  the images do it.
+- **Verification:** the lab's tests and `scripts/offline_lab_e2e.py --offline` with the six real tools.
+
+## 2026-12-26 — Release workflow: least rights, pinned actions, no hidden build error
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-754, CWE-1357; NIST AC-6, SA-10, SI-7, SSDF PS.2, PS.3, PO.5
 - **Severity:** not scored; nothing wrong was published.
@@ -21,27 +39,30 @@
   ([run](../HistoryTest/runs/2026-12-22_191030Z_release-workflow_8436541/RUN.md)). The images, their signatures and the real
   upload run on GitHub only and are checked with the next pre-release.
 
-## 2026-12-22 — Embodied commons: a skill that sends or pays could be accepted (please update)
+## 2026-12-26 — Embodied commons: a skill that sends or pays could be accepted (please update)
 - **Type:** patch
-- **CVE / CWE / advisory:** none assigned. CWE-184, CWE-20; OWASP LLM06
+- **CVE / CWE / advisory:** none assigned. CWE-184, CWE-20, CWE-436; OWASP LLM06
 - **Severity:** 3.0 low, `CVSS:3.1/AV:N/AC:H/PR:L/UI:R/S:C/C:N/I:L/A:N`, our own assessment; no EPSS without a CVE; KEV no
 - **Affected versions:** gateways with `GATEWAY_EMBODIED_COMMONS=on` (off by default): the pre-releases `v0.1.0-alpha.1`,
   `v0.1.0-alpha.2`, `v0.1.0-alpha.3` and `v0.1.0-alpha.5`, and every gateway image published from `main` between 2026-12-12
   and this change.
 - **What was fixed:** the commons promises to refuse a skill with a step that sends, pays, publishes, deletes or touches
-  credentials. It read some button names only in part and could accept such a skill.
+  credentials. It read some button names only in part, and the text of the skills less strictly than programs that import
+  them do, and could accept such a skill.
 - **What to do:** update the gateway. Packs that it accepted before are checked again at the start, and one that would be
   refused today is not offered any more; the log names it. If you imported skills from a commons, update nexus-database as
   well: since 2026-12-22 it leaves such steps out, also when they were imported earlier.
 - **Why it is secure now:** a name is read whole, by the same rule as in nexus-database. One list of 61 targets is a test on
-  both sides, and both gave the same answer for 400,000 random targets. The time grows with the length of a target, not
-  with its square (CWE-407, NIST SC-5). A refusal is on record (NIST AU-2).
+  both sides, and both gave the same answer for 400,000 random targets. Text that two programs could read in two ways is
+  refused (CWE-436). The time grows with the length of a target, not with its square (CWE-407, NIST SC-5). A refusal is on
+  record (NIST AU-2).
 - **Accepted risk:** as before, this is a check of English labels: an icon or a label in another language is not
   recognised. An agent that replays a skill still judges each step itself, imports only from publishers its owner listed,
   and remote hands refuse irreversible steps whatever a skill says.
-- **Found by:** the review of nexus-database on the same day. No sign that such a skill was ever published is known.
+- **Found by:** the review of nexus-database on 2026-12-22 and a second look at this check on 2026-12-26. No sign that such a
+  skill was ever published is known.
 - **Dependencies:** none added or updated.
-- **Verification:** the shared list, 400,000 random targets given to both rules, stored packs of an older gateway, 20 deliberate
+- **Verification:** the shared list, 400,000 random targets given to both rules, stored packs of an older gateway, 25 deliberate
   changes in copies of the code, each noticed by a test, and the whole gateway package, 1,753 tests with 0 failures
   ([run](../HistoryTest/runs/2026-12-22_190052Z_embodied-irreversible_a4b1722/RUN.md)).
 
@@ -63,7 +84,8 @@
 - **Verification:** the scan step and the gate step of the workflow, run unchanged in a clean checkout: nine gosec reports
   without a package it could not read, 222 high findings, all in the baseline, PASS; the gate stopped on a missing report, on
   an empty list of systems and on a report with unread code
-  ([run](../HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md)). The first run on GitHub is still to come.
+  ([run](../HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md)). The job passed on GitHub too (added 2026-12-26: `main`
+  at f66277201, 8 of the 30 minutes that it may take).
 
 ## 2026-12-22 — Windows job runner with a helper program: a job's variables stay with its command (please update)
 - **Type:** patch
@@ -209,7 +231,8 @@
   (pass: both Go modules and the four TypeScript packages) and
   [`2026-12-22_170912Z_gateway-conformance_6726078`](../HistoryTest/runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md)
   (the shared API cases: Go 129 of 129; TypeScript 127 of 129, the two others fail without this change as well). The check
-  of the whole stack in containers runs on GitHub only and is still to come.
+  of the whole stack in containers runs on GitHub only; it passed on 2026-12-22 for 835c9a03e, the first commit on `main`
+  with both fixes (added 2026-12-26).
 
 ## 2026-12-22 — SAST gate: a scan that skipped code no longer passes as "nothing found"
 - **Type:** hardening of the CI gate; review of 47 findings
@@ -234,7 +257,7 @@
 - **Verification:** `python3 -I scripts/test_sast_gate.py` (14 tests); the report of v2.30.0 now stops the gate; the new
   reports of all three scanners pass: 212 high-severity findings, all with a review.
   Run: [`2026-12-22_170847Z_sast_6726078`](../HistoryTest/runs/2026-12-22_170847Z_sast_6726078/RUN.md). The
-  first run on GitHub is still to come.
+  job passed on GitHub on 2026-12-22 for 835c9a03e (added 2026-12-26).
 
 ## 2026-12-22 — Post-quantum key exchange named, reported and optionally required (SHP-N3)
 - **Type:** hardening
@@ -485,7 +508,9 @@
   ends `done`, a 25 s pause resumes, a silent requester ends a paused task after 18 s, the provider registers
   again after a gateway restart, a 60 s offer ends by itself, and every stopped provider is gone from the directory.
   Runs: [2026-12-22_133139Z_embodied-long-tasks_0ab6358](../HistoryTest/runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md) and
-  [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md), both pass. The PC recheck (ENW-PC-5) is still to come.
+  [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md), both pass. The PC recheck (ENW-PC-5) began on 2026-12-22 with
+  276a52e08: a task of 120 s, a restart of the gateway and a stop passed; the steps with a long pause need a person at the
+  mouse and are still to come (added 2026-12-26).
 
 ## 2026-12-22 — Benchmark swarm checks stop the runtime they start (NBS-35, NBS-36)
 - **Type:** patch (two test scripts; no product code)

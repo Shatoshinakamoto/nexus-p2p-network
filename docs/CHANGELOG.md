@@ -1,4 +1,13 @@
-## 2026-12-22 - The release workflow stops when a program does not build
+## 2026-12-26 - Offline security lab: gosec v2.31.0
+
+### Changed
+- Both lab images build gosec v2.31.0. Older versions read a Go package with a very long list of files only in part
+  ([SECURITY-LOG](SECURITY-LOG.md)). Build your lab image again to get it.
+- gosec now also reports a Go package that `go build` refuses, for example one with a C file beside it that does not use cgo.
+  The lab passes that on as "Go could not fully load", with the other results. Its test projects keep their C file in a folder
+  of its own.
+
+## 2026-12-26 - The release workflow stops when a program does not build
 
 ### Fixed
 - `.github/workflows/release.yml`: the job that builds the gateway for Linux, macOS and Windows went on when a build failed, and
@@ -15,7 +24,14 @@
 ### Added
 - `scripts/test_release_workflow.py`, run by CI: the rules above, because only a version tag starts that workflow.
 
-## 2026-12-22 - Embodied commons: names of buttons that send or pay are read whole (please update)
+## 2026-12-26 - CI no longer starts by the clock
+
+### Removed
+- The schedule `*/5 * * * *` in `.github/workflows/ci-cd.yml`, there since 2026-12-23 for one complete run on all systems. It had
+  started 13 runs of 15 to 38 minutes on commits that had their own run already, and those stood in line with the runs of new
+  commits. "Run workflow" on the Actions page starts one by hand.
+
+## 2026-12-26 - Embodied commons: names of buttons that send or pay are read whole (please update)
 
 ### Security
 - The commons refuses a skill with a step that sends, pays, publishes, deletes or touches credentials. It read some button
@@ -23,6 +39,8 @@
   default) of `v0.1.0-alpha.1`, `.2`, `.3`, `.5` and of every image published from `main` between 2026-12-12 and this
   change. **Please update**; severity and advice are in the [SECURITY-LOG](SECURITY-LOG.md) entry of the same day.
 - `embodiedpack.IrreversibleSkills` follows the rule of nexus-database, and both pass the same list of 61 targets.
+- Skills whose text repeats a field, or spells one with capital letters, are refused as not readable (`bad_pack`). No program
+  of ours writes such text.
 
 ### Changed
 - At each start the gateway checks its stored packs again. A pack that would be refused today is not offered any more; the

@@ -1,13 +1,13 @@
 name: CI
 
+# No schedule: each push to `main` gets a complete run, and a scheduled run of the same commit would take the place of a push in
+# the queue described below (concurrency). For another run of a commit use "Run workflow" (workflow_dispatch).
 on:
   push:
     branches: [main, develop]
   pull_request:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: "*/5 * * * *"
 
 permissions:
   contents: read

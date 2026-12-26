@@ -264,6 +264,9 @@ and `.5`, each in 8 to 16 minutes. It publishes:
 4. When the run has finished, check what was published: six files on the Release, `sha256sum --check SHA256SUMS-binaries.txt` in
    the folder with the downloads, `go version -m <file>` (it names the commit), and for each image
    `slsa-verifier verify-image <image>@<digest> --source-uri github.com/Shatoshinakamoto/P2P-AI --source-tag <tag>`.
+5. Say in the notes which images can be pulled without signing in. The registry keeps a new image name private until its owner
+   opens it once (package settings, "Change visibility"). On 2026-12-26 `p2p-ai-node-go` and `p2p-ai-egress` were public,
+   `p2p-ai-gateway` and `p2p-ai-web` were not.
 
 Limits: the program files are not code-signed, so Windows and macOS warn before the first start, and they have checksums but no
 signature. The images are not scanned at the tag; CI scanned the ones it built from the same commit. For a release that is not a
@@ -274,7 +277,7 @@ Test evidence: the two jobs for the program files, run outside GitHub with their
 
 If a job fails, repair the cause on `main` and make the next number. Only when nothing in the source is wrong (a time limit, a
 registry that did not answer, a tag without a Release) run the failed jobs again. A program that does not build stops the job, and
-then none of the program files is attached (since 2026-12-22; before that, the others were attached without a word).
+then none of the program files is attached (since 2026-12-26; before that, the others were attached without a word).
 `scripts/test_release_workflow.py` checks the rules of the workflow in CI, because a tag is the only thing that starts it.
 
 ### 4.6 After the release
