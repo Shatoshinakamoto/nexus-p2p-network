@@ -9,7 +9,7 @@ root-equivalent, so run it on a test machine. TEST ONLY; not shipped.
 ## Synopsis
 
 ```text
-python3 scripts/peer_spaces_e2e.py [--image IMAGE] [--vm-image IMAGE] [--bin-dir FOLDER] [--docker-socket PATH] [--web] [--keep]
+python3 scripts/peer_spaces_e2e.py [--image IMAGE] [--vm-image IMAGE] [--isolation container|gvisor|vm] [--bin-dir FOLDER] [--docker-socket PATH] [--web] [--keep]
 ```
 
 ## Options
@@ -18,6 +18,7 @@ python3 scripts/peer_spaces_e2e.py [--image IMAGE] [--vm-image IMAGE] [--bin-dir
 |---|---|---|---|---|
 | `--image` | image name | `node:22-alpine` | Image with Node.js for the test project; pulled when missing | Pulled from its registry |
 | `--vm-image` | local image | empty | Also boots a kernel in a virtual machine (`docker build -t p2p-space-vm:1 -f deploy/vm/Dockerfile deploy/vm`). Empty: this check is left out and says so | None |
+| `--isolation` | `container`, `gvisor`, `vm` | `container` | Runs every workspace under this isolation. `gvisor` needs the runtime `runsc` in the engine, registered with `--overlay2=none` | None |
 | `--bin-dir` | folder | builds them | Folder with `gateway`, `p2pnode` and `p2pcompose` | Use only binaries you built |
 | `--docker-socket` | path | `/var/run/docker.sock` | The engine's socket | Root-equivalent |
 | `--web` | none | off | Also starts the website and uses its Workspaces page in Chromium (`tests/live/spaces.spec.ts`). First run `npm ci` and `npm run build` in `P2P-AI-Web/TypeScript` | On loopback only |

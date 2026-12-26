@@ -11,7 +11,7 @@
 // --remove-spaces removes every space and snapshot from the engine and exits (stop the broker first).
 //
 // The broker also starts its own image as the helper that carries a space's web preview, with the arguments
-// relay-idle and relay-dial HOST PORT (relay.go); they are not for people.
+// relay-idle, relay-dial HOST PORT and hosts-add NAME:ADDRESS... (relay.go); they are not for people.
 //
 // --socket-gid prints the group id of P2P_COMPOSE_DOCKER_SOCKET and exits; setup runs it in a throw-away container
 // to learn the group the broker needs (on Docker Desktop the socket's group exists only inside its VM).
@@ -222,6 +222,9 @@ func main() {
 	// SECURITY: the helper modes come first and touch neither the engine nor any setting (relay.go).
 	if len(os.Args) > 1 && (os.Args[1] == "relay-idle" || os.Args[1] == "relay-dial") {
 		os.Exit(relay(os.Args[1:]))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "hosts-add" {
+		os.Exit(hostsAdd("/etc/hosts", os.Args[2:]))
 	}
 	os.Exit(run())
 }

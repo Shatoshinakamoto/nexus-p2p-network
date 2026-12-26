@@ -15,15 +15,20 @@ package main
 // SECURITY: HOST is 127.0.0.1 or a plain service name, never another address (CWE-918); a silent connection ends
 // after ten minutes (CWE-400); no setting, key or socket is read in this mode.
 //
+// hosts-add is the third helper mode: under a runtime with a network stack of its own (gVisor), names of a private network
+// must stand in /etc/hosts (internal/composebroker/space_names.go).
+//
 // Dependencies: Go standard library only.
 
 import (
 	"io"
 	"net"
+	"net/netip"
 	"os"
 	"os/signal"
 	"regexp"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -69,6 +74,34 @@ func relay(args []string) int {
 	}()
 	<-done
 	<-done
+	return 0
+}
+
+// hostsAdd appends NAME:ADDRESS entries to the hosts file at path: 0 done, 1 the file cannot be written, 2 bad arguments.
+//
+// SECURITY: a name has no blank or line break and an address is one IPv4 address, so an argument never becomes more than
+// one entry (CWE-93); nothing is written when one of them is wrong.
+func hostsAdd(path string, args []string) int {
+	var b strings.Builder
+	for _, a := range args {
+		name, addr, _ := strings.Cut(a, ":")
+		ip, err := netip.ParseAddr(addr)
+		if err != nil || !ip.Is4() || !relayHostRe.MatchString(name) || strings.EqualFold(name, "localhost") {
+			return 2
+		}
+		b.WriteString(ip.String() + "\t" + name + "\n")
+	}
+	if b.Len() == 0 {
+		return 2
+	}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0)
+	if err != nil {
+		return 1
+	}
+	_, werr := f.WriteString(b.String())
+	if err := f.Close(); err != nil || werr != nil {
+		return 1
+	}
 	return 0
 }
 

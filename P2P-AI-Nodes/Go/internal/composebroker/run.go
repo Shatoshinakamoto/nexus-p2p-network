@@ -150,6 +150,12 @@ type test struct {
 	// adjust, when set, changes a container's HostConfig after containerBody filled it (space.go: the runtime of a
 	// stronger isolation and the provider's read-only data volumes). SECURITY: only the broker's own code sets it.
 	adjust func(s *ServicePlan, host map[string]any)
+	// The next three are set for a space whose runtime has a network stack of its own (space_names.go): before a
+	// container with networks (engine names) is created, after any container was created, and after one with networks
+	// started.
+	adjustNet func(host map[string]any, nets []string) error
+	created   func(s *ServicePlan, id string)
+	started   func(id string, nets []string) error
 }
 
 // Run runs req and returns its result. An *Error means the test did not start (refused or the engine failed
@@ -421,6 +427,28 @@ func (t *test) containerBody(s *ServicePlan, img *ImageInfo) map[string]any {
 	return cfg
 }
 
+// beforeCreate lets a space add the names of its neighbours to a container's body (space_names.go).
+func (t *test) beforeCreate(body map[string]any, nets []string) *Error {
+	if t.adjustNet == nil || len(nets) == 0 {
+		return nil
+	}
+	if t.adjustNet(body["HostConfig"].(map[string]any), nets) != nil {
+		return &Error{Code: "internal", Message: "the engine did not tell who is on the private network", Reason: "network"}
+	}
+	return nil
+}
+
+// afterStart lets a space tell the neighbours about a container that runs now.
+func (t *test) afterStart(id string, nets []string) *Error {
+	if t.started == nil || len(nets) == 0 {
+		return nil
+	}
+	if t.started(id, nets) != nil {
+		return &Error{Code: "internal", Message: "the names on the private network could not be set", Reason: "network"}
+	}
+	return nil
+}
+
 // startAll creates and starts every service in dependency order. It returns "" when all started, else an outcome and
 // a reason.
 func (t *test) startAll(ctx context.Context) (string, string) {
@@ -429,7 +457,17 @@ func (t *test) startAll(ctx context.Context) (string, string) {
 			return outcome, reason
 		}
 		img := t.images[s.Ref.String()+"|"+s.Platform]
-		id, err := t.r.Eng.CreateContainer(ctx, t.objName(s.Name), s.Platform, t.containerBody(s, img))
+		var nets []string // engine names
+		if s.NetworkMode == "" {
+			for _, n := range s.Networks {
+				nets = append(nets, t.objName(n))
+			}
+		}
+		body := t.containerBody(s, img)
+		if e := t.beforeCreate(body, nets); e != nil {
+			return t.ended(ctx, "start_failed"), e.Message
+		}
+		id, err := t.r.Eng.CreateContainer(ctx, t.objName(s.Name), s.Platform, body)
 		if err != nil {
 			return t.ended(ctx, "start_failed"), "the engine could not create " + s.Name + " (check its settings)"
 		}
@@ -444,8 +482,14 @@ func (t *test) startAll(ctx context.Context) (string, string) {
 				}
 			}
 		}
+		if t.created != nil {
+			t.created(s, id)
+		}
 		if err := t.r.Eng.StartContainer(ctx, id); err != nil {
 			return t.ended(ctx, "start_failed"), s.Name + " did not start (a missing command or a wrong user, for example)"
+		}
+		if e := t.afterStart(id, nets); e != nil {
+			return t.ended(ctx, "start_failed"), e.Message
 		}
 	}
 	return "", ""

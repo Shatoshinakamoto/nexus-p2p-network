@@ -5,6 +5,9 @@ package composebroker
 // P2P_COMPOSE_IT_RELAY_IMAGE, the broker's own image (deploy/Dockerfile.compose-broker), and the virtual machine test
 // P2P_COMPOSE_IT_VM_IMAGE (deploy/vm/Dockerfile).
 //
+// P2P_COMPOSE_IT_ISOLATION=gvisor runs all of it under gVisor (registered as "runsc" with --overlay2=none); the preview
+// test then also needs P2P_COMPOSE_IT_RELAY_BINARY, a built p2pcompose.
+//
 // What it shows: an owner's commands, files, previews, freezing, snapshots and joining work; what runs in a space has
 // no capability, no way to the host or the internet and no way past its time, memory and disk; every object is gone
 // after closing; a new broker takes the spaces of the old one back, and an image with forged labels gets nothing.
@@ -30,6 +33,10 @@ func itSpaces(t *testing.T, change func(*SpaceConfig)) *Spaces {
 	r.Logf = t.Logf
 	cfg := DefaultSpaceConfig(4)
 	cfg.RelayImage, cfg.VMImage = os.Getenv("P2P_COMPOSE_IT_RELAY_IMAGE"), os.Getenv("P2P_COMPOSE_IT_VM_IMAGE")
+	cfg.RelayBinary = os.Getenv("P2P_COMPOSE_IT_RELAY_BINARY")
+	if v := os.Getenv("P2P_COMPOSE_IT_ISOLATION"); v != "" {
+		cfg.Isolation = v
+	}
 	if change != nil {
 		change(&cfg)
 	}
@@ -219,26 +226,69 @@ func TestSpaceNetworkAndJoin(t *testing.T) {
 	}
 }
 
+// backAgain checks that a space whose container ended by itself is started again with its files.
+func backAgain(t *testing.T, m *Spaces, id string) {
+	t.Helper()
+	main := m.get(id[3:]).Services["main"]
+	for end := time.Now().Add(20 * time.Second); time.Now().Before(end); time.Sleep(200 * time.Millisecond) {
+		if info, err := m.R.Eng.InspectContainer(context.Background(), main, false); err == nil && info.State.Status == "exited" {
+			break
+		}
+	}
+	m.watch(context.Background())
+	if r := opIT(t, m, id, "exec", sh("cat /workspace/note")); r["output"] != "still here\n" {
+		t.Fatalf("the space did not come back with its files: %v", r)
+	}
+}
+
+// A container that ends by itself comes back with its files, and names work on its private network again.
+func TestSpaceComesBack(t *testing.T) {
+	m := itSpaces(t, nil)
+	a, b := spID("8"), spID("9")
+	mustOpen(t, m, Map{"space_id": a, "kind": "container", "image": itImage, "private": true, "name": "one", "memory_mb": 128.0})
+	mustOpen(t, m, Map{"space_id": b, "kind": "container", "image": itImage, "join": a, "name": "two", "memory_mb": 128.0})
+	opIT(t, m, a, "exec", sh("echo still here > /workspace/note"))
+	if _, err := exec.Command("docker", "kill", m.get(a[3:]).Services["main"]).Output(); err != nil {
+		t.Skip("the docker client is needed to end a container")
+	}
+	backAgain(t, m, a)
+	for from, name := range map[string]string{a: "two", b: "one"} {
+		if r := opIT(t, m, from, "exec", sh("ping -c 1 -W 3 "+name+" 2>&1 || nc -z -w 3 "+name+" 1 2>&1; echo")); strings.Contains(strOf(r, "output"), "bad address") {
+			t.Errorf("%s is not known any more: %v", name, r)
+		}
+	}
+}
+
 func TestSpaceLimits(t *testing.T) {
 	m := itSpaces(t, func(c *SpaceConfig) { c.Max, c.Memory, c.Disk = 2, 512<<20, 256<<20 })
 	id := spID("a")
 	mustOpen(t, m, Map{"space_id": id, "kind": "container", "image": itImage, "memory_mb": 256.0, "disk_mb": 64.0})
+	opIT(t, m, id, "exec", sh("echo still here > /workspace/note"))
 	if e := openIT(t, m, Map{"space_id": spID("b"), "kind": "container", "image": itImage, "memory_mb": 320.0, "disk_mb": 64.0}); e == nil || e.Code != "resource_exhausted" {
 		t.Errorf("memory above what is left: %v", e)
 	}
 	if e := openIT(t, m, Map{"space_id": id, "kind": "container", "image": itImage, "memory_mb": 64.0, "disk_mb": 64.0}); e == nil || e.Code != "invalid_argument" {
 		t.Errorf("the same id twice: %v", e)
 	}
-	if e := openIT(t, m, Map{"space_id": spID("b"), "kind": "container", "image": itImage, "isolation": "gvisor", "memory_mb": 64.0, "disk_mb": 64.0}); e == nil || (e.Code != "unavailable" && m.runtimeOf("gvisor") == "") {
+	if e := openIT(t, m, Map{"space_id": spID("b"), "kind": "container", "image": itImage, "isolation": "vm", "memory_mb": 64.0, "disk_mb": 64.0}); m.runtimeOf("vm") == "" && (e == nil || e.Code != "unavailable") {
 		t.Errorf("an isolation the engine lacks: %v", e)
 	}
 	// Too many processes and too much memory end inside the space.
 	r := opIT(t, m, id, "exec", Map{"argv": []any{"sh", "-c", "i=0; while [ $i -lt 1500 ]; do sleep 30 >/dev/null 2>&1 & i=$((i+1)); done 2>&1 | tail -n 1"}, "timeout_s": 20.0})
-	if !strings.Contains(strOf(r, "output"), "fork") {
+	if m.Cfg.Isolation == "gvisor" {
+		// gVisor's own threads hit the limit: the whole sandbox ends, and with it the space, but nothing outside it.
+		if r["exit_code"] == 0 {
+			t.Errorf("1500 processes under gVisor: %v", r)
+		}
+		backAgain(t, m, id)
+	} else if !strings.Contains(strOf(r, "output"), "fork") {
 		t.Errorf("1500 processes: %v", r)
 	}
 	if r = opIT(t, m, id, "exec", sh("head -c 600000000 /dev/zero | tail -c 500000000 | wc -c")); r["exit_code"] == 0 && r["output"] == "500000000\n" {
 		t.Errorf("a command used more memory than the space has: %v", r)
+	}
+	if m.Cfg.Isolation == "gvisor" {
+		backAgain(t, m, id)
 	}
 	// The disk budget closes the space.
 	opIT(t, m, id, "exec", sh("head -c 90000000 /dev/zero > /workspace/big"))

@@ -21,7 +21,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
-	"encoding/json"
 	"errors"
 	"io"
 	"net"
@@ -209,10 +208,10 @@ type execConn struct {
 
 func (c *execConn) Read(p []byte) (int, error) { return c.fr.Read(p) }
 
-// DialExec runs cmd in container id and returns its input and output as a connection, once the command wrote the byte
+// DialExec runs cmd in container id as user (empty = the container's) and returns its input and output as a connection, once the command wrote the byte
 // 'K' (relay-dial writes it when its own connection stands).
-func (e *Engine) DialExec(ctx context.Context, id string, cmd []string) (net.Conn, error) {
-	conn, br, _, err := e.hijackExec(ctx, id, ExecSpec{Cmd: cmd, StdoutOnly: true}, true)
+func (e *Engine) DialExec(ctx context.Context, id, user string, cmd []string) (net.Conn, error) {
+	conn, br, _, err := e.hijackExec(ctx, id, ExecSpec{Cmd: cmd, User: user, StdoutOnly: true}, true)
 	if err != nil {
 		return nil, err
 	}
@@ -241,13 +240,29 @@ func (e *Engine) UnpauseContainer(ctx context.Context, id string) error {
 // SECURITY: the archive is built here from fixed names; nothing a stranger wrote is unpacked by the engine (which
 // runs as root), so its archive code never sees hostile input (CWE-22).
 func (e *Engine) MakeDirs(ctx context.Context, id string, uid int, dirs ...string) error {
+	hs := make([]*tar.Header, 0, len(dirs))
+	for _, d := range dirs {
+		hs = append(hs, &tar.Header{Name: strings.Trim(d, "/") + "/", Typeflag: tar.TypeDir, Mode: 0o755, Uid: uid, Gid: uid})
+	}
+	return e.putArchive(ctx, id, hs, nil)
+}
+
+// PutProgram writes data as an executable file that only root could change, into a container that has not started.
+func (e *Engine) PutProgram(ctx context.Context, id, path string, data []byte) error {
+	return e.putArchive(ctx, id, []*tar.Header{{Name: strings.Trim(path, "/"), Typeflag: tar.TypeReg, Mode: 0o555, Size: int64(len(data))}}, data)
+}
+
+// putArchive unpacks hs at the container's root; data is the content of the last entry.
+func (e *Engine) putArchive(ctx context.Context, id string, hs []*tar.Header, data []byte) error {
 	var b bytes.Buffer
 	tw := tar.NewWriter(&b)
-	for _, d := range dirs {
-		if err := tw.WriteHeader(&tar.Header{Name: strings.Trim(d, "/") + "/", Typeflag: tar.TypeDir, Mode: 0o755,
-			Uid: uid, Gid: uid}); err != nil {
+	for _, h := range hs {
+		if err := tw.WriteHeader(h); err != nil {
 			return err
 		}
+	}
+	if _, err := tw.Write(data); err != nil {
+		return err
 	}
 	if err := tw.Close(); err != nil {
 		return err
@@ -329,17 +344,19 @@ func (e *Engine) ListNetworksFull(ctx context.Context, label string) ([]NamedNet
 	return out, err
 }
 
-// Runtimes returns the names of the container runtimes the engine knows.
-func (e *Engine) Runtimes(ctx context.Context) (map[string]bool, error) {
+// Runtimes returns the container runtimes the engine knows, each with the arguments it was registered with.
+func (e *Engine) Runtimes(ctx context.Context) (map[string][]string, error) {
 	var out struct {
-		Runtimes map[string]json.RawMessage `json:"Runtimes"`
+		Runtimes map[string]struct {
+			Args []string `json:"runtimeArgs"`
+		} `json:"Runtimes"`
 	}
 	if err := e.call(ctx, http.MethodGet, "/info", nil, nil, &out, 200); err != nil {
 		return nil, err
 	}
-	names := make(map[string]bool, len(out.Runtimes))
-	for n := range out.Runtimes {
-		names[n] = true
+	names := make(map[string][]string, len(out.Runtimes))
+	for n, r := range out.Runtimes {
+		names[n] = r.Args
 	}
 	return names, nil
 }

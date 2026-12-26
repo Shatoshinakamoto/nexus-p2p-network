@@ -9,6 +9,7 @@ package composebroker
 
 import (
 	"context"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -122,10 +123,47 @@ func TestVMCommand(t *testing.T) {
 	}
 }
 
+// A runtime with its own network stack gets names through /etc/hosts: only plain names, IPv4, and never "localhost".
+func TestHostEntries(t *testing.T) {
+	got := hostEntries([]string{"web", "localhost", "LocalHost", "a b", "x\n1.2.3.4 y", "api-1", ""}, "172.18.0.2")
+	if !reflect.DeepEqual(got, []string{"api-1:172.18.0.2", "web:172.18.0.2"}) {
+		t.Fatalf("%q", got)
+	}
+	for _, a := range []string{"", "fe80::1", "1.2.3", "1.2.3.4\n"} {
+		if got := hostEntries([]string{"web"}, a); got != nil {
+			t.Errorf("%q gave %q", a, got)
+		}
+	}
+}
+
+// gVisor's default hides written files from a saved copy; only --overlay2=none keeps them, and the last one counts.
+func TestKeepsLayer(t *testing.T) {
+	for args, want := range map[string]bool{"": false, "--overlay2=none": true, "-overlay2=none": true, "--overlay2 none": true,
+		"--overlay2=root:self": false, "--platform=kvm --overlay2=none": true, "--overlay2=none --overlay2=all:memory": false,
+		"--overlay2": false} {
+		if got := keepsLayer(strings.Fields(args)); got != want {
+			t.Errorf("%q: %v", args, got)
+		}
+	}
+	m := &Spaces{Cfg: DefaultSpaceConfig(2), open: map[string]*Space{}, ready: true, hidden: map[string]bool{"gvisor": true},
+		runtimes: map[string]string{"container": "", "gvisor": "runsc"}}
+	if n := m.Info()["snapshots"]; n != 4 {
+		t.Errorf("a provider with plain containers too: %v", n)
+	}
+	m.Cfg.Isolation = "gvisor"
+	if n := m.Info()["snapshots"]; n != 0 {
+		t.Errorf("snapshots that would lose files are offered: %v", n)
+	}
+	sp := &Space{ID: strings.Repeat("a", 32), Meta: spaceMeta{Kind: "container", Isolation: "gvisor"}}
+	if _, e := m.snapshot(context.Background(), sp, "snap_"+strings.Repeat("5", 32)); e == nil || e.Reason != "snapshot" {
+		t.Errorf("snapshot: %v", e)
+	}
+}
+
 func TestListing(t *testing.T) {
 	l := listing("directory|4096|1700000000|./src\nregular file|12|1700000001|./a|b\nsymbolic link|3|1700000002|./l\nregular file|1|2|../x\njunk\n", false)
 	es := l["entries"].([]map[string]any)
-	if len(es) != 3 || es[0]["type"] != "folder" || es[1]["name"] != "a|b" || es[2]["type"] != "link" {
+	if len(es) != 3 || es[0]["name"] != "a|b" || es[1]["type"] != "link" || es[2]["type"] != "folder" {
 		t.Fatalf("%v", l)
 	}
 }

@@ -28,6 +28,7 @@ import (
 	"net/http"
 	"path"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -247,6 +248,12 @@ func (m *Spaces) snapshot(ctx context.Context, sp *Space, id string) (map[string
 	}
 	if sp.Meta.Kind == "compose" {
 		return nil, refuse("kind", "a compose space keeps its data in memory; snapshots are for container and vm spaces")
+	}
+	m.mu.Lock()
+	hidden := m.hidden[sp.Meta.Isolation]
+	m.mu.Unlock()
+	if hidden {
+		return nil, refuse("snapshot", "this provider's gVisor keeps files where a snapshot does not see them (--overlay2=none is missing)")
 	}
 	have, err := m.snapshots(ctx)
 	if err != nil {
@@ -552,10 +559,13 @@ func listing(text string, cut bool) map[string]any {
 		}
 		entries = append(entries, map[string]any{"name": strings.ToValidUTF8(f[3][2:], "\uFFFD"), "type": typ, "size": size, "modified_at": mod})
 	}
+	// The order in which a folder is read differs between file systems and runtimes.
+	sort.Slice(entries, func(i, j int) bool { return entries[i]["name"].(string) < entries[j]["name"].(string) })
 	return map[string]any{"entries": entries, "truncated": cut}
 }
 
-// relayFor returns the container that carries previews of sp, and makes it when needed.
+// relayFor returns the container that carries previews of sp, and makes it when needed. A runtime with its own network
+// stack does not share the loopback with a second container; previewClient asks its main container instead.
 //
 // SECURITY: the relay is the broker's own image with one job (cmd/p2pcompose relay-dial): it shares the space's network
 // and nothing else, has no capabilities, a read-only root and its own user, so no program of the space can touch it,
@@ -581,9 +591,6 @@ func (m *Spaces) relayFor(ctx context.Context, sp *Space) (string, *Error) {
 		"Memory": 128 << 20, "MemorySwap": 128 << 20, "NanoCpus": 500_000_000, "PidsLimit": 256, "IpcMode": "private",
 		"CgroupnsMode": "private", "RestartPolicy": map[string]any{"Name": "no"},
 		"LogConfig": map[string]any{"Type": "json-file", "Config": map[string]string{"max-size": "64k", "max-file": "1"}}}
-	if rt := m.runtimeOf(sp.Meta.Isolation); rt != "" {
-		host["Runtime"] = rt
-	}
 	// The labels name no service, so an adopting broker removes the relay and makes a new one.
 	id, err := m.R.Eng.CreateContainer(ctx, spacePrefix+sp.ID[:12]+".relay", "", map[string]any{"Image": img, "User": relayUser,
 		"Entrypoint": []string{"/p2pcompose"}, "Cmd": []string{"relay-idle"}, "HostConfig": host,
@@ -629,11 +636,14 @@ func (m *Spaces) previewClient(sp *Space, service, port string) *http.Client {
 		Transport: &http.Transport{DisableCompression: true, MaxConnsPerHost: 6, MaxIdleConnsPerHost: 6,
 			IdleConnTimeout: 90 * time.Second, MaxResponseHeaderBytes: 64 << 10, ResponseHeaderTimeout: 60 * time.Second,
 			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+				if m.runtimeOf(sp.Meta.Isolation) != "" {
+					return m.R.Eng.DialExec(context.WithoutCancel(ctx), sp.Services[sp.Meta.Main], relayUser, []string{relayInside, "relay-dial", service, port})
+				}
 				relay, e := m.relayFor(ctx, sp)
 				if e != nil {
 					return nil, e
 				}
-				return m.R.Eng.DialExec(context.WithoutCancel(ctx), relay, []string{"/p2pcompose", "relay-dial", service, port})
+				return m.R.Eng.DialExec(context.WithoutCancel(ctx), relay, "", []string{"/p2pcompose", "relay-dial", service, port})
 			}}}
 	sp.hc[key] = c
 	return c

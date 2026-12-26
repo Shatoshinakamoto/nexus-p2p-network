@@ -79,6 +79,9 @@ type SpaceConfig struct {
 	VMImage string
 	// RelayImage is the image that carries previews: the broker's own. Empty = found from the broker's own container.
 	RelayImage string
+	// RelayBinary is the program that is copied into spaces with a runtime of their own (space_names.go). Empty = the
+	// running broker's.
+	RelayBinary string
 	// Data are read-only volumes the provider approved, by the name a request uses (offline advisory databases).
 	Data map[string]string
 }
@@ -153,6 +156,7 @@ type Spaces struct {
 	runtimes map[string]string // isolation -> runtime name
 	vmImage  *ImageInfo
 	relayImg string
+	hidden   map[string]bool // isolations whose runtime keeps written files where a saved copy does not see them
 	ready    bool
 	closed   bool
 	opening  chan struct{} // one open at a time: pulls and starts are the expensive part
@@ -197,17 +201,34 @@ func (m *Spaces) step(ctx context.Context) {
 	m.watch(ctx)
 }
 
+// keepsLayer reports whether gVisor was registered so that files land in the container's own layer. Its default is an
+// overlay that `docker commit` does not see: a saved copy would silently lose every file.
+func keepsLayer(args []string) bool {
+	keeps := false
+	for i, a := range args {
+		a = strings.TrimLeft(a, "-")
+		if a == "overlay2" && i+1 < len(args) {
+			a += "=" + args[i+1]
+		}
+		if v, ok := strings.CutPrefix(a, "overlay2="); ok {
+			keeps = v == "none"
+		}
+	}
+	return keeps
+}
+
 // setUp reads the engine's runtimes and the provider's images and adopts spaces.
 func (m *Spaces) setUp(ctx context.Context) error {
 	have, err := m.R.Eng.Runtimes(ctx)
 	if err != nil {
 		return err
 	}
-	rt := map[string]string{"container": ""}
+	rt, hidden := map[string]string{"container": ""}, map[string]bool{}
 	for iso, names := range isolationRuntimes {
 		for _, n := range names {
-			if have[n] {
+			if args, ok := have[n]; ok {
 				rt[iso] = n
+				hidden[iso] = iso == "gvisor" && !keepsLayer(args)
 				break
 			}
 		}
@@ -234,8 +255,11 @@ func (m *Spaces) setUp(ctx context.Context) error {
 		m.R.Logf("spaces: the broker's own image was not found (set P2P_COMPOSE_SPACES_RELAY_IMAGE); web previews are off")
 	}
 	m.mu.Lock()
-	m.runtimes, m.vmImage, m.relayImg = rt, vm, relay
+	m.runtimes, m.vmImage, m.relayImg, m.hidden = rt, vm, relay, hidden
 	m.mu.Unlock()
+	if hidden["gvisor"] {
+		m.R.Logf("spaces: gVisor is registered without --overlay2=none; spaces under it cannot be saved as a copy")
+	}
 	if err := m.adopt(ctx); err != nil {
 		return err
 	}
@@ -416,10 +440,16 @@ func (m *Spaces) Info() map[string]any {
 	}
 	sort.Strings(data)
 	n, mem, disk, cpus := m.used()
+	snapshots := 0 // offered when at least one of the isolations can keep them
+	for _, iso := range isos {
+		if !m.hidden[iso] {
+			snapshots = m.Cfg.MaxSnapshots
+		}
+	}
 	return map[string]any{"kinds": kinds, "isolations": isos, "max": m.Cfg.Max, "free": max(m.Cfg.Max-n, 0),
 		"memory_mb": (m.Cfg.Memory - mem) >> 20, "disk_mb": (m.Cfg.Disk - disk) >> 20, "cpus": m.Cfg.CPUs - cpus,
 		"max_ttl_s": int(m.Cfg.MaxTTL / time.Second), "max_idle_s": int(m.Cfg.MaxIdle / time.Second),
-		"snapshots": m.Cfg.MaxSnapshots, "preview": m.relayImg != "", "data": data, "network": "none"}
+		"snapshots": snapshots, "preview": m.relayImg != "", "data": data, "network": "none"}
 }
 
 // OpenRequest is a checked space_open command.
@@ -783,6 +813,25 @@ func (m *Spaces) start(ctx context.Context, sp *Space, r *OpenRequest, plan *Pla
 		}
 		host["Mounts"] = mounts
 	}
+	if runtime != "" && len(plan.Networks) > 0 {
+		// The runtime does not see the engine's name service (space_names.go).
+		t.adjustNet = func(host map[string]any, nets []string) error {
+			known, err := m.knownHosts(ctx, nets)
+			host["ExtraHosts"] = known
+			return err
+		}
+		t.started = func(id string, nets []string) error { return m.introduce(ctx, sp, id, nets, runtime) }
+	}
+	if runtime != "" {
+		t.created = func(s *ServicePlan, id string) {
+			if s.Name == r.Main {
+				// A main service with a read-only root takes no file: the space works, its previews do not.
+				if err := m.putRelay(ctx, id); err != nil {
+					m.R.Logf("spaces: %s has no web preview: its main container took no program", spacePrefix+sp.ID[:12])
+				}
+			}
+		}
+	}
 	if r.Kind == "compose" {
 		if outcome, reason := t.startAll(ctx); outcome != "" {
 			return &Error{Code: "start_failed", Message: "a service of the stack did not start", Reason: spaceWord(reason)}
@@ -809,6 +858,7 @@ func spaceWord(reason string) string {
 // startOne creates and starts the single container of the kinds container and vm.
 func (m *Spaces) startOne(ctx context.Context, t *test, r *OpenRequest, sp, parent *Space) *Error {
 	s := t.plan.Services[0]
+	var nets []string // engine names
 	body := t.containerBody(s, t.images[s.Ref.String()+"|"+s.Platform])
 	if s.NetworkMode == "" {
 		aliases := []string{"space-" + sp.ID[:8]}
@@ -821,6 +871,10 @@ func (m *Spaces) startOne(ctx context.Context, t *test, r *OpenRequest, sp, pare
 		}
 		body["HostConfig"].(map[string]any)["NetworkMode"] = net
 		body["NetworkingConfig"] = map[string]any{"EndpointsConfig": map[string]any{net: map[string]any{"Aliases": aliases}}}
+		nets = []string{net}
+	}
+	if e := t.beforeCreate(body, nets); e != nil {
+		return e
 	}
 	id, err := m.R.Eng.CreateContainer(ctx, t.objName(s.Name), "", body)
 	if err != nil {
@@ -833,10 +887,13 @@ func (m *Spaces) startOne(ctx context.Context, t *test, r *OpenRequest, sp, pare
 			return &Error{Code: "start_failed", Message: "the engine could not prepare /workspace", Reason: "create"}
 		}
 	}
+	if t.created != nil {
+		t.created(s, id)
+	}
 	if err := m.R.Eng.StartContainer(ctx, id); err != nil {
 		return &Error{Code: "start_failed", Message: "the space did not start: its image needs /bin/sh", Reason: "no_shell"}
 	}
-	return nil
+	return t.afterStart(id, nets)
 }
 
 // drop removes a space and everything of it, joined spaces included.
@@ -980,6 +1037,11 @@ func (m *Spaces) watch(ctx context.Context) {
 		case !measure:
 			continue
 		}
+		if !m.keepAlive(ctx, s) {
+			m.R.Logf("spaces: sp_%s ended by itself and could not be started again", s.ID)
+			m.drop(s)
+			continue
+		}
 		start := time.Now()
 		used, err := m.measure(ctx, s)
 		if err != nil {
@@ -994,6 +1056,45 @@ func (m *Spaces) watch(ctx context.Context) {
 		}
 	}
 	m.pruneSnapshots(ctx, now)
+}
+
+// keepAlive starts the container of a container or vm space again when it ended by itself: under gVisor a command that
+// takes all memory or processes ends the whole sandbox, not only itself. The files are kept. It returns false when the
+// space cannot go on; a compose space may end on its own (its logs stay readable until it is closed).
+func (m *Spaces) keepAlive(ctx context.Context, s *Space) bool {
+	if s.Meta.Kind == "compose" {
+		return true
+	}
+	id := s.Services[s.Meta.Main]
+	info, err := m.R.Eng.InspectContainer(ctx, id, false)
+	if err != nil || info.State.Status != "exited" {
+		return true // an engine that does not answer is no reason to delete somebody's files
+	}
+	m.R.Logf("spaces: sp_%s ended by itself; starting it again", s.ID)
+	if m.R.Eng.StartContainer(ctx, id) != nil {
+		return false
+	}
+	net, runtime := s.Meta.Net, m.runtimeOf(s.Meta.Isolation)
+	if s.Meta.Parent != "" {
+		if p := m.get(s.Meta.Parent); p != nil {
+			net = p.Meta.Net
+		}
+	}
+	if net == "" || runtime == "" {
+		return true
+	}
+	// The engine wrote a new hosts file: exchange the names again.
+	known, err := m.knownHosts(ctx, []string{net})
+	if err == nil && len(known) > 0 {
+		err = m.addHosts(ctx, s, id, known, runtime)
+	}
+	if err == nil {
+		err = m.introduce(ctx, s, id, []string{net}, runtime)
+	}
+	if err != nil {
+		m.R.Logf("spaces: sp_%s does not know its neighbours' names", s.ID)
+	}
+	return true
 }
 
 // measure returns the bytes that the containers of s wrote to their own layers.

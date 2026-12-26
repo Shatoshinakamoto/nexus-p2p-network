@@ -10,7 +10,9 @@
   has limits and an end time. Previews live on an origin of their own behind a one-time ticket. A workspace belongs to one
   key, and others get 404. The gateway refuses a tool call outside the chosen places at the call and again after an approval.
 - **Accepted risk:** a container shares the provider's kernel, so a kernel bug can let a program out. Providers who lend to
-  strangers can demand gVisor or a VM runtime (`P2P_COMPOSE_SPACES_ISOLATION`); neither was tried with this code yet. A
+  strangers can demand gVisor or a VM strangers can demand gVisor or a VM runtime (`P2P_COMPOSE_SPACES_ISOLATION`). gVisor was tried with every check on
+  2026-12-26; Kata was not. Under gVisor the broker's program for previews runs inside the workspace, where its owner could
+  change what it sends; that was always treated as a stranger's data. A
   provider can read everything in a workspace on their machine; the website and the pages say so.
 - **Verification:** unit tests of the broker, node, gateway and website; `scripts/peer_spaces_e2e.py --web` on a real engine
   and in a real browser; `setup.sh --spaces` as a whole stack. Runs: [features/peer-spaces.md](features/peer-spaces.md), section 8.

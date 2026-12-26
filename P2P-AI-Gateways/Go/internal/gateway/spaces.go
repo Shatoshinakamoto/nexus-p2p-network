@@ -736,6 +736,7 @@ var spaceReasons = map[string]string{
 	"vm_param":  "a kernel parameter is not on the list of parameters a run may set (docs/features/peer-spaces.md)",
 	"isolation": "this provider does not have, or requires more than, the isolation you asked for",
 	"kind":      "this kind of space does not support that",
+	"snapshot":  "this provider's sandbox cannot keep saved copies; download the files instead",
 	"file":      "the space refused the file operation (permissions, or no room)",
 	"no_shell":  "the space did not start: its image needs /bin/sh",
 	"in_use":    "a space still uses this snapshot; close it first",

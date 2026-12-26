@@ -43,6 +43,8 @@ flowchart LR
 3. The broker creates the containers. Its own labels on them let a restarted broker find them again.
 4. A preview is a request like every other: the preview listener turns it into a signed `http` operation, and a small
    relay program next to the workspace asks the program inside. The provider opens no port.
+   gVisor and Kata bring a network stack of their own, so there the broker puts its program into the workspace's main
+   container and writes the neighbours' names into `/etc/hosts` (`internal/composebroker/space_names.go`).
 5. A workspace nobody uses is frozen, and wakes with the next command. It is removed when its time is up.
 
 ### Limits
@@ -94,6 +96,21 @@ cd deploy/volunteer
 Settings: [configuration/volunteer-compose.md](../configuration/volunteer-compose.md) ("Workspaces overlay") and
 [configuration/gateway-compose.md](../configuration/gateway-compose.md) (`GATEWAY_SPACES*`).
 
+### Lend them to strangers: gVisor
+
+[gVisor](https://gvisor.dev/docs/user_guide/install/) (Apache-2.0) puts a second kernel, written in Go, between a workspace and
+the provider's kernel. On a Linux provider with Docker, after installing `runsc` as its page describes:
+
+```bash
+sudo runsc install -- --overlay2=none      # registers the runtime "runsc" in /etc/docker/daemon.json
+sudo systemctl reload docker
+echo 'P2P_COMPOSE_SPACES_ISOLATION=gvisor' >> deploy/volunteer/.env     # then run setup.sh again
+```
+
+`--overlay2=none` matters: by default gVisor keeps written files where a saved copy does not see them. Without it the
+broker offers no saved copies (reason `snapshot`) instead of copies that lost their files. Changing the runtime list needs
+administrator rights once; the broker itself never does. Docker Desktop has no supported way to add a runtime.
+
 ### Use one
 
 On the website: **Workspaces**. With the API (all routes: [api/gateway.md](../api/gateway.md)):
@@ -136,8 +153,11 @@ package was added to the website.
 - **No internet in a workspace.** `npm install` or `pip install` cannot fetch anything. Use an image that holds the
   packages, or upload them. An allow-listed way out is row PSB-10.
 - **A container shares the provider's kernel.** A bug in that kernel can let a program out. Providers who lend to
-  strangers should install gVisor or Kata and set `P2P_COMPOSE_SPACES_ISOLATION`. Neither was tried with this code yet
-  (PSB-15).
+  strangers should install gVisor and set `P2P_COMPOSE_SPACES_ISOLATION=gvisor` (section 4). Kata Containers (`vm`) was
+  not tried with this code yet (PSB-15).
+- **Under gVisor** a command that takes all memory or processes ends the whole workspace, not only itself. The broker
+  starts it again with its files; programs in the background are gone. A Compose project whose main service has a
+  read-only root shows no preview.
 - **Kind `vm` is slow** because it uses no hardware help: a machine starts in about 3 s here, but heavy work in it is many
   times slower than outside. Building the kernel happens outside the machine, at normal speed. x86-64 only (PSB-13, PSB-14).
 - **Previews carry ordinary requests, no WebSockets** (PSB-11). Live reload of a development server does not work.
@@ -155,6 +175,7 @@ package was added to the website.
 | 409 `space_unavailable` | No provider with room serves this key. Compare your request with `GET /v1/spaces/offers`. |
 | 429 `space_limit` | Close a workspace first, or raise `GATEWAY_SPACES_PER_KEY`. |
 | state `failed`, `pull_failed` | The image name is wrong, its registry is not allowed, or it is larger than the provider takes. |
+| 422, "cannot keep saved copies" | The provider's gVisor is registered without `--overlay2=none`. Download the files with `archive`. |
 | 409 `preview_off` | The gateway has no preview address (`GATEWAY_SPACES_PREVIEW_LISTEN`, `_ORIGIN`). |
 | The preview says nothing answers on the port | The program must listen on the port you gave. Start it with `background`. |
 | 410 `space_ended` | Its time was up, or its disk was full. Save a copy earlier, or renew it. |

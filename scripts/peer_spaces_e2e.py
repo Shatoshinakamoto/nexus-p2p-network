@@ -210,6 +210,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--image", default="node:22-alpine", help="image with Node.js for the web project (default %(default)s)")
     ap.add_argument("--vm-image", default="", help="local image built from deploy/vm; empty: no VM check")
+    ap.add_argument("--isolation", choices=("container", "gvisor", "vm"), default="container", help="run all workspaces under this isolation; gvisor needs the runtime runsc in the engine, registered with --overlay2=none (default %(default)s)")
     ap.add_argument("--bin-dir", type=Path, help="folder with gateway, p2pnode and p2pcompose (default: build them)")
     ap.add_argument("--docker-socket", type=Path, default=Path("/var/run/docker.sock"), help="the engine's socket (default %(default)s)")
     ap.add_argument("--web", action="store_true", help="also open the web app's Workspaces page in a browser (npm ci and npm run build in P2P-AI-Web/TypeScript first)")
@@ -274,7 +275,8 @@ def main() -> int:
                         "--read-only", "--user", f"{uid}:{uid}", "--group-add", str(args.docker_socket.stat().st_gid), "--memory", "256m", "--pids-limit", "128",
                         "-v", f"{sock}:/run/p2p-compose", "-v", f"{pub}:/keys:ro", "-v", f"{args.docker_socket}:/var/run/docker.sock",
                         "-e", "P2P_COMPOSE_GATEWAY_ID=" + GATEWAY_ID, "-e", "P2P_COMPOSE_GATEWAY_PUBKEY_FILE=/keys/key", "-e", "P2P_COMPOSE_SPACES=4",
-                        "-e", "P2P_COMPOSE_KEEP_IMAGES=1", "-e", "P2P_COMPOSE_SPACES_RELAY_IMAGE=" + tag, "-e", "P2P_COMPOSE_SPACES_VM_IMAGE=" + args.vm_image, tag],
+                        "-e", "P2P_COMPOSE_KEEP_IMAGES=1", "-e", "P2P_COMPOSE_SPACES_RELAY_IMAGE=" + tag, "-e", "P2P_COMPOSE_SPACES_VM_IMAGE=" + args.vm_image,
+                        "-e", "P2P_COMPOSE_SPACES_ISOLATION=" + args.isolation, tag],
                        check=True, stdout=subprocess.DEVNULL)
         cfg = {"node_name": "provider", "gateway_url": f"http://127.0.0.1:{node_port}", "gateway_id": GATEWAY_ID,
                "gateway_public_key_hex": (pub / "key").read_text().strip(), "identity_key_file": str(work / "provider.key"),
