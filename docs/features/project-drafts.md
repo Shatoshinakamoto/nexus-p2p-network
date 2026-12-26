@@ -45,7 +45,7 @@ flowchart LR
 |---|---|---|
 | A run or a helper breaks main with a half-done change | Changes go to a draft; only promote touches main | NIST SI-7, CM-3 |
 | Promote overwrites commits made on main after the draft started | `version_conflict` (409) unless main's version equals the draft's base | CWE-362 |
-| A model or an editor rewrites what steers future runs (`P2P-AI.md`, `AGENTS.md`, `.p2p-ai/`) | A draft that changes those paths (case-insensitive) can only be promoted by the owner (`flow_change_needs_owner`, 403) and only with `confirm_flow_change: true` (`flow_change_needs_confirmation`, 409) | CWE-15, CWE-269, NIST AC-6, CM-5 |
+| A model or an editor rewrites what steers future runs (`P2P-AI.md`, `AGENTS.md`, `.p2p-ai/`) | Whoever changes those paths (case-insensitive) or the file a flow names under `instructions` must be the owner (`flow_change_needs_owner`, 403) and say `confirm_flow_change: true` (`flow_change_needs_confirmation`, 409). Since 2026-12-26 this holds for every way to write main: promote, a direct commit, a snapshot restore and a node copy's changes (`flow_guard.go`). The owner's first commit into an empty project needs no confirmation | CWE-15, CWE-269, CWE-862, NIST AC-6, CM-5 |
 | Path traversal through a draft | Every path goes through the workspace path checks on commit, and the manifest is checked again on every read and promote; a damaged file gives "draft is damaged" | CWE-22 |
 | A tampered manifest file on disk | Re-validated on load (paths, file ids, case collisions), logged, refused | CWE-345 |
 | Resource exhaustion | At most 16 drafts per project; the project's file and byte limits apply to drafts; label length bounded | CWE-770 |
@@ -113,8 +113,8 @@ None new. Standard library and the gateway's existing project store.
 |---|---|---|
 | `version_conflict` (409) on commit | The draft's version is not the `base_version` you sent | Read the draft, retry with its `version` |
 | `version_conflict` (409) on promote | Main changed since the draft started | Start a new draft from main |
-| `flow_change_needs_owner` (403) | The draft changes `P2P-AI.md`, `AGENTS.md` or `.p2p-ai/` | Ask the owner to promote it |
-| `flow_change_needs_confirmation` (409) | Same, owner did not confirm | Promote again with `confirm_flow_change: true` |
+| `flow_change_needs_owner` (403) | The draft, commit, restore or collection changes `P2P-AI.md`, `AGENTS.md`, `.p2p-ai/` or a flow's `instructions` file | Ask the owner to do it, or leave those files out |
+| `flow_change_needs_confirmation` (409) | Same, owner did not confirm | Look at the change, then send the same request with `confirm_flow_change: true` |
 | `limit_reached` (409) | 16 drafts already, or file limits | Delete old drafts |
 | `copy_not_from_draft` (409) on a delta | The node copy was made from main or another draft | Copy the draft with `{"draft_id"}` first |
 | `draft_gone` (409) on a delta | The copy's draft was promoted or deleted | Copy the project (or a new draft) again |

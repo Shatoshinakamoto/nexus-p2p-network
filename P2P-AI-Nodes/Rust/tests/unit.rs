@@ -566,6 +566,34 @@ fn ram_status_live_and_mem_free() {
     assert_eq!(mem_free_bytes(-1, 600, &gpus), -1);
 }
 
+/// CPU, GPU and temperature limits: never negative; a value above any reading becomes the bound (CWE-1284).
+#[test]
+fn config_load_limits_bounded() {
+    let base = format!(
+        r#"{{"node_name":"n","gateway_url":"http://127.0.0.1:1","gateway_id":"g","gateway_public_key_hex":"{}""#,
+        "0".repeat(64)
+    );
+    for (key, top) in [
+        ("max_cpu_util_pct", 100.0),
+        ("max_gpu_util_pct", 100.0),
+        ("max_temp_c", 110.0),
+    ] {
+        let get = |v: &str| {
+            config::parse(&format!(r#"{base},"{key}":{v}}}"#)).map(|c| match key {
+                "max_cpu_util_pct" => c.max_cpu_util_pct,
+                "max_gpu_util_pct" => c.max_gpu_util_pct,
+                _ => c.max_temp_c,
+            })
+        };
+        assert_eq!(get("0").unwrap(), 0.0, "{key}");
+        assert_eq!(get("80.5").unwrap(), 80.5, "{key}");
+        assert_eq!(get("950").unwrap(), top, "{key}");
+        for bad in ["-1", r#""90""#, "true", "[90]"] {
+            assert!(get(bad).is_err(), "{key} {bad}");
+        }
+    }
+}
+
 #[test]
 fn config_max_ram_util_pct() {
     let base = format!(

@@ -1,0 +1,16 @@
+test_build_is_deterministic_and_rebased (__main__.FakeRepoTest.test_build_is_deterministic_and_rebased) ... ok
+test_cli_write_check_and_out_path (__main__.FakeRepoTest.test_cli_write_check_and_out_path) ... ok
+test_order_once_and_skips (__main__.FakeRepoTest.test_order_once_and_skips) ... ok
+test_oversized_page_is_an_error (__main__.FakeRepoTest.test_oversized_page_is_an_error) ... ok
+test_symlink_outside_root_is_skipped (__main__.FakeRepoTest.test_symlink_outside_root_is_skipped) ... ok
+test_with_history (__main__.FakeRepoTest.test_with_history) ... ok
+test_glob (__main__.PureTest.test_glob) ... ok
+test_rebase_link (__main__.PureTest.test_rebase_link) ... ok
+test_transform_headings_and_fences (__main__.PureTest.test_transform_headings_and_fences) ... ok
+test_transform_links (__main__.PureTest.test_transform_links) ... ok
+test_unclosed_fence_is_closed (__main__.PureTest.test_unclosed_fence_is_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.731s
+
+OK

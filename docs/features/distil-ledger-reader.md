@@ -1,13 +1,14 @@
-# Distillation ledger reader (DST-10a)
+# Distillation ledger reader (DST-10a, LTS-6)
 
 Plan: [roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md](../roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md).
-Code: `P2P-AI-Nodes/Go/sharepkg/distilrecord.go`. The records are written by nexus-engine's `nexus-distil`.
+Code: `P2P-AI-Nodes/Go/sharepkg/distilrecord.go` (ledger records) and `loraservice.go` (offer, data key, package header). They
+are written by nexus-engine's `nexus-distil` and `nexus-runtime`.
 
 ## 1. Overview
 
 nexus-engine records who should teach whom, what the training did, and who measured it again. This Go library function lets a
-node or gateway check such a record before it passes it on, without the Rust code. Nothing calls it yet; the relay is row
-DST-10b.
+node or gateway check such a record before it passes it on, without the Rust code. The gateway's
+[training board](training-board.md) uses it for everything it takes in, and again for everything it holds at each start.
 
 ## 2. How it works
 
@@ -19,6 +20,19 @@ DST-10b.
 | `nexus-distil-result-v1` | what the training for a plan did, kept or dropped |
 | `nexus-distil-check-v1` | another peer measured the result again |
 | `nexus-lora-job-v1` | a LoRA training job: base, data class, where it may run, needs, price cap |
+| `nexus-lora-claim-v1` | a provider holds a job for at most 7 days and names its data key |
+| `nexus-lora-result-v1` | what the provider's training did: losses, adapter and receipt, or a reason |
+| `nexus-lora-verdict-v1` | what the requester measured on rows the provider never saw: accepted or not |
+
+Three statements around a LoRA job are signed but stand outside the ledger chain. Each has its own function:
+
+| Format | Function | Says |
+|---|---|---|
+| `nexus-lora-offer-v1` | `VerifyLoraOffer` | what a provider takes, for which board and account, at which price, for 30 days at most |
+| `nexus-lora-datakey-v1` | `VerifyLoraDataKey` | the key data is sealed to (X25519 and ML-KEM-768), valid for 366 days at most |
+| `nexus-lora-data-v1` | `LoraPackageHead`, `VerifyLoraPackage` | the readable front of a sealed package: from whom, to whom, for which job, and the exact file size |
+
+All fields: nexus-engine, `docs/files/distil-record-formats.md`.
 
 A result or check may hold checked answers: `n` held-out questions, `before` and `after` right. Since plan row DST-14
 it can also hold `wins` (wrong before, right after) and `losses` (right before, wrong after), the same questions
@@ -42,7 +56,10 @@ the summaries can see a gap or a rewritten past: two records with one signer and
 | Licence that allows local use only | A network plan with that scope is refused |
 | "Kept" claimed over bad numbers | The gate is computed again: held-out loss at least 1 % lower and answers not worse (CWE-345) |
 | Row-by-row counts that hide a loss | `wins` and `losses` must add up to the two totals and fit inside them, both or neither must be present, and every count fits in 32 bits (CWE-345, CWE-190) |
-| Oversized or odd input | 64 KiB cap before parsing, whole numbers only, exact field names (CWE-20, CWE-400) |
+| Oversized or odd input | 64 KiB cap before parsing (32 KiB for the statements), whole numbers only, exact field names (CWE-20, CWE-400) |
+| An offer used elsewhere | It names one board and one account; the caller compares both (CWE-294, CWE-863) |
+| Bytes hidden behind a sealed package | The exact file size follows from the signed header; the caller compares it (CWE-345) |
+| Weaker encryption | One suite is known, every other name is refused (CWE-757) |
 
 ## 4. How to use it
 
@@ -75,6 +92,10 @@ Go standard library only, so there was no CVE lookup.
 | `gate_not_passed` | the result says "kept" but its own numbers fail the gate |
 | `bad_answers` | the answer counts do not fit together: a total above `n`, `wins` and `losses` that do not add up to the totals, or only one of the two |
 | `licence_local_only` | the licence does not allow a plan for other peers |
+| `claim_too_long` | a claim may hold a job for 7 days at most |
+| `bad_validity` | an offer or data key ends before it starts, or lives too long |
+| `bad_suite` | the data key or package uses an encryption this reader does not know |
+| `bad_package` | the file does not start like a sealed package, or its header is too large |
 
 ## 8. Test evidence
 

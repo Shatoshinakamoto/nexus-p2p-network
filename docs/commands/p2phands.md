@@ -15,6 +15,7 @@ p2phands serve   --node-key FILE --apps LIST [--capability C] [--sandboxes LIST]
                  [--executor dry --steps FILE [--dry-step-s N] | --executor exec --exec PROGRAM [--exec-arg A]...]
                  [--once] [--offer-s N] [--allow-http]
                  [--yield-idle-s N] [--presence-file PATH] [--yield-wait-s N] [--executor-score FILE]
+                 [--revocations URL|FILE --revocations-key HEX[,HEX] [--revocations-max-age-s N]]
 p2phands request --requester-key FILE --provider hp_... --node HEX --apps LIST [--capability C] [--intents LIST]
                  [--max-reversibility undoable|compensable] [--sandbox S] [--max-steps N] [--lease S] [--valid MIN]
                  [--pack pk_... --skill NAME] [--beat S] [--stop-beats-after S] [--allow-http]
@@ -61,6 +62,9 @@ Privileges: an ordinary user. Never run it as root or Administrator: the executo
 | `--yield-wait-s` | whole number | 0 (off) | yield and resume (ENW-31): 5 to 600. A running task pauses up to this many seconds in total while the person is there, then resumes after the executor re-reads the screen; 0 stops at once. Needs `--yield-idle-s` or `--presence-file`. Security: after a pause every gate check runs again, so a pause never extends the requester's lease or scope |
 | `--executor-score` | path | empty (off) | ENW-22: a benchmark host bundle (`p2pbench host-card --node-id $(p2phands node-id ...)`) for the model the executor falls back to. Verified for this node before it is sent; refused at start if it was made for another node id. Holds signed public records only. The gateway needs `GATEWAY_BENCH_HOSTS=on` |
 | `--presence-file` | absolute path | empty (off) | people first: while this file exists, refuse and stop remote tasks. Only its existence is tested; it is never read. Any OS. Either switch being true is enough |
+| `--revocations` | https URL or absolute file path | empty (off) | the master's signed list of withdrawn scopes and requester keys (`GET /v1/embodied/revocations`). With it every task needs a fresh list: `serve` does not start without a first one, reads it again twelve times per `--revocations-max-age-s`, refuses an older list than the one it has (CWE-294) and answers `revocations_stale` when no fresh one can be had (fail closed, CWE-636). Without it a note on stderr says that a withdrawn key or scope stays valid until it expires. **Recommended** |
+| `--revocations-key` | hex list | required with `--revocations` | the master's Ed25519 public keys; a list signed by any other key is refused (CWE-347) |
+| `--revocations-max-age-s` | whole number | 3600 | 60 to 86400: how old the newest list may be |
 | `--allow-http` | bool | false | **INSECURE, DEV ONLY**: allow a plain-http gateway (loopback tests) |
 
 Executor line protocol (`--executor exec`): the program reads one line `{"task_id", "pack", "skill", "scope"}`; for

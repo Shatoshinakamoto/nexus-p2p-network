@@ -236,7 +236,7 @@ for line in sys.stdin:
             tools[0]["description"] = "changed"
         out({"jsonrpc": "2.0", "id": rid, "result": {"tools": tools}})
     elif meth == "ping":
-        if mode() != "no-ping":
+        if mode() not in ("no-ping", "crash"):  # a child from just before "crash" must go as well
             out({"jsonrpc": "2.0", "id": rid, "result": {}})
     elif meth == "tools/call":
         now = mode()

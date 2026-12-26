@@ -30,7 +30,8 @@
 //     commits (CWE-22, CWE-178, CWE-770).
 //   - A promote that changes the project's flow or instruction files (P2P-AI.md, .p2p-ai/**, AGENTS.md) needs the
 //     project OWNER and an explicit "confirm_flow_change": true, so a model working through an editor key cannot
-//     widen its own flow (design 6.4; CWE-15, CWE-269).
+//     widen its own flow (design 6.4; CWE-15, CWE-269). flow_guard.go holds the rule; every other write to main
+//     uses it too.
 //   - Draft manifests are re-validated when read (CWE-22); every create, commit, promote and delete is logged with
 //     ids only (NIST AU-2, AU-3, AU-12; CWE-532).
 //   - Caps: drafts per project, changes per commit, files per project (CWE-770).
@@ -412,7 +413,10 @@ func (g *Gateway) promoteDraft(w http.ResponseWriter, r *http.Request, k *APIKey
 		}
 		want = int64(f)
 	}
-	confirm, _ := b["confirm_flow_change"].(bool)
+	confirm, e := confirmFlowChange(b)
+	if e != nil {
+		return e
+	}
 	var (
 		released []string
 		meta     DraftMeta
@@ -437,17 +441,10 @@ func (g *Gateway) promoteDraft(w http.ResponseWriter, r *http.Request, k *APIKey
 		if err != nil {
 			return err
 		}
-		if flowFilesDiffer(files, p.Files) {
-			// SECURITY: only the owner, on purpose, may change what steers runs (CWE-15, CWE-269).
-			if p.role(k.ID) != roleOwner {
-				conflict = newErr(403, "this draft changes the project's flow or instruction files; only the project owner can promote it", "flow_change_needs_owner")
-				return errForbiddenRole
-			}
-			if !confirm {
-				conflict = newErr(409, "this draft changes the project's flow or instruction files; promote again with confirm_flow_change: true", "flow_change_needs_confirmation")
-				return errProjectConflict
-			}
-			flowNote = true
+		// SECURITY: only the owner, on purpose, may change what steers runs (flow_guard.go; CWE-15, CWE-269).
+		if flowNote, err = g.checkFlowChange(p, k.ID, confirm, files); err != nil {
+			conflict = flowChangeErr(err)
+			return err
 		}
 		if len(files) > g.projectFileLimit() {
 			return errProjectLimit

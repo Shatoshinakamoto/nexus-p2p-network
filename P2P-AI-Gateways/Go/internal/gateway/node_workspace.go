@@ -313,6 +313,9 @@ const maxSyncOptionsBytes = 1024
 type syncOptions struct {
 	OS      string // "" or "windows"
 	DraftID string // "" (main) or a draft line's id (ADR-035 U4a)
+	// ConfirmFlow is the owner's confirm_flow_change: a collection into main may change the files that steer runs
+	// (flow_guard.go). Only a collection uses it.
+	ConfirmFlow bool
 }
 
 // reDraftID is the grammar of a draft id (drafts.go makes 32 lower-case hex).
@@ -320,9 +323,10 @@ var reDraftID = regexp.MustCompile(`^[0-9a-f]{32}$`)
 
 // readSyncOptions reads the optional body of POST /v1/projects/{id}/workspace/sync (and of
 // .../sync/delta): {"os": "windows"} names the Windows copy, {"draft_id": "<32 hex>"} makes the
-// copy from a draft line instead of main (ADR-035 U4a).
+// copy from a draft line instead of main (ADR-035 U4a), {"confirm_flow_change": true} is the owner's
+// confirmation for a collection that changes flow or instruction files (flow_guard.go).
 //
-// Security: an allow-list (two fields, fixed grammars); anything else is 400 before any node is
+// Security: an allow-list (three fields, fixed grammars); anything else is 400 before any node is
 // chosen; the body is bounded while it is read (CWE-20, CWE-770). Whether the draft exists and
 // the caller may use it is checked later, under the project's role rules.
 func readSyncOptions(w http.ResponseWriter, r *http.Request) (syncOptions, *apiErr) {
@@ -342,9 +346,13 @@ func readSyncOptions(w http.ResponseWriter, r *http.Request) (syncOptions, *apiE
 		return o, newErr(400, "invalid JSON object body", "invalid_request")
 	}
 	for k := range m {
-		if k != "os" && k != "draft_id" {
-			return o, newErr(400, `unknown field in a copy request; only "os" and "draft_id" are allowed`, "invalid_request")
+		if k != "os" && k != "draft_id" && k != "confirm_flow_change" {
+			return o, newErr(400, `unknown field in a copy request; only "os", "draft_id" and "confirm_flow_change" are allowed`, "invalid_request")
 		}
+	}
+	var e *apiErr
+	if o.ConfirmFlow, e = confirmFlowChange(m); e != nil {
+		return o, e
 	}
 	switch m["os"] {
 	case nil:
@@ -435,6 +443,10 @@ func (g *Gateway) handleWorkspaceSync(w http.ResponseWriter, r *http.Request, k 
 	opt, e := readSyncOptions(w, r)
 	if e != nil {
 		return e
+	}
+	if opt.ConfirmFlow {
+		// SECURITY: making a copy changes nothing on main; do not let the caller think it confirmed later changes.
+		return newErr(400, "confirm_flow_change belongs to the collection (.../workspace/sync/delta), not to the copy", "invalid_request")
 	}
 	view, status, e := a.startSync(pr, k.ID, opt.OS, opt.DraftID)
 	if e != nil {

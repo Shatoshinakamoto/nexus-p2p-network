@@ -1,0 +1,30 @@
+test_choice_drift (__main__.VolunteerOptions.test_choice_drift) ... ok
+test_default_not_a_choice (__main__.VolunteerOptions.test_default_not_a_choice) ... ok
+test_forgotten_setup_flag (__main__.VolunteerOptions.test_forgotten_setup_flag) ... ok
+test_markup_in_hint (__main__.VolunteerOptions.test_markup_in_hint) ... ok
+test_master_switch_warns_when_off (__main__.VolunteerOptions.test_master_switch_warns_when_off) ... ok
+test_new_setup_flag_must_be_listed (__main__.VolunteerOptions.test_new_setup_flag_must_be_listed) ... ok
+test_pattern_drift (__main__.VolunteerOptions.test_pattern_drift) ... ok
+test_preset_markup_in_label (__main__.VolunteerOptions.test_preset_markup_in_label) ... ok
+test_preset_only_on_text_with_pattern (__main__.VolunteerOptions.test_preset_only_on_text_with_pattern) ... ok
+test_preset_value_must_pass_pattern (__main__.VolunteerOptions.test_preset_value_must_pass_pattern) ... ok
+test_range_drift (__main__.VolunteerOptions.test_range_drift) ... ok
+test_real_file_passes (__main__.VolunteerOptions.test_real_file_passes) ... ok
+test_render_check_detects_stale_page (__main__.VolunteerOptions.test_render_check_detects_stale_page) ... ok
+test_render_marks_experimental_and_opens (__main__.VolunteerOptions.test_render_marks_experimental_and_opens) ... ok
+test_secret_default (__main__.VolunteerOptions.test_secret_default) ... ok
+test_stun_public_by_default (__main__.VolunteerOptions.test_stun_public_by_default) ... ok
+test_tandemforge_template_is_four_servers (__main__.VolunteerOptions.test_tandemforge_template_is_four_servers) ... ok
+test_unknown_flag (__main__.VolunteerOptions.test_unknown_flag) ... ok
+test_unknown_profile (__main__.VolunteerOptions.test_unknown_profile) ... ok
+test_warning_must_be_plain_and_a_choice (__main__.VolunteerOptions.test_warning_must_be_plain_and_a_choice) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.071s
+
+OK
+docs/run-without-the-app.md is stale: run python3 -I scripts/volunteer_options.py render
+wrote page.md
+docs/run-without-the-app.md is up to date
+71 options checked, 0 problem(s)
+docs/run-without-the-app.md is up to date

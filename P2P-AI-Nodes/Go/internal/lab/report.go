@@ -27,6 +27,9 @@ func WriteReport(out string, rep *Report) error { return writeReport(out, rep) }
 // gets the same protection even if it did not call redactFindings itself (CWE-532).
 func writeReport(out string, rep *Report) error {
 	redactFindings(rep.Findings)
+	if rep.Network == "" {
+		rep.Network = observedNetwork()
+	}
 	if err := writeJSONFile(filepath.Join(out, "findings.json"), rep); err != nil {
 		return err
 	}
@@ -79,10 +82,26 @@ func sarif(rep *Report) map[string]any {
 			// SECURITY (fail-closed, CWE-754): tell SARIF consumers whether the scan actually
 			// completed. executionSuccessful=false means the result set is partial/untrusted, so
 			// gating "0 results == pass" is unsafe for an incomplete run.
-			"invocations": []any{map[string]any{"executionSuccessful": !rep.Incomplete}},
+			"invocations": []any{invocation(rep)},
 			"results":     results,
 		}},
 	}
+}
+
+// invocation is the SARIF record of the run: whether it finished, and a warning per file that was not scanned.
+func invocation(rep *Report) map[string]any {
+	inv := map[string]any{"executionSuccessful": !rep.Incomplete}
+	var notes []any
+	for _, s := range rep.Skipped {
+		notes = append(notes, map[string]any{"level": "warning",
+			"message": map[string]any{"text": "not scanned: " + s.Reason},
+			"locations": []any{map[string]any{"physicalLocation": map[string]any{
+				"artifactLocation": map[string]any{"uri": s.File}}}}})
+	}
+	if notes != nil {
+		inv["toolExecutionNotifications"] = notes
+	}
+	return inv
 }
 
 // markdown renders the human report. SECURITY: all target-derived text is escaped and secret
@@ -119,8 +138,9 @@ func markdown(rep *Report) string {
 		}
 	}
 	fmt.Fprintf(&b, "**%d findings** — %d error, %d warning, %d note.\n\n", len(rep.Findings), e, w, n)
-	b.WriteString("> This lab ran with no network access; the target was analysed in an isolated sandbox. Findings are\n")
-	b.WriteString("> against your own code only. Verify each before acting.\n\n")
+	fmt.Fprintf(&b, "> %s\n", networkSentence(rep.Network))
+	b.WriteString("> Findings are against your own code only. Verify each before acting.\n\n")
+	writeSkipped(&b, rep)
 
 	if rep.ModelNote != "" {
 		b.WriteString("## Model triage\n\n")
@@ -161,6 +181,23 @@ func markdown(rep *Report) string {
 			mdText(f.Severity), mdText(f.Source+"/"+f.RuleID), mdText(f.CWE), mdText(loc), mdText(detail))
 	}
 	return b.String()
+}
+
+// writeSkipped lists the source files the built-in scanner did not read, before the findings.
+// SECURITY: file names come from the target and are escaped (CWE-79, CWE-116).
+func writeSkipped(b *strings.Builder, rep *Report) {
+	if rep.SkippedCount == 0 {
+		return
+	}
+	fmt.Fprintf(b, "## Not scanned\n\nThe built-in scanner did not read %d source file(s) or did not finish them. "+
+		"The findings say nothing about these:\n\n| File | Why |\n|---|---|\n", rep.SkippedCount)
+	for _, s := range rep.Skipped {
+		fmt.Fprintf(b, "| %s | %s |\n", mdText(s.File), mdText(s.Reason))
+	}
+	if n := rep.SkippedCount - len(rep.Skipped); n > 0 {
+		fmt.Fprintf(b, "\nand %d more.\n", n)
+	}
+	b.WriteString("\n")
 }
 
 // writePlan renders the tool plan (select.go): what ran, what was skipped and why, and tools that failed.

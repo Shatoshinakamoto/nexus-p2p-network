@@ -40,6 +40,30 @@ func TestRustDistilVectorsVerify(t *testing.T) {
 	if _, err := VerifyDistilRecord(vec(t, "distil-plan.json"), Policy{RequirePQ: true}); err != ErrPQRequired {
 		t.Fatalf("require-pq must refuse an Ed25519-only record: %v", err)
 	}
+	// What follows a LoRA job (LTS-3, LTS-4): claimed and trained by one key, judged by the key that asked.
+	asked, err := VerifyDistilRecord(vec(t, "distil-job-heldout.json"), Policy{})
+	if err != nil || asked.Kind != LoraJobFormat || asked.Placement != "open" || len(asked.Providers) != 0 {
+		t.Fatalf("job with held-out rows: %v %+v", err, asked)
+	}
+	claim, err := VerifyDistilRecord(vec(t, "distil-claim.json"), Policy{})
+	if err != nil || claim.JobCID != asked.CID || claim.DataKeyCID != CIDOf([]byte("data key")) || claim.HostCard != "" ||
+		claim.ExpiresAt != "2026-12-22T20:00:00Z" || claim.Signer == asked.Signer {
+		t.Fatalf("claim: %v %+v", err, claim)
+	}
+	did, err := VerifyDistilRecord(vec(t, "distil-trained.json"), Policy{})
+	if err != nil || did.JobCID != asked.CID || did.ClaimCID != claim.CID || did.Signer != claim.Signer || !did.Kept ||
+		did.AdapterCID != CIDOf([]byte("adapter")) || did.ReceiptCID != CIDOf([]byte("receipt")) || did.Prev != claim.CID {
+		t.Fatalf("LoRA result: %v %+v", err, did)
+	}
+	failed, err := VerifyDistilRecord(vec(t, "distil-trained-failed.json"), Policy{})
+	if err != nil || failed.Kept || failed.Reason != "time_limit" || failed.AdapterCID != "" || failed.Prev != did.CID {
+		t.Fatalf("failed LoRA result: %v %+v", err, failed)
+	}
+	word, err := VerifyDistilRecord(vec(t, "distil-verdict.json"), Policy{})
+	if err != nil || word.ResultCID != did.CID || !word.Kept || word.Rows != 40 || word.Signer != asked.Signer ||
+		word.Prev != asked.CID {
+		t.Fatalf("verdict: %v %+v", err, word)
+	}
 	// Row-by-row answers (DST-14): two answers fewer of 300 in total, 20 won and 22 lost, is chance, so "kept" stands.
 	paired, err := VerifyDistilRecord(vec(t, "distil-result-paired.json"), Policy{})
 	if err != nil || !paired.Kept || paired.PlanCID != plan.CID || paired.Signer == res.Signer {
@@ -74,7 +98,8 @@ func TestDistilLocalJobIsNotRelayed(t *testing.T) {
 
 func TestDistilEditedRecordsRefused(t *testing.T) {
 	for _, name := range []string{"distil-plan.json", "distil-result.json", "distil-check.json", "distil-job-open.json",
-		"distil-plan-hybrid.json", "distil-result-paired.json"} {
+		"distil-plan-hybrid.json", "distil-result-paired.json", "distil-job-heldout.json", "distil-claim.json",
+		"distil-trained.json", "distil-trained-failed.json", "distil-verdict.json"} {
 		good := vec(t, name)
 		step := 1
 		if name == "distil-plan-hybrid.json" {
@@ -165,6 +190,45 @@ func TestDistilRulesHoldForSignedRecords(t *testing.T) {
 			func(r m) { delete(r["chain"].(m), "prev") }},
 		{"terminal codes in a model name", "distil-plan.json", "bad_teacher",
 			func(r m) { at(r["body"], "teacher")["name"] = "a\x1b[2J" }},
+		{"a held-out part that leaves nothing to train on", "distil-job-heldout.json", "bad_data",
+			func(r m) { at(r["body"], "data")["heldout_rows"] = at(r["body"], "data")["rows"] }},
+		{"a job without rows", "distil-job-open.json", "bad_data",
+			func(r m) { at(r["body"], "data")["rows"] = int64(0) }},
+		{"a job with more data than a job may have", "distil-job-open.json", "bad_data",
+			func(r m) { at(r["body"], "data")["bytes"] = maxLoraData + 1 }},
+		{"unchanged claim", "distil-claim.json", "", func(m) {}},
+		{"a claim that holds the job for weeks", "distil-claim.json", "claim_too_long",
+			func(r m) { r["body"].(m)["valid_until"] = "2027-01-22T20:00:00Z" }},
+		{"a claim without an end", "distil-claim.json", "bad_valid_until",
+			func(r m) { r["body"].(m)["valid_until"] = "tomorrow" }},
+		{"a claim with a machine card that is no content id", "distil-claim.json", "bad_host_card",
+			func(r m) { r["body"].(m)["host_card"] = "my fast PC" }},
+		{"unchanged LoRA result", "distil-trained.json", "", func(m) {}},
+		{"kept without numbers", "distil-trained.json", "gate_not_passed",
+			func(r m) { delete(r["body"].(m), "loss") }},
+		{"kept although the loss rose", "distil-trained.json", "gate_not_passed",
+			func(r m) { at(r["body"], "loss")["after_micro"] = int64(2_100_000) }},
+		{"a negative loss", "distil-trained.json", "bad_loss",
+			func(r m) { at(r["body"], "loss")["after_micro"] = int64(-1) }},
+		{"kept without a receipt", "distil-trained.json", "bad_kept",
+			func(r m) { delete(r["body"].(m), "receipt_cid") }},
+		{"an adapter beside a failure", "distil-trained-failed.json", "bad_kept",
+			func(r m) { r["body"].(m)["adapter_cid"] = CIDOf([]byte("adapter")) }},
+		{"free text as a reason", "distil-trained-failed.json", "bad_reason",
+			func(r m) { r["body"].(m)["reason"] = "see http://example.invalid" }},
+		{"a word for whether the data is gone that is no yes or no", "distil-trained.json", "bad_data_wiped",
+			func(r m) { r["body"].(m)["data_wiped"] = "yes" }},
+		{"unchanged verdict", "distil-verdict.json", "", func(m) {}},
+		{"accepted without measuring", "distil-verdict.json", "bad_rows",
+			func(r m) { r["body"].(m)["heldout_rows"] = int64(0) }},
+		{"accepted without a loss", "distil-verdict.json", "gate_not_passed",
+			func(r m) { delete(r["body"].(m), "loss"); r["body"].(m)["heldout_rows"] = int64(0) }},
+		{"accepted although the loss did not fall", "distil-verdict.json", "gate_not_passed",
+			func(r m) { at(r["body"], "loss")["after_micro"] = int64(1_990_000) }},
+		{"accepted and refused at once", "distil-verdict.json", "bad_accepted",
+			func(r m) { r["body"].(m)["accepted"] = false }},
+		{"a verdict on nothing", "distil-verdict.json", "bad_result_cid",
+			func(r m) { r["body"].(m)["result_cid"] = "" }},
 		{"unknown field", "distil-plan.json", "unknown_field", func(r m) { r["body"].(m)["note"] = "x" }},
 		{"unknown kind", "distil-plan.json", "unknown_format", func(r m) { r["format"] = "nexus-distil-plan-v2" }},
 	} {

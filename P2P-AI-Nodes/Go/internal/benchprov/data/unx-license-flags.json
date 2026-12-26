@@ -157,7 +157,8 @@
       "spdx": "LicenseRef-Llama-3.3-Community",
       "flags": [
         "use-restrictions",
-        "attribution"
+        "attribution",
+        "output-naming"
       ]
     },
     {
@@ -165,7 +166,8 @@
       "spdx": "LicenseRef-Llama-4-Community",
       "flags": [
         "use-restrictions",
-        "attribution"
+        "attribution",
+        "output-naming"
       ]
     },
     {

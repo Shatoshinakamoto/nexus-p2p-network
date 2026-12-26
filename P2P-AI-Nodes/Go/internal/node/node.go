@@ -804,9 +804,9 @@ func (n *Node) HandleEnvelope(e *Envelope) {
 		}
 	case "load_model", "unload_model":
 		// ADR-039 M1: a standby upstream may not load a model while the main upstream is busy, or the two could make
-		// the backend swap big models back and forth (CWE-400). Unloads need no guard: the main session's
-		// Reconcile keeps max_loaded_models.
-		if str(cmd, "type") == "load_model" && !n.Exec.Sched.AllowLoad(n.Upstream()) {
+		// the backend swap big models back and forth (CWE-400). An unload has the same guard: it would take away the
+		// model the main upstream is using. HandleCommand checks an unload again when its turn comes.
+		if !n.Exec.Sched.AllowLoad(n.Upstream()) {
 			n.result(str(cmd, "command_id"), false, "resource_exhausted", "main upstream busy", nil)
 			n.act.Settle(actID)
 			return
@@ -931,6 +931,12 @@ func (n *Node) HandleCommand(cmd map[string]any) {
 	case "load_model":
 		n.load(cid, sub(body, "model"), tags)
 	case "unload_model":
+		// SECURITY: a standby upstream may not unload while main has work (CWE-400, CWE-863). Checked here too, because
+		// main may have become busy while this command waited behind a long load on the model worker (CWE-367).
+		if !n.Exec.Sched.AllowLoad(n.Upstream()) {
+			n.result(cid, false, "resource_exhausted", "main upstream busy", nil)
+			return
+		}
 		for _, m := range loaded {
 			if m.Digest == digest {
 				n.modelMu.Lock()
