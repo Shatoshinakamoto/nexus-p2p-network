@@ -1,0 +1,791 @@
+
+> p2p-ai-desktop@0.1.0 check
+> tsc --noEmit
+
+
+> p2p-ai-desktop@0.1.0 test
+> node --test tests/model.test.ts tests/view.test.ts tests/licence-detect.test.ts tests/licence-profiles.test.ts tests/licence-presets.test.ts tests/local-boards.test.ts tests/usage.test.ts tests/isolation.test.ts tests/builtin-models.test.ts tests/provider-capacity.test.ts tests/marketplace-catalog.test.ts tests/sandbox-timeline.test.ts
+
+TAP version 13
+# Subtest: formatLocalModelOption includes size and quantization when present
+ok 1 - formatLocalModelOption includes size and quantization when present
+  ---
+  duration_ms: 1.889269
+  type: 'test'
+  ...
+# Subtest: appendModelName deduplicates and preserves order
+ok 2 - appendModelName deduplicates and preserves order
+  ---
+  duration_ms: 0.180174
+  type: 'test'
+  ...
+# Subtest: removeModelName removes exact match cleanly
+ok 3 - removeModelName removes exact match cleanly
+  ---
+  duration_ms: 0.116604
+  type: 'test'
+  ...
+# Subtest: P2P-AI-Desktop isolation & settings parity (U16, CCR-1..5)
+    # Subtest: defaults to foreground-yield on, keep-warm off, dynamic scale off, and peer-sandbox + bubblewrap
+    ok 1 - defaults to foreground-yield on, keep-warm off, dynamic scale off, and peer-sandbox + bubblewrap
+      ---
+      duration_ms: 0.642483
+      type: 'test'
+      ...
+    # Subtest: throttles background concurrency during window focus and UI input bursts
+    ok 2 - throttles background concurrency during window focus and UI input bursts
+      ---
+      duration_ms: 0.11997
+      type: 'test'
+      ...
+    # Subtest: refuses uncontained direct execution unless explicitly opted in
+    ok 3 - refuses uncontained direct execution unless explicitly opted in
+      ---
+      duration_ms: 0.092717
+      type: 'test'
+      ...
+    1..3
+ok 4 - P2P-AI-Desktop isolation & settings parity (U16, CCR-1..5)
+  ---
+  duration_ms: 1.747276
+  type: 'suite'
+  ...
+# Subtest: licence texts are identified by stable phrases, fail closed otherwise
+ok 5 - licence texts are identified by stable phrases, fail closed otherwise
+  ---
+  duration_ms: 0.926892
+  type: 'test'
+  ...
+# Subtest: every registry id has a fingerprint
+ok 6 - every registry id has a fingerprint
+  ---
+  duration_ms: 0.18639
+  type: 'test'
+  ...
+# Subtest: manifests resolve through the registry; expressions stay unknown
+ok 7 - manifests resolve through the registry; expressions stay unknown
+  ---
+  duration_ms: 1.591536
+  type: 'test'
+  ...
+# Subtest: disagreeing files are a conflict and suggest nothing
+ok 8 - disagreeing files are a conflict and suggest nothing
+  ---
+  duration_ms: 0.251885
+  type: 'test'
+  ...
+# Subtest: paths are reduced to base names and unrelated files are ignored
+ok 9 - paths are reduced to base names and unrelated files are ignored
+  ---
+  duration_ms: 0.147991
+  type: 'test'
+  ...
+# Subtest: suggestions never pre-tick use-restricted or NC terms for a permissive project
+ok 10 - suggestions never pre-tick use-restricted or NC terms for a permissive project
+  ---
+  duration_ms: 0.106186
+  type: 'test'
+  ...
+# Subtest: oversized text is truncated, not parsed whole
+ok 11 - oversized text is truncated, not parsed whole
+  ---
+  duration_ms: 0.553085
+  type: 'test'
+  ...
+# Subtest: desktop ChooseALicense presets and usable share (ADR-056 P3)
+    # Subtest: calculates usable share across doors and keeps MNPL excluded
+    ok 1 - calculates usable share across doors and keeps MNPL excluded
+      ---
+      duration_ms: 1.258415
+      type: 'test'
+      ...
+    1..1
+ok 12 - desktop ChooseALicense presets and usable share (ADR-056 P3)
+  ---
+  duration_ms: 1.97925
+  type: 'suite'
+  ...
+# Subtest: safe keys
+ok 13 - safe keys
+  ---
+  duration_ms: 0.84199
+  type: 'test'
+  ...
+# Subtest: a profile round-trips with its detected project licence
+ok 14 - a profile round-trips with its detected project licence
+  ---
+  duration_ms: 0.98142
+  type: 'test'
+  ...
+# Subtest: corrupt and planted records fail closed
+ok 15 - corrupt and planted records fail closed
+  ---
+  duration_ms: 0.279769
+  type: 'test'
+  ...
+# Subtest: evidence is bounded and cleaned
+ok 16 - evidence is bounded and cleaned
+  ---
+  duration_ms: 0.28473
+  type: 'test'
+  ...
+# Subtest: profile list holds only safe names, sorted and bounded
+ok 17 - profile list holds only safe names, sorted and bounded
+  ---
+  duration_ms: 0.435807
+  type: 'test'
+  ...
+# Subtest: storage errors never throw
+ok 18 - storage errors never throw
+  ---
+  duration_ms: 0.161019
+  type: 'test'
+  ...
+# Subtest: add, rename, complete, move, delete a card
+ok 19 - add, rename, complete, move, delete a card
+  ---
+  duration_ms: 1.304952
+  type: 'test'
+  ...
+# Subtest: reorder columns, ends stay put
+ok 20 - reorder columns, ends stay put
+  ---
+  duration_ms: 0.227742
+  type: 'test'
+  ...
+# Subtest: empty text and unknown ids change nothing; text is cleaned
+ok 21 - empty text and unknown ids change nothing; text is cleaned
+  ---
+  duration_ms: 0.687056
+  type: 'test'
+  ...
+# Subtest: card cap per board
+ok 22 - card cap per board
+  ---
+  duration_ms: 1.447807
+  type: 'test'
+  ...
+# Subtest: save and load round trip; storage-less and oversized saves refuse
+ok 23 - save and load round trip; storage-less and oversized saves refuse
+  ---
+  duration_ms: 3.029237
+  type: 'test'
+  ...
+# Subtest: hostile stored text fails closed or is cleaned
+ok 24 - hostile stored text fails closed or is cleaned
+  ---
+  duration_ms: 0.446402
+  type: 'test'
+  ...
+# Subtest: catalog lists all 20 verified A-10 service primitives
+ok 25 - catalog lists all 20 verified A-10 service primitives
+  ---
+  duration_ms: 0.727234
+  type: 'test'
+  ...
+# Subtest: filter matches by category and keyword
+ok 26 - filter matches by category and keyword
+  ---
+  duration_ms: 0.205198
+  type: 'test'
+  ...
+# Subtest: enforces copyleft isolation and consent gates
+ok 27 - enforces copyleft isolation and consent gates
+  ---
+  duration_ms: 0.146928
+  type: 'test'
+  ...
+# Subtest: another schema is refused
+ok 28 - another schema is refused
+  ---
+  duration_ms: 2.336075
+  type: 'test'
+  ...
+# Subtest: layout shows only the role's options, without the role switch
+ok 29 - layout shows only the role's options, without the role switch
+  ---
+  duration_ms: 1.726946
+  type: 'test'
+  ...
+# Subtest: a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+ok 30 - a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+  ---
+  duration_ms: 0.254359
+  type: 'test'
+  ...
+# Subtest: requires switches options off and toRequest drops them
+ok 31 - requires switches options off and toRequest drops them
+  ---
+  duration_ms: 0.98801
+  type: 'test'
+  ...
+# Subtest: hidden, default and unknown values never reach the request
+ok 32 - hidden, default and unknown values never reach the request
+  ---
+  duration_ms: 0.145829
+  type: 'test'
+  ...
+# Subtest: opens options must be confirmed
+ok 33 - opens options must be confirmed
+  ---
+  duration_ms: 0.233108
+  type: 'test'
+  ...
+# Subtest: form input becomes the option's type
+ok 34 - form input becomes the option's type
+  ---
+  duration_ms: 0.203762
+  type: 'test'
+  ...
+# Subtest: API key cap box: empty is the default, only whole numbers pass
+ok 35 - API key cap box: empty is the default, only whole numbers pass
+  ---
+  duration_ms: 0.211721
+  type: 'test'
+  ...
+# Subtest: live setup log keeps only the newest lines
+ok 36 - live setup log keeps only the newest lines
+  ---
+  duration_ms: 0.251993
+  type: 'test'
+  ...
+# Subtest: host line says what is missing
+ok 37 - host line says what is missing
+  ---
+  duration_ms: 0.436549
+  type: 'test'
+  ...
+# Subtest: Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+ok 38 - Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+  ---
+  duration_ms: 0.419525
+  type: 'test'
+  ...
+# Subtest: ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+ok 39 - ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+  ---
+  duration_ms: 0.355426
+  type: 'test'
+  ...
+# Subtest: ADR-037: the master switch is off by default (opt in) and warns while off
+ok 40 - ADR-037: the master switch is off by default (opt in) and warns while off
+  ---
+  duration_ms: 0.164633
+  type: 'test'
+  ...
+# Subtest: a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+ok 41 - a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+  ---
+  duration_ms: 0.245197
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: the container engine sits right after the role, in every role
+ok 42 - ADR-037 P2: the container engine sits right after the role, in every role
+  ---
+  duration_ms: 0.147326
+  type: 'test'
+  ...
+# Subtest: ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+ok 43 - ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+  ---
+  duration_ms: 0.145596
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+ok 44 - ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+  ---
+  duration_ms: 0.182433
+  type: 'test'
+  ...
+# Subtest: ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+ok 45 - ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+  ---
+  duration_ms: 0.982062
+  type: 'test'
+  ...
+# Subtest: a big PC meets the baseline and the Windows VM
+ok 46 - a big PC meets the baseline and the Windows VM
+  ---
+  duration_ms: 0.400186
+  type: 'test'
+  ...
+# Subtest: unknown facts block nothing
+ok 47 - unknown facts block nothing
+  ---
+  duration_ms: 0.269708
+  type: 'test'
+  ...
+# Subtest: Docker cannot run on Windows without virtualization, and the reason is named
+ok 48 - Docker cannot run on Windows without virtualization, and the reason is named
+  ---
+  duration_ms: 0.111585
+  type: 'test'
+  ...
+# Subtest: the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+ok 49 - the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+  ---
+  duration_ms: 0.135001
+  type: 'test'
+  ...
+# Subtest: choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+ok 50 - choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+  ---
+  duration_ms: 0.299526
+  type: 'test'
+  ...
+# Subtest: unified memory counts three quarters of the main memory as GPU memory
+ok 51 - unified memory counts three quarters of the main memory as GPU memory
+  ---
+  duration_ms: 0.059521
+  type: 'test'
+  ...
+# Subtest: fitToHardware puts unrunnable values back and toRequest drops them
+ok 52 - fitToHardware puts unrunnable values back and toRequest drops them
+  ---
+  duration_ms: 0.245487
+  type: 'test'
+  ...
+# Subtest: Show anyway: with no gating facts nothing is dropped or put back
+ok 53 - Show anyway: with no gating facts nothing is dropped or put back
+  ---
+  duration_ms: 0.0792
+  type: 'test'
+  ...
+# Subtest: presets keep low_priority_background true and build quote-only offers
+ok 54 - presets keep low_priority_background true and build quote-only offers
+  ---
+  duration_ms: 5.121579
+  type: 'test'
+  ...
+# Subtest: blocks private, loopback, metadata, query and http URLs
+ok 55 - blocks private, loopback, metadata, query and http URLs
+  ---
+  duration_ms: 0.355168
+  type: 'test'
+  ...
+# Subtest: reachability fallback prefers direct, then rendezvous, then relay, then unavailable
+ok 56 - reachability fallback prefers direct, then rendezvous, then relay, then unavailable
+  ---
+  duration_ms: 0.617639
+  type: 'test'
+  ...
+# Subtest: refuses workspace larger than shared storage and missing endpoint
+ok 57 - refuses workspace larger than shared storage and missing endpoint
+  ---
+  duration_ms: 0.156607
+  type: 'test'
+  ...
+# Subtest: sandbox timeline enforces created/running/paused/destroyed state machine
+ok 58 - sandbox timeline enforces created/running/paused/destroyed state machine
+  ---
+  duration_ms: 1.804799
+  type: 'test'
+  ...
+# Subtest: shared cross-repo provider-capacity vector matches TS validator and fallback
+ok 59 - shared cross-repo provider-capacity vector matches TS validator and fallback
+  ---
+  duration_ms: 1.060091
+  type: 'test'
+  ...
+# Subtest: safe numbers: negatives, NaN and infinity become 0
+ok 60 - safe numbers: negatives, NaN and infinity become 0
+  ---
+  duration_ms: 0.864821
+  type: 'test'
+  ...
+# Subtest: levels split active days by quartiles; days with no tokens are level 0
+ok 61 - levels split active days by quartiles; days with no tokens are level 0
+  ---
+  duration_ms: 0.822903
+  type: 'test'
+  ...
+# Subtest: the calendar puts each UTC day in its week column and weekday row
+ok 62 - the calendar puts each UTC day in its week column and weekday row
+  ---
+  duration_ms: 0.609881
+  type: 'test'
+  ...
+# Subtest: a full year fits in at most 54 columns and month labels never sit in adjacent columns
+ok 63 - a full year fits in at most 54 columns and month labels never sit in adjacent columns
+  ---
+  duration_ms: 10.820675
+  type: 'test'
+  ...
+# Subtest: rows out of order, repeated, or not on a day boundary are dropped
+ok 64 - rows out of order, repeated, or not on a day boundary are dropped
+  ---
+  duration_ms: 0.43232
+  type: 'test'
+  ...
+# Subtest: the drawing stops at 54 columns even for a longer answer
+ok 65 - the drawing stops at 54 columns even for a longer answer
+  ---
+  duration_ms: 2.309654
+  type: 'test'
+  ...
+# Subtest: shares and dates
+ok 66 - shares and dates
+  ---
+  duration_ms: 0.627643
+  type: 'test'
+  ...
+# Subtest: the per-month table sums tokens, requests and active days by UTC month
+ok 67 - the per-month table sums tokens, requests and active days by UTC month
+  ---
+  duration_ms: 0.588861
+  type: 'test'
+  ...
+# Subtest: the Usage page is a built gateway page, hidden from a node-only computer
+ok 68 - the Usage page is a built gateway page, hidden from a node-only computer
+  ---
+  duration_ms: 0.43823
+  type: 'test'
+  ...
+# Subtest: a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+ok 69 - a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+  ---
+  duration_ms: 1.427473
+  type: 'test'
+  ...
+# Subtest: the Connectivity page is built and offered in every role (ADR-026 phase 5)
+ok 70 - the Connectivity page is built and offered in every role (ADR-026 phase 5)
+  ---
+  duration_ms: 0.249621
+  type: 'test'
+  ...
+# Subtest: theme preference is allow-listed
+ok 71 - theme preference is allow-listed
+  ---
+  duration_ms: 0.108874
+  type: 'test'
+  ...
+# Subtest: container tone follows state and health
+ok 72 - container tone follows state and health
+  ---
+  duration_ms: 0.111448
+  type: 'test'
+  ...
+# Subtest: durations and compact numbers read well
+ok 73 - durations and compact numbers read well
+  ---
+  duration_ms: 0.28337
+  type: 'test'
+  ...
+# Subtest: the log filter is a plain, case-insensitive substring test with a line cap
+ok 74 - the log filter is a plain, case-insensitive substring test with a line cap
+  ---
+  duration_ms: 0.651379
+  type: 'test'
+  ...
+# Subtest: the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+ok 75 - the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+  ---
+  duration_ms: 0.293776
+  type: 'test'
+  ...
+# Subtest: the Coding agents page is offered in every role (B4 agents matrix)
+ok 76 - the Coding agents page is offered in every role (B4 agents matrix)
+  ---
+  duration_ms: 0.127484
+  type: 'test'
+  ...
+# Subtest: agent context window: digits only, 8192..2000000 (CWE-20)
+ok 77 - agent context window: digits only, 8192..2000000 (CWE-20)
+  ---
+  duration_ms: 0.33596
+  type: 'test'
+  ...
+1..77
+# tests 79
+# suites 2
+# pass 79
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 462.804732
+
+> p2p-ai-desktop@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2119 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.84 kB │ gzip:   0.51 kB
+dist/assets/index-D0JUIAFs.css   27.14 kB │ gzip:   6.34 kB
+dist/assets/index-Befb7WmW.js   562.60 kB │ gzip: 166.59 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-tooltip/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-tooltip/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/context.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/context.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/Icon.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/Icon.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-popper/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-popper/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-focus-scope/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-focus-scope/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-portal/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-portal/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-primitive/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-primitive/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-presence/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-presence/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-arrow/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-arrow/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-visually-hidden/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-visually-hidden/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+✓ built in 506ms
+found 0 vulnerabilities
+
+> p2p-ai-web@0.1.0 lint
+> eslint .
+
+
+/home/user/nexus-p2p-network/P2P-AI-Web/TypeScript/src/components/shell.tsx
+  56:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  65:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 2 problems (0 errors, 2 warnings)
+
+
+> p2p-ai-web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> p2p-ai-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /home/user/nexus-p2p-network/P2P-AI-Web/TypeScript
+
+(node:28383) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28384) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28382) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28404) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28411) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28418) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28453) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  19 passed (19)
+      Tests  190 passed (190)
+   Start at  15:54:12
+   Duration  21.56s (tests 96%, import 2%, transform 2%)
+
+
+> p2p-ai-web@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 74ms
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.0s
+  Running TypeScript ...
+  Finished TypeScript in 5.1s ...
+  Collecting page data using 3 workers ...
+(node:28594) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28587) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28581) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  Generating static pages using 3 workers (0/64) ...
+  Generating static pages using 3 workers (16/64) 
+  Generating static pages using 3 workers (32/64) 
+  Generating static pages using 3 workers (48/64) 
+✓ Generating static pages using 3 workers (64/64) in 239ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /api/admin/audit
+├ ƒ /api/api-keys
+├ ƒ /api/api-keys/[id]
+├ ƒ /api/artifacts
+├ ƒ /api/artifacts/[id]/download
+├ ƒ /api/auth/account
+├ ƒ /api/auth/account/callback
+├ ƒ /api/auth/account/start
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/me
+├ ƒ /api/auth/mfa
+├ ƒ /api/auth/mfa/disable
+├ ƒ /api/auth/mfa/enable
+├ ƒ /api/auth/mfa/passkey-options
+├ ƒ /api/auth/mfa/passkeys
+├ ƒ /api/auth/mfa/passkeys/[id]
+├ ƒ /api/auth/mfa/passkeys/options
+├ ƒ /api/auth/mfa/recovery-codes
+├ ƒ /api/auth/mfa/setup
+├ ƒ /api/auth/mfa/verify
+├ ƒ /api/auth/register
+├ ƒ /api/chat
+├ ƒ /api/clusters
+├ ƒ /api/clusters/[id]
+├ ƒ /api/conversations
+├ ƒ /api/conversations/[id]
+├ ƒ /api/experimental/[...path]
+├ ƒ /api/gateway/heartbeat
+├ ƒ /api/gateway/network
+├ ƒ /api/gateway/status
+├ ƒ /api/generate
+├ ƒ /api/health
+├ ƒ /api/health/inference
+├ ƒ /api/join
+├ ƒ /api/models
+├ ƒ /api/network
+├ ƒ /api/onboarding
+├ ƒ /api/peers
+├ ƒ /api/peers/[id]
+├ ƒ /api/projects
+├ ƒ /api/projects/[id]
+├ ƒ /api/settings
+├ ƒ /api/tags
+├ ƒ /api/ui/chat
+├ ƒ /api/usage
+├ ƒ /api/users
+├ ƒ /api/users/[id]
+├ ƒ /api/v1/chat/completions
+├ ƒ /api/v1/models
+├ ƒ /api/version
+├ ƒ /app
+├ ƒ /app/admin
+├ ƒ /app/admin/gateway
+├ ƒ /app/admin/network
+├ ƒ /app/admin/peers
+├ ƒ /app/admin/users
+├ ƒ /app/experimental
+├ ƒ /app/join
+├ ƒ /app/keys
+├ ƒ /app/projects
+├ ƒ /app/results
+├ ƒ /app/security
+├ ƒ /app/usage
+├ ƒ /app/welcome
+├ ○ /apple-icon.png
+├ ○ /icon.png
+├ ƒ /login
+└ ƒ /support
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

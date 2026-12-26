@@ -1,0 +1,8 @@
+test_does_not_confuse_similarly_prefixed_project (__main__.NetworkNameTests.test_does_not_confuse_similarly_prefixed_project) ... ok
+test_preserves_network_names_with_multiple_underscores (__main__.NetworkNameTests.test_preserves_network_names_with_multiple_underscores) ... ok
+test_rejects_network_not_owned_by_compose_project (__main__.NetworkNameTests.test_rejects_network_not_owned_by_compose_project) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK

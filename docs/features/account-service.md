@@ -185,7 +185,7 @@ password-only sign-in asking for them gets 403 and the audit event `operate_need
 | Stolen refresh token (Spoofing) | Rotates on every use; showing any of the last 16 retired tokens ends the whole session and is audited; bound to the client id; stored only as SHA-256 | RFC 9700 4.14.2, CWE-294, CWE-256 |
 | Token used elsewhere (Spoofing) | One audience, 5 minutes, issued-at not in the future, lifetime above 10 minutes refused, closed claim set, fixed header (no `alg:none`, no algorithm switch) | RFC 9068, CWE-347, CWE-613 |
 | Tracking across gateways (Information disclosure) | Pairwise subject per gateway | OIDC Core 8.1, CWE-359 |
-| Password guessing (Spoofing) | 5 failures in 15 min lock the account 15 min; 20 credential requests per IP per minute; same answer and same time for unknown email, wrong password, disabled account | NIST AC-7, CWE-307, CWE-204, CWE-208 |
+| Password guessing (Spoofing) | 5 failures in 15 min lock the account 15 min; 20 credential requests per IP per minute; same answer and same time for unknown email, wrong password, disabled account; since 2026-12-26 an address without an account is counted and locked by the same rule (65,536 keyed counters, so made-up addresses cannot fill memory) | NIST AC-7, CWE-307, CWE-204, CWE-208 |
 | Weak or stolen passwords | PBKDF2-HMAC-SHA-256, 600,000 iterations, 16-byte salt (FIPS-approved, SP 800-132); 10-128 characters, block-list, not the email; optional TOTP with replay refusal; operator-made passwords are one-time and open no gateway until changed | SP 800-63B 5.1.1.2, IA-2(1), IA-5(1), CWE-916 |
 | CSRF on the sign-in form | Double-submit cookie (HttpOnly, SameSite=Strict, Secure on HTTPS), Origin check, one use. The pages send `Referrer-Policy: same-origin`, because with `no-referrer` browsers send `Origin: null` on the POST (found 2026-11-17 by the browser test: real browsers could not sign in before) | CWE-352, ASVS V4.2.2 |
 | XSS / clickjacking on the page | `html/template` encoding; CSP `default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self' <the one redirect origin>; frame-ancestors 'none'`; `X-Frame-Options: DENY`; the only script is the static `/static/passkey.js` | CWE-79, CWE-1021 |
@@ -247,6 +247,8 @@ Build this program with Go 1.27.4 or newer (or Go 1.26.11 or newer). See the [se
   then fail within 5 minutes. A2 will publish an old and a new key side by side.
 * **Single process.** State is one file and in-memory tables (codes, lockouts, rate limits); run one instance. Lockouts and
   rate limits reset on restart.
+* **Open sign-up tells that an address is taken** (accepted risk). With `ACCOUNTS_SIGNUP` open, creating an account for a
+  taken address answers 409 `exists`. Sign-up is closed by default and rate-limited per IP; keep it closed where it matters.
 * **Lost password**: no email reset yet (mail is only used to confirm addresses); an operator can delete and recreate the account.
 * **TOTP secret is stored as is** in the 0600 state file; protect the data folder like a password database.
 * **Passkeys are tied to the issuer's host name.** Changing `ACCOUNTS_ISSUER` to another host strands them; people then

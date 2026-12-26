@@ -176,6 +176,13 @@ When the lane selector runs (open), each candidate model produces one of:
 
 A refusal records model id, descriptor id, aggregated flags, the accepted set used, and the outcome. It does not retry with a different model (CWE-532, NIST AU-12).
 
+**Agent runs.** Since 2026-12-26 a run, its helper runs, a chat with gateway tools, a foreman's model calls and context-pool
+summaries follow the same rules as a chat. The key's rule, the project's `licence` block, the request's `licence` field and the
+licence headers each hold by themselves, and together the strictest one holds (`stepLicence`, `licence_flow_bridge.go`). A run
+whose model does not meet them fails with `licence_unsatisfied`, or `licence_pool_denied` for a part of the model; a rule that
+cannot be read stops it with `licence_unresolved` (CWE-863, NIST AC-3, SC-24). Media jobs and the planning call of a mission do
+not apply these rules yet.
+
 ### 4.1 Reading a project's accepted set (built 2026-12-08)
 
 `GET /v1/projects/{id}/licence` (any project role; others get 404) returns the effective set that routing applies,
@@ -426,6 +433,8 @@ nexus-engine runs: `2026-12-06_201955Z_licence_4233c8d` (live runtime, real GGUF
 now). Flags, SPDX ids and fingerprints are in nexus-engine `docs/features/licence-detection-and-pools.md` §2.7;
 the gateway, CLI, desktop and web mirrors and their fingerprint tables carry the same rows, and
 `scripts/licence_mirror_sync_check.py` now takes the ids from each file (no fixed id list) and expects 25.
+Since 2026-12-26 `llama3.3` and `llama4` carry `output-naming` like the other Llama licences: a model trained or improved
+with their outputs must have "Llama" at the start of its name (nexus-engine plan row DST-13).
 Project licence suggestions never pre-tick any of these terms (all carry use restrictions or are non-commercial).
 
 ### 9.5 Test evidence (LIC-8, LIC-9, 2026-12-05, merged commit `4b17855`, all `pass`)

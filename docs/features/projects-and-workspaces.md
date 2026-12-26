@@ -69,7 +69,7 @@ owner sees the member list.
 | `GET` | `/v1/projects/{id}/workspace` | viewer | | 200 `{version, file_count, bytes, updated_at}` |
 | `GET` | `/v1/projects/{id}/workspace/files` | viewer | `?prefix=` (optional, plain string prefix) | 200 list of entries, sorted by path, with `version` |
 | `GET`, `HEAD` | `/v1/projects/{id}/workspace/files/{path}` | viewer | `?download=1` for content | 200 entry metadata; with `download=1` or `HEAD` the content (Range, ETag), same headers as `/v1/files/{id}/content` |
-| `POST` | `/v1/projects/{id}/workspace/commit` | editor | `base_version`, `changes` (1-1000) | 200 `{version, file_count, bytes}` |
+| `POST` | `/v1/projects/{id}/workspace/commit` | editor | `base_version`, `changes` (1-1000), `confirm_flow_change?` (owner, for flow and instruction files; [project-drafts.md](project-drafts.md)) | 200 `{version, file_count, bytes}` |
 | `POST`, `GET` | `/v1/projects/{id}/workspace/sync` | editor (`POST`), viewer (`GET`) | | Copy the current version to an attached Go node, or its state; off unless `GATEWAY_WORKSPACE_SYNC=true` ([node-workspace-sync.md](node-workspace-sync.md)) |
 | `POST` | `/v1/projects/{id}/workspace/sync/delta` | editor | | Bring the node copy's changes back as the next version, with the same `base_version` rule (a conflict commits nothing); state under `delta` in the `GET` above ([node-workspace-sync.md](node-workspace-sync.md#bringing-changes-back)) |
 | `GET` | `/v1/projects/{id}/workspace/tools` | viewer | | The workspace tools, whether the copy's node offers each and whether your role allows it; off unless `GATEWAY_WORKSPACE_TOOLS=true` ([node-workspace-tools.md](node-workspace-tools.md#calling-tools-through-the-gateway)) |
@@ -77,7 +77,7 @@ owner sees the member list.
 | `POST` | `/v1/projects/{id}/snapshots` | editor | `label` (optional, up to 128 bytes) | 201 snapshot |
 | `GET` | `/v1/projects/{id}/snapshots` | viewer | | 200 list, newest first |
 | `DELETE` | `/v1/projects/{id}/snapshots/{snapshot_id}` | editor | | 200 |
-| `POST` | `/v1/projects/{id}/restore` | editor | `snapshot_id`, `base_version` | 200 `{version, restored_from}` |
+| `POST` | `/v1/projects/{id}/restore` | editor | `snapshot_id`, `base_version`, `confirm_flow_change?` (as for a commit) | 200 `{version, restored_from}` |
 | `POST` | `/v1/projects/{id}/exports` | viewer | `snapshot_id` (optional; default the current version), `filename` (optional; default the project name, `.zip` added) | 201 export artifact (see [artifacts-and-exports.md](artifacts-and-exports.md)) |
 | `POST` | `/v1/projects/{id}/sessions` | editor | `title` (optional, up to 256 bytes) | 201 session |
 | `GET` | `/v1/projects/{id}/sessions` | viewer | | 200 list, newest first |

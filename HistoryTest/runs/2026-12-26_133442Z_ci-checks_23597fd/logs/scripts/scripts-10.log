@@ -1,0 +1,67 @@
+......Attach config written to /tmp/tmptogqk4kt/l.json
+..Attach config written to /tmp/tmpl7gg129u/launch.json
+Attach config written to /tmp/tmpl7gg129u/launch.json
+....--env-file /nonexistent/x.env is not a file
+.....Test report written: /tmp/tmpk_sgq6za/r.json
+.ERROR: could not write the test report: disk full
+.
+$ /tmp/py/venv/bin/python3 -I -c pass
+Test report written: /tmp/tmpfr5gchoi/r.json
+.Isolated federation Docker project: p2p-ai-fed-a94561b9dc8c (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-8d0fe28e16d5 (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-dc479e5f019e (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-24e31723a2fb (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-69f11c485d10 (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+.Isolated federation Docker project: p2p-ai-fed-2d7db9cef279 (node language: python)
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated Federation Hub site Docker project: p2p-ai-hubsite-2af3ab915642 (node language: python)
+.Isolated Federation Hub site Docker project: p2p-ai-hubsite-06dd9dee9b94 (node language: python)
+.Isolated federation Docker project: p2p-ai-fed-3112fcd0291d (node language: python)
+.Isolated federation Docker project: p2p-ai-fed-0772d349c94f (node language: python)
+.Isolated federation (through a relay) Docker project: p2p-ai-fed-3b9857099c3e (node language: python)
+.Isolated federation (through a relay) Docker project: p2p-ai-fed-e58d43e94980 (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-e8cf421edbbb (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-1953f6e407b6 (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-80f81f32ae17 (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-5cddc27f7a7e (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+.Isolated federation (through a relay) Docker project: p2p-ai-fed-6453091d4c16 (node language: python)
+.Isolated multi-node Docker project: p2p-ai-multi-67d4dd4017ec (node language: python)
+ERROR: the first phase did not print node B's PEER_B line
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated multi-node Docker project: p2p-ai-multi-7680c1598a74 (node language: python)
+.Isolated multi-node Docker project: p2p-ai-multi-577fdc9afda1 (node language: python)
+.Isolated negative-test Docker project: p2p-ai-neg-796e135394c9 (node language: python)
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated negative-test Docker project: p2p-ai-neg-b681c5703852 (node language: python)
+.Isolated restart-test Docker project: p2p-ai-restart-d0310801d9d7 (node language: python)
+ERROR: the first phase did not print the node's PEER line
+.Isolated restart-test Docker project: p2p-ai-restart-b910f454a6d0 (node language: python)
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated restart-test Docker project: p2p-ai-restart-e51317dbc361 (node language: python)
+.Isolated restart-test Docker project: p2p-ai-restart-26e8cc9b423a (node language: rust)
+.INFO: something on this host answers on 127.0.0.1:11434 (a host Ollama, not this stack); the browser stage does not probe that port
+....Isolated P2P Docker project: p2p-ai-p2p-1b6eadee5766 (node language: python)
+.Isolated P2P Docker project: p2p-ai-p2p-31fc60ae688d (node language: python)
+....Isolated P2P Docker project: p2p-ai-p2p-49d239961e59 (node language: python)
+.--latency-baseline must be 0-200.
+--latency-baseline must be 0-200.
+..........Copying granite4:3b (2 files) from the local models folder instead of downloading it
+.--no-pull: cannot find the run's p2p-ollama image or volume
+.....................Test report written: /tmp/tmp7kohxbsn/r.json
+.Container logs saved: /tmp/tmpt9k5hxql/logs/proj-1.log
+Container logs saved: /tmp/tmpt9k5hxql/logs/proj-2.log
+..
+----------------------------------------------------------------------
+Ran 87 tests in 2.338s
+
+OK

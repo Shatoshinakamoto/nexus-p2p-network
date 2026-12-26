@@ -1,0 +1,19 @@
+ok Parse Bash scripts
+ok Check the cancel rule, time limits and publish gates of this workflow
+ok Check developer API docs cover every route
+ok Test the documentation bundle generator
+ok Check licence registry mirrors stay in sync
+ok Check the NEXUS Engine profile contract
+ok Check Python script syntax
+ok Test P2P Docker network-name normalization
+ok Test the runner's test reports and saved logs
+ok Test the Compose mock Ollama against the node suite's handler
+ok Test how the volunteer setup picks the host or bundled Ollama
+ok Test the volunteer setup roles (both, node, gateway)
+ok Check where the node's resolver bound applies
+ok Test the volunteer hardware profile and applying it to the host Ollama
+ok Check the volunteer options list against setup.sh and the Compose files
+ok Check Compose hardening and resource limits
+ok Validate Compose configuration
+ok Validate isolated P2P Compose profile
+ok Validate explicit legacy direct-Ollama overlay

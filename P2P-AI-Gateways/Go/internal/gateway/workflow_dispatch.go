@@ -220,9 +220,23 @@ func (g *Gateway) createWorkflowDispatch(w http.ResponseWriter, r *http.Request,
 	if ttl < 5 || ttl > 3600 {
 		return newErr(400, "ttl_s must be 5..3600", "invalid_request")
 	}
-	need, okTrust := parseRequiredTrust(r, k)
-	if !okTrust {
-		return newErr(400, "invalid trust header", "invalid_request")
+	// SECURITY: the same rules as for a chat: the header can only ask for more than the key's own level (NIST AC-4,
+	// CWE-863), and the key's list of models and licence rule hold for the model of a step (CWE-639).
+	need, e := g.requiredTrust(r, k)
+	if e != nil {
+		return e
+	}
+	if req.Model != "" {
+		if !k.MayUse(req.Model) {
+			return errModelNotFound()
+		}
+		c := &Canon{Model: req.Model}
+		if e := g.applyRequestLicence(r, k, nil, parsedLicencePolicy{}, c); e != nil {
+			return e
+		}
+		if e := g.checkModelLicence(c, req.Model); e != nil {
+			return e
+		}
 	}
 
 	a := g.attach
@@ -446,17 +460,4 @@ func stringsSliceFromAny(v any) []string {
 		}
 	}
 	return out
-}
-
-func parseRequiredTrust(r *http.Request, k *APIKey) (Trust, bool) {
-	if h := strings.TrimSpace(r.Header.Get("X-P2P-Trust")); h != "" {
-		t, ok := ParseTrust(h)
-		return t, ok
-	}
-	if k != nil && k.MinTrust != "" {
-		if t, ok := ParseTrust(k.MinTrust); ok {
-			return t, true
-		}
-	}
-	return TrustPublic, true
 }
