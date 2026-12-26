@@ -10,6 +10,11 @@
 - `site/robots.txt` names the site map. Two tests check that every address in it is a page and that every page has a title and a
   description that are filled in ([commands/site-tools.md](commands/site-tools.md)).
 
+### Changed
+- `site/tools/browse.mjs --live` opens one page at a time with a pause of two seconds, and stops after the host of the
+  site refused three pages in a row. A refused page is reported as `refused` instead of as three faults of the page
+  ([commands/site-browse.md](commands/site-browse.md)).
+
 ## 2026-12-26 - Documentation site: every Visual Lab follows the code
 
 ### Changed
