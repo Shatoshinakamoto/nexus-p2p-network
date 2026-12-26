@@ -26,6 +26,8 @@
 // that time, under a new provider id that it prints. Ctrl-C or a stop signal ends serve and removes the
 // registration at once.
 //
+// serve takes tasks only from the owner's own machines with --fleet-log and --fleet-id (ownmachines.go).
+//
 // Environment (secrets come from files, never flags):
 //
 //	P2P_HANDS_GATEWAY    gateway base URL (https; http only with --allow-http, INSECURE, DEV ONLY)
@@ -261,6 +263,9 @@ func serve(args []string) error {
 	sandboxes := fs.String("sandboxes", "vm", "comma-separated sandbox kinds this machine provides")
 	osName := fs.String("os", "windows", "os label, e.g. windows:11")
 	requesters := fs.String("requesters", "", "optional comma-separated requester public keys (only these are accepted)")
+	fleetLog := fs.String("fleet-log", "", "take tasks only from the machines on this device list (p2pnode --fleet-op keep --fleet-log); needs --fleet-id")
+	fleetID := fs.String("fleet-id", "", "the fleet id (64 hex) the device list must have")
+	fleetLabel := fs.String("fleet-label", "", "with --fleet-log: only from machines with this label")
 	executor := fs.String("executor", "dry", "dry | exec")
 	steps := fs.String("steps", "", "dry: JSON file with the steps to gate")
 	dryStepS := fs.Int("dry-step-s", 1, "dry: seconds to wait after each allowed step (0-600); a long wait makes a slow task for tests")
@@ -334,6 +339,10 @@ func serve(args []string) error {
 		Policy: embodiedscope.Policy{Node: node, Requesters: split(*requesters),
 			Offers: map[string]embodiedscope.Offer{*capability: {Apps: appList, Sandboxes: sbList}}},
 		Executor: ex, Presence: presence, YieldWait: time.Duration(*yieldWait) * time.Second}
+	// SECURITY: with a device list only the owner's own machines may send tasks, looked up again for every step (ENW-37).
+	if p.Requesters, err = ownMachines(*fleetLog, *fleetID, *fleetLabel, node, func(m string) { fmt.Fprintln(os.Stderr, "p2phands: "+m) }); err != nil {
+		return err
+	}
 	// Ctrl-C and the stop signal of a service manager (on Windows also a closed console window, a logoff or a
 	// shutdown) end serve the same way: the registration is removed at once. Without the second signal a stopped
 	// provider stayed in the body directory, and counted against the two providers a key may have, until the

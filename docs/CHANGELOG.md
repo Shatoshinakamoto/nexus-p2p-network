@@ -1,3 +1,11 @@
+## 2026-12-26 - Remote hands only for your own machines (ENW-37)
+
+### Added
+- `p2phands serve --fleet-log FILE --fleet-id ID [--fleet-label L]` takes tasks only from the machines on your signed device list.
+  The list is looked up again for every task and every step: a machine that you remove is refused, and a task of it that runs is
+  stopped. Off by default ([features/embodied-hands.md](features/embodied-hands.md), "Only your own machines").
+- Go package `embodiedhands`: `Provider.Requesters`, a list of allowed requesters that may change while the provider runs.
+
 ## 2026-12-26 - Monthly limits of API keys: a node's token counts are checked (please update)
 
 ### Security
