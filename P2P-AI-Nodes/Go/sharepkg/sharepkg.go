@@ -718,6 +718,10 @@ func SignRecord(obj map[string]any, ed ed25519.PrivateKey, now int64) ([]byte, e
 		_, err = VerifyBenchWitness(b, Policy{})
 	case BenchClaimFormat: // NBS-36: a provider's short lease on one shard
 		_, err = VerifyBenchClaim(b, Policy{})
+	case BenchPartFormat: // NBS-36: a producer says which shard its result is
+		_, err = VerifyBenchPart(b, Policy{})
+	case BenchJobFormat: // NBS-35: a gateway hands one of its own jobs to the peers
+		_, err = VerifyBenchJob(b, Policy{})
 	default:
 		err = errors.New("bad_format")
 	}

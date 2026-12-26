@@ -249,7 +249,7 @@ func TestBenchClaimRustVectors(t *testing.T) {
 	if a, b := BenchClaimWinner(claims, q), BenchClaimWinner(rev, q); a == nil || b == nil || a.CID != b.CID {
 		t.Error("the winner depends on the order of the claims")
 	}
-	// SECURITY: verify claims need a draw this reader does not check: nobody wins (CWE-636).
+	// SECURITY: without a claim for the role and the result under check, nobody wins (benchpart_test.go tests draws).
 	q.Role = "verify"
 	if BenchClaimWinner(claims, q) != nil {
 		t.Error("a verify role had a winner")

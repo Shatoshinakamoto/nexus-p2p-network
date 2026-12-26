@@ -279,11 +279,13 @@ func BenchClaimRank(jobCID string, shard int64, role, nodeKey string) string {
 type BenchClaimQuery struct {
 	JobCID    string
 	Shard     int64
-	Role      string   // "primary" or "tiebreak"; "verify" needs a draw this reader does not check and never wins here
+	Role      string   // "primary", "verify" or "tiebreak"
 	Now       int64    // seconds since 1970
 	Exclude   []string // node keys that may not take the role (already ran the shard, the job's submitter)
 	Admitted  []string // node keys this peer admits; nil admits every key (see Security)
 	ResultCID string   // re-run roles: the result being checked
+	// VerifyPermille is the job's rate: a verify claim wins only with a draw that wins at this rate.
+	VerifyPermille int64
 }
 
 // BenchClaimWinner returns the winning claim, or nil: the lowest rank among live claims that are signed by their own
@@ -291,18 +293,16 @@ type BenchClaimQuery struct {
 //
 // Security: the winner is a pure function of public records, so peers holding the same records and admission list
 // agree without a lock (CWE-362). A rank alone does NOT stop a Sybil: fresh keys can be made until one ranks low, so
-// pass Admitted (CWE-345). A claim signed by another key than the one it names never counts (CWE-347). `verify`
-// claims are refused here because their draw is not checked by this reader (fail closed, CWE-636).
+// pass Admitted (CWE-345). A claim signed by another key than the one it names never counts, and a verify claim needs
+// its signer's winning draw for exactly that result (CWE-347).
 func BenchClaimWinner(claims []*BenchClaim, q BenchClaimQuery) *BenchClaim {
-	if q.Role == "verify" {
-		return nil
-	}
 	var best *BenchClaim
 	var bestRank string
 	for _, c := range claims {
 		if c == nil || c.JobCID != q.JobCID || c.Shard != q.Shard || c.Role != q.Role || c.ResultCID != q.ResultCID ||
 			c.Key != c.NodeKey || c.ClaimedAt > q.Now+benchSkewSecs || q.Now >= c.ExpiresAt ||
-			contains(q.Exclude, c.NodeKey) || (q.Admitted != nil && !contains(q.Admitted, c.NodeKey)) {
+			contains(q.Exclude, c.NodeKey) || (q.Admitted != nil && !contains(q.Admitted, c.NodeKey)) ||
+			(c.Role == "verify" && !BenchDrawWins(c.NodeKey, c.ResultCID, c.Ticket, q.VerifyPermille)) {
 			continue
 		}
 		if r := BenchClaimRank(q.JobCID, q.Shard, q.Role, c.NodeKey); best == nil || r < bestRank {
