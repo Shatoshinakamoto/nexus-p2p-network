@@ -221,6 +221,9 @@ models include it (or list is empty) and its VRAM (RAM×0.8 for CPU) ≥ the mod
   notes the final node gets only the original messages. The client's tools go only to the final node.
 * Distributed models (`DISTRIBUTED_MODELS`, or header `X-P2P-Cluster: distributed`), or models larger than any
   node VRAM when a distributed node exists, go to the distributed cluster.
+* `X-P2P-Cluster: <tier>` keeps a chat request on that tier and `X-P2P-Peer: <peer_id>` on one peer (only with
+  `GATEWAY_PEER_PICK`). Both only narrow the allowed nodes; no match is an error, never a fallback. The model `auto` lets
+  the gateway choose. `GET /v1/tiers` and `GET /v1/combos` list the choices (docs/features/client-selection.md).
 * Rebalancing: periodic + on-demand; offline nodes (heartbeat timeout) are skipped; tiers with no online node are skipped.
 
 ## 5. Compression
