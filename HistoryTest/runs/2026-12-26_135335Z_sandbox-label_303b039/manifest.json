@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b4293ca27b05958b9b8c6896e9de053db9b836eab8908c5cfc436290628cf200",
+   "size": 1785
+  },
+  "artifacts/label.sh": {
+   "sha256": "668fb070acd717d72308ad9346e9aad343d381093d2df9b2291c5db05efdfb04",
+   "size": 748
+  },
+  "command.txt": {
+   "sha256": "0e746cab350a2e9bd14c88ccd47a0fed9aea918c99fc347a09aa47832ae8f097",
+   "size": 86
+  },
+  "environment.md": {
+   "sha256": "765147534aba346e98c0b9dcb2e0e4aee975c40d71c908169cb4670c0154d4e6",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "e51f165e3ee1295adf6e3c5528b29e5f86049ee3a574bd8243b9c9ecc24b72cf",
+   "size": 266
+  },
+  "results/summary.txt": {
+   "sha256": "cd7a79d3576a2714fc41c1e018df0f1faeb9491ab6bbe0eabed7f042d5201a5b",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a27d9fd2d73702adcfe93ab68ddc03f92fd9d3721a91bc32c7b4780c914a5c4b",
+  "run_id": "2026-12-26_133427Z_ci-replay_e2a4b95"
+ },
+ "run": {
+  "area": "sandbox-label",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "303b039a6b4daf09b8958b682b122a024c5889e7",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T13:53:35Z",
+  "dirty": false,
+  "duration_s": 16.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135335Z_sandbox-label_303b039",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows job runner: a refused workspace label says which right is missing",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

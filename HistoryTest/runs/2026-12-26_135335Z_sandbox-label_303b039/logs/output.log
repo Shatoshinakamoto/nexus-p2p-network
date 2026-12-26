@@ -1,0 +1,6 @@
+vet: ok for linux and windows
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	12.660s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	0.022s
+=== RUN   TestLabelRefusedSaysWhatToDo
+--- PASS: TestLabelRefusedSaysWhatToDo (0.05s)
+PASS

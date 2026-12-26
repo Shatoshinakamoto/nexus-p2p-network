@@ -599,3 +599,4 @@ docker build -f deploy/Dockerfile.sandbox -t p2p-ai/sandbox:dev . && trivy image
 - Earlier runs of the Linux runner are in [HistoryTest/README.md](../../HistoryTest/README.md) (areas `sandbox`,
   `sandbox-confine` and `sandbox-sessions`).
 
+- [HistoryTest/runs/2026-12-26_135335Z_sandbox-label_303b039](../../HistoryTest/runs/2026-12-26_135335Z_sandbox-label_303b039/RUN.md): 2026-12-26, the message for a missing folder right (Linux, and under Wine, which is not Windows).

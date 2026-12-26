@@ -2334,3 +2334,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_132538Z_ci-replay_5ab818c,2026-12-26T13:25:38Z,ci-replay,5ab818c,,cloud container,pass,248,0,1,GitHub job 'Script and Compose validation' run on a cloud machine
 2026-12-26_132601Z_site_5ab818c,2026-12-26T13:26:01Z,site,5ab818c,,cloud container,pass,64,0,0,"Documentation site: guides, tutorials, examples and API pages in a real browser"
 2026-12-26_133427Z_ci-replay_e2a4b95,2026-12-26T13:34:27Z,ci-replay,e2a4b95,,cloud container,pass,10,0,0,"Token counts of nodes limited, monthly cap in the TypeScript gateway: the affected parts of the CI workflow, run before"
+2026-12-26_135335Z_sandbox-label_303b039,2026-12-26T13:53:35Z,sandbox-label,303b039,,cloud container,pass,1,0,0,Windows job runner: a refused workspace label says which right is missing
