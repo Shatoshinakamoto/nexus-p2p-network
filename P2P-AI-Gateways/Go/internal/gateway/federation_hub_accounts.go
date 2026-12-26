@@ -44,38 +44,34 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"regexp"
 	"strconv"
 	"sync"
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
 
 const (
 	// fedAccountsFeature is the hello answer feature of a hub that announces an account service.
-	fedAccountsFeature = "accounts_v1"
+	fedAccountsFeature = federation.AccountsFeature
 	// hubAcctInterval is how often the hub lists its gateways and reads revocations.
 	hubAcctInterval = 5 * time.Second
 	// hubAcctMaxAnswer bounds an answer from the account service (4096 triples fit easily).
-	hubAcctMaxAnswer = 4 << 20
+	hubAcctMaxAnswer = federation.AcctMaxAnswer
 	// hubAcctPerCommand bounds the revocations in one fed_accounts command.
-	hubAcctPerCommand = 256
+	hubAcctPerCommand = federation.AcctPerCommand
 	// hubAcctMaxWaiting bounds the revocations waiting for one member's heartbeat.
-	hubAcctMaxWaiting = 1024
+	hubAcctMaxWaiting = federation.AcctMaxWaiting
 	// hubAcctFirstLook is how far back the first revocation read goes: the longest token lifetime.
 	hubAcctFirstLook = 11 * time.Minute
 )
 
 // acctSubRe is a pairwise subject as accounts.PairwiseSubject makes it.
-var acctSubRe = regexp.MustCompile(`^u_[a-z2-7]{26}$`)
+var acctSubRe = federation.AcctSubRe
 
 // acctRev is one revocation for one member.
-type acctRev struct {
-	sub string
-	sid string // PRC-B-39: pairwise session id of a session revocation; "" = the whole account
-	at  int64
-}
+type acctRev = federation.AcctRev
 
 // hubAcct is the account service beside the hub.
 type hubAcct struct {
@@ -213,7 +209,7 @@ func (h *fedHub) queueAccountsLocked(l *hubLink) {
 		n := min(len(l.acctRevs), hubAcctPerCommand)
 		revs := make([]Map, 0, n)
 		for _, r := range l.acctRevs[:n] {
-			revs = append(revs, Map{"sub": r.sub, "at": r.at})
+			revs = append(revs, Map{"sub": r.Sub, "at": r.At})
 		}
 		body := Map{"home": Map{"issuer": h.acct.home.issuer, "key": h.acct.keyB64}, "revoked": revs}
 		if _, _, queued := h.enqueueLocked(l, "fed_accounts", body, false); queued {
@@ -226,7 +222,7 @@ func (h *fedHub) queueAccountsLocked(l *hubLink) {
 		n := min(len(l.acctSess), hubAcctPerCommand)
 		revs := make([]Map, 0, n)
 		for _, r := range l.acctSess[:n] {
-			revs = append(revs, Map{"sub": r.sub, "sid": r.sid, "at": r.at})
+			revs = append(revs, Map{"sub": r.Sub, "sid": r.Sid, "at": r.At})
 		}
 		if _, _, queued := h.enqueueLocked(l, "fed_acct_sessions", Map{"issuer": h.acct.home.issuer, "revoked": revs}, false); queued {
 			l.acctSess = l.acctSess[n:]
@@ -324,10 +320,10 @@ func (h *fedHub) acctSync(ctx context.Context) {
 	for _, r := range ans.Revocations {
 		// SECURITY: allow-listed fields (CWE-20): an audience the hub listed, a pairwise subject,
 		// a time within the last day.
-		if !acctSubRe.MatchString(r.Sub) || (r.Sid != "" && !acctSidRe.MatchString(r.Sid)) || r.At < now.Add(-24*time.Hour).Unix() || r.At > now.Add(time.Minute).Unix() {
+		if !federation.ValidAcctRev(r.Sub, r.Sid, r.At, now.Unix()) {
 			continue
 		}
-		key := r.Aud + "|" + r.Sub + "|" + r.Sid + "|" + strconv.FormatInt(r.At, 10)
+		key := federation.AcctDedupKey(r.Aud, r.Sub, r.Sid, r.At)
 		a.mu.Lock()
 		_, dup := a.seen[key]
 		if !dup && len(a.seen) < 4*accounts.MaxHubRevocations {
@@ -356,26 +352,15 @@ func (h *fedHub) acctSync(ctx context.Context) {
 			continue // offline: its tokens cannot reach it through us, and they expire in minutes
 		}
 		if r.Sid != "" {
-			if len(l.acctSess) >= hubAcctMaxWaiting {
-				l.acctSess = l.acctSess[1:] // SECURITY: bounded (CWE-770)
-			}
-			l.acctSess = append(l.acctSess, acctRev{sub: r.Sub, sid: r.Sid, at: r.At})
+			l.acctSess = federation.AppendAcctRev(l.acctSess, acctRev{Sub: r.Sub, Sid: r.Sid, At: r.At}, hubAcctMaxWaiting)
 			passed++
 			continue
 		}
-		if len(l.acctRevs) >= hubAcctMaxWaiting {
-			l.acctRevs = l.acctRevs[1:] // SECURITY: bounded (CWE-770); the oldest is closest to expiry
-		}
-		l.acctRevs = append(l.acctRevs, acctRev{sub: r.Sub, at: r.At})
+		l.acctRevs = federation.AppendAcctRev(l.acctRevs, acctRev{Sub: r.Sub, At: r.At}, hubAcctMaxWaiting)
 		passed++
 	}
 	h.mu.Unlock()
-	if ans.More && next <= since {
-		next = since + 1 // more than one page in one second: move on rather than loop
-	}
-	if next <= 0 || next > now.Add(time.Minute).Unix() {
-		next = now.Unix()
-	}
+	next = federation.ClampAcctSince(since, next, now.Unix(), ans.More)
 	a.mu.Lock()
 	// "since" is inclusive, so a revocation recorded later in the same second is still read next time.
 	a.since, a.lastOK, a.lastErr, a.passed = next, now, "", a.passed+passed

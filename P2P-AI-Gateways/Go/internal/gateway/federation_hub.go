@@ -79,7 +79,6 @@ import (
 	"io"
 	"log"
 	"maps"
-	"math"
 	"net"
 	"net/http"
 	"os"
@@ -989,15 +988,10 @@ func parseHubCapacity(v any) (*hubCapacity, bool) {
 		"shards":            true, // NR-6 part 2, optional (federation_shards.go)
 		"trace_context":     true, // tracing, optional: the member takes a traceparent in fed_infer
 		payFedCapacityField: true} // NSR-33f, optional: the member signs paid answers
-	for k := range m {
-		if !allowed[k] {
-			return nil, false
-		}
+	if !federation.HasOnlyAllowedKeys(m, allowed) {
+		return nil, false
 	}
-	whole := func(x any, max float64) (float64, bool) {
-		f, ok := x.(float64)
-		return f, ok && f >= 0 && f <= max && f == math.Trunc(f)
-	}
+	whole := federation.WholeInRange
 	ver, okV := whole(m["version"], 1)
 	free, okF := whole(m["free_slots"], 1e6)
 	conc, okC := whole(m["max_concurrent"], 1e6)

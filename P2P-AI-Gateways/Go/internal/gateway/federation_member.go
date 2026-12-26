@@ -76,7 +76,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -399,26 +398,9 @@ func newFedMember(g *Gateway) (*fedMember, error) {
 	return m, nil
 }
 
-// readSecretFile reads a short secret from path: a regular file of at most 4 KiB that group and
-// others cannot read (POSIX). The value is trimmed. Errors never contain the content.
+// readSecretFile reads a short secret from path (forwarded to internal/federation).
 func readSecretFile(path, label string) (string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return "", errors.New("cannot read " + label)
-	}
-	defer f.Close()
-	st, err := f.Stat() // SECURITY: Stat on the open handle: the file checked is the file read (CWE-367)
-	if err != nil || !st.Mode().IsRegular() {
-		return "", errors.New(label + " must be a regular file")
-	}
-	if runtime.GOOS != "windows" && st.Mode().Perm()&0o077 != 0 {
-		return "", errors.New(label + " must not be readable by group or others (chmod 600)") // CWE-732
-	}
-	b, err := io.ReadAll(io.LimitReader(f, fedMaxTokenFile+1))
-	if err != nil || len(b) > fedMaxTokenFile {
-		return "", errors.New(label + " must be at most 4096 bytes")
-	}
-	return strings.TrimSpace(string(b)), nil
+	return federation.ReadSecretFile(path, label, fedMaxTokenFile)
 }
 
 // fedHTTPClient builds the TLS client for the hub link.
@@ -832,35 +814,17 @@ func parseFedInfer(v any, maxBytes int64) (*fedInferReq, string, string) {
 	default:
 		return nil, "invalid_request", "min_trust must be trusted or public"
 	}
-	l, ok := b["messages"].([]any)
-	if !ok || len(l) == 0 || len(l) > fedMaxMessages {
-		return nil, "invalid_request", "messages must be a list of 1-256 messages"
+	msgs, code, msg := federation.ParseFedMessages(b["messages"], fedMaxMessages, maxBytes)
+	if code != "" {
+		return nil, code, msg
 	}
-	total := int64(0)
-	for _, x := range l {
-		msg, ok := x.(Map)
-		role, _ := msg["role"].(string)
-		content, okc := msg["content"].(string)
-		if !ok || len(msg) != 2 || !okc || (role != "system" && role != "user" && role != "assistant") {
-			return nil, "invalid_request", "each message holds exactly a role (system, user or assistant) and a string content"
-		}
-		if total += int64(len(content)); total > maxBytes {
-			return nil, "too_large", "messages are too large"
-		}
-		r.msgs = append(r.msgs, Map{"role": role, "content": content})
+	r.msgs = msgs
+	opts, code, msg := federation.FilterFedOptions(b["options"], optionKeys)
+	if code != "" {
+		return nil, code, msg
 	}
-	r.opts = Map{}
-	if o, has := b["options"]; has && o != nil {
-		om, ok := o.(Map)
-		if !ok {
-			return nil, "invalid_request", "options must be an object"
-		}
-		for k, val := range om {
-			if !slices.Contains(optionKeys, k) {
-				return nil, "invalid_request", "options has an unknown key"
-			}
-			r.opts[k] = val
-		}
+	r.opts = opts
+	if len(r.opts) > 0 {
 		if msg := checkOptions(r.opts); msg != "" {
 			return nil, "invalid_request", msg
 		}
