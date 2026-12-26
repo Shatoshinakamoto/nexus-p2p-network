@@ -154,6 +154,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2026-12-26 14:36:37 | nodes-windows | `ccabe37` | fail | [Windows job of pull request 817: a test used a file name that Windows does not allow](runs/2026-12-26_143637Z_nodes-windows_ccabe37/RUN.md) |
 | 2026-12-26 14:36:37 | node-go | `728d9d0` | pass | [Lab tests after the repair of the Windows file name](runs/2026-12-26_143637Z_node-go_728d9d0/RUN.md) |
+| 2026-12-26 14:35:28 | site | `b95c441` | pass | [Public site: site map, page heads and all pages in a browser](runs/2026-12-26_143528Z_site_b95c441/RUN.md) |
 | 2026-12-26 14:16:38 | ci-replay | `12ac6df` | pass | [CI job 'Script and Compose validation', replayed before the push](runs/2026-12-26_141638Z_ci-replay_12ac6df/RUN.md) |
 | 2026-12-26 14:14:17 | site | `12ac6df` | pass | [Public site: all 64 Visual Labs, page checks and a browser check of every lab](runs/2026-12-26_141417Z_site_12ac6df/RUN.md) |
 | 2026-12-26 14:13:15 | gateway | `8c4f450` | pass | [Gateway race tests, code scan, script checks and secret scan after merging main 1c9a22df5](runs/2026-12-26_141315Z_gateway_8c4f450/RUN.md) |
