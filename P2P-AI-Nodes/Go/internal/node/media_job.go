@@ -54,6 +54,12 @@ import (
 // so tests can shorten it.
 var MediaJobTimeout = 5 * time.Minute
 
+// mediaVideoTimeout bounds a video job: many diffusion steps for every frame.
+const mediaVideoTimeout = 30 * time.Minute
+
+// mediaVideoLatent is NEXUS's bound on (width/8) x (height/8) x frames.
+const mediaVideoLatent = 1 << 14
+
 const (
 	// mediaReadMax caps one runtime answer: a 16 MiB WAV in base64 plus JSON (CWE-400).
 	mediaReadMax = 24 << 20
@@ -67,9 +73,8 @@ const (
 )
 
 var (
-	// mediaNodeKinds are the kinds a node may offer, and the file each makes. Video is not offered: NEXUS has no
-	// video backend or mark yet (ADR-062 D1).
-	mediaNodeKinds = map[string]string{"image": "png", "speech": "wav", "music": "wav", "flow": "files"}
+	// mediaNodeKinds are the kinds a node may offer, and the file each makes.
+	mediaNodeKinds = map[string]string{"image": "png", "speech": "wav", "music": "wav", "video": "gif", "flow": "files"}
 	mediaJobIDRe   = regexp.MustCompile(`^mj_[0-9a-f]{16}$`)
 	mediaConsentRe = regexp.MustCompile(`^consent-[0-9a-f]{32}$`)
 	mediaVoiceRe   = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
@@ -85,7 +90,7 @@ func validateMediaConfig(c *Config) error {
 	seen := map[string]bool{}
 	for _, k := range c.MediaKinds {
 		if _, ok := mediaNodeKinds[k]; !ok || seen[k] {
-			return cfgErr("media_kinds: unknown or repeated kind %q (image, speech, music, flow)", k)
+			return cfgErr("media_kinds: unknown or repeated kind %q (image, speech, music, video, flow)", k)
 		}
 		seen[k] = true
 	}
@@ -182,6 +187,7 @@ func (o *Ollama) mediaWire() map[string]any {
 type mediaJobReq struct {
 	JobID, Kind, Prompt, ConsentID string
 	Width, Height, Steps, Duration int
+	Frames, FPS                    int
 	Speed                          float64
 	Seed                           int64
 	HasSeed                        bool
@@ -224,10 +230,25 @@ func parseMediaJob(b map[string]any, kinds []string) (*mediaJobReq, string) {
 	var okW, okH, okS, okD bool
 	q.Width, okW = mediaIntField(b, "width", 64, 768, 512)
 	q.Height, okH = mediaIntField(b, "height", 64, 768, 512)
-	q.Steps, okS = mediaIntField(b, "steps", 1, 8, 1)
+	maxSteps := 8
+	if q.Kind == "video" {
+		maxSteps = 30
+	}
+	q.Steps, okS = mediaIntField(b, "steps", 1, maxSteps, 1)
 	q.Duration, okD = mediaIntField(b, "duration_s", 1, 30, 10)
 	if !okW || !okH || !okS || !okD || q.Width%64 != 0 || q.Height%64 != 0 {
 		return nil, "bad_size"
+	}
+	if q.Kind == "video" {
+		var okF, okR bool
+		q.Width, okW = mediaIntField(b, "width", 64, 512, 256)
+		q.Height, okH = mediaIntField(b, "height", 64, 512, 256)
+		q.Steps, okS = mediaIntField(b, "steps", 4, 30, 8)
+		q.Frames, okF = mediaIntField(b, "frames", 2, 16, 8)
+		q.FPS, okR = mediaIntField(b, "fps", 1, 12, 4)
+		if !okW || !okH || !okS || !okF || !okR || q.Width%64 != 0 || q.Height%64 != 0 || q.Width/8*q.Height/8*q.Frames > mediaVideoLatent {
+			return nil, "bad_size"
+		}
 	}
 	q.Speed = 1
 	if v, has := b["speed"]; has && v != nil {
@@ -283,7 +304,11 @@ func (n *Node) handleMediaJob(cid string, body map[string]any) {
 		n.result(cid, false, "invalid_argument", rule, nil)
 		return
 	}
-	n.runMediaExec(cid, q.JobID, MediaJobTimeout, func(ctx context.Context) (map[string]any, string, string) {
+	wall := MediaJobTimeout
+	if q.Kind == "video" {
+		wall = mediaVideoTimeout
+	}
+	n.runMediaExec(cid, q.JobID, wall, func(ctx context.Context) (map[string]any, string, string) {
 		data, code, reason := n.Ol.nativeMediaMake(ctx, q, n.Cfg.MediaVoice)
 		if code != "" {
 			return nil, code, reason
@@ -295,6 +320,11 @@ func (n *Node) handleMediaJob(cid string, body map[string]any) {
 		}
 		if format == "png" {
 			if w, h := pngSize(data); w != q.Width || h != q.Height {
+				return nil, "internal", "output_refused"
+			}
+		}
+		if format == "gif" {
+			if w, h := gifSize(data); w != q.Width || h != q.Height {
 				return nil, "internal", "output_refused"
 			}
 		}
@@ -363,6 +393,10 @@ func (o *Ollama) nativeMediaMake(ctx context.Context, q *mediaJobReq, voice stri
 	case "image":
 		path = "/v1/nexus/image/generate"
 		body = map[string]any{"task": "text-to-image", "prompt": q.Prompt, "width": q.Width, "height": q.Height, "steps": q.Steps}
+	case "video":
+		path = "/v1/nexus/video/generate"
+		body = map[string]any{"task": "text-to-video", "prompt": q.Prompt, "width": q.Width, "height": q.Height,
+			"frames": q.Frames, "fps": q.FPS, "steps": q.Steps}
 	case "speech":
 		path = "/v1/audio/speech"
 		body = map[string]any{"model": mediaSpeechModel, "input": q.Prompt, "voice": voice, "response_format": "wav", "speed": q.Speed}
@@ -414,6 +448,7 @@ func (o *Ollama) nativeMediaMake(ctx context.Context, q *mediaJobReq, voice stri
 		OK    bool   `json:"ok"`
 		Image string `json:"image_base64"`
 		Audio string `json:"audio_base64"`
+		Video string `json:"video_base64"`
 	}
 	if json.Unmarshal(data, &out) != nil {
 		return nil, "unavailable", "bad_runtime_answer"
@@ -424,6 +459,9 @@ func (o *Ollama) nativeMediaMake(ctx context.Context, q *mediaJobReq, voice stri
 	s, limit := out.Audio, mediaMaxAudioBytes
 	if q.Kind == "image" {
 		s, limit = out.Image, mediaMaxImageBytes
+	}
+	if q.Kind == "video" {
+		s, limit = out.Video, mediaMaxImageBytes
 	}
 	// SECURITY: size checked before decoding (CWE-400).
 	if s == "" || len(s) > base64.StdEncoding.EncodedLen(limit) {

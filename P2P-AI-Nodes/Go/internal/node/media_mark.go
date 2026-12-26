@@ -81,13 +81,67 @@ var (
 	errMediaBadDigest = errors.New("mark_digest_mismatch")
 )
 
-// mediaFormatOf names the format of b by its header: "png", "wav" or "".
+// mediaGIFApp names the application extension NEXUS writes the video mark into (media_provenance.rs embed_gif).
+const mediaGIFApp = "\x21\xff\x0bNEXUSMRK1.0"
+
+// gifSize reads the logical screen size (caller checked mediaFormatOf == "gif").
+func gifSize(b []byte) (int, int) {
+	return int(binary.LittleEndian.Uint16(b[6:8])), int(binary.LittleEndian.Uint16(b[8:10]))
+}
+
+// gifSubBlocks reads the length-prefixed blocks at pos and returns their bytes and the position after the empty one.
+// SECURITY: every length is checked against the file and the mark is at most 64 KiB (CWE-125, CWE-400).
+func gifSubBlocks(b []byte, pos int) ([]byte, int, error) {
+	var data []byte
+	for pos < len(b) {
+		n := int(b[pos])
+		pos++
+		if n == 0 {
+			return data, pos, nil
+		}
+		if n > len(b)-pos || len(data)+n > 64<<10 {
+			break
+		}
+		data = append(data, b[pos:pos+n]...)
+		pos += n
+	}
+	return nil, 0, errMediaFormat
+}
+
+// gifMark finds the NEXUS mark, which stands right after the header and global colour table, followed by a comment.
+// The payload is the file without those two extensions.
+func gifMark(b []byte) ([]byte, [][]byte, error) {
+	at := 13
+	if b[10]&0x80 != 0 {
+		at += 3 << ((b[10] & 0x07) + 1)
+	}
+	if at > len(b) || !bytes.HasPrefix(b[at:], []byte(mediaGIFApp)) {
+		return nil, nil, errMediaNoMark
+	}
+	mark, pos, err := gifSubBlocks(b, at+len(mediaGIFApp))
+	if err != nil {
+		return nil, nil, err
+	}
+	if !bytes.HasPrefix(b[pos:], []byte{0x21, 0xfe}) {
+		return nil, nil, errMediaBadMark
+	}
+	_, end, err := gifSubBlocks(b, pos+2)
+	if err != nil {
+		return nil, nil, err
+	}
+	payload := append(append([]byte{}, b[:at]...), b[end:]...)
+	return mark, [][]byte{payload}, nil
+}
+
+// mediaFormatOf names the format of b by its header: "png", "wav", "gif" or "".
 func mediaFormatOf(b []byte) string {
 	switch {
 	case len(b) >= 33 && bytes.Equal(b[:8], mediaPNGHeader) && string(b[12:16]) == "IHDR":
 		return "png"
 	case len(b) >= 12 && string(b[:4]) == "RIFF" && string(b[8:12]) == "WAVE":
 		return "wav"
+	case len(b) >= 14 && string(b[:6]) == "GIF89a":
+		return "gif"
 	}
 	return ""
 }
@@ -112,9 +166,12 @@ func checkMediaOutput(b []byte, want string, pub ed25519.PublicKey) (*mediaMark,
 	var raw []byte
 	var payloads [][]byte
 	var err error
-	if want == "png" {
+	switch want {
+	case "png":
 		raw, payloads, err = pngMark(b)
-	} else {
+	case "gif":
+		raw, payloads, err = gifMark(b)
+	default:
 		raw, payloads, err = wavMark(b)
 	}
 	if err != nil {

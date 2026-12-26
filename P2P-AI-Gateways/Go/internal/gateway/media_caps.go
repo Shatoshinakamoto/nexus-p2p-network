@@ -20,7 +20,7 @@ import (
 	"slices"
 )
 
-// mediaCapsOf returns the kinds (image, speech, music; at most 4, no repeats) and the signing key of a node's
+// mediaCapsOf returns the kinds (image, speech, music, video; no repeats) and the signing key of a node's
 // `media` capability, or nil, nil when anything is off.
 func mediaCapsOf(v any) (kinds, tools []string, key []byte) {
 	m, isMap := v.(Map)

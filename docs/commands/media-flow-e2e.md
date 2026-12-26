@@ -13,7 +13,7 @@ python3 scripts/media_flow_e2e.py --runtime PATH --models DIR --recording FILE
 | `--runtime` | path | required | a built `nexus-runtime` that has `--p2p-media`. **Security:** the script runs this program, so give only one you built or trust. |
 | `--models` | folder | required | the runtime's media models. `vits-ljs` gives the voice and `whisper-tiny` the captions; checks for a tool that is not ready are left out. Its folders are made anew in the temporary folder with links to the files. |
 | `--recording` | WAV file | required | some seconds of speech |
-| `--also` | comma list of `image`, `speech`, `music` | none | also run these media job kinds. `image` needs a picture model (`sd21-base`) with `vit-nsfw-image` and `distilbert-nsfw-text`, `music` needs `musicgen-small` (licence CC-BY-NC 4.0: non-commercial use). |
+| `--also` | comma list of `image`, `speech`, `music`, `video` | none | also run these media job kinds. `image` and `video` need a picture model (`sd21-base`) with `vit-nsfw-image` and `distilbert-nsfw-text` (a small clip takes minutes on a CPU); `music` needs `musicgen-small` (licence CC-BY-NC 4.0: non-commercial use). |
 | `-h`, `--help` | | | shows the options |
 
 It needs Go and Python 3 on the PATH and reads no environment variable of its own. The programs it starts get a small

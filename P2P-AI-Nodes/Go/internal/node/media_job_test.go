@@ -287,7 +287,7 @@ func TestValidateMediaConfig(t *testing.T) {
 		t.Fatalf("good config: %v voice %q", err, ok.MediaVoice)
 	}
 	for name, c := range map[string]Config{
-		"video":      {NexusRuntimeURL: "http://x", MediaKinds: []string{"video"}},
+		"unknown":    {NexusRuntimeURL: "http://x", MediaKinds: []string{"hologram"}},
 		"repeat":     {NexusRuntimeURL: "http://x", MediaKinds: []string{"image", "image"}},
 		"no runtime": {MediaKinds: []string{"image"}},
 		"bad voice":  {MediaVoice: "a b"},

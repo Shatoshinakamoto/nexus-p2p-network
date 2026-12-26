@@ -62,7 +62,11 @@ import (
 )
 
 const (
-	mediaJobTimeout  = 5 * time.Minute
+	mediaJobTimeout = 5 * time.Minute
+	// mediaVideoTimeout is longer: a short clip takes many diffusion steps for every frame.
+	mediaVideoTimeout = 30 * time.Minute
+	// mediaVideoLatent is NEXUS's bound on (width/8) x (height/8) x frames (video_zero.rs).
+	mediaVideoLatent = 1 << 14
 	mediaKeepJobs    = 24 * time.Hour
 	mediaMaxJobs     = 5000
 	mediaMaxResult   = 24 << 20 // a node's command_result with a 16 MiB WAV in base64, while a media job is out
@@ -75,7 +79,7 @@ const (
 // mediaKnownKinds are the kinds this gateway knows; mediaFormat is the file each one produces.
 var (
 	mediaKnownKinds = []string{"image", "speech", "music", "video", "flow"}
-	mediaFormat     = map[string]string{"image": "png", "speech": "wav", "music": "wav", "flow": "files"}
+	mediaFormat     = map[string]string{"image": "png", "speech": "wav", "music": "wav", "video": "gif", "flow": "files"}
 	mediaJobIDRe    = regexp.MustCompile(`^mj_[0-9a-f]{16}$`)
 	mediaConsentRe  = regexp.MustCompile(`^consent-[0-9a-f]{32}$`)
 	mediaReasonRe   = regexp.MustCompile(`^[a-z0-9_:.-]{1,64}$`)
@@ -95,11 +99,7 @@ func validMediaConfig(c *Config) error {
 	seen := map[string]bool{}
 	for _, k := range c.MediaKinds {
 		if !contains(mediaKnownKinds, k) || seen[k] {
-			return fmt.Errorf("GATEWAY_MEDIA_KINDS: unknown or repeated kind %q (image, speech, music, flow)", k)
-		}
-		if k == "video" {
-			// SECURITY: no output could pass the mark check, so the kind is refused rather than half-offered.
-			return errors.New("GATEWAY_MEDIA_KINDS: video is not available yet (NEXUS has no video backend or video mark)")
+			return fmt.Errorf("GATEWAY_MEDIA_KINDS: unknown or repeated kind %q (image, speech, music, video, flow)", k)
 		}
 		seen[k] = true
 	}
@@ -113,6 +113,7 @@ func validMediaConfig(c *Config) error {
 type mediaReq struct {
 	Kind, Prompt, Trust, ConsentID string
 	Width, Height, Steps, Duration int
+	Frames, FPS                    int
 	Speed                          float64
 	Seed                           int64
 	HasSeed                        bool
@@ -121,8 +122,11 @@ type mediaReq struct {
 
 // mediaTimeout is the wall time of one job of a kind.
 func mediaTimeout(kind string) time.Duration {
-	if kind == "flow" {
+	switch kind {
+	case "flow":
 		return mediaFlowTimeout
+	case "video":
+		return mediaVideoTimeout
 	}
 	return mediaJobTimeout
 }
@@ -166,7 +170,7 @@ func parseMediaReq(b Map, c *Config) (*mediaReq, *apiErr) {
 	bad := func(msg string) (*mediaReq, *apiErr) { return nil, newErr(400, msg, "invalid_request") }
 	for k := range b {
 		switch k {
-		case "kind", "prompt", "width", "height", "steps", "seed", "speed", "duration_s", "trust", "consent_id", "flow", "inputs":
+		case "kind", "prompt", "width", "height", "steps", "seed", "speed", "duration_s", "frames", "fps", "trust", "consent_id", "flow", "inputs":
 		default:
 			return bad("unknown field " + strings.ToValidUTF8(clipRunes(k, 40), ""))
 		}
@@ -204,10 +208,27 @@ func parseMediaReq(b Map, c *Config) (*mediaReq, *apiErr) {
 	var okW, okH, okS, okD bool
 	q.Width, okW = mediaInt(b, "width", 64, 768, 512)
 	q.Height, okH = mediaInt(b, "height", 64, 768, 512)
-	q.Steps, okS = mediaInt(b, "steps", 1, 8, 1)
+	maxSteps := 8
+	if q.Kind == "video" {
+		maxSteps = 30
+	}
+	q.Steps, okS = mediaInt(b, "steps", 1, maxSteps, 1)
 	q.Duration, okD = mediaInt(b, "duration_s", 1, 30, 10)
 	if !okW || !okH || !okS || !okD || q.Width%64 != 0 || q.Height%64 != 0 {
 		return bad("width and height must be multiples of 64 from 64 to 768, steps 1-8, duration_s 1-30")
+	}
+	if q.Kind == "video" {
+		var okF, okR bool
+		q.Width, okW = mediaInt(b, "width", 64, 512, 256)
+		q.Height, okH = mediaInt(b, "height", 64, 512, 256)
+		q.Steps, okS = mediaInt(b, "steps", 4, 30, 8)
+		q.Frames, okF = mediaInt(b, "frames", 2, 16, 8)
+		q.FPS, okR = mediaInt(b, "fps", 1, 12, 4)
+		if !okW || !okH || !okS || !okF || !okR || q.Width%64 != 0 || q.Height%64 != 0 || q.Width/8*q.Height/8*q.Frames > mediaVideoLatent {
+			return bad("video: width and height 64-512 in steps of 64, steps 4-30, frames 2-16, fps 1-12, and width/8 x height/8 x frames at most 16384")
+		}
+	} else if b["frames"] != nil || b["fps"] != nil {
+		return bad(`frames and fps need kind "video"`)
 	}
 	q.Speed = 1
 	if v, has := b["speed"]; has && v != nil {
@@ -269,7 +290,7 @@ func (j *mediaJob) view() Map {
 		m["artifact_id"], m["format"], m["bytes"] = j.ArtifactID, j.Format, j.Bytes
 		m["download_url"] = "/v1/artifacts/" + j.ArtifactID + "/download"
 	}
-	if j.Kind == "image" {
+	if j.Kind == "image" || j.Kind == "video" {
 		m["width"], m["height"] = j.Width, j.Height
 	}
 	if j.Mark != nil {
@@ -390,6 +411,9 @@ func (g *Gateway) mediaKinds(k *APIKey) Map {
 		switch kind {
 		case "image":
 			lim = Map{"width": Map{"min": 64, "max": 768, "step": 64, "default": 512}, "height": Map{"min": 64, "max": 768, "step": 64, "default": 512}, "steps": Map{"min": 1, "max": 8, "default": 1}}
+		case "video":
+			lim = Map{"width": Map{"min": 64, "max": 512, "step": 64, "default": 256}, "height": Map{"min": 64, "max": 512, "step": 64, "default": 256},
+				"steps": Map{"min": 4, "max": 30, "default": 8}, "frames": Map{"min": 2, "max": 16, "default": 8}, "fps": Map{"min": 1, "max": 12, "default": 4}}
 		case "speech":
 			lim = Map{"speed": Map{"min": 0.5, "max": 2, "default": 1}}
 		case "music":
@@ -558,6 +582,8 @@ func (g *Gateway) runMediaJob(ctx context.Context, j *mediaJob, q *mediaReq, nod
 	switch q.Kind {
 	case "image":
 		cmd["width"], cmd["height"], cmd["steps"] = q.Width, q.Height, q.Steps
+	case "video":
+		cmd["width"], cmd["height"], cmd["steps"], cmd["frames"], cmd["fps"] = q.Width, q.Height, q.Steps, q.Frames, q.FPS
 	case "speech":
 		cmd["speed"] = q.Speed
 	case "music":
@@ -629,7 +655,7 @@ func (g *Gateway) runMediaJob(ctx context.Context, j *mediaJob, q *mediaReq, nod
 			continue
 		}
 		rec, err := g.registerArtifact(ArtifactInfo{Owner: j.Owner, JobID: j.ID, Filename: j.ID + "." + format,
-			TTL: mediaArtifactTTL, MediaType: map[string]string{"png": "image/png", "wav": "audio/wav"}[format]}, bytes.NewReader(data))
+			TTL: mediaArtifactTTL, MediaType: map[string]string{"png": "image/png", "wav": "audio/wav", "gif": "image/gif"}[format]}, bytes.NewReader(data))
 		if err != nil {
 			log.Printf("media: job %s: store failed: %v", j.ID, err)
 			g.finishMedia(j, "failed", "store_failed", "", nil)
@@ -671,7 +697,7 @@ func (g *Gateway) checkMediaResult(res Map, q *mediaReq, n *Node) ([]byte, strin
 		return nil, "", nil, errMediaFormat.Error()
 	}
 	limit := mediaMaxAudioBytes
-	if want == "png" {
+	if want == "png" || want == "gif" {
 		limit = mediaMaxImageBytes
 	}
 	s, _ := m["data_b64"].(string)
@@ -692,6 +718,11 @@ func (g *Gateway) checkMediaResult(res Map, q *mediaReq, n *Node) ([]byte, strin
 	}
 	if want == "png" {
 		if w, h := pngSize(data); w != q.Width || h != q.Height {
+			return nil, "", nil, "output_size_mismatch"
+		}
+	}
+	if want == "gif" {
+		if w, h := gifSize(data); w != q.Width || h != q.Height {
 			return nil, "", nil, "output_size_mismatch"
 		}
 	}

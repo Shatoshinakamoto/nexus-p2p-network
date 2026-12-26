@@ -84,11 +84,11 @@ def main() -> int:
     ap.add_argument("--runtime", type=Path, required=True)
     ap.add_argument("--models", type=Path, required=True)
     ap.add_argument("--recording", type=Path, required=True, help="a WAV file with speech")
-    ap.add_argument("--also", default="", help="comma list of the other media job kinds to check: image, speech, music")
+    ap.add_argument("--also", default="", help="comma list of the other media job kinds to check: image, speech, music, video")
     args = ap.parse_args()
     also = [k for k in args.also.split(",") if k]
-    if any(k not in ("image", "speech", "music") for k in also):
-        ap.error("--also takes image, speech and music")
+    if any(k not in ("image", "speech", "music", "video") for k in also):
+        ap.error("--also takes image, speech, music and video")
     passed = failed = 0
     procs: list[subprocess.Popen] = []
 
@@ -199,16 +199,20 @@ def main() -> int:
             check(not kept, f"the provider's runtime kept no file of the jobs {kept[:3]}")
             requests = {"image": {"prompt": "a red bicycle beside a white wall", "width": 256, "height": 256, "steps": 8},
                         "speech": {"prompt": "A peer computer read this sentence aloud."},
-                        "music": {"prompt": "calm piano melody", "duration_s": 3}}
+                        "music": {"prompt": "calm piano melody", "duration_s": 3},
+                        "video": {"prompt": "a red kite over a beach", "width": 256, "height": 256, "frames": 4, "steps": 8}}
+            # The mark each kind must carry: how the file starts and the name of the mark.
+            expected = {"image": (b"\x89PNG", b"NexusProvenance"), "speech": (b"RIFF", b"nxPV"), "music": (b"RIFF", b"nxPV"),
+                        "video": (b"GIF89a", b"NEXUSMRK1.0")}
             for kind in also:
                 began = time.time()
                 st, out = call(base + "/v1/media/jobs", ca, key, "POST", json.dumps({"kind": kind, **requests[kind]}).encode())
                 j = json.loads(out)
-                while j.get("state") == "running" and time.time() < began + 420:
+                while j.get("state") == "running" and time.time() < began + (1800 if kind == "video" else 420):
                     time.sleep(2)
                     j = json.loads(call(f"{base}/v1/media/jobs/{j['id']}", ca, key)[1])
                 body = call(base + j["download_url"], ca, key)[1] if j.get("download_url") else b""
-                magic, mark = (b"\x89PNG", b"NexusProvenance") if kind == "image" else (b"RIFF", b"nxPV")
+                magic, mark = expected[kind]
                 check(j.get("state") == "done" and body.startswith(magic) and mark in body and j.get("mark", {}).get("ai_generated") is True,
                       f"{kind} job: {j.get('state')} {j.get('error', '')} {len(body)} bytes in {time.time() - began:.0f} s")
         finally:
