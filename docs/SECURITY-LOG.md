@@ -1,3 +1,25 @@
+## 2026-12-26 — CI: the secret scan decides on the change under test and warns about the other branches
+- **Type:** hardening of a gate, with one accepted change of what it blocks
+- **CVE / CWE / advisory:** none; CWE-798 and CWE-312 (what the scan looks for); NIST SP 800-53 IA-5(7), SI-4;
+  NIST SP 800-218 PW.7
+- **Severity:** none. No credential was found.
+- **Affected:** job `secret-scan` of `.github/workflows/ci-cd.yml`, `scripts/test_ci_concurrency.py`
+- **What changed:** gitleaks reads every branch when it is not told otherwise, and the checkout of the job brings all of
+  them. So a finding on somebody else's unfinished branch turned every pull request and `main` red, and `build-images` waits
+  for this job. On 2026-12-26 there were 21 findings on three such branches (test files with 64-digit values in fields
+  named like a key), none in the pull request that was red. A gate that is red for reasons outside the change teaches people
+  to merge past it. The job now scans twice: the history of the commit under test decides, every other branch gives a
+  warning.
+- **Why it is secure now:** nothing that reaches `main` or an image goes unread: a pull request is judged on every commit it
+  brings and on all of `main`, and `main` is judged on its whole history. The other branches are read as often as before.
+  **Accepted:** a finding there no longer stops anything by itself. It is in the log and in a warning on the run, and that
+  branch's own pull request stays red until it is reviewed. Whoever sees the warning revokes a real credential at once,
+  because a branch of a public repository is public from the push on.
+- **Verification:** both scans run with gitleaks 8.30.1 on this repository with every branch fetched: the history of this
+  change 782 MB in 91 s, no leaks; the other branches 115 MB in 20 s, the 21 findings of the red job. The second step ends
+  with exit 0 and prints the warning. `scripts/test_ci_concurrency.py`: 18 tests OK, among them six changed workflows
+  that must be refused.
+
 ## 2026-12-26 — The gateway accounts for its last requests, slow clients cannot block the queue, and nobody is charged without a record (NBS-15, NSR-33)
 - **Type:** patch and hardening
 - **CVE / CWE / advisory:** none; CWE-400 and CWE-667 (a slow client kept the lock of the benchmark queue), CWE-636 (a stopped

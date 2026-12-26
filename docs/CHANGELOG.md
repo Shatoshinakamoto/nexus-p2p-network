@@ -1,3 +1,13 @@
+## 2026-12-26 - CI: the secret scan judges the change itself, not other people's unfinished branches
+
+### Changed
+- The job "Secret scan (gitleaks, full history)" fails only on a finding in the history of the commit under test. On a pull
+  request that is the change and `main`, with every old commit. Other branches are still read in every run, but a finding
+  there is a warning ([features/ci-security-scanning.md](features/ci-security-scanning.md)). Before, test values on three
+  unfinished branches turned an unrelated pull request red, and the same would have stopped `main` from publishing images.
+- `scripts/test_ci_concurrency.py` checks both scans. It fails if the scan that decides reads less than the whole history,
+  if it judges other branches again, or if the warning is dropped.
+
 ## 2026-12-26 - The gateway saves its last answers when it stops, and nobody is charged without a record
 
 ### Fixed
