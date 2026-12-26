@@ -59,6 +59,8 @@
 644 P2P-AI-Gateways/Go/internal/agent/examples_helpers.go
 644 P2P-AI-Gateways/Go/internal/agent/exec_helpers.go
 644 P2P-AI-Gateways/Go/internal/agent/exec_helpers_test.go
+644 P2P-AI-Gateways/Go/internal/agent/exec_tools.go
+644 P2P-AI-Gateways/Go/internal/agent/exec_tools_test.go
 644 P2P-AI-Gateways/Go/internal/agent/helpers.go
 644 P2P-AI-Gateways/Go/internal/agent/improve_quality.go
 644 P2P-AI-Gateways/Go/internal/agent/improve_quality_test.go
@@ -115,6 +117,8 @@
 644 P2P-AI-Gateways/Go/internal/dht/token_peerstore_test.go
 644 P2P-AI-Gateways/Go/internal/federation/hub_helpers.go
 644 P2P-AI-Gateways/Go/internal/federation/hub_helpers_test.go
+644 P2P-AI-Gateways/Go/internal/federation/member_helpers.go
+644 P2P-AI-Gateways/Go/internal/federation/member_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/federation/nested.go
 644 P2P-AI-Gateways/Go/internal/federation/nested_test.go
 644 P2P-AI-Gateways/Go/internal/federation/wire.go

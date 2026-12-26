@@ -167,31 +167,7 @@ const agentKeepResults = 3
 // condenseMsgs folds the oldest tool results in place until the messages fit limit bytes or only the newest
 // agentKeepResults are left whole; it returns how many it folded. Folded text keeps its first 300 bytes.
 func condenseMsgs(msgs []Map, limit int) int {
-	size := 0
-	var tools []int
-	for i, m := range msgs {
-		c, _ := m["content"].(string)
-		size += len(c)
-		if m["role"] == "tool" {
-			tools = append(tools, i)
-		}
-	}
-	folded := 0
-	for k, i := range tools {
-		if size <= limit || len(tools)-k <= agentKeepResults {
-			break
-		}
-		c, _ := msgs[i]["content"].(string)
-		head, _ := capUTF8(c, 300)
-		short := "[folded older result, first 300 bytes; call the tool again if you need it] " + head
-		if strings.HasPrefix(c, "[folded") || len(short) >= len(c) {
-			continue // already folded, or too short to gain anything
-		}
-		size -= len(c) - len(short)
-		msgs[i]["content"] = short
-		folded++
-	}
-	return folded
+	return agent.CondenseMsgs(msgs, limit, agentKeepResults)
 }
 
 // agentMaxNudges bounds the finish-guard reminders of one run (CWE-770).
@@ -970,25 +946,8 @@ func (c agentCall) echoArgs() Map {
 // SECURITY: model output is untrusted: the name must match the tool name pattern, string
 // arguments are decoded only up to maxToolArgBytes (CWE-20, CWE-400).
 func parseAgentCall(raw any) agentCall {
-	rc, _ := raw.(Map)
-	fn, _ := rc["function"].(Map)
-	name, _ := fn["name"].(string)
-	c := agentCall{name: "invalid"}
-	if toolNameRe.MatchString(name) {
-		c.name = name
-	}
-	switch a := fn["arguments"].(type) {
-	case Map:
-		c.args = a
-	case nil:
-		c.args = Map{}
-	case string:
-		var m Map
-		if len(a) <= maxToolArgBytes && json.Unmarshal([]byte(a), &m) == nil && m != nil {
-			c.args = m
-		}
-	}
-	return c
+	tc := agent.ParseCall(raw, toolNameRe, maxToolArgBytes)
+	return agentCall{name: tc.Name, args: tc.Args}
 }
 
 // agentToolCall checks and runs one proposed call and returns the tool message content for
