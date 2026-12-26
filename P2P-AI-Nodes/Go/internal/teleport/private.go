@@ -87,7 +87,7 @@ func discardLocked(dir string, unlock func()) {
 	entries, err := os.ReadDir(dir)
 	for _, e := range entries {
 		if e.Name() != readyName && e.Name() != lockName {
-			if rerr := os.RemoveAll(filepath.Join(dir, e.Name())); err == nil {
+			if rerr := os.RemoveAll(filepath.Join(dir, e.Name())); rerr != nil && err == nil {
 				err = rerr
 			}
 		}
@@ -100,11 +100,11 @@ func discardLocked(dir string, unlock func()) {
 	}
 	unlock()
 	if err == nil {
-		for range 50 {
+		for range 200 {
 			if rerr := os.RemoveAll(dir); rerr == nil || os.IsNotExist(rerr) {
 				break
 			}
-			time.Sleep(time.Millisecond)
+			time.Sleep(2 * time.Millisecond)
 		}
 	}
 }

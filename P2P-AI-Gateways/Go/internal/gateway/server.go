@@ -1848,6 +1848,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.nexusCouncil(w, r, ip) // ADR-038 E9c councils (nexus_council.go); 404 unless GATEWAY_NEXUS_COUNCIL=on
 	case m == "POST" && p == "/v1/nexus/swarm":
 		return g.nexusSwarm(w, r, ip) // ADR-038 E10 signed swarm grants (nexus_swarm.go); 404 unless GATEWAY_NEXUS_SWARM=on
+	case m == "POST" && p == "/v1/nexus/swarm/moe-plan":
+		return g.nexusSwarmMoEPlan(w, r, ip) // ADR-038 E10 MoE expert slice planner (nexus_moe_slices.go); 404 unless GATEWAY_NEXUS_SWARM=on
 
 	case m == "GET" && p == "/v1/status":
 		if _, e := g.auth(ip, r, true); e != nil {
