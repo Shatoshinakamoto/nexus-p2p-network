@@ -61,6 +61,26 @@ func TestStoppedBeforeStart(t *testing.T) {
 	}
 }
 
+// Whatever step notices that the run was stopped, the reason given is that it was stopped.
+func TestStoppedNamesNoOtherReason(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	other := refuse(RefusedFailed, "x is not a git checkout")
+	if got := stoppedInstead(ctx, other); got != other {
+		t.Fatalf("running: %v", got)
+	}
+	cancel()
+	if got := stoppedInstead(ctx, other); got == nil || !strings.Contains(got.Error(), "stopped") {
+		t.Fatalf("stopped: %v", got)
+	}
+	if got := stoppedInstead(ctx, nil); got != nil {
+		t.Fatalf("no failure: %v", got)
+	}
+	isolate(t)
+	if _, err := Prepare(ctx, Options{Dir: t.TempDir()}); err == nil || !strings.Contains(err.Error(), "stopped") {
+		t.Fatalf("pack: %v", err)
+	}
+}
+
 // A changed batch file keeps its Windows line ends, also where core.autocrlf is on.
 func TestBatchFilesKeepLineEnds(t *testing.T) {
 	for name, want := range map[string]bool{"a.bat": true, "dir/B.CMD": true, "a.txt": false, "bat": false, "a.bat.txt": false} {

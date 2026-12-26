@@ -8,6 +8,8 @@
   have the line ends of the last commit ([features/teleport-workspace.md](features/teleport-workspace.md), section 6).
 - A share draft, a checks file, an access file, an upstreams file and a shard config saved with a UTF-8 byte-order mark
   (Notepad, Windows PowerShell 5.1) are read.
+- A link piped into `p2pnode --share-op view` with a byte-order mark before it works; a teleport pack or unpack that is
+  stopped at any step says that it was stopped; the page on teleport now says that batch files always arrive byte for byte.
 
 ## 2026-12-26 - CI: a short outage of a download server no longer fails the C++ job
 

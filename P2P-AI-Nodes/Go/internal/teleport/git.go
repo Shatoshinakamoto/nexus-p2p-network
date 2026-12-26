@@ -261,6 +261,15 @@ func (g *git) prepare(ctx context.Context, stdin io.Reader, args []string) (*exe
 	return cmd, errText
 }
 
+// stoppedInstead gives the "stopped" refusal for any failure of a run that was stopped meanwhile: the step that noticed
+// would otherwise name a wrong reason, such as "not a git checkout".
+func stoppedInstead(ctx context.Context, err error) error {
+	if err != nil && ctx.Err() != nil {
+		return refuse(RefusedFailed, "stopped, or it took too long")
+	}
+	return err
+}
+
 // notStarted says why git did not start: a run that was stopped meanwhile is not a missing git.
 func notStarted(ctx context.Context) error {
 	if ctx.Err() != nil {
