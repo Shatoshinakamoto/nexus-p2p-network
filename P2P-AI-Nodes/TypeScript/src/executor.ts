@@ -67,6 +67,8 @@ export type Emit = (jobId: string, ev: any) => void | Promise<void>;
 
 /** Backend timings a completed event may carry (NODE-SPEC 3.3): Ollama's model load, prompt evaluation and generation times, in nanoseconds. */
 export const BACKEND_TIMING_FIELDS = ["load_duration", "prompt_eval_duration", "eval_duration"] as const;
+/** Largest prompt token count passed on (NODE-SPEC 3.3; CWE-20). */
+export const MAX_PROMPT_EVAL_COUNT = 1e9;
 
 /**
  * Backend timings of Ollama's final (done) chunk, as integers (NODE-SPEC 3.3).
@@ -76,8 +78,8 @@ export const BACKEND_TIMING_FIELDS = ["load_duration", "prompt_eval_duration", "
  * anything else is left out rather than clamped or guessed (CWE-20). Number.isSafeInteger is false for strings,
  * booleans, NaN, Infinity, fractions and anything above 2^53-1. The gateway range-checks the values again.
  */
-export function backendTimings(final: unknown): Record<string, number> {
-  const out: Record<string, number> = {};
+export function backendTimings(final: unknown): Record<string, number | string> {
+  const out: Record<string, number | string> = {};
   if (typeof final !== "object" || final === null) return out;
   for (const f of BACKEND_TIMING_FIELDS) {
     // Own properties only, so nothing inherited from a prototype is forwarded.
@@ -85,6 +87,11 @@ export function backendTimings(final: unknown): Record<string, number> {
     const v = (final as Record<string, unknown>)[f];
     if (typeof v === "number" && Number.isSafeInteger(v) && v >= 0) out[f] = v;
   }
+  // The prompt token count, checked like the timings but with its own bound (the Go gateway bills with it).
+  const n = Object.prototype.hasOwnProperty.call(final, "prompt_eval_count") ? (final as Record<string, unknown>).prompt_eval_count : undefined;
+  if (typeof n === "number" && Number.isSafeInteger(n) && n >= 0 && n <= MAX_PROMPT_EVAL_COUNT) out.prompt_eval_count = n;
+  // SECURITY: of the backend's stop reasons only the allow-listed word "length" is passed on (CWE-20).
+  if (Object.prototype.hasOwnProperty.call(final, "done_reason") && (final as Record<string, unknown>).done_reason === "length") out.done_reason = "length";
   return out;
 }
 
@@ -141,6 +148,7 @@ export class Executor {
         return await this.fail(jobId, "invalid_argument", e instanceof CompressionError || e instanceof OptionsError ? e.message : "bad prompt");
       }
       const text: string[] = []; let pending: string[] = []; let tokens = 0; let last = Date.now();
+      let cut = false; // the node itself ended the answer at the token limit
       let final: unknown; // Ollama's done chunk, for the backend timings (NODE-SPEC 3.3)
       try {
         // Leaving the loop early (break/return) calls the generator's return(), which destroys the HTTP response.
@@ -156,6 +164,7 @@ export class Executor {
             // SECURITY: the backend ignored num_predict; stop reading so the cap still holds (CWE-770).
             if (pending.length) await this.emit(jobId, { type: "token", token: pending.join("") });
             pending = [];
+            cut = true;
             break;
           }
         }
@@ -165,7 +174,7 @@ export class Executor {
         if (pending.length) { await this.emit(jobId, { type: "token", token: pending.join("") }); pending = []; }
       } catch { return await this.fail(jobId, "internal", "inference backend error"); } // SECURITY: no internals leaked
       const raw = Buffer.from(text.join(""));
-      const ev: any = { type: "completed", tokens, result_sha256: sha256Hex(raw), ...backendTimings(final) };
+      const ev: any = { type: "completed", tokens, result_sha256: sha256Hex(raw), ...backendTimings(final), ...(cut ? { done_reason: "length" } : {}) };
       if (this.cfg.compress_results && raw.length >= this.cfg.compress_min_bytes) ev.result_gzip_b64 = compressB64(raw);
       await this.emit(jobId, ev);
       this.counters.jobs_ok++;

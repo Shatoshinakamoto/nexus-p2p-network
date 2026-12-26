@@ -25,9 +25,9 @@
 //     must be http(s) to loopback or https elsewhere, languages from a fixed list) before use (CWE-20).
 //   - Dev secrets (admin key, enrollment token, node attach key) come from the CSPRNG (crypto.randomBytes, CWE-338), are
 //     written 0600 into a 0700 folder and handed to the gateway as *_FILE paths, never as command-line arguments or printed
-//     in full (CWE-214, CWE-532). The admin key is printed once so the operator can sign in; it is a local dev key.
+//     in full (CWE-214, CWE-532). Only the path of the admin key file is printed.
 //   - Everything listens on 127.0.0.1 only; nothing here opens a port to the network (NIST SC-7).
-// Dependencies: Node.js >= 20 and npm (already needed by every part). python3, Go, Rust or a C++ build only for the node
+// Dependencies: Node.js >= 22.22.2 (set by the web tools) and npm (already needed by every part). python3, Go, Rust or a C++ build only for the node
 //   checks of those languages.
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -148,7 +148,9 @@ function directory(args) {
   if (!existsSync(main)) usage("not built yet: run `node decentralized/run.mjs setup` first");
   console.log(`discovery directory on http://127.0.0.1:${p}/v1/adverts (Ctrl+C stops it)`);
   const child = spawn(process.execPath, [main], { stdio: "inherit", env: { ...process.env, DIRECTORY_LISTEN: `127.0.0.1:${p}` } });
-  process.on("SIGINT", () => child.kill("SIGTERM")); child.on("exit", (c) => process.exit(c ?? 0));
+  // Both ways of stopping this script stop the directory too (a service manager sends SIGTERM).
+  const stop = () => child.kill("SIGTERM"); process.on("SIGINT", stop); process.on("SIGTERM", stop);
+  child.on("exit", (c) => process.exit(c ?? 0));
 }
 
 function checkNodes(args) {

@@ -11,7 +11,7 @@ Files covered: `docs/REQUIREMENTS_TRACEABILITY.md`, `docs/roadmap/OWNER-GOALS-20
 after the head driver and signed-plan routing (PRC-C-07), node limits, protocol negotiation, JSON logs, fuzzing, the
 C++ cluster runtime (PRC-D-02 to PRC-D-04) and the shared sync boards (NR-11) were built. No code was written in this
 pass; closures rest on the code, tests and pages already cited in those pages. Ids of other repos are cited as written
-there (nexus-engine `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12.md` = "engine PRC-nn"; P2P-AI-Private `docs/ROADMAP.md`
+there (nexus-engine `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12.md` = "engine PRC-nn"; the private master repository, `docs/ROADMAP.md`
 = "Private PRV-nn").
 
 ## REQUIREMENTS_TRACEABILITY.md (rows closed: R-001, R-007, R-011, R-015, R-017, R-018, R-040, R-053, R-063, R-066)
@@ -49,7 +49,7 @@ PRV-12b, PRV-12c; AUD-P2P-06), G-27 (AUD-P2P-03, AUD-P2P-07, AUD-P2P-09, AUD-P2P
 [audit](../security/audit-2026-12-05.md); NR-13).
 
 - [ ] PRC-G-18 (PC) G-14: two real gateways plus a federation hub exchanging inventory digests and shared boards (`GATEWAY_FABRIC_INVENTORY_SYNC=on`, `GATEWAY_FABRIC_BOARDS=shared`), recorded.
-- [ ] PRC-G-19 (PC) G-16, NEXUS-NODES-RESTRUCTURE row 11: drive a real gateway from the studio in P2P-AI-Private with each `X-P2P-Route` variant and record the answers (joins Private PRV-12c).
+- [ ] PRC-G-19 (PC) G-16, NEXUS-NODES-RESTRUCTURE row 11: drive a real gateway from the studio in the private master repository with each `X-P2P-Route` variant and record the answers (joins Private PRV-12c).
 - [ ] PRC-G-20 (PC) G-24: Codex Windows sandbox steps C2 and C4 on the owner's PC ([codex-windows-sandbox](../features/codex-windows-sandbox.md)); bundled installers are NR-12.
 - [ ] PRC-G-21 (PC) G-25: licence checkbox, gate and licence pools end to end against a real gateway and NEXUS node (LIC-6, LIC-7, LIC-10, LIC-11 are built, [licence-routing](../features/licence-routing.md) section 9).
 - [ ] PRC-G-22 (PC) G-01: D1 experiment, two concurrent chats on one loaded model against two loads (brainstorm 01 section 10); runtime side is engine PRC-45 and PRC-47.

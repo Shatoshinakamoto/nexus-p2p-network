@@ -65,48 +65,16 @@ Without pipeline parallelism, you would need a single GPU with ~40GB+ VRAM (A100
 
 ---
 
-## Setting Up a P2P AI Network Worker
+## Run it
 
-### Step 1: Install the Worker Daemon
+The programs that exist today split a model into **exactly two halves** (a head and a tail). The pictures with three
+workers on this page explain the idea only.
 
-```bash
-# Clone the repository
-git clone https://github.com/p2p-network-gpu/p2p-network-gpu.git
-cd P2P-AI-Nodes
+- [`p2pshard`](commands/p2pshard.md) runs the head half on one node and answers the gateway; the tail half runs separately.
+- [`p2psplit`](commands/p2psplit.md) starts both halves on one computer to try it.
+- [`P2P-AI-Distributed/CPP`](../P2P-AI-Distributed/CPP/README.md) has the stage programs and their build steps.
 
-# Install Python dependencies
-pip install -r Python/src/requirements.txt
-```
-
-### Step 2: Obtain Gateway Credentials
-
-Contact the gateway administrator to get:
-- Gateway HTTPS endpoint (e.g., `https://gateway.p2p-network-gpu.example.com:8443`)
-- TLS fingerprint pin for verification
-- Your node name
-
-### Step 3: Start the Worker Daemon
-
-```bash
-cd P2P-AI-Nodes/Python/src
-
-python worker.py \
-  --node-name my-gpu-node \
-  --gateway https://gateway.p2p-network-gpu.example.com:8443 \
-  --tls-pin SHA256:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx \
-  --compute-mode gpu \
-  --vram-gb 24 \
-  --cpu-cores 16 \
-  --ram-gb 64 \
-  --max-models 2
-```
-
-### Step 4: Verify Connection
-
-The worker should:
-1. Register with the gateway
-2. Send periodic heartbeats
-3. Wait for model loading instructions from the gateway
+`P2P-AI-Nodes/Python/src/worker.py` is an early sketch, not part of this path. Do not use it on a network.
 
 ---
 
@@ -158,41 +126,6 @@ To run a specific model across multiple peers, the cluster must have sufficient 
 | Qwen 2.5 72B | 40 GB | 2-4 | 2 × RTX 4090 + 1 × H100 |
 | DeepSeek R1 671B | 200+ GB | 8-16 | Multiple H100s or A100s |
 
-### Configuration Example
-
-In `gateway_config.csv`:
-
-```csv
-id,gateway_peer_id,https_endpoint,tls_fingerprint,target_cluster_splits,apex_min_vram_gb,compression_format,auto_rebalance,enable_cpu_fallback,virtual_gpu_bridge_enabled,updated_at
-1,12D3KooWNexusGatewayRoot99xTLS,https://gateway.p2p-network-gpu.example.com:8443,SHA256:9F:86:D0:81:88:4C:7D:65:9A:2F:EA:A0:C5:5A:D0:15:A3:BF:4F:1B:2B:0B:82:2C,4,64,zstd-json-binary,true,true,true,2026-10-29
-```
-
-This configures:
-- Up to 4 clusters for request distribution
-- Apex cluster requires ≥64GB VRAM (for final synthesis of large models)
-- Zstd compression for inter-worker communication
-- CPU offload enabled
-
-### Worker Configuration Example
-
-For a worker contributing a 24GB RTX 4090:
-
-```bash
-python src/worker.py \
-  --node-name my-rtx4090-node \
-  --gateway https://gateway.p2p-network-gpu.example.com:8443 \
-  --tls-pin SHA256:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx \
-  --compute-mode gpu \
-  --vram-gb 24 \
-  --cpu-cores 16 \
-  --ram-gb 64 \
-  --max-models 2
-```
-
-This peer can participate in:
-- Standard GPU clusters (models up to ~24GB VRAM)
-- Apex cluster (if ≥64GB VRAM - this peer won't qualify alone, but can contribute to pipeline stages)
-
 ---
 
 ## How Distributed Model Execution Differs from Traditional Ollama
@@ -233,39 +166,7 @@ Each peer only needs ~24GB VRAM, making it possible to run models that would oth
 
 To become a P2P network contributor:
 
-1. **Install the worker daemon:**
-   ```bash
-   pip install -r P2P-AI-Nodes/Python/src/requirements.txt
-   ```
-
-2. **Register with the gateway:**
-   ```bash
-   python P2P-AI-Nodes/Python/src/worker.py \
-     --node-name my-gpu-node \
-     --gateway https://gateway.p2p-network-gpu.example.com:8443 \
-     --tls-pin SHA256:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx \
-     --compute-mode gpu \
-     --vram-gb 24 \
-     --cpu-cores 16 \
-     --ram-gb 64
-   ```
-
-3. **Wait for model assignments:** The gateway will assign model stages to your worker based on your hardware capabilities.
-
-4. **Monitor status:** Use the worker GUI:
-   ```bash
-   python P2P-AI-Nodes/Python/src/gui/worker_gui.py
-   ```
-
-### Earnings/Contribution Recognition
-
-Workers earn reputation based on:
-- Uptime and reliability
-- Inference throughput (tokens/second)
-- Model compatibility (what models you can run)
-- Uptime and reliability
-
-High-reputation peers get priority for high-priority inference jobs.
+Install a node: [compute supplier tutorial](tutorials/README.md) or the [volunteer setup](features/volunteer-all-in-one.md).
 
 ---
 

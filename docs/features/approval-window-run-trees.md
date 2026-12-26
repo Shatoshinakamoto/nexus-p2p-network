@@ -1,7 +1,7 @@
 # Approval window, run trees and helper agents (ADR-060)
 
 Status: **built** on the Go gateway (2026-12-07, phases BW1 + BW2). The chat app part (BW3) lives in
-P2P-AI-Private. Design and the maintainer's answers: [chat-bypass-subagents-design.md](chat-bypass-subagents-design.md);
+the private master repository. Design and the maintainer's answers: [chat-bypass-subagents-design.md](chat-bypass-subagents-design.md);
 decision: ADR-060 in [DECISIONS.md](../DECISIONS.md).
 
 ## 1. Overview

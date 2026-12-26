@@ -1,0 +1,122 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ea950cc34095a0c3fec9f31b95f8e3c6fded5f0dc95c331ca433745a35168af2",
+   "size": 2544
+  },
+  "command.txt": {
+   "sha256": "b95e5dc149679e2b61c36a1bfdba690a8d6b2483ec3b4bba678781b098a25196",
+   "size": 68
+  },
+  "environment.md": {
+   "sha256": "cec126e48df9fe8b2a06fb38c07b40f6f25ef3f2f9ec6a039f9a9b455a975fd2",
+   "size": 124
+  },
+  "logs/conf.log": {
+   "sha256": "4da639c3f0dd5e46100c0006f4bde2290d0435177e8491806c9cb3c51991252e",
+   "size": 5937
+  },
+  "logs/cpp.log": {
+   "sha256": "648ffbd6828b7f30f0e164eb8eca4aa8bea60f4288afd708b92cfd86cbdf45e9",
+   "size": 581
+  },
+  "logs/dcore.log": {
+   "sha256": "90e966e782777ab844963b5a51360f1e1fdddf9bb74f5d573448a430c61e1b34",
+   "size": 21789
+  },
+  "logs/desk.log": {
+   "sha256": "772b905b0e70e26b778aa94a3f3ce3535bd5b2ff7501c66c3443c06fa5735fb6",
+   "size": 24642
+  },
+  "logs/dir.log": {
+   "sha256": "c082a819f261d946c5b88074a40b7bef30c6437c4bc94df4ceb9e651a6adb10e",
+   "size": 8184
+  },
+  "logs/dweb.log": {
+   "sha256": "17c3a6ff3c8f41cb29184984f4a5d72257dca24d18da8863d10871e0ac9aa7e9",
+   "size": 964
+  },
+  "logs/gwcore.log": {
+   "sha256": "3f9228c60752b73acfc37ec6a05e1c58c8869ac49936be01cf9475c8ef88dc96",
+   "size": 86024
+  },
+  "logs/proto.log": {
+   "sha256": "b63b7ad6b9c671d97f90aedfe172b1c1bb776463e868eca37444c593415d6259",
+   "size": 4379
+  },
+  "logs/pyclient.log": {
+   "sha256": "a986b583593219a82f9ca0657789d053717cdfd1f012aef8eb48777fc60141f0",
+   "size": 99
+  },
+  "logs/pynode.log": {
+   "sha256": "2c1ff08a5e33c1a18cc6bf15c409637a42ea66ca68b81f802c4205b57ac055e7",
+   "size": 2600
+  },
+  "logs/pynode2.log": {
+   "sha256": "d82e1fa1f34bd9ead869381151a00164ff76ca6d04b2b6365cb678045afd40fd",
+   "size": 100
+  },
+  "logs/rust.log": {
+   "sha256": "eb4e24ed211bf27e7509b60022dff8ab92457851435c9e2d7b2b171a37408427",
+   "size": 13380
+  },
+  "logs/tsclient.log": {
+   "sha256": "5a8daa05bc4094c39dec9aa70ff8e3b26e07a4e8ad3ca6b2c0d0bfea642214a8",
+   "size": 1599
+  },
+  "logs/tsnode.log": {
+   "sha256": "03557baf76c491990ee198090daab5ae39a9330c2da5b511bcfcd4b4d8c6b118",
+   "size": 57273
+  },
+  "logs/web.log": {
+   "sha256": "8d315f5326d01bb1ce95439381057a52ddce96b57805d9ce2158b25c27f3ad0c",
+   "size": 7315
+  },
+  "results/node-go-tests.txt": {
+   "sha256": "d7809637065f1c220abe39fcd4617d80679ed111874e575d5805e5673cab25e0",
+   "size": 93526
+  },
+  "results/summary.txt": {
+   "sha256": "da41627e2dc3659d461f895c773cab6edd57349967643e28e17cea23cc1063a0",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "fb00a383e4261c55918755c8f91042726804eec4b4031bca8f77e186fa45c5b1",
+  "run_id": "2026-12-26_143933Z_gateway_9e07525"
+ },
+ "run": {
+  "area": "nodes",
+  "branch_or_pr": "claude/project-thread-asvsel",
+  "collected_utc": "2026-12-26T14:39:34Z",
+  "commit": "8aa351832b78115879f41c089905052c3a33faf0",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:39:33Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_143933Z_nodes_8aa3518",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1860,
+  "record": "imported",
+  "redactions": {
+   "results/node-go-tests.txt": {
+    "email": 1
+   }
+  },
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 17,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Node, client, desktop and web suites: sections B to E of the fault list",
+  "verdict": "pass",
+  "verdict_reason": "All passed after the repair of the copied file."
+ },
+ "schema": 1
+}

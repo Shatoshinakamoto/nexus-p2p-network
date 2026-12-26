@@ -1,0 +1,1 @@
+sast gate; script job; docker compose up; smoke

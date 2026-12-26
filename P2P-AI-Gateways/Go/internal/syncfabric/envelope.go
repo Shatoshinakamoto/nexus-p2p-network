@@ -71,7 +71,8 @@ type Verifier struct {
 	last    map[string]uint64
 }
 
-// NewVerifier returns a verifier for members (writer id -> public key).
+// NewVerifier returns a verifier for members (writer id -> public key). No program uses it yet: the federation boards seal
+// their envelopes with Seal and check them with their own membership rules (gateway federation_boards.go).
 func NewVerifier(members map[string]ed25519.PublicKey) *Verifier {
 	m := make(map[string]ed25519.PublicKey, len(members))
 	for k, v := range members {

@@ -1,5 +1,8 @@
 # Architecture Overview — P2P Network GPU
 
+> **Early design, kept for its reasoning.** The tiers, shards and settings below are not how the gateway works today.
+> For the running system read [universal-architecture.md](universal-architecture.md) and [api/gateway.md](api/gateway.md).
+
 ## Executive Summary
 
 P2P Network GPU is an open-source, secure, distributed AI inference network

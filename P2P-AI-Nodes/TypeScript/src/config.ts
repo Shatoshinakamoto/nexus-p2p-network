@@ -40,7 +40,7 @@ export class ConfigError extends Error {}
 export function defaults(): Config {
   return {
     node_name: "", gateway_url: "", gateway_id: "", gateway_public_key_hex: "", identity_key_file: "node.key", enroll_token_file: "", platform_file: "", sandbox_socket: "",
-    ollama_url: "http://127.0.0.1:11434", ollama_allow_remote: false, mode: "PUBLIC", max_loaded_models: 2, allowed_models: [], allow_pull: false, max_model_disk_gb: 0, auto_load: false, serve_public_network: false, serve_master: true,
+    ollama_url: "http://127.0.0.1:11434", ollama_allow_remote: false, mode: "PUBLIC", max_loaded_models: 2, allowed_models: [], allow_pull: false, max_model_disk_gb: 0, auto_load: false, serve_public_network: false, serve_master: false,
     discovery: "off", discovery_directories: [], discovery_denylist: [], discovery_allow_regions: [], discovery_require_terms: false, discovery_probes: 5,
     max_context_tokens: 8192, max_gpu_util_pct: 95, max_cpu_util_pct: 95, max_temp_c: 85, max_ram_util_pct: 95, heartbeat_interval_s: 5,
     rate_limit_per_min: 60, max_concurrent_jobs: 2, compress_min_bytes: 1024, compress_results: true,
