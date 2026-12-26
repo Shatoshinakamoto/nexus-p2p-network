@@ -1,6 +1,6 @@
 package main
 
-// rawterm_windows.go -- this window as the end of a terminal on another machine (Windows). Compiled, not tried on a PC yet
+// rawterm_windows.go -- this window as the end of a terminal on another machine (Windows). Not tried on a PC yet
 // (SHP-PC-N10). Dependencies: golang.org/x/sys/windows (already used by this module).
 
 import (

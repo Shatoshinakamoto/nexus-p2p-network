@@ -83,4 +83,4 @@ Go standard library only. No new package.
 
 ## 8. Test evidence
 
-The archived run for this branch is linked here once it is recorded (RUNLINK).
+The tests are written and not run yet. The archived run is linked here once it is recorded (RUNLINK).

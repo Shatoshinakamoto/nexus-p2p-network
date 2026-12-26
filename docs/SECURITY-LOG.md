@@ -7,7 +7,7 @@
 - **What changed:** the services of `p2pnode` register at the relays of a signed list themselves, and the other side dials them there.
 - **Why it is secure now:** only relays that enforce a list of keys are used, and they get the members of the fleet log. Every
   service still checks key, membership and switches itself. A number leads to a loopback port only while the program that offered it lives.
-- **Verification:** the archived run for this branch (RUNLINK).
+- **Verification:** the tests are written and not run yet; the archived run is linked here once it is recorded (RUNLINK).
 
 ## 2026-12-26 — New access to chats, files and a terminal of a machine without SSH (SHP-N10)
 - **Type:** hardening (security design of a new feature)
@@ -20,7 +20,7 @@
   and twice a second while one is open. Files stay in the listed folders through `os.Root`; links, names for secrets and git's own
   folder are refused. Every session is listed and can be ended at once.
 - **Accepted:** `terminal` is a login to the account, equal to SSH; a program started with `setsid` goes on after it, as with SSH.
-- **Verification:** the archived run for this branch (RUNLINK).
+- **Verification:** the tests are written and not run yet; the archived run is linked here once it is recorded (RUNLINK).
 
 ## 2026-12-26 — New read-only sharing of agent conversations (SHP-N13)
 - **Type:** hardening (security design of a new feature)
@@ -35,7 +35,7 @@
   revocation for each guest.
 - **Accepted:** without a guest key the link is the key; the gateway sees addresses, times, number and rough sizes of parts; no
   scan finds every private word, so the person has to read the draft.
-- **Verification:** the archived run for this branch (RUNLINK).
+- **Verification:** the tests are written and not run yet; the archived run is linked here once it is recorded (RUNLINK).
 
 ## 2026-12-26 — New exchange between the machines of one fleet: layout, sessions and use (SHP-N12, SHP-N11)
 - **Type:** hardening (security design of a new feature)

@@ -277,7 +277,7 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   sandbox, and rights were given back through links; all fixed. Open items are in the rows. Run `2026-12-26_163844Z_fleet-ci_e2d27f8`.
 * 2026-12-26: SHP-N13 and SHP-N10 built in nexus-p2p-network (Go), and the way between two machines opens by itself over a signed
   relay list. Sharing: the settings-share relay carries sealed parts, the person reads a draft first. Host access: each ability by
-  itself, a list of who is in, `end` at once. Tested with false relays and servers, strangers, devices removed in the middle of a
+  itself, a list of who is in, `end` at once. Tests are written and not run yet; they cover false relays and servers, strangers, devices removed in the middle of a
   session, traps in folders, two writers, shells that must not survive, and the real programs through a relay. Open items are in the rows. New PC
   checks SHP-PC-N10 and SHP-PC-N13. Run: RUNLINK.
 
