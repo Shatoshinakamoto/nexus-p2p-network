@@ -1,0 +1,11 @@
+id: 2026-12-26_220140Z_go_593fe71
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 76
+failed: 0
+skipped: 14
+count_unit: packages
+exit_code: 0
+duration_s: 514.5
+commit: 593fe716576f710fad70380d619ee3d09dfc1eac
+machine: cloud
