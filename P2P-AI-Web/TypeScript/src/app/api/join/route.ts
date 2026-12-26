@@ -16,5 +16,5 @@ export const POST = authed(async (req, ctx) => {
   audit(ctx.id, "peer_enroll", id);
   const origin = new URL(req.url).origin;
   // The token is returned exactly once; only its SHA-256 is stored.
-  return json({ peerId: id, token, command: `node cli/peer-agent.mjs --gateway ${origin} --token ${token}` }, 201);
+  return json({ peerId: id, token, command: `node scripts/peer-agent.mjs --gateway ${origin} --token ${token}` }, 201);
 });

@@ -1,0 +1,11 @@
+id: 2026-12-26_185709Z_gateway_68a9b5d
+verdict: pass
+verdict_reason: All pass.
+passed: 4285
+failed: 0
+skipped: 35
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 68a9b5d97
+machine: cloud

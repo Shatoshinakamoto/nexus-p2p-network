@@ -12,7 +12,7 @@
 
 `p2p-accounts` is the **home** of universal accounts. It is a small Go program that runs beside a federation hub. It
 keeps the accounts, signs people in on its own page, and gives apps short tokens that work at one gateway each.
-Gateways do not accept these tokens yet; that comes in phase A2. A1 is the part everything else builds on:
+The Go gateway accepts these tokens (phase A2a, [gateway-universal-accounts.md](gateway-universal-accounts.md)). A1 is the part everything else builds on:
 
 * email + password accounts, with the NIST SP 800-63B rules already used by the TypeScript gateway's accounts, and
   optional two-step sign-in (TOTP);
@@ -49,7 +49,7 @@ sequenceDiagram
 
 | Client id | Kind | Redirect allowed |
 |---|---|---|
-| `p2p-ai-ide`, `tandemforge`, `p2p-desktop`, `p2pai-cli` | built in, native | `http://127.0.0.1:<port>/<path>` or `http://[::1]:<port>/<path>` only (RFC 8252 7.3) |
+| `p2p-ai-ide`, `tandemforge`, `p2p-desktop`, `p2pai-cli`, `9router` (since 2026-12-26) | built in, native | `http://127.0.0.1:<port>/<path>` or `http://[::1]:<port>/<path>` only (RFC 8252 7.3) |
 | set in `ACCOUNTS_WEB_CLIENTS` | web app (e.g. the website, [web-account-sign-in.md](web-account-sign-in.md)) | one exact `https://` URL each; `http://127.0.0.1:<port>` / `http://[::1]:<port>` for local tests only (INSECURE — DEV ONLY) |
 
 ### Routes

@@ -3,7 +3,7 @@
 Purpose: counts every task entry in the documents listed in the `## Sources` table of
 [`docs/roadmap/UNIVERSAL-ROADMAP.md`](../roadmap/UNIVERSAL-ROADMAP.md) and writes the totals and a line-by-line
 checklist beside it. It gives this repository the same "universal roadmap with totals" that nexus-engine has
-(maintainer request, 2026-12-05). The same script, unchanged, is used in P2P-AI-IDE and P2P-AI-Private.
+(maintainer request, 2026-12-05). The same script, unchanged, is used in P2P-AI-IDE and the private master repository.
 
 ```sh
 python3 scripts/universal_roadmap_inventory.py          # regenerate the totals and checklist

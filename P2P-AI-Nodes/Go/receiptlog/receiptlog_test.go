@@ -1,5 +1,5 @@
 // receiptlog_test.go — the public verifier of the receipt transparency log (receiptlog.go, EMB-46) against the vector
-// the TypeScript log wrote (testdata/receipt-log-vector.json, copied from P2P-AI-Private
+// the TypeScript log wrote (testdata/receipt-log-vector.json, copied from the private master repository
 // master/registry/tests/fixtures). Covers: the STH signature (pinned key only, tampered fields refused, CWE-347), every
 // inclusion and consistency proof in the vector, and refusals of tampered, short, oversize and out-of-range proofs.
 package receiptlog

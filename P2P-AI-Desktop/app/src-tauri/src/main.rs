@@ -13,7 +13,7 @@
 //! from other people, and the Docker engine (root-equivalent on Linux).
 //! Security controls:
 //!
-//!   * Only these ninety commands exist (five set up the bundled files and the Windows VM help; fourteen are the Account page's, four of them the gateway operator sign-in (NR-18), src/account_cmds.rs; three are the split model's); no Tauri plugin (shell, fs, http) is enabled (capabilities/default.json), so the
+//!   * Only these ninety-two commands exist (five set up the bundled files and the Windows VM help; fourteen are the Account page's, four of them the gateway operator sign-in (NR-18), src/account_cmds.rs; three are the split model's); no Tauri plugin (shell, fs, http) is enabled (capabilities/default.json), so the
 //!     webview cannot run programs or read files on its own (CWE-78, NIST AC-6).
 //!   * Every choice goes through `build_args`: allow-lists, `requires`, second confirmation for `opens` (CWE-20).
 //!   * Programs are started with `std::process::Command` and an argument list, never a shell string (CWE-78, CWE-88).
@@ -43,7 +43,7 @@ mod account_cmds;
 
 use p2p_desktop_core::{
     build_args, builtin, bundle, connectivity, control, current, engine, experimental_control,
-    federation, gwsettings, hardware, host, insight, issue, keys, master_list, network, node_local,
+    federation, files_mcp, gwsettings, hardware, host, insight, issue, keys, master_list, network, node_local,
     observe, ollama, security, setup_info, split, virt, winjobs, Admin, Attached, Catalog, Current,
     JoinFile, KeyRow, Request,
 };
@@ -897,6 +897,57 @@ fn config_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     app.path()
         .app_config_dir()
         .map_err(|_| "no folder for the app's settings".to_string())
+}
+
+/// What the page "Files and history" shows of the file tool (core files_mcp.rs).
+#[derive(Serialize)]
+struct FileTool {
+    settings: files_mcp::Settings,
+    /// Set when the saved settings can't be used; the tool refuses everything until new ones are saved.
+    error: Option<String>,
+    /// How an AI app starts the tool: this program and its arguments.
+    command: String,
+    args: Vec<String>,
+    /// The newest calls first.
+    calls: Vec<files_mcp::Call>,
+}
+
+/// Reads the folder rules, the last 50 calls and the start command of the file tool. Changes nothing.
+#[tauri::command]
+fn file_tool(app: tauri::AppHandle) -> Result<FileTool, String> {
+    let dir = config_dir(&app)?;
+    let (settings, error) = match files_mcp::load(&dir) {
+        Ok(s) => (s, None),
+        Err(e) => (files_mcp::Settings::default(), Some(e)),
+    };
+    // An AppImage runs from a folder that is gone after it closes; the file itself is named in APPIMAGE.
+    let exe = std::env::var_os("APPIMAGE").map(PathBuf::from);
+    let exe = exe.filter(|p| p.is_absolute() && p.is_file());
+    let exe = match exe {
+        Some(p) => p,
+        None => std::env::current_exe().map_err(|_| "this program's own path is not known")?,
+    };
+    let file = dir.join(files_mcp::SETTINGS_FILE);
+    Ok(FileTool {
+        settings,
+        error,
+        command: exe.to_string_lossy().into_owned(),
+        args: vec![
+            "files-mcp".into(),
+            "--settings".into(),
+            file.to_string_lossy().into_owned(),
+        ],
+        calls: files_mcp::calls(&dir, 50),
+    })
+}
+
+/// Checks and saves the folder rules. SECURITY: core files_mcp::save checks every value; the window is not trusted.
+#[tauri::command]
+fn file_tool_save(
+    app: tauri::AppHandle,
+    settings: files_mcp::Settings,
+) -> Result<files_mcp::Settings, String> {
+    files_mcp::save(&config_dir(&app)?, &settings)
 }
 
 /// The data folder in use: the remembered choice, else the default.
@@ -2716,7 +2767,32 @@ async fn save_gateway_settings(
     .map_err(|_| "saving the settings stopped unexpectedly".to_string())?
 }
 
+/// `p2p-desktop files-mcp --settings FILE`: the file tool for AI apps, on stdin and stdout and without a window.
+/// Returns false when the program was not started that way.
+fn files_mcp_mode() -> bool {
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if args.first().is_none_or(|a| a != "files-mcp") {
+        return false;
+    }
+    let done = match &args[1..] {
+        [flag, file] if flag == "--settings" => files_mcp::serve(
+            std::path::Path::new(file),
+            std::io::stdin().lock(),
+            std::io::stdout().lock(),
+        ),
+        _ => Err("usage: p2p-desktop files-mcp --settings FILE".into()),
+    };
+    if let Err(e) = done {
+        eprintln!("{e}");
+        std::process::exit(2);
+    }
+    true
+}
+
 fn main() {
+    if files_mcp_mode() {
+        return;
+    }
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             load_options,
@@ -2786,6 +2862,8 @@ fn main() {
             egress_log,
             node_link,
             file_history,
+            file_tool,
+            file_tool_save,
             setup_details,
             reveal_secret,
             gateway_settings,

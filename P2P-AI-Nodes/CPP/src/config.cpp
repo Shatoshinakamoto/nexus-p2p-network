@@ -141,7 +141,7 @@ Config parse_config(const std::string& text) {
   c.auto_load = B(v, "auto_load", false);
   // SECURITY: B() accepts only a JSON boolean, so "true" as a string cannot turn the opt-in on (CWE-20).
   c.serve_public_network = B(v, "serve_public_network", false);
-  c.serve_master = B(v, "serve_master", true);  // ADR-032: strict boolean, opt-out
+  c.serve_master = B(v, "serve_master", false);  // ADR-032: strict boolean, opt-in like the Go node
   c.discovery = S(v, "discovery", "off");
   for (const char* k : {"discovery_directories", "discovery_denylist", "discovery_allow_regions"}) {
     auto& dst = std::string(k) == "discovery_directories" ? c.discovery_directories : std::string(k) == "discovery_denylist" ? c.discovery_denylist : c.discovery_allow_regions;

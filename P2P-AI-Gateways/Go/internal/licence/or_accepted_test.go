@@ -1,7 +1,7 @@
 package licence
 
 // or_accepted_test.go — regression tests (2026-12-07) for two licence-matching bugs found by the
-// P2P-AI-Private studio's parity run:
+// the private master's studio's parity run:
 //   - an accepted entry that is an expression ("MIT OR GPL-3.0-or-later", sent by the CLI's
 //     --licence-any) matched no model (it now accepts each id it names);
 //   - "unknown" / NOASSERTION resolved like a real licence, so an accepted list naming it routed

@@ -2,7 +2,7 @@
 
 **What this is.** The plan for bringing NEXUS's embodied faculties (screen atlas, skills, competence, voice, action
 receipts; nexus-engine `docs/roadmap/EMBODIED-INTELLIGENCE-DB-PLAN.md`, crate `nexus-embodb`) to the open,
-decentralised P2P-AI network, and for P2P-AI-Private (the master/federation) to use them. Started 2026-12-09 at the
+decentralised P2P-AI network, and for the private master repository (the master/federation) to use them. Started 2026-12-09 at the
 maintainer's request: *"a fully robust and hard-coded embodied capable and decentralized and open source
 capabilities, further support and facilitating truly never seen before agentic capabilities publicly and open
 sourced with decentralized design and framework in mind."*
@@ -12,7 +12,7 @@ sourced with decentralized design and framework in mind."*
   action receipts (EMB-23). Any change to those formats is agreed with that thread first.
 - **Network side** (this page): rows EMB-40..47 from section 9.3 of the nexus plan, plus new rows ENW-1..16.
 - **Private side**: the receipt transparency log (EMB-46) and the network-wide consent/revocation list (EMB-47) run on
-  the P2P-AI-Private master. Their master code stays in P2P-AI-Private; this public repo holds only the formats and
+  the private master. Their master code stays in the private master repository; this public repo holds only the formats and
   the verifiers every node needs.
 
 ## 1. Working rules
@@ -67,7 +67,7 @@ breaking things before you hit it, lend a body you don't have, and prove afterwa
 | ENW-13 | **Receipt-backed reputation**: a node's remote-hands score counts only tasks whose receipts are in the transparency log (EMB-46) and that the requester did not dispute. | gateway `embodied_trust.go`: log inclusion proofs against `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS`, requester disputes, `GET /v1/embodied/reputation/{node}`; score counts logged, undisputed, unrejected tasks only | done 2026-12-12 |
 | ENW-14 | **Vocal and sound commons**: non-speech vocal gestures (EMB-28) and labelled sound events (EMB-8) shared as packs; any voice-derived item needs a signed consent (EMB-47). | pack v2 segments `sounds` and `vocal`; voice-derived items need the speaker's signed `share` consent, checked at publish and again at download (expired consent = segment not served) | done 2026-12-12 |
 | ENW-15 | **Physical rehearsal**: robot/IoT nodes rehearse in a simulator twin before the real device moves; the receipt names the simulator run. | gateway refuses a `robot.move` done without a passing rehearsal record; node `embodiedhands.Rehearser` runs the simulator twin first and refuses without one; the simulator itself is the owner's (nexus EMB-27 atlas over devices) | done 2026-12-12 (network side) |
-| ENW-16 | **Private master view**: the P2P-AI-Private studio shows commons health (packs, scores, warnings) and the transparency log's tree head, read-only. | Private `master/web/src/pages/Embodied.tsx` (`VITE_MASTER_EMBODIED=on`, admin tab), also shows federated heads and bodies; run `2026-12-12_184055Z_web-embodied_edae2aa` 322/322 | done 2026-12-12 |
+| ENW-16 | **Private master view**: the private master's studio shows commons health (packs, scores, warnings) and the transparency log's tree head, read-only. | Private `master/web/src/pages/Embodied.tsx` (`VITE_MASTER_EMBODIED=on`, admin tab), also shows federated heads and bodies; run `2026-12-12_184055Z_web-embodied_edae2aa` 322/322 | done 2026-12-12 |
 
 ## 3. How it fits together
 
@@ -81,7 +81,7 @@ flowchart LR
     C[embodied commons\nverify + store + votes]
     W[warnings k>=5]
   end
-  subgraph Master [P2P-AI-Private master]
+  subgraph Master [private master]
     L[receipt transparency log\nRFC 6962 + signed tree head]
     R[revocation list]
   end
@@ -195,12 +195,12 @@ against all three readers and archive the results before closing NXDB-100/101.
 - [HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae](../../HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae/RUN.md): full gateway suite + `embodiedpack`, `embodiedscope`, `receiptlog` (pass).
 - [HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae](../../HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae/RUN.md): Rust `nexus-embodb pack-verify` accepts the Go subset (pass).
 - [HistoryTest/runs/2026-12-12_182616Z_embodied-hands_b823fc3](../../HistoryTest/runs/2026-12-12_182616Z_embodied-hands_b823fc3/RUN.md): full gateway suite + 11 `TestHands*` relay/e2e tests + `embodiedhands`, `embodiedpack`, `embodiedscope` (incl. master revocation vector), `receiptlog` (pass).
-- P2P-AI-Private [HistoryTest/runs/2026-12-12_182850Z_registry_8ae3fd1]: master registry suite with the EMB-47 revocation list, 96/96 (pass).
+- The private master repository, [HistoryTest/runs/2026-12-12_182850Z_registry_8ae3fd1]: master registry suite with the EMB-47 revocation list, 96/96 (pass).
 - [HistoryTest/runs/2026-12-12_183612Z_embodied-federation_0d39593](../../HistoryTest/runs/2026-12-12_183612Z_embodied-federation_0d39593/RUN.md): ENW-1 full gateway suite (pass; see its note about the tree).
 - [HistoryTest/runs/2026-12-12_184416Z_embodied-network_71f013d](../../HistoryTest/runs/2026-12-12_184416Z_embodied-network_71f013d/RUN.md): final clean run, full gateway suite + embodied tests (ENW-1/2/6/7/8/12, EMB-43/47) + node packages (pass).
 - [HistoryTest/runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501](../../HistoryTest/runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501/RUN.md): real processes on one box: gateway + `p2phands` dry run to done; exec executor stopped by the dead-man lease after 4 steps (pass).
-- P2P-AI-Private HistoryTest/runs/2026-12-12_184055Z_web-embodied_edae2aa: ENW-16 page, tsc ok, vitest 322/322, default build carries no Embodied code (pass).
-- P2P-AI-Private `HistoryTest/runs/2026-12-12_120615Z_registry_dd6c67b`: registry 91/91 incl. the receipt log (pass).
+- The private master repository, HistoryTest/runs/2026-12-12_184055Z_web-embodied_edae2aa: ENW-16 page, tsc ok, vitest 322/322, default build carries no Embodied code (pass).
+- The private master repository, `HistoryTest/runs/2026-12-12_120615Z_registry_dd6c67b`: registry 91/91 incl. the receipt log (pass).
 
 Feature pages: [embodied-commons](../features/embodied-commons.md), [remote-hands scope](../features/embodied-remote-hands-scope.md),
 [receipt log verifier](../features/receipt-log-verifier.md).

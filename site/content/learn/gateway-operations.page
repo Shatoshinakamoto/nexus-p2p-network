@@ -109,19 +109,33 @@ minute. Each copy counts only the jobs that it sent itself. The node still refus
 
 ## What to update
 
-The newest published gateway is `v0.1.0-alpha.5` of 17 December 2026. After it, on 22 December, two things were fixed
-that every operator should have:
+The newest published gateway is `v0.1.0-alpha.5` of 17 December 2026. It does not have the fixes below.
+
+**On 26 December 2026 sixteen faults were fixed. Please update every gateway, node and web app.** We found them in our own review
+and know of no use of any of them. The [security log](repo:docs/SECURITY-LOG.md) lists each one with its severity. After
+the update:
+
+- **Servers that register an address**, also the heads of [split models](split-models.html), now need your yes like all other nodes, if you
+  use `GATEWAY_NODE_REQUIRE_APPROVAL=true`. Approve them once on the admin page. Until then they get no work.
+- **Projects with editors:** ask the owners to read `P2P-AI.md`, `AGENTS.md` and `.p2p-ai/` once. Only the owner can
+  [change these files](files-and-workspaces.html) now, and a program that uploads them has to confirm it.
+- **Agent runs** now fail with `licence_unsatisfied` if their model does not fit a [licence rule](licence-rules.html).
+- **Web app:** its database is now readable by its own user only, so a backup must run as this user. If other people use that
+  computer, change the passwords and provider keys that it stores.
+- **[Remote hands](remote-hands.html):** start `p2phands serve` with `--revocations`.
+
+On 22 December two more things were fixed:
 
 - **Addresses of nodes.** The gateway now judges the address of a registered node at every connection, not only when the node
   registers. With `GATEWAY_ALLOW_PRIVATE_NODES=false` a name that leads into your own network is refused as well. Addresses
   that cloud providers use for machine passwords are never opened.
 - **Copies of uploads.** The gateway removes the temporary copy of an upload in every case, and old ones when it starts.
 
-So build the gateway from the source, or take an [image of the main branch](releases-and-packages.html) from after that day,
+So build the gateway from the source, or take an [image of the main branch](releases-and-packages.html) from after 26 December,
 and use the compose files of the same day. If a node can then no longer register, or the log of the gateway
 says that it "was not called", add its `host:port` to [`GATEWAY_NODE_PRIVATE_HOSTS`](configuration-and-deployment.html).
 
-If you run a [decentralized gateway](decentralized-network.html), update it too: since the same day a broken request no longer
+If you run a [decentralized gateway](decentralized-network.html), update it too: since 22 December a broken request no longer
 stops it. The [security log](repo:docs/SECURITY-LOG.md) says for each fix who is concerned and what to do. The gateway
 does not tell you about a new version, so look there now and then.
 
@@ -135,6 +149,7 @@ These files make your gateway what it is:
 | `GATEWAY_NODE_KEY_FILE` | every node needs the new public key of the gateway |
 | admin key and enrolment token | you make new ones |
 | the folders for attachments and workspaces | uploaded files and projects are gone |
+| `GATEWAY_TRAIN_BOARD_DIR` and `GATEWAY_CREDITS_FILE`, if you run a [training board](training-board.html) | jobs, adapters and credits are gone. Copy both at the same time |
 | other files that your settings name, for example `GATEWAY_NODE_APPROVALS_FILE` | what they hold: here the list of nodes you said yes to |
 
 For programs alone: stop the gateway, copy the files into one folder, and lock the copy with `p2p-backupcrypt`. The names are

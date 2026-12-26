@@ -105,3 +105,5 @@
 The shipped file defines the checks listed in [features/local-ci.md](../features/local-ci.md#how-it-works).
 Who changes it: the owner (or a session the owner asked), through a reviewed pull request, then a
 deliberate `git pull` in the runner's checkout.
+Since 2026-12-26 each check log says when the list in the tested commit differs from the runner's own. The text is only
+compared; the runner never follows the list of the commit.

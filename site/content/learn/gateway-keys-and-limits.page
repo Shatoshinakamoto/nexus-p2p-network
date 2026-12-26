@@ -81,7 +81,7 @@ The gateway had no licence on record for our test model, so a chat with this key
  this network: node's model licence is unknown","type":"licence_denied"}}
 ```
 
-After a PATCH with `{"licence":null}` the same chat was answered. The rule holds for chats, text completions, embeddings and agent runs, but not for the separate jobs that make pictures or sound. A rule that a client sends with a chat can only make the choice smaller, never larger. [Only models whose licence fits](licence-rules.html) explains the other fields.
+After a PATCH with `{"licence":null}` the same chat was answered. The rule holds for chats, text completions, embeddings and agent runs, but not for the separate jobs that make pictures or sound. A rule that a client sends with a chat or a run, or that a project has, can only make the choice smaller, never larger. [Only models whose licence fits](licence-rules.html) explains the other fields.
 
 A key has **no expiry date**. It works until you delete it. A field that the gateway does not know, such as an expiry date, is ignored when you create a key, without an error.
 
@@ -100,7 +100,7 @@ While the switch is off, a key with one of the last two roles gets 403 everywher
 
 ## How a request is checked
 
-1. **Address.** An address that sent 10 wrong keys within 60 seconds is locked out for 60 seconds. A correct key from the same address has to wait as well. Then 20 requests per second per address are allowed, with bursts of 40.
+1. **Address.** An address that sent 10 wrong keys within 60 seconds is locked out for 60 seconds. A correct key from the same address has to wait as well. Nodes that sign in have a count of their own since 26 December 2026, so wrong keys no longer lock out the nodes behind the same address, and a node that signs in does not clear the count of wrong keys. After this check 20 requests per second per address are allowed, with bursts of 40.
 2. **Key.** An unknown key gets 401. A user key on an admin route gets 403.
 3. **Speed.** 5 requests per second per key, with bursts of 10, or the key's own `rps`. A key may have 4 requests running at the same time, and the whole gateway 256. For files that are sent in one request there is a separate limit: 8 at a time for a user key and 32 for the whole gateway. More wait up to 10 seconds and are then refused.
 4. **Model.** A model outside the list of the key gets 404 `model_not_found`, whether the network has it or not. The model list of that key does not show it either.
