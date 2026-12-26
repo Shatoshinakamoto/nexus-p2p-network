@@ -133,6 +133,7 @@ provider when it restarts. `Provider.Serve` used to go on polling the dropped id
 | Two goroutines changing one session (the executor's gate and the watch) | one lock for the session, the stop word and the step count | CWE-362 |
 | Remote hands acting while the machine's own person is using it | people first (ENW-20): with `Presence` set (`p2phands serve --yield-idle-s` / `--presence-file`) the provider checks before every step, with no network call, and stops with `owner_present`; it refuses queued tasks and the gateway answers new ones with 409 `person_present`. An unreadable idle time counts as "person here" | NIST AC-3, CWE-636 |
 | A provider claiming a benchmark score it did not earn, or copying another node's card | executor score (ENW-22): card, results and proof verified with the shared record verifier; the proof names this hands node id and the node key signs for the card; the provider's own number never counts without a matching measurement by an admitted key; refused, not ignored, when `GATEWAY_BENCH_HOSTS` is off | CWE-345, CWE-347, CWE-294, CWE-636 |
+| A lost or sold machine that can still send tasks | only your own machines (ENW-37): with `--fleet-log` and `--fleet-id` the requester key must be on the owner's signed device list, checked for every task and every step; no usable list allows nobody | NIST AC-3, CWE-613, CWE-636 |
 | Gateway unreachable mid-task | no status read = no step (`gateway_unreachable`) | CWE-636 |
 | Seeing other people's tasks or bodies' owners | tasks visible to requester and provider owner only (others 404); directory has no owner key ids | CWE-639, CWE-359 |
 | Free text in adverts or reports (PII, log injection) | menus, strict patterns, fixed error words, 64-hex digests only | CWE-20, CWE-117, CWE-209 |
@@ -253,7 +254,32 @@ A hands provider is any key holder, so its own number never counts alone: one ke
 record may ride in the bundle (up to 4 records, 128 KiB) or be known to the gateway from its nodes, federation
 or benchmark queue. The score says what the model can do; it does not prove the executor calls that model.
 
+### Only your own machines (ENW-37)
+
+Off unless the owner asks for it. `p2phands serve --fleet-log FILE --fleet-id ID` takes tasks only from the machines on the
+owner's signed device list, the list that `p2pnode --fleet-op` keeps ([p2pnode-fleet.md](../commands/p2pnode-fleet.md)).
+Without it, `--requesters` can name keys, but that list is fixed when `serve` starts, and a lost laptop stays on it until
+somebody remembers.
+
+- A task counts by the key that signed its scope. Use the machine's identity key for `p2phands request --requester-key`: it is
+  the key the device list names. The provider's `--node-key` must be on the list too.
+- The list file is read and verified again for every task, before every step and at every watch read. A machine that is removed is
+  refused from then on. A task of it that runs is stopped before its next step, and at once while it is paused for the person.
+  The word is `requester_not_allowed`; it does not count against the provider's reputation.
+- A removal counts here when this machine's copy has it. Leave `p2pnode --fleet-op keep` running next to `serve`.
+- A copy of the list that lacks entries `serve` has already seen is refused, so an older copy that is put back never brings a
+  removed machine back. Between two starts the file's owner and rights count: only your account may change it.
+- `--fleet-label work` narrows it to the machines with that label. `--requesters` still counts when it is given as well.
+- `serve` does not start with half of the flags, with another fleet's list, with an unreadable list or when this machine is
+  not on it. When the list becomes unusable later, no task is taken and `serve` says so once.
+
+In a program: `embodiedhands.Provider.Requesters`, a function that returns the keys that are allowed now.
+
 ## 6. Limitations and known risks
+
+- Only your own machines (ENW-37): the provider knows a removal only after its copy of the list was synced. A machine that can no
+  longer reach the gateway takes no new tasks either, so the gap is the time between two syncs (5 minutes by default). A step that
+  has begun is not interrupted. The gateway still shows the body to others; their tasks are refused by the provider.
 
 - The gateway is a relay: it cannot prove a provider did what it reports. Receipts go to the transparency log
   (EMB-46) and witnesses (ENW-5, design) add a second opinion.
@@ -261,7 +287,10 @@ or benchmark queue. The score says what the model can do; it does not prove the 
 - Yield and resume (ENW-31): while a task is paused the gateway still shows it as `running`, so the requester
   cannot tell a pause from a slow step. The executor must really re-read the screen after `resync`; the provider
   cannot check that it did. The first run on a real Windows desktop (PC check ENW-PC-5, 2026-12-22) paused,
-  resumed and stopped as designed and found the two faults fixed above; the recheck of the fix is still to come.
+  resumed and stopped as designed and found the two faults fixed above. The recheck of the fix began the same day with
+  276a52e08: a task of twelve steps in 120 s ended `done`, the provider came back 2.6 s after a gateway restart, and
+  Ctrl-C and closing the window both removed its registration. The steps with a long pause need a person at the mouse
+  and are still to come.
 - Long tasks (ENW-PC-5): a step in flight is not interrupted when the task is cancelled or its lease lapses; the
   executor is told at its next gate call. The lease compares the gateway's heartbeat times with the provider's
   clock, so clocks that differ by more than a few seconds shorten or lengthen a lease by that much. An executor
@@ -291,6 +320,8 @@ or benchmark queue. The score says what the model can do; it does not prove the 
 | task `stopped` with `lease_lapsed` | the requester did not beat within the lease. With a provider built before 2026-12-22 it also happened after any gap of more than a lease between two steps (a pause, a slow step); update the provider |
 | task `stopped` with `provider_gone` | the gateway had no sign of life from the provider for 90 s, or its offer ended. With a provider or gateway built before 2026-12-22 it also happened to every task longer than 90 s; update both |
 | `p2phands serve` prints "registered again as hp_…" | the gateway had dropped the provider (sleep, network outage, gateway restart); it is offered again under the new id for the rest of `--offer-s` |
+| task `refused` or `stopped` with `requester_not_allowed` | the key that signed the scope is not in `--requesters`, or not (or no longer) on the provider's device list. Sign with the machine's identity key; sync the list on the provider (`p2pnode --fleet-op sync`) |
+| `p2phands serve` says "no task is taken: ..." | its device list cannot be used any more (damaged file, changed rights, this machine was removed); the rest of the line says which |
 | `p2phands serve` ends with "the offer has ended" | the time given with `--offer-s` (2 hours by default) is over; run it again to offer the body again |
 | `p2phands serve` fails to register with 429 right after an earlier `serve` was killed | a key may have two providers; one that was killed outright stays listed until the gateway drops it after 90 s. Stop `serve` with Ctrl-C or a stop signal, which removes the registration at once |
 | task `refused` with `capability_not_offered` | the owner's local policy does not switch that capability on |
@@ -306,3 +337,5 @@ or benchmark queue. The score says what the model can do; it does not prove the 
   real programs `scripts/embodied_hands_long_smoke.sh`. Evidence:
   [2026-12-22_133139Z_embodied-long-tasks_0ab6358](../../HistoryTest/runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md) (tests) and
   [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md) (real programs).
+- Only your own machines (ENW-37), 2026-12-26: [2026-12-26_142146Z_embodied-own-machines_6fb645c](../../HistoryTest/runs/2026-12-26_142146Z_embodied-own-machines_6fb645c/RUN.md), tests with the race detector and the
+  real programs: a listed laptop is served, a stranger and the laptop after its removal are refused. Dry executor, one computer.

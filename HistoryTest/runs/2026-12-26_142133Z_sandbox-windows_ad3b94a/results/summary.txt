@@ -1,0 +1,11 @@
+id: 2026-12-26_142133Z_sandbox-windows_ad3b94a
+verdict: pass
+verdict_reason: Every part that was run gave the expected result.
+passed: 80
+failed: 0
+skipped: 3
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: ad3b94ace
+machine: pc

@@ -78,6 +78,26 @@ export class AuthFailTracker {
 }
 
 export const estimateTokens = (s: string): number => (s ? Math.ceil(s.length / 4) : 0);
+/** The text of all messages, for token estimates. */
+export const msgText = (msgs: readonly Json[]): string => msgs.map((m) => m.content ?? "").join(" ");
+/** Tokens a chat template adds to each message and before the reply, and the least a reply can use. The same numbers as
+ * the Go gateway (caps.go), so both gateways refuse the same request (SPEC.md section 6). Only the estimate of text that
+ * is not ASCII differs: Go counts bytes, estimateTokens UTF-16 units. */
+const EST_PER_MESSAGE_TOKENS = 4, EST_REPLY_PRIME_TOKENS = 3, EST_MIN_OUTPUT_TOKENS = 1;
+/**
+ * Estimated tokens of a chat before it is sent to a node: the messages' text, the chat template's own tokens and the
+ * output limit the client set. Used to hold a key's monthly cap (KeyStore.fits).
+ * @param messages validated messages; the body limit bounds their number and size
+ * @param options checked options (options.ts checkOptions), BEFORE capOutput: afterwards the gateway's own default limit
+ *   would look like one the client asked for. num_predict absent, -1 or -2 counts as the least a reply can use
+ * @param maxOut the most tokens one reply may have (GATEWAY_MAX_OUTPUT_TOKENS); a larger num_predict is lowered to it
+ * @returns a whole number >= EST_REPLY_PRIME_TOKENS + EST_MIN_OUTPUT_TOKENS
+ */
+export function promptEstimate(messages: readonly Json[], options: Json, maxOut: number): number {
+  const asked = typeof options.num_predict === "number" ? Math.min(options.num_predict, maxOut) : 0;
+  return estimateTokens(msgText(messages)) + messages.length * EST_PER_MESSAGE_TOKENS
+    + EST_REPLY_PRIME_TOKENS + Math.max(asked, EST_MIN_OUTPUT_TOKENS);
+}
 export const monthKey = (ms = Date.now()): string => new Date(ms).toISOString().slice(0, 7);
 export const sha256Hex = (b: string | Buffer): string => createHash("sha256").update(b).digest("hex");
 export const safeEqual = (a: string, b: string): boolean => {
@@ -187,8 +207,22 @@ export class KeyStore {
     const p = m?.prompt_tokens ?? 0, c = m?.completion_tokens ?? 0;
     return { prompt_tokens: p, completion_tokens: c, total_tokens: p + c, requests: m?.requests ?? 0 };
   }
+  /**
+   * The monthly token cap to enforce for a key; null = none (admin keys, and keys stored without a limit).
+   * SECURITY: a stored cap that is not a whole number >= 0 (a damaged or hand-edited state file) counts as 0, so it
+   * blocks the key; compared as it is, it would never be reached and the key would have no limit (CWE-636, CWE-20).
+   */
+  capOf(k: ApiKey): number | null {
+    if (k.role === "admin" || k.monthlyCap === null) return null;
+    return Number.isSafeInteger(k.monthlyCap) && k.monthlyCap >= 0 ? k.monthlyCap : 0;
+  }
+  /** Whether a key may use `tokens` more this month without passing its cap (PRC-F-38, OWASP API4, CWE-770). */
+  fits(k: ApiKey, tokens: number): boolean {
+    const cap = this.capOf(k);
+    return cap === null || this.used(k.id).total_tokens + tokens <= cap;
+  }
   report(id: string): Json {
-    const k = this.keys.get(id)!; const u = this.used(id); const cap = k.role === "admin" ? null : k.monthlyCap;
+    const k = this.keys.get(id)!; const u = this.used(id); const cap = this.capOf(k);
     return { key_id: id, name: k.name, role: k.role, period: monthKey(), ...u, monthly_cap: cap,
       remaining: cap === null ? null : Math.max(0, cap - u.total_tokens) };
   }
@@ -218,6 +252,11 @@ export class KeyStore {
       this.add({ ...k, minTrust: stored ?? this.defaultMinTrust });
     }
     this.usage = d.usage ?? {};
+    // SECURITY: a stored counter that is not a whole number >= 0 is not a use a cap can be compared with; it starts at
+    // 0 again (CWE-636, CWE-1284). Since node_counts.ts no answer can bring one about.
+    for (const months of Object.values(this.usage)) for (const u of Object.values(months ?? {})) {
+      if (u) for (const f of ["prompt_tokens", "completion_tokens", "requests"] as const) if (!Number.isSafeInteger(u[f]) || u[f] < 0) u[f] = 0;
+    }
   }
 }
 

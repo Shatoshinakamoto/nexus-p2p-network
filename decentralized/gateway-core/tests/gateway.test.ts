@@ -254,7 +254,8 @@ test("quota, admin unrestricted, per-key rate limit", async () => {
     await addNode(e, "n1", 24);
     const k = await userKey(e, 10);
     assert.equal((await call(e, "POST", "/v1/chat/completions", k, chat("a"))).status, 200);
-    assert.equal((await call(e, "POST", "/v1/chat/completions", k, chat("a"))).status, 429);
+    const over = await call(e, "POST", "/v1/chat/completions", k, chat("a"));
+    assert.equal(over.status, 429); assert.equal(over.json.error.code, "quota_exceeded");
     for (let i = 0; i < 5; i++) assert.equal((await call(e, "POST", "/v1/chat/completions", ADMIN, chat("a"))).status, 200);
     const k2 = await userKey(e, 1000000); let limited = 0; let ra = "";
     for (let i = 0; i < 6; i++) { const r = await call(e, "POST", "/v1/chat/completions", k2, chat("a")); if (r.status === 429) { limited++; ra = r.headers.get("retry-after") ?? ""; } }

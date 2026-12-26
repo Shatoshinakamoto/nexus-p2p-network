@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d05be14709dba41b432ebad450240d39c81c657a1cf600aadb2c7c524f0f6149",
+   "size": 2285
+  },
+  "artifacts/irr_check.sh": {
+   "sha256": "0d461464164edbed316410e7b06b4087127f1c9031ef471d7ae080e417b06f44",
+   "size": 2607
+  },
+  "artifacts/irr_faults.py": {
+   "sha256": "a68d335be1432addf613b73a6627494889ec4a1ef893e091d31fcc53395401ea",
+   "size": 4613
+  },
+  "artifacts/irr_same_answers.py": {
+   "sha256": "66a69400f803b94879786f858f837f601586494a78ea33251117a56c8372e652",
+   "size": 3732
+  },
+  "command.txt": {
+   "sha256": "1837ff5ad3ff3a3c2088491dacb2b5eb95ffe27c72f1f6275e5ea9424dd6029f",
+   "size": 134
+  },
+  "environment.md": {
+   "sha256": "d4158e85669f8c036289d3469b930a112dffe5ae30a8c3dc640a7781ff684dc3",
+   "size": 211
+  },
+  "logs/output.log": {
+   "sha256": "381ecbad1ccf561e253c11b07196234c384019a4ef81984851477261c4cd11b5",
+   "size": 6780
+  },
+  "results/summary.txt": {
+   "sha256": "d3d4a73059d0ab8db4e47b0080744e6b0a7b2ff55b2a121baa2d819b5f1a7101",
+   "size": 264
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5b81f764c6d38b6ffbffa4021e5ca48e8a7af0914995c627f8fd21db66aa8d39",
+  "run_id": "2026-12-22_184731Z_sast_be37089"
+ },
+ "run": {
+  "area": "embodied-irreversible",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "a4b1722fece26f0d2e079d10384c636733270b03",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T19:00:52Z",
+  "dirty": false,
+  "duration_s": 200.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_190052Z_embodied-irreversible_a4b1722",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 64,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Embodied commons: the rule for steps that send, pay, publish or delete (ENW-12), Go and the gateway",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

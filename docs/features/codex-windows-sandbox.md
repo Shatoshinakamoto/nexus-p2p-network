@@ -97,6 +97,18 @@ cargo build --locked --release --bins
 rem target\release\ now holds p2p-winbox-codex.exe, codex-command-runner.exe, codex-windows-sandbox-setup.exe
 ```
 
+**Long paths (found on Windows 2026-12-26).** cargo checks out the whole Codex repository, and its longest file name needs 239
+characters below cargo's own folder. Windows stops at 260, so the build fails before it compiles anything when that folder's
+path is longer than 20 characters, which `C:\Users\<name>\.cargo` nearly always is. Before the first build, do one of these:
+
+- `git config --global core.longpaths true`. cargo's own git library reads it, and it needs no administrator. It holds for
+  every repository of your account; `git config --global --unset core.longpaths` takes it back. Recommended by a Cargo
+  maintainer ([rust-lang/cargo#7986](https://github.com/rust-lang/cargo/issues/7986)); checked on Windows with
+  this build on 2026-12-26: `cargo fetch` succeeds with a longer cargo folder.
+- Set `CARGO_HOME` to a folder with a path of at most 20 characters, for this window only. SECURITY: other accounts of the
+  computer can often write to a new folder directly under `C:\`, and cargo builds what lies there. Use one that only your
+  account can change (CWE-732).
+
 One-time setup for `codex-elevated` (shows a UAC prompt), then check:
 
 ```bat
@@ -221,6 +233,7 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
 
 | Result | Meaning and fix |
 |---|---|
+| The build stops with a path or file name that is too long | See "Long paths" in section 4 |
 | `setup_required` | Run `p2p-winbox-codex --setup` once and accept the UAC prompt. Also the answer when the setup was changed since: other settings stored with it than this version uses, or an account that is missing, disabled or has an expired password |
 | `backend_refused` | `codex-restricted` was asked for model work; use `codex-elevated` |
 | `bad_program` | Give the absolute path of an `.exe`; run `npm` as `node.exe npm-cli.js` |
@@ -232,6 +245,7 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
 | Run probe "mismatch", PowerShell "8009001d" in the runner log | An older helper without the system variables; rebuild `p2p-winbox-codex.exe` |
 | `p2p-node-windows-host` reports no sandbox | Start the runner on the host first and check `P2P_WINDOWS_HOST_RUNNER_PORT`; on Podman the bridge cannot reach the host (section 6) |
 | p2psandbox: "a codex-elevated job reached a loopback port" | P2P-AI's WFP block is missing (helper older than 2026-11-30, or `--setup` prompt declined): run `p2p-winbox-codex --setup` again and accept both prompts |
+| p2psandbox: "this account needs full control of the runner's work folder" | Usual on a second drive: see the same row in [sandbox-runner.md](sandbox-runner.md), section 7 |
 | p2psandbox: "the work folder lets Everyone write" | Move the runner's work root to a folder with user-only permissions, for example under `%LOCALAPPDATA%` |
 
 ## 8. Test evidence
@@ -264,4 +278,9 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
 - Cloud, 2026-12-22: a job's variables stay with its command. 22 tests on Linux; 27 in the Windows program under Wine;
   the real runner and the real helper together under Wine; 16 deliberate changes in the crate, each noticed by a test
   ([HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089](../../HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md)).
-  Wine is not Windows and nothing ran after an elevated set-up: the check on a PC is still to come.
+  Wine is not Windows and nothing ran after an elevated set-up: the check on a PC followed on 2026-12-26 (next entry).
+- PC, 2026-12-26, Windows build 26300, normal user, commit `ad3b94ace`: Go packages 53 passed with the three allowed skips, the
+  helper's 27 tests passed and its release build succeeded. Without a finished set-up only `codex-restricted` is offered, the
+  elevated kind is refused without a prompt (exit 2), and variables that a request may not set are left out. A job inside a
+  finished elevated set-up was not run again. Record:
+  [2026-12-26_142133Z_sandbox-windows_ad3b94a](../../HistoryTest/runs/2026-12-26_142133Z_sandbox-windows_ad3b94a/RUN.md).

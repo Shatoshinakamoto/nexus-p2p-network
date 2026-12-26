@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4a25a257a991dd023f2996dd52f1d9b1b4e2891c5f53e9c496b3d6561bf47c23",
+   "size": 1625
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "bf2cda579af5bcd44d6dc40cf8d2af2778127e46bcc4aad967998b5f9a5eb111",
+   "size": 142
+  },
+  "logs/enw7.txt": {
+   "sha256": "0e3c4dc1a4a89bb3a0ee4778864e67ee07a73b839a97295c11dddd331d0851a4",
+   "size": 4098
+  },
+  "results/summary.txt": {
+   "sha256": "66e5265888b3ee65021c00c20065f2612ccbd991ff8e962f35a573893bf4bdaf",
+   "size": 270
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea2c2bd138473838508048851e1e828c4feb02d71922bed9228b33f46da75aa7",
+  "run_id": "2026-12-26_162649Z_gateway_4b7baed"
+ },
+ "run": {
+  "area": "fleet-signals-windows",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T16:30:20Z",
+  "commit": "ad3b94ace",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:30:20Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_163020Z_fleet-signals-windows_ad3b94a",
+  "kind": "manual",
+  "machine": "pc",
+  "passed": 4,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "PC pass 2026-12-26",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-PC-7: signals between own machines, raw log",
+  "verdict": "partial",
+  "verdict_reason": "Signals work; the file rights needed the repair."
+ },
+ "schema": 1
+}

@@ -1,0 +1,36 @@
+commit ba30c5c9901a3d86dbbd0c6eb7576e02b9310c16, go1.27.5, node v22.23.5, 4 processors
+== 1. node with the race detector; scripts and Compose files
+PASS     go[P2P-AI-Nodes/Go] / Check Go formatting (0 s)
+PASS     go[P2P-AI-Nodes/Go] / go vet ./... (4 s)
+PASS     go[P2P-AI-Nodes/Go] / go test -race ./... (151 s)
+PASS     go[P2P-AI-Nodes/Go] / go build ./... (3 s)
+steps: 4 passed, 0 failed, 0 not run
+PASS     scripts / Parse Bash scripts (0 s)
+NOT RUN  scripts / Parse PowerShell scripts: needs PowerShell
+PASS     scripts / Check the cancel rule, time limits and publish gates of this workflow (0 s)
+PASS     scripts / Check the rules of the release workflow (0 s)
+PASS     scripts / Check developer API docs cover every route (1 s)
+PASS     scripts / Test the documentation bundle generator (1 s)
+PASS     scripts / Check licence registry mirrors stay in sync (0 s)
+PASS     scripts / Check the NEXUS Engine profile contract (0 s)
+PASS     scripts / Check Python script syntax (1 s)
+PASS     scripts / Test P2P Docker network-name normalization (0 s)
+PASS     scripts / Test the runner's test reports and saved logs (1 s)
+PASS     scripts / Test the Compose mock Ollama against the node suite's handler (4 s)
+PASS     scripts / Test how the volunteer setup picks the host or bundled Ollama (2 s)
+PASS     scripts / Test the volunteer setup roles (both, node, gateway) (4 s)
+PASS     scripts / Check where the node's resolver bound applies (2 s)
+PASS     scripts / Test the volunteer hardware profile and applying it to the host Ollama (2 s)
+PASS     scripts / Check the volunteer options list against setup.sh and the Compose files (0 s)
+PASS     scripts / Check Compose hardening and resource limits (1 s)
+PASS     scripts / Validate Compose configuration (0 s)
+PASS     scripts / Validate isolated P2P Compose profile (0 s)
+PASS     scripts / Validate explicit legacy direct-Ollama overlay (0 s)
+steps: 20 passed, 0 failed, 1 not run
+== 3. code scan (Bandit, gosec for three systems, Semgrep) and its gate
+NOT RUN  sast / Install scanners (exact versions): the same versions are here already
+PASS     sast / Gate script self-test (2 s)
+PASS     sast / Run scanners (reports only; the gate decides) (202 s)
+PASS     sast / SAST gate (new high-severity findings fail) (0 s)
+steps: 3 passed, 0 failed, 1 not run
+RESULT: everything above passed

@@ -44,6 +44,9 @@ func openOwnerOnly(path string) (*os.File, error) {
 	return f, nil
 }
 
+// createOwnerOnly makes a new file with a random name in dir, mode 0600, never through a link (os.CreateTemp, CWE-377).
+func createOwnerOnly(dir string) (*os.File, error) { return os.CreateTemp(dir, ".fleet-log-*") }
+
 func lockFile(path string, wait time.Duration) (func(), error) {
 	return lockFileMode(path, wait, true)
 }

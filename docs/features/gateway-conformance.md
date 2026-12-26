@@ -1,16 +1,17 @@
 # Gateway API conformance suite
 
-Status (2026-11-09): **built**. 129 cases in six profiles; the Go, Python, TypeScript and Rust gateways all pass 129
-of 129. It is the "API fixtures" part of the shared conformance suite in [language-roadmap.md](../language-roadmap.md)
+Status (2026-12-26): **built**. 129 cases in six profiles; both gateways, the Go one (`P2P-AI-Gateways/Go`) and the
+TypeScript one (`decentralized/gateway`), pass 129 of 129. It is the "API fixtures" part of the shared conformance suite in [language-roadmap.md](../language-roadmap.md)
 (MASTER-TODO section 11). Files: `P2P-AI-Gateways/conformance/` (`cases.json`, `run.py`, `mock_node.py`,
 `test_run.py`). Command reference: [commands/gateway-conformance.md](../commands/gateway-conformance.md). Fixture
 format: [files/gateway-conformance-cases.md](../files/gateway-conformance-cases.md).
 
 ## 1. Overview
 
-The four gateways implement one contract, `P2P-AI-Gateways/SPEC.md`. Each has its own tests, written in its own
-language by whoever built it, so nothing checked that the four answer the same request the same way. Differences
-creep in: a status code here, an error code there, a security control one gateway has and another does not.
+Both gateways implement one contract, `P2P-AI-Gateways/SPEC.md`. Each has its own tests, written in its own
+language by whoever built it, so nothing checked that they answer the same request the same way. Differences
+creep in: a status code here, an error code there, a security control one gateway has and another does not. (The suite
+was written for four gateways; the Python and Rust ones were removed with ADR-031.)
 
 The conformance suite sends the same requests to every gateway and checks the answers against one set of
 expectations. A gateway conforms when every case passes. The suite is also the gate for a future port: a new gateway
@@ -22,7 +23,7 @@ The shared conformance suite has three parts:
 |---|---|---|
 | Golden NODE-SPEC frames (peer ids, auth, envelopes, policy, catalog, compression, platform records) | `P2P-AI-Nodes/spec/vectors.json` | all five nodes (their own test suites read the file) |
 | Signed execution plans | the shared Go/C++ plan vector ([gateway-plan-signing.md](gateway-plan-signing.md)) | the Go gateway and the C++ stage worker |
-| Gateway API fixtures | `P2P-AI-Gateways/conformance/cases.json` (this page) | all four gateways |
+| Gateway API fixtures | `P2P-AI-Gateways/conformance/cases.json` (this page) | both gateways |
 | Addresses a node may register | `P2P-AI-Gateways/conformance/node-endpoints.json` ([files/gateway-conformance-cases.md](../files/gateway-conformance-cases.md#node-endpointsjson)) | Go and TypeScript gateway, in their unit tests |
 
 ## 2. How it works
@@ -75,7 +76,7 @@ The suite is test code, but it handles secrets and starts processes, and its pur
 | A hung gateway or request | Per-request timeout (default 30 s), 60 s start-up limit, every gateway is terminated (then killed) when its profile ends | CWE-400 |
 | A check that silently never runs | The fixture format is an allow-list; unknown keys, duplicate ids, unknown profiles and a missing `status` stop the run (exit 2); the runner's own tests feed each check a wrong answer and expect a failure | CWE-20 |
 
-Security controls of the gateways that the suite checks on all four:
+Security controls of the gateways that the suite checks on both:
 
 | Control | Cases | Reference |
 |---|---|---|
@@ -100,21 +101,22 @@ not make any gateway compliant with a standard.
 ## 4. How to use it
 
 ```bash
-# All four gateways (builds Go, TypeScript and Rust first; Python needs aiohttp installed).
-python3 P2P-AI-Gateways/conformance/run.py
+# Both gateways (builds them first).
+python3 P2P-AI-Gateways/conformance/run.py --gateway go,dts
 
-# One or two gateways, one area, a JSON report.
-python3 P2P-AI-Gateways/conformance/run.py --gateway go,python --only trust --report conformance.json
+# The Go gateway only (the default), one area, a JSON report.
+python3 P2P-AI-Gateways/conformance/run.py --only trust --report conformance.json
 
 # The runner's own tests (no gateway needed).
 python3 -m unittest P2P-AI-Gateways/conformance/test_run.py
 ```
 
-`scripts/test-all.sh` and `scripts/test-all.ps1` run both after the gateways' own tests, so CI's `test-all` job runs
-them too. A run of all four takes about 10 seconds after the builds.
+`scripts/test-all.sh` runs the runner's tests and then both gateways, so CI's `test-all` job on Linux does too.
+`scripts/test-all.ps1` (Windows) still checks the Go gateway only: the other one has not been tried there yet. A run of
+both takes about half a minute with the builds.
 
 To add a case, edit `cases.json` ([files/gateway-conformance-cases.md](../files/gateway-conformance-cases.md)), run
-the suite on all four gateways, and fix the gateways that fail. A case may be limited to some gateways only with a
+the suite on both gateways, and fix the one that fails. A case may be limited to some gateways only with a
 `skip_reason`; that marks a known parity gap, and the gap belongs in `P2P-AI-Gateways/README.md`'s parity table.
 
 ## 5. Dependencies
@@ -126,14 +128,16 @@ the suite on all four gateways, and fix the gateways that fail. A case may be li
 
 ## 6. Limitations and known risks
 
-- Only the routes all four gateways have. Go-only features (node port, approvals, Redis, uploads, projects, workspace
+- Only the routes both gateways have. Go-only features (node port, approvals, Redis, uploads, projects, workspace
   copies and tools, plans) are tested by the Go gateway's own tests. `/api/pull` is not in the suite (it needs a
   registry digest to check against).
 - Not yet covered: the distributed cluster, rebalancing, per-key request rates, native TLS, and the compression of
   the draft context (the fixtures are too short to be trimmed). `tiered` routing is covered since 2026-11-09. Rate limits are set high so the suite measures behaviour, not its own speed.
-- **Open difference (2026-12-22):** the TypeScript gateway fails `quota.exceeded` and `usage.own`. It refuses a request only when a
-  key's monthly cap is used up; the Go gateway estimates the request first and refuses it when it does not fit. Go passes 129
-  of 129, TypeScript 127 of 129 ([run](../../HistoryTest/runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md)).
+- Closed 2026-12-26: the TypeScript gateway had failed `quota.exceeded` and `usage.own`
+  ([run](../../HistoryTest/runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md)), because it refused a request only when
+  a key's monthly cap was already used up. It now estimates the request first, as the Go gateway does
+  ([request-and-project-caps.md](request-and-project-caps.md)). CI had not noticed, because its scripts called the suite
+  with its default, the Go gateway only.
 - The mock node is not a real model; the real-model runs stay `scripts/e2e-matrix.*` and the Docker runs.
 - Cases check the contract, not exact wording: error messages are checked for type, not text. One exception: the
   untrusted-notes line that `tiered` mode puts before draft text is checked word for word, because that line is the
@@ -144,7 +148,12 @@ the suite on all four gateways, and fix the gateways that fail. A case may be li
 | Symptom | Cause | Fix |
 |---|---|---|
 | Exit 2, `cases.json: ...` | The fixture file has an unknown key, a duplicate id or an unknown profile | Fix the file; the message names the case |
-| Exit 2, `build failed: cargo ...` without network | cargo cannot fetch crates | Set `CARGO_NET_OFFLINE=true` when the crates are already in the cargo cache |
+| Exit 2, `build failed: npm ci` without network | npm cannot fetch the packages of the lockfile | Run it once with network; after that `node_modules` is there and `npm ci` is left out |
 | `FAIL ... gateway exited at start` | The gateway refused its settings | Run with `-v` or `--keep-logs DIR` and read the log |
 | `variable x is not set (an earlier setup case failed)` | A case that saves `x` failed first | Fix the first failing case of that profile |
 | Every case of one profile fails at once | The gateway did not answer `/health` within 60 s | Check that nothing else uses loopback ports heavily; read the kept log |
+
+## 8. Test evidence
+
+- [HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95](../../HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md): 129 of 129
+  with the Go gateway and with the TypeScript gateway.

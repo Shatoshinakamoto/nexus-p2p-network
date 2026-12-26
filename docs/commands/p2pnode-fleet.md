@@ -176,6 +176,8 @@ curl -s -H "Authorization: Bearer $P2P_KEY" -H 'Content-Type: application/json' 
 | `refused` is `forged`, `truncated`, `oversized` or `malformed` | The carrier changed or cut the log. Your copy is unchanged apart from verified removals. Sync with another carrier |
 | `keep needs a pinned fleet` | Give `--fleet-id`, or run `sync` once by hand and compare the fleet id with another device |
 | `must not be accessible by group or others (chmod 600)` / `not owned by this user` / `a link is not followed` | The log file must be your own regular 0600 file |
+| `belongs to another account` / `this account may not use the fleet log file` (Windows) | Another account made the file. Delete it if you did not expect that, and `sync` again with `--fleet-id` |
+| `lost entries that it had before (an older copy, or deleted)` | From `p2phands serve`, `signal` or `listen`: the file is older than the one this program read before. `sync` again; the program goes on by itself |
 | `"no" belongs to no argument, so nothing was done` | A switch such as `--fleet-yes` takes no value, or a path with a space needs quotes |
 | `the fleet log file is locked by another program` | Another `p2pnode --fleet-op` held the file for 20 seconds; run it again |
 | `the fleet listener must be a loopback address` | `serve` listens on `127.0.0.1` or `::1` only; use a reach port forward to reach it from another machine |

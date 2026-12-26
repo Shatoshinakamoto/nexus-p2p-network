@@ -773,6 +773,15 @@ func (k *KeyStore) load() error {
 	if d.Usage != nil {
 		k.usage = d.Usage
 	}
+	// SECURITY: a stored counter below zero is not a use a cap can be compared with; it starts at 0 again
+	// (CWE-636, CWE-1284). Since node_counts.go no answer can bring one about.
+	for _, months := range k.usage {
+		for _, u := range months {
+			if u != nil {
+				u.Prompt, u.Compl, u.Requests = max(u.Prompt, 0), max(u.Compl, 0), max(u.Requests, 0)
+			}
+		}
+	}
 	return nil
 }
 

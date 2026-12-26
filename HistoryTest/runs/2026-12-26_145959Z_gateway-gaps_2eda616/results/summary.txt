@@ -1,0 +1,11 @@
+id: 2026-12-26_145959Z_gateway-gaps_2eda616
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 15
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 56.7
+commit: 2eda616d0177e15e19379764121189a110f4f944
+machine: cloud

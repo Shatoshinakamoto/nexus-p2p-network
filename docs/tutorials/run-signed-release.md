@@ -3,10 +3,14 @@
 **Audience:** someone who wants to *use* P2P-AI as a service, not change it. No compiler is needed, only Docker (or, for
 the plain programs, nothing but the download).
 
-> **Status (2026-11-09):** the release pipeline, signing key and every product are built and tested, but the first
+> **Status (2026-12-26):** the release pipeline, signing key and every product are built and tested, but the first
 > signed release (`v1.0.0` or a `-rc`) has not been published yet; it waits for the maintainer's key passphrase and registry
 > token ([../features/release-process.md](../features/release-process.md)). Everything below is written for the release
 > files as they will appear. Until then, use the [everything bundle from source](docker-environments.md) section 7.
+>
+> What exists already are pre-releases, `v0.1.0-alpha.1` and later, which GitHub builds from a tag: container images and the
+> gateway as a program, with a list of checksums that is **not** signed. This page does not describe those; see
+> [section 4.5d of the release process](../features/release-process.md).
 
 ## 1. What you can download
 

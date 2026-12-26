@@ -231,8 +231,7 @@ export class MissionEngine {
       if (this.now() - m.started_at > m.max_hours * 3600) return this.end(m, "stopped", "max_hours");
       if (m.cycle >= m.max_cycles) return this.end(m, "completed", "max_cycles");
       if (this.tokensToday(m.key_id) >= this.cfg.tokensPerDay) return this.end(m, "paused", "daily_tokens");
-      const used = this.gw.keys.used(m.key_id).total_tokens;
-      if (key.monthlyCap !== null && used >= key.monthlyCap) return this.end(m, "paused", "quota_exceeded");
+      if (!this.gw.keys.fits(key, 1)) return this.end(m, "paused", "quota_exceeded");
       let need: Trust = key.minTrust;
       if (m.resource_scope !== "public") need = stricterTrust(need, "trusted"); // own nodes only
       const msgs = this.prompt(m);

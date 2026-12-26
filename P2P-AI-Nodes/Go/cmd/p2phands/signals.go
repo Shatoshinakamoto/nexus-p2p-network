@@ -44,9 +44,10 @@ type deviceList struct {
 }
 
 // members returns this machine's public key, if it is on the list, and the keys of the other machines it signals with.
-// Errors: a file that is missing its checks (owner, mode, link), does not verify or belongs to another fleet.
+// Errors: a file that is missing its checks (owner, mode, link), does not verify, belongs to another
+// fleet or lost entries since the last read.
 func (d *deviceList) members() ([]string, error) {
-	l, err := d.keeper.Load(time.Now())
+	l, err := d.keeper.Follow(time.Now()) // SECURITY: an older copy that was put back is refused (CWE-294)
 	if err != nil {
 		return nil, fmt.Errorf("the device list was refused: %w", err)
 	}

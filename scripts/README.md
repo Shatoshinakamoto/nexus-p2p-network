@@ -52,7 +52,7 @@ bash scripts/lint-all.sh
 Build compiles each discovered Go module, Rust manifest, and the C++ runtime,
 syntax-checks the Python node/gateway code, and builds the web frontend. Test
 runs Go/Rust/C++ tests, Python tests if present, the gateway conformance suite
-(the same requests against all four gateways on loopback,
+(the same requests against the Go gateway and, on Linux, the TypeScript gateway on loopback,
 [docs/commands/gateway-conformance.md](../docs/commands/gateway-conformance.md)), and web typechecking. Lint runs
 gofmt/go vet, cargo fmt/clippy, the C++ warning-as-error build, Python syntax
 checks, and frontend ESLint/typechecking. Python test files require pytest and
@@ -126,6 +126,14 @@ Background:
 
 ```bash
 python3 -I scripts/test_ci_concurrency.py     # exit 1 names the rule that no longer holds
+```
+
+`scripts/test_release_workflow.py` does the same for the release workflow, which only a version tag starts: pinned actions, no
+hidden failures, time limits, least rights per job, and the Go line that CI tests with. How a pre-release is made:
+[docs/features/release-process.md](../docs/features/release-process.md), section 4.5d.
+
+```bash
+python3 -I scripts/test_release_workflow.py   # exit 1 names the rule that no longer holds
 ```
 
 `scripts/check_api_docs.py` checks that every HTTP route the source serves is named in the developer API

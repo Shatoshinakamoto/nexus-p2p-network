@@ -225,9 +225,16 @@ Prompt compression (collapse whitespace, drop consecutive duplicate messages, tr
 token budget) and gzip of node request bodies. Raw/sent byte counts are reported on the job.
 
 ## 6. Metering and limits
-Tokens come from node usage (`prompt_eval_count`/`eval_count`), else `ceil(chars/4)`. User keys have monthly
-token caps (UTC month), per-key token bucket and concurrency cap. Admin is unrestricted. Pre-auth per-IP bucket
-and failed-auth lockout protect against floods.
+Tokens come from node usage (`prompt_eval_count`/`eval_count`), else `ceil(chars/4)` (the Go gateway counts bytes, the
+TypeScript gateway UTF-16 units). A node's counts are its own claim, so a gateway takes them only within what the request
+can have: a whole number of at least 1, lowered to the output limit (`num_predict`, else `GATEWAY_MAX_OUTPUT_TOKENS`) for
+the reply, to the bytes of the request (attachments unpacked) plus 1024 for the prompt, and to the bytes of the inputs plus
+8 for each for embeddings. Anything else counts as missing. The estimate of a reply has the same limit.
+
+User keys have monthly token caps (UTC month), per-key token bucket and concurrency cap. A chat is refused before a node
+works on it (429 `quota_exceeded`) when the key's use of this month plus an estimate is above the cap: `ceil(chars/4)` of the
+messages, 4 for each message, 3, and the output limit that the client asked for (lowered to `GATEWAY_MAX_OUTPUT_TOKENS`;
+1 without one). Admin is unrestricted. Pre-auth per-IP bucket and failed-auth lockout protect against floods.
 
 ## 7. Agentic safety
 Tool *definitions* are validated (≤128 tools, name `^[A-Za-z0-9_.-]{1,64}$`, size-bounded) and forwarded to the model.

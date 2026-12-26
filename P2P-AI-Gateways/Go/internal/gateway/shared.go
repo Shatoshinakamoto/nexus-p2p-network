@@ -249,7 +249,8 @@ func (s *SharedState) RecordUsage(id, month string, p, c int64) error {
 func (s *SharedState) Usage(id, month string) (p, c, r int64, err error) {
 	ctx, cancel := s.ctx()
 	defer cancel()
-	vals, err := s.c.HMGet(ctx, s.usageKey(id, month), "p", "c", "r").Result()
+	fields := []string{"p", "c", "r"}
+	vals, err := s.c.HMGet(ctx, s.usageKey(id, month), fields...).Result()
 	if err != nil {
 		return 0, 0, 0, err
 	}
@@ -262,6 +263,15 @@ func (s *SharedState) Usage(id, month string) (p, c, r int64, err error) {
 		n, perr := strconv.ParseInt(str, 10, 64)
 		if !ok || perr != nil {
 			return 0, 0, 0, errors.New("corrupt usage counter in Redis")
+		}
+		if n < 0 {
+			// SECURITY: a counter below zero is not a use a cap can be compared with; it starts at 0 again (CWE-636,
+			// CWE-1284). An addition of another replica at this very moment may be lost. Since node_counts.go no
+			// answer can bring one about.
+			if err := s.c.HSet(ctx, s.usageKey(id, month), fields[i], 0).Err(); err != nil {
+				return 0, 0, 0, err
+			}
+			n = 0
 		}
 		out[i] = n
 	}

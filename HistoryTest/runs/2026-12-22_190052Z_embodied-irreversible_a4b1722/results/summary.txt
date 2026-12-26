@@ -1,0 +1,11 @@
+id: 2026-12-22_190052Z_embodied-irreversible_a4b1722
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 64
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 200.6
+commit: a4b1722fece26f0d2e079d10384c636733270b03
+machine: cloud

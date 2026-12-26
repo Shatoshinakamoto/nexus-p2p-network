@@ -1,0 +1,11 @@
+id: 2026-12-26_135335Z_sandbox-label_303b039
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 16.0
+commit: 303b039a6b4daf09b8958b682b122a024c5889e7
+machine: cloud

@@ -438,7 +438,9 @@ func TestRealToolsOffline(t *testing.T) {
 	write("bad.go", string(src), 0o644)
 	write("go.mod", "module example.com/fixture\n\ngo 1.22\n", 0o644)
 	write("run.sh", "#!/bin/sh\nrm -rf $1/*\n", 0o755)
-	write("a.c", "#include <string.h>\nint f(char*s){char b[8];strcpy(b,s);return 0;}\n", 0o644)
+	// In a folder of its own: Go refuses to build a Go package with a C file beside it unless the package uses cgo, and
+	// gosec 2.31 and later reports that as code it could not load.
+	write("c/a.c", "#include <string.h>\nint f(char*s){char b[8];strcpy(b,s);return 0;}\n", 0o644)
 	// A fake GitHub token, derived at run time so this source file holds no secret-shaped literal. It must look
 	// random: gitleaks 8.30 ignores low-entropy values such as a repeated pattern.
 	write("cfg.py", "token = \""+fakeToken()+"\"\n", 0o644)

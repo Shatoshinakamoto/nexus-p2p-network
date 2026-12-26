@@ -1,3 +1,114 @@
+## 2026-12-26 — Gateways: a node's token counts are limited before a key is charged (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned. CWE-1284, CWE-20, CWE-770; OWASP API4
+- **Severity:** 5.4 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:L`, our own assessment; no EPSS without a CVE; KEV no
+- **Affected versions:** the Go gateway of the pre-releases `v0.1.0-alpha.1`, `v0.1.0-alpha.2`, `v0.1.0-alpha.3` and
+  `v0.1.0-alpha.5` and of every image published from `main` before this change, and the TypeScript gateway
+  (`decentralized/gateway`), which is built from source. It matters where keys have a monthly cap and other people's nodes
+  answer the requests. A gateway that sends them to its owner's nodes only is not concerned.
+- **What was fixed:** a key's monthly use is counted with the numbers that the answering node reports, and both gateways
+  checked those numbers too little, so a key's limit could be wrong. No key, prompt or answer was exposed. The credits that
+  contributors earn have a limit of their own and were not affected.
+- **What to do:** update the gateway. `GET /v1/admin/usage` shows the use of each key: a number that does not fit what the key
+  did comes from before the update, and starts anew with the next month.
+- **Why it is secure now:** a reported count is taken only within what the request can have: its output limit for the reply, its
+  size for the prompt. That happens once, where an answer enters the gateway, before metering, usage or credits read it
+  (CWE-1284, NIST SI-10). Anything else counts as missing, and the gateway's own estimate is charged, under the same limit
+  (CWE-636). The TypeScript gateway also refuses a chat that cannot fit into the key's month before a node works on it, as the
+  Go gateway does since 2026-12-12 (CWE-770, NIST SC-5).
+- **Accepted risk:** a node can still report less than it did. The gateway has no tokenizer of the model to check that with
+  ([features/request-and-project-caps.md](features/request-and-project-caps.md), section 6).
+- **Found by:** our own review while the TypeScript gateway got the Go gateway's check. No sign that anybody used this is
+  known.
+- **Dependencies:** none added or updated.
+- **Verification:** the tests of both gateways, false counts of every kind for plain and streamed answers, attached nodes,
+  attachments, embeddings, swarm runs and a hub's answers, the 129 shared API cases with both gateways, and 24 deliberate faults, each noticed by a
+  test ([run](../HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md)).
+
+## 2026-12-26 — Device list file on Windows: rights, and older copies
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-732, CWE-276, CWE-294
+- **Severity:** low, own estimate: needs a second account on the same computer that may write to the folder. Not in CISA KEV (no CVE).
+- **Affected:** Windows only, `p2pnode --fleet-log` files, versions before this change. The entries of the list are signed, so no
+  machine could be added; an older valid copy could be put back until the next sync.
+- **What changed:** the file is created with rights for the user and SYSTEM only, an open file of the user's own is closed when it is
+  opened, and one that another account owns is refused (`internal/fleet/keeper_windows.go`). Long-running programs that decide by the
+  list refuse a copy that lost entries (`Keeper.Follow`).
+- **Why it is secure now:** least privilege on the file (NIST AC-3, AC-6), and the list never goes back while a program runs (SI-7).
+- **Verification:** Linux and Wine (not Windows) [2026-12-26_143622Z_fleet-file_112b6c5](../HistoryTest/runs/2026-12-26_143622Z_fleet-file_112b6c5/RUN.md); closing an existing file is tested by
+  GitHub's Windows job (`TestLogFileIsClosedToOtherAccounts`) and by a repeat on the PC. Found by
+  [2026-12-26_143732Z_embodied-signals-windows_ad3b94a](../HistoryTest/runs/2026-12-26_143732Z_embodied-signals-windows_ad3b94a/RUN.md).
+
+## 2026-12-26 — Offline security lab: gosec v2.31.0 in the lab images
+- **Type:** update of a scanner
+- **CVE / CWE / advisory:** none; CWE-754
+- **Severity:** not scored; an incomplete scan, which the lab's report named as such.
+- **Affected:** lab images built from `deploy/Dockerfile.sandbox.lab-debian12` or
+  `deploy/Dockerfile.sandbox.lab-toolbox-debian13` before this change. They are built on the volunteer's machine; none is
+  published.
+- **What was wrong:** gosec v2.30.0 and older read a Go package with a very long list of files only in part (entry "SAST gate: a
+  scan that skipped code" of 2026-12-22). The lab then said that results may be incomplete.
+- **What changed:** both images build gosec v2.31.0 from source, with the hash of every module in `deploy/lab/gotools/go.sum`
+  or checked against sum.golang.org. **What to do:** build your lab image again.
+- **Dependencies:** gosec v2.31.0 (released 2026-12-21) instead of v2.30.0, gitleaks v8.30.1 as before. OSV.dev has no entry for
+  the 105 modules of the two, and `govulncheck` finds nothing in the two programs, built with Go 1.27.5 (2026-12-26).
+  Licences: none that needs a review ([files/dependency-licences.md](files/dependency-licences.md)).
+- **Residual risk:** the two images were not built here, for lack of a container engine; the tools were built and run the way
+  the images do it.
+- **Verification:** the lab's 38 tests and `scripts/offline_lab_e2e.py --offline`, both with the six real tools: 14 findings in
+  the test project, 0 tool errors ([run](../HistoryTest/runs/2026-12-26_125016Z_ci-replay_6f8a978/RUN.md)).
+
+## 2026-12-26 — Release workflow: least rights, pinned actions, no hidden build error
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-754, CWE-1357; NIST AC-6, SA-10, SI-7, SSDF PS.2, PS.3, PO.5
+- **Severity:** not scored; nothing wrong was published.
+- **Affected:** `.github/workflows/release.yml`, job `binaries-multi-os` (the gateway as a program file)
+- **What was wrong:** the job went on when a build failed, took `actions/setup-go` by a tag that can move, and compiled with a
+  token that may change the release.
+- **What changed:** a failed build stops the job. All actions are pinned by commit. Building and attaching are two jobs: the
+  first may only read, the second does not check out the repository. Each program's build record must name its system and the
+  released commit without changes, and the checksums are checked again before the upload.
+- **Why it is secure now:** no job holds more than it needs (NIST AC-6), and what is attached is what was built from the tag
+  (NIST SI-7, SA-10). `scripts/test_release_workflow.py` checks the rules in CI.
+- **Dependencies:** none added. `actions/setup-go` v7.1.0 instead of v5, `actions/upload-artifact` v7.0.2 and
+  `actions/download-artifact` v8.0.2, all with the pins that the workflows had already.
+- **Accepted risk:** the workflow does not look whether the tagged commit passed CI, and it does not scan the images. The person who
+  makes the tag checks that ([features/release-process.md](features/release-process.md), section 4.5d). The program files are
+  not code-signed.
+- **Verification:** `scripts/test_release_workflow.py` (10 deliberate mistakes in the workflow, each noticed), and the scripts of
+  both jobs run outside GitHub: five builds, two builds that must stop, one upload of six files with a stand-in for `gh`,
+  and five that must stop
+  ([run](../HistoryTest/runs/2026-12-22_191030Z_release-workflow_8436541/RUN.md)). The images, their signatures and the real
+  upload run on GitHub only and are checked with the next pre-release.
+
+## 2026-12-26 — Embodied commons: a pack with a step that sends or pays could be accepted (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned. CWE-184, CWE-20, CWE-436; OWASP LLM06
+- **Severity:** 3.0 low, `CVSS:3.1/AV:N/AC:H/PR:L/UI:R/S:C/C:N/I:L/A:N`, our own assessment; no EPSS without a CVE; KEV no
+- **Affected versions:** gateways with `GATEWAY_EMBODIED_COMMONS=on` (off by default): the pre-releases `v0.1.0-alpha.1`,
+  `v0.1.0-alpha.2`, `v0.1.0-alpha.3` and `v0.1.0-alpha.5`, and every gateway image published from `main` between 2026-12-12
+  and this change.
+- **What was fixed:** the commons promises to refuse a skill with a step that sends, pays, publishes, deletes or touches
+  credentials. It read some button names only in part, and the text of the skills less strictly than programs that import
+  them do, and could accept such a skill. The same promise now holds for the pack's screen map, from which routes are planned.
+- **What to do:** update the gateway. Packs that it accepted before are checked again at the start, and one that would be
+  refused today is not offered any more; the log names it. If you imported skills from a commons, update nexus-database as
+  well: since 2026-12-22 it leaves such steps out, also when they were imported earlier.
+- **Why it is secure now:** a name is read whole, by the same rule as in nexus-database. One list of 61 targets is a test on
+  both sides, and both gave the same answer for 400,000 random targets. Text that two programs could read in two ways is
+  refused (CWE-436). Skills and screen map are checked by the same function. The time grows with the length of a target, not with its square (CWE-407, NIST SC-5). A refusal is on
+  record (NIST AU-2).
+- **Accepted risk:** as before, this is a check of English labels: an icon or a label in another language is not
+  recognised. An agent that replays a skill still judges each step itself, imports only from publishers its owner listed,
+  and remote hands refuse irreversible steps whatever a skill says.
+- **Found by:** the review of nexus-database on 2026-12-22 and a second look at this check on 2026-12-26. No sign that such a
+  skill was ever published is known.
+- **Dependencies:** none added or updated.
+- **Verification:** the shared list, 400,000 random targets given to both rules, stored packs of an older gateway, 25 deliberate
+  changes in copies of the code, each noticed by a test, and the whole gateway package, 1,753 tests with 0 failures
+  ([run](../HistoryTest/runs/2026-12-22_190052Z_embodied-irreversible_a4b1722/RUN.md) with 20 of the changes,
+  [run](../HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md) with the other five).
+
 ## 2026-12-26 — Public test keys in the secret scan's exception list
 - **Type:** accepted risk (false positives)
 - **CVE / CWE / advisory:** none
@@ -208,7 +319,8 @@
 - **Verification:** the scan step and the gate step of the workflow, run unchanged in a clean checkout: nine gosec reports
   without a package it could not read, 222 high findings, all in the baseline, PASS; the gate stopped on a missing report, on
   an empty list of systems and on a report with unread code
-  ([run](../HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md)). The first run on GitHub is still to come.
+  ([run](../HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md)). The job passed on GitHub too (added 2026-12-26: `main`
+  at f66277201, 8 of the 30 minutes that it may take).
 
 ## 2026-12-22 — Windows job runner with a helper program: a job's variables stay with its command (please update)
 - **Type:** patch
@@ -354,7 +466,8 @@
   (pass: both Go modules and the four TypeScript packages) and
   [`2026-12-22_170912Z_gateway-conformance_6726078`](../HistoryTest/runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md)
   (the shared API cases: Go 129 of 129; TypeScript 127 of 129, the two others fail without this change as well). The check
-  of the whole stack in containers runs on GitHub only and is still to come.
+  of the whole stack in containers runs on GitHub only; it passed on 2026-12-22 for 835c9a03e, the first commit on `main`
+  with both fixes (added 2026-12-26).
 
 ## 2026-12-22 — SAST gate: a scan that skipped code no longer passes as "nothing found"
 - **Type:** hardening of the CI gate; review of 47 findings
@@ -379,7 +492,7 @@
 - **Verification:** `python3 -I scripts/test_sast_gate.py` (14 tests); the report of v2.30.0 now stops the gate; the new
   reports of all three scanners pass: 212 high-severity findings, all with a review.
   Run: [`2026-12-22_170847Z_sast_6726078`](../HistoryTest/runs/2026-12-22_170847Z_sast_6726078/RUN.md). The
-  first run on GitHub is still to come.
+  job passed on GitHub on 2026-12-22 for 835c9a03e (added 2026-12-26).
 
 ## 2026-12-22 — Post-quantum key exchange named, reported and optionally required (SHP-N3)
 - **Type:** hardening
@@ -630,7 +743,9 @@
   ends `done`, a 25 s pause resumes, a silent requester ends a paused task after 18 s, the provider registers
   again after a gateway restart, a 60 s offer ends by itself, and every stopped provider is gone from the directory.
   Runs: [2026-12-22_133139Z_embodied-long-tasks_0ab6358](../HistoryTest/runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md) and
-  [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md), both pass. The PC recheck (ENW-PC-5) is still to come.
+  [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md), both pass. The PC recheck (ENW-PC-5) began on 2026-12-22 with
+  276a52e08: a task of 120 s, a restart of the gateway and a stop passed; the steps with a long pause need a person at the
+  mouse and are still to come (added 2026-12-26).
 
 ## 2026-12-22 — Benchmark swarm checks stop the runtime they start (NBS-35, NBS-36)
 - **Type:** patch (two test scripts; no product code)

@@ -1,0 +1,11 @@
+id: 2026-12-26_163020Z_shared-api-windows_ad3b94a
+verdict: partial
+verdict_reason: Two cases failed on this older commit.
+passed: 256
+failed: 2
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: ad3b94ace
+machine: pc

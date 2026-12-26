@@ -1,0 +1,11 @@
+ENW-PC-7 on the owner's PC (Windows), 2026-12-26, commit ad3b94ace, as reported by the project's coordinator to the thread that wrote
+the steps. This is the report, not the raw console output. Minimised consoles, 127.0.0.1 only.
+Step 3 pass: both syncs say 3 members.
+Step 4 pass: "build.finished sent to 2 machine(s)"; heard after 3.6 s with label home, the other way after 2.5 s with label work;
+Ctrl-C ended listen in 0.1 s, exit 0; keep (30 s) and listen (5 s) shared one fleet.json for 322 s without an error.
+Step 5 pass: after the removal members 2; the laptop did not hear all.quiet within 16 s, heard alarm.armed after about 1 s; the
+removed machine printed only the two signals sent before its removal.
+Step 6 pass: closing the window ended listen within 5 s, exit 0.
+Step 7 identity.key pass: only the user and SYSTEM.
+Step 7 laptop\fleet.json FAIL: inherited rights for Administrators, SYSTEM, Authenticated Users (modify) and Users (read).
+Extra, shared API cases: Go gateway 129 of 129; decentralized gateway 127 of 129 (quota.exceeded, usage.own), three runs alike.

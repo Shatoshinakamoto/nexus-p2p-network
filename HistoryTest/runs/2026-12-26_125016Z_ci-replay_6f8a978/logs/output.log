@@ -1,0 +1,83 @@
+commit 6f8a97863a2092172eec140e930e5ceb406eff55, go1.24.7, 4 processors
+== 1. gateway with the race detector; scripts and Compose files
+PASS     go[P2P-AI-Gateways/Go] / Check Go formatting (1 s)
+PASS     go[P2P-AI-Gateways/Go] / go vet ./... (19 s)
+PASS     go[P2P-AI-Gateways/Go] / go test -race ./... (336 s)
+PASS     go[P2P-AI-Gateways/Go] / go build ./... (3 s)
+steps: 4 passed, 0 failed, 0 not run
+PASS     scripts / Parse Bash scripts (0 s)
+NOT RUN  scripts / Parse PowerShell scripts: needs PowerShell
+PASS     scripts / Check the cancel rule, time limits and publish gates of this workflow (0 s)
+PASS     scripts / Check the rules of the release workflow (0 s)
+PASS     scripts / Check developer API docs cover every route (1 s)
+PASS     scripts / Test the documentation bundle generator (1 s)
+PASS     scripts / Check licence registry mirrors stay in sync (1 s)
+PASS     scripts / Check the NEXUS Engine profile contract (0 s)
+PASS     scripts / Check Python script syntax (1 s)
+PASS     scripts / Test P2P Docker network-name normalization (0 s)
+PASS     scripts / Test the runner's test reports and saved logs (1 s)
+PASS     scripts / Test the Compose mock Ollama against the node suite's handler (4 s)
+PASS     scripts / Test how the volunteer setup picks the host or bundled Ollama (2 s)
+PASS     scripts / Test the volunteer setup roles (both, node, gateway) (7 s)
+PASS     scripts / Check where the node's resolver bound applies (3 s)
+PASS     scripts / Test the volunteer hardware profile and applying it to the host Ollama (5 s)
+PASS     scripts / Check the volunteer options list against setup.sh and the Compose files (0 s)
+PASS     scripts / Check Compose hardening and resource limits (3 s)
+PASS     scripts / Validate Compose configuration (0 s)
+PASS     scripts / Validate isolated P2P Compose profile (0 s)
+PASS     scripts / Validate explicit legacy direct-Ollama overlay (0 s)
+steps: 20 passed, 0 failed, 1 not run
+== 2. nodes and clients with the race detector
+PASS     go[P2P-AI-Nodes/Go] / Check Go formatting (0 s)
+PASS     go[P2P-AI-Nodes/Go] / go vet ./... (3 s)
+PASS     go[P2P-AI-Nodes/Go] / go test -race ./... (181 s)
+PASS     go[P2P-AI-Nodes/Go] / go build ./... (5 s)
+PASS     go[P2P-AI-Clients/Go] / Check Go formatting (0 s)
+PASS     go[P2P-AI-Clients/Go] / go vet ./... (0 s)
+PASS     go[P2P-AI-Clients/Go] / go test -race ./... (3 s)
+PASS     go[P2P-AI-Clients/Go] / go build ./... (1 s)
+steps: 8 passed, 0 failed, 0 not run
+== 3. code scan (Bandit, gosec for three systems, Semgrep) and its gate
+NOT RUN  sast / Install scanners (exact versions): the same versions are here already
+PASS     sast / Gate script self-test (4 s)
+PASS     sast / Run scanners (reports only; the gate decides) (283 s)
+PASS     sast / SAST gate (new high-severity findings fail) (0 s)
+steps: 3 passed, 0 failed, 1 not run
+== 4. Dockerfile rules
+PASS deploy/Dockerfile.site
+PASS deploy/Dockerfile.stage
+PASS deploy/Dockerfile.stuns
+PASS deploy/Dockerfile.web
+PASS deploy/Dockerfile.windows-vm
+check-dockerfile-pins: 45 Dockerfile(s), 0 violation(s); APT snapshot(s): 20261218T000000Z
+== 5. offline lab: both Go tools built as the image does it, their known vulnerabilities, and the lab with six real tools
+govulncheck gosec:
+No vulnerabilities found.
+govulncheck gitleaks:
+No vulnerabilities found.
+    catalog_test.go:488: semgrep: 12 findings
+    catalog_test.go:488: bandit: 11 findings
+    catalog_test.go:488: gosec: 7 findings
+    catalog_test.go:488: gitleaks: 1 findings
+    catalog_test.go:488: flawfinder: 2 findings
+    catalog_test.go:488: shellcheck: 2 findings
+    catalog_test.go:491: real tools run: 6
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	21.931s
+lab tests: 38 passed, 0 failed, 0 skipped
+  external tools run: ['bandit', 'flawfinder', 'gitleaks', 'gosec', 'semgrep', 'shellcheck']; findings: 14; tool errors: 0
+PASS: native engine flagged eval/md5/InsecureSkipVerify, SARIF 2.1.0 ok, secret and target path absent from all three report files, tool plan present, catalog/plan modes ok, no tool errors with no network, required tools ran: semgrep,bandit,gosec,gitleaks,flawfinder,shellcheck; lab mode failed closed in a networked environment
+== 6. gateway tests with a real Redis server
+--- PASS: TestBenchSharedRealRedis (0.04s)
+--- PASS: TestSharedApprovalsRealRedis (0.00s)
+--- PASS: TestReplicaRelayRealRedis (0.02s)
+--- PASS: TestRealRedisSharedVRAMAcrossReplicas (0.01s)
+--- PASS: TestRealRedisVRAMScript (0.03s)
+--- PASS: TestRealRedisAdminStates (0.03s)
+--- PASS: TestRealRedisKeysUsageAndQuota (0.01s)
+--- PASS: TestRealRedisRateLimit (0.01s)
+--- PASS: TestRealRedisRegistry (0.01s)
+--- PASS: TestRealRedisJobStatus (0.01s)
+--- PASS: TestRealRedisConcurrency (0.02s)
+--- PASS: TestRealRedisModeKeyNames (0.00s)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.255s
+RESULT: everything above passed

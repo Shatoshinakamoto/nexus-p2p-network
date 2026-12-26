@@ -79,6 +79,9 @@ type job struct {
 	// Moves counts how often a running job was moved to another node (job_failover.go); a count only, never node
 	// identity (CWE-200).
 	Moves int
+	// fileBytes is the unpacked size of the attachments sent with the request; nodes write their text into the
+	// prompt, so it counts towards the limit of a node's prompt token count (node_counts.go).
+	fileBytes int
 }
 
 func (j *job) pub() Map {
@@ -3741,6 +3744,7 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 		}
 		mv.begin(n)
 		tried++
+		before := g.rawBytes(j)
 		resp, err := g.postNode(ctx, n, body, j)
 		if err != nil {
 			if ctx.Err() != nil {
@@ -3790,6 +3794,9 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 			}
 			continue
 		}
+		// SECURITY: the node's own token counts, limited to what this request can have, before anything reads them:
+		// metering, credits, speed estimate (node_counts.go, CWE-1284).
+		boundNodeCounts(out, body, g.rawBytes(j)-before+j.fileBytes, g.Cfg.MaxOutputTokens)
 		g.Reg.Release(l, genStats(out))
 		g.observeNodeStats(n, out)
 		g.notePrefix(ctx, n) // ADR-050 prefix affinity, opt-in
@@ -3832,6 +3839,7 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 		mv.begin(n)
 		tried++
 		sent := time.Now() // latency: this attempt's time to its first chunk
+		before := g.rawBytes(j)
 		resp, err := g.postNode(ctx, n, body, j)
 		if err != nil {
 			if ctx.Err() != nil {
@@ -3901,6 +3909,8 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 			}
 			started = true
 			if d, _ := chunk["done"].(bool); d {
+				// SECURITY: see callNonStream; before emit, which keeps this chunk for the metering (CWE-1284).
+				boundNodeCounts(chunk, body, g.rawBytes(j)-before+j.fileBytes, g.Cfg.MaxOutputTokens)
 				final = chunk
 			}
 			if err := emit(chunk); err != nil {
@@ -4025,7 +4035,8 @@ func (g *Gateway) preStages(ctx context.Context, c *Canon, pre []*Node, j *job) 
 	for i, n := range pre {
 		g.noteStage(j, "tier:"+n.Cluster, len(pre)-i)
 		t0 := time.Now()
-		r, err := g.callNonStream(ctx, []*Node{n}, c.nodeBody(prompt, false, nil, Map{"num_predict": 128, "temperature": 0.2}), j, nil)
+		body := c.nodeBody(prompt, false, nil, Map{"num_predict": 128, "temperature": 0.2})
+		r, err := g.callNonStream(ctx, []*Node{n}, body, j, nil)
 		if err != nil {
 			continue // failed lower tier is skipped
 		}
@@ -4034,13 +4045,7 @@ func (g *Gateway) preStages(ctx context.Context, c *Canon, pre []*Node, j *job) 
 		g.mu.Lock()
 		g.avgStageS = 0.7*g.avgStageS + 0.3*time.Since(t0).Seconds()
 		g.mu.Unlock()
-		p, k := asInt(r["prompt_eval_count"]), asInt(r["eval_count"])
-		if p == 0 {
-			p = EstimateTokens(msgText(prompt))
-		}
-		if k == 0 {
-			k = EstimateTokens(txt)
-		}
+		p, k := g.answerTokens(r, body, txt)
 		pt, ct = pt+p, ct+k
 		if g.Cfg.TierPromptCheck {
 			// PRC-G-08 (R-012, Jidoka) / PRC-H-05: check the note against the ORIGINAL prompt; a drifted note is
@@ -4050,20 +4055,14 @@ func (g *Gateway) preStages(ctx context.Context, c *Canon, pre []*Node, j *job) 
 			chk := checkNote(origPrompt, txt, i)
 			for attempt := 0; !chk.OK() && attempt < 1; attempt++ {
 				t0 := time.Now()
-				r, err := g.callNonStream(ctx, []*Node{n}, c.nodeBody(prompt, false, nil, Map{"num_predict": 128, "temperature": 0.2}), j, nil)
+				r, err := g.callNonStream(ctx, []*Node{n}, body, j, nil)
 				if err != nil {
 					chk = promptCheck{Consistent: false, Confidence: 0, Risk: true}
 					break
 				}
 				msg, _ := r["message"].(Map)
 				txt = strings.TrimSpace(contentOf(msg))
-				p, k := asInt(r["prompt_eval_count"]), asInt(r["eval_count"])
-				if p == 0 {
-					p = EstimateTokens(msgText(prompt))
-				}
-				if k == 0 {
-					k = EstimateTokens(txt)
-				}
+				p, k := g.answerTokens(r, body, txt)
 				pt, ct = pt+p, ct+k
 				g.mu.Lock()
 				g.avgStageS = 0.7*g.avgStageS + 0.3*time.Since(t0).Seconds()
@@ -4396,6 +4395,7 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 			if len(data) > int(g.Cfg.MaxAttachmentBytes) {
 				return fail(newErr(413, "attachment too large", "too_large"))
 			}
+			j.fileBytes += len(data)
 			gz, _ := GzipBody(data, g.Cfg.CompressMinBytes)
 			nodeFiles = append(nodeFiles, Map{
 				"name":         rec.Filename,
@@ -4423,20 +4423,14 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 			txt, _ = res["response"].(string)
 		}
 		calls := FilterToolCalls(msg["tool_calls"], c.Tools)
-		p, k := asInt(res["prompt_eval_count"]), asInt(res["eval_count"])
-		if p == 0 {
-			p = EstimateTokens(msgText(msgs))
-		}
-		if k == 0 {
-			k = EstimateTokens(txt)
-		}
+		p, k := g.answerTokens(res, body, txt)
 		pt, ct = pt+p, ct+k
 		g.setJobState(j, "done")
 		g.formatFull(w, c, txt, calls, res, pt, ct, g.jobEngine(j))
 		return nil
 	}
 
-	so := &streamOut{g: g, w: w, c: c, j: j, oid: "chatcmpl-" + randHex(8), created: time.Now().Unix(), msgs: msgs,
+	so := &streamOut{g: g, w: w, c: c, j: j, oid: "chatcmpl-" + randHex(8), created: time.Now().Unix(), body: body,
 		ri: ri, accepted: accepted}
 	if c.API == "completions" {
 		so.oid = "cmpl-" + randHex(8)
@@ -4547,7 +4541,7 @@ type streamOut struct {
 	j       *job
 	oid     string
 	created int64
-	msgs    []Map
+	body    Map // the request as sent to the node, for answerTokens
 	started bool
 	acc     strings.Builder
 	calls   []Map
@@ -4738,13 +4732,7 @@ func (s *streamOut) errorEvent(e *apiErr) {
 
 func (s *streamOut) finish() (int, int) {
 	txt := s.acc.String()
-	p, k := asInt(s.final["prompt_eval_count"]), asInt(s.final["eval_count"])
-	if p == 0 {
-		p = EstimateTokens(msgText(s.msgs))
-	}
-	if k == 0 {
-		k = EstimateTokens(txt)
-	}
+	p, k := s.g.answerTokens(s.final, s.body, txt)
 	if s.c.isDialect() {
 		s.dialectFinish(p, k)
 		return p, k

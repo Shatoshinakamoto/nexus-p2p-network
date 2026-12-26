@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c58c689f7758fd1ce6621114fed379c8d2626cdc07539584bfc77efbfecad936",
+   "size": 1339
+  },
+  "command.txt": {
+   "sha256": "a0bb5d0d057aa621f26d6f4ebfc3c6d2621a69a91438fe8779b5782685745f4f",
+   "size": 107
+  },
+  "environment.md": {
+   "sha256": "84a922acfcb6f8e5b62fb72be96dbbc89e447c231fbae30311d1a92a4644c04f",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "0d5f19ead2bf9676d74342ac6c647b4bf2294bed713605930a76f4b7d5b1c878",
+   "size": 100
+  },
+  "results/summary.txt": {
+   "sha256": "956b13d6060ef24aa959b7308efce6f11553ddab6729e530f76211acaa964fc8",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d7380b7e0ebd05cfcb87d85f1aee20f80a86b7bf9a91664118a677a64a510224",
+  "run_id": "2026-12-26_163024Z_ci-replay_9097911"
+ },
+ "run": {
+  "area": "release-workflow",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9b3d9179eb66ce3de269961741891b3471898098",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T16:45:02Z",
+  "dirty": false,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_164502Z_release-workflow_9b3d917",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Rules of the release workflow, with the installer list",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
