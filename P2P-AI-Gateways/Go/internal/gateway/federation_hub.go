@@ -1414,20 +1414,20 @@ func (h *fedHub) dispatch(ctx context.Context, n *Node, body Map, j *job) (*http
 			s.OK++
 			s.PromptTokens += p
 			s.CompletionTokens += k
-			s.rel.add(h.now(), true)
+			s.rel.Add(h.now(), true)
 		case "error":
 			s.Errors++
-			s.rel.add(h.now(), false)
+			s.rel.Add(h.now(), false)
 		case "refused":
 			s.Refused++
 		case "cancelled":
 			s.Cancelled++
 		case "timeout":
 			s.Timeouts++
-			s.rel.add(h.now(), false)
+			s.rel.Add(h.now(), false)
 		case "invalid":
 			s.InvalidResults++
-			s.rel.add(h.now(), false)
+			s.rel.Add(h.now(), false)
 		}
 		s.LastLatencyMS = h.now().Sub(start).Milliseconds()
 		h.mu.Unlock()
