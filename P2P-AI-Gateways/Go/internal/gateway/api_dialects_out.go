@@ -102,7 +102,7 @@ func anthropicStopReason(r Map, calls []Map) string {
 
 // formatDialect writes a non-streaming answer for a dialect request. It returns false (and writes nothing) for any
 // other Canon.API, so formatFull can call it first.
-func (g *Gateway) formatDialect(w http.ResponseWriter, c *Canon, text string, calls []Map, r Map, tp, tc int, engine string) bool {
+func (g *Gateway) formatDialect(w http.ResponseWriter, c *Canon, text string, calls []Map, r Map, tp, tc int, sv servedInfo) bool {
 	switch c.API {
 	case apiAnthropic:
 		content := []Map{}
@@ -121,9 +121,7 @@ func (g *Gateway) formatDialect(w http.ResponseWriter, c *Canon, text string, ca
 		body := Map{"id": "msg_" + randHex(12), "type": "message", "role": "assistant", "model": c.Model,
 			"content": content, "stop_reason": anthropicStopReason(r, calls), "stop_sequence": nil,
 			"usage": Map{"input_tokens": tp, "output_tokens": tc}}
-		if engine != "" {
-			body["served_model_engine"] = engine // engine kind only, never a node (CWE-200)
-		}
+		sv.stamp(body)
 		send(w, 200, body, nil)
 		return true
 	case apiResponses:
@@ -138,7 +136,7 @@ func (g *Gateway) formatDialect(w http.ResponseWriter, c *Canon, text string, ca
 			items = append(items, responsesCallItem(call, "completed"))
 		}
 		incomplete := r["done_reason"] == "length" && len(calls) == 0
-		send(w, 200, responsesObject(c, "resp_"+randHex(12), time.Now().Unix(), items, tp, tc, cachedPromptTokens(r, tp), incomplete, engine), nil)
+		send(w, 200, responsesObject(c, "resp_"+randHex(12), time.Now().Unix(), items, tp, tc, cachedPromptTokens(r, tp), incomplete, sv), nil)
 		return true
 	}
 	return false
@@ -195,7 +193,7 @@ func responsesToolEcho(tools []Map) []Map {
 // (prompt_cache_hit_tokens, NR-9). It is already clamped to [0, tp] by the caller; 0 means the node sent no such
 // field (e.g. upstream Ollama) — an honest "not measured / none", never a fabricated figure (CWE-20, truthful
 // telemetry).
-func responsesObject(c *Canon, id string, created int64, items []Map, tp, tc, cached int, incomplete bool, engine string) Map {
+func responsesObject(c *Canon, id string, created int64, items []Map, tp, tc, cached int, incomplete bool, sv servedInfo) Map {
 	status := "completed"
 	var details any
 	if incomplete {
@@ -216,9 +214,7 @@ func responsesObject(c *Canon, id string, created int64, items []Map, tp, tc, ca
 		// caller-clamped to the prompt length; CISA Secure by Design: truthful telemetry).
 		body["usage"] = Map{"input_tokens": tp, "input_tokens_details": Map{"cached_tokens": cached},
 			"output_tokens": tc, "output_tokens_details": Map{"reasoning_tokens": 0}, "total_tokens": tp + tc}
-		if engine != "" {
-			body["served_model_engine"] = engine // engine kind only (CWE-200)
-		}
+		sv.stamp(body)
 	} else {
 		body["usage"] = nil
 	}
@@ -256,7 +252,7 @@ func (s *streamOut) dialectBegin() {
 		s.event("ping", Map{"type": "ping"})
 	case apiResponses:
 		s.ds.id = "resp_" + randHex(12)
-		r := responsesObject(s.c, s.ds.id, s.created, nil, 0, 0, 0, false, "") // in_progress: usage is null anyway
+		r := responsesObject(s.c, s.ds.id, s.created, nil, 0, 0, 0, false, servedInfo{}) // in_progress: usage is null anyway
 		s.revent("response.created", Map{"response": r})
 		s.revent("response.in_progress", Map{"response": r})
 	}
@@ -357,7 +353,7 @@ func (s *streamOut) responsesOpenMessage() error {
 // dialectFinish writes the closing events: the tool calls, the stop reason, usage and the end marker.
 // p and k are the prompt and completion token counts finish() settled on.
 func (s *streamOut) dialectFinish(p, k int) {
-	engine := s.g.jobEngine(s.j)
+	sv := s.g.servedOf(s.j, s.c)
 	if s.c.API == apiAnthropic {
 		s.anthropicClose()
 		for _, call := range s.calls {
@@ -373,9 +369,7 @@ func (s *streamOut) dialectFinish(p, k int) {
 		}
 		md := Map{"type": "message_delta", "delta": Map{"stop_reason": anthropicStopReason(s.final, s.calls), "stop_sequence": nil},
 			"usage": Map{"input_tokens": p, "output_tokens": k}}
-		if engine != "" {
-			md["served_model_engine"] = engine // engine kind only (CWE-200)
-		}
+		sv.stamp(md)
 		s.event("message_delta", md)
 		s.event("message_stop", Map{"type": "message_stop"})
 		return
@@ -413,7 +407,7 @@ func (s *streamOut) dialectFinish(p, k int) {
 		s.revent("response.output_item.done", Map{"output_index": idx, "item": item})
 	}
 	incomplete := s.final["done_reason"] == "length" && len(s.calls) == 0
-	r := responsesObject(s.c, s.ds.id, s.ds.created, s.ds.items, p, k, cachedPromptTokens(s.final, p), incomplete, engine)
+	r := responsesObject(s.c, s.ds.id, s.ds.created, s.ds.items, p, k, cachedPromptTokens(s.final, p), incomplete, sv)
 	if incomplete {
 		s.revent("response.incomplete", Map{"response": r})
 		return

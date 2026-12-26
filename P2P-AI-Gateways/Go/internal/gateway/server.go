@@ -2537,6 +2537,9 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		if e := g.applyRequestLicence(r, k, b, p2pPol, c); e != nil {
 			return e
 		}
+		if e := g.resolveAuto(r, k, c); e != nil { // model "auto" (client_selection.go)
+			return e
+		}
 		// ADR-039 M9: only a boolean true counts; it is used only by a nexus combo with the relay on.
 		c.nexusInject, _ = b["nexus_inject"].(bool)
 		// NSR-33 paid jobs (pay_settle.go): only with "X-P2P-Pay: paid"; the free path is unchanged.
@@ -2583,7 +2586,10 @@ func strList(v any, max int) ([]string, bool) {
 // GATEWAY_MODEL_CATALOG_FILE a node lists only catalog models it holds with the pinned
 // digest (models_catalog.go catalogReasonLocked; CWE-345, ADR-005). A key limited to some
 // models sees only those, as in GET /v1/models (MayUse; CWE-639, CWE-204).
+//
+// With GATEWAY_PEER_PICK on, a peer that this key may pick also has "peer_id" for X-P2P-Peer (client_selection.go).
 func (g *Gateway) peerCapabilities(k *APIKey, withSandbox bool) Map {
+	pickMode, need := g.Cfg.Fabric.peerPick(), g.Keys.TrustOf(k) // TrustOf locks the key store: before Reg.mu
 	var sandboxes map[string]Map
 	if withSandbox && g.attach != nil {
 		sandboxes = g.attach.sandboxListings() // taken before Reg.mu: the two locks are never held together
@@ -2609,6 +2615,10 @@ func (g *Gateway) peerCapabilities(k *APIKey, withSandbox bool) Map {
 				plat = n.Platform
 			}
 			entry := Map{"name": n.Name, "kind": n.Kind, "cluster": n.Cluster, "models": models, "platform": plat}
+			// SECURITY: no id for a peer that routing would refuse to this key (CWE-200).
+			if peerPickable(n, pickMode) && n.Trust().Meets(need) {
+				entry["peer_id"] = publicPeerID(n)
+			}
 			if withSandbox {
 				var sb any
 				if l := sandboxes[n.Name]; l != nil {
@@ -2831,6 +2841,9 @@ type Canon struct {
 	injectSID   string
 	// payAttest is the NSR-33b attestation nonce of a paid job (pay_served.go), "" for free jobs. Gateway-built.
 	payAttest string
+	// paidMicro is what this request was charged in micro-USD (price plus fee), 0 for a free one. Set by the payment
+	// gates (pay_settle.go, pay_session.go) and only shown to the client (servedInfo). Gateway-built.
+	paidMicro uint64
 }
 
 func toMaps(v any) []Map {
@@ -4147,17 +4160,21 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 	}
 	defer release()
 	// PRC-B-21 / PRC-C-07: a model with an approved signed plan goes to the supervised head driver (head_driver.go).
-	if handled, he := g.serveChat(w, r, key, c, trust); handled {
-		return he
+	// The driver picks its own nodes, so a request for one tier or peer doesn't go there (client_selection.go).
+	pick, pke := g.clientPickOf(r)
+	if pke != nil {
+		return pke
 	}
-	mode := r.Header.Get("X-P2P-Mode")
-	if mode != "climb" && mode != "tiered" {
-		mode = g.Cfg.RoutingMode
+	if pick == nil {
+		if handled, he := g.serveChat(w, r, key, c, trust); handled {
+			return he
+		}
 	}
+	mode := g.routingMode(r)
 	finals, pre := g.plan(c, mode, r.Header.Get("X-P2P-Cluster"), trust)
 	// After a node fault the request may wait briefly for a node that is only full (failover_wait.go); the re-plan
 	// uses the same mode, cluster header and trust level as this plan.
-	replan := g.replanner(c, mode, r.Header.Get("X-P2P-Cluster"), trust)
+	replan := g.replanner(c, mode, r.Header.Get("X-P2P-Cluster"), trust, pick)
 	if g.hub != nil {
 		// SECURITY: on a Federation Hub, X-P2P-Project is validated before use (CWE-20); it only
 		// reorders federation members (federation_hub_place.go) and is never logged or forwarded.
@@ -4194,6 +4211,14 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 			e := newErr(503, "no capacity for this model in the combo's pool and tiers", "no_capacity")
 			e.retry = 2
 			return e
+		}
+	}
+	if pick != nil && len(finals) > 0 {
+		// SECURITY: the client's tier or peer narrows the final nodes and the draft nodes alike (NIST AC-4). An
+		// empty list is an error, never a fallback (CWE-636). The operator's sampled re-run of public answers
+		// (output_checks.go) still applies: a client can't switch that check off by picking a peer.
+		if finals, pre = pick.filter(finals), pick.filter(pre); len(finals) == 0 {
+			return pick.refusal()
 		}
 	}
 	if len(finals) == 0 && trust != TrustPublic {
@@ -4236,6 +4261,9 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		// SECURITY: with a model catalog, a model it does not list is not served at all (CWE-494).
 		if _, pinned := g.Reg.catalog.PinnedDigest(c.Model); !pinned {
 			return newErr(404, "model not found", "model_not_found")
+		}
+		if pick != nil {
+			return pick.refusal() // provisioning could load the model on a node outside the client's choice
 		}
 		// SECURITY: only a node at the request's level is asked to load it (NIST AC-4).
 		if g.provision(c.Model, trust) {
@@ -4374,7 +4402,9 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		}
 		pt, ct = pt+p, ct+k
 		g.setJobState(j, "done")
-		g.formatFull(w, c, txt, calls, res, pt, ct, g.jobEngine(j))
+		sv := g.servedOf(j, c)
+		sv.setHeaders(w.Header())
+		g.formatFull(w, c, txt, calls, res, pt, ct, sv)
 		return nil
 	}
 
@@ -4419,16 +4449,14 @@ func thinkingOf(r Map) string {
 	return th
 }
 
-// engine is the served engine kind (served_engine.go), added as "served_model_engine" when not empty.
-func (g *Gateway) formatFull(w http.ResponseWriter, c *Canon, text string, calls []Map, r Map, tp, tc int, engine string) {
-	if g.formatDialect(w, c, text, calls, r, tp, tc, engine) { // Anthropic Messages / OpenAI Responses (api_dialects_out.go)
+// sv says what answered (client_selection.go); it is added as "served" and "served_model_engine".
+func (g *Gateway) formatFull(w http.ResponseWriter, c *Canon, text string, calls []Map, r Map, tp, tc int, sv servedInfo) {
+	if g.formatDialect(w, c, text, calls, r, tp, tc, sv) { // Anthropic Messages / OpenAI Responses (api_dialects_out.go)
 		return
 	}
 	if c.API == "completions" { // legacy OpenAI text completion (api_completions.go)
 		body := completionBody(c, "cmpl-"+randHex(8), time.Now().Unix(), text, finishReason(r), tp, tc)
-		if engine != "" {
-			body["served_model_engine"] = engine
-		}
+		sv.stamp(body)
 		send(w, 200, body, nil)
 		return
 	}
@@ -4452,9 +4480,7 @@ func (g *Gateway) formatFull(w http.ResponseWriter, c *Canon, text string, calls
 		body := Map{"id": "chatcmpl-" + randHex(8), "object": "chat.completion", "created": time.Now().Unix(), "model": c.Model,
 			"choices": []Map{{"index": 0, "message": msg, "finish_reason": fr}},
 			"usage":   Map{"prompt_tokens": tp, "completion_tokens": tc, "total_tokens": tp + tc}}
-		if engine != "" {
-			body["served_model_engine"] = engine // engine kind only, never a node (CWE-200)
-		}
+		sv.stamp(body)
 		send(w, 200, body, nil)
 		return
 	}
@@ -4463,9 +4489,7 @@ func (g *Gateway) formatFull(w http.ResponseWriter, c *Canon, text string, calls
 		dr = s
 	}
 	base := Map{"model": c.Model, "created_at": time.Now().UTC().Format(time.RFC3339Nano), "done": true, "done_reason": dr, "prompt_eval_count": tp, "eval_count": tc}
-	if engine != "" {
-		base["served_model_engine"] = engine
-	}
+	sv.stamp(base)
 	if c.API == "generate" {
 		base["response"] = text
 	} else {
@@ -4562,6 +4586,7 @@ func (s *streamOut) begin() {
 	}
 	h.Set("Cache-Control", "no-store")
 	h.Set("X-Content-Type-Options", "nosniff")
+	s.g.servedOf(s.j, s.c).setHeaders(h)
 	s.w.WriteHeader(200)
 	if s.c.isDialect() {
 		s.dialectBegin() // named events only; no ": p2p" status comments in these dialects (api_dialects_out.go)
@@ -4710,7 +4735,7 @@ func (s *streamOut) finish() (int, int) {
 			s.write(s.oai(Map{"tool_calls": toOpenAICalls(s.calls)}, nil))
 			fr = "tool_calls"
 		}
-		s.write(s.withEngine(s.oai(Map{}, fr))) // the last chunk carries served_model_engine (served_engine.go)
+		s.write(s.withEngine(s.oai(Map{}, fr))) // the last chunk says what answered (served_engine.go)
 		if s.c.IncludeUsage {
 			b, _ := json.Marshal(Map{"id": s.oid, "object": "chat.completion.chunk", "created": s.created, "model": s.c.Model, "choices": []Map{},
 				"usage": Map{"prompt_tokens": p, "completion_tokens": k, "total_tokens": p + k}})
@@ -4725,9 +4750,7 @@ func (s *streamOut) finish() (int, int) {
 		dr = d
 	}
 	last := Map{"model": s.c.Model, "created_at": time.Now().UTC().Format(time.RFC3339Nano), "done": true, "done_reason": dr, "prompt_eval_count": p, "eval_count": k}
-	if e := s.g.jobEngine(s.j); e != "" {
-		last["served_model_engine"] = e
-	}
+	s.g.servedOf(s.j, s.c).stamp(last)
 	if s.c.API == "generate" {
 		last["response"] = ""
 	} else {

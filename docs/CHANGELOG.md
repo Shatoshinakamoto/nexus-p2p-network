@@ -1,14 +1,17 @@
-## 2026-12-26 - Policy file guard, two vulnerable packages replaced, safer test records, six roadmap rows closed
+## 2026-12-26 - Clients choose tier, peer or "auto" and see what answered; policy file guard, safer test records
 
-### Fixed
-- The network policy's file setting (`persist_file`) could name a file that is not a policy, such as the gateway's own state
-  file, and the next save replaced it. The gateway now refuses its state file, links, folders that lead out, anything that is not a regular file, and
-  any existing file that does not hold a saved policy. The answer does not show the path.
-- The test recorder missed two forms of key-like values that the CI secret scan reports, and one very long line without a
-  break could keep it busy for minutes. Both are repaired, and a gitleaks that fails counts as a finding
-  ([commands/history-test.md](commands/history-test.md)).
+### Added
+- `GET /v1/tiers` and `GET /v1/combos` for every key, the model name `auto`, and an opt-in choice of one peer
+  (`X-P2P-Peer`, `GATEWAY_PEER_PICK`, off by default) ([features/client-selection.md](features/client-selection.md);
+  NSR-9 to NSR-12).
+- Every chat answer has `served` (model, tier, engine, paid, cost) and the headers `X-P2P-Served-Model` and
+  `X-P2P-Served-Tier` (NSR-13).
+- Two test records of the PC pass of 2026-12-22: the reach tests on Windows (90 passed, 2 skipped) and the remote-hands recheck
+  (3 cases passed, 4 not run, so its check ENW-PC-5 stays open).
 
 ### Changed
+- `X-P2P-Cluster` with a tier name keeps a chat request on that tier (NSR-14). Until now it was ignored unless it said
+  `distributed`. An unknown name is refused with 400.
 - Optional Desktop Commander image: `unzipper` 0.12.5, `hono` 4.13.26 and `semver` 7.8.6
   ([files/desktop-commander-pin.md](files/desktop-commander-pin.md)). The server and its list of tools are the same.
 - Roadmap rows PRC-A-25, PRC-B-02, PRC-B-49, PRC-C-12b, PRC-D-10 and A8 are closed: GitHub Actions run again, and the run of
@@ -17,11 +20,15 @@
   again and was counted as 18 open tasks.
 - The old to-do list in `docs/history/p2p-ai-model-network/` is no longer counted: its 7 open rows are for removed code.
 - The universal totals now count two plans that they left out: network selection (NSR rows) and the RustyFiles, loop and payment
-  plan. The 14 NSR rows without a status were checked in the code: 13 are open, one is partly built.
+  plan. The 14 NSR rows without a status were checked in the code: 13 were open and one partly built; six of them are built in this same change.
 
-### Added
-- Two test records of the PC pass of 2026-12-22: the reach tests on Windows (90 passed, 2 skipped) and the remote-hands recheck
-  (3 cases passed, 4 not run, so its check ENW-PC-5 stays open).
+### Fixed
+- The network policy's file setting (`persist_file`) could name a file that is not a policy, such as the gateway's own state
+  file, and the next save replaced it. The gateway now refuses its state file, links, folders that lead out, anything that is not a regular file, and
+  any existing file that does not hold a saved policy. The answer does not show the path.
+- The test recorder missed two forms of key-like values that the CI secret scan reports, and one very long line without a
+  break could keep it busy for minutes. Both are repaired, and a gitleaks that fails counts as a finding
+  ([commands/history-test.md](commands/history-test.md)).
 
 ## 2026-12-26 - Documentation bundle builds again: the bulk goal lists are linked, not copied in
 

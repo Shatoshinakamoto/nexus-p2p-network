@@ -21,6 +21,9 @@ Status: plan + first build step (NSR-1 done 2026-12-19). Owner asks of 2026-12-1
 
 ## 1. What exists today (checked in code, 2026-12-19)
 
+Since 2026-12-26 the rows "Tier steering", "Peer pinning", "Listing tiers" and "What answered" are out of date: see
+[client selection](client-selection.md).
+
 | Area | Fact | Where |
 |---|---|---|
 | Tiers | Default `edge:0,mid:16,apex:64` (`GATEWAY_CLUSTERS=name:minVRAM,...`), plus a special `distributed` tier for split models | gateway `config.go:931,1092`, `core.go:1272` |
@@ -54,7 +57,7 @@ headers, so no new gateway concept is needed for the first steps.
 | `engine` | auto, ollama, nexus, nexus-proxy, nexus-native, nexus-slice, mixed | `X-P2P-Engine-Policy` (+ per step) |
 | `mode` | climb / tiered | `X-P2P-Mode` |
 | `trust` | public / trusted / private (raise only) | `X-P2P-Trust` |
-| `pool` | `distributed` (split-model pool), later `pooled:<group>` (NSR-20) | `X-P2P-Cluster` |
+| `pool` | one tier name (NSR-14) or `distributed` (split-model pool), later `pooled:<group>` (NSR-20) | `X-P2P-Cluster` |
 | `peer` | a peer the user picked (NSR-12, opt-in, never node names in answers) | `X-P2P-Peer` (new) |
 | `orchestration` | none / agent-run / route-ladder run / mission / swarm / council / dev-orchestrator slot | chooses the endpoint |
 | `budget` | free-only / paid allowed up to N per request and per day (NSR-30) | `X-P2P-Budget` (new) |
@@ -107,7 +110,7 @@ the proxy.
 | NSR-1 | `nexus-p2p` provider: gateway URL + key per connection, `#selector` → X-P2P-* headers, allow-listed client X-P2P-* passthrough, live catalogue with tiers in names, add-connection fields, local 400 on bad selector, https unless loopback | **done 2026-12-19** (9router-nexus `open-sse/services/nexusP2p.js`, `executors/nexus-p2p.js`) |
 | NSR-2 | Edit routing defaults on an existing connection (today only on add) | built 2026-12-21 (9router-nexus PR #3, d93103d: Edit connection modal) |
 | NSR-3 | "Served by" for network answers: keep `served_model_engine`, `X-P2P-Job-Id`, `X-P2P-Combo-Model` through translation; show in 9Router's request log | built 2026-12-21 (PR #3: "NEXUS network" box in request details: job, served model, engine, combo, cost, chain, receipt) |
-| NSR-4 | Combos from the gateway listed as models (needs NSR-10 gateway route) | open |
+| NSR-4 | Combos from the gateway listed as models (the gateway route `GET /v1/combos` exists since 2026-12-26, NSR-11) | open |
 | NSR-5 | Network tiers as 9Router "virtual models" (e.g. `nexus-p2p/auto#route=climb-up`) offered in the model picker so clients that only pick from a list can still choose a tier | built 2026-12-21 (PR #3: `combo:auto#route=climb-up/climb-down`, `#distributed`, `<model>#tier=<T>`, capped at 300 rows) |
 | NSR-6 | 9Router combos can mix network + other providers (fallback to network when a paid cloud key is out of quota) — works today with NSR-1 model ids; add a doc example + test | open |
 | NSR-7 | Dev orchestration through 9Router: an "Agent run" mode that forwards to `/v1/agents/runs` with the same selector; streamed run events into the 9Router log | open |
@@ -125,12 +128,12 @@ the proxy.
 
 | Id | Item | Status |
 |---|---|---|
-| NSR-9 | `model: "auto"` — gateway picks a model for the task (from fit cards / experience store) | open |
-| NSR-10 | `GET /v1/tiers` for any key: tier names, order, min VRAM, how many peers now (counts only) | open |
-| NSR-11 | `GET /v1/combos` for any key: combo names + member count (not members' nodes) | open |
-| NSR-12 | Opt-in peer choice: `X-P2P-Peer: <peer public id>` from `/v1/peers/capabilities`; gateway setting `GATEWAY_PEER_PICK` = `off`, `trusted` or `all` (default off); refused for private/anonymous peers | open |
-| NSR-13 | Answers carry `served` = {model, tier, engine, paid, cost} in the last chunk and headers (`X-P2P-Served-Model`, `X-P2P-Served-Tier`); never node names | partial: answers name the engine kind (`served_model_engine`); the tier is not given |
-| NSR-14 | `X-P2P-Cluster: <tier>` accepted as a single-step custom route (clients already send it) | open |
+| NSR-9 | `model: "auto"` — gateway picks a model for the task (from fit cards / experience store) | built 2026-12-26 ([client selection](client-selection.md)): the largest chat model that is expected to answer in time, from fit cards and measured speeds. The experience store is not used: its records are per mission task type, which a chat does not have |
+| NSR-10 | `GET /v1/tiers` for any key: tier names, order, min VRAM, how many peers now (counts only) | built 2026-12-26 ([client selection](client-selection.md)) |
+| NSR-11 | `GET /v1/combos` for any key: combo names + member count (not members' nodes) | built 2026-12-26 ([client selection](client-selection.md)); a combo the key cannot use is left out |
+| NSR-12 | Opt-in peer choice: `X-P2P-Peer: <peer public id>` from `/v1/peers/capabilities`; gateway setting `GATEWAY_PEER_PICK` = `off`, `trusted` or `all` (default off); refused for private/anonymous peers | built 2026-12-26 ([client selection](client-selection.md)): `peer_id` in the capability list; private nodes, nodes that joined without a token and federation members cannot be picked |
+| NSR-13 | Answers carry `served` = {model, tier, engine, paid, cost} in the last chunk and headers (`X-P2P-Served-Model`, `X-P2P-Served-Tier`); never node names | built 2026-12-26 ([client selection](client-selection.md)): `served` = {model, tier, engine, paid, cost_micro_usd} on all six chat routes, plus both headers |
+| NSR-14 | `X-P2P-Cluster: <tier>` accepted as a single-step custom route (clients already send it) | built 2026-12-26 ([client selection](client-selection.md)); an unknown tier is refused with 400 |
 
 ## 4. Free and paid use, with a crypto payment step in 9Router
 

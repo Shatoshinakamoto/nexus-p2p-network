@@ -1,3 +1,17 @@
+## 2026-12-26 — A client's choice of tier, peer or model only narrows
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; design against CWE-863, CWE-636, CWE-204, CWE-200, CWE-639, CWE-113
+- **Severity:** not scored (new feature, no known fault)
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/client_selection.go` and the chat route
+- **What changed:** `X-P2P-Cluster: <tier>`, `X-P2P-Peer`, the model `auto`, `GET /v1/tiers`, `GET /v1/combos` and the `served`
+  record. An unknown tier name was ignored before, so the request ran on any tier; it is now refused.
+- **Why it is secure now:** the choice filters the nodes that trust, licence and requirements already allowed (NIST SP 800-53
+  AC-4, AC-6), also for drafts and after a fault. No match is an error. Peer choice is off by default, never covers private
+  nodes, and refuses unknown and private peers with the same text. Lists hold counts only. `auto` never picks a cloud model.
+- **Accepted risk:** `peer_id` is a plain hash, so someone who already knows a peer's internal id can recognise it. Peer names
+  are in the same list anyway.
+- **Verification:** `client_selection_test.go`; all gateway packages pass and the SAST gate names nothing new: `RUNLINK`.
+
 ## 2026-12-26 — The policy file setting cannot replace another file
 - **Type:** patch
 - **CVE / CWE / advisory:** no CVE; CWE-73 (external control of a file name), CWE-59 (links), CWE-209 (no path in the answer)
