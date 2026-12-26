@@ -153,6 +153,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-26 22:33:26 | node-go | `c11837f` | pass | [internal/reach alone, three times](runs/2026-12-26_223326Z_node-go_c11837f/RUN.md) |
+| 2026-12-26 22:30:22 | site | `243805f` | pass | [Page checks after the media jobs correction, main merged](runs/2026-12-26_223022Z_site_243805f/RUN.md) |
 | 2026-12-26 22:25:22 | ci-checks | `c11837f` | pass | [Docs, DCO, contract and script checks after the merge with #837](runs/2026-12-26_222522Z_ci-checks_c11837f/RUN.md) |
 | 2026-12-26 22:25:21 | node-go | `c11837f` | fail | [Node: vet, build, all tests with race detection after the merge with #837](runs/2026-12-26_222521Z_node-go_c11837f/RUN.md) |
 | 2026-12-26 22:25:20 | gateway-go | `c11837f` | pass | [Gateway: vet, build, all tests with race detection after the merge with #837](runs/2026-12-26_222520Z_gateway-go_c11837f/RUN.md) |
@@ -160,6 +161,9 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 22:19:23 | train-board | `593fe71` | pass | [Training board up to the training, after merging main 9eac6e7c](runs/2026-12-26_221923Z_train-board_593fe71/RUN.md) |
 | 2026-12-26 22:10:36 | sast | `593fe71` | pass | [Code scan and its gate after merging main 9eac6e7c](runs/2026-12-26_221036Z_sast_593fe71/RUN.md) |
 | 2026-12-26 22:10:25 | ci-checks | `593fe71` | pass | [Script checks, API docs, licence mirrors and secret scan for the training board repair](runs/2026-12-26_221025Z_ci-checks_593fe71/RUN.md) |
+| 2026-12-26 22:09:10 | scripts | `34b5258` | partial | [Script tests after the access-list repair](runs/2026-12-26_220910Z_scripts_34b5258/RUN.md) |
+| 2026-12-26 22:06:53 | node-go | `0fe2211` | partial | [Shard package and the PC report after the two-shell commands](runs/2026-12-26_220653Z_node-go_0fe2211/RUN.md) |
+| 2026-12-26 22:03:14 | node-go | `ee29e62` | partial | [Shard package and syntax checks after the command text change](runs/2026-12-26_220314Z_node-go_ee29e62/RUN.md) |
 | 2026-12-26 22:01:40 | go | `593fe71` | pass | [All Go tests with the race detector after merging main 9eac6e7c](runs/2026-12-26_220140Z_go_593fe71/RUN.md) |
 | 2026-12-26 21:57:37 | test-all | `43f552a` | partial | [Windows job of PR 837 on the owner's PC (report)](runs/2026-12-26_215737Z_test-all_43f552a/RUN.md) |
 | 2026-12-26 21:46:27 | node-go | `166146a` | pass | [Lab package after the Windows path repair](runs/2026-12-26_214627Z_node-go_166146a/RUN.md) |
@@ -218,6 +222,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 15:57:18 | sast | `1ae939f` | pass | [SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0](runs/2026-12-26_155718Z_sast_1ae939f/RUN.md) |
 | 2026-12-26 15:54:03 | web | `53d5fe2` | pass | [Web app and desktop view: lint, types, tests, production build](runs/2026-12-26_155403Z_web_53d5fe2/RUN.md) |
 | 2026-12-26 15:53:49 | go | `53d5fe2` | pass | [Go modules with the race detector: gateway, node, client, with the training board](runs/2026-12-26_155349Z_go_53d5fe2/RUN.md) |
+| 2026-12-26 15:47:29 | gateway-embodied | `4092e21` | pass | [NXDB-68: the gap board and NXDB's own server agree, from a vector nexus-database writes](runs/2026-12-26_154729Z_gateway-embodied_4092e21/RUN.md) |
 | 2026-12-26 15:45:44 | train-board | `9b5c8eb` | pass | [Training board end to end with a real model: job, choice, sealed data, training, own check, credits, ledger exchange](runs/2026-12-26_154544Z_train-board_9b5c8eb/RUN.md) |
 | 2026-12-26 15:38:18 | ci-checks | `92b79ee` | pass | [Script checks and secret scan after merging main ee32cb1c5](runs/2026-12-26_153818Z_ci-checks_92b79ee/RUN.md) |
 | 2026-12-26 15:30:31 | gateway | `b03f8c8` | pass | [Client selection: tiers, combos, peers, auto and the served record](runs/2026-12-26_153031Z_gateway_b03f8c8/RUN.md) |
