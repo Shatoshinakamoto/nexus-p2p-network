@@ -329,7 +329,11 @@
       "{\"checks\":\"bafkreigvxujngbe26edkn2c2zlqkq23xwni3yflstlb6e2yy2dj42havzy\",\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreicym52vifjjgfpbml4qgl63ijnkvmpuwqetfjiz7hrenu4asizybe\",\"result_cid\":\"bafkreiapgt4wsg5ag7hklxtmrko2lrmngl4fdjjoieofssanbwpvh7sjpq\",\"role\":\"verify\",\"shard\":1,\"sig\":{\"public_key\":\"8a875fff1eb38451577acd5afee405456568dd7c89e090863a0557bc7af49f17\",\"signature\":\"c3e295b13e090f9f714610f660d81ddaeab27fc1015d70fcf80951160ca7ea185ad80c109bf0878da3d534982ecad1b6ffb9a4ea3b598e39d16f2a0ec316b201\"},\"ticket\":\"f8f71159b259aa114f5b1168d3b97568683b2cc0e757b17ec001d4ef0b7584e7a38f978c69b81af60c3ab339e3224c105e9053bc914a3b437bac05300bcbae02\"}",
       "{\"checks\":\"bafkreigvxujngbe26edkn2c2zlqkq23xwni3yflstlb6e2yy2dj42havzy\",\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreicym52vifjjgfpbml4qgl63ijnkvmpuwqetfjiz7hrenu4asizybe\",\"result_cid\":\"bafkreigqvhqvruqden4avrcisc2p7nz4hin66dqiatnubsedzvrmbugrny\",\"role\":\"tiebreak\",\"shard\":1,\"sig\":{\"public_key\":\"ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c\",\"signature\":\"2573ffeaa9cd94ead9a0d40f70f5fc8c7125858beba2db8577806ef3336963d31cd6f07c8df043d3b2ac25bdb9eb033f8a8c092d0fa51b0cd0f750a467031c01\"}}",
       "{\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreifxbe7jxutptntoomptt4e2jpiwi2dktsxxj2zgfozq5uok5s25hu\",\"result_cid\":\"bafkreidxsigpou7fabouybj64prbogcqdz7agcfplltfc3t5ic6q63zeuq\",\"role\":\"primary\",\"shard\":1,\"sig\":{\"public_key\":\"1398f62c6d1a457c51ba6a4b5f3dbd2f69fca93216218dc8997e416bd17d93ca\",\"signature\":\"f19a54864f3fed9fc85d3be8071f9cbb1bd295728c216893684fc04de95ff2c0a5a99f7d971a198a15c613b71ccb7f34a83a1ea45dc0db79bfc3b083ea8cca0a\"}}",
-      "{\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreicym52vifjjgfpbml4qgl63ijnkvmpuwqetfjiz7hrenu4asizybe\",\"result_cid\":\"bafkreiax3kdh3zpreqhrkaea7fttr7yzq7ywcktxrlepo6he6eb2to6prq\",\"role\":\"primary\",\"shard\":2,\"sig\":{\"public_key\":\"fd1724385aa0c75b64fb78cd602fa1d991fdebf76b13c58ed702eac835e9f618\",\"signature\":\"ee8d847134aea247bca0354aebe6cf202695ca567bb6b27d27c6f16e20d5fc53df092cd8a12aa2cfeed6f75aaa9c09d9b6110b000e0a242a93d41600e0a49101\"}}"
+      "{\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreicym52vifjjgfpbml4qgl63ijnkvmpuwqetfjiz7hrenu4asizybe\",\"result_cid\":\"bafkreiax3kdh3zpreqhrkaea7fttr7yzq7ywcktxrlepo6he6eb2to6prq\",\"role\":\"primary\",\"shard\":2,\"sig\":{\"public_key\":\"fd1724385aa0c75b64fb78cd602fa1d991fdebf76b13c58ed702eac835e9f618\",\"signature\":\"ee8d847134aea247bca0354aebe6cf202695ca567bb6b27d27c6f16e20d5fc53df092cd8a12aa2cfeed6f75aaa9c09d9b6110b000e0a242a93d41600e0a49101\"}}",
+      "{\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreicym52vifjjgfpbml4qgl63ijnkvmpuwqetfjiz7hrenu4asizybe\",\"result_cid\":\"bafkreidyutina32n4hmjikok54zwd3bfo2d3ukgtf4sprhnmgvbc6zuhiy\",\"role\":\"primary\",\"shard\":2,\"sig\":{\"public_key\":\"d54207da194977dcf46adbfec2bc2e75b52d5a8a42184fedfdc00024f0e3e8da\",\"signature\":\"971d52df4b8fa6bbbcf003736ffc10a7635667f83d446523e01bd344f4861eaf33b3c9f51ddbd625d569354a203c09fbc922ff4497f9258c6f262cedad6b5d0a\"}}",
+      "{\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreicym52vifjjgfpbml4qgl63ijnkvmpuwqetfjiz7hrenu4asizybe\",\"result_cid\":\"bafkreifpgpvfomopgcsmxmfodci3ekha4ynechlkovdcrpha6wal6kalte\",\"role\":\"primary\",\"shard\":0,\"sig\":{\"public_key\":\"66cd608b928b88e50e0efeaa33faf1c43cefe07294b0b87e9fe0aba6a3cf7633\",\"signature\":\"ee2466196dfc09adc766fc4aa0f92dfed5434801887881628ac93a27a1c73385ec3a734df54f9b22ef34ad9562145ef148dd9bd6b7da1663215745d1b0ebc901\"}}",
+      "{\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreicym52vifjjgfpbml4qgl63ijnkvmpuwqetfjiz7hrenu4asizybe\",\"result_cid\":\"bafkreifowem4hzgvohs3er6q3fzj2vcq4qmymlfg4qjffqymvxix66vpze\",\"role\":\"primary\",\"shard\":1,\"sig\":{\"public_key\":\"66cd608b928b88e50e0efeaa33faf1c43cefe07294b0b87e9fe0aba6a3cf7633\",\"signature\":\"c0b943cc28e16c446acb7fab321f29d4708e5e9c8fc35891261eec75c490a159fe228222c8e638d95a1a8da29a806f4775c1a42afd70802d18ac5695d06fa909\"}}",
+      "{\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreifxbe7jxutptntoomptt4e2jpiwi2dktsxxj2zgfozq5uok5s25hu\",\"result_cid\":\"bafkreicr4tly3tuqqxyek7brgiv57c527yg65zkgn5aeayt4xbfd6y3uxe\",\"role\":\"primary\",\"shard\":0,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"7d52e058d66cd19b82451871b242013f2bf6675d51cf836a404deddd161966b08f1e6a9d90a70ff926af1a6bd5faca809f8280212d952d99f38240cc54c85f0b\"}}"
     ],
     "results": [
       "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[1000000,1000000,0,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"36eae3cd218e80358836eca0c84ce2c89bbb75f1b9f925b344d326617cc8ded1c90b0a72fe60ffc09feaafa0987424fefbdf90659a4f2a09727876951e33bd0d\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":750000}",
@@ -339,7 +343,11 @@
       "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:30:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[1000000,1000000,0,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"bc7baf89040628a5e9d52877485c2bf877c9bf527ab3ae2b519443f33d95b4ed71b6877d3837ac54a08f6fd38d3e8ddb67ae7724b2b5590a52a8f2e343ec670c\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":750000}",
       "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:30:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[0,1000000,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":3,\"sig\":{\"public_key\":\"8a875fff1eb38451577acd5afee405456568dd7c89e090863a0557bc7af49f17\",\"signature\":\"ef9d167ee48e936c0d31f5089c8c6a7e020b2c7d76271485530057124d76c8c5989d1bcc54a4138a9f0054e8c0222ea699005b7424ecd79f3067c3037b06520f\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":666667}",
       "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:30:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[0,1000000,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":3,\"sig\":{\"public_key\":\"ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c\",\"signature\":\"b89f4427002895432234dbd233604bd8703c85d469448b1c58b4755adb8e139676a26ee2841024880295871a01522a1771eea86fe83167f408d78f79f660b90f\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":666667}",
-      "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[1000000,0,1000000,1000000,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":5,\"sig\":{\"public_key\":\"1398f62c6d1a457c51ba6a4b5f3dbd2f69fca93216218dc8997e416bd17d93ca\",\"signature\":\"440e09b9c86ddf828390e4ab0ebba6878adc029733bf7a66809fe920edd1c370dff563c61b8b2a82404aad47e5c16a032ec98c86cdb9071f8aa17a05461c9d05\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":600000}"
+      "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[1000000,0,1000000,1000000,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":5,\"sig\":{\"public_key\":\"1398f62c6d1a457c51ba6a4b5f3dbd2f69fca93216218dc8997e416bd17d93ca\",\"signature\":\"440e09b9c86ddf828390e4ab0ebba6878adc029733bf7a66809fe920edd1c370dff563c61b8b2a82404aad47e5c16a032ec98c86cdb9071f8aa17a05461c9d05\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":600000}",
+      "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":3,\"sig\":{\"public_key\":\"d54207da194977dcf46adbfec2bc2e75b52d5a8a42184fedfdc00024f0e3e8da\",\"signature\":\"d6604e5bc63d893ed0acc7cc9fe566625a9dd69540a93159f60ac44e1512d2b4bba28d0b783977925b187800254f93a4dd995651ad12b166ec57d1bdeb4aa009\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":0}",
+      "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":700,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"66cd608b928b88e50e0efeaa33faf1c43cefe07294b0b87e9fe0aba6a3cf7633\",\"signature\":\"0e6a433cacb93a7e50dc93863dd0e9b832cce58908998d277fd3b30fa2b0e099c992f703df5fa8068a3b03b636b07af04269fb6e37c7e41c7814d71f47871001\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":0}",
+      "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":700,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":3,\"sig\":{\"public_key\":\"66cd608b928b88e50e0efeaa33faf1c43cefe07294b0b87e9fe0aba6a3cf7633\",\"signature\":\"800e3e1826367ce5fc41ecb9c59ece81b41ebbe39448a69fb099f5bc0b8ef040796a7915353271c863344dbb542d3d47b818809ca6288382825a73b5f970920f\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":0}",
+      "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":false,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":5,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":5,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"be37b448767cbfe7ff4baabadc46159d37fa6410c2dbdd01328aca2d16e6f7dd86a84f291ffd8d4f62cc33072204f22d0a2aeff916a6612cb253c1932552ce0c\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":800000}"
     ],
     "trusted": [
       "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
@@ -402,15 +410,15 @@
         {
           "benchmark": "gsm8k",
           "benchmark_version": "1",
-          "ci_high_micro": 882382,
-          "ci_low_micro": 230720,
+          "ci_high_micro": 963777,
+          "ci_low_micro": 375528,
           "complete": false,
           "config": {
-            "chain_of_thought": true,
+            "chain_of_thought": false,
             "harness": "vector",
             "harness_version": "1",
             "seed": 0,
-            "shots": 0,
+            "shots": 5,
             "temperature_milli": 0,
             "thinking": "off",
             "tools": false
@@ -418,18 +426,18 @@
           "created_at": "2026-12-26T09:00:00Z",
           "data_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "have": [
-            1
+            0
           ],
           "job_cid": "bafkreifxbe7jxutptntoomptt4e2jpiwi2dktsxxj2zgfozq5uok5s25hu",
           "model_cid": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku",
           "model_name": "vector model",
           "n_items": 5,
           "producers": [
-            "1398f62c6d1a457c51ba6a4b5f3dbd2f69fca93216218dc8997e416bd17d93ca"
+            "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1"
           ],
           "reproduced": false,
           "results": [
-            "bafkreidxsigpou7fabouybj64prbogcqdz7agcfplltfc3t5ic6q63zeuq"
+            "bafkreicr4tly3tuqqxyek7brgiv57c527yg65zkgn5aeayt4xbfd6y3uxe"
           ],
           "shards": 2,
           "usage": {
@@ -438,14 +446,18 @@
             "prompt_tokens": 50,
             "wall_ms": 1000
           },
-          "value_micro": 600000
+          "value_micro": 800000
         }
       ],
       "members": [
         "bafkreiapgt4wsg5ag7hklxtmrko2lrmngl4fdjjoieofssanbwpvh7sjpq",
         "bafkreiax3kdh3zpreqhrkaea7fttr7yzq7ywcktxrlepo6he6eb2to6prq",
+        "bafkreicr4tly3tuqqxyek7brgiv57c527yg65zkgn5aeayt4xbfd6y3uxe",
         "bafkreidxsigpou7fabouybj64prbogcqdz7agcfplltfc3t5ic6q63zeuq",
+        "bafkreidyutina32n4hmjikok54zwd3bfo2d3ukgtf4sprhnmgvbc6zuhiy",
         "bafkreifo4pj7kz35xuf3wppp25x47tdlwegfrufwn3j7mtiov6ptbgfs5i",
+        "bafkreifowem4hzgvohs3er6q3fzj2vcq4qmymlfg4qjffqymvxix66vpze",
+        "bafkreifpgpvfomopgcsmxmfodci3ekha4ynechlkovdcrpha6wal6kalte",
         "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
         "bafkreiggkl7lna6ux2tukwmjxzoheu6h7wqxp6igbulo2fd7kelfcre4be",
         "bafkreigqvhqvruqden4avrcisc2p7nz4hin66dqiatnubsedzvrmbugrny",
@@ -458,8 +470,8 @@
         {
           "benchmark": "mmlu-pro",
           "benchmark_version": "1",
-          "ci_high_micro": 943319,
-          "ci_low_micro": 490157,
+          "ci_high_micro": 831822,
+          "ci_low_micro": 312670,
           "complete": true,
           "config": {
             "chain_of_thought": true,
@@ -484,14 +496,14 @@
           "n_items": 10,
           "producers": [
             "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
-            "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "d54207da194977dcf46adbfec2bc2e75b52d5a8a42184fedfdc00024f0e3e8da",
             "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1"
           ],
           "reproduced": false,
           "results": [
             "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
             "bafkreigvxujngbe26edkn2c2zlqkq23xwni3yflstlb6e2yy2dj42havzy",
-            "bafkreiax3kdh3zpreqhrkaea7fttr7yzq7ywcktxrlepo6he6eb2to6prq"
+            "bafkreidyutina32n4hmjikok54zwd3bfo2d3ukgtf4sprhnmgvbc6zuhiy"
           ],
           "shards": 3,
           "usage": {
@@ -500,20 +512,20 @@
             "prompt_tokens": 150,
             "wall_ms": 3000
           },
-          "value_micro": 800000
+          "value_micro": 600000
         },
         {
           "benchmark": "gsm8k",
           "benchmark_version": "1",
-          "ci_high_micro": 882382,
-          "ci_low_micro": 230720,
+          "ci_high_micro": 963777,
+          "ci_low_micro": 375528,
           "complete": false,
           "config": {
-            "chain_of_thought": true,
+            "chain_of_thought": false,
             "harness": "vector",
             "harness_version": "1",
             "seed": 0,
-            "shots": 0,
+            "shots": 5,
             "temperature_milli": 0,
             "thinking": "off",
             "tools": false
@@ -521,18 +533,18 @@
           "created_at": "2026-12-26T09:00:00Z",
           "data_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "have": [
-            1
+            0
           ],
           "job_cid": "bafkreifxbe7jxutptntoomptt4e2jpiwi2dktsxxj2zgfozq5uok5s25hu",
           "model_cid": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku",
           "model_name": "vector model",
           "n_items": 5,
           "producers": [
-            "1398f62c6d1a457c51ba6a4b5f3dbd2f69fca93216218dc8997e416bd17d93ca"
+            "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1"
           ],
           "reproduced": false,
           "results": [
-            "bafkreidxsigpou7fabouybj64prbogcqdz7agcfplltfc3t5ic6q63zeuq"
+            "bafkreicr4tly3tuqqxyek7brgiv57c527yg65zkgn5aeayt4xbfd6y3uxe"
           ],
           "shards": 2,
           "usage": {
@@ -541,14 +553,18 @@
             "prompt_tokens": 50,
             "wall_ms": 1000
           },
-          "value_micro": 600000
+          "value_micro": 800000
         }
       ],
       "members": [
         "bafkreiapgt4wsg5ag7hklxtmrko2lrmngl4fdjjoieofssanbwpvh7sjpq",
         "bafkreiax3kdh3zpreqhrkaea7fttr7yzq7ywcktxrlepo6he6eb2to6prq",
+        "bafkreicr4tly3tuqqxyek7brgiv57c527yg65zkgn5aeayt4xbfd6y3uxe",
         "bafkreidxsigpou7fabouybj64prbogcqdz7agcfplltfc3t5ic6q63zeuq",
+        "bafkreidyutina32n4hmjikok54zwd3bfo2d3ukgtf4sprhnmgvbc6zuhiy",
         "bafkreifo4pj7kz35xuf3wppp25x47tdlwegfrufwn3j7mtiov6ptbgfs5i",
+        "bafkreifowem4hzgvohs3er6q3fzj2vcq4qmymlfg4qjffqymvxix66vpze",
+        "bafkreifpgpvfomopgcsmxmfodci3ekha4ynechlkovdcrpha6wal6kalte",
         "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
         "bafkreiggkl7lna6ux2tukwmjxzoheu6h7wqxp6igbulo2fd7kelfcre4be",
         "bafkreigqvhqvruqden4avrcisc2p7nz4hin66dqiatnubsedzvrmbugrny",
@@ -570,6 +586,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 0,
           "verdict": "unchecked",
           "votes_against": [],
@@ -596,6 +613,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 0,
           "verdict": "confirmed",
           "votes_against": [],
@@ -624,6 +642,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 0,
           "verdict": "disputed",
           "votes_against": [
@@ -654,6 +673,9 @@
         ],
         "said": {
           "replaced_by": "bafkreiepmc2cfowyrccv2zmt2eocuk7fas4vw7rrbbclk5ai6273p4dwve",
+          "strikes": [
+            "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+          ],
           "unused_parts": 0,
           "verdict": "rejected",
           "votes_against": [
@@ -685,6 +707,9 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [
+            "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1"
+          ],
           "unused_parts": 0,
           "verdict": "confirmed",
           "votes_against": [
@@ -717,6 +742,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 0,
           "verdict": "disputed",
           "votes_against": [
@@ -746,6 +772,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 0,
           "verdict": "disputed",
           "votes_against": [
@@ -775,6 +802,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 0,
           "verdict": "disputed",
           "votes_against": [
@@ -808,6 +836,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 0,
           "verdict": "disputed",
           "votes_against": [
@@ -845,6 +874,10 @@
         ],
         "said": {
           "replaced_by": "bafkreiajqjg6hr67a3sisv6cti5vzi5jald5q72sy5zgetg2zkare3u6ha",
+          "strikes": [
+            "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+            "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c"
+          ],
           "unused_parts": 0,
           "verdict": "rejected",
           "votes_against": [
@@ -866,6 +899,78 @@
       },
       {
         "job": "bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie",
+        "name": "a check that two agreeing runs contradict",
+        "parts": [
+          "bafkreiezm6rdc2cag3z544algln2gu2pyftoru4gavxi3nst6pgy26w3km",
+          "bafkreid67k5zz2xz6cmgl4nre6ymbmhwzz33wnl6rd4zyzipm47khlmrc4",
+          "bafkreiausmfhacuunhieile6u4zycw7ytsm2xntioqadqovlmqsku33awy"
+        ],
+        "results": [
+          "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+          "bafkreifnwht2x342axblchlwfhbgqel3fxmn2lvccqq6y5deg6tusaynb4",
+          "bafkreiepmc2cfowyrccv2zmt2eocuk7fas4vw7rrbbclk5ai6273p4dwve"
+        ],
+        "said": {
+          "replaced_by": null,
+          "strikes": [
+            "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c"
+          ],
+          "unused_parts": 0,
+          "verdict": "confirmed",
+          "votes_against": [
+            "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c"
+          ],
+          "votes_for": [
+            "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1"
+          ]
+        },
+        "trusted": [
+          "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+          "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+          "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
+          "8a875fff1eb38451577acd5afee405456568dd7c89e090863a0557bc7af49f17"
+        ]
+      },
+      {
+        "job": "bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie",
+        "name": "a false check against a result that two confirm",
+        "parts": [
+          "bafkreiezm6rdc2cag3z544algln2gu2pyftoru4gavxi3nst6pgy26w3km",
+          "bafkreid67k5zz2xz6cmgl4nre6ymbmhwzz33wnl6rd4zyzipm47khlmrc4",
+          "bafkreiausmfhacuunhieile6u4zycw7ytsm2xntioqadqovlmqsku33awy",
+          "bafkreieswjvimivnennb3n5nsa57ohq6yspf77lastoemnz6msuciaip3q"
+        ],
+        "results": [
+          "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui",
+          "bafkreifnwht2x342axblchlwfhbgqel3fxmn2lvccqq6y5deg6tusaynb4",
+          "bafkreiepmc2cfowyrccv2zmt2eocuk7fas4vw7rrbbclk5ai6273p4dwve",
+          "bafkreifo4pj7kz35xuf3wppp25x47tdlwegfrufwn3j7mtiov6ptbgfs5i"
+        ],
+        "said": {
+          "replaced_by": null,
+          "strikes": [
+            "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c"
+          ],
+          "unused_parts": 0,
+          "verdict": "confirmed",
+          "votes_against": [
+            "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c"
+          ],
+          "votes_for": [
+            "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
+            "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1"
+          ]
+        },
+        "trusted": [
+          "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+          "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
+          "8a875fff1eb38451577acd5afee405456568dd7c89e090863a0557bc7af49f17"
+        ]
+      },
+      {
+        "job": "bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie",
         "name": "a tiebreak without a dispute",
         "parts": [
           "bafkreiezm6rdc2cag3z544algln2gu2pyftoru4gavxi3nst6pgy26w3km",
@@ -877,6 +982,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 0,
           "verdict": "unchecked",
           "votes_against": [],
@@ -903,6 +1009,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 1,
           "verdict": "unchecked",
           "votes_against": [],
@@ -928,6 +1035,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 1,
           "verdict": "unchecked",
           "votes_against": [],
@@ -955,6 +1063,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 1,
           "verdict": "unchecked",
           "votes_against": [],
@@ -981,6 +1090,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 1,
           "verdict": "unchecked",
           "votes_against": [],
@@ -1007,6 +1117,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 1,
           "verdict": "unchecked",
           "votes_against": [],
@@ -1035,6 +1146,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 1,
           "verdict": "confirmed",
           "votes_against": [],
@@ -1063,6 +1175,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 0,
           "verdict": "confirmed",
           "votes_against": [],
@@ -1091,6 +1204,7 @@
         ],
         "said": {
           "replaced_by": null,
+          "strikes": [],
           "unused_parts": 1,
           "verdict": "unchecked",
           "votes_against": [],
@@ -1108,6 +1222,7 @@
     "records": {
       "bafkreiajqjg6hr67a3sisv6cti5vzi5jald5q72sy5zgetg2zkare3u6ha": "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:30:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[0,1000000,1000000,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"cd92feb58e20afcfcee609db13bc3d691b2052446e2a2837754b65820eb08704b6c43f58d130b2c99bb09dcf4001011a0e9170b67995851b31814f775bc44502\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":750000}",
       "bafkreiaody6mmxm7oxxatr3v7nr5get5vnew4mizdh5hzwfvknrzagifyi": "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T08:50:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[1000000,1000000,0,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1\",\"signature\":\"a65ed29d4d1095b8558bce29188e4ecfa75bbb567408b66a63fcb95b1e1315b53f7b91c35b23e239ec4fe88e8f09c3a4f0f477ed6fdcf1a15392249cf1996809\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":750000}",
+      "bafkreiausmfhacuunhieile6u4zycw7ytsm2xntioqadqovlmqsku33awy": "{\"checks\":\"bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui\",\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie\",\"result_cid\":\"bafkreiepmc2cfowyrccv2zmt2eocuk7fas4vw7rrbbclk5ai6273p4dwve\",\"role\":\"verify\",\"shard\":0,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"35f95855b86bda0617ebc0726ecbdb596995c8d15086095f5ad232f730c08dbe350e3d575005ab6e172057ec575d9a5f1b2cf05b0849c5d905385f291c362b03\"},\"ticket\":\"f0d665d461e34efecab14ce3f5d66e2558580aa8a492217140c442c909877a7b3237e95712d2cec33630d4eeb0e1528d26a568f2048d4354f653dd487a9d1900\"}",
       "bafkreib6nsesg7kvxeh7o756w56oahzdiiconusbgatqxav3pu6zijkqta": "{\"benchmark\":\"mmlu-pro\",\"format\":\"nexus-bench-job-v1\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"needs\":{\"disk_mb\":1,\"modality\":\"text\",\"ram_mb\":1,\"vram_mb\":0},\"pack_cid\":\"bafkreif5brd76kx2p5zbqb7gsxz2ljlcl23vzcmwgudjipnvqbopp46cyy\",\"posted_at\":\"2026-12-26T08:02:00Z\",\"shards\":2,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"f877d609c794d84f6bd3af0b63ea34ee16a37c63a468bfbd2a5b386edbfb2ff299c715ced9c2cadc21d1189fb264de3e9b0a4d8168d95c5600e7ae4c0bf7260d\"},\"tier\":\"standard\",\"verify_permille\":100}",
       "bafkreibgnh2ftlcaejmjshhvp34yqp422tm35woevn3w4miahg3xgugu6u": "{\"checks\":\"bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui\",\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie\",\"result_cid\":\"bafkreidcitsqdg76hj5jbprcwztgthtsj7wtwkxgwyh2b67fgvvvyip7cy\",\"role\":\"tiebreak\",\"shard\":0,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"354c81dd4b0560c29e4ea60b91b0d515cdfdbd1c00b7a3fda51408b4e2517962161a696cea0e78638c64d8483b6b4fb65f76405d63c8bba7627be400290f1301\"}}",
       "bafkreibjb23ac5fu72ru4oqchjjodyh3udngg32nbb4lk2rtjqhkkk3rhq": "{\"checks\":\"bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui\",\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie\",\"result_cid\":\"bafkreihcx7aqua4ufofpxkxb3cwhfrbugbj3ggjkkvkokq7pgaubvvdmxy\",\"role\":\"verify\",\"shard\":0,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"e2bd70798a811885894dfedeaab76d7a5364f54f87a842cae526ebbf3d3ff5f29a4c19308b9c68263f7215f9a35483f567f2ebe042581e2a6231a30e2f86ce08\"},\"ticket\":\"9803e93bf2b51d0a987e31f252eed507e83e9c3e567bfc8b67a7c84d03ca132e5d4da5865076cd7eac461957a6d1d931dfb912fabd38e2ae5902264bb6619409\"}",
@@ -1121,12 +1236,14 @@
       "bafkreidcitsqdg76hj5jbprcwztgthtsj7wtwkxgwyh2b67fgvvvyip7cy": "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:30:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"7778b2df8e3ab5647a50d04b2b39a0caa914b1255e17f5d8765d07f61757531bc34fd42c1712ef42042e1136560107571545cb7889d0d25746ddc7d1534c630a\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":0}",
       "bafkreiepmc2cfowyrccv2zmt2eocuk7fas4vw7rrbbclk5ai6273p4dwve": "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:30:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[0,1000000,1000000,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"9598218f88fd927198f801cff7552b7dc8dd746e61ceb0c90364d341826be33dcdbd2f142b8ff86da1a6bef1b9d9b3bdfcc0ff7ba5873effce491a2c1d786808\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":750000}",
       "bafkreiepmnefbed73l4rlgb4i2eusmbx6im4tqctvmzf2tano5v3gxhac4": "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:30:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[1000000,1000000,0,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"c5631204752581e53de24c42c7ef9765e670ff0ac3b3ee37ec0c41b54e484b9b51379f6130a79887b0f306cd17613853ea3897ce198e2a7d80a5ee54653e6401\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":750000}",
+      "bafkreieswjvimivnennb3n5nsa57ohq6yspf77lastoemnz6msuciaip3q": "{\"checks\":\"bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui\",\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie\",\"result_cid\":\"bafkreifo4pj7kz35xuf3wppp25x47tdlwegfrufwn3j7mtiov6ptbgfs5i\",\"role\":\"tiebreak\",\"shard\":0,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"874f5bb838af0abfb693b0ddb71b1272408b2131f6b266a8546244ccad413b4119c87b1697225ddb46ddf95ff0a77d888381d0b483582769ee96dc6223448806\"}}",
       "bafkreiety4tjvj4svbhri6htbkj52wt6hayqy2qyyks2oh6v67rwvf3j7q": "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:30:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[1000000,1000000,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":3,\"sig\":{\"public_key\":\"ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1\",\"signature\":\"e3eb674ed13cc939cf8cce626e6b6a86f7086853a8b7e2b86563fe0a4fe9db137c58092fce1eead630714b5b65e402b50f65c770e6a4acc9571d801abb3bdd05\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":666667}",
       "bafkreiezm6rdc2cag3z544algln2gu2pyftoru4gavxi3nst6pgy26w3km": "{\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie\",\"result_cid\":\"bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui\",\"role\":\"primary\",\"shard\":0,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"9c168f360f992db8e56e7a7fd70ea2f063691bc3bdccd583bf78e59e23b38a8848633925deb93b3ae7538b14c85fee8c4c2e80c1ee4764ba02ae7020e812e70a\"}}",
       "bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie": "{\"benchmark\":\"mmlu-pro\",\"format\":\"nexus-bench-job-v1\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"needs\":{\"disk_mb\":1,\"modality\":\"text\",\"ram_mb\":1,\"vram_mb\":0},\"pack_cid\":\"bafkreif5brd76kx2p5zbqb7gsxz2ljlcl23vzcmwgudjipnvqbopp46cyy\",\"posted_at\":\"2026-12-26T08:00:00Z\",\"shards\":2,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"3783e6be0744d7274476251154a0843f6098c70c72a50fb72d41e27106337a70dbc10c63e7db064c3af50f2b9f8c50c80ad3ef7a9698993dc2531a2f14672902\"},\"tier\":\"standard\",\"verify_permille\":1000}",
       "bafkreifeze2lxchigapwzm5y45dc64dcgfd2fnkurcruqizq26yhbinzra": "{\"checks\":\"bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui\",\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie\",\"result_cid\":\"bafkreihvhaslfwmypuwrj4pdxljstehb3mwhokgxr7jfxk23wpshvjrzu4\",\"role\":\"tiebreak\",\"shard\":0,\"sig\":{\"public_key\":\"8a875fff1eb38451577acd5afee405456568dd7c89e090863a0557bc7af49f17\",\"signature\":\"7e343e9cbff34e6943e961da67b2e7aefe6bd9cc7f68fa34043b2454491091a3b264bd65d2061e149cb271053c147f9ea643feb51a66d9af428fbad05b20ad03\"}}",
       "bafkreifg5roqmolgs7aisrfgqi6rnirryscxfxxy47sipijfttbgyfnrwi": "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:30:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[0,1000000,1000000,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1\",\"signature\":\"8852b50f6f81f6b07d50e5250424685c7725d7dd11d37742a5c8f8e7c878f721d6ef15fd7aa8bb7b29bd8c83e2aa7155c7c6848c3e23c73b98bb2c2510baae0a\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":750000}",
       "bafkreifnwht2x342axblchlwfhbgqel3fxmn2lvccqq6y5deg6tusaynb4": "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:30:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[1000000,1000000,0,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1\",\"signature\":\"29df18e8d659814211cd143623e3da7b601d93611ab3f4ddfa136d84ba7b38c4868ea15e6c7d89725d8683f3ad48cea97de7e05d340269a415e5704684aded07\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":750000}",
+      "bafkreifo4pj7kz35xuf3wppp25x47tdlwegfrufwn3j7mtiov6ptbgfs5i": "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:30:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[1000000,1000000,0,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"bc7baf89040628a5e9d52877485c2bf877c9bf527ab3ae2b519443f33d95b4ed71b6877d3837ac54a08f6fd38d3e8ddb67ae7724b2b5590a52a8f2e343ec670c\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":750000}",
       "bafkreifxyaxhpv2ipkujhejms7sm4as577mcsgvlzmtswevdxaenmdxwyu": "{\"checks\":\"bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui\",\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie\",\"result_cid\":\"bafkreifg5roqmolgs7aisrfgqi6rnirryscxfxxy47sipijfttbgyfnrwi\",\"role\":\"verify\",\"shard\":0,\"sig\":{\"public_key\":\"ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1\",\"signature\":\"b6bcd5604d8639576cbf91887ca16aa053e430f878c0cab5732e0022b7af5feef34b2719c0e252dc34242d69a9e62ffe165634769ef2ac4c66c334d91ff79d0f\"},\"ticket\":\"db7dd8225f6c8edd772a5f7121698e9c3cec0bd3fc87e7dfb9c15edcead9a4c1635edb87be0a55b0bc4b1222ffe267e05971e15f1884754deaf0beab054b5600\"}",
       "bafkreig5bqvykwxuom75zgxc63qsugkgxp7ulkyxy6kyewsadj2ltgekgy": "{\"checks\":\"bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui\",\"created_at\":\"2026-12-26T10:00:00Z\",\"format\":\"nexus-bench-part-v1\",\"job_cid\":\"bafkreif2q4seg5jg6enqchcsk3cweizbkhq7ptataut3cilzhoblgk4xie\",\"result_cid\":\"bafkreiepmc2cfowyrccv2zmt2eocuk7fas4vw7rrbbclk5ai6273p4dwve\",\"role\":\"tiebreak\",\"shard\":0,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"a52efb1e71d301ddf766b852b1e05025fc8139962b3f1ec2b98cef1ab2d02bd2ae147851a28fbcccf72baf0e7b11514c2f73bdc8b7f77ca6b6977970a735030e\"}}",
       "bafkreigcvlj3dertlxnglxlu3fktgiw6ex5qnoyf66qoajdcosgekbugui": "{\"benchmark\":\"mmlu-pro\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":0,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-26T09:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu\",\"item_scores_micro\":[1000000,1000000,0,1000000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":4,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"36eae3cd218e80358836eca0c84ce2c89bbb75f1b9f925b344d326617cc8ded1c90b0a72fe60ffc09feaafa0987424fefbdf90659a4f2a09727876951e33bd0d\"},\"usage\":{\"completion_tokens\":200,\"prompt_tokens\":50,\"wall_ms\":1000},\"value_micro\":750000}",

@@ -8,6 +8,7 @@ import (
 	"crypto/ed25519"
 	"encoding/hex"
 	"encoding/json"
+	"math"
 	"os"
 	"slices"
 	"testing"
@@ -42,10 +43,9 @@ type benchPartVectors struct {
 	}
 	Queue struct {
 		Jobs, Parts, Results []string
-		WithTrust            struct {
-			Unused  int `json:"unused_parts"`
-			Members []string
-		} `json:"with_trust"`
+		Trusted              []string
+		WithTrust            benchCombined `json:"with_trust"`
+		WithoutTrust         benchCombined `json:"without_trust"`
 	}
 	Verdicts struct {
 		Result    string
@@ -61,10 +61,24 @@ type benchPartVectors struct {
 				For        []string `json:"votes_for"`
 				Against    []string `json:"votes_against"`
 				ReplacedBy string   `json:"replaced_by"`
-				Unused     int      `json:"unused_parts"`
+				Strikes    []string
+				Unused     int `json:"unused_parts"`
 			}
 		}
 	}
+}
+
+// benchCombined is what `nexus-bench queue parts` prints about the shared records.
+type benchCombined struct {
+	Jobs []struct {
+		JobCID     string `json:"job_cid"`
+		Have       []int64
+		Results    []string
+		ValueMicro int64 `json:"value_micro"`
+		NItems     int64 `json:"n_items"`
+	}
+	Unused  int `json:"unused_parts"`
+	Members []string
 }
 
 func loadBenchPartVectors(t *testing.T) *benchPartVectors {
@@ -201,6 +215,30 @@ func TestBenchIndexBelievesWhatRustBelieves(t *testing.T) {
 	if x.Job(jobs[0].CID) != jobs[0] || x.Job("x") != nil || x.Result(members[0]) == nil || x.Result("x") != nil {
 		t.Error("look-ups")
 	}
+	// Which run counts for each shard, and what they add up to, with and without a list of trusted keys.
+	for name, c := range map[string]struct {
+		trusted []string
+		want    benchCombined
+	}{"with trust": {v.Queue.Trusted, v.Queue.WithTrust}, "without": {nil, v.Queue.WithoutTrust}} {
+		if len(c.want.Jobs) != 2 {
+			t.Fatalf("%s: %d jobs in the vectors", name, len(c.want.Jobs))
+		}
+		for _, w := range c.want.Jobs {
+			runs := x.Runs(w.JobCID, c.trusted, BenchTolerance)
+			var have []int64
+			var cids []string
+			for _, r := range runs {
+				have, cids = append(have, r.Shard), append(cids, r.CID)
+			}
+			value, n, ok := BenchCombine(runs)
+			if !ok || value != w.ValueMicro || n != w.NItems || !slices.Equal(have, w.Have) || !slices.Equal(cids, w.Results) {
+				t.Errorf("%s: Go puts %v %v together as %d of %d items, Rust says %+v", name, have, cids, value, n, w)
+			}
+		}
+	}
+	if x.Runs("x", nil, BenchTolerance) != nil {
+		t.Error("an unknown job has runs")
+	}
 	// SECURITY: a producer that says two things about one result is not believed at all (CWE-345).
 	twice := *parts[0]
 	twice.Shard = 1
@@ -234,7 +272,7 @@ func TestBenchFindingsAsInRust(t *testing.T) {
 			f := x.Finding(job.CID, v.Result, c.Trusted, v.Tolerance)
 			s := c.Said
 			if f.Verdict != s.Verdict || !slices.Equal(f.For, s.For) || !slices.Equal(f.Against, s.Against) ||
-				f.ReplacedBy != s.ReplacedBy || x.Unused+f.Unused != s.Unused {
+				f.ReplacedBy != s.ReplacedBy || !slices.Equal(f.Strikes, s.Strikes) || x.Unused+f.Unused != s.Unused {
 				t.Errorf("%s: Go says %+v (unused %d), Rust %+v", c.Name, f, x.Unused+f.Unused, s)
 			}
 			slices.Reverse(parts)
@@ -247,6 +285,49 @@ func TestBenchFindingsAsInRust(t *testing.T) {
 	// Unknown ids are no verdict.
 	if f := NewBenchIndex(nil, nil, nil).Finding("a", "b", nil, 950); f.Verdict != "unchecked" {
 		t.Errorf("an unknown result: %+v", f)
+	}
+}
+
+func TestBenchMeanAndListSize(t *testing.T) {
+	for _, c := range []struct {
+		items []int64
+		want  int64
+	}{{[]int64{1, 2}, 2}, {[]int64{-1, -2}, -2}, {[]int64{math.MaxInt64, math.MaxInt64}, math.MaxInt64},
+		{[]int64{math.MinInt64, math.MinInt64}, math.MinInt64}, {[]int64{1000000, 0, 0}, 333333}} {
+		if got, ok := benchMean(c.items); !ok || got != c.want {
+			t.Errorf("mean of %v: %d", c.items, got)
+		}
+	}
+	if _, ok := benchMean(nil); ok {
+		t.Error("a mean of nothing")
+	}
+	for _, shards := range []int64{1, 2, 3, 7, 256} {
+		for _, n := range []int64{1, 2, 5, 255, 256, 257, 1319} {
+			sizes, sum := map[[2]int64]bool{}, int64(0)
+			for s := range shards {
+				if k := benchShardLen(n, shards, s); k > 0 {
+					sizes[[2]int64{s, k}] = true
+					sum += k
+				}
+			}
+			size := benchListSize(shards, sizes)
+			for p := range sizes {
+				if benchShardLen(size, shards, p[0]) != p[1] {
+					t.Errorf("%d items in %d shards: shard %d", n, shards, p[0])
+				}
+			}
+			if sum != n {
+				t.Errorf("%d items in %d shards add up to %d", n, shards, sum)
+			}
+		}
+	}
+	if benchListSize(4, nil) != 0 {
+		t.Error("a list without shards")
+	}
+	// Two shards of a list of about 100 against three of one of about 1000: the larger group wins.
+	mixed := map[[2]int64]bool{{0, 25}: true, {1, 25}: true, {1, 250}: true, {2, 250}: true, {3, 250}: true}
+	if benchShardLen(benchListSize(4, mixed), 4, 2) != 250 {
+		t.Error("the smaller group won")
 	}
 }
 

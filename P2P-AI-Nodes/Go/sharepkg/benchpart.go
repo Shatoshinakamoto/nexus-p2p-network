@@ -4,9 +4,9 @@
 //
 //	rows NBS-33 and NBS-36). A benchmark job can be split into shards that different providers run. A result
 //	record names no job, so its producer also signs a part record: "this result is shard 2 of job X", or "it is
-//	my re-run of that other result". This file reads part records, links them with their jobs and results, and
-//	says what the re-runs of a result add up to. A provider uses it to find work that is still open; a gateway
-//	uses it to accept shards that peers ran.
+//	my re-run of that other result". This file reads part records, links them with their jobs and results, says
+//	what the re-runs of a result add up to, and which run counts for each shard. A provider uses it to find work
+//	that is still open; a gateway uses it to accept shards that peers ran.
 //
 // Inputs / trust boundaries: records anyone on the peer network can write. They must have passed the VerifyBench*
 //
@@ -18,6 +18,7 @@
 //     benchmark, and never for the job's own submitter. Two different statements about one result cancel each other.
 //   - CWE-347: a `verify` re-run counts only with its signer's winning draw for exactly that result.
 //   - CWE-345: re-runs count only from keys the caller trusts, one vote per key, and one key alone rejects nothing.
+//     Runs by trusted keys come before runs by strangers, whose keys cost nothing.
 //   - CWE-400: size cap before parsing; at most BenchMaxVotes re-runs of each kind are compared with each other.
 //
 // Dependencies: this package only. The rules are pinned to the Rust code by testdata/bench-part-vectors.json, a copy of
@@ -28,10 +29,12 @@
 package sharepkg
 
 import (
+	"cmp"
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"math/big"
 	"slices"
 	"sort"
 )
@@ -223,6 +226,8 @@ type BenchFinding struct {
 	For, Against []string
 	// ReplacedBy is the CID of the re-run that stands instead of a rejected result.
 	ReplacedBy string
+	// Strikes are the keys whose run at least two runs of the group that stands contradict, sorted.
+	Strikes []string
 	// Unused counts statements about re-runs of this result that gave no vote.
 	Unused int
 }
@@ -285,11 +290,13 @@ func (x *BenchIndex) Finding(job, target string, trusted []string, tolPermille i
 	if admits(t.ProducerKey) { // SECURITY: a stranger's key is free, so it is no voice for its own result (CWE-345)
 		side = 1
 	}
+	var sup []benchVote
 	for _, v := range votes {
 		switch {
 		case v.tiebreak && !against: // without a dispute there is nothing to break
 		case v.agrees:
 			side++
+			sup = append(sup, v)
 			f.For = append(f.For, v.key)
 		default:
 			obj = append(obj, v)
@@ -298,27 +305,223 @@ func (x *BenchIndex) Finding(job, target string, trusted []string, tolPermille i
 	}
 	slices.Sort(f.For)
 	slices.Sort(f.Against)
-	// The largest group of objectors that agree with one of them; ties go to the lower record CID.
-	group, centre := 0, ""
+	// The largest group of objectors that agree with one of them (its centre); ties go to the lower record CID.
+	var group []benchVote
+	centre := ""
 	for _, a := range obj {
-		n := 0
+		var g []benchVote
 		for _, b := range obj {
 			if a.cid == b.cid || BenchAgree(a.items, b.items, tolPermille) {
-				n++
+				g = append(g, b)
 			}
 		}
-		if centre == "" || n > group || (n == group && a.cid < centre) {
-			group, centre = n, a.cid
+		if centre == "" || len(g) > len(group) || (len(g) == len(group) && a.cid < centre) {
+			group, centre = g, a.cid
 		}
 	}
+	mine := benchVote{key: t.ProducerKey, items: t.ItemScoresMicro}
+	var standing, outside []benchVote
 	switch {
 	case !checked:
 	case len(obj) == 0 || side > len(obj):
-		f.Verdict = "confirmed"
-	case group >= 2 && group > side:
-		f.Verdict, f.ReplacedBy = "rejected", centre
+		f.Verdict, standing, outside = "confirmed", sup, obj
+		if side > len(sup) {
+			standing = append(slices.Clone(sup), mine)
+		}
+	case len(group) >= 2 && len(group) > side:
+		f.Verdict, f.ReplacedBy, standing = "rejected", centre, group
+		outside = append(slices.Clone(sup), mine)
+		for _, v := range obj {
+			if !slices.ContainsFunc(group, func(g benchVote) bool { return g.cid == v.cid }) {
+				outside = append(outside, v)
+			}
+		}
 	default:
 		f.Verdict = "disputed"
 	}
+	// SECURITY: a strike needs two runs of the standing group against the run, and more of them against it than with
+	// it, so a run inside the tolerance of most of the group is left alone (CWE-345).
+	for _, o := range outside {
+		n := 0
+		for _, s := range standing {
+			if !BenchAgree(s.items, o.items, tolPermille) {
+				n++
+			}
+		}
+		if n >= 2 && n*2 > len(standing) {
+			f.Strikes = append(f.Strikes, o.key)
+		}
+	}
+	slices.Sort(f.Strikes)
 	return f
+}
+
+// BenchRun is the run that counts for one shard of a job.
+type BenchRun struct {
+	Shard   int64
+	CID     string // of the result record
+	Result  *BenchResult
+	Trusted bool // made by a key the caller trusts
+}
+
+// benchMean is the mean of item scores in millionths, rounded half away from zero; false without items.
+//
+// Security: summed in 128 bits, so scores near the ends of int64 can't wrap around (CWE-190).
+func benchMean(items []int64) (int64, bool) {
+	if len(items) == 0 {
+		return 0, false
+	}
+	sum := new(big.Int)
+	for _, v := range items {
+		sum.Add(sum, big.NewInt(v))
+	}
+	n := big.NewInt(int64(len(items)))
+	half := new(big.Int).Set(n)
+	if sum.Sign() < 0 {
+		half.Neg(half)
+	}
+	sum.Add(sum.Lsh(sum, 1), half)
+	return sum.Quo(sum, n.Lsh(n, 1)).Int64(), true
+}
+
+// benchShardLen is how many of n items shard s holds when they are dealt to shards in turns.
+func benchShardLen(n, shards, s int64) int64 {
+	if n <= s {
+		return 0
+	}
+	return (n - s + shards - 1) / shards
+}
+
+// benchListSize is the item count of the whole list that fits the most (shard, item count) pairs: shard s has k
+// items exactly when n is in shards*(k-1)+s+1 ..= shards*k+s. Ties go to the larger n; 0 without pairs.
+func benchListSize(shards int64, sizes map[[2]int64]bool) int64 {
+	type event struct{ at, step int64 }
+	events := make([]event, 0, 2*len(sizes))
+	for p := range sizes {
+		s, k := p[0], p[1]
+		events = append(events, event{shards*(k-1) + s + 1, 1}, event{shards*k + s + 1, -1})
+	}
+	slices.SortFunc(events, func(a, b event) int { return cmp.Compare(a.at, b.at) })
+	var open, best, size int64
+	for i := 0; i < len(events); {
+		at := events[i].at
+		for ; i < len(events) && events[i].at == at; i++ {
+			open += events[i].step
+		}
+		if open > 0 && open >= best {
+			best, size = open, at
+		}
+	}
+	return size
+}
+
+// Runs returns the run that counts for each shard of a job, by shard. All of them were made with the same settings,
+// benchmark version and item data, and their item counts fit one list. It is the rule of nexus-bench parts.rs `combine`:
+// runs by trusted keys first (nil: all keys alike), then the lowest claim rank, then a producer's latest run; a run
+// that trusted re-runs reject is replaced by the re-run that stands.
+//
+// Security: the value of a run must be the mean of its signed item scores (CWE-20). Strangers can't take a shard from
+// a trusted key, nor move the job to settings of their own (CWE-345).
+func (x *BenchIndex) Runs(job string, trusted []string, tolPermille int64) []BenchRun {
+	j := x.jobs[job]
+	if j == nil {
+		return nil
+	}
+	groups := map[[3]string][]BenchRun{}
+	for _, p := range x.byJob[job] {
+		if p.Role != "primary" {
+			continue
+		}
+		cid := p.ResultCID
+		// SECURITY: without a list of trusted keys no re-run takes a result out (CWE-345).
+		if trusted != nil {
+			if f := x.Finding(job, cid, trusted, tolPermille); f.Verdict == "rejected" {
+				cid = f.ReplacedBy
+			}
+		}
+		r := x.results[cid]
+		if m, ok := benchMean(r.ItemScoresMicro); !ok || m-r.ValueMicro > 1 || r.ValueMicro-m > 1 {
+			continue
+		}
+		k := [3]string{r.BenchmarkVersion, r.DataSHA256, r.Config}
+		groups[k] = append(groups[k], BenchRun{p.Shard, cid, r, trusted == nil || contains(trusted, r.ProducerKey)})
+	}
+	var best []BenchRun
+	var bestSize [3]int64
+	var bestKey [3]string
+	for k, runs := range groups {
+		chosen := benchChoose(j, runs)
+		var size [3]int64 // shards by trusted keys, shards, items
+		for _, r := range chosen {
+			if r.Trusted {
+				size[0]++
+			}
+			size[1]++
+			size[2] += r.Result.NItems
+		}
+		c := slices.Compare(size[:], bestSize[:])
+		// Of equally large groups the one with the smaller text, so every reader picks the same.
+		if len(chosen) > 0 && (best == nil || c > 0 || (c == 0 && slices.Compare(k[:], bestKey[:]) < 0)) {
+			best, bestSize, bestKey = chosen, size, k
+		}
+	}
+	return best
+}
+
+// benchChoose picks the run that counts for each shard among runs with equal settings, by shard.
+func benchChoose(j *BenchJob, runs []BenchRun) []BenchRun {
+	known := slices.ContainsFunc(runs, func(r BenchRun) bool { return r.Trusted })
+	sizes := map[[2]int64]bool{}
+	for _, r := range runs {
+		if r.Trusted || !known {
+			sizes[[2]int64{r.Shard, r.Result.NItems}] = true
+		}
+	}
+	n := benchListSize(j.Shards, sizes)
+	type place struct {
+		run  BenchRun
+		rank string // "0" or "1" (a stranger) and the claim rank
+	}
+	best := map[int64]place{}
+	for _, r := range runs {
+		if r.Result.NItems != benchShardLen(n, j.Shards, r.Shard) {
+			continue
+		}
+		rank := "1"
+		if r.Trusted {
+			rank = "0"
+		}
+		rank += BenchClaimRank(j.CID, r.Shard, "primary", r.Result.ProducerKey)
+		old, has := best[r.Shard]
+		// Times are one fixed text form, so text order is time order.
+		newer := r.Result.CreatedAt > old.run.resultTime() ||
+			(r.Result.CreatedAt == old.run.resultTime() && r.CID > old.run.CID)
+		if !has || rank < old.rank || (rank == old.rank && newer) {
+			best[r.Shard] = place{r, rank}
+		}
+	}
+	out := make([]BenchRun, 0, len(best))
+	for _, p := range best {
+		out = append(out, p.run)
+	}
+	slices.SortFunc(out, func(a, b BenchRun) int { return cmp.Compare(a.Shard, b.Shard) })
+	return out
+}
+
+func (r BenchRun) resultTime() string {
+	if r.Result == nil {
+		return ""
+	}
+	return r.Result.CreatedAt
+}
+
+// BenchCombine is the score of runs together: the mean over all their items in millionths and the number of items.
+// False when there is nothing to score. The runs come from Runs, so they never overlap.
+func BenchCombine(runs []BenchRun) (valueMicro, items int64, ok bool) {
+	var all []int64
+	for _, r := range runs {
+		all = append(all, r.Result.ItemScoresMicro...)
+	}
+	valueMicro, ok = benchMean(all)
+	return valueMicro, int64(len(all)), ok
 }
