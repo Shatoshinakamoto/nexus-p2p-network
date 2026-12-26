@@ -1,3 +1,23 @@
+## 2026-12-26 — Limits file, takedown, unit prices, web research, provider directory
+- **Type:** hardening of new features (DSV-22 to 26, 72, 80, 81, 91, 92)
+- **CVE / CWE / advisory:** none
+- **Severity:** not applicable
+- **Affected:** node module `internal/lendlimits`, `internal/peerhost`, `internal/webrunner`, `internal/node`; gateway `web_jobs*.go`,
+  `internal/webread`, `pay_units.go`, `provider_directory.go`
+- **What changed:** a computer that lends obeys one file of limits. A site can be reported and refused. Quotes and storage
+  statements know prices per unit. The gateway reads websites for its API keys, through the web runners of nodes.
+- **Why it is secure:** an invalid limits file stops the lending (CWE-636). Reports are untrusted text with a slow rate and caps, and
+  no address is kept (CWE-770, CWE-359). A price is signed for one owner and a time, the owner's limit starts at zero, and only days
+  that the owner measured count (CWE-345, CWE-294). The gateway opens no website itself, and every address passes three checks
+  (CWE-918). The model that reads pages has no tools, and what it says counts only with words on the page (OWASP LLM01, LLM09). Jobs
+  belong to one key (CWE-639), and one pace per site protects websites (CWE-406). New routes are off by default (NIST CM-7).
+- **Accepted risk:** a quote does not prove that a sentence follows from it. A node can change a page it reads. A provider has to trust
+  the owner's measure. `p2pshard`, `p2psplit`, `p2pegress` and `p2phands` do not read the limits file yet.
+- **Verification:** all packages of both Go modules with the race detector ([gateway](../HistoryTest/runs/2026-12-26_151143Z_gateway_4a2783a/RUN.md),
+  [node](../HistoryTest/runs/2026-12-26_151641Z_node-go_4a2783a/RUN.md)); [SAST gate](../HistoryTest/runs/2026-12-26_152312Z_security-scan_4a2783a/RUN.md) with two reviewed
+  G703 findings (the path of the limits file); [govulncheck](../HistoryTest/runs/2026-12-26_152313Z_security-scan_4a2783a/RUN.md): none
+  (2026-12-26). No new dependency. Not tested: a real Windows PC, a real website through a volunteer, a real model.
+
 ## 2026-12-26 — File buckets and the hosting page: new routes, tokens and programs
 - **Type:** hardening of a new feature (DSV-04, 06, 15, 70)
 - **CVE / CWE / advisory:** none

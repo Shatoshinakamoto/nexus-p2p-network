@@ -1,6 +1,6 @@
 # Peer hosting: sites and private files on other people's computers
 
-Rows DSV-01, 02, 03, 05, 10, 11, 12, 13, 15, 70 and 71 of [DECENTRALIZED-SERVICES-PLAN.md](../roadmap/DECENTRALIZED-SERVICES-PLAN.md).
+Rows DSV-01, 02, 03, 05, 10, 11, 12, 13, 15, 70, 71, 81 and 92 of [DECENTRALIZED-SERVICES-PLAN.md](../roadmap/DECENTRALIZED-SERVICES-PLAN.md).
 Command: [p2phost.md](../commands/p2phost.md). Provider settings: [p2phost-provider.md](../configuration/p2phost-provider.md).
 File formats: [peer-hosting-formats.md](../files/peer-hosting-formats.md). Storage for apps: [file-buckets.md](file-buckets.md).
 
@@ -54,6 +54,11 @@ flowchart LR
 | Secrets are published by mistake | The scan stops the publish and never prints what it found | CWE-200, CWE-532 |
 | A provider's disk or line fills up | Caps per folder, owner and day; free space is kept; unknown free space counts as none | CWE-400 |
 
+| A site is harmful | Visitors report it on `/report` of the web domain; the provider stops it with one command | NIST IR-6 |
+| Reports are used to flood or attack a provider | Slow total rate, 50 per site and 1000 in all, closed reasons, cleaned text, a strict page policy; no address of the reporter is kept | CWE-770, CWE-79, CWE-117, CWE-359 |
+| A provider asks more than agreed | Prices are signed for one owner; above the owner's limit nothing new is sent. The limit starts at zero | CWE-345, CWE-294 |
+| A provider claims payment for data it lost | Only days on which the owner's own checks all passed are owed | CWE-345 |
+
 **In the gateway (A-10 routes).** The tenant of a request now comes from the API key; see the
 [security log](../SECURITY-LOG.md) of 2026-12-26.
 
@@ -83,6 +88,22 @@ p2phost check
 p2phost put --file tax-2026.pdf && p2phost push
 ```
 
+### Prices
+
+A provider is free unless it sets `prices`. An owner first sets the most they pay: `p2phost provider limit 500,2000` (millionths of a
+US dollar for a GiB kept a day, and a GiB sent). Then `push` and `check` ask each provider for its signed price.
+
+- A day is owed only when you checked on it and every check passed. **Run `p2phost check` every day,** for example with a timer; a day
+  without a check is not owed. Buckets of a gateway are checked every hour.
+- The lowest price of a day counts, for the bytes your own list says were there. Traffic of a site's visitors is not billed.
+- `p2phost bill` prints the statement. **It moves no money.** With `--details` it keeps the signed prices, so both sides can check it.
+
+### Reports and takedown
+
+Visitors find a form at `/report` on the provider's web domain. The provider reads with `p2phost reports` and answers with `refuse` or
+`dismiss`. A refused site answers 451 within seconds, its blocks are removed, and it is not taken again until `allow`. Each provider
+decides for its own computer only: nobody can take a site down everywhere, and there is no shared list.
+
 **Copy `owner.secret` to a safe place.** With it and one list of providers, `p2phost recover` brings private files back on a
 new computer. Without it nobody can, we included.
 
@@ -103,10 +124,10 @@ all of this module. CVE status of the module: see the security log of 2026-12-26
   so a hostile provider can show something else under its own domain. Checking in the browser is a later row.
 - **A new follower cannot know the newest number.** It takes the highest among the providers it asks.
 - **Deleting is a request.** A provider we wrote removes blocks an hour after the last claim; a changed program may keep them.
-- The desktop page sets storage and network limits. Processor and graphics card limits are the node's own; one place for all of
-  them is DSV-72. Lending from the app ends when the app closes; use `p2phost serve` as a service to lend all the time.
-- Own domain names (DSV-14), takedown lists shared between providers and payment (DSV-80)
-  are not built. A provider can refuse a site today with `refused_sites`.
+- The desktop page sets storage and network limits. One [limits file](../configuration/lend-limits.md) for all programs exists, but
+  the page does not edit it yet. Lending from the app ends when the app closes; use `p2phost serve` as a service to lend all the time.
+- Own domain names (DSV-14) are not built. A provider sees a bill only when the owner sends it, and paying it is up to both.
+- The owner measures and the provider has to trust that measure; it can stop serving an owner who does not pay.
 - X25519 is combined with ML-KEM in the TLS sessions, so recorded traffic stays closed to a later quantum computer; the
   signatures are Ed25519 and are not.
 
@@ -120,6 +141,8 @@ all of this module. CVE status of the module: see the security log of 2026-12-26
 | `older_release` | The provider saw a higher number, usually from another copy of your folder. Publish again there |
 | `held_for_another_key` | Another owner of this provider already keeps this site |
 | `the provider has another release; push again` | A push did not finish. Run `p2phost push` |
+| `the provider asks ... your limit is ...` | Raise the limit with `p2phost provider limit`, or choose another provider |
+| The site answers 451 | This provider refuses it |
 | The site answers 410 | The release ended. Publish again, then push |
 | Nothing connects through the relay | Both sides need the same relay address, with its pin |
 
@@ -127,5 +150,6 @@ all of this module. CVE status of the module: see the security log of 2026-12-26
 
 `P2P-AI-Nodes/Go/internal/peerhost/peerhost_test.go`, `cmd/p2phost/main_test.go` and, for the gateway,
 `a10_http_test.go`. Runs: [hosting](../../HistoryTest/runs/2026-12-26_130944Z_node-go_7500757/RUN.md), [gateway](../../HistoryTest/runs/2026-12-26_130950Z_gateway_7500757/RUN.md),
+prices, reports and the limits file: [node programs](../../HistoryTest/runs/2026-12-26_151641Z_node-go_4a2783a/RUN.md);
 and the desktop page: [commands with the real program](../../HistoryTest/runs/2026-12-26_140332Z_desktop_3ca9080/RUN.md),
 [page in a browser](../../HistoryTest/runs/2026-12-26_140337Z_desktop_3ca9080/RUN.md).

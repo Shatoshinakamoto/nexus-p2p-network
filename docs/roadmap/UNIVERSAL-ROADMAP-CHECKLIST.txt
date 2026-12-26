@@ -873,11 +873,11 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:272 (table) DSV-19 | Staged release to a share of visitors | 11
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:273 (table) DSV-20 | One file that describes site, storage, database and jobs of an app | 10, 04, 40
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:274 (table) DSV-21 | Rails, Next.js and Astro starters that use these services | 20, sandbox
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:275 (table) DSV-22 | Read a page as Markdown, links or JSON, for people and programs |
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:276 (table) DSV-23 | Extract to a schema, with the source text of each field | 22
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:277 (table) DSV-24 | Map and crawl a site within limits, shared pace per site across providers | 22
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:278 (table) DSV-25 | Watch a page or search and report changes | 22
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:279 (table) DSV-26 | Research task: a source for every statement, and what was not found | 22
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:275 (table) DSV-22 | Read a page as Markdown, links or JSON, for people and programs |
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:276 (table) DSV-23 | Extract to a schema, with the source text of each field | 22
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:277 (table) DSV-24 | Map and crawl a site within limits, shared pace per site across providers | 22
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:278 (table) DSV-25 | Watch a page or search and report changes | 22
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:279 (table) DSV-26 | Research task: a source for every statement, and what was not found | 22
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:280 (table) DSV-27 | Find-all lists with a check per entry | 26
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:281 (table) DSV-28 | Shared index in shards, similar pages | 24
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:282 (table) DSV-29 | One job card for long agent work | 26, sandbox
@@ -909,12 +909,12 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:308 (table) DSV-62 | Questions and charts over a table | 60
 [~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:309 (table) DSV-70 | Provider page in the desktop app: folders, disk, network, hours, CPU, GPU, content, price | 71
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:310 (table) DSV-71 | Limits enforced in the storage and site node | 10
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:311 (table) DSV-72 | One limits file read by every provider program | 71
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:312 (table) DSV-80 | Prices per GiB-day, GiB sent, compute minute, page and output second in the signed quote |
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:313 (table) DSV-81 | Storage paid only for periods whose checks passed | 05, 80
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:311 (table) DSV-72 | One limits file read by every provider program | 71
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:312 (table) DSV-80 | Prices per GiB-day, GiB sent, compute minute, page and output second in the signed quote |
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:313 (table) DSV-81 | Storage paid only for periods whose checks passed | 05, 80
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:314 (table) DSV-90 | Public front end: my sites, files, pages, jobs, and what they cost | 04, 12, 80
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:315 (table) DSV-91 | Directory of providers per service, with measured reach and age, no invented scores | 12
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:316 (table) DSV-92 | Reports and takedown for public sites; every provider can refuse a site by its id | 12
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:315 (table) DSV-91 | Directory of providers per service, with measured reach and age, no invented scores | 12
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:316 (table) DSV-92 | Reports and takedown for public sites; every provider can refuse a site by its id | 12
 [x] docs/roadmap/EMBODIED-NETWORK-PLAN.md:38 (table) EMB-40 | **Skill and atlas commons**: gateways hold signed `nexus-embodb-pack-v1` packs per app (and app version label); anyone with a key can publish a pack s…
 [x] docs/roadmap/EMBODIED-NETWORK-PLAN.md:39 (table) EMB-41 | **Reputation by replay**: nodes report how many times a pack's skills replayed and failed; one vote per reporter key per pack (latest replaces), publi…
 [x] docs/roadmap/EMBODIED-NETWORK-PLAN.md:40 (table) EMB-42 | **App-update early warning**: replay reports name the app version; when at least k distinct reporters (default 5) see a pack fail on a version where i…

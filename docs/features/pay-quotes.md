@@ -143,6 +143,40 @@ Writing code this way does not by itself make the gateway compliant with any sta
      https://gateway.example/v1/p2p/pay/quotes
    ```
 
+### Units
+
+Row DSV-80. Work that is not counted in tokens is priced per unit. Add the units you sell to the price list; what is missing is free:
+
+```json
+"units": {"gib_day": 500, "gib_sent": 2000, "compute_minute": 300, "page": 100, "output_second": 1500}
+```
+
+Prices are millionths of a US dollar for one unit, at most 1,000,000,000.
+
+| Unit | One of it is | Charged today by |
+|---|---|---|
+| `page` | a web page that was read | [web-research.md](web-research.md) |
+| `gib_day`, `gib_sent` | a GiB kept for a day; a GiB sent | quotes only |
+| `compute_minute` | a minute of computing | quotes only |
+| `output_second` | a second of sound or video | quotes only |
+
+```bash
+curl -s "$GW/v1/p2p/pay/unit-prices" -H "Authorization: Bearer $KEY"
+curl -s "$GW/v1/p2p/pay/unit-quotes" -H "Authorization: Bearer $KEY" \
+  -d '{"units":[{"unit":"page","quantity_milli":20000}],"max_micro_usd":5000}'
+```
+
+`quantity_milli` is the amount in thousandths (20000 = 20 pages). Each position is rounded up to a whole millionth, once. Above
+`max_micro_usd` the answer is 402 `budget_exceeded` and no quote is made.
+
+It is the same signed quote as for a chat job, with the model name `nexus-units` and no tokens. Its `job_hash` is the SHA-256 of
+`NEXUS-PAY-UNITS-v1`, a zero byte, `key_id`, a new line, the route the quote is for (or nothing), and one line
+`unit|quantity_milli|price` for each position. The answer lists the positions, so a client can compute the hash again (CWE-345).
+A quote for one route pays nothing on another.
+
+Work is paid with `X-P2P-Pay: paid` (the whole price first; `refund_due` when it fails) or `X-P2P-Pay: session` (piece by piece from a
+prepaid balance, only for pieces that were done). Without this header nothing is ever charged.
+
 ## 5. Dependencies
 
 Go standard library only (`crypto/ed25519`, `crypto/rand`, `crypto/sha256`, `encoding/base64`). No new modules,
@@ -176,6 +210,8 @@ so no new CVE surface; `govulncheck ./...` covers the standard library of the Go
 | Log `reason=http_451` / `http_403` | exchange refuses this host's location; remove it from `sources` |
 
 ## 8. Test evidence
+
+- DSV-80 units (`pay_units_test.go`): [gateway](../../HistoryTest/runs/2026-12-26_151143Z_gateway_4a2783a/RUN.md).
 
 - `pay_quotes_test.go`: price list validation, sign/verify/tamper/expiry/one-time use, overflow and cap, 402
   header, key separation, route on/off, shared vector. Run: [HistoryTest/runs/2026-12-19_125018Z_gateway_9a26ced](../../HistoryTest/runs/2026-12-19_125018Z_gateway_9a26ced/RUN.md).

@@ -1,3 +1,19 @@
+## 2026-12-26 - One limits file, takedown, prices per unit, web research and a provider directory (DSV batch 3)
+
+### Added
+- **Limits file:** one file says how much of a computer is lent, over all programs: pause, kinds, hours, free space, one upload budget
+  a day, jobs, processor, memory, graphics card ([configuration/lend-limits.md](configuration/lend-limits.md)).
+- **Reports and takedown:** visitors can report a site; a provider stops it with `p2phost refuse`, without a restart
+  ([features/peer-hosting.md](features/peer-hosting.md)).
+- **Prices per unit:** a GiB kept a day, a GiB sent, a computing minute, a page, a second of output, in the signed x402 quote
+  ([features/pay-quotes.md](features/pay-quotes.md#units)). Storage providers sign prices for each owner, and `p2phost bill` counts only
+  days on which every check passed. No money moves by itself.
+- **Web research** over HTTP with an API key: read a page, extract fields with their source, map, crawl, watch, research
+  ([features/web-research.md](features/web-research.md)). Off by default: `GATEWAY_WEB_JOBS`.
+- **Directory of providers** with the reach this gateway measured, without scores
+  ([features/provider-directory.md](features/provider-directory.md)). Off by default: `GATEWAY_DIRECTORY_FILE`.
+- Web runner 0.3.0: a page as Markdown, and up to 1000 links.
+
 ## 2026-12-26 - File buckets for apps, and lending and publishing from the desktop app (DSV batch 2)
 
 ### Added

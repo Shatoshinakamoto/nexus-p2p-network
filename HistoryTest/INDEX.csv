@@ -2352,3 +2352,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
 2026-12-26_141935Z_gateway_aba6619,2026-12-26T14:19:35Z,gateway,aba6619,815,cloud container,pass,,,,All gateway packages after the merge with main
 2026-12-26_144310Z_gateway_8f94341,2026-12-26T14:43:10Z,gateway,8f94341,815,cloud container,pass,45,1,0,Bucket and hosting tests as Windows programs
+2026-12-26_151143Z_gateway_4a2783a,2026-12-26T15:11:43Z,gateway,4a2783a,claude/project-thread-teq3go,cloud container,pass,29,0,5,"Go gateway: all packages, with unit prices, web research and the provider directory"
+2026-12-26_151641Z_node-go_4a2783a,2026-12-26T15:16:41Z,node-go,4a2783a,claude/project-thread-teq3go,cloud container,pass,43,0,10,"Go node module: all packages, with the limits file, takedown and signed prices"
+2026-12-26_152312Z_security-scan_4a2783a,2026-12-26T15:23:12Z,security-scan,4a2783a,claude/project-thread-teq3go,cloud container,pass,,,,"SAST gate: Bandit, gosec for three systems, Semgrep"
+2026-12-26_152313Z_security-scan_4a2783a,2026-12-26T15:23:13Z,security-scan,4a2783a,claude/project-thread-teq3go,cloud container,pass,,,,govulncheck of the gateway and the node module
+2026-12-26_152439Z_node-go_4a2783a,2026-12-26T15:24:39Z,node-go,4a2783a,claude/project-thread-teq3go,cloud container,partial,101,1,,"Windows builds of the new packages, run with Wine 9"

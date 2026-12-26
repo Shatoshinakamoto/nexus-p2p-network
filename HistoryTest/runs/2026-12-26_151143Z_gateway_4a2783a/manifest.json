@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "44b3127e7526defd7152773ba0e9e678021b4d7933992ee272fd36bc42b3e6fe",
+   "size": 1509
+  },
+  "command.txt": {
+   "sha256": "45ef393250f5a9c2b09d19be26faa3158157436b54dd0db922f199d781ca0443",
+   "size": 113
+  },
+  "environment.md": {
+   "sha256": "ce14bebf920c0993021fe2bae1b531f18589c6dfdf1d5e717f6e84b740e5f39f",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "56dda59b75f8f1e5ac727ab3b2a5a7dedfd5520a1d37a3ca37d4413bc0014ff9",
+   "size": 2476
+  },
+  "results/summary.txt": {
+   "sha256": "000e093a9e949a198f3d7b20c0008053a2ac3c5f824d61bceda179c662311f70",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d537e7d5ac8c7817dafc8830e40b8e3e8d719cf013ff5b805bba59f52a3eb83d",
+  "run_id": "2026-12-26_144310Z_gateway_8f94341"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "4a2783a3b9a44774165b41328dfe3d77ac66182c",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T15:11:43Z",
+  "dirty": true,
+  "duration_s": 297.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_151143Z_gateway_4a2783a",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 29,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway: all packages, with unit prices, web research and the provider directory",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

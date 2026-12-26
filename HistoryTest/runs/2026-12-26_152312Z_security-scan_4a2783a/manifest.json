@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b3e8c7747b3a5e92290ad0271be99ee702e5904a0c29200c7d729a382005adac",
+   "size": 1530
+  },
+  "command.txt": {
+   "sha256": "566bb299d4f6749a9cfd004e371c7c87eb10a8ee17cbaa74d23db36a1ecf19c2",
+   "size": 654
+  },
+  "environment.md": {
+   "sha256": "d09ed99426818125f9397195aa4ddd04e556c2427f0a24ee4eb4144fc5c46e64",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "d65403b65323a5af499239a184aa07f370e102eb5602a7c4d4ffae98c2ffef9d",
+   "size": 274
+  },
+  "results/summary.txt": {
+   "sha256": "232082947d970230a09dbaf1b5e51314b06dcfa599f8c19454852eabc298fcb3",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b3edf795f448fe619e79b8fd4331a4c963c52da5b9ce88c9f4a10ca5bc7a59e7",
+  "run_id": "2026-12-26_151641Z_node-go_4a2783a"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "4a2783a3b9a44774165b41328dfe3d77ac66182c",
+  "count_unit": "",
+  "date_utc": "2026-12-26T15:23:12Z",
+  "dirty": true,
+  "duration_s": 0.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_152312Z_security-scan_4a2783a",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate: Bandit, gosec for three systems, Semgrep",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

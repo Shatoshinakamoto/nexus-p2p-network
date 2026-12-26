@@ -700,6 +700,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/pay_settle.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_settle_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_stop_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/pay_units.go
+644 P2P-AI-Gateways/Go/internal/gateway/pay_units_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/phase_routing.go
 644 P2P-AI-Gateways/Go/internal/gateway/phase_routing_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/plan_place.go
@@ -723,6 +725,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/provider_capacity.go
 644 P2P-AI-Gateways/Go/internal/gateway/provider_capacity_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/provider_capacity_vector_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/provider_directory.go
+644 P2P-AI-Gateways/Go/internal/gateway/provider_directory_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/public_consume_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/public_offer.go
 644 P2P-AI-Gateways/Go/internal/gateway/public_offer_test.go
@@ -967,6 +971,9 @@
 644 P2P-AI-Gateways/Go/internal/gateway/usage_summary_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/versions.go
 644 P2P-AI-Gateways/Go/internal/gateway/versions_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/web_jobs.go
+644 P2P-AI-Gateways/Go/internal/gateway/web_jobs_run.go
+644 P2P-AI-Gateways/Go/internal/gateway/web_jobs_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/windows_backends_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/windows_copies_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/windows_only_tools_test.go
@@ -1066,6 +1073,9 @@
 644 P2P-AI-Gateways/Go/internal/uploads/manager_shared_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/manager_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/policy.go
+644 P2P-AI-Gateways/Go/internal/webread/schema.go
+644 P2P-AI-Gateways/Go/internal/webread/webread.go
+644 P2P-AI-Gateways/Go/internal/webread/webread_test.go
 644 P2P-AI-Nodes/Go/.gitignore
 644 P2P-AI-Nodes/Go/README.md
 644 P2P-AI-Nodes/Go/bucketstore/bucketstore.go
@@ -1279,6 +1289,10 @@
 644 P2P-AI-Nodes/Go/internal/labreplica/har.go
 644 P2P-AI-Nodes/Go/internal/labreplica/labreplica_test.go
 644 P2P-AI-Nodes/Go/internal/labreplica/serve.go
+644 P2P-AI-Nodes/Go/internal/lendlimits/hours.go
+644 P2P-AI-Nodes/Go/internal/lendlimits/limits.go
+644 P2P-AI-Nodes/Go/internal/lendlimits/limits_test.go
+644 P2P-AI-Nodes/Go/internal/lendlimits/upload.go
 644 P2P-AI-Nodes/Go/internal/node/activity.go
 644 P2P-AI-Nodes/Go/internal/node/activity_test.go
 644 P2P-AI-Nodes/Go/internal/node/activity_vectors_test.go
@@ -1367,6 +1381,8 @@
 644 P2P-AI-Nodes/Go/internal/node/lab_broker_test.go
 644 P2P-AI-Nodes/Go/internal/node/lab_broker_unix.go
 644 P2P-AI-Nodes/Go/internal/node/lab_broker_windows.go
+644 P2P-AI-Nodes/Go/internal/node/lend.go
+644 P2P-AI-Nodes/Go/internal/node/lend_test.go
 644 P2P-AI-Nodes/Go/internal/node/licence_pool.go
 644 P2P-AI-Nodes/Go/internal/node/licence_pool_test.go
 644 P2P-AI-Nodes/Go/internal/node/lifecycle.go
@@ -1507,12 +1523,16 @@
 644 P2P-AI-Nodes/Go/internal/peerhost/client.go
 644 P2P-AI-Nodes/Go/internal/peerhost/format.go
 644 P2P-AI-Nodes/Go/internal/peerhost/limits.go
+644 P2P-AI-Nodes/Go/internal/peerhost/money.go
+644 P2P-AI-Nodes/Go/internal/peerhost/money_test.go
 644 P2P-AI-Nodes/Go/internal/peerhost/owner.go
 644 P2P-AI-Nodes/Go/internal/peerhost/peerhost_test.go
 644 P2P-AI-Nodes/Go/internal/peerhost/pool.go
 644 P2P-AI-Nodes/Go/internal/peerhost/provider.go
 644 P2P-AI-Nodes/Go/internal/peerhost/seal.go
 644 P2P-AI-Nodes/Go/internal/peerhost/serve.go
+644 P2P-AI-Nodes/Go/internal/peerhost/takedown.go
+644 P2P-AI-Nodes/Go/internal/peerhost/takedown_test.go
 644 P2P-AI-Nodes/Go/internal/peerhost/testdata/vectors.json
 644 P2P-AI-Nodes/Go/internal/peerhost/transport.go
 644 P2P-AI-Nodes/Go/internal/peerhost/web.go

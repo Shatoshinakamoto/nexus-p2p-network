@@ -196,6 +196,9 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/tool-shares.md](features/tool-shares.md) | Go gateway: N6 tool shares, a member lends picked local tools to a project's agent runs (`peer` tools, `GATEWAY_TOOL_SHARES`) |
 | [features/peer-hosting.md](features/peer-hosting.md) | Peer hosting (DSV batch 1, 2026-12-26): static sites and encrypted private files on other people's computers, through relays, inside each provider's limits |
 | [features/file-buckets.md](features/file-buckets.md) | File buckets (DSV batch 2, 2026-12-26): encrypted storage for apps over HTTP with API keys, signed links, resumable uploads, copies on peers |
+| [features/web-research.md](features/web-research.md) | Web research through peers (DSV batch 3, 2026-12-26): read, extract, map, crawl, watch and research, with a source for every value |
+| [features/provider-directory.md](features/provider-directory.md) | Directory of providers: service, age and reach as measured by the gateway, no scores |
+| [configuration/lend-limits.md](configuration/lend-limits.md) | `limits.json`: one file of limits for every program that lends this computer |
 | [commands/p2phost.md](commands/p2phost.md) | `p2phost`: publish, preview, roll back, push, check and recover for owners; `key` and `serve` for providers |
 | [configuration/p2phost-provider.md](configuration/p2phost-provider.md) | Settings of a hosting provider: folders, free space, upload, hours, owners, followed sites, the web side |
 | [files/peer-hosting-formats.md](files/peer-hosting-formats.md) | The signed head, the release list, encrypted blocks, and every file `p2phost` writes |

@@ -2220,6 +2220,26 @@
       "reason": "The id must already be a key of p.holds, checked just above; keys get there only through ParseSiteID (53 characters of a-z and 2-7), so it cannot leave the holds folder (CWE-22).",
       "reviewed_by": "Build decentralized versions of popular services thread",
       "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lendlimits/limits.go",
+      "line_at_review": 119,
+      "line_sha256": "4a83c3dab2eb5159",
+      "reason": "The path is the setting P2P_LEND_LIMITS or the settings folder of the person who runs the program, never a value from the network. It must be a full path to a regular file that other users cannot change.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lendlimits/limits.go",
+      "line_at_review": 131,
+      "line_sha256": "378b1b60131a95bc",
+      "reason": "The path is the setting P2P_LEND_LIMITS or the settings folder of the person who runs the program, never a value from the network. It must be a full path to a regular file that other users cannot change.",
+      "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
     }
   ]
 }

@@ -9,7 +9,7 @@ Privileges: an ordinary user. Never run it as root (CWE-250).
 
 ```
 p2phost init      [--home DIR]
-p2phost provider  list | add PEER | remove PEER | copies N | relay URL | no-relays   [--home DIR]
+p2phost provider  list | add PEER | remove PEER | copies N | relay URL | no-relays | limit DAY,SENT   [--home DIR]
 p2phost publish   --site NAME --dir DIR [--fallback FILE | --not-found FILE] [--days N] [--note TEXT] [--reviewed FILE]...
 p2phost preview   --site NAME [--listen ADDR] [--with-parent]
 p2phost sites
@@ -25,6 +25,11 @@ p2phost recover   [--relay-ca FILE]
 p2phost key       --config FILE
 p2phost serve     --config FILE [--with-parent]
 p2phost status    --config FILE
+p2phost bill      [--from DAY] [--until DAY] [--details]
+p2phost reports   --config FILE
+p2phost refuse    --config FILE --site ID [--note TEXT]
+p2phost allow     --config FILE --site ID
+p2phost dismiss   --config FILE --site ID
 ```
 
 ## Commands
@@ -32,7 +37,7 @@ p2phost status    --config FILE
 | Command | What it does |
 |---|---|
 | `init` | Makes the folder and `owner.secret`, prints `owner_key`. An existing secret is never replaced |
-| `provider` | The list of providers, the number of copies of each private block, and the relays |
+| `provider` | The list of providers, the number of copies of each private block, and the relays. `limit DAY,SENT` is the most you pay for a GiB kept a day and a GiB sent, in millionths of a US dollar; `0,0` (the default) accepts free providers only |
 | `publish` | Scans the folder, then makes a new signed release on this computer. Nothing is sent |
 | `preview` | Shows the newest release in your own browser until you press Ctrl+C |
 | `sites` | Your sites with their address and newest release |
@@ -44,18 +49,23 @@ p2phost status    --config FILE
 | `key` | Prints the provider's key (made at the first use) |
 | `serve` | Lends this computer within the limits of the [settings file](../configuration/p2phost-provider.md) |
 | `status` | Checks the settings file the way `serve` does, and shows the bytes stored per folder and sent today. Nothing is started |
+| `bill` | What each provider is owed, for the days on which every check passed. It pays nobody |
+| `reports` | What visitors reported about the sites you show, and the sites you refuse |
+| `refuse` | Stop showing and keeping a site, within seconds, also while `serve` runs. Its reports are closed |
+| `allow` | Take a site off your list of refused ones. It comes back when it is sent again |
+| `dismiss` | Close the reports about a site and go on showing it |
 
 ## Options
 
 | Option | Type, default | Meaning | Security |
 |---|---|---|---|
 | `--home DIR` | path; `nexus-p2phost` in the user's settings folder | The owner's folder | Holds `owner.secret`. Whoever reads it can read every private file and publish in your name |
-| `--site NAME` | text | Your own name for the site; visitors never see it | The site's key is made from this name, so the same name gives the same address |
+| `--site NAME` | text; for `refuse`, `allow` and `dismiss` the site's id | Your own name for the site; visitors never see it | The site's key is made from this name, so the same name gives the same address |
 | `--dir DIR` | path | Folder to publish | Links stop the publish; hidden files are skipped |
 | `--fallback FILE` | path in the site | Answers unknown addresses with this file and status 200, for one-page apps | |
 | `--not-found FILE` | path in the site; `404.html` when there is one | Answers unknown addresses with status 404 | Not together with `--fallback` |
 | `--days N` | 1-400; 180 | Days until the release ends | A short time limits how long an old release can be shown |
-| `--note TEXT` | text | A note in your own history | Stays on this computer |
+| `--note TEXT` | text | A note in your own history, or why you refuse a site | Stays on this computer |
 | `--reviewed FILE` | path in the site, repeat | Publish this file although the scan stopped it | **Dangerous:** only after you looked at the file. A site is public |
 | `--listen ADDR` | `127.0.0.1:7745` | Address of the preview | Only addresses of this computer are accepted |
 | `--to N` | number | Release to go back to | |
@@ -64,6 +74,8 @@ p2phost status    --config FILE
 | `--samples N` | 1-1000; 16 | Blocks to ask each provider for | |
 | `--relay-ca FILE` | PEM file | Certificate of a relay with a private authority | Adds this one authority; checking is never turned off |
 | `--config FILE` | JSON file | Settings of a provider | |
+| `--from DAY`, `--until DAY` | `2026-12-31`; from the first day until yesterday | Days of the bill (UTC), both included | |
+| `--details` | off | `bill`: every day with the provider's signed price, for a disagreement | |
 | `--with-parent` | off | `serve`, `preview`: end when standard input closes. For programs that start `p2phost`, such as the desktop app | Nothing keeps running after the other program ended in any way (CWE-404) |
 
 Commands that change files wait 2 seconds for another program that uses the same folder and then stop. A gateway with
@@ -76,7 +88,8 @@ is never printed.
 
 ## Output and exit codes
 
-JSON on stdout, messages on stderr. No environment variable is read except those that name the user's settings folder.
+JSON on stdout, messages on stderr. The environment names the user's settings folder and, with `P2P_LEND_LIMITS`, the
+[limits file](../configuration/lend-limits.md) for `serve`. Nothing else is read from it.
 
 | Code | Meaning |
 |---|---|
@@ -103,4 +116,12 @@ p2phost push && p2phost check --samples 100
 p2phost publish --site app --dir ./dist --fallback index.html --days 30 --note "new menu"
 p2phost push
 p2phost rollback --site app --to 3 && p2phost push
+
+# A provider that costs something: at most $0.0005 a GiB and day, $0.002 a GiB sent; then the bill of December
+p2phost provider limit 500,2000
+p2phost bill --from 2026-12-01 --until 2026-12-31 --details
+
+# As a provider: read reports, stop a site
+p2phost reports --config provider.json
+p2phost refuse --config provider.json --site SITE_ID --note "copied shop"
 ```

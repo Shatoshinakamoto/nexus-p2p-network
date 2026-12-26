@@ -272,11 +272,11 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-19 | Staged release to a share of visitors | 11 | network | Open |
 | DSV-20 | One file that describes site, storage, database and jobs of an app | 10, 04, 40 | network | Open |
 | DSV-21 | Rails, Next.js and Astro starters that use these services | 20, sandbox | network | Open |
-| DSV-22 | Read a page as Markdown, links or JSON, for people and programs | | network | Open |
-| DSV-23 | Extract to a schema, with the source text of each field | 22 | network | Open |
-| DSV-24 | Map and crawl a site within limits, shared pace per site across providers | 22 | network | Open |
-| DSV-25 | Watch a page or search and report changes | 22 | network | Open |
-| DSV-26 | Research task: a source for every statement, and what was not found | 22 | network, engine | Open |
+| DSV-22 | Read a page as Markdown, links or JSON, for people and programs | | network | Done |
+| DSV-23 | Extract to a schema, with the source text of each field | 22 | network | Done |
+| DSV-24 | Map and crawl a site within limits, shared pace per site across providers | 22 | network | Done |
+| DSV-25 | Watch a page or search and report changes | 22 | network | Partial: page and search are watched; open is a message to the person when something changed |
+| DSV-26 | Research task: a source for every statement, and what was not found | 22 | network, engine | Partial: done in the network; open is the page in the engine |
 | DSV-27 | Find-all lists with a check per entry | 26 | network | Open |
 | DSV-28 | Shared index in shards, similar pages | 24 | network, database | Open |
 | DSV-29 | One job card for long agent work | 26, sandbox | engine, private | Open |
@@ -306,14 +306,14 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-60 | Scheduled copy from a source to a table or file | | network, engine | Open |
 | DSV-61 | Connector format with a public test; connectors as community packages | 60 | network | Open |
 | DSV-62 | Questions and charts over a table | 60 | engine | Open |
-| DSV-70 | Provider page in the desktop app: folders, disk, network, hours, CPU, GPU, content, price | 71 | desktop, engine | Partial: folders, disk, network, hours and people; open are CPU, GPU, content and price (with 72 and 80) |
+| DSV-70 | Provider page in the desktop app: folders, disk, network, hours, CPU, GPU, content, price | 71 | desktop, engine | Partial: folders, disk, network, hours and people; open are CPU, GPU, content and price (72 and 80 are there, the page does not use them yet) |
 | DSV-71 | Limits enforced in the storage and site node | 10 | network | Done |
-| DSV-72 | One limits file read by every provider program | 71 | network | Open |
-| DSV-80 | Prices per GiB-day, GiB sent, compute minute, page and output second in the signed quote | | network | Open |
-| DSV-81 | Storage paid only for periods whose checks passed | 05, 80 | network | Open |
+| DSV-72 | One limits file read by every provider program | 71 | network | Partial: `p2pnode` (with web, sandbox and compose), `p2phost`, `p2pshare`, `p2pbench`; open are `p2pshard`, `p2psplit`, `p2pegress`, `p2phands` |
+| DSV-80 | Prices per GiB-day, GiB sent, compute minute, page and output second in the signed quote | | network | Done: priced and signed; pages are charged, the other units when their services sell them |
+| DSV-81 | Storage paid only for periods whose checks passed | 05, 80 | network | Partial: signed prices, limit and statement of checked days; open is paying the statement |
 | DSV-90 | Public front end: my sites, files, pages, jobs, and what they cost | 04, 12, 80 | private | Open |
-| DSV-91 | Directory of providers per service, with measured reach and age, no invented scores | 12 | private, network | Open |
-| DSV-92 | Reports and takedown for public sites; every provider can refuse a site by its id | 12 | private, network | Open |
+| DSV-91 | Directory of providers per service, with measured reach and age, no invented scores | 12 | private, network | Partial: done in the network, open in private |
+| DSV-92 | Reports and takedown for public sites; every provider can refuse a site by its id | 12 | private, network | Partial: done in the network, open in private |
 
 ## 7. Build order
 
