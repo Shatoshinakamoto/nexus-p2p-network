@@ -101,7 +101,7 @@ A session holds up to 200 messages. Storing one does not ask a model, and a ques
 
 ### Pictures, speech and music
 
-The routes under `/v1/media/` make pictures and sound on nodes with a NEXUS Engine runtime that can do it. They are off by default. An operator needs `GATEWAY_MEDIA=true`, and a node owner has to list the kinds. We did not run this for this page.
+The routes under `/v1/media/` make pictures and sound on nodes with a NEXUS Engine runtime that can do it. They are off by default. An operator needs `GATEWAY_MEDIA=true`, and a node owner has to list the kinds. **These jobs do not work with a released NEXUS Engine runtime yet**: the runtime does not let a node reach its media routes. A change to the engine that repairs this is not merged.
 
 ## Headers
 

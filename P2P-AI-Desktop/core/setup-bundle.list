@@ -424,6 +424,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_hands_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_hub_bridge.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_hub_bridge_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_nxdb_gaps_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_nxdb_reputation_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_nxdb_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_trust.go
@@ -1210,6 +1211,7 @@
 644 P2P-AI-Nodes/Go/embodiedpack/skills_test.go
 644 P2P-AI-Nodes/Go/embodiedpack/testdata/embodied-pack-cross-language-vectors.json
 644 P2P-AI-Nodes/Go/embodiedpack/testdata/enw12-irreversible-vectors.json
+644 P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-gaps-vector.json
 644 P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-intent-pack-vectors.json
 644 P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-network-vectors.json
 644 P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-pack-vectors.json
