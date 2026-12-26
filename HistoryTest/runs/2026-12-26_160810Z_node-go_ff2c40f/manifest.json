@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e0b2d169f877dddc419ec06317770a4c5bac2d3b89ff197d1f2abf574bfd656f",
+   "size": 1668
+  },
+  "command.txt": {
+   "sha256": "e73e0fb2f56de27f204da55b23fcc7f84badfce3c6a9e2cdb87ac190218a0fb2",
+   "size": 110
+  },
+  "environment.md": {
+   "sha256": "5aa80ba8f6506ab76205549b23238209cb5314ede1b3243ca0ee70005c0fcf31",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "ea4fa79b052a76ec0fa5e29e2056e2dc2d348e14a2dd900b925e9f52cd78a17a",
+   "size": 4467
+  },
+  "results/summary.txt": {
+   "sha256": "48f1fcc1e756e4058c0745cec4ed094fc06fdad9c2ac1ebff21a406dfc7c6d6e",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0533db85678128b0708f382c00abe3e3cfcb16c991e80b5611fa06a900f13de2",
+  "run_id": "2026-12-26_152439Z_node-go_4a2783a"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-teq3go, PR 815",
+  "collected_utc": "",
+  "commit": "ff2c40fb817ac7faec199590865e842de521b084",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T16:08:10Z",
+  "dirty": false,
+  "duration_s": 165.8,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_160810Z_node-go_ff2c40f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Shared pages, guests and the limits file in every lending program (DSV-30, 70, 72)",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

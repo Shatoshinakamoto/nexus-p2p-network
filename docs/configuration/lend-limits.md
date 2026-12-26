@@ -83,4 +83,4 @@ At night and at weekends; nobody else's code; 20 GiB always free, 100 GiB kept a
 | `outside_hours` | Not one of your hours |
 | `limits_unreadable` | The file is invalid, unreadable or can be changed by others. The program's log says which |
 
-Tests: [all node packages](../../HistoryTest/runs/2026-12-26_151641Z_node-go_4a2783a/RUN.md), [Windows builds under Wine](../../HistoryTest/runs/2026-12-26_152439Z_node-go_4a2783a/RUN.md).
+Tests of batch 4: [all node packages](../../HistoryTest/runs/2026-12-26_160810Z_node-go_ff2c40f/RUN.md), [desktop card](../../HistoryTest/runs/2026-12-26_161134Z_desktop_ff2c40f/RUN.md). Batch 3: [all node packages](../../HistoryTest/runs/2026-12-26_151641Z_node-go_4a2783a/RUN.md), [Windows builds under Wine](../../HistoryTest/runs/2026-12-26_152439Z_node-go_4a2783a/RUN.md).

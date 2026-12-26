@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c73d0b94d74d853bf51f8a6ecc5caafa1314cfb18bfcc9ea182e39d74d258607",
+   "size": 1548
+  },
+  "command.txt": {
+   "sha256": "6dade4c775b5521a54d5022d5908cebbd7b56cd51e73d25ced9a201d3bc1e6b0",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "71408bf50638b2fbd6068ba0e2bfec084d7d925a1fc9a3ee0b22ef8f6db6ae42",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "939a82842603475378e1c988ed78d72484eaefd67ff059f250ccc4e26f540374",
+   "size": 17055
+  },
+  "results/summary.txt": {
+   "sha256": "cf35fe3678a872b954b945929e271f5b3d766f1aebea3257c29e123f56e639ff",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "94cc7d8c82197c8829808f7dd74dd4d1c038bfdd9aeeaf2922963f735f40ae90",
+  "run_id": "2026-12-26_161133Z_desktop_ff2c40f"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "claude/project-thread-teq3go, PR 815",
+  "collected_utc": "",
+  "commit": "ff2c40fb817ac7faec199590865e842de521b084",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:11:34Z",
+  "dirty": false,
+  "duration_s": 91.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_161134Z_desktop_ff2c40f",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop interface in a browser: shared pages and limits",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

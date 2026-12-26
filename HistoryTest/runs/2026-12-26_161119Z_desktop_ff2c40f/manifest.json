@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "05e8c5d69a22babb7bb5a56817d95cc0237d687154fea62980614f59de5ca5cc",
+   "size": 1619
+  },
+  "command.txt": {
+   "sha256": "7ff8aff942ffa17a4389173d7ce8d81a30a0c756649fa4d62da733a47e95b5b2",
+   "size": 160
+  },
+  "environment.md": {
+   "sha256": "821e4546e4a48964f2a7b14040eef50c0e1d3d4d06fffafbd90723b12d492c26",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "a2cee376db5159515561e09c5307edfe2fffa21016419ac67ab5d4d29fc07e14",
+   "size": 785
+  },
+  "results/summary.txt": {
+   "sha256": "64d6dcb24f3f2bc772e8ca8c77e4218b7659a270cfc1b913b849952e704e8a1f",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3a36629486ef7a04a8c65cde0e523985a99f9ed358acef5e290dea27c445ded5",
+  "run_id": "2026-12-26_161115Z_node-go_ff2c40f"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "claude/project-thread-teq3go, PR 815",
+  "collected_utc": "",
+  "commit": "ff2c40fb817ac7faec199590865e842de521b084",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:11:19Z",
+  "dirty": false,
+  "duration_s": 6.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_161119Z_desktop_ff2c40f",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop commands with the real p2phost: shared pages and the limits file",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

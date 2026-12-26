@@ -13,7 +13,12 @@
   lending in the four programs too (CWE-636).
 - **Accepted risk:** a removed member can still delete the stored copies of that page; members store them again. The owner knows the
   members' secrets. An invite code is a key for whoever holds it. `owner.secret` alone does not restore pages.
-- **Verification:** @VERIFY@
+- **Verification:** all node packages with the race detector ([run](../HistoryTest/runs/2026-12-26_160810Z_node-go_ff2c40f/RUN.md), and
+  [one package again](../HistoryTest/runs/2026-12-26_161115Z_node-go_ff2c40f/RUN.md)); desktop [core](../HistoryTest/runs/2026-12-26_161126Z_desktop_ff2c40f/RUN.md),
+  [with the real program](../HistoryTest/runs/2026-12-26_161119Z_desktop_ff2c40f/RUN.md), [interface](../HistoryTest/runs/2026-12-26_161134Z_desktop_ff2c40f/RUN.md);
+  [SAST gate](../HistoryTest/runs/2026-12-26_161402Z_security-scan_ff2c40f/RUN.md) with five reviewed findings (G703, G704);
+  [govulncheck](../HistoryTest/runs/2026-12-26_161402Z_security-scan_ff2c40f-2/RUN.md) and `npm audit`: none (2026-12-26). No new dependency. Windows builds
+  ran under [Wine](../HistoryTest/runs/2026-12-26_161428Z_node-go_ff2c40f/RUN.md) only. Not tested: a real Windows PC, two homes behind real routers.
 
 ## 2026-12-26 — Limits file, takedown, unit prices, web research, provider directory
 - **Type:** hardening of new features (DSV-22 to 26, 72, 80, 81, 91, 92)

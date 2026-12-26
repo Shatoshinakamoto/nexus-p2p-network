@@ -2358,3 +2358,12 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_152312Z_security-scan_4a2783a,2026-12-26T15:23:12Z,security-scan,4a2783a,claude/project-thread-teq3go,cloud container,pass,,,,"SAST gate: Bandit, gosec for three systems, Semgrep"
 2026-12-26_152313Z_security-scan_4a2783a,2026-12-26T15:23:13Z,security-scan,4a2783a,claude/project-thread-teq3go,cloud container,pass,,,,govulncheck of the gateway and the node module
 2026-12-26_152439Z_node-go_4a2783a,2026-12-26T15:24:39Z,node-go,4a2783a,claude/project-thread-teq3go,cloud container,partial,101,1,,"Windows builds of the new packages, run with Wine 9"
+2026-12-26_160810Z_node-go_ff2c40f,2026-12-26T16:08:10Z,node-go,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,fail,0,1,0,"Shared pages, guests and the limits file in every lending program (DSV-30, 70, 72)"
+2026-12-26_161115Z_node-go_ff2c40f,2026-12-26T16:11:15Z,node-go,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,1,0,0,"Offline lab package again, without the scanners on the PATH"
+2026-12-26_161119Z_desktop_ff2c40f,2026-12-26T16:11:19Z,desktop,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,Desktop commands with the real p2phost: shared pages and the limits file
+2026-12-26_161126Z_desktop_ff2c40f,2026-12-26T16:11:26Z,desktop,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,Desktop core tests
+2026-12-26_161133Z_desktop_ff2c40f,2026-12-26T16:11:33Z,desktop,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,88,0,0,Desktop unit tests of the interface
+2026-12-26_161134Z_desktop_ff2c40f,2026-12-26T16:11:34Z,desktop,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,Desktop interface in a browser: shared pages and limits
+2026-12-26_161402Z_security-scan_ff2c40f,2026-12-26T16:14:02Z,security-scan,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,SAST gate after shared pages
+2026-12-26_161402Z_security-scan_ff2c40f-2,2026-12-26T16:14:02Z,security-scan,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,Known vulnerabilities in the node module
+2026-12-26_161428Z_node-go_ff2c40f,2026-12-26T16:14:28Z,node-go,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,partial,125,2,,"Windows builds under Wine: shared pages, limits file, p2pshard, p2pegress"

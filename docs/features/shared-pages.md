@@ -108,4 +108,4 @@ No new one: Go standard library and packages of this module; the desktop app use
 `internal/shareddoc/doc_test.go` (400 random orders of changes and joins, hostile copies, a fuzz test), `internal/peerhost/pages_test.go`
 (several people and providers, roles, two computers of one person, hostile providers, guests), `cmd/p2phost/page_test.go`, and the
 desktop tests `shared-pages.test.ts`, `ui-smoke.mjs` and `hosting_cmds.rs` (with the real program). Runs:
-[node programs](@NODE@), [desktop commands with the real program](@CORE@), [page in a browser](@UI@), [Windows builds under Wine](@WINE@).
+[node programs with the race detector](../../HistoryTest/runs/2026-12-26_160810Z_node-go_ff2c40f/RUN.md) (one unrelated package failed because of that run's set-up and [passed again](../../HistoryTest/runs/2026-12-26_161115Z_node-go_ff2c40f/RUN.md)), [desktop commands with the real program](../../HistoryTest/runs/2026-12-26_161119Z_desktop_ff2c40f/RUN.md), [page in a browser](../../HistoryTest/runs/2026-12-26_161134Z_desktop_ff2c40f/RUN.md), [Windows builds under Wine](../../HistoryTest/runs/2026-12-26_161428Z_node-go_ff2c40f/RUN.md).
