@@ -264,6 +264,8 @@ class EndToEndTests(unittest.TestCase):
         src.mkdir()
         self.git("init", "-q", "-b", "main", cwd=src)
         (src / "ok.txt").write_text("yes\n")
+        (src / "scripts").mkdir()
+        (src / "scripts" / "local-ci.json").write_text("{}\n")  # another list than the runner's own
         self.git("add", ".", cwd=src)
         self.git("commit", "-q", "-m", "main", cwd=src)
         self.main_sha = self.git("rev-parse", "HEAD", cwd=src)
@@ -341,6 +343,17 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(len(runs), 2)
         self.assertTrue(all((r / "summary.json").exists() for r in runs))
 
+    def test_the_notice_is_first_and_in_a_red_log_also_last(self):
+        self.run_pass()
+        seen = set()
+        for log in (self.cfg.workdir / "runs").glob("*/content.log"):
+            lines = log.read_text().strip().splitlines()
+            self.assertTrue(lines[0].startswith("note: scripts/local-ci.json"), lines[0])
+            red = "exit 1" in lines
+            self.assertEqual(lines[-1].startswith("note: scripts/local-ci.json"), red)
+            seen.add(red)
+        self.assertEqual(seen, {True, False})
+
     def test_second_pass_skips_checked_commits_and_force_rechecks(self):
         self.run_pass()
         n = len(self.statuses())
@@ -355,6 +368,28 @@ class EndToEndTests(unittest.TestCase):
         # A later real pass still checks both commits.
         self.run_pass()
         self.assertTrue(any(s["context"] == "local-ci" and s["state"] == "success" for s in self.statuses()))
+
+    def test_a_runner_with_an_old_check_list_says_so(self):
+        """The commit's own list is compared and never used: the log names the difference, at the end too when red."""
+        runner = lc.Runner(self.cfg, None, GIT, out=open(os.devnull, "w"))
+        self.addCleanup(runner.out.close)
+        wt, run_dir = self.tmp / "commit", self.tmp / "logs"
+        (wt / "scripts").mkdir(parents=True)
+        run_dir.mkdir()
+        (wt / "ok.txt").write_text("no\n")
+        self.assertEqual(runner.config_notice(wt), "")  # a commit without the file
+        theirs = wt / "scripts" / "local-ci.json"
+        theirs.write_text(self.cfg.source_text)
+        self.assertEqual(runner.config_notice(wt), "")  # the same list
+        theirs.write_text('{"repos": "::error::hostile"}')
+        self.assertIn("git pull", runner.config_notice(wt))
+        self.assertNotIn("hostile", runner.config_notice(wt))
+        # SECURITY: a link out of the worktree is not followed (CWE-59).
+        outside = self.tmp / "outside.json"
+        outside.write_text("secret")
+        theirs.unlink()
+        theirs.symlink_to(outside)
+        self.assertEqual(runner.config_notice(wt), "")
 
     def test_untracked_files_are_cleaned_between_commits(self):
         self.run_pass()
