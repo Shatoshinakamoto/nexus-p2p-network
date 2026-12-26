@@ -12,7 +12,8 @@
   SI-10, AC-3).
 - **Limits:** the check and the save are two steps, so a program that can already write to the data folder could swap the file
   in between. Such a program can change every file there without the gateway.
-- **Verification:** `TestUACLPersistFileNeverReplacesAnotherFile` and `TestUACLPersistFileRefusedOverHTTP`.
+- **Verification:** `TestUACLPersistFileNeverReplacesAnotherFile` and `TestUACLPersistFileRefusedOverHTTP`. All Go packages of the gateway pass and the
+  SAST gate names nothing new: `HistoryTest/runs/2026-12-26_150205Z_gateway_1bfe773`.
 
 ## 2026-12-26 — Desktop Commander image: unzipper, hono and semver
 - **Type:** CVE remediation
