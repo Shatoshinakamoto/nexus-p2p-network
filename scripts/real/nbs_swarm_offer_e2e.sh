@@ -9,12 +9,14 @@
 #             automatic Quick jobs belong to the key that listed it: it sees them, withdraws those without a test pack,
 #             and gets none of them to run;
 #          2. nobody at the gateway takes the GSM8K job, so after a minute the gateway offers it to the peer network. A
-#             peer (`p2pbench swarm-work`) leaves it out as long as its runtime doesn't know the package, then the
-#             runtime follows the gateway's hub, and the peer sees that the package is its own model file and runs it;
+#             peer (`p2pbench swarm-work`) leaves it out as long as its runtime doesn't know the package. Once the
+#             runtime has the gateway's hub set, the peer makes it look there, sees that the package is its own model
+#             file and runs it;
 #          3. the gateway is restarted in between. A second peer checks the run, the gateway takes it over as verified,
 #             and there is still only one record of the job in the network;
 #          4. a job in two shards: a provider of the gateway (`p2pbench once`) runs the first one and says so in the
-#             network, the peer runs only the second one. The gateway has both, and nexus-bench makes one score of them;
+#             network, the peer runs only the second one. The gateway has both, and nexus-bench makes one score of them.
+#             Both programs use the same scratch folder at the same time, and neither may touch the other's workspace;
 #          5. nexus-bench accepts every record, and question by question the shards are the same answers as in job 1.
 # Inputs (environment): GATEWAY_BIN, P2PBENCH_BIN, NEXUS_RUNTIME_BIN (built programs), NBS_ENGINE (nexus-engine checkout
 #          with built target/debug/nexus-bench and nexus-share), NBS_PACK (verified gsm8k pack), NBS_MODEL_FILE (the
@@ -156,9 +158,10 @@ REP="$(work "$W/peer1")" || fail "swarm-work (unknown package)"
 rt --fail-with-body --data-binary '{"offline_mode":false}' "http://127.0.0.1:$PORT/v1/nexus/offline" >"$W/out" || fail "Offline Mode: $(cat "$W/out")"
 printf '{"url":"%s","access_key":"%s"}' "$G" "$USER" >"$W/hub.json"
 rt --fail-with-body --data-binary "@$W/hub.json" "$URL/share/hub/settings" >"$W/out" || fail "hub settings: $(cat "$W/out")"
-rt --fail-with-body --data-binary '{}' "$URL/share/hub/sync" >"$W/out" || fail "hub sync: $(cat "$W/out")"
+REP="$(work "$W/peer1")" || fail "swarm-work (looks at the hub)"
+ran "$REP" || fail "a pass that only makes the runtime look at its hub: $REP"
 knows() { [[ "$(rt -o "$W/out" -w '%{http_code}' "$URL/share/manifest?cid=$PKG")" == 200 ]]; }
-until_ok 30 "the runtime did not learn the package from the hub" knows
+until_ok 30 "the peer's program did not make the runtime learn the package from the hub" knows
 REP="$(work "$W/peer1")" || fail "swarm-work (job 1)"
 ran "$REP" "$NET1" 0 primary || fail "job 1: $REP"
 echo "job 1: offered after a minute; left out while the runtime did not know the package, then run by a peer that recognized its own model file in it"
