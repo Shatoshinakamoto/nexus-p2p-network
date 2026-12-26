@@ -51,3 +51,37 @@ func TestPlanMoEExpertSlicesReplicationAndRefusals(t *testing.T) {
 		t.Fatal("expected out-of-range expert id to be rejected")
 	}
 }
+
+func TestMoEPlanEndpointGatedAndAuthScoped(t *testing.T) {
+	off := setupAttach(t, nil)
+	eq(t, off.call("POST", "/v1/nexus/swarm/moe-plan", off.userKey(-1), Map{}).status, 404, "swarm off")
+
+	ae := setupAttach(t, func(c *Config) { c.Fabric.NexusSwarm = "on" })
+	user := ae.userKey(-1)
+	body := Map{
+		"request": Map{
+			"model":         "mixtral:8x7b",
+			"total_experts": 4,
+			"top_k":         2,
+			"min_trust":     0,
+			"replication":   1,
+		},
+		"adverts": []any{
+			Map{"node_id": "n1", "model": "mixtral:8x7b", "trust": 1, "total_experts": 4, "expert_ids": []any{0, 1}, "free_vram_mb": 16000},
+			Map{"node_id": "n2", "model": "mixtral:8x7b", "trust": 1, "total_experts": 4, "expert_ids": []any{2, 3}, "free_vram_mb": 16000},
+		},
+	}
+	eq(t, ae.call("POST", "/v1/nexus/swarm/moe-plan", "", body).status, 401, "no key")
+	r := ae.call("POST", "/v1/nexus/swarm/moe-plan", user, body)
+	if r.status != 200 || r.json["object"] != "nexus.swarm.moe_plan" {
+		t.Fatalf("moe-plan 200 expected, got %d %s", r.status, r.text)
+	}
+	// Missing expert coverage fails closed with 422.
+	bad := Map{
+		"request": Map{"model": "mixtral:8x7b", "total_experts": 4, "top_k": 2, "min_trust": 1, "replication": 1},
+		"adverts": []any{
+			Map{"node_id": "n1", "model": "mixtral:8x7b", "trust": 1, "total_experts": 4, "expert_ids": []any{0, 1}, "free_vram_mb": 16000},
+		},
+	}
+	eq(t, ae.call("POST", "/v1/nexus/swarm/moe-plan", user, bad).status, 422, "incomplete coverage")
+}

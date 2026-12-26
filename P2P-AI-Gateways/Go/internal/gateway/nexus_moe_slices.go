@@ -23,6 +23,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"sort"
 )
 
@@ -31,6 +32,7 @@ const (
 	moeMaxTopK        = 64
 	moeMaxNodes       = 16
 	moeMaxReplication = 2
+	moeMaxBodyBytes   = 64 << 10
 )
 
 // MoEExpertAdvert describes which experts of a MoE model a node currently holds.
@@ -216,4 +218,50 @@ func PlanMoEExpertSlices(req MoEPlanRequest, adverts []MoEExpertAdvert) (MoEPlan
 	sum := sha256.Sum256(raw)
 	plan.PlanID = "moe-" + hex.EncodeToString(sum[:16])
 	return plan, nil
+}
+
+// nexusSwarmMoEPlan handles POST /v1/nexus/swarm/moe-plan (gated by GATEWAY_NEXUS_SWARM=on).
+// Plans balanced MoE expert coverage over caller-supplied adverts without weakening the key's
+// model allow-list or required trust level (NIST AC-4, CWE-639, CWE-400).
+func (g *Gateway) nexusSwarmMoEPlan(w http.ResponseWriter, r *http.Request, ip string) *apiErr {
+	if !g.swarmOn() {
+		return newErr(404, "not found", "not_found")
+	}
+	key, e := g.auth(ip, r, false)
+	if e != nil {
+		return e
+	}
+	if e := g.enforce(key); e != nil {
+		return e
+	}
+	need, e := g.requiredTrust(r, key)
+	if e != nil {
+		return e
+	}
+	body, e := g.readBodyLimit(w, r, moeMaxBodyBytes)
+	if e != nil {
+		return e
+	}
+	raw, err := json.Marshal(body)
+	if err != nil {
+		return newErr(400, "invalid request body", "invalid_request")
+	}
+	var payload struct {
+		Request MoEPlanRequest    `json:"request"`
+		Adverts []MoEExpertAdvert `json:"adverts"`
+	}
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return newErr(400, "invalid MoE plan payload", "invalid_request")
+	}
+	if !key.MayUse(payload.Request.Model) {
+		return errModelNotFound()
+	}
+	if payload.Request.MinTrust < need {
+		payload.Request.MinTrust = need
+	}
+	plan, err := PlanMoEExpertSlices(payload.Request, payload.Adverts)
+	if err != nil {
+		return newErr(422, err.Error(), "no_capacity")
+	}
+	return ok(w, Map{"object": "nexus.swarm.moe_plan", "plan": plan})
 }
