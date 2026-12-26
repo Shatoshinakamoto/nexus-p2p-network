@@ -176,8 +176,9 @@ p2pbench swarm-publish --token-file ~/.config/nexus/runtime-token ~/bench/record
 ## swarm-work (NBS-36)
 
 Takes benchmark jobs straight from the benchmark peer network, through the `nexus-runtime` on this machine, with no
-gateway: witnesses new jobs, claims the ones for `--model-file`, runs a job only when the shared rule names this
-provider the winner, and publishes the signed result
+gateway: witnesses new jobs, claims open runs for `--model-file` (shards nobody ran, checks of other providers' results,
+tiebreaks), does a run only when the shared rule names this provider the winner, and publishes the signed result with a
+signed statement which shard it is or what it checks
 ([providers take jobs from the peer network](../features/benchmark-swarm-work.md)).
 
 | Flag | Type | Default | Allowed | Meaning | Security |
@@ -187,9 +188,11 @@ provider the winner, and publishes the signed result
 | `--model-file` | path | required | absolute, regular file | The weights file this provider benchmarks | Hashed before and after every run; only jobs for its content id are taken (CWE-367) |
 | `--suite` | text, repeatable | required | registered benchmarks, at most 32 | Benchmarks this provider runs | Unknown names stop the command |
 | `--key` | path | required | owner-only Ed25519 PKCS#8 | Signs witnesses and claims; the runner must sign results with the same key | A result signed with another key is not published (CWE-345) |
-| `--admitted` | 64 lowercase hex, repeatable | none | at most 1,024 with the file | Public key of a provider that may win a job | Without the list anyone could win; own key is always added (CWE-345) |
+| `--admitted` | 64 lowercase hex, repeatable | none | at most 1,024 with the file | Public key of a provider whose witnesses, claims, runs and checks count | Without the list anyone could win; own key is always added (CWE-345) |
 | `--admitted-file` | path | none | at most 128 KiB | One admitted key per line, `#` starts a comment | A damaged line stops the command instead of changing the list silently (CWE-20) |
-| `--witnesses` | number | 1 | 1 to 64 | Witnesses a job needs before it counts as queued | The submitter's witness never counts; use 2 or more outside a small trusted group |
+| `--witnesses` | number | 1 | 1 to 64 | Admitted providers that must have seen a job before it counts as queued | The submitter's witness never counts; use 2 or more in a larger group |
+| `--max-strikes` | number | 3 | 0 to 1000 | Leave a provider out after others contradicted this many of its runs, and stop when that is this provider itself | 0 switches it off: then a provider that lies again and again keeps winning runs (CWE-345) |
+| `--reuse-days` | days | 30 | 0 to 90 | A score of the same test (or a larger tier) that is at most this much older than a job answers it | 0: only scores from after the job was posted. A small number lets copies of a job cost more computing time (CWE-770) |
 | `--runner`, `--runner-arg`, `--pass-env` | as for `run` | | | The benchmark runner | Absolute path, no shell, clean environment (CWE-78, CWE-526) |
 | `--scratch` | path | required | absolute, existing folder | Workspaces, deleted after each run | Owner rule: providers keep nothing (CWE-459) |
 | `--floor-mb` | MiB | 20480 | 0 or more | Free disk that must stay for the system | |
@@ -197,17 +200,36 @@ provider the winner, and publishes the signed result
 | `--run-timeout` | duration | 50m | 1m or more | Longest time one job may run | With `--settle` it must fit inside `--claim-for` (CWE-362) |
 | `--claim-for` | duration | 1h | 1m to 1h | Life of a claim | |
 | `--settle` | duration | 2m | 0 or more | Wait after claiming, so other providers' claims can arrive | Too short on a slow network risks two providers running one job |
-| `--max-jobs` | number | 1 | 1 to 16 | Jobs run per pass | |
+| `--max-jobs` | number | 1 | 1 to 16 | Runs per pass (shards, checks and tiebreaks) | |
 | `--every` | duration | 1m | 10s to 1h | Pause between passes | |
 | `--once` | switch | off | | One pass, then exit | |
 
-Output: one JSON line per pass that saw jobs:
-`{"jobs":N,"witnessed":N,"ran":[job ids],"lost":[job ids],"skipped":{job id: reason},"refused":N}`. Reasons:
-`own_job`, `other_model`, `suite_not_offered`, `sharded`, `bad_age`, `needs_gpu_or_other_modality`,
-`needs_more_memory`, `needs_more_disk`, `waiting_for_witnesses`, `already_done`, `claim_failed`, `run_failed`.
-Log lines go to standard error. Environment variables: none of its own; the runner gets the `NEXUS_BENCH_*` variables
-and what `--pass-env` names. Exit codes: 0 done or stopped by a signal, 1 `--once` could not use the runtime, 2 bad
-flags or run as root. Never run on Windows or macOS (built and checked with `go vet` for Windows).
+Output: one JSON line per pass that saw jobs or published runs:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `jobs` | number | Verified jobs the runtime holds |
+| `witnessed` | number | Jobs this provider newly said it saw |
+| `ran` | list | Ids of the jobs it published a run for |
+| `runs` | list | The same runs: `{"job","shard","role","result_cid"}`; `role` is `primary`, `verify` or `tiebreak` |
+| `lost` | list | Jobs whose open runs other admitted providers hold |
+| `skipped` | object | Job id to the reason why nothing was done for it |
+| `struck` | list | Admitted keys that are left out because of `--max-strikes` (missing when there are none) |
+| `refused` | number | Records that did not verify |
+
+Reasons: `own_job`, `other_model`, `suite_not_offered`, `bad_age`, `needs_gpu_or_other_modality`, `needs_more_memory`,
+`needs_more_disk`, `waiting_for_witnesses`, `runtime_without_parts`, `already_scored`, `same_test_queued`, `already_done`,
+`nothing_left_for_us`, `other_settings`, `failed_before`, `claim_failed`, `run_failed`, `not_comparable`,
+`not_published_yet` ([what they mean](../features/benchmark-swarm-work.md#7-troubleshooting)). Log lines go to standard
+error.
+
+Environment variables: `NEXUS_REQUIRE_PQ=1` refuses records without the ML-DSA-65 signature. The runner gets the
+`NEXUS_BENCH_*` variables, here also `NEXUS_BENCH_PACK_CID` (content id of the test pack the job names; a runner can
+compare it with the pack it has), and what `--pass-env` names. It is not told that a run is a check.
+
+Exit codes: 0 done or stopped by a signal, 1 `--once` could not do the pass (the runtime could not be used, or others
+contradicted this provider), 2 bad flags or run as root. Never run on Windows or macOS (built and checked with `go vet`
+for Windows).
 
 ```bash
 # basic: one pass, to see what the network holds for this model

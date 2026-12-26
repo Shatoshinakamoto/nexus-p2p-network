@@ -11,9 +11,13 @@
 #             against the model and publish the signed result;
 #          3. nexus-bench verifies the witnesses, the claims and the result that p2pbench wrote, orders both jobs by
 #             the witnesses and names the same winners;
-#          4. another pass does nothing (the new result answers both jobs) and the scratch folder is empty;
-#          5. a third job is for another model: skipped.
-# Inputs (environment): NEXUS_RUNTIME_BIN (built nexus-runtime with NBS-34), NBS_ENGINE (nexus-engine checkout with
+#          4. another pass does nothing and the scratch folder is empty;
+#          5. a third job is for another model: skipped;
+#          6. a job in two shards, and three providers with their own keys. The first one turns every answer around
+#             before it signs. The second checks both shards and disagrees, the third decides against the first. Then
+#             nexus-bench names the same runs, the same score and the same two strikes, the first provider stops by
+#             itself, and an equal job is answered by this score instead of being run.
+# Inputs (environment): NEXUS_RUNTIME_BIN (built nexus-runtime that knows part records), NBS_ENGINE (nexus-engine checkout with
 #          built target/debug/nexus-bench and nexus-share), NBS_PACK (verified gsm8k pack), NBS_MODEL_FILE (the GGUF),
 #          NBS_MODEL (its tag), NBS_ENDPOINT (http://127.0.0.1:port of a server that has this model loaded, for
 #          example `nexus-runtime serve`); optional NBS_LIMIT (questions, default 4), P2PBENCH_BIN (else built here).
@@ -67,9 +71,10 @@ pub() { "$B" queue draw --result-cid "$ZERO" --permille 0 --key-dir "$1" | pytho
 OWN="$(pub "$W/key")"; SUB="$(pub "$W/sub")"
 MODEL_CID="$("$NBS_ENGINE/target/debug/nexus-share" cid "$NBS_MODEL_FILE" | python3 -I -c 'import json,sys;t=sys.stdin.read().strip();print(json.loads(t)["cid"] if t.startswith("{") else t.split()[0])')"
 stamp() { date -u -d "@$(($(date +%s) + $1))" +%Y-%m-%dT%H:%M:%SZ; }
-job() { # job NAME MODEL_CID AGE_SECONDS -> prints the job id; the signed job is in $W/rec/NAME.json and in the runtime
-  printf '{"format":"nexus-bench-job-v1","model_cid":"%s","pack_cid":"%s","benchmark":"gsm8k","tier":"quick","shards":1,"needs":{"disk_mb":100,"ram_mb":1000,"vram_mb":0,"modality":"text"},"verify_permille":0,"posted_at":"%s"}' \
-    "$2" "$ZERO" "$(stamp "-$3")" >"$W/src/$1.json"
+job() { # job NAME MODEL_CID AGE_SECONDS TIER [SHARDS] [VERIFY_PERMILLE] -> prints the job id; the signed job is in
+  #       $W/rec/NAME.json and in the runtime. Jobs of one tier are the same test: one score answers all of them.
+  printf '{"format":"nexus-bench-job-v1","model_cid":"%s","pack_cid":"%s","benchmark":"gsm8k","tier":"%s","shards":%d,"needs":{"disk_mb":100,"ram_mb":1000,"vram_mb":0,"modality":"text"},"verify_permille":%d,"posted_at":"%s"}' \
+    "$2" "$ZERO" "$4" "${5:-1}" "${6:-0}" "$(stamp "-$3")" >"$W/src/$1.json"
   "$B" queue sign-job "$W/src/$1.json" --key-dir "$W/sub" --out "$W/rec/$1.json" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["cid"])'
   post "$W/rec/$1.json" >&2
 }
@@ -92,11 +97,12 @@ rival() { # rival JOB ahead|behind -> prints a rival's public key; its signed cl
   done
   return 1
 }
+KEY="$W/key"; RUNNER="$ROOT/scripts/bench/p2pbench-nexus-runner.sh"; ITEMS="$LIMIT"; JOBS=1 # of the provider that work starts
 work() { # work ADMITTED_KEYS...: one pass of the real command; prints the report line
   local adm=(); for k in "$@"; do adm+=(--admitted "$k"); done
-  NBS_ENGINE="$NBS_ENGINE" NBS_PACK_ROOT="$W/packs" NBS_ENDPOINT="$NBS_ENDPOINT" NBS_MODEL="$NBS_MODEL" NBS_KEY_DIR="$W/key" NBS_LIMIT="$LIMIT" \
+  NBS_ENGINE="$NBS_ENGINE" NBS_PACK_ROOT="$W/packs" NBS_ENDPOINT="$NBS_ENDPOINT" NBS_MODEL="$NBS_MODEL" NBS_KEY_DIR="$KEY" NBS_LIMIT="$ITEMS" \
     "$P2PBENCH" swarm-work --once --runtime "$URL" --token-file "$W/token" --model-file "$NBS_MODEL_FILE" --suite gsm8k \
-    --key "$W/key/bench-ed25519.pk8" "${adm[@]}" --witnesses 1 --runner "$ROOT/scripts/bench/p2pbench-nexus-runner.sh" \
+    --key "$KEY/bench-ed25519.pk8" "${adm[@]}" --witnesses 1 --max-strikes 2 --max-jobs "$JOBS" --runner "$RUNNER" \
     --scratch "$W/scratch" --floor-mb 1024 --settle 1s --claim-for 30m --run-timeout 25m \
     --pass-env NBS_ENGINE --pass-env NBS_PACK_ROOT --pass-env NBS_ENDPOINT --pass-env NBS_MODEL --pass-env NBS_KEY_DIR --pass-env NBS_LIMIT \
     2>>"$W/work.log"
@@ -109,7 +115,7 @@ fetch() { # fetch KIND DIR: every record of one kind from the runtime, as files
 }
 
 # --- 1. a rival ranked ahead of us has claimed the first job: we lose and run nothing ---
-JL="$(job jl "$MODEL_CID" 40)" || fail "first job"
+JL="$(job jl "$MODEL_CID" 40 standard)" || fail "first job"
 RA="$(rival "$JL" ahead)" || fail "no rival key ranked ahead of us"
 post "$W/try/rival-$JL.json"
 REP="$(work "$RA")" || fail "swarm-work (lost job)"
@@ -127,7 +133,7 @@ echo "job 1: a rival ranked ahead by the Rust rule had claimed it; we witnessed 
 SEEN="$(date +%s)"; while [[ "$(date +%s)" == "$SEEN" ]]; do sleep 0.1; done
 
 # --- 2. we win the second job against a rival that claimed first, run real questions and publish ---
-JW="$(job jw "$MODEL_CID" 30)" || fail "second job"
+JW="$(job jw "$MODEL_CID" 30 quick)" || fail "second job"
 RB="$(rival "$JW" behind)" || fail "no rival key ranked behind us"
 post "$W/try/rival-$JW.json"
 REP="$(work "$RA" "$RB")" || fail "swarm-work (won job)"
@@ -139,8 +145,8 @@ PY
 echo "job 2: witnessed, claimed, won against an earlier rival claim, ran $LIMIT real questions, published"
 
 # --- 3. the Rust tools agree with everything p2pbench wrote ---
-for k in witness claim result; do fetch "$k" "$W/got"; done
-"$B" queue verify "$W"/got/witness-*.json "$W"/got/claim-*.json >/dev/null || fail "nexus-bench refuses a witness or claim that p2pbench signed"
+for k in witness claim result part; do fetch "$k" "$W/got"; done
+"$B" queue verify "$W"/got/witness-*.json "$W"/got/claim-*.json "$W"/got/part-*.json >/dev/null || fail "nexus-bench refuses a witness, claim or part record that p2pbench signed"
 "$B" verify "$W"/got/result-*.json >/dev/null || fail "nexus-bench refuses the published result"
 python3 -I - "$B" "$W" "$JL" "$JW" "$OWN" "$RA" "$RB" "$MODEL_CID" "$LIMIT" <<'PY' || fail "nexus-bench disagrees with p2pbench"
 import glob, json, subprocess, sys, time
@@ -157,19 +163,82 @@ res = [json.load(open(f)) for f in glob.glob(f"{w}/got/result-*.json")]
 assert len(res) == 1, len(res)
 r = res[0]["record"] if "record" in res[0] else res[0]
 assert r["model_cid"] == model and r["benchmark"] == "gsm8k" and r["n_items"] == int(limit), r
+got = run("queue", "parts", f"{w}/rec", f"{w}/got", "--job", won, "--admitted", adm)["jobs"]
+assert len(got) == 1 and got[0]["complete"] and got[0]["value_micro"] == r["value_micro"], got
 print(f'nexus-bench agrees: both jobs ordered by our witnesses, the winners are the rival (job 1) and our key (job 2), result {r["value_micro"] / 1e6:.2f} on {limit} questions for the model file')
 PY
 
-# --- 4. nothing twice, nothing kept: the new result also answers the first job ---
+# --- 4. nothing twice, nothing kept. A quick score does not answer the standard job, which the rival still holds ---
 REP="$(work "$RA" "$RB")" || fail "swarm-work (third pass)"
-[[ "$REP" == *'"ran":null'* && "$REP" == *"\"$JL\":\"already_done\""* && "$REP" == *"\"$JW\":\"already_done\""* ]] || fail "third pass: $REP"
+[[ "$REP" == *'"ran":[]'* && "$REP" == *"\"lost\":[\"$JL\"]"* && "$REP" == *"\"$JW\":\"already_done\""* ]] || fail "third pass: $REP"
 [[ -z "$(ls -A "$W/scratch")" ]] || fail "files were left in the scratch folder"
-echo "third pass: both jobs already done, nothing run, scratch folder empty"
+echo "third pass: job 2 is done, job 1 still belongs to the rival, nothing run, scratch folder empty"
 
 # --- 5. a job for another model ---
-JO="$(job jo "$ZERO" 10)" || fail "third job"
+JO="$(job jo "$ZERO" 10 quick)" || fail "third job"
 REP="$(work "$RA" "$RB")" || fail "swarm-work (other model)"
 [[ "$REP" == *"\"$JO\":\"other_model\""* ]] || fail "job for another model: $REP"
 fetch result "$W/got2"; [[ "$(ls "$W/got2" | wc -l)" == 1 ]] || fail "more than one result"
 echo "job 3 (another model): skipped; still one result"
+
+# --- 6. two shards, three providers, one of them lies ---
+KL="$(pub "$W/liar")"; KC="$(pub "$W/third")"
+cat >"$W/liar.sh" <<SH
+#!/usr/bin/env bash
+set -euo pipefail
+"$RUNNER"
+python3 -I - "\$NEXUS_BENCH_WORKSPACE/run/result.unsigned.json" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1])); s = [1000000 - x for x in r["item_scores_micro"]]; n = len(s)
+r["item_scores_micro"] = s; r["value_micro"] = (2 * sum(s) + n) // (2 * n)
+for k in ("ci_low_micro", "ci_high_micro"): r.pop(k, None)
+json.dump(r, open(sys.argv[1], "w"))
+PY
+rm -- "\$NEXUS_BENCH_WORKSPACE/result.json"
+"$B" sign-result "\$NEXUS_BENCH_WORKSPACE/run/result.unsigned.json" --key-dir "\$NBS_KEY_DIR" --out "\$NEXUS_BENCH_WORKSPACE/result.json" --pq >/dev/null
+SH
+chmod 700 "$W/liar.sh"
+JS="$(job js "$MODEL_CID" 9 full 2 1000)" || fail "fourth job"
+JE="$(job je "$MODEL_CID" 5 full)" || fail "fifth job"
+ALL=("$OWN" "$KL" "$KC" "$RA" "$RB"); ITEMS=$((2 * LIMIT)); JOBS=2
+part() { # part REPORT ROLE STRUCK_KEY|- EQUAL_JOB_REASON: both shards of the fourth job were run in this role
+  python3 -I - "$1" "$2" "$3" "$4" "$JS" "$JE" <<'PY'
+import json, sys
+r = json.loads(sys.argv[1]); role, struck, why, js, je = sys.argv[2:]
+want = [] if role == "none" else [(js, 0, role), (js, 1, role)]
+assert sorted((x["job"], x["shard"], x["role"]) for x in r["runs"]) == want, r
+assert r.get("struck", []) == ([] if struck == "-" else [struck]) and r["skipped"].get(je) == why, r
+PY
+}
+KEY="$W/liar" RUNNER="$W/liar.sh"; REP="$(work "${ALL[@]}")" || fail "swarm-work (the provider that lies)"
+part "$REP" primary - same_test_queued || fail "the provider that lies: $REP"
+KEY="$W/key" RUNNER="$ROOT/scripts/bench/p2pbench-nexus-runner.sh"; REP="$(work "${ALL[@]}")" || fail "swarm-work (checks)"
+part "$REP" verify - already_scored || fail "checks: $REP"
+KEY="$W/third"; REP="$(work "${ALL[@]}")" || fail "swarm-work (tiebreaks)"
+part "$REP" tiebreak "$KL" already_scored || fail "tiebreaks: $REP"
+KEY="$W/key"; REP="$(work "${ALL[@]}")" || fail "swarm-work (after the tiebreaks)"
+part "$REP" none "$KL" already_scored || fail "after the tiebreaks: $REP"
+[[ "$REP" == *"\"$JS\":\"already_done\""* && "$REP" == *"\"$JL\":\"already_scored\""* ]] || fail "after the tiebreaks: $REP"
+if KEY="$W/liar" RUNNER="$W/liar.sh" work "${ALL[@]}" >/dev/null; then fail "the provider that lies goes on"; fi
+grep -q "contradicted at least 2 runs of this provider" "$W/work.log" || fail "the provider that lies is not told why it stops"
+for k in witness claim result part; do fetch "$k" "$W/got3"; done
+python3 -I - "$B" "$W" "$JS" "$KL" "$OWN" "$KC" "$ITEMS" <<'PY' || fail "nexus-bench disagrees about the fourth job"
+import glob, json, subprocess, sys
+b, w, job, liar, own, third, items = sys.argv[1:]
+run = lambda *a: json.loads(subprocess.check_output([b, *a]))
+adm = f"{liar},{own},{third}"
+j = run("queue", "parts", f"{w}/rec", f"{w}/got3", "--job", job, "--admitted", adm)["jobs"][0]
+assert j["complete"] and j["n_items"] == int(items) and liar not in j["producers"] and j["reproduced"], j
+recs = [json.load(open(f)) for f in glob.glob(f"{w}/got3/result-*.json")]
+mean = lambda key: [sum(r["item_scores_micro"]) for r in recs if r["sig"]["public_key"] == key and r["n_items"] == int(items) // 2]
+lied, true = sum(mean(liar)), sum(mean(third))
+assert len(mean(liar)) == len(mean(third)) == 2 and lied + true == int(items) * 1000000 and lied != true, (lied, true)
+assert j["value_micro"] == (2 * true + int(items)) // (2 * int(items)), (j["value_micro"], true)
+who = run("queue", "tally", f"{w}/rec", f"{w}/got3", "--admitted", adm)["keys"]
+assert (who[liar]["strikes"], who[liar]["rejected"]) == (2, 2) and who[own]["strikes"] == who[third]["strikes"] == 0, who
+print(f'nexus-bench agrees: job 4 is complete without the runs of the provider that lied, score {j["value_micro"] / 1e6:.3f} '
+      f'instead of {lied / int(items) / 1e6:.3f}; two strikes for that provider, none for the others')
+PY
+[[ -z "$(ls -A "$W/scratch")" ]] || fail "files were left in the scratch folder"
+echo "job 4 (two shards): wrong answers were checked, outvoted and replaced; their provider stopped by itself; job 5 (the same test) was not run"
 echo "p2pbench swarm-work against the real runtime: PASS"
