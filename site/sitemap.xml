@@ -201,6 +201,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-boards-page.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-commander-upstream.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-config-gateway-sandbox.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-file-tool.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-installers.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-local-boards.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-ollama-install.html</loc></url>
@@ -434,6 +435,8 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/embed-e2e.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/engine-replay.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/federation-hub.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/files-mcp.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/fuzz-all.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/gateway-accounts-e2e.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/gateway-conformance.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/generate-env.html</loc></url>
@@ -565,6 +568,8 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/deploy-compose.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/desktop-app.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/docker-compose.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/file-tool.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/fuzz-workflow.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-compose.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-job-failover.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-routing-setup.html</loc></url>

@@ -1,0 +1,1 @@
+cargo fmt --check; cargo clippy --all-targets -- -D warnings; cargo test (core); npx tsc --noEmit; npm test; npx vite build; node tests/ui-smoke.mjs; cargo build (app/src-tauri); three calls to p2p-desktop files-mcp

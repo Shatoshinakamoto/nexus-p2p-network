@@ -59,6 +59,22 @@ export const setupFolderInfo = () => call<SetupFolderInfo>("setup_folder_info", 
 export const prepareSetup = (root: string | null, useDefault = false) => call<InstallReport>("prepare_setup", { root, useDefault });
 /** The system's own folder picker (run in Rust); null when the person cancelled. */
 export const pickFolder = (title: string) => call<string | null>("pick_folder", { title });
+/** One folder of the file tool for AI apps (core files_mcp.rs). Rust checks every value. */
+export interface FolderRule {
+  path: string; recursive: boolean; mode: "read_only" | "read_write" | "write_only" | "denied"; allow_hidden: boolean; max_file_bytes: number;
+}
+export interface FileToolSettings { enabled: boolean; rules: FolderRule[] }
+export interface FileTool {
+  settings: FileToolSettings;
+  /** Set when the saved settings can't be used; the tool then refuses everything. */
+  error: string | null;
+  command: string; args: string[];
+  calls: { time: number; tool: string; result: string; path: string }[];
+}
+/** Reads the folder rules, the start command and the last calls. */
+export const fileTool = () => call<FileTool>("file_tool", {});
+/** Checks and saves the folder rules; answers with what was saved. */
+export const fileToolSave = (settings: FileToolSettings) => call<FileToolSettings>("file_tool_save", { settings });
 /** One "Turn on virtualization" step (virt.rs): done is true, false, or null when unknown. */
 export interface VirtStep { title: string; detail: string; action: string | null; done: boolean | null }
 export interface VirtReport { os: string; unsupported: boolean; steps: VirtStep[] }

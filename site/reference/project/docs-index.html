@@ -32,9 +32,9 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (259)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (146)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (260)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (148)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (38)</a>
 <a class="side-link" href="../../reference/files/index.html">Files (60)</a>
 <a class="side-link" href="../../reference/api/index.html">API guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repository tutorials (8)</a>
@@ -84,6 +84,10 @@
 <tr>
 <td><a href="../configuration/site-vercel.html">configuration/site-vercel.md</a></td>
 <td><code>site/vercel.json</code>: which branches deploy, when a deployment is skipped, redirects and every security header</td>
+</tr>
+<tr>
+<td><a href="../configuration/fuzz-workflow.html">configuration/fuzz-workflow.md</a></td>
+<td><code>.github/workflows/fuzz.yml</code>: the weekly fuzz job, every key, and why it keeps findings out of the public log</td>
 </tr>
 <tr>
 <td><a href="../configuration/site-live-workflow.html">configuration/site-live-workflow.md</a></td>
@@ -167,6 +171,10 @@
 <tr>
 <td><a href="../api/node-local.html">api/node-local.md</a></td>
 <td>Services on a volunteer's machine: node status port, Node Manager, sandbox runner, web runner, egress proxy, the node's Ollama calls, the Ollama guard, ingress, mock Ollama</td>
+</tr>
+<tr>
+<td><a href="../commands/fuzz-all.html">commands/fuzz-all.md</a></td>
+<td><code>scripts/fuzz_all.py</code>: every Go fuzz test for a fixed time each, options, exit codes, what to do with a finding</td>
 </tr>
 <tr>
 <td><a href="../commands/go-test-parts.html">commands/go-test-parts.md</a></td>
@@ -402,6 +410,18 @@
 <tr>
 <td><a href="../commands/desktop-app.html">commands/desktop-app.md</a></td>
 <td>npm scripts of the desktop app</td>
+</tr>
+<tr>
+<td><a href="../features/desktop-file-tool.html">features/desktop-file-tool.md</a></td>
+<td>Desktop app: folders for AI apps. The file tool that Claude Code, Cursor and others can use, with a rule per folder</td>
+</tr>
+<tr>
+<td><a href="../commands/files-mcp.html">commands/files-mcp.md</a></td>
+<td><code>p2p-desktop files-mcp</code>: starts that file tool for an AI app; option, exit codes, examples</td>
+</tr>
+<tr>
+<td><a href="../configuration/file-tool.html">configuration/file-tool.md</a></td>
+<td><code>file-tool.json</code>: the switch and the folder rules, key by key</td>
 </tr>
 <tr>
 <td><a href="../configuration/desktop-app.html">configuration/desktop-app.md</a></td>

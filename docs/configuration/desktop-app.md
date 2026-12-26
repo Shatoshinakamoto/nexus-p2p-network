@@ -34,7 +34,7 @@ Secure values: keep `withGlobalTauri` false, never add `unsafe-inline`, `unsafe-
 |---|---|---|
 | `identifier` | `default` | |
 | `windows` | `["main"]` | Only the app's window |
-| `permissions` | `["core:default"]` | Tauri's core defaults only. No `shell`, `fs`, `http`, `dialog` or other plugin permission is granted, so the page can call nothing but the app's fifty commands (NIST AC-6, CWE-78) |
+| `permissions` | `["core:default"]` | Tauri's core defaults only. No `shell`, `fs`, `http`, `dialog` or other plugin permission is granted, so the page can call nothing but the app's own commands (NIST AC-6, CWE-78) |
 
 Adding a permission (for example the dialog plugin for a file picker) is a security change: record it in
 `docs/SECURITY-LOG.md` and have Pheonix approve it.

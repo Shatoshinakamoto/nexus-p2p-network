@@ -15,6 +15,21 @@
 ### Fixed
 - `gen flags` in a page: a named option that belongs to another command of the program now stops the build. It used to vanish from
   the page without a message ([features/site-pages.md](features/site-pages.md)). Test in `site/tools/page-checks.test.mjs`.
+## 2026-12-26 - Folder rules for AI apps; 9Router can sign in with an account; a weekly search for inputs that break the parsers
+
+### Added
+- P2P-AI Desktop: **Folders for AI apps** on the page Files and history. AI apps such as Claude Code or Cursor can read and
+  change files through the new command `p2p-desktop files-mcp`, only in the folders that the person adds, each with its own
+  rule: read only, read and change, only add new files, or no access. The page shows the last calls. The tool can't delete
+  files or run programs ([page](features/desktop-file-tool.md), rows P2P-NEXT-FS-01 and FS-04). The rules existed in the code
+  since 2026-12-18, but nothing used them.
+- `GET /v1/sign-in` on the gateway: its id, the account services it accepts and the scopes, so that an app can sign a person
+  in from the gateway's address alone. The account service knows the client `9router`
+  ([features/gateway-universal-accounts.md](features/gateway-universal-accounts.md) section 4). With the other half in
+  [9router-nexus PR 12](https://github.com/Shatoshinakamoto/9router-nexus/pull/12) this finishes NSR-4, 6, 7 and 8.
+- A weekly job that gives each of the 36 Go fuzz tests two minutes ([configuration/fuzz-workflow.md](configuration/fuzz-workflow.md)),
+  and `scripts/fuzz_all.py`, which does the same by hand ([commands/fuzz-all.md](commands/fuzz-all.md)). PRC-B-06 is closed.
+  Test record: `HistoryTest/runs/2026-12-26_162254Z_fuzz_dd9ccf1`; gateway tests: `HistoryTest/runs/2026-12-26_162155Z_gateway_dd9ccf1`.
 
 ## 2026-12-26 - Clients choose tier, peer or "auto" and see what answered; policy file guard, safer test records
 

@@ -1,0 +1,5 @@
+part 1: ok   467 tests, done after 43 s
+part 2: ok   466 tests, done after 43 s
+part 3: ok   466 tests, done after 51 s
+part 4: ok   466 tests, done after 56 s
+ok: ./internal/gateway: 1865 tests, passed 1847, failed 0, skipped 18, 4 parts
