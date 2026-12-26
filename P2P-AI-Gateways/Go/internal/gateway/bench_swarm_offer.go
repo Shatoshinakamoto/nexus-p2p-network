@@ -243,23 +243,36 @@ func benchNetErr(ctx context.Context, err error) error {
 func (g *Gateway) benchWaiting(b *benchBook, providers []string, now time.Time) ([]*benchOffer, error) {
 	f, h := g.Cfg.Fabric, g.share
 	packs, _ := benchSwarmPacks(f.BenchSwarmPacks) // checked at start
-	listed := map[string]bool{}
+	listed := map[string]*hubListing{}
 	if h != nil {
 		h.mu.Lock()
 		for cid, l := range h.listings {
-			listed[cid] = l.Kind == "model" && l.Origin == "" // not what a federation member shared with this gateway
+			if l.Kind == "model" && l.Origin == "" { // not what a federation member shared with this gateway
+				listed[cid] = l
+			}
 		}
 		h.mu.Unlock()
 	}
 	before := now.Add(-time.Duration(f.BenchSwarmOfferMin) * time.Minute).UnixMilli()
 	var out []*benchOffer
 	ae := b.locked(func(at time.Time) *apiErr {
-		nodes, open := map[string]string{}, map[string]int{} // submitter -> node key of its advert, jobs in out
+		open, nodes := map[string]int{}, map[string]string{} // by submitter: its jobs in out; by API key: nodeOf
+		nodeOf := func(key string) string {                  // the node key in the advert of the holder of key, or ""
+			node, known := nodes[key]
+			if !known {
+				if p := b.sharedProv(key, at); p != nil && p.advert != nil {
+					node = p.advert.NodePub
+				}
+				nodes[key] = node
+			}
+			return node
+		}
 		for _, j := range b.order {
 			if len(out) == benchOfferOpen || j.OrderAt > before {
 				break // the queue is in the order of these times
 			}
-			if packs[j.Suite] == "" || !listed[j.ModelCID] || j.Reference != "" || j.isHF() ||
+			l := listed[j.ModelCID]
+			if packs[j.Suite] == "" || l == nil || j.Reference != "" || j.isHF() ||
 				strings.HasPrefix(j.KeyID, benchPeerPrefix) || !j.live() {
 				continue
 			}
@@ -276,20 +289,13 @@ func (g *Gateway) benchWaiting(b *benchBook, providers []string, now time.Time) 
 				continue
 			}
 			open[j.KeyID]++
-			node, known := nodes[j.KeyID]
-			if !known {
-				if p := b.sharedProv(j.KeyID, at); p != nil && p.advert != nil {
-					node = p.advert.NodePub
-				}
-				nodes[j.KeyID] = node
-			}
 			// When own providers have done most of it already, they also finish it: peers would run all of it.
 			// SECURITY: trusted is never nil, which would mean "every key" for the shared rules (CWE-285).
 			o := &benchOffer{j: j, pack: packs[j.Suite], ask: first*2 >= j.Primary, trusted: []string{}}
 			for _, k := range providers {
-				// SECURITY: never the submitter's own run (CWE-345): a job of the hub belongs to the publisher's key, any other
-				// job to an API key whose holder may also be a provider. Nor a provider that is quarantined here.
-				if k != j.KeyID && k != node && b.strikes[benchPeerKey(k)] < b.maxStrikes {
+				// SECURITY: never a run of the submitter, of whoever listed the model, or with the key that signed the listing
+				// (CWE-345). Nor of a provider that is quarantined here.
+				if k != l.Publisher && k != nodeOf(j.KeyID) && k != nodeOf(l.Uploader) && b.strikes[benchPeerKey(k)] < b.maxStrikes {
 					o.trusted = append(o.trusted, k)
 				}
 			}

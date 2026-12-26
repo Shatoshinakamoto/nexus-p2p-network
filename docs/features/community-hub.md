@@ -46,8 +46,10 @@ sequenceDiagram
   of active leases and the latest end time; `recruit` is true below 3 providers or when coverage ends within 2 days
   (the same rule as nexus-share `lease.rs`).
 - **Benchmark hook**: a `model` listing calls the NBS-16 automatic Quick path in-process: modality from a
-  `models/<modality>` category (else `text`), size from the manifest's file sizes, owner = the publisher key, order
-  time = the hub's listing time. Repeating it joins the same jobs.
+  `models/<modality>` category (else `text`), size from the manifest's file sizes, owner = the API key that listed it
+  (it sees the jobs at `GET /v1/bench/jobs` and may cancel them), order time = the hub's listing time. Publishing the
+  same manifest again joins the same jobs and queues those that are missing. The answer says how many jobs are queued
+  and, when some are not, why (`bench.reason`).
 - **Storage**: with `GATEWAY_HUB_DIR` the manifests live in `manifests/<cid>.json` and the index (listing times,
   uploader key ids, active leases) in `index.json`, all owner-only and written atomically.
 
@@ -65,7 +67,7 @@ sequenceDiagram
 | Who uploaded what (I) | the uploader key id is never shown to other keys (only `mine` to the uploader and admins); no IP addresses in any answer; mature listings hidden unless asked for | CWE-200, CWE-359 |
 | Log injection or leaks (R, I) | log lines carry key id, CID, kind, size and fixed words only | CWE-117, CWE-532, NIST AU-3 |
 | Script in a README or title (T) | JSON answers only (nosniff); titles and summaries are plain text without control characters; READMEs are rendered by the clients' safe renderers, never by the gateway | CWE-79, CWE-150 |
-| Benchmark queue abuse through listings (E) | the hook uses the hub's own listing time and the publisher key as owner (it can watch or cancel, never grade its own jobs); runs only when `GATEWAY_BENCH=on` | CWE-285, CWE-345 |
+| Benchmark queue abuse through listings (E) | the hook uses the hub's own listing time, and the jobs belong to the API key that listed the model, so its cap for unfinished jobs holds. That key, and a provider whose node key signed the listing, are never given a benchmark of this model, whoever asked for it; runs only when `GATEWAY_BENCH=on` | CWE-285, CWE-345, CWE-770 |
 
 The hub is not a trust anchor: a reader still decides which publisher keys it trusts and verifies everything again.
 Following these controls does not by itself make a deployment compliant with any standard; that needs an assessment.

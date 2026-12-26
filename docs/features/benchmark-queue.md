@@ -87,7 +87,7 @@ sequenceDiagram
 **Random assignment** (`GATEWAY_BENCH_ASSIGN=random`, the default). The queue order does not change: shards are
 still handed out in (order time, sequence, shard) order. What is random is *who* runs each one. When a provider claims
 and the oldest shard it fits has no live offer, the gateway draws one provider with `crypto/rand` from: the caller,
-plus every other provider that asked for work in the last 6 minutes, fits the shard, is not the submitter, has a free
+plus every other provider that asked for work in the last 6 minutes, fits the shard, is not the submitter, did not list or sign the model in this hub, has a free
 slot and has not already let an offer for this shard lapse. If the draw names someone else, that provider holds an
 offer for 90 seconds and the caller moves on to the next shard. An offer that lapses is drawn again without that
 provider. Offers live in memory only; after a restart shards are simply drawn again. `fifo` keeps the NBS-15
@@ -115,10 +115,11 @@ is accepted only if it names the job's model and its `sig.public_key` is that no
 `GATEWAY_BENCH_ADVERTS=required` refuses claims (403 `advert_required`) until a provider has a live advert.
 Shared vector: `internal/gateway/testdata/bench-advert-vector.json` (copied to `P2P-AI-Nodes/Go/internal/benchprov/testdata/`).
 
-**Automatic Quick jobs.** The catalog (CSH-14 hub routes, still to be built) or the operator calls `POST
-/v1/bench/auto` with a full admin key when a model is posted. Each Quick suite of the modality becomes a one-shard job
-owned by the publisher's key (the publisher can watch or cancel it and never grades it), ordered by `posted_at`, so
-models are benchmarked in the order they were posted. A repeated call joins the same jobs. Needs are derived:
+**Automatic Quick jobs.** The community hub does this by itself when somebody lists a `model` package
+([community-hub.md](community-hub.md)); for another catalog the operator calls `POST /v1/bench/auto` with a full admin
+key. Each Quick suite of the modality becomes a one-shard job of the API key that listed the model (it can watch and
+cancel the jobs and never grades them), ordered by the time of the listing, so models are benchmarked in the order they
+were posted. Listing the same package again joins the same jobs. Needs are derived:
 
 | Need | Formula |
 |---|---|
@@ -358,7 +359,7 @@ left-over workspaces at start).
 | Hostile bodies | Strict key allow-lists, patterns for CIDs/suites/ids, whole-number ranges; replayed lines re-checked the same way | CWE-20, CWE-502 |
 | Data leaks | Public summary has counts only; logs carry key ids, job ids and counts only; result bundles stay off the gateway (only a digest) | CWE-200, CWE-532, CWE-117 |
 | Wrong host for a job | Claims must cover disk, RAM, VRAM and modality; with adverts, claims are bounded by what the provider signed | owner rule 2026-12-21 |
-| Publisher steers its job to a friendly provider | Random assignment with crypto/rand among active capable providers; the submitter is never drawn; a lapsed offer is redrawn without that provider | CWE-330, plan 8.4 |
+| Publisher steers its job to a friendly provider | Random assignment with crypto/rand among active capable providers; the submitter is never drawn, nor whoever listed the model in this gateway's hub or signed its listing, whoever submitted the job; a lapsed offer is redrawn without that provider | CWE-330, CWE-345, plan 8.4 |
 | A provider hands in a record made elsewhere | A lease bound to an advert accepts only a record for the job's model signed with the advertised node key | CWE-345 |
 | Replayed or stale adverts | The advert names the posting key; issued within 5 minutes; at most 24 hours of life | CWE-294, CWE-613 |
 | A provider makes up results | Sampled re-runs by another key, item-by-item comparison, two of three runs decide, strikes and quarantine; calibration jobs with known answers; providers cannot tell checks from normal shards | CWE-345, plan 8.4 |

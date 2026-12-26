@@ -112,6 +112,14 @@ func (p *benchProv) liveAdvert(now time.Time) *BenchAdvert {
 	return p.advert
 }
 
+// nodeKey is the key with which p signs its results, as its advert says, or "" without a current advert.
+func (p *benchProv) nodeKey(now time.Time) string {
+	if a := p.liveAdvert(now); a != nil {
+		return a.NodePub
+	}
+	return ""
+}
+
 // benchReadCaps reads a claim's {disk_mb, ram_mb, vram_mb, modalities, slots} (strict keys, CWE-20).
 func benchReadCaps(v any) (benchCapSet, *apiErr) {
 	cm, isMap := v.(map[string]any)
@@ -166,9 +174,10 @@ func (b *benchBook) heldBy() map[string]int {
 
 // offeredTo reports whether shard s of job j may be leased by key now (random assignment). It draws a provider for
 // the shard when it has no live offer: candidates are the caller plus every other provider that asked for work within
-// benchActiveWindow, fits the shard, is not the submitter, has a free slot and has not let an offer for this shard
-// lapse. Caller holds b.mu and has already checked that key itself fits j.
-func (b *benchBook) offeredTo(j *benchJob, s *benchShard, key string, held map[string]int, now time.Time) bool {
+// benchActiveWindow, fits the shard, is neither the submitter nor an owner of the model (hubOwner), has a free slot and
+// has not let an offer for this shard lapse. Caller holds b.mu and has already checked that key itself fits j.
+func (b *benchBook) offeredTo(j *benchJob, s *benchShard, key string, held map[string]int, owner func(key, node string) bool,
+	now time.Time) bool {
 	if s.offerTo != "" && now.Before(s.offerUntil) {
 		return s.offerTo == key
 	}
@@ -186,7 +195,7 @@ func (b *benchBook) offeredTo(j *benchJob, s *benchShard, key string, held map[s
 			held[id] >= p.caps.Slots || held[id] >= benchMaxProvLeases ||
 			// SECURITY: NBS-18 re-runs and tie-breaks are never offered to a key that already ran that item slice
 			// (it could not claim it anyway; offering would only stall the check for an offer window). CWE-345.
-			(s.Role != "" && j.ranBy(s.Of, id)) || b.otherTest(j, s, p, now) {
+			(s.Role != "" && j.ranBy(s.Of, id)) || b.otherTest(j, s, p, now) || owner(id, p.nodeKey(now)) {
 			continue
 		}
 		cands = append(cands, id)

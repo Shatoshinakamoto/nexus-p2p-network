@@ -1154,13 +1154,15 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 	if held[k.ID] >= benchMaxProvLeases || held[k.ID] >= caps.Slots {
 		return newErr(429, "this key already holds the most leases it may hold", "rate_limited")
 	}
+	node := p.nodeKey(now)
 	for _, j := range b.order {
 		// SECURITY: a key never benchmarks its own submission (CWE-345); a shard only goes to a provider whose free
 		// resources cover it (owner rule: only peers with enough storage and memory run a job).
 		if j.Cancelled || j.KeyID == k.ID || !caps.fits(j.Needs) || j.refused[k.ID] {
 			continue
 		}
-		var hf *benchHFManifest // NBS-41: looked up once, only when a shard could be leased
+		var owner func(key, node string) bool // of the model; looked up once, only when a shard waits
+		var hf *benchHFManifest               // NBS-41: the same
 		for i, s := range j.Shards {
 			// SECURITY: NBS-18 a re-run never goes to a provider that already ran that shard (CWE-345).
 			if s.State != "queued" || (i >= j.Primary && j.ranBy(s.Of, k.ID)) || now.Before(s.peerUntil) {
@@ -1169,10 +1171,16 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 			if b.otherTest(j, s, p, now) {
 				continue // its run could not be compared with, or added to, the runs that are there (bench_verify.go)
 			}
+			if owner == nil {
+				owner = g.hubOwner(j.ModelCID)
+			}
+			if owner(k.ID, node) {
+				break
+			}
 			// SECURITY: NBS-16 random assignment; the submitter cannot steer its job to a friendly provider by
 			// polling right after posting (plan 8.4). The queue order itself is unchanged: each shard is offered
 			// in (order time, sequence, shard) order; only WHO runs it is drawn.
-			if b.assign == "random" && !b.offeredTo(j, s, k.ID, held, now) {
+			if b.assign == "random" && !b.offeredTo(j, s, k.ID, held, owner, now) {
 				continue
 			}
 			if j.isHF() && hf == nil {
@@ -1183,10 +1191,6 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 				}
 			}
 			token := randHex(32) // SECURITY: CSPRNG lease token (CWE-330)
-			node := ""
-			if adv != nil {
-				node = adv.NodePub
-			}
 			if err := b.append(&benchLogEntry{Op: "lease", Job: j.ID, Shard: i, Key: k.ID,
 				Token: sha256Hex([]byte(token)), Node: node}); err != nil {
 				return newErr(503, "the benchmark queue could not record the lease; try again", "unavailable")

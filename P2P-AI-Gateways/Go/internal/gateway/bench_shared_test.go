@@ -247,12 +247,13 @@ func TestBenchSharedJobsThroughAReplicaThatIsBehind(t *testing.T) {
 	}
 	b.gw.benchBook()                   // loaded, so it knows every line up to here
 	benchSubmit(t, a, sub, "gsm8k", 1) // a line that B does not know
-	l := &sharepkg.Listing{CID: job.ModelCID, Publisher: keys[1], Kind: "model", Bytes: 1}
-	if m := b.gw.hubBenchAuto(l, time.Now().UnixMilli()); m["queued"] != len(benchQuickSuites["text"]) {
+	l := &hubListing{Listing: sharepkg.Listing{CID: job.ModelCID, Publisher: keys[1], Kind: "model", Bytes: 1},
+		Uploader: "k_lister", AddedAt: time.Now().UnixMilli()}
+	if m := b.gw.hubBenchAuto(l); m["queued"] != len(benchQuickSuites["text"]) || m["reason"] != nil {
 		t.Fatalf("automatic jobs: %v", m)
 	}
 	benchSubmit(t, a, sub, "bbh", 1)
-	b.gw.share = &communityHub{listings: map[string]*hubListing{job.ModelCID: {Listing: *l}}}
+	b.gw.share = &communityHub{listings: map[string]*hubListing{job.ModelCID: l}}
 	b.gw.benchSwarm = newBenchSwarmRelay()
 	if err := b.gw.benchSwarmQueue(job, []byte(recs[0]), b.gw.benchBook(), time.Now()); err != nil || b.gw.benchSwarm.jobsQueued != 1 {
 		t.Fatalf("network job: %v, %d queued", err, b.gw.benchSwarm.jobsQueued)
@@ -262,7 +263,7 @@ func TestBenchSharedJobsThroughAReplicaThatIsBehind(t *testing.T) {
 	if err := b.gw.benchSwarmQueue(job, []byte(recs[0]), b.gw.benchBook(), time.Now()); err == nil || b.gw.benchSwarm.jobsSkipped != 0 {
 		t.Fatalf("a stopped queue: %v, %d skipped", err, b.gw.benchSwarm.jobsSkipped)
 	}
-	if m := b.gw.hubBenchAuto(l, 1); m["queued"] != 0 || m["reason"] == nil {
+	if m := b.gw.hubBenchAuto(l); m["queued"] != 0 || m["reason"] == nil {
 		t.Fatalf("a stopped queue: %v", m)
 	}
 }

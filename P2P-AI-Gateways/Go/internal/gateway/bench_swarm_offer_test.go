@@ -74,7 +74,8 @@ func newOfferNet(t *testing.T, permille int) *offerNet {
 func (n *offerNet) list(cid, kind, origin string) {
 	h := n.gw.share
 	h.mu.Lock()
-	h.listings[cid] = &hubListing{Listing: sharepkg.Listing{CID: cid, Kind: kind}, Origin: origin}
+	h.listings[cid] = &hubListing{Listing: sharepkg.Listing{CID: cid, Kind: kind, Publisher: peerPub(9), Bytes: 1},
+		Uploader: "k_lister", AddedAt: n.now.UnixMilli(), Origin: origin}
 	h.mu.Unlock()
 }
 
@@ -293,6 +294,14 @@ func TestBenchOfferWhoseRunsCount(t *testing.T) {
 			n.b.provs[j.KeyID] = &benchProv{advert: &BenchAdvert{NodePub: peerPub(1)}}
 			n.run(1, x, 0, "primary", "", honest)
 		}, false},
+		"signed the listing": {0, func(n *offerNet, j *benchJob, x *sharepkg.BenchJob) {
+			n.gw.share.listings[j.ModelCID].Publisher = peerPub(1)
+			n.run(1, x, 0, "primary", "", honest)
+		}, false},
+		"the provider of whoever listed the model": {0, func(n *offerNet, j *benchJob, x *sharepkg.BenchJob) {
+			n.b.provs[n.gw.share.listings[j.ModelCID].Uploader] = &benchProv{advert: &BenchAdvert{NodePub: peerPub(1)}}
+			n.run(1, x, 0, "primary", "", honest)
+		}, false},
 		"altered bytes": {0, func(n *offerNet, _ *benchJob, x *sharepkg.BenchJob) {
 			cid := n.run(1, x, 0, "primary", "", honest)
 			n.rt.records[cid] = bytes.Replace(n.rt.records[cid], []byte(`"n_items":10`), []byte(`"n_items":11`), 1)
@@ -324,11 +333,12 @@ func TestBenchOfferWhoseRunsCount(t *testing.T) {
 	}
 }
 
-// TestBenchOfferPublisher: the automatic job of a hub model belongs to its publisher, so the publisher's run is no answer.
+// TestBenchOfferPublisher: a run with the key that signed the listing of a model is no answer.
 func TestBenchOfferPublisher(t *testing.T) {
 	n := newOfferNet(t, 0)
-	l := &sharepkg.Listing{CID: benchCID, Publisher: peerPub(1), Kind: "model", Bytes: 1}
-	n.gw.hubBenchAuto(l, n.now.UnixMilli())
+	l := n.gw.share.listings[benchCID]
+	l.Publisher = peerPub(1)
+	n.gw.hubBenchAuto(l)
 	n.later(10 * time.Minute)
 	jobs := n.offered()
 	if len(jobs) != 2 { // gsm8k and bbh have a pack

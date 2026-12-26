@@ -240,32 +240,61 @@ func TestHubMatureHiddenAndDiskReload(t *testing.T) {
 	}
 }
 
+// TestHubModelQueuesBenchmark: the automatic benchmark jobs of a listed model belong to the API key that listed it, which
+// can watch and cancel them. It never gets a benchmark of that model to run, whoever asked for it, and neither does a
+// provider that signs its results with the key that signed the listing.
 func TestHubModelQueuesBenchmark(t *testing.T) {
-	e := shareHubEnv(t, "", true)
-	k := e.userKey(-1)
-	_, ed, _ := ed25519.GenerateKey(rand.Reader)
-	m := goShare(t, ed, "model", "tiny-model", "1.0.0", func(m map[string]any) {
-		m["categories"] = []any{"models/text"}
-	})
-	r := e.call("POST", "/v1/hub/listings", k, Map{"manifest": m})
-	if r.status != 201 {
-		t.Fatalf("list: %s", r.text)
-	}
-	bench := r.json["bench"].(map[string]any)
-	if bench["queued"].(float64) != float64(len(benchQuickSuites["text"])) || bench["modality"] != "text" {
-		t.Fatalf("bench: %s", r.text)
-	}
-	b := e.gw.benchBook()
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	pub := ed.Public().(ed25519.PublicKey)
-	n := 0
-	for _, j := range b.order {
-		if j.ModelCID == r.json["cid"] && j.KeyID == hex.EncodeToString(pub) {
-			n++
-		}
-	}
-	if n != len(benchQuickSuites["text"]) {
-		t.Fatalf("jobs owned by the publisher key: %d", n)
+	for _, assign := range []string{"fifo", "random"} {
+		t.Run(assign, func(t *testing.T) {
+			dir := t.TempDir()
+			e := setup(t, func(c *Config) {
+				c.Fabric = defaultFabric()
+				c.Fabric.Hub, c.Fabric.HubDir, c.Fabric.Bench, c.Fabric.BenchAssign = "on", dir, "on", assign
+			})
+			lister, other := e.userKey(-1), e.userKey(-1)
+			pub, ed, _ := ed25519.GenerateKey(rand.Reader)
+			m := goShare(t, ed, "model", "tiny-model", "1.0.0", func(m map[string]any) {
+				m["categories"] = []any{"models/text"}
+			})
+			r := e.call("POST", "/v1/hub/listings", lister, Map{"manifest": m})
+			if r.status != 201 {
+				t.Fatalf("list: %s", r.text)
+			}
+			suites := len(benchQuickSuites["text"])
+			bench := r.json["bench"].(map[string]any)
+			if bench["queued"] != float64(suites) || bench["modality"] != "text" || bench["reason"] != nil {
+				t.Fatalf("bench: %s", r.text)
+			}
+			jobs := e.call("GET", "/v1/bench/jobs", lister, nil).json["data"].([]any)
+			if n := len(e.call("GET", "/v1/bench/jobs", other, nil).json["data"].([]any)); len(jobs) != suites || n != 0 {
+				t.Fatalf("%d jobs for the key that listed the model, %d for another", len(jobs), n)
+			}
+			// Somebody else asks for the same model.
+			asked := e.call("POST", "/v1/bench/jobs", other, Map{"model_cid": r.json["cid"], "suite": "gsm8k",
+				"needs": Map{"disk_mb": 1, "ram_mb": 1, "modality": "text"}})
+			if asked.status != 201 {
+				t.Fatalf("job: %s", asked.text)
+			}
+			signer, signerID := keyWithID(t, e)
+			now := time.Now().Unix()
+			if a := e.call("POST", "/v1/bench/adverts", signer, signAdvert(ed, BenchAdvert{KeyID: signerID, NodePub: hex.EncodeToString(pub),
+				DiskMB: 1 << 20, RAMMB: 1 << 20, Modalities: []string{"text"}, Slots: 4, IssuedAt: now, ExpiresAt: now + 3600})); a.status != 200 {
+				t.Fatalf("advert: %d %s", a.status, a.text)
+			}
+			caps := Map{"caps": Map{"disk_mb": 1 << 20, "ram_mb": 1 << 20, "vram_mb": 0, "modalities": []any{"text"}}}
+			for name, k := range map[string]string{"listed the model": lister, "signed the listing": signer} {
+				if c := e.call("POST", "/v1/bench/claim", k, caps); c.status != 204 {
+					t.Fatalf("the key that %s may benchmark it: %d %s", name, c.status, c.text)
+				}
+			}
+			// Both have just asked for work. With the random assignment no shard waits for one of them.
+			if c := e.call("POST", "/v1/bench/claim", e.userKey(-1), caps); c.status != 200 {
+				t.Fatalf("another provider gets nothing: %d %s", c.status, c.text)
+			}
+			id := jobs[0].(map[string]any)["id"].(string)
+			if d := e.call("DELETE", "/v1/bench/jobs/"+id, lister, nil); d.status != 200 || d.json["state"] != "cancelled" {
+				t.Fatalf("cancel: %d %s", d.status, d.text)
+			}
+		})
 	}
 }
