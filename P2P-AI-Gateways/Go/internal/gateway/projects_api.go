@@ -459,7 +459,10 @@ func (g *Gateway) commitWorkspace(w http.ResponseWriter, r *http.Request, k *API
 			return err
 		}
 		// SECURITY: only the owner, on purpose, may change what steers runs (flow_guard.go; CWE-862, CWE-269).
-		if flowNote, err = g.checkFlowChange(p, k.ID, confirm, files); err != nil {
+		// The owner's first commit into an empty project counts as confirmed: nothing steers a run there yet, and only
+		// this route, never a tool or a collection, gets the exception. The owner check itself stays.
+		first := p.Version == 0 && len(p.Files) == 0
+		if flowNote, err = g.checkFlowChange(p, k.ID, confirm || first, files); err != nil {
 			return err
 		}
 		before := p.Files

@@ -5,6 +5,7 @@
 // under "instructions") decide what later runs do and are told. Four paths write a project's main version: a direct
 // commit, a snapshot restore, the changes brought back from a node's copy (also through git_commit) and the promote
 // of a draft. All four call checkFlowChange with the manifests before and after, so none of them can skip the rule.
+// One exception: the owner's first commit into an empty project needs no confirmation (projects_api.go).
 //
 // Inputs / trust boundaries: the manifests come from the store; the caller's role is read from the live project
 // under the store lock; "confirm" is the caller's own statement in the request and only counts for the owner.

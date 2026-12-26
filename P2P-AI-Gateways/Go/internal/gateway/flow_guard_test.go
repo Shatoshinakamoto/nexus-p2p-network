@@ -39,19 +39,35 @@ func TestDirectCommitKeepsFlowFilesForTheOwner(t *testing.T) {
 		// SECURITY: an editor is refused with and without the flag; the flag only counts for the owner.
 		refused(t, e, commitTo(e, ed, pid, 0, Map{"path": path, "file_id": fid}), 403, codeFlowNeedsOwner, ownerID, pid, 0, "editor adds "+path)
 		refused(t, e, commitFlowTo(e, ed, pid, 0, Map{"path": path, "file_id": fid}), 403, codeFlowNeedsOwner, ownerID, pid, 0, "editor confirms "+path)
-		refused(t, e, commitTo(e, owner, pid, 0, Map{"path": path, "file_id": own}), 409, codeFlowNeedsConfirm, ownerID, pid, 0, "owner without confirmation "+path)
 	}
 	mustStatus(t, e.call("POST", "/v1/projects/"+pid+"/workspace/commit", owner, Map{"base_version": 0, "confirm_flow_change": "yes",
 		"changes": []Map{{"path": "AGENTS.md", "file_id": own}}}), 400, "confirmation that is not a boolean")
 
 	// The editor's other files are not affected, also next to a name that only looks similar.
 	mustStatus(t, commitTo(e, ed, pid, 0, Map{"path": "src/a.md", "file_id": fid}, Map{"path": "docs/AGENTS.md", "file_id": fid}), 200, "editor's own files")
+	for _, path := range []string{"AGENTS.md", "P2P-AI.md", ".p2p-ai/flows/a.yaml"} {
+		refused(t, e, commitTo(e, owner, pid, 1, Map{"path": path, "file_id": own}), 409, codeFlowNeedsConfirm, ownerID, pid, 1, "owner without confirmation "+path)
+	}
 	mustStatus(t, commitFlowTo(e, owner, pid, 1, Map{"path": "AGENTS.md", "file_id": own}), 200, "owner confirms")
 	// Replacing, moving over, moving away and deleting are changes too, alone or mixed into another change.
 	refused(t, e, commitTo(e, ed, pid, 2, Map{"path": "AGENTS.md", "copy_from": "src/a.md"}), 403, codeFlowNeedsOwner, ownerID, pid, 2, "editor copies over")
 	refused(t, e, commitTo(e, ed, pid, 2, Map{"path": "AGENTS.md", "delete": true}, Map{"path": "b.md", "copy_from": "AGENTS.md"}), 403, codeFlowNeedsOwner, ownerID, pid, 2, "editor moves away")
 	refused(t, e, commitTo(e, ed, pid, 2, Map{"path": "c.md", "file_id": fid}, Map{"path": ".p2p-ai/x.md", "file_id": fid}), 403, codeFlowNeedsOwner, ownerID, pid, 2, "mixed commit")
 	mustStatus(t, commitTo(e, ed, pid, 2, Map{"path": "c.md", "file_id": fid}), 200, "editor still works")
+}
+
+// The owner's first upload into an empty project needs no confirmation; everything after it does.
+func TestOwnersFirstCommitNeedsNoConfirmation(t *testing.T) {
+	e, _ := uploadTestEnv(t, nil)
+	owner, ownerID := projectKey(t, e)
+	pid := newProject(t, e, owner, "First")
+	a := simpleUpload(t, e, owner, "a.md", []byte("rules\n"))
+	b := simpleUpload(t, e, owner, "b.md", []byte("other rules\n"))
+	mustStatus(t, commitTo(e, owner, pid, 0, Map{"path": "AGENTS.md", "file_id": a}, Map{"path": "main.go", "file_id": a}), 200, "first upload")
+	refused(t, e, commitTo(e, owner, pid, 1, Map{"path": "AGENTS.md", "file_id": b}), 409, codeFlowNeedsConfirm, ownerID, pid, 1, "second change")
+	// An emptied project is not a new one.
+	mustStatus(t, commitFlowTo(e, owner, pid, 1, Map{"path": "AGENTS.md", "delete": true}, Map{"path": "main.go", "delete": true}), 200, "emptied")
+	refused(t, e, commitTo(e, owner, pid, 2, Map{"path": "AGENTS.md", "file_id": b}), 409, codeFlowNeedsConfirm, ownerID, pid, 2, "emptied project")
 }
 
 func TestRestoreKeepsFlowFilesForTheOwner(t *testing.T) {
