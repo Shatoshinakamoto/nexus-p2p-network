@@ -213,8 +213,26 @@ cosign verify --key release-signing-key.pub --insecure-ignore-tlog=true ghcr.io/
 * Builds are not bit-for-bit reproducible yet (package installs at build time; see the OS package
   pinning work in [MASTER-TODO.md](../MASTER-TODO.md) section 9).
 * No SLSA provenance attestation yet; the OCI labels and signed checksums are the provenance today.
-* Windows: the key directory gets no ACL from the script; restrict it to your account
-  (`icacls <dir> /reset /t`, then `icacls <dir> /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"`).
+* Windows: the key directory gets no ACL from the script; restrict it to your account.
+  Do it on the empty folder, before the keys are put in.
+
+  Command Prompt:
+
+  ```bat
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+  ```powershell
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  The last command may list only your account.
 
 ## Troubleshooting
 

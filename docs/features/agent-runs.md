@@ -436,8 +436,25 @@ curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' "$G
 ## 6. Limitations and known risks
 
 - On a gateway run natively on Windows (not in a container), the run folder and files get no POSIX modes (0700 and
-  0600 elsewhere): protect the gateway's data folder with an owner-only ACL (`icacls <dir> /reset /t`, then
-  `icacls <dir> /inheritance:r /grant:r "%USERNAME%":(OI)(CI)F`), as for the gateway's key files.
+  0600 elsewhere): protect the gateway's data folder with an owner-only ACL, as for the gateway's key files. Do it before anything secret is in the folder.
+
+  Command Prompt:
+
+  ```bat
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+  ```powershell
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  The last command may list only your account.
 - By default every write call needs an approval, and only the run's own key can decide (no hand-over to another
   project member). Three opt-in features approve without a question: approval windows
   ([approval-window-run-trees.md](approval-window-run-trees.md)), Autopilot

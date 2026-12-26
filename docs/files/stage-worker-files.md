@@ -100,14 +100,39 @@ Added 2026-11-23 with the native Windows stage programs (`runtime/src/secure_fil
 
 **OWNER RIGHTS** (`S-1-3-4`, added 2026-11-23): this entry stands for whoever owns the file. It counts as allowed only when the file's owner is the stage's account, SYSTEM or Administrators. Python 3.13 and later give temporary folders exactly that ACL (SYSTEM, Administrators, OWNER RIGHTS), which is owner-only. The maintainer PC found the earlier refusal. When a file is refused, the message names the `icacls` fix on Windows and the `chmod` fix on POSIX.
 
-Files under your profile (for example `%USERPROFILE%` or `%TEMP%`) inherit an owner-only DACL. Files on another drive often inherit "Authenticated Users: Modify" and "Users: Read" and are refused. To make a seed owner-only:
-```
+Files under your profile (for example `%USERPROFILE%` or `%TEMP%`) inherit an owner-only DACL. Files on another drive often inherit "Authenticated Users: Modify" and "Users: Read" and are refused. To make a seed owner-only. Command Prompt:
+
+```bat
 icacls D:\p2p\node-b.seed /reset
 icacls D:\p2p\node-b.seed /inheritance:r /grant:r "%USERNAME%:F"
+icacls D:\p2p\node-b.seed
 ```
-To keep a trust file readable but writable only by you:
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls D:\p2p\node-b.seed /reset
+icacls D:\p2p\node-b.seed /inheritance:r /grant:r "${env:USERNAME}:F"
+icacls D:\p2p\node-b.seed
 ```
+
+The last command may list only your account. For a new secret, create the file empty, set the rights, then put the secret in: after `/reset` the file has the folder's entries until the second command.
+
+To keep a trust file readable but writable only by you. Command Prompt:
+
+```bat
 icacls D:\p2p\trust.txt /reset
 icacls D:\p2p\trust.txt /inheritance:r /grant:r "%USERNAME%:F" /grant "*S-1-5-32-545:R"
+icacls D:\p2p\trust.txt
 ```
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls D:\p2p\trust.txt /reset
+icacls D:\p2p\trust.txt /inheritance:r /grant:r "${env:USERNAME}:F" /grant "*S-1-5-32-545:R"
+icacls D:\p2p\trust.txt
+```
+
+The last command may list only your account and `BUILTIN\Users` with `(R)`.
 (`S-1-5-32-545` is the built-in Users group.) Symlinks are followed like on POSIX; FIFOs do not exist on Windows. The plan ledger's owner-only mode is applied with `std::filesystem` permissions, which on Windows only clears the read-only flag. Keep the ledger directory under the stage account's profile, or give it an owner-only DACL.

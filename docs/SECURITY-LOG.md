@@ -29,7 +29,9 @@
 - **What changed:** `icacls ... /reset` (with `/t` for folders) runs before `/inheritance:r /grant:r`.
 - **Why it is secure now:** `/reset` replaces the file's own entries with inherited ones, which `/inheritance:r` then
   removes (NIST AC-3, AC-6). Anyone who used the old command should run `icacls FILE` and check who is listed.
-- **Verification:** the gap was seen on Windows (check NF-PC-1, 2026-12-26). The corrected commands were not run yet.
+- **Verification:** the gap was seen on Windows (check NF-PC-1, 2026-12-26). The `/reset` and grant pair was then run on Windows
+  on new files with an explicit "Users" entry, in Command Prompt and in PowerShell (with `"${env:USERNAME}:F"`):
+  only the own account was listed. The `(OI)(CI)` folder forms were not run.
 
 ## 2026-12-26 — The way between two machines over the relays of a signed list
 - **Type:** hardening (security design of a new feature)

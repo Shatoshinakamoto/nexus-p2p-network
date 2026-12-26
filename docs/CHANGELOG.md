@@ -29,6 +29,8 @@
 ### Fixed
 - The `icacls` commands in the documents and in two error messages now start with `/reset`. `/inheritance:r /grant:r`
   alone removes inherited entries only, so an entry set on the file itself, such as one for "Users", stayed.
+  Each place now has one form for Command Prompt and one for PowerShell, which does not fill in `%USERNAME%`, ends
+  with `icacls FILE` to check the list, and says to set the rights before the secret goes in.
 
 ## 2026-12-26 - The way between my machines opens by itself
 

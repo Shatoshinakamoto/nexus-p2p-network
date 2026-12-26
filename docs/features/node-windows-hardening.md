@@ -104,6 +104,24 @@ None added. Windows APIs: `kernel32` (`GetSystemTimes`, `CreateFileW`), `advapi3
 | Message | Fix |
 |---|---|
 | `identity key file is readable by other accounts and owned by another user` | take ownership (`takeown /f node.key`) or delete the file to create a new identity |
-| `cannot restrict identity key file permissions` | run the node as the file's owner, or fix the ACL with `icacls node.key /reset`, then `icacls node.key /inheritance:r /grant:r "%USERNAME%:F" SYSTEM:F` |
+| `cannot restrict identity key file permissions` | run the node as the file's owner, or fix the ACL with the commands below the table |
 | `identity key file is not a regular file` | `identity_key_file` points at a directory, link or device |
 | `cpu_util_pct` stays 0 on Windows | it needs two samples 1 s apart; check after the second heartbeat |
+
+To fix the ACL of `node.key`. Command Prompt:
+
+```bat
+icacls node.key /reset
+icacls node.key /inheritance:r /grant:r "%USERNAME%:F" "*S-1-5-18:F"
+icacls node.key
+```
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls node.key /reset
+icacls node.key /inheritance:r /grant:r "${env:USERNAME}:F" "*S-1-5-18:F"
+icacls node.key
+```
+
+The last command may list only your account and `NT AUTHORITY\SYSTEM`. For a new secret, create the file empty, set the rights, then put the secret in: after `/reset` the file has the folder's entries until the second command.
