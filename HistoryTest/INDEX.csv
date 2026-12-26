@@ -2421,3 +2421,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_221923Z_train-board_593fe71,2026-12-26T22:19:23Z,train-board,593fe71,,cloud container,pass,,,,"Training board up to the training, after merging main 9eac6e7c"
 2026-12-26_222408Z_ci_9003c61,2026-12-26T22:24:08Z,ci,9003c61,,cloud container,pass,76,0,14,Workflow replay: node folder repair merged with main
 2026-12-26_223022Z_site_243805f,2026-12-26T22:30:22Z,site,243805f,PR 838,cloud container,pass,,,,"Page checks after the media jobs correction, main merged"
+2026-12-26_231153Z_ci_c169228,2026-12-26T23:11:53Z,ci,c169228,,cloud container,fail,0,3,0,Workflow replay: teleport and byte-order mark repairs
+2026-12-26_233716Z_reach_c169228,2026-12-26T23:37:16Z,reach,c169228,,cloud container,pass,2,0,0,The reach tests again after one timing failure in the workflow replay
