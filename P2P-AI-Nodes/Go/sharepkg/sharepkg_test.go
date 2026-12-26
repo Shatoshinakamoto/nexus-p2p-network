@@ -159,5 +159,12 @@ func TestCIDShape(t *testing.T) {
 		if ValidCID(bad) {
 			t.Errorf("accepted %q", bad)
 		}
+		if d := CIDDigest(bad); d != "" {
+			t.Errorf("digest %q of %q", d, bad)
+		}
+	}
+	// SHA-256 of "abc" from FIPS 180-4.
+	if d := CIDDigest(CIDOf([]byte("abc"))); d != "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" {
+		t.Errorf("digest %q", d)
 	}
 }

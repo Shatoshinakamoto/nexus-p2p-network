@@ -657,20 +657,9 @@ func (w *SwarmWork) run(ctx context.Context, p *swarmPlanner, t *swarmTask) (*sw
 	if err != nil {
 		return nil, err
 	}
-	r, err := sharepkg.VerifyBenchResult(raw, sharepkg.Policy{})
-	switch {
-	case err != nil:
-		return nil, fmt.Errorf("the result was refused (%v)", err)
-	case r.ProducerKey != w.own():
-		return nil, errors.New("the result is signed with another key")
-	case r.ModelCID != j.ModelCID || r.Benchmark != j.Benchmark:
-		return nil, errors.New("the result is for another model or benchmark")
-	}
-	if j.Shards > 1 {
-		// Without item scores that make up the value nobody can put the shards together.
-		if v, _, ok := sharepkg.BenchCombine([]sharepkg.BenchRun{{Result: r}}); !ok || v-r.ValueMicro > 1 || r.ValueMicro-v > 1 {
-			return nil, errors.New("the result of a shard needs item scores whose mean is its value")
-		}
+	r, err := shardResult(raw, j, w.own())
+	if err != nil {
+		return nil, err
 	}
 	w.learned[swarmTest(j)] = r.Settings()
 	if t.target != "" {

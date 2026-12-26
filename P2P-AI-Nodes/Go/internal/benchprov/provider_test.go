@@ -35,7 +35,11 @@ type fakeGW struct {
 	old       bool // a gateway from before the refused field: it answers 400 to it
 	lostAfter int  // heartbeats before answering 409 (0 = never)
 	beats     int
-	answers   []int // answers to the first submits (0 = drop the connection); then 200
+	beatCodes []int    // answers to the first heartbeats (0 = drop the connection); then 200
+	netClaims []string // claim_b64 of the heartbeats that got 200 (netjob_test.go)
+	onBeat    func()   // called for each heartbeat that gets 200
+	noParts   bool     // a gateway from before part_b64: it answers 400 to it
+	answers   []int    // answers to the first submits (0 = drop the connection); then 200
 	submits   int
 	claims    []map[string]any // claim bodies (NBS-16 tests read caps.slots)
 	adverts   []map[string]any // posted adverts
@@ -69,6 +73,19 @@ func (f *fakeGW) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusConflict)
 			return
 		}
+		if f.beats <= len(f.beatCodes) {
+			if code := f.beatCodes[f.beats-1]; code != 0 {
+				w.WriteHeader(code)
+				return
+			}
+			panic(http.ErrAbortHandler)
+		}
+		if rec, has := body["claim_b64"].(string); has {
+			f.netClaims = append(f.netClaims, rec)
+		}
+		if f.onBeat != nil {
+			f.onBeat()
+		}
 		w.Write([]byte(`{}`))
 	case "/v1/bench/leases/release":
 		if _, has := body["refused"]; has {
@@ -87,6 +104,10 @@ func (f *fakeGW) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			panic(http.ErrAbortHandler)
+		}
+		if body["part_b64"] != nil && f.noParts {
+			w.WriteHeader(http.StatusBadRequest)
+			return
 		}
 		f.submitted = body
 		w.Write([]byte(`{}`))

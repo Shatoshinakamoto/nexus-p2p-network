@@ -149,6 +149,16 @@ func ValidCID(s string) bool {
 		cidText(raw[1], raw[4:]) == s
 }
 
+// CIDDigest returns the SHA-256 inside a content id as 64 hex characters, or "" when cid is not a valid one. For a raw
+// id (CIDOf) it is the digest of the bytes themselves.
+func CIDDigest(cid string) string {
+	if !ValidCID(cid) {
+		return ""
+	}
+	raw, _ := b32.DecodeString(cid[1:])
+	return hex.EncodeToString(raw[4:])
+}
+
 // VerifyManifest checks manifest bytes and returns its listing. Refusal codes are fixed words (`too_big`,
 // `bad_json`, `not_canonical`, `unsigned`, `bad_<field>`, `bad_signature`, `malformed`, `pq_required`).
 //

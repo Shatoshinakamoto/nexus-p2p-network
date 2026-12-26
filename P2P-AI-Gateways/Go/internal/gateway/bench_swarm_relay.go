@@ -78,7 +78,8 @@ type benchSwarmRelay struct {
 	sent                                            int
 	learned                                         int
 	refused                                         int
-	offered, taken                                  int // bench_swarm_offer.go: job records signed, runs taken over
+	offered, taken                                  int      // bench_swarm_offer.go: job records signed, runs taken over
+	claims                                          [][]byte // of own providers, for the next round (bench_swarm_parts.go)
 	lastOK                                          time.Time
 	lastErr                                         string // fixed code, never runtime text
 
@@ -206,35 +207,16 @@ func (s *benchSwarmRelay) call(ctx context.Context, method, full, tok string, bo
 
 // benchSwarmRound does the steps that are turned on: export, import, jobs and offers. It returns a fixed code on failure.
 func (g *Gateway) benchSwarmRound(ctx context.Context, now time.Time) error {
-	s, f := g.benchSwarm, g.Cfg.Fabric
+	f := g.Cfg.Fabric
 	tok, err := benchSwarmToken(f.BenchSwarmTokenFile)
 	if err != nil {
 		return err
 	}
 	base := strings.TrimRight(f.BenchSwarmURL, "/") + benchSwarmBasePath
 	if f.benchSwarmExport() {
-		s.mu.Lock()
-		cur := s.cursor
-		s.mu.Unlock()
-		recs, last := g.ownBenchRecords(cur, benchSwarmBatch) // verified before they leave
-		sent := 0
-		for _, raw := range recs {
-			code, _, err := s.call(ctx, http.MethodPost, base+"/records", tok, []byte(raw), 4096)
-			if err != nil {
-				return err
-			}
-			switch code {
-			case http.StatusOK:
-				sent++
-			case http.StatusUnauthorized, http.StatusForbidden:
-				return errors.New("token_refused")
-			case http.StatusConflict:
-				return errors.New("runtime_sharing_off")
-			} // any other answer (422: the runtime refuses this record) skips the record
+		if err := g.benchSwarmExportStep(ctx, base, tok); err != nil {
+			return err
 		}
-		s.mu.Lock()
-		s.cursor, s.sent = last, s.sent+sent
-		s.mu.Unlock()
 	}
 	if f.benchSwarmImport() {
 		if err := g.benchSwarmPull(ctx, base, tok, now); err != nil {

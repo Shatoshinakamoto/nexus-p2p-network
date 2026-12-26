@@ -423,6 +423,9 @@ func (b *benchBook) offerJob(ctx context.Context, c *benchnet.Client, o *benchOf
 	if err != nil {
 		return nil, err
 	}
+	b.mu.Lock()
+	_ = b.keepRecord(sha256Hex(raw), raw) // own providers get it with their lease (bench_swarm_parts.go); a failure is logged
+	b.mu.Unlock()
 	if _, err := c.Send(ctx, raw); err != nil {
 		return nil, err
 	}

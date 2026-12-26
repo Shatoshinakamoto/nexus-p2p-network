@@ -1205,6 +1205,11 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 			if node != "" {
 				out["node_public_key"] = node
 			}
+			if rec := b.networkRecord(j); rec != nil {
+				// The provider checks it, passes the item pack to its runner, and signs which part its result is. Peers need
+				// the result record itself.
+				out["network_job_b64"], out["upload_required"] = base64.StdEncoding.EncodeToString(rec), true
+			}
 			if hf != nil {
 				out["hf"] = hf // the provider recomputes the model CID from it (benchprov/hf.go)
 			}
@@ -1231,8 +1236,12 @@ func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBoo
 			if _, isBool := body[key].(bool); op != "release" || !isBool {
 				return newErr(400, "unknown field", "invalid_request")
 			}
-		case "result_sha256", "result_bytes", "result_b64":
+		case "result_sha256", "result_bytes", "result_b64", "part_b64":
 			if op != "submit" {
+				return newErr(400, "unknown field", "invalid_request")
+			}
+		case "claim_b64":
+			if op != "heartbeat" {
 				return newErr(400, "unknown field", "invalid_request")
 			}
 		default:
@@ -1265,6 +1274,13 @@ func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBoo
 		s.State, s.Expires = "running", now.Add(b.leaseFor)
 		if b.sh != nil {
 			b.sharedHeartbeat(j.ID, int(idx), s.Expires) // other replicas must not expire this lease
+		}
+		if v, has := body["claim_b64"]; has && g.Cfg.Fabric.benchSwarmExport() {
+			if raw := b.readClaim(v, j, int(idx), now); raw != nil {
+				g.benchSwarm.addClaim(raw)
+			} else { // it costs the provider nothing: the lease goes on
+				log.Printf("bench: job %s shard %d: the claim for the peer network does not fit and was left out", j.ID, idx)
+			}
 		}
 		return ok(w, Map{"object": "bench.lease", "job": j.ID, "shard": idx, "expires_at": s.Expires.UTC().Format(time.RFC3339)})
 	case "release":
@@ -1300,7 +1316,11 @@ func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBoo
 	}
 	log.Printf("bench: job %s shard %d submitted by key %s", j.ID, idx, k.ID)
 	b.afterResult(j, int(idx)) // NBS-18: sample for a re-run, compare re-runs, strikes and credits
-	return ok(w, Map{"object": "bench.lease", "job": j.ID, "shard": idx, "submitted": true, "job_state": j.state()})
+	out := Map{"object": "bench.lease", "job": j.ID, "shard": idx, "submitted": true, "job_state": j.state()}
+	if part, said := body["part_b64"]; said {
+		out["part_kept"] = has && b.keepPart(part, v, digest, j, int(idx))
+	}
+	return ok(w, out)
 }
 
 // storeResult keeps an uploaded result record under its SHA-256 (content-addressed, so a name can never be chosen by
@@ -1346,7 +1366,8 @@ func (b *benchBook) storeResult(v any, digest string, size int64, j *benchJob, s
 	return nil
 }
 
-// keepRecord stores a checked result record under digest, the SHA-256 of raw. Caller holds b.mu.
+// keepRecord stores a checked record (a result, or a job of the peer network) under digest, the SHA-256 of raw. Caller
+// holds b.mu.
 func (b *benchBook) keepRecord(digest string, raw []byte) *apiErr {
 	if err := writeFileAtomic(filepath.Join(b.resultsDir, digest+".json"), raw); err != nil {
 		log.Printf("bench: could not store a result record (%v)", err)

@@ -123,9 +123,12 @@ type Lease struct {
 	ItemShards     int  `json:"item_shards,omitempty"`
 	UploadRequired bool `json:"upload_required,omitempty"`
 	// NBS-41: the pinned Hugging Face model behind ModelCID; nil for other jobs (the runner then finds the model).
-	HF       *HFModel `json:"hf,omitempty"`
-	modelDir string   // verified download inside the workspace, set by RunOnce
-	packCID  string   // NBS-36: the item pack a job from the peer network names (swarmwork.go), else empty
+	HF *HFModel `json:"hf,omitempty"`
+	// NBS-36: the signed record of the same job in the benchmark peer network, base64; empty for other jobs (netjob.go).
+	NetworkJob string `json:"network_job_b64,omitempty"`
+
+	modelDir string // verified download inside the workspace, set by RunOnce
+	packCID  string // the item pack that a job of the peer network names, else empty
 }
 
 // items returns the item slice (shard, shards) the runner should run.
@@ -355,8 +358,8 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 
 	runCtx, stop := context.WithTimeout(ctx, c.RunTimeout)
 	defer stop()
-	lost := make(chan struct{})
-	go c.heartbeats(runCtx, ref, stop, lost)
+	lost, swarm := make(chan struct{}), c.network(&l)
+	go c.heartbeats(runCtx, ref, swarm, stop, lost)
 	var fetchErr, runErr error
 	if l.HF != nil {
 		l.modelDir, fetchErr = c.fetchHF(runCtx, ws, &l)
@@ -400,6 +403,13 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 		"result_bytes": size}
 	if (c.Upload || l.UploadRequired) && raw != nil {
 		sub["result_b64"] = base64.StdEncoding.EncodeToString(raw)
+		if swarm != nil {
+			if rec, err := swarm.part(raw, time.Now()); err != nil {
+				c.logf("bench: job %s: no statement for the peer network: %v", l.Job, err)
+			} else {
+				sub["part_b64"] = rec
+			}
+		}
 	}
 	if out.Err = c.submit(ctx, sub, ref); out.Err != nil {
 		return out
@@ -430,10 +440,14 @@ func (c *Config) submit(ctx context.Context, sub, ref map[string]any) error {
 		case err == nil && code == http.StatusConflict:
 			// Expired or cancelled; or an earlier try did arrive and only its answer was lost.
 			return errors.New("the gateway has closed this lease; the result was late, cancelled or already there")
+		case err == nil && code == http.StatusBadRequest && sub["part_b64"] != nil:
+			// Perhaps an older gateway behind the same address, which doesn't know the field. The result matters more.
+			delete(sub, "part_b64")
+			continue
 		case err == nil && code < 500 && code != http.StatusTooManyRequests:
 			c.refuse(ref)
 			return fmt.Errorf("result refused (HTTP %d); shard released", code)
-		case try == submitTries || !pause(ctx, wait):
+		case try >= submitTries || !pause(ctx, wait):
 			c.release(ref)
 			return fmt.Errorf("result not delivered after %d tries (last answer: HTTP %d); shard released", try, code)
 		}
@@ -467,21 +481,24 @@ func (c *Config) refuse(ref map[string]any) {
 	}
 }
 
-// heartbeats keeps the lease alive; a 409 means the lease is gone, so the runner is stopped at once.
-func (c *Config) heartbeats(ctx context.Context, ref map[string]any, stop context.CancelFunc, lost chan struct{}) {
+// heartbeats keeps the lease alive; a 409 means the lease is gone, so the runner is stopped at once. swarm is the
+// shard's side in the peer network or nil. When there is one, the first heartbeat goes out at once: it says that the
+// shard is taken.
+func (c *Config) heartbeats(ctx context.Context, ref map[string]any, swarm *netRun, stop context.CancelFunc, lost chan struct{}) {
 	t := time.NewTicker(c.Heartbeat)
 	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			code, _, err := c.post(ctx, "/v1/bench/leases/heartbeat", ref)
-			if err == nil && code == http.StatusConflict {
-				close(lost)
-				stop()
+	for now := swarm != nil; ; now = false {
+		if !now {
+			select {
+			case <-ctx.Done():
 				return
+			case <-t.C:
 			}
+		}
+		if !c.beat(ctx, ref, swarm) {
+			close(lost)
+			stop()
+			return
 		}
 	}
 }

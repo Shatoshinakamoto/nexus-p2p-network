@@ -1,0 +1,240 @@
+// =============================================================================
+// File: internal/gateway/bench_swarm_parts.go
+// Purpose: NBS-36, what this gateway's own providers tell the benchmark peer network about jobs that are known there (jobs
+//
+//	that came from it, bench_swarm_jobs.go, and jobs that were offered to it, bench_swarm_offer.go). A result record
+//	names no job. So for such a job the lease carries the signed job record, and the provider signs a claim while it
+//	runs its shard and a part record ("this result is shard 2 of job X") for its result. The relay hands both on with
+//	the result. Other peers then don't run the shard a second time, and whoever posted the job can put the shards
+//	together.
+//
+// Inputs / trust boundaries: claim_b64 (heartbeat) and part_b64 (submit) are UNTRUSTED provider input.
+// Outputs: <digest of the result>.part.json beside the kept result record; records POSTed to the loopback runtime.
+// Security controls (CWE-20, CWE-200, CWE-345, CWE-347, CWE-770; NIST AC-3, SI-7, SI-10):
+//   - CWE-345 / CWE-347: the gateway can't sign these records for a provider. It hands on only what verifies, was signed
+//     with the key that made the result, and names the shard that was leased and a job record that this gateway knows for
+//     exactly this test.
+//   - CWE-200: a shard goes out alone only for jobs that are in the network already. One shard of several goes out only
+//     with its part record; without it, peers would take it for a run of the whole test.
+//   - CWE-770: size cap before parsing, one claim per lease and part record per result, at most benchClaimsHeld claims.
+//
+// Dependencies: standard library and the repository's own sharepkg.
+// =============================================================================
+package gateway
+
+import (
+	"cmp"
+	"context"
+	"encoding/base64"
+	"encoding/hex"
+	"errors"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
+)
+
+// benchClaimsHeld caps the claims that wait for the next round of the relay.
+const benchClaimsHeld = 1024
+
+// networkRecord returns the signed record of job j in the peer network, or nil when j is not there or this gateway no
+// longer has the record. Caller holds b.mu.
+func (b *benchBook) networkRecord(j *benchJob) []byte {
+	return b.recordBytes(sharepkg.CIDDigest(j.networkJob()))
+}
+
+// answers says whether j is this gateway's side of the network's job cid: the job that j came from, or one that this
+// gateway signed for exactly this test. Caller holds b.mu.
+func (b *benchBook) answers(j *benchJob, cid string) bool {
+	x, err := sharepkg.VerifyBenchJob(b.recordBytes(sharepkg.CIDDigest(cid)), sharepkg.Policy{})
+	return err == nil && (cid == j.networkJob() || x.Key == hex.EncodeToString(b.pub)) && x.ModelCID == j.ModelCID &&
+		x.Benchmark == j.Suite && x.Tier == j.Tier && x.Shards == int64(j.Primary)
+}
+
+// itemShard is the slice of the test that shard i of j runs: a re-run runs that of the shard it checks.
+func (j *benchJob) itemShard(i int) int64 {
+	if i >= j.Primary {
+		i = j.Shards[i].Of
+	}
+	return int64(i)
+}
+
+// benchSmallRecord decodes v, a base64 string with at most sharepkg.MaxBenchQueueRecord bytes, or returns nil.
+func benchSmallRecord(v any) []byte {
+	s, _ := v.(string)
+	if len(s) > base64.StdEncoding.EncodedLen(sharepkg.MaxBenchQueueRecord) {
+		return nil // SECURITY: before decoding (CWE-770)
+	}
+	raw, err := base64.StdEncoding.DecodeString(s)
+	if err != nil {
+		return nil
+	}
+	return raw
+}
+
+// readClaim returns the claim record in v when it says that the holder of leased shard i of j runs it now, else nil.
+// Caller holds b.mu.
+//
+// Security: only the node key that this lease is bound to can claim, for the leased shard alone (CWE-345).
+func (b *benchBook) readClaim(v any, j *benchJob, i int, now time.Time) []byte {
+	raw := benchSmallRecord(v)
+	c, err := sharepkg.VerifyBenchClaim(raw, sharepkg.PolicyFromEnv())
+	if err != nil || c.Key != j.Shards[i].Node || c.NodeKey != c.Key || c.Role != "primary" || c.Shard != j.itemShard(i) ||
+		c.ClaimedAt > now.Add(benchSwarmJobSkew).Unix() || c.ExpiresAt <= now.Unix() || !b.answers(j, c.JobCID) {
+		return nil
+	}
+	return raw
+}
+
+// readPart returns the part record in v when it says that result is the run of shard i of j, else nil. Caller holds b.mu.
+//
+// Security: signed with the key that made the result, for the leased shard alone (CWE-345).
+func (b *benchBook) readPart(v any, j *benchJob, i int, result []byte) []byte {
+	raw := benchSmallRecord(v)
+	p, err := sharepkg.VerifyBenchPart(raw, sharepkg.PolicyFromEnv())
+	if err != nil || p.Role != "primary" || p.Shard != j.itemShard(i) || p.ResultCID != sharepkg.CIDOf(result) || !b.answers(j, p.JobCID) {
+		return nil
+	}
+	if r, why := benchReadResult(result, j.ModelCID, j.Suite, false); why != "" || r.ProducerKey != p.Key {
+		return nil
+	}
+	return raw
+}
+
+func (b *benchBook) partPath(digest string) string {
+	return filepath.Join(b.resultsDir, digest+".part.json")
+}
+
+// keepPart keeps the part record of an uploaded result, and says whether it did. A bad one costs the provider nothing:
+// its result is as good without. v is part_b64, resultB64 is result_b64, both from the request. Caller holds b.mu.
+func (b *benchBook) keepPart(v, resultB64 any, digest string, j *benchJob, i int) bool {
+	s, _ := resultB64.(string)
+	result, err := base64.StdEncoding.DecodeString(s) // storeResult has checked its size and digest
+	if err != nil {
+		return false
+	}
+	raw := b.readPart(v, j, i, result)
+	if raw == nil {
+		log.Printf("bench: job %s shard %d: the statement for the peer network does not fit and was left out", j.ID, i)
+		return false
+	}
+	if err := writeFileAtomic(b.partPath(digest), raw); err != nil {
+		log.Printf("bench: could not store a part record (%v)", err)
+		return false
+	}
+	return true
+}
+
+// addClaim keeps a claim for the next round. The oldest one gives way when there are too many.
+func (s *benchSwarmRelay) addClaim(raw []byte) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.claims) >= benchClaimsHeld {
+		s.claims = s.claims[1:]
+	}
+	s.claims = append(s.claims, raw)
+}
+
+// benchOwn is one record of this gateway's providers for the peer network.
+type benchOwn struct {
+	digest string
+	shard  bool // one shard of several: goes out only with its part record
+}
+
+// benchForPeers lists what this gateway has for the peer network, sorted by digest: the records it stands by (standing)
+// of finished jobs, and of jobs that are known in the network already each shard as soon as it is settled. What came from
+// there is left out.
+func (b *benchBook) benchForPeers() []benchOwn {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	var out []benchOwn
+	for _, j := range b.order {
+		if j.Cancelled || j.Reference != "" || (!j.finished() && j.networkJob() == "") {
+			continue
+		}
+		for i := range j.Primary {
+			if s := j.standing(i); s != nil && !strings.HasPrefix(s.Provider, benchPeerPrefix) {
+				out = append(out, benchOwn{s.Result, j.Primary > 1})
+			}
+		}
+	}
+	slices.SortFunc(out, func(a, c benchOwn) int { return cmp.Compare(a.digest, c.digest) })
+	return slices.CompactFunc(out, func(a, c benchOwn) bool { return a.digest == c.digest })
+}
+
+// benchSwarmExportStep hands claims, then results with their part records, to the runtime. The results go round: each
+// round continues behind the last one, so a runtime that lost some gets them again.
+func (g *Gateway) benchSwarmExportStep(ctx context.Context, base, tok string) error {
+	s, b := g.benchSwarm, g.benchBook()
+	// send says false when the runtime doesn't want this record, now or ever.
+	send := func(raw []byte) (bool, error) {
+		code, _, err := s.call(ctx, http.MethodPost, base+"/records", tok, raw, 4096)
+		switch {
+		case err != nil:
+			return false, err
+		case code == http.StatusUnauthorized || code == http.StatusForbidden:
+			return false, errors.New("token_refused")
+		case code == http.StatusConflict:
+			return false, errors.New("runtime_sharing_off")
+		}
+		return code == http.StatusOK, nil
+	}
+	for {
+		s.mu.Lock()
+		if len(s.claims) == 0 {
+			s.mu.Unlock()
+			break
+		}
+		raw := s.claims[0]
+		s.mu.Unlock()
+		if _, err := send(raw); err != nil {
+			return err // it stays for the next round
+		}
+		s.mu.Lock()
+		s.claims = slices.DeleteFunc(s.claims, func(x []byte) bool { return &x[0] == &raw[0] })
+		s.mu.Unlock()
+	}
+	if b.down() != nil || b.resultsDir == "" {
+		return nil
+	}
+	s.mu.Lock()
+	last := s.cursor
+	s.mu.Unlock()
+	own, sent := b.benchForPeers(), 0
+	start, _ := slices.BinarySearchFunc(own, last+"\x00", func(o benchOwn, after string) int { return cmp.Compare(o.digest, after) })
+	for i := 0; i < len(own) && sent < benchSwarmBatch; i++ {
+		o := own[(start+i)%len(own)]
+		last = o.digest
+		raw := b.ownRecord(o.digest)
+		if raw == nil {
+			continue
+		}
+		part, err := os.ReadFile(b.partPath(o.digest)) // SECURITY: the name is a digest from the signed log (CWE-22)
+		said := false
+		if err == nil && len(part) <= sharepkg.MaxBenchQueueRecord {
+			// The part record goes first, so nobody sees the result without it.
+			if said, err = send(part); err != nil {
+				return err
+			}
+		}
+		if o.shard && !said {
+			continue
+		}
+		took, err := send(raw)
+		if err != nil {
+			return err
+		}
+		if took {
+			sent++
+		}
+	}
+	s.mu.Lock()
+	s.cursor, s.sent = last, s.sent+sent
+	s.mu.Unlock()
+	return nil
+}

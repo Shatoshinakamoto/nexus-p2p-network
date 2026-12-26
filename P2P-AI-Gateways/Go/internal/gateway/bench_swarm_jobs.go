@@ -257,7 +257,7 @@ func (g *Gateway) benchSwarmJob(ctx context.Context, base, tok, cid string, size
 	if g.Cfg.Fabric.benchSwarmAccept() && slices.Contains(allowed, job.Key) {
 		// Before the witness: when the queue is not available, the next round does all of this again, and it must not sign
 		// another record each time (CWE-770).
-		if err := g.benchSwarmQueue(job, b, now); err != nil {
+		if err := g.benchSwarmQueue(job, raw, b, now); err != nil {
 			return err
 		}
 	}
@@ -286,9 +286,9 @@ func (g *Gateway) benchSwarmJob(ctx context.Context, base, tok, cid string, size
 	return nil
 }
 
-// benchSwarmQueue puts a job of an allowed submitter into this gateway's queue. The error means that the queue is not
-// available now; a job that can't be run here is skipped without one.
-func (g *Gateway) benchSwarmQueue(job *sharepkg.BenchJob, b *benchBook, now time.Time) error {
+// benchSwarmQueue puts a job of an allowed submitter into this gateway's queue; raw is its record. The error means that
+// the queue is not available now; a job that can't be run here is skipped without one.
+func (g *Gateway) benchSwarmQueue(job *sharepkg.BenchJob, raw []byte, b *benchBook, now time.Time) error {
 	s, h := g.benchSwarm, g.share
 	if h == nil {
 		return nil
@@ -307,6 +307,9 @@ func (g *Gateway) benchSwarmQueue(job *sharepkg.BenchJob, b *benchBook, now time
 		ae := b.locked(func(time.Time) (e *apiErr) {
 			_, created, e = b.enqueueLocked(benchPeerKey(job.Key), job.ModelCID, job.Benchmark, job.Tier,
 				benchSwarmReqPrefix+job.CID, int(job.Shards), needs, now)
+			if e == nil && b.resultsDir != "" {
+				e = b.keepRecord(sharepkg.CIDDigest(job.CID), raw) // providers get it with their lease (bench_swarm_parts.go)
+			}
 			return e
 		})
 		if ae != nil && ae.status >= 500 {

@@ -29,7 +29,7 @@ type fakeBenchRuntime struct {
 	token   string
 	off     bool              // answer 409 as with share_bench off
 	keep    bool              // list the records that are posted, as the real one does
-	unknown string            // a kind of record that this runtime does not know
+	unknown string            // a kind of record that this runtime does not know, so it neither lists nor takes it
 	onGet   func(cid string)  // called before a record is served, with mu held
 	list    []Map             // records of the list answer, in order
 	records map[string][]byte // id -> bytes served
@@ -55,6 +55,10 @@ func newFakeBenchRuntime(t *testing.T) *fakeBenchRuntime {
 		switch {
 		case r.URL.Path == benchSwarmBasePath+"/records" && r.Method == http.MethodPost:
 			raw, _ := io.ReadAll(r.Body)
+			if f.unknown != "" && recordKind(raw) == f.unknown {
+				w.WriteHeader(http.StatusUnprocessableEntity)
+				return
+			}
 			f.posted = append(f.posted, raw)
 			if f.keep {
 				f.holdLocked(raw)
@@ -98,19 +102,26 @@ func newFakeBenchRuntime(t *testing.T) *fakeBenchRuntime {
 // holdLocked lists raw with its kind and signer, as the real runtime lists what it was given. Caller holds f.mu.
 func (f *fakeBenchRuntime) holdLocked(raw []byte) string {
 	var v struct {
-		Format string `json:"format"`
-		Sig    struct {
+		Sig struct {
 			PublicKey string `json:"public_key"`
 		} `json:"sig"`
 	}
 	_ = json.Unmarshal(raw, &v)
 	cid := sharepkg.CIDOf(raw)
 	if f.records[cid] == nil {
-		f.list = append(f.list, Map{"cid": cid, "bytes": len(raw), "signer": v.Sig.PublicKey,
-			"kind": strings.TrimSuffix(strings.TrimPrefix(v.Format, "nexus-bench-"), "-v1")})
+		f.list = append(f.list, Map{"cid": cid, "bytes": len(raw), "signer": v.Sig.PublicKey, "kind": recordKind(raw)})
 		f.records[cid] = raw
 	}
 	return cid
+}
+
+// recordKind is what the runtime calls a record: "result" for the format "nexus-bench-result-v1".
+func recordKind(raw []byte) string {
+	var v struct {
+		Format string `json:"format"`
+	}
+	_ = json.Unmarshal(raw, &v)
+	return strings.TrimSuffix(strings.TrimPrefix(v.Format, "nexus-bench-"), "-v1")
 }
 
 // hold is holdLocked for records that peers wrote.
