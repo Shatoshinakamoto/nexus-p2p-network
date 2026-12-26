@@ -1,5 +1,8 @@
 # Architecture Overview — P2P Network GPU
 
+> **Early design, kept for its reasoning.** The tiers, shards and settings below are not how the gateway works today.
+> For the running system read [universal-architecture.md](universal-architecture.md) and [api/gateway.md](api/gateway.md).
+
 ## Executive Summary
 
 P2P Network GPU is an open-source, secure, distributed AI inference network
@@ -201,8 +204,8 @@ The full list is in [DECISIONS.md](DECISIONS.md) (one copy for the whole reposit
 | Mode | Description | Status |
 |------|-------------|--------|
 | `replica` | Route to single worker serving the model | Implemented |
-| `map_reduce` | Shard context across workers; synthesize on apex peer | Accepted, not implemented |
-| `pipeline` | Route through Project A's distributed runtime | Accepted, not implemented |
+| `map_reduce` | Shard context across workers; synthesize on apex peer | Partial: built for API clients 2026-12-26 ([long-text.md](features/long-text.md)); the website and the desktop app have no field for it yet, and it has not run with a real model |
+| `pipeline` | Route through Project A's distributed runtime | Implemented as split models instead of a request field: the operator lists them in `GATEWAY_SHARDED_PIPELINES_FILE` and a chat request for such a model runs split ([split-sessions.md](features/split-sessions.md)) |
 
 ## Trust Profiles
 

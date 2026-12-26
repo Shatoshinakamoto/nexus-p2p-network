@@ -2,7 +2,8 @@
 // docs/features/project-drafts.md).
 //
 // Purpose: a project's flow and instruction files (P2P-AI.md, AGENTS.md, .p2p-ai/** and the text file a flow names
-// under "instructions") decide what later runs do and are told. Four paths write a project's main version: a direct
+// under "instructions") decide what later runs do and are told, and .p2p/checks.json names the commands that an
+// approval window runs without a person (approval_window.go). Four paths write a project's main version: a direct
 // commit, a snapshot restore, the changes brought back from a node's copy (also through git_commit) and the promote
 // of a draft. All four call checkFlowChange with the manifests before and after, so none of them can skip the rule.
 // One exception: the owner's first commit into an empty project needs no confirmation (projects_api.go).
@@ -40,9 +41,9 @@ const (
 func flowChangeErr(err error) *apiErr {
 	switch {
 	case errors.Is(err, errFlowNeedsOwner):
-		return newErr(403, "this changes the project's flow or instruction files; only the project owner can do that", codeFlowNeedsOwner)
+		return newErr(403, "this changes the project's flow, instruction or check files; only the project owner can do that", codeFlowNeedsOwner)
 	case errors.Is(err, errFlowNeedsConfirm):
-		return newErr(409, "this changes the project's flow or instruction files; send it again with confirm_flow_change: true", codeFlowNeedsConfirm)
+		return newErr(409, "this changes the project's flow, instruction or check files; send it again with confirm_flow_change: true", codeFlowNeedsConfirm)
 	}
 	return nil
 }

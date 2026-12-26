@@ -29,6 +29,7 @@ these is a secret). Read once at start-up; change them by restarting the gateway
 | `GATEWAY_ENGINE_SHADOW_FILE` | path | (empty) | writable file path | no | With `shadow`: JSONL trace of request features for `engine-replay` | Counts only (no text or ids), 0600, append-only, stops at 64 MiB (CWE-532, CWE-400) |
 | `GATEWAY_FIT_ROUTING` | off\|on | off | off, on | no | NR-15: order each tier by predicted completion time from node fit cards and the gateway's own per-model measurements ([fit-card routing](../features/fit-card-routing.md)) | Reorders inside a tier only after trust/licence filters; overstated cards discounted by measurement (NIST AC-4, CWE-345) |
 | `GATEWAY_PEER_PICK` | off\|trusted\|all | off | off, trusted, all | no | NSR-12: clients may keep a chat request on one peer with `X-P2P-Peer` ([client selection](../features/client-selection.md)). `trusted` offers peers at the trusted level, `all` public ones too. A bad value stops the start | Secure default: off. Private nodes, nodes that joined without a token and federation members can never be picked. A choice only narrows the nodes the key may use (NIST AC-3, AC-4) |
+| `GATEWAY_LONG_TEXT_MAX_PARTS` | int | 32 | 0..128 | no | How many parts of a long text one chat request with `p2p.mode` `map_reduce` may have ([long texts](../features/long-text.md)); 0 turns the mode off. A bad value stops the start | Each part is at least one model call: keep it low on a public gateway (CWE-770) |
 | `GATEWAY_FIT_CARD_KEYS` | string | empty | 1-32 comma-separated 64-hex Ed25519 public keys | no | NR-15: signers whose `nexus-fit-card-v1` measured cards replace a node's own claim ([fit-card routing](../features/fit-card-routing.md)); empty = signed cards ignored; a bad value stops the start | Pin only keys you trust to measure honestly (NIST AC-3, SI-7); a card still only reorders inside a tier |
 | `GATEWAY_FIT_CARD_MODEL_MATCH` | off\|report\|require | report | off, report, require | no | NR-15: compare a signed card's `model_sha256` with the node's reported digest; `require` applies only matching cards | `require` is the strict choice for NEXUS native-lane fleets (CWE-345); Ollama digests never match, so keep `report` there |
 | `GATEWAY_BENCH_HOSTS` | off\|on | off | off, on | no | NBS-45: read nodes' signed benchmark cards and accept `requirements.min_score` ([minimum-score routing](../features/minimum-score-routing.md)). Off: such a request is refused (400) | A floor only removes nodes and is never skipped (CWE-636). Does not need `GATEWAY_BENCH` |
@@ -130,6 +131,7 @@ environment:
   GATEWAY_CLUSTER_SIZE_NEXUS: "4"       # 4 NEXUS volunteers per shard
   GATEWAY_CLUSTER_MERGE_AFTER: "900"    # 15 minutes small before merging
   GATEWAY_CLUSTER_MAX_SHARDS: "64"      # hard cap per pool/tier/trust class
+  GATEWAY_LONG_TEXT_MAX_PARTS: "32"     # parts of a long text per chat request; "0" = off
 ```
 
 ## Head driver (`GATEWAY_HEAD_DRIVER*`, PRC-B-21 / PRC-C-07)

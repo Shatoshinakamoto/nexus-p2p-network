@@ -222,6 +222,7 @@ type Executor struct {
 	// Attest is the node identity that signs paid jobs' completed events (job_attest.go, NSR-33b); nil = no signing.
 	// Set once by the node before any session runs.
 	Attest *Identity
+	use    *useRecorder // SHP-N11 fleet_usage.go; nil = the node counts nothing
 }
 
 // NewExecutor builds the executor for the node's upstreams: the given names, or (none given) main plus every entry of
@@ -233,7 +234,7 @@ func NewExecutor(cfg Config, ol *Ollama, emit Emit, upstreams ...string) *Execut
 	}
 	return &Executor{cfg: cfg, ol: ol, emit: emit, emits: map[string]Emit{}, Limiter: NewRateLimiter(cfg.RateLimitPerMin, nil),
 		Sched: NewScheduler(schedPolicy(cfg), upstreams, weights), active: map[string]*job{}, queued: map[string]string{},
-		Counters: map[string]int{"jobs_ok": 0, "jobs_failed": 0, "jobs_rejected": 0}}
+		Counters: map[string]int{"jobs_ok": 0, "jobs_failed": 0, "jobs_rejected": 0}, use: newUseRecorder(cfg.FleetUsageFile)}
 }
 
 // RegisterEmit sets where events of extra upstream up's jobs go (its session's postEvent). Call before any job runs.
@@ -458,6 +459,11 @@ func addBackendTimings(ev, final map[string]any) {
 	if v, ok := final["prompt_eval_count"].(float64); ok && v >= 0 && v <= maxPromptEvalCount && v == math.Trunc(v) {
 		ev["prompt_eval_count"] = int64(v)
 	}
+	// Why the backend stopped: only "length" (the token limit cut the answer) is passed on, as the caller's
+	// finish_reason. SECURITY: one allow-listed word, never the backend's own text (CWE-20).
+	if final["done_reason"] == "length" {
+		ev["done_reason"] = "length"
+	}
 	// ADR-054 C2: the NEXUS Engine token ledger, set only by the node's Nexus path (nexus_backend.go, which removes
 	// the key from every backend chunk first) and already range-checked there; checked again here (CWE-20).
 	if t, ok := final[nexusTokensKey].(map[string]any); ok {
@@ -479,6 +485,8 @@ func addBackendTimings(ev, final map[string]any) {
 // Run executes an admitted job; it always releases the slot.
 func (e *Executor) Run(id, model string, body map[string]any) {
 	defer e.Release(id)
+	var done map[string]any // the completed event, nil when the job failed or was stopped
+	defer func() { e.use.job(model, done) }()
 	// Cancelled or shutting down before it started: never call Ollama (NODE-SPEC 11).
 	if c := e.stopCode(id); c != "" {
 		e.fail(id, c, stopMessages[c])
@@ -564,7 +572,8 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 			return false
 		}
 		// SECURITY: the backend ignored num_predict; stop reading (Stream closes the body) so the cap holds (CWE-770).
-		return js.tokens < limit
+		js.cut = js.tokens >= limit // the node itself ends the answer here: done_reason "length"
+		return !js.cut
 	})
 	if stopped == "" && err != nil {
 		stopped = e.stopCode(id) // the stop ended the backend request before any chunk arrived (A9)
@@ -576,6 +585,10 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 	}
 	if err != nil {
 		js.abort()
+		if js.tokens == 0 && e.ol.refusesRequest(err, model, body) {
+			e.fail(id, "invalid_argument", "the engine refused the request") // fixed words (CWE-209)
+			return
+		}
 		e.fail(id, "internal", "inference backend error") // SECURITY: no internals leaked
 		return
 	}
@@ -587,6 +600,7 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 	}, body)
 	// NSR-33b: a paid job's command carries attest_nonce; the node co-signs what it produced (job_attest.go).
 	addJobAttestation(ev, e.Attest, body)
+	done = ev
 	e.send(id, ev)
 	e.count("jobs_ok")
 }

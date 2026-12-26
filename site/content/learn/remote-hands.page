@@ -83,6 +83,29 @@ The owner says yes by starting `serve` with these limits. **There is no window t
 
 With `--presence-file` the person comes first: while this file exists, new tasks are refused and a running one stops, or waits if you set `--yield-wait-s`.
 
+## Take a permission back
+
+`--requesters` is read when `serve` starts. To shut out a key, take it off this option and start `serve` again. A scope ends by itself after 30 minutes at most.
+
+For more than a few computers there is a second way since 26 December 2026, off until you name it: a signed **revocation list** with the keys and scopes that no longer count. `serve` takes it from an https address or from a file with its full path:
+
+```sh
+p2phands serve --node-key provider.seed --apps notepad --os windows:11 \
+  --requesters "$REQUESTER_PUB" --executor dry --steps steps.json \
+  --revocations "$PWD/list.json" --revocations-key "$LIST_PUB"
+```
+
+`$LIST_PUB` is the public key of the one who signs the list. `serve` starts only with a valid list. It reads it again every five minutes, and it takes no task when the newest list is older than one hour. `--revocations-max-age-s` changes this hour, and the pause between two readings with it. A list that names a key also stops its running task.
+
+We put the key of the asker on the list while `serve` ran, and later let the list get too old. The next tasks ended so:
+
+```text title="two real answers of request, time left out"
+status=refused steps=0 error=revoked
+status=refused steps=0 error=revocations_stale
+```
+
+Without a list `serve` says at the start: `note: no revocation list is checked; a withdrawn requester key or scope stays valid until it expires (--revocations)`.
+
 ## Receipts and reputation
 
 A receipt is a record of what was done. The helper sends only its fingerprint (64 hex characters). The gateway counts a task as good for the reputation of a computer only when the receipt is proven to be in a signed log, the asker did not object, and no witness said no. Without such a log (`GATEWAY_EMBODIED_RECEIPT_LOG_KEYS`) no task counts as good.
@@ -90,6 +113,7 @@ A receipt is a record of what was done. The helper sends only its fingerprint (6
 :::secure How it is kept safe
 - Every step is checked on the computer that does the work, not only in the gateway.
 - The scope is signed. The helper refuses one that was changed, is too old, or was made for another computer.
+- With `--revocations`, no task runs without a fresh list (CWE-636). A list that is older than the last one, or signed by somebody else, is refused (CWE-294, CWE-347).
 - One receipt can stand for one task only.
 - An outside program is started with fixed arguments and without a shell.
 :::
@@ -97,6 +121,7 @@ A receipt is a record of what was done. The helper sends only its fingerprint (6
 :::honest What this does not do
 - `p2phands` builds no sandbox. The words `vm`, `container` and so on say what the owner promises. Your executor program runs with your rights, so it must do the locking in.
 - The check works on what the executor says it will do next. A dishonest executor program can do something else. Use only one that you trust.
+- No program of this repository writes or publishes a revocation list yet. There is only a function for it in the Go library, `SignRevocations`, and we made our list with a few lines of Go around it. For your own few computers, change `--requesters`.
 - A receipt shows what the helper reported. It is no proof that the work is good.
 - The gateway sees the scopes, the results and who asked whom.
 - Checked on Linux with practice steps and test programs: [asking, doing, stopping](repo:HistoryTest/runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501/RUN.md), [long tasks and a restart](repo:HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md), [waiting for the person](repo:HistoryTest/runs/2026-12-22_111553Z_embodied-yield-resume_9e09de8/RUN.md). The archive has no run on Windows, on macOS or with two real computers.
@@ -106,7 +131,7 @@ A receipt is a record of what was done. The helper sends only its fingerprint (6
 - [embodiedscope](repo:P2P-AI-Nodes/Go/embodiedscope): the scope, the lists of words and the check of each step.
 - [embodiedhands](repo:P2P-AI-Nodes/Go/embodiedhands): the helper on the computer that does the work.
 - [embodied_hands.go](repo:P2P-AI-Gateways/Go/internal/gateway/embodied_hands.go) and [embodied_trust.go](repo:P2P-AI-Gateways/Go/internal/gateway/embodied_trust.go): queue, leases and reputation in the gateway.
-- [p2phands](repo:P2P-AI-Nodes/Go/cmd/p2phands): the program.
+- [p2phands](repo:P2P-AI-Nodes/Go/cmd/p2phands): the program, with [the reading of the revocation list](repo:P2P-AI-Nodes/Go/cmd/p2phands/revocations.go).
 :::
 
 All options of `serve`:

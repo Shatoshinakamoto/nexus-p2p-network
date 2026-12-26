@@ -296,7 +296,9 @@ services:
       # `python deploy/generate_env.py` or a secrets manager.
       GATEWAY_ADMIN_KEY: ${GATEWAY_ADMIN_KEY:?Set GATEWAY_ADMIN_KEY (>= 16 chars)}
       GATEWAY_ENROLL_TOKEN: ${GATEWAY_ENROLL_TOKEN:?Set GATEWAY_ENROLL_TOKEN (>= 16 chars)}
-      GATEWAY_SIGNING_KEY: ${GATEWAY_SIGNING_KEY:?Set GATEWAY_SIGNING_KEY (>= 16 chars)}
+      # Signs requests to nodes that register over HTTP. This stack has none, so it may stay empty: the gateway then
+      # makes a random key at each start. Set it when you add HTTP nodes, or they refuse work after a restart.
+      GATEWAY_SIGNING_KEY: ${GATEWAY_SIGNING_KEY:-}
       # Default closed: the gateway never connects directly to any Ollama service.
       # Explicit legacy-only opt-in is in docker-compose.direct.yml.
       GATEWAY_OLLAMA_URL: ${GATEWAY_OLLAMA_URL:-}

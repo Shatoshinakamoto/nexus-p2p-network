@@ -1,0 +1,11 @@
+id: 2026-12-26_161429Z_fleet-views_3c4e4c2
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 0
+failed: 0
+skipped: 4
+count_unit: tests
+exit_code: 0
+duration_s: 274.3
+commit: 3c4e4c27fde2787bdeff56fdee1d891dd27b86eb
+machine: cloud

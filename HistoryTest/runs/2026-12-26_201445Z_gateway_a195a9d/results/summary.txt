@@ -1,0 +1,11 @@
+id: 2026-12-26_201445Z_gateway_a195a9d
+verdict: pass
+verdict_reason: All pass after the repair of the test; the product code of that part is unchanged. No Windows run for this tree yet.
+passed: 2866
+failed: 0
+skipped: 20
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: a195a9db1
+machine: cloud

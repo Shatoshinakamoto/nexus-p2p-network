@@ -2,6 +2,7 @@
  * File: P2P-AI-Desktop/app/src/isolation.ts
  * Purpose: CCR-1..6 isolation, idle resource budget, and settings-parity policy for
  *          P2P-AI-Desktop (U16, MCP-ROUTE-01..02).
+ * Status (read 2026-12-26): only tests import this file. No screen or command of the app applies the policy yet.
  */
 
 export type McpRouteMode = "peer-sandbox" | "local-host" | "hybrid";

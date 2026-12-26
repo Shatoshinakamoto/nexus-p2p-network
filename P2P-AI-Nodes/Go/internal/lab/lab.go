@@ -55,15 +55,15 @@ type Report struct {
 	// ScansFileTree). PC e2e correction: ARTEX reports were showing "Files scanned: 0" though the count
 	// never applied to them.
 	Files     int       `json:"files_scanned"`
-	Tools     []string  `json:"tools"`
-	Findings  []Finding `json:"findings"`
+	Tools     []string  `json:"tools"`    // the catalogue tools that ran; the built-in rules always run and are not listed
+	Findings  []Finding `json:"findings"` // both lists are written as [] when empty, never null
 	ModelNote string    `json:"model_note,omitempty"`
 	// Plan is every catalogue tool with whether it ran and why (select.go). It makes a quiet report honest:
 	// "no findings" is always read next to the list of what was and was not checked.
 	Plan *Plan `json:"tool_plan,omitempty"`
 	// ToolErrors lists tools that were selected but failed to start or run (name and a short reason only).
 	ToolErrors []string `json:"tool_errors,omitempty"`
-	// Skipped lists source files the native scanner left out and why (at most maxSkippedListed; SkippedCount is the
+	// Skipped lists source files and whole folders (with a / at the end) the native scanner left out and why (at most maxSkippedListed; SkippedCount is the
 	// full number). SECURITY: "no findings" must not be read as covering a file nobody looked at (CWE-754, CWE-778).
 	Skipped      []SkippedFile `json:"skipped_files,omitempty"`
 	SkippedCount int           `json:"skipped_count,omitempty"`
@@ -79,7 +79,7 @@ type Report struct {
 	Incomplete bool `json:"incomplete,omitempty"`
 }
 
-// SkippedFile is one source file, or the rest of the tree, that the native scanner did not read.
+// SkippedFile is one source file, one folder, or the rest of the tree, that the native scanner did not read.
 type SkippedFile struct {
 	File   string `json:"file"`
 	Reason string `json:"reason"` // fixed engine text

@@ -1,0 +1,33 @@
+STEP OK   build
+STEP OK   vet
+STEP OK   vet-windows
+
+STEP OK   gofmt
+--- SKIP: TestHelperProcess (0.00s)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetview	6.972s
+--- SKIP: TestRealOllamaOptIn (0.00s)
+--- SKIP: TestNativeLiveRuntime (0.00s)
+--- SKIP: TestNexusLiveProxy (0.00s)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	78.035s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	42.104s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport	137.112s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	6.189s
+tests: passed 553, failed 0, skipped 4
+STEP OK   go-test-race
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetview	71.947s
+STEP OK   repeat-10
+STEP OK   gosec-linux
+STEP OK   gosec-windows
+high-severity findings: 18  in baseline: 18  new: 0  baseline entries no longer found: 137
+SAST gate: PASS
+STEP OK   sast-gate
+gateway-go: 310 routes, 0 missing  (docs/api/gateway.md, docs/api/node-port.md)
+web: 64 routes, 0 missing  (docs/api/web.md)
+decentralized: 117 routes, 0 missing  (docs/api/decentralized.md, docs/api/node-port.md, docs/api/gateway.md)
+node-local: 56 routes, 0 missing  (docs/api/node-local.md, docs/api/node-port.md)
+deploy-services: 8 routes, 0 missing  (docs/api/node-local.md)
+total: 555 routes, 0 missing
+STEP OK   api-docs
+setup_bundle: list is current
+STEP OK   setup-list
+ALL-OK

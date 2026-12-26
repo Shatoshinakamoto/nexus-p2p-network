@@ -138,7 +138,7 @@ with a page that is only linked never stops the bundle.
 * The name of a link-only page is percent-encoded before it is written into the bundle or a warning, so a file name
   cannot end the link, start other markup or add a line (CWE-116, CWE-117).
 * The link-only list cannot name a page that the bundle would leave out: a page under `HistoryTest/`, a dependency or
-  build folder or `P2P-AI-Private/` is never listed (CWE-200), and the change log and the security log only with
+  build folder or the mirror of the private repository is never listed (CWE-200), and the change log and the security log only with
   `--with-history`.
 * The output must be inside the root and is not written through a symbolic link (CWE-22, CWE-59).
 * git runs with a fixed argument list and no shell (CWE-78).

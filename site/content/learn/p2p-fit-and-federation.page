@@ -49,6 +49,15 @@ curl -s http://127.0.0.1:8080/v1/admin/nodes/approve -H "Authorization: Bearer $
   -d '{"peer_id":"PEER-ID-OF-THE-NODE","max_vram_gb":8,"max_ram_gb":16,"max_cpu_cores":4}'
 ```
 
+You may add `"trust":"private"`, `"trusted"` or `"public"`. The answer repeats the limits and says in `effective_trust` which trust level the node really gets. This node had joined without a token, so it stays `public`, although we asked for `private`:
+
+```json title="real answer, shortened"
+{"approved":{"node_name":"open-node-361928","max_vram_gb":0,"max_ram_gb":16,"max_cpu_cores":4,
+  "trust":"private"}, "effective_trust":"public"}
+```
+
+Since 26 December 2026 this setting also holds back servers that register an address over HTTP; their number is the `approval_id`, see [the settings of a gateway](configuration-and-deployment.html).
+
 Name the limits yourself. Without them the approval takes over the numbers that the node claims. After the command above our gateway counted 8 GB and wrote `claims more hardware than approved; using the approved limits`. A false claim can win work for a node, but it gives no additional rights: whether a node may join and how much it is trusted is decided by other rules.
 
 ## Speed cards
@@ -103,7 +112,7 @@ The prediction was almost four times too low here, because we used a careful set
 
 :::code Where this lives
 - [Order by speed and the admin view](repo:P2P-AI-Gateways/Go/internal/gateway/fit_routing.go), [signed cards](repo:P2P-AI-Gateways/Go/internal/gateway/fit_signed.go), [several nodes on one computer](repo:P2P-AI-Gateways/Go/internal/gateway/fit_host.go)
-- [Check of memory](repo:P2P-AI-Gateways/Go/internal/gateway/scheduler.go) and [approval with limits](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval.go)
+- [Check of memory](repo:P2P-AI-Gateways/Go/internal/gateway/scheduler.go) and [approval with limits](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval.go), also [for servers over HTTP](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval_http.go)
 - [Speed card of the node](repo:P2P-AI-Nodes/Go/internal/node/fit_card.go)
 - Archived tests: [speed cards](repo:HistoryTest/runs/2026-12-07_035950Z_gateway_2c54223/RUN.md), [card from a real report](repo:HistoryTest/runs/2026-12-07_041341Z_node-go_4708935/RUN.md), [signed cards](repo:HistoryTest/runs/2026-12-07_225556Z_gateway_0016d9b/RUN.md)
 :::
