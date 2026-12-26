@@ -129,6 +129,7 @@ func markdown(rep *Report) string {
 	}
 
 	writePlan(&b, rep)
+	writeReview(&b, rep)
 
 	if len(rep.Findings) == 0 {
 		if rep.Incomplete {
@@ -199,6 +200,30 @@ func writePlan(b *strings.Builder, rep *Report) {
 		b.WriteString("Tools that were selected but failed: ")
 		b.WriteString(mdText(strings.Join(rep.ToolErrors, "; ")))
 		b.WriteString("\n\n")
+	}
+}
+
+// writeReview renders the kinds of project, their review questions and the checks that need the owner's computer.
+// SECURITY: example names come from the target, so they are escaped like everything else (CWE-79, CWE-116).
+func writeReview(b *strings.Builder, rep *Report) {
+	if rep.Plan == nil || len(rep.Plan.ProjectTypes) == 0 {
+		return
+	}
+	b.WriteString("## What a reviewer still has to answer\n\n")
+	for _, t := range rep.Plan.ProjectTypes {
+		fmt.Fprintf(b, "**%s** (%d files, for example `%s`)\n\n", mdText(t.Name), t.Count, mdCode(truncate(t.Evidence[0], 160)))
+		for _, q := range t.Review {
+			fmt.Fprintf(b, "- [ ] %s\n", mdText(q))
+		}
+		b.WriteString("\n")
+	}
+	if len(rep.Plan.Elsewhere) > 0 {
+		names := make([]string, 0, len(rep.Plan.Elsewhere))
+		for _, s := range rep.Plan.Elsewhere {
+			names = append(names, s.Name)
+		}
+		fmt.Fprintf(b, "These checks also fit this project and did not run here: %s. Run `nexus-audit` on your own computer for them.\n\n",
+			mdText(strings.Join(names, ", ")))
 	}
 }
 

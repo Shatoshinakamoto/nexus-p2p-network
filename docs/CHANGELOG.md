@@ -1,3 +1,15 @@
+## 2026-12-26 - Audit any project: a plan for 51 kinds of project, and a wider first result from the offline lab
+
+### Added
+- `POST /v1/audits/plan`: send your project's file names, or name a project you can read, and get the kinds of project it is
+  (web app, contract, firmware, chip design, Linux kernel patch and 46 more), the checks that fit, where each can run and the
+  questions a reviewer has to answer. It starts nothing. Off until `GATEWAY_OFFLINE_LAB=on`.
+- The offline lab applies 63 more line rules, so contracts, drivers, firmware, mobile, hardware and infrastructure files get a
+  result too. `report.md` lists the open review questions and the checks that need your own computer.
+- 54 more source and patch file types can be uploaded (for example `.patch`, `.sol`, `.tf`, `.v`, `.dts`), as plain text only.
+- Pages: [features/any-project-audit.md](features/any-project-audit.md),
+  [files/audit-playbooks-catalog.md](files/audit-playbooks-catalog.md).
+
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security

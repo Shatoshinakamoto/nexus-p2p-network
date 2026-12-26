@@ -1842,6 +1842,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.runs(w, r, ip)
 	case m == "POST" && p == "/v1/labs":
 		return g.handleLabs(w, r, ip) // ADR-063 offline security labs (labs.go); 404 unless GATEWAY_OFFLINE_LAB=on
+	case m == "POST" && p == "/v1/audits/plan":
+		return g.handleAuditPlan(w, r, ip) // AUDIT-SEC-11 how to audit a project (audits.go); 404 unless GATEWAY_OFFLINE_LAB=on
 	case m == "POST" && p == "/v1/nexus/sweep":
 		return g.nexusSweep(w, r, ip) // ADR-038 E9a sweep jobs (nexus_sweep.go); 404 unless GATEWAY_NEXUS_SWEEP=on
 	case m == "POST" && p == "/v1/nexus/council":

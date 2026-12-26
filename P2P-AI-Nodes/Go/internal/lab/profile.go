@@ -48,6 +48,7 @@ type Profile struct {
 	Captures  []string            `json:"captures"`
 	Manifests map[string][]string `json:"-"` // ecosystem -> manifest file names seen (for reasons)
 	byLang    map[string][]string // Linguist name -> absolute paths (bounded)
+	names     []string            // every file counted in Files, as slash paths below the target
 }
 
 // extLanguage maps file extensions to GitHub Linguist language names.
@@ -117,6 +118,7 @@ func ProfileTarget(target string) Profile {
 			return nil
 		}
 		p.Files++
+		p.names = append(p.names, filepath.ToSlash(relOrDot(target, path)))
 		name := info.Name()
 		inBuild := underBuildDir(target, path)
 		if e, ok := manifestEcosystem[name]; ok && !inBuild {

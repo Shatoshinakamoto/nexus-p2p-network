@@ -1,3 +1,18 @@
+## 2026-12-26 — More source types may be uploaded; audit plans that start nothing
+- **Type:** hardening (new feature with its controls) and a wider upload allow-list
+- **CVE / CWE / advisory:** none; CWE-434, CWE-79 (uploads); CWE-639, CWE-918, CWE-20, CWE-400 (plan route); CWE-532 (reports)
+- **Severity:** not scored; no weakness is fixed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/uploads/policy.go`, `internal/gateway/audits.go`, `P2P-AI-Nodes/Go/auditplan`,
+  `P2P-AI-Nodes/Go/internal/lab`
+- **What changed:** 54 source and patch extensions joined the upload allow-list. `POST /v1/audits/plan` recognises a project and
+  plans its audit. The lab applies the shared catalogue's rules.
+- **Why it is secure now:** the new types must sniff as text and are stored and sent only as `text/plain` attachments. Scripts
+  that a click or a web server can start (shell, batch, PowerShell, PHP, Perl), HTML, XML and SVG stay refused. An operator
+  who set `GATEWAY_UPLOAD_ALLOWED_EXTENSIONS` keeps exactly that list. The plan route needs a key and a statement, takes no
+  address, and gives no step that runs the project's code to the network (NIST AC-6, CM-7).
+- **Dependencies:** none added.
+- **Verification:** RUNLINKS
+
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

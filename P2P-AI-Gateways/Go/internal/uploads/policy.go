@@ -87,6 +87,24 @@ var knownTypes = map[string]typeRule{
 	".odp":  {"application/zip", "application/vnd.oasis.opendocument.presentation"},
 }
 
+// moreSource are further source, patch and infrastructure files (AUDIT-SEC-12, 2026-12-26), so that kernel patches,
+// contracts, firmware, hardware and infrastructure code can be checked in the offline lab.
+//
+// SECURITY: they must sniff as text and are always stored and sent as text/plain, an attachment with nosniff, so no
+// browser runs them (CWE-79, CWE-434). HTML, XML, SVG and template files stay out, and so do scripts that a click or a
+// web server can start (shell, batch, PowerShell, PHP, Perl).
+var moreSource = []string{".asm", ".cc", ".cjs", ".clj", ".cmake", ".conf", ".cs", ".cxx", ".dart", ".diff",
+	".dts", ".dtsi", ".ex", ".exs", ".f90", ".gradle", ".graphql", ".hcl", ".hs", ".hxx", ".ino", ".jl", ".jsx", ".kt", ".kts",
+	".ld", ".lua", ".m", ".mjs", ".mk", ".ml", ".move", ".nft", ".nim", ".nix", ".patch", ".proto", ".r",
+	".rb", ".rules", ".s", ".scala", ".service", ".sol", ".sql", ".sv", ".swift", ".tf", ".tsx", ".v", ".vhd", ".vhdl",
+	".vy", ".zig"}
+
+func init() {
+	for _, ext := range moreSource {
+		knownTypes[ext] = typeRule{"text/plain", "text/plain; charset=utf-8"}
+	}
+}
+
 // KnownExtensions lists every extension the policy table supports, sorted.
 func KnownExtensions() []string {
 	out := make([]string, 0, len(knownTypes))

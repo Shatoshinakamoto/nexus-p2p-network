@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/auditplan"
 )
 
 func writeTree(t *testing.T) string {
@@ -29,7 +31,11 @@ func writeTree(t *testing.T) string {
 
 func TestScanTree(t *testing.T) {
 	d := writeTree(t)
-	files, fnd := scanTree(d, 1000)
+	audit, err := auditplan.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, fnd := scanTree(audit, d, 1000)
 	if files < 3 {
 		t.Fatalf("files=%d", files)
 	}
