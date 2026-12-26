@@ -1,35 +1,29 @@
 ---
-title: Interactive Tutorials
-description: Eight step-by-step follow-along tutorials for P2P-AI — starting the segmented P2P Docker stack, building a loopback web client, streaming OpenAI/Ollama chat, inspecting peer health and scheduler placement, building the C++20 distributed runtime, running sandboxed agent workspaces, configuring multi-upstream Go nodes, and operating Federation Hubs, Universal Accounts, and the NEXUS parity gate.
+title: Tutorials
+description: Step-by-step tutorials for NEXUS P2P Network, with commands that were run and the answers they gave.
 ---
-# Interactive Tutorials ({{tutorials.count}} hands-on guides)
-
-Every tutorial below walks through real commands, real HTTP routes, and real security boundaries against a running NEXUS P2P Network stack. Check off each numbered step as you go (progress saves locally in your browser), switch between `curl`, JavaScript, Go (`p2pai`), and PowerShell/Bash tabs, and fire requests straight at your local Go Gateway (`http://127.0.0.1:8080`) using the embedded live panels when viewing this site on localhost.
+# Tutorials
 
 :::plain Before you begin
-If you want the fastest end-to-end proof that NEXUS P2P Network works on your computer, start with **Tutorial 1: Run the Segmented P2P Stack** (`python scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang go`). It builds the Go gateway, outbound Go node, provider-local engine, and Next.js web app in isolated Docker networks, runs 189 checks, and leaves your host clean.
+Start with [a gateway and a node on one computer](run-without-containers.html). It needs no containers and no second
+machine, and most other tutorials go on from there.
 :::
 
-## Getting Started
+The numbered steps remember what you ticked, in your browser only. The commands run on your own computer. This site
+cannot call your gateway: a browser does not let a page read the answers of another address unless that address allows
+it, and the gateway does not.
 
-```gen pages section=tutorials group="Getting Started"
+## First steps
+
+```gen pages section=tutorials group="First steps"
 ```
 
-## Web &amp; API Development
+## The network
 
-```gen pages section=tutorials group="Web & API Development"
+```gen pages section=tutorials group="The network"
 ```
 
-## Operations, C++ &amp; Agents
+## Work on the network
 
-```gen pages section=tutorials group="Operations, C++ & Agents"
+```gen pages section=tutorials group="Work on the network"
 ```
-
-:::tip Unlocking the live "Run against my engine" panels
-Browsers restrict cross-origin `fetch()` calls from public HTTPS sites to `http://127.0.0.1:8080`. To execute the live panels directly inside these tutorials, serve this built site locally on loopback:
-
-```sh
-node site/tools/serve.mjs --port 8099
-# Open http://127.0.0.1:8099/tutorials/
-```
-:::

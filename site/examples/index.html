@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Runnable Web Examples · NEXUS P2P Network</title>
-<meta name="description" content="Zero-mock, dependency-free HTML and JavaScript web apps that talk directly to a live P2P-AI Go Gateway on loopback (http://127.0.0.1:8080) with strict CSP, memory-only API keys, and zero innerHTML.">
+<title>Example programs · NEXUS P2P Network</title>
+<meta name="description" content="Small programs to copy and run against your own gateway, without a framework and without invented answers.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Runnable Web Examples">
-<meta property="og:description" content="Zero-mock, dependency-free HTML and JavaScript web apps that talk directly to a live P2P-AI Go Gateway on loopback (http://127.0.0.1:8080) with strict CSP, memory-only API keys, and zero innerHTML.">
+<meta property="og:title" content="Example programs">
+<meta property="og:description" content="Small programs to copy and run against your own gateway, without a framework and without invented answers.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="examples">
+<body data-root="../" data-section="examples" data-notoc>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -32,80 +32,35 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Examples <span class="count">1</span></summary><ul><li><a href="../examples/index.html" aria-current="page">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Runnable Web Apps <span class="count">3</span></summary><ul><li><a href="../examples/p2p-web-chat.html">P2P Streaming Web Chat</a></li><li><a href="../examples/peer-mesh-console.html">Peer Mesh &amp; Scheduler Explain Console</a></li><li><a href="../examples/accounts-and-federation.html">Accounts, Federation &amp; Hub Inspector</a></li></ul></details>
-<details class="side-group" open><summary>Web pages that call the engine <span class="count">1</span></summary><ul><li><a href="../examples/p2p-fit-gateway-console.html">"P2P Fit-Card &amp; Quorum Gateway Console"</a></li></ul></details></nav>
+<details class="side-group" open><summary>Example programs <span class="count">5</span></summary><ul><li><a href="../examples/local-page-server.html">A local page server</a></li><li><a href="../examples/p2p-web-chat.html">A chat page</a></li><li><a href="../examples/peer-mesh-console.html">Nodes and scheduler on one page</a></li><li><a href="../examples/accounts-and-federation.html">Accounts and hub on one page</a></li><li><a href="../examples/p2p-fit-gateway-console.html">Claimed and measured speed</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
 <p class="crumbs"><a href="../examples/index.html">Examples</a></p>
 <article class="content prose">
-<h1 id="runnable-web-examples-4-real-stack-apps">Runnable Web Examples (4 real-stack apps)</h1>
-<p>Every application here is a standalone static folder (<code>index.html</code>, <code>app.js</code>, <code>style.css</code>) with <strong>zero frameworks, zero npm build steps, and zero mock engines</strong>. If your local NEXUS P2P Go Gateway is not running on loopback, the page tells you clearly instead of inventing fake model answers.</p>
+<h1 id="example-programs">Example programs</h1>
 <aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>You can copy any example folder straight onto your computer, start your local NEXUS P2P Go Gateway on <code>http://127.0.0.1:8080</code>, serve the folder over local HTTP, and watch real requests flow through the gateway to an attached P2P node and back. Every line of JavaScript is commented to explain both what it does and which security threat it stops.</p>
+<p>These are small, complete programs. Copy one, start your own gateway, and see real answers. If no gateway is running, the
+program says so.</p>
 </div></aside>
-<h2 id="runnable-web-apps">Runnable web apps</h2>
-<div class="cards"><a class="card" href="p2p-web-chat.html"><span class="card-title">P2P Streaming Web Chat</span><span class="card-text">Standalone vanilla HTML + ES2022 streaming chat client calling GET /v1/models and POST /v1/chat/completions on a local P2P-AI Go Gateway with memory-only API keys, X-P2P-Trust selection, Stop cancellation, and live SSE wire inspection.</span></a><a class="card" href="peer-mesh-console.html"><span class="card-title">Peer Mesh &amp; Scheduler Explain Console</span><span class="card-text">Live loopback operator dashboard inspecting GET /health, GET /v1/models, GET /v1/status per-device VRAM ledgers, and dry-run POST /v1/admin/scheduler/explain scoring tables against a real P2P-AI Go Gateway.</span></a><a class="card" href="accounts-and-federation.html"><span class="card-title">Accounts, Federation &amp; Hub Inspector</span><span class="card-text">Zero-mock vanilla HTML and ES2022 loopback web app inspecting live Go Gateway (:8080 /health, /v1/status, /v1/admin/federation/*), Universal Accounts p2p-accounts (:8081 /healthz, /.well-known/oauth-authorization-server, /v1/keys, /v1/config), and Federation Hub (:8082 /health, /v1/member/identity).</span></a></div><h2 id="how-to-run-any-example-locally">How to run any example locally</h2>
-<ol>
-<li>Start the segmented P2P-AI stack (Go gateway on <code>http://127.0.0.1:8080</code> + an attached P2P node, plus optional <code>p2p-accounts</code> on <code>:8081</code> and Federation Hub on <code>:8082</code>):<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># See Tutorial 1 (Run the Segmented P2P Stack) for secret exports</span>
-NODE_LANG=go docker compose --profile p2p-node up --build --<span class="hljs-built_in">wait</span> -d p2p-ollama gateway web p2p-node ingress</code></pre></div>
-</li>
-<li>Serve the built site (or a single example folder) over <strong>loopback HTTP</strong> so the browser sends a local <code>Origin</code>:<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">node site/tools/serve.mjs --port 8099
-<span class="hljs-comment"># Open http://127.0.0.1:8099/examples/apps/p2p-web-chat/index.html</span>
-<span class="hljs-comment"># Or   http://127.0.0.1:8099/examples/apps/peer-mesh-console/index.html</span>
-<span class="hljs-comment"># Or   http://127.0.0.1:8099/examples/apps/accounts-and-federation/index.html</span></code></pre></div>
-Or serve one folder directly with Python:<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> site/examples/apps/p2p-web-chat
-python3 -m http.server 8099 --<span class="hljs-built_in">bind</span> 127.0.0.1</code></pre></div>
-</li>
-<li>Paste a scoped user API key (or <code>GATEWAY_ADMIN_KEY</code> in the Peer Mesh Console) into the password field. Keys remain strictly in memory and are cleared on page reload or button click.</li>
-</ol>
-<h2 id="shared-security-invariants-across-all-examples">Shared security invariants across all examples</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Invariant</th>
-<th>How Every Example App Enforces It</th>
-<th>Standard</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Loopback-only target</strong></td>
-<td>Regex <code>/^http:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/</code> plus port <code>1..65535</code> checked before every <code>fetch()</code></td>
-<td><code>CWE-918</code>, <code>NIST SC-7</code></td>
-</tr>
-<tr>
-<td><strong>Zero XSS from model output</strong></td>
-<td>Zero <code>innerHTML</code> anywhere; DOM constructed via <code>document.createElement</code> and <code>textContent</code> exclusively</td>
-<td><code>CWE-79</code>, <code>OWASP ASVS V5.3</code></td>
-</tr>
-<tr>
-<td><strong>Strict CSP compatibility</strong></td>
-<td>Separate <code>app.js</code> and <code>style.css</code>; zero inline <code>&lt;script&gt;</code>, zero <code>style=&quot;...&quot;</code>, zero <code>on*=</code> attributes</td>
-<td><code>OWASP ASVS V14.4</code></td>
-</tr>
-<tr>
-<td><strong>Memory-only credentials</strong></td>
-<td><code>&lt;input type=&quot;password&quot; autocomplete=&quot;off&quot;&gt;</code>; never written to <code>localStorage</code>, <code>sessionStorage</code>, cookies, URLs, or logs; header ASCII validated</td>
-<td><code>CWE-522</code>, <code>CWE-798</code>, <code>CWE-113</code></td>
-</tr>
-<tr>
-<td><strong>No redirect hijacking</strong></td>
-<td>Every <code>fetch()</code> sets <code>redirect: 'error'</code> so a misconfigured endpoint cannot forward credentials elsewhere</td>
-<td><code>CWE-601</code></td>
-</tr>
-<tr>
-<td><strong>Bounded resources</strong></td>
-<td><code>AbortController</code> timeouts, interactive <strong>Stop</strong> button (triggers signed <code>cancel_job</code>), capped history and raw wire buffers</td>
-<td><code>CWE-400</code>, <code>NIST SC-5</code></td>
-</tr>
-</tbody>
-</table></div>
+<div class="cards"><a class="card" href="local-page-server.html"><span class="card-title">A local page server</span><span class="card-text">A small Python program that serves a web page on your computer and passes a short, fixed list of calls on to the gateway.</span><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span></a><a class="card" href="p2p-web-chat.html"><span class="card-title">A chat page</span><span class="card-text">A small chat page without a framework. It lists the models of your gateway, shows the answer while it arrives and can stop it.</span><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span></a><a class="card" href="peer-mesh-console.html"><span class="card-title">Nodes and scheduler on one page</span><span class="card-text">A page for the operator of a gateway. It shows the nodes and explains which node would get a question, and why others would not.</span><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span></a><a class="card" href="accounts-and-federation.html"><span class="card-title">Accounts and hub on one page</span><span class="card-text">A page that shows how an account service is set up and which gateways have joined a hub. It only reads.</span><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span></a><a class="card" href="p2p-fit-gateway-console.html"><span class="card-title">Claimed and measured speed</span><span class="card-text">A page for the operator. It compares the speed that a node claims for a model with the speed that the gateway measured.</span><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span></a></div><h2 id="why-the-web-pages-need-a-small-server">Why the web pages need a small server</h2>
+<p>A browser lets a page read answers only from the address the page came from, unless the other address allows it. The
+gateway gives no such permission, on purpose: otherwise any website you visit could try to talk to it. So the example
+pages come from <a href="local-page-server.html">a small program on your computer</a> that serves the files and passes a short list
+of calls on to the gateway.</p>
+<h2 id="what-all-the-programs-have-in-common">What all the programs have in common</h2>
+<ul>
+<li>They talk to your own computer only and refuse other addresses.</li>
+<li>Your key stays in the memory of the page or in an environment variable. It is not written to a file, to the address bar
+or to a log.</li>
+<li>Text from a model is shown as text, never as a part of the page (CWE-79).</li>
+<li>Requests have a time limit, and answers a size limit.</li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><span></span><a class="pager-next" href="../examples/p2p-web-chat.html"><span>Next</span>P2P Streaming Web Chat</a></nav>
+<nav class="pager" aria-label="Previous and next page"><span></span><a class="pager-next" href="../examples/local-page-server.html"><span>Next</span>A local page server</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#runnable-web-apps">Runnable web apps</a></li><li class="toc-l2"><a href="#how-to-run-any-example-locally">How to run any example locally</a></li><li class="toc-l2"><a href="#shared-security-invariants-across-all-examples">Shared security invariants across all examples</a></li></ul></nav>
+
 </div>
 <footer class="foot">
   <div class="foot-in">

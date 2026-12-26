@@ -1,23 +1,11 @@
 ---
-title: Zero-Egress Segmented Docker Sandbox
-description: Runs untrusted tool/build code with --network=none, read-only rootfs, and mem caps.
-group: Isolation & Scheduling
-order: 124
+title: A test container with no way out
+description: Code from a project runs in a closed container. The container has no network card, so the code cannot send anything out. The runner checks this when it starts and refuses to work if it finds one. It also limits the number of commands and the output it keeps.
+group: Tests in a closed box
+order: 801
 scene: p2p-docker-zero-egress
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Zero-Egress Segmented Docker Sandbox
+# A test container with no way out
 
-```lab p2p-docker-zero-egress
+```gen lab-spec p2p-docker-zero-egress
 ```
-
-:::plain In plain English
-Runs untrusted tool/build code with --network=none, read-only rootfs, and mem caps.
-:::
-
-:::math Core equations & invariants
-```text
-egress_packets == 0 && pids <= pid_limit
-```
-:::

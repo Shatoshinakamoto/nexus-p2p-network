@@ -1,81 +1,11 @@
 ---
-title: Distributed C++20 Tensor Pipeline
-description: Interactive 3D scene illustrating P2P-AI-Distributed/CPP pipeline parallelism — gateway-signed ExecutionPlan (P2PGPU-PLAN-V1), direct worker-to-worker mTLS Protocol v0.2 framed activations, micro-batch bubble fill/drain, and multi-slot KV isolation.
-group: Inference & Pipelines
-order: 20
+title: How many conversations one part of a split model can hold
+description: A large model can be split by layers over two machines. Each machine loads the weights of its own layers once. Every conversation then needs its own KV cache, which is the model's working memory for that text. Before it starts on a GPU, the machine adds all of this up and refuses if it does not fit.
+group: One model on several computers
+order: 202
 scene: distributed-tensor-pipeline
 ---
-# Distributed C++20 Tensor Pipeline
+# How many conversations one part of a split model can hold
 
-```lab distributed-tensor-pipeline
-```
-
-:::plain In plain English
-A 32B or 70B AI model often needs more video memory than any single desktop GPU owns. Instead of cramming the whole model onto one card, P2P-AI's C++20 distributed runtime cuts the transformer stack into contiguous **layer stages** (for example, layers `0..45` on GPU 0 and layers `46..63` on GPU 1):
-1. The **Go Gateway** signs an `ExecutionPlan` (`P2PGPU-PLAN-V1`) naming the exact SHA-256 model digest, layer ranges, peer keys, and expiry — and then **steps completely out of the data path** (ADR-001).
-2. **Stage 0** embeds the tokens, runs its layers, wraps the intermediate hidden states into a 32-byte Protocol v0.2 frame with CRC32 and sequence number, and streams it over **mTLS TLS 1.3** directly to **Stage 1**.
-3. **Stage 1 (`p2p_stage_worker`)** independently verifies the gateway signature and model digest, executes the tail layers with its own isolated per-slot KV cache, and emits the next token.
-:::
-
-## Control plane vs. direct mTLS data plane
-
-```mermaid alt="Gateway signs ExecutionPlan while C++20 stages stream framed activations directly over mTLS"
-sequenceDiagram
-  participant GW as Go Gateway (Control Plane Only)
-  participant S0 as Stage 0 Worker (Layers 0..k-1)
-  participant S1 as Stage 1 Tail Worker (Layers k..L-1)
-
-  GW->>S0: Signed ExecutionPlan (P2PGPU-PLAN-V1, Ed25519)
-  GW->>S1: Signed ExecutionPlan (same session_id, SHA-256 digest)
-  S0->>S1: mTLS TLS 1.3 Handshake + Signed Open (Hello)
-  S1->>S1: Verify gateway pubkey, expiry, replay ledger, layer range, digest
-  S1-->>S0: Signed Ack (credits granted)
-  loop Every micro-batch / decode token
-    S0->>S1: Frame Type 1 (Activation): 32B hdr | seq | payload | CRC32
-    S1-->>S0: TokenEvent / Ack (credit replenish)
-  end
-  Note over GW,S1: Gateway NEVER sees or relays activation tensors (ADR-001)
-```
-
-## Pipeline bubble &amp; activation wire math
-
-:::math Pipeline efficiency, KV-slot memory, and frame overhead
-Across $p$ pipeline stages serving $m$ concurrent micro-batches or interleaved session slots (Rank 10 `--sessions m`), the fraction of stage time lost to pipeline fill/drain bubbles is:
-
-$$
-f_{\text{bubble}}(p, m) = \frac{p - 1}{m + p - 1}, \qquad \eta_{\text{pipe}}(p, m) = \frac{m}{m + p - 1}
-$$
-
-Each stage $i$ holding $L_i$ layers and $S_{\text{slots}}$ active sessions allocates bounded single-device VRAM:
-
-$$
-M_{\text{stage}, i} = M_{\text{weights}, i} + S_{\text{slots}} \cdot \bigl(2 L_i n_{\text{kv}} d_h C_{\max} b_{\text{kv}}\bigr) + M_{\text{scratch}} \;\le\; \alpha_{\text{safe}} \cdot \text{VRAM}_i
-$$
-
-And each decode activation crosses a stage boundary in a Protocol v0.2 frame of exact wire size:
-
-$$
-S_{\text{frame}} = 32 + B \cdot d_{\text{model}} \cdot b_a \text{ bytes}
-$$
-
-With adaptive compression (`zstd` / `lz4`) skipped automatically when sampled payload entropy exceeds $7.5\text{ bits/byte}$ or link speed $\ge 10\text{ Gbps}$, and strict pre-allocation enforcement of `max_decompressed_bytes` (`64 MiB`).
-:::
-
-## Verified single-machine Vulkan evidence vs. open WAN work
-
-| Milestone | Hardware / Configuration | Verified Outcome |
-|---|---|---|
-| **Asymmetric 2-GPU Vulkan split** | Two AMD GPUs in one PC, `Qwen2.5-32B` (64 layers, split `46:18`) &amp; `qwen3-coder:30b` (MoE) | Matches single-node `llama.cpp` output (`STATUS.md`, 2026-11-23) |
-| **Rank 10 multi-slot tail worker** | RX 7900 XT Vulkan0, `qwen2.5:3b` (`18:18`), 2 interleaved session slots | `test_sharded` `156/156` + `test_mtls` `378/378`; bit-exact tokens, tail KV `18,874,368 B` (`HistoryTest/runs/2026-11-23_110642Z_sharded_c685296`) |
-| **Two physical hosts + live gateway head driver** | Cross-machine LAN/WAN | **Open** (`NEXT_TODO.md` P1) |
-
-:::secure Fail-closed stage security (Protocol v0.2 §7)
-- Before the head's signed Open is verified, the tail worker never signs error frames (preventing signing-oracle abuse) and closes immediately on framing or CRC errors.
-- After Open verification, terminal `Error` frames carry a 2-byte `ErrorCode` sealed with the tail's Ed25519 signature bound to session, sequence, and plan hash — with zero internal error text (`CWE-209`).
-- A persistent replay ledger rejects re-opened plans (`PlanReplay`).
-:::
-
-## Explore more scenes
-
-```gen lab-list
+```gen lab-spec distributed-tensor-pipeline
 ```
