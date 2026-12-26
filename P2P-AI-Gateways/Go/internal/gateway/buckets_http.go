@@ -113,6 +113,8 @@ func (g *Gateway) initBuckets() error {
 	st, key, err := bucketstore.Open(c.BucketsDir, bucketstore.Options{
 		FileBytes: int64(c.BucketsFileMaxMB) << 20, OwnerBytes: int64(c.BucketsKeyMaxGB) << 30, TotalBytes: int64(c.BucketsMaxGB) << 30,
 		OwnerBuckets: bucketsPerKey, KeepFree: bucketKeepFree, Check: g.bucketScan, Logf: log.Printf,
+		// SECURITY: the store deletes what an owner that is not OK left open, so this must answer from memory: with a
+		// look-up over the network, one outage would read as "no such key" (CWE-636). validBucketsConfig refuses Redis.
 		OwnerOK: func(id string) bool { return g.Keys.lookup(id) != nil }})
 	if err != nil {
 		return err

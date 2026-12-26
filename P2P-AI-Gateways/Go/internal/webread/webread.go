@@ -409,14 +409,34 @@ func Diff(old, now string, max int) *Change {
 // Trim leaves lines out, from the end of the longer list, until the change takes at most max bytes as JSON. They are
 // counted in More.
 func (c *Change) Trim(max int) {
+	longer := func() *[]string {
+		if len(c.Removed) > len(c.Added) {
+			return &c.Removed
+		}
+		return &c.Added
+	}
+	// SECURITY: a changed page can have very many lines, so the whole change is not encoded again for every line left
+	// out (CWE-407). Each line is taken off the size once; the exact loop below then has only a few steps.
+	if b, err := json.Marshal(c); err == nil {
+		for size := len(b); size > max; {
+			l := longer()
+			if len(*l) <= 1 {
+				break
+			}
+			line, err := json.Marshal((*l)[len(*l)-1])
+			if err != nil {
+				break
+			}
+			size -= len(line) + 1 // the line and its comma
+			*l = (*l)[:len(*l)-1]
+			c.More++
+		}
+	}
 	for len(c.Added)+len(c.Removed) > 0 {
 		if b, err := json.Marshal(c); err == nil && len(b) <= max {
 			return
 		}
-		l := &c.Added
-		if len(c.Removed) > len(c.Added) {
-			l = &c.Removed
-		}
+		l := longer()
 		*l = (*l)[:len(*l)-1]
 		c.More++
 	}

@@ -17,6 +17,12 @@
 - The space of an upload that was removed while it was being sent is free at once.
 - [features/shared-pages.md](features/shared-pages.md) says exactly what readers and removed members can still do.
 
+## 2026-12-26 - Web research: trimming a large change is fast
+
+### Fixed
+- Cutting a long list of changed lines to size encoded the whole change again after every line left out. Each line is
+  now counted once; the result is the same.
+
 ## 2026-12-26 - Video jobs (DSV-52)
 
 ### Added
