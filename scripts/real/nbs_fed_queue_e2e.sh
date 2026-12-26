@@ -155,7 +155,7 @@ json 'assert d["shard_states"]=={"queued":1,"submitted":1}, d' <<<"$(view "$JOB2
 until_ok 100 "job 2 was not offered" offered "$JOB2"; NET2="$(cat "$W/net")"
 until_ok 60 "gateway B did not queue job 2" at_b "$NET2"
 pass b b1
-until_ok 60 "gateway A does not have both shards" in_state "$JOB2" submitted
+end=$(($(date +%s) + 60)); until in_state "$JOB2" submitted; do [[ "$(date +%s)" -lt "$end" ]] || fail "gateway A does not have both shards. At B: $(gw b "${ADMIN[b]}" GET "/v1/bench/jobs?all=true")"; sleep 1; done
 [[ -z "$(ls -A "$W/scratch")" ]] || fail "files were left in the scratch folder"
 echo "job 2 (two shards): A's own provider ran one and B's provider the other, after a restart of the hub and of A"
 
