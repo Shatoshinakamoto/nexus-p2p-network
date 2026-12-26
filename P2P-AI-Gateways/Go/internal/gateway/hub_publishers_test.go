@@ -82,9 +82,16 @@ func TestHubPublisherBadge(t *testing.T) {
 	if err != nil || !p2.verified(pubHex) {
 		t.Fatalf("bindings must survive a restart: %v", err)
 	}
-	// No Unix mode bits on Windows: there the folder's access list protects the file.
-	if fi, err := os.Stat(filepath.Join(dir, pubBindingsFile)); err != nil || (!isWindows() && fi.Mode().Perm()&0o077 != 0) {
-		t.Fatalf("bindings file must be owner-only: %v", err)
+	bindings, err := os.Open(filepath.Join(dir, pubBindingsFile))
+	if err != nil {
+		t.Fatalf("open bindings file: %v", err)
+	}
+	if err := accounts.CheckPrivateFile(bindings); err != nil {
+		_ = bindings.Close()
+		t.Fatalf("bindings file must have owner-only permissions/ACL: %v", err)
+	}
+	if err := bindings.Close(); err != nil {
+		t.Fatalf("close bindings file: %v", err)
 	}
 
 	// Alice unbinds; the badge goes away.

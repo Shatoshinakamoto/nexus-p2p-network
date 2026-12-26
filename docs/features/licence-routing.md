@@ -462,8 +462,20 @@ one licence vocabulary.
   `host-is-distribution`, `distill-derivative`, `share-alike`, `copyleft`) on answers whose licence is known.
 - **L-F1:** `deploy/ollama-models.json` marks `qwen2.5:3b` and `qwen2.5-coder:3b` as `qwen-research`;
   `scripts/ollama_models.py --commercial-only` leaves them out.
-- **Not built:** new request headers (`X-P2P-Accept-Licenses` etc.; the `licence` body object already narrows), P3
-  UI presets, P4 gateway-side licence detection from its own Ollama.
+- **Built 2026-12-24 (ADR-056 P2 / P3 web+desktop / P4):**
+  - **P2 (gateway narrow-only policy & stage enforcement):** optional narrow-only headers (`X-P2P-Project-License`,
+    `X-P2P-Accept-Licenses`, `X-P2P-License-Use`), OpenAI `p2p.license` / `licence` and dialect `licence` narrowing,
+    per-key `licence` ceiling (`POST`/`PATCH /v1/admin/keys`), pre-dial embeddings/side-model/combo/failover/replanner
+    enforcement, and 403 `licence_conflict` (`P2P-AI-Gateways/Go/internal/gateway/licence_headers.go`, `server.go`).
+  - **P3 (web & desktop ChooseALicense presets + usable-now share):** curated ChooseALicense presets and live "usable now"
+    model share in `P2P-AI-Web/TypeScript` (`src/lib/licence-presets.ts`, `src/app/api/models/route.ts`,
+    `src/components/licence-panel.tsx`) and `P2P-AI-Desktop/app` (`src/licencePresets.ts`, `src/components/LicencePanel.tsx`,
+    `src/pages/Gateway.tsx`).
+  - **P4 (gateway Ollama `/api/show` classification & narrow-only node adverts):** fail-closed layer classifier
+    (`internal/licence/classify.go`, `internal/gateway/licence_ollama.go`) strictly below catalog &
+    `model-licenses.json`, `p2p.licence` in `/v1/models`, and narrow-only `model_licences` node adverts
+    (`licenceFilterLocked`). Still open: IDE client detection extension beyond `I8b` and the cross-method detection
+    agreement experiment (queue row 25).
 
 Security: the facts file is strict (unknown keys, version, names, licence typos stop start-up; CWE-20), bounded
 (1 MiB, 4096 models; CWE-770), refused when group/world-writable (CWE-732); unverified entries are ignored unless

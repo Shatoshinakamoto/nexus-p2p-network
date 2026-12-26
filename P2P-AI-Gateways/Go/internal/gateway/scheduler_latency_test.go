@@ -12,7 +12,7 @@ import (
 func startOf(r *Registry, n *Node) float64 {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return n.sched.startS
+	return n.sched.StartS
 }
 
 // Two nodes alike in everything but how soon they start: the quicker one ranks first, deterministically.

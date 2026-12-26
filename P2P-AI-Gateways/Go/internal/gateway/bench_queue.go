@@ -61,12 +61,13 @@ import (
 	"sync"
 	"time"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/filelock"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
 const (
-	benchRoutePrefix   = "/v1/bench/"
+	benchRoutePrefix   = api.BenchRoutePrefix
 	benchReceiptDomain = "NEXUS-BENCH-RECEIPT-v1\x00"
 	benchLogDomain     = "NEXUS-BENCH-QUEUE-LOG-v1\x00"
 	benchLineLimit     = 8 << 10   // one log line is far below 8 KiB
@@ -247,7 +248,7 @@ var errBenchClosed = errors.New("the benchmark queue is closed: the gateway is s
 
 func (g *Gateway) benchOn() bool { return g.Cfg.Fabric.Bench == "on" }
 
-func isBenchRoute(p string) bool { return strings.HasPrefix(p, benchRoutePrefix) || p == "/v1/bench" }
+func isBenchRoute(p string) bool { return api.IsBenchRoute(p) }
 
 // benchBook returns this gateway's queue and loads it on first use.
 func (g *Gateway) benchBook() *benchBook {
@@ -266,7 +267,7 @@ func (g *Gateway) benchBook() *benchBook {
 	g.attachBenchShared(nb) // NBS-15: one queue across replicas when GATEWAY_REDIS_URL is set
 	select {
 	case <-g.stop:
-		nb.close() // a request that outlived the stop must not leave the file open behind closeBenchBook
+		_ = nb.close() // a request that outlived the stop must not leave the file open behind closeBenchBook
 	default:
 	}
 	benchBooks.Store(g, nb)
@@ -275,29 +276,32 @@ func (g *Gateway) benchBook() *benchBook {
 
 // closeBenchBook ends the queue when the gateway stops (Gateway.Close). A queue that was never used is not loaded. When a
 // first request is reading the file just now, this waits for the end of the file, which no client can delay.
-func (g *Gateway) closeBenchBook() {
+func (g *Gateway) closeBenchBook() error {
 	g.benchMu.Lock()
 	defer g.benchMu.Unlock()
 	if b, has := benchBooks.Load(g); has {
-		b.(*benchBook).close()
+		return b.(*benchBook).close()
 	}
+	return nil
 }
 
 // close takes no more entries and releases the queue file; a second call does nothing. Every line was synced when it
-// was written, so nothing is lost here. On Windows the file can be moved or deleted only after this.
+// was written, so nothing is lost here, also when the system reports an error for the handle. On Windows the file can be
+// moved or deleted only after this.
 //
 // SECURITY: b.file stays set. Nil means "memory only", and an entry that came after the stop would then be accepted
 // and lost (CWE-636). append looks at closed first.
-func (b *benchBook) close() {
+func (b *benchBook) close() error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.closed {
-		return
+		return nil
 	}
 	b.closed = true
 	if b.file != nil {
-		_ = b.file.Close()
+		return b.file.Close()
 	}
+	return nil
 }
 
 // down says why the queue cannot be used: its file or key did not load, a write could not be undone, or the gateway
@@ -398,11 +402,9 @@ func VerifyBenchReceipt(pub ed25519.PublicKey, gatewayID, jobID, keyID, model, s
 	return ed25519.Verify(pub, benchReceiptCanonical(gatewayID, j), sig)
 }
 
-// benchJobID makes the idempotent job id: the same key asking for the same model, suite, tier and request id always
-// gets the same job (a retried POST never queues twice).
+// benchJobID delegates to internal/api.BenchJobID (PRC-F-28c).
 func benchJobID(keyID, model, suite, tier, reqID string) string {
-	h := sha256.Sum256([]byte(strings.Join([]string{"nexus-bench-job-v1", keyID, model, suite, tier, reqID}, "\x00")))
-	return "bj_" + hex.EncodeToString(h[:16])
+	return api.BenchJobID(keyID, model, suite, tier, reqID)
 }
 
 // ---- the log ----
@@ -1007,13 +1009,9 @@ func (g *Gateway) benchRoute(w http.ResponseWriter, r *http.Request, b *benchBoo
 	return newErr(404, "not found", "not_found")
 }
 
+// benchWhole delegates to internal/api.BenchWhole (PRC-F-28c).
 func benchWhole(body Map, name string, lo, hi int64) (int64, bool) {
-	v, has := body[name]
-	if !has {
-		return 0, lo <= 0
-	}
-	f, isNum := v.(float64)
-	return int64(f), isNum && f == float64(int64(f)) && int64(f) >= lo && int64(f) <= hi
+	return api.BenchWhole(body, name, lo, hi)
 }
 
 // benchReadNeeds reads {disk_mb, ram_mb, vram_mb, modality} (strict keys, CWE-20).

@@ -295,7 +295,7 @@ func TestOldHistory(t *testing.T) {
 	old := rawCommit(t, repo, rawTree(t, repo, treeEntry("040000", "dir", sub))) // the zero in front is what some old tools wrote
 	tgit(t, repo, "reset", "-q", "--hard", old)
 	clone := filepath.Join(b.dir, "clone")
-	tgit(t, b.dir, "clone", "-q", repo, clone)
+	tgit(t, b.dir, "clone", "-q", "--no-hardlinks", repo, clone)
 	put(t, repo, "new.txt", "1\n")
 	commit(t, repo, "on top")
 	put(t, repo, "dir/x.txt", "changed\n")
@@ -439,5 +439,17 @@ func TestNothingIsRun(t *testing.T) {
 	// Nor does its history say on which machine or account it was made.
 	if logText, err := os.ReadFile(filepath.Join(arr.Folder, ".git", "logs", "HEAD")); err != nil || !strings.Contains(string(logText), "p2pnode teleport <teleport@p2pnode.invalid>") {
 		t.Fatalf("log: %s %v", logText, err)
+	}
+}
+
+func TestBrokenClassifiesPlatformObjectSizeAsTooLarge(t *testing.T) {
+	err := &gitError{
+		Refusal: Refusal{
+			Word:   RefusedFailed,
+			Detail: "git index-pack: fatal: object size too large for this platform",
+		},
+	}
+	if got := Word(broken(err)); got != RefusedTooLarge {
+		t.Fatalf("platform object-size refusal = %s, want %s", got, RefusedTooLarge)
 	}
 }

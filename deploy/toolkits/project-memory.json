@@ -1,0 +1,27 @@
+{
+  "registry_version": 1,
+  "name": "project-memory",
+  "version": "0.1.0",
+  "kind": "gateway",
+  "status": "available",
+  "description": "Persistent bounded per-project knowledge-graph notes (needs the context pool): `memory_list` reads and filters entries; `memory_put` and `memory_delete` change entries and need the editor role and per-call approval in agent runs.",
+  "tools": [
+    {
+      "name": "memory_list",
+      "access": "read"
+    },
+    {
+      "name": "memory_put",
+      "access": "write"
+    },
+    {
+      "name": "memory_delete",
+      "access": "write"
+    }
+  ],
+  "images": [],
+  "docs": "docs/features/project-memory.md",
+  "owner": "thread: Universal roadmap autonomous implementation",
+  "added": "2026-12-25",
+  "requested_by": "docs/features/tool-capability-plan.md (section 2 & 5)"
+}

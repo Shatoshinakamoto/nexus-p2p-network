@@ -343,6 +343,12 @@ func (g *Gateway) inferCombo(w http.ResponseWriter, r *http.Request, key *APIKey
 			}
 			try := *c
 			try.Model, try.Messages = m, msgs
+			if le := g.checkModelLicence(&try, m); le != nil {
+				if last == nil || le.status == 403 {
+					last = le
+				}
+				continue
+			}
 			try.Options = cloneMap(c.Options)
 			try.routeFilter = g.comboFilter(ref)
 			sid := ""
@@ -430,9 +436,16 @@ func (g *Gateway) handleRoutingDryRun(w http.ResponseWriter, r *http.Request) *a
 		trust = t
 	}
 	delete(b, "trust")
+	p2pPol, le := extractP2PLicense(b)
+	if le != nil {
+		return le
+	}
 	c, e := parseOpenAI(b)
 	if e != nil {
 		return e
+	}
+	if le := g.applyRequestLicence(r, nil, b, p2pPol, c); le != nil {
+		return le
 	}
 	if !strings.HasPrefix(c.Model, routingComboPrefix) {
 		return newErr(400, "model must be combo:<name> or combo:auto", "invalid_request")
@@ -453,6 +466,10 @@ func (g *Gateway) handleRoutingDryRun(w http.ResponseWriter, r *http.Request) *a
 		for _, m := range ref.combo.Models {
 			try := *c
 			try.Model, try.Messages = m, msgs
+			if le := g.checkModelLicence(&try, m); le != nil {
+				models = append(models, Map{"model": m, "planned": 0, "eligible": 0, "licence_refused": le.code})
+				continue
+			}
 			finals, _ := g.plan(&try, g.Cfg.RoutingMode, "", trust)
 			kept := filter(finals)
 			row := Map{"model": m, "planned": len(finals), "eligible": len(kept)}

@@ -40,8 +40,7 @@ func benchFileCfg(dir string) func(*Config) {
 
 // restartBench ends the queue as a stop of the gateway does; the next use loads the file again.
 func restartBench(e *env) {
-	e.gw.closeBenchBook()
-	benchBooks.Delete(e.gw)
+	_ = e.gw.closeBenchBook()
 }
 
 var benchCaps = Map{"caps": Map{"disk_mb": 100000, "ram_mb": 32000, "vram_mb": 0, "modalities": []string{"text"}}}

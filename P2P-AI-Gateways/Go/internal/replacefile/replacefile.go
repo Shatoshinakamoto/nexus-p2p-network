@@ -21,7 +21,7 @@ const patience = 2 * time.Second
 
 // Rename is os.Rename for a file that may be open somewhere else at the moment.
 func Rename(from, to string) error {
-	return whileBusy(func() error { return os.Rename(from, to) })
+	return whileBusy(func() error { return rename(from, to) })
 }
 
 // Open is os.Open for a file that Rename may replace at the moment.

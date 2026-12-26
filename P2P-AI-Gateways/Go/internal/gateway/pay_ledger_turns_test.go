@@ -34,7 +34,7 @@ func ledgers(t *testing.T, n int) (path string, priv ed25519.PrivateKey, open []
 		if err != nil {
 			t.Fatal(err)
 		}
-		t.Cleanup(l.close)
+		t.Cleanup(func() { _ = l.close() })
 		open = append(open, l)
 	}
 	return path, priv, open

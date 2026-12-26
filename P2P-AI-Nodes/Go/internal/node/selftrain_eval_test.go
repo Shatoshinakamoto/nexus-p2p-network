@@ -160,6 +160,8 @@ func TestEvalJobPreconditions(t *testing.T) {
 
 func TestEvalJobRunsAndReturnsAnswers(t *testing.T) {
 	gw, ol, n, _ := evalNode(t)
+	// Ensure elapsed time always crosses at least one ~15.6 ms Windows clock tick.
+	ol.ChunkDelay = 25 * time.Millisecond
 	r := evalResult(t, gw, n, "e1", evalBody(d1, 64, [2]string{"arith_1", "What is 2+2?"}, [2]string{"str_1", "Reverse abc"}))
 	if r["ok"] != true {
 		t.Fatalf("eval failed: %v", r)

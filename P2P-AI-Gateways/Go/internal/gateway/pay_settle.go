@@ -492,14 +492,18 @@ func (l *payLedger) ready(n int) error {
 }
 
 // close ends the ledger when the gateway stops (Gateway.Close); a second call does nothing. Every record was synced
-// when it was written, so nothing is lost here. On Windows the file can be moved or deleted only after this.
-func (l *payLedger) close() {
+// when it was written, so nothing is lost here, also when the system reports an error for the handle. On Windows the
+// file can be moved or deleted only after this.
+func (l *payLedger) close() error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.down == nil {
 		l.down = errPayLedgerClosed
 	}
-	_ = l.f.Close()
+	if err := l.f.Close(); !errors.Is(err, os.ErrClosed) {
+		return err
+	}
+	return nil // it was closed before
 }
 
 func (l *payLedger) keep(r PayReceipt) {

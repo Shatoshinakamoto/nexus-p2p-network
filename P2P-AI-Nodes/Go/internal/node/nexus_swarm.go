@@ -40,6 +40,9 @@ const (
 	maxSwarmStages     = 4
 	maxSwarmTokens     = 256
 	maxSwarmLayers     = 4096 // same cap as the gateway's swarmMaxLayers
+	swarmPQAlg         = "ml-dsa-65"
+	swarmPQPubHexLen   = 3904
+	swarmPQSigHexLen   = 6618
 )
 
 var (
@@ -47,6 +50,19 @@ var (
 	hex128        = regexp.MustCompile(`^[0-9a-f]{128}$`)
 	swarmFileName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._+-]{0,190}\.gguf$`)
 )
+
+func isLowerHex(s string, n int) bool {
+	if len(s) != n {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+			return false
+		}
+	}
+	return true
+}
 
 // swarmModel is one model the runtime is in the swarm of.
 type swarmModel struct {
@@ -198,7 +214,25 @@ func (n *Node) handleNexusSwarm(cid, typ string, body map[string]any) {
 			n.result(cid, false, "invalid_argument", "grant and sig are required", nil)
 			return
 		}
-		m, err := l.x.c.JSONCtx(ctx, "POST", "/nexus/p2p/swarm/grant", map[string]any{"grant": g, "sig": sig}, l.x.auth)
+		payload := map[string]any{"grant": g, "sig": sig}
+		// SECURITY: all-or-nothing v2 hybrid PQ fields; partial sets are refused rather than downgraded (CWE-757).
+		rawAlg, hasAlg := body["pq_alg"]
+		rawPub, hasPub := body["pq_issuer_key"]
+		rawSig, hasSig := body["pq_sig"]
+		if hasAlg || hasPub || hasSig {
+			alg, okAlg := rawAlg.(string)
+			pqPub, okPub := rawPub.(string)
+			pqSig, okSig := rawSig.(string)
+			if !hasAlg || !hasPub || !hasSig || !okAlg || !okPub || !okSig ||
+				alg != swarmPQAlg || !isLowerHex(pqPub, swarmPQPubHexLen) || !isLowerHex(pqSig, swarmPQSigHexLen) {
+				n.result(cid, false, "invalid_argument", "invalid hybrid pq grant fields", nil)
+				return
+			}
+			payload["pq_alg"] = alg
+			payload["pq_issuer_key"] = pqPub
+			payload["pq_sig"] = pqSig
+		}
+		m, err := l.x.c.JSONCtx(ctx, "POST", "/nexus/p2p/swarm/grant", payload, l.x.auth)
 		if err != nil {
 			code, msg := swarmCode(err)
 			n.result(cid, false, code, msg, nil)

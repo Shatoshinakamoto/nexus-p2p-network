@@ -64,9 +64,10 @@ var (
 	projectPathRe = regexp.MustCompile(`^/v1/projects/([0-9a-f]{32})(/.*)?$`)
 	snapshotSubRe = regexp.MustCompile(`^/snapshots/([0-9a-f]{32})$`)
 	// checkpointPatchRe: GET /v1/projects/{id}/checkpoints/{checkpoint id}/patch (commit_patch.go).
-	checkpointPatchRe = regexp.MustCompile(`^/checkpoints/([0-9a-f]{32})/patch$`)
-	sessionPathRe     = regexp.MustCompile(`^/v1/sessions/([0-9a-f]{32})$`)
-	memberKeyIDRe     = regexp.MustCompile(`^k[0-9a-f]{10}$`)
+	checkpointPatchRe     = regexp.MustCompile(`^/checkpoints/([0-9a-f]{32})/patch$`)
+	sessionPathRe         = regexp.MustCompile(`^/v1/sessions/([0-9a-f]{32})$`)
+	sessionMessagesPathRe = regexp.MustCompile(`^/v1/sessions/([0-9a-f]{32})/messages$`)
+	memberKeyIDRe         = regexp.MustCompile(`^k[0-9a-f]{10}$`)
 )
 
 // handleProjects dispatches /v1/projects and /v1/sessions/{id}.
@@ -84,6 +85,9 @@ func (g *Gateway) handleProjects(w http.ResponseWriter, r *http.Request, ip stri
 			return newErr(405, "method not allowed", "method_not_allowed")
 		}
 		return g.getSession(w, k, s[1])
+	}
+	if s := sessionMessagesPathRe.FindStringSubmatch(p); s != nil {
+		return g.handleSessionMessages(w, r, k, s[1])
 	}
 	if p == "/v1/projects" {
 		switch m {

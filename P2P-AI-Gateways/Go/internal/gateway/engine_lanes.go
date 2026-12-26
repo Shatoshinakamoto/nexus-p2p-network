@@ -20,117 +20,36 @@ package gateway
 // CWE-400, CWE-117 for the admin view and logs).
 // Dependencies: standard library only.
 
-import (
-	"regexp"
-	"sort"
-)
+import "github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry"
 
-// Engine lane kinds. "nexus-native" and "nexus-swarm" are accepted in adverts so a node can announce them, but
-// the Go node still refuses the native backend until ADR-038 E4 lands; the gateway therefore treats them as
-// routing hints only.
+// Forwarding aliases to internal/registry (ADR-051 R-3, PRC-F-28a).
 const (
-	laneOllama      = "ollama"
-	laneNexusProxy  = "nexus-proxy"
-	laneNexusNative = "nexus-native"
-	laneNexusSwarm  = "nexus-swarm"
+	laneOllama      = registry.LaneOllama
+	laneNexusProxy  = registry.LaneNexusProxy
+	laneNexusNative = registry.LaneNexusNative
+	laneNexusSwarm  = registry.LaneNexusSwarm
 
-	// Engine pools (autocluster.go shard keys, engine_routing.go classes).
-	poolOllama = "ollama"
-	poolNexus  = "nexus"
-	poolMixed  = "mixed"
-	poolTools  = "tools"
+	poolOllama = registry.PoolOllama
+	poolNexus  = registry.PoolNexus
+	poolMixed  = registry.PoolMixed
+	poolTools  = registry.PoolTools
 
-	maxEngineLanes  = 4
-	maxLaneFeatures = 16
-	maxLaneSlots    = 256
+	maxEngineLanes  = registry.MaxEngineLanes
+	maxLaneFeatures = registry.MaxLaneFeatures
+	maxLaneSlots    = registry.MaxLaneSlots
 )
 
-// laneFeatureRe is the allow-list for a lane feature word (e.g. "toolcards", "inject-native", "infinite-context").
-var laneFeatureRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
+var laneFeatureRe = registry.LaneFeatureRe
 
-// EngineLane is one execution engine a node offers. All fields are bounded node claims.
-type EngineLane struct {
-	// Kind is one of the lane constants above.
-	Kind string `json:"kind"`
-	// FrontOf is set for nexus-proxy: the lane whose resident weights it reuses ("ollama"), so the proxy adds no
-	// model memory (brainstorm/04 NX-3). Empty otherwise.
-	FrontOf string `json:"front_of,omitempty"`
-	// Slots is the node's own parallel-slot claim for the lane (0 = not reported). Advisory only: the scheduler's
-	// per-node inflight cap and the node's job limits still apply.
-	Slots int `json:"slots,omitempty"`
-	// Features are allow-listed feature words, sorted, without duplicates.
-	Features []string `json:"features,omitempty"`
-}
+// EngineLane forwards to registry.EngineLane.
+type EngineLane = registry.EngineLane
 
-// engineLanesOf reads the node's lanes. When the node sends no valid `engines` list, the lanes are derived from
-// modelEngine (the ADR-038 E1 field), so every node that predates this file keeps working:
-// "nexus-proxy" -> [nexus-proxy fronting ollama, ollama]; anything else -> [ollama].
-//
-// Security: unknown kinds, wrong types, duplicates and over-long lists are dropped silently (fail closed to the
-// legacy derivation), never echoed (CWE-20, CWE-117).
 func engineLanesOf(caps Map, modelEngine string) []EngineLane {
-	if list, ok := caps["engines"].([]any); ok && len(list) > 0 {
-		if lanes := parseEngineLanes(list); len(lanes) > 0 {
-			return lanes
-		}
-	}
-	if modelEngine == laneNexusProxy {
-		return []EngineLane{{Kind: laneOllama}, {Kind: laneNexusProxy, FrontOf: laneOllama}}
-	}
-	return []EngineLane{{Kind: laneOllama}}
+	return registry.EngineLanesOf(caps, modelEngine)
 }
 
-// parseEngineLanes validates the raw `engines` list. It returns nil when nothing valid is left.
 func parseEngineLanes(list []any) []EngineLane {
-	if len(list) > maxEngineLanes*2 { // SECURITY: refuse a flood outright instead of scanning it (CWE-400)
-		return nil
-	}
-	seen := map[string]bool{}
-	out := []EngineLane{}
-	for _, x := range list {
-		m, ok := x.(Map)
-		if !ok {
-			continue
-		}
-		kind, _ := m["kind"].(string)
-		switch kind {
-		case laneOllama, laneNexusProxy, laneNexusNative, laneNexusSwarm:
-		default:
-			continue // SECURITY: allow-listed kinds only (CWE-20)
-		}
-		if seen[kind] || len(out) >= maxEngineLanes {
-			continue
-		}
-		seen[kind] = true
-		l := EngineLane{Kind: kind}
-		if kind == laneNexusProxy {
-			// The proxy can only front Ollama today (ADR-038 E1); any other value is ignored.
-			l.FrontOf = laneOllama
-		}
-		if s, ok := m["slots"].(float64); ok && s >= 1 && s <= maxLaneSlots && s == float64(int(s)) {
-			l.Slots = int(s)
-		}
-		if fl, ok := m["features"].([]any); ok && len(fl) <= maxLaneFeatures*2 {
-			fs := map[string]bool{}
-			for _, f := range fl {
-				if w, ok := f.(string); ok && laneFeatureRe.MatchString(w) && !fs[w] && len(fs) < maxLaneFeatures {
-					fs[w] = true
-					l.Features = append(l.Features, w)
-				}
-			}
-			sort.Strings(l.Features)
-		}
-		out = append(out, l)
-	}
-	// A proxy lane implies the Ollama it fronts; add it when the node left it out, so pool math stays honest.
-	if seen[laneNexusProxy] && !seen[laneOllama] && len(out) < maxEngineLanes {
-		out = append(out, EngineLane{Kind: laneOllama})
-	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].Kind < out[j].Kind })
-	if len(out) == 0 {
-		return nil
-	}
-	return out
+	return registry.ParseEngineLanes(list)
 }
 
 // HasLane reports whether n offers a lane of this kind.
@@ -186,11 +105,7 @@ func (n *Node) EnginePool() string {
 	return poolOllama
 }
 
-// laneKinds lists n's lane kinds (sorted), for the admin status.
+// laneKinds forwards to registry.LaneKinds.
 func laneKinds(lanes []EngineLane) []string {
-	out := make([]string, 0, len(lanes))
-	for _, l := range lanes {
-		out = append(out, l.Kind)
-	}
-	return out
+	return registry.LaneKinds(lanes)
 }

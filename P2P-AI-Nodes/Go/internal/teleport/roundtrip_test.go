@@ -94,7 +94,11 @@ func TestRoundTrip(t *testing.T) {
 
 	// 1. Without anything on the other machine: the whole history travels.
 	p, whole := pack(t, a, options(a, b, repo))
-	if m := p.Manifest; m.Commits != 4 || len(m.Base) != 0 || len(m.Files) != 7 || m.Repo != "Mein Projekt" || m.Branch != "feature/größer" || m.Remote != "" || p.RemoteKept {
+	wantFiles := 7
+	if !haveExec {
+		wantFiles = 6
+	}
+	if m := p.Manifest; m.Commits != 4 || len(m.Base) != 0 || len(m.Files) != wantFiles || m.Repo != "Mein Projekt" || m.Branch != "feature/größer" || m.Remote != "" || p.RemoteKept {
 		t.Fatalf("manifest: %+v, remote kept: %t", m, p.RemoteKept)
 	}
 	if snapshot(t, repo, true) != before {
@@ -216,7 +220,8 @@ func TestWindowsLineEnds(t *testing.T) {
 	put(t, repo, "edit.txt", "a\r\nb\r\nc\r\n")
 	put(t, repo, "new.txt", "n\r\n")
 
-	// Without the setting, the bytes on disk are what counts.
+	// Without the setting, the bytes on disk are what counts. Override any OS-level system gitconfig (Windows sets autocrlf=true in etc/gitconfig).
+	put(t, os.Getenv("HOME"), ".gitconfig", "[core]\n\tautocrlf = false\n")
 	if p, _ := pack(t, a, options(a, b, repo)); len(p.Manifest.Files) != 3 || p.Notes.LineEnds != 0 {
 		t.Fatalf("files: %+v", p.Manifest.Files)
 	}

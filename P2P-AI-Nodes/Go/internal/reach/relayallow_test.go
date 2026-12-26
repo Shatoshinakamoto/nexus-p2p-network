@@ -240,6 +240,10 @@ func TestDialAllowRevocationClosesLiveSession(t *testing.T) {
 		t.Errorf("revocation took %v", d)
 	}
 	echoAllow(t, cc, "after")
+	waitAllow(t, "revocation metric", func() bool {
+		m := h.relay.DialAllowMetrics()
+		return m.SessionsRevoked == 1 && m.AllowUpdates >= 2
+	})
 	m := h.relay.DialAllowMetrics()
 	if m.SessionsRevoked != 1 || m.AllowUpdates < 2 {
 		t.Errorf("metrics %+v", m)

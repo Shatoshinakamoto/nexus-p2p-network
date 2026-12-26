@@ -259,11 +259,13 @@ func TestPaySessionLedgerTamper(t *testing.T) {
 		t.Fatal(err)
 	}
 	l.close()
-	clean, err := openPayLedger(path, pub)
+	reloaded, err := openPayLedger(path, pub)
 	if err != nil {
 		t.Fatalf("clean reload: %v", err)
 	}
-	clean.close()
+	if err := reloaded.close(); err != nil {
+		t.Fatalf("close clean reload: %v", err)
+	}
 	orig, _ := os.ReadFile(path)
 	for name, edit := range map[string]func(string) string{
 		"draw raised": func(s string) string { return strings.Replace(s, `"micro_usd":4000`, `"micro_usd":3000`, 1) },

@@ -17,6 +17,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -258,11 +259,13 @@ func TestPaidChatFlow(t *testing.T) {
 	}
 
 	// The ledger file reloads and verifies; a tampered line stops the start.
-	again, err := openPayLedger(ledger, e.gw.payQuotes.pub)
+	reloaded, err := openPayLedger(ledger, e.gw.payQuotes.pub)
 	if err != nil {
 		t.Fatalf("reload: %v", err)
 	}
-	again.close()
+	if err := reloaded.close(); err != nil {
+		t.Fatalf("close reloaded ledger: %v", err)
+	}
 	raw, _ := os.ReadFile(ledger)
 	bad := filepath.Join(t.TempDir(), "bad.jsonl")
 	_ = os.WriteFile(bad, []byte(strings.Replace(string(raw), `"amount":"`, `"amount":"9`, 1)), 0o600)
@@ -323,7 +326,7 @@ func TestPaySettleConfig(t *testing.T) {
 	dir := t.TempDir()
 	loose := filepath.Join(dir, "tok")
 	_ = os.WriteFile(loose, []byte("t"), 0o644)
-	if _, err := readOwnerOnlySmallFile(loose, "x"); err == nil && !isWindows() { // no Unix mode bits on Windows
+	if _, err := readOwnerOnlySmallFile(loose, "x"); err == nil && runtime.GOOS != "windows" {
 		t.Fatal("group-readable token file accepted")
 	}
 }

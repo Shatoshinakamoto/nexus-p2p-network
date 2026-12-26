@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet"
 )
@@ -36,16 +37,22 @@ const (
 // living run, also not in the moment when it is made (CWE-362).
 func privateFolder(parent string) (dir string, done func(), err error) {
 	for _, d := range leftovers(parent) {
-		if unlock, err := fleet.LockFile(filepath.Join(d, lockName), 0); err == nil {
-			unlock() // first: Windows removes no file that is open
-			discard(d)
+		unlock, lerr := fleet.TryLockExisting(filepath.Join(d, lockName))
+		if lerr != nil && os.IsNotExist(lerr) {
+			// Abandoned folders created without a lock file still need cleanup if readyName is still present.
+			if st, rerr := os.Lstat(filepath.Join(d, readyName)); rerr == nil && st.Mode().IsRegular() {
+				unlock, lerr = fleet.LockFile(filepath.Join(d, lockName), 0)
+			}
+		}
+		if lerr == nil {
+			discardLocked(d, unlock)
 		}
 	}
 	if dir, err = os.MkdirTemp(parent, tempPrefix); err == nil { // 0700, random name
 		var unlock func()
 		if unlock, err = fleet.LockFile(filepath.Join(dir, lockName), 0); err == nil {
 			if err = os.WriteFile(filepath.Join(dir, readyName), nil, 0o600); err == nil {
-				return dir, func() { unlock(); discard(dir) }, nil
+				return dir, func() { discardLocked(dir, unlock) }, nil
 			}
 			unlock()
 		}
@@ -73,18 +80,31 @@ func leftovers(parent string) []string {
 	return out
 }
 
-// discard removes a private folder. The mark goes last, and only when everything else is gone: if this run is killed here
-// too, or another program still holds a file open (Windows), the next run knows the folder and goes on.
-func discard(dir string) {
+// discardLocked removes everything inside dir while holding its lock: payload first, then readyName so no sibling
+// process can observe a marked leftover after unlock, then releases the lock and deletes lockName and dir (Windows
+// refuses to unlink an open lock handle or one momentarily opened by a concurrent leftover scan).
+func discardLocked(dir string, unlock func()) {
 	entries, err := os.ReadDir(dir)
 	for _, e := range entries {
-		if e.Name() != readyName {
-			if rerr := os.RemoveAll(filepath.Join(dir, e.Name())); err == nil {
+		if e.Name() != readyName && e.Name() != lockName {
+			if rerr := os.RemoveAll(filepath.Join(dir, e.Name())); rerr != nil && err == nil {
 				err = rerr
 			}
 		}
 	}
 	if err == nil {
-		_ = os.RemoveAll(dir)
+		err = os.Remove(filepath.Join(dir, readyName))
+		if os.IsNotExist(err) {
+			err = nil
+		}
+	}
+	unlock()
+	if err == nil {
+		for range 200 {
+			if rerr := os.RemoveAll(dir); rerr == nil || os.IsNotExist(rerr) {
+				break
+			}
+			time.Sleep(2 * time.Millisecond)
+		}
 	}
 }
