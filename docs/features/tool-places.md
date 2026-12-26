@@ -1,11 +1,12 @@
 # Where tools run: choose it, see it, change it during a run
 
 Status: **built 2026-12-26**. Requested by Pheonix on 2026-12-26 (section A-3: people should choose "whether the mcp tools
-services are handled by the peer/provider or by the end user or both"). Rows TRC-1..TRC-3 of
+services are handled by the peer/provider or by the end user or both"). Rows TRC-1..TRC-3 and TRC-6 of
 [roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md](../roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md).
 
 Code: `P2P-AI-Gateways/Go/internal/gateway/tool_route.go`, `tool_share.go`;
-`P2P-AI-Web/TypeScript/src/lib/places.ts`, `src/app/app/runs/page.tsx`.
+`P2P-AI-Web/TypeScript/src/lib/{places,chat-tools,chat-store}.ts`, `src/components/agent-tools.tsx`, `src/app/app/runs/page.tsx`,
+`src/app/app/page.tsx`.
 
 ## 1. Overview
 
@@ -32,6 +33,26 @@ Tools on your own computer run through NEXUS Desktop. There each MCP server can 
 in a virtual machine (nexus-engine, `docs/features/contained-mcp-servers.md`). A share says which of its tools run
 behind such a wall, and the website shows it.
 
+### In the chat
+
+The chat page has a **Tools** button. With tools chosen, a message starts an agent run instead of a plain answer:
+
+```mermaid
+sequenceDiagram
+  participant P as Chat page
+  participant W as Website server
+  participant G as Gateway
+  P->>W: POST /api/ui/chat/tools (message, project, tools, places)
+  W->>G: POST /v1/agents/runs, with the chat's stored history and your own key
+  W-->>P: run id; an empty answer with that id is in the chat
+  P->>W: /api/workspaces/runs/... (state, calls, approvals, places)
+  P->>W: POST /api/ui/chat/tools/{run} when the run has ended
+  W->>G: GET /v1/agents/runs/{run}
+  W-->>P: the answer, now stored in the chat
+```
+
+You can close the page while the run works. The answer is stored when you open the chat again.
+
 ## 3. How it is secure
 
 - The gateway decides, not the model and not the page (NIST AC-3, OWASP LLM06).
@@ -39,12 +60,20 @@ behind such a wall, and the website shows it.
 - An unknown kind of tool counts as `provider`, so a new one cannot slip past a choice (CWE-636).
 - A helper run can use only places that the run which started it may use (NIST AC-6).
 - Only the key that started a run changes its places; another key gets 404 (CWE-639).
+- In the chat, the answer is read from the gateway by the server and never taken from the page. Only the owner of the chat
+  gets it; anybody else gets 404 (CWE-639). It is stored and counted once, also when two tabs ask together (CWE-362).
+- The chat's rate limit, your token allowance and the chat project's licence rules apply to a message with tools too.
 - What a share says about its walls is a claim of the computer that opened it. For your own computer that is you. For
   another member the website says "says it runs in a container" and does not call it checked.
 
 ## 4. How to use it
 
-Website: **Agent runs**. Choose "On a provider's machine", "On my computer" or both. During a run the same switches change
+Website, **Chat**: press **Tools**, choose the gateway project, the tools and the places. The line above the message box
+says how many tools the next message may use and where. While the model works, the chat shows its calls, asks for your
+approval where a tool needs one, and lets you change the places. The next message waits for the answer. Afterwards "Tools of
+this answer and where they ran" opens the list.
+
+Website, **Agent runs**: choose "On a provider's machine", "On my computer" or both. During a run the same switches change
 it, and each call shows where it ran.
 
 ```bash
@@ -62,7 +91,12 @@ None added.
 ## 6. Limitations and known risks
 
 - A call that already started is not stopped by a change; cancel the run for that.
-- The chat page of the website does not have the switches yet, only the runs page (TRC-6).
+- In the chat the project of the tools (files on the gateway) and the chat project (instructions) are two different
+  things, and you choose them separately.
+- An answer with tools does not appear word by word; it is shown when the run has ended.
+- The website counts a chat run's tokens when its answer is stored. A run whose chat is never opened again, and a run started
+  on the Agent runs page, count only on the gateway.
+- The chat page was tested against a pretend gateway, not yet with a real model that calls tools.
 - `mine` needs NEXUS Desktop. A small program without the desktop is row TRC-7.
 - A project's files on a provider's machine stay there. `mine` changes where tools run, not where the copy is.
 

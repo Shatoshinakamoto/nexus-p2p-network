@@ -54,8 +54,8 @@ comes later can use it too.
 | TRC-2 | A run uses only the places its owner chose; refusal at the gateway, helper runs included | Done 2026-12-26 | same |
 | TRC-3 | Change the places while a run works; switches on the website's runs page | Done 2026-12-26 | same |
 | TRC-4 | Your own MCP servers in Docker, Podman, Bubblewrap or a VM runtime, set in NEXUS Desktop, enforced by the MCP gateway | Done 2026-12-26 | nexus-engine `docs/features/contained-mcp-servers.md` |
-| TRC-5 | True route badge and picker in the Chat, Develop and Settings pages of NEXUS Desktop | Open | waits for the pull request that removes the badges which promise what nothing enforces |
-| TRC-6 | The switches of TRC-3 on the website's chat page | Open | chat has its own tool loop (`chat_tools.go`) |
+| TRC-5 | Badge for where a tool runs, and a limit per chat, in the Develop chats of NEXUS Desktop. Its Chat page has no tools | Done 2026-12-26 | nexus-engine `docs/features/develop-tab.md`; not tried on Windows or macOS |
+| TRC-6 | Tools and the switches of TRC-3 on the website's chat page | Done 2026-12-26 | [features/tool-places.md](../features/tool-places.md) section 2; tested against a pretend gateway |
 | TRC-7 | A small connector program, for sharing tools without NEXUS Desktop | Open | the connector is `tool_share_connector.rs` today |
 | TRC-8 | A wall on other members' tools: refuse a share that does not run contained | Open | the wall is the other person's own claim; the choice can still be offered |
 | TRC-9 | Contained MCP servers on Windows and macOS | Open | paths are translated and tested; never run there |
@@ -86,7 +86,7 @@ parts of them.
 | SBX-CLOUD-03 | HTTP done by PSB-4; WebSockets are PSB-11 |
 | SBX-CLOUD-05 | open: PSB-18 |
 | SBX-CLOUD-06 | the operations are done by PSB-3 and PSB-6; the way out is PSB-10, compatible routes are PSB-17 |
-| MCP-ROUTE-01, 03, 05 | done on the website for agent runs (TRC-1 to TRC-3); open in NEXUS Desktop (TRC-5) |
+| MCP-ROUTE-01, 03, 05 | done on the website for agent runs (TRC-1 to TRC-3) and in its chat (TRC-6), and in the Develop chats of NEXUS Desktop (TRC-5) |
 | MCP-ROUTE-02 | done by TRC-4 on Linux; Windows and macOS are TRC-9 |
 | MCP-ROUTE-04 | the allow-list was there already (tool shares, MCP gateway); places add to it (TRC-2) |
 

@@ -10,11 +10,13 @@
   works (`tools_run_on`, `POST /v1/agents/runs/{id}/places`). Every tool and every call says where it runs. Page:
   [features/tool-places.md](features/tool-places.md).
 - Website pages **Workspaces** and **Agent runs**.
+- Website chat: **Tools** lets a message use tools. You choose where they run before you send it and while the model works, see
+  where every call ran, and approve calls in the chat. The answer stays in the chat, also when the page was closed meanwhile.
 - `p2pcompose --remove-spaces`; `scripts/peer_spaces_e2e.py` ([page](commands/peer-spaces-e2e.md)).
 - Workspaces work under gVisor: names between workspaces, previews and saved copies. A saved copy is refused where gVisor
   would lose the files. `scripts/peer_spaces_e2e.py --isolation gvisor` checks it.
 - A workspace whose container ended by itself is started again with its files.
-- Plan with 28 rows, 13 of them done: [roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md](roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md).
+- Plan with 28 rows, 15 of them done: [roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md](roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md).
 
 ### Changed
 - `setup.sh --node-role tools` accepts `--spaces` as the node's work.
