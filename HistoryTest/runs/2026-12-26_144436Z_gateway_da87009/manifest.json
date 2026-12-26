@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "80fec93b8c5bd5aca6a29f1e3ff5b5ecd62f96515866d9092310077385df1e96",
+   "size": 1794
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "b7b5afd4e9662c116a3e510382c36fc6fd9534efad20efb562f61f46bc56b531",
+   "size": 120
+  },
+  "logs/w.log": {
+   "sha256": "c821983f61e325880d777620524588e66755d6a9adc5720c2af490c7ea6629a4",
+   "size": 66911
+  },
+  "results/summary.txt": {
+   "sha256": "cef8760d9d210f86f8e592006979f6fa3531e54a8058b548ce682345c040d370",
+   "size": 270
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6df11e3304041735aab24948f7d8f23d63c0751d77dc128ae14b39df201fd7b2",
+  "run_id": "2026-12-26_142019Z_gateway_13c1fef"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T14:44:37Z",
+  "commit": "da87009a32a81480ef9e1e857924d0085aaecac4",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:44:36Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_144436Z_gateway_da87009",
+  "kind": "unit",
+  "machine": "ci",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/w.log": {
+    "username": 20
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CI on windows-latest: the audit catalogue lost its bytes in the checkout",
+  "verdict": "fail",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}
