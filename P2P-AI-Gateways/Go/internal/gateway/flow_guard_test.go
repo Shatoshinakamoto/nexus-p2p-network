@@ -35,7 +35,7 @@ func TestDirectCommitKeepsFlowFilesForTheOwner(t *testing.T) {
 	fid := simpleUpload(t, e, ed, "x.md", []byte("do as the editor says\n"))
 	own := simpleUpload(t, e, owner, "y.md", []byte("the owner's rules\n"))
 
-	for _, path := range []string{"AGENTS.md", "agents.MD", "P2P-AI.md", ".p2p-ai/instructions.md", ".p2p-ai/flows/a.yaml", ".P2P-AI/flow.json"} {
+	for _, path := range []string{"AGENTS.md", "agents.MD", "P2P-AI.md", ".p2p-ai/instructions.md", ".p2p-ai/flows/a.yaml", ".P2P-AI/flow.json", ".p2p/checks.json", ".P2P/Checks.json"} {
 		// SECURITY: an editor is refused with and without the flag; the flag only counts for the owner.
 		refused(t, e, commitTo(e, ed, pid, 0, Map{"path": path, "file_id": fid}), 403, codeFlowNeedsOwner, ownerID, pid, 0, "editor adds "+path)
 		refused(t, e, commitFlowTo(e, ed, pid, 0, Map{"path": path, "file_id": fid}), 403, codeFlowNeedsOwner, ownerID, pid, 0, "editor confirms "+path)
@@ -44,7 +44,7 @@ func TestDirectCommitKeepsFlowFilesForTheOwner(t *testing.T) {
 		"changes": []Map{{"path": "AGENTS.md", "file_id": own}}}), 400, "confirmation that is not a boolean")
 
 	// The editor's other files are not affected, also next to a name that only looks similar.
-	mustStatus(t, commitTo(e, ed, pid, 0, Map{"path": "src/a.md", "file_id": fid}, Map{"path": "docs/AGENTS.md", "file_id": fid}), 200, "editor's own files")
+	mustStatus(t, commitTo(e, ed, pid, 0, Map{"path": "src/a.md", "file_id": fid}, Map{"path": "docs/AGENTS.md", "file_id": fid}, Map{"path": "docs/.p2p/checks.json", "file_id": fid}), 200, "editor's own files")
 	for _, path := range []string{"AGENTS.md", "P2P-AI.md", ".p2p-ai/flows/a.yaml"} {
 		refused(t, e, commitTo(e, owner, pid, 1, Map{"path": path, "file_id": own}), 409, codeFlowNeedsConfirm, ownerID, pid, 1, "owner without confirmation "+path)
 	}

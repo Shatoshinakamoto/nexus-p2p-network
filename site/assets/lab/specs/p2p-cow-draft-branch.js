@@ -2,7 +2,8 @@
  * File: site/assets/lab/specs/p2p-cow-draft-branch.js
  * Purpose: Visual Lab spec for project drafts: a second version of a project's files that can be changed without
  *          touching the main version. It follows `createDraft`, `commitDraft` and `promoteDraft` in
- *          P2P-AI-Gateways/Go/internal/gateway/drafts.go.
+ *          P2P-AI-Gateways/Go/internal/gateway/drafts.go. The rule for files that steer agents is `checkFlowChange`
+ *          in flow_guard.go; every way to change main uses it.
  * Inputs:  slider values (files added in one commit, files on main, commits on main since the draft began)
  *          cleaned by ../studio-model.js.
  * Outputs: plain numbers and text for the two lab views. No page access, no network, no other files.
@@ -31,6 +32,7 @@ export default {
   statusNote: 'On by default in the Go gateway: POST /v1/projects/{id}/drafts makes a draft, and /commit and /promote on that draft do the rest. The API key needs the editor role on the project.',
   sources: [
     { path: 'P2P-AI-Gateways/Go/internal/gateway/drafts.go', symbols: ['createDraft', 'commitDraft', 'promoteDraft', 'flowFilesDiffer', 'isFlowControlPath', 'maxProjectDrafts', 'BaseVersion', 'version_conflict'] },
+    { path: 'P2P-AI-Gateways/Go/internal/gateway/flow_guard.go', symbols: ['checkFlowChange', 'flowInstructionsDiffer', 'confirm_flow_change', 'flow_change_needs_owner'] },
     { path: 'P2P-AI-Gateways/Go/internal/gateway/projects.go', symbols: ['maxChangesPerCommit', 'maxProjectFiles', 'projectFileLimit'] },
     { path: 'P2P-AI-Gateways/Go/internal/gateway/projects_api.go', symbols: ['parseCommitChanges', 'applyCommitChanges', 'projectFileLimit'] },
   ],
@@ -77,7 +79,7 @@ export default {
       checkState = 'bad';
     } else if (needsOwner) {
       checkTitle = 'Only the owner may do this';
-      checkText = 'The draft changes a flow file, such as AGENTS.md. These files steer what the AI agents of the project do. An editor gets the answer 403 flow_change_needs_owner.';
+      checkText = 'The draft changes a flow file, such as AGENTS.md. These files steer what the AI agents of the project do. An editor gets the answer 403 flow_change_needs_owner, here and on every other way into main.';
       checkState = 'bad';
     } else if (flow) {
       checkTitle = 'The owner confirms a flow change';

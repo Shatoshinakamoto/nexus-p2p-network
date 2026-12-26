@@ -74,17 +74,21 @@ def environment() -> dict:
 
 
 def secure_temp_file(path: Path) -> None:
-    """Restrict per-run Compose secrets to the invoking user on every OS."""
+    """Make a file that is about to hold a secret readable by the invoking user only, on every OS.
+
+    Security: on Windows ``/reset`` runs first. ``/inheritance:r /grant:r`` alone keeps entries set on the file
+    itself, so an existing file (write_private_file overwrites one) could stay readable to others (CWE-732,
+    NIST AC-3). Callers write the secret only after this returns; any icacls failure raises.
+    """
     if os.name == "nt":
         icacls = shutil.which("icacls")
         if not icacls:
             raise RuntimeError("icacls is required to secure the temporary P2P secret file on Windows")
-        result = subprocess.run(
-            [icacls, str(path), "/inheritance:r", "/grant:r", f"{getpass.getuser()}:(F)"],
-            capture_output=True, text=True, check=False)
-        if result.returncode:
-            raise RuntimeError("could not apply a private Windows ACL to the temporary P2P secret file: " +
-                               (result.stderr.strip() or result.stdout.strip()))
+        for change in (["/reset"], ["/inheritance:r", "/grant:r", f"{getpass.getuser()}:(F)"]):
+            result = subprocess.run([icacls, str(path), *change], capture_output=True, text=True, check=False)
+            if result.returncode:
+                raise RuntimeError("could not apply a private Windows ACL to the temporary P2P secret file: " +
+                                   (result.stderr.strip() or result.stdout.strip()))
     else:
         os.chmod(path, 0o600)
 
@@ -2476,7 +2480,7 @@ def main() -> int:
     m.add_argument("--nodes", default="all", help="python,ts,go,rust,cpp or all")
     m.add_argument("--model", default="granite4:3b")
     m.add_argument("--ollama-url", default=os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
-    sub.add_parser("stack-up", help="start the root web + Go gateway + Ollama development stack")
+    sub.add_parser("stack-up", help="start the root web + Go gateway + Ollama development stack (the gateway asks Ollama directly; no node runs)")
     sub.add_parser("stack-down", help="stop the root development stack")
     dv = sub.add_parser("dev", help="dev up|down|status: Windows+Linux dev stack with one shared project store (NX-5)")
     dv.add_argument("dev_action", choices=("up", "down", "status", "debug", "exec"))

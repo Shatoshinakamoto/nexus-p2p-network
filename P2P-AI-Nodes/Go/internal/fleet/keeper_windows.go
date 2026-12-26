@@ -78,9 +78,25 @@ func closedToOthers(dacl *windows.ACL, me *windows.SID) bool {
 	return true
 }
 
+var errNotPlain = errors.New("the fleet log file is not a regular file")
+
 // openOwnerOnly opens path for reading after the checks of the file header.
 // Errors: os.ErrNotExist for a missing file; otherwise fixed words, without the path.
-func openOwnerOnly(path string) (*os.File, error) {
+//
+// While another program replaces the file, Windows can for a moment refuse to open it or show no file, so those answers are
+// asked for again (at most about a second). Every try checks everything anew.
+func openOwnerOnly(path string) (f *os.File, err error) {
+	for try := 0; ; try++ {
+		f, err = openOnce(path)
+		if err == nil || errors.Is(err, errNotPlain) || try >= 100 || try >= 3 && errors.Is(err, os.ErrNotExist) {
+			return f, err
+		}
+		time.Sleep(time.Duration(min(try+1, 10)) * time.Millisecond)
+	}
+}
+
+// openOnce is one try of openOwnerOnly. The checks and the read use the one handle that it opens (CWE-367).
+func openOnce(path string) (*os.File, error) {
 	errOpen := errors.New("cannot open the fleet log file")
 	p, err := windows.UTF16PtrFromString(path)
 	if err != nil {
@@ -112,7 +128,7 @@ func checkOwnerOnly(h windows.Handle) error {
 	var fi windows.ByHandleFileInformation
 	if t, _ := windows.GetFileType(h); t != windows.FILE_TYPE_DISK || windows.GetFileInformationByHandle(h, &fi) != nil ||
 		fi.FileAttributes&(windows.FILE_ATTRIBUTE_REPARSE_POINT|windows.FILE_ATTRIBUTE_DIRECTORY) != 0 {
-		return errors.New("the fleet log file is not a regular file")
+		return errNotPlain
 	}
 	want, me, err := ownerOnly()
 	if err != nil {

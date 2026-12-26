@@ -276,6 +276,9 @@ func TestWorkflowDispatchKeepsTheKeysLimits(t *testing.T) {
 		mustStatus(t, made, 201, "key")
 		body := validDispatchBody(made.json["id"].(string), "a.json")
 		body["model"] = model
+		if model == "" {
+			delete(body, "prompt")
+		}
 		return ae.call("POST", "/v1/workflows/dispatch", made.json["key"].(string), body, hdr...)
 	}
 	private := Map{"name": "p", "min_trust": "private"}

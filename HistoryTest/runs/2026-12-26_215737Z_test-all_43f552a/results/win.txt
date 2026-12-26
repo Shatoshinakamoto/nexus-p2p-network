@@ -1,0 +1,5 @@
+Report of the Windows job on the owner's PC, passed on by the project's coordinator. The raw logs are not in this folder.
+Full job on 43f552af6, 26.1 minutes, all stages ran. Go gateway 2630, gateway core TS 75, conformance 129, clients TS 12 and Python 12, Node Rust 192, Python 1041 (53 skipped), Node TS 333 (17 skipped), C++ 1 and 15, web 191 and build, required tests 1112 patterns, launcher 6 of 6 passed.
+Red: Go in P2P-AI-Nodes 1789 passed, 12 failed, 141 skipped. Eleven fail on main 2d880ac4c too (from pull request 836). The twelfth, TestPassedOverFoldersAreReported, was from this branch.
+Red: Go in P2P-AI-Clients 29 passed, 1 failed (TestTrainCarryServesTheExchangeFolder), fails on main too; pull request 834 repairs it.
+At ffad0ea24 only internal/lab was run again: 42 passed, 0 failed.

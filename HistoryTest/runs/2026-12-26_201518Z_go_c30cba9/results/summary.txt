@@ -1,0 +1,11 @@
+id: 2026-12-26_201518Z_go_c30cba9
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 70
+failed: 0
+skipped: 13
+count_unit: packages
+exit_code: 0
+duration_s: 458.4
+commit: c30cba99351763ddd52ed7253d260a47dbdf01ec
+machine: cloud

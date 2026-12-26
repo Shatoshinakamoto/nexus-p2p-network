@@ -13,7 +13,8 @@
 * **Builds on:** node identity keys (Ed25519; device id = first 40 hex of SHA-256 of the key, the node peer id rule),
   [contributor accounts with MFA](contributor-accounts.md), [node approval](node-approval.md).
 * **Used by:** [relay dial allow-list](relay-dial-allow-list.md), [teleport a workspace](teleport-workspace.md) (SHP-N7: a
-  machine takes a checkout from members of this log only).
+  machine takes a checkout from members of this log only), [fleet views](fleet-views.md) (SHP-N11, SHP-N12: layout, sessions
+  and use, between members only).
 
 ## 1. Overview
 

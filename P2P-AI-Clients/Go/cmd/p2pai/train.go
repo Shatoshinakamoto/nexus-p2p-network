@@ -190,7 +190,7 @@ func (c *cli) trainList(ctx context.Context, args []string) error {
 	fs := newFlags("train list")
 	kind, job, signer := fs.String("kind", "", ""), fs.String("job", "", ""), fs.String("signer", "", "")
 	if fs.Parse(args) != nil || fs.NArg() != 0 || (*kind != "" && trainKinds[*kind] == "") {
-		return usagef("train list: usage: p2pai train list [--kind offer|job|claim|result|verdict|plan|lesson|check] [--job CID] [--signer HEX]")
+		return usagef("train list: usage: p2pai train list [--kind offer|job|claim|result|verdict|repeat|plan|lesson|check|effect] [--job CID] [--signer HEX]")
 	}
 	list, err := c.client.TrainingRecords(ctx, p2pai.TrainingFilter{Kind: trainKinds[*kind], Job: *job, Signer: *signer})
 	if err != nil {
@@ -362,10 +362,14 @@ func (c *cli) trainPush(ctx context.Context, dir string) error {
 	for _, k := range trainLedgerKinds {
 		public[trainKinds[k]] = true
 	}
-	posted, refused := 0, 0
+	posted, refused, there := 0, 0, 0
 	for _, f := range files {
 		cid := strings.TrimSuffix(filepath.Base(f), ".json")
-		if !p2pai.ValidContentID(cid) || held[cid] {
+		if !p2pai.ValidContentID(cid) {
+			continue
+		}
+		if held[cid] {
+			there++
 			continue
 		}
 		raw, err := readRecordFile(f)
@@ -389,7 +393,7 @@ func (c *cli) trainPush(ctx context.Context, dir string) error {
 		}
 		posted++
 	}
-	fmt.Fprintf(c.out, "posted %d, refused %d, already there %d\n", posted, refused, len(held))
+	fmt.Fprintf(c.out, "posted %d, refused %d, already there %d\n", posted, refused, there)
 	return nil
 }
 
@@ -461,21 +465,19 @@ func writeNew(path string, raw []byte) error {
 	})
 }
 
-// writeWhole lets fill write <path>.part and gives it its name when it is complete.
+// writePart lets fill write the unfinished file part and brings it to the disk. A part left by a killed run is replaced;
+// on an error the caller removes what is there.
 //
-// SECURITY: O_EXCL and mode 0600 never write through an existing file or link (CWE-59, CWE-732); the final name is
-// linked, not renamed over, where the file system can do it, so nothing is replaced (CWE-367).
-func writeWhole(path string, fill func(io.Writer) error) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+// SECURITY: O_EXCL and mode 0600 never write through an existing file or link (CWE-59, CWE-732).
+func writePart(part string, fill func(io.Writer) error) error {
+	if err := os.MkdirAll(filepath.Dir(part), 0o700); err != nil {
 		return errors.New("the output folder cannot be made")
 	}
-	part := path + ".part"
-	_ = os.Remove(part) // left by a killed run
+	_ = os.Remove(part)
 	f, err := os.OpenFile(part, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		return errors.New("the output file cannot be made")
 	}
-	defer os.Remove(part)
 	err = fill(f)
 	if err == nil {
 		err = f.Sync()
@@ -483,7 +485,17 @@ func writeWhole(path string, fill func(io.Writer) error) error {
 	if cerr := f.Close(); err == nil {
 		err = cerr
 	}
-	if err != nil {
+	return err
+}
+
+// writeWhole lets fill write <path>.part and gives it its name when it is complete.
+//
+// SECURITY: the final name is linked, not renamed over, where the file system can do it, so nothing is replaced (CWE-367).
+// To replace a file use saveState: Windows can refuse to rename a file that was just made by a link.
+func writeWhole(path string, fill func(io.Writer) error) error {
+	part := path + ".part"
+	defer os.Remove(part)
+	if err := writePart(part, fill); err != nil {
 		return err
 	}
 	if err := os.Link(part, path); err == nil {

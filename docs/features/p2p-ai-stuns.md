@@ -76,7 +76,7 @@ docker compose -f deploy/stuns/compose.yml logs stuns     # "stuns-register: lis
 ```
 
 The first start creates the key and logs its public key. A project-run server's public key goes into the registry's
-`REGISTRY_STUNS_KEYS` (P2P-AI-Private). A volunteer server is listed as `volunteer` only when the registry runs with
+`REGISTRY_STUNS_KEYS` (the private master repository). A volunteer server is listed as `volunteer` only when the registry runs with
 open sign-up.
 
 Without Docker, with the release binary:
@@ -125,5 +125,5 @@ govulncheck was not run in this change. The module's dependencies are unchanged 
 * 2026-11-21, cloud: [HistoryTest/runs/2026-11-21_182017Z_stuns_e365c82](../../HistoryTest/runs/2026-11-21_182017Z_stuns_e365c82/RUN.md):
   Go node module tests (the new `stunscmds_test.go`: format, refusals, verified TLS, no redirect, safe answer
   codes, retry loop), cross builds for Windows, macOS and Linux arm64, `release.py` tests, Dockerfile pin and
-  Compose hardening checks, a dormant container answering STUN, and the P2P-AI-Private master runs (native 18/18
+  Compose hardening checks, a dormant container answering STUN, and the private master runs (native 18/18
   with `p2preach stuns`, Compose 17/17 with this image).

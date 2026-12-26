@@ -1,7 +1,7 @@
 package gateway
 
 // bench_log.go -- NBS-19 (replica side): GET /v1/bench/log hands the signed benchmark queue log out, page by page,
-// so an off-site replica (the master registry's bench replica in nexus-p2p-private, bench_replica.ts) can keep a
+// so an off-site replica (the master registry's bench replica in the private master repository, bench_replica.ts) can keep a
 // verified copy and witness its head. docs/features/benchmark-queue.md section "Queue log replica".
 //
 // Security summary: full admin key only (NIST AC-3, AC-6; the log names job ids, model CIDs and provider key ids);

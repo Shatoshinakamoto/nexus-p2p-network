@@ -438,7 +438,7 @@ void Node::handle_envelope(const json& env) {
     // NODE-SPEC 9.1: record the verified command before any gate, so refusals show in the activity list too.
     // SECURITY: Activity keeps an allow-listed set of metadata fields only, cleaned and cut (CWE-532, CWE-117).
     act.begin(st(cmd, "command_id"), typ, body);
-    // ADR-032: the same gate for the master gateway's origin "master" and serve_master (opt-out).
+    // ADR-032: the same gate for the master gateway's origin "master" and serve_master (opt-in).
     const std::string origin = st(body, "origin");
     const bool refused = (origin == "public_network" && !cfg.serve_public_network) || (origin == "master" && !cfg.serve_master);
     if (refused && typ != "health_check" && typ != "cancel_job" && typ != "cancel_run") {
