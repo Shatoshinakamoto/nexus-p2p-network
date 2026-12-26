@@ -15,6 +15,7 @@ import (
 	"reflect"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 	"unicode/utf8"
@@ -425,6 +426,43 @@ func TestStoreRefusesBadIdsAndDamage(t *testing.T) {
 	}
 	if _, err := st.LoadIndex("fedcba9876543210fedcba9876543210"); err != ErrNotFound {
 		t.Fatalf("missing index: %v", err)
+	}
+}
+
+// A request for the state of a build may read the index at the very moment the build replaces it. Windows refuses to
+// replace a file that is open, so the build ended as failed (internal/replacefile).
+func TestIndexIsReadWhileItIsReplaced(t *testing.T) {
+	st := newStore(t)
+	save := func(version int64) {
+		t.Helper()
+		if err := st.SaveIndex(pid, &IndexFile{ProjectVersion: version, Files: map[string]FileState{}}); err != nil {
+			t.Fatalf("save %d: %v", version, err)
+		}
+	}
+	save(1)
+	stop := make(chan struct{})
+	var wg sync.WaitGroup
+	for range 2 {
+		wg.Go(func() {
+			for last := int64(1); ; time.Sleep(time.Millisecond) {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				ix, err := st.LoadIndex(pid)
+				if err != nil || ix.ProjectVersion < last {
+					t.Errorf("read after version %d: %+v %v", last, ix, err)
+					return
+				}
+				last = ix.ProjectVersion
+			}
+		})
+	}
+	defer wg.Wait()
+	defer close(stop)
+	for v := int64(2); v <= 200; v++ {
+		save(v)
 	}
 }
 

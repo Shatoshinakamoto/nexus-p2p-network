@@ -1,0 +1,67 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b70686b576198f8233d9af15d303177eac524bdaa299e3ccdf25eefc16867715",
+   "size": 2238
+  },
+  "artifacts/record_linux.sh": {
+   "sha256": "89cd5942e36a02793c1abbaee4731676f759a3d17bb9d6d8675685d2e2d8eab5",
+   "size": 1048
+  },
+  "command.txt": {
+   "sha256": "05ecadb57218fd0b17ffcaabcfed2a1f29ba4eacba8cd4ad18ed23ef55877e4c",
+   "size": 95
+  },
+  "environment.md": {
+   "sha256": "187ae67d1675add9467ebbb4e335e3cddf748d530a356651bbd6383f3ef1478a",
+   "size": 229
+  },
+  "logs/output.log": {
+   "sha256": "f0d4d1d24a5a568ccd8bcc715695eca8d16068edcca9f4b4c914b74f754ba602",
+   "size": 3642992
+  },
+  "results/summary.txt": {
+   "sha256": "daf9a52cb372b4cc7e3f36ebb0368038cdb10bd313d0d51f1dcb207d913c8be9",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "36d6f6cfef0e97099b9f7995ff900430ebacbc00df6577af33a071f6a4d4b7ad",
+  "run_id": "2026-12-22_160619Z_bench_aae0403"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-windows-gateway-files-1797948600",
+  "collected_utc": "",
+  "commit": "7666d32c71b7921e11aedf46900f6c4366c9cd41",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T16:52:13Z",
+  "dirty": false,
+  "duration_s": 200.8,
+  "exit_code": 1,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_165213Z_gateway_7666d32",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 2200,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "keylike": 1,
+    "secret": 15
+   }
+  },
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 20,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway module on Linux with the race detector, after the stop, queue, ledger and file replacement fix",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

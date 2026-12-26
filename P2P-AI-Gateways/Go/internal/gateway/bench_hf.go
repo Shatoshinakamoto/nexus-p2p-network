@@ -405,8 +405,8 @@ func (g *Gateway) benchHFSubmit(w http.ResponseWriter, r *http.Request, b *bench
 	return nil
 }
 
-// locked runs fn with the queue lock held, the shared queue caught up and expired leases swept: the same steps
-// handleBench takes before any queue route.
+// locked runs fn with the queue lock held, the shared queue caught up (bench_shared.go) and expired leases swept, as
+// every queue route needs it. SECURITY: fn must not wait for a client, see handleBench (CWE-400).
 func (b *benchBook) locked(fn func(now time.Time) *apiErr) *apiErr {
 	b.mu.Lock()
 	defer b.mu.Unlock()

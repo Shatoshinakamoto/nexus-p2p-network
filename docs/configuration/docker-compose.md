@@ -144,6 +144,7 @@ PostgreSQL is **optional and off by default** (profile `postgres`, 2026-11-08): 
 | `cap_drop` / `security_opt` | `[ALL]` / `no-new-privileges:true` | No Linux capabilities, no privilege escalation (CIS Docker 5.3, 5.25). The `CHOWN`/`SETUID`/`SETGID` capabilities and `read_only: false` that commit `584a8e3` added were removed again on 2026-11-07: the image never needed them. |
 | `read_only` / `tmpfs` | `true` / `/tmp`, 64 MiB, `noexec`, `nosuid`, `nodev` | Immutable root filesystem (CIS Docker 5.12). Writable: `/data`, `/pub`, `/tmp`. The size limit (2026-12-22) keeps files left there from using up the container's memory (CWE-400); uploads go to `/data`, not here. |
 | `volumes` | `gateway_data:/data`, `gateway_pub:/pub` | Back up `gateway_data`: it holds the API keys and the node-signing key. If that key is lost, nodes must be given the new public key. |
+| `stop_grace_period` | `1m` | Time for the last requests, their records and a payment that is being settled ([features/paid-jobs.md](../features/paid-jobs.md)). With Docker's default of 10 seconds the gateway could be killed between a charge and its receipt (CWE-404, added 2026-12-22). |
 | `networks` | `web_control`, `gateway_bridge`, `provider_control` | `gateway_bridge` now carries only Redis (the name predates the removal of NodeBridge). No Ollama network. |
 | `ports` | none | Host access goes through `ingress`. |
 | `healthcheck` | `wget http://127.0.0.1:8080/health` | The public key is written before the gateway listens, so "healthy" means nodes can start. |

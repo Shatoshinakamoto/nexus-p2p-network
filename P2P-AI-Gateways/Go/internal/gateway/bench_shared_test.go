@@ -3,8 +3,9 @@ package gateway
 // bench_shared_test.go — tests for bench_shared.go (one benchmark queue across replicas; CWE-345, CWE-362, CWE-636)
 // on miniredis: a job queued on replica A is claimed, verified and finished through replica B; both local queue
 // files end up byte-identical; a heartbeat on one replica keeps the lease alive on the other; adverts count on both;
-// a forged line in Redis stops the queue (503); an existing local queue seeds an empty shared log; a missing queue
-// key file fails closed; compaction is refused; the config check needs the key file with GATEWAY_REDIS_URL.
+// a forged line in Redis stops the queue (503); a replica whose local copy missed a line stops until its restart
+// (NIST AU-10); an existing local queue seeds an empty shared log; a missing queue key file fails closed; compaction is
+// refused; the config check needs the key file with GATEWAY_REDIS_URL.
 
 import (
 	"bytes"
@@ -13,6 +14,7 @@ import (
 	"encoding/hex"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -143,6 +145,52 @@ func benchSharedFlow(t *testing.T, a, b *env, fa, fb string) {
 		if r := e.call("GET", "/v1/bench/queue", sub, nil); r.status != 503 {
 			t.Fatalf("forged shared line accepted: %d", r.status)
 		}
+	}
+}
+
+// TestBenchSharedStopsWithItsLocalCopy: a replica whose local copy missed a line must not add the lines after it, or
+// the copy has a gap and the next start refuses it. That is also true for a request that had already passed the first
+// look at the queue and waited for its lock while the copy stopped.
+func TestBenchSharedStopsWithItsLocalCopy(t *testing.T) {
+	a, b, _, fb := benchSharedPair(t, miniredis.RunT(t), filepath.Join(t.TempDir(), "bench-key.hex"))
+	sub := a.userKey(-1)
+	benchSubmit(t, a, sub, "first", 1)
+	eq(t, b.call("GET", "/v1/bench/queue", sub, nil).status, 200, "replica B before the fault")
+	book := b.gw.benchBook()
+	before := readText(t, fb)
+
+	full, err := os.Open(fb) // may not write, like a full disk
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer full.Close()
+	disk := func(f *os.File) (old *os.File) {
+		book.mu.Lock()
+		defer book.mu.Unlock()
+		old, book.file = book.file, f
+		return old
+	}
+	good := disk(full)
+	benchSubmit(t, a, sub, "second", 1)
+	eq(t, b.call("GET", "/v1/bench/queue", sub, nil).status, 503, "replica B while its copy cannot be written")
+	disk(good) // there is room again, but the copy has missed a line
+	benchSubmit(t, a, sub, "third", 1)
+
+	book.mu.Lock()
+	n := book.n
+	err = book.sharedCatchUp()
+	if err == nil || book.n != n {
+		t.Errorf("a stopped replica went on: %v, line %d -> %d", err, n, book.n)
+	}
+	book.mu.Unlock()
+	if got := readText(t, fb); got != before {
+		t.Fatalf("lines after the gap: %q", strings.TrimPrefix(got, before))
+	}
+
+	// After a restart the replica reads the missing lines from the shared log.
+	restartBench(b)
+	if r := b.call("GET", "/v1/bench/jobs", sub, nil); r.status != 200 || len(r.json["data"].([]any)) != 3 {
+		t.Fatalf("after a restart: %d %s", r.status, r.text)
 	}
 }
 
