@@ -21,6 +21,7 @@ import argparse
 import json
 import os
 import secrets
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -43,6 +44,15 @@ def call(url: str, ca: Path, key: str, method: str = "GET", body: bytes | None =
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
+
+
+def plain_status(url: str) -> int:
+    """The status of a loopback health address, or 0 while nothing answers."""
+    try:
+        with urllib.request.urlopen(url, timeout=2) as r:  # nosec B310 - loopback, no secret is sent
+            return r.status
+    except OSError:
+        return 0
 
 
 def upload(base: str, ca: Path, key: str, name: str, data: bytes) -> str:
@@ -74,7 +84,11 @@ def main() -> int:
     ap.add_argument("--runtime", type=Path, required=True)
     ap.add_argument("--models", type=Path, required=True)
     ap.add_argument("--recording", type=Path, required=True, help="a WAV file with speech")
+    ap.add_argument("--also", default="", help="comma list of the other media job kinds to check: image, speech, music")
     args = ap.parse_args()
+    also = [k for k in args.also.split(",") if k]
+    if any(k not in ("image", "speech", "music") for k in also):
+        ap.error("--also takes image, speech and music")
     passed = failed = 0
     procs: list[subprocess.Popen] = []
 
@@ -87,8 +101,21 @@ def main() -> int:
         work = Path(tmp)
         models = work / "models"
         models.mkdir()
+        # The runtime does not look into linked folders, so the folders are made anew and their files linked one by one
+        # (copied where the temporary folder is on another disk). Nothing writes into a model file.
+        def take(src: str, dst: str) -> None:
+            try:
+                os.link(src, dst)
+            except OSError:
+                shutil.copy2(src, dst)
+
         for m in args.models.resolve().iterdir():
-            (models / m.name).symlink_to(m)
+            if m.is_dir():
+                shutil.copytree(m, models / m.name, copy_function=take)
+        # The runtime looks for its two safety classifiers in <models>/safety.
+        for name in ("vit-nsfw-image", "distilbert-nsfw-text"):
+            if (models / name).is_dir():
+                shutil.copytree(models / name, models / "safety" / name, copy_function=take)
         gw_bin, node_bin = work / "gateway", work / "p2pnode"
         for mod, pkg, out in (("P2P-AI-Gateways/Go", "./cmd/gateway", gw_bin), ("P2P-AI-Nodes/Go", "./cmd/p2pnode", node_bin)):
             subprocess.run(["go", "build", "-o", str(out), pkg], cwd=ROOT / mod, check=True)
@@ -109,6 +136,8 @@ def main() -> int:
             start("runtime", [str(args.runtime.resolve()), "serve", "--profile", "p2p-ai", "--p2p-media", "--p2p-token-file",
                               str(work / "runtime.token"), "--models-dir", str(models), "--port", str(rt_port)],
                   sdk.child_env(work, {}))
+            if not sdk.wait_for("runtime", lambda: plain_status(f"http://127.0.0.1:{rt_port}/health") == 200, 120):
+                return 2
             start("mock-ollama", [sys.executable, str(ROOT / "deploy" / "mock_ollama.py")],
                   sdk.child_env(work, {"PYTHONPATH": str(ROOT / "P2P-AI-Nodes" / "Python"), "MOCK_OLLAMA_MODELS": "mock:latest",
                                        "MOCK_OLLAMA_PORT": str(ol_port), "MOCK_OLLAMA_HOST": "127.0.0.1"}))
@@ -117,7 +146,7 @@ def main() -> int:
                 "GATEWAY_ENROLL_TOKEN": enroll, "GATEWAY_SIGNING_KEY": signing, "GATEWAY_NODE_LISTEN": f"127.0.0.1:{node_port}",
                 "GATEWAY_NODE_KEY_FILE": str(work / "gateway-node.key"), "GATEWAY_NODE_PUBKEY_FILE": str(work / "gateway.pub"),
                 "GATEWAY_ATTACHMENT_DIR": str(work / "attachments"), "GATEWAY_TLS_CERT": str(cert), "GATEWAY_TLS_KEY": str(tls_key),
-                "GATEWAY_MEDIA": "true", "GATEWAY_MEDIA_KINDS": "flow"}))
+                "GATEWAY_MEDIA": "true", "GATEWAY_MEDIA_KINDS": ",".join(["flow", *also])}))
             base = f"https://127.0.0.1:{gw_port}"
             if not sdk.wait_for("gateway", lambda: (work / "gateway.pub").exists() and sdk.https_status(base + "/health", ca)[0] == 200, 30):
                 return 2
@@ -127,7 +156,7 @@ def main() -> int:
                    "ollama_url": f"http://127.0.0.1:{ol_port}", "heartbeat_interval_s": 1, "status_listen": f"127.0.0.1:{st_port}",
                    "max_cpu_util_pct": 100, "max_ram_util_pct": 100, "hardware": {"cpu_cores": 4, "ram_gb": 16},
                    "nexus_runtime_url": f"http://127.0.0.1:{rt_port}", "nexus_runtime_token_file": str(work / "runtime.token"),
-                   "media_kinds": ["flow"]}
+                   "media_kinds": ["flow", *also]}
             (work / "node.json").write_text(json.dumps(cfg))
             (work / "node.json").chmod(0o600)
             argv, env = sdk.node_command("go", node_bin, work, work / "node.json")
@@ -168,6 +197,20 @@ def main() -> int:
                     check(j.get("state") == "done" and r.get("mark", {}).get("ai_generated") is True, f"spoken text is marked as AI: {j.get('state')} {j.get('error', '')}")
             kept = [p for p in models.rglob("*") if p.is_file() and not p.is_symlink() and p.suffix in (".wav", ".png")]
             check(not kept, f"the provider's runtime kept no file of the jobs {kept[:3]}")
+            requests = {"image": {"prompt": "a red bicycle beside a white wall", "width": 256, "height": 256, "steps": 8},
+                        "speech": {"prompt": "A peer computer read this sentence aloud."},
+                        "music": {"prompt": "calm piano melody", "duration_s": 3}}
+            for kind in also:
+                began = time.time()
+                st, out = call(base + "/v1/media/jobs", ca, key, "POST", json.dumps({"kind": kind, **requests[kind]}).encode())
+                j = json.loads(out)
+                while j.get("state") == "running" and time.time() < began + 420:
+                    time.sleep(2)
+                    j = json.loads(call(f"{base}/v1/media/jobs/{j['id']}", ca, key)[1])
+                body = call(base + j["download_url"], ca, key)[1] if j.get("download_url") else b""
+                magic, mark = (b"\x89PNG", b"NexusProvenance") if kind == "image" else (b"RIFF", b"nxPV")
+                check(j.get("state") == "done" and body.startswith(magic) and mark in body and j.get("mark", {}).get("ai_generated") is True,
+                      f"{kind} job: {j.get('state')} {j.get('error', '')} {len(body)} bytes in {time.time() - began:.0f} s")
         finally:
             for p in procs:
                 p.terminate()
