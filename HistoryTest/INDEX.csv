@@ -2349,3 +2349,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_143528Z_site_b95c441,2026-12-26T14:35:28Z,site,b95c441,,cloud container,pass,68,0,0,"Public site: site map, page heads and all pages in a browser"
 2026-12-26_150205Z_gateway_1bfe773,2026-12-26T15:02:05Z,gateway,1bfe773,,cloud container,pass,31,0,0,"Policy file guard, package updates and test recorder: checks before the pull request"
 2026-12-26_153031Z_gateway_b03f8c8,2026-12-26T15:30:31Z,gateway,b03f8c8,,cloud container,pass,28,0,0,"Client selection: tiers, combos, peers, auto and the served record"
+2026-12-26_162155Z_gateway_dd9ccf1,2026-12-26T16:21:55Z,gateway,dd9ccf1,claude/network-9router-sign-in-1798300428,cloud container,pass,,,,All gateway tests with the sign-in route
+2026-12-26_162254Z_fuzz_dd9ccf1,2026-12-26T16:22:54Z,fuzz,dd9ccf1,claude/network-9router-sign-in-1798300428,cloud container,pass,36,0,0,"All 36 Go fuzz tests, ten seconds each"

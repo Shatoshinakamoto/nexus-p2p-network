@@ -711,11 +711,11 @@ Format: [state] source:line (kind) text
 [x] docs/features/network-selection-and-9router-plan.md:110 (table) NSR-1 | `nexus-p2p` provider: gateway URL + key per connection, `#selector` → X-P2P-* headers, allow-listed client X-P2P-* passthrough, live catalogue with tie…
 [x] docs/features/network-selection-and-9router-plan.md:111 (table) NSR-2 | Edit routing defaults on an existing connection (today only on add)
 [x] docs/features/network-selection-and-9router-plan.md:112 (table) NSR-3 | "Served by" for network answers: keep `served_model_engine`, `X-P2P-Job-Id`, `X-P2P-Combo-Model` through translation; show in 9Router's request log
-[ ] docs/features/network-selection-and-9router-plan.md:113 (table) NSR-4 | Combos from the gateway listed as models (the gateway route `GET /v1/combos` exists since 2026-12-26, NSR-11)
+[x] docs/features/network-selection-and-9router-plan.md:113 (table) NSR-4 | Combos from the gateway listed as models (the gateway route `GET /v1/combos` exists since 2026-12-26, NSR-11)
 [x] docs/features/network-selection-and-9router-plan.md:114 (table) NSR-5 | Network tiers as 9Router "virtual models" (e.g. `nexus-p2p/auto#route=climb-up`) offered in the model picker so clients that only pick from a list can …
-[ ] docs/features/network-selection-and-9router-plan.md:115 (table) NSR-6 | 9Router combos can mix network + other providers (fallback to network when a paid cloud key is out of quota) — works today with NSR-1 model ids; add a …
-[ ] docs/features/network-selection-and-9router-plan.md:116 (table) NSR-7 | Dev orchestration through 9Router: an "Agent run" mode that forwards to `/v1/agents/runs` with the same selector; streamed run events into the 9Router …
-[ ] docs/features/network-selection-and-9router-plan.md:117 (table) NSR-8 | Gateway sign-in with the universal identity (OAuth AS already in the gateway: `/authorize`, `/token`) instead of pasting a key
+[x] docs/features/network-selection-and-9router-plan.md:115 (table) NSR-6 | 9Router combos can mix network + other providers (fallback to network when a paid cloud key is out of quota) — works today with NSR-1 model ids; add a …
+[x] docs/features/network-selection-and-9router-plan.md:116 (table) NSR-7 | Dev orchestration through 9Router: an "Agent run" mode that forwards to `/v1/agents/runs` with the same selector; streamed run events into the 9Router …
+[x] docs/features/network-selection-and-9router-plan.md:117 (table) NSR-8 | Gateway sign-in with the universal identity (OAuth AS already in the gateway: `/authorize`, `/token`) instead of pasting a key
 [x] docs/features/network-selection-and-9router-plan.md:123 (table) NSR-40 | `nexus-p2p` provider entry in `registry/router9-providers.json` (Rust `nexus-router9`), same selector grammar, own code (no import from the fork)
 [x] docs/features/network-selection-and-9router-plan.md:124 (table) NSR-41 | Router9 tab: network section with gateway URL, defaults, live catalogue; uses the tab's existing styles
 [x] docs/features/network-selection-and-9router-plan.md:125 (table) NSR-42 | Warm-pool planner skips network models (nothing to load locally) and the benchmark can include them
@@ -968,65 +968,65 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:36 (checkbox) PRC-B-04 (BUILD) Add an overload phase (node at its in-flight limit) and a three-or-more-node phase to `scripts/p2p.py docker-multi`.
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:38 (checkbox) PRC-B-04b (PC) Live `python scripts/p2p.py docker-multi` run on the PC covering the overload and three-nodes phases (also confirm GATEWAY_NODE_MAX_INFLIGHT=1 d…
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:42 (checkbox) PRC-B-05 (BUILD) Fuzz tests for the five nodes' decoders.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:44 (checkbox) PRC-B-06 (BUILD) Coverage-guided fuzz CI job. Actions is back (PRC-B-02), so this can be built now; a scheduled job, so that it does not slow down every pull r…
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:48 (checkbox) PRC-B-07 (PC) Docker run of the embeddings/`/api/embed*` routes with a real embedding model.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:52 (checkbox) PRC-B-08 (PC) Hermes accepted end to end on a real install.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:56 (checkbox) PRC-B-09 (BUILD) Shared blob storage so several gateway replicas serve the same upload sessions. Built 2026-12-12: `GATEWAY_UPLOAD_SHARED` ([upload-sessions.md…
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:57 (checkbox) PRC-B-10 (PC) Docker run of upload sessions on the PC.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:61 (checkbox) PRC-B-11 (BUILD) Slice D: jobs that produce artifacts.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:63 (checkbox) PRC-B-12 (PC) Real-gateway check of the web Results download button.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:67 (checkbox) PRC-B-13 (BUILD) Coverage-guided fuzzing of the toolkit's JavaScript parsers.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:72 (checkbox) PRC-B-14 (OWNER) Outside security review of the document parsers.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:76 (checkbox) PRC-B-15 (HW) Real 64 GB apex fleet test (needs one 64 GB+ device).
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:80 (checkbox) PRC-B-16 (BUILD) Reservations for attached nodes across replicas (follows the replica relay / option C). Built 2026-12-12: `GATEWAY_RELAY_SHARED_VRAM` ([gatewa…
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:84 (checkbox) PRC-B-17 (BUILD) JSON logs in the five nodes. Built 2026-12-12: opt-in JSON logs in all five nodes (Go, Rust, Python, TS, C++); evidence HistoryTest/runs/2026-…
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:87 (checkbox) PRC-B-18 (BUILD) Structured logs in the web app.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:92 (checkbox) PRC-B-19 (PC) First run of `scripts/p2p.py docker-sharded` with the real model on the maintainer's PC. **Passed on the PC 2026-12-12**, run `2026-12-12_222636Z…
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:93 (checkbox) PRC-B-20 (HW) Real-model run on two machines.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:94 (checkbox) PRC-B-21 (BUILD) Gateway starting the head driver for the distributed tier.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:99 (checkbox) PRC-B-22 (BUILD) Gateway chooses stages from attached, approved nodes, only peers at the request's trust level.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:101 (checkbox) PRC-B-23 (OWNER) KMS/HSM for the plan key (`TODO(security)`): needs an owner decision and a key service.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:105 (checkbox) PRC-B-24 (BUILD) `dev-web`, `dev-systems` and `dev-data` image presets.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:107 (checkbox) PRC-B-25 (PC) Check of signed toolchain manifests with a real cosign on the PC.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:111 (checkbox) PRC-B-26 (OWNER) `git_commit` design choice (sandbox jobs run on a throwaway snapshot; question asked 2026-11-23).
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:112 (checkbox) PRC-B-27 (PC) Real-stack smoke of `rerun_failures` and `format_check`.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:116 (checkbox) PRC-B-28 (HW) First macOS build and install on a real Mac (hardware not owned).
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:120 (checkbox) PRC-B-29 (PC) PC real-model run of the federation hub and members.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:124 (checkbox) PRC-B-30 (PC) PC run of the hub-site Compose stack with images built from the Dockerfiles. **Passed on the PC 2026-12-12**, run `2026-12-12_234004Z_docker_db88…
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:128 (checkbox) PRC-B-31 (BUILD) Contributor web accounts with MFA bound to node keys. (Owner 2026-12-12: separate thread "contributor accounts with MFA".)
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:130 (checkbox) PRC-B-32 (BUILD) Shared contribution ledger for replicas. (Owner 2026-12-12: separate thread "contributor accounts with MFA".)
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:135 (checkbox) PRC-B-33 (BUILD) Contributor's combined score (needs contributor accounts). Note: the ledger and credits (9c) are built per `features/contributor-credits.md` a…
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:140 (checkbox) PRC-B-34 (OWNER) Operator fills in contacts and retention periods in `docs/policies/` and has them reviewed before publishing. Note: the terms version in appro…
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:144 (checkbox) PRC-B-35 (PC) Admin GUI PC check list (`batch5`, never run).
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:145 (checkbox) PRC-B-36a (PC) node parity and per-language comparison runs
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:146 (checkbox) PRC-B-36b (BUILD) gateway project versions (G5) and current readings (G3)
-[-] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:148 (checkbox) PRC-B-36c (deferred) file history for TypeScript, Rust and C++ nodes: deferred because ADR-034 deprecates the non-Go nodes in setups (decided 2026-12-12 under …
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:149 (checkbox) PRC-B-36d (BUILD) `setup.ps1` volunteer support
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:151 (checkbox) PRC-B-37 (OWNER) Removal of the deprecated stacks after the next release.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:155 (checkbox) PRC-B-38 (BUILD) Reach settings switch and relay operator stats (with the native agent), TURN and mDNS, the native agent. (Owner 2026-12-12: separate thread "r…
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:157 (checkbox) PRC-B-38-PC (PC) Two machines on one LAN: a Go node with `discovery_lan` joins a gateway with `GATEWAY_DISCOVERY_LAN=on` and the Connectivity page shows the li…
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:161 (checkbox) PRC-B-39 (BUILD) A3 IDE and TandemForge sign-in; one session's end revoking its tokens; push revocation for pinned-home gateways outside a hub. (Owner 2026-12-…
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:165 (checkbox) PRC-B-40 (OWNER) Phase 6: live domain hosting and deployment.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:169 (checkbox) PRC-B-41 (BUILD) Replica-relay joining of home-replica spans. Built 2026-12-12: `GATEWAY_RELAY_TRACE_JOIN` ([gateway-replicas.md](../features/gateway-replicas.…
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:170 (checkbox) PRC-B-42 (PC) Trivy scan of the Jaeger image on the PC.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:174 (checkbox) PRC-B-43 (HW) Two-machine run (S2/S4) with a real Qwen3 30B MoE.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:175 (checkbox) PRC-B-44 (HW) CUDA and ROCm builds on matching GPUs.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:179 (checkbox) PRC-B-45 (PC) PC measurement to decide whether `GATEWAY_KV_EXACT` becomes the default.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:183 (checkbox) PRC-B-46 (PC) One-load PC check for alternating 8000/8192 requests.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:187 (checkbox) PRC-B-47 (PC) Trace replay to justify a default for `GATEWAY_TIER_SPILL_SEC`.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:191 (checkbox) PRC-B-48 (PC) Replayed agent-run measurement of the prefill-token saving.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:212 (checkbox) PRC-B-49 (OWNER) Build: Clean independent CI machine. Closed 2026-12-26: GitHub's machines build and test every change; [run 51941691355](https://github.com/Sh…
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:213 (checkbox) PRC-B-50 (PC) Tests: Full 24 h soak on a stable host; any test across two machines or a WAN.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:214 (checkbox) PRC-B-51 (BUILD) AuthN/Z: Apps signing in through universal accounts (A3 remainder, see PRC-B-39). (Owner 2026-12-12: separate thread "contributor accounts wit…
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:215 (checkbox) PRC-B-52 (BUILD) Limits: Gateway does not yet know a node's own job and rate limits.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:217 (checkbox) PRC-B-53 (PC) Transport: Run with real certificates over a WAN (two-host stages 2 and 3); C++ node on Windows has no native TLS (sidecar only).
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:218 (checkbox) PRC-B-54 (HW) Enrolment: Attested hardware claims need real TPM/GPU attestation on real hardware; not faked.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:220 (checkbox) PRC-B-55 (HW) Inference: Sharded inference routed in the live path; real GPU, ROCm and CUDA runs; two-machine run.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:221 (checkbox) PRC-B-56 (BUILD) API: `/api/show` on attached nodes.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:223 (checkbox) PRC-B-57 (BUILD) Ops: Still missing (tracing is built): structured logs in nodes and web app (PRC-B-17, PRC-B-18), encryption of stored backups, tested runbook…
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:225 (checkbox) PRC-B-58 (OWNER) Supply chain: Signed release in a registry, SLSA provenance, cosign verification of scanner downloads.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:226 (checkbox) PRC-B-59 (HW) Containers: Run on a dedicated Linux Docker Engine host and with GPU passthrough.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:232 (checkbox) PRC-B-60 (BUILD) Tool-capability plan item 9: let the stored scorecard score (`--save-score`) pick the Autopilot assist model for escalation.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:44 (checkbox) PRC-B-06 (BUILD) Coverage-guided fuzz CI job, scheduled, so that it does not slow down every pull request.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:49 (checkbox) PRC-B-07 (PC) Docker run of the embeddings/`/api/embed*` routes with a real embedding model.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:53 (checkbox) PRC-B-08 (PC) Hermes accepted end to end on a real install.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:57 (checkbox) PRC-B-09 (BUILD) Shared blob storage so several gateway replicas serve the same upload sessions. Built 2026-12-12: `GATEWAY_UPLOAD_SHARED` ([upload-sessions.md…
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:58 (checkbox) PRC-B-10 (PC) Docker run of upload sessions on the PC.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:62 (checkbox) PRC-B-11 (BUILD) Slice D: jobs that produce artifacts.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:64 (checkbox) PRC-B-12 (PC) Real-gateway check of the web Results download button.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:68 (checkbox) PRC-B-13 (BUILD) Coverage-guided fuzzing of the toolkit's JavaScript parsers.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:73 (checkbox) PRC-B-14 (OWNER) Outside security review of the document parsers.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:77 (checkbox) PRC-B-15 (HW) Real 64 GB apex fleet test (needs one 64 GB+ device).
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:81 (checkbox) PRC-B-16 (BUILD) Reservations for attached nodes across replicas (follows the replica relay / option C). Built 2026-12-12: `GATEWAY_RELAY_SHARED_VRAM` ([gatewa…
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:85 (checkbox) PRC-B-17 (BUILD) JSON logs in the five nodes. Built 2026-12-12: opt-in JSON logs in all five nodes (Go, Rust, Python, TS, C++); evidence HistoryTest/runs/2026-…
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:88 (checkbox) PRC-B-18 (BUILD) Structured logs in the web app.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:93 (checkbox) PRC-B-19 (PC) First run of `scripts/p2p.py docker-sharded` with the real model on the maintainer's PC. **Passed on the PC 2026-12-12**, run `2026-12-12_222636Z…
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:94 (checkbox) PRC-B-20 (HW) Real-model run on two machines.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:95 (checkbox) PRC-B-21 (BUILD) Gateway starting the head driver for the distributed tier.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:100 (checkbox) PRC-B-22 (BUILD) Gateway chooses stages from attached, approved nodes, only peers at the request's trust level.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:102 (checkbox) PRC-B-23 (OWNER) KMS/HSM for the plan key (`TODO(security)`): needs an owner decision and a key service.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:106 (checkbox) PRC-B-24 (BUILD) `dev-web`, `dev-systems` and `dev-data` image presets.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:108 (checkbox) PRC-B-25 (PC) Check of signed toolchain manifests with a real cosign on the PC.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:112 (checkbox) PRC-B-26 (OWNER) `git_commit` design choice (sandbox jobs run on a throwaway snapshot; question asked 2026-11-23).
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:113 (checkbox) PRC-B-27 (PC) Real-stack smoke of `rerun_failures` and `format_check`.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:117 (checkbox) PRC-B-28 (HW) First macOS build and install on a real Mac (hardware not owned).
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:121 (checkbox) PRC-B-29 (PC) PC real-model run of the federation hub and members.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:125 (checkbox) PRC-B-30 (PC) PC run of the hub-site Compose stack with images built from the Dockerfiles. **Passed on the PC 2026-12-12**, run `2026-12-12_234004Z_docker_db88…
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:129 (checkbox) PRC-B-31 (BUILD) Contributor web accounts with MFA bound to node keys. (Owner 2026-12-12: separate thread "contributor accounts with MFA".)
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:131 (checkbox) PRC-B-32 (BUILD) Shared contribution ledger for replicas. (Owner 2026-12-12: separate thread "contributor accounts with MFA".)
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:136 (checkbox) PRC-B-33 (BUILD) Contributor's combined score (needs contributor accounts). Note: the ledger and credits (9c) are built per `features/contributor-credits.md` a…
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:141 (checkbox) PRC-B-34 (OWNER) Operator fills in contacts and retention periods in `docs/policies/` and has them reviewed before publishing. Note: the terms version in appro…
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:145 (checkbox) PRC-B-35 (PC) Admin GUI PC check list (`batch5`, never run).
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:146 (checkbox) PRC-B-36a (PC) node parity and per-language comparison runs
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:147 (checkbox) PRC-B-36b (BUILD) gateway project versions (G5) and current readings (G3)
+[-] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:149 (checkbox) PRC-B-36c (deferred) file history for TypeScript, Rust and C++ nodes: deferred because ADR-034 deprecates the non-Go nodes in setups (decided 2026-12-12 under …
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:150 (checkbox) PRC-B-36d (BUILD) `setup.ps1` volunteer support
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:152 (checkbox) PRC-B-37 (OWNER) Removal of the deprecated stacks after the next release.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:156 (checkbox) PRC-B-38 (BUILD) Reach settings switch and relay operator stats (with the native agent), TURN and mDNS, the native agent. (Owner 2026-12-12: separate thread "r…
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:158 (checkbox) PRC-B-38-PC (PC) Two machines on one LAN: a Go node with `discovery_lan` joins a gateway with `GATEWAY_DISCOVERY_LAN=on` and the Connectivity page shows the li…
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:162 (checkbox) PRC-B-39 (BUILD) A3 IDE and TandemForge sign-in; one session's end revoking its tokens; push revocation for pinned-home gateways outside a hub. (Owner 2026-12-…
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:166 (checkbox) PRC-B-40 (OWNER) Phase 6: live domain hosting and deployment.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:170 (checkbox) PRC-B-41 (BUILD) Replica-relay joining of home-replica spans. Built 2026-12-12: `GATEWAY_RELAY_TRACE_JOIN` ([gateway-replicas.md](../features/gateway-replicas.…
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:171 (checkbox) PRC-B-42 (PC) Trivy scan of the Jaeger image on the PC.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:175 (checkbox) PRC-B-43 (HW) Two-machine run (S2/S4) with a real Qwen3 30B MoE.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:176 (checkbox) PRC-B-44 (HW) CUDA and ROCm builds on matching GPUs.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:180 (checkbox) PRC-B-45 (PC) PC measurement to decide whether `GATEWAY_KV_EXACT` becomes the default.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:184 (checkbox) PRC-B-46 (PC) One-load PC check for alternating 8000/8192 requests.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:188 (checkbox) PRC-B-47 (PC) Trace replay to justify a default for `GATEWAY_TIER_SPILL_SEC`.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:192 (checkbox) PRC-B-48 (PC) Replayed agent-run measurement of the prefill-token saving.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:213 (checkbox) PRC-B-49 (OWNER) Build: Clean independent CI machine. Closed 2026-12-26: GitHub's machines build and test every change; [run 51941691355](https://github.com/Sh…
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:214 (checkbox) PRC-B-50 (PC) Tests: Full 24 h soak on a stable host; any test across two machines or a WAN.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:215 (checkbox) PRC-B-51 (BUILD) AuthN/Z: Apps signing in through universal accounts (A3 remainder, see PRC-B-39). (Owner 2026-12-12: separate thread "contributor accounts wit…
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:216 (checkbox) PRC-B-52 (BUILD) Limits: Gateway does not yet know a node's own job and rate limits.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:218 (checkbox) PRC-B-53 (PC) Transport: Run with real certificates over a WAN (two-host stages 2 and 3); C++ node on Windows has no native TLS (sidecar only).
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:219 (checkbox) PRC-B-54 (HW) Enrolment: Attested hardware claims need real TPM/GPU attestation on real hardware; not faked.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:221 (checkbox) PRC-B-55 (HW) Inference: Sharded inference routed in the live path; real GPU, ROCm and CUDA runs; two-machine run.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:222 (checkbox) PRC-B-56 (BUILD) API: `/api/show` on attached nodes.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:224 (checkbox) PRC-B-57 (BUILD) Ops: Still missing (tracing is built): structured logs in nodes and web app (PRC-B-17, PRC-B-18), encryption of stored backups, tested runbook…
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:226 (checkbox) PRC-B-58 (OWNER) Supply chain: Signed release in a registry, SLSA provenance, cosign verification of scanner downloads.
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:227 (checkbox) PRC-B-59 (HW) Containers: Run on a dedicated Linux Docker Engine host and with GPU passthrough.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:233 (checkbox) PRC-B-60 (BUILD) Tool-capability plan item 9: let the stored scorecard score (`--save-score`) pick the Autopilot assist model for escalation.
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md:15 (checkbox) PRC-C-01 (PC) R-002: run the Go gateway with native TLS (`certreload.go`, TLS >= 1.2) in a recorded end-to-end run. (The Rust gateway gap is moot: gateway remo…
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md:16 (checkbox) PRC-C-02 (HW) R-005: exercise `GATEWAY_APEX_CLUSTER_MIN_VRAM_GB` (config.go `APEX_MIN_VRAM_GB`) with a real fleet of 64 GB or more.
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md:17 (checkbox) PRC-C-03 (BUILD) R-006: dedicated CPU inference backend (today CPU peers run Ollama on CPU; not required by the row).

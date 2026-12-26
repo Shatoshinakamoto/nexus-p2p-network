@@ -7,7 +7,7 @@
   [9router-nexus PR 12](https://github.com/Shatoshinakamoto/9router-nexus/pull/12) this finishes NSR-4, 6, 7 and 8.
 - A weekly job that gives each of the 36 Go fuzz tests two minutes ([configuration/fuzz-workflow.md](configuration/fuzz-workflow.md)),
   and `scripts/fuzz_all.py`, which does the same by hand ([commands/fuzz-all.md](commands/fuzz-all.md)). PRC-B-06 is closed.
-  Test record: `HistoryTest/runs/@FUZZ@`; gateway tests: `HistoryTest/runs/@GW@`.
+  Test record: `HistoryTest/runs/2026-12-26_162254Z_fuzz_dd9ccf1`; gateway tests: `HistoryTest/runs/2026-12-26_162155Z_gateway_dd9ccf1`.
 
 ### Removed
 - The timer of five minutes in the CI workflow. It was meant for one run on 2026-12-23 and could push a waiting change on `main`

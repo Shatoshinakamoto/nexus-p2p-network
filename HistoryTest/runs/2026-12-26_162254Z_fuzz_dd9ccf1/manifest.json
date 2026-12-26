@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "66b42513779e1dbd57c988142f45a39b1f7e6dca7bac67b5a39bcdf654e10d6e",
+   "size": 1620
+  },
+  "command.txt": {
+   "sha256": "7f8e915eac11528abb45a868aa05417d543571b0d90cefe2b9f883e7bf2cf9f7",
+   "size": 135
+  },
+  "environment.md": {
+   "sha256": "a6c817188ffc5fa43fee9325446d8dc83f0f48c3e3419a0f0a575b4d2d2891e8",
+   "size": 123
+  },
+  "logs/fz_g.txt": {
+   "sha256": "1eb9256a086a15a8e7f99e51129e431bcfb1d1c95e92b7d8b70ff540f9e4a9a5",
+   "size": 1651
+  },
+  "logs/fz_n.txt": {
+   "sha256": "8e0e83f1161cffd49f084a8e7bf9a51c65bdfec62754a907871d251de5a0bd38",
+   "size": 1496
+  },
+  "results/summary.txt": {
+   "sha256": "6260022864497fcfc3db8b9b57f24a46d2f06e29e605091d00b9e839340d58bb",
+   "size": 270
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6638e16450d7e08cdfb55916ec8112546693be46af1c797502a707828e32af38",
+  "run_id": "2026-12-26_162155Z_gateway_dd9ccf1"
+ },
+ "run": {
+  "area": "fuzz",
+  "branch_or_pr": "claude/network-9router-sign-in-1798300428",
+  "collected_utc": "2026-12-26T16:22:54Z",
+  "commit": "dd9ccf15e8b7e99674b4eadd6588a17c2ae5583d",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:22:54Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_162254Z_fuzz_dd9ccf1",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 36,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "All 36 Go fuzz tests, ten seconds each",
+  "verdict": "pass",
+  "verdict_reason": "Both calls ended with exit code 0"
+ },
+ "schema": 1
+}

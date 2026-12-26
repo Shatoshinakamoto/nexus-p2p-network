@@ -12,7 +12,7 @@
 - **Accepted risk:** a dishonest gateway can name another gateway's id and use the token there for up to 5 minutes. Apps have to
   show the gateway id and the account service before the sign-in; 9Router does.
 - **Verification:** `TestSignInInfo`, the redirect cases in `accounts_test.go`, `scripts/test_fuzz_all.py`; all gateway tests pass:
-  `HistoryTest/runs/@GW@`. All 36 fuzz tests pass: `HistoryTest/runs/@FUZZ@`.
+  `HistoryTest/runs/2026-12-26_162155Z_gateway_dd9ccf1`. All 36 fuzz tests pass: `HistoryTest/runs/2026-12-26_162254Z_fuzz_dd9ccf1`.
 
 ## 2026-12-26 — A client's choice of tier, peer or model only narrows
 - **Type:** hardening
