@@ -6,7 +6,7 @@
 - **Affected:** `P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go`
 - **What changed:** the name was already held inside the data folder, but every file there could be named, the gateway's state
   file included, and the next save replaced it. `checkPersistTarget` refuses the state file (upper and lower case count as
-  equal), links, anything that is not a regular file, files over the size limit, and every existing file that does not have
+  equal), links, a folder in the path that is a link out of the data folder (`os.Root`), anything that is not a regular file, files over the size limit, and every existing file that does not have
   exactly the fields of a saved policy.
 - **Why it is secure now:** a save can only create a new file or replace an earlier policy (deny by default, NIST SP 800-53
   SI-10, AC-3).

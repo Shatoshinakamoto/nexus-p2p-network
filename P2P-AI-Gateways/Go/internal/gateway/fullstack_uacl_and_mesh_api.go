@@ -62,6 +62,13 @@ type persistedUACLFile struct {
 // SECURITY (CWE-22): blocks `/etc/...`, `C:\...` and `..` escapes from the
 // admin policy endpoint.
 func confinePersistPath(stateFile, candidate string) error {
+	_, _, err := persistPathWithin(stateFile, candidate)
+	return err
+}
+
+// persistPathWithin returns the absolute state directory and the candidate's path relative to it.
+// Parameters are those of confinePersistPath. It fails when the candidate is outside that directory (CWE-22).
+func persistPathWithin(stateFile, candidate string) (absBase, rel string, err error) {
 	base := filepath.Dir(stateFile)
 	if strings.TrimSpace(stateFile) == "" {
 		if cwd, err := os.Getwd(); err == nil {
@@ -70,19 +77,19 @@ func confinePersistPath(stateFile, candidate string) error {
 			base = "."
 		}
 	}
-	absBase, err := filepath.Abs(base)
+	absBase, err = filepath.Abs(base)
 	if err != nil {
-		return errors.New("cannot resolve policy base directory")
+		return "", "", errors.New("cannot resolve policy base directory")
 	}
 	absCand, err := filepath.Abs(candidate)
 	if err != nil {
-		return errors.New("cannot resolve persist_file path")
+		return "", "", errors.New("cannot resolve persist_file path")
 	}
-	rel, err := filepath.Rel(absBase, absCand)
+	rel, err = filepath.Rel(absBase, absCand)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return errors.New("persist_file must stay within the gateway state directory (CWE-22)")
+		return "", "", errors.New("persist_file must stay within the gateway state directory (CWE-22)")
 	}
-	return nil
+	return absBase, rel, nil
 }
 
 // errNotAPolicyFile is the fixed answer for a target that holds, or will hold, something else (no path in it, CWE-209).
@@ -106,15 +113,29 @@ func checkPersistTarget(stateFile, candidate string) error {
 			return errNotAPolicyFile
 		}
 	}
+	absBase, rel, err := persistPathWithin(stateFile, candidate)
+	if err != nil {
+		return errNotAPolicyFile
+	}
+	// SECURITY (CWE-22, CWE-59): os.Root keeps every step inside the state directory, so a folder in the path that is a
+	// link to another place cannot lead the check out of it.
+	root, err := os.OpenRoot(absBase)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil // nothing there yet that could be replaced
+	}
+	if err != nil {
+		return errNotAPolicyFile
+	}
+	defer root.Close()
 	// SECURITY (CWE-59): Lstat, so a link is seen as a link and refused, whatever it points to.
-	st, err := os.Lstat(candidate)
+	st, err := root.Lstat(rel)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
 	if err != nil || !st.Mode().IsRegular() || st.Size() > maxUACLPolicyFileBytes {
 		return errNotAPolicyFile
 	}
-	raw, err := os.ReadFile(candidate)
+	raw, err := root.ReadFile(rel)
 	if err != nil {
 		return errNotAPolicyFile
 	}

@@ -2,7 +2,7 @@
 
 ### Fixed
 - The network policy's file setting (`persist_file`) could name a file that is not a policy, such as the gateway's own state
-  file, and the next save replaced it. The gateway now refuses its state file, links, anything that is not a regular file, and
+  file, and the next save replaced it. The gateway now refuses its state file, links, folders that lead out, anything that is not a regular file, and
   any existing file that does not hold a saved policy. The answer does not show the path.
 - The test recorder missed two forms of key-like values that the CI secret scan reports, and one very long line without a
   break could keep it busy for minutes. Both are repaired, and a gitleaks that fails counts as a finding

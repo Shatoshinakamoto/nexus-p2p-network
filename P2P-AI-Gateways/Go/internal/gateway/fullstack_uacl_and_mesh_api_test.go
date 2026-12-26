@@ -228,6 +228,11 @@ func TestUACLPersistFileNeverReplacesAnotherFile(t *testing.T) {
 	if err := os.Symlink(policy, link); err == nil && checkPersistTarget(state, link) == nil {
 		t.Error("a link must be refused")
 	}
+	// A folder in the path that is a link out of the state directory is refused too, for a file that does not exist yet.
+	outside := filepath.Join(dir, "outside")
+	if err := os.Symlink(t.TempDir(), outside); err == nil && checkPersistTarget(state, filepath.Join(outside, "new.json")) == nil {
+		t.Error("a folder that leads out of the state directory must be refused")
+	}
 }
 
 // TestUACLPersistFileRefusedOverHTTP proves that the refusal reaches the caller and changes neither file nor policy.
