@@ -336,6 +336,7 @@ Agent2Agent 1.0 in front of agent runs: an A2A task is an agent run (same id). E
 
 | Method | Path | Auth | What it does | Needs / more |
 |---|---|---|---|---|
+| `GET` | `/v1/sign-in` | none | How to sign in here with an account: `{object, gateway_id, account_services, scopes}`; 404 when this gateway takes no accounts | `GATEWAY_ACCOUNTS_ACCEPT`; [gateway-universal-accounts.md](../features/gateway-universal-accounts.md) |
 | `GET` | `/v1/probe` | none | Signed latency probe `?nonce=<32 hex>`: `{gateway_id, nonce, ts, sig}` so a node can measure latency itself | `DISCOVERY_ADVERTISE`; [discovery-advertise.md](../features/discovery-advertise.md) |
 | `GET` | `/v1/admin/discovery` | admin | Advertising state: gateway id, public key, directories and last results | `DISCOVERY_ADVERTISE` |
 | `PUT` | `/v1/admin/discovery/operator` | admin | NR-18: store the operator's refresh token (`{"refresh_token": "p2prt_..."}`, 4 KiB, strict) in the 0600 refresh file; answer `{stored, audience}`, never the token. 404 when off | `DISCOVERY_OPERATOR` |

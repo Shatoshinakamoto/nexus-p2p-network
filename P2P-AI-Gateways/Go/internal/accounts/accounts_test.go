@@ -399,13 +399,14 @@ func TestAuthorizeAttacks(t *testing.T) {
 	f := newFixture(t, nil)
 	_, otp := f.createAccount("carol@example.org")
 	for name, q := range map[string]url.Values{
-		"evil host":      authQuery("p2p-ai-ide", "http://evil.example:5000/cb"),
-		"localhost":      authQuery("p2p-ai-ide", "http://localhost:5000/cb"),
-		"https loopback": authQuery("p2p-ai-ide", "https://127.0.0.1:5000/cb"),
-		"no port":        authQuery("p2p-ai-ide", "http://127.0.0.1/cb"),
-		"user info":      authQuery("p2p-ai-ide", "http://a@127.0.0.1:5000/cb"),
-		"unknown client": authQuery("nope", "http://127.0.0.1:5000/cb"),
-		"web mismatch":   authQuery("site", "https://site.example/cb2"),
+		"evil host":             authQuery("p2p-ai-ide", "http://evil.example:5000/cb"),
+		"localhost":             authQuery("p2p-ai-ide", "http://localhost:5000/cb"),
+		"https loopback":        authQuery("p2p-ai-ide", "https://127.0.0.1:5000/cb"),
+		"no port":               authQuery("p2p-ai-ide", "http://127.0.0.1/cb"),
+		"user info":             authQuery("p2p-ai-ide", "http://a@127.0.0.1:5000/cb"),
+		"unknown client":        authQuery("nope", "http://127.0.0.1:5000/cb"),
+		"9router, not loopback": authQuery("9router", "http://192.168.1.4:5000/cb"),
+		"web mismatch":          authQuery("site", "https://site.example/cb2"),
 	} {
 		resp, body := f.signIn(noRedirect(), q, "carol@example.org", otp, "")
 		if resp.StatusCode != 400 || resp.Header.Get("Location") != "" || !strings.Contains(body, "not valid") {

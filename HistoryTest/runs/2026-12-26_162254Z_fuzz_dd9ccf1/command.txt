@@ -1,0 +1,2 @@
+python3 scripts/fuzz_all.py --module P2P-AI-Gateways/Go --seconds 10
+python3 scripts/fuzz_all.py --module P2P-AI-Nodes/Go --seconds 10

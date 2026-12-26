@@ -8,7 +8,8 @@
  * Trust boundary: every row comes from Rust (core file_history.rs), which asks the node container's loopback with a
  * fixed URL and a pattern-checked copy id, and cleans every string. Paths were written by a model, so they are rendered
  * as React text only (CWE-79); kinds are allow-listed in Rust and map to fixed badge tones here.
- * Security: read-only; the filter is local state only and reaches no command (a substring test, never a regex built
+ * Above it, components/FileToolRules.tsx sets which folders AI apps may use on this computer.
+ * Security: the history is read-only; the filter is local state only and reaches no command (a substring test, never a regex built
  * from input, CWE-1333); the copy id sent back is one the node listed and is checked again in Rust (CWE-20).
  * Automatic refresh is opt-in, 5 s apart, and stops when the page closes (CWE-400). The node keeps no file contents,
  * so there is no diff text here (CWE-200).
@@ -19,6 +20,7 @@ import * as ipc from "../ipc.ts";
 import { useApp } from "../state.tsx";
 import { bytesText, localTime, type PageId } from "../view.ts";
 import { Badge, Button, Field, Panel, TextInput, cx } from "../components/ui/index.tsx";
+import { FileToolRules } from "../components/FileToolRules.tsx";
 import { Controls, Stat } from "./Gateway.tsx";
 
 const NO_SETUP = "Open this computer's setup folder on the Setup page first; this page reads that setup's node.";
@@ -37,8 +39,13 @@ const KIND: Record<ipc.ChangeRow["kind"], ["ok" | "warn" | "err" | "info" | "acc
 /** The copy id shortened for a list: prj- and the first 8 hex characters. */
 const short = (id: string) => `${id.slice(0, 12)}…`;
 
-/** The Files and history page. `go` opens another page. */
+/** The Files and history page: the folder rules for AI apps on every computer, then the node's history. */
 export function FilesPage({ go }: { go: (p: PageId) => void }) {
+  return <><FileToolRules /><History go={go} /></>;
+}
+
+/** The history part, by role. `go` opens another page. */
+function History({ go }: { go: (p: PageId) => void }) {
   const app = useApp();
   if (!app.dir.trim()) return <Panel title="No setup folder open" note={NO_SETUP} />;
   if (app.role === "gateway") {
