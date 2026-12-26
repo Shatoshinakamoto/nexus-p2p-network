@@ -75914,7 +75914,7 @@ An ordinary Windows user with Docker Desktop, Python, Node 22, Rust (MSVC) and `
 | `build` | none | `release_app.py build` for each app on `windows` and `linux` |
 | `sign` | cosign passphrase | `release_app.py sign` then `verify` for each app |
 | `publish` | GHCR token, cosign passphrase | `docker login ghcr.io --password-stdin`, `release.py publish --platforms linux/amd64,linux/arm64`, `sign`, `verify --images`, then `docker logout ghcr.io` |
-| `rotate-key` | new cosign passphrase, twice (at least 16 characters) | Renames `%USERPROFILE%\.p2p-ai-release` to `.p2p-ai-release.retired-<UTC stamp>` (never deleted), runs `release.py keygen`, limits the new folder to the owner and SYSTEM (`icacls`), copies the pair to `<BackupDir>\key-<stamp>\`, and writes the new `cosign.pub` to `docs\files\release-signing-key.pub` for a reviewed commit |
+| `rotate-key` | new cosign passphrase, twice (at least 16 characters) | Renames `%USERPROFILE%\.p2p-ai-release` to `.p2p-ai-release.retired-<UTC stamp>` (never deleted), limits the new folder to the owner and SYSTEM (`icacls`, `/reset` first), runs `release.py keygen` into it, copies the pair to `<BackupDir>\key-<stamp>\` (locked the same way before the copy), and writes the new `cosign.pub` to `docs\files\release-signing-key.pub` for a reviewed commit |
 | `delete-test-images` | GHCR token (`delete:packages`) | Deletes the GHCR packages `<prefix name>-<image>` for `-Images`; refuses anything that is not a `p2p-ai-test*` package. **Added 2026-11-17** to remove a test image that was pushed unsigned |
 | `upload` | none (gh's own login) | `release_app.py upload` for each app (draft releases; refuses `-AllowDirty`) |
 
