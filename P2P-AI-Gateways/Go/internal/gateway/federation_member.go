@@ -64,7 +64,6 @@ import (
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -229,98 +228,28 @@ type fedEnvelope = federation.Envelope
 
 func parseFedEnvelope(raw []byte) (*fedEnvelope, bool) { return federation.ParseEnvelope(raw) }
 
-// fedVerifier checks hub command envelopes against the pinned hub keys.
+// fedVerifier checks hub command envelopes against the pinned hub keys (forwarded to internal/federation).
 type fedVerifier struct {
-	keys     []ed25519.PublicKey
-	maxBytes int
-	mu       sync.Mutex
-	// seen maps a decoded nonce (hex) to its envelope's expiry; entries live until then.
-	seen map[string]int64
+	*federation.Verifier
 }
 
 func newFedVerifier(hexKeys []string, maxBytes int) (*fedVerifier, error) {
-	v := &fedVerifier{maxBytes: maxBytes, seen: map[string]int64{}}
-	for _, k := range hexKeys {
-		b, err := hex.DecodeString(k)
-		if err != nil || len(b) != ed25519.PublicKeySize {
-			return nil, errors.New("bad hub key")
-		}
-		v.keys = append(v.keys, ed25519.PublicKey(b))
+	v, err := federation.NewVerifier(hexKeys, federation.VerifierConfig{
+		MaxBytes:     maxBytes,
+		MaxTTL:       fedMaxTTL,
+		MaxSkew:      fedMaxSkew,
+		ReplayCap:    fedReplayCap,
+		CmdTag:       fedCmdTag,
+		BuildMessage: taggedEnvelopeBytes,
+	})
+	if err != nil {
+		return nil, err
 	}
-	return v, nil
+	return &fedVerifier{Verifier: v}, nil
 }
 
-// verify returns the command payload of raw, or a fixed error code. The checks run in the
-// NODE-SPEC order (invalid_argument, untrusted_hub, ttl_too_long, from_future, expired,
-// bad_signature, replay), plus too_large before the signature and replay_cache_full.
 func (v *fedVerifier) verify(raw []byte, hubID string, now int64) (Map, string) {
-	e, ok := parseFedEnvelope(raw)
-	if !ok {
-		return nil, "invalid_argument"
-	}
-	nonce, err1 := hex.DecodeString(e.NonceHex)
-	sig, err2 := hex.DecodeString(e.SignatureHex)
-	payload, err3 := base64.StdEncoding.Strict().DecodeString(e.PayloadB64)
-	// SECURITY: Go's decoder skips CR and LF even in strict mode; the nodes refuse them (CWE-20).
-	if err1 != nil || err2 != nil || err3 != nil || strings.ContainsAny(e.PayloadB64, "\r\n") ||
-		len(nonce) < 16 || len(nonce) > 64 || len(sig) != ed25519.SignatureSize {
-		return nil, "invalid_argument"
-	}
-	if hubID == "" || e.GatewayID != hubID {
-		return nil, "untrusted_hub"
-	}
-	// SECURITY: the envelope is not authenticated yet, so the difference must not wrap (CWE-190).
-	if e.ExpiresAtUnix <= e.IssuedAtUnix || uint64(e.ExpiresAtUnix)-uint64(e.IssuedAtUnix) > fedMaxTTL {
-		return nil, "ttl_too_long"
-	}
-	if e.IssuedAtUnix > now+fedMaxSkew {
-		return nil, "from_future"
-	}
-	if now >= e.ExpiresAtUnix {
-		return nil, "expired"
-	}
-	if len(payload) > v.maxBytes {
-		return nil, "too_large" // CWE-770: before any further work on it
-	}
-	msg := taggedEnvelopeBytes(fedCmdTag, e.GatewayID, e.IssuedAtUnix, e.ExpiresAtUnix, nonce, payload)
-	good := false
-	for _, k := range v.keys { // one or two pinned keys (a rotation)
-		good = good || ed25519.Verify(k, msg, sig)
-	}
-	if !good {
-		return nil, "bad_signature"
-	}
-	// SECURITY: the replay key is the decoded nonce, so a re-cased hex copy is the same nonce
-	// (CWE-294). Entries are kept until the envelope expires, so a burst of commands cannot push
-	// a live nonce out of the cache.
-	key := hex.EncodeToString(nonce)
-	v.mu.Lock()
-	if _, dup := v.seen[key]; dup {
-		v.mu.Unlock()
-		return nil, "replay"
-	}
-	if len(v.seen) >= fedReplayCap {
-		for n, exp := range v.seen {
-			if exp <= now {
-				delete(v.seen, n)
-			}
-		}
-	}
-	if len(v.seen) >= fedReplayCap {
-		v.mu.Unlock()
-		return nil, "replay_cache_full" // fail closed (CWE-770, CWE-294)
-	}
-	v.seen[key] = e.ExpiresAtUnix
-	v.mu.Unlock()
-	var cmd Map
-	if json.Unmarshal(payload, &cmd) != nil || cmd == nil {
-		return nil, "invalid_argument"
-	}
-	// The optional outer command_id only labels the envelope; when present it must match.
-	if e.CommandID != "" && cmd["command_id"] != e.CommandID {
-		return nil, "invalid_argument"
-	}
-	return cmd, ""
+	return v.Verify(raw, hubID, now)
 }
 
 // fedJob is one federated request in flight.

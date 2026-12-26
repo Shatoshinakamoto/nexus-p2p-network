@@ -346,7 +346,7 @@ func (m *fedMember) syncBoards(ctx context.Context, tok string) {
 	}
 	keys := []ed25519.PublicKey{}
 	if v := m.hubVerifier(); v != nil {
-		keys = v.keys
+		keys = v.Keys()
 	}
 	maxWall := time.Now().UnixMilli() + boardClockDrift
 	s.mu.Lock()

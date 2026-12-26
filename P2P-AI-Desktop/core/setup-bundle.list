@@ -141,6 +141,8 @@
 644 P2P-AI-Gateways/Go/internal/federation/place_test.go
 644 P2P-AI-Gateways/Go/internal/federation/shards.go
 644 P2P-AI-Gateways/Go/internal/federation/shards_test.go
+644 P2P-AI-Gateways/Go/internal/federation/verifier.go
+644 P2P-AI-Gateways/Go/internal/federation/verifier_test.go
 644 P2P-AI-Gateways/Go/internal/federation/wire.go
 644 P2P-AI-Gateways/Go/internal/federation/wire_test.go
 644 P2P-AI-Gateways/Go/internal/fleet/ask.go
@@ -581,6 +583,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/nexus_council_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go
 644 P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/nexus_moe_slices.go
+644 P2P-AI-Gateways/Go/internal/gateway/nexus_moe_slices_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/nexus_parity.go
 644 P2P-AI-Gateways/Go/internal/gateway/nexus_parity_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/nexus_receipts.go
