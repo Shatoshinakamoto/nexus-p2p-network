@@ -57,8 +57,9 @@ FIXTURES = {
         "    return hashlib.md5(b).hexdigest()  # planted: weak hash (CWE-327)\n"
         f"AWS_KEY = '{FAKE_SECRET}'  # planted: hard-coded secret (CWE-798)\n"
     ),
-    # C: unbounded strcpy into a stack buffer (flawfinder, CWE-120).
-    "copy.c": "#include <string.h>\nint f(char *s) { char b[8]; strcpy(b, s); return b[0]; }\n",
+    # C: unbounded strcpy into a stack buffer (flawfinder, CWE-120). In a folder of its own, because Go refuses to build a
+    # Go package with a C file beside it unless the package uses cgo; gosec 2.31 and later reports that as a load error.
+    "c/copy.c": "#include <string.h>\nint f(char *s) { char b[8]; strcpy(b, s); return b[0]; }\n",
     # Shell: unquoted variable in rm (shellcheck SC2086, CWE-78).
     "clean.sh": "#!/bin/sh\nrm -rf $1/*\n",
     # Go module file so Go tools can load the package offline (standard library only).
@@ -105,6 +106,7 @@ def check_native_engine(p2plab: pathlib.Path, tmp: pathlib.Path, wrap: list[str]
     target = tmp / "proj"
     target.mkdir()
     for name, body in FIXTURES.items():
+        (target / name).parent.mkdir(exist_ok=True)
         (target / name).write_text(body, encoding="utf-8")
     out = tmp / "out"
     # The driver scans its working directory (P2P_LAB_TARGET is a clean RELATIVE subpath, default the workspace

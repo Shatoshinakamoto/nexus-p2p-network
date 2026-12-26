@@ -370,8 +370,8 @@ func outputHealth(parser string, b []byte) string {
 				return "Go could not load the code, so nothing was checked (missing go command, a newer go version " +
 					"in go.mod, or dependencies that are not vendored)"
 			}
-			return fmt.Sprintf("Go could not fully load %d package(s), results there may be incomplete (dependencies "+
-				"not vendored or cached; the lab has no network)", n)
+			return fmt.Sprintf("Go could not fully load %d package(s), results there may be incomplete (a dependency "+
+				"that is not vendored or cached, since the lab has no network, or code that does not build)", n)
 		}
 	case "bandit":
 		var doc struct {
