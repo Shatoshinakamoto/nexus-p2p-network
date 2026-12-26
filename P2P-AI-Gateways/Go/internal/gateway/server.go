@@ -1389,9 +1389,34 @@ const (
 // node listener.
 type drainCapKey struct{}
 
-// withDrainCap returns r with the drain bound n set.
+// drainCap is the value under drainCapKey: the body cap, and whether the body was already read to its end.
+type drainCap struct {
+	max  int64
+	done atomic.Bool
+}
+
+// drainBody notes in c that the request body ended.
+type drainBody struct {
+	io.ReadCloser
+	c *drainCap
+}
+
+func (b drainBody) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	if err == io.EOF {
+		b.c.done.Store(true)
+	}
+	return n, err
+}
+
+// withDrainCap returns r with the drain bound n set and its body watched for its end.
 func withDrainCap(r *http.Request, n int64) *http.Request {
-	return r.WithContext(context.WithValue(r.Context(), drainCapKey{}, n))
+	c := &drainCap{max: n}
+	r = r.WithContext(context.WithValue(r.Context(), drainCapKey{}, c))
+	if r.Body != nil && r.Body != http.NoBody {
+		r.Body = drainBody{r.Body, c}
+	}
+	return r
 }
 
 // drainRejected reads what is left of the request body before an error answer is written. A request refused before
@@ -1412,8 +1437,16 @@ func drainRejected(w http.ResponseWriter, r *http.Request, status int) {
 		return
 	}
 	limit := int64(rejectDrainBytes)
-	if v, ok := r.Context().Value(drainCapKey{}).(int64); ok && v > limit {
-		limit = min(v, rejectDrainMax)
+	if c, ok := r.Context().Value(drainCapKey{}).(*drainCap); ok {
+		if c.done.Load() {
+			// Nothing is left to read. From the end of the body on, net/http itself reads the connection to notice a
+			// client that leaves. A read deadline would end that read, and net/http would then cancel the context of
+			// this and of every later request on the connection, although the client is still there.
+			return
+		}
+		if c.max > limit {
+			limit = min(c.max, rejectDrainMax)
+		}
 	}
 	if r.ContentLength > limit {
 		w.Header().Set("Connection", "close") // not read: tell the client the connection ends with this answer

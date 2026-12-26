@@ -21,6 +21,9 @@
 - Update all gateway replicas in one go when `GATEWAY_REPLICA_RELAY` is on: an older replica refuses the new node adverts.
 
 ### Fixed
+- **Gateway:** after a refused request on a busy computer, later requests on the same connection could end with "the call was
+  abandoned" (503), or a search could miss its semantic part, although the client was still there.
+- `TestContextPoolEmbeddings` no longer fails when the computer is slow: its node counted as offline after one second.
 - lz4 frames of size 0 no longer lead to arithmetic on a null pointer in the C++ runtime.
 
 ## 2026-12-26 - Documentation site: every Visual Lab follows the code
