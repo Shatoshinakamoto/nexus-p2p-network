@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "27e6f4b8c8130cd8c4fc33359515eedce69f611796b87c2e863f379d50d2d988",
+   "size": 3133
+  },
+  "artifacts/ci-failed-tests.txt": {
+   "sha256": "19807087c7242f19b6152eb7452a5780a30edf276b9cbb20f426204879bc0524",
+   "size": 1144
+  },
+  "artifacts/record_wine.sh": {
+   "sha256": "78b638d797ad5b5fa1c168bc56058cc7a23b3ab702b54757f54692c2e1cbcb86",
+   "size": 2353
+  },
+  "command.txt": {
+   "sha256": "c3af8f8540f42125f88d1fabfaec3236026caaef6d740d4afd204e6a51346006",
+   "size": 20
+  },
+  "environment.md": {
+   "sha256": "255b6763f1784565a2681bce956b819bc179a3a934271e878d9c3b9143cd24d2",
+   "size": 126
+  },
+  "logs/both.wine.log": {
+   "sha256": "e5eb3faf3688bc446b1ca087c68314dca1ca3be0776a882dc558c3aa4e2d2969",
+   "size": 103964
+  },
+  "results/summary.txt": {
+   "sha256": "f4fd63e34c40bf3d35b0ffca2e1e81ab6e3eb9fa3b081e6228f2582f6ec26ab7",
+   "size": 324
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a1a01b42492b3cd9a5bc3069573cda687cc366fd30fa5a88624c40623862a0d6",
+  "run_id": "2026-12-26_125917Z_gateway_271869e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-windows-gateway-files-1797948600",
+  "collected_utc": "2026-12-26T13:05:33Z",
+  "commit": "271869ed1",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:02:14Z",
+  "dirty": false,
+  "duration_s": 134.0,
+  "exit_code": null,
+  "failed": 14,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_130214Z_gateway_271869e",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1872,
+  "record": "imported",
+  "redactions": {
+   "logs/both.wine.log": {
+    "username": 4
+   }
+  },
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 54,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The gateway's Windows build under Wine, with main of 2026-12-26 merged in (pull request 773)",
+  "verdict": "partial",
+  "verdict_reason": "33 of the 35 tests that were red on windows-latest pass here; the other two and twelve more cannot pass under Wine."
+ },
+ "schema": 1
+}

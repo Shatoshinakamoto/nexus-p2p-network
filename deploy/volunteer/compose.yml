@@ -327,6 +327,9 @@ services:
     cpus: 2
     pids_limit: 256
     restart: unless-stopped
+    # The gateway's stop lets the last requests end, writes their records and closes the signed files. That usually
+    # takes a few seconds, and up to 45 while a payment is being settled. Docker would kill it after 10 (CWE-404).
+    stop_grace_period: 1m
     networks:
       gw_internal:
         # The certificate names "gateway"; the node calls https://gateway:8090.

@@ -25,6 +25,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
 // Account is one universal account.
@@ -206,7 +208,7 @@ func writeFileAtomic(path string, data []byte) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	return os.Rename(name, path)
+	return replacefile.Rename(name, path)
 }
 
 func (s *Store) addSessionLocked(x *Session) {

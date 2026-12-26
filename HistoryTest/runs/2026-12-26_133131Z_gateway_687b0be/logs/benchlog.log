@@ -1,0 +1,231 @@
+== 1 processor(s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.14s)
+    bench_queue_close_test.go:471: 40 compactions, 403 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.95s)
+--- PASS: TestBenchLogPagesForReplica (0.01s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.14s)
+    bench_queue_close_test.go:471: 40 compactions, 274 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (3.02s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.14s)
+    bench_queue_close_test.go:471: 40 compactions, 263 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (3.16s)
+--- PASS: TestBenchLogPagesForReplica (0.01s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.14s)
+    bench_queue_close_test.go:471: 40 compactions, 351 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.92s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 268 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.72s)
+--- PASS: TestBenchLogPagesForReplica (0.01s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 261 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.95s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.14s)
+    bench_queue_close_test.go:471: 40 compactions, 267 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.95s)
+--- PASS: TestBenchLogPagesForReplica (0.01s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 290 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.64s)
+--- PASS: TestBenchLogPagesForReplica (0.01s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 260 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.82s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.14s)
+    bench_queue_close_test.go:471: 40 compactions, 398 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.79s)
+--- PASS: TestBenchLogPagesForReplica (0.01s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.14s)
+    bench_queue_close_test.go:471: 40 compactions, 408 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (3.18s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.14s)
+    bench_queue_close_test.go:471: 40 compactions, 258 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.98s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.14s)
+    bench_queue_close_test.go:471: 40 compactions, 239 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (3.02s)
+--- PASS: TestBenchLogPagesForReplica (0.01s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.14s)
+    bench_queue_close_test.go:471: 40 compactions, 347 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.99s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.14s)
+    bench_queue_close_test.go:471: 40 compactions, 356 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.94s)
+PASS
+== 2 processor(s)
+--- PASS: TestBenchLogPagesForReplica (0.03s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 297 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.48s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 243 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.60s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 321 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.59s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 316 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.55s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 270 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.58s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 263 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.55s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 289 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.50s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 320 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.40s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 323 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.43s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 305 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.47s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 279 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.50s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 299 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.56s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 294 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.45s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 299 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.62s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 255 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.57s)
+PASS
+== 4 processor(s)
+--- PASS: TestBenchLogPagesForReplica (0.03s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 97 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.51s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 92 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.56s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 94 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.54s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 97 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.52s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 90 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.55s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 101 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.32s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 100 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.31s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 97 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.17s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 101 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.35s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 96 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.26s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 94 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.21s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 91 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.32s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 92 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.47s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 100 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.28s)
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+--- PASS: TestBenchLogNeedsFile (0.00s)
+--- PASS: TestBenchLogPageOpensTheFileUnderTheLock (0.13s)
+    bench_queue_close_test.go:471: 40 compactions, 92 pages read meanwhile
+--- PASS: TestBenchLogPagesKeepTheirNumbersDuringCompactions (2.40s)
+PASS
