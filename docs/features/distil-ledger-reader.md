@@ -1,4 +1,4 @@
-# Distillation ledger reader (DST-10a, LTS-6)
+# Distillation ledger reader (DST-10a, LTS-6, LTS-7, DST-8)
 
 Plan: [roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md](../roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md).
 Code: `P2P-AI-Nodes/Go/sharepkg/distilrecord.go` (ledger records) and `loraservice.go` (offer, data key, package header). They
@@ -23,6 +23,8 @@ node or gateway check such a record before it passes it on, without the Rust cod
 | `nexus-lora-claim-v1` | a provider holds a job for at most 7 days and names its data key |
 | `nexus-lora-result-v1` | what the provider's training did: losses, adapter and receipt, or a reason |
 | `nexus-lora-verdict-v1` | what the requester measured on rows the provider never saw: accepted or not |
+| `nexus-lora-replay-v1` | the requester had two machines do the same training: how far the two adapters are apart, and whether they agree |
+| `nexus-distil-effect-v1` | the same benchmark questions without and with an adapter: better, worse or no clear difference on the taught skill and on others |
 
 Three statements around a LoRA job are signed but stand outside the ledger chain. Each has its own function:
 
@@ -42,6 +44,11 @@ bound above one half. One answer fewer of twenty passes; four lost and none won 
 older records, `after` may not be below `before`. The Rust reader (`crates/nexus-distil/src/answers.rs` in nexus-engine)
 uses the same whole-number rule.
 
+Two adapters **agree** when they are at most 2 % apart (`distance_micro` up to 20,000 millionths of their size), which leaves
+room for the rounding of different processors. An effect is `improved` only when the taught skill is `better` and no other
+measured skill is `worse`. `better` needs 100 questions, 6 of them decided differently, 2 % more right answers, and more won
+than lost questions by the whole-number rule above. The reader computes each of these words again from the signed numbers.
+
 Each record holds its number in the signer's chain (`Seq`) and the CID of the record before it (`Prev`). A relay that keeps
 the summaries can see a gap or a rewritten past: two records with one signer and one `Seq`.
 
@@ -56,6 +63,7 @@ the summaries can see a gap or a rewritten past: two records with one signer and
 | Licence that allows local use only | A network plan with that scope is refused |
 | "Kept" claimed over bad numbers | The gate is computed again: held-out loss at least 1 % lower and answers not worse (CWE-345) |
 | Row-by-row counts that hide a loss | `wins` and `losses` must add up to the two totals and fit inside them, both or neither must be present, and every count fits in 32 bits (CWE-345, CWE-190) |
+| A provider called dishonest, or an adapter called better, against the numbers | `agrees`, `change` and `improved` must follow from the signed distance and counts; no benchmark and no skill counts twice (CWE-345) |
 | Oversized or odd input | 64 KiB cap before parsing (32 KiB for the statements), whole numbers only, exact field names (CWE-20, CWE-400) |
 | An offer used elsewhere | It names one board and one account; the caller compares both (CWE-294, CWE-863) |
 | Bytes hidden behind a sealed package | The exact file size follows from the signed header; the caller compares it (CWE-345) |
@@ -79,6 +87,8 @@ Go standard library only, so there was no CVE lookup.
 
 - It proves who wrote a record. It does **not** prove that the teacher is better. Run `nexus-distil audit` with the cited
   benchmark records before acting on a plan.
+- For a repeat it does not check that the two jobs are the same training, and for an effect not that the cited benchmark
+  results hold those counts. `nexus-distil` does both with the records at hand (`audit --effect`).
 - Some range checks (training settings, memory needs, evidence rows) are left to the Rust reader.
 - It checks one record at a time. Forks between records are for the caller to find.
 
@@ -91,6 +101,9 @@ Go standard library only, so there was no CVE lookup.
 | `data_may_not_leave` | the job is local, or its data class forbids where it wants to run |
 | `gate_not_passed` | the result says "kept" but its own numbers fail the gate |
 | `bad_answers` | the answer counts do not fit together: a total above `n`, `wins` and `losses` that do not add up to the totals, or only one of the two |
+| `bad_agrees`, `bad_distance` | the two adapters are not as far apart, or as close, as the record says |
+| `bad_change`, `bad_improved` | the counts do not say what the word says |
+| `items_mismatch` | the questions of the runs do not add up to the total |
 | `licence_local_only` | the licence does not allow a plan for other peers |
 | `claim_too_long` | a claim may hold a job for 7 days at most |
 | `bad_validity` | an offer or data key ends before it starts, or lives too long |

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9bbaf6328370cf971684f8e3e8ffd42c115359feef5604204ff75ed5c1322e19",
+   "size": 1555
+  },
+  "command.txt": {
+   "sha256": "d4a0ab841a2dba08a8815218dac95c9337b8e3b79d0af538bca0ba8b9da42ae8",
+   "size": 67
+  },
+  "environment.md": {
+   "sha256": "5ddf159dc5f923b4827b9653afb7e836ee03ee2a6f2258aea10cef8d7233dc13",
+   "size": 126
+  },
+  "logs/gw2.log": {
+   "sha256": "cbc09f31b18e7f7d2a8a6aa0b923ff056cd28a4079f7b87d883d6ab861eefbe1",
+   "size": 108319
+  },
+  "results/summary.txt": {
+   "sha256": "407aee1a980bafd8ea0e1747539ddb669b25ead992c352de857b88d4d6211aa3",
+   "size": 265
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3a41b8a42b5ac6d051b03d9fa4272852e4a63e1b7e994825f74335402c33bee7",
+  "run_id": "2026-12-26_195759Z_ci-checks_7b7dfcc"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/network-files-test-windows-1798315852",
+  "collected_utc": "2026-12-26T20:30:13Z",
+  "commit": "8388b18feae69c8c7f58c6a0fc503b4e0e80fbe7",
+  "count_unit": "",
+  "date_utc": "2026-12-26T20:30:13Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_203013Z_gateway_8388b18",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2219,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "roadmap-audit",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway tests with the long text mode",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

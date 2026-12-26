@@ -69,6 +69,17 @@ func TestRustDistilVectorsVerify(t *testing.T) {
 	if err != nil || !paired.Kept || paired.PlanCID != plan.CID || paired.Signer == res.Signer {
 		t.Fatalf("paired result: %v %+v", err, paired)
 	}
+	// The same training on a second machine (LTS-7), and benchmarks without and with an adapter (DST-8).
+	twice, err := VerifyDistilRecord(vec(t, "distil-replay.json"), Policy{})
+	if err != nil || twice.Kind != LoraReplayFormat || twice.ResultCID != did.CID || !twice.Agrees ||
+		twice.SecondCID != CIDOf([]byte("second result")) || twice.DistanceMicro != 3_100 || twice.Prev != word.CID {
+		t.Fatalf("replay: %v %+v", err, twice)
+	}
+	eff, err := VerifyDistilRecord(vec(t, "distil-effect.json"), Policy{})
+	if err != nil || eff.Kind != DistilEffectFormat || !eff.Improved || eff.Axis != "math" || eff.Prev != paired.CID ||
+		!ValidCID(eff.BaseCID) || !ValidCID(eff.AdapterCID) || !ValidCID(eff.ResultCID) {
+		t.Fatalf("effect: %v %+v", err, eff)
+	}
 }
 
 // TestDistilClearlyMoreIsTheWilsonBound pins the integer rule to the values the Rust tests pin (answers.rs).
@@ -99,7 +110,8 @@ func TestDistilLocalJobIsNotRelayed(t *testing.T) {
 func TestDistilEditedRecordsRefused(t *testing.T) {
 	for _, name := range []string{"distil-plan.json", "distil-result.json", "distil-check.json", "distil-job-open.json",
 		"distil-plan-hybrid.json", "distil-result-paired.json", "distil-job-heldout.json", "distil-claim.json",
-		"distil-trained.json", "distil-trained-failed.json", "distil-verdict.json"} {
+		"distil-trained.json", "distil-trained-failed.json", "distil-verdict.json", "distil-replay.json",
+		"distil-effect.json"} {
 		good := vec(t, name)
 		step := 1
 		if name == "distil-plan-hybrid.json" {
@@ -132,6 +144,8 @@ func TestDistilRulesHoldForSignedRecords(t *testing.T) {
 	sk := ed25519.NewKeyFromSeed(bytes.Repeat([]byte{5}, ed25519.SeedSize))
 	type m = map[string]any
 	at := func(v any, k string) m { return v.(m)[k].(m) }
+	run := func(v any, i int) m { return v.(m)["runs"].([]any)[i].(m) }
+	other := func(r m, i int) m { return r["body"].(m)["others"].([]any)[i].(m) }
 	for _, c := range []struct {
 		name, file, code string
 		edit             func(rec m)
@@ -229,6 +243,73 @@ func TestDistilRulesHoldForSignedRecords(t *testing.T) {
 			func(r m) { r["body"].(m)["accepted"] = false }},
 		{"a verdict on nothing", "distil-verdict.json", "bad_result_cid",
 			func(r m) { r["body"].(m)["result_cid"] = "" }},
+		{"unchanged replay", "distil-replay.json", "", func(m) {}},
+		{"two machines far apart that agree", "distil-replay.json", "bad_agrees",
+			func(r m) { r["body"].(m)["distance_micro"] = int64(20_001) }},
+		{"the largest distance of rounding", "distil-replay.json", "",
+			func(r m) { r["body"].(m)["distance_micro"] = int64(20_000) }},
+		{"a mismatch over a small distance", "distil-replay.json", "bad_agrees",
+			func(r m) { r["body"].(m)["agrees"] = false }},
+		{"an honest mismatch", "distil-replay.json", "",
+			func(r m) { r["body"].(m)["agrees"], r["body"].(m)["distance_micro"] = false, int64(35_000) }},
+		{"the same weights at a distance", "distil-replay.json", "bad_distance",
+			func(r m) { r["body"].(m)["same_weights"] = true }},
+		{"further apart than two changes can be", "distil-replay.json", "bad_distance",
+			func(r m) { r["body"].(m)["agrees"], r["body"].(m)["distance_micro"] = false, int64(2_000_001) }},
+		{"a negative distance", "distil-replay.json", "bad_distance",
+			func(r m) { r["body"].(m)["distance_micro"] = int64(-1) }},
+		{"a result compared with itself", "distil-replay.json", "bad_second_cid",
+			func(r m) { r["body"].(m)["second_cid"] = r["body"].(m)["result_cid"] }},
+		{"unchanged effect", "distil-effect.json", "", func(m) {}},
+		{"better although the wins are chance", "distil-effect.json", "bad_change",
+			func(r m) { at(r["body"], "taught")["wins"], at(r["body"], "taught")["losses"] = int64(30), int64(20) }},
+		{"better by less than 2 %", "distil-effect.json", "bad_change",
+			func(r m) { at(r["body"], "taught")["gain_micro"] = int64(19_999) }},
+		// 337 against 288 lies exactly on the bound, so it is no clear difference in either language.
+		{"a tie on the bound called better", "distil-effect.json", "bad_change", func(r m) {
+			a := at(r["body"], "taught")
+			a["wins"], a["losses"], a["items"], run(a, 0)["items"] = int64(337), int64(288), int64(1000), int64(1000)
+		}},
+		{"one more win than the bound", "distil-effect.json", "", func(r m) {
+			a := at(r["body"], "taught")
+			a["wins"], a["losses"], a["items"], run(a, 0)["items"] = int64(338), int64(287), int64(1000), int64(1000)
+		}},
+		{"improved although something else got worse", "distil-effect.json", "bad_improved", func(r m) {
+			o := other(r, 0)
+			o["wins"], o["losses"], o["gain_micro"], o["change"] = int64(0), int64(10), int64(-100_000), "worse"
+		}},
+		{"a loss on another axis hidden behind a word", "distil-effect.json", "bad_change", func(r m) {
+			o := other(r, 0)
+			o["losses"], o["gain_micro"] = int64(10), int64(-100_000)
+		}},
+		{"modest about a real gain", "distil-effect.json", "bad_improved",
+			func(r m) { r["body"].(m)["improved"] = false }},
+		{"no other axis measured", "distil-effect.json", "bad_others",
+			func(r m) { r["body"].(m)["others"] = []any{} }},
+		{"the taught axis named as another one", "distil-effect.json", "bad_others",
+			func(r m) { other(r, 0)["axis"] = "math" }},
+		{"one axis twice", "distil-effect.json", "bad_others",
+			func(r m) { r["body"].(m)["others"] = []any{other(r, 0), other(r, 0)} }},
+		{"an axis nobody defined", "distil-effect.json", "bad_axis",
+			func(r m) { other(r, 0)["axis"] = "charm" }},
+		{"questions counted that no run holds", "distil-effect.json", "items_mismatch",
+			func(r m) { at(r["body"], "taught")["items"] = int64(201) }},
+		{"one benchmark twice", "distil-effect.json", "bad_runs", func(r m) {
+			a := at(r["body"], "taught")
+			a["runs"], a["items"] = []any{run(a, 0), run(a, 0)}, int64(400)
+		}},
+		{"one result as before and after", "distil-effect.json", "bad_runs", func(r m) {
+			x := run(at(r["body"], "taught"), 0)
+			x["after_result"] = x["before_result"]
+		}},
+		{"more decided questions than there are", "distil-effect.json", "bad_counts",
+			func(r m) { at(r["body"], "taught")["losses"] = int64(181) }},
+		{"a gain above all questions", "distil-effect.json", "bad_gain",
+			func(r m) { at(r["body"], "taught")["gain_micro"] = int64(1_000_001) }},
+		{"an adapter that is the base", "distil-effect.json", "bad_model_cid",
+			func(r m) { r["body"].(m)["adapter_cid"] = r["body"].(m)["base_cid"] }},
+		{"an effect with a missing count", "distil-effect.json", "bad_axis_change",
+			func(r m) { delete(at(r["body"], "taught"), "losses") }},
 		{"unknown field", "distil-plan.json", "unknown_field", func(r m) { r["body"].(m)["note"] = "x" }},
 		{"unknown kind", "distil-plan.json", "unknown_format", func(r m) { r["format"] = "nexus-distil-plan-v2" }},
 	} {

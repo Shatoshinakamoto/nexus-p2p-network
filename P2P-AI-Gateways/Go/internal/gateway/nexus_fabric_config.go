@@ -132,6 +132,12 @@ type FabricConfig struct {
 	// FitCardModelMatch (GATEWAY_FIT_CARD_MODEL_MATCH, off|report|require, default report): compare a signed card's
 	// model_sha256 with the node's reported digest; require applies only matching cards (fit_signed.go).
 	FitCardModelMatch string
+	// PeerPick (off|trusted|all, default off; GATEWAY_PEER_PICK): NSR-12 lets a client keep a chat request on one
+	// peer with X-P2P-Peer. trusted = peers at the trusted level, all = public ones too (client_selection.go).
+	PeerPick string
+	// LongTextMaxParts (0..128, default 32; GATEWAY_LONG_TEXT_MAX_PARTS): how many parts of a long text one chat request
+	// with p2p.mode "map_reduce" may have (long_text.go). Each part is at least one model call. 0 turns the mode off.
+	LongTextMaxParts int
 	// PhaseRouting (off|on, default off; GATEWAY_PHASE_ROUTING): P11-5 / P11-7 order each tier by the nodes'
 	// owner-declared decode hints, power_mode eco and draftless_spec (phase_routing.go).
 	PhaseRouting string
@@ -261,7 +267,7 @@ type FabricConfig struct {
 // environment, so a config built in code with a mode switched on validates (it was 0 before NR-6 part 2).
 func defaultFabric() FabricConfig {
 	return FabricConfig{EngineRouting: "off", AutoClusters: "off", SizeOllama: 8, SizeNexus: 8, SizeMixed: 8, SizeTools: 8,
-		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900,
+		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900, LongTextMaxParts: longTextPartsDef,
 		Bench: "off", BenchHF: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional",
 		BenchVerifyPermille: 0, BenchVerifyTolerance: 950, BenchMaxStrikes: 3, BenchShardItems: 100, HubRevocationsPollSec: 300}
 }
@@ -331,6 +337,8 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.FitRouting = strings.ToLower(strings.TrimSpace(g("FIT_ROUTING", "off")))
 	f.FitCardKeys = strings.TrimSpace(g("FIT_CARD_KEYS", ""))
 	f.FitCardModelMatch = strings.ToLower(strings.TrimSpace(g("FIT_CARD_MODEL_MATCH", "report")))
+	f.PeerPick = strings.ToLower(strings.TrimSpace(g("PEER_PICK", peerPickOff)))
+	f.LongTextMaxParts = intv("LONG_TEXT_MAX_PARTS", f.LongTextMaxParts)
 	f.PhaseRouting = strings.ToLower(strings.TrimSpace(g("PHASE_ROUTING", "off")))
 	f.RoutingProfiles = strings.ToLower(strings.TrimSpace(g("ROUTING_PROFILES", "off")))
 	f.RoutingProfilesFile = strings.TrimSpace(g("ROUTING_PROFILES_FILE", ""))
@@ -479,6 +487,14 @@ func (f FabricConfig) validate() error {
 	case "", "off", "on":
 	default:
 		return errors.New("GATEWAY_FIT_ROUTING must be off or on")
+	}
+	if f.LongTextMaxParts < 0 || f.LongTextMaxParts > longTextPartsMax {
+		return fmt.Errorf("GATEWAY_LONG_TEXT_MAX_PARTS must be a whole number from 0 to %d", longTextPartsMax)
+	}
+	switch f.PeerPick {
+	case "", peerPickOff, peerPickTrusted, peerPickAll:
+	default:
+		return errors.New("GATEWAY_PEER_PICK must be off, trusted or all")
 	}
 	switch f.PhaseRouting {
 	case "", "off", "on":

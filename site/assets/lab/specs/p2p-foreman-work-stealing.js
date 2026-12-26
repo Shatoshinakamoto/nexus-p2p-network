@@ -16,7 +16,8 @@
  *          that project can get the grant, and the loop has file tools. Without a project the gateway picks the
  *          approved computer with the fewest active jobs, and the loop ends after its first answer because it has
  *          no tools (`foremanLoop`). Left out: the end time of the grant (ttl_s, 1800 seconds by default), a stop by
- *          the user, and the caller's own rate limit and monthly quota.
+ *          the user, the caller's own rate limit and monthly quota, and the licence rule of the project, which
+ *          `nodeModelCall` applies to every call.
  */
 
 /** Node foreman.go `foremanMaxSteps`: most steps of one agent loop. */
@@ -75,7 +76,7 @@ export default {
       steps: [
         {
           title: 'The gateway gives a grant',
-          text: 'The grant names one model and sets two limits. The gateway sends it to the approved computer that holds the copy of the project. That computer cannot choose another model or raise the limits. The grant also has an end time, which is left out here.',
+          text: 'The grant names one model and sets two limits. The gateway sends it to the approved computer that holds the copy of the project. That computer cannot change them. Left out here: the end time, and the licence rule of the project, which holds for every call.',
           node: 0,
           state: 'ok',
           kv: [['Call limit', fmt(p.calls)], ['Token limit', fmt(tokenLimit)]],

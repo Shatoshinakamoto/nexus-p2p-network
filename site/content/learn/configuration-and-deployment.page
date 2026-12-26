@@ -72,7 +72,8 @@ matter most:
 | `GATEWAY_NODE_KEY_FILE` | none, required for a node port | the key with which the gateway signs jobs; made at the first start |
 | `GATEWAY_STATE_FILE` | not set, nothing is kept | file for keys and counters |
 | `GATEWAY_TLS_CERT` and `GATEWAY_TLS_KEY` | not set, no encryption | certificate and its key |
-| `GATEWAY_NODE_REQUIRE_APPROVAL` | `false` | whether a new node waits for your yes |
+| `GATEWAY_NODE_REQUIRE_APPROVAL` | `false` | whether a new node, or a server that registers an address, waits for your yes |
+| `GATEWAY_NODE_APPROVALS_FILE` | not set, nothing is kept | file for your approvals |
 | `GATEWAY_NODE_TRUST` | `trusted` | how far a node is trusted when it joins |
 | `GATEWAY_OLLAMA_URL` | not set | an engine that the gateway asks directly, without a node |
 | `GATEWAY_ALLOW_PRIVATE_NODES` | `true` | whether the gateway may call nodes at addresses of a private network, see below |
@@ -91,6 +92,21 @@ or company network. `GATEWAY_NODE_PRIVATE_HOSTS` then opens single ones, for exa
 A gateway that you start alone has `true`. The container stack and the volunteer setup set `false`; the older layout
 `docker-compose.direct.yml` sets `true`.
 
+With `GATEWAY_NODE_REQUIRE_APPROVAL=true` such a server waits for your yes too, since 26 December 2026. Before, only the
+usual nodes did. The answer to its registration says so, and the gateway sends it no question:
+
+```text title="our try with a server named nas, shortened"
+{"approval_id":"68bb27900e765d57f5c70d5b672aff9feef286ec","cluster":"edge","state":"awaiting_approval", ...}
+```
+
+`GET /v1/admin/nodes/attached` lists it with its address and `"transport":"http"`. Approve it like a node and give the
+`approval_id` as `peer_id`, see [the command](p2p-fit-and-federation.html). The yes still holds when the server registers again
+with the same name and address. It survives a restart of the gateway only with `GATEWAY_NODE_APPROVALS_FILE`; we tried it with and
+without. If the name comes from another address while the server is in service, the gateway answers `name_in_use`.
+
+**After an update:** if your gateway already had approval on, approve your servers in the home network and the first computers
+of split models once. Until then they get no work. The engine in `GATEWAY_OLLAMA_URL` needs no approval.
+
 ### Newer parts that are off
 
 | Setting | Default | What it switches on |
@@ -98,8 +114,9 @@ A gateway that you start alone has `true`. The container stack and the volunteer
 | `GATEWAY_WORKFLOW_DISPATCH` | `off` | `on` lets nodes work on [steps of a NEXUS workflow](workflow-jobs.html) |
 | `GATEWAY_A10_MARKETPLACE` | `false` | `true` opens the routes for [services, capacity and receipts](service-marketplace.html) |
 | `GATEWAY_NODE_PQ_KEY_FILE` | not set | a second key, meant to withstand quantum computers, for signing the permissions of a NEXUS swarm |
+| `GATEWAY_TRAIN_BOARD`, with a folder in `GATEWAY_TRAIN_BOARD_DIR` | `off` | `on` opens a [board for training jobs](training-board.html): it carries signed requests, encrypted data and finished adapters between people. It does not train, and the computer that trains can read the data |
 
-No compose file and no setup script of the repository sets one of these three.
+No compose file and no setup script of the repository sets one of these four.
 
 ### Test a setting before you use it
 
@@ -116,8 +133,8 @@ curl -s http://127.0.0.1:8080/v1/admin/config/validate -H "Authorization: Bearer
 ```
 
 Do this after every change. The check also finds a typing error in a name and answers `unknown setting ...`. The start of the
-gateway does not look for those. The check does not have every newer name, for example not `GATEWAY_WORKFLOW_DISPATCH`. So when it
-calls a name unknown, look it up in [the list](../reference/environment-index.html) as well.
+gateway does not look for those. The check does not have every newer name: `GATEWAY_WORKFLOW_DISPATCH` and `GATEWAY_TRAIN_BOARD`
+are missing. So when it calls a name unknown, look it up in [the list](../reference/environment-index.html) as well.
 
 ### Secrets as files
 
@@ -163,6 +180,8 @@ memory and processes.
 - This is test software. No outside expert has checked it.
 - The container stack `docker-compose.yml` is made for development. Its two ports are open on your own computer only and
   speak plain HTTP.
+- A server that registers an address has no key of its own. Its approval is bound to its name and address, so whoever takes over
+  that address takes over the yes. Use https for it, or a network you trust.
 - By default a node that shows the enrolment token gets the trust level `trusted` at once. For a gateway with nodes of
   other people, set `GATEWAY_NODE_REQUIRE_APPROVAL=true`, or give a lower level.
 - The gateway does not get a certificate for you, and it does not open ports in your router.
@@ -174,6 +193,7 @@ memory and processes.
 - [`config.go`](repo:P2P-AI-Gateways/Go/internal/gateway/config.go): all settings and the checks at the start
 - [`nexus_fabric_config.go`](repo:P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go): settings for NEXUS and for workflow steps
 - [`certreload.go`](repo:P2P-AI-Gateways/Go/internal/gateway/certreload.go): encryption
+- [`node_approval_http.go`](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval_http.go): approval of servers that register an address
 - [`docker-compose.yml`](repo:docker-compose.yml) and [`deploy/volunteer`](repo:deploy/volunteer/compose.yml): the stacks
 
 ## Next

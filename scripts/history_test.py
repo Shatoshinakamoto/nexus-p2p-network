@@ -117,9 +117,15 @@ RULES = [
     ("secret", re.compile(
         r"(?i)(\b(?![A-Za-z0-9_.-]{0,40}(?:PUB|GPG))" + _SECRET_NAME + r"\b[\"']?\s*[=:]\s*[\"']?)(?!\[REDACTED)(?!\d+(?:\.\d+)?\b)"
         r"(?!(?:true|false|null|none)\b)([^\s\"',;&<>]{8,})"), r"\1[REDACTED:secret]"),
-    ("password", re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://[^\s:/@]+):(?!\[REDACTED)([^\s@/]{3,})@"),
+    # SECURITY: the scheme and the part before the @ are bounded (2026-12-22). Without a bound each of these two
+    # rules read a long run of letters, dots and dashes again from every word start in it, so one line of a few
+    # hundred thousand such characters took minutes to hours (ReDoS, CWE-1333, CWE-400). 40 characters cover the
+    # URL schemes that carry a password; 64 is the longest part before the @ that an address may have (RFC 5321,
+    # section 4.5.3.1.1). They may start inside a word, so a longer one is still blanked from its last characters on.
+    ("password", re.compile(r"(?i)([a-z][a-z0-9+.-]{0,40}://[^\s:/@]+):(?!\[REDACTED)([^\s@/]{3,})@"),
      r"\1:[REDACTED:password]@"),
-    ("email", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"), "[REDACTED:email]"),
+    ("email", re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"),
+     "[REDACTED:email]"),
     ("username", re.compile(r"(?i)\b([a-z]:[\\/]+Users[\\/]+)(?!\[REDACTED)[^\\/\s\"'<>|:]+"), r"\1[REDACTED:username]"),
     ("username", re.compile(r"(/Users/|/home/)(?!user\b|\[REDACTED)[A-Za-z0-9._-]+"), r"\1[REDACTED:username]"),
     # RFC 1918 private IPv4 addresses (loopback and documentation ranges are not private and stay).
@@ -129,18 +135,25 @@ RULES = [
 # Rules whose match in a STORED file makes `verify` fail (the privacy rules above only warn the packer).
 HARD_RULES = ("private-key", "token", "cookie", "secret", "password")
 
-# SECURITY: key-like values (CWE-532, CWE-200). The secret scan in CI (gitleaks rule generic-api-key) flags any
+# SECURITY: key-like values (CWE-532, CWE-200). The project's secret scans (gitleaks, rule generic-api-key) flag any
 # NAME=value whose name holds one of these words and whose value is long and random-looking, even when the value
-# is harmless (a hash of a public key, a throwaway test key). A run stored with such a line turns the secret-scan
-# job red for every later commit, because the archive is append-only. So the recorder blanks them when it packs.
-# This follows the gitleaks rule on purpose (same words, same operators, same 10..150 length, same 3.5 bits of
-# entropy); it is wider than the "secret" rule above, which goes by the name alone.
-# The bounded repeats keep matching linear (ReDoS, CWE-1333).
+# is harmless (a hash of a public key, a throwaway test key). A run stored with such a line keeps a full-history
+# secret scan red for every later commit, because the archive is append-only (this happened in the
+# nexus-p2p-network repository on 2026-12-22). So the recorder blanks them when it packs.
+# This follows the rule of gitleaks 8.30.1 on purpose: the same words, the same operators, both value shapes
+# (10 to 150 characters of letters, digits and `_ . = -`, or 12 and more of letters, digits and `+ /`), the same
+# 3.5 bits of entropy, and its exception for values made of letters and `_ . -` alone. The name in front of the
+# word is not matched, because it does not change which values are found. The recorder does not copy the rule's
+# list of harmless names and words, so it blanks a little more than gitleaks reports, never less.
+# Each repeat is bounded or runs over one character class that the next part cannot start with, so matching
+# stays linear in the length of the text (ReDoS, CWE-1333).
 KEYLIKE_RE = re.compile(
-    r"(?i)([A-Za-z0-9_.-]{0,50}(?:access|auth|api|credential|creds|key|passwd|password|secret|token)"
-    r"[ \tA-Za-z0-9_.-]{0,20}[\s'\"]{0,3}(?:=>|:{1,3}=|\|\||\?=|=|>|:|,)[`'\"\s=]{0,5})"
-    r"(?!\[REDACTED)([A-Za-z0-9_.=-]{10,150})(?=[`'\"\s;]|\\[nr]|$)", re.M)
+    r"(?i)((?:access|auth|api|credential|creds|key|passw(?:or)?d|secret|token)"
+    r"[ \tA-Za-z0-9_.-]{0,20}[\s'\"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[`'\"\s=]{0,5})"
+    r"([A-Za-z0-9_.=-]{10,150}|[A-Za-z0-9][A-Za-z0-9+/]{11,}={0,3})(?=[`'\"\s;]|\\[nr]|$)", re.M)
+KEYLIKE_PLAIN_RE = re.compile(r"[A-Za-z_.-]+")  # a value of these characters alone is a word, not a key
 KEYLIKE_MIN_ENTROPY = 3.5  # bits per character, the gitleaks threshold for this rule
+GITLEAKS_NEW_RUN_TIMEOUT_S = 1800  # upper bound for the scan of one packed run (CWE-400)
 
 
 def entropy(text):
@@ -156,10 +169,10 @@ def _keylike(match):
 
     The mark carries the first 8 hex digits of the value's SHA-256, so a reader can still see that two log lines
     name the same key. Eight digits of a hash do not help anyone recover a random value of 10+ characters.
-    Values without a digit (plain words such as `key=description`) and low-entropy values stay readable.
+    Plain words (letters and `_ . -` alone, such as `key=description`) and low-entropy values stay readable.
     """
     value = match.group(2)
-    if not any(ch.isdigit() for ch in value) or entropy(value) < KEYLIKE_MIN_ENTROPY:
+    if KEYLIKE_PLAIN_RE.fullmatch(value) or entropy(value) < KEYLIKE_MIN_ENTROPY:
         return match.group(0)
     # SECURITY: approved hash (NIST SC-13); the value itself is never stored (CWE-532).
     return "%s[REDACTED:keylike-%s]" % (match.group(1), hashlib.sha256(value.encode("utf-8")).hexdigest()[:8])
@@ -605,17 +618,27 @@ def new_run(args, started, record, fill):
         text["results"] = text.pop("results_text")
         files = sorted(set(list_files(tmp)) | {"RUN.md", "manifest.json"})
         write_text(os.path.join(tmp, "RUN.md"), run_md(run, text, files))
-        # SECURITY: last gate before the run exists. With gitleaks installed, a run that the CI secret scan would
+        # SECURITY: last gate before the run exists. With gitleaks installed, a run that a secret scan would
         # flag is refused here, while it can still be fixed (CWE-532, CWE-200, NIST AU-9). The packing folder is
         # removed by the handler below, so nothing half-made is left behind.
-        leaks = gitleaks_new_run(tmp)
-        if leaks is None:
+        state, places = gitleaks_new_run(tmp)
+        if state == "absent":
+            # Name the installer only where this repository has one (the file name is fixed, nothing from outside).
+            installer = os.path.isfile(os.path.join(ROOT, "scripts", "ci-install-scanners.sh"))
             print("history_test: gitleaks is not installed, so only the built-in redaction checked this run; "
-                  "run `scripts/ci-install-scanners.sh` to get the same scan as CI", file=sys.stderr)
-        elif leaks:
+                  + ("run `scripts/ci-install-scanners.sh` to get the full scan" if installer else
+                     "put gitleaks (https://github.com/gitleaks/gitleaks) on PATH to get the full scan"),
+                  file=sys.stderr)
+        elif state == "found":
             die("gitleaks would flag this run, so it was NOT recorded. Places (values not shown):\n  "
-                + "\n  ".join(leaks[:40]) + "\nIf a value is a real secret: revoke it. Otherwise blank it "
+                + "\n  ".join(places[:40]) + "\nIf a value is a real secret: revoke it. Otherwise blank it "
                 "with --redact WORD or fix the test output, then record again.", 3)
+        elif state != "clean":
+            # SECURITY: fail closed (CWE-636). A scanner that is installed but cannot answer is not a clean scan,
+            # and a run stored with a finding could never be taken out again.
+            die("gitleaks is installed but gave no usable answer (%s), so this run was NOT recorded. Run "
+                "`gitleaks detect --no-git --source <folder>` by hand to see why, repair it or take it off PATH, "
+                "then record again." % "; ".join(places)[:300], 3)
         previous = None
         if before:  # chain: name the newest run present now, with the checksum of its manifest (NIST AU-10)
             previous = {"run_id": before[-1],
@@ -897,14 +920,20 @@ def gitleaks_new_run(folder):
     """Scan one run folder that is still being packed, with the repository's own gitleaks settings.
 
     Args: folder (str): the private packing folder.
-    Returns: None when gitleaks is not installed or could not run, else a list of "file:line rule" strings
-    (empty when clean). The strings never hold the matched value (CWE-532, CWE-209).
-    Security: this is the same scanner and the same rules as the CI job `secret-scan`, run BEFORE the run can be
-    committed. A finding in a committed run cannot be removed later (append-only archive, full-history scan).
+    Returns: (state, places), where state is one of
+      "absent"  gitleaks is not installed; places is empty,
+      "clean"   the scan ran and found nothing; places is empty,
+      "found"   the scan found something; places lists "file:line rule" strings,
+      "failed"  gitleaks is installed but gave no usable answer; places holds one line that says why.
+    The strings never hold the matched value (CWE-532, CWE-209).
+    Security: this is the scanner the project's secret scans use, with this repository's own settings when it has
+    a `.gitleaks.toml`, run BEFORE the run can be committed. A finding in a committed run cannot be removed later
+    (append-only archive, full-history scan). Every outcome that is not a clear "nothing found" or a readable list
+    of findings is "failed", and the caller then refuses the run (fail closed, CWE-636).
     """
     exe = shutil.which("gitleaks")
     if not exe:
-        return None
+        return "absent", []
     report = os.path.join(tempfile.mkdtemp(prefix="history-test-gitleaks-"), "report.json")  # private folder, CWE-377
     try:
         # SECURITY: fixed argument list, no shell (CWE-78); --redact keeps values out of the report (CWE-532).
@@ -913,21 +942,42 @@ def gitleaks_new_run(folder):
         config = os.path.join(ROOT, ".gitleaks.toml")
         if os.path.isfile(config):
             cmd += ["--config", config]
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
-        if p.returncode not in (0, 1):
-            return None
+        try:
+            # The scanner's own output is not needed (the report file is), so it is not kept or decoded.
+            p = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                               timeout=GITLEAKS_NEW_RUN_TIMEOUT_S)  # time limit (CWE-400)
+        except subprocess.TimeoutExpired:
+            return "failed", ["it did not finish within %d seconds" % GITLEAKS_NEW_RUN_TIMEOUT_S]
+        except OSError as e:
+            return "failed", ["it could not be started: " + e.__class__.__name__]
         if p.returncode == 0:
-            return []
+            return "clean", []
+        if p.returncode != 1:  # gitleaks exits 1 for findings; anything else is its own failure
+            return "failed", ["exit code %d" % p.returncode]
         try:
             with open(report, encoding="utf-8") as f:
                 found = json.load(f)
         except (OSError, ValueError):
-            return ["(gitleaks reported findings but its report could not be read)"]
+            return "failed", ["exit code 1 and no readable report: a finding, or gitleaks itself failed"]
         out = []
         for item in found if isinstance(found, list) else []:
-            rel = os.path.relpath(str(item.get("File", "")), folder).replace(os.sep, "/")
-            out.append("%s:%s %s" % (rel[:160], item.get("StartLine", "?"), str(item.get("RuleID", ""))[:60]))
-        return sorted(out) or ["(gitleaks reported findings without details)"]
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("File") or "")
+            try:
+                rel = os.path.relpath(name, folder) if os.path.isabs(name) else name
+            except ValueError:  # a path on another drive (Windows)
+                rel = os.path.basename(name)
+            if rel.startswith(".."):  # outside the scanned folder: the file name is enough
+                rel = os.path.basename(name)
+            rel = rel.replace(os.sep, "/") or "?"
+            # SECURITY: only the place and the rule name are kept, cut to a fixed length and without control
+            # characters, so nothing from the report can forge a line of this program's output (CWE-117).
+            place = "%s:%s %s" % (rel[:160], str(item.get("StartLine", "?"))[:12], str(item.get("RuleID", ""))[:60])
+            out.append("".join(ch if ch.isprintable() else "?" for ch in place))
+        if not out:
+            return "failed", ["exit code 1 and a report without findings"]
+        return "found", sorted(out)
     finally:
         shutil.rmtree(os.path.dirname(report), ignore_errors=True)
 

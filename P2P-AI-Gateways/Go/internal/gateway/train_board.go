@@ -328,8 +328,13 @@ func (b *trainBoard) saveLocked() error {
 	return writeFileAtomic(b.path(trainIndexFile), raw)
 }
 
+// isDistilKind reports whether k is a record of the public ledger, which everybody may read and which belongs to no job.
 func isDistilKind(k string) bool {
-	return k == sharepkg.DistilPlanFormat || k == sharepkg.DistilResultFormat || k == sharepkg.DistilCheckFormat
+	switch k {
+	case sharepkg.DistilPlanFormat, sharepkg.DistilResultFormat, sharepkg.DistilCheckFormat, sharepkg.DistilEffectFormat:
+		return true
+	}
+	return false
 }
 
 // parse verifies record bytes of any kind the board carries and fills in what they say.
@@ -393,7 +398,7 @@ func (b *trainBoard) jobOf(r *trainRecord) string {
 			return ""
 		}
 		return of(r.dist.ClaimCID, sharepkg.LoraClaimFormat)
-	case sharepkg.LoraVerdictFormat:
+	case sharepkg.LoraVerdictFormat, sharepkg.LoraReplayFormat:
 		return of(r.dist.ResultCID, sharepkg.LoraResultFormat)
 	case sharepkg.LoraDataKeyFormat, trainKindCard, trainKindResult:
 		return of(r.Claim, sharepkg.LoraClaimFormat)
@@ -530,6 +535,10 @@ func (b *trainBoard) viewLocked(r *trainRecord, k *APIKey) Map {
 			m["kept"] = d.Kept
 		case sharepkg.LoraVerdictFormat:
 			m["accepted"], m["rows"] = d.Kept, d.Rows
+		case sharepkg.LoraReplayFormat:
+			m["second"], m["agrees"], m["distance_micro"] = d.SecondCID, d.Agrees, d.DistanceMicro
+		case sharepkg.DistilEffectFormat:
+			m["improved"] = d.Improved
 		case sharepkg.LoraJobFormat:
 			m["price_cap"], m["state"] = d.PriceCap, b.stateLocked(r)
 		case sharepkg.LoraClaimFormat:
@@ -830,6 +839,28 @@ func (b *trainBoard) admitLocked(rec *trainRecord, k *APIKey, now time.Time) *ap
 		for _, r := range b.threads[rec.job] {
 			if r.kind == sharepkg.LoraVerdictFormat && r.dist.ResultCID == rec.dist.ResultCID {
 				return refuse(409, "this result already has a verdict", "conflict")
+			}
+		}
+	case sharepkg.LoraReplayFormat:
+		// SECURITY: a disputed result costs a provider its standing, so only the one who ordered both trainings, and
+		// holds both adapters, may compare them (CWE-863, NIST AC-3). An unknown and a foreign second result get the
+		// same answer (CWE-204).
+		first, two := b.recs[rec.job], b.recs[rec.dist.SecondCID]
+		if first.By != k.ID || first.signer != rec.signer {
+			return refuse(403, "a comparison comes from the one who asked for both trainings", "forbidden")
+		}
+		if two == nil || two.kind != sharepkg.LoraResultFormat || two.job == rec.job || b.recs[two.job].By != k.ID ||
+			b.recs[two.job].signer != rec.signer {
+			return refuse(409, "the board does not hold the second result this record refers to", "unknown_reference")
+		}
+		// An adapter exists on both sides only when both trainings were kept.
+		if !b.recs[rec.dist.ResultCID].dist.Kept || !two.dist.Kept {
+			return refuse(409, "one of the two trainings has no adapter", "conflict")
+		}
+		for _, r := range b.threads[rec.job] {
+			if r.kind == sharepkg.LoraReplayFormat && r.dist.ResultCID == rec.dist.ResultCID &&
+				r.dist.SecondCID == rec.dist.SecondCID {
+				return refuse(409, "these two results were already compared", "conflict")
 			}
 		}
 	case sharepkg.LoraDataKeyFormat, trainKindCard, trainKindResult:

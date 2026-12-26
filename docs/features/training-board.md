@@ -55,6 +55,11 @@ sequenceDiagram
 **States of a job.** `open`, `claimed`, `sent` (data is here or with the provider), `trained`, `done` (accepted) or `expired`.
 An accepted adapter ends the job and every claim that got no data. A failed training or a rejected adapter puts the job back to `open`, so another provider can still take it.
 
+**Two machines, one training.** A requester can let another provider do the same training again (`nexus-distil repeat`) and
+sign whether the two adapters agree (`nexus-runtime lora-compare`). The board takes that record only from the one who posted
+both jobs, only when it holds both results and both were kept, and once per pair. Everybody who may see the job sees the
+record, and it stays like a verdict. No credits depend on it.
+
 **Who chooses.** The requester's own program, by accepted earlier work and, when the job asks for one, a benchmark score proven
 on that machine. Up to 64 providers may claim one job.
 
@@ -74,7 +79,9 @@ cap of 0.
 ### Demand
 
 `GET /v1/training/demand` lists the task classes that this gateway has at least 50 checked results for, their share, and how
-often each tier passes, rounded to a hundredth. It is a hint for the order of lessons; it never starts or allows one.
+often each tier passes, rounded to a hundredth. It is a hint for the order of lessons; it never starts or allows one. Name the file of
+`p2pai train demand > demand.json` as `demand_file` in the `distil-auto.json` of nexus-engine, and the skill asked for most is
+trained first.
 
 ## 3. How it is secure
 
@@ -89,6 +96,7 @@ often each tier passes, rounded to a hundredth. It is a hint for the order of le
 | An old, cheap or dear offer is brought back | Only a newer offer replaces an offer | CWE-294 |
 | Jobs for named machines become known | Shown to the machines they name and their poster only; a wrong key gets the answer for a job that does not exist | NIST AC-3; CWE-204 |
 | Other bytes under a name | Adapter and receipt must have the content id in the signed result; a package's signed header must fit the claim, and its length must be exact | CWE-345 |
+| A provider is called dishonest by a stranger | Only the one who asked for both trainings may post a comparison, and `agrees` must follow from the signed distance | CWE-863, CWE-345 |
 | Credits from nothing, or paid twice | Transfers only; each claim is settled once under one lock | CWE-362 |
 | Flooding | 256 KiB per record, 600 posts an hour, 1,024 records and 16 open jobs per key, 16 open claims per key, 8,192 records in all, 4 uploads at once, a cap per file and a quota for all files, counted before the bytes arrive | NIST SC-5; CWE-400, CWE-770 |
 | File names from outside | Content ids only, in an owner-only folder; new files get their name when complete | CWE-22, CWE-732, CWE-367 |
@@ -107,7 +115,9 @@ GATEWAY_TRAIN_BOARD=on
 GATEWAY_TRAIN_BOARD_DIR=/var/lib/p2p-ai/training
 ```
 
-**Provider and requester**: step by step on the page of [`p2pai train`](../commands/p2pai-train.md#examples).
+**Requester with NEXUS Desktop**: make the job in the window and let `p2pai train carry` move the files.
+
+**Provider and requester** on the command line: step by step on the page of [`p2pai train`](../commands/p2pai-train.md#examples).
 
 ## 5. Dependencies
 
@@ -122,6 +132,8 @@ Go standard library and this repository's own packages, so there was no CVE look
 | A provider whose claim was not chosen waits until its claim runs out (24 hours unless set) | Lower `claim_hours` in the provider file |
 | Jobs and claims are visible to every key when the placement is `open` | Name the machines (`trusted`) |
 | Benchmark proof is checked by the requester's program, not by the board | `nexus-distil claims` |
+| The board does not check that two compared jobs asked for the same training | `nexus-distil` does, before it counts the record |
+| A requester could sign a false distance to harm a provider | Its signature stands under it, and whoever holds the data can replay the training from the provider's receipt |
 
 ## 7. Troubleshooting
 
@@ -144,3 +156,5 @@ Go standard library and this repository's own packages, so there was no CVE look
 |---|---|---|
 | [`2026-12-26_154544Z_train-board_9b5c8eb`](../../HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb/RUN.md) | One job over a real board with the real programs and Qwen2.5-0.5B: two offers, choice, sealed data, training, a restart of the gateway, the requester's own check, credits, the ledger on a third machine | pass |
 | [`2026-12-26_155349Z_go_53d5fe2`](../../HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2/RUN.md) | All Go tests of the gateway, node and client modules with the race detector | pass |
+| [`2026-12-26_182305Z_train-board_8d1ee0c`](../../HistoryTest/runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md) | The same job from the side of NEXUS Desktop (LTS-8): the runtime server's order, offers, release and check, with `p2pai train carry` moving the files | pass; the same held-out loss as with the commands (0.9254 before, 0.6616 after) |
+| [`2026-12-26_181341Z_go_8d1ee0c`](../../HistoryTest/runs/2026-12-26_181341Z_go_8d1ee0c/RUN.md) | All Go tests again, with the carry command and the records of a repeat and of a benchmark effect | pass, 70 packages |
