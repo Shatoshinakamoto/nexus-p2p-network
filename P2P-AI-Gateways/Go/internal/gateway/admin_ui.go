@@ -330,7 +330,7 @@ var configSchema = []configSetting{
 	{"METRICS_TOKEN", "secrets", "secret", "", fp(16), nil, nil, "Bearer token for /metrics. Empty = /metrics is off."},
 	{"CLUSTERS", "routing", "string", "edge:0,mid:16,apex:64", nil, nil, nil, "Tiers name:min_vram_gb, strictly ascending."},
 	{"APEX_MIN_VRAM_GB", "routing", "number", "", fp(0), fp(4096), nil, "Overrides the last tier's minimum VRAM."},
-	{"ROUTING_MODE", "routing", "enum", "climb", nil, nil, []string{"climb", "tiered"}, "climb = lower tiers add notes; tiered = one tier."},
+	{"ROUTING_MODE", "routing", "enum", "climb", nil, nil, []string{"climb", "tiered"}, "climb = one node answers, a higher tier takes over when it fails; tiered = lower tiers write notes for the top tier."},
 	{"LICENCE_ATTESTERS", "routing", "list", "", nil, nil, nil, "LIC-7b: comma-separated 40-hex peer ids of your own nodes whose licence report (bound to the catalogue's pinned digest) may fill a model's missing catalogue licence for routing. Empty: reports never route."},
 	{"LICENCE_POOLS", "routing", "bool", "false", nil, nil, nil, "LIC-10: leave a model's optional licence-manifest units out instead of refusing it, only on nodes listing licence_pool_v1."},
 	{"DISTRIBUTED_MODELS", "routing", "list", "", nil, nil, nil, "Comma-separated models served by the distributed cluster."},

@@ -72,7 +72,7 @@ None new. CVE check: not applicable (no new package).
   nodes get little traffic, and approval for credits ([contributor-credits.md](contributor-credits.md)).
 - Anyone can attach up to the cap and occupy slots (availability only); raise the cap or turn on approval to manage this.
 - Open nodes are untrusted: they can return wrong answers. Do not rely on them for anything needing integrity.
-- The node side (`discovery: auto` using no token) is not built yet (phase 2c); until then open enrollment helps nodes that are configured with an empty token only if their code allows it.
+- The Go node finds and joins open gateways by itself with `discovery: auto` and no token ([node-discovery.md](node-discovery.md)). The other four nodes need a gateway address in their configuration.
 
 ## 7. Troubleshooting
 - 401 on hello: open enrollment is off, or the key already has a token session.

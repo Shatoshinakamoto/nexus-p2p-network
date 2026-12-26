@@ -734,7 +734,7 @@ Every public-network link is operator-chosen and off by default, so a new volunt
 ### Decision
 
 1. The master gateway is the **Go gateway as an open root federation hub plus a small registry service**, deployed from `P2P-AI-Private`. Registration reuses the signed advert of `decentralized/protocol`.
-2. Gateways have **`GATEWAY_MASTER=on|off`**, **on by default** (opt-out), shown on the first setup page with what opting out costs. Off means no registration, no member link, no master work.
+2. Gateways have **`GATEWAY_MASTER=on|off`**, **on by default** (opt-out; ADR-037 D4 changed this on 2026-11-30: off by default, opt-in), shown on the first setup page with what opting out costs. Off means no registration, no member link, no master work.
 3. Master work arrives with a **new origin `master`**; nodes refuse it when **`serve_master`** is false. It is separate from `public_network`, which stays off by default.
 4. "Unrestricted" means **no gateway-side quota for master work**; the owner's own requests go first and the node's sandbox, isolation level and offered work types are never bypassed.
 5. **P2P-AI-Stuns** is `p2preach stun-serve` packaged on its own; the master lists a server only after it answers a STUN probe, in a list signed by the master key. The master URL and public key ship in releases (changes ADR-024 O4 for the master only).

@@ -229,3 +229,13 @@ func TestSlotUpdateOpensTheNode(t *testing.T) {
 		t.Fatal("the node is still closed")
 	}
 }
+
+func TestEnginePolicyRefusalNamesTheRealReason(t *testing.T) {
+	e := setup(t, func(c *Config) { c.Fabric.EngineRouting = "auto" })
+	e.addNode("a", 24, nil) // an Ollama node only
+	r := e.call("POST", "/v1/chat/completions", e.userKey(-1), chat("hi", nil), "X-P2P-Engine-Policy", "nexus")
+	mustStatus(t, r, 503, "no NEXUS node")
+	if !strings.Contains(r.text, "X-P2P-Engine-Policy") || strings.Contains(r.text, "trust level") {
+		t.Fatalf("wrong reason: %s", r.text)
+	}
+}

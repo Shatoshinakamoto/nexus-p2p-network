@@ -4196,9 +4196,11 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 	}
 	// Engine policy and routing mode (engine_routing.go, route_ladder.go; GATEWAY_ENGINE_ROUTING=auto only). They only
 	// reorder or narrow the planned nodes, after every trust and licence filter (NIST AC-4).
+	policyLeftNone := false // the client's own engine or route header removed the last node
 	if routed, ee := g.engineRoute(r, c, finals); ee != nil {
 		return ee
 	} else {
+		policyLeftNone = len(finals) > 0 && len(routed) == 0
 		finals = routed
 	}
 	finals = g.fitRoute(c, finals)   // NR-15 fit-card order inside each tier, GATEWAY_FIT_ROUTING=on only (fit_routing.go)
@@ -4212,6 +4214,13 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 			e.retry = 2
 			return e
 		}
+	}
+	if policyLeftNone {
+		// Nodes at the required trust level exist, so the trust text below would name the wrong reason. Fixed text, no
+		// node names or counts (CWE-200).
+		e := newErr(503, "no available node fits X-P2P-Engine-Policy and X-P2P-Route", "no_eligible_node")
+		e.retry = 2
+		return e
 	}
 	if len(finals) == 0 && trust != TrustPublic {
 		// SECURITY: fail closed, never fall back to a lower level (NIST SC-24, CWE-636). The

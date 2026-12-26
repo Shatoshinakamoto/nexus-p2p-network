@@ -27,10 +27,10 @@ package gateway
 //     key (GATEWAY_FEDERATION_KEY_FILE). Neither is logged or returned by any route.
 //
 // Security controls:
-//   - NIST AC-6, AC-3, CWE-269: the hub can send exactly two command types, fed_infer and
-//     fed_cancel. Every other type is refused. There is no command that reads or changes keys,
-//     users, files, nodes or settings, so even a stolen hub key can only spend the federation
-//     key's quota.
+//   - NIST AC-6, AC-3, CWE-269: the hub can send only the command types of the switch in handle (fed_infer, fed_cancel and
+//     the lists fed_experience, fed_accounts, fed_acct_sessions, fed_embodied_heads, fed_hub_listings and
+//     fed_bench_records, each checked by its own feature and refused while that feature is off). Every other
+//     type is refused. There is no command that reads or changes keys, files, nodes or settings.
 //   - NIST SC-8, SC-13, IA-3, CWE-345, CWE-294: strict envelope parsing (missing, null and
 //     unknown fields refused), lifetime at most 300 s, 30 s clock skew, signature over the tagged
 //     layout, and a replay cache keyed on the decoded nonce that keeps every nonce until its

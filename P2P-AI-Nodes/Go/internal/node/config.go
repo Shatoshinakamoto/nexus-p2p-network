@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -442,6 +444,9 @@ func ParseConfig(data []byte) (Config, error) {
 		return c, cfgErr("node_name, gateway_url and gateway_id are required")
 	} else if !strings.HasPrefix(c.GatewayURL, "http://") && !strings.HasPrefix(c.GatewayURL, "https://") {
 		return c, cfgErr("gateway_url must be http(s)")
+	} else if plainToOtherComputer(c.GatewayURL) {
+		// SECURITY-WARNING: kept working for networks that rely on it, but said at every start (CWE-319, NIST SC-8).
+		c.Notes = append(c.Notes, "gateway_url is plain http to another computer: the node's session and the prompts can be read on the way. Use https.")
 	}
 	if c.OllamaURL == "" {
 		return c, cfgErr("ollama_url must not be empty")
@@ -816,4 +821,19 @@ func (c *Config) boundLoadLimits() error {
 		}
 	}
 	return nil
+}
+
+// plainToOtherComputer reports whether raw is a plain http address of another computer. Not reported: this computer,
+// names without a dot and host.docker.internal (a container network of one computer), and reach names, which travel
+// inside the reach tunnel. It only chooses a note; it does not decide what is allowed.
+func plainToOtherComputer(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "http" || isReachHost(raw) {
+		return false
+	}
+	h := strings.ToLower(u.Hostname())
+	if ip := net.ParseIP(h); ip != nil {
+		return !ip.IsLoopback()
+	}
+	return strings.Contains(h, ".") && h != "host.docker.internal" && !strings.HasSuffix(h, ".localhost")
 }

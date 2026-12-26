@@ -6,7 +6,8 @@ Source: `P2P-AI-Nodes/Go/cmd/p2pbench` and `P2P-AI-Nodes/Go/internal/benchprov`.
 ## Purpose
 
 Lets a machine owner donate benchmark runs. `p2pbench` measures what the host can offer (free disk above a floor,
-available RAM, optional VRAM, modalities), claims the oldest benchmark shard that fits from a gateway's queue, runs the
+available RAM, optional VRAM, modalities), claims a benchmark shard that fits from a gateway's queue (by default the gateway draws the provider of each shard at
+random, `GATEWAY_BENCH_ASSIGN=random`; with `fifo` whoever asks first gets the oldest one), runs the
 operator's runner program in a fresh workspace, submits the result digest (optionally the small result record) and
 deletes the workspace. Nothing is kept after a job unless the operator opts in with `--keep-dir` (owner rule
 2026-12-21). Workspaces left by a crash are removed at the next start.

@@ -438,8 +438,11 @@ curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' "$G
 - On a gateway run natively on Windows (not in a container), the run folder and files get no POSIX modes (0700 and
   0600 elsewhere): protect the gateway's data folder with an owner-only ACL (`icacls <dir> /inheritance:r /grant:r
   "%USERNAME%":(OI)(CI)F`), as for the gateway's key files.
-- Every write call needs an approval; there is no rule to approve some writes automatically, and only the run's own
-  key can decide (no hand-over to another project member).
+- By default every write call needs an approval, and only the run's own key can decide (no hand-over to another
+  project member). Three opt-in features approve without a question: approval windows
+  ([approval-window-run-trees.md](approval-window-run-trees.md)), Autopilot
+  ([autopilot-and-auto-improve.md](autopilot-and-auto-improve.md)) and scheduled automatic runs
+  ([gateway-scheduler.md](gateway-scheduler.md)).
 - Approved writes change the node copy only. The project gets them when an editor runs the delta
   (`POST /v1/projects/{id}/workspace/sync/delta`); copying the project to the node again throws them away.
 - An approval shows the arguments as they are, file text included (up to the tool argument cap); a client should

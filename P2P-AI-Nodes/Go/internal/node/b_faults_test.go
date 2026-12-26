@@ -145,3 +145,15 @@ func TestCompletedEventSaysLength(t *testing.T) {
 		t.Fatal("the node's own cut is not said")
 	}
 }
+
+func TestPlainHTTPToAnotherComputerIsNoted(t *testing.T) {
+	for u, want := range map[string]bool{
+		"http://127.0.0.1:8090": false, "http://localhost:8090": false, "http://gateway:8090": false, "http://[::1]:8090": false,
+		"http://host.docker.internal:8090": false, "https://gw.example.org": false,
+		"http://192.168.1.5:8090": true, "http://gw.example.org": true,
+	} {
+		if got := plainToOtherComputer(u); got != want {
+			t.Errorf("%s: %v, want %v", u, got, want)
+		}
+	}
+}
