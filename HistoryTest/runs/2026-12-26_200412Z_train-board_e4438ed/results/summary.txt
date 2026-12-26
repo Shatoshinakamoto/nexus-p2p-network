@@ -1,0 +1,11 @@
+id: 2026-12-26_200412Z_train-board_e4438ed
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 1
+duration_s: 156.4
+commit: e4438eddf2d56720d6cf51552df7db7dd49eed87
+machine: cloud

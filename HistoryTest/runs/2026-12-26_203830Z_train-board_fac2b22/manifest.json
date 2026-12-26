@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "31ca95e86f51b2d96d4b7aa7ea7883b7c17d592bf59b9e9ac7b7e856faf7f211",
+   "size": 2729
+  },
+  "command.txt": {
+   "sha256": "6d5c200c5fd900357806a30651c0459c8d3d095c3ae042149b4216fa22ad9af6",
+   "size": 118
+  },
+  "environment.md": {
+   "sha256": "9db8be630cb54b5f3539f5b83c01a844d0b01b7cb6435d054b20e5deb6623624",
+   "size": 130
+  },
+  "logs/e2e2.txt": {
+   "sha256": "9f5b302363a42a85e641eb0f7d518ac7f9716c56b4f7c6e15102deeac3c82395",
+   "size": 790
+  },
+  "results/summary.txt": {
+   "sha256": "fa1716a2927752fad0a532079bc4a272dbc7fe1731d750d63d5cdfa1f2706f61",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9e9564a3a187daad2fc4b04cf90a69c1f223cafa5883bbfd749351ff7ddd535c",
+  "run_id": "2026-12-26_202848Z_ci-checks_b8948b3"
+ },
+ "run": {
+  "area": "train-board",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T20:45:08Z",
+  "commit": "fac2b229eaaba2ba9034cfb9bbb02b94c5e37212",
+  "count_unit": "",
+  "date_utc": "2026-12-26T20:38:30Z",
+  "dirty": true,
+  "duration_s": 372.0,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_203830Z_train-board_fac2b22",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Training board: one provider trains two jobs with one data key",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}
