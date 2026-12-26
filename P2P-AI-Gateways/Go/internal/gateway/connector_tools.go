@@ -134,20 +134,22 @@ func (g *Gateway) parseRunConnectors(ctx context.Context, k *APIKey, body Map, t
 		return nil, bad(fmt.Sprintf("max_connector_calls must be a whole number from 1 to %d", agentMaxCallsPerRun))
 	}
 	ch.maxCalls = calls
-	seen := map[string]bool{}
-	lctx, cancel := context.WithTimeout(ctx, connectorCallTimeout)
-	defer cancel()
+	// SECURITY: the whole list is checked before the first service is asked, so a request that is refused anyway starts
+	// no work outside the gateway, and its answer does not depend on whether a service is up (CWE-20, CWE-400).
 	for _, x := range l {
 		id, _ := x.(string)
-		c := g.conns.catalog[id]
-		if !connectorIDRe.MatchString(id) || c == nil {
+		if !connectorIDRe.MatchString(id) || g.conns.catalog[id] == nil {
 			return nil, newErr(400, "unknown connector "+safeField(strings.ReplaceAll(id, "-", "_")), "unknown_connector")
 		}
-		if seen[id] {
+		if slices.Contains(ch.ids, id) {
 			return nil, bad("connector " + id + " is named twice")
 		}
-		seen[id] = true
 		ch.ids = append(ch.ids, id)
+	}
+	lctx, cancel := context.WithTimeout(ctx, connectorCallTimeout)
+	defer cancel()
+	for _, id := range ch.ids {
+		c := g.conns.catalog[id]
 		tools, err := g.conns.listTools(lctx, k.ID, c)
 		if e := connectorAPIErr(err); e != nil {
 			return nil, e
