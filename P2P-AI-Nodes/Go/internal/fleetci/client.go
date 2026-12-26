@@ -37,8 +37,8 @@ type Client struct {
 	OnState func(state string, ahead int)
 }
 
-// open makes the session and sends the request. The caller closes the connection.
-func (c *Client) open(ctx context.Context, m message) (*link, func(), error) {
+// session makes the session. The returned function closes it.
+func (c *Client) session(ctx context.Context) (*link, func(), error) {
 	pub, err := hex.DecodeString(c.Runner)
 	if err != nil {
 		return nil, nil, refuse(teleport.RefusedMalformed, "the device key is not 64 hex characters")
@@ -69,6 +69,15 @@ func (c *Client) open(ctx context.Context, m message) (*link, func(), error) {
 	_ = conn.SetDeadline(time.Time{})
 	l := &link{c: conn, w: stepConn{conn}, peer: c.Runner}
 	l.br = bufio.NewReaderSize(l.w, maxMessage)
+	return l, done, nil
+}
+
+// open makes the session and sends the request. The caller closes the connection with the returned function.
+func (c *Client) open(ctx context.Context, m message) (*link, func(), error) {
+	l, done, err := c.session(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
 	if err := l.say(m); err != nil {
 		done()
 		return nil, nil, refuse(teleport.RefusedCut, "the connection to the other machine ended")

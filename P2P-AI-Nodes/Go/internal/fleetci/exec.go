@@ -74,8 +74,8 @@ type outcome struct {
 // execute runs the check. It returns when nothing the check started is known to be alive any more.
 //
 // When ctx ends, the state is canceled; the caller knows a better word when it ended ctx for another reason.
-func (e *execution) execute(ctx context.Context) outcome {
-	out := outcome{state: StateNotStarted, exit: -1}
+func (e *execution) execute(ctx context.Context) (out outcome) { // named: the deferred call below fills in the log
+	out = outcome{state: StateNotStarted, exit: -1}
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
 	stop := func(state string) { cancel(stopped(state)) }
