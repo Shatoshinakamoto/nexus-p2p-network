@@ -77,6 +77,18 @@ In it, writes and the project's own check commands go through by themselves. Pro
 still ask. Runs at set times can also write without a question, if the operator (`GATEWAY_SCHEDULE_AUTO`) and the
 project owner both allow it.
 
+## Files that steer a run
+
+A project can say how its runs should work: in `P2P-AI.md`, in files below `.p2p-ai/`, in a text file that one of them names
+under `instructions`, and in `AGENTS.md`. The gateway itself uses three things from there today: the licence rule, the kinds of sandbox
+that are allowed, and the check commands for an approval window. The rest, such as stages and notes, it only hands out at
+`GET /v1/projects/{id}/flow`. No run follows the stages by itself.
+
+**Since 26 December 2026 only the owner of the project can change these files, and only on purpose**, with
+`"confirm_flow_change": true` in the request. A model can edit them in its copy, but the tool `git_commit` then refuses to bring them back
+and says why. [Files and workspaces](files-and-workspaces.html) shows the answers of the gateway. If your project has
+editors, read these files once and check that you know every line.
+
 ## Notes and a look for keys
 
 A run forgets everything when it ends. With `memory_put` a model can keep a short **note** for the project, for example "Use
@@ -136,8 +148,11 @@ model of 7 billion parameters, Autopilot solved six of ten small programming tas
   `guard_side_effect_budget`, and no person was asked.
 - The gateway keeps prompts and tool results in memory, not on disk. It stores the events, the final answer and, unless you switch
   that off, a copy of the files that the run wrote. Notes stay on its disk until you delete them or the project.
-- A [licence rule](licence-rules.html) on the key that starts a run holds for every question that the run sends to a model.
-  Put the rule on the key if your runs may use only certain models.
+- A [licence rule](licence-rules.html) on the key, in the project's `P2P-AI.md`, in the request or in its headers holds for every
+  question of the run, its helpers and chats with gateway tools. The strictest wins. A run whose model does not fit fails with
+  `licence_unsatisfied`; one whose rule cannot be read stops with `licence_unresolved` (CWE-863). Until 26 December 2026
+  only the rule on the key held here.
+- A run can not change the project's `P2P-AI.md` and the other files named [above](#files-that-steer-a-run) (CWE-269).
 :::
 
 :::honest What this does not do
@@ -145,6 +160,8 @@ model of 7 billion parameters, Autopilot solved six of ten small programming tas
 - A run does not survive a restart of the gateway. An Autopilot mission comes back paused.
 - **Do not believe the last sentence of a small model.** In our guard test the tool was refused, and the model still wrote
   that the file "was successfully replaced". The events tell what happened.
+- The check commands for an approval window can also stand in the file `.p2p/checks.json`. Every editor may change that one, so
+  look at it before you open a window.
 - The guard looks at tool calls in runs. It does not filter what people write in a chat, and its chain is not signed.
 - The volunteer whose computer answers can read the messages of the run, and with them the notes that the model looked up.
 - A clean result of `sec_scan` does not mean that a project is safe. It is a first look, not a review.

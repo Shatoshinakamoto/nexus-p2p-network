@@ -77,6 +77,11 @@ you write your own password into the file, it needs at least 12 characters. In o
 wrote below it: `qwen-small · 42 tokens · 0.4s · gateway`. `ADMIN_EMAIL` and `ADMIN_PASSWORD_FILE` matter only until the
 first administrator exists; take them out afterwards.
 
+At every start the app sets the database file and the files beside it (`-wal`, `-shm`, `-journal`) so that only its own user can open
+them, file mode 0600. That is new since 26 December 2026; an older version left them as open as the settings of the shell made them.
+So a backup has to run as the same user. A folder that is there already keeps its rights, and on Windows the rights of the folder
+decide.
+
 ### Sign-in and keys
 
 - A person signs in with an e-mail address and a password. Nobody can open an account until you set
@@ -147,12 +152,13 @@ The desktop installers are not published, so today you build the app yourself:
 - The session cookie can not be read by scripts of a page, and each change needs a second value that belongs to the
   session, so another website can not act in your name.
 - When keys per person are on and one can not be made, the chat stops instead of using a shared key (CWE-636).
+- On Linux only the user of the app can open the database file (CWE-732).
 - The desktop app loads no page from the internet and only accepts fixed names for the secret files.
 :::
 
 :::honest What the apps do not do
-- The web app keeps every question and answer in its database file as readable text. Whoever can read that file can read
-  the talks. The node that answers can read the question too.
+- The web app keeps every question and answer in its database file as readable text. The user of the app, the administrator of
+  the computer and whoever gets a copy of the file can read the talks. The node that answers can read the question too.
 - The web app itself speaks plain HTTP. For other computers you need something with TLS in front of it. Without TLS a
   browser on another computer does not keep the sign-in cookie.
 - The page Decentralized network works only with a separate experimental gateway, not with the Go gateway of this site.
@@ -171,7 +177,8 @@ The desktop installers are not published, so today you build the app yourself:
   [Network.tsx](repo:P2P-AI-Desktop/app/src/pages/Network.tsx)
 - The five licence buttons: [web](repo:P2P-AI-Web/TypeScript/src/lib/licence-presets.ts) and
   [desktop](repo:P2P-AI-Desktop/app/src/licencePresets.ts)
-- Runs: [web app, 187 tests](repo:HistoryTest/runs/2026-12-22_143842Z_web_a80eedd/RUN.md),
+- The rights of the database file: [private-file.ts](repo:P2P-AI-Web/TypeScript/src/lib/private-file.ts)
+- Runs: [both apps: tests and production build](repo:HistoryTest/runs/2026-12-26_162649Z_gateway_4b7baed/RUN.md) of 26 December,
   [all desktop checks on Windows](repo:HistoryTest/runs/2026-12-12_222404Z_local-ci_f9777bd/RUN.md),
   [the Windows window with a real node](repo:HistoryTest/runs/2026-11-17_085719Z_desktop_4a3de49-2/RUN.md),
   [Linux and Windows packages](repo:HistoryTest/runs/2026-11-17_194142Z_installers_3017a96/RUN.md)

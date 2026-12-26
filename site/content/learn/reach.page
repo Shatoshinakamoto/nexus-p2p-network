@@ -83,8 +83,10 @@ When one router is symmetric, or UDP is blocked, count on the relay. In the test
 - **Somebody** runs the relay or the rendezvous on a public address.
 - `GATEWAY_REACH_MODE` and, in a Go node, `reach_mode` switch things off, never on. `auto` changes nothing. `public` means "only at the gateway's own address": no relay, no hole punching. `off` also ends the search in the home network, and the relay or rendezvous that this gateway runs for others.
 
-```gen flags program=p2preach cmd="serve" names=portmap,forward,port-forward-ports,dial-allow
+```gen flags program=p2preach cmd="serve" names=portmap,forward,dial-allow
 ```
+
+With `--port-forward-ports` it also lets listed devices use some of its ports, see [port forwards](port-forwards-and-signals.html).
 
 ## In the same home network
 

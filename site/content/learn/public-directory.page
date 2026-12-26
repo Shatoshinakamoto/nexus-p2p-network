@@ -75,6 +75,7 @@ With `suggest` a node can print the list, but it keeps the gateway you gave it. 
 We started a real gateway with open joining and approval by hand, and a real node with no token, on one computer:
 
 - The node signed in and got no work until we approved it. Then it was listed with `"trust":"public"`, the lowest level.
+- We asked for more in the approval, with `"trust":"private"`. The answer said what the node really gets: `"effective_trust":"public"`.
 - A normal key got the answer `no_eligible_node`, and its list of models was empty.
 - A key made with `"min_trust":"public"` got an answer from that node.
 

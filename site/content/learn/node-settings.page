@@ -46,7 +46,7 @@ Start the node with it, or first look at what it would tell a gateway:
 
 The first command prints and ends. Among other things it shows the models, the limits, the mode and the memory that the gateway will see.
 
-Four values are required: `node_name`, `gateway_url`, `gateway_id` and `gateway_public_key_hex`. The last one is the public key of the gateway. The node obeys only commands signed with the matching secret key. Everything else has a default. The node reads the file **once at start**, so restart it after a change. Many wrong values stop the start with a message that begins `config error:`. The node does not test every number, so read your limits once more yourself. A name that the node does not know is ignored without a message, so check your spelling too.
+Four values are required: `node_name`, `gateway_url`, `gateway_id` and `gateway_public_key_hex`. The last one is the public key of the gateway. The node obeys only commands signed with the matching secret key. Everything else has a default. The node reads the file **once at start**, so restart it after a change. Many wrong values stop the start with a message that begins `config error:`. A name that the node does not know is ignored without a message, so check your spelling.
 
 ## The limits you set
 
@@ -67,6 +67,15 @@ A **token** is a piece of a word; models read and write tokens. The defaults bel
 | `max_temp_c` | 85 | Temperature of the graphics card in degrees Celsius. Above it, new work is refused |
 
 The load limits work at the moment a job arrives. They do not slow down a job that is already running. A reading that the computer does not give, for example the temperature of a card without a sensor program, is not checked. Before a model is loaded, the node also compares its size with the free memory and refuses what does not fit.
+
+Some limits can never be reached, for example 900 percent. Before 26 December 2026 the node took such a number as it was, and then the limit protected nothing. Now all five nodes use 100 for a `max_cpu_util_pct` or `max_gpu_util_pct` above 100, and 110 for a `max_temp_c` above 110. The node says it at the start and goes on. A limit of 100 percent still refuses nothing, because no load is above it, so write the number that you meant. If you want one of the three load checks off, write 100 on purpose. A negative number stops the node, and so does a `max_ram_util_pct` outside 1 to 100:
+
+```text title="what the Go node says about wrong limits"
+config: max_cpu_util_pct is above 100, which no reading reaches; using 100. Please correct the config file.
+config: max_temp_c is above 110, which no reading reaches; using 110. Please correct the config file.
+config error: max_cpu_util_pct must be a number from 0 to 100
+config error: max_ram_util_pct must be a number from 1 to 100
+```
 
 We tried some of them with the real programs. With `max_output_tokens` set to 3 the answer stopped after three tokens (`Hello! How`). With `max_ram_util_pct` set to 10 the node wrote `error resource_exhausted` and the client got status 503.
 
@@ -139,7 +148,7 @@ There are nodes in five languages, and the limits above exist in all of them. Th
 - They do not hide questions from you or your answers from others. **Whoever runs a node can read the questions it answers.**
 - They cannot make a model polite, correct or safe.
 - They do not limit electricity or noise. The limits only decide whether a new job is accepted.
-- What a gateway *can* do inside your limits: load and unload allowed models, send work, and cancel work. If its operator has switched it on, it can also store copies of projects on your computer, up to 512 MiB each. The Go node puts them into the folder `p2pnode-workspaces` for temporary files, or into the folder that you name in `workspace_root`.
+- What a gateway *can* do inside your limits: load and unload allowed models, send work, and cancel work. With several gateways, a second one can not load or unload a model [while the main gateway has work](multi-upstream-and-dev-orchestrators.html), unless you chose `parallel`. If its operator has switched it on, it can also store copies of projects on your computer, up to 512 MiB each. The Go node puts them into the folder `p2pnode-workspaces` for temporary files, or into the folder that you name in `workspace_root`.
 - The temperature and graphics card limits need a tool of the card maker that reports the values. We had no graphics card for this page.
 :::
 
@@ -148,7 +157,7 @@ There are nodes in five languages, and the limits above exist in all of them. Th
 - [The rule that accepts or refuses a command](repo:P2P-AI-Nodes/Go/internal/node/policy.go)
 - [Limit for the length of an answer](repo:P2P-AI-Nodes/Go/internal/node/output_limit.go) and the [rules for workflow steps](repo:P2P-AI-Nodes/Go/internal/node/workflow_task.go)
 - [Example file with many settings](repo:P2P-AI-Nodes/spec/node.example.json) and the [rules all five nodes follow](repo:P2P-AI-Nodes/spec/NODE-SPEC.md)
-- [Shared test cases](repo:P2P-AI-Nodes/spec/vectors.json) and an [archived run of the Go node tests](repo:HistoryTest/runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md)
+- [Shared test cases](repo:P2P-AI-Nodes/spec/vectors.json) and an [archived run of the tests of all five nodes](repo:HistoryTest/runs/2026-12-26_133441Z_nodes_b5771a7/RUN.md)
 :::
 
 ## The options of the program

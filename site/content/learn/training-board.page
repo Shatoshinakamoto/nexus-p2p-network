@@ -1,0 +1,239 @@
+---
+title: Let another computer train for you
+description: The training board of a gateway carries signed training jobs, sealed data and finished adapters between two computers, with credits as thanks. What each side does, who can read your data, and what was tried.
+group: Work on the network
+order: 475
+status: verified
+status_note: Off by default. Whole jobs passed two archived runs with the real programs and a small real model on one Linux computer; two separate computers and Windows were not tried.
+ref: docs/features/training-board.md, docs/commands/p2pai-train.md, docs/features/distil-ledger-reader.md, docs/features/contributor-credits.md
+---
+# Let another computer train for you
+
+:::plain A notice board and a locked box
+On the board in the village hall you pin a card: "Who can bind this book for me? I pay up to five tokens." Two people pin their
+offers beside it. You choose one, put your pages into a box that only this person can open, and leave it at the hall. Later the
+bound book lies there. You look at it at home, and only then the helper gets the tokens. The hall does not choose, does not judge
+the work and cannot look into the box. The helper **can** read your pages.
+:::
+
+A large AI model can learn something new through a small extra file, an **adapter** (the method is called LoRA). To make one, a
+computer trains for minutes or hours on questions with answers, the **rows**. If yours is too weak or busy, somebody else
+can do it. The **training board** is the place on a [gateway](gateway-operations.html) where the two sides meet.
+
+## What is on, what is off
+
+| Part | State | How to use it |
+|---|---|---|
+| The board, in the Go gateway | works, **off** | `GATEWAY_TRAIN_BOARD=on` and a folder in `GATEWAY_TRAIN_BOARD_DIR` |
+| Moving records and files | works | `p2pai train`, part of [`p2pai`](repo:P2P-AI-Clients/Go/README.md) |
+| Signing, sealing, training, judging | works | `nexus-distil`, `nexus-runtime` and `nexus-share` of the [NEXUS Engine](https://github.com/Shatoshinakamoto/nexus-engine) |
+| Credits as a price | works, off | `GATEWAY_CREDITS=on`, which also needs `GATEWAY_REPUTATION=on` and `GATEWAY_NODE_REQUIRE_APPROVAL=true`. Without credits every price limit must be 0 |
+| Carrying jobs of NEXUS Desktop | works, we did not open the desktop app itself | `p2pai train carry` |
+| All of this on Windows | not tried | |
+
+The published gateway of 17 December 2026 does not have the board yet, so build the gateway, `p2pai` and the NEXUS Engine from their
+sources. While the board is off, every address of it answers 404:
+
+```text
+p2pai: gateway answered 404 (not_found): the training board is not enabled on this gateway
+```
+
+## One job, from both sides
+
+We followed jobs on 26 December 2026 with 64 made-up rows ("Shelf code for 2 cups?", "C2-amber") and a model of half a billion
+parameters. The answers below are real, with long names cut. **You** want the adapter, the **helper** trains.
+`$JOB`, `$CLAIM` and `$VERDICT` stand for the long names that the programs print as `job_cid`, `claim_cid` and `verdict_cid`.
+
+::::step Both: look at the board
+`P2P_AI_URL` is the address of the gateway, `P2P_AI_KEY_FILE` a file with your [key](gateway-keys-and-limits.html).
+
+```sh
+p2pai train status
+```
+
+```text title="answer, shortened"
+board dfb3a554b686...
+account kdd6df88343
+records 0, largest file 256 MiB, credits true
+```
+::::
+
+::::step Helper: make an offer
+The file `provider.json` names the models, the hours, a price and the two names from `status`: board and account
+([all fields](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/configuration/lora-provider-json.md)). Two programs
+run side by side: the first trains and never opens a connection, the second carries files.
+
+```sh
+nexus-runtime lora-provider --config provider.json --every-minutes 1
+p2pai train provide --inbox inbox --outbox outbox
+```
+
+```text title="p2pai train list --kind offer, shortened"
+bafkrei... nexus-lora-offer-v1 price 200, up to 2 h, open true
+```
+::::
+
+::::step You: post the job
+`nexus-distil job` signs what you want: the model, the number of rows, the settings, and the most credits you would pay
+([all fields](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/files/distil-record-formats.md)). The field for the
+model wants the name that `nexus-share cid model.gguf` prints. Helpers refuse a job without `heldout_rows`. The rows stay at home.
+
+```sh
+nexus-distil job job.json --ledger ledger --key-dir keys
+p2pai train post ledger/$JOB.json
+```
+
+```text title="p2pai train list --kind job, shortened"
+bafkrei... nexus-lora-job-v1 open, up to 500 credits, until 2026-12-27T19:03:53Z
+```
+
+These 500 credits are now held. Our balance went from 1000 to 500. Fitting helpers claim the job by themselves, at most 64.
+::::
+
+::::step You: choose one, seal the rows, send them
+```sh
+p2pai train fetch $JOB --out offers
+nexus-distil claims ledger/$JOB.json offers/* --ledger ledger --key-dir keys
+nexus-distil release ledger/$JOB.json offers/* --data train.jsonl --out data.nxl \
+  --ledger ledger --key-dir keys --release-yes
+p2pai train send $CLAIM data.nxl
+```
+
+`claims` names a fitting helper under `pick`. Without `--release-yes` nothing is sealed. With it the program still warns:
+
+```text
+"warning": "the provider that opens this package can read the data; deletion there is a promise"
+```
+
+`send` takes only sealed packages.
+::::
+
+::::step Helper: train
+Both programs go on alone. The result, the adapter and a receipt go back to the board, and the sealed rows are deleted there.
+::::
+
+::::step You: check it on rows that the helper never saw, then decide
+```sh
+p2pai train fetch $JOB --out offers
+nexus-runtime lora-accept --job ledger/$JOB.json --from offers/$CLAIM --model base.gguf \
+  --data train.jsonl --heldout my-own-rows.jsonl --ledger ledger --key-dir keys --out accepted.nxu
+p2pai train post ledger/$VERDICT.json
+```
+
+The verdict `accepted` ends the job. In our try the helper had 200 credits waiting and we had 800. A helper cannot
+post a verdict about its own work: `403 (forbidden)`.
+::::
+
+::::step You: ask with the adapter
+Nothing switches the adapter on. It is a file that you name when you start the model:
+
+```sh
+nexus-runtime run base.gguf --adapter accepted.nxu --chat --prompt "Shelf code for 2 cups?"
+```
+
+Without it our model said "The shelf code for 2 cups is 2C.", with it "C2-green". It had learned the form, not the answer.
+::::
+
+## Who can read what
+
+| Who | Can read |
+|---|---|
+| The helper you chose | **all rows**, in full, and may keep a copy |
+| Everybody with a key of this gateway | the signed cards, with the number of rows. Not the rows |
+| The operator of the gateway | the cards and the finished **adapter**, which lies on the disk without a seal for up to 30 days. Of the rows only unreadable bytes |
+| Another helper, or an admin key | for the box and the adapter: 404 |
+
+Taught text can sometimes be read back out of an adapter. A job can name the machines that may do it (`trusted`). Then only these
+machines, you and the admin of the gateway see it. Data that you mark `private` never goes out: `nexus-distil` refused to sign such
+a job with `data_may_not_leave`, and the board refuses it too.
+
+## What the credits do
+
+[Credits](accounts-federation-and-reputation.html) are points on one gateway, not money. The board only moves them.
+
+- **Accepted:** the helper gets the price of the offer, after the usual 7 days of waiting. The rest comes back to you.
+- **Rejected, failed, or nothing came:** you get everything back, but only at the end date of the job. Until then another helper
+  may try, and `withdraw` is refused once data was sent.
+- **Fetched, and no word from you for 7 days:** the helper is paid. So do not fetch what you will not judge.
+
+## Two machines, the same job
+
+Does a helper really do the work? `nexus-distil repeat` draws whether a second helper does a job again. Then
+`nexus-runtime lora-compare` measures how far the two adapters are apart, and you post the signed answer:
+
+```text title="p2pai train list --kind repeat, shortened"
+bafkrei... nexus-lora-replay-v1 agrees true, 0.00 % apart
+```
+
+"Agrees" means at most 2 % apart. Zero was expected here, because both ran on the same processor. A "no" does not say
+**which** machine did something else. Only you can post this record. It cannot be taken back, and it moves no credits.
+
+## The shared list, and what fails most
+
+NEXUS programs keep a signed list of who taught which model what, the **ledger**. `push` and `pull` pass it on. One kind of record
+compares benchmark answers **without and with** the adapter. `improved` is only true when the taught skill became clearly better and
+no other measured skill became worse. Update the NEXUS Engine before you `pull`: older versions refuse such records.
+
+`p2pai train demand` shows which kinds of questions fail most often on this gateway. A kind appears after 50 checked
+results. It starts nothing.
+
+## All commands
+
+| `p2pai train ...` | Who | What happens |
+|---|---|---|
+| `status`, `list`, `get` | both | show the board, its cards, or one signed card |
+| `post` | both | puts signed cards on the board |
+| `fetch` | you | brings the claims, and later the adapter |
+| `send` | you | puts the sealed box there for one helper |
+| `withdraw` | both | takes back an offer, a ledger record, or a job or claim before the data was sent |
+| `provide` | helper | moves all files of the helper, every 30 seconds |
+| `carry` | you | moves your files for jobs made in NEXUS Desktop |
+| `push`, `pull` | anybody | shares the ledger |
+
+**With NEXUS Desktop** you make, release and judge the job in the window. The app shows a folder, and
+`p2pai train carry --folder FOLDER` moves the files. It fetches every finished adapter, so answer within 7 days.
+
+:::secure How it is kept safe
+- Every card is checked before it is stored and at every start. With one changed file the gateway refused to start (CWE-345, NIST SI-7).
+- The rows are locked for one helper with AES-256-GCM, and the key exchange also uses ML-KEM-768 (NIST SC-8).
+- Files are given to two keys only (CWE-639). An offer names one board and one account, so a copy is useless (CWE-294).
+- There are limits for sizes, posts per hour, open jobs and the whole folder (CWE-770).
+:::
+
+:::honest What it does not do
+- **It does not make a good adapter.** In [a measurement of the same service](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/features/lora-training-service.md)
+  the loss, a number for the error, fell by 29 %. But 13 of 24 answers were right afterwards, and 15 before.
+- **`accepted` says little.** It means that the loss on your rows fell by at least 1 %. Use 100 rows or more, and compare answers with
+  [`--check-answers`](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/commands/lora-accept.md).
+- **An adapter works for 30 days.** After that the NEXUS Engine refuses it.
+- **A helper's second job needs a detour for now.** We found a fault: the claim for it arrives without the helper's key, and
+  `claims` says `no_data_key`. `p2pai --json train list --job JOB --kind claim` shows the id under `data_key`, and
+  `p2pai train get ID -o offers/CLAIM/data-key.json` brought it in our test. It also happens to `carry` and to a repeated training.
+- You can reject a good adapter without paying. A helper that you did not choose, or whose job you took back, takes no other job of
+  yours until its claim ends, 24 hours by default.
+- A hidden trick in an adapter can pass your check. Give a stranger's adapter no tools and no secrets.
+- It trains on the processor only, with at most 16 MiB of rows. The small model of the measurement needed 10.7 GiB of memory. With
+  less than 16 GiB free on the helper's drive the program stops (`disk-floor`), and the job counts as failed.
+- One gateway process owns the folder. With several [copies of a gateway](gateway-operations.html), send `/v1/training` to one of them.
+- Archived runs on one Linux computer: [with the commands](repo:HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb/RUN.md), 5.8 minutes of
+  training, and [the way of the desktop app with `carry`](repo:HistoryTest/runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md).
+:::
+
+## Settings and addresses
+
+```gen env names=GATEWAY_TRAIN_BOARD,GATEWAY_TRAIN_BOARD_DIR,GATEWAY_TRAIN_BOARD_FILE_MB,GATEWAY_TRAIN_BOARD_QUOTA_MB
+```
+
+```gen routes service=gateway prefix=/v1/training
+```
+
+:::code Where it lives
+- [The board](repo:P2P-AI-Gateways/Go/internal/gateway/train_board.go), [files](repo:P2P-AI-Gateways/Go/internal/gateway/train_files.go),
+  [credits](repo:P2P-AI-Gateways/Go/internal/gateway/train_credits.go) and [demand](repo:P2P-AI-Gateways/Go/internal/gateway/train_demand.go)
+- [`p2pai train`](repo:P2P-AI-Clients/Go/cmd/p2pai/train.go), and [all its options](doc:docs/commands/p2pai-train.md)
+:::
+
+## Next
+
+- [Share a finished adapter as a package](community-sharing.html).
+- [Measuring models together](benchmarks-on-the-network.html).

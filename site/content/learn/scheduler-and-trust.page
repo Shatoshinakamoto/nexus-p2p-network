@@ -27,10 +27,11 @@ The **gateway** is the program that takes questions. A **node** is a program on 
 The gateway goes through its nodes and leaves out each one that:
 
 - has a lower **trust level** than the request needs
+- waits for the operator's yes, when the gateway asks for approval
 - is offline, taken out of service ("draining") or paused after failures ("quarantined")
 - already works on as many jobs as the node or the gateway allows, or has used up its own rate limit
 - does not have the model, or has another build of it than the operator's catalog names
-- has a model that does not fit the [licence rule](licence-rules.html) of the key or the request, if there is one
+- has a model that does not fit the [licence rule](licence-rules.html) of the key, the project or the request, if there is one
 - does not have room for the model and the asked length of the conversation in the memory of **one** device
 
 Three failures in a row pause a node for 30 seconds (`GATEWAY_NODE_QUARANTINE_SEC`). An answer such as "I am busy" does not count for this pause, but it costs the node some points.
@@ -60,7 +61,7 @@ Points are not the first rule. Nodes belong to groups by memory, normally `edge`
 | `trusted` | a person the operator knows. The default for nodes and for keys | the operator and that person |
 | `public` | anybody who joined an open network | a stranger |
 
-A node can not choose its own level. The operator sets it with `GATEWAY_NODE_TRUST` for all new nodes, or for one node at its approval. `POST /v1/admin/nodes/{id}/trust` changes it for now: when that node connects again, for example after a restart, it gets its first level back. The number for `{id}` stands in `GET /v1/status`.
+A node can not choose its own level. The operator sets it with `GATEWAY_NODE_TRUST` for all new nodes, or for one node at its approval. The answer to an approval names the level that holds, in `effective_trust`. An approval can not raise a node that joined without a token: it stays `public`. `POST /v1/admin/nodes/{id}/trust` changes the level of any connected node for now, even of such a one: when that node connects again, for example after a restart, it gets its first level back. The number for `{id}` stands in `GET /v1/status`.
 
 A key needs `trusted` nodes unless it was made with another `min_trust`. A client can ask for more in one request:
 
@@ -95,6 +96,8 @@ Asked with `"trust":"private"` the same node moves to the other list:
 "excluded":[{"node":"my-node-56490a","cluster":"edge","trust":"trusted",
   "reason":"node trust trusted is below private"}]
 ```
+
+A server that registered its address over HTTP and waits for approval stands there with the reason `node is awaiting_approval`. An ordinary node that waits is not in either list; `GET /v1/admin/nodes/attached` shows it.
 
 You may add `context_tokens` to ask about a long conversation. The admin also sees the points of a finished job in `GET /v1/jobs/{id}`.
 
@@ -155,7 +158,7 @@ The trust level is a required input of every ranking in the code, so no way thro
 
 :::code
 - Filters, points, order: [`scheduler.go`](repo:P2P-AI-Gateways/Go/internal/gateway/scheduler.go)
-- Trust levels: [`trust.go`](repo:P2P-AI-Gateways/Go/internal/gateway/trust.go)
+- Trust levels: [`trust.go`](repo:P2P-AI-Gateways/Go/internal/gateway/trust.go), approval: [`node_approval.go`](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval.go) and [`node_approval_http.go`](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval_http.go)
 - What several copies share: [`shared_registry.go`](repo:P2P-AI-Gateways/Go/internal/gateway/shared_registry.go) and [`shared_sched.go`](repo:P2P-AI-Gateways/Go/internal/gateway/shared_sched.go)
 - Waiting and moving after a failure: [`failover_wait.go`](repo:P2P-AI-Gateways/Go/internal/gateway/failover_wait.go) and [`job_failover.go`](repo:P2P-AI-Gateways/Go/internal/gateway/job_failover.go)
 - Reputation: [`reputation.go`](repo:P2P-AI-Gateways/Go/internal/gateway/reputation.go)

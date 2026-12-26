@@ -102,7 +102,7 @@ The list of places is at `GET /v1/admin/orchestrator/slots` and needs the admin 
 :::secure How it is kept safe
 - Every gateway must sign its commands with its own key, and the node checks each command against the key of the gateway it came from.
 - One limit for all: several gateways together can not start more jobs than the owner allows (CWE-400, CWE-770 in the code).
-- In main-first mode another gateway cannot make the node load a different model while the main one is busy.
+- In main-first mode another gateway cannot make the node load a model while the main one is busy, and since 26 December 2026 it cannot make it unload one either. The node refuses with `main upstream busy`. It checks this when the command arrives, and for unloading once more just before it acts.
 - Wrong values in the settings stop the start.
 :::
 
@@ -121,7 +121,7 @@ The list of places is at `GET /v1/admin/orchestrator/slots` and needs the admin 
 - [Places for two engines](repo:P2P-AI-Nodes/Go/internal/node/slot_split.go)
 - [How a gateway reads the free places](repo:P2P-AI-Gateways/Go/internal/gateway/upstream_load.go)
 - [Development orchestrator: start rules](repo:P2P-AI-Gateways/Go/internal/gateway/orchestrator.go) and [places and checks](repo:P2P-AI-Gateways/Go/internal/gateway/orchestrator_slots.go)
-- Archived tests: [several gateways](repo:HistoryTest/runs/2026-12-02_005232Z_node-go_75c3a9e/RUN.md), [development orchestrator](repo:HistoryTest/runs/2026-12-06_103954Z_gateway_37132f6/RUN.md), [two engines](repo:HistoryTest/runs/2026-12-07_091125Z_node-go_9fc70df/RUN.md)
+- Archived tests: [several gateways](repo:HistoryTest/runs/2026-12-02_005232Z_node-go_75c3a9e/RUN.md), [the whole Go node with the rule for unloading](repo:HistoryTest/runs/2026-12-26_133441Z_nodes_b5771a7/RUN.md), [development orchestrator](repo:HistoryTest/runs/2026-12-06_103954Z_gateway_37132f6/RUN.md), [two engines](repo:HistoryTest/runs/2026-12-07_091125Z_node-go_9fc70df/RUN.md)
 :::
 
 ## Next steps

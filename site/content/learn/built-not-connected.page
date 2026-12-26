@@ -5,7 +5,7 @@ group: Safety and status
 order: 720
 status: partial
 status_note: The parts in the first table pass their own automated tests; a search of the source on 26 December 2026 found no program that uses them.
-ref: docs/features/dht-transport.md, docs/features/failsafe-discovery-escalation.md, docs/features/mutual-optin-handshake.md, docs/features/split-brain-reconcile.md, docs/features/distil-ledger-reader.md, docs/features/gateway-tool-executor-design.md, docs/features/network-selection-and-9router-plan.md, docs/features/universal-accounts-design.md
+ref: docs/features/dht-transport.md, docs/features/failsafe-discovery-escalation.md, docs/features/mutual-optin-handshake.md, docs/features/split-brain-reconcile.md, docs/features/gateway-tool-executor-design.md, docs/features/network-selection-and-9router-plan.md, docs/features/universal-accounts-design.md
 tutorial: run-without-containers
 ---
 # Built, but not connected
@@ -36,7 +36,7 @@ There is nothing to switch on for the first table. No setting, command or addres
 | Moving the end of a split model to a spare computer | Go on when one computer of a [split model](split-models.html) disappears | [tail_migration.go](repo:P2P-AI-Gateways/Go/internal/gateway/tail_migration.go) | Nothing |
 | Ten named ways to choose a node, a "tier ladder" step, packing files as ZIP | Another way to spread questions | [routing_strategies_and_relay.go](repo:P2P-AI-Gateways/Go/internal/gateway/routing_strategies_and_relay.go) | [The scheduler](scheduler-and-trust.html) |
 | Choosing by kind of model, pairing a model computer with a tools computer, counting groups | Another way to group nodes | [cluster_autoscaler.go](repo:P2P-AI-Gateways/Go/internal/gateway/cluster_autoscaler.go) | [The scheduler](scheduler-and-trust.html) |
-| Reader for a file with a routing profile | Load rules for licences of models from one file | [routing_profile.go](repo:P2P-AI-Gateways/Go/internal/gateway/routing_profile.go) | [Licence rules](licence-rules.html) of a key or of a request |
+| Reader for a file with a routing profile | Load rules for licences of models from one file | [routing_profile.go](repo:P2P-AI-Gateways/Go/internal/gateway/routing_profile.go) | [Licence rules](licence-rules.html) of a key, a project or a request |
 | List of goals, check of a workflow file, search for credits | Helpers for planning work | [goals_and_credits_engine.go](repo:P2P-AI-Gateways/Go/internal/gateway/goals_and_credits_engine.go) | Nothing |
 | Score for nodes that keep parts of a model in memory, check of a computer that hosts bots | Helpers for choosing a node | [nubobot_openbot_federation.go](repo:P2P-AI-Gateways/Go/internal/gateway/nubobot_openbot_federation.go) | Nothing |
 | Sub-tasks of an agent on several computers: choosing a computer, a board for messages, joining the results, a limit per computer | One agent splits its work and other computers do the pieces | [subthread_dispatch.go](repo:P2P-AI-Gateways/Go/internal/gateway/subthread_dispatch.go), [subthread_sync.go](repo:P2P-AI-Gateways/Go/internal/gateway/subthread_sync.go), [subthread_budget.go](repo:P2P-AI-Gateways/Go/internal/gateway/subthread_budget.go) | [Agent runs](agent-runs.html) in the gateway, and [single steps](workflow-jobs.html) that a program sends |
@@ -47,7 +47,6 @@ There is nothing to switch on for the first table. No setting, command or addres
 | Plan for checking a folder of source code | Recognise the languages and list fitting checking tools. It runs none of them | [audit_playbooks.go](repo:P2P-AI-Gateways/Go/internal/gateway/audit_playbooks.go) | [`sec_scan`](agent-runs.html), a search for keys and risky lines |
 | Check of the answer of a split model | Notice an empty answer, endless repeats or an answer beside the question | [shard_drift.go](repo:P2P-AI-Gateways/Go/internal/gateway/shard_drift.go) | Nothing for this; [the record of nodes](scheduler-and-trust.html) counts other things |
 | Rules for a desktop app that steps back while you type | Give the person at the computer the first turn | [isolation.ts](repo:P2P-AI-Desktop/app/src/isolation.ts), [foreground_yield.rs](repo:P2P-AI-Desktop/core/src/foreground_yield.rs) | Nothing in the app; a node has its own limits, see [Node settings](node-settings.html) |
-| Reader for records of model training | Check who trained which model from which | [distilrecord.go](repo:P2P-AI-Nodes/Go/sharepkg/distilrecord.go) | Nothing |
 | The witness side of [remote hands](remote-hands.html) | A second computer confirms that a task was done | [witness.go](repo:P2P-AI-Nodes/Go/embodiedhands/witness.go) | The gateway has the addresses for it; the program `p2phands` does not answer them |
 
 Some more things look like switches or finished functions, but are only partly connected:
@@ -95,7 +94,7 @@ cd P2P-AI-Gateways/Go
 "$(go env GOPATH)/bin/deadcode" ./cmd/...
 ```
 
-On 26 December it printed 191 lines for the gateway and 96 for the node. Three of them:
+On 26 December, after the changes of that day, it printed 191 lines for the gateway and 110 for the node. Three of them:
 
 ```text
 internal/gateway/split_brain_reconcile.go:214:6: unreachable func: Reconcile
@@ -104,9 +103,10 @@ internal/gateway/mutual_optin_handshake.go:323:6: unreachable func: NegotiateMut
 ```
 
 Most of the other lines are small helpers for tests, single checks that nothing asks for, or functions that are meant for
-programs outside this repository, such as [extensions of the gateway](gateway-operations.html). They are not in the
-table. The tool does not list a
-package that no program loads at all, so we also compared the list of packages. That is how `internal/dht` was found.
+another program. For example, the node's list has the reader for training records (`distilrecord.go`). No program of the node uses
+it, but the gateway does, for the [training board](training-board.html). Others are for programs outside this repository, such as
+[extensions of the gateway](gateway-operations.html). They are not in the table. The tool does not list a package that no program
+loads at all, so we also compared the list of packages. That is how `internal/dht` was found.
 
 :::secure What this means for safety
 Code that no program calls can not be reached from the network, so these parts do not open a door. It also means the

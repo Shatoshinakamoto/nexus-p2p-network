@@ -61,7 +61,7 @@ The last field describes the node and not the single question. In our run it sai
 
 ## Rules for licences
 
-Every model comes with a licence that says what you may do with it. A request can name the ones it accepts:
+Every model comes with a licence that says what you may do with it. A key, a project or a request can name the ones it accepts, and all of these hold for chats with tools and [agent runs](agent-runs.html) too. [Licence rules](licence-rules.html) has the details. This is a rule in a request:
 
 ```bash
 curl -s http://127.0.0.1:8080/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" \

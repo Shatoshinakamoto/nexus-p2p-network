@@ -31,9 +31,11 @@ can still change.
 | Node with a small dashboard, packed for Linux, macOS or Windows | recipes only | build it |
 
 :::warn The versions with a number are older than important fixes
-The newest version, `v0.1.0-alpha.5`, is from 17 December 2026. Several weak points were closed on 22 December, see
-[what was fixed](security-and-network-isolation.html). For a gateway that other people can reach, build the programs from
-the source or take a newer image of the main branch.
+The newest version, `v0.1.0-alpha.5`, is from 17 December 2026. Weak points were closed on 22 December and on 26 December, see
+[what was fixed](security-and-network-isolation.html). Every version and image from before 26 December should be updated. Build the
+programs from the source. An image has all these fixes only when its commit is
+[`d1981e10a`](https://github.com/Shatoshinakamoto/nexus-p2p-network/commit/d1981e10a7b3bd0116d4fb0e33192e10683ded1e) or a later one. When
+we looked, on 26 December at 19:20 UTC, there was no such image yet.
 :::
 
 So the shortest way to a complete network is still the
@@ -76,12 +78,11 @@ systems to warn you.
 container stack. All names begin with `ghcr.io/shatoshinakamoto/`. The images of the gateway and the web app with a version
 as the tag need a sign-in and are not public.
 
-The images of the main branch are the freshest. The newest ones were made on 26 December. There is no tag `latest`: the
-tag is the full number of a commit, 40 characters, which you can copy from the
-[list of commits](https://github.com/Shatoshinakamoto/nexus-p2p-network/commits/main). Many commits have no image, because an
-image is published only after the checks passed. If one is missing, try the commit before it. The images are made for Intel and
-AMD processors only. The
-[container stack](configuration-and-deployment.html) reads their names from the variables `P2P_GATEWAY_IMAGE`,
+The images of the main branch are the freshest. The newest one that we saw belongs to a commit of 26 December, 14:19 UTC, two hours
+older than the fixes of that day. There is no tag `latest`: the tag is the full number of a commit, 40 characters, which you can copy from the
+[list of commits](https://github.com/Shatoshinakamoto/nexus-p2p-network/commits/main). Many commits have no image: the checks start
+after a change on the main branch, not by the clock, and an image is published only when they passed. If one is missing, try the commit before it, but none older than `d1981e10a`. The
+images are made for Intel and AMD processors only. The [container stack](configuration-and-deployment.html) reads their names from the variables `P2P_GATEWAY_IMAGE`,
 `P2P_WEB_IMAGE` and `P2P_INGRESS_IMAGE`; start it with `--no-build`, or it may build its own. We read the list of tags,
 but we could not start an image here. The Go node has no image of this kind, so a newer node must be built.
 
@@ -141,7 +142,7 @@ git clone --depth 1 https://github.com/Shatoshinakamoto/nexus-p2p-network src
 - Nothing updates itself. Look at the release page from time to time.
 - The published program has no command that shows its version. With the admin key, `GET /v1/status` shows the number of the
   source commit it was built from, not the name of the release. Keep that name with the file.
-- The published version is from 17 December 2026. These pages describe the newest source code, so a setting on them can be
+- The published version is from 17 December 2026 and does not have the fixes of 22 and 26 December. These pages describe the newest source code, so a setting on them can be
   missing in the published program. Build it yourself if you need it.
 - We started only the program for Linux on an Intel processor. No container could be started here; we asked the registry for
   the image and checked its signature.

@@ -4,7 +4,7 @@ description: One account for gateways, the website and the desktop app, with pas
 group: Run a gateway
 order: 340
 status: verified
-status_note: The account service, sign-in at a gateway, at the website and from the desktop app, and passkeys in a real browser passed with the real programs, always on one computer; credits passed in automated tests only.
+status_note: The account service, sign-in at a gateway, at the website and from the desktop app, and passkeys in a real browser passed with the real programs, always on one computer; earning credits for answers passed in automated tests only, credits for a training passed with the real programs.
 ref: docs/features/account-service.md, docs/features/contributor-accounts.md, docs/features/contributor-credits.md, docs/features/mfa.md, docs/commands/p2p-accounts.md
 lab: p2p-universal-account-id
 tutorial: federation-accounts-and-nexus-parity
@@ -31,7 +31,7 @@ Here the office is the program `p2p-accounts`, and a ticket is good for 5 minute
 | Sign-in on the website | checked with the real programs, off | the `WEB_ACCOUNTS_` settings |
 | Sign-in in the desktop app | checked on one Windows PC | on the Account page of the app |
 | Helper accounts | checked with the real programs, off | `GATEWAY_CONTRIBUTOR_ACCOUNTS=on` |
-| Credits | automated tests, off | `GATEWAY_CREDITS=on` |
+| Credits | off. Automated tests, and for trainings also a check with the real programs | `GATEWAY_CREDITS=on` |
 
 ## Ways to sign in
 
@@ -65,7 +65,7 @@ You can see your signed-in devices and sign one out. A hub passes this on to its
 
 ## Accounts for helpers
 
-Somebody who lends a computer to your network can tie it to an account. This needs a sign-in with a second factor or a passkey. A password alone is refused. The computer then signs a one-time question of the gateway, which shows that this person really has its key. An account can have 8 computers unless you change the limit.
+Somebody who lends a computer to your network can tie it to an account. This needs a sign-in with a second factor or a passkey. A password alone is refused. The computer then signs a one-time question of the gateway, which shows that this person really has its key. An account can have 8 computers unless you change the limit. With `GATEWAY_CONTRIBUTOR_ACCOUNTS=require` the gateway approves a computer that really gets only the level `public` when it is tied to an account, and not before. Naming a higher level in the approval no longer gets around this.
 
 The gateway can count what a computer did well and badly. This is called **reputation** (`GATEWAY_REPUTATION=on`, off by default). A helper sees one number for all own computers.
 
@@ -74,16 +74,17 @@ The gateway can count what a computer did well and badly. This is called **reput
 With `GATEWAY_CREDITS=on` a helper earns credits for the words that the own computer answered, counted in tokens.
 
 - Credits wait for 7 days. If the computer fails a check in this time, the waiting credits are lost.
-- They do one thing only: when your key reaches its monthly limit on **this** gateway, credits pay for the rest.
+- They do two things on **this** gateway. When your key reaches its monthly limit, credits pay for the rest. And if the gateway has a [training board](training-board.html), you can offer credits to somebody who trains an adapter for you.
+- A training only moves credits from one key to another. It never makes new ones.
 - They have no price. They can not be paid out, sold or taken to another gateway.
 - The operator must switch on approval of computers (`GATEWAY_NODE_REQUIRE_APPROVAL`) and reputation first.
 - Without a file (`GATEWAY_CREDITS_FILE`) or a Redis database they are gone when the gateway restarts.
 
-`GET /v1/usage` shows your own credits.
+`GET /v1/usage` shows your own credits, those from a training under `train`.
 
 :::secure How it is kept safe
 - Passwords are stored only as a slow fingerprint (PBKDF2, 600,000 rounds) (CWE-916).
-- After 5 wrong tries in 15 minutes the account is locked for 15 minutes (CWE-307).
+- After 5 wrong tries in 15 minutes the account is locked for 15 minutes (CWE-307). Since 26 December 2026 an address without an account is counted and locked in the same way, so the answer does not show who has an account (CWE-204).
 - Somebody who uses an old refresh token again ends the whole session.
 - The service refuses plain http, except on your own computer with a test switch.
 - Files with keys must be readable for their owner only, or the program does not start (CWE-732).
@@ -91,6 +92,7 @@ With `GATEWAY_CREDITS=on` a helper earns credits for the words that the own comp
 
 :::honest What this does not do
 - The operator of the account service can sign in as anybody at the gateways that trust it. Trust only a service of people you know.
+- With open sign-up the service says that a mail address is already taken. Sign-up is closed by default.
 - There is no "password forgotten" mail. The operator deletes the account and makes a new one.
 - The signing key can not be changed by a command yet. The service runs as one single program.
 - An account says nothing about who may read your question. A volunteer who answers it can read it.

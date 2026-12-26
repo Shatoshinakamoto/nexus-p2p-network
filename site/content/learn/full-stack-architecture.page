@@ -41,7 +41,7 @@ The gateway has two addresses, and they are for different callers:
 
 Our node programs have no door for the gateway. A node calls the gateway and asks for work. The engine only has to be reachable for the node on the same computer.
 
-Two other ways exist. An operator can connect an engine to the gateway without a node (`GATEWAY_OLLAMA_URL`). And a server of your own can register on the API port with the enrolment token; then the gateway calls that server. No node program of this project uses this second way.
+Two other ways exist. An operator can connect an engine to the gateway without a node (`GATEWAY_OLLAMA_URL`). And a server of your own can register on the API port with the enrolment token; then the gateway calls that server. No node program of this project uses this second way. If the operator has switched on approval of nodes, which is off by default, such a server [waits for a yes](configuration-and-deployment.html) like a node.
 
 ## The way of one question
 
@@ -85,7 +85,7 @@ Normally one node works on a question. If it fails before the first word was sen
 |---|---|---|
 | Keys, only as a SHA-256 fingerprint, and used tokens for each key and month | file `GATEWAY_STATE_FILE` | in memory only, lost at a restart |
 | The secret key that signs orders for nodes | file `GATEWAY_NODE_KEY_FILE` | the gateway refuses to open the node port without it |
-| Nodes that the administrator approved | file `GATEWAY_NODE_APPROVALS_FILE` | in memory only. Approval itself is off |
+| Nodes and servers that the administrator approved | file `GATEWAY_NODE_APPROVALS_FILE` | in memory only. Approval itself is off |
 | Uploaded files | folder `GATEWAY_ATTACHMENT_DIR` | `/data/attachments`, until somebody deletes them |
 | [Projects](files-and-workspaces.html), and records of [agent runs](agent-runs.html) with their last answer | folder `GATEWAY_WORKSPACE_DIR` | `/data/workspaces` |
 | The last 500 jobs: model, state and size, not the text | memory | lost at a restart |
@@ -95,11 +95,11 @@ Normally one node works on a question. If it fails before the first word was sen
 
 Other parts keep other things:
 
-- The **web app** stores accounts, talks and answers in one SQLite file (`DB_PATH`). Who can read this file can read the talks.
+- The **web app** stores accounts, talks and answers in one SQLite file (`DB_PATH`). Who can read this file can read the talks. Since 26 December 2026 the app closes the file to all other users of the computer at every start, but not on Windows.
 - The **account service** keeps accounts and sign-ins in its own folder. It has no route for questions.
 - The **client** and the **engine** may keep logs of their own. That depends on the program you use.
 
-Optional functions can add files, for example the schedules of agent runs. If you run several copies of a gateway, they share counters through Redis, a small database ([running a gateway](gateway-operations.html)).
+Optional functions can add files, for example the schedules of agent runs, or the encrypted data and adapters of a [board for training jobs](training-board.html). Both are off by default. If you run several copies of a gateway, they share counters through Redis, a small database ([running a gateway](gateway-operations.html)).
 
 ## How it is kept safe
 

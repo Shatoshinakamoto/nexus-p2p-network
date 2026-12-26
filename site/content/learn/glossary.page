@@ -18,6 +18,7 @@ If you read only six entries, take **gateway**, **node**, **engine**, **key**, *
 | Term | Plain meaning | Read more |
 |---|---|---|
 | Account service | The program `p2p-accounts`. People sign in there once and use the same account at several gateways, the website and the desktop app | [Accounts](accounts-federation-and-reputation.html) |
+| Adapter | A small extra file that teaches a model something new. The model file itself stays as it is. The usual method is called LoRA | [Training board](training-board.html) |
 | Admin key | The key of the person who runs a gateway. With it you make and delete all other keys, so it never belongs in an app | [Keys and limits](gateway-keys-and-limits.html) |
 | Agent run | A model works on a task in several steps and may use tools. Before it changes something, a person is asked | [Agent runs](agent-runs.html) |
 | API | The agreed form in which one program asks another for something. The gateway understands the forms of OpenAI, Ollama and Anthropic | [Chat forms](chat-apis.html) |
@@ -27,7 +28,7 @@ If you read only six entries, take **gateway**, **node**, **engine**, **key**, *
 | Community hub | A place at a gateway where people share packages with skills and prompts. Every package is signed | [Sharing](community-sharing.html) |
 | Container | A closed box in which a program runs, with its own files and its own network | [The container stack](../tutorials/run-segmented-stack.html) |
 | CORS | A rule in web browsers that decides which pages may read the answers of a server. The gateway gives no such permission, so example pages use a small page server | [Page server](../examples/local-page-server.html) |
-| Credits | Points for people who lend their computer. They are not money | [Accounts](accounts-federation-and-reputation.html) |
+| Credits | Points for people who lend their computer or train an adapter for somebody. They are not money | [Accounts](accounts-federation-and-reputation.html) |
 | CWE | A public list of typical programming mistakes, each with a number. A CWE number on this site names the mistake that a protection is made against | [Protections](security-and-network-isolation.html) |
 | Directory | A signed list of gateways. Anybody can run one | [Public directory](public-directory.html) |
 | Draft | A copy of a project in which you or an agent can work. The main version changes only when the draft is taken over | [Files and projects](files-and-workspaces.html) |
@@ -40,6 +41,7 @@ If you read only six entries, take **gateway**, **node**, **engine**, **key**, *
 | Engine | The program that really runs the model, on the computer of the node: Ollama, LM Studio, llama.cpp or NEXUS Engine | [Engines](engines-and-nexus.html) |
 | Enrolment token | A secret word that lets a new node join. The gateway's owner gives it to people who may help | [How a node joins](p2p-protocol-and-nat-traversal.html) |
 | Federation hub | A gateway for gateways. Groups with their own gateways can share work through it | [Federation hub](federation-hub.html) |
+| Flow file | A file of a project, such as `P2P-AI.md`, that tells agent runs how to work. Only the owner of the project can change it | [Files and projects](files-and-workspaces.html) |
 | Gateway | The program in the middle. It takes requests from apps, checks the key, chooses a computer and passes the answer back | [The whole picture](full-stack-architecture.html) |
 | GPU | The graphics card. It runs most models much faster than the processor | [Measured speeds](../benchmarks/index.html) |
 | Heartbeat | A short message with which a node says every few seconds that it is still there and how busy it is | [How a node takes work](p2p-protocol-and-nat-traversal.html) |
@@ -87,6 +89,7 @@ If you read only six entries, take **gateway**, **node**, **engine**, **key**, *
 | TLS | The encryption behind `https`. With mTLS both sides show a certificate | [Settings and start](configuration-and-deployment.html) |
 | Token | A piece of a word. Models read and write in tokens, and limits are counted in them. A sign-in token is something else: a short text that shows who you are | [Keys and limits](gateway-keys-and-limits.html) |
 | Tool call | The model asks for a tool, for example a search. A program runs it and gives the result back to the model | [Agent runs](agent-runs.html) |
+| Training board | A place at a gateway where one computer asks another to train an adapter. It carries signed notes and sealed data, and it is off by default | [Training board](training-board.html) |
 | Trust level | How much a computer is trusted: `private`, `trusted` or `public`. A request can ask for a higher level, never for a lower one than its key demands | [How a gateway chooses](scheduler-and-trust.html) |
 | Upstream | From the view of a node: the gateway it takes work from. One node can have several | [Several gateways](multi-upstream-and-dev-orchestrators.html) |
 | VRAM | The memory of a graphics card. A model that does not fit in it runs slowly or not at all. The memory of two cards is not added up | [How a gateway chooses](scheduler-and-trust.html) |

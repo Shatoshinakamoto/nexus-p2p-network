@@ -17,7 +17,7 @@ The {{routes.total}} routes on these pages are read from the Go source each time
 
 <div class="cards">
 
-<a class="card" href="gateway.html"><span class="card-kicker">{{routes.gateway}} routes</span><span class="card-title">Gateway</span><span class="card-text">Chat, embeddings, models, files, projects, agent runs, sandboxes, MCP, and the admin routes for nodes, keys and jobs.</span></a>
+<a class="card" href="gateway.html"><span class="card-kicker">{{routes.gateway}} routes</span><span class="card-title">Gateway</span><span class="card-text">Chat, embeddings, models, files, projects, agent runs, sandboxes, MCP, the training board, and the admin routes for nodes, keys and jobs.</span></a>
 <a class="card" href="accounts.html"><span class="card-kicker">{{routes.accounts}} routes</span><span class="card-title">Account service</span><span class="card-text">Sign-in for people: OAuth 2.0, passkeys, one-time codes, sessions and the public keys that check a sign-in.</span></a>
 <a class="card" href="federation.html"><span class="card-kicker">{{routes.federation}} routes</span><span class="card-title">Federation hub</span><span class="card-text">Several gateways that work together: member gateways, join tokens, clusters and where a request is placed.</span></a>
 
@@ -53,7 +53,8 @@ hash of a key, and shows a new key once.
 | `monitor` | Reads the status, members, clusters and placement of a federation hub, nothing else |
 | `key_issuer` | Creates user keys and deletes the ones it created: for a website that signs people up |
 
-Wrong keys are counted for each network address, and an address with too many is locked out for a while. The sources are
+Wrong keys are counted for each network address, and an address with too many is locked out for a while. Failed sign-ins of nodes
+have a count of their own. The sources are
 [`server.go`](repo:P2P-AI-Gateways/Go/internal/gateway/server.go) and
 [`key_issuer.go`](repo:P2P-AI-Gateways/Go/internal/gateway/key_issuer.go).
 
@@ -88,7 +89,7 @@ The first is from `/v1/chat/completions`, the second from `/api/chat`.
 | 401 | The key is missing or wrong |
 | 403 | The key is right, but its role or a project rule does not allow this |
 | 404 | No such route or object, an object of somebody else, or a feature that is switched off |
-| 409 | Somebody changed the object in the meantime, or the step needs a confirmation |
+| 409 | Somebody changed the object in the meantime, or the step needs a confirmation, for example `confirm_flow_change` for the [files that steer agent runs](../learn/files-and-workspaces.html) |
 | 413 | The request is larger than `GATEWAY_MAX_BODY_BYTES` (4 MiB unless set; the Compose file of the repository sets 16 MiB) |
 | 429 | Too many requests, or the monthly limit of the key is used up. `Retry-After` says how long to wait |
 | 503 | No computer has the model free, none has the trust level the request asks for, or a feature needs something that is not running |

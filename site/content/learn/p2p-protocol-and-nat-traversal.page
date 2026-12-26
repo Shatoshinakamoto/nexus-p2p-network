@@ -31,9 +31,9 @@ All of this goes to the **node port** of the gateway, which is separate from the
 1. **Hello.** The node sends its peer id, its public key and a fresh random number to `POST /v1/node/hello`, together with the enrolment token. The gateway answers with its own random number. Without the right token the answer is a refusal.
 2. **Proof.** The node signs both numbers and the name of the gateway and sends the signature to `POST /v1/node/auth`. This proves that it owns the secret key, without showing it. It must happen within 60 seconds. The gateway answers with a session token for the next requests.
 3. **Description.** With `POST /v1/node/capabilities` the node says what it has: memory, graphics cards, models, limits. These are [claims](p2p-fit-and-federation.html), not proofs.
-4. **Approval, if the operator wants it.** With `GATEWAY_NODE_REQUIRE_APPROVAL=true` a new node waits until an administrator says yes. It is connected, but gets no work. The default is off: the token is enough.
+4. **Approval, if the operator wants it.** With `GATEWAY_NODE_REQUIRE_APPROVAL=true` a new node waits until an administrator says yes. It is connected, but gets no work. The default is off: the token is enough. Since 26 December 2026 the same setting also holds back [servers that register an address](configuration-and-deployment.html) and wait for calls.
 
-An operator can also let nodes join without a token (`GATEWAY_NODE_OPEN_ENROLLMENT=true`). That is off by default. Such nodes get the lowest trust level, `public`, and at most 20 of them are connected at a time unless the operator changes the number.
+An operator can also let nodes join without a token (`GATEWAY_NODE_OPEN_ENROLLMENT=true`). That is off by default. Such nodes get the lowest trust level, `public`, and keep it whatever an approval asks for. At most 20 of them are connected at a time unless the operator changes the number.
 
 ## Taking work
 
@@ -80,7 +80,7 @@ A node that cannot reach its gateway keeps trying. It waits about one second, th
 - The secret key of the node and the secret key of the gateway are never sent.
 - A recorded sign-in cannot be used again, because both random numbers count only once (CWE-294 in the code).
 - The gateway stores only a fingerprint of the session token.
-- After ten wrong tries within a minute an address is locked out for a minute.
+- After ten wrong tries within a minute an address is locked out for a minute. Wrong tokens of nodes and wrong keys of people are counted apart, so one of them does not lock out the other.
 - The number of nodes (1,024), waiting hellos and waiting commands is limited, so that nobody can fill the memory of the gateway (CWE-770).
 :::
 
@@ -93,7 +93,7 @@ A node that cannot reach its gateway keeps trying. It waits about one second, th
 
 :::code Where this lives
 - [Rules for all nodes, with every field](repo:P2P-AI-Nodes/spec/NODE-SPEC.md) and [shared test cases](repo:P2P-AI-Nodes/spec/vectors.json)
-- [Gateway side: joining, heartbeat, commands](repo:P2P-AI-Gateways/Go/internal/gateway/node_attach.go), [approval](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval.go), [moving a job](repo:P2P-AI-Gateways/Go/internal/gateway/job_failover.go)
+- [Gateway side: joining, heartbeat, commands](repo:P2P-AI-Gateways/Go/internal/gateway/node_attach.go), [approval](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval.go), [approval of servers over HTTP](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval_http.go), [moving a job](repo:P2P-AI-Gateways/Go/internal/gateway/job_failover.go)
 - [Node side](repo:P2P-AI-Nodes/Go/internal/node/node.go) and [its policy](repo:P2P-AI-Nodes/Go/internal/node/policy.go)
 - Archived runs: [a node killed under load](repo:HistoryTest/runs/2026-11-14_191728Z_load_fdf2ab9/RUN.md), [moving a job, tests](repo:HistoryTest/runs/2026-12-12_144829Z_gateway_07e2b10/RUN.md)
 :::

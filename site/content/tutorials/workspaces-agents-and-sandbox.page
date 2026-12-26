@@ -260,6 +260,7 @@ Your project is now at version 2.
 |---|---|
 | `p2psandbox` stops at once | Read the line above it. Often a path in `runner.env` is wrong, or you are `root`. |
 | `no_copy` | The gateway was started again. Send the copy again with step 5. |
+| `flow_change_needs_confirmation` | You changed `P2P-AI.md`, `AGENTS.md` or a file in `.p2p-ai/`. These files steer later runs. Look at the change, then send the same request with `"confirm_flow_change": true`. An editor gets `flow_change_needs_owner` instead and has to ask the owner of the project. |
 | `resource_exhausted` | The sandbox does one job at a time. Wait a second and repeat the command. |
 | `rate_limit_exceeded` | Too many requests in a short time. Wait some seconds. |
 | The run ends without a question | The model answered with words and did not call the tool. Look at `ask /v1/agents/runs/$R`, and try a larger model. |

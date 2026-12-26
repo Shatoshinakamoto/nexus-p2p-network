@@ -79,6 +79,28 @@ from version to version. You say which version you started from. If somebody els
 
 A project keeps its own content: we deleted an uploaded file and its copy in the project was still there.
 
+### Files that only the owner can change
+
+Some files steer later [agent runs](agent-runs.html) or the programs that start them: `P2P-AI.md`, `AGENTS.md`, everything below `.p2p-ai/`, and the text
+file that such a file names under `instructions`. Since 26 December 2026 a change to them needs the **owner** of the project and the field
+`"confirm_flow_change": true`. This holds for every way into the main list: a direct change, going back to a snapshot, promoting a
+draft, and fetching changes from a node.
+
+```sh
+curl -s http://127.0.0.1:8080/v1/projects/$P/workspace/commit -H "Authorization: Bearer $P2P_KEY" \
+  -d "{\"base_version\":1,\"changes\":[{\"path\":\"P2P-AI.md\",\"file_id\":\"$F\"}],\"confirm_flow_change\":true}"
+```
+
+| Who asks | Answer |
+|---|---|
+| Owner, with the field | 200, a new version |
+| Owner, without it | 409 `flow_change_needs_confirmation` |
+| Owner, first files in an empty project | 200, no field needed |
+| Editor, with or without the field | 403 `flow_change_needs_owner` |
+
+Nothing is written after a 403 or 409. An editor can still change all other files, and can prepare the change in a draft for
+the owner to promote. **If you have a program that uploads such files, it must send the field now.**
+
 ## Keep the messages of a chat
 
 A project can also hold chats, called *sessions*. A program that uses the gateway can store each message of a chat there and
@@ -98,7 +120,7 @@ this address. It does not copy your chats there by itself, and our web and deskt
 With the switch on, `POST /v1/projects/{id}/workspace/sync` sends a copy to one node. Later copies send only what is new.
 The tools then work in the copy, not in your project. What they change comes back when you ask for it, as a new version. If
 the project has moved on in the meantime, that still works as long as nobody touched the same files. Otherwise you get a
-conflict and nothing is written. A full new copy replaces the old one. After a restart the gateway no longer knows about the
+conflict and nothing is written. The same happens if a file that steers runs was changed in the copy and the owner did not confirm it. A full new copy replaces the old one. After a restart the gateway no longer knows about the
 copies and you send them again.
 
 This is a copy for the tools of the network. To take a folder with unpublished changes from one of your own computers to
@@ -134,6 +156,7 @@ An upload that has to wait longer than 10 seconds for its turn is refused, and t
 - An uploaded file belongs to the key that sent it. Another key gets "not found", and so did the admin key when we tried.
 - In a project the owner invites others as *editor* or *viewer*. Everyone else gets "not found". Administrators see a list
   of projects with their sizes, not the files. But they can make another key the owner of a project.
+- An editor, or a model that works for one, can not change `P2P-AI.md` and the other files that only the owner can change (CWE-862, CWE-269).
 - Every part and every whole file is compared with its fingerprint. Downloads are sent as attachments that a browser does
   not open as a page.
 :::
@@ -150,7 +173,7 @@ An upload that has to wait longer than 10 seconds for its turn is refused, and t
 
 :::code Where it lives
 - [Upload sessions and the check of file types](repo:P2P-AI-Gateways/Go/internal/uploads)
-- [Projects and snapshots](repo:P2P-AI-Gateways/Go/internal/gateway/projects.go) and [drafts](repo:P2P-AI-Gateways/Go/internal/gateway/drafts.go)
+- [Projects and snapshots](repo:P2P-AI-Gateways/Go/internal/gateway/projects.go), [drafts](repo:P2P-AI-Gateways/Go/internal/gateway/drafts.go) and [the owner's confirmation](repo:P2P-AI-Gateways/Go/internal/gateway/flow_guard.go)
 - [Stored messages](repo:P2P-AI-Gateways/Go/internal/gateway/session_history.go)
 - [The limit for uploads at the same time](repo:P2P-AI-Gateways/Go/internal/gateway/file_upload.go)
 - [Reading text from documents on the node](repo:P2P-AI-Nodes/Go/internal/node/toolkits/fs-workspace/extract.mjs)

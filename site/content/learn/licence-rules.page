@@ -4,7 +4,7 @@ description: Say which licences you accept, and the gateway answers only with a 
 group: How the network works
 order: 55
 status: tested
-status_note: Automated tests cover the rules, and we ran the examples on one Linux computer; the request headers, the rule on a key and the ready-made sets have no archived run yet.
+status_note: Automated tests cover the rules and passed an archived run of the whole gateway; we also ran the examples on one Linux computer.
 ref: docs/features/licence-routing.md, docs/configuration/model-licenses.md
 lab: licence-routing-and-security-lab
 ---
@@ -35,7 +35,7 @@ X-P2p-License-Obligations: attribution
 X-P2p-Model-License: Apache-2.0
 ```
 
-The last two lines (we left out the rest) name the licence and what it asks of you, here to name the author. This worked because our model stands on the operator's list, see below.
+The last two lines (we left out the rest) name the licence and what it asks of you, here to name the author. Llama licences also say `output-naming`: a model that learned from such answers must have "Llama" at the start of its name. This worked because our model stands on the operator's list, see below.
 
 | Header | What you write | Example |
 |---|---|---|
@@ -58,12 +58,23 @@ The word `commercial` drops models that forbid paid work. Llama or Gemma still p
 "licence": {"accepted": ["apache-2.0", "mit"], "unknown": "stop"}
 ```
 
-**On a key.** The operator can attach the rule to a [key](gateway-keys-and-limits.html). It then holds for every chat with this key and for [agent runs](agent-runs.html). For agent runs, use this way:
+**On a key.** The operator can attach the rule to a [key](gateway-keys-and-limits.html). It then holds for every chat and every [agent run](agent-runs.html) with this key:
 
 ```bash
 curl http://127.0.0.1:8080/v1/admin/keys -H "Authorization: Bearer $ADMIN_KEY" \
   -H "Content-Type: application/json" \
   -d '{"name":"shop","licence":{"accepted":["apache-2.0","mit"],"unknown":"stop"}}'
+```
+
+**In a project.** The owner of a [project](files-and-workspaces.html) can put the rule at the top of its file `P2P-AI.md`. It then holds for the agent runs of the project, their helpers and chats with tools of the gateway, whoever starts them:
+
+```text title="P2P-AI.md"
+---
+p2p_flow: 1
+licence:
+  accepted: [apache-2.0, mit]
+  unknown: stop
+---
 ```
 
 **On the command line.** [`p2pai`](repo:P2P-AI-Clients/Go/README.md), with `P2P_AI_URL` and `P2P_AI_KEY` set, can read the licence file in a folder and choose fitting model licences. If it finds none, or two that disagree, it stops.
@@ -121,7 +132,21 @@ on this network: node's model licence is not in the request's accepted set","typ
 
 To let one request use a model with an unknown licence, put `"unknown": "allow-this-request"` into the field. It has no effect together with one of the headers, or with a key whose rule does not allow it too.
 
-**Several rules at once.** Key, header and field can all hold a rule. Only what every one of them accepts is left, so the strictest wins. If nothing is left, the answer is 403.
+**Several rules at once.** Key, project, header and field can all hold a rule. Only what every one of them accepts is left, so the strictest wins. If nothing is left, the answer is 403.
+
+## In an agent run
+
+Since 26 December 2026 each of these rules also holds in agent runs. Before that day only the rule on a key did. The run is accepted, and it fails before a model is asked:
+
+```json title="GET /v1/agents/runs/{id}, shortened"
+{"model": "research-small", "state": "failed", "error": {"code": "licence_unsatisfied"}, "steps": 0}
+```
+
+- A model **without a known licence** does not meet a rule. Runs with such a model worked before and now fail. Add it to the operator's list, or allow it as shown above.
+- For a part of a split model the reason is `licence_pool_denied`.
+- If the gateway cannot read the stored rule or the project's file, the run stops with `licence_unresolved`.
+- A chat with tools of the gateway answers 502 `tool_run_failed` and names the same reason.
+- Helper runs, and the summaries that the context pool makes of long talks, follow the same rules.
 
 ## In the apps
 
@@ -136,13 +161,14 @@ Both offer five starting points, for example "Simple & permissive", and can sugg
 - With a rule, an unknown licence is a refusal and not a guess (CWE-863).
 - Words and licences that do not exist, and wrong names inside a rule, get status 400 (CWE-20).
 - One rule can only narrow what another one accepts (NIST AC-6).
+- A rule that cannot be read stops the run. It is never skipped (NIST SC-24).
 - The gateway does not start with a licence file that has a mistake. Except on Windows, it also refuses a file that other users of the computer may change.
 :::
 
 :::honest What the filter does not do
 - It knows only what somebody wrote down. It cannot see what really runs on a computer it does not own.
 - It knows 25 licences. Every other one counts as unknown.
-- It covers chats, text completions, embeddings and agent runs, not the separate jobs for pictures and sound.
+- It covers chats, text completions, embeddings and agent runs. It does not cover the separate jobs for pictures and sound, or the planning step of an [Autopilot](agent-runs.html) goal.
 - It does not check what you do with the answer. "Name the author" is a duty that you must follow yourself.
 - It says nothing about privacy. A volunteer whose computer answers a question can read it.
 - The licence file is read only when the gateway starts.
@@ -154,7 +180,7 @@ Both offer five starting points, for example "Simple & permissive", and can sugg
 - [Headers and sets](repo:P2P-AI-Gateways/Go/internal/gateway/licence_headers.go) and [the field in the request](repo:P2P-AI-Gateways/Go/internal/gateway/licence_request.go)
 - [Where the gateway looks up a licence](repo:P2P-AI-Gateways/Go/internal/gateway/licence_facts.go) and [the list of 20 models](repo:deploy/model-licenses.json)
 - [The panel of the web app](repo:P2P-AI-Web/TypeScript/src/components/licence-panel.tsx) and [of the desktop app](repo:P2P-AI-Desktop/app/src/components/LicencePanel.tsx)
-- [Archived test run](repo:HistoryTest/runs/2026-12-08_042346Z_gateway_64d7fc1/RUN.md) of the licence list and the rule for models that may not be shared
+- Archived test runs: [all tests of the gateway](repo:HistoryTest/runs/2026-12-26_133440Z_gateway_23597fd/RUN.md) with the rules in agent runs, and [the licence list](repo:HistoryTest/runs/2026-12-08_042346Z_gateway_64d7fc1/RUN.md) with the rule for models that may not be shared
 :::
 
 ## Next steps

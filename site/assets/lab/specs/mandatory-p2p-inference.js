@@ -13,6 +13,9 @@
  *          `DefaultMinTrust` to "trusted". `P2POnly` is false until it is set. The gateway's own engine is one
  *          node named "local-ollama" with the level private (server.go). `errNoEligibleNode` in trust.go answers
  *          503 with a retry after 2 seconds. The numbers of nodes are only an example.
+ * Taken for granted: with GATEWAY_NODE_REQUIRE_APPROVAL=true every node of this lab is approved. A server that
+ *          registered over HTTP and waits for approval has the state awaiting_approval and gets no work
+ *          (node_approval_http.go, scheduler.go); an attached node that waits is not in the list at all.
  */
 
 /** Seconds before a new try: `errNoEligibleNode` in trust.go and the no_capacity answer in server.go. */
@@ -91,7 +94,7 @@ export default {
         },
         {
           title: 'Leave out nodes below this level',
-          text: `The gateway compares the level of every node. A node cannot choose its own level; the owner of the gateway sets it. In this lab all nodes are online and have the model.`,
+          text: `The gateway compares the level of every node. A node cannot choose its own level; the owner of the gateway sets it. In this lab all nodes are online and have the model, and the owner approved them if the gateway asks for approval.`,
           node: 2,
           state: none ? 'bad' : 'ok',
           table: {

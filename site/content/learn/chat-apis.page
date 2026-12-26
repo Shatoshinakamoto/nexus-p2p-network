@@ -71,7 +71,7 @@ A **tool call** is an answer in which the model asks your program to do somethin
 
 Tool calls arrive whole at the end, also in a stream. They work with nodes that use Ollama. The NEXUS Engine we tested accepts tools only without streaming, and a node always asks its engine with streaming. There, a gateway connected straight to the engine (`GATEWAY_OLLAMA_URL`) gave us tool calls.
 
-The gateway can also run its own reading tools for a chat, through an extra field `p2p` in the request. That belongs to [agent runs](agent-runs.html).
+The gateway can also run its own reading tools for a chat, through an extra field `p2p` in the request. That belongs to [agent runs](agent-runs.html). [Licence rules](licence-rules.html) hold there as in every chat. If the model does not fit, the answer is 502 `tool_run_failed`, and its text names the reason, `licence_unsatisfied`.
 
 ### Files
 
@@ -108,14 +108,14 @@ The routes under `/v1/media/` make pictures and sound on nodes with a NEXUS Engi
 | Header you may send | Meaning |
 |---|---|
 | `Authorization: Bearer` or `x-api-key` | your key |
-| `X-P2P-Trust` | the lowest [trust level](scheduler-and-trust.html) of a node for this request |
+| `X-P2P-Trust` | the lowest [trust level](scheduler-and-trust.html) of a node for this request. It can ask for more than your key demands, never for less |
 | `X-P2P-Project` | which [project budget](gateway-keys-and-limits.html) to count |
 | `X-P2P-Accept-Licenses` | licences that you accept, such as `MIT, Apache-2.0`, or a group such as `permissive` |
 | `X-P2P-License-Use` | what you want to do. `commercial` drops models that forbid paid work. Any other word also needs `X-P2P-Accept-Licenses` |
 | `X-P2P-Project-License` | the licence of your own work. `MIT` or `proprietary` drops models that forbid paid work, and no others |
 | `X-P2P-Engine-Policy`, `X-P2P-Route` | which [engine and size group](engines-and-nexus.html). Only when the operator switched engine routing on |
 
-The three licence headers work in every form of the first table that asks a model. If the model does not fit, the answer is an error that names the reason, with status 503 or 403. A model whose licence the gateway does not know does not fit. An unknown word is refused with 400. If a header and the rule of your key have no licence in common, you get 403. The groups, the uses and the matching fields in the body are on the page about [licence rules](licence-rules.html).
+The three licence headers work in every form of the first table that asks a model, and since 26 December 2026 also in agent runs. If the model of a chat does not fit, the answer is an error that names the reason, with status 503 or 403. A model whose licence the gateway does not know does not fit. An unknown word is refused with 400. If a header and the rule of your key have no licence in common, a chat gets 403. An agent run is accepted at first and then fails with `licence_unsatisfied`; only an unknown word is refused at once. The groups, the uses and the matching fields in the body are on the page about [licence rules](licence-rules.html).
 
 | Header you get | Meaning |
 |---|---|
