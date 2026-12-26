@@ -2,7 +2,7 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { MessageSquare, FolderKanban, FlaskConical, Cpu, BarChart3, KeyRound, LayoutDashboard, Server, Users, LogOut, ShieldCheck, Rocket, PackageOpen, Menu, X } from "lucide-react";
+import { Bot, Boxes, MessageSquare, FolderKanban, FlaskConical, Cpu, BarChart3, KeyRound, LayoutDashboard, Server, Users, LogOut, ShieldCheck, Rocket, PackageOpen, Menu, X } from "lucide-react";
 import { api, setCsrf, type Me } from "@/lib/client";
 import { MeContext } from "./session";
 import { Bar } from "./ui";
@@ -11,6 +11,8 @@ const userNav = [
   { href: "/app/welcome", label: "Getting started", icon: Rocket },
   { href: "/app", label: "Chat", icon: MessageSquare },
   { href: "/app/projects", label: "Projects", icon: FolderKanban },
+  { href: "/app/workspaces", label: "Workspaces", icon: Boxes },
+  { href: "/app/runs", label: "Agent runs", icon: Bot },
   { href: "/app/experimental", label: "Experimental", icon: FlaskConical },
   { href: "/app/results", label: "Results", icon: PackageOpen },
   { href: "/app/join", label: "Join the network", icon: Cpu },

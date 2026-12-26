@@ -177,6 +177,8 @@ type Gateway struct {
 	certErr  error
 	// attach is the node attachment listener (GATEWAY_NODE_LISTEN); nil when it is off.
 	attach *nodeAttach
+	// spaces are the workspaces on providers' machines (spaces.go); nil unless GATEWAY_SPACES.
+	spaces *spaceStore
 	// licenceAttest holds LIC-7b licence attestations from GATEWAY_LICENCE_ATTESTERS nodes (licence_attest.go).
 	licenceAttest licenceAttestStore
 	// localLicences caches ADR-056 P4 classified Ollama /api/show licences below catalog & facts.
@@ -436,6 +438,9 @@ func New(cfg Config) *Gateway {
 		g.windows = newWindowStore()
 	}
 	// Shared ratings (ADR-059 SF2). SECURITY: a damaged ratings file stops start-up (CWE-636).
+	if err := g.initSpaces(); err != nil && g.initErr == nil {
+		g.initErr = err
+	}
 	if err := g.initFeedback(); err != nil && g.initErr == nil {
 		g.initErr = fmt.Errorf("feedback: %w", err)
 	}
@@ -1003,6 +1008,20 @@ func (g *Gateway) ListenAndServe() error {
 			}
 		}()
 	}
+	if g.spaces != nil && g.Cfg.SpacesPreviewListen != "" {
+		pln, err := net.Listen("tcp", g.Cfg.SpacesPreviewListen)
+		if err != nil {
+			_ = ln.Close()
+			g.Close()
+			return err
+		}
+		go func() {
+			if err := g.ServeSpacePreviews(pln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				log.Printf("space preview listener stopped: %v", err)
+				g.Close() // fail closed, as for the node listener
+			}
+		}()
+	}
 	return g.Serve(ln)
 }
 
@@ -1124,6 +1143,7 @@ func (g *Gateway) shutdown() {
 	g.paying.refuse()      // nobody is charged any more; a charge that has begun is waited for below
 	defer g.heads.Close()  // stops the head driver child (nil-safe)
 	defer g.tracer.close() // last: spans of requests ended by the shutdown below are still sent
+	g.closePreviews()      // no more previewed pages (spaces_preview.go); nil-safe
 	g.stopBuiltinSandbox() // the built-in tools node drains its jobs before the listeners close
 	if g.mcp != nil {
 		g.mcp.closeAll() // ends every MCP session and cancels its calls in flight
@@ -1294,6 +1314,7 @@ func (g *Gateway) maintainLoop() {
 				g.paySessionSweep(time.Now())
 				g.paying.leave()
 			}
+			g.maintainSpaces() // workspaces whose time or key is gone (spaces.go); no-op when off
 		}
 	}
 }
@@ -1398,13 +1419,43 @@ const (
 	rejectDrainMaxWait = 10 * time.Second
 )
 
-// drainCapKey carries the listener's body cap (GATEWAY_MAX_BODY_BYTES) to drainRejected. Set by g.handle and the
-// node listener.
+// drainCapKey carries the listener's body cap (GATEWAY_MAX_BODY_BYTES) to drainRejected, as a drainState. Set by
+// g.handle and the node listener.
 type drainCapKey struct{}
 
-// withDrainCap returns r with the drain bound n set.
+// drainState is what drainRejected must know about a request: the drain bound, and the body as the listener gave it
+// (nil when there is none). It is kept in the context because handlers put their own reader into r.Body.
+type drainState struct {
+	limit int64
+	body  *endBody
+}
+
+// endBody is a request body that remembers that it was read to its end. A handler may read on another goroutine.
+type endBody struct {
+	io.ReadCloser
+	end atomic.Bool
+}
+
+// Read passes the bytes on unchanged and notes the end (io.EOF).
+func (b *endBody) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	if err == io.EOF {
+		b.end.Store(true)
+	}
+	return n, err
+}
+
+// withDrainCap returns r with the drain bound n set, and with a body whose end drainRejected can see.
 func withDrainCap(r *http.Request, n int64) *http.Request {
-	return r.WithContext(context.WithValue(r.Context(), drainCapKey{}, n))
+	st := drainState{limit: n}
+	if r.Body != nil && r.Body != http.NoBody {
+		st.body = &endBody{ReadCloser: r.Body}
+	}
+	r = r.WithContext(context.WithValue(r.Context(), drainCapKey{}, st)) // a copy: the server's own request keeps its body
+	if st.body != nil {
+		r.Body = st.body
+	}
+	return r
 }
 
 // drainRejected reads what is left of the request body before an error answer is written. A request refused before
@@ -1420,13 +1471,22 @@ func withDrainCap(r *http.Request, n int64) *http.Request {
 // or large body cannot hold the handler (CWE-400, CWE-770, NIST SC-5); the per-IP limits and the lockout still count
 // every rejected request. A body declared larger than the cap is not read: the answer says "Connection: close" and
 // net/http closes, as for any oversized body. A 413 is never drained. Nothing read is kept or logged (CWE-532).
+//
+// A body the handler already read to its end is left alone, its deadline too. From that moment net/http itself reads
+// on the connection to notice a client that leaves, and a deadline set now belongs to that read. On Windows runners the
+// NEXT request on the connection then came a second late and was cancelled at its start: a well-formed call after a
+// refused one failed with "the call was abandoned" or a 502 (CI 2026-12-26, CWE-362).
 func drainRejected(w http.ResponseWriter, r *http.Request, status int) {
 	if r == nil || r.Body == nil || r.Body == http.NoBody || status == http.StatusRequestEntityTooLarge || r.ContentLength == 0 {
 		return
 	}
+	st, _ := r.Context().Value(drainCapKey{}).(drainState)
+	if st.body != nil && st.body.end.Load() {
+		return // nothing is left, and the connection's read now belongs to net/http
+	}
 	limit := int64(rejectDrainBytes)
-	if v, ok := r.Context().Value(drainCapKey{}).(int64); ok && v > limit {
-		limit = min(v, rejectDrainMax)
+	if st.limit > limit {
+		limit = min(st.limit, rejectDrainMax)
 	}
 	if r.ContentLength > limit {
 		w.Header().Set("Connection", "close") // not read: tell the client the connection ends with this answer
@@ -1751,6 +1811,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// A-10 opt-in marketplace, capacity adverts/reservations, deploy previews & usage receipts (a10_http.go).
 	if handled, e := g.a10MarketplaceRoute(w, r, ip); handled {
+		return e
+	}
+	// A-2 workspaces on providers' machines (spaces.go); 404 spaces_off unless GATEWAY_SPACES.
+	if handled, e := g.spaceRoute(w, r, ip); handled {
 		return e
 	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.

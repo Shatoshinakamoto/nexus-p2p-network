@@ -1,0 +1,38 @@
+#!/bin/busybox sh
+# vm-init -- the first program of the virtual machine that vmrun starts (docs/features/peer-spaces.md, kind vm).
+#
+# It mounts the space's files, runs the owner's command as root of the GUEST, prints the result line that vmrun reads,
+# and ends the machine. Everything here runs under the owner's kernel and is as untrusted as the owner's command.
+# SECURITY: the space's root folder is mounted read-only and QEMU itself has only the rights of the space's ordinary
+# user, so being root here gives nothing outside the machine (NIST AC-6, CWE-250).
+bb=/bin/busybox
+$bb mount -t proc proc /proc
+$bb mount -t sysfs sys /sys
+$bb mount -t devtmpfs dev /dev 2>/dev/null || $bb mknod /dev/console c 5 1
+$bb dmesg -n 4
+# Modules of the image's own kernel; another kernel must have these built in (vmrun --help).
+for m in $($bb cat /modules/order 2>/dev/null); do $bb insmod "/modules/$m" 2>/dev/null; done
+o=trans=virtio,version=9p2000.L,msize=262144
+root=
+if $bb mount -t 9p -o "ro,$o" root /space 2>/dev/null && $bb mount -t 9p -o "$o" workspace /space/workspace; then
+  root=/space
+  $bb mount -t proc proc /space/proc
+  $bb mount -t sysfs sys /space/sys
+  $bb mount -t tracefs trace /space/sys/kernel/tracing 2>/dev/null
+  $bb mount -t debugfs debug /space/sys/kernel/debug 2>/dev/null
+  $bb mount -o bind /dev /space/dev
+  $bb mount -t tmpfs -o mode=1777 tmp /space/tmp
+  $bb cp /command /space/tmp/.command
+else
+  echo "vm: this kernel cannot mount the space's files (it needs 9P over virtio built in); only busybox is here"
+fi
+$bb echo "NEXUS-VM-START"
+if [ -n "$root" ]; then
+  $bb chroot "$root" /bin/sh -c 'cd /workspace && HOME=/workspace TERM=dumb exec /bin/sh /tmp/.command' </dev/null
+else
+  $bb sh /command </dev/null
+fi
+code=$?
+$bb sync
+$bb echo "NEXUS-VM-EXIT $code"
+$bb reboot -f

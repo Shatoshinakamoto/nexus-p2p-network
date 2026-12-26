@@ -63,6 +63,10 @@ type Node struct {
 	composeBusy  atomic.Bool
 	composeUp    atomic.Bool
 	composeCheck atomic.Int64
+	// spacesUp says whether the last capabilities offered spaces; spaceOps counts the space commands being forwarded
+	// (space_client.go).
+	spacesUp atomic.Bool
+	spaceOps atomic.Int64
 	// nexusCheck is when the heartbeat loop last ran the NEXUS Engine handshake (unix nanoseconds); nexusSent is the
 	// engine fingerprint (nexusCapsFingerprint) of the last capabilities sent. See refreshNexus (nexus_backend.go).
 	nexusCheck atomic.Int64
@@ -564,6 +568,7 @@ func (n *Node) Capabilities() map[string]any {
 		n.sandboxUp.Store(false)
 		n.webUp.Store(false)
 		n.composeUp.Store(false)
+		n.spacesUp.Store(false)
 		return caps
 	}
 	if n.platform != nil {
@@ -603,6 +608,7 @@ func (n *Node) Capabilities() map[string]any {
 		caps["compose"] = comp
 	}
 	n.composeUp.Store(comp != nil)
+	n.spacesUp.Store(spacesOffered(comp))
 	return caps
 }
 
@@ -794,6 +800,11 @@ func (n *Node) HandleEnvelope(e *Envelope) {
 	case "compose_up_test":
 		// Forwarded unchanged to the compose broker, which verifies it and alone holds the engine (compose_client.go).
 		n.handleComposeTest(e, cmd)
+		n.act.Settle(actID) // the runner sends the result: recorded as forwarded unless refused here
+		return
+	case "space_open", "space_op":
+		// Container workspaces: forwarded unchanged to the compose broker, which verifies them (space_client.go).
+		n.handleSpace(e, cmd)
 		n.act.Settle(actID) // the runner sends the result: recorded as forwarded unless refused here
 		return
 	case "run_inference":

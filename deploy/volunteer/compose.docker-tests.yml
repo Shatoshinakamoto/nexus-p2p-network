@@ -52,10 +52,11 @@ services:
     # socket's group, which setup reads with `p2pcompose --socket-gid` (CWE-250: no root).
     user: "10007:10001"
     group_add: ["${P2P_DOCKER_SOCKET_GID:?Set P2P_DOCKER_SOCKET_GID in .env (setup.sh --docker-tests does it)}"]
-    mem_limit: 128m
-    memswap_limit: 128m
+    # setup.sh --spaces raises both: the broker then also streams the files and previews of workspaces.
+    mem_limit: ${P2P_COMPOSE_BROKER_MEMORY:-128m}
+    memswap_limit: ${P2P_COMPOSE_BROKER_MEMORY:-128m}
     cpus: 0.5
-    pids_limit: 64
+    pids_limit: ${P2P_COMPOSE_BROKER_PIDS:-64}
     ulimits: { core: 0 }
     environment:
       P2P_COMPOSE_GATEWAY_ID: ${P2P_GATEWAY_ID:?Set P2P_GATEWAY_ID in .env}
@@ -73,6 +74,25 @@ services:
       P2P_COMPOSE_IMAGE_BUDGET_MB: ${P2P_COMPOSE_IMAGE_BUDGET_MB:-4096}
       P2P_COMPOSE_VOLUME_MB: ${P2P_COMPOSE_VOLUME_MB:-64}
       P2P_COMPOSE_KEEP_IMAGES: ${P2P_COMPOSE_KEEP_IMAGES:-0}
+      # Workspaces for people (setup.sh --spaces; docs/features/peer-spaces.md): how many may be open here at once.
+      # SECURITY: 0 = none (deny by default, NIST CM-7). Each one is limited to the sizes and times below, whatever a
+      # gateway asks for (CWE-770), and has no way to the internet or to this machine's network (NIST SC-7).
+      P2P_COMPOSE_SPACES: ${P2P_COMPOSE_SPACES:-0}
+      P2P_COMPOSE_SPACES_MEMORY_MB: ${P2P_COMPOSE_SPACES_MEMORY_MB:-}
+      P2P_COMPOSE_SPACES_CPUS: ${P2P_COMPOSE_SPACES_CPUS:-}
+      P2P_COMPOSE_SPACES_DISK_MB: ${P2P_COMPOSE_SPACES_DISK_MB:-}
+      P2P_COMPOSE_SPACES_MAX_TTL_S: ${P2P_COMPOSE_SPACES_MAX_TTL_S:-}
+      P2P_COMPOSE_SPACES_MAX_IDLE_S: ${P2P_COMPOSE_SPACES_MAX_IDLE_S:-}
+      P2P_COMPOSE_SPACES_SNAPSHOTS: ${P2P_COMPOSE_SPACES_SNAPSHOTS:-}
+      P2P_COMPOSE_SPACES_SNAPSHOT_DAYS: ${P2P_COMPOSE_SPACES_SNAPSHOT_DAYS:-}
+      # The weakest wall accepted: container, gvisor or vm (the last two need such a runtime in the engine).
+      P2P_COMPOSE_SPACES_ISOLATION: ${P2P_COMPOSE_SPACES_ISOLATION:-}
+      # The broker's own image, which also relays web previews inside a workspace's private network.
+      P2P_COMPOSE_SPACES_RELAY_IMAGE: ${P2P_COMPOSE_SPACES_RELAY_IMAGE:-}
+      # Image for virtual machines (setup.sh --spaces-vm builds it from deploy/vm); empty = none offered.
+      P2P_COMPOSE_SPACES_VM_IMAGE: ${P2P_COMPOSE_SPACES_VM_IMAGE:-}
+      # Read-only data sets a workspace may ask for: NAME=VOLUME pairs, volumes only, never a folder of this machine.
+      P2P_COMPOSE_SPACES_DATA: ${P2P_COMPOSE_SPACES_DATA:-}
     volumes:
       - ./gateway:/gateway:ro
       - gateway_pub:/keys:ro

@@ -1,3 +1,22 @@
+## 2026-12-26 — Strangers' programs on providers' machines (workspaces), and the place of every tool
+- **Type:** accepted risk (opt-in feature) and hardening (tool places)
+- **CVE / CWE / advisory:** none; CWE-250, CWE-269, CWE-345, CWE-346, CWE-352, CWE-598, CWE-639, CWE-668, CWE-770, CWE-636; NIST AC-3, AC-6, SC-7, SC-39, CM-7
+- **Severity:** not scored; new feature, off by default on the gateway and on the provider.
+- **Affected:** compose broker, Go node, Go gateway, website, volunteer setup (`compose.spaces.yml`).
+- **What changed:** a provider who sets `P2P_COMPOSE_SPACES` runs containers for people the gateway serves. Agent runs got a
+  list of places where their tools may run.
+- **Why it is secure now:** the broker is still the only holder of the engine socket and has no network; it checks the
+  gateway's signature on every command. A workspace has no network, capabilities, host path, device or published port, and
+  has limits and an end time. Previews live on an origin of their own behind a one-time ticket. A workspace belongs to one
+  key, and others get 404. The gateway refuses a tool call outside the chosen places at the call and again after an approval.
+- **Accepted risk:** a container shares the provider's kernel, so a kernel bug can let a program out. Providers who lend to
+  strangers can demand gVisor or a VM runtime (`P2P_COMPOSE_SPACES_ISOLATION`). gVisor was tried with every check on
+  2026-12-26; Kata was not. Under gVisor the broker's program for previews runs inside the workspace, where its owner could
+  change what it sends; that was always treated as a stranger's data. A
+  provider can read everything in a workspace on their machine; the website and the pages say so.
+- **Verification:** unit tests of the broker, node, gateway and website; `scripts/peer_spaces_e2e.py --web` on a real engine
+  and in a real browser; `setup.sh --spaces` as a whole stack. Runs: [features/peer-spaces.md](features/peer-spaces.md), section 8.
+
 ## 2026-12-26 — Public test keys in the secret scan's exception list
 - **Type:** accepted risk (false positives)
 - **CVE / CWE / advisory:** none

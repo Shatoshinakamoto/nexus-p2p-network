@@ -134,6 +134,26 @@ class Roles(unittest.TestCase):
         self.assertEqual(self.settings()["GATEWAY_EXEC"], "admin")
         self.assertEqual(self.settings()["GATEWAY_WORKSPACE_SYNC"], "true")
 
+    # ---- workspaces (setup.sh --spaces, --serve-spaces; docs/features/peer-spaces.md: opt-in) --------
+    def test_spaces_off_by_default(self) -> None:
+        self.ok(self.run_setup("--ollama", "bundled"))
+        s = self.settings()
+        self.assertNotIn("compose.spaces.yml", s["COMPOSE_FILE"])
+        self.assertNotIn("P2P_COMPOSE_SPACES", s)
+
+    def test_serve_spaces_is_the_gateway_half_only(self) -> None:
+        self.ok(self.run_setup("--role", "gateway", "--public-host", "gw.example.org", "--serve-spaces"))
+        s = self.settings()
+        self.assertIn("compose.spaces.yml", s["COMPOSE_FILE"].split(":"))
+        self.assertNotIn("compose.docker-tests.yml", s["COMPOSE_FILE"], "no engine socket on a gateway")
+
+    def test_spaces_refusals(self) -> None:
+        self.assert_refused(2, "--spaces", "33")
+        self.assert_refused(2, "--spaces", "-1")
+        self.assert_refused(2, "--spaces", "2;id")
+        self.assert_refused(1, "--spaces-vm")
+        self.assert_refused(1, "--node-role", "models", "--spaces", "1")
+
     # ---- the website (setup.sh --website; Pheonix's choice 2026-11-17: opt-in, this computer only) ---
     def test_website_overlay_and_secrets(self) -> None:
         r = self.run_setup("--role", "gateway", "--public-host", "gw.example.org", "--website",
@@ -311,7 +331,7 @@ class Roles(unittest.TestCase):
 
     def test_gateway_refuses_node_options(self) -> None:
         gw = ["--role", "gateway", "--public-host", "gw.example.org"]
-        for extra in (["--linux", "base"], ["--web", "docs"], ["--docker-tests"], ["--universal"], ["--windows"],
+        for extra in (["--linux", "base"], ["--web", "docs"], ["--docker-tests"], ["--spaces", "2"], ["--universal"], ["--windows"],
                       ["--ollama", "host"], ["--mock-ollama"]):
             with self.subTest(extra=extra):
                 self.assert_refused(1, *gw, *extra)

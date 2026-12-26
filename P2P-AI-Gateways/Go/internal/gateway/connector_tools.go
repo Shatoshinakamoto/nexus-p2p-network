@@ -252,6 +252,9 @@ func (g *Gateway) agentConnectorCall(ctx context.Context, run *agentRun, step, n
 		switch g.awaitApproval(ctx, run, step, n, t, c.args) {
 		case approvalApproved:
 			g.tstats.approval(t.Name, "approved")
+			if !g.agents.placeOn(run.ID, toolPlace(t)) { // switched off while the question was open
+				return refuse("tool_place_off", toolPlaceOff)
+			}
 		case approvalRejected:
 			g.tstats.approval(t.Name, "rejected")
 			return refuse("approval_rejected", "the user rejected this call")

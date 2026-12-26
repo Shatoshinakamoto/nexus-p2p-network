@@ -276,6 +276,7 @@ type NetworkInfo struct {
 			Gateway string `json:"Gateway"`
 		} `json:"Config"`
 	} `json:"IPAM"`
+	Containers map[string]struct{} `json:"Containers"` // the running ones, by ID
 }
 
 // CreateNetwork makes an internal bridge without a host address (inhibit_ipv4) and without IPv6.
@@ -352,6 +353,12 @@ type ContainerInfo struct {
 	Config struct {
 		Tty bool `json:"Tty"`
 	} `json:"Config"`
+	NetworkSettings struct {
+		Networks map[string]struct {
+			Aliases   []string `json:"Aliases"`
+			IPAddress string   `json:"IPAddress"`
+		} `json:"Networks"` // by network name
+	} `json:"NetworkSettings"`
 }
 
 // InspectContainer returns a container's state (and SizeRw when size is true).

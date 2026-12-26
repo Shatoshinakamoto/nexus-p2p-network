@@ -403,6 +403,15 @@ of the document. The Go gateway sends it from the tool `compose_up_test` (toolki
 since 2026-11-12) only to nodes whose capabilities carry a valid `compose` record, one test per node at a time, with
 `timeout_s` no higher than the record's `limits.max_timeout_s`, and never passes the node's message on.
 
+`space_open{space_id, kind, ...}` and `space_op{space_id, op, args}` (optional, Go node only, since 2026-12-26;
+`docs/features/peer-spaces.md`): workspaces that stay. As with `compose_up_test` the node does not talk to an engine: it
+applies `mode` and the origin rule, asks the broker for its info record, refuses unless that says `network: "none"`,
+`engine.ok: true` and holds a `spaces` object, and passes the **SignedEnvelope unchanged** to the broker
+(`POST /v1/spaces` on the Unix socket). The `compose` capability record then carries `spaces{max, free, kinds[], isolations[],
+memory_mb, cpus, disk_mb, max_ttl_s, max_idle_s, max_snapshots, preview, data[]}`. A node without a broker, or whose broker
+lends none, answers `permission_denied` / `spaces_disabled` and MUST NOT report the object. Results are data that a
+stranger's program made and MUST be treated as untrusted.
+
 `run_grant` / `run_grant_revoke` (optional, NR-10, added 2026-12-05; Go gateway with `GATEWAY_FOREMAN=on`): sent only
 to approved nodes with `role: tools` whose capabilities `features` list `foreman_v1` (since 2026-12-06), no result
 expected. `run_grant{grant_id, model, max_calls, max_tokens, width, expires_at, goal, workspace_id?}` (goal at most

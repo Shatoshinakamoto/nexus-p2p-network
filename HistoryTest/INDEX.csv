@@ -2346,7 +2346,13 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_133441Z_sast_23597fd,2026-12-26T13:34:41Z,sast,23597fd,claude/project-thread-asvsel,cloud container,pass,1,0,,Code scan after the review: no new finding
 2026-12-26_133441Z_sast_b5771a7,2026-12-26T13:34:41Z,sast,b5771a7,claude/project-thread-asvsel,cloud container,fail,0,1,,Code scan before the review of one new finding: the gate stops
 2026-12-26_133442Z_ci-checks_23597fd,2026-12-26T13:34:42Z,ci-checks,23597fd,claude/project-thread-asvsel,cloud container,pass,187,0,,"Script job, web app, component stack, protocol and secret scan"
+2026-12-26_135400Z_spaces_34ba26e,2026-12-26T13:54:00Z,spaces,34ba26e,,cloud container,pass,30,0,0,"Workspaces end to end, with a kernel in a virtual machine and the website in a browser"
+2026-12-26_135431Z_spaces_34ba26e,2026-12-26T13:54:31Z,spaces,34ba26e,,cloud container,pass,,,,Website unit tests
+2026-12-26_135457Z_spaces_34ba26e,2026-12-26T13:54:57Z,spaces,34ba26e,,cloud container,pass,,,,"Website: choose where tools run, before and during a run"
+2026-12-26_135510Z_spaces_34ba26e,2026-12-26T13:55:10Z,spaces,34ba26e,,cloud container,pass,534,0,5,Compose broker and node: unit tests and workspaces on a real engine
 2026-12-26_135543Z_ci-secret-scan_bced16d,2026-12-26T13:55:43Z,ci-secret-scan,bced16d,,cloud container,pass,20,0,0,The secret scan judges the change under test and warns about other branches
+2026-12-26_135607Z_gateway_34ba26e,2026-12-26T13:56:07Z,gateway,34ba26e,,cloud container,pass,25,0,6,Go gateway: the full test suite with workspaces and tool places
+2026-12-26_140918Z_spaces_34ba26e,2026-12-26T14:09:18Z,spaces,34ba26e,,cloud container,pass,,,,Static analysis and Dockerfile pins
 2026-12-26_141315Z_gateway_8c4f450,2026-12-26T14:13:15Z,gateway,8c4f450,PR 817,cloud container,pass,2576,0,20,"Gateway race tests, code scan, script checks and secret scan after merging main 1c9a22df5"
 2026-12-26_141417Z_site_12ac6df,2026-12-26T14:14:17Z,site,12ac6df,,cloud container,pass,66,0,0,"Public site: all 64 Visual Labs, page checks and a browser check of every lab"
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
@@ -2358,4 +2364,13 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_155349Z_go_53d5fe2,2026-12-26T15:53:49Z,go,53d5fe2,,cloud container,pass,70,0,13,"Go modules with the race detector: gateway, node, client, with the training board"
 2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
 2026-12-26_155718Z_sast_1ae939f,2026-12-26T15:57:18Z,sast,1ae939f,,cloud container,pass,,,,"SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0"
+2026-12-26_160027Z_spaces_4726138,2026-12-26T16:00:27Z,spaces,4726138,822,cloud container,pass,29,0,0,"Workspaces under gVisor, end to end"
+2026-12-26_160102Z_spaces_4726138,2026-12-26T16:01:02Z,spaces,4726138,822,cloud container,pass,10,0,0,Workspaces on a real engine under gVisor
+2026-12-26_160238Z_spaces_4726138,2026-12-26T16:02:38Z,spaces,4726138,822,cloud container,pass,539,0,4,Compose broker and node: unit tests and workspaces on a real engine
+2026-12-26_160516Z_ci-replay_4726138,2026-12-26T16:05:16Z,ci-replay,4726138,822,cloud container,pass,253,0,1,Script and Compose validation steps of CI
+2026-12-26_160645Z_gateway_4726138,2026-12-26T16:06:45Z,gateway,4726138,822,cloud container,pass,28,0,5,Go gateway: the full test suite
+2026-12-26_161042Z_spaces_4726138,2026-12-26T16:10:42Z,spaces,4726138,822,cloud container,pass,,,,Static analysis and Dockerfile pins
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
+2026-12-26_164423Z_gateway_76a855a,2026-12-26T16:44:23Z,gateway,76a855a,,cloud container,pass,48,0,0,An error answer leaves a fully read request alone; main (817) merged
+2026-12-26_175633Z_web_97719ad,2026-12-26T17:56:33Z,web,97719ad,,cloud container,fail,,,,"Website: tools in the chat, with the choice of where they run"
+2026-12-26_175757Z_web_ffb12c7,2026-12-26T17:57:57Z,web,ffb12c7,,cloud container,pass,,,,"Website: tools in the chat, browser tests again after the heading was corrected"

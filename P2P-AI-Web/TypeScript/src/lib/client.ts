@@ -30,6 +30,18 @@ export async function api<T = unknown>(path: string, init: { method?: string; bo
   return data as T;
 }
 
+/**
+ * Sends a file as raw bytes (PUT) with the CSRF token and returns the JSON answer.
+ * @param path same-origin API path; @param file the chosen file. The browser streams it from disk.
+ * @throws ApiFail with the server's message.
+ */
+export async function putFile<T = unknown>(path: string, file: Blob): Promise<T> {
+  const res = await fetch(path, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "x-csrf-token": csrf }, body: file });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiFail(res.status, (data as { error?: { message?: string } }).error?.message ?? res.statusText);
+  return data as T;
+}
+
 /** Load a GET endpoint and expose reload. */
 export function useApi<T>(path: string | null) {
   const [data, setData] = useState<T | null>(null);

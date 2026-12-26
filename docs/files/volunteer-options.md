@@ -95,6 +95,7 @@ All entries were added on 2026-11-15 by the restructure thread at Pheonix's requ
 | `gateway-on-lan` | A gateway on a private address | no | yes |
 | `linux` | The sandbox image | no | no |
 | `docker-tests` | Compose tests through the broker | yes | yes |
+| `spaces`, `spaces-vm`, `serve-spaces` | Workspaces on this computer and on the own gateway ([features/peer-spaces.md](../features/peer-spaces.md)); requested by Pheonix, added 2026-12-26 | yes | `spaces` and `serve-spaces` yes |
 | `web`, `browser` | Internet tools behind the egress proxy | `browser` yes | `web` yes |
 | `accounts-homes` | Universal account sign-in on the own gateway (ADR-030 A3, added 2026-11-22 by the roadmap thread after Pheonix asked for rank 4, accounts A3). Its own pattern `accounts_homes`; adds `compose.accounts.yml` | yes | yes (anyone with an account at the listed services can use this gateway) |
 | `windows` and its five settings | The "with Windows" release | yes | `windows` yes |

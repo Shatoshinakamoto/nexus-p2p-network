@@ -1,3 +1,32 @@
+## 2026-12-26 - Workspaces on providers' machines, and a choice of where tools run
+
+### Added
+- People and programs can ask a gateway for a workspace that a provider's machine runs: a container of any language, a
+  Compose project, or a virtual machine for kernel work. They run commands, keep files, save copies and look at the web page
+  it serves. Off by default: `GATEWAY_SPACES`, `P2P_COMPOSE_SPACES`. Page: [features/peer-spaces.md](features/peer-spaces.md).
+- `setup.sh --spaces N` lends workspaces, `--spaces-vm` adds virtual machines, `--serve-spaces` lets a gateway hand them out.
+  The desktop app's options list has all three.
+- An agent run can be limited to tools on a provider's machine, on your own computer, or both, before it starts and while it
+  works (`tools_run_on`, `POST /v1/agents/runs/{id}/places`). Every tool and every call says where it runs. Page:
+  [features/tool-places.md](features/tool-places.md).
+- Website pages **Workspaces** and **Agent runs**.
+- Website chat: **Tools** lets a message use tools. You choose where they run before you send it and while the model works, see
+  where every call ran, and approve calls in the chat. The answer stays in the chat, also when the page was closed meanwhile.
+- `p2pcompose --remove-spaces`; `scripts/peer_spaces_e2e.py` ([page](commands/peer-spaces-e2e.md)).
+- Workspaces work under gVisor: names between workspaces, previews and saved copies. A saved copy is refused where gVisor
+  would lose the files. `scripts/peer_spaces_e2e.py --isolation gvisor` checks it.
+- A workspace whose container ended by itself is started again with its files.
+- Plan with 28 rows, 15 of them done: [roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md](roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md).
+
+### Changed
+- `setup.sh --node-role tools` accepts `--spaces` as the node's work.
+- The compose broker's memory and process limits can be set (`P2P_COMPOSE_BROKER_MEMORY`, `P2P_COMPOSE_BROKER_PIDS`).
+
+### Fixed
+- Gateway: after a refused request, the next one on the same connection could come late and be cancelled ("the call was
+  abandoned", or a 502). Seen on Windows only, in two GitHub test runs. An error answer no longer sets a time limit on a
+  connection whose request was already read to its end.
+
 ## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
 
 ### Security

@@ -37,6 +37,7 @@ func modelCommand(typ string) bool {
 func toolCommand(typ string) bool {
 	switch typ {
 	case "run_job", "cancel_run", "session_open", "session_op", "web_fetch", "web_browse", "compose_up_test",
+		"space_open", "space_op", // container workspaces (space_client.go)
 		"run_grant", "run_grant_revoke": // NR-10 foreman loops (foreman.go)
 		return true
 	}

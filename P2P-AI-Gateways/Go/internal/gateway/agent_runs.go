@@ -180,6 +180,9 @@ type agentRun struct {
 	ToolShares    []string        `json:"tool_shares,omitempty"`
 	PeerTools     []agentPeerTool `json:"peer_tools,omitempty"`
 	ConnectorData bool            `json:"connector_data,omitempty"`
+	// RunOn lists the places where tools of this run may run (tool_route.go); nil = everywhere, an empty list = no tool.
+	// The run's owner may change it while the run works.
+	RunOn *[]string `json:"tools_run_on,omitempty"`
 	// Run tree (ADR-060 BW2, run_tree.go). Parent is the mission or run this run belongs to (nil for a run a person
 	// started without parent_run). Children counts the helpers spawn_agent started; ChildSteps and ChildTokens are
 	// what they used: the steps count against this run's max_steps (shared limits, B4).
@@ -208,6 +211,9 @@ func (r *agentRun) view(withResult bool) Map {
 			"total_tokens": r.PromptTokens + r.CompletionTokens}}
 	if r.Error != "" {
 		m["error"] = Map{"code": r.Error}
+	}
+	if r.RunOn != nil {
+		m["tools_run_on"] = append([]string{}, *r.RunOn...)
 	}
 	if r.Trust != "" {
 		m["trust"] = r.Trust // the level, never which node served the run (CWE-200)

@@ -1,0 +1,30 @@
+# deploy/volunteer/compose.spaces.yml -- overlay: this setup's own gateway lets people open workspaces.
+#
+# Purpose: a person asks for a container, a Compose project or a small virtual machine, and an attached node that offers
+# workspaces runs it (docs/features/peer-spaces.md). This file turns on the gateway half: the /v1/spaces API and the
+# listener for web previews. The provider half is the compose broker (compose.docker-tests.yml, P2P_COMPOSE_SPACES).
+# Opt-in: setup.sh lists this file in COMPOSE_FILE with --spaces (role both) or --serve-spaces (roles both and gateway).
+#
+# Security:
+#   - Off without this file (NIST CM-7). Each key has a bounded number of open workspaces (CWE-770).
+#   - Previews have their own port, published on 127.0.0.1 only (CIS Docker 5.13), and their own address per workspace
+#     and port (http://<workspace>-<port>.localhost:8095), so a stranger's page never shares an origin, a cookie or
+#     storage with the gateway or the website (CWE-346). Browsers send *.localhost to this computer only, so plain HTTP
+#     never crosses a network (CWE-319). A preview opens only with a one-time ticket.
+#   - To serve previews to other computers, set GATEWAY_SPACES_PREVIEW_ORIGIN to an https address on a domain that holds
+#     nothing else, with a TLS front end and a wildcard DNS name before this port.
+#   - No port of a workspace or of a provider's machine is ever published.
+# Every setting: docs/configuration/volunteer-compose.md ("Workspaces overlay").
+services:
+  gateway:
+    environment:
+      # admin = admin keys only; all = every key of this gateway (the website gives each person a key of their own).
+      GATEWAY_SPACES: ${GATEWAY_SPACES:-all}
+      GATEWAY_SPACES_PER_KEY: ${GATEWAY_SPACES_PER_KEY:-2}
+      # Who has which workspace, kept across a restart (owner-only file on the gateway's data volume).
+      GATEWAY_SPACES_FILE: /data/spaces.json
+      GATEWAY_SPACES_PREVIEW_LISTEN: 0.0.0.0:8095
+      GATEWAY_SPACES_PREVIEW_ORIGIN: ${GATEWAY_SPACES_PREVIEW_ORIGIN:-http://localhost:${GATEWAY_SPACES_PREVIEW_PORT:-8095}}
+    ports:
+      # SECURITY: this computer only, always; another address needs a TLS front end (see above).
+      - "127.0.0.1:${GATEWAY_SPACES_PREVIEW_PORT:-8095}:8095"

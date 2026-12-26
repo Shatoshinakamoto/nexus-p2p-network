@@ -1,0 +1,11 @@
+id: 2026-12-26_175757Z_web_ffb12c7
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 32.2
+commit: ffb12c70aec955f73d41f901ee1dd512aab07f3c
+machine: cloud

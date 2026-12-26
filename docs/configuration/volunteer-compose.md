@@ -13,6 +13,7 @@ Added 2026-11-12.
 | `deploy/volunteer/compose.remote-gateway.yml` | Compose YAML overlay | remote gateway: the `gateway-relay` service (the node's only way out, to the gateway's `host:port`), the `relay_internal` network, the node's `P2P_NODE_GATEWAY_PROXY`, and `probe-relay` |
 | `deploy/volunteer/compose.mock-ollama.yml` | Compose YAML overlay | **TEST-ONLY**: `ollama-mock` (the project's mock Ollama) instead of a model |
 | `deploy/volunteer/compose.docker-tests.yml` | Compose YAML overlay | the compose broker (`compose-broker`, profile `docker-tests`), its socket volume `compose_sock`, and the node's `P2P_NODE_COMPOSE_SOCKET` (added 2026-11-12; see "Docker tests overlay" below) |
+| `deploy/volunteer/compose.spaces.yml` | Compose YAML overlay | the own gateway hands out workspaces and serves their previews on `127.0.0.1:8095` (added 2026-12-26; see "Workspaces overlay") |
 | `deploy/volunteer/compose.windows.yml` | Compose YAML overlay | the "with Windows" release: `windows-egress`, `windows-prepare` (profile `windows-prepare`), `windows`, `windows-bridge` and `p2p-node-windows` (profile `windows`), `probe-windows`, `probe-windows-prep`, the networks `win_internal`, `win_prep`, `win_out`, the volumes `windows_storage`, `node_windows_data`, `windows_sock` and the secret `windows_password` (added 2026-11-12; see "Windows VM overlay" below) |
 | `deploy/volunteer/compose.windows-remote.yml` | Compose YAML overlay | with a remote gateway and `--windows`: the Windows node's way to the gateway relay (`relay_internal`, `P2P_NODE_GATEWAY_PROXY`), nothing more; setup lists it after `compose.remote-gateway.yml` and `compose.windows.yml` (added 2026-11-12, part 3a) |
 | `deploy/volunteer/compose.windows-host.yml` | Compose YAML overlay | **EXPERIMENTAL**, Docker Desktop on Windows only: Windows jobs on the host computer through the Codex sandbox (ADR-036): `windows-host-bridge`, `p2p-node-windows-host`, the network `winhost_out`, the volumes `windows_host_sock` and `node_windows_host_data`; added by `setup.sh --windows-jobs codex-elevated` (ADR-037 P2) or by hand to `COMPOSE_FILE` (added 2026-11-30; see "Windows host runner overlay" below) |
@@ -46,7 +47,7 @@ On Podman use `podman compose` in place of `docker compose` (same files, Docker 
 | `linux` | `sandbox` | `--linux` other than `off` (default `base`) |
 | `web` | `web`, `egress` | `--web docs` or `--web open` |
 | `probe` | `probe-backend`, `probe-gateway`, `probe-web`, `probe-relay` (remote overlay), `probe-windows` (Windows VM overlay) | setup runs them after start |
-| `docker-tests` | `compose-broker` (Docker tests overlay) | `--docker-tests` (section "Docker tests overlay") |
+| `docker-tests` | `compose-broker` (Docker tests overlay) | `--docker-tests` or `--spaces` (sections "Docker tests overlay" and "Workspaces overlay") |
 | `universal` | `universal`, `p2p-node-universal` (universal sandbox overlay) | `--universal` (section "Universal sandbox overlay", added 2026-11-30) |
 | `offline-lab` | `lab-sandbox`, `p2p-node-lab` (offline security lab overlay) | `--offline-lab` (section "Offline security lab overlay", added 2026-12-09, EXPERIMENTAL) |
 | `windows-prepare` | `windows-egress`, `windows-prepare` (Windows VM overlay) | setup runs them once, in the foreground, with `--profile windows-prepare`; never in `COMPOSE_PROFILES` |
@@ -209,7 +210,7 @@ in the feature page, section 4. Added 2026-11-12 by the thread "Prebundle dev MC
 | `P2P_COMPOSE_KEEP_IMAGES` | `0`/`1` | `0` | `0`, `1` | no | `1` keeps pulled images as a cache | uses disk over time |
 
 Fixed in the overlay (not settings): the broker's `network_mode: none`, `cap_drop: [ALL]`, `no-new-privileges`,
-read-only root, `user: "10007:10001"`, `mem_limit` 128m (swap equal), `cpus` 0.5, `pids_limit` 64, core dumps off,
+read-only root, `user: "10007:10001"`, `mem_limit` 128m (swap equal; `P2P_COMPOSE_BROKER_MEMORY`), `cpus` 0.5, `pids_limit` 64 (`P2P_COMPOSE_BROKER_PIDS`), core dumps off,
 `P2P_COMPOSE_MAX_CONCURRENT` 1 (its default), `P2P_COMPOSE_ALLOW_NETWORK` unset (never set it), the gateway id and
 public key the node uses, and the healthcheck `/p2pcompose --healthcheck`. The node gets
 `P2P_NODE_COMPOSE_SOCKET=/run/p2p-compose/compose.sock` ([commands/node-entrypoint.md](../commands/node-entrypoint.md))
@@ -217,6 +218,38 @@ and the socket volume read-only. The volume `compose_sock` is tmpfs, 1 MB, owned
 0750: the node's group can open the socket, nobody else. SECURITY-WARNING: the broker mounts the engine socket
 (accepted risk, [../SECURITY-LOG.md](../SECURITY-LOG.md) 2026-11-12 "compose broker"); `scripts/compose-hardening-check.py`
 allows that mount for this service only, and only with `network_mode: none`.
+
+### Workspaces overlay (`compose.spaces.yml`, `setup.sh --spaces`, added 2026-12-26)
+
+People ask a gateway for a container, a Compose project or a small virtual machine and a provider runs it
+([features/peer-spaces.md](../features/peer-spaces.md)). Requested by Pheonix on 2026-12-26 (section A-2). Two halves:
+
+- **Lending** (roles `both` and `node`, `--spaces N`): settings of the compose broker in `compose.docker-tests.yml`, below.
+- **Handing out** (roles `both` and `gateway`, `--spaces N` or `--serve-spaces`): the overlay `compose.spaces.yml` on the own
+  gateway. It publishes one more port, on 127.0.0.1 only.
+
+| Key | Type | Default | Allowed | Required | Description | Security |
+|---|---|---|---|---|---|---|
+| `GATEWAY_SPACES` | word | `all` with the overlay, `off` without | `off`, `admin`, `all` | no | which keys may open workspaces | `admin` when only you should use it |
+| `GATEWAY_SPACES_PER_KEY` | integer | `2` | 1-64 | no | open workspaces per key | CWE-770 |
+| `GATEWAY_SPACES_PREVIEW_PORT` | port | `8095` | 1-65535 | no | port on this computer for previews | bound to 127.0.0.1 |
+| `GATEWAY_SPACES_PREVIEW_ORIGIN` | address | `http://localhost:8095` | `scheme://domain[:port]` | no | what previews are called in the browser; every workspace and port gets a name in front of the domain | anything but `localhost` must be https, with a domain that holds nothing else (CWE-319, CWE-346) |
+| `P2P_COMPOSE_BROKER_MEMORY`, `P2P_COMPOSE_BROKER_PIDS` | size, integer | `128m`, `64` (`256m`, `128` with `--spaces`) | | no | limits of the broker itself | CWE-400 |
+| `P2P_COMPOSE_SPACES` | integer | `0` | 0-32 | no | Workspaces at the same time; 0 offers none ([features/peer-spaces.md](../features/peer-spaces.md)). | Off by default (NIST CM-7). Above 0, other people's programs run here. |
+| `P2P_COMPOSE_SPACES_MEMORY_MB` | integer | `4096` | 256-1048576 | no | Memory of all workspaces together. | CWE-400. Keep it below the machine's free memory. |
+| `P2P_COMPOSE_SPACES_CPUS` | integer | `4` | 1-256 | no | CPUs of all workspaces together. | CWE-400. |
+| `P2P_COMPOSE_SPACES_DISK_MB` | integer | `10240` | 256-10485760 | no | What all workspaces together may write. | CWE-400; measured by a watchdog. |
+| `P2P_COMPOSE_SPACES_MAX_TTL_S` | integer | `86400` | 300-2592000 | no | Longest life of a workspace. | CWE-404. |
+| `P2P_COMPOSE_SPACES_MAX_IDLE_S` | integer | `3600` | 60-86400 | no | Longest unused time before it is frozen. | CWE-400. |
+| `P2P_COMPOSE_SPACES_SNAPSHOTS` | integer | `4` | 0-64 | no | Saved copies kept. | CWE-770. |
+| `P2P_COMPOSE_SPACES_SNAPSHOT_DAYS` | integer | `7` | 1-90 | no | Days a saved copy is kept. | CWE-404. |
+| `P2P_COMPOSE_SPACES_ISOLATION` | word | `container` | `container`, `gvisor`, `vm` | no | Weakest isolation accepted. The last two need such a runtime in the engine; without it the broker offers no workspace. Register gVisor with `--overlay2=none`, or saved copies are not offered. | `gvisor` or `vm` for a public provider: a container shares the kernel (NIST SC-39). |
+| `P2P_COMPOSE_SPACES_VM_IMAGE` | image | empty | a local image built from `deploy/vm/Dockerfile` | no | Offers the kind `vm`. | Never pulled; you build it. |
+| `P2P_COMPOSE_SPACES_DATA` | list | empty | at most 8 `NAME=VOLUME` pairs | no | Engine volumes a workspace may mount read-only, for example a dataset. | Names of volumes, never folders (CWE-668). Everyone who gets a workspace can read them. |
+| `P2P_COMPOSE_SPACES_RELAY_IMAGE` | image | the broker's own image | an image with `/p2pcompose` | no | Carries web previews. | The relay has no network of its own beyond the workspace's. |
+
+Fixed in the overlay: `GATEWAY_SPACES_FILE=/data/spaces.json`, `GATEWAY_SPACES_PREVIEW_LISTEN=0.0.0.0:8095` inside the
+container. `P2P_COMPOSE_SPACES_ISOLATION=gvisor` or `vm` is the safer value for a provider who lends to strangers.
 
 ### Universal sandbox overlay (`compose.universal.yml`, `setup.sh --universal`, added 2026-11-30)
 

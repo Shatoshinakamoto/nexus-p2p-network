@@ -22,6 +22,7 @@ The overlay runs it as `10007:10001` (the node's group, so the node can open its
 | `--check` | none | off | Reads every setting, checks the environment (not root, no network interface), asks the engine for its version, prints the info record as JSON and exits 0, or 2 when something is wrong. Opens no socket and runs nothing. | Use it before starting a changed configuration. |
 | `--healthcheck` | none | off | Asks the running broker `GET /v1/compose/info` on `P2P_COMPOSE_SOCKET`; exit 0 or 1. For the compose healthcheck (the image has no shell). | Connects to the Unix socket only. |
 | `--socket-gid` | none | off | Prints the numeric group of `P2P_COMPOSE_DOCKER_SOCKET` and exits (1 when it is missing or not a socket). Setup runs it in a throw-away container with the socket mounted, because on Docker Desktop that group exists only inside its VM. | Reads the socket's metadata, sends nothing to the engine. |
+| `--remove-spaces` | none | off | Removes every workspace and saved copy that this program made from the engine and exits. Stop the broker first. | Deletes people's files for good. Touches only objects with the broker's label **and** name. |
 | `--version` | none | off | Prints `p2pcompose <version>` and exits. | none |
 
 No flag weakens a control. The one setting that does is `P2P_COMPOSE_ALLOW_NETWORK` below, and a node refuses a
@@ -45,6 +46,18 @@ broker started with it.
 | `P2P_COMPOSE_VOLUME_MB` | integer | `64` | 8-1024 | Size of each volume and in-memory mount (tmpfs, counted against memory). | CWE-400. |
 | `P2P_COMPOSE_MAX_CONCURRENT` | integer | `1` | 1-2 | Tests at the same time; more get `resource_exhausted` (429). The node sends one at a time anyway. | CWE-400. |
 | `P2P_COMPOSE_KEEP_IMAGES` | `0`/`1` | `0` | `0`, `1` | `1` keeps the images a test pulled as a cache; `0` removes images that were new to the engine. | `1` uses disk over time. |
+| `P2P_COMPOSE_SPACES` | integer | `0` | 0-32 | Workspaces at the same time; 0 offers none ([features/peer-spaces.md](../features/peer-spaces.md)). | Off by default (NIST CM-7). Above 0, other people's programs run here. |
+| `P2P_COMPOSE_SPACES_MEMORY_MB` | integer | `4096` | 256-1048576 | Memory of all workspaces together. | CWE-400. Keep it below the machine's free memory. |
+| `P2P_COMPOSE_SPACES_CPUS` | integer | `4` | 1-256 | CPUs of all workspaces together. | CWE-400. |
+| `P2P_COMPOSE_SPACES_DISK_MB` | integer | `10240` | 256-10485760 | What all workspaces together may write. | CWE-400; measured by a watchdog. |
+| `P2P_COMPOSE_SPACES_MAX_TTL_S` | integer | `86400` | 300-2592000 | Longest life of a workspace. | CWE-404. |
+| `P2P_COMPOSE_SPACES_MAX_IDLE_S` | integer | `3600` | 60-86400 | Longest unused time before it is frozen. | CWE-400. |
+| `P2P_COMPOSE_SPACES_SNAPSHOTS` | integer | `4` | 0-64 | Saved copies kept. | CWE-770. |
+| `P2P_COMPOSE_SPACES_SNAPSHOT_DAYS` | integer | `7` | 1-90 | Days a saved copy is kept. | CWE-404. |
+| `P2P_COMPOSE_SPACES_ISOLATION` | word | `container` | `container`, `gvisor`, `vm` | Weakest isolation accepted. The last two need such a runtime in the engine; without it the broker offers no workspace. Register gVisor with `--overlay2=none`, or saved copies are not offered. | `gvisor` or `vm` for a public provider: a container shares the kernel (NIST SC-39). |
+| `P2P_COMPOSE_SPACES_VM_IMAGE` | image | empty | a local image built from `deploy/vm/Dockerfile` | Offers the kind `vm`. | Never pulled; you build it. |
+| `P2P_COMPOSE_SPACES_DATA` | list | empty | at most 8 `NAME=VOLUME` pairs | Engine volumes a workspace may mount read-only, for example a dataset. | Names of volumes, never folders (CWE-668). Everyone who gets a workspace can read them. |
+| `P2P_COMPOSE_SPACES_RELAY_IMAGE` | image | the broker's own image | an image with `/p2pcompose` | Carries web previews. | The relay has no network of its own beyond the workspace's. |
 | `P2P_COMPOSE_ALLOW_NETWORK` | `0`/`1` | `0` | `0`, `1` | `1` lets the broker start although its container has a network interface. **INSECURE, DEV ONLY.** | The broker then reports network `attached`, and the node neither offers nor uses it. Never set it on a volunteer's machine. |
 
 No variable holds a secret. A value out of range is an error (exit 2), never clamped.

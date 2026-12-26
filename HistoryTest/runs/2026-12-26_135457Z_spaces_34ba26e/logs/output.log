@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/agent-runs.spec.ts:10:5 › choose where tools run, before and during a run (1.7s)
+
+  1 passed (3.7s)

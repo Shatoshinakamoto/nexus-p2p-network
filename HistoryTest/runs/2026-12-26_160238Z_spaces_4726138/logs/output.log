@@ -1,0 +1,1391 @@
+=== RUN   TestBrokerContainer
+    container_integration_test.go:33: set P2P_COMPOSE_IT_IMAGE and P2P_COMPOSE_IT_DOCKER to run the broker container test
+--- SKIP: TestBrokerContainer (0.00s)
+=== RUN   TestEngineStackIsolated
+    engine_integration_test.go:149: host addresses tried from inside: 2, extra addresses: 0
+    engine_integration_test.go:163: service web state=running health=healthy exit=- logs=""
+    engine_integration_test.go:163: service client state=running health= exit=- logs=""
+    engine_integration_test.go:163: check mode=exec exit=0 output="web said: hello-from-web\noutside: unreachable\noutside names: not resolved\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nNoNewPrivs:\t1\ntmpfs tmpfs\ndone\n"
+    engine_integration_test.go:163: outcome=passed reason="" ms=2461 engine=29.10.2
+--- PASS: TestEngineStackIsolated (2.48s)
+=== RUN   TestEngineOutcomes
+    engine_integration_test.go:191: service tests state=exited health= exit=3 logs="running-tests\n"
+    engine_integration_test.go:191: check mode=exit exit=3 output=""
+    engine_integration_test.go:191: outcome=failed reason="" ms=603 engine=29.10.2
+    engine_integration_test.go:197: service app state=running health=unhealthy exit=- logs=""
+    engine_integration_test.go:197: outcome=unhealthy reason="app reported unhealthy" ms=1791 engine=29.10.2
+    engine_integration_test.go:204: service app state=running health= exit=- logs=""
+    engine_integration_test.go:204: check mode=exit exit=- output=""
+    engine_integration_test.go:204: outcome=timeout reason="app did not exit within the time limit" ms=5294 engine=29.10.2
+    engine_integration_test.go:210: service a state=running health= exit=- logs=""
+    engine_integration_test.go:210: service b state=exited health= exit=0 logs=""
+    engine_integration_test.go:210: check mode=up exit=- output=""
+    engine_integration_test.go:210: outcome=passed reason="" ms=1131 engine=29.10.2
+--- PASS: TestEngineOutcomes (8.84s)
+=== RUN   TestEngineDiskBudget
+    engine_integration_test.go:222: service fill state=running health= exit=- logs=""
+    engine_integration_test.go:222: check mode=exit exit=- output=""
+    engine_integration_test.go:222: outcome=disk_budget reason="the containers wrote more than this volunteer allows to their own layers" ms=1584 engine=29.10.2
+--- PASS: TestEngineDiskBudget (1.60s)
+=== RUN   TestEnginePullByTag
+    engine_integration_test.go:234: service t state=exited health= exit=0 logs="pulled-ok\n"
+    engine_integration_test.go:234: check mode=exit exit=0 output=""
+    engine_integration_test.go:234: outcome=passed reason="" ms=1111 engine=29.10.2
+--- PASS: TestEnginePullByTag (1.13s)
+=== RUN   TestEngineSweep
+sweep: removed the labelled network and volume
+--- PASS: TestEngineSweep (0.17s)
+=== RUN   TestParseImageRef
+--- PASS: TestParseImageRef (0.00s)
+=== RUN   TestBuildPlanRefusals
+--- PASS: TestBuildPlanRefusals (0.00s)
+=== RUN   TestBuildPlanHostile
+--- PASS: TestBuildPlanHostile (0.00s)
+=== RUN   TestBuildPlanOrderAndFields
+--- PASS: TestBuildPlanOrderAndFields (0.00s)
+=== RUN   TestSplitArgs
+--- PASS: TestSplitArgs (0.00s)
+=== RUN   TestParseRequest
+--- PASS: TestParseRequest (0.00s)
+=== RUN   TestRepoDigestMatches
+--- PASS: TestRepoDigestMatches (0.00s)
+=== RUN   TestPolicyMatchesGateway
+--- PASS: TestPolicyMatchesGateway (0.00s)
+=== RUN   TestServerEnvelopes
+    server.go:300: compose: test ct_bbbbbbbbbbbbbbbb outcome=refused reason=network_unsafe ms=1
+--- PASS: TestServerEnvelopes (0.02s)
+=== RUN   TestRunnerFailsClosed
+    server.go:300: compose: test ct_cccccccccccccccc outcome=refused reason=network_unsafe ms=0
+    server.go:300: compose: test ct_cccccccccccccccc outcome=refused reason=network_unsafe ms=0
+    server.go:300: compose: test ct_cccccccccccccccc outcome=refused reason=image_origin ms=0
+    server.go:300: compose: test ct_cccccccccccccccc outcome=refused reason=image_origin ms=0
+    server.go:300: compose: test ct_dddddddddddddddd outcome=unavailable reason=engine ms=0
+--- PASS: TestRunnerFailsClosed (0.01s)
+=== RUN   TestServerInfo
+--- PASS: TestServerInfo (0.01s)
+=== RUN   TestSpaceLife
+--- PASS: TestSpaceLife (5.19s)
+=== RUN   TestSpaceNetworkAndJoin
+--- PASS: TestSpaceNetworkAndJoin (10.07s)
+=== RUN   TestSpaceComesBack
+    space.go:1073: spaces: sp_88888888888888888888888888888888 ended by itself; starting it again
+--- PASS: TestSpaceComesBack (4.25s)
+=== RUN   TestSpaceLimits
+    space.go:1054: spaces: sp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa wrote more than its disk budget and was closed
+    space.go:1031: spaces: sp_dddddddddddddddddddddddddddddddd is over
+--- PASS: TestSpaceLimits (5.22s)
+=== RUN   TestSpaceComposeAndPreview
+    space_integration_test.go:344: first request 373.697658ms, second 118.905341ms
+--- PASS: TestSpaceComposeAndPreview (3.71s)
+=== RUN   TestSpaceAdoption
+--- PASS: TestSpaceAdoption (3.82s)
+=== RUN   TestSpaceVM
+    space_integration_test.go:415: map[duration_ms:5506 exit_code:0 output:6.18.71-0-virt
+        0
+        console=ttyS0 panic=-1 rdinit=/init nokaslr
+        [    4.363923] reboot: Restarting system
+        NEXUS-VM-RESULT exit 3
+         timed_out:false truncated:false vm:map[console:.space/console.log exit_code:3 result:exit]]
+--- PASS: TestSpaceVM (11.12s)
+=== RUN   TestParseOpenRefuses
+--- PASS: TestParseOpenRefuses (0.00s)
+=== RUN   TestSpacePlanIsHardened
+--- PASS: TestSpacePlanIsHardened (0.00s)
+=== RUN   TestSpacePath
+--- PASS: TestSpacePath (0.00s)
+=== RUN   TestVMCommand
+--- PASS: TestVMCommand (0.00s)
+=== RUN   TestHostEntries
+--- PASS: TestHostEntries (0.00s)
+=== RUN   TestKeepsLayer
+--- PASS: TestKeepsLayer (0.00s)
+=== RUN   TestListing
+--- PASS: TestListing (0.00s)
+=== RUN   TestSpaceOpRefuses
+--- PASS: TestSpaceOpRefuses (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	57.696s
+=== RUN   TestActivityRingOrderCapAndOutcomes
+--- PASS: TestActivityRingOrderCapAndOutcomes (0.00s)
+=== RUN   TestActivityWaitingIsBoundedAndOldestBecomesForwarded
+--- PASS: TestActivityWaitingIsBoundedAndOldestBecomesForwarded (0.00s)
+=== RUN   TestActivityKeepsMetadataOnlyAndCleansStrings
+--- PASS: TestActivityKeepsMetadataOnlyAndCleansStrings (0.00s)
+=== RUN   TestActivityThroughEnvelopesAndStatusRoute
+--- PASS: TestActivityThroughEnvelopesAndStatusRoute (0.06s)
+=== RUN   TestActivityVectors
+--- PASS: TestActivityVectors (0.02s)
+=== RUN   TestRendezvousOnlyAdvertVectors
+--- PASS: TestRendezvousOnlyAdvertVectors (0.00s)
+=== RUN   TestRendezvousOnlyPickPunchesAndIsPrintedWithRendezvous
+--- PASS: TestRendezvousOnlyPickPunchesAndIsPrintedWithRendezvous (0.00s)
+=== RUN   TestAdvertRoleSharedVectors
+--- PASS: TestAdvertRoleSharedVectors (0.01s)
+=== RUN   TestDiscoverSkipsDevOrchestrators
+--- PASS: TestDiscoverSkipsDevOrchestrators (0.06s)
+=== RUN   TestPullOnAssign
+=== RUN   TestPullOnAssign/off_by_default
+2026/12/26 16:02:41 job job1 ended: error permission_denied
+=== RUN   TestPullOnAssign/pulls_and_runs
+2026/12/26 16:02:41 job job1 accepted (gateway request -)
+2026/12/26 16:02:41 job job1 ended: completed
+=== RUN   TestPullOnAssign/digest_mismatch_refused_and_deleted
+2026/12/26 16:02:41 job job1 ended: error invalid_argument
+=== RUN   TestPullOnAssign/model_outside_the_allow-list_is_not_pulled
+2026/12/26 16:02:41 job job1 ended: error permission_denied
+=== RUN   TestPullOnAssign/config_needs_allow_pull
+--- PASS: TestPullOnAssign (0.13s)
+    --- PASS: TestPullOnAssign/off_by_default (0.02s)
+    --- PASS: TestPullOnAssign/pulls_and_runs (0.03s)
+    --- PASS: TestPullOnAssign/digest_mismatch_refused_and_deleted (0.04s)
+    --- PASS: TestPullOnAssign/model_outside_the_allow-list_is_not_pulled (0.04s)
+    --- PASS: TestPullOnAssign/config_needs_allow_pull (0.00s)
+=== RUN   TestAutoLoadRecoversAfterOllamaRestart
+auto-loaded llama3.2:3b
+auto-loaded llama3.2:3b
+--- PASS: TestAutoLoadRecoversAfterOllamaRestart (0.02s)
+=== RUN   TestAutoLoadOffByDefaultAndNeverPulls
+--- PASS: TestAutoLoadOffByDefaultAndNeverPulls (0.01s)
+=== RUN   TestAutoLoadSkippedWhenNoModelSlots
+--- PASS: TestAutoLoadSkippedWhenNoModelSlots (0.01s)
+=== RUN   TestAutoLoadConfigParsed
+--- PASS: TestAutoLoadConfigParsed (0.00s)
+=== RUN   TestReadEnrollToken
+--- PASS: TestReadEnrollToken (0.01s)
+=== RUN   TestAutoLoadLoadsAllowedEmbeddingModelToo
+auto-loaded llama3.2:3b
+auto-loaded embeddinggemma:latest
+--- PASS: TestAutoLoadLoadsAllowedEmbeddingModelToo (0.01s)
+=== RUN   TestAutoLoadRespectsOneSlot
+auto-loaded llama3.2:3b
+--- PASS: TestAutoLoadRespectsOneSlot (0.02s)
+=== RUN   TestLoadFallsBackOnlyOn400
+--- PASS: TestLoadFallsBackOnlyOn400 (0.01s)
+=== RUN   TestAutoLoadSkipsWhenPsFails
+--- PASS: TestAutoLoadSkipsWhenPsFails (0.00s)
+=== RUN   TestBackendBreakerFailsFastAndRecovers
+--- PASS: TestBackendBreakerFailsFastAndRecovers (0.06s)
+=== RUN   TestBackendBreakerIgnoresHTTPErrors
+--- PASS: TestBackendBreakerIgnoresHTTPErrors (0.00s)
+=== RUN   TestBackendBreakerIgnoresPolicyRefusals
+--- PASS: TestBackendBreakerIgnoresPolicyRefusals (0.00s)
+=== RUN   TestBackendDialIsBounded
+--- PASS: TestBackendDialIsBounded (0.00s)
+=== RUN   TestBenchHostCards
+2026/12/26 16:02:41 bench_host_cards: a file for model junk is not used (bad_format)
+2026/12/26 16:02:41 bench_host_cards: a file for model stolen is not used (bad_proof)
+2026/12/26 16:02:41 bench_host_cards: a file for model swapped is not used (other_model)
+2026/12/26 16:02:41 bench_host_cards: a file for model junk is not used (bad_format)
+2026/12/26 16:02:41 bench_host_cards: a file for model stolen is not used (bad_proof)
+2026/12/26 16:02:41 bench_host_cards: a file for model swapped is not used (other_model)
+2026/12/26 16:02:41 bench_host_cards: a file for model m:1 is not used (bad_format)
+--- PASS: TestBenchHostCards (0.02s)
+=== RUN   TestCapabilitiesCarryBenchHosts
+--- PASS: TestCapabilitiesCarryBenchHosts (0.01s)
+=== RUN   TestComposeTestForwardsSignedEnvelopeAndRelaysResult
+--- PASS: TestComposeTestForwardsSignedEnvelopeAndRelaysResult (0.03s)
+=== RUN   TestComposeTestRefusedWithoutBroker
+--- PASS: TestComposeTestRefusedWithoutBroker (0.01s)
+=== RUN   TestComposeTestNodePolicyAppliesBeforeForwarding
+--- PASS: TestComposeTestNodePolicyAppliesBeforeForwarding (0.01s)
+=== RUN   TestComposeTestRefusesABrokerThatIsNotIsolated
+--- PASS: TestComposeTestRefusesABrokerThatIsNotIsolated (0.06s)
+=== RUN   TestComposeTestErrorsPassOnlyKnownCodes
+--- PASS: TestComposeTestErrorsPassOnlyKnownCodes (0.10s)
+=== RUN   TestComposeTestOneAtATime
+--- PASS: TestComposeTestOneAtATime (0.05s)
+=== RUN   TestComposeSocketConfigValidation
+--- PASS: TestComposeSocketConfigValidation (0.00s)
+=== RUN   TestLoadConfigResolvesBothTLSTrustStoresRelativeToConfig
+--- PASS: TestLoadConfigResolvesBothTLSTrustStoresRelativeToConfig (0.00s)
+=== RUN   TestParseConfigValidatesOllamaTLS
+--- PASS: TestParseConfigValidatesOllamaTLS (0.00s)
+=== RUN   TestContributorAction
+--- PASS: TestContributorAction (0.01s)
+=== RUN   TestReadContributorToken
+--- PASS: TestReadContributorToken (0.00s)
+=== RUN   TestContributorProof
+--- PASS: TestContributorProof (0.00s)
+=== RUN   TestCPUUtilWindowsVectors
+--- PASS: TestCPUUtilWindowsVectors (0.00s)
+=== RUN   TestCPUSamplerKeepsLastAndThrottles
+--- PASS: TestCPUSamplerKeepsLastAndThrottles (0.00s)
+=== RUN   TestDiscoveredGatewayIsReachedAtPublicAddressesOnly
+2026/12/26 16:02:41 node: gateway connection host=127.0.0.1:35515 key_exchange="post-quantum hybrid"
+--- PASS: TestDiscoveredGatewayIsReachedAtPublicAddressesOnly (0.01s)
+=== RUN   TestAutoModeMarksGatewaysFromDirectories
+--- PASS: TestAutoModeMarksGatewaysFromDirectories (0.01s)
+=== RUN   TestLANDiscoveryFindsAndJoinsAGatewayOnTheLAN
+--- PASS: TestLANDiscoveryFindsAndJoinsAGatewayOnTheLAN (1.51s)
+=== RUN   TestLANDiscoveryRefusesForgedAnswers
+=== RUN   TestLANDiscoveryRefusesForgedAnswers/pin_of_another_certificate
+=== RUN   TestLANDiscoveryRefusesForgedAnswers/no_pin
+=== RUN   TestLANDiscoveryRefusesForgedAnswers/answer_names_another_gateway
+=== RUN   TestLANDiscoveryRefusesForgedAnswers/tampered_advert
+--- PASS: TestLANDiscoveryRefusesForgedAnswers (6.04s)
+    --- PASS: TestLANDiscoveryRefusesForgedAnswers/pin_of_another_certificate (1.51s)
+    --- PASS: TestLANDiscoveryRefusesForgedAnswers/no_pin (1.51s)
+    --- PASS: TestLANDiscoveryRefusesForgedAnswers/answer_names_another_gateway (1.51s)
+    --- PASS: TestLANDiscoveryRefusesForgedAnswers/tampered_advert (1.51s)
+=== RUN   TestLANDiscoveryConfig
+--- PASS: TestLANDiscoveryConfig (0.00s)
+=== RUN   TestDiscoverOrchestratorsPicksVerifiedHubsWithAPlace
+--- PASS: TestDiscoverOrchestratorsPicksVerifiedHubsWithAPlace (0.19s)
+=== RUN   TestPickOrchestratorAndLines
+--- PASS: TestPickOrchestratorAndLines (0.01s)
+=== RUN   TestHelpDevAllowUnverifiedNeedsAuto
+--- PASS: TestHelpDevAllowUnverifiedNeedsAuto (0.00s)
+=== RUN   TestAdvertMatchesSharedVectors
+--- PASS: TestAdvertMatchesSharedVectors (0.00s)
+=== RUN   TestVerifyAdvertHostile
+--- PASS: TestVerifyAdvertHostile (0.00s)
+=== RUN   TestDiscoverRanksByMeasuredLatencyAndFilters
+--- PASS: TestDiscoverRanksByMeasuredLatencyAndFilters (0.17s)
+=== RUN   TestDiscoverWantSandbox
+--- PASS: TestDiscoverWantSandbox (0.10s)
+=== RUN   TestDiscoverRefusesPrivateAddressesAndRedirects
+--- PASS: TestDiscoverRefusesPrivateAddressesAndRedirects (0.01s)
+=== RUN   TestDiscoverOffDoesNothing
+--- PASS: TestDiscoverOffDoesNothing (0.00s)
+=== RUN   TestDiscoveryConfigValidation
+--- PASS: TestDiscoveryConfigValidation (0.00s)
+=== RUN   TestResolveAutoPicksFastestOpenGateway
+--- PASS: TestResolveAutoPicksFastestOpenGateway (0.17s)
+=== RUN   TestSelectGatewayHysteresis
+--- PASS: TestSelectGatewayHysteresis (0.00s)
+=== RUN   TestReselectAutoSwitchesOnlyWhenWorthIt
+--- PASS: TestReselectAutoSwitchesOnlyWhenWorthIt (2.51s)
+=== RUN   TestSwitchCandidatesUseHistory
+--- PASS: TestSwitchCandidatesUseHistory (0.00s)
+=== RUN   TestAdvertReachVectors
+--- PASS: TestAdvertReachVectors (0.01s)
+=== RUN   TestClientAccessMatchesSharedVectors
+--- PASS: TestClientAccessMatchesSharedVectors (0.00s)
+=== RUN   TestOffersMatchSharedVectors
+--- PASS: TestOffersMatchSharedVectors (0.00s)
+=== RUN   TestTLSPinMatchSharedVectors
+--- PASS: TestTLSPinMatchSharedVectors (0.00s)
+=== RUN   TestPinOnlyTLS
+2026/12/26 16:02:52 http: TLS handshake error from 127.0.0.1:33842: remote error: tls: bad certificate
+2026/12/26 16:02:52 http: TLS handshake error from 127.0.0.1:33854: remote error: tls: bad certificate
+--- PASS: TestPinOnlyTLS (0.04s)
+=== RUN   TestResolveAutoUsesAdvertPin
+2026/12/26 16:02:52 http: TLS handshake error from 127.0.0.1:52748: remote error: tls: bad certificate
+--- PASS: TestResolveAutoUsesAdvertPin (0.04s)
+=== RUN   TestJoinPickLines
+--- PASS: TestJoinPickLines (0.00s)
+=== RUN   TestReselectAutoFollowsANewPin
+--- PASS: TestReselectAutoFollowsANewPin (0.03s)
+=== RUN   TestEmbedVectors
+node: model class small (llama3.2:1b, 1.236B parameters), measured from the backend
+--- PASS: TestEmbedVectors (0.03s)
+=== RUN   TestEmbedRefusals
+--- PASS: TestEmbedRefusals (0.35s)
+=== RUN   TestEmbedBackendAnswerChecked
+--- PASS: TestEmbedBackendAnswerChecked (0.15s)
+=== RUN   TestEmbedCountsAsJob
+--- PASS: TestEmbedCountsAsJob (0.02s)
+=== RUN   TestEnginesWireOllamaOnly
+--- PASS: TestEnginesWireOllamaOnly (0.00s)
+=== RUN   TestEnginesWireProxyFiltersFeatures
+--- PASS: TestEnginesWireProxyFiltersFeatures (0.00s)
+=== RUN   TestEventSeqNumbersAndRetries
+2026/12/26 16:02:52 job j1 accepted (gateway request -)
+2026/12/26 16:02:52 job j1 ended: completed
+--- PASS: TestEventSeqNumbersAndRetries (0.02s)
+=== RUN   TestEventSeqOffWithoutFeature
+2026/12/26 16:02:52 job j1 accepted (gateway request -)
+2026/12/26 16:02:52 job j1 ended: completed
+--- PASS: TestEventSeqOffWithoutFeature (0.01s)
+=== RUN   TestPreparePromptCapsMessagesAndFilesTogether
+--- PASS: TestPreparePromptCapsMessagesAndFilesTogether (0.00s)
+=== RUN   TestPreparePromptRejectsMalformedMessages
+--- PASS: TestPreparePromptRejectsMalformedMessages (0.00s)
+=== RUN   TestAppendPromptToMessagesPreservesConversationAndFiles
+--- PASS: TestAppendPromptToMessagesPreservesConversationAndFiles (0.00s)
+=== RUN   TestAppendPromptToMessagesCreatesUserTurnWhenMissing
+--- PASS: TestAppendPromptToMessagesCreatesUserTurnWhenMissing (0.00s)
+=== RUN   TestStreamRateNotCappedByRoundTrip
+    executor_stream_test.go:113: A1: 200 tokens, decode 1s, old ceiling 2.5s, took 1.207s, 12 token events (16.7 tokens/event), 166 tok/s
+--- PASS: TestStreamRateNotCappedByRoundTrip (1.21s)
+=== RUN   TestStreamFirstTokenIsNotHeldBack
+--- PASS: TestStreamFirstTokenIsNotHeldBack (0.42s)
+=== RUN   TestStreamBatchesAreBounded
+--- PASS: TestStreamBatchesAreBounded (0.12s)
+=== RUN   TestStreamLocalGatewayStillBatches
+    executor_stream_test.go:167: local: 300 tokens in 39 token events
+--- PASS: TestStreamLocalGatewayStillBatches (0.38s)
+=== RUN   TestStreamCancelStopsTokenEvents
+--- PASS: TestStreamCancelStopsTokenEvents (0.17s)
+=== RUN   TestCancelReachesPrefill
+--- PASS: TestCancelReachesPrefill (0.20s)
+=== RUN   TestEncodedLenBoundsJSON
+--- PASS: TestEncodedLenBoundsJSON (0.00s)
+=== RUN   TestBatchBoundCountsEncodedBytes
+--- PASS: TestBatchBoundCountsEncodedBytes (0.00s)
+=== RUN   TestAddBackendTimingsBounds
+--- PASS: TestAddBackendTimingsBounds (0.00s)
+=== RUN   TestCompletedEventCarriesBackendTimings
+2026/12/26 16:02:55 job jtime accepted (gateway request -)
+2026/12/26 16:02:55 job jtime ended: completed
+2026/12/26 16:02:55 job jbad accepted (gateway request -)
+2026/12/26 16:02:55 job jbad ended: completed
+2026/12/26 16:02:55 job jcap accepted (gateway request -)
+2026/12/26 16:02:55 job jcap ended: completed
+--- PASS: TestCompletedEventCarriesBackendTimings (0.04s)
+=== RUN   TestHistoryLineCounts
+--- PASS: TestHistoryLineCounts (0.00s)
+=== RUN   TestHistoryToolChanges
+--- PASS: TestHistoryToolChanges (0.00s)
+=== RUN   TestHistoryFileBoundsLinksAndDrop
+2026/12/26 16:02:55 file history: .hist-prj-11111111111111111111111111111111.jsonl is not a regular file; not written
+--- PASS: TestHistoryFileBoundsLinksAndDrop (0.06s)
+=== RUN   TestFileHistoryThroughToolsAndStatusRoute
+2026/12/26 16:02:55 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+2026/12/26 16:02:55 workspace tool: make_directory in prj-0123456789abcdef0123456789abcdef: ok in 2 ms
+2026/12/26 16:02:55 workspace tool: write_file in prj-0123456789abcdef0123456789abcdef: ok in 15 ms
+2026/12/26 16:02:55 workspace tool: write_file in prj-0123456789abcdef0123456789abcdef: ok in 10 ms
+2026/12/26 16:02:55 workspace tool: move_path in prj-0123456789abcdef0123456789abcdef: ok in 3 ms
+2026/12/26 16:02:55 workspace tool: delete_path in prj-0123456789abcdef0123456789abcdef: ok in 1 ms
+2026/12/26 16:02:55 workspace tool: write_file in ws1: ok in 2 ms
+2026/12/26 16:02:55 workspace sync: workspace prj-0123456789abcdef0123456789abcdef dropped
+--- PASS: TestFileHistoryThroughToolsAndStatusRoute (0.26s)
+=== RUN   TestFileHistoryVectors
+--- PASS: TestFileHistoryVectors (0.00s)
+=== RUN   TestFitCardMapsServedModels
+--- PASS: TestFitCardMapsServedModels (0.00s)
+=== RUN   TestFitCardRefusesBadInput
+--- PASS: TestFitCardRefusesBadInput (0.00s)
+=== RUN   TestFitCardWireCapsAtGatewayLimit
+--- PASS: TestFitCardWireCapsAtGatewayLimit (0.00s)
+=== RUN   TestCapabilitiesCarryTheFitCard
+--- PASS: TestCapabilitiesCarryTheFitCard (0.02s)
+=== RUN   TestCapabilitiesWithoutFitConfigHaveNoCard
+--- PASS: TestCapabilitiesWithoutFitConfigHaveNoCard (0.01s)
+=== RUN   TestFitCardFromRealNexusFitReport
+--- PASS: TestFitCardFromRealNexusFitReport (0.00s)
+=== RUN   TestFitHostID
+--- PASS: TestFitHostID (0.00s)
+=== RUN   TestLoadFitSignedCards
+--- PASS: TestLoadFitSignedCards (0.01s)
+=== RUN   TestFleetSyncCatchUpAfterOffline
+--- PASS: TestFleetSyncCatchUpAfterOffline (0.01s)
+=== RUN   TestFleetSyncCarrierRollbackAndPushOrder
+--- PASS: TestFleetSyncCarrierRollbackAndPushOrder (0.01s)
+=== RUN   TestFleetSyncHostileCarrier
+--- PASS: TestFleetSyncHostileCarrier (0.08s)
+=== RUN   TestFleetSyncFirstUseAndErrors
+--- PASS: TestFleetSyncFirstUseAndErrors (0.01s)
+=== RUN   TestFleetPeerDirectExchange
+--- PASS: TestFleetPeerDirectExchange (0.52s)
+=== RUN   TestForemanGuardReadOnlyLoop
+2026/12/26 16:02:56 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+2026/12/26 16:02:56 foreman: grant fg_0123456789abcdef01234568 guard seq=0 verdict=side_effect_budget chain=3271ae4af92ba4a99bd6f9260422219af72809ccb528051dafe78755aebad835
+2026/12/26 16:02:56 foreman: grant fg_0123456789abcdef01234568 ended: done after 2 steps
+--- PASS: TestForemanGuardReadOnlyLoop (0.19s)
+=== RUN   TestForemanGuardCheck
+2026/12/26 16:02:56 foreman: grant g guard seq=0 verdict=allow chain=8b769142e229890432ec3c6352827219d14bfa68b4b680e4072794425366caf9
+2026/12/26 16:02:56 foreman: grant g guard seq=1 verdict=needs_approval chain=2e34f405fddc593c9423faa1f74e6ae533cac215fb2106d7299e67d88f87b7a7
+2026/12/26 16:02:56 foreman: grant g guard seq=2 verdict=bad_tool_id chain=85a885efa86aade012851e9c6c598076748f31bfcebfbd88316d354a3c4212cc
+--- PASS: TestForemanGuardCheck (0.00s)
+=== RUN   TestForemanGuardSettings
+--- PASS: TestForemanGuardSettings (0.00s)
+=== RUN   TestForemanLoopRunsToolsAndReports
+2026/12/26 16:02:56 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+2026/12/26 16:02:56 workspace tool: write_file in ws1: ok in 10 ms
+2026/12/26 16:02:56 foreman: grant fg_0123456789abcdef01234567 ended: done after 4 steps
+--- PASS: TestForemanLoopRunsToolsAndReports (0.15s)
+=== RUN   TestForemanOptInAndValidation
+2026/12/26 16:02:57 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+--- PASS: TestForemanOptInAndValidation (0.15s)
+=== RUN   TestForemanRevokeAndBudget
+2026/12/26 16:02:57 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+2026/12/26 16:02:57 foreman: grant fg_aaaaaaaaaaaaaaaaaaaaaaaa ended: stopped after 0 steps
+--- PASS: TestForemanRevokeAndBudget (0.10s)
+=== RUN   TestForemanGrantScopedTestRuns
+2026/12/26 16:02:57 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+2026/12/26 16:02:57 foreman: grant fg_0123456789abcdef01234568 ended: done after 3 steps
+--- PASS: TestForemanGrantScopedTestRuns (0.14s)
+=== RUN   TestParseGatewayProxy
+--- PASS: TestParseGatewayProxy (0.00s)
+=== RUN   TestParseConfigGatewayProxyRules
+--- PASS: TestParseConfigGatewayProxyRules (0.00s)
+=== RUN   TestGatewayClientTunnelsThroughTheRelay
+2026/12/26 16:02:57 node: gateway connection host=127.0.0.1:36245 key_exchange="post-quantum hybrid"
+2026/12/26 16:02:57 tls: refused gateway certificate host=127.0.0.1:36245 reason=unknown_ca_no_ca_file served_leaf_sha256=468174fd18ae990a0a1e10568e30f9819a8acd23224c319f4ec3eb4f6f2980d9 hint="no tls.ca_file is set, so only the system roots are trusted; set tls.ca_file to the CA that signed the gateway certificate"
+2026/12/26 16:02:57 http: TLS handshake error from 127.0.0.1:40732: remote error: tls: bad certificate
+2026/12/26 16:02:57 node: gateway connection host=127.0.0.1:36245 key_exchange="post-quantum hybrid"
+--- PASS: TestGatewayClientTunnelsThroughTheRelay (0.03s)
+=== RUN   TestGatewayClientRefusesARelayForPlainHTTP
+--- PASS: TestGatewayClientRefusesARelayForPlainHTTP (0.00s)
+=== RUN   TestOllamaTLSUsesDedicatedCA
+2026/12/26 16:02:57 http: TLS handshake error from 127.0.0.1:33898: remote error: tls: bad certificate
+--- PASS: TestOllamaTLSUsesDedicatedCA (0.02s)
+=== RUN   TestHTTPClientDoesNotFollowRedirects
+--- PASS: TestHTTPClientDoesNotFollowRedirects (0.00s)
+=== RUN   TestTLSConfigValidation
+=== RUN   TestTLSConfigValidation/tls_over_plaintext
+=== RUN   TestTLSConfigValidation/key_without_certificate
+=== RUN   TestTLSConfigValidation/malformed_pin
+=== RUN   TestTLSConfigValidation/malformed_backup_pin
+=== RUN   TestTLSConfigValidation/empty_pin_entry
+=== RUN   TestTLSConfigValidation/too_many_pins
+--- PASS: TestTLSConfigValidation (0.00s)
+    --- PASS: TestTLSConfigValidation/tls_over_plaintext (0.00s)
+    --- PASS: TestTLSConfigValidation/key_without_certificate (0.00s)
+    --- PASS: TestTLSConfigValidation/malformed_pin (0.00s)
+    --- PASS: TestTLSConfigValidation/malformed_backup_pin (0.00s)
+    --- PASS: TestTLSConfigValidation/empty_pin_entry (0.00s)
+    --- PASS: TestTLSConfigValidation/too_many_pins (0.00s)
+=== RUN   TestBackupPins
+=== RUN   TestBackupPins/single_pin
+=== RUN   TestBackupPins/leaf_is_the_backup
+=== RUN   TestBackupPins/leaf_is_the_current_one
+=== RUN   TestBackupPins/leaf_not_listed
+=== RUN   TestBackupPins/pin_matches_but_the_chain_is_not_trusted
+2026/12/26 16:02:57 http: TLS handshake error from 127.0.0.1:39236: remote error: tls: bad certificate
+2026/12/26 16:02:57 http: TLS handshake error from 127.0.0.1:39252: read tcp 127.0.0.1:44631->127.0.0.1:39252: use of closed network connection
+--- PASS: TestBackupPins (0.02s)
+    --- PASS: TestBackupPins/single_pin (0.01s)
+    --- PASS: TestBackupPins/leaf_is_the_backup (0.00s)
+    --- PASS: TestBackupPins/leaf_is_the_current_one (0.00s)
+    --- PASS: TestBackupPins/leaf_not_listed (0.00s)
+    --- PASS: TestBackupPins/pin_matches_but_the_chain_is_not_trusted (0.00s)
+=== RUN   TestLinuxOnBatteryFixtures
+--- PASS: TestLinuxOnBatteryFixtures (0.01s)
+=== RUN   TestLinuxOnBatteryVectors
+--- PASS: TestLinuxOnBatteryVectors (0.02s)
+=== RUN   TestRegisterAndCapabilities
+--- PASS: TestRegisterAndCapabilities (0.01s)
+=== RUN   TestGatewayIdentityMismatch
+--- PASS: TestGatewayIdentityMismatch (0.01s)
+=== RUN   TestLoadCapAndUnload
+--- PASS: TestLoadCapAndUnload (0.05s)
+=== RUN   TestAllowlistDenied
+--- PASS: TestAllowlistDenied (0.03s)
+=== RUN   TestBadEnvelopesAndReplay
+--- PASS: TestBadEnvelopesAndReplay (0.01s)
+=== RUN   TestUnknownCommandRejected
+--- PASS: TestUnknownCommandRejected (0.01s)
+=== RUN   TestMalformedEnvelopeRefusedWithItsCommandID
+--- PASS: TestMalformedEnvelopeRefusedWithItsCommandID (0.01s)
+=== RUN   TestInferenceCompressedWithFiles
+2026/12/26 16:02:57 job j1 accepted (gateway request -)
+2026/12/26 16:02:57 job j1 ended: completed
+--- PASS: TestInferenceCompressedWithFiles (0.01s)
+=== RUN   TestToolCallsAndChat
+2026/12/26 16:02:57 job jt accepted (gateway request -)
+2026/12/26 16:02:57 job jc accepted (gateway request -)
+2026/12/26 16:02:57 job jt ended: completed
+2026/12/26 16:02:57 job jc ended: completed
+--- PASS: TestToolCallsAndChat (0.03s)
+=== RUN   TestInferencePolicyAndBomb
+2026/12/26 16:02:57 job jn ended: error permission_denied
+2026/12/26 16:02:57 job jctx ended: error invalid_argument
+2026/12/26 16:02:57 job jbomb accepted (gateway request -)
+2026/12/26 16:02:57 job jbomb ended: error invalid_argument
+--- PASS: TestInferencePolicyAndBomb (0.16s)
+=== RUN   TestConcurrencyLimitAndCancel
+--- PASS: TestConcurrencyLimitAndCancel (0.01s)
+=== RUN   TestReconcileHardCap
+--- PASS: TestReconcileHardCap (0.01s)
+=== RUN   TestReRegisterAfter401
+--- PASS: TestReRegisterAfter401 (0.01s)
+=== RUN   TestRunOnceExitCodes
+--- PASS: TestRunOnceExitCodes (0.01s)
+=== RUN   TestRealOllamaOptIn
+    integration_test.go:355: set P2P_REAL_OLLAMA=1
+--- SKIP: TestRealOllamaOptIn (0.00s)
+=== RUN   TestResourceAdmission
+2026/12/26 16:02:57 job jram ended: error resource_exhausted
+--- PASS: TestResourceAdmission (0.05s)
+=== RUN   TestOutputTokenCap
+2026/12/26 16:02:57 job jcap accepted (gateway request -)
+2026/12/26 16:02:57 job jcap ended: completed
+2026/12/26 16:02:57 job jdef accepted (gateway request -)
+2026/12/26 16:02:57 job jdef ended: completed
+2026/12/26 16:02:57 job jbad accepted (gateway request -)
+2026/12/26 16:02:57 job jbad ended: error invalid_argument
+--- PASS: TestOutputTokenCap (0.03s)
+=== RUN   TestJobAttestSignsAndVerifies
+--- PASS: TestJobAttestSignsAndVerifies (0.00s)
+=== RUN   TestJobAttestOnlyWhenAskedAndWellFormed
+--- PASS: TestJobAttestOnlyWhenAskedAndWellFormed (0.00s)
+=== RUN   TestJobAttestVector
+--- PASS: TestJobAttestVector (0.00s)
+=== RUN   TestJobAttestFeatureListed
+--- PASS: TestJobAttestFeatureListed (0.00s)
+=== RUN   TestJobLogVectors
+--- PASS: TestJobLogVectors (0.00s)
+=== RUN   TestJobLogLines
+--- PASS: TestJobLogLines (0.00s)
+=== RUN   TestJobLogJSONFields
+--- PASS: TestJobLogJSONFields (0.00s)
+=== RUN   TestJobStreamSlowGatewayBatchesWithoutBlockingCallback
+--- PASS: TestJobStreamSlowGatewayBatchesWithoutBlockingCallback (0.20s)
+=== RUN   TestJobStreamResultCopyAndAbort
+--- PASS: TestJobStreamResultCopyAndAbort (0.00s)
+=== RUN   TestJoinFileValid
+--- PASS: TestJoinFileValid (0.00s)
+=== RUN   TestJoinFileRefused
+--- PASS: TestJoinFileRefused (0.00s)
+=== RUN   TestUpstreamsFile
+--- PASS: TestUpstreamsFile (0.02s)
+=== RUN   TestUpstreamsFileFromSetup
+--- PASS: TestUpstreamsFileFromSetup (0.00s)
+=== RUN   TestNodeKeyExchangeWithItsGateway
+=== RUN   TestNodeKeyExchangeWithItsGateway/relay,_hybrid
+=== RUN   TestNodeKeyExchangeWithItsGateway/relay,_hybrid,_required
+=== RUN   TestNodeKeyExchangeWithItsGateway/relay,_classical
+=== RUN   TestNodeKeyExchangeWithItsGateway/relay,_classical,_required
+=== RUN   TestNodeKeyExchangeWithItsGateway/relay,_TLS_1.2
+=== RUN   TestNodeKeyExchangeWithItsGateway/relay,_TLS_1.2,_required
+=== RUN   TestNodeKeyExchangeWithItsGateway/direct,_hybrid
+=== RUN   TestNodeKeyExchangeWithItsGateway/direct,_hybrid,_required
+=== RUN   TestNodeKeyExchangeWithItsGateway/direct,_classical
+=== RUN   TestNodeKeyExchangeWithItsGateway/direct,_classical,_required
+=== RUN   TestNodeKeyExchangeWithItsGateway/direct,_TLS_1.2
+=== RUN   TestNodeKeyExchangeWithItsGateway/direct,_TLS_1.2,_required
+--- PASS: TestNodeKeyExchangeWithItsGateway (0.22s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/relay,_hybrid (0.02s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/relay,_hybrid,_required (0.02s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/relay,_classical (0.03s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/relay,_classical,_required (0.02s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/relay,_TLS_1.2 (0.02s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/relay,_TLS_1.2,_required (0.02s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/direct,_hybrid (0.02s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/direct,_hybrid,_required (0.02s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/direct,_classical (0.02s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/direct,_classical,_required (0.01s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/direct,_TLS_1.2 (0.01s)
+    --- PASS: TestNodeKeyExchangeWithItsGateway/direct,_TLS_1.2,_required (0.02s)
+=== RUN   TestNodeNamesARefusalOfTheGatewaySide
+--- PASS: TestNodeNamesARefusalOfTheGatewaySide (0.03s)
+=== RUN   TestKeyExchangeCheckKeepsCertificateChecks
+--- PASS: TestKeyExchangeCheckKeepsCertificateChecks (0.02s)
+=== RUN   TestUpstreamKeyExchangeInStatus
+--- PASS: TestUpstreamKeyExchangeInStatus (0.04s)
+=== RUN   TestDiscoveryHonoursRequirePostQuantum
+=== RUN   TestDiscoveryHonoursRequirePostQuantum/relayed,_hybrid
+=== RUN   TestDiscoveryHonoursRequirePostQuantum/relayed,_classical
+=== RUN   TestDiscoveryHonoursRequirePostQuantum/direct,_hybrid
+=== RUN   TestDiscoveryHonoursRequirePostQuantum/direct,_classical
+--- PASS: TestDiscoveryHonoursRequirePostQuantum (0.11s)
+    --- PASS: TestDiscoveryHonoursRequirePostQuantum/relayed,_hybrid (0.04s)
+    --- PASS: TestDiscoveryHonoursRequirePostQuantum/relayed,_classical (0.03s)
+    --- PASS: TestDiscoveryHonoursRequirePostQuantum/direct,_hybrid (0.02s)
+    --- PASS: TestDiscoveryHonoursRequirePostQuantum/direct,_classical (0.02s)
+=== RUN   TestReachModeKeepsRequirePostQuantum
+--- PASS: TestReachModeKeepsRequirePostQuantum (0.00s)
+=== RUN   TestParseSeedIsStrict
+--- PASS: TestParseSeedIsStrict (0.00s)
+=== RUN   TestKeyFileCreated0600AndReloaded
+--- PASS: TestKeyFileCreated0600AndReloaded (0.01s)
+=== RUN   TestKeyFileTightenedWhenGroupReadable
+warning: identity key file /tmp/TestKeyFileTightenedWhenGroupReadable3713352691/001/node.key was accessible by group or others; permissions set to 0600. If other users could read it, rotate the key (this changes the node's peer id).
+--- PASS: TestKeyFileTightenedWhenGroupReadable (0.01s)
+=== RUN   TestKeyFileRefusedWhenUnsafeAndOwnedByAnotherUser
+--- PASS: TestKeyFileRefusedWhenUnsafeAndOwnedByAnotherUser (0.00s)
+=== RUN   TestKeyFileRejectsBadFiles
+--- PASS: TestKeyFileRejectsBadFiles (0.01s)
+=== RUN   TestLabBrokerChatOnly
+--- PASS: TestLabBrokerChatOnly (0.00s)
+=== RUN   TestLabBrokerRateLimit
+--- PASS: TestLabBrokerRateLimit (0.00s)
+=== RUN   TestLabBrokerToolsDisabledByDefault
+--- PASS: TestLabBrokerToolsDisabledByDefault (0.00s)
+=== RUN   TestLabBrokerToolsEnabled
+--- PASS: TestLabBrokerToolsEnabled (0.00s)
+=== RUN   TestLabInferConfig
+--- PASS: TestLabInferConfig (0.00s)
+=== RUN   TestCheckLicencePool
+--- PASS: TestCheckLicencePool (0.00s)
+=== RUN   TestLicencePoolReadyNeedsForcedProxyWithFeature
+--- PASS: TestLicencePoolReadyNeedsForcedProxyWithFeature (0.00s)
+=== RUN   TestLicencePoolReachesProxyOnly
+--- PASS: TestLicencePoolReachesProxyOnly (0.00s)
+=== RUN   TestCapabilitiesListLicencePoolOnlyWhenReady
+--- PASS: TestCapabilitiesListLicencePoolOnlyWhenReady (0.01s)
+=== RUN   TestBackoffVectors
+--- PASS: TestBackoffVectors (0.00s)
+=== RUN   TestSendWithRetry
+--- PASS: TestSendWithRetry (0.00s)
+=== RUN   TestSendWithRetryIfOnly429
+--- PASS: TestSendWithRetryIfOnly429 (0.00s)
+=== RUN   TestCancelJobEndsRunningJob
+--- PASS: TestCancelJobEndsRunningJob (0.05s)
+=== RUN   TestShutdownEndsRunningJobsWithUnavailable
+--- PASS: TestShutdownEndsRunningJobsWithUnavailable (0.26s)
+=== RUN   TestShutdownStopsJobsStuckInOllama
+--- PASS: TestShutdownStopsJobsStuckInOllama (0.05s)
+=== RUN   TestTerminalEventsAndResultsAreRetried
+--- PASS: TestTerminalEventsAndResultsAreRetried (0.47s)
+=== RUN   TestReconnectBackoffIsJittered
+--- PASS: TestReconnectBackoffIsJittered (0.01s)
+=== RUN   TestCapabilitiesReportTheJobLimits
+--- PASS: TestCapabilitiesReportTheJobLimits (0.00s)
+=== RUN   TestMasterListSharedVector
+--- PASS: TestMasterListSharedVector (0.00s)
+=== RUN   TestMasterListHostileDocuments
+--- PASS: TestMasterListHostileDocuments (0.00s)
+=== RUN   TestMasterRootKeysConfig
+--- PASS: TestMasterRootKeysConfig (0.00s)
+=== RUN   TestDiscoverOrchestratorsMasterSigned
+--- PASS: TestDiscoverOrchestratorsMasterSigned (0.06s)
+=== RUN   TestServeMasterDefaultOffAndStrict
+--- PASS: TestServeMasterDefaultOffAndStrict (0.00s)
+=== RUN   TestMasterOriginRefusedWhenOptedOut
+--- PASS: TestMasterOriginRefusedWhenOptedOut (0.06s)
+=== RUN   TestValidateMediaConfig
+--- PASS: TestValidateMediaConfig (0.00s)
+=== RUN   TestParseMediaJob
+--- PASS: TestParseMediaJob (0.00s)
+=== RUN   TestParseMediaKey
+--- PASS: TestParseMediaKey (0.00s)
+=== RUN   TestNodeMediaJobs
+--- PASS: TestNodeMediaJobs (0.28s)
+=== RUN   TestNodeMediaJobCancel
+--- PASS: TestNodeMediaJobCancel (0.03s)
+=== RUN   TestNodeMediaOff
+--- PASS: TestNodeMediaOff (0.02s)
+=== RUN   TestNodeMediaToolsRoleRefused
+--- PASS: TestNodeMediaToolsRoleRefused (0.00s)
+=== RUN   TestMeminfoVectors
+--- PASS: TestMeminfoVectors (0.00s)
+=== RUN   TestRAMStatusLiveAndMemFree
+--- PASS: TestRAMStatusLiveAndMemFree (0.00s)
+=== RUN   TestConfigMaxRAMUtilPct
+--- PASS: TestConfigMaxRAMUtilPct (0.00s)
+=== RUN   TestModelClassAndSizes
+--- PASS: TestModelClassAndSizes (0.00s)
+=== RUN   TestCapabilitiesReportModelClass
+node: model class small (llama3.2:1b, 1.236B parameters), measured from the backend
+--- PASS: TestCapabilitiesReportModelClass (0.00s)
+=== RUN   TestModelInfoRecord
+--- PASS: TestModelInfoRecord (0.03s)
+=== RUN   TestModelInfoRefusals
+--- PASS: TestModelInfoRefusals (0.03s)
+=== RUN   TestReduceModelInfoHostile
+--- PASS: TestReduceModelInfoHostile (0.00s)
+=== RUN   TestReduceLicenceHint
+--- PASS: TestReduceLicenceHint (0.00s)
+=== RUN   TestHeartbeatsContinueDuringPull
+--- PASS: TestHeartbeatsContinueDuringPull (1.64s)
+=== RUN   TestModelQueueBounded
+--- PASS: TestModelQueueBounded (1.16s)
+=== RUN   TestShutdownStopsPull
+--- PASS: TestShutdownStopsPull (0.34s)
+=== RUN   TestEnqueueAfterShutdown
+--- PASS: TestEnqueueAfterShutdown (0.01s)
+=== RUN   TestNativeLaneServesOnlyParityConfirmedContainers
+--- PASS: TestNativeLaneServesOnlyParityConfirmedContainers (0.00s)
+=== RUN   TestNativeLaneRefusesAProxyAndTheProxyRefusesTheRuntime
+--- PASS: TestNativeLaneRefusesAProxyAndTheProxyRefusesTheRuntime (0.00s)
+=== RUN   TestNativeNamesGoOnlyToTheRuntime
+--- PASS: TestNativeNamesGoOnlyToTheRuntime (0.00s)
+=== RUN   TestNativeFailureTakesTheLaneDownWithoutFallback
+--- PASS: TestNativeFailureTakesTheLaneDownWithoutFallback (0.00s)
+=== RUN   TestNativeLicencePoolNeedsTheRuntimeFeature
+--- PASS: TestNativeLicencePoolNeedsTheRuntimeFeature (0.00s)
+=== RUN   TestOllamaModelsNamedNexusAreHidden
+--- PASS: TestOllamaModelsNamedNexusAreHidden (0.01s)
+=== RUN   TestNodeAdvertisesAndRunsTheNativeLane
+--- PASS: TestNodeAdvertisesAndRunsTheNativeLane (0.04s)
+=== RUN   TestDecodeNativeEmbeddings
+--- PASS: TestDecodeNativeEmbeddings (0.00s)
+=== RUN   TestValidateNativeLane
+--- PASS: TestValidateNativeLane (0.00s)
+=== RUN   TestParityNativePinParsing
+--- PASS: TestParityNativePinParsing (0.00s)
+=== RUN   TestNativeLiveRuntime
+    native_lane_test.go:522: set P2P_NEXUS_RUNTIME_LIVE_URL and P2P_NEXUS_RUNTIME_LIVE_TOKEN_FILE to run against a real nexus-runtime
+--- SKIP: TestNativeLiveRuntime (0.00s)
+=== RUN   TestNativeWireReportsContainerSizeAsVRAM
+--- PASS: TestNativeWireReportsContainerSizeAsVRAM (0.00s)
+=== RUN   TestOllamaURLVectors
+--- PASS: TestOllamaURLVectors (0.00s)
+=== RUN   TestOllamaAddressVectors
+--- PASS: TestOllamaAddressVectors (0.00s)
+=== RUN   TestPolicyControlRefusesResolvedMetadata
+--- PASS: TestPolicyControlRefusesResolvedMetadata (0.00s)
+=== RUN   TestConfigRejectsMetadataOllamaURL
+--- PASS: TestConfigRejectsMetadataOllamaURL (0.00s)
+=== RUN   TestNexusHandshakeAccepted
+--- PASS: TestNexusHandshakeAccepted (0.00s)
+=== RUN   TestNexusHandshakeShapes
+--- PASS: TestNexusHandshakeShapes (0.00s)
+=== RUN   TestNexusProfileOffStaysOnOllama
+--- PASS: TestNexusProfileOffStaysOnOllama (0.00s)
+=== RUN   TestNexusServesInferenceWhenUp
+--- PASS: TestNexusServesInferenceWhenUp (0.00s)
+=== RUN   TestNexusFailureFallsBackAndMarksDown
+--- PASS: TestNexusFailureFallsBackAndMarksDown (0.00s)
+=== RUN   TestNexusBusyFallsBackWithoutMarkingDown
+--- PASS: TestNexusBusyFallsBackWithoutMarkingDown (0.00s)
+=== RUN   TestNexusWrongTokenMarksDown
+--- PASS: TestNexusWrongTokenMarksDown (0.00s)
+=== RUN   TestNexusForcedHasNoFallback
+--- PASS: TestNexusForcedHasNoFallback (0.01s)
+=== RUN   TestNexusTokenNeverLogged
+--- PASS: TestNexusTokenNeverLogged (0.00s)
+=== RUN   TestReadNexusToken
+--- PASS: TestReadNexusToken (0.01s)
+=== RUN   TestValidateModelEngine
+--- PASS: TestValidateModelEngine (0.00s)
+=== RUN   TestCapabilitiesReportTheModelEngine
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestCapabilitiesReportTheModelEngine (0.01s)
+=== RUN   TestNexusLiveProxy
+    nexus_backend_test.go:408: set P2P_NEXUS_LIVE_URL and P2P_NEXUS_LIVE_TOKEN_FILE to run against a real nexus-proxy
+--- SKIP: TestNexusLiveProxy (0.00s)
+=== RUN   TestNexusHandshakeLimitsRecord
+--- PASS: TestNexusHandshakeLimitsRecord (0.00s)
+=== RUN   TestNexusLimitsFromHandshakeReplaceConfig
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestNexusLimitsFromHandshakeReplaceConfig (0.00s)
+=== RUN   TestNexusOverTokenLimitGoesToOllamaInAuto
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestNexusOverTokenLimitGoesToOllamaInAuto (0.00s)
+=== RUN   TestNexusOverBodyLimitGoesToOllamaInAuto
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestNexusOverBodyLimitGoesToOllamaInAuto (0.00s)
+=== RUN   TestNexusForcedOverLimitRefusedLocally
+--- PASS: TestNexusForcedOverLimitRefusedLocally (0.00s)
+=== RUN   TestNexusConcurrencyFullGoesToOllamaInAutoOnly
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestNexusConcurrencyFullGoesToOllamaInAutoOnly (0.00s)
+=== RUN   TestNexusSlotReleasedOnEveryPath
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestNexusSlotReleasedOnEveryPath (0.00s)
+=== RUN   TestNexusBusyHandshakeKeepsState
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy not reachable or refused (http 500)
+--- PASS: TestNexusBusyHandshakeKeepsState (0.00s)
+=== RUN   TestNexusTokenLedgerHeaders
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestNexusTokenLedgerHeaders (0.00s)
+=== RUN   TestNexusTokenLedgerCannotBeForgedByABody
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestNexusTokenLedgerCannotBeForgedByABody (0.00s)
+=== RUN   TestValidateNexusLimitKeys
+--- PASS: TestValidateNexusLimitKeys (0.00s)
+=== RUN   TestNexusRefreshResendsCapsOnRecordChange
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.2.0)
+--- PASS: TestNexusRefreshResendsCapsOnRecordChange (0.01s)
+=== RUN   TestNexusNotImplementedIsPerRequest
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy failed (http 500); using Ollama until it answers the handshake again
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy failed (http 502); using Ollama until it answers the handshake again
+--- PASS: TestNexusNotImplementedIsPerRequest (0.01s)
+=== RUN   TestParseInjectRequest
+--- PASS: TestParseInjectRequest (0.00s)
+=== RUN   TestNoteInjectSessionAllowList
+--- PASS: TestNoteInjectSessionAllowList (0.00s)
+=== RUN   TestStreamPassesInjectOnlyToNexus
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestStreamPassesInjectOnlyToNexus (0.00s)
+=== RUN   TestInjectJobReachesTheProxy
+model engine: NEXUS Engine proxy not reachable or refused (http 404)
+--- PASS: TestInjectJobReachesTheProxy (0.03s)
+=== RUN   TestParitySharedVectors
+--- PASS: TestParitySharedVectors (0.00s)
+=== RUN   TestParityStrictParsing
+--- PASS: TestParityStrictParsing (0.00s)
+=== RUN   TestParityMatchIsExact
+--- PASS: TestParityMatchIsExact (0.00s)
+=== RUN   TestParityConfigKeyAndBadFileStopsStart
+--- PASS: TestParityConfigKeyAndBadFileStopsStart (0.01s)
+=== RUN   TestCapabilitiesReportParityModels
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestCapabilitiesReportParityModels (0.01s)
+=== RUN   TestNexusReceiptHeaders
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestNexusReceiptHeaders (0.00s)
+=== RUN   TestNexusReceiptCannotBeForgedByABody
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+--- PASS: TestNexusReceiptCannotBeForgedByABody (0.00s)
+=== RUN   TestParseSwarmRecordFailsClosed
+--- PASS: TestParseSwarmRecordFailsClosed (0.00s)
+=== RUN   TestValidateSwarmGrantsNeedsRuntime
+--- PASS: TestValidateSwarmGrantsNeedsRuntime (0.00s)
+=== RUN   TestNodeRelaysSwarmGrantsAndRunsSwarmJobs
+model engine: NEXUS native runtime in use (engine 0.2.0)
+job js1 accepted (gateway request -)
+job js1 ended: completed
+job js2 ended: error permission_denied
+--- PASS: TestNodeRelaysSwarmGrantsAndRunsSwarmJobs (0.17s)
+=== RUN   TestNxmSlicesCheckAndWire
+--- PASS: TestNxmSlicesCheckAndWire (0.00s)
+=== RUN   TestChatFormat
+--- PASS: TestChatFormat (0.00s)
+=== RUN   TestSamplingOptions
+--- PASS: TestSamplingOptions (0.00s)
+=== RUN   TestStreamCtxPassesSamplingAndThink
+--- PASS: TestStreamCtxPassesSamplingAndThink (0.00s)
+=== RUN   TestSenderKeepsReasoningApart
+--- PASS: TestSenderKeepsReasoningApart (0.00s)
+=== RUN   TestSlowStatusReadReturnsTheLastGoodAnswerFast
+--- PASS: TestSlowStatusReadReturnsTheLastGoodAnswerFast (1.30s)
+=== RUN   TestStaleStatusAnswerExpires
+--- PASS: TestStaleStatusAnswerExpires (2.60s)
+=== RUN   TestFirstStatusReadSlowerThanStatusTimeoutStillSucceeds
+--- PASS: TestFirstStatusReadSlowerThanStatusTimeoutStillSucceeds (1.80s)
+=== RUN   TestNoCachedStatusMeansTheTimeoutIsReturned
+--- PASS: TestNoCachedStatusMeansTheTimeoutIsReturned (1.00s)
+=== RUN   TestAfterATimeoutTheCachedStatusIsUsedWithoutWaitingAgain
+--- PASS: TestAfterATimeoutTheCachedStatusIsUsedWithoutWaitingAgain (1.00s)
+=== RUN   TestConcurrentStatusReadsShareOneRead
+--- PASS: TestConcurrentStatusReadsShareOneRead (0.75s)
+=== RUN   TestModelChangeDropsTheFreshAnswer
+--- PASS: TestModelChangeDropsTheFreshAnswer (0.00s)
+=== RUN   TestGivenUpStatusReadsDoNotPileUp
+--- PASS: TestGivenUpStatusReadsDoNotPileUp (3.01s)
+=== RUN   TestRefusedStatusReadUsesTheLastReading
+--- PASS: TestRefusedStatusReadUsesTheLastReading (0.00s)
+=== RUN   TestPhaseHintsValidateAndWire
+--- PASS: TestPhaseHintsValidateAndWire (0.00s)
+=== RUN   TestPullQuotaVectors
+--- PASS: TestPullQuotaVectors (0.00s)
+=== RUN   TestPullQuotaSizesAndConfig
+--- PASS: TestPullQuotaSizesAndConfig (0.00s)
+=== RUN   TestPullDiskQuota
+=== RUN   TestPullDiskQuota/no_quota
+warning: allow_pull is on but max_model_disk_gb is 0: every model pull is refused until a quota is set
+=== RUN   TestPullDiskQuota/installed_models_fill_the_quota
+=== RUN   TestPullDiskQuota/layer_crosses_the_quota
+=== RUN   TestPullDiskQuota/ollama_error
+=== RUN   TestPullDiskQuota/result_above_the_quota_is_deleted
+=== RUN   TestPullDiskQuota/broken_line_after_success
+model pull failed
+=== RUN   TestPullDiskQuota/fits
+--- PASS: TestPullDiskQuota (0.38s)
+    --- PASS: TestPullDiskQuota/no_quota (0.03s)
+    --- PASS: TestPullDiskQuota/installed_models_fill_the_quota (0.03s)
+    --- PASS: TestPullDiskQuota/layer_crosses_the_quota (0.09s)
+    --- PASS: TestPullDiskQuota/ollama_error (0.05s)
+    --- PASS: TestPullDiskQuota/result_above_the_quota_is_deleted (0.07s)
+    --- PASS: TestPullDiskQuota/broken_line_after_success (0.05s)
+    --- PASS: TestPullDiskQuota/fits (0.08s)
+=== RUN   TestPullWithoutQuotaWarns
+--- PASS: TestPullWithoutQuotaWarns (0.01s)
+=== RUN   TestPullStallTimesOut
+model pull failed
+--- PASS: TestPullStallTimesOut (1.50s)
+=== RUN   TestPullMovingLongerThanIdle
+--- PASS: TestPullMovingLongerThanIdle (0.58s)
+=== RUN   TestGatewayClientThroughOwnRelayDialer
+node: gateway connection host=dbc298251c51321b7266e78d1c151c2b62aff8cb.reach.p2p-ai.invalid:8090 key_exchange="post-quantum hybrid"
+tls: refused gateway certificate host=dbc298251c51321b7266e78d1c151c2b62aff8cb.reach.p2p-ai.invalid:8090 reason=unknown_ca served_leaf_sha256=225443202265b651288628843752e4e2adae5f8a2da3ea26a441bdb6d25ad10b hint="the gateway certificate was not signed by the CA in tls.ca_file; check that the file holds the gateway's CA"
+tls: refused gateway certificate host=dbc298251c51321b7266e78d1c151c2b62aff8cb.reach.p2p-ai.invalid:8090 reason=unknown_ca_no_ca_file served_leaf_sha256=1a4247e1e292642ee4fcdf8e3207900f71b3fc3c5aa32a5a79e765e47699b4dc hint="no tls.ca_file is set, so only the system roots are trusted; set tls.ca_file to the CA that signed the gateway certificate"
+http: TLS handshake error from 127.0.0.1:55012: read tcp 127.0.0.1:40479->127.0.0.1:55012: use of closed network connection
+--- PASS: TestGatewayClientThroughOwnRelayDialer (0.02s)
+=== RUN   TestGatewayClientDeviceKeyThroughAllowListRelay
+node: gateway connection host=a5325b61e100f09c5f858dde67e01ecb122c8005.reach.p2p-ai.invalid:8090 key_exchange="post-quantum hybrid"
+--- PASS: TestGatewayClientDeviceKeyThroughAllowListRelay (0.04s)
+=== RUN   TestDiscoverProbesAndJoinsRelayedGateway
+--- PASS: TestDiscoverProbesAndJoinsRelayedGateway (0.04s)
+=== RUN   TestReachConfigValidation
+--- PASS: TestReachConfigValidation (0.00s)
+=== RUN   TestReachModeParse
+--- PASS: TestReachModeParse (0.00s)
+=== RUN   TestReachModeRelayNameGateway
+--- PASS: TestReachModeRelayNameGateway (0.00s)
+=== RUN   TestReachModeCeiling
+--- PASS: TestReachModeCeiling (0.00s)
+=== RUN   TestReachModeRelayOnlyAdvert
+--- PASS: TestReachModeRelayOnlyAdvert (0.00s)
+=== RUN   TestStatusReadings
+--- PASS: TestStatusReadings (0.00s)
+=== RUN   TestRoleConfig
+--- PASS: TestRoleConfig (0.00s)
+=== RUN   TestRoleClassifiesCommands
+--- PASS: TestRoleClassifiesCommands (0.00s)
+=== RUN   TestToolsRoleServesNoModels
+--- PASS: TestToolsRoleServesNoModels (0.01s)
+=== RUN   TestModelsRoleRunsNoTools
+--- PASS: TestModelsRoleRunsNoTools (0.03s)
+=== RUN   TestRunAsksForHoldAndSkipsTheSleep
+--- PASS: TestRunAsksForHoldAndSkipsTheSleep (0.47s)
+=== RUN   TestRunSleepsWhenTheGatewayDoesNotHold
+--- PASS: TestRunSleepsWhenTheGatewayDoesNotHold (0.41s)
+=== RUN   TestRunDoesNotSpinOnAnEarlyHeldAnswer
+--- PASS: TestRunDoesNotSpinOnAnEarlyHeldAnswer (0.42s)
+=== RUN   TestCycleNeverAsksForHold
+--- PASS: TestCycleNeverAsksForHold (0.01s)
+=== RUN   TestShutdownCutsAHeldHeartbeatShort
+--- PASS: TestShutdownCutsAHeldHeartbeatShort (0.06s)
+=== RUN   TestWaitMs
+--- PASS: TestWaitMs (0.00s)
+=== RUN   TestPickCtx
+--- PASS: TestPickCtx (0.00s)
+=== RUN   TestValidateRuntimeHints
+--- PASS: TestValidateRuntimeHints (0.00s)
+=== RUN   TestKVBytesPerToken
+--- PASS: TestKVBytesPerToken (0.00s)
+=== RUN   TestCtxBucketsInJob
+--- PASS: TestCtxBucketsInJob (0.01s)
+=== RUN   TestResultCopyOnRequest
+--- PASS: TestResultCopyOnRequest (0.00s)
+=== RUN   TestLoadedWireRuntimeHints
+--- PASS: TestLoadedWireRuntimeHints (0.00s)
+=== RUN   TestRunJobForwardsSignedEnvelopeAndRelaysEvidence
+--- PASS: TestRunJobForwardsSignedEnvelopeAndRelaysEvidence (0.04s)
+=== RUN   TestRunJobRefusedWithoutSandbox
+--- PASS: TestRunJobRefusedWithoutSandbox (0.01s)
+=== RUN   TestRunJobOriginPolicyAppliesBeforeForwarding
+--- PASS: TestRunJobOriginPolicyAppliesBeforeForwarding (0.04s)
+=== RUN   TestRunJobOneAtATime
+--- PASS: TestRunJobOneAtATime (0.06s)
+=== RUN   TestRunJobRunnerFailuresFailClosed
+=== RUN   TestRunJobRunnerFailuresFailClosed/refusal_code_passes_through
+=== RUN   TestRunJobRunnerFailuresFailClosed/unknown_code_becomes_internal
+=== RUN   TestRunJobRunnerFailuresFailClosed/long_message_replaced
+=== RUN   TestRunJobRunnerFailuresFailClosed/not_JSON
+=== RUN   TestRunJobRunnerFailuresFailClosed/ok_with_error_status
+--- PASS: TestRunJobRunnerFailuresFailClosed (0.17s)
+    --- PASS: TestRunJobRunnerFailuresFailClosed/refusal_code_passes_through (0.04s)
+    --- PASS: TestRunJobRunnerFailuresFailClosed/unknown_code_becomes_internal (0.03s)
+    --- PASS: TestRunJobRunnerFailuresFailClosed/long_message_replaced (0.03s)
+    --- PASS: TestRunJobRunnerFailuresFailClosed/not_JSON (0.04s)
+    --- PASS: TestRunJobRunnerFailuresFailClosed/ok_with_error_status (0.03s)
+=== RUN   TestRunJobUnreachableRunner
+--- PASS: TestRunJobUnreachableRunner (0.02s)
+=== RUN   TestSandboxSocketConfigValidation
+--- PASS: TestSandboxSocketConfigValidation (0.00s)
+=== RUN   TestSandboxRecordFollowsTheRunner
+--- PASS: TestSandboxRecordFollowsTheRunner (0.01s)
+=== RUN   TestCancelRunForwardsSignedEnvelope
+--- PASS: TestCancelRunForwardsSignedEnvelope (0.03s)
+=== RUN   TestCancelRunRefusedWithoutSandbox
+--- PASS: TestCancelRunRefusedWithoutSandbox (0.00s)
+=== RUN   TestCancelRunRunnerRefusalFailsClosed
+--- PASS: TestCancelRunRunnerRefusalFailsClosed (0.02s)
+=== RUN   TestRunJobInputsAreDownloadedAndSupplied
+--- PASS: TestRunJobInputsAreDownloadedAndSupplied (0.05s)
+=== RUN   TestRunJobInputsRefusedBeforeTheRunner
+--- PASS: TestRunJobInputsRefusedBeforeTheRunner (0.08s)
+=== RUN   TestPublicNetworkOriginRefusedUnlessOptedIn
+--- PASS: TestPublicNetworkOriginRefusedUnlessOptedIn (0.05s)
+=== RUN   TestRunJobOverLoopbackAddr
+--- PASS: TestRunJobOverLoopbackAddr (0.03s)
+=== RUN   TestSandboxAddrConfigValidation
+--- PASS: TestSandboxAddrConfigValidation (0.00s)
+=== RUN   TestSessionForwardsSignedEnvelopesAndRelaysAnswers
+--- PASS: TestSessionForwardsSignedEnvelopesAndRelaysAnswers (0.03s)
+=== RUN   TestSessionPolicyBeforeForwarding
+--- PASS: TestSessionPolicyBeforeForwarding (0.08s)
+=== RUN   TestSessionRunnerRefusalsFailClosed
+=== RUN   TestSessionRunnerRefusalsFailClosed/not_found_passes_through
+=== RUN   TestSessionRunnerRefusalsFailClosed/unknown_code_becomes_internal
+=== RUN   TestSessionRunnerRefusalsFailClosed/too_large
+--- PASS: TestSessionRunnerRefusalsFailClosed (0.09s)
+    --- PASS: TestSessionRunnerRefusalsFailClosed/not_found_passes_through (0.04s)
+    --- PASS: TestSessionRunnerRefusalsFailClosed/unknown_code_becomes_internal (0.03s)
+    --- PASS: TestSessionRunnerRefusalsFailClosed/too_large (0.03s)
+=== RUN   TestRunJobWorkspaceSnapshotIsSent
+--- PASS: TestRunJobWorkspaceSnapshotIsSent (0.06s)
+=== RUN   TestRunJobWorkspaceRefusedBeforeTheRunner
+--- PASS: TestRunJobWorkspaceRefusedBeforeTheRunner (0.17s)
+=== RUN   TestSandboxPathRuleMatchesTheRunner
+--- PASS: TestSandboxPathRuleMatchesTheRunner (0.00s)
+=== RUN   TestSchedSingleUpstreamNeverQueues
+--- PASS: TestSchedSingleUpstreamNeverQueues (0.00s)
+=== RUN   TestSchedUnknownUpstreamRefused
+--- PASS: TestSchedUnknownUpstreamRefused (0.00s)
+=== RUN   TestSchedMainFirstStandbyWaitsForMainIdle
+--- PASS: TestSchedMainFirstStandbyWaitsForMainIdle (0.01s)
+=== RUN   TestSchedReserveForMain
+--- PASS: TestSchedReserveForMain (0.00s)
+=== RUN   TestSchedMainQueuedFirst
+--- PASS: TestSchedMainQueuedFirst (0.01s)
+=== RUN   TestSchedQueueBoundedAndExpires
+--- PASS: TestSchedQueueBoundedAndExpires (0.05s)
+=== RUN   TestSchedMainOfflineLetsStandbyRun
+--- PASS: TestSchedMainOfflineLetsStandbyRun (0.00s)
+=== RUN   TestSchedParallelFairShare
+--- PASS: TestSchedParallelFairShare (0.01s)
+=== RUN   TestSchedCancelAndClose
+--- PASS: TestSchedCancelAndClose (0.01s)
+=== RUN   TestSchedNeverPassesCap
+--- PASS: TestSchedNeverPassesCap (0.02s)
+=== RUN   TestValidateUpstreamPolicy
+--- PASS: TestValidateUpstreamPolicy (0.00s)
+=== RUN   TestSchedStatesListsEveryUpstreamInOrder
+--- PASS: TestSchedStatesListsEveryUpstreamInOrder (0.00s)
+=== RUN   TestEvalJobRejectsInvalidBodies
+self-training: eval of "llama3.2:1b" started (16 tasks)
+self-training: eval of "llama3.2:1b" ended after 11ms: completed
+--- PASS: TestEvalJobRejectsInvalidBodies (0.05s)
+=== RUN   TestEvalJobPreconditions
+--- PASS: TestEvalJobPreconditions (0.01s)
+=== RUN   TestEvalJobRunsAndReturnsAnswers
+self-training: eval of "llama3.2:1b" started (2 tasks)
+self-training: eval of "llama3.2:1b" ended after 132ms: completed
+--- PASS: TestEvalJobRunsAndReturnsAnswers (0.16s)
+=== RUN   TestEvalJobAnswerIsCapped
+self-training: eval of "llama3.2:1b" started (1 tasks)
+self-training: eval of "llama3.2:1b" ended after 1ms: completed
+--- PASS: TestEvalJobAnswerIsCapped (0.03s)
+=== RUN   TestEvalJobOneAtATimeAndPreemptedByRealWork
+self-training: eval of "llama3.2:1b" started (1 tasks)
+job jr accepted (gateway request -)
+self-training: eval of "llama3.2:1b" ended after 101ms: aborted / preempted
+job jr ended: completed
+--- PASS: TestEvalJobOneAtATimeAndPreemptedByRealWork (1.58s)
+=== RUN   TestEvalJobStopsWhenIdleConditionIsLost
+self-training: eval of "llama3.2:1b" started (1 tasks)
+self-training: eval of "llama3.2:1b" ended after 502ms: aborted / idle_lost
+--- PASS: TestEvalJobStopsWhenIdleConditionIsLost (0.53s)
+=== RUN   TestEvalJobStopsWhenModelIsUnloaded
+self-training: eval of "llama3.2:1b" started (2 tasks)
+self-training: eval of "llama3.2:1b" ended after 306ms: aborted / model_unloaded
+--- PASS: TestEvalJobStopsWhenModelIsUnloaded (0.32s)
+=== RUN   TestEvalJobTaskDeadline
+self-training: eval of "llama3.2:1b" started (1 tasks)
+self-training: eval of "llama3.2:1b" ended after 201ms: unavailable / backend unavailable
+--- PASS: TestEvalJobTaskDeadline (0.23s)
+=== RUN   TestEvalJobEndsOnShutdown
+self-training: eval of "llama3.2:1b" started (1 tasks)
+self-training: eval of "llama3.2:1b" ended after 101ms: aborted / shutdown
+--- PASS: TestEvalJobEndsOnShutdown (0.11s)
+=== RUN   TestSelfTrainingConfigDefaultsOff
+--- PASS: TestSelfTrainingConfigDefaultsOff (0.00s)
+=== RUN   TestSelfTrainingConfigRanges
+--- PASS: TestSelfTrainingConfigRanges (0.00s)
+=== RUN   TestInWindowsWrapsMidnight
+--- PASS: TestInWindowsWrapsMidnight (0.00s)
+=== RUN   TestIdleBlockersEachCondition
+--- PASS: TestIdleBlockersEachCondition (0.00s)
+=== RUN   TestIdleTrackerSettlesAndRollsTheDay
+--- PASS: TestIdleTrackerSettlesAndRollsTheDay (0.00s)
+=== RUN   TestSelfTrainingCapabilitiesHeartbeatAndRefusal
+--- PASS: TestSelfTrainingCapabilitiesHeartbeatAndRefusal (0.01s)
+=== RUN   TestSelfTrainingVectorsDefaultsAndConfig
+--- PASS: TestSelfTrainingVectorsDefaultsAndConfig (0.00s)
+=== RUN   TestSelfTrainingVectorsWindows
+--- PASS: TestSelfTrainingVectorsWindows (0.00s)
+=== RUN   TestSelfTrainingVectorsBlockers
+--- PASS: TestSelfTrainingVectorsBlockers (0.00s)
+=== RUN   TestSelfTrainingVectorsTracker
+--- PASS: TestSelfTrainingVectorsTracker (0.03s)
+=== RUN   TestSelfTrainingVectorsEvalJob
+--- PASS: TestSelfTrainingVectorsEvalJob (0.00s)
+=== RUN   TestSelfTrainingVectorsEvalAnswerStopAndProbe
+--- PASS: TestSelfTrainingVectorsEvalAnswerStopAndProbe (0.00s)
+=== RUN   TestSharedBackendOtherModelsAreInvisible
+auto-loaded llama3.2:1b
+--- PASS: TestSharedBackendOtherModelsAreInvisible (0.01s)
+=== RUN   TestSplitSlotsOptimiser
+--- PASS: TestSplitSlotsOptimiser (0.00s)
+=== RUN   TestSlotGateEnforces
+--- PASS: TestSlotGateEnforces (0.00s)
+=== RUN   TestNoteDemandIsStrict
+--- PASS: TestNoteDemandIsStrict (0.00s)
+=== RUN   TestValidateSlotSplit
+--- PASS: TestValidateSlotSplit (0.00s)
+=== RUN   TestDualEngineNodeAdvertisesAndEnforcesTheSplit
+model engine: NEXUS native runtime in use (engine 0.2.0)
+job jns1 ended: error resource_exhausted
+--- PASS: TestDualEngineNodeAdvertisesAndEnforcesTheSplit (0.01s)
+=== RUN   TestSpaceCommandIsForwardedUnchanged
+--- PASS: TestSpaceCommandIsForwardedUnchanged (0.06s)
+=== RUN   TestSpacePolicyAppliesBeforeForwarding
+--- PASS: TestSpacePolicyAppliesBeforeForwarding (0.04s)
+=== RUN   TestTLSRejectLogsReasons
+=== RUN   TestTLSRejectLogsReasons/no_ca_file
+=== RUN   TestTLSRejectLogsReasons/wrong_ca
+=== RUN   TestTLSRejectLogsReasons/wrong_pin_with_valid_chain
+=== RUN   TestTLSRejectLogsReasons/wrong_pin,_pin-only
+--- PASS: TestTLSRejectLogsReasons (0.04s)
+    --- PASS: TestTLSRejectLogsReasons/no_ca_file (0.00s)
+    --- PASS: TestTLSRejectLogsReasons/wrong_ca (0.02s)
+    --- PASS: TestTLSRejectLogsReasons/wrong_pin_with_valid_chain (0.01s)
+    --- PASS: TestTLSRejectLogsReasons/wrong_pin,_pin-only (0.00s)
+=== RUN   TestTLSRejectIncludesServedLeafHashWhenKnown
+--- PASS: TestTLSRejectIncludesServedLeafHashWhenKnown (0.01s)
+=== RUN   TestTLSRejectQuietOnSuccessAndNonTLSErrors
+--- PASS: TestTLSRejectQuietOnSuccessAndNonTLSErrors (0.00s)
+=== RUN   TestSafeASCIIStripsControls
+--- PASS: TestSafeASCIIStripsControls (0.00s)
+=== RUN   TestWorkspaceToolDocuments
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+workspace tool: find_files in ws1: ok in 3 ms
+workspace tool: find_files in ws1: ok in 6 ms
+workspace tool: find_files in ws1: tool error in 1 ms
+workspace tool: file_info in ws1: ok in 5 ms
+workspace tool: file_info in ws1: ok in 8 ms
+workspace tool: extract_text in ws1: ok in 3 ms
+workspace tool: extract_text in ws1: ok in 2 ms
+workspace tool: extract_text in ws1: ok in 4 ms
+workspace tool: extract_text in ws1: tool error in 1 ms
+workspace tool: extract_text in ws1: tool error in 1 ms
+workspace tool: file_info in ws1: ok in 1 ms
+workspace tool: extract_text in ws1: tool error in 4 ms
+workspace tool: search_text in ws1: ok in 2 ms
+workspace tool: search_text in ws1: ok in 6 ms
+--- PASS: TestWorkspaceToolDocuments (0.57s)
+=== RUN   TestWorkspaceToolDocumentsReadOnly
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only true, network isolated true)
+workspace tool: find_files in ws1: ok in 2 ms
+workspace tool: file_info in ws1: ok in 8 ms
+workspace tool: extract_text in ws1: ok in 3 ms
+--- PASS: TestWorkspaceToolDocumentsReadOnly (0.18s)
+=== RUN   TestFsWorkspaceManifestPinned
+--- PASS: TestFsWorkspaceManifestPinned (0.11s)
+=== RUN   TestToolHostNodeChecks
+--- PASS: TestToolHostNodeChecks (0.04s)
+=== RUN   TestToolHostHandshakeChecks
+--- PASS: TestToolHostHandshakeChecks (0.35s)
+=== RUN   TestToolHostSupervision
+workspace tools: fake 9.9.9 ready (Node.js v22.24.0, 14 tools, read-only false, network isolated true)
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: 3 calls in a row timed out; restarting the toolkit
+workspace tools: the toolkit stopped; restarting in 20ms
+workspace tools: toolkit restarted
+workspace tools: the toolkit sent a message over 69632 bytes; restarting it
+workspace tools: the toolkit stopped; restarting in 40ms
+workspace tools: toolkit restarted
+workspace tools: the toolkit stopped; restarting in 80ms
+workspace tools: toolkit restarted
+workspace tools: the toolkit stopped; restarting in 160ms
+workspace tools: toolkit restarted
+workspace tools: the toolkit stopped; restarting in 320ms
+workspace tools: toolkit restarted
+workspace tools: the toolkit stopped; restarting in 640ms
+workspace tools: the toolkit failed 5 times in 10m0s; workspace tools stay off until the node restarts
+--- PASS: TestToolHostSupervision (3.44s)
+=== RUN   TestToolHostPing
+workspace tools: fake 9.9.9 ready (Node.js v22.24.0, 14 tools, read-only false, network isolated true)
+workspace tools: the toolkit did not answer a ping; restarting it
+workspace tools: the toolkit did not answer a ping; restarting it
+workspace tools: the toolkit stopped; restarting in 2s
+workspace tools: toolkit restarted
+--- PASS: TestToolHostPing (2.76s)
+=== RUN   TestWorkspaceToolCommand
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+workspace tool: write_file in ws1: ok in 9 ms
+workspace tool: read_file in ws1: ok in 2 ms
+workspace tool: search_text in ws1: ok in 4 ms
+workspace tool: read_file in ws1: tool error in 2 ms
+workspace tool: list_files in ws1: ok in 1 ms
+--- PASS: TestWorkspaceToolCommand (0.64s)
+=== RUN   TestWorkspaceToolReadOnlyAndPolicy
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only true, network isolated true)
+workspace tool: list_files in ws1: ok in 3 ms
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+--- PASS: TestWorkspaceToolReadOnlyAndPolicy (0.29s)
+=== RUN   TestWorkspaceToolThenDelta
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+workspace sync: workspace prj-cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace tool: write_file in prj-cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd: ok in 5 ms
+workspace sync: workspace prj-cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd version 1: sent 1 changed file(s), 0 deleted
+--- PASS: TestWorkspaceToolThenDelta (0.21s)
+=== RUN   TestMCPHostConfig
+--- PASS: TestMCPHostConfig (0.01s)
+=== RUN   TestPeerIDAndAuthVectors
+--- PASS: TestPeerIDAndAuthVectors (0.00s)
+=== RUN   TestEnvelopeVector
+--- PASS: TestEnvelopeVector (0.00s)
+=== RUN   TestEnvelopeCases
+--- PASS: TestEnvelopeCases (0.00s)
+=== RUN   TestEnvelopeFieldsRequired
+--- PASS: TestEnvelopeFieldsRequired (0.00s)
+=== RUN   TestPolicyVectors
+--- PASS: TestPolicyVectors (0.00s)
+=== RUN   TestCatalogAndSelectVectors
+--- PASS: TestCatalogAndSelectVectors (0.00s)
+=== RUN   TestCompressionVectors
+--- PASS: TestCompressionVectors (0.00s)
+=== RUN   TestPreparePrompt
+--- PASS: TestPreparePrompt (0.00s)
+=== RUN   TestRateLimiter
+--- PASS: TestRateLimiter (0.00s)
+=== RUN   TestConfigValidation
+--- PASS: TestConfigValidation (0.00s)
+=== RUN   TestParseNvidiaSmi
+--- PASS: TestParseNvidiaSmi (0.00s)
+=== RUN   TestParseRocmSmiMocked
+--- PASS: TestParseRocmSmiMocked (0.00s)
+=== RUN   TestParseWMIAndVendorNeutral
+--- PASS: TestParseWMIAndVendorNeutral (0.00s)
+=== RUN   TestParseWMIRegistryVRAM
+--- PASS: TestParseWMIRegistryVRAM (0.00s)
+=== RUN   TestMaxTokensVectors
+--- PASS: TestMaxTokensVectors (0.00s)
+=== RUN   TestConfigMaxOutputTokens
+--- PASS: TestConfigMaxOutputTokens (0.00s)
+=== RUN   TestPlatformFileVectors
+--- PASS: TestPlatformFileVectors (0.01s)
+=== RUN   TestUpstreamsConfigValid
+--- PASS: TestUpstreamsConfigValid (0.00s)
+=== RUN   TestUpstreamsConfigRefused
+--- PASS: TestUpstreamsConfigRefused (0.03s)
+=== RUN   TestExecKeys
+--- PASS: TestExecKeys (0.00s)
+=== RUN   TestUpstreamConfigDerived
+--- PASS: TestUpstreamConfigDerived (0.00s)
+=== RUN   TestExecutorKeepsUpstreamsApart
+--- PASS: TestExecutorKeepsUpstreamsApart (0.00s)
+=== RUN   TestTwoUpstreamsInference
+job j1 accepted (gateway request -)
+job j1 ended: completed
+job j1 accepted (gateway request -)
+job j1 ended: completed
+--- PASS: TestTwoUpstreamsInference (0.06s)
+=== RUN   TestMainFirstStandbyWaitsForMain
+job j2 accepted (gateway request -)
+job j2 ended: completed
+--- PASS: TestMainFirstStandbyWaitsForMain (0.06s)
+=== RUN   TestUpstreamRefusesControlCharJobID
+--- PASS: TestUpstreamRefusesControlCharJobID (0.02s)
+=== RUN   TestRunServesEveryUpstream
+--- PASS: TestRunServesEveryUpstream (0.03s)
+=== RUN   TestUpstreamCopiesOutsideMainRoot
+--- PASS: TestUpstreamCopiesOutsideMainRoot (0.00s)
+=== RUN   TestWebFetchForwardsSignedEnvelopeAndRelaysResult
+--- PASS: TestWebFetchForwardsSignedEnvelopeAndRelaysResult (0.03s)
+=== RUN   TestWebFetchRefusedWithoutRunner
+--- PASS: TestWebFetchRefusedWithoutRunner (0.01s)
+=== RUN   TestWebFetchNodePolicyAppliesBeforeForwarding
+--- PASS: TestWebFetchNodePolicyAppliesBeforeForwarding (0.02s)
+=== RUN   TestWebFetchRefusesARunnerThatIsNotConfined
+--- PASS: TestWebFetchRefusesARunnerThatIsNotConfined (0.07s)
+=== RUN   TestWebFetchErrorsPassOnlyKnownCodes
+--- PASS: TestWebFetchErrorsPassOnlyKnownCodes (0.16s)
+=== RUN   TestWebFetchBoundsFetchesAtATime
+--- PASS: TestWebFetchBoundsFetchesAtATime (0.05s)
+=== RUN   TestWebSocketConfigValidationAndRecord
+--- PASS: TestWebSocketConfigValidationAndRecord (0.01s)
+=== RUN   TestWebBrowseGoesOnlyToARunnerWithABrowser
+--- PASS: TestWebBrowseGoesOnlyToARunnerWithABrowser (0.06s)
+=== RUN   TestWebUnconfinedRunnerNeedsOptIn
+--- PASS: TestWebUnconfinedRunnerNeedsOptIn (0.05s)
+=== RUN   TestWorkflowWorkerDisabledByDefault
+--- PASS: TestWorkflowWorkerDisabledByDefault (0.01s)
+=== RUN   TestWorkflowWorkerCapabilitiesAdvertised
+--- PASS: TestWorkflowWorkerCapabilitiesAdvertised (0.01s)
+=== RUN   TestWorkflowWorkerDispatchBoundaryEnforcement
+=== RUN   TestWorkflowWorkerDispatchBoundaryEnforcement/accepts_valid_lease_and_emits_sha256_receipt_then_rejects_replay
+=== RUN   TestWorkflowWorkerDispatchBoundaryEnforcement/rejects_expired_lease,_wrong_worker_id,_shell/egress/cap_escalation,_traversal,_and_oversize_artifact
+=== RUN   TestWorkflowWorkerDispatchBoundaryEnforcement/cancels_in-flight_workflow_task_cleanly
+--- PASS: TestWorkflowWorkerDispatchBoundaryEnforcement (0.07s)
+    --- PASS: TestWorkflowWorkerDispatchBoundaryEnforcement/accepts_valid_lease_and_emits_sha256_receipt_then_rejects_replay (0.03s)
+    --- PASS: TestWorkflowWorkerDispatchBoundaryEnforcement/rejects_expired_lease,_wrong_worker_id,_shell/egress/cap_escalation,_traversal,_and_oversize_artifact (0.02s)
+    --- PASS: TestWorkflowWorkerDispatchBoundaryEnforcement/cancels_in-flight_workflow_task_cleanly (0.02s)
+=== RUN   TestWorkspaceCommandsDispatch
+--- PASS: TestWorkspaceCommandsDispatch (0.01s)
+=== RUN   TestWorkspaceDelta
+workspace sync: workspace prj-abababababababababababababababab version 3 ready (3 file(s), 3 fetched, 0 reused)
+workspace sync: workspace prj-abababababababababababababababab version 3: sent 0 changed file(s), 0 deleted
+workspace sync: workspace prj-abababababababababababababababab version 3: sent 4 changed file(s), 1 deleted
+workspace sync: workspace prj-abababababababababababababababab version 3: sent 4 changed file(s), 1 deleted
+workspace sync: workspace prj-abababababababababababababababab version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace sync: workspace prj-abababababababababababababababab version 1: sent 0 changed file(s), 0 deleted
+--- PASS: TestWorkspaceDelta (2.80s)
+=== RUN   TestWorkspacePrune
+workspace sync: workspace prj-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace sync: workspace prj-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace sync: workspace prj-cccccccccccccccccccccccccccccccc version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace sync: prune removed 2 copy(ies), kept 1, skipped 1 busy
+workspace sync: prune removed 2 copy(ies), kept 0, skipped 0 busy
+workspace sync: workspace prj-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa version 2 ready (1 file(s), 1 fetched, 0 reused)
+workspace sync: prune removed 1 copy(ies), kept 0, skipped 0 busy
+--- PASS: TestWorkspacePrune (0.15s)
+=== RUN   TestWorkspaceSnapshotTools
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+workspace sync: workspace prj-abababababababababababababababab version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace tool: workspace_snapshot in prj-abababababababababababababababab: ok in 7 ms
+workspace tool: write_file in prj-abababababababababababababababab: ok in 2 ms
+workspace tool: write_file in prj-abababababababababababababababab: ok in 4 ms
+workspace tool: workspace_diff in prj-abababababababababababababababab: ok in 4 ms
+workspace tool: workspace_restore in prj-abababababababababababababababab: ok in 4 ms
+workspace sync: workspace prj-abababababababababababababababab version 1: sent 0 changed file(s), 0 deleted
+workspace sync: workspace prj-abababababababababababababababab version 2 ready (1 file(s), 1 fetched, 0 reused)
+workspace tool: workspace_snapshots in prj-abababababababababababababababab: ok in 1 ms
+workspace tool: workspace_snapshot in prj-abababababababababababababababab: ok in 5 ms
+workspace sync: workspace prj-abababababababababababababababab dropped
+workspace sync: prune removed 1 copy(ies), kept 0, skipped 0 busy
+--- PASS: TestWorkspaceSnapshotTools (0.50s)
+=== RUN   TestWorkspaceSnapshotReadOnlyNode
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only true, network isolated true)
+workspace sync: workspace prj-12121212121212121212121212121212 version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace tool: workspace_snapshots in prj-12121212121212121212121212121212: ok in 1 ms
+workspace tool: workspace_diff in prj-12121212121212121212121212121212: tool error in 1 ms
+--- PASS: TestWorkspaceSnapshotReadOnlyNode (0.22s)
+=== RUN   TestWorkspaceSearchSkipsSymlinks
+--- PASS: TestWorkspaceSearchSkipsSymlinks (0.01s)
+=== RUN   TestWorkspaceMaterializeReuseAndSwap
+workspace sync: workspace prj-abababababababababababababababab version 1 ready (2 file(s), 2 fetched, 0 reused)
+workspace sync: workspace prj-abababababababababababababababab version 1 ready (2 file(s), 1 fetched, 1 reused)
+workspace sync: workspace prj-abababababababababababababababab version 2 ready (2 file(s), 1 fetched, 1 reused)
+workspace sync: workspace prj-abababababababababababababababab version 4 ready (3 file(s), 1 fetched, 2 reused)
+workspace sync: workspace prj-abababababababababababababababab dropped
+--- PASS: TestWorkspaceMaterializeReuseAndSwap (1.27s)
+=== RUN   TestWorkspaceMaterializeRefusals
+workspace sync: workspace prj-cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd version 1 ready (1 file(s), 1 fetched, 0 reused)
+--- PASS: TestWorkspaceMaterializeRefusals (0.64s)
+=== RUN   TestWorkspacePolicyGate
+--- PASS: TestWorkspacePolicyGate (0.01s)
+=== RUN   TestWorkspaceAcquireAndResolve
+--- PASS: TestWorkspaceAcquireAndResolve (0.00s)
+=== RUN   TestWorkspaceReadWriteListAndSearch
+--- PASS: TestWorkspaceReadWriteListAndSearch (0.00s)
+=== RUN   TestWorkspaceExtractZip
+--- PASS: TestWorkspaceExtractZip (0.01s)
+=== RUN   TestWorkspaceCreateZip
+--- PASS: TestWorkspaceCreateZip (0.00s)
+=== RUN   TestWorkspaceRejectsPortableTraversal
+--- PASS: TestWorkspaceRejectsPortableTraversal (0.00s)
+=== RUN   TestWorkspaceExtractZipWithDirectoryEntries
+--- PASS: TestWorkspaceExtractZipWithDirectoryEntries (0.00s)
+=== RUN   TestPreparePromptZstd
+--- PASS: TestPreparePromptZstd (0.01s)
+=== RUN   TestCapsOfferZstdOnlyWhenOn
+--- PASS: TestCapsOfferZstdOnlyWhenOn (0.00s)
+=== RUN   FuzzParseJoinFile
+=== RUN   FuzzParseJoinFile/seed#0
+=== RUN   FuzzParseJoinFile/seed#1
+=== RUN   FuzzParseJoinFile/seed#2
+=== RUN   FuzzParseJoinFile/seed#3
+=== RUN   FuzzParseJoinFile/seed#4
+=== RUN   FuzzParseJoinFile/seed#5
+=== RUN   FuzzParseJoinFile/seed#6
+--- PASS: FuzzParseJoinFile (0.00s)
+    --- PASS: FuzzParseJoinFile/seed#0 (0.00s)
+    --- PASS: FuzzParseJoinFile/seed#1 (0.00s)
+    --- PASS: FuzzParseJoinFile/seed#2 (0.00s)
+    --- PASS: FuzzParseJoinFile/seed#3 (0.00s)
+    --- PASS: FuzzParseJoinFile/seed#4 (0.00s)
+    --- PASS: FuzzParseJoinFile/seed#5 (0.00s)
+    --- PASS: FuzzParseJoinFile/seed#6 (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	57.439s
+=== RUN   TestHostsAdd
+--- PASS: TestHostsAdd (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	0.036s

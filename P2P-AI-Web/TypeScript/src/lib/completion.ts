@@ -11,14 +11,19 @@ import type { StreamEvent } from "./types";
 
 export type RunMeta = { projectId?: string | null; source: "web" | "openai" | "ollama" };
 
-/** Performs every admission check eagerly (throws ApiError) and returns the event stream. */
-export function startRun(ctx: AuthContext, input: RunInput, meta: RunMeta): AsyncGenerator<StreamEvent> {
+/** The request limit of a chat, plain or with tools. @throws ApiError 429 when it is used up (CWE-770). */
+export function chatRateLimit(ctx: AuthContext) {
   const s = getSettings();
   if (ctx.role === "admin") {
     rateLimit(`chat:${ctx.id}`, 600, 60_000); // admins are unrestricted, but still flood-guarded
   } else {
     rateLimit(`chat:${ctx.id}`, numSetting(s, "rate_limit_max_requests"), numSetting(s, "rate_limit_window_sec") * 1000);
   }
+}
+
+/** Performs every admission check eagerly (throws ApiError) and returns the event stream. */
+export function startRun(ctx: AuthContext, input: RunInput, meta: RunMeta): AsyncGenerator<StreamEvent> {
+  chatRateLimit(ctx);
   const promptTokens = estimatePromptTokens(input.messages);
   const reserve = promptTokens + (input.maxTokens ?? 512);
   // SECURITY: check+reserve is one synchronous step, so concurrent requests cannot jointly exceed a cap (CWE-362).

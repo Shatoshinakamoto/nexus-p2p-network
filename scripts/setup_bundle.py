@@ -62,6 +62,7 @@ INCLUDE = [
     "deploy/desktop-commander/",
     "deploy/universal-tools/",  # the universal image's pinned language servers (ADR-035 U2b)
     "deploy/toolkits/",
+    "deploy/vm/",  # the workspace image for virtual machines (setup.sh --spaces-vm)
     "P2P-AI-Nodes/Go/",
     "P2P-AI-Gateways/Go/",
     "P2P-AI-Web/TypeScript/",
