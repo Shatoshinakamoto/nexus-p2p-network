@@ -194,6 +194,10 @@ type Gateway struct {
 	plans *planSigner
 	// payQuotes signs x402 price quotes (GATEWAY_PAY_QUOTES, pay_quotes.go, NSR-31); nil when it is off.
 	payQuotes *payQuoter
+	// a10* hold opt-in A-10 marketplace registries (GATEWAY_A10_MARKETPLACE, a10_http.go); nil when off.
+	a10Cap      *ProviderCapacityRegistry
+	a10Deploys  *DeployPreviewRegistry
+	a10Receipts *UsageReceiptLedger
 	// a2a serves the opt-in Agent2Agent 1.0 facade (GATEWAY_A2A, a2a.go); nil when it is off.
 	a2a *a2aServer
 	// a2aPush keeps A2A push notification webhooks (GATEWAY_A2A_PUSH, a2a_push.go); nil when push is off.
@@ -545,6 +549,11 @@ func New(cfg Config) *Gateway {
 			}
 			log.Printf("plan signing on (gateway_id=%s plan_public_key_hex=%s)", cfg.GatewayID, ps.publicHex())
 		}
+	}
+	if cfg.A10Marketplace {
+		g.a10Cap = NewProviderCapacityRegistry()
+		g.a10Deploys = NewDeployPreviewRegistry()
+		g.a10Receipts = NewUsageReceiptLedger()
 	}
 	if cfg.PayQuotes {
 		// SECURITY: its own key (NIST SP 800-57); the plan and node public keys in use are compared by value.
@@ -1622,6 +1631,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// NSR-31 gateway-signed x402 price quotes (pay_quotes.go); 404 pay_quotes_off unless GATEWAY_PAY_QUOTES.
 	if handled, e := g.payQuotesRoute(w, r, ip); handled {
+		return e
+	}
+	// A-10 opt-in marketplace, capacity adverts/reservations, deploy previews & usage receipts (a10_http.go).
+	if handled, e := g.a10MarketplaceRoute(w, r, ip); handled {
 		return e
 	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.
