@@ -7,6 +7,7 @@ package gateway
 
 import (
 	"bytes"
+	"context"
 	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/hex"
@@ -32,6 +33,8 @@ type fakeFacilitator struct {
 	settleReason string
 	calls        []string
 	lastAuth     string
+	onVerify     func()                // runs before /verify answers; set it before use, like the next one
+	onSettle     func(context.Context) // runs before /settle answers, with the context of that call
 }
 
 func newFakeFacilitator(t *testing.T) *fakeFacilitator {
@@ -43,6 +46,12 @@ func newFakeFacilitator(t *testing.T) *fakeFacilitator {
 			PaymentRequirements PayQuoteAccept `json:"paymentRequirements"`
 		}
 		_ = json.Unmarshal(body, &req)
+		if r.URL.Path == "/verify" && f.onVerify != nil {
+			f.onVerify()
+		}
+		if r.URL.Path == "/settle" && f.onSettle != nil {
+			f.onSettle(r.Context())
+		}
 		f.mu.Lock()
 		defer f.mu.Unlock()
 		f.calls = append(f.calls, r.URL.Path)

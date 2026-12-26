@@ -64,6 +64,7 @@ import (
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/attach"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
 const (
@@ -263,7 +264,7 @@ func writePublicKeyFile(path, pubHex string) error {
 		werr = os.Chmod(name, 0o644)
 	}
 	if werr == nil {
-		werr = os.Rename(name, path)
+		werr = replacefile.Rename(name, path)
 	}
 	if werr != nil {
 		_ = os.Remove(name)

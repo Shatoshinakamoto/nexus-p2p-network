@@ -1645,16 +1645,6 @@
       "tool": "gosec",
       "rule": "G703",
       "file": "P2P-AI-Gateways/Go/internal/gateway/core.go",
-      "line_sha256": "8bda2aa5b85dd754",
-      "line_at_review": 700,
-      "reason": "writeFileAtomic: path is made by its callers from the operator's settings and from ids that are random, a SHA-256 value or checked by a pattern (runs, projects, shares, packs, manifests); tmp is the random name accounts.CreatePrivateTemp gave a new file in the same folder (CWE-22, CWE-377).",
-      "reviewed_by": "Build embodied AI network in P2P-AI thread",
-      "date": "2026-12-22"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/core.go",
       "line_sha256": "668c189ba4c28c13",
       "line_at_review": 703,
       "reason": "writeFileAtomic: path is made by its callers from the operator's settings and from ids that are random, a SHA-256 value or checked by a pattern (runs, projects, shares, packs, manifests); tmp is the random name accounts.CreatePrivateTemp gave a new file in the same folder (CWE-22, CWE-377).",
@@ -2139,6 +2129,56 @@
       "line_at_review": 204,
       "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool. Read again on 2026-12-22, when the environment on this line or above it changed (jobenv.go).",
       "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/bench_hf.go",
+      "line_sha256": "1e691d2a48fd5292",
+      "line_at_review": 204,
+      "reason": "The host is the constant https://huggingface.co. The handler accepts repo and rev only when they match benchHFRepoRe and benchHFRevRe and have no '..', each part is path-escaped, redirects are refused, and the answer has a time limit and a size cap (CWE-918, CWE-601, CWE-400).",
+      "reviewed_by": "Audit and finish all roadmaps thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/bench_hf.go",
+      "line_sha256": "c00c826a7c14bb05",
+      "line_at_review": 210,
+      "reason": "The host is the constant https://huggingface.co. The handler accepts repo and rev only when they match benchHFRepoRe and benchHFRevRe and have no '..', each part is path-escaped, redirects are refused, and the answer has a time limit and a size cap (CWE-918, CWE-601, CWE-400).",
+      "reviewed_by": "Audit and finish all roadmaps thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go",
+      "line_sha256": "b65fa7d7d8f8259c",
+      "line_at_review": 136,
+      "reason": "SaveUACLPolicyAtomic: the folder is that of the operator's GATEWAY_UACL_POLICY_FILE, or of an admin's persist_file, which confinePersistPath keeps inside the gateway's state folder; '..' is refused and the name must end in .json (CWE-22).",
+      "reviewed_by": "Audit and finish all roadmaps thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go",
+      "line_sha256": "5b9cbbbf922ca0fd",
+      "line_at_review": 146,
+      "reason": "SaveUACLPolicyAtomic, four equal lines: tmpName is the random name that os.CreateTemp has just given to this function's own file, in the folder of the operator's GATEWAY_UACL_POLICY_FILE or inside the gateway's state folder (confinePersistPath) (CWE-22).",
+      "reviewed_by": "Audit and finish all roadmaps thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/pay_settle.go",
+      "line_sha256": "59fa2d8365de1675",
+      "line_at_review": 407,
+      "reason": "payLedger.begin takes the lock for its caller and returns the function that gives it back. All four callers (add, ready, appendPaid, appendSession) have 'defer end()' on the next line, also when begin returns an error.",
+      "reviewed_by": "Audit and finish all roadmaps thread",
       "date": "2026-12-22"
     }
   ]

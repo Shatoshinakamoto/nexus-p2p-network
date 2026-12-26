@@ -44,6 +44,11 @@ flowchart LR
 - `ext.OnAttach(func(ext.NodeEvent))` and `ext.OnJobDone(func(ext.JobEvent))`: value copies (node name, kind, cluster,
   trust, models; job id, model, state, trust level, engine). At most 16 of each.
 - `gatewayrun.Main(name)` is the old body of `cmd/gateway` (configuration, logging, listeners, SIGTERM).
+- `gatewayrun.Serve(gw)` is its last part, for a program that builds the gateway itself (`cmd/federation-hub`): it
+  serves until SIGTERM or Ctrl+C, lets the requests in flight finish, saves the state files and closes the logs, and
+  only then returns. A program must not leave before that, because `http.Server` stops serving as soon as the stop
+  begins. That usually takes a few seconds, and up to 45 while a payment is being settled
+  ([paid-jobs.md](paid-jobs.md)). A second Ctrl+C ends the program at once.
 - The gateway calls `ext.Freeze()` in `gateway.New`; registration after that returns `ext.ErrFrozen`.
 
 ## 3. How it is secure

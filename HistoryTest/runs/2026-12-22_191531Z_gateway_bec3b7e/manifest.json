@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f6dee85b6ab967da202a3c30f66ef96ad179ee1009386c54051ac4568a20be06",
+   "size": 2406
+  },
+  "artifacts/record_linux.sh": {
+   "sha256": "c18428271c9ec742a400968c8893f6c6243973c6e5c6780a7e72e6ec2f101823",
+   "size": 1066
+  },
+  "command.txt": {
+   "sha256": "05ecadb57218fd0b17ffcaabcfed2a1f29ba4eacba8cd4ad18ed23ef55877e4c",
+   "size": 95
+  },
+  "environment.md": {
+   "sha256": "fd6c2b03287f3f933f6d5195669ae0c9b6a3d3b1a47a386d6101d2457ff71807",
+   "size": 229
+  },
+  "logs/output.log": {
+   "sha256": "ad3441b71aef67d715896deb8424840b1a12f26f60333c59c7f1c0ffb8a23ce9",
+   "size": 97710
+  },
+  "results/summary.txt": {
+   "sha256": "de9932b1d56dad8d914d9a7745e8215b3f0419d02b7750936fd773eaf735fec7",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5b81f764c6d38b6ffbffa4021e5ca48e8a7af0914995c627f8fd21db66aa8d39",
+  "run_id": "2026-12-22_184731Z_sast_be37089"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-windows-gateway-files-1797948600",
+  "collected_utc": "",
+  "commit": "bec3b7ec04d07ca1956f15001fcd6a73d0592936",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T19:15:31Z",
+  "dirty": false,
+  "duration_s": 222.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_191531Z_gateway_bec3b7e",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 2029,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 20,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway module on Linux with the race detector, after the review of the Windows repair (pull request 773)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

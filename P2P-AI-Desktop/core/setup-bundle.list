@@ -14,6 +14,7 @@
 644 P2P-AI-Gateways/Go/ext/ext.go
 644 P2P-AI-Gateways/Go/ext/ext_test.go
 644 P2P-AI-Gateways/Go/gatewayrun/run.go
+644 P2P-AI-Gateways/Go/gatewayrun/run_test.go
 644 P2P-AI-Gateways/Go/go.mod
 644 P2P-AI-Gateways/Go/go.sum
 644 P2P-AI-Gateways/Go/internal/accounts/accounts_test.go
@@ -155,6 +156,10 @@
 644 P2P-AI-Gateways/Go/internal/federation/verifier_test.go
 644 P2P-AI-Gateways/Go/internal/federation/wire.go
 644 P2P-AI-Gateways/Go/internal/federation/wire_test.go
+644 P2P-AI-Gateways/Go/internal/filelock/filelock.go
+644 P2P-AI-Gateways/Go/internal/filelock/filelock_test.go
+644 P2P-AI-Gateways/Go/internal/filelock/filelock_unix.go
+644 P2P-AI-Gateways/Go/internal/filelock/filelock_windows.go
 644 P2P-AI-Gateways/Go/internal/fleet/ask.go
 644 P2P-AI-Gateways/Go/internal/fleet/ask_test.go
 644 P2P-AI-Gateways/Go/internal/fleet/fleet.go
@@ -250,9 +255,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/batch3_eval_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact.go
-644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_replace_unix.go
-644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_replace_windows.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_windows_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_credits.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_credits_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_federation.go
@@ -266,6 +270,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/bench_log.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_log_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_queue.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_queue_close_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_queue_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_sched.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_sched_test.go
@@ -274,10 +279,10 @@
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_jobs.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_relay.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_relay_test.go
-644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_test_unix.go
-644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_test_windows.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_unix.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_unix_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_windows.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_windows_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_verify.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_verify_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bounded_state.go
@@ -485,6 +490,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/gateway_close_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/gateway_sandbox.go
 644 P2P-AI-Gateways/Go/internal/gateway/gateway_sandbox_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/gateway_stop_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/gateway_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/git_read_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/git_read_tools_test.go
@@ -504,6 +510,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/hub_votes.go
 644 P2P-AI-Gateways/Go/internal/gateway/hub_votes_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/import_boundary_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/in_flight.go
+644 P2P-AI-Gateways/Go/internal/gateway/in_flight_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/job_artifacts.go
 644 P2P-AI-Gateways/Go/internal/gateway/job_artifacts_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/job_failover.go
@@ -532,6 +540,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/licence_request_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/licence_view.go
 644 P2P-AI-Gateways/Go/internal/gateway/licence_view_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/line_log.go
+644 P2P-AI-Gateways/Go/internal/gateway/line_log_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/linux_backends_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/logging.go
 644 P2P-AI-Gateways/Go/internal/gateway/logging_test.go
@@ -669,6 +679,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/patch_tools_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_federation.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_federation_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/pay_ledger_close_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/pay_ledger_turns_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_paid.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_paid_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_prices.go
@@ -682,6 +694,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/pay_session_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_settle.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_settle_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/pay_stop_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/phase_routing.go
 644 P2P-AI-Gateways/Go/internal/gateway/phase_routing_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/plan_place.go
@@ -1007,6 +1020,11 @@
 644 P2P-AI-Gateways/Go/internal/registry/sched_state_test.go
 644 P2P-AI-Gateways/Go/internal/registry/trust.go
 644 P2P-AI-Gateways/Go/internal/registry/umd.go
+644 P2P-AI-Gateways/Go/internal/replacefile/inuse_other.go
+644 P2P-AI-Gateways/Go/internal/replacefile/inuse_windows.go
+644 P2P-AI-Gateways/Go/internal/replacefile/replacefile.go
+644 P2P-AI-Gateways/Go/internal/replacefile/replacefile_test.go
+644 P2P-AI-Gateways/Go/internal/replacefile/replacefile_windows_test.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel_test.go
 644 P2P-AI-Gateways/Go/internal/sched/evict/evict.go

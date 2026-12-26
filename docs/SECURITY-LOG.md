@@ -18,6 +18,70 @@
   not that it is true; that is what confirmations by admitted keys are for. What is sent is public.
 - **Verification:** @@VERIFY@@
 
+## 2026-12-22 — The gateway accounts for its last requests, slow clients cannot block the queue, and nobody is charged without a record (NBS-15, NSR-33)
+- **Type:** patch and hardening
+- **CVE / CWE / advisory:** none; CWE-400 and CWE-667 (a slow client kept the lock of the benchmark queue), CWE-636 (a stopped
+  queue accepted work into memory and lost it; a charge without a record), CWE-404 and CWE-772 (files left open, records cut
+  off), CWE-362 and CWE-367 (two loaders of one queue; two gateways on one file; the log route opened the file after it had
+  released the lock), CWE-755 (a paid job that ended with a program error had no refund record); NIST SP 800-53 AU-5, AU-9,
+  AU-10, AU-11, SC-5, SI-11; NIST SP 800-218 PW.8 and RV.1
+- **Severity:** our own assessment, no EPSS without a CVE, KEV no. Medium for gateways with `GATEWAY_BENCH=on`: anybody with a
+  user key could stop the benchmark queue for everybody else (availability only). Medium for gateways that take payments: a
+  person could be charged without a record in the ledger, when the client left or the gateway stopped at that moment, or
+  while the disk was full; the log named the payment in most cases. Both are off by default. The rest only affects the
+  records: use, credits, strikes and reputation of the last seconds before a stop were missing, and on Windows the queue file
+  could not be compacted. No outsider gains access through any of these. **Please update** if you use one of the two.
+- **Affected:** `P2P-AI-Gateways/Go`: `gatewayrun`, `cmd/federation-hub`, `internal/gateway` (`server.go`, `bench_*.go`,
+  `pay_*.go`, new `line_log.go` and `in_flight.go`), new `internal/filelock`, new `internal/replacefile` and the places
+  that replace a file. No new dependency (`golang.org/x/sys` was already in use).
+- **What was wrong:**
+  - `http.Server` returns from serving when a stop begins, and the program ended there. Requests in flight were cut off, and
+    what they used was not saved. A shared store was closed before the last requests had recorded their use.
+  - The queue file and the payment ledger stayed open after the stop. A queue without a file counts as "memory only", so
+    simply closing it would have accepted jobs and lost them.
+  - Two first requests at the same time could each load the queue, so two writers could continue one hash chain.
+  - `GET /v1/bench/log` read the base line number under the lock and opened the file by name after it. A compaction in
+    between gave lines a wrong number.
+  - A write that failed halfway left half a line, and the next start refused the whole file.
+  - The queue routes read the request and sent the answer while they held the lock of the queue. A client decides how fast it
+    sends and reads: one that did not read its answer kept the lock for as long as it liked, one that did not finish its
+    upload for up to 30 seconds. The stop waited for them too.
+  - `/settle` ended with the request it belonged to. When the client went away, the facilitator may have charged while the
+    gateway no longer listened. A record that did not fit on a full disk was cut off cleanly, and the next payment was
+    charged as if nothing had happened.
+  - The stop ended the node listener before the last requests, so the answers of attached nodes could not arrive.
+  - A second gateway on the same files put its lines between those of the first. Neither could be started with that queue
+    file afterwards, and a prepaid balance could be spent twice, once through each.
+- **What changed:** one stop that every caller waits for: end the requests (at most five seconds, then their connections are
+  closed and their records are awaited), save, close the shared store, close the signed files. State is saved before and
+  after the wait. The queue and the ledger have an explicit "closed" state that refuses every record. Both files are written
+  by one function: a line is on the disk completely, or it is taken back, or the file is not used any more; it first compares
+  the length of the file with what this gateway wrote. A compaction closes the file before it is replaced, proves afterwards
+  that it has the same file with the same length, and otherwise answers 503 until a restart. The queue routes read the
+  request before the lock and answer after it. A charge has its own time limit of 20 seconds and ends neither with the
+  client nor with the stop, which begins no new charge. The stop goes by the gateway's own counters, because `http.Server`
+  does not count a request over HTTP/2 any more when its client has left. Right before each charge the gateway writes blank
+  lines for the records of all open payments and removes them again. What counts is the ledger file: for every step a
+  gateway locks it, reads and checks what another one has added, and only then looks at a balance or writes. The log says
+  `pay settling` before each charge. The compose files give the gateway a minute to stop.
+- **Why it is secure now:** no record is accepted that is not on the disk (fail closed, CWE-636, NIST AU-5), nobody is charged
+  when there is no room for the record or the ledger is not sound, a gateway removes only bytes that it has just written
+  itself, and the archive of a compaction is never touched (NIST AU-9, AU-11).
+  Every wait of the stop for a client or a payment service has a limit (NIST SC-5). Replacing a file keeps the owner-only
+  rights of the temporary file on every system (CWE-732), and the wait for a file in use has a limit (CWE-400).
+- **Residual risk:** requests that need longer than five seconds are still cut off at a stop. Another program can fill the
+  disk between the test for room and the record, or while the job runs: then the log has the record and the ledger does
+  not. A gateway that is killed during a charge leaves only the log line. A streamed answer that breaks off after its first
+  words counts as answered and is not refunded (NSR-33g, open). On a drive without file locks two gateways do not see each
+  other. When the listener of the nodes fails, the gateway stops itself in order but with exit code 0.
+- **Verification:** the faults were shown first: 35 tests red on `windows-latest`, and tests that fail with each old behaviour
+  put back: lost use, credits and jobs, a queue that a slow client blocks, a charge without a receipt or refund record,
+  charges on a full disk, foreign lines in the file, a balance spent twice, a copy with a gap. After the change: every
+  gateway test on Linux with the race detector, 1,985 passed, 0 failed,
+  no data race (`HistoryTest/runs/2026-12-22_165630Z_gateway_7666d32`); the Windows build under Wine, the 35 pass, six others fail for
+  lack of something in Wine (`HistoryTest/runs/2026-12-22_165808Z_gateway_7666d32`). `go vet` for Linux and Windows is clean. No new
+  dependency, so no new CVE lookup was needed.
+
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

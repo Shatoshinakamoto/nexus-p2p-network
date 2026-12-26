@@ -16,6 +16,62 @@
 
 Runs: @@RUNS@@
 
+## 2026-12-22 - The gateway saves its last answers when it stops, and works on Windows with its queue and payment files
+
+### Fixed
+- **A gateway that was stopped lost the end of its work.** The program ended as soon as the stop began, so requests in
+  flight were cut off, and the use, credits and strikes of the last seconds were never saved. `gateway` and
+  `federation-hub` now wait until the stop is complete: requests get up to five seconds, also those that an attached node
+  is still answering, then state is saved and the signed files are closed. A second Ctrl+C ends the program at once.
+- **A slow client could block the benchmark queue for everybody.** A client with a user key that sent its request or read
+  its answer very slowly kept the queue's lock for that time, and the gateway could not be stopped either. The queue no
+  longer waits for a client, and a stop closes the connections that are left.
+- **Paid jobs: a charge could be left without a record.** That happened when the client went away or the gateway stopped
+  while the payment was settled, and while the disk was full. A charge that has begun is now finished and recorded. A
+  paid job that fails, or that the stop cuts off before its answer has begun, gets its refund record. Before every charge
+  the gateway tests whether the disk has room for the records ([features/paid-jobs.md](features/paid-jobs.md)).
+- A payment that ended with "nothing was charged" can be sent again with the same quote.
+- Two gateways on the same files, for example when the new one starts before the old one has ended, no longer make them
+  unusable. On the payment ledger they take turns, and each knows what the other has recorded. On the queue file the one
+  that writes second stops using it.
+- **Windows: the benchmark queue could not be compacted, moved or deleted.** The gateway kept
+  `GATEWAY_BENCH_QUEUE_FILE` and `GATEWAY_PAY_LEDGER_FILE` open after it had stopped, and it tried to replace the queue
+  file while it had it open itself, which Windows refuses. It closes both files when it stops, and the queue file before a
+  compaction replaces it. When the replacement fails, the queue goes on with the old file.
+- **Windows: a file could not be replaced while somebody read it.** An index build of the context pool ended as `failed`
+  when its state was asked for at the same moment, and a virus scanner could stop a save of the gateway's state. Every
+  place that replaces a file now tries again for up to two seconds (new package `internal/replacefile`).
+- After a stop, a benchmark job, a result or a payment record is refused with a clear error. Before, a job could be
+  accepted and then lost.
+- `GET /v1/bench/log` could give lines a wrong number when a compaction ran at the same moment.
+- A disk that takes only a part of a line no longer leaves a broken line in the queue file or the payment ledger. The
+  gateway takes that part back; if it cannot, it stops using the file.
+- The gateway loads the benchmark queue once, also when several first requests arrive together.
+- A replica that cannot write its own copy of the shared benchmark queue no longer adds later lines to it.
+
+### Added
+- 503 `pay_ledger_unavailable`: a payment that could not be recorded is refused before anything is charged
+  ([features/paid-jobs.md](features/paid-jobs.md)).
+- `gatewayrun.Serve(gw)` for programs that build the gateway themselves ([features/gateway-extensions.md](features/gateway-extensions.md)).
+- `stop_grace_period: 1m` for the gateway in `docker-compose.yml`, `deploy/gateway/compose.yml` and
+  `deploy/volunteer/compose.yml`. A stop usually takes a few seconds, and up to 45 while a payment is settled; Docker's
+  default would end the gateway after 10. If you run it in another way, give it a minute as well.
+
+### Tests
+- All 35 gateway tests that failed on Windows in GitHub Actions (CI run 51073537715) pass in a Windows build under Wine:
+  `HistoryTest/runs/2026-12-22_165808Z_gateway_7666d32`. Wine is not Windows; the `windows-latest` job after the merge is the real
+  check. Five of the 35 asked for things that Windows does not have (Unix file modes, a clock with fine steps) and now ask
+  for them on Unix only or in another way; the others found the faults above.
+- On Linux, every gateway test now also checks that no file stays open after the gateway has stopped. The whole module with
+  the race detector: `HistoryTest/runs/2026-12-22_165630Z_gateway_7666d32` (1,985 passed, 0 failed).
+- New tests for slow clients, attached nodes, payments and refunds at a stop, a client that leaves while it is charged, a
+  full disk, two gateways on one file and a replica without its copy. Each was run with the old behaviour put back and
+  failed there.
+- `TestNexusSweepRoute` no longer depends on how fast the test computer is.
+- `scripts/test-all.ps1` stopped at the gateway until now, so the Go tests after it had not run on Windows. The configuration
+  test of the benchmark provider (`P2P-AI-Nodes/Go/internal/benchprov`) used `/bin/true`, which is not an absolute path
+  there; it uses its own program now.
+
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security

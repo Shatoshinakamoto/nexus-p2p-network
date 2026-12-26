@@ -46,6 +46,26 @@ sequenceDiagram
   payer, transaction, at. The key is the same pay key that signs quotes, under a different prefix, so a receipt
   and a quote can never be swapped. Status is `settled`, or `refund_due` when the job failed before answering.
   `GET /v1/p2p/pay/receipts` lists the asking key's receipts.
+- **The ledger file** (`pay_settle.go`, `line_log.go`): one line per record, on the disk before the step goes on.
+  - *Room first.* Right before every charge the gateway writes blank test lines, as long as the records of all payments
+    that are being charged at that moment (8 KiB each), and removes them again. When they do not fit, nobody is charged,
+    and payments go on by themselves as soon as there is room. If a record itself is written only in part, that part is
+    removed.
+  - *Two gateways.* The old gateway may still finish its last payments when the new one has started. They take turns with
+    a file lock (`internal/filelock`), and each reads what the other has added before it looks at a balance, charges
+    somebody or writes.
+  - *Damage.* A line that does not verify or fit, a line without its end, or a file that has become shorter stops all
+    payments until the file is repaired and the gateway restarted. The gateway never changes such a file.
+  - The gateway keeps the file open and closes it when it stops. A record that comes after that is refused, not lost.
+- **A charge that has begun is finished** (`pay_settle.go` `paySettle`, `server.go` `endRequests`). A client that goes
+  away does not cancel it. When the gateway stops, new payments are refused before the charge (503, "nothing was
+  charged"), and the stop waits up to 22 seconds for the facilitator's answer, writes the receipt and gives the job two
+  more seconds. A paid job that is cut off before its answer has begun gets its `refund_due` record before the file is
+  closed. The log line `pay settling` comes before every charge, so a charge without a result can be found even after a
+  crash.
+- **Nothing charged, nothing used up.** When the gateway answers "nothing was charged" (the facilitator does not answer
+  the check, no room in the ledger, the gateway is stopping), the quote can be used again until it expires, with the same
+  signed payment.
 - **Co-signed served records** (NSR-33b, 2026-12-21, `pay_served.go`): for a paid job the gateway draws a 128-bit
   nonce. An attached node that lists the `job_attest_v1` feature gets it inside the signed `run_inference`
   command (`attest_nonce`) and signs its `completed` event with its identity key ([NODE-SPEC 3.3 "Job
@@ -112,6 +132,9 @@ sequenceDiagram
 | Hostile facilitator text echoed to clients | Only plain `[a-z0-9_]` reason codes are passed on, everything else becomes `payment_refused` | CWE-117, CWE-79 |
 | SSRF through the facilitator setting | URL fixed at start, https (http only to loopback, DEV ONLY), no redirects, 20 s timeout, 64 KiB answers | CWE-918, CWE-319 |
 | Lost or edited payment records | Signed receipts, fsync per line, 0600 file, symlinks refused, every line verified at start (fail closed) | NIST AU-9, AU-10 |
+| Charging for a job whose payment cannot be recorded (disk full, file damaged, gateway stopping) | The file is checked before the quote is used, and right before the charge the gateway tests with a real write whether all open payments have room: 503 `pay_ledger_unavailable`, nothing is charged | CWE-636, NIST AU-5 |
+| A charge without a receipt because the client left, the job failed badly or the gateway stopped | The charge has its own time limit (20 s) and does not end with the request; the stop counts charges and requests itself and waits for them and for the records of cut-off jobs; a job that ends with a program error is recorded as failed | CWE-636, CWE-404, CWE-755, NIST AU-10 |
+| Two gateways on one ledger file: a lost record, or a balance that is spent twice | A lock on the file for each step; under the lock the gateway first reads and checks what the other one has added; it removes only bytes that it has just written itself | CWE-362, CWE-367, NIST AU-9 |
 | Secrets in logs | Facilitator token from an owner-only file, never logged; payment signatures never logged | CWE-532 |
 | Recording a payout that was not owed, or twice | Admin key only; amount at most what is outstanding (checked under the ledger lock); one transaction per key; every line re-checked at start | NIST AC-3/AC-6, CWE-841, CWE-294 |
 | A federation member claims more than it served, or another member's job | Member signature checked with the approved member's registered key (hash = member id), over the hub's own token count and the hash of the text the hub received; one nonce per paid job; nonce only to members that advertised the feature, only in member mode | CWE-345, CWE-347, CWE-294, NIST AC-6 |
@@ -173,6 +196,23 @@ Go standard library only. No new modules.
   for free. Use one you trust, and reconcile receipts against the chain using the `transaction` field.
 - **Settle state unknown**: if `/settle` times out, the answer is 502 `pay_settle_unknown` and the quote id is
   logged. The operator checks the chain and refunds if the money moved. The same goes for `settlement_pending`.
+- **A streamed answer that breaks off** after its first words counts as answered: there is no `refund_due` record, and a
+  prepaid session keeps the price. Such a job has a `settled` receipt or a session draw, but no `served` record. Whether it
+  should be refunded is open ([NSR-33g](network-selection-and-9router-plan.md)).
+- **A disk that fills up during a charge or a job**: the test for room was right when it was made, but another program can
+  use up the space in the seconds after it. The client has its signed receipt and the job runs, but the record is only in
+  the log (`pay ledger write FAILED`, with all that is needed to enter it later). Nobody else is charged until there is
+  room again.
+- **Two gateways at the same time** are meant for the short change from an old one to a new one. On a drive without file
+  locks, such as some network drives, they do not see each other: stop the old one first there. A session that expires or
+  is closed by its owner while the old gateway still runs a job from it does not wait for that job; if the job then fails,
+  its price is not given back by itself.
+- **A ledger file that only allows appending** (`chattr +a`): the gateway cannot remove anything there. Every payment then
+  leaves a blank line of 8 KiB, which does no harm. After a record that was written only in part, payments stop until that
+  part has been removed by hand and the gateway restarted.
+- **Time to stop**: usually a few seconds, and up to 45 while a payment is being settled. Give the service manager a
+  minute before it ends the program (`stop_grace_period: 1m` in our compose files; Docker's default is 10 seconds). A
+  program that is killed in that time can leave a charge without a receipt; the log line `pay settling` shows it.
 - **Refunds are not automatic**: `refund_due` entries are signed records for the operator, and nothing is sent
   back automatically.
 - **Paid tool runs** (the `p2p` field) are refused with 400 for now.
@@ -201,9 +241,11 @@ Go standard library only. No new modules.
 | 402 `quote_used_or_expired` | Quote already used or older than `GATEWAY_PAY_QUOTE_TTL`; ask for a new one |
 | 402 `option_not_offered` | The `accepted` option doesn't match the quote exactly |
 | 502 `pay_facilitator` | Facilitator unreachable; nothing was charged |
-| Start error "line N does not parse or verify" | The ledger was edited or belongs to another pay key; restore it from backup |
+| 503 `pay_ledger_unavailable` | Nothing was charged. The log line `pay refused` has the reason: the gateway is stopping; or the disk is full, and payments go on by themselves when there is room again; or another program has locked the ledger file; or the file is damaged (log line `pay ledger stopped`, with the line number). In the last case restore the file from backup, or remove an unfinished last line, and restart the gateway |
+| Start error "GATEWAY_PAY_LEDGER_FILE is locked by another program" | Another gateway, or a tool, has kept the file locked for five seconds. End it, then start this gateway again |
+| Start error "line N does not parse or verify", or the same in the log line `pay ledger stopped` | The ledger was edited or belongs to another pay key; restore it from backup |
 | Served record `co_signed: false` | Node doesn't list `job_attest_v1` (update it), isn't attached to this replica, or its signature failed (log `pay node attestation did not verify`) |
-| Start error "unknown ledger record kind" | A line with an unknown `kind`; the ledger was edited or written by a newer gateway |
+| Start error "line N is a record of an unknown kind" | A line with an unknown `kind`; the ledger was edited or written by a newer gateway |
 | 409 `payout_exceeds_outstanding` / `payout_duplicate` | The amount is more than is still owed, or that transaction is already recorded for that key |
 | 402 `budget_exceeded` | The job costs more than the `X-P2P-Budget` max the client sent; raise the client's per-request cap or ask for fewer tokens |
 | 400 `invalid_request` naming `X-P2P-Budget` | Send one header like `max=20000` or `max=20000;day=500000;chains=base,solana` (known keys, each once, whole numbers above 0) |
@@ -212,6 +254,10 @@ Go standard library only. No new modules.
 | 409 `session_busy` on close | Jobs are still running on it; close again when they finish |
 
 ## 8. Test evidence
+
+Ledger closed at a stop, a payment that cannot be recorded, a half written line (2026-12-22, `pay_ledger_close_test.go`,
+`line_log_test.go`). Runs: Linux with `-race` [HistoryTest/runs/2026-12-22_165630Z_gateway_7666d32](../../HistoryTest/runs/2026-12-22_165630Z_gateway_7666d32/RUN.md);
+Windows build under Wine [HistoryTest/runs/2026-12-22_165808Z_gateway_7666d32](../../HistoryTest/runs/2026-12-22_165808Z_gateway_7666d32/RUN.md).
 
 `pay_settle_test.go`, run against a fake facilitator. It covers: free path unchanged, 402 challenge, pay and run
 with a verified receipt, edited and replayed payments, another key's quote, facilitator refusals with hostile

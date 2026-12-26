@@ -21,11 +21,11 @@ package gateway
 // refuse new jobs; they never move earlier ones.
 //
 // Durability: with GATEWAY_BENCH_QUEUE_FILE every change is one JSON line appended and fsynced before the answer
-// (NIST AU-9). Each line names the SHA-256 of the line before it and is signed with the queue key
-// (GATEWAY_BENCH_KEY_FILE, Ed25519), so a reorder, edit or removal inside the file fails the load (NIST AU-10). On
-// start the file is replayed; a line that does not verify stops the queue with 503 on every route (fail closed,
-// CWE-636) instead of starting empty and losing jobs. Leases restored from the file get a fresh lease period, so a
-// gateway restart never costs a provider its shard. Without a file the queue lives in memory (tests, development).
+// (NIST AU-9), all of it or nothing (line_log.go). Each line names the SHA-256 of the line before it and is signed with
+// the queue key (GATEWAY_BENCH_KEY_FILE, Ed25519), so a reorder, edit or removal inside the file fails the load (NIST
+// AU-10). On start the file is replayed; a line that does not verify stops the queue with 503 on every route (fail
+// closed, CWE-636) instead of starting empty and losing jobs. Leases restored from the file get a fresh lease period, so
+// a gateway restart never costs a provider its shard. Without a file the queue lives in memory (tests, development).
 //
 // Trust boundaries and controls:
 //   - Every route needs a user or admin key (auth); jobs are visible and cancellable only by their submitter or a full
@@ -50,6 +50,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -61,6 +62,8 @@ import (
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/filelock"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
 const (
@@ -75,8 +78,9 @@ const (
 	benchMaxProvLeases = 4
 	benchDoneKept      = 10_000 // finished jobs kept in memory for views (all stay in the file)
 	benchETASamples    = 50
-	benchMaxMB         = 64 << 20 // 64 TiB in MiB: bound for disk/RAM/VRAM needs and caps
-	benchMaxResult     = 1 << 20  // a signed result record (or small bundle) kept by the gateway: at most 1 MiB
+	benchMaxMB         = 64 << 20        // 64 TiB in MiB: bound for disk/RAM/VRAM needs and caps
+	benchMaxResult     = 1 << 20         // a signed result record (or small bundle) kept by the gateway: at most 1 MiB
+	benchLockWait      = 5 * time.Second // for another program that has locked the queue file
 )
 
 var (
@@ -227,50 +231,88 @@ type benchBook struct {
 	sh      *SharedState
 	snapEnd int64 // line number of the last checkpoint_end (0 = none): nothing to compact while n == snapEnd
 
-	file     *os.File
-	fileSize int64
+	file     *os.File // nil: the queue lives in memory only. It stays set after close
+	fileSize int64    // bytes in file; a write that fails is cut back to it (line_log.go)
 	n        int64
 	prev     string
-	loadErr  error
+	loadErr  error // why the queue is unusable; once the book is in use it is read with down()
+	closed   bool  // the gateway has stopped: no entry is taken and no file is opened any more
 	now      func() time.Time
-}
-
-func (b *benchBook) close() error {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.file == nil {
-		return nil
-	}
-	err := b.file.Close()
-	b.file = nil
-	return err
-}
-
-// closeBenchBook releases the persistent queue descriptor and removes the gateway's cache entry.
-// It runs only after HTTP listeners have drained, so no request can reopen or append during shutdown.
-func (g *Gateway) closeBenchBook() error {
-	value, ok := benchBooks.LoadAndDelete(g)
-	if !ok {
-		return nil
-	}
-	return value.(*benchBook).close()
+	rename   func(from, to string) error // replacefile.Rename; a test can make it fail (bench_compact.go)
 }
 
 var benchBooks sync.Map // *Gateway -> *benchBook
+
+// errBenchClosed refuses everything that would change the queue after the gateway has stopped.
+var errBenchClosed = errors.New("the benchmark queue is closed: the gateway is stopping")
 
 func (g *Gateway) benchOn() bool { return g.Cfg.Fabric.Bench == "on" }
 
 func isBenchRoute(p string) bool { return api.IsBenchRoute(p) }
 
+// benchBook returns this gateway's queue and loads it on first use.
 func (g *Gateway) benchBook() *benchBook {
+	if b, has := benchBooks.Load(g); has {
+		return b.(*benchBook)
+	}
+	// SECURITY: one loader at a time. Two first requests used to load two books: both held the queue file open, only
+	// one was kept, and the handle of the other was never closed (CWE-362, CWE-772).
+	g.benchMu.Lock()
+	defer g.benchMu.Unlock()
 	if b, has := benchBooks.Load(g); has {
 		return b.(*benchBook)
 	}
 	nb := newBenchBook(g.Cfg)
 	g.attachBenchCredits(nb)
 	g.attachBenchShared(nb) // NBS-15: one queue across replicas when GATEWAY_REDIS_URL is set
-	b, _ := benchBooks.LoadOrStore(g, nb)
-	return b.(*benchBook)
+	select {
+	case <-g.stop:
+		_ = nb.close() // a request that outlived the stop must not leave the file open behind closeBenchBook
+	default:
+	}
+	benchBooks.Store(g, nb)
+	return nb
+}
+
+// closeBenchBook ends the queue when the gateway stops (Gateway.Close). A queue that was never used is not loaded. When a
+// first request is reading the file just now, this waits for the end of the file, which no client can delay.
+func (g *Gateway) closeBenchBook() error {
+	g.benchMu.Lock()
+	defer g.benchMu.Unlock()
+	if b, has := benchBooks.Load(g); has {
+		return b.(*benchBook).close()
+	}
+	return nil
+}
+
+// close takes no more entries and releases the queue file; a second call does nothing. Every line was synced when it
+// was written, so nothing is lost here, also when the system reports an error for the handle. On Windows the file can be
+// moved or deleted only after this.
+//
+// SECURITY: b.file stays set. Nil means "memory only", and an entry that came after the stop would then be accepted
+// and lost (CWE-636). append looks at closed first.
+func (b *benchBook) close() error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.closed {
+		return nil
+	}
+	b.closed = true
+	if b.file != nil {
+		return b.file.Close()
+	}
+	return nil
+}
+
+// down says why the queue cannot be used: its file or key did not load, a write could not be undone, or the gateway
+// has stopped. Nil means that it works. The caller must not hold b.mu.
+func (b *benchBook) down() error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.closed {
+		return errBenchClosed
+	}
+	return b.loadErr
 }
 
 // newBenchBook loads the key and replays the queue file. Problems land in loadErr (routes answer 503).
@@ -281,7 +323,8 @@ func newBenchBook(cfg Config) *benchBook {
 		prev: strings.Repeat("0", 64), resultsDir: f.BenchResultsDir, assign: f.BenchAssign, adverts: f.BenchAdverts,
 		provs: map[string]*benchProv{}, randIntn: benchCryptoIntn, verifyPermille: f.BenchVerifyPermille,
 		tolerance: f.BenchVerifyTolerance, maxStrikes: f.BenchMaxStrikes, strikes: map[string]int{},
-		credits: map[string]int{}, shardItems: f.BenchShardItems, hfModels: map[string]*benchHFManifest{}}
+		credits: map[string]int{}, shardItems: f.BenchShardItems, hfModels: map[string]*benchHFManifest{},
+		rename: replacefile.Rename}
 	if b.shardItems <= 0 {
 		b.shardItems = 100
 	}
@@ -387,11 +430,8 @@ func (b *benchBook) openFile(path string) error {
 	}
 	sc := bufio.NewScanner(fh)
 	sc.Buffer(make([]byte, 0, 4096), benchLineLimit)
-	var size int64
 	for sc.Scan() {
-		line := sc.Bytes()
-		size += int64(len(line)) + 1
-		if err := b.replay(line); err != nil {
+		if err := b.replay(sc.Bytes()); err != nil {
 			fh.Close()
 			return fmt.Errorf("line %d: %v", b.n+1, err)
 		}
@@ -403,6 +443,11 @@ func (b *benchBook) openFile(path string) error {
 	if b.snapOpen {
 		fh.Close()
 		return errors.New("the compaction checkpoint is incomplete (checkpoint_end missing)") // SECURITY: CWE-636
+	}
+	size, err := endLines(fh)
+	if err != nil {
+		fh.Close()
+		return errors.New("cannot write to the file")
 	}
 	b.file, b.fileSize = fh, size
 	// Restored leases get a fresh period: the gateway's downtime is not the provider's fault.
@@ -455,9 +500,39 @@ func (b *benchBook) replay(line []byte) error {
 	return nil
 }
 
+// writeLine adds one signed line (without its newline) to the queue file, on the disk before it returns.
+// Caller holds b.mu.
+//
+// Security: all or nothing (NIST AU-9, line_log.go). When half a line could not be removed again, or another program
+// has written to the file, the queue stops with 503 on every route instead of writing lines that the next start would
+// refuse (CWE-636).
+func (b *benchBook) writeLine(line []byte) error {
+	buf := append(append(make([]byte, 0, len(line)+1), line...), '\n')
+	unlock, ok := filelock.Lock(b.file, benchLockWait)
+	defer unlock()
+	if !ok {
+		return errors.New("another program has locked the queue file")
+	}
+	if err := appendLine(b.file, b.fileSize, buf); err != nil {
+		if errors.Is(err, errTornLine) {
+			b.loadErr = err
+			log.Printf("bench: queue stopped (%v): see that GATEWAY_BENCH_QUEUE_FILE ends with a complete line and that no other gateway uses it, then restart this one", err)
+		}
+		return err
+	}
+	b.fileSize += int64(len(buf))
+	return nil
+}
+
 // append signs, writes and fsyncs one entry, then applies it. Without a file it only applies.
 // Caller holds b.mu.
 func (b *benchBook) append(e *benchLogEntry) error {
+	if b.closed {
+		return errBenchClosed // SECURITY: before the memory-only case, see close (CWE-636)
+	}
+	if b.loadErr != nil {
+		return b.loadErr // the file is not usable any more; a request that was already running gets no further
+	}
 	e.At = b.now().UnixMilli()
 	if b.sh != nil {
 		// Shared queue: the line goes to Redis first (the shared chain), then memory, then the local copy.
@@ -483,18 +558,13 @@ func (b *benchBook) append(e *benchLogEntry) error {
 	if err != nil {
 		return err
 	}
-	line = append(line, '\n')
-	if _, err := b.file.Write(line); err != nil {
-		return err
-	}
-	if err := b.file.Sync(); err != nil { // SECURITY: durable before the answer (NIST AU-9)
+	if err := b.writeLine(line); err != nil {
 		return err
 	}
 	if err := b.apply(e); err != nil {
 		return err
 	}
-	h := sha256.Sum256(line[:len(line)-1])
-	b.n, b.prev, b.fileSize = e.N, hex.EncodeToString(h[:]), b.fileSize+int64(len(line))
+	b.n, b.prev = e.N, sha256Hex(line)
 	return nil
 }
 
@@ -801,9 +871,11 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 		return newErr(403, "a user key is required", "forbidden")
 	}
 	b := g.benchBook()
-	if b.loadErr != nil {
+	if err := b.down(); errors.Is(err, errBenchClosed) {
+		return newErr(503, "the gateway is stopping; try again shortly", "unavailable")
+	} else if err != nil {
 		// SECURITY: fail closed; an empty queue would silently lose everyone's place (CWE-636).
-		return newErr(503, "benchmark queue file could not be read; fix GATEWAY_BENCH_QUEUE_FILE or GATEWAY_BENCH_KEY_FILE and restart", "unavailable")
+		return newErr(503, "benchmark queue file could not be used; fix GATEWAY_BENCH_QUEUE_FILE or GATEWAY_BENCH_KEY_FILE and restart", "unavailable")
 	}
 	// NBS-19: the signed log for an off-site replica; it takes the lock only to read the head (bench_log.go), so a
 	// long file read never blocks the queue.
@@ -815,24 +887,53 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 	if hp := strings.TrimSuffix(r.URL.Path, "/"); hp == "/v1/bench/hf" || strings.HasPrefix(hp, "/v1/bench/hf/") {
 		return g.benchHFRoutes(w, r, b, k, hp)
 	}
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.sh != nil {
-		// NBS-15 shared queue (bench_shared.go): serialise with the other replicas, then apply what they appended.
-		unlock, err := b.sharedLock()
-		if err != nil {
-			log.Printf("bench: %v", err)
-			return newErr(503, "the shared benchmark queue is busy or unreachable; try again", "unavailable")
-		}
-		defer unlock()
-		if err := b.sharedCatchUp(); err != nil {
-			// SECURITY: fail closed on an unreadable or unverifiable shared line (CWE-636).
-			log.Printf("bench: %v", err)
-			return newErr(503, "the shared benchmark queue could not be read; an operator must check it", "unavailable")
-		}
+	// SECURITY: a client decides how fast it sends and reads. Nothing here waits for one while the queue is locked:
+	// a single slow client used to stop the queue for everybody else, and the gateway's stop with it (CWE-400, CWE-667).
+	limit := g.Cfg.MaxBodyBytes
+	if p := strings.TrimSuffix(r.URL.Path, "/"); strings.HasPrefix(p, "/v1/bench/leases/") || p == "/v1/bench/calibrations" {
+		limit = benchBodyMax // a result record may be larger than what the operator allows for other requests
 	}
-	now := b.now()
-	b.sweep(now)
+	body, e := readRawBody(w, r, limit)
+	if e != nil {
+		return e
+	}
+	r.Body = io.NopCloser(bytes.NewReader(body))
+	held := &heldAnswer{ResponseWriter: w}
+	if e := b.locked(func(now time.Time) *apiErr { return g.benchRoute(held, r, b, k, now) }); e != nil {
+		return e
+	}
+	held.send()
+	return nil
+}
+
+// benchBodyMax is the largest body of the routes that take a result record: the leases and the calibrations.
+const benchBodyMax = 2 << 20
+
+// heldAnswer keeps the answer of a queue route in memory until send. Headers go straight to the client's writer,
+// which sends nothing before the status.
+type heldAnswer struct {
+	http.ResponseWriter
+	status int
+	body   []byte
+}
+
+func (a *heldAnswer) WriteHeader(status int) { a.status = status }
+
+func (a *heldAnswer) Write(p []byte) (int, error) {
+	a.body = append(a.body, p...)
+	return len(p), nil
+}
+
+func (a *heldAnswer) send() {
+	if a.status != 0 {
+		a.ResponseWriter.WriteHeader(a.status)
+	}
+	_, _ = a.ResponseWriter.Write(a.body) // a client that has gone needs no answer
+}
+
+// benchRoute answers the routes that read or change the queue. The caller holds b.mu, so neither w nor the body of r
+// may wait for the client (see handleBench).
+func (g *Gateway) benchRoute(w http.ResponseWriter, r *http.Request, b *benchBook, k *APIKey, now time.Time) *apiErr {
 	p := strings.TrimSuffix(r.URL.Path, "/")
 	switch {
 	case p == "/v1/bench/jobs" && r.Method == http.MethodPost:
@@ -1092,7 +1193,7 @@ func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBoo
 		return newErr(404, "not found", "not_found")
 	}
 	// A submit may carry the result record itself (at most 1 MiB, base64): allow for the encoding overhead.
-	body, e := g.readBodyLimit(w, r, 2<<20)
+	body, e := g.readBodyLimit(w, r, benchBodyMax)
 	if e != nil {
 		return e
 	}
