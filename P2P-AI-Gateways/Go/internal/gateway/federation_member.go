@@ -83,7 +83,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf8"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
@@ -142,9 +141,7 @@ var (
 // fedAuthBytes is the transcript the member signs in auth: tag || client nonce || server nonce ||
 // hub id, the node attachment layout (authBytes) with the federation tag.
 func fedAuthBytes(cn, sn []byte, hubID string) []byte {
-	out := append(append([]byte{}, fedAuthTag...), cn...)
-	out = append(out, sn...)
-	return append(out, hubID...)
+	return federation.AuthBytes(fedAuthTag, cn, sn, hubID)
 }
 
 // validFederationConfig checks the GATEWAY_FEDERATION_* settings. It does no I/O (the admin
@@ -1082,21 +1079,7 @@ func (m *fedMember) runInfer(ctx context.Context, cid string, req *fedInferReq, 
 // done reason and the token counts the member charged go back, with the text cut to 4 MiB at a
 // character boundary (CWE-770).
 func fedAnswer(res Map, model string, p, k int) Map {
-	msg, _ := res["message"].(Map)
-	content, _ := msg["content"].(string)
-	reason, _ := res["done_reason"].(string)
-	if reason != "length" {
-		reason = "stop"
-	}
-	truncated := false
-	if len(content) > fedMaxAnswerBytes {
-		content, truncated, reason = strings.ToValidUTF8(content[:fedMaxAnswerBytes], ""), true, "length"
-	}
-	if !utf8.ValidString(content) {
-		content = strings.ToValidUTF8(content, "�")
-	}
-	return Map{"model": model, "message": Map{"role": "assistant", "content": content}, "done_reason": reason,
-		"truncated": truncated, "usage": Map{"prompt_tokens": p, "completion_tokens": k}}
+	return federation.FormatAnswer(res, model, p, k, fedMaxAnswerBytes)
 }
 
 // cancelRequest handles fed_cancel: it stops the named request if it is running.
