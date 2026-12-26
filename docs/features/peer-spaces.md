@@ -162,4 +162,13 @@ package was added to the website.
 
 ## 8. Test evidence
 
-@@EVIDENCE@@
+| Run | What it showed |
+|---|---|
+| [2026-12-26_135400Z_spaces_34ba26e](../../HistoryTest/runs/2026-12-26_135400Z_spaces_34ba26e/RUN.md) | Cloud, real Docker engine: 30 of 30 checks end to end, a kernel booted in a virtual machine and the website's page in Chromium |
+| [2026-12-26_135510Z_spaces_34ba26e](../../HistoryTest/runs/2026-12-26_135510Z_spaces_34ba26e/RUN.md) | Cloud: broker tests with a real engine, node and `p2pcompose` tests |
+| [2026-12-26_135607Z_gateway_34ba26e](../../HistoryTest/runs/2026-12-26_135607Z_gateway_34ba26e/RUN.md) | Cloud: the gateway's full test suite |
+| [2026-12-26_135431Z_spaces_34ba26e](../../HistoryTest/runs/2026-12-26_135431Z_spaces_34ba26e/RUN.md) | Cloud: the website's unit tests |
+| [2026-12-26_140918Z_spaces_34ba26e](../../HistoryTest/runs/2026-12-26_140918Z_spaces_34ba26e/RUN.md) | Cloud: static analysis and Dockerfile pins |
+
+By hand on 2026-12-26, not archived: `setup.sh --node-role tools --linux off --spaces 2 --spaces-vm` as a whole stack over TLS, a
+workspace with a preview, and a command in a virtual machine.

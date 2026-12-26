@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "23bdf2665e9bc8ae82effef8cfc4fabca301b3257718052a039e68506a6acdf8",
+   "size": 1396
+  },
+  "command.txt": {
+   "sha256": "2384488a87e6ff284107170a1ac24c3f28647a7d9daa46e67b2ab7e526e1b4dc",
+   "size": 94
+  },
+  "environment.md": {
+   "sha256": "263f4f26e9b074facc17407df9720cc4db8e63965ded17edb9b0d46f8916bfe4",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "02f49503dbb17720a4ad370db6b155a7eb453bb67843800127b446756668cb87",
+   "size": 2313
+  },
+  "results/summary.txt": {
+   "sha256": "c1378970ae4dfd8572b549a49443cbef1c410628f46d1a9a284f9c7f8e203e14",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "501310df5a25e91a4d2653083a028f4deb4eb4b91c294f68f2bf6b57e8ef2f3c",
+  "run_id": "2026-12-26_135510Z_spaces_34ba26e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "34ba26e042f3a4f65f6c0c82f0f8f91a7258b263",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T13:56:07Z",
+  "dirty": false,
+  "duration_s": 220.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135607Z_gateway_34ba26e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 25,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build peer sandboxes and tool controls",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway: the full test suite with workspaces and tool places",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

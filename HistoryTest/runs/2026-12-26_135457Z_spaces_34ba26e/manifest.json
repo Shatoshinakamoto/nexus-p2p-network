@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c6c8419255a8fc4f4a445b91ccde59ed7708071260cc4211673a06702f6810bf",
+   "size": 1429
+  },
+  "command.txt": {
+   "sha256": "bf4810d0a3ad8bbdac493e995cebb2b55bdd6ec38d16adee20256211409a560b",
+   "size": 144
+  },
+  "environment.md": {
+   "sha256": "1b6975ffcd812fec52b1118b609e74bb45e3944f4195f2c97f4b0b766ec5b7ff",
+   "size": 196
+  },
+  "logs/output.log": {
+   "sha256": "e5b9698fedbaf8a9b500f87bf53b3f15ef76e108b039327496fc12552551ba91",
+   "size": 168
+  },
+  "results/summary.txt": {
+   "sha256": "26fea2448a704007600584501d65ef565d41c32f22fc20b66b1d1e42959c1b68",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c5f50cad19a52141a3ca0eb3fcd614e05a6958f781b0f025dbd227f833b01473",
+  "run_id": "2026-12-26_135431Z_spaces_34ba26e"
+ },
+ "run": {
+  "area": "spaces",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "34ba26e042f3a4f65f6c0c82f0f8f91a7258b263",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:54:57Z",
+  "dirty": false,
+  "duration_s": 4.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135457Z_spaces_34ba26e",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build peer sandboxes and tool controls",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Website: choose where tools run, before and during a run",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

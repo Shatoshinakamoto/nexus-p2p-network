@@ -76,4 +76,8 @@ None added.
 
 ## 8. Test evidence
 
-@@EVIDENCE@@
+| Run | What it showed |
+|---|---|
+| [2026-12-26_135457Z_spaces_34ba26e](../../HistoryTest/runs/2026-12-26_135457Z_spaces_34ba26e/RUN.md) | Cloud: the Agent runs page in Chromium, places chosen before and changed during a run (pretend gateway) |
+| [2026-12-26_135607Z_gateway_34ba26e](../../HistoryTest/runs/2026-12-26_135607Z_gateway_34ba26e/RUN.md) | Cloud: the gateway's full test suite, `tool_route_test.go` included |
+| [2026-12-26_135431Z_spaces_34ba26e](../../HistoryTest/runs/2026-12-26_135431Z_spaces_34ba26e/RUN.md) | Cloud: the website's unit tests |

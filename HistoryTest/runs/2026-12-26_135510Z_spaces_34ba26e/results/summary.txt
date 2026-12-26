@@ -1,0 +1,11 @@
+id: 2026-12-26_135510Z_spaces_34ba26e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 534
+failed: 0
+skipped: 5
+count_unit: tests
+exit_code: 0
+duration_s: 56.5
+commit: 34ba26e042f3a4f65f6c0c82f0f8f91a7258b263
+machine: cloud
