@@ -304,6 +304,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/chat_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/client_ip.go
 644 P2P-AI-Gateways/Go/internal/gateway/client_ip_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/client_selection.go
+644 P2P-AI-Gateways/Go/internal/gateway/client_selection_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/climb_best.go
 644 P2P-AI-Gateways/Go/internal/gateway/climb_best_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/cluster_autoscaler.go
@@ -1688,11 +1690,13 @@
 644 P2P-AI-Nodes/Go/sharepkg/testdata/bench-result-hybrid.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-check.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-claim.json
+644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-effect.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-job-heldout.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-job-local.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-job-open.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-plan-hybrid.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-plan.json
+644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-replay.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-result-paired.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-result.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/distil-trained-failed.json

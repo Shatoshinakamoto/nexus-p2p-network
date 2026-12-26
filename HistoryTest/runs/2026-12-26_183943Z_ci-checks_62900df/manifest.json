@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "04525356053a14e0020083b2627659b9edc7cd14e5358fec8cf9f138a1bc53a5",
+   "size": 1638
+  },
+  "command.txt": {
+   "sha256": "de913232ea721c58ed82dec33e567c2a72f09c8f3528c6f1a59f218740d78d33",
+   "size": 578
+  },
+  "environment.md": {
+   "sha256": "219769bce2b7834d2807b46960c38c167d5932da3e8a62e39104e4a6f97fc32c",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "d9f9be40d574be9f2db4c83f146873ce43e3f547c86e3a3059db6a416bbc0ded",
+   "size": 2662
+  },
+  "results/summary.txt": {
+   "sha256": "5de352dd5604457534ab90cbc732d3b7ea16adc1fa28651fd2b5bc488eebf0a2",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f22f2b85e24983773bc4aced2fc8b9ca3160eb7e6efed85669893d5cb9a1ef16",
+  "run_id": "2026-12-26_182305Z_train-board_8d1ee0c"
+ },
+ "run": {
+  "area": "ci-checks",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "62900df92ac5949ae5c99e1d9e998106f6040f97",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T18:39:43Z",
+  "dirty": false,
+  "duration_s": 3.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_183943Z_ci-checks_62900df",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 44,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Script checks and secret scan of the training board batch",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
