@@ -2373,3 +2373,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
 2026-12-26_164423Z_gateway_76a855a,2026-12-26T16:44:23Z,gateway,76a855a,,cloud container,pass,48,0,0,An error answer leaves a fully read request alone; main (817) merged
 2026-12-26_175633Z_web_97719ad,2026-12-26T17:56:33Z,web,97719ad,,cloud container,fail,,,,"Website: tools in the chat, with the choice of where they run"
+2026-12-26_175757Z_web_ffb12c7,2026-12-26T17:57:57Z,web,ffb12c7,,cloud container,pass,,,,"Website: tools in the chat, browser tests again after the heading was corrected"

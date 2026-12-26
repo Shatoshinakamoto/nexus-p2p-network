@@ -1,0 +1,28 @@
+
+Running 23 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/agent-runs.spec.ts:10:5 › choose where tools run, before and during a run (1.2s)
+  ✓   2 [chromium] › tests/e2e/chat-tools.spec.ts:10:5 › send a chat message with tools, choose and change where they run (4.1s)
+  ✓   3 [chromium] › tests/e2e/passkeys.spec.ts:12:5 › passkey: add on the Security page, then sign in with password + passkey (1.8s)
+  ✓   4 [chromium] › tests/e2e/smoke.spec.ts:18:7 › security & access control › security headers are present (19ms)
+  ✓   5 [chromium] › tests/e2e/smoke.spec.ts:27:7 › security & access control › pages get a fresh nonce CSP without unsafe-inline scripts; APIs get deny-all (593ms)
+  ✓   6 [chromium] › tests/e2e/smoke.spec.ts:57:7 › security & access control › anonymous API access is rejected; health is public (43ms)
+  ✓   7 [chromium] › tests/e2e/smoke.spec.ts:69:7 › security & access control › results relay: anonymous is refused, a user without a gateway gets a clear 503, bad ids never reach a gateway (260ms)
+  ✓   8 [chromium] › tests/e2e/smoke.spec.ts:81:7 › security & access control › regular users cannot reach admin APIs; admin can (564ms)
+  ✓   9 [chromium] › tests/e2e/smoke.spec.ts:92:7 › security & access control › CSRF: mutating cookie requests need the token and same origin (245ms)
+  ✓  10 [chromium] › tests/e2e/smoke.spec.ts:99:7 › security & access control › bad credentials give a generic error (510ms)
+  ✓  11 [chromium] › tests/e2e/smoke.spec.ts:105:7 › security & access control › users cannot read each other's conversations (IDOR) (473ms)
+  ✓  12 [chromium] › tests/e2e/smoke.spec.ts:114:7 › network policies › peer model slots are capped at 2 (242ms)
+  ✓  13 [chromium] › tests/e2e/smoke.spec.ts:123:7 › network policies › enrolling a machine returns a one-time token and a pending peer (252ms)
+  ✓  14 [chromium] › tests/e2e/smoke.spec.ts:148:7 › compatible APIs, tools and caps › OpenAI-compatible completion returns usage; tools are returned, not executed (522ms)
+  ✓  15 [chromium] › tests/e2e/smoke.spec.ts:181:7 › compatible APIs, tools and caps › Ollama-compatible endpoints work (346ms)
+  ✓  16 [chromium] › tests/e2e/smoke.spec.ts:193:7 › compatible APIs, tools and caps › monthly token cap returns 429 for users but never for admins (580ms)
+  ✓  17 [chromium] › tests/e2e/smoke.spec.ts:208:7 › browser UI › landing, sign-in gate, user chat with stage progress and admin nav (2.0s)
+  ✓  18 [chromium] › tests/e2e/smoke.spec.ts:263:7 › browser UI › two-factor authentication: enroll on the Security page, then sign in with a code (2.3s)
+  ✓  19 [chromium] › tests/e2e/smoke.spec.ts:305:7 › browser UI › support page is public, lists hardware and parts, shows no live network data (R-036) (355ms)
+  ✓  20 [chromium] › tests/e2e/smoke.spec.ts:324:7 › browser UI › admin sees clusters, peers and users (1.2s)
+  ✓  21 [chromium] › tests/e2e/smoke.spec.ts:369:7 › phone layout › no page is wider than a 390 px screen (user and admin) (4.4s)
+  ✓  22 [chromium] › tests/e2e/smoke.spec.ts:379:7 › phone layout › welcome page stays inside the screen for a long unbroken display name (1.5s)
+  ✓  23 [chromium] › tests/e2e/smoke.spec.ts:396:7 › no inline style attributes (CSP style-src-attr 'none') › pages with bars render without CSP violations or style attributes (5.7s)
+
+  23 passed (31.5s)

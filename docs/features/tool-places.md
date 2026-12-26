@@ -115,3 +115,5 @@ None added.
 | [2026-12-26_135457Z_spaces_34ba26e](../../HistoryTest/runs/2026-12-26_135457Z_spaces_34ba26e/RUN.md) | Cloud: the Agent runs page in Chromium, places chosen before and changed during a run (pretend gateway) |
 | [2026-12-26_135607Z_gateway_34ba26e](../../HistoryTest/runs/2026-12-26_135607Z_gateway_34ba26e/RUN.md) | Cloud: the gateway's full test suite, `tool_route_test.go` included |
 | [2026-12-26_135431Z_spaces_34ba26e](../../HistoryTest/runs/2026-12-26_135431Z_spaces_34ba26e/RUN.md) | Cloud: the website's unit tests |
+| [2026-12-26_175633Z_web_97719ad](../../HistoryTest/runs/2026-12-26_175633Z_web_97719ad/RUN.md) | Cloud: website lint, types and 208 unit tests with `chat-tools.test.ts` passed. The run is marked failed: one browser test looked for the old name on the start page |
+| [2026-12-26_175757Z_web_ffb12c7](../../HistoryTest/runs/2026-12-26_175757Z_web_ffb12c7/RUN.md) | Cloud: all 23 browser tests, tools in the chat included, after that test was corrected (pretend gateway) |

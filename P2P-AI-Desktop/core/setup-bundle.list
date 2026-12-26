@@ -1807,6 +1807,8 @@
 644 P2P-AI-Web/TypeScript/src/app/api/settings/route.ts
 644 P2P-AI-Web/TypeScript/src/app/api/tags/route.ts
 644 P2P-AI-Web/TypeScript/src/app/api/ui/chat/route.ts
+644 P2P-AI-Web/TypeScript/src/app/api/ui/chat/tools/[run]/route.ts
+644 P2P-AI-Web/TypeScript/src/app/api/ui/chat/tools/route.ts
 644 P2P-AI-Web/TypeScript/src/app/api/usage/route.ts
 644 P2P-AI-Web/TypeScript/src/app/api/users/[id]/route.ts
 644 P2P-AI-Web/TypeScript/src/app/api/users/route.ts
@@ -1839,6 +1841,7 @@
 644 P2P-AI-Web/TypeScript/src/app/login/page.tsx
 644 P2P-AI-Web/TypeScript/src/app/page.tsx
 644 P2P-AI-Web/TypeScript/src/app/support/page.tsx
+644 P2P-AI-Web/TypeScript/src/components/agent-tools.tsx
 644 P2P-AI-Web/TypeScript/src/components/autopilot-panel.tsx
 644 P2P-AI-Web/TypeScript/src/components/licence-panel.tsx
 644 P2P-AI-Web/TypeScript/src/components/session.tsx
@@ -1849,6 +1852,8 @@
 644 P2P-AI-Web/TypeScript/src/components/usage-hook.ts
 644 P2P-AI-Web/TypeScript/src/lib/artifacts.ts
 644 P2P-AI-Web/TypeScript/src/lib/auth.ts
+644 P2P-AI-Web/TypeScript/src/lib/chat-store.ts
+644 P2P-AI-Web/TypeScript/src/lib/chat-tools.ts
 644 P2P-AI-Web/TypeScript/src/lib/client.ts
 644 P2P-AI-Web/TypeScript/src/lib/compat.ts
 644 P2P-AI-Web/TypeScript/src/lib/completion.ts
@@ -1894,11 +1899,13 @@
 644 P2P-AI-Web/TypeScript/src/proxy.ts
 644 P2P-AI-Web/TypeScript/tests/compose/p2p-route.spec.ts
 644 P2P-AI-Web/TypeScript/tests/e2e/agent-runs.spec.ts
+644 P2P-AI-Web/TypeScript/tests/e2e/chat-tools.spec.ts
 644 P2P-AI-Web/TypeScript/tests/e2e/passkeys.spec.ts
 644 P2P-AI-Web/TypeScript/tests/e2e/smoke.spec.ts
 644 P2P-AI-Web/TypeScript/tests/live/live.spec.ts
 644 P2P-AI-Web/TypeScript/tests/live/spaces.spec.ts
 644 P2P-AI-Web/TypeScript/tests/unit/artifacts.test.ts
+644 P2P-AI-Web/TypeScript/tests/unit/chat-tools.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/config-secret-file.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/core.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/csp.test.ts
