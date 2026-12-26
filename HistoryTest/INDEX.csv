@@ -2368,3 +2368,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_181341Z_go_8d1ee0c,2026-12-26T18:13:41Z,go,8d1ee0c,,cloud container,pass,70,0,13,"All three Go modules with the race detector: carry command, repeat and effect records"
 2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
+2026-12-26_194742Z_desktop_7b7dfcc,2026-12-26T19:47:42Z,desktop,7b7dfcc,,cloud container,pass,401,0,13,"Desktop file tool for AI apps: core, page, real program"
+2026-12-26_195758Z_go_7b7dfcc,2026-12-26T19:57:58Z,go,7b7dfcc,,cloud container,pass,30,0,,Both Go modules of the 9router sign-in branch after merging main
+2026-12-26_195759Z_ci-checks_7b7dfcc,2026-12-26T19:57:59Z,ci-checks,7b7dfcc,,cloud container,pass,4,0,,SAST gate replay and script checks of the 9router sign-in branch

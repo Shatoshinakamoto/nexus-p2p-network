@@ -1,0 +1,33 @@
+gateway module:
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	0.052s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	0.007s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	0.007s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	0.282s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	1.356s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	0.006s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	0.005s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/attach	0.006s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	0.049s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	0.154s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	2.049s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	0.007s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/filelock	0.113s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/fleet	0.252s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	0.016s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	193.451s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	0.004s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	0.007s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	0.008s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/nexusworkflow	0.004s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	0.007s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile	0.205s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	0.004s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	0.004s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	0.009s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	1.180s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	0.990s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	0.087s
+exit 0
+node module, without internal/sandbox: every package ok, exit 0
+node internal/sandbox (temp folder on disk):
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	13.730s

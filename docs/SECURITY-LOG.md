@@ -12,7 +12,7 @@
   check and the opening. A hard link that somebody else placed in an allowed folder can't be recognised. An AI app that keeps
   its own file tool is not bound by these rules; the page says so.
 - **Verification:** `files_mcp.rs` tests (hostile paths, links, pipes, own settings), the browser test, a session with the built
-  program on Linux: `HistoryTest/runs/@RUN@`.
+  program on Linux: `HistoryTest/runs/2026-12-26_194742Z_desktop_7b7dfcc`.
 
 ## 2026-12-26 — A gateway names its account services; fuzz findings stay out of the public log
 - **Type:** hardening

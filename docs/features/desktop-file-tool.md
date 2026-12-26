@@ -91,4 +91,4 @@ No new one: `serde`, `serde_json` and `getrandom` were already in the crate.
 
 ## 8. Test evidence
 
-[Run](../../HistoryTest/runs/@RUN@/RUN.md): unit tests, browser test and a session with the built program on Linux.
+[Run](../../HistoryTest/runs/2026-12-26_194742Z_desktop_7b7dfcc/RUN.md): unit tests, browser test and a session with the built program on Linux.
