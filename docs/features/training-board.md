@@ -135,7 +135,7 @@ Go standard library and this repository's own packages, so there was no CVE look
 |---|---|
 | One gateway process owns the folder. The board is not shared between replicas | Send `/v1/training` to one replica |
 | Training on the processor only, plain LoRA only, at most 16 MiB of rows per job | Limits of the engine's provider program |
-| A provider whose claim was not chosen waits until its claim runs out (24 hours unless set) | Lower `claim_hours` in the provider file |
+| A provider whose claim was not chosen, or whose job was taken back, is free for the next job in the next round of `p2pai train provide`, which takes the job's file out of the inbox. A nexus-engine from before 2026-12-27 counts the claim until it runs out (24 hours unless set) | Update nexus-engine, or lower `claim_hours` in the provider file |
 | Jobs and claims are visible to every key when the placement is `open` | Name the machines (`trusted`) |
 | The finished adapter is not sealed, so the operator of the gateway can read it. Sealing it needs a key of the requester in the signed job and a new version of the job and result records in nexus-engine | Use a gateway whose operator may see the adapter, or one of your own; or carry the files without a board |
 | Benchmark proof is checked by the requester's program, not by the board | `nexus-distil claims` |

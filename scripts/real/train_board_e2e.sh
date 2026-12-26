@@ -11,6 +11,7 @@
 # Inputs (environment): GATEWAY_BIN, P2PAI_BIN, NEXUS_BIN_DIR (built nexus-runtime, nexus-distil, nexus-share),
 #          TRAIN_MODEL (a GGUF base model), TRAIN_DATA and TRAIN_HELDOUT (JSONL rows). Optional: TRAIN_ROWS (160),
 #          TRAIN_ROWS_HELD (24), TRAIN_ROWS_CHECK (24), TRAIN_STEPS (40), TRAIN_LR_NANO (200000), TRAIN_VIA (commands),
+#          TRAIN_SKIP=1 (stops before the training: about a minute and little memory, no proof of the rest),
 #          TRAIN_OUT (a folder that receives the public records of the run).
 # Security: loopback only; throwaway keys; everything in a mktemp folder that is removed at the end; no key and no data
 #          row is printed. Checks CWE-639 (files only for the two parties), CWE-200 and CWE-311 (no readable row on the
@@ -204,7 +205,7 @@ try:
         p.c = {k: f"{p.d}/{k}" for k in ("inbox", "outbox", "work", "ledger", "keys")}
         p.c |= {"level": "open", "adapter_key": f"{p.d}/keys/adapter.pk8", "max_minutes_per_day": 1440,
                 "max_hours_per_job": 3, "require_ac_power": False,
-                "models": [{"path": model, "cid": cid, "licence": "apache-2.0"}],
+                "requesters": [asker], "models": [{"path": model, "cid": cid, "licence": "apache-2.0"}],
                 "board": {"id": says["board"], "account": says["account"], "price": PRICE}}
         os.makedirs(p.c["inbox"])
         p.signer = signer(p.c["keys"])
@@ -281,6 +282,30 @@ try:
         claim = next(os.path.basename(f) for f in offers() if json.load(open(f"{f}/claim.json"))["sig"]["public_key"] == to)
     (p, other) = two if two[0].signer == to else two[::-1]
     print(f"both claimed the job, the requester's program chose one; {CAP} credits are held")
+    if not desktop:
+        # Both providers signed their data key once. The next job of anybody has to come with that key as well. Now, before
+        # any data is sent, because a provider that has data trains first.
+        with open(f"{me.d}/spec.json") as f:
+            spec = json.load(f)
+        spec["settings"]["seed"], spec["price_cap"] = 2, PRICE
+        with open(f"{me.d}/spec.json", "w") as f:
+            json.dump(spec, f)
+        again = tool("nexus-distil", "job", f"{me.d}/spec.json", *mine)["job_cid"]
+        second = f"{me.d}/ledger/{again}.json"
+        me.train("post", second)
+        for x in two:
+            assert f"job brought {again}" in x.carry()
+            s = x.step()
+            assert s["state"] == "claimed" and s["job_cid"] == again, s
+            assert "claimed" in x.carry()
+        folders = me.train("fetch", again, "--out", f"{me.d}/second").stdout.split()
+        got = tool("nexus-distil", "claims", second, *folders, *mine)
+        assert got["pick"]["others"] == 1 and not got["refused"], got
+        tool("nexus-distil", "release", second, *folders, "--data", f"{me.d}/train.jsonl", "--out", f"{me.d}/{again}.nxl",
+             *mine, "--release-yes")
+        me.train("withdraw", again)
+        assert me.credits() == (START - CAP, 0), me.credits()
+        print("a second job finds the same two providers with the same data keys; taken back, its credits are free again")
     me.refused("not a sealed package", "send", claim, f"{me.d}/train.jsonl")
     if desktop:
         assert "data sent" in carry() and window.order()["state"] == "sent"
@@ -295,6 +320,11 @@ try:
     held = board_text()
     assert len(held) > len(data) and not any(n.encode() in held for n in needles)
     print("the sealed data is there for the chosen provider only, and no row is readable on the board")
+
+    if env.get("TRAIN_SKIP") == "1":
+        assert not any(n in "".join(seen) for n in needles), "a row was printed"
+        print("TRAIN_SKIP=1: stopped before the training, the verdict and the ledger")
+        raise SystemExit(0)
 
     # --- Training, a restart of the gateway, the verdict ----------------------------------------------------------------
     assert "data arrived" in p.carry()
@@ -337,27 +367,6 @@ try:
         carry()
         assert job in me.train("list", "--kind", "job").stdout, "a finished job must stay on the board"
         assert os.listdir(f"{window.exchange}/in") == []
-    if not desktop:
-        # The provider signed its data key once. The next requester has to find it with the new claim as well.
-        with open(f"{me.d}/spec.json") as f:
-            spec = json.load(f)
-        spec["settings"]["seed"], spec["price_cap"] = 2, PRICE
-        with open(f"{me.d}/spec.json", "w") as f:
-            json.dump(spec, f)
-        again = tool("nexus-distil", "job", f"{me.d}/spec.json", *mine)["job_cid"]
-        me.train("post", f"{me.d}/ledger/{again}.json")
-        assert f"job brought {again}" in p.carry()
-        s = p.step()
-        assert s["state"] == "claimed" and s["job_cid"] == again, s
-        assert "claimed" in p.carry()
-        folders = me.train("fetch", again, "--out", f"{me.d}/offers").stdout.split()
-        got = tool("nexus-distil", "claims", f"{me.d}/ledger/{again}.json", *folders, *mine)
-        assert got["pick"]["provider"] == p.signer and not got["refused"], got
-        tool("nexus-distil", "release", f"{me.d}/ledger/{again}.json", *folders, "--data", f"{me.d}/train.jsonl",
-             "--out", f"{me.d}/{again}.nxl", *mine, "--release-yes")
-        me.train("send", os.path.basename(folders[0]), f"{me.d}/{again}.nxl")
-        assert "data arrived" in p.carry()
-        print("the same provider, with the same data key, gets the data of a second job")
     # The provider's own switch takes its offer from the board.
     p.write(level="off")
     assert p.step()["state"] == "off"
@@ -396,4 +405,4 @@ finally:
     if window:
         window.stop()
 PY
-echo "PASS: train_board_e2e"
+echo "PASS: train_board_e2e${TRAIN_SKIP:+ (only the part before the training)}"

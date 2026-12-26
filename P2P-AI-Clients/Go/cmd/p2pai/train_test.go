@@ -441,8 +441,12 @@ func TestTrainProvideRefusalsAndLimits(t *testing.T) {
 		b.recs[x].view["state"] = "done"
 	}
 	b.ok(provide...)
-	if files, _ := filepath.Glob(in + "/*.json"); len(files) != 2 {
-		t.Fatalf("left in the inbox: %d", len(files))
+	if files, _ := filepath.Glob(in + "/*.json"); len(files) != 1 || filepath.Base(files[0]) != "mine.json" {
+		t.Fatalf("left in the inbox: %v", files)
+	}
+	// The refused claim holds no place at the provider program either, and what it handed out stays until the claim ends.
+	if !exists(filepath.Join(out, id, "claim.json")) {
+		t.Fatal("the folder of a claim that still runs was removed")
 	}
 
 	// SECURITY: a changed state file cannot make the loop remove another folder (CWE-22).

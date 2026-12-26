@@ -309,7 +309,11 @@ func (p *provider) serve(ctx context.Context, id string, j *provideJob) error {
 	case j.Done:
 		// The adapter waits for the requester.
 	case claim == nil || (!claim.DataSent && past(claim.ExpiresAt)):
-		// Refused, taken back, or the requester chose another provider. The provider program ends the claim itself.
+		// Refused, taken back, or the requester chose another provider. Without the job's file the provider program no
+		// longer counts the claim as open, so it can take the next job; it ends the claim itself.
+		if err := os.Remove(p.in(id, ".json")); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return errors.New("a job that is over cannot be removed from the inbox")
+		}
 		if raw, err := readCapped(filepath.Join(dir, fileClaim), p2pai.MaxTrainingRecord); err == nil && claimOver(raw) {
 			p.forget(id)
 		}
