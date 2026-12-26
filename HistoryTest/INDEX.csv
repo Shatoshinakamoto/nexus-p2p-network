@@ -2441,4 +2441,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_222408Z_ci_9003c61,2026-12-26T22:24:08Z,ci,9003c61,,cloud container,pass,76,0,14,Workflow replay: node folder repair merged with main
 2026-12-26_223022Z_site_243805f,2026-12-26T22:30:22Z,site,243805f,PR 838,cloud container,pass,,,,"Page checks after the media jobs correction, main merged"
 2026-12-26_230539Z_ci-replay_d5436a7,2026-12-26T23:05:39Z,ci-replay,d5436a7,,cloud container,pass,10,0,0,The workflow on the merged tree before the merge of pull request 819
-2026-12-26_233556Z_release_940910b,2026-12-26T23:35:56Z,release,940910b,,cloud container,fail,,,,Test build for pre-release v0.1.0-alpha.6 (nothing published)
+2026-12-26_233556Z_release_940910b,2026-12-26T23:35:56Z,release,940910b,,cloud container,invalid,,,,"INVALID (The script built inside the checkout that the recorder was writing its own run folder into, so the build record said the source was changed. Not a fault of the commit; run again from a clean"
+2026-12-26_233653Z_release_940910b,2026-12-26T23:36:53Z,release,940910b,,cloud container,pass,5,0,0,"Test build for pre-release v0.1.0-alpha.6, clean worktree (nothing published)"
