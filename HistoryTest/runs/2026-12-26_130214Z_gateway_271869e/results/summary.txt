@@ -1,0 +1,11 @@
+id: 2026-12-26_130214Z_gateway_271869e
+verdict: partial
+verdict_reason: 33 of the 35 tests that were red on windows-latest pass here; the other two and twelve more cannot pass under Wine.
+passed: 1872
+failed: 14
+skipped: 54
+count_unit: not recorded
+exit_code: not recorded
+duration_s: 134.0
+commit: 271869ed1
+machine: cloud
