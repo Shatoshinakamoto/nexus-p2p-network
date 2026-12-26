@@ -33,7 +33,9 @@ allowed by default, and irreversible actions cannot be expressed at all.
    scope ids and requester keys (`P2P-EMBODIED-REVOCATIONS-V1\n`); a node pins the master keys. `Session.Revoke`
    stops a live session. On the wire the list is `{"list": "<canonical text>", "sig": "<hex>"}`; the list text has sorted keys
    (`issued_at, keys, scopes, v`) so it equals the master's `canonicalize()` (the private master repository
-   `GET /v1/embodied/revocations`, `MASTER_EMBODIED_REVOCATIONS=on`); `TestMasterVector` checks the master's vector.
+   `GET /v1/embodied/revocations`, `MASTER_EMBODIED_REVOCATIONS=on`); `TestMasterVector` checks the master's vector. That
+   address and that switch belong to the private master gateway. Nothing in this repository serves or writes a list: without a master,
+   write one with `SignRevocations` and give its file to `p2phands serve --revocations`.
 
 ## 3. How it is secure
 

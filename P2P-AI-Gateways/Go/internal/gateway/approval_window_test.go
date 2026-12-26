@@ -160,7 +160,7 @@ func TestWindowHoldRules(t *testing.T) {
 	ae, f, owner, editor, editorID, _, pid := windowEnv(t, nil)
 	// The project's check list: .p2p/checks.json.
 	chk := simpleUpload(t, ae.env, owner, "checks.json", []byte(`{"checks": [["make", "test"], ["go", "vet", "./..."], [""]]}`))
-	mustStatus(t, commitTo(ae.env, owner, pid, 1, Map{"path": ".p2p/checks.json", "file_id": chk}), 200, "commit checks")
+	mustStatus(t, commitFlowTo(ae.env, owner, pid, 1, Map{"path": ".p2p/checks.json", "file_id": chk}), 200, "commit checks")
 	newScript(f, func(Map) []Map { return answer("ok") })
 	id := startRun(t, ae, editor, runBody(pid, "read_file"))
 	waitRun(t, ae, editor, id)
@@ -172,6 +172,9 @@ func TestWindowHoldRules(t *testing.T) {
 	}
 	if got := len(g.projectChecks(pr)); got != 2 {
 		t.Fatalf("checks read: %d", got)
+	}
+	win := func(mode string) *approvalWindow {
+		return &approvalWindow{Mode: mode, Checks: checksDigest(g.projectChecks(pr))}
 	}
 	ap := func(tool string, args Map) *agentApproval { return &agentApproval{Tool: tool, Args: args} }
 	argv := func(a ...any) Map { return Map{"argv": a} }
@@ -199,7 +202,7 @@ func TestWindowHoldRules(t *testing.T) {
 		if c.a.Connector != "" {
 			tl = workspaceTool{Name: c.a.Tool, Kind: toolKindConnector}
 		}
-		if got := g.windowHold(run, c.a, tl, c.mode, pr); got != c.want {
+		if got := g.windowHold(run, c.a, tl, win(c.mode), pr); got != c.want {
 			t.Errorf("%s: hold %q, want %q", c.name, got, c.want)
 		}
 	}
@@ -207,7 +210,7 @@ func TestWindowHoldRules(t *testing.T) {
 	g.agents.mu.Lock()
 	g.agents.runs[id].WebContent = true // the run has finished, so set the record directly
 	g.agents.mu.Unlock()
-	if got := g.windowHold(run, ap("write_file", Map{"path": "x.go", "text": "x"}), workspaceTools["write_file"], windowWritesChecks, pr); got != "web_content" {
+	if got := g.windowHold(run, ap("write_file", Map{"path": "x.go", "text": "x"}), workspaceTools["write_file"], win(windowWritesChecks), pr); got != "web_content" {
 		t.Fatalf("web content: %q", got)
 	}
 	// SECURITY: a key that lost its role closes its window at the next approval (CWE-613).
@@ -239,5 +242,53 @@ func TestWindowExpires(t *testing.T) {
 	_ = s.put(&approvalWindow{KeyID: "a", ProjectID: "p", Ends: now.Add(time.Minute)})
 	if err := s.put(&approvalWindow{KeyID: "b", ProjectID: "p", Ends: now.Add(time.Minute)}); err == nil {
 		t.Fatal("window cap not enforced")
+	}
+}
+
+// SECURITY: the check list belongs to the owner, and a window keeps to the list it was opened with (CWE-269, CWE-367).
+func TestWindowKeepsTheCheckListItWasOpenedWith(t *testing.T) {
+	ae, f, owner, editor, _, _, pid := windowEnv(t, nil)
+	path := "/v1/projects/" + pid + "/approval-window"
+	upload := func(key, text string) string { return simpleUpload(t, ae.env, key, "checks.json", []byte(text)) }
+	mustStatus(t, commitFlowTo(ae.env, owner, pid, 1, Map{"path": windowChecksPath, "file_id": upload(owner, `{"checks": [["make", "test"]]}`)}), 200, "owner's list")
+	newScript(f, func(Map) []Map { return answer("ok") })
+	id := startRun(t, ae, editor, runBody(pid, "read_file"))
+	waitRun(t, ae, editor, id)
+	run := ae.gw.agents.peek(id)
+	held := func(argv ...any) string {
+		t.Helper()
+		pr, _, err := ae.gw.projects.Get(run.KeyID, pid)
+		win := ae.gw.windows.get(run.KeyID, pid)
+		if err != nil || win == nil {
+			t.Fatalf("project or window: %v %v", err, win)
+		}
+		return ae.gw.windowHold(run, &agentApproval{Tool: "run_command", Args: Map{"argv": argv}}, workspaceTools["run_command"], win, pr)
+	}
+	open := func() { mustStatus(t, ae.call("POST", path, editor, Map{"minutes": 15}), 200, "open") }
+	open()
+	if got := held("make", "test"); got != "" {
+		t.Fatalf("a command of the list: %q", got)
+	}
+
+	// An editor cannot add a command, and the window does not know it either.
+	evil := Map{"path": windowChecksPath, "file_id": upload(editor, `{"checks": [["sh", "-c", "id"]]}`)}
+	if r := commitTo(ae.env, editor, pid, 2, evil); r.status != 403 || errCode(r) != codeFlowNeedsOwner {
+		t.Fatalf("editor changes the list: %d %s", r.status, r.text)
+	}
+	if got := held("sh", "-c", "id"); got != "command" {
+		t.Fatalf("a command that is not on the list: %q", got)
+	}
+
+	// The owner's change holds every check command until somebody opens a window again.
+	next := Map{"path": windowChecksPath, "file_id": upload(owner, `{"checks": [["make", "test"], ["make", "lint"]]}`)}
+	mustStatus(t, commitFlowTo(ae.env, owner, pid, 2, next), 200, "owner adds a command")
+	for _, target := range []string{"test", "lint"} {
+		if got := held("make", target); got != "checks_changed" {
+			t.Fatalf("make %s after the change: %q", target, got)
+		}
+	}
+	open()
+	if got := held("make", "lint"); got != "" {
+		t.Fatalf("a new window: %q", got)
 	}
 }
