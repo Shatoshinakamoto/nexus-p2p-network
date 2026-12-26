@@ -364,6 +364,37 @@ func (x *BenchIndex) Finding(job, target string, trusted []string, tolPermille i
 	return f
 }
 
+// Strikes splits the admitted keys: struck are those whose runs at least most times were contradicted by two others
+// (see Finding), trusted are the rest. most = 0 strikes nobody. Both keep the order of admitted.
+//
+// Security: a provider that is wrong again and again no longer decides anything (CWE-345). Two admitted providers who
+// work together can strike a third; the operator picks the list. trusted is never nil, because nil means "every key"
+// to the other rules (CWE-636).
+func (x *BenchIndex) Strikes(admitted []string, most int, tolPermille int64) (trusted, struck []string) {
+	count := map[string]int{}
+	for job, parts := range x.byJob {
+		seen := map[string]bool{}
+		for _, p := range parts {
+			if p.Checks == "" || seen[p.Checks] {
+				continue
+			}
+			seen[p.Checks] = true
+			for _, k := range x.Finding(job, p.Checks, admitted, tolPermille).Strikes {
+				count[k]++
+			}
+		}
+	}
+	trusted = []string{}
+	for _, k := range admitted {
+		if most > 0 && count[k] >= most {
+			struck = append(struck, k)
+		} else {
+			trusted = append(trusted, k)
+		}
+	}
+	return trusted, struck
+}
+
 // BenchRun is the run that counts for one shard of a job.
 type BenchRun struct {
 	Shard   int64

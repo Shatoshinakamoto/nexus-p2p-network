@@ -15,7 +15,6 @@ import (
 	"context"
 	"crypto/ed25519"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -29,6 +28,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/benchnet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 )
 
@@ -88,7 +88,7 @@ func newFakeRuntime(t *testing.T) *fakeRuntime {
 		}
 		q := r.URL.Query()
 		switch {
-		case r.Method == http.MethodPost && r.URL.Path == swarmPath:
+		case r.Method == http.MethodPost && r.URL.Path == benchnet.RecordsPath:
 			raw, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 			kind := swarmKind(raw)
 			if kind == "" || (f.older && kind == "part") {
@@ -103,7 +103,7 @@ func newFakeRuntime(t *testing.T) *fakeRuntime {
 			}
 			f.add(raw)
 			fmt.Fprint(w, `{"ok":true}`)
-		case r.URL.Path == swarmPath:
+		case r.URL.Path == benchnet.RecordsPath:
 			if f.older && q.Get("kind") == "part" {
 				w.WriteHeader(http.StatusUnprocessableEntity)
 				return
@@ -121,7 +121,7 @@ func newFakeRuntime(t *testing.T) *fakeRuntime {
 			}
 			f.mu.Unlock()
 			_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "epoch": "00000000000000aa", "next": next, "records": out})
-		case r.URL.Path == swarmGetPath:
+		case r.URL.Path == benchnet.RecordPath:
 			f.mu.Lock()
 			defer f.mu.Unlock()
 			f.gets[q.Get("cid")]++
@@ -668,7 +668,7 @@ func TestSwarmWorkWitnessesAndForeignClaims(t *testing.T) {
 	// A key that is not admitted claims with a far better chance, and an admitted-looking claim is signed by
 	// someone else: neither may stop or replace us.
 	forged := swarmSign(x, map[string]any{"format": sharepkg.BenchClaimFormat, "job_cid": cid, "shard": int64(0), "role": "primary",
-		"node_key": pubHex(a.Key), "claimed_at": swarmStamp(time.Now()), "expires_at": swarmStamp(time.Now().Add(10 * time.Minute))})
+		"node_key": pubHex(a.Key), "claimed_at": benchnet.Stamp(time.Now()), "expires_at": benchnet.Stamp(time.Now().Add(10 * time.Minute))})
 	rt.add(swarmClaim(x, job, 0, time.Now(), time.Now().Add(10*time.Minute)), forged)
 	if rep := a.pass(); len(rep.Ran) != 1 || len(a.runs()) != 1 {
 		t.Fatalf("with two witnesses and foreign claims: %+v", rep)
@@ -736,9 +736,9 @@ func TestSwarmWorkWitnessLimits(t *testing.T) {
 	// Pretend that many more of our witnesses are out there.
 	for i := range swarmMaxWitness {
 		cid := "w" + strconv.Itoa(i)
-		a.net.witnesses.recs[cid] = &sharepkg.BenchWitness{CID: cid, JobCID: cid, Key: a.own()}
+		a.net.witnesses.Recs[cid] = &sharepkg.BenchWitness{CID: cid, JobCID: cid, Key: a.own()}
 		rt.recs = append(rt.recs, fakeRecord{swarmCID(cid), "witness", a.own(), nil})
-		a.net.witnesses.recs[swarmCID(cid)] = a.net.witnesses.recs[cid]
+		a.net.witnesses.Recs[swarmCID(cid)] = a.net.witnesses.Recs[cid]
 	}
 	next := swarmJobRec(swarmTestKey("S"), "gsm8k", 1, at, func(o map[string]any) { o["tier"] = "full" })
 	a.answer("gsm8k", 0, 2, 1, 1, 1)
@@ -869,41 +869,5 @@ func TestSwarmWorkRefusesBadResultsAndSettings(t *testing.T) {
 		if err := w.Check(); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
-	}
-}
-
-// The errors of the runtime's answers say what to do, and never hold the address or the token (CWE-209).
-func TestSwarmClientErrors(t *testing.T) {
-	code, body := 0, ""
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(code)
-		fmt.Fprint(w, body)
-	}))
-	defer srv.Close()
-	s := newSwarmClient(srv.URL+"/", swarmTestToken)
-	for _, c := range []struct {
-		code       int
-		body, want string
-	}{{401, "", "token"}, {403, "", "token"}, {409, "", "share_bench on"}, {500, "", "could not list"}, {302, "", "could not list"},
-		{200, "{", "malformed"}, {200, strings.Repeat("x", 1<<20+1), "too long"}} {
-		code, body = c.code, c.body
-		if _, err := s.list(context.Background(), "job"); err == nil || !strings.Contains(err.Error(), c.want) ||
-			strings.Contains(err.Error(), srv.URL) || strings.Contains(err.Error(), swarmTestToken) {
-			t.Errorf("list, HTTP %d: %v", c.code, err)
-		}
-	}
-	code, body = 422, ""
-	if _, err := s.list(context.Background(), "part"); !errors.Is(err, errSwarmKind) {
-		t.Errorf("an unknown kind is not recognized: %v", err)
-	}
-	for c, final := range map[int]bool{422: true, 413: true, 507: false, 409: false, 401: false, 500: false} {
-		code = c
-		if left, err := s.send(context.Background(), []byte("a"), []byte("b")); err == nil || len(left) != 2 || errors.Is(err, errSwarmRefused) != final {
-			t.Errorf("send, HTTP %d: %d left, %v", c, len(left), err)
-		}
-	}
-	srv.Close()
-	if _, err := s.list(context.Background(), "job"); err == nil || strings.Contains(err.Error(), "127.0.0.1") {
-		t.Errorf("a runtime that does not run: %v", err)
 	}
 }

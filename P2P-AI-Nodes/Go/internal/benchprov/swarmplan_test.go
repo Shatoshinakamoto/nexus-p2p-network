@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/benchnet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
 )
@@ -47,7 +48,7 @@ func swarmJobRec(key ed25519.PrivateKey, suite string, shards int64, at time.Tim
 	o := map[string]any{"format": sharepkg.BenchJobFormat, "model_cid": swarmCID(swarmModel),
 		"pack_cid": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku", "benchmark": suite, "tier": "quick",
 		"shards": shards, "needs": map[string]any{"disk_mb": int64(1), "ram_mb": int64(100), "vram_mb": int64(0), "modality": "text"},
-		"verify_permille": int64(0), "posted_at": swarmStamp(at)}
+		"verify_permille": int64(0), "posted_at": benchnet.Stamp(at)}
 	if edit != nil {
 		edit(o)
 	}
@@ -68,13 +69,13 @@ func swarmResult(key ed25519.PrivateKey, suite string, items []int64, seed int64
 	n := int64(len(items))
 	return swarmSign(key, map[string]any{"format": sharepkg.BenchResultFormat, "model_cid": swarmCID(swarmModel), "model_name": "m",
 		"benchmark": suite, "benchmark_version": "1", "data_sha256": strings.Repeat("d", 64), "config": map[string]any{"seed": seed},
-		"value_micro": (2*sum + n) / (2 * n), "n_items": n, "item_scores_micro": scores, "hardware": "cpu-test", "created_at": swarmStamp(at)})
+		"value_micro": (2*sum + n) / (2 * n), "n_items": n, "item_scores_micro": scores, "hardware": "cpu-test", "created_at": benchnet.Stamp(at)})
 }
 
 // swarmPart says that result is key's run of a shard, or its run of the result checks.
 func swarmPart(key ed25519.PrivateKey, job []byte, shard int64, role string, result, checks []byte, at time.Time) []byte {
 	o := map[string]any{"format": sharepkg.BenchPartFormat, "job_cid": sharepkg.CIDOf(job), "shard": shard, "role": role,
-		"result_cid": sharepkg.CIDOf(result), "created_at": swarmStamp(at)}
+		"result_cid": sharepkg.CIDOf(result), "created_at": benchnet.Stamp(at)}
 	if checks != nil {
 		o["checks"] = sharepkg.CIDOf(checks)
 	}
@@ -85,12 +86,12 @@ func swarmPart(key ed25519.PrivateKey, job []byte, shard int64, role string, res
 }
 
 func swarmWitness(key ed25519.PrivateKey, job []byte, at time.Time) []byte {
-	return swarmSign(key, map[string]any{"format": sharepkg.BenchWitnessFormat, "job_cid": sharepkg.CIDOf(job), "seen_at": swarmStamp(at)})
+	return swarmSign(key, map[string]any{"format": sharepkg.BenchWitnessFormat, "job_cid": sharepkg.CIDOf(job), "seen_at": benchnet.Stamp(at)})
 }
 
 func swarmClaim(key ed25519.PrivateKey, job []byte, shard int64, from, until time.Time) []byte {
 	return swarmSign(key, map[string]any{"format": sharepkg.BenchClaimFormat, "job_cid": sharepkg.CIDOf(job), "shard": shard,
-		"role": "primary", "node_key": pubHex(key), "claimed_at": swarmStamp(from), "expires_at": swarmStamp(until)})
+		"role": "primary", "node_key": pubHex(key), "claimed_at": benchnet.Stamp(from), "expires_at": benchnet.Stamp(until)})
 }
 
 func swarmKind(raw []byte) string {
@@ -117,23 +118,23 @@ func swarmKind(raw []byte) string {
 func swarmFill(t *testing.T, recs ...[]byte) *swarmNet {
 	t.Helper()
 	n := &swarmNet{model: swarmCID(swarmModel)}
-	n.jobs.recs, n.witnesses.recs = map[string]*sharepkg.BenchJob{}, map[string]*sharepkg.BenchWitness{}
-	n.claims.recs, n.results.recs = map[string]*sharepkg.BenchClaim{}, map[string]*sharepkg.BenchResult{}
-	n.parts.recs = map[string]*sharepkg.BenchPart{}
+	n.jobs.Recs, n.witnesses.Recs = map[string]*sharepkg.BenchJob{}, map[string]*sharepkg.BenchWitness{}
+	n.claims.Recs, n.results.Recs = map[string]*sharepkg.BenchClaim{}, map[string]*sharepkg.BenchResult{}
+	n.parts.Recs = map[string]*sharepkg.BenchPart{}
 	for _, raw := range recs {
 		var err error
 		cid, pol := sharepkg.CIDOf(raw), sharepkg.Policy{}
 		switch swarmKind(raw) {
 		case "job":
-			n.jobs.recs[cid], err = sharepkg.VerifyBenchJob(raw, pol)
+			n.jobs.Recs[cid], err = sharepkg.VerifyBenchJob(raw, pol)
 		case "witness":
-			n.witnesses.recs[cid], err = sharepkg.VerifyBenchWitness(raw, pol)
+			n.witnesses.Recs[cid], err = sharepkg.VerifyBenchWitness(raw, pol)
 		case "claim":
-			n.claims.recs[cid], err = sharepkg.VerifyBenchClaim(raw, pol)
+			n.claims.Recs[cid], err = sharepkg.VerifyBenchClaim(raw, pol)
 		case "result":
-			n.results.recs[cid], err = sharepkg.VerifyBenchResult(raw, pol)
+			n.results.Recs[cid], err = sharepkg.VerifyBenchResult(raw, pol)
 		case "part":
-			n.parts.recs[cid], err = sharepkg.VerifyBenchPart(raw, pol)
+			n.parts.Recs[cid], err = sharepkg.VerifyBenchPart(raw, pol)
 		default:
 			t.Fatalf("a record of no known kind: %.80s", raw)
 		}
@@ -238,7 +239,7 @@ func TestSwarmPlanFollowsTheSettingsOfTheJob(t *testing.T) {
 	}
 	// What the last run here used counts more than older records.
 	if got, _ := open(func(p *swarmPlanner) {
-		p.learned = map[string]string{"gsm8k\nquick": p.net.results.recs[sharepkg.CIDOf(r0)].Settings()}
+		p.learned = map[string]string{"gsm8k\nquick": p.net.results.Recs[sharepkg.CIDOf(r0)].Settings()}
 	}, mine...); !slices.Equal(got, []string{"primary 2"}) {
 		t.Errorf("after the settings were changed: %v", got)
 	}
@@ -454,7 +455,7 @@ func TestSwarmPlanResultsWithoutAPartRecord(t *testing.T) {
 	// A very long list has no item scores: filed for the job it still answers it, but can't be checked.
 	long := swarmSign(b, map[string]any{"format": sharepkg.BenchResultFormat, "model_cid": swarmCID(swarmModel), "model_name": "m",
 		"benchmark": "gsm8k", "benchmark_version": "1", "data_sha256": strings.Repeat("d", 64), "config": map[string]any{},
-		"value_micro": int64(500000), "n_items": int64(30000), "hardware": "cpu-test", "created_at": swarmStamp(ago(time.Hour))})
+		"value_micro": int64(500000), "n_items": int64(30000), "hardware": "cpu-test", "created_at": benchnet.Stamp(ago(time.Hour))})
 	if why, got := state(long, swarmPart(b, job, 0, "primary", long, nil, ago(time.Hour))); why != "already_done" || got != nil {
 		t.Errorf("a result without item scores: %q %v", why, got)
 	}
@@ -518,7 +519,7 @@ func TestSwarmPlanWithAnOlderRuntime(t *testing.T) {
 func TestSwarmPlanCountsOnlyAdmittedWitnesses(t *testing.T) {
 	a, sub := swarmTestKey("A"), swarmTestKey("S")
 	job := swarmJobRec(sub, "gsm8k", 1, ago(3*time.Hour), nil)
-	j := swarmFill(t, job).jobs.recs[sharepkg.CIDOf(job)]
+	j := swarmFill(t, job).jobs.Recs[sharepkg.CIDOf(job)]
 	wit := func(k ed25519.PrivateKey, at time.Time) *sharepkg.BenchWitness {
 		x, err := sharepkg.VerifyBenchWitness(swarmWitness(k, job, at), sharepkg.Policy{})
 		if err != nil {

@@ -8,7 +8,7 @@
 //
 // Inputs / trust boundaries: record files from this provider's own folders (still verified before they leave); the
 //
-//	runtime's answer is read as a status code only.
+//	runtime's answer is read as a status code only (package benchnet).
 //
 // Outputs: HTTP POSTs to the loopback runtime.
 // Security controls (CWE-918, CWE-347, CWE-522, CWE-400, CWE-59; NIST SC-7, SI-7):
@@ -18,54 +18,32 @@
 //   - CWE-522: the token comes from an owner-only file and is never printed.
 //   - CWE-400 / CWE-59: at most 1,000 regular files of at most 256 KiB; symlinks are not followed.
 //
-// Dependencies: standard library and the repository's own sharepkg verifier.
+// Dependencies: the repository's own sharepkg verifier and benchnet client; standard library otherwise.
 // =============================================================================
 package benchprov
 
 import (
-	"bytes"
 	"context"
 	"errors"
-	"io"
-	"net"
-	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
 	"sort"
 	"strings"
-	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/benchnet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 )
 
 const (
 	swarmMaxRecord = 256 << 10
 	swarmMaxFiles  = 1000
-	swarmCallTime  = 20 * time.Second
-	swarmPath      = "/v1/nexus/swarm/bench/records"
 )
 
 // SwarmReport counts what one publish call did.
 type SwarmReport struct {
 	Sent    int // the runtime accepted the record (new or already held)
 	Skipped int // not a verified result record, too long, or refused by the runtime
-}
-
-// SwarmRuntimeOK reports whether raw is http(s) on a literal loopback address with nothing else in it.
-//
-// SECURITY: stops the token and the records from going to another host (CWE-918).
-func SwarmRuntimeOK(raw string) bool {
-	u, err := url.Parse(raw)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
-		return false
-	}
-	if u.Path != "" && u.Path != "/" {
-		return false
-	}
-	ip := net.ParseIP(u.Hostname())
-	return ip != nil && ip.IsLoopback()
 }
 
 // swarmToken reads the runtime's management token: owner-only regular file, 16 to 512 printable ASCII characters
@@ -136,9 +114,6 @@ func swarmFiles(paths []string) ([]string, error) {
 // again before it stores it.
 func SwarmPublish(ctx context.Context, base, tokenFile string, paths []string) (SwarmReport, error) {
 	var rep SwarmReport
-	if !SwarmRuntimeOK(base) {
-		return rep, errors.New("the runtime address must be http(s)://127.0.0.1:<port>")
-	}
 	tok, err := swarmToken(tokenFile)
 	if err != nil {
 		return rep, err
@@ -147,10 +122,12 @@ func SwarmPublish(ctx context.Context, base, tokenFile string, paths []string) (
 	if err != nil {
 		return rep, err
 	}
-	client := &http.Client{Timeout: swarmCallTime, Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true},
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	c, err := benchnet.New(base, tok)
+	if err != nil {
+		return rep, err
+	}
+	defer c.Close()
 	pol := sharepkg.PolicyFromEnv()
-	target := strings.TrimRight(base, "/") + swarmPath
 	for _, f := range files {
 		st, err := os.Lstat(f)
 		if err != nil || !st.Mode().IsRegular() || st.Size() > swarmMaxRecord {
@@ -166,37 +143,14 @@ func SwarmPublish(ctx context.Context, base, tokenFile string, paths []string) (
 			rep.Skipped++ // other JSON in the folder (bundles, notes) is simply not a record
 			continue
 		}
-		code, err := swarmPost(ctx, client, target, tok, raw)
-		if err != nil {
-			return rep, err
-		}
-		switch code {
-		case http.StatusOK:
+		switch _, err := c.Send(ctx, raw); {
+		case err == nil:
 			rep.Sent++
-		case http.StatusUnauthorized, http.StatusForbidden:
-			return rep, errors.New("the runtime refused the token")
-		case http.StatusConflict:
-			return rep, errors.New("the runtime does not share benchmark records (nexus-runtime swarm set share_bench on)")
+		case errors.Is(err, benchnet.ErrUnreachable) || errors.Is(err, benchnet.ErrToken) || errors.Is(err, benchnet.ErrOff):
+			return rep, err // the other files would fare no better
 		default:
 			rep.Skipped++
 		}
 	}
 	return rep, nil
-}
-
-func swarmPost(ctx context.Context, c *http.Client, target, tok string, raw []byte) (int, error) {
-	ctx, cancel := context.WithTimeout(ctx, swarmCallTime)
-	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(raw))
-	if err != nil {
-		return 0, errors.New("cannot build the request")
-	}
-	req.Header.Set("Authorization", "Bearer "+tok)
-	res, err := c.Do(req)
-	if err != nil {
-		return 0, errors.New("cannot reach the runtime") // SECURITY: no URL or token in the text (CWE-209)
-	}
-	defer res.Body.Close()
-	_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 4096))
-	return res.StatusCode, nil
 }

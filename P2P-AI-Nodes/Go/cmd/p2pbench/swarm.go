@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/benchnet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov"
 )
 
@@ -37,7 +38,7 @@ func swarmPublishCmd(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "usage: p2pbench swarm-publish --token-file FILE [--runtime URL] RECORD.json|FOLDER ...")
 		return 2
 	}
-	if !benchprov.SwarmRuntimeOK(*rt) {
+	if !benchnet.LoopbackOK(*rt) {
 		fmt.Fprintln(stderr, "p2pbench: --runtime must be http(s)://127.0.0.1:<port>")
 		return 2
 	}

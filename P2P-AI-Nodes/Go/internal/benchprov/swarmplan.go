@@ -113,32 +113,32 @@ func (p *swarmPlanner) prepare() {
 	p.filed, p.states = map[string]bool{}, map[string]*swarmJobState{}
 	p.settings, p.scored = map[string]string{}, map[string]int64{}
 	p.wits, p.jobs = map[string][]*sharepkg.BenchWitness{}, nil
-	for _, j := range p.net.jobs.recs {
+	for _, j := range p.net.jobs.Recs {
 		if j != nil && j.ModelCID == p.net.model && containsStr(p.suites, j.Benchmark) {
 			p.jobs = append(p.jobs, j)
 		}
 	}
 	slices.SortFunc(p.jobs, func(a, b *sharepkg.BenchJob) int { return cmp.Compare(a.CID, b.CID) })
-	for _, x := range p.net.witnesses.recs {
+	for _, x := range p.net.witnesses.Recs {
 		if x != nil {
 			p.wits[x.JobCID] = append(p.wits[x.JobCID], x)
 		}
 	}
 	p.setClaims()
 	results := map[string]*sharepkg.BenchResult{}
-	for cid, r := range p.net.results.recs {
+	for cid, r := range p.net.results.Recs {
 		if r != nil && r.ModelCID == p.net.model {
 			results[cid] = r
 		}
 	}
 	var parts []*sharepkg.BenchPart
 	newest := map[string]string{} // test -> time of our newest run
-	for _, q := range p.net.parts.recs {
+	for _, q := range p.net.parts.Recs {
 		if q == nil {
 			continue
 		}
 		parts = append(parts, q)
-		r, j := p.net.results.recs[q.ResultCID], p.net.jobs.recs[q.JobCID]
+		r, j := p.net.results.Recs[q.ResultCID], p.net.jobs.Recs[q.JobCID]
 		// SECURITY: only the producer can say what its result is (CWE-345).
 		if r == nil || r.ProducerKey != q.Key {
 			continue
@@ -152,7 +152,7 @@ func (p *swarmPlanner) prepare() {
 		p.settings[test] = s
 	}
 	p.index = sharepkg.NewBenchIndex(p.jobs, parts, results)
-	p.strike()
+	p.trusted, p.struck = p.index.Strikes(p.admitted, p.maxStrikes, sharepkg.BenchTolerance)
 	for _, j := range p.jobs {
 		if s := p.state(j); s.complete {
 			p.scored[swarmTest(j)] = max(p.scored[swarmTest(j)], s.latest)
@@ -163,38 +163,9 @@ func (p *swarmPlanner) prepare() {
 // setClaims groups the claims by job; called again after the claims were read again.
 func (p *swarmPlanner) setClaims() {
 	p.claims = map[string][]*sharepkg.BenchClaim{}
-	for _, c := range p.net.claims.recs {
+	for _, c := range p.net.claims.Recs {
 		if c != nil {
 			p.claims[c.JobCID] = append(p.claims[c.JobCID], c)
-		}
-	}
-}
-
-// strike leaves out admitted providers whose runs at least maxStrikes times were contradicted by two others.
-//
-// Security: a provider that is wrong again and again no longer decides anything here (CWE-345). Two admitted providers
-// who work together can strike a third; the operator picks the list.
-func (p *swarmPlanner) strike() {
-	count := map[string]int{}
-	for _, j := range p.jobs {
-		seen := map[string]bool{}
-		for _, q := range p.index.Parts(j.CID) {
-			if q.Checks == "" || seen[q.Checks] {
-				continue
-			}
-			seen[q.Checks] = true
-			for _, k := range p.index.Finding(j.CID, q.Checks, p.admitted, sharepkg.BenchTolerance).Strikes {
-				count[k]++
-			}
-		}
-	}
-	// SECURITY: never nil, which would mean "every key" to the shared rules (CWE-636).
-	p.trusted, p.struck = []string{}, nil
-	for _, k := range p.admitted {
-		if p.maxStrikes > 0 && count[k] >= p.maxStrikes {
-			p.struck = append(p.struck, k)
-		} else {
-			p.trusted = append(p.trusted, k)
 		}
 	}
 }
@@ -235,7 +206,7 @@ func (p *swarmPlanner) whole(j *sharepkg.BenchJob) []sharepkg.BenchRun {
 	}
 	var best sharepkg.BenchRun
 	bestRank := ""
-	for cid, r := range p.net.results.recs {
+	for cid, r := range p.net.results.Recs {
 		if r == nil || r.ModelCID != j.ModelCID || r.Benchmark != j.Benchmark || r.ProducerKey == j.Key ||
 			!containsStr(p.trusted, r.ProducerKey) {
 			continue
@@ -304,7 +275,7 @@ type swarmQueued struct {
 // are left out.
 func (p *swarmPlanner) queue(skipped map[string]string) []swarmQueued {
 	var out []swarmQueued
-	for _, j := range p.net.jobs.recs {
+	for _, j := range p.net.jobs.Recs {
 		if j == nil {
 			continue
 		}
