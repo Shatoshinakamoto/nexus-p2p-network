@@ -1,0 +1,399 @@
+TAP version 13
+# Subtest: the addresses are the defaults of the Go source
+ok 1 - the addresses are the defaults of the Go source
+  ---
+  duration_ms: 0.881111
+  type: 'test'
+  ...
+# Subtest: every route has a curl command or a reason why there is none
+ok 2 - every route has a curl command or a reason why there is none
+  ---
+  duration_ms: 32.823598
+  type: 'test'
+  ...
+# Subtest: a command names a variable for the key and never holds one
+ok 3 - a command names a variable for the key and never holds one
+  ---
+  duration_ms: 0.376992
+  type: 'test'
+  ...
+# Subtest: no page offers to call a server from the browser
+ok 4 - no page offers to call a server from the browser
+  ---
+  duration_ms: 32.277752
+  type: 'test'
+  ...
+# Subtest: arguments: the good ones are read, the others are refused
+ok 5 - arguments: the good ones are read, the others are refused
+  ---
+  duration_ms: 1.374269
+  type: 'test'
+  ...
+# Subtest: text from a page cannot steer the terminal
+ok 6 - text from a page cannot steer the terminal
+  ---
+  duration_ms: 0.101456
+  type: 'test'
+  ...
+# Subtest: redirect rules of vercel.json
+ok 7 - redirect rules of vercel.json
+  ---
+  duration_ms: 0.336107
+  type: 'test'
+  ...
+# Subtest: the server gives pages with their headers and nothing outside the site
+ok 8 - the server gives pages with their headers and nothing outside the site
+  ---
+  duration_ms: 28.071199
+  type: 'test'
+  ...
+# Subtest: the list of pages leaves out build inputs, and --only picks from it
+ok 9 - the list of pages leaves out build inputs, and --only picks from it
+  ---
+  duration_ms: 3.570993
+  type: 'test'
+  ...
+# Subtest: the browser check finds each planted fault and nothing on a good page
+ok 10 - the browser check finds each planted fault and nothing on a good page
+  ---
+  duration_ms: 1092.939735
+  type: 'test'
+  ...
+# Subtest: a diagram that was not drawn fails the site check, and the report is cleaned and bounded
+ok 11 - a diagram that was not drawn fails the site check, and the report is cleaned and bounded
+  ---
+  duration_ms: 320.781973
+  type: 'test'
+  ...
+# Subtest: a drawn diagram (no mark) is not reported, and --links-only skips the diagram check
+ok 12 - a drawn diagram (no mark) is not reported, and --links-only skips the diagram check
+  ---
+  duration_ms: 271.529664
+  type: 'test'
+  ...
+# Subtest: no diagram of the real site is left undrawn
+ok 13 - no diagram of the real site is left undrawn
+  ---
+  duration_ms: 15732.347619
+  type: 'test'
+  ...
+# Subtest: the signs < and > of flowchart labels become entities, and nothing else changes
+ok 14 - the signs < and > of flowchart labels become entities, and nothing else changes
+  ---
+  duration_ms: 0.487839
+  type: 'test'
+  ...
+# Subtest: markup in a label can only become text, never new markup
+ok 15 - markup in a label can only become text, never new markup
+  ---
+  duration_ms: 0.138512
+  type: 'test'
+  ...
+# Subtest: a drawing that lost a sign is refused
+ok 16 - a drawing that lost a sign is refused
+  ---
+  duration_ms: 0.195377
+  type: 'test'
+  ...
+# Subtest: every spelling of a private repository name is replaced
+ok 17 - every spelling of a private repository name is replaced
+  ---
+  duration_ms: 0.891576
+  type: 'test'
+  ...
+# Subtest: a path inside the private repository goes together with the name
+ok 18 - a path inside the private repository goes together with the name
+  ---
+  duration_ms: 0.130162
+  type: 'test'
+  ...
+# Subtest: a heading id and the link to it change in the same way, and a second pass changes nothing
+ok 19 - a heading id and the link to it change in the same way, and a second pass changes nothing
+  ---
+  duration_ms: 0.151045
+  type: 'test'
+  ...
+# Subtest: ordinary words and links to files on the source host stay as they are
+ok 20 - ordinary words and links to files on the source host stay as they are
+  ---
+  duration_ms: 0.076259
+  type: 'test'
+  ...
+# Subtest: a long hostile text is handled in linear time
+ok 21 - a long hostile text is handled in linear time
+  ---
+  duration_ms: 1.940312
+  type: 'test'
+  ...
+# Subtest: the check accepts a clean site
+ok 22 - the check accepts a clean site
+  ---
+  duration_ms: 5.791358
+  type: 'test'
+  ...
+# Subtest: the check refuses a page and a data file that name a private repository, without printing the name
+ok 23 - the check refuses a page and a data file that name a private repository, without printing the name
+  ---
+  duration_ms: 3.473923
+  type: 'test'
+  ...
+# Subtest: the check refuses a link to a repository that is not on the public list, and a page nobody promised
+ok 24 - the check refuses a link to a repository that is not on the public list, and a page nobody promised
+  ---
+  duration_ms: 1.863679
+  type: 'test'
+  ...
+# Subtest: a repository document loses its links to repositories that are not on the public list, and keeps the text
+ok 25 - a repository document loses its links to repositories that are not on the public list, and keeps the text
+  ---
+  duration_ms: 2.304361
+  type: 'test'
+  ...
+# Subtest: taking links off stays fast on hostile input
+ok 26 - taking links off stays fast on hostile input
+  ---
+  duration_ms: 3.445714
+  type: 'test'
+  ...
+# Subtest: a lab page holds the spec's title and summary, the kept group and order, and one lab-spec block
+ok 27 - a lab page holds the spec's title and summary, the kept group and order, and one lab-spec block
+  ---
+  duration_ms: 1.011935
+  type: 'test'
+  ...
+# Subtest: a title or summary with a line break or control character is refused, so it cannot add front matter keys (CWE-116)
+ok 28 - a title or summary with a line break or control character is refused, so it cannot add front matter keys (CWE-116)
+  ---
+  duration_ms: 0.339638
+  type: 'test'
+  ...
+# Subtest: markup characters in a title are escaped in the heading and reach the page as plain text (CWE-79, CWE-116)
+ok 29 - markup characters in a title are escaped in the heading and reach the page as plain text (CWE-79, CWE-116)
+  ---
+  duration_ms: 3.674617
+  type: 'test'
+  ...
+# Subtest: only a group and a plain whole-number order are kept from an old page (CWE-20)
+ok 30 - only a group and a plain whole-number order are kept from an old page (CWE-20)
+  ---
+  duration_ms: 1.664574
+  type: 'test'
+  ...
+# Subtest: syncLabPages reports an old page, rewrites it when asked, keeps its group and order, and drops old claims
+ok 31 - syncLabPages reports an old page, rewrites it when asked, keeps its group and order, and drops old claims
+  ---
+  duration_ms: 0.999274
+  type: 'test'
+  ...
+# Subtest: a spec that failed to load, has another id, or fails its shape check gets no page (fail closed)
+ok 32 - a spec that failed to load, has another id, or fails its shape check gets no page (fail closed)
+  ---
+  duration_ms: 0.825501
+  type: 'test'
+  ...
+# Subtest: the page body escapes every value from a spec and links only into the repository (CWE-79)
+ok 33 - the page body escapes every value from a spec and links only into the repository (CWE-79)
+  ---
+  duration_ms: 0.332703
+  type: 'test'
+  ...
+# Subtest: every lab page of this site matches its spec
+ok 34 - every lab page of this site matches its spec
+  ---
+  duration_ms: 9.809906
+  type: 'test'
+  ...
+# Subtest: every lab of this site passes the checker
+ok 35 - every lab of this site passes the checker
+  ---
+  duration_ms: 223.102678
+  type: 'test'
+  ...
+# Subtest: the command refuses unknown flags and any --only value that is not a plain lab id (CWE-20, CWE-22)
+ok 36 - the command refuses unknown flags and any --only value that is not a plain lab id (CWE-20, CWE-22)
+  ---
+  duration_ms: 477.873759
+  type: 'test'
+  ...
+# Subtest: the example spec is valid and passes on its own
+ok 37 - the example spec is valid and passes on its own
+  ---
+  duration_ms: 7.620697
+  type: 'test'
+  ...
+# Subtest: a cited path that climbs out of the repository is refused (CWE-22)
+ok 38 - a cited path that climbs out of the repository is refused (CWE-22)
+  ---
+  duration_ms: 7.330594
+  type: 'test'
+  ...
+# Subtest: a cited file or name that does not exist is reported
+ok 39 - a cited file or name that does not exist is reported
+  ---
+  duration_ms: 14.646091
+  type: 'test'
+  ...
+# Subtest: a spec that reaches for the page, the network, the clock or random numbers is refused
+ok 40 - a spec that reaches for the page, the network, the clock or random numbers is refused
+  ---
+  duration_ms: 21.716002
+  type: 'test'
+  ...
+# Subtest: a slider the model ignores is reported
+ok 41 - a slider the model ignores is reported
+  ---
+  duration_ms: 5.766192
+  type: 'test'
+  ...
+# Subtest: two cases that always show the same thing are reported
+ok 42 - two cases that always show the same thing are reported
+  ---
+  duration_ms: 3.994547
+  type: 'test'
+  ...
+# Subtest: a wrong worked example is reported, and fewer than two are refused
+ok 43 - a wrong worked example is reported, and fewer than two are refused
+  ---
+  duration_ms: 20.339063
+  type: 'test'
+  ...
+# Subtest: a model that throws or returns a wrong shape fails closed (CWE-754)
+ok 44 - a model that throws or returns a wrong shape fails closed (CWE-754)
+  ---
+  duration_ms: 13.19799
+  type: 'test'
+  ...
+# Subtest: slider values from the reader are forced into range and onto the step (CWE-20)
+ok 45 - slider values from the reader are forced into range and onto the step (CWE-20)
+  ---
+  duration_ms: 0.334864
+  type: 'test'
+  ...
+# Subtest: text that is too long for the page is reported instead of being cut silently (CWE-400)
+ok 46 - text that is too long for the page is reported instead of being cut silently (CWE-400)
+  ---
+  duration_ms: 1.11076
+  type: 'test'
+  ...
+# Subtest: a step row that only repeats the main number is shown once, a different number stays
+ok 47 - a step row that only repeats the main number is shown once, a different number stays
+  ---
+  duration_ms: 0.525554
+  type: 'test'
+  ...
+# Subtest: the chart samples, the panel and the page data come from the spec only
+ok 48 - the chart samples, the panel and the page data come from the spec only
+  ---
+  duration_ms: 0.759322
+  type: 'test'
+  ...
+# Subtest: options of the Go programs are read from their source
+ok 49 - options of the Go programs are read from their source
+  ---
+  duration_ms: 6.379127
+  type: 'test'
+  ...
+# Subtest: a program is found by name only, never by a path
+ok 50 - a program is found by name only, never by a path
+  ---
+  duration_ms: 0.462415
+  type: 'test'
+  ...
+# Subtest: Go string literals are joined, other expressions are left alone
+ok 51 - Go string literals are joined, other expressions are left alone
+  ---
+  duration_ms: 0.08536
+  type: 'test'
+  ...
+# Subtest: commands, options, routes, scripts and variables that exist are accepted
+ok 52 - commands, options, routes, scripts and variables that exist are accepted
+  ---
+  duration_ms: 3.135345
+  type: 'test'
+  ...
+# Subtest: commands, options, routes, scripts and variables that do not exist are refused
+ok 53 - commands, options, routes, scripts and variables that do not exist are refused
+  ---
+  duration_ms: 31.877683
+  type: 'test'
+  ...
+# Subtest: wording, private names, addresses and secrets are refused
+ok 54 - wording, private names, addresses and secrets are refused
+  ---
+  duration_ms: 1.039279
+  type: 'test'
+  ...
+# Subtest: a guide without its boxes, status or a source link is refused
+ok 55 - a guide without its boxes, status or a source link is refused
+  ---
+  duration_ms: 0.194472
+  type: 'test'
+  ...
+# Subtest: a very long hostile page is answered at once
+ok 56 - a very long hostile page is answered at once
+  ---
+  duration_ms: 28.726878
+  type: 'test'
+  ...
+# Subtest: the workflow grants write access in one job only and uses no action
+ok 57 - the workflow grants write access in one job only and uses no action
+  ---
+  duration_ms: 1.767267
+  type: 'test'
+  ...
+# Subtest: a missing branch is created at the pushed commit
+ok 58 - a missing branch is created at the pushed commit
+  ---
+  duration_ms: 15.655868
+  type: 'test'
+  ...
+# Subtest: a branch that is behind the pushed commit moves forward without force
+ok 59 - a branch that is behind the pushed commit moves forward without force
+  ---
+  duration_ms: 25.392407
+  type: 'test'
+  ...
+# Subtest: nothing is written when the branch already holds the commit
+ok 60 - nothing is written when the branch already holds the commit
+  ---
+  duration_ms: 18.028191
+  type: 'test'
+  ...
+# Subtest: a diverged branch is refused and nothing is written
+ok 61 - a diverged branch is refused and nothing is written
+  ---
+  duration_ms: 24.785682
+  type: 'test'
+  ...
+# Subtest: a failure other than "not found" never creates the branch
+ok 62 - a failure other than "not found" never creates the branch
+  ---
+  duration_ms: 7.527948
+  type: 'test'
+  ...
+# Subtest: an unexpected answer for the branch is refused
+ok 63 - an unexpected answer for the branch is refused
+  ---
+  duration_ms: 5.685735
+  type: 'test'
+  ...
+# Subtest: a commit id or repository name of the wrong shape is refused before any call
+ok 64 - a commit id or repository name of the wrong shape is refused before any call
+  ---
+  duration_ms: 12.543218
+  type: 'test'
+  ...
+1..64
+# tests 64
+# suites 0
+# pass 64
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16384.799997
+checked 1551 files, 710 pages, 148130 internal links: no problems
+check-pages: 72 page(s) checked, 0 problem(s)
+check-ecosystem: site "p2p", 710 pages, 6383 links to other NEXUS sites (16 different pages), 0 problems
+browse: 100 of 138 views done
+browse: 69 pages, 138 views (desktop and phone), 0 of them with a Visual Lab, 0 problems

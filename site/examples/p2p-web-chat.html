@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P2P Streaming Web Chat · NEXUS P2P Network</title>
-<meta name="description" content="Standalone vanilla HTML + ES2022 streaming chat client calling GET /v1/models and POST /v1/chat/completions on a local P2P-AI Go Gateway with memory-only API keys, X-P2P-Trust selection, Stop cancellation, and live SSE wire inspection.">
+<title>A chat page · NEXUS P2P Network</title>
+<meta name="description" content="A small chat page without a framework. It lists the models of your gateway, shows the answer while it arrives and can stop it.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="P2P Streaming Web Chat">
-<meta property="og:description" content="Standalone vanilla HTML + ES2022 streaming chat client calling GET /v1/models and POST /v1/chat/completions on a local P2P-AI Go Gateway with memory-only API keys, X-P2P-Trust selection, Stop cancellation, and live SSE wire inspection.">
+<meta property="og:title" content="A chat page">
+<meta property="og:description" content="A small chat page without a framework. It lists the models of your gateway, shows the answer while it arrives and can stop it.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,836 +32,343 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Examples <span class="count">1</span></summary><ul><li><a href="../examples/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Runnable Web Apps <span class="count">3</span></summary><ul><li><a href="../examples/p2p-web-chat.html" aria-current="page">P2P Streaming Web Chat</a></li><li><a href="../examples/peer-mesh-console.html">Peer Mesh &amp; Scheduler Explain Console</a></li><li><a href="../examples/accounts-and-federation.html">Accounts, Federation &amp; Hub Inspector</a></li></ul></details>
-<details class="side-group" open><summary>Web pages that call the engine <span class="count">1</span></summary><ul><li><a href="../examples/p2p-fit-gateway-console.html">"P2P Fit-Card &amp; Quorum Gateway Console"</a></li></ul></details></nav>
+<details class="side-group" open><summary>Example programs <span class="count">5</span></summary><ul><li><a href="../examples/local-page-server.html">A local page server</a></li><li><a href="../examples/p2p-web-chat.html" aria-current="page">A chat page</a></li><li><a href="../examples/peer-mesh-console.html">Nodes and scheduler on one page</a></li><li><a href="../examples/accounts-and-federation.html">Accounts and hub on one page</a></li><li><a href="../examples/p2p-fit-gateway-console.html">Claimed and measured speed</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Runnable Web Apps</span><span class="sep">/</span><span>P2P Streaming Web Chat</span></p>
+<p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Example programs</span><span class="sep">/</span><span>A chat page</span></p>
 <article class="content prose">
-<h1 id="p2p-streaming-web-chat">P2P Streaming Web Chat</h1>
-<p>A complete, copy-and-run browser chat client for the P2P-AI Go Gateway (<code>http://127.0.0.1:8080</code>). It loads the live entitlement-filtered catalog from <code>GET /v1/models</code>, streams multi-turn OpenAI Server-Sent Events from <code>POST /v1/chat/completions</code>, exposes optional <code>X-P2P-Trust</code> escalation, shows <code>X-Request-Id</code> and <code>X-P2P-Job-Id</code> correlation headers alongside <code>: p2p {...}</code> progress frames, and cancels mid-stream via <code>AbortController</code>.</p>
-<p><a href="apps/p2p-web-chat/index.html">Open runnable app</a> · Walkthrough: <a href="../tutorials/web-client-hello.html">Build Your First P2P Web Client</a></p>
-<aside class="callout plain"><p class="callout-title">What it connects to</p><div class="callout-body">
-<p>When you click <strong>Send</strong>, your browser streams a <code>POST /v1/chat/completions</code> request to your local Go Gateway on <code>127.0.0.1:8080</code>. The gateway checks your key's model allow-list, quota, and <code>X-P2P-Trust</code>, reserves VRAM on the winning P2P node, queues an Ed25519-signed <code>run_inference</code> job over <code>:8090</code>, and streams tokens back as <code>text/event-stream</code>. Clicking <strong>Stop</strong> closes the HTTP stream so the gateway queues a signed <code>cancel_job</code> to the node immediately.</p>
+<h1 id="a-chat-page">A chat page</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">Tested in Chromium on Linux with a real gateway, Go node and NEXUS Engine on 22 December 2026. Other browsers were not tried.</span></p><p class="meta-links"><a class="pill" href="../reference/api/gateway.html">Reference: Gateway API (Go reference gateway, plus the Python, TypeScript …</a><a class="pill" href="../reference/features/gateway-trust-levels.html">Reference: Gateway trust levels (private, trusted, public)</a></p></div>
+
+<p>A page to talk with the models of your own gateway. Three files, no framework, nothing to install.</p>
+<aside class="callout plain"><p class="callout-title">Like a phone with a speaker</p><div class="callout-body">
+<p>You press a button, ask, and hear the answer while the other side is still talking. If you have heard enough, you hang
+up, and the other side stops talking. This page does the same with a model. At the bottom it also shows what really came
+over the line, for those who want to see how it works.</p>
 </div></aside>
-<h2 id="how-the-streaming-pipeline-works">How the streaming pipeline works</h2>
-<figure class="diagram"><a class="only-dark" href="../diagrams/5366a9740aad5ea0-dark.svg" title="Open the diagram at full size"><img src="../diagrams/5366a9740aad5ea0-dark.svg" alt="Browser Fetch ReadableStream parsing P2P-AI Gateway SSE deltas and p2p progress comments" loading="lazy"></a><a class="only-light" href="../diagrams/5366a9740aad5ea0-light.svg" title="Open the diagram at full size"><img src="../diagrams/5366a9740aad5ea0-light.svg" alt="Browser Fetch ReadableStream parsing P2P-AI Gateway SSE deltas and p2p progress comments" loading="lazy"></a></figure>
-<h2 id="complete-indexhtml">Complete <code>index.html</code></h2>
-<div class="code code-file" data-lang="html" data-title="examples/apps/p2p-web-chat/index.html"><div class="code-title">examples/apps/p2p-web-chat/index.html</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-meta">&lt;!doctype <span class="hljs-keyword">html</span>&gt;</span>
-<span class="hljs-comment">&lt;!--
-  File: site/examples/apps/p2p-web-chat/index.html
-  Purpose: Runnable, dependency-free streaming chat client for the P2P-AI Go
-           Gateway (default http://127.0.0.1:8080). Lists models via
-           GET /v1/models and streams multi-turn chat completions over
-           Server-Sent Events via POST /v1/chat/completions.
-  Inputs:  Loopback gateway base URL, user API key (memory only), routing trust
-           header (X-P2P-Trust), model choice, system prompt, and user messages.
-  Outputs: Streamed assistant tokens, P2P SSE status comments (: p2p {...}),
-           X-Request-Id / X-P2P-Job-Id correlation metadata, and raw wire log.
-  Trust boundary: Localhost browser page -&gt; P2P-AI Go Gateway on loopback
-                  (which dispatches signed NODE-SPEC jobs to attached P2P nodes).
-  Security controls:
-    - CSP script-src &#x27;self&#x27;; style-src &#x27;self&#x27; (OWASP ASVS V14.4): zero inline
-      scripts, zero inline styles, zero event-handler attributes.
-    - CWE-79: all assistant output and wire frames rendered via textContent.
-    - CWE-918 / NIST SC-7: strict loopback origin regex in app.js.
-    - CWE-522 / CWE-798: API key kept in memory only, never persisted to disk.
-    - CWE-400: AbortController Stop button, request timeouts, bounded history.
-  Dependencies: None (vanilla HTML5 + ES2022 + style.css + app.js).
---&gt;</span>
-<span class="hljs-tag">&lt;<span class="hljs-name">html</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">&quot;en&quot;</span>&gt;</span>
-<span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">&quot;utf-8&quot;</span>&gt;</span>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A running gateway with a node and a model, and a user key, for example from
+<a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a>.</li>
+<li>Python 3 for the <a href="local-page-server.html">local page server</a>. It gives the page and the gateway one address.</li>
+</ul>
+<h2 id="run-it">Run it</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> src
+python3 site/examples/files/local-page-server.py site/examples/apps/p2p-web-chat</code></pre></div>
+<p>Open <code>http://127.0.0.1:8099/</code>. Paste your key and press <strong>Load models</strong>. Then write a message and press <strong>Send</strong>.</p>
+<div class="code" data-lang="text" data-title="what the page shows, from our test"><div class="code-title">what the page shows, from our test</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Models: 1.
+You     What is the capital of France? One word.
+Model   Paris.
+Finished. First words after 0.6 s, all after 0.6 s, job job-d5657906a180c781.</code></pre></div>
+<p>The page has three parts:</p>
+<ul>
+<li><strong>Connect:</strong> your key, the model, and which nodes may read your question. &quot;As set in my key&quot; is the normal choice. With
+&quot;only private nodes&quot;, the gateway refuses rather than ask a node with a lower trust level. In our test it had none and
+said <code>no node at the required trust level is available (status 503)</code>.</li>
+<li><strong>Talk:</strong> your messages and the answers. <strong>Stop</strong> ends an answer early. <strong>New talk</strong> forgets everything said so far.</li>
+<li><strong>What came over the line:</strong> the raw lines, for the curious.</li>
+</ul>
+<h2 id="the-page">The page</h2>
+<div class="code code-file" data-lang="html" data-title="examples/apps/p2p-web-chat/index.html"><div class="code-title">examples/apps/p2p-web-chat/index.html <span class="muted">lines 15 to 72</span></div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">  <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">&quot;utf-8&quot;</span>&gt;</span>
   <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;viewport&quot;</span> <span class="hljs-attr">content</span>=<span class="hljs-string">&quot;width=device-width, initial-scale=1&quot;</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>P2P-AI Example: Streaming Web Chat<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;icon&quot;</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;../../../favicon.svg&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;image/svg+xml&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Chat with your gateway<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;icon&quot;</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;data:,&quot;</span>&gt;</span>
   <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;stylesheet&quot;</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;style.css&quot;</span>&gt;</span>
 <span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
 <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
 <span class="hljs-tag">&lt;<span class="hljs-name">main</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span>P2P-AI Streaming Web Chat<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;lead&quot;</span>&gt;</span>
-    Connect directly to a local P2P-AI Go Gateway on loopback, list live catalog models from attached P2P nodes,
-    and stream OpenAI-compatible Server-Sent Events with mid-stream cancellation. Zero mocks and zero frameworks.
-  <span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span>Chat with your gateway<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
 
-  <span class="hljs-tag">&lt;<span class="hljs-name">fieldset</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">legend</span>&gt;</span>Gateway Connection<span class="hljs-tag">&lt;/<span class="hljs-name">legend</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">section</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>Connect<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;row&quot;</span>&gt;</span>
       <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;base&quot;</span>&gt;</span>Gateway loopback URL<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;base&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;text&quot;</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;http://127.0.0.1:8080&quot;</span> <span class="hljs-attr">autocomplete</span>=<span class="hljs-string">&quot;off&quot;</span> <span class="hljs-attr">spellcheck</span>=<span class="hljs-string">&quot;false&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;key&quot;</span>&gt;</span>Your key (stays in this page)<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;key&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;password&quot;</span> <span class="hljs-attr">autocomplete</span>=<span class="hljs-string">&quot;off&quot;</span> <span class="hljs-attr">spellcheck</span>=<span class="hljs-string">&quot;false&quot;</span> <span class="hljs-attr">maxlength</span>=<span class="hljs-string">&quot;512&quot;</span>&gt;</span>
       <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;apiKey&quot;</span>&gt;</span>Gateway user API key (memory only, never saved)<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;apiKey&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;password&quot;</span> <span class="hljs-attr">placeholder</span>=<span class="hljs-string">&quot;Paste key from POST /v1/admin/keys&quot;</span> <span class="hljs-attr">autocomplete</span>=<span class="hljs-string">&quot;off&quot;</span> <span class="hljs-attr">spellcheck</span>=<span class="hljs-string">&quot;false&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;loadModels&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;secondary&quot;</span>&gt;</span>Load Models<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;load&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span>&gt;</span>Load models<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;forget&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;quiet&quot;</span>&gt;</span>Forget the key<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
     <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;row&quot;</span>&gt;</span>
       <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;model&quot;</span>&gt;</span>Model (from live P2P catalog)<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;model&quot;</span>&gt;</span>Model<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
         <span class="hljs-tag">&lt;<span class="hljs-name">select</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;model&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">select</span>&gt;</span>
       <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
       <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;trust&quot;</span>&gt;</span>Minimum trust header (<span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>X-P2P-Trust<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>)<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;trust&quot;</span>&gt;</span>Which nodes may read my question<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
         <span class="hljs-tag">&lt;<span class="hljs-name">select</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;trust&quot;</span>&gt;</span>
-          <span class="hljs-tag">&lt;<span class="hljs-name">option</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;&quot;</span>&gt;</span>Key default (no header override)<span class="hljs-tag">&lt;/<span class="hljs-name">option</span>&gt;</span>
-          <span class="hljs-tag">&lt;<span class="hljs-name">option</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;public&quot;</span>&gt;</span>public<span class="hljs-tag">&lt;/<span class="hljs-name">option</span>&gt;</span>
-          <span class="hljs-tag">&lt;<span class="hljs-name">option</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;trusted&quot;</span>&gt;</span>trusted<span class="hljs-tag">&lt;/<span class="hljs-name">option</span>&gt;</span>
-          <span class="hljs-tag">&lt;<span class="hljs-name">option</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;private&quot;</span>&gt;</span>private<span class="hljs-tag">&lt;/<span class="hljs-name">option</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">option</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;&quot;</span>&gt;</span>as set in my key<span class="hljs-tag">&lt;/<span class="hljs-name">option</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">option</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;trusted&quot;</span>&gt;</span>at least trusted nodes<span class="hljs-tag">&lt;/<span class="hljs-name">option</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">option</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;private&quot;</span>&gt;</span>only private nodes<span class="hljs-tag">&lt;/<span class="hljs-name">option</span>&gt;</span>
         <span class="hljs-tag">&lt;/<span class="hljs-name">select</span>&gt;</span>
       <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;maxTokens&quot;</span>&gt;</span>Max output tokens<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;maxTokens&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;number&quot;</span> <span class="hljs-attr">min</span>=<span class="hljs-string">&quot;1&quot;</span> <span class="hljs-attr">max</span>=<span class="hljs-string">&quot;4096&quot;</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;256&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;temp&quot;</span>&gt;</span>Temperature<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;temp&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;number&quot;</span> <span class="hljs-attr">min</span>=<span class="hljs-string">&quot;0&quot;</span> <span class="hljs-attr">max</span>=<span class="hljs-string">&quot;2&quot;</span> <span class="hljs-attr">step</span>=<span class="hljs-string">&quot;0.1&quot;</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;0.7&quot;</span>&gt;</span>
-      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
     <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;system&quot;</span>&gt;</span>System instruction<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;system&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;text&quot;</span> <span class="hljs-attr">maxlength</span>=<span class="hljs-string">&quot;1000&quot;</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;You are a concise, accurate engineering assistant running on a P2P-AI node.&quot;</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;connStatus&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;status&quot;</span> <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;status&quot;</span> <span class="hljs-attr">aria-live</span>=<span class="hljs-string">&quot;polite&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
-  <span class="hljs-tag">&lt;/<span class="hljs-name">fieldset</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;connect-state&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;state&quot;</span> <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;status&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">section</span>&gt;</span>
 
-  <span class="hljs-tag">&lt;<span class="hljs-name">fieldset</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">legend</span>&gt;</span>Conversation<span class="hljs-tag">&lt;/<span class="hljs-name">legend</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;log&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;chat-log&quot;</span> <span class="hljs-attr">aria-live</span>=<span class="hljs-string">&quot;polite&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;prompt&quot;</span>&gt;</span>Message<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">textarea</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;prompt&quot;</span> <span class="hljs-attr">maxlength</span>=<span class="hljs-string">&quot;4000&quot;</span>&gt;</span>Explain in three crisp bullets why P2P-AI separates the control plane from the data plane.<span class="hljs-tag">&lt;/<span class="hljs-name">textarea</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">section</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>Talk<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;talk&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;message&quot;</span>&gt;</span>Message<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">textarea</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;message&quot;</span> <span class="hljs-attr">maxlength</span>=<span class="hljs-string">&quot;8000&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">textarea</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;actions&quot;</span>&gt;</span>
       <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;send&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span>&gt;</span>Send<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;stop&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;danger&quot;</span> <span class="hljs-attr">disabled</span>&gt;</span>Stop<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;clear&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;secondary&quot;</span>&gt;</span>New Conversation<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
-      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;wipeKey&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;secondary&quot;</span>&gt;</span>Clear API Key<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;stop&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;quiet&quot;</span> <span class="hljs-attr">disabled</span>&gt;</span>Stop<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;clear&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;quiet&quot;</span>&gt;</span>New talk<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
     <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;status&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;status&quot;</span> <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;status&quot;</span> <span class="hljs-attr">aria-live</span>=<span class="hljs-string">&quot;polite&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
-  <span class="hljs-tag">&lt;/<span class="hljs-name">fieldset</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;talk-state&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;state&quot;</span> <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;status&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">section</span>&gt;</span>
 
-  <span class="hljs-tag">&lt;<span class="hljs-name">fieldset</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">legend</span>&gt;</span>Live Wire Stream (SSE Frames <span class="hljs-symbol">&amp;amp;</span> Gateway Telemetry)<span class="hljs-tag">&lt;/<span class="hljs-name">legend</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span>&gt;</span>
-      The Go gateway streams <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>data: {json}<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> OpenAI deltas plus optional <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>: p2p {json}<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> SSE
-      progress comments and ends with <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>data: [DONE]<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span>. Stopping aborts the fetch stream so the gateway
-      queues a signed <span class="hljs-tag">&lt;<span class="hljs-name">code</span>&gt;</span>cancel_job<span class="hljs-tag">&lt;/<span class="hljs-name">code</span>&gt;</span> to the attached P2P node.
-    <span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">pre</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;wire&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;out&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">pre</span>&gt;</span>
-  <span class="hljs-tag">&lt;/<span class="hljs-name">fieldset</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">section</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>What came over the line<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">pre</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;lines&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">pre</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">section</span>&gt;</span>
 <span class="hljs-tag">&lt;/<span class="hljs-name">main</span>&gt;</span>
 <span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;app.js&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
 <span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
-<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span></code></pre></div><p class="src-note">Read at build time from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/p2p-web-chat/index.html"><code>site/examples/apps/p2p-web-chat/index.html</code></a>.</p>
-<h2 id="complete-appjs">Complete <code>app.js</code></h2>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span></code></pre></div><p class="src-note">Read at build time from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/p2p-web-chat/index.html#L15-L72"><code>site/examples/apps/p2p-web-chat/index.html</code></a>.</p>
+<h2 id="the-script">The script</h2>
 <div class="code code-file" data-lang="javascript" data-title="examples/apps/p2p-web-chat/app.js"><div class="code-title">examples/apps/p2p-web-chat/app.js</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment">/*
- * File: site/examples/apps/p2p-web-chat/app.js
- * Purpose: Browser client for the P2P-AI Go Gateway OpenAI-compatible HTTP API.
- *          Loads live catalog models from GET /v1/models and streams multi-turn
- *          chat completions via POST /v1/chat/completions (text/event-stream).
- *          There is no mock or simulated engine; every response comes from a
- *          real running P2P-AI gateway and its attached P2P node(s).
+ * File:     site/examples/apps/p2p-web-chat/app.js
+ * Purpose:  The work of the chat page: list the models, send a question, show the answer while it arrives.
+ * Inputs:   the fields of index.html; answers of GET /v1/models and POST /v1/chat/completions.
+ * Outputs:  text on the page. Nothing is stored.
  *
- * Inputs:
- *   - Loopback gateway URL (validated against strict regex).
- *   - User API key from the password input (held in memory only, never saved).
- *   - Model selection, optional X-P2P-Trust header, generation options, prompt.
- *
- * Outputs:
- *   - Streamed assistant responses rendered as plain text nodes.
- *   - Gateway correlation metadata (X-Request-Id, X-P2P-Job-Id) and SSE frames.
- *
- * Trust boundaries:
- *   - Browser (untrusted UI context) -&gt; P2P-AI Go Gateway (loopback HTTP API).
- *   - Model text and SSE payloads are untrusted data coming back from remote
- *     contributor nodes over the P2P network.
+ * Trust boundary: every call goes to the address the page came from (local-page-server.py), which passes it on to the
+ * gateway. Names of models and answers come from computers of other people, so they are untrusted text.
  *
  * Security controls:
- *   - CWE-918 / NIST SC-7 (SSRF / egress restriction): strict loopback regex
- *     `/^http:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/` plus port 1..65535
- *     check refuses remote hosts, HTTPS downgrade tricks, userinfo, and paths.
- *   - CWE-79 / OWASP ASVS V5.3 (XSS prevention): zero raw HTML DOM injection;
- *     all DOM writes use createElement and textContent exclusively.
- *   - CWE-522 / CWE-798 / NIST IA-5 (Credential protection): bearer API key is
- *     read only at send time, never written to localStorage/sessionStorage/logs,
- *     and never placed in URLs; explicit &quot;Clear API Key&quot; wipes the field.
- *   - CWE-113 (Header injection): API key validated against visible ASCII
- *     without CR/LF or whitespace; X-P2P-Trust allow-listed to exact tokens.
- *   - CWE-400 / NIST SC-5 (Resource exhaustion): AbortController Stop button,
- *     hard timeouts (15 s catalog, 300 s stream), bounded conversation history
- *     (MAX_HISTORY), bounded wire log (MAX_WIRE_CHARS), bounded input lengths.
- *   - CWE-601: fetch uses redirect: &#x27;error&#x27; to refuse gateway redirects.
- *
- * Dependencies: None (browser Fetch API, ReadableStream, TextDecoder).
+ *   - Text is set with textContent only, never as HTML (CWE-79).
+ *   - All addresses are fixed paths on the page&#x27;s own address; there is no field for another one (CWE-918).
+ *   - The key stays in the input field: no storage, no address bar, no console (CWE-522, CWE-532).
+ *   - Calls refuse redirects, so the key can not be led elsewhere (CWE-601).
+ *   - Limits for time, for the length of an answer and for the length of the talk (CWE-400).
+ * Dependencies: none, only functions that every browser has.
  */</span>
 <span class="hljs-meta">&#x27;use strict&#x27;</span>;
 
-<span class="hljs-comment">/** Strict loopback-only base URL pattern (CWE-918, NIST SC-7). */</span>
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">LOOPBACK_RE</span> = <span class="hljs-regexp">/^http:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/</span>;
-
-<span class="hljs-comment">/** Visible ASCII API key pattern without whitespace or control chars (CWE-113). */</span>
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">HEADER_TOKEN_RE</span> = <span class="hljs-regexp">/^[\x21-\x7e]{8,512}$/</span>;
-
-<span class="hljs-comment">/** Exact allow-list for optional X-P2P-Trust header (CWE-20). */</span>
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">ALLOWED_TRUST</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>([<span class="hljs-string">&#x27;&#x27;</span>, <span class="hljs-string">&#x27;public&#x27;</span>, <span class="hljs-string">&#x27;trusted&#x27;</span>, <span class="hljs-string">&#x27;private&#x27;</span>]);
-
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_HISTORY</span> = <span class="hljs-number">20</span>;
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_WIRE_CHARS</span> = <span class="hljs-number">24000</span>;
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_PROMPT_CHARS</span> = <span class="hljs-number">4000</span>;
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_SYSTEM_CHARS</span> = <span class="hljs-number">1000</span>;
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">CATALOG_TIMEOUT_MS</span> = <span class="hljs-number">15000</span>;
-<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">STREAM_TIMEOUT_MS</span> = <span class="hljs-number">300000</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_EARLIER</span> = <span class="hljs-number">20</span>;            <span class="hljs-comment">// earlier messages sent along with each question; even, so a question comes first</span>
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_ANSWER_CHARS</span> = <span class="hljs-number">200000</span>;   <span class="hljs-comment">// longest answer that is shown</span>
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_LINES_CHARS</span> = <span class="hljs-number">20000</span>;     <span class="hljs-comment">// longest record of raw lines</span>
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_BLOCK_CHARS</span> = <span class="hljs-number">1000000</span>;   <span class="hljs-comment">// longest unfinished piece that is kept while waiting for its end</span>
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">LIST_TIME_MS</span> = <span class="hljs-number">15000</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">ANSWER_TIME_MS</span> = <span class="hljs-number">300000</span>;
 
 <span class="hljs-keyword">const</span> <span class="hljs-title function_">$</span> = (<span class="hljs-params">id</span>) =&gt; <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(id);
+<span class="hljs-keyword">const</span> talk = [];                   <span class="hljs-comment">// {role, content}: what was said so far</span>
+<span class="hljs-keyword">let</span> running = <span class="hljs-literal">null</span>;                <span class="hljs-comment">// the AbortController of the answer that is arriving</span>
 
-<span class="hljs-comment">/** <span class="hljs-doctag">@type</span> {<span class="hljs-type">Array&lt;{role: &#x27;user&#x27;|&#x27;assistant&#x27;, content: string</span>}&gt;} */</span>
-<span class="hljs-keyword">const</span> history = [];
-
-<span class="hljs-comment">/** <span class="hljs-doctag">@type</span> {<span class="hljs-type">AbortController|null</span>} */</span>
-<span class="hljs-keyword">let</span> activeController = <span class="hljs-literal">null</span>;
-
-<span class="hljs-comment">/**
- * Validate and normalize the P2P-AI Gateway loopback URL.
- *
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">string</span>} raw  User-entered base URL (e.g. &quot;http://127.0.0.1:8080&quot;).
- * <span class="hljs-doctag">@returns</span> {<span class="hljs-type">string</span>}    Normalized origin with no trailing slash.
- * <span class="hljs-doctag">@throws</span> {<span class="hljs-type">Error</span>}      If the address is not plain HTTP on loopback with a valid port.
- *
- * Security: Defends against SSRF and credential leakage to non-local hosts
- * (CWE-918, CWE-522, NIST SC-7).
- */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">checkedLoopbackBase</span>(<span class="hljs-params">raw</span>) {
-  <span class="hljs-keyword">const</span> trimmed = <span class="hljs-title class_">String</span>(raw || <span class="hljs-string">&#x27;&#x27;</span>).<span class="hljs-title function_">trim</span>().<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/\/+$/</span>, <span class="hljs-string">&#x27;&#x27;</span>);
-  <span class="hljs-keyword">const</span> match = <span class="hljs-variable constant_">LOOPBACK_RE</span>.<span class="hljs-title function_">exec</span>(trimmed);
-  <span class="hljs-comment">// SECURITY: enforce exact loopback origin regex before constructing any URL (CWE-918).</span>
-  <span class="hljs-keyword">if</span> (!match) {
-    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;Gateway URL must match http://127.0.0.1:&lt;port&gt; or http://localhost:&lt;port&gt;.&#x27;</span>);
-  }
-  <span class="hljs-keyword">if</span> (match[<span class="hljs-number">2</span>]) {
-    <span class="hljs-keyword">const</span> port = <span class="hljs-title class_">Number</span>(match[<span class="hljs-number">2</span>].<span class="hljs-title function_">slice</span>(<span class="hljs-number">1</span>));
-    <span class="hljs-keyword">if</span> (!<span class="hljs-title class_">Number</span>.<span class="hljs-title function_">isInteger</span>(port) || port &lt; <span class="hljs-number">1</span> || port &gt; <span class="hljs-number">65535</span>) {
-      <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;Port must be an integer between 1 and 65535.&#x27;</span>);
-    }
-  }
-  <span class="hljs-keyword">return</span> trimmed;
+<span class="hljs-comment">/** Show a state line. kind is &#x27;&#x27;, &#x27;good&#x27; or &#x27;bad&#x27;. */</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">say</span>(<span class="hljs-params">id, text, kind = <span class="hljs-string">&#x27;&#x27;</span></span>) {
+  $(id).<span class="hljs-property">textContent</span> = text;        <span class="hljs-comment">// SECURITY: textContent, so a message can not become HTML (CWE-79)</span>
+  $(id).<span class="hljs-property">className</span> = <span class="hljs-string">`state <span class="hljs-subst">${kind}</span>`</span>;
 }
 
 <span class="hljs-comment">/**
- * Validate the in-memory API key string for safe HTTP Authorization header use.
- *
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">string</span>} raw  Value from the password input.
- * <span class="hljs-doctag">@returns</span> {<span class="hljs-type">string</span>}    Validated token, or empty string if omitted.
- * <span class="hljs-doctag">@throws</span> {<span class="hljs-type">Error</span>}      If non-empty token contains whitespace or control chars.
- *
- * Security: Prevents CRLF header injection (CWE-113) and avoids silently
- * sending malformed credentials; key is never persisted or logged (CWE-532).
+ * Headers for a call. Throws an Error with a sentence for the reader when the key can not be a key.
+ * SECURITY: only visible ASCII signs, so nothing can be smuggled into the header (CWE-113).
  */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">checkedApiKey</span>(<span class="hljs-params">raw</span>) {
-  <span class="hljs-keyword">const</span> key = <span class="hljs-title class_">String</span>(raw || <span class="hljs-string">&#x27;&#x27;</span>).<span class="hljs-title function_">trim</span>();
-  <span class="hljs-keyword">if</span> (!key) <span class="hljs-keyword">return</span> <span class="hljs-string">&#x27;&#x27;</span>;
-  <span class="hljs-comment">// SECURITY: allow-list visible ASCII only so CR/LF cannot enter headers (CWE-113).</span>
-  <span class="hljs-keyword">if</span> (!<span class="hljs-variable constant_">HEADER_TOKEN_RE</span>.<span class="hljs-title function_">test</span>(key)) {
-    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;API key must be 8–512 printable ASCII characters with no spaces.&#x27;</span>);
-  }
-  <span class="hljs-keyword">return</span> key;
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">headers</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> key = $(<span class="hljs-string">&#x27;key&#x27;</span>).<span class="hljs-property">value</span>.<span class="hljs-title function_">trim</span>();
+  <span class="hljs-keyword">if</span> (!<span class="hljs-regexp">/^[\x21-\x7e]{8,512}$/</span>.<span class="hljs-title function_">test</span>(key)) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;Please enter your key first.&#x27;</span>);
+  <span class="hljs-keyword">const</span> out = { <span class="hljs-title class_">Authorization</span>: <span class="hljs-string">`Bearer <span class="hljs-subst">${key}</span>`</span> };
+  <span class="hljs-keyword">if</span> ($(<span class="hljs-string">&#x27;trust&#x27;</span>).<span class="hljs-property">value</span>) out[<span class="hljs-string">&#x27;X-P2P-Trust&#x27;</span>] = $(<span class="hljs-string">&#x27;trust&#x27;</span>).<span class="hljs-property">value</span>;
+  <span class="hljs-keyword">return</span> out;
 }
 
-<span class="hljs-comment">/**
- * Parse and clamp a numeric input to an inclusive [lo, hi] range.
- *
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">string</span>} id        DOM element id.
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">number</span>} lo        Minimum allowed value.
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">number</span>} hi        Maximum allowed value.
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">number</span>} fallback  Default when input is non-finite.
- * <span class="hljs-doctag">@returns</span> {<span class="hljs-type">number</span>}
- *
- * Security: Bounds request parameters client-side before gateway validation (CWE-20).
- */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">clampNumber</span>(<span class="hljs-params">id, lo, hi, fallback</span>) {
-  <span class="hljs-keyword">const</span> val = <span class="hljs-title class_">Number</span>($(id).<span class="hljs-property">value</span>);
-  <span class="hljs-keyword">return</span> <span class="hljs-title class_">Number</span>.<span class="hljs-built_in">isFinite</span>(val) ? <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">min</span>(hi, <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(lo, val)) : fallback;
+<span class="hljs-comment">/** Turn a refused answer into one sentence. The gateway sends {&quot;error&quot;: {&quot;message&quot;: ...}}. */</span>
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">reason</span>(<span class="hljs-params">answer</span>) {
+  <span class="hljs-keyword">const</span> text = (<span class="hljs-keyword">await</span> answer.<span class="hljs-title function_">text</span>()).<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-number">2000</span>);
+  <span class="hljs-keyword">let</span> message = <span class="hljs-string">&#x27;refused&#x27;</span>;
+  <span class="hljs-keyword">try</span> { message = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(text).<span class="hljs-property">error</span>.<span class="hljs-property">message</span>; } <span class="hljs-keyword">catch</span> { <span class="hljs-comment">/* not the usual form: the status has to do */</span> }
+  <span class="hljs-keyword">return</span> <span class="hljs-string">`<span class="hljs-subst">${message}</span> (status <span class="hljs-subst">${answer.status}</span>)`</span>;
 }
 
-<span class="hljs-comment">/**
- * Update a status paragraph safely using textContent.
- *
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">string</span>} text  Message to display.
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">string</span>} kind  CSS class modifier: &#x27;&#x27;, &#x27;ok&#x27;, &#x27;bad&#x27;, or &#x27;warn&#x27;.
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">HTMLElement</span>} [el] Target status element.
- *
- * Security: textContent only prevents DOM XSS (CWE-79).
- */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">setStatus</span>(<span class="hljs-params">text, kind = <span class="hljs-string">&#x27;&#x27;</span>, el = $(<span class="hljs-string">&#x27;status&#x27;</span>)</span>) {
-  el.<span class="hljs-property">textContent</span> = text;
-  el.<span class="hljs-property">className</span> = kind ? <span class="hljs-string">`status <span class="hljs-subst">${kind}</span>`</span> : <span class="hljs-string">&#x27;status&#x27;</span>;
+<span class="hljs-comment">/** The sentence for something that went wrong. */</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">explain</span>(<span class="hljs-params">error</span>) {
+  <span class="hljs-keyword">if</span> (error.<span class="hljs-property">name</span> === <span class="hljs-string">&#x27;AbortError&#x27;</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">&#x27;Stopped.&#x27;</span>;
+  <span class="hljs-keyword">if</span> (error.<span class="hljs-property">name</span> === <span class="hljs-string">&#x27;TimeoutError&#x27;</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">&#x27;That took too long.&#x27;</span>;
+  <span class="hljs-keyword">if</span> (error <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">TypeError</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">&#x27;The page server does not answer. Is it still running?&#x27;</span>;
+  <span class="hljs-keyword">return</span> error.<span class="hljs-property">message</span>;
 }
 
-<span class="hljs-comment">/**
- * Append a line to the bounded wire log.
- *
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">string</span>} line  Plain-text line (must never contain API keys).
- *
- * Security: Enforces MAX_WIRE_CHARS cap (CWE-400) and textContent (CWE-79).
- */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">appendWire</span>(<span class="hljs-params">line</span>) {
-  <span class="hljs-keyword">const</span> wire = $(<span class="hljs-string">&#x27;wire&#x27;</span>);
-  <span class="hljs-keyword">if</span> (wire.<span class="hljs-property">textContent</span>.<span class="hljs-property">length</span> &gt;= <span class="hljs-variable constant_">MAX_WIRE_CHARS</span>) <span class="hljs-keyword">return</span>;
-  <span class="hljs-keyword">const</span> remaining = <span class="hljs-variable constant_">MAX_WIRE_CHARS</span> - wire.<span class="hljs-property">textContent</span>.<span class="hljs-property">length</span>;
-  wire.<span class="hljs-property">textContent</span> += <span class="hljs-string">`<span class="hljs-subst">${line}</span>\n`</span>.<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, remaining);
+<span class="hljs-comment">/** Fill the list of models with what the gateway offers for this key. */</span>
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">loadModels</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">const</span> answer = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&#x27;/v1/models&#x27;</span>, {
+      <span class="hljs-attr">headers</span>: <span class="hljs-title function_">headers</span>(), <span class="hljs-attr">redirect</span>: <span class="hljs-string">&#x27;error&#x27;</span>, <span class="hljs-attr">signal</span>: <span class="hljs-title class_">AbortSignal</span>.<span class="hljs-title function_">timeout</span>(<span class="hljs-variable constant_">LIST_TIME_MS</span>),
+    });
+    <span class="hljs-keyword">if</span> (!answer.<span class="hljs-property">ok</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-keyword">await</span> <span class="hljs-title function_">reason</span>(answer));
+    <span class="hljs-keyword">const</span> models = (<span class="hljs-keyword">await</span> answer.<span class="hljs-title function_">json</span>()).<span class="hljs-property">data</span> || [];
+    $(<span class="hljs-string">&#x27;model&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>(...models.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> {
+      <span class="hljs-keyword">const</span> option = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;option&#x27;</span>);
+      option.<span class="hljs-property">value</span> = m.<span class="hljs-property">id</span>;
+      option.<span class="hljs-property">textContent</span> = <span class="hljs-string">`<span class="hljs-subst">${m.id}</span> (nodes: <span class="hljs-subst">${m.p2p ? m.p2p.providers : <span class="hljs-string">&#x27;unknown&#x27;</span>}</span>)`</span>;
+      <span class="hljs-keyword">return</span> option;
+    }));
+    <span class="hljs-keyword">if</span> (models.<span class="hljs-property">length</span>) <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;connect-state&#x27;</span>, <span class="hljs-string">`Models: <span class="hljs-subst">${models.length}</span>.`</span>, <span class="hljs-string">&#x27;good&#x27;</span>);
+    <span class="hljs-keyword">else</span> <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;connect-state&#x27;</span>, <span class="hljs-string">&#x27;The gateway answered, but it has no model for this key right now.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
+  } <span class="hljs-keyword">catch</span> (error) { <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;connect-state&#x27;</span>, <span class="hljs-title function_">explain</span>(error), <span class="hljs-string">&#x27;bad&#x27;</span>); }
 }
 
-<span class="hljs-comment">/**
- * Append a chat bubble to the conversation log and return its text container.
- *
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">&#x27;user&#x27;|&#x27;assistant&#x27;</span>} role  Speaker role.
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">string</span>} text              Initial text content.
- * <span class="hljs-doctag">@returns</span> {<span class="hljs-type">HTMLDivElement</span>}         Element whose textContent updates during streaming.
- *
- * Security: Constructs nodes via createElement and assigns textContent only (CWE-79).
- */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">addMessageBubble</span>(<span class="hljs-params">role, text</span>) {
-  <span class="hljs-keyword">const</span> wrap = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;div&#x27;</span>);
-  wrap.<span class="hljs-property">className</span> = role === <span class="hljs-string">&#x27;user&#x27;</span> ? <span class="hljs-string">&#x27;msg msg-user&#x27;</span> : <span class="hljs-string">&#x27;msg msg-assistant&#x27;</span>;
-
-  <span class="hljs-keyword">const</span> label = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;span&#x27;</span>);
-  label.<span class="hljs-property">className</span> = <span class="hljs-string">&#x27;msg-role&#x27;</span>;
-  label.<span class="hljs-property">textContent</span> = role === <span class="hljs-string">&#x27;user&#x27;</span> ? <span class="hljs-string">&#x27;You&#x27;</span> : <span class="hljs-string">&#x27;P2P-AI Node&#x27;</span>;
-
+<span class="hljs-comment">/** Add one line of the talk to the page and return the element that holds its text. */</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">show</span>(<span class="hljs-params">who, text</span>) {
+  <span class="hljs-keyword">const</span> box = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;div&#x27;</span>);
+  <span class="hljs-keyword">const</span> name = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;b&#x27;</span>);
   <span class="hljs-keyword">const</span> body = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;div&#x27;</span>);
-  <span class="hljs-comment">// SECURITY: textContent ensures untrusted model output cannot inject HTML/JS (CWE-79).</span>
+  box.<span class="hljs-property">className</span> = <span class="hljs-string">&#x27;said&#x27;</span>;
+  name.<span class="hljs-property">textContent</span> = who;
   body.<span class="hljs-property">textContent</span> = text;
-
-  wrap.<span class="hljs-title function_">append</span>(label, body);
-  $(<span class="hljs-string">&#x27;log&#x27;</span>).<span class="hljs-title function_">append</span>(wrap);
-  $(<span class="hljs-string">&#x27;log&#x27;</span>).<span class="hljs-property">scrollTop</span> = $(<span class="hljs-string">&#x27;log&#x27;</span>).<span class="hljs-property">scrollHeight</span>;
+  box.<span class="hljs-title function_">append</span>(name, body);
+  $(<span class="hljs-string">&#x27;talk&#x27;</span>).<span class="hljs-title function_">append</span>(box);
   <span class="hljs-keyword">return</span> body;
 }
 
-<span class="hljs-comment">/**
- * Build request headers with optional Bearer key and validated X-P2P-Trust.
- *
- * <span class="hljs-doctag">@param</span> {<span class="hljs-type">boolean</span>} withJson  Include Content-Type: application/json.
- * <span class="hljs-doctag">@returns</span> {<span class="hljs-type">Record&lt;string, string&gt;</span>}
- *
- * Security: Strict header allow-list; API key stays in memory only (CWE-113, CWE-522).
- */</span>
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">buildHeaders</span>(<span class="hljs-params">withJson</span>) {
-  <span class="hljs-keyword">const</span> headers = {};
-  <span class="hljs-keyword">if</span> (withJson) headers[<span class="hljs-string">&#x27;Content-Type&#x27;</span>] = <span class="hljs-string">&#x27;application/json&#x27;</span>;
-  <span class="hljs-keyword">const</span> key = <span class="hljs-title function_">checkedApiKey</span>($(<span class="hljs-string">&#x27;apiKey&#x27;</span>).<span class="hljs-property">value</span>);
-  <span class="hljs-keyword">if</span> (key) headers.<span class="hljs-property">Authorization</span> = <span class="hljs-string">`Bearer <span class="hljs-subst">${key}</span>`</span>;
-  <span class="hljs-keyword">const</span> trust = $(<span class="hljs-string">&#x27;trust&#x27;</span>).<span class="hljs-property">value</span>;
-  <span class="hljs-keyword">if</span> (!<span class="hljs-variable constant_">ALLOWED_TRUST</span>.<span class="hljs-title function_">has</span>(trust)) {
-    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;Invalid X-P2P-Trust selection.&#x27;</span>);
-  }
-  <span class="hljs-keyword">if</span> (trust) headers[<span class="hljs-string">&#x27;X-P2P-Trust&#x27;</span>] = trust;
-  <span class="hljs-keyword">return</span> headers;
+<span class="hljs-comment">/** Keep a raw line for the last section of the page. */</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">record</span>(<span class="hljs-params">line</span>) {
+  <span class="hljs-keyword">if</span> ($(<span class="hljs-string">&#x27;lines&#x27;</span>).<span class="hljs-property">textContent</span>.<span class="hljs-property">length</span> &lt; <span class="hljs-variable constant_">MAX_LINES_CHARS</span>) $(<span class="hljs-string">&#x27;lines&#x27;</span>).<span class="hljs-property">textContent</span> += <span class="hljs-string">`<span class="hljs-subst">${line.slice(<span class="hljs-number">0</span>, <span class="hljs-number">2000</span>)}</span>\n`</span>;
 }
 
 <span class="hljs-comment">/**
- * Fetch the live model catalog from GET /v1/models and populate the dropdown.
- *
- * Preconditions: Gateway must be reachable on loopback with valid CORS or
- *                same-origin loopback serving, and a valid user API key entered.
- * Security: Enforces loopback URL, redirect refusal, timeout, and safe DOM creation.
+ * Read a streamed answer. The gateway sends blocks that end with an empty line:
+ *   &quot;: p2p {...}&quot;   a remark about the job; clients that do not know it skip it
+ *   &quot;data: {...}&quot;   a piece of the answer, or an error
+ *   &quot;data: [DONE]&quot;  the end
+ * Calls onText with the whole text so far. Returns {text, complete}. Throws when the gateway reports an error.
  */</span>
-<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">loadModels</span>(<span class="hljs-params"></span>) {
-  <span class="hljs-keyword">const</span> connEl = $(<span class="hljs-string">&#x27;connStatus&#x27;</span>);
-  <span class="hljs-keyword">let</span> base;
-  <span class="hljs-keyword">let</span> headers;
-  <span class="hljs-keyword">try</span> {
-    base = <span class="hljs-title function_">checkedLoopbackBase</span>($(<span class="hljs-string">&#x27;base&#x27;</span>).<span class="hljs-property">value</span>);
-    headers = <span class="hljs-title function_">buildHeaders</span>(<span class="hljs-literal">false</span>);
-  } <span class="hljs-keyword">catch</span> (err) {
-    <span class="hljs-title function_">setStatus</span>(err.<span class="hljs-property">message</span>, <span class="hljs-string">&#x27;bad&#x27;</span>, connEl);
-    <span class="hljs-keyword">return</span>;
-  }
-
-  <span class="hljs-keyword">const</span> ctl = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AbortController</span>();
-  <span class="hljs-keyword">const</span> timer = <span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> ctl.<span class="hljs-title function_">abort</span>(), <span class="hljs-variable constant_">CATALOG_TIMEOUT_MS</span>);
-  <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Loading live catalog from GET /v1/models...&#x27;</span>, <span class="hljs-string">&#x27;&#x27;</span>, connEl);
-
-  <span class="hljs-keyword">try</span> {
-    <span class="hljs-comment">// SECURITY: redirect: &#x27;error&#x27; refuses redirect-based credential forwarding (CWE-601).</span>
-    <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/v1/models`</span>, {
-      <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;GET&#x27;</span>,
-      headers,
-      <span class="hljs-attr">redirect</span>: <span class="hljs-string">&#x27;error&#x27;</span>,
-      <span class="hljs-attr">signal</span>: ctl.<span class="hljs-property">signal</span>,
-    });
-    <span class="hljs-keyword">if</span> (res.<span class="hljs-property">status</span> === <span class="hljs-number">401</span>) {
-      <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;HTTP 401 Unauthorized — paste a user API key created via POST /v1/admin/keys.&#x27;</span>);
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">readStream</span>(<span class="hljs-params">answer, onText</span>) {
+  <span class="hljs-keyword">const</span> reader = answer.<span class="hljs-property">body</span>.<span class="hljs-title function_">pipeThrough</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">TextDecoderStream</span>()).<span class="hljs-title function_">getReader</span>();
+  <span class="hljs-keyword">let</span> waiting = <span class="hljs-string">&#x27;&#x27;</span>, text = <span class="hljs-string">&#x27;&#x27;</span>, complete = <span class="hljs-literal">false</span>;
+  <span class="hljs-keyword">for</span> (;;) {
+    <span class="hljs-keyword">const</span> { value, done } = <span class="hljs-keyword">await</span> reader.<span class="hljs-title function_">read</span>();
+    <span class="hljs-keyword">if</span> (done) <span class="hljs-keyword">return</span> { text, complete };
+    waiting += value;
+    <span class="hljs-keyword">if</span> (waiting.<span class="hljs-property">length</span> &gt; <span class="hljs-variable constant_">MAX_BLOCK_CHARS</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;The answer has a broken form.&#x27;</span>);
+    <span class="hljs-keyword">const</span> blocks = waiting.<span class="hljs-title function_">split</span>(<span class="hljs-string">&#x27;\n\n&#x27;</span>);
+    waiting = blocks.<span class="hljs-title function_">pop</span>();        <span class="hljs-comment">// the last piece may still grow</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> line <span class="hljs-keyword">of</span> blocks.<span class="hljs-title function_">flatMap</span>(<span class="hljs-function">(<span class="hljs-params">block</span>) =&gt;</span> block.<span class="hljs-title function_">split</span>(<span class="hljs-string">&#x27;\n&#x27;</span>))) {
+      <span class="hljs-title function_">record</span>(line);
+      <span class="hljs-keyword">if</span> (!line.<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">&#x27;data:&#x27;</span>)) <span class="hljs-keyword">continue</span>;
+      <span class="hljs-keyword">const</span> data = line.<span class="hljs-title function_">slice</span>(<span class="hljs-number">5</span>).<span class="hljs-title function_">trim</span>();
+      <span class="hljs-keyword">if</span> (data === <span class="hljs-string">&#x27;[DONE]&#x27;</span>) { complete = <span class="hljs-literal">true</span>; <span class="hljs-keyword">continue</span>; }
+      <span class="hljs-keyword">let</span> piece;
+      <span class="hljs-keyword">try</span> { piece = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(data); } <span class="hljs-keyword">catch</span> { <span class="hljs-keyword">continue</span>; }
+      <span class="hljs-keyword">if</span> (piece?.<span class="hljs-property">error</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(piece.<span class="hljs-property">error</span>.<span class="hljs-property">message</span> || <span class="hljs-string">&#x27;The gateway reported an error.&#x27;</span>);
+      text += piece?.<span class="hljs-property">choices</span>?.[<span class="hljs-number">0</span>]?.<span class="hljs-property">delta</span>?.<span class="hljs-property">content</span> ?? <span class="hljs-string">&#x27;&#x27;</span>;
+      <span class="hljs-keyword">if</span> (text.<span class="hljs-property">length</span> &gt; <span class="hljs-variable constant_">MAX_ANSWER_CHARS</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;The answer is too long for this page.&#x27;</span>);
+      <span class="hljs-title function_">onText</span>(text);
     }
-    <span class="hljs-keyword">if</span> (!res.<span class="hljs-property">ok</span>) {
-      <span class="hljs-keyword">const</span> text = <span class="hljs-keyword">await</span> res.<span class="hljs-title function_">text</span>();
-      <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`HTTP <span class="hljs-subst">${res.status}</span>: <span class="hljs-subst">${text.slice(<span class="hljs-number">0</span>, <span class="hljs-number">240</span>)}</span>`</span>);
-    }
-    <span class="hljs-keyword">const</span> payload = <span class="hljs-keyword">await</span> res.<span class="hljs-title function_">json</span>();
-    <span class="hljs-keyword">const</span> models = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(payload.<span class="hljs-property">data</span>) ? payload.<span class="hljs-property">data</span> : [];
-    <span class="hljs-keyword">const</span> options = models.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">entry</span>) =&gt;</span> {
-      <span class="hljs-keyword">const</span> opt = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;option&#x27;</span>);
-      <span class="hljs-keyword">const</span> id = <span class="hljs-title class_">String</span>(entry.<span class="hljs-property">id</span> || <span class="hljs-string">&#x27;&#x27;</span>);
-      <span class="hljs-keyword">const</span> providers = entry.<span class="hljs-property">p2p</span> &amp;&amp; <span class="hljs-keyword">typeof</span> entry.<span class="hljs-property">p2p</span>.<span class="hljs-property">providers</span> === <span class="hljs-string">&#x27;number&#x27;</span>
-        ? <span class="hljs-string">` (<span class="hljs-subst">${entry.p2p.providers}</span> peer<span class="hljs-subst">${entry.p2p.providers === <span class="hljs-number">1</span> ? <span class="hljs-string">&#x27;&#x27;</span> : <span class="hljs-string">&#x27;s&#x27;</span>}</span>)`</span>
-        : <span class="hljs-string">&#x27;&#x27;</span>;
-      opt.<span class="hljs-property">value</span> = id;
-      <span class="hljs-comment">// SECURITY: textContent prevents XSS from untrusted catalog metadata (CWE-79).</span>
-      opt.<span class="hljs-property">textContent</span> = <span class="hljs-string">`<span class="hljs-subst">${id}</span><span class="hljs-subst">${providers}</span>`</span>;
-      <span class="hljs-keyword">return</span> opt;
-    });
-    $(<span class="hljs-string">&#x27;model&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>(...options);
-    <span class="hljs-keyword">if</span> (models.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) {
-      <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Gateway answered 200, but zero P2P models are online for this key/trust level.&#x27;</span>, <span class="hljs-string">&#x27;warn&#x27;</span>, connEl);
-    } <span class="hljs-keyword">else</span> {
-      <span class="hljs-keyword">const</span> reqId = res.<span class="hljs-property">headers</span>.<span class="hljs-title function_">get</span>(<span class="hljs-string">&#x27;X-Request-Id&#x27;</span>) || <span class="hljs-string">&#x27;none&#x27;</span>;
-      <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">`Loaded <span class="hljs-subst">${models.length}</span> live model(s) from P2P catalog (X-Request-Id: <span class="hljs-subst">${reqId}</span>).`</span>, <span class="hljs-string">&#x27;ok&#x27;</span>, connEl);
-    }
-  } <span class="hljs-keyword">catch</span> (err) {
-    <span class="hljs-keyword">if</span> (err.<span class="hljs-property">name</span> === <span class="hljs-string">&#x27;AbortError&#x27;</span>) {
-      <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Timed out waiting for GET /v1/models.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>, connEl);
-    } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (err <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">TypeError</span>) {
-      <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Could not reach gateway. Start the P2P-AI stack on loopback and serve this page from http://127.0.0.1 or http://localhost.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>, connEl);
-    } <span class="hljs-keyword">else</span> {
-      <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">`Could not load models: <span class="hljs-subst">${err.message}</span>`</span>, <span class="hljs-string">&#x27;bad&#x27;</span>, connEl);
-    }
-  } <span class="hljs-keyword">finally</span> {
-    <span class="hljs-built_in">clearTimeout</span>(timer);
   }
 }
 
-<span class="hljs-comment">/**
- * Send the current prompt + conversation history to POST /v1/chat/completions
- * with stream: true and render SSE deltas incrementally.
- *
- * Security: Bounds prompt/system/history lengths (CWE-400), refuses redirects
- * (CWE-601), renders streamed text with textContent only (CWE-79), and wires
- * Stop button to AbortController so the gateway cancels the node job.
- */</span>
-<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">sendChat</span>(<span class="hljs-params"></span>) {
-  <span class="hljs-keyword">const</span> promptText = $(<span class="hljs-string">&#x27;prompt&#x27;</span>).<span class="hljs-property">value</span>.<span class="hljs-title function_">trim</span>().<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-variable constant_">MAX_PROMPT_CHARS</span>);
-  <span class="hljs-keyword">if</span> (!promptText) {
-    <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Enter a message before sending.&#x27;</span>, <span class="hljs-string">&#x27;warn&#x27;</span>);
-    <span class="hljs-keyword">return</span>;
-  }
-
-  <span class="hljs-keyword">let</span> base;
-  <span class="hljs-keyword">let</span> headers;
+<span class="hljs-comment">/** Send the message and show the answer while it arrives. */</span>
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">send</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> message = $(<span class="hljs-string">&#x27;message&#x27;</span>).<span class="hljs-property">value</span>.<span class="hljs-title function_">trim</span>();
+  <span class="hljs-keyword">const</span> model = $(<span class="hljs-string">&#x27;model&#x27;</span>).<span class="hljs-property">value</span>;
+  <span class="hljs-keyword">if</span> (!message) <span class="hljs-keyword">return</span> <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;talk-state&#x27;</span>, <span class="hljs-string">&#x27;Please write a message.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
+  <span class="hljs-keyword">if</span> (!model) <span class="hljs-keyword">return</span> <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;talk-state&#x27;</span>, <span class="hljs-string">&#x27;Please load the models first.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
+  <span class="hljs-keyword">let</span> head;
   <span class="hljs-keyword">try</span> {
-    base = <span class="hljs-title function_">checkedLoopbackBase</span>($(<span class="hljs-string">&#x27;base&#x27;</span>).<span class="hljs-property">value</span>);
-    headers = <span class="hljs-title function_">buildHeaders</span>(<span class="hljs-literal">true</span>);
-  } <span class="hljs-keyword">catch</span> (err) {
-    <span class="hljs-title function_">setStatus</span>(err.<span class="hljs-property">message</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
-    <span class="hljs-keyword">return</span>;
-  }
+    head = { ...<span class="hljs-title function_">headers</span>(), <span class="hljs-string">&#x27;Content-Type&#x27;</span>: <span class="hljs-string">&#x27;application/json&#x27;</span> };
+  } <span class="hljs-keyword">catch</span> (error) { <span class="hljs-keyword">return</span> <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;talk-state&#x27;</span>, error.<span class="hljs-property">message</span>, <span class="hljs-string">&#x27;bad&#x27;</span>); }
 
-  <span class="hljs-keyword">const</span> modelId = $(<span class="hljs-string">&#x27;model&#x27;</span>).<span class="hljs-property">value</span>;
-  <span class="hljs-keyword">if</span> (!modelId) {
-    <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Load models first so a live P2P catalog model is selected.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
-    <span class="hljs-keyword">return</span>;
-  }
-
-  history.<span class="hljs-title function_">push</span>({ <span class="hljs-attr">role</span>: <span class="hljs-string">&#x27;user&#x27;</span>, <span class="hljs-attr">content</span>: promptText });
-  <span class="hljs-keyword">while</span> (history.<span class="hljs-property">length</span> &gt; <span class="hljs-variable constant_">MAX_HISTORY</span>) history.<span class="hljs-title function_">shift</span>();
-  <span class="hljs-title function_">addMessageBubble</span>(<span class="hljs-string">&#x27;user&#x27;</span>, promptText);
-  $(<span class="hljs-string">&#x27;prompt&#x27;</span>).<span class="hljs-property">value</span> = <span class="hljs-string">&#x27;&#x27;</span>;
-
-  <span class="hljs-keyword">const</span> assistantBody = <span class="hljs-title function_">addMessageBubble</span>(<span class="hljs-string">&#x27;assistant&#x27;</span>, <span class="hljs-string">&#x27;&#x27;</span>);
-  $(<span class="hljs-string">&#x27;wire&#x27;</span>).<span class="hljs-property">textContent</span> = <span class="hljs-string">&#x27;&#x27;</span>;
-
-  <span class="hljs-keyword">const</span> systemText = $(<span class="hljs-string">&#x27;system&#x27;</span>).<span class="hljs-property">value</span>.<span class="hljs-title function_">trim</span>().<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-variable constant_">MAX_SYSTEM_CHARS</span>);
-  <span class="hljs-keyword">const</span> messages = systemText
-    ? [{ <span class="hljs-attr">role</span>: <span class="hljs-string">&#x27;system&#x27;</span>, <span class="hljs-attr">content</span>: systemText }, ...history]
-    : [...history];
-
-  <span class="hljs-keyword">const</span> requestBody = {
-    <span class="hljs-attr">model</span>: modelId,
-    <span class="hljs-attr">stream</span>: <span class="hljs-literal">true</span>,
-    <span class="hljs-attr">max_tokens</span>: <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">round</span>(<span class="hljs-title function_">clampNumber</span>(<span class="hljs-string">&#x27;maxTokens&#x27;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">4096</span>, <span class="hljs-number">256</span>)),
-    <span class="hljs-attr">temperature</span>: <span class="hljs-title function_">clampNumber</span>(<span class="hljs-string">&#x27;temp&#x27;</span>, <span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">0.7</span>),
-    messages,
-  };
-
-  activeController = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AbortController</span>();
-  <span class="hljs-comment">// SECURITY: hard stream timeout prevents hung sockets from exhausting resources (CWE-400).</span>
-  <span class="hljs-keyword">const</span> timer = <span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> activeController.<span class="hljs-title function_">abort</span>(), <span class="hljs-variable constant_">STREAM_TIMEOUT_MS</span>);
+  <span class="hljs-keyword">const</span> question = { <span class="hljs-attr">role</span>: <span class="hljs-string">&#x27;user&#x27;</span>, <span class="hljs-attr">content</span>: message };
+  <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;You&#x27;</span>, message);
+  <span class="hljs-keyword">const</span> body = <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;Model&#x27;</span>, <span class="hljs-string">&#x27;&#x27;</span>);
+  $(<span class="hljs-string">&#x27;message&#x27;</span>).<span class="hljs-property">value</span> = <span class="hljs-string">&#x27;&#x27;</span>;
+  $(<span class="hljs-string">&#x27;lines&#x27;</span>).<span class="hljs-property">textContent</span> = <span class="hljs-string">&#x27;&#x27;</span>;
   $(<span class="hljs-string">&#x27;send&#x27;</span>).<span class="hljs-property">disabled</span> = <span class="hljs-literal">true</span>;
   $(<span class="hljs-string">&#x27;stop&#x27;</span>).<span class="hljs-property">disabled</span> = <span class="hljs-literal">false</span>;
-
-  <span class="hljs-keyword">const</span> t0 = performance.<span class="hljs-title function_">now</span>();
-  <span class="hljs-keyword">let</span> firstTokenMs = <span class="hljs-literal">null</span>;
-  <span class="hljs-keyword">let</span> sseEvents = <span class="hljs-number">0</span>;
-  <span class="hljs-keyword">let</span> answer = <span class="hljs-string">&#x27;&#x27;</span>;
-  <span class="hljs-keyword">let</span> finishReason = <span class="hljs-literal">null</span>;
-  <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Dispatching signed job to P2P node via gateway...&#x27;</span>);
-
+  <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;talk-state&#x27;</span>, <span class="hljs-string">&#x27;Waiting for a node ...&#x27;</span>);
+  running = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AbortController</span>();
+  <span class="hljs-keyword">const</span> start = performance.<span class="hljs-title function_">now</span>();
+  <span class="hljs-keyword">let</span> first = <span class="hljs-number">0</span>;
   <span class="hljs-keyword">try</span> {
-    <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/v1/chat/completions`</span>, {
-      <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;POST&#x27;</span>,
-      headers,
-      <span class="hljs-attr">body</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(requestBody),
-      <span class="hljs-attr">redirect</span>: <span class="hljs-string">&#x27;error&#x27;</span>,
-      <span class="hljs-attr">signal</span>: activeController.<span class="hljs-property">signal</span>,
+    <span class="hljs-keyword">const</span> answer = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&#x27;/v1/chat/completions&#x27;</span>, {
+      <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;POST&#x27;</span>, <span class="hljs-attr">headers</span>: head, <span class="hljs-attr">redirect</span>: <span class="hljs-string">&#x27;error&#x27;</span>,
+      <span class="hljs-attr">signal</span>: <span class="hljs-title class_">AbortSignal</span>.<span class="hljs-title function_">any</span>([running.<span class="hljs-property">signal</span>, <span class="hljs-title class_">AbortSignal</span>.<span class="hljs-title function_">timeout</span>(<span class="hljs-variable constant_">ANSWER_TIME_MS</span>)]),
+      <span class="hljs-attr">body</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ model, <span class="hljs-attr">stream</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">max_tokens</span>: <span class="hljs-number">512</span>, <span class="hljs-attr">messages</span>: [...talk.<span class="hljs-title function_">slice</span>(-<span class="hljs-variable constant_">MAX_EARLIER</span>), question] }),
     });
-
-    <span class="hljs-keyword">const</span> reqId = res.<span class="hljs-property">headers</span>.<span class="hljs-title function_">get</span>(<span class="hljs-string">&#x27;X-Request-Id&#x27;</span>) || <span class="hljs-string">&#x27;none&#x27;</span>;
-    <span class="hljs-keyword">const</span> jobId = res.<span class="hljs-property">headers</span>.<span class="hljs-title function_">get</span>(<span class="hljs-string">&#x27;X-P2P-Job-Id&#x27;</span>) || <span class="hljs-string">&#x27;none&#x27;</span>;
-    <span class="hljs-title function_">appendWire</span>(<span class="hljs-string">`# HTTP <span class="hljs-subst">${res.status}</span> | X-Request-Id: <span class="hljs-subst">${reqId}</span> | X-P2P-Job-Id: <span class="hljs-subst">${jobId}</span>`</span>);
-
-    <span class="hljs-keyword">if</span> (!res.<span class="hljs-property">ok</span> || !res.<span class="hljs-property">body</span>) {
-      <span class="hljs-keyword">const</span> errText = <span class="hljs-keyword">await</span> res.<span class="hljs-title function_">text</span>();
-      <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`HTTP <span class="hljs-subst">${res.status}</span>: <span class="hljs-subst">${errText.slice(<span class="hljs-number">0</span>, <span class="hljs-number">320</span>)}</span>`</span>);
-    }
-
-    <span class="hljs-keyword">const</span> reader = res.<span class="hljs-property">body</span>.<span class="hljs-title function_">getReader</span>();
-    <span class="hljs-keyword">const</span> decoder = <span class="hljs-keyword">new</span> <span class="hljs-title class_">TextDecoder</span>();
-    <span class="hljs-keyword">let</span> buffer = <span class="hljs-string">&#x27;&#x27;</span>;
-
-    <span class="hljs-keyword">for</span> (;;) {
-      <span class="hljs-keyword">const</span> { value, done } = <span class="hljs-keyword">await</span> reader.<span class="hljs-title function_">read</span>();
-      <span class="hljs-keyword">if</span> (done) <span class="hljs-keyword">break</span>;
-      buffer += decoder.<span class="hljs-title function_">decode</span>(value, { <span class="hljs-attr">stream</span>: <span class="hljs-literal">true</span> });
-
-      <span class="hljs-keyword">let</span> sepIdx;
-      <span class="hljs-keyword">while</span> ((sepIdx = buffer.<span class="hljs-title function_">indexOf</span>(<span class="hljs-string">&#x27;\n\n&#x27;</span>)) &gt;= <span class="hljs-number">0</span>) {
-        <span class="hljs-keyword">const</span> block = buffer.<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, sepIdx);
-        buffer = buffer.<span class="hljs-title function_">slice</span>(sepIdx + <span class="hljs-number">2</span>);
-        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> rawLine <span class="hljs-keyword">of</span> block.<span class="hljs-title function_">split</span>(<span class="hljs-string">&#x27;\n&#x27;</span>)) {
-          <span class="hljs-keyword">const</span> line = rawLine.<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/\r$/</span>, <span class="hljs-string">&#x27;&#x27;</span>);
-          <span class="hljs-keyword">if</span> (line.<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">&#x27;: p2p &#x27;</span>)) {
-            <span class="hljs-title function_">appendWire</span>(line);
-            <span class="hljs-keyword">continue</span>;
-          }
-          <span class="hljs-keyword">if</span> (!line.<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">&#x27;data:&#x27;</span>)) <span class="hljs-keyword">continue</span>;
-          <span class="hljs-keyword">const</span> payload = line.<span class="hljs-title function_">slice</span>(<span class="hljs-number">5</span>).<span class="hljs-title function_">trim</span>();
-          <span class="hljs-title function_">appendWire</span>(<span class="hljs-string">`data: <span class="hljs-subst">${payload}</span>`</span>);
-          <span class="hljs-keyword">if</span> (payload === <span class="hljs-string">&#x27;[DONE]&#x27;</span>) <span class="hljs-keyword">continue</span>;
-
-          <span class="hljs-keyword">let</span> chunk;
-          <span class="hljs-keyword">try</span> {
-            chunk = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(payload);
-          } <span class="hljs-keyword">catch</span> {
-            <span class="hljs-keyword">continue</span>;
-          }
-          sseEvents += <span class="hljs-number">1</span>;
-          <span class="hljs-keyword">const</span> choice = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(chunk.<span class="hljs-property">choices</span>) ? chunk.<span class="hljs-property">choices</span>[<span class="hljs-number">0</span>] || {} : {};
-          <span class="hljs-keyword">const</span> delta = choice.<span class="hljs-property">delta</span> &amp;&amp; <span class="hljs-keyword">typeof</span> choice.<span class="hljs-property">delta</span>.<span class="hljs-property">content</span> === <span class="hljs-string">&#x27;string&#x27;</span>
-            ? choice.<span class="hljs-property">delta</span>.<span class="hljs-property">content</span>
-            : <span class="hljs-string">&#x27;&#x27;</span>;
-          <span class="hljs-keyword">if</span> (delta) {
-            <span class="hljs-keyword">if</span> (firstTokenMs === <span class="hljs-literal">null</span>) firstTokenMs = performance.<span class="hljs-title function_">now</span>() - t0;
-            answer += delta;
-            <span class="hljs-comment">// SECURITY: textContent neutralizes untrusted model output (CWE-79).</span>
-            assistantBody.<span class="hljs-property">textContent</span> = answer;
-            $(<span class="hljs-string">&#x27;log&#x27;</span>).<span class="hljs-property">scrollTop</span> = $(<span class="hljs-string">&#x27;log&#x27;</span>).<span class="hljs-property">scrollHeight</span>;
-          }
-          <span class="hljs-keyword">if</span> (choice.<span class="hljs-property">finish_reason</span>) finishReason = choice.<span class="hljs-property">finish_reason</span>;
-        }
-      }
-    }
-
-    history.<span class="hljs-title function_">push</span>({ <span class="hljs-attr">role</span>: <span class="hljs-string">&#x27;assistant&#x27;</span>, <span class="hljs-attr">content</span>: answer });
-    <span class="hljs-keyword">const</span> elapsedSec = ((performance.<span class="hljs-title function_">now</span>() - t0) / <span class="hljs-number">1000</span>).<span class="hljs-title function_">toFixed</span>(<span class="hljs-number">2</span>);
-    <span class="hljs-keyword">const</span> ttft = firstTokenMs === <span class="hljs-literal">null</span> ? <span class="hljs-string">&#x27;n/a&#x27;</span> : <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-built_in">Math</span>.round(firstTokenMs)}</span> ms`</span>;
-    <span class="hljs-title function_">setStatus</span>(
-      <span class="hljs-string">`Done (<span class="hljs-subst">${finishReason || <span class="hljs-string">&#x27;stream closed&#x27;</span>}</span>) · TTFT <span class="hljs-subst">${ttft}</span> · <span class="hljs-subst">${sseEvents}</span> events in <span class="hljs-subst">${elapsedSec}</span> s · job <span class="hljs-subst">${jobId}</span>.`</span>,
-      <span class="hljs-string">&#x27;ok&#x27;</span>,
-    );
-  } <span class="hljs-keyword">catch</span> (err) {
-    <span class="hljs-keyword">if</span> (err.<span class="hljs-property">name</span> === <span class="hljs-string">&#x27;AbortError&#x27;</span>) {
-      <span class="hljs-keyword">if</span> (answer) history.<span class="hljs-title function_">push</span>({ <span class="hljs-attr">role</span>: <span class="hljs-string">&#x27;assistant&#x27;</span>, <span class="hljs-attr">content</span>: answer });
-      <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Stream stopped. Gateway receives disconnect and issues signed cancel_job to node.&#x27;</span>, <span class="hljs-string">&#x27;warn&#x27;</span>);
-    } <span class="hljs-keyword">else</span> {
-      history.<span class="hljs-title function_">pop</span>();
-      <span class="hljs-keyword">if</span> (err <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">TypeError</span>) {
-        <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Network error reaching gateway. Verify loopback server and CORS origin.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
-      } <span class="hljs-keyword">else</span> {
-        <span class="hljs-title function_">setStatus</span>(err.<span class="hljs-property">message</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
-      }
-    }
+    <span class="hljs-keyword">if</span> (!answer.<span class="hljs-property">ok</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-keyword">await</span> <span class="hljs-title function_">reason</span>(answer));
+    <span class="hljs-keyword">const</span> { text, complete } = <span class="hljs-keyword">await</span> <span class="hljs-title function_">readStream</span>(answer, <span class="hljs-function">(<span class="hljs-params">soFar</span>) =&gt;</span> {
+      <span class="hljs-keyword">if</span> (soFar &amp;&amp; !first) first = performance.<span class="hljs-title function_">now</span>() - start;
+      body.<span class="hljs-property">textContent</span> = soFar;    <span class="hljs-comment">// SECURITY: the words of a model are shown as text, never as HTML (CWE-79)</span>
+    });
+    talk.<span class="hljs-title function_">push</span>(question, { <span class="hljs-attr">role</span>: <span class="hljs-string">&#x27;assistant&#x27;</span>, <span class="hljs-attr">content</span>: text });
+    <span class="hljs-keyword">const</span> <span class="hljs-title function_">seconds</span> = (<span class="hljs-params">ms</span>) =&gt; (ms / <span class="hljs-number">1000</span>).<span class="hljs-title function_">toFixed</span>(<span class="hljs-number">1</span>);
+    <span class="hljs-keyword">const</span> job = answer.<span class="hljs-property">headers</span>.<span class="hljs-title function_">get</span>(<span class="hljs-string">&#x27;X-P2P-Job-Id&#x27;</span>) || <span class="hljs-string">&#x27;unknown&#x27;</span>;
+    <span class="hljs-keyword">const</span> times = <span class="hljs-string">`First words after <span class="hljs-subst">${seconds(first)}</span> s, all after <span class="hljs-subst">${seconds(performance.now() - start)}</span> s, job <span class="hljs-subst">${job}</span>.`</span>;
+    <span class="hljs-keyword">if</span> (complete) <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;talk-state&#x27;</span>, <span class="hljs-string">`Finished. <span class="hljs-subst">${times}</span>`</span>, <span class="hljs-string">&#x27;good&#x27;</span>);
+    <span class="hljs-keyword">else</span> <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;talk-state&#x27;</span>, <span class="hljs-string">`The answer broke off. <span class="hljs-subst">${times}</span>`</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
+  } <span class="hljs-keyword">catch</span> (error) {
+    <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;talk-state&#x27;</span>, <span class="hljs-title function_">explain</span>(error), <span class="hljs-string">&#x27;bad&#x27;</span>);
   } <span class="hljs-keyword">finally</span> {
-    <span class="hljs-built_in">clearTimeout</span>(timer);
-    activeController = <span class="hljs-literal">null</span>;
+    running.<span class="hljs-title function_">abort</span>();               <span class="hljs-comment">// SECURITY: ends a call that is still open after an error; else no effect (CWE-404)</span>
+    running = <span class="hljs-literal">null</span>;
     $(<span class="hljs-string">&#x27;send&#x27;</span>).<span class="hljs-property">disabled</span> = <span class="hljs-literal">false</span>;
     $(<span class="hljs-string">&#x27;stop&#x27;</span>).<span class="hljs-property">disabled</span> = <span class="hljs-literal">true</span>;
   }
 }
 
-$(<span class="hljs-string">&#x27;loadModels&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, loadModels);
-$(<span class="hljs-string">&#x27;send&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, sendChat);
-$(<span class="hljs-string">&#x27;stop&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> {
-  <span class="hljs-keyword">if</span> (activeController) activeController.<span class="hljs-title function_">abort</span>();
-});
+$(<span class="hljs-string">&#x27;load&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, loadModels);
+$(<span class="hljs-string">&#x27;send&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, send);
+$(<span class="hljs-string">&#x27;stop&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> running?.<span class="hljs-title function_">abort</span>());   <span class="hljs-comment">// closes the call; the gateway then stops the node</span>
+$(<span class="hljs-string">&#x27;forget&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> { $(<span class="hljs-string">&#x27;key&#x27;</span>).<span class="hljs-property">value</span> = <span class="hljs-string">&#x27;&#x27;</span>; <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;connect-state&#x27;</span>, <span class="hljs-string">&#x27;The key is gone from this page.&#x27;</span>); });
 $(<span class="hljs-string">&#x27;clear&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> {
-  history.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
-  $(<span class="hljs-string">&#x27;log&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>();
-  $(<span class="hljs-string">&#x27;wire&#x27;</span>).<span class="hljs-property">textContent</span> = <span class="hljs-string">&#x27;&#x27;</span>;
-  <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;Conversation cleared.&#x27;</span>);
-});
-$(<span class="hljs-string">&#x27;wipeKey&#x27;</span>).<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-function">() =&gt;</span> {
-  $(<span class="hljs-string">&#x27;apiKey&#x27;</span>).<span class="hljs-property">value</span> = <span class="hljs-string">&#x27;&#x27;</span>;
-  <span class="hljs-title function_">setStatus</span>(<span class="hljs-string">&#x27;In-memory API key cleared.&#x27;</span>, <span class="hljs-string">&#x27;ok&#x27;</span>, $(<span class="hljs-string">&#x27;connStatus&#x27;</span>));
+  running?.<span class="hljs-title function_">abort</span>();
+  talk.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+  $(<span class="hljs-string">&#x27;talk&#x27;</span>).<span class="hljs-title function_">replaceChildren</span>();
+  $(<span class="hljs-string">&#x27;lines&#x27;</span>).<span class="hljs-property">textContent</span> = <span class="hljs-string">&#x27;&#x27;</span>;
+  <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;talk-state&#x27;</span>, <span class="hljs-string">&#x27;&#x27;</span>);
 });
 
-<span class="hljs-comment">// SECURITY: warn when opened from a remote origin or file:// so users serve</span>
-<span class="hljs-comment">// this folder over local loopback HTTP (NIST SC-7).</span>
-<span class="hljs-keyword">const</span> isLocalLoopback = (location.<span class="hljs-property">hostname</span> === <span class="hljs-string">&#x27;127.0.0.1&#x27;</span> || location.<span class="hljs-property">hostname</span> === <span class="hljs-string">&#x27;localhost&#x27;</span>)
-  &amp;&amp; location.<span class="hljs-property">protocol</span> === <span class="hljs-string">&#x27;http:&#x27;</span>;
-<span class="hljs-keyword">if</span> (!isLocalLoopback) {
-  <span class="hljs-title function_">setStatus</span>(
-    <span class="hljs-string">&#x27;Serve this folder locally (for example: python3 -m http.server 8099 --bind 127.0.0.1) and open http://127.0.0.1:8099/ to talk to your local P2P-AI gateway.&#x27;</span>,
-    <span class="hljs-string">&#x27;warn&#x27;</span>,
-    $(<span class="hljs-string">&#x27;connStatus&#x27;</span>),
-  );
+<span class="hljs-comment">// The published copy of this page has no gateway behind it. Say so instead of failing at the first click.</span>
+<span class="hljs-keyword">if</span> (![<span class="hljs-string">&#x27;127.0.0.1&#x27;</span>, <span class="hljs-string">&#x27;localhost&#x27;</span>].<span class="hljs-title function_">includes</span>(location.<span class="hljs-property">hostname</span>)) {
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> button <span class="hljs-keyword">of</span> <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">querySelectorAll</span>(<span class="hljs-string">&#x27;button&#x27;</span>)) button.<span class="hljs-property">disabled</span> = <span class="hljs-literal">true</span>;
+  <span class="hljs-title function_">say</span>(<span class="hljs-string">&#x27;connect-state&#x27;</span>, <span class="hljs-string">&#x27;This page works only when local-page-server.py on your own computer serves it.&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>);
 }</code></pre></div><p class="src-note">Read at build time from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/p2p-web-chat/app.js"><code>site/examples/apps/p2p-web-chat/app.js</code></a>.</p>
-<h2 id="complete-stylecss">Complete <code>style.css</code></h2>
-<div class="code code-file" data-lang="css" data-title="examples/apps/p2p-web-chat/style.css"><div class="code-title">examples/apps/p2p-web-chat/style.css</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment">/*
- * File: site/examples/apps/p2p-web-chat/style.css
- * Purpose: Standalone dark/light stylesheet for the P2P-AI streaming chat web
- *          example app. Copied into each example folder so every app works as a
- *          self-contained static bundle with zero external loads.
- * Inputs/Outputs: Applied by index.html; renders responsive layout and states.
- * Trust boundary: Static asset served same-origin with index.html.
- * Security controls:
- *   - CSP style-src &#x27;self&#x27; (OWASP ASVS V14.4, CWE-829): no external web fonts,
- *     no remote CSS, no data-URI stylesheets, no inline style attributes needed.
- * Dependencies: None.
- */</span>
-
-<span class="hljs-selector-pseudo">:root</span> {
-  <span class="hljs-attr">--bg</span>: <span class="hljs-number">#f7f8fa</span>;
-  <span class="hljs-attr">--fg</span>: <span class="hljs-number">#181b20</span>;
-  <span class="hljs-attr">--muted</span>: <span class="hljs-number">#59606b</span>;
-  <span class="hljs-attr">--line</span>: <span class="hljs-number">#d6dbe2</span>;
-  <span class="hljs-attr">--card</span>: <span class="hljs-number">#ffffff</span>;
-  <span class="hljs-attr">--accent</span>: <span class="hljs-number">#1d57d0</span>;
-  <span class="hljs-attr">--accent-fg</span>: <span class="hljs-number">#ffffff</span>;
-  <span class="hljs-attr">--ok</span>: <span class="hljs-number">#157a3c</span>;
-  <span class="hljs-attr">--bad</span>: <span class="hljs-number">#b42318</span>;
-  <span class="hljs-attr">--warn</span>: <span class="hljs-number">#9a5b00</span>;
-  <span class="hljs-attr">--code</span>: <span class="hljs-number">#eef1f5</span>;
-  <span class="hljs-attr">--user-bg</span>: <span class="hljs-number">#e9f0ff</span>;
-  <span class="hljs-attr">--assistant-bg</span>: <span class="hljs-number">#f1f3f7</span>;
-}
-
-<span class="hljs-keyword">@media</span> (<span class="hljs-attribute">prefers-color-scheme</span>: dark) {
-  <span class="hljs-selector-pseudo">:root</span> {
-    <span class="hljs-attr">--bg</span>: <span class="hljs-number">#111419</span>;
-    <span class="hljs-attr">--fg</span>: <span class="hljs-number">#e7ebf0</span>;
-    <span class="hljs-attr">--muted</span>: <span class="hljs-number">#98a2b0</span>;
-    <span class="hljs-attr">--line</span>: <span class="hljs-number">#29303a</span>;
-    <span class="hljs-attr">--card</span>: <span class="hljs-number">#181c23</span>;
-    <span class="hljs-attr">--accent</span>: <span class="hljs-number">#6ea0ff</span>;
-    <span class="hljs-attr">--accent-fg</span>: <span class="hljs-number">#0b1220</span>;
-    <span class="hljs-attr">--ok</span>: <span class="hljs-number">#4cc27a</span>;
-    <span class="hljs-attr">--bad</span>: <span class="hljs-number">#ff7b72</span>;
-    <span class="hljs-attr">--warn</span>: <span class="hljs-number">#e6a83a</span>;
-    <span class="hljs-attr">--code</span>: <span class="hljs-number">#1f242d</span>;
-    <span class="hljs-attr">--user-bg</span>: <span class="hljs-number">#1a2740</span>;
-    <span class="hljs-attr">--assistant-bg</span>: <span class="hljs-number">#1d222b</span>;
-  }
-}
-
-* {
-  <span class="hljs-attribute">box-sizing</span>: border-box;
-}
-
-<span class="hljs-selector-tag">body</span> {
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span>;
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--bg);
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--fg);
-  <span class="hljs-attribute">font</span>: <span class="hljs-number">15px</span>/<span class="hljs-number">1.55</span> system-ui, -apple-system, <span class="hljs-string">&quot;Segoe UI&quot;</span>, Roboto, sans-serif;
-}
-
-<span class="hljs-selector-tag">main</span> {
-  <span class="hljs-attribute">max-width</span>: <span class="hljs-number">900px</span>;
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> auto;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">24px</span> <span class="hljs-number">16px</span> <span class="hljs-number">64px</span>;
-}
-
-<span class="hljs-selector-tag">h1</span> {
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">1.6rem</span>;
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">6px</span>;
-}
-
-<span class="hljs-selector-tag">p</span><span class="hljs-selector-class">.lead</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted);
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">18px</span>;
-}
-
-<span class="hljs-selector-tag">fieldset</span> {
-  <span class="hljs-attribute">min-width</span>: <span class="hljs-number">0</span>; <span class="hljs-comment">/* a fieldset is as wide as its widest table unless told otherwise */</span>
-  <span class="hljs-attribute">border</span>: <span class="hljs-number">1px</span> solid <span class="hljs-built_in">var</span>(--line);
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">10px</span>;
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--card);
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">14px</span> <span class="hljs-number">16px</span>;
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">16px</span>;
-}
-
-<span class="hljs-selector-tag">legend</span> {
-  <span class="hljs-attribute">font-weight</span>: <span class="hljs-number">600</span>;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">0</span> <span class="hljs-number">6px</span>;
-}
-
-<span class="hljs-selector-tag">label</span> {
-  <span class="hljs-attribute">display</span>: block;
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.88rem</span>;
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted);
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">8px</span> <span class="hljs-number">0</span> <span class="hljs-number">4px</span>;
-}
-
-<span class="hljs-selector-tag">input</span>,
-<span class="hljs-selector-tag">select</span>,
-<span class="hljs-selector-tag">textarea</span>,
-<span class="hljs-selector-tag">button</span> {
-  <span class="hljs-attribute">font</span>: inherit;
-  <span class="hljs-attribute">color</span>: inherit;
-}
-
-<span class="hljs-selector-tag">input</span>,
-<span class="hljs-selector-tag">select</span>,
-<span class="hljs-selector-tag">textarea</span> {
-  <span class="hljs-attribute">width</span>: <span class="hljs-number">100%</span>;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">8px</span> <span class="hljs-number">10px</span>;
-  <span class="hljs-attribute">border</span>: <span class="hljs-number">1px</span> solid <span class="hljs-built_in">var</span>(--line);
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">8px</span>;
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--bg);
-}
-
-<span class="hljs-selector-tag">textarea</span> {
-  <span class="hljs-attribute">min-height</span>: <span class="hljs-number">92px</span>;
-  <span class="hljs-attribute">resize</span>: vertical;
-}
-
-<span class="hljs-selector-class">.row</span> {
-  <span class="hljs-attribute">display</span>: flex;
-  <span class="hljs-attribute">gap</span>: <span class="hljs-number">10px</span>;
-  <span class="hljs-attribute">flex-wrap</span>: wrap;
-  <span class="hljs-attribute">align-items</span>: flex-end;
-}
-
-<span class="hljs-selector-class">.row</span> &gt; * {
-  <span class="hljs-attribute">flex</span>: <span class="hljs-number">1</span> <span class="hljs-number">1</span> <span class="hljs-number">180px</span>;
-}
-
-<span class="hljs-selector-class">.actions</span> {
-  <span class="hljs-attribute">display</span>: flex;
-  <span class="hljs-attribute">gap</span>: <span class="hljs-number">10px</span>;
-  <span class="hljs-attribute">flex-wrap</span>: wrap;
-  <span class="hljs-attribute">margin-top</span>: <span class="hljs-number">10px</span>;
-}
-
-<span class="hljs-selector-tag">button</span> {
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">8px</span> <span class="hljs-number">16px</span>;
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">8px</span>;
-  <span class="hljs-attribute">border</span>: <span class="hljs-number">1px</span> solid <span class="hljs-built_in">var</span>(--accent);
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--accent);
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--accent-fg);
-  <span class="hljs-attribute">font-weight</span>: <span class="hljs-number">600</span>;
-  <span class="hljs-attribute">cursor</span>: pointer;
-  <span class="hljs-attribute">flex</span>: <span class="hljs-number">0</span> <span class="hljs-number">0</span> auto;
-}
-
-<span class="hljs-selector-tag">button</span><span class="hljs-selector-class">.secondary</span> {
-  <span class="hljs-attribute">background</span>: transparent;
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--accent);
-}
-
-<span class="hljs-selector-tag">button</span><span class="hljs-selector-class">.danger</span> {
-  <span class="hljs-attribute">background</span>: transparent;
-  <span class="hljs-attribute">border-color</span>: <span class="hljs-built_in">var</span>(--bad);
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--bad);
-}
-
-<span class="hljs-selector-tag">button</span><span class="hljs-selector-pseudo">:disabled</span> {
-  <span class="hljs-attribute">opacity</span>: <span class="hljs-number">0.48</span>;
-  <span class="hljs-attribute">cursor</span>: not-allowed;
-}
-
-<span class="hljs-selector-class">.status</span> {
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.9rem</span>;
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted);
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">10px</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span>;
-  <span class="hljs-attribute">min-height</span>: <span class="hljs-number">1.4em</span>;
-}
-
-<span class="hljs-selector-class">.status</span><span class="hljs-selector-class">.ok</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--ok);
-}
-
-<span class="hljs-selector-class">.status</span><span class="hljs-selector-class">.bad</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--bad);
-}
-
-<span class="hljs-selector-class">.status</span><span class="hljs-selector-class">.warn</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--warn);
-}
-
-<span class="hljs-selector-class">.chat-log</span> {
-  <span class="hljs-attribute">display</span>: flex;
-  <span class="hljs-attribute">flex-direction</span>: column;
-  <span class="hljs-attribute">gap</span>: <span class="hljs-number">10px</span>;
-  <span class="hljs-attribute">margin-bottom</span>: <span class="hljs-number">12px</span>;
-  <span class="hljs-attribute">max-height</span>: <span class="hljs-number">460px</span>;
-  <span class="hljs-attribute">overflow-y</span>: auto;
-}
-
-<span class="hljs-selector-class">.msg</span> {
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">8px</span>;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">10px</span> <span class="hljs-number">12px</span>;
-  <span class="hljs-attribute">white-space</span>: pre-wrap;
-  <span class="hljs-attribute">word-break</span>: break-word;
-  <span class="hljs-attribute">border-left</span>: <span class="hljs-number">3px</span> solid <span class="hljs-built_in">var</span>(--accent);
-}
-
-<span class="hljs-selector-class">.msg-user</span> {
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--user-bg);
-}
-
-<span class="hljs-selector-class">.msg-assistant</span> {
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--assistant-bg);
-}
-
-<span class="hljs-selector-class">.msg-role</span> {
-  <span class="hljs-attribute">display</span>: block;
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.8rem</span>;
-  <span class="hljs-attribute">font-weight</span>: <span class="hljs-number">700</span>;
-  <span class="hljs-attribute">text-transform</span>: uppercase;
-  <span class="hljs-attribute">letter-spacing</span>: <span class="hljs-number">0.04em</span>;
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted);
-  <span class="hljs-attribute">margin-bottom</span>: <span class="hljs-number">4px</span>;
-}
-
-<span class="hljs-selector-class">.out</span> {
-  <span class="hljs-attribute">white-space</span>: pre-wrap;
-  <span class="hljs-attribute">word-break</span>: break-word;
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--code);
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">8px</span>;
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">12px</span>;
-  <span class="hljs-attribute">min-height</span>: <span class="hljs-number">3.5em</span>;
-  <span class="hljs-attribute">max-height</span>: <span class="hljs-number">280px</span>;
-  <span class="hljs-attribute">overflow-y</span>: auto;
-  <span class="hljs-attribute">margin</span>: <span class="hljs-number">10px</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span>;
-  <span class="hljs-attribute">font-family</span>: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.85rem</span>;
-}
-
-<span class="hljs-selector-class">.muted</span> {
-  <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted);
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.88rem</span>;
-}
-
-<span class="hljs-selector-tag">code</span> {
-  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--code);
-  <span class="hljs-attribute">padding</span>: <span class="hljs-number">1px</span> <span class="hljs-number">5px</span>;
-  <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">4px</span>;
-  <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.88em</span>;
-}</code></pre></div><p class="src-note">Read at build time from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/p2p-web-chat/style.css"><code>site/examples/apps/p2p-web-chat/style.css</code></a>.</p>
+<p>The third file, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/apps/p2p-web-chat/style.css" rel="noopener noreferrer" class="src-link"><code>style.css</code></a>, only sets colours and distances.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Load models</strong> asks <code>GET /v1/models</code>. The gateway answers with the models that this key may use and that a node has
+loaded right now.</li>
+<li><strong>Send</strong> calls <code>POST /v1/chat/completions</code> with <code>stream: true</code>. The page sends up to 20 earlier messages along,
+because a model has no memory of its own.</li>
+<li>The answer arrives as lines of text. Lines with <code>data:</code> carry pieces of the answer. Lines that begin with <code>: p2p</code>
+carry remarks about the job, such as the expected time. Other programs may skip them.</li>
+<li><strong>Stop</strong> closes the call. In our test the node then ended the job with the note <code>cancelled</code>.</li>
+</ol>
+<aside class="callout secure"><p class="callout-title">What protects you here</p><div class="callout-body">
+<ul>
+<li>Everything a model writes is shown as text. We gave the page an answer with a piece of HTML that starts a script: the
+page showed the letters, and nothing ran (CWE-79).</li>
+<li>The key stays in the input field. It is not put into the storage of the browser, into the address or into a log
+(CWE-522, CWE-532). Reload the page and it is gone.</li>
+<li>The page has no field for an address. It can only talk to the local page server (CWE-918).</li>
+<li>Limits for the length of an answer, for the talk and for the time (CWE-400).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>The person who runs the node that answers can read your question and the answer.</li>
+<li>An answer has at most 512 tokens, and it ends there even in the middle of a sentence. The number is in <code>app.js</code>.</li>
+<li>It keeps no history. Close the page and the talk is gone.</li>
+<li>It has no accounts, no files and no tools. The <a href="../learn/web-and-desktop-apps.html">web app</a> of this project has more.</li>
+<li>How smoothly the words arrive depends on the engine. Ours sent about 30 tokens at a time.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/web-client-hello.html">Build a smaller page step by step</a>.</li>
+<li><a href="../learn/chat-apis.html">All chat interfaces of the gateway</a>.</li>
+<li><a href="../learn/scheduler-and-trust.html">Who may read a question: trust levels</a>.</li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/index.html"><span>Previous</span>Overview</a><a class="pager-next" href="../examples/peer-mesh-console.html"><span>Next</span>Peer Mesh &amp; Scheduler Explain Console</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/local-page-server.html"><span>Previous</span>A local page server</a><a class="pager-next" href="../examples/peer-mesh-console.html"><span>Next</span>Nodes and scheduler on one page</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#how-the-streaming-pipeline-works">How the streaming pipeline works</a></li><li class="toc-l2"><a href="#complete-indexhtml">Complete index.html</a></li><li class="toc-l2"><a href="#complete-appjs">Complete app.js</a></li><li class="toc-l2"><a href="#complete-stylecss">Complete style.css</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#run-it">Run it</a></li><li class="toc-l2"><a href="#the-page">The page</a></li><li class="toc-l2"><a href="#the-script">The script</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

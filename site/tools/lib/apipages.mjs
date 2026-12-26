@@ -3,7 +3,8 @@
  * Purpose: Render the HTTP API reference pages for P2P-AI (`api/gateway.html`,
  *          `api/accounts.html`, `api/federation.html`). Every route extracted
  *          from the Go routers receives a filterable entry, access badge, source
- *          link, and an interactive loopback live-request panel (`data-live`).
+ *          link and a curl command for the reader's own server. The pages do not call a server
+ *          themselves: the servers send no cross-origin permission, so a browser would refuse the answer.
  *
  * Inputs:  a service object from `lib/api.mjs` and context (`repoUrl`, `transcripts`,
  *          `learnLinks`, `root`).
@@ -19,30 +20,62 @@
  *   - CWE-306: admin/management routes clearly display access-control requirements
  *     and never embed real bearer/admin keys in request templates.
  *
- * Dependencies: `./md.mjs` (`esc`, `escAttr`, `renderLive`), `./gen.mjs`.
+ * Dependencies: `./md.mjs` (`esc`, `escAttr`, `curlBlock`), `./gen.mjs`.
  */
 
-import { esc, escAttr, renderLive } from './md.mjs';
+import { esc, escAttr, curlBlock } from './md.mjs';
 import { docBlock, snippet, routeAnchor, transcriptBlock } from './gen.mjs';
 
-/** Request body template for write routes (placeholders only, zero credentials). */
-function templateFor(route, transcripts) {
-  const rec = transcripts && transcripts.byRoute ? transcripts.byRoute.get(route.key) : null;
-  if (rec && rec.request_body) return rec.request_body;
-  if (route.method !== 'POST' && route.method !== 'PUT' && route.method !== 'PATCH') return null;
-  if (route.path === '/v1/chat/completions') {
-    return JSON.stringify({ model: 'qwen2.5-coder:7b', messages: [{ role: 'user', content: 'Explain P2P-AI node routing in one sentence.' }], stream: false }, null, 2);
+/** Small request bodies for the routes that a reader tries first. Placeholders only, no credentials (CWE-798). */
+const BODIES = {
+  '/v1/chat/completions': { model: 'llama3.2:1b', messages: [{ role: 'user', content: 'In one sentence, what is a peer-to-peer network?' }] },
+  '/api/chat': { model: 'llama3.2:1b', messages: [{ role: 'user', content: 'Say hello.' }], stream: false },
+  '/api/generate': { model: 'llama3.2:1b', prompt: 'The capital of France is', stream: false },
+  '/v1/embeddings': { model: 'nomic-embed-text', input: ['one text', 'another text'] },
+  '/v1/admin/scheduler/explain': { model: 'llama3.2:1b', min_trust: 'private' },
+};
+
+/** Routes that other programs of the network speak with signed messages. A curl command would not get past the signature. */
+const MACHINE_ROUTES = /^\/v1\/(node|nodes|member)(\/|$)/;
+
+/**
+ * Name of the shell variable that stands for the key of a route, or '' when the example sends none.
+ * @param {{id: string}} svc service
+ * @param {{path: string, management: boolean}} route route
+ * @returns {string} variable name; the text of the page says what to put into it
+ */
+export function keyVariable(svc, route) {
+  if (svc.id === 'accounts') {
+    if (route.path.startsWith('/v1/hub/')) return 'HUB_KEY';
+    if (route.management) return 'ADMIN_KEY';
+    return route.path === '/v1/me' || route.path.startsWith('/v1/me/') ? 'ACCESS_TOKEN' : '';
   }
-  if (route.path === '/api/chat') {
-    return JSON.stringify({ model: 'qwen2.5-coder:7b', messages: [{ role: 'user', content: 'Hello from local loopback.' }], stream: false }, null, 2);
+  if (route.path === '/health' || route.path === '/admin' || route.path.startsWith('/admin/')) return '';
+  if (route.path === '/metrics') return 'METRICS_TOKEN';
+  return route.management ? 'GATEWAY_ADMIN_KEY' : 'P2P_KEY';
+}
+
+/**
+ * The example for one route.
+ * @param {{id: string, base: string}} svc service
+ * @param {{method: string, path: string, management: boolean}} route route
+ * @param {string|null} recorded request body of a recorded example, if there is one
+ * @returns {string} HTML
+ */
+export function callExample(svc, route, recorded) {
+  if (MACHINE_ROUTES.test(route.path)) {
+    return '<p>Nodes and member gateways use this route with signed messages, so there is no curl example.</p>';
   }
-  if (route.path === '/api/generate') {
-    return JSON.stringify({ model: 'qwen2.5-coder:7b', prompt: 'Hello from local loopback.', stream: false }, null, 2);
-  }
-  if (route.path === '/v1/admin/scheduler/explain') {
-    return JSON.stringify({ model: 'qwen2.5-coder:7b', min_trust: 'private' }, null, 2);
-  }
-  return '{}';
+  const writes = ['POST', 'PUT', 'PATCH'].includes(route.method);
+  const known = recorded || (BODIES[route.path] ? JSON.stringify(BODIES[route.path]) : '');
+  const body = writes ? known || '@request.json' : null;
+  return `<h4>Call it on your own computer</h4>${curlBlock({
+    method: route.method,
+    url: `${svc.base}${route.path}`,
+    key: keyVariable(svc, route),
+    body,
+    note: body === '@request.json' ? 'request.json is a file that you write. The handler linked below reads its fields.' : '',
+  })}`;
 }
 
 /** First sentence of a Go comment, bounded for the collapsed route summary row. */
@@ -64,8 +97,10 @@ export function apiServicePage(svc, ctx) {
   const text = [];
   const mgmtCount = svc.routes.filter((r) => r.management).length;
   let html = `<h1>${esc(svc.title)} API <span class="count">${svc.routes.length} routes</span></h1>\n` +
-    `<p class="lead">${esc(svc.blurb)} Default loopback endpoint: <code>http://127.0.0.1:${svc.port}</code>. ` +
-    `Generated directly from the Go router starting at <a class="src-link" rel="noopener noreferrer" href="${escAttr(`${ctx.repoUrl}/blob/main/${svc.file}`)}"><code>${esc(svc.file)}</code></a> so route paths and access boundaries stay synchronized with source code.</p>\n` +
+    `<p class="lead">${esc(svc.blurb)} Address: <code>${esc(svc.where)}</code>. ` +
+    `The list is read from the Go source, starting at <a class="src-link" rel="noopener noreferrer" href="${escAttr(`${ctx.repoUrl}/blob/main/${svc.file}`)}"><code>${esc(svc.file)}</code></a>, each time the site is built.</p>\n` +
+    `<p>The curl commands expect your key in a shell variable, for example <code>P2P_KEY</code> for a user key and <code>GATEWAY_ADMIN_KEY</code> for the admin key. ` +
+    'This page does not call your server: it sends no permission for pages of other addresses, so a browser would not show the answer.</p>\n' +
     `<div class="api-tools" data-api-tools>` +
     `<label class="api-filter"><span class="sr">Filter routes</span><input type="search" data-api-filter placeholder="Filter ${svc.routes.length} routes by path, method, or keyword (e.g. scheduler, drafts, POST /v1)" autocomplete="off" spellcheck="false"></label>` +
     `<span class="api-toggles" role="group" aria-label="Access filter"><button type="button" class="btn btn-small is-on" data-api-access="all">All</button>` +
@@ -91,29 +126,16 @@ export function apiServicePage(svc, ctx) {
         r.path.startsWith('/v1/node/') ? '<span class="chip">node port :8090</span>' : '',
         r.path.startsWith('/v1/member/') ? '<span class="chip">Ed25519 member</span>' : '',
       ].join('');
-      const tmpl = templateFor(r, ctx.transcripts);
       const rec = ctx.transcripts && ctx.transcripts.byRoute ? ctx.transcripts.byRoute.get(r.key) : null;
 
       let body = '';
       if (r.doc) body += `<div class="route-doc">${docBlock(r.doc)}</div>`;
       else if (r.fallback || r.comment) body += `<div class="route-doc"><p>${snippet(r.fallback || r.comment)}</p></div>`;
-      else body += '<div class="route-doc"><p class="muted">Extracted from the Go route dispatcher. Inspect the linked handler source for request/response field validation.</p></div>';
+      else body += '<div class="route-doc"><p class="muted">The source has no comment for this route. The handler linked below shows its fields.</p></div>';
 
-      if (r.management) {
-        body += '<p class="route-access"><strong>Access:</strong> admin / management route (deny-by-default <code>adminGuard</code> + admin key or hub token check). ' +
-          'Supply <code>Authorization: Bearer &lt;admin-key&gt;</code> when testing locally; credentials stay in browser memory only.</p>';
-      }
+      if (r.management) body += '<p class="route-access"><strong>Access:</strong> needs an admin or service key.</p>';
       if (rec) body += `<h4>Recorded example</h4>${transcriptBlock(rec)}`;
-      body += `<h4>Try it on your local ${esc(svc.title.toLowerCase())}</h4>` +
-        renderLive({
-          method: r.method,
-          target: svc.id,
-          path: r.path,
-          id: '',
-          stream: false,
-          token: r.management || r.path.startsWith('/v1/'),
-          body: tmpl,
-        }, null);
+      body += callExample(svc, r, rec && rec.request_body);
       body += `<p class="route-src">Handler <code>${esc(r.handler)}</code> in ` +
         `<a class="src-link" rel="noopener noreferrer" href="${escAttr(`${ctx.repoUrl}/blob/main/${r.file}#L${r.line}`)}"><code>${esc(r.file)}:${r.line}</code></a>.</p>`;
 

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>C++20 Distributed Runtime &amp; Benchmarks · NEXUS P2P Network</title>
-<meta name="description" content="Build P2P-AI-Distributed/CPP with CMake, Ninja, hardening flags, and SHA-256-pinned dependencies; run unit, mTLS, and two-stage Vulkan/CPU sharded tests; and reproduce TandemForge GPU vs CPU speed benchmarks archived in HistoryTest.">
+<title>Run a model in two halves and measure it · NEXUS P2P Network</title>
+<meta name="description" content="Build the C++ programs, make certificates, let a gateway sign a plan, run the two halves of a small model on one computer, and read how long a token takes. About an hour, most of it for the build.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="C++20 Distributed Runtime &amp; Benchmarks">
-<meta property="og:description" content="Build P2P-AI-Distributed/CPP with CMake, Ninja, hardening flags, and SHA-256-pinned dependencies; run unit, mTLS, and two-stage Vulkan/CPU sharded tests; and reproduce TandemForge GPU vs CPU speed benchmarks archived in HistoryTest.">
+<meta property="og:title" content="Run a model in two halves and measure it">
+<meta property="og:description" content="Build the C++ programs, make certificates, let a gateway sign a plan, run the two halves of a small model on one computer, and read how long a token takes. About an hour, most of it for the build.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,75 +32,244 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Tutorials <span class="count">1</span></summary><ul><li><a href="../tutorials/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Getting Started <span class="count">1</span></summary><ul><li><a href="../tutorials/run-segmented-stack.html">Run the Segmented P2P Stack</a></li></ul></details>
-<details class="side-group" open><summary>Web &amp; API Development <span class="count">2</span></summary><ul><li><a href="../tutorials/web-client-hello.html">Build Your First P2P Web Client</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Streaming Chat, Models &amp; Ollama Parity</a></li></ul></details>
-<details class="side-group" open><summary>Operations, C++ &amp; Agents <span class="count">7</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">Peer Health, Trust Levels &amp; Scheduler Explain</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html" aria-current="page">C++20 Distributed Runtime &amp; Benchmarks</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Workspaces, Drafts, Agent Runs &amp; Sandboxes</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">Multi-Upstream Go Node &amp; Slot Arbitration</a></li><li><a href="../tutorials/nexus-engine-and-ide-integration.html">Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></li></ul></details></nav>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Ask your gateway, live and in two languages</a></li><li><a href="../tutorials/web-client-hello.html">Your first web page that asks the network</a></li><li><a href="../tutorials/run-segmented-stack.html">Run the container stack with separate networks</a></li></ul></details>
+<details class="side-group" open><summary>The network <span class="count">4</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">See your node, ask why it was chosen, and switch it off</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">One node for two gateways</a></li><li><a href="../tutorials/two-computers-one-tunnel.html">A tunnel between two computers</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">One account, two gateways</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">4</span></summary><ul><li><a href="../tutorials/nexus-engine-and-ide-integration.html">NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Let a model repair a small program</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Look for weak spots in a program, and put a guard on a model</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html" aria-current="page">Run a model in two halves and measure it</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Operations, C++ &amp; Agents</span><span class="sep">/</span><span>C++20 Distributed Runtime &amp; Benchmarks</span></p>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Work on the network</span><span class="sep">/</span><span>Run a model in two halves and measure it</span></p>
 <article class="content prose">
-<h1 id="c20-distributed-runtime--benchmarks">C++20 Distributed Runtime &amp; Benchmarks</h1>
-<p>This tutorial walks through building <strong><code>P2P-AI-Distributed/CPP</code></strong> — the C++20 sharded tensor data plane — running its unit, mTLS, and multi-slot stage tests, and reproducing real benchmark evidence recorded in <code>HistoryTest/</code>.</p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>Ordinary P2P-AI nodes run complete models on Ollama. When a model is too big for one GPU, <code>P2P-AI-Distributed/CPP</code> splits its GGUF layers across separate stages (<code>Stage 0</code> → <code>p2p_stage_worker</code>) communicating directly over encrypted mTLS frames. Because this is low-level C++20 touching untrusted network frames, it compiles with strict security flags (<code>-Werror</code>, stack protector, PIE, full RELRO) and SHA-256-pinned dependency tarballs.</p>
+<h1 id="run-a-model-in-two-halves-and-measure-it">Run a model in two halves and measure it</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill pill-lab" href="../lab/distributed-tensor-pipeline.html">Interactive 3D Lab: Distributed C++20 Tensor Pipeline</a><a class="pill" href="../reference/commands/p2p-stage-head.html">Reference: p2pstagehead</a><a class="pill" href="../reference/commands/p2p-stage-worker.html">Reference: p2pstageworker</a><a class="pill" href="../reference/features/gateway-plan-signing.html">Reference: Gateway-signed execution plans (Go gateway)</a></p></div>
+
+<p>You cut a small AI model in the middle, start each half as its own program, and let them answer together. Then you compare the answer
+with that of the whole model and take the time. At the end you rehearse how volunteers measure a model for each other. No graphics
+card is needed.</p>
+<aside class="callout plain"><p class="callout-title">A relay race in your living room</p><div class="callout-body">
+<p>Two runners share the way. The first one runs half of it and hands over the baton, the second one runs the rest and calls out one word.
+Then they start again for the next word. Before the race the referee signs a paper: who runs which part, and only for this race.
+The runners are the <strong>head</strong> and the <strong>worker</strong>. The referee is the gateway.</p>
 </div></aside>
-<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Install the C++20 build toolchain<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>You need CMake, Ninja, GCC 12+ (or MSYS2 MinGW64 GCC on Windows), and OpenSSL 3 + libsodium headers (CMake fetches pinned tarballs by SHA-256 on first configure).</p>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="Ubuntu / Debian Linux"><div class="code-title">Ubuntu / Debian Linux</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">sudo</span> apt-get update &amp;&amp; <span class="hljs-built_in">sudo</span> apt-get install -y cmake ninja-build g++ libssl-dev libsodium-dev</code></pre></div>
-<div class="code" data-lang="powershell" data-title="Windows (MSYS2 / WinLibs)"><div class="code-title">Windows (MSYS2 / WinLibs)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Use scripts/setup-toolchains.ps1 to check installed toolchains</span>
-pwsh scripts\setup<span class="hljs-literal">-toolchains</span>.ps1</code></pre></div>
-</div>
+<p>There are exactly two halves: one head and one worker. More parts are not possible with these programs.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>Linux, a compiler for C++20, CMake (we used 3.28), Ninja, Git, Python 3, and the files for developers of OpenSSL. On Debian or
+Ubuntu: <code>sudo apt install g++ cmake ninja-build git python3 libssl-dev openssl</code>.</li>
+<li>The gateway from <a href="run-without-containers.html">Run a gateway and a node on one computer</a>, in the folder <code>p2p-first</code>, and for the last
+step your key in <code>P2P_KEY</code> and Go. The node and the engine can stay off.</li>
+<li>The model file <code>qwen2.5-0.5b-instruct-q4_k_m.gguf</code> from
+<a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF" rel="noopener noreferrer" class="ext">Hugging Face</a>, about 490 MB, in the same folder.</li>
+<li>About 1.5 GB of free memory.</li>
+</ul>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Build the programs<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">cmake -S src/P2P-AI-Distributed/CPP -B cppbuild -G Ninja -DCMAKE_BUILD_TYPE=Release -DP2PGPU_WITH_LLAMA=ON
+cmake --build cppbuild --target p2p_stage_head p2p_stage_worker infer_cli</code></pre></div>
+<p>CMake downloads the source of some libraries, among them llama.cpp and libsodium, and compares each with a fingerprint that is written in the repository. The
+build took us about 6 minutes with one processor core. The folder <code>cppbuild</code> then has the head, the worker, and <code>infer_cli</code>, which runs a
+model in one piece.</p>
 </div></section>
-<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Build and run the C++20 runtime core test suite<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Configure with Ninja and run <code>ctest</code> (verifies framing v0.2, CRC32, sequence replay guard, Ed25519 signed ExecutionPlan verification, PipelinePlanner, GGUF v3 parser, and two-stage smoke):</p>
-<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> P2P-AI-Distributed/CPP
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-ctest --test-dir build --output-on-failure</code></pre></div>
-<p>Every target builds with <code>-Wall -Wextra -Werror</code>, <code>-fstack-protector-strong</code>, <code>-D_FORTIFY_SOURCE=3</code>, PIE, and full RELRO (<code>CLAUDE.md §3</code>).</p>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Let the gateway sign plans<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>The gateway needs one more setting. Stop it with Ctrl+C and start it again:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">. ./gateway.env
+<span class="hljs-built_in">export</span> GATEWAY_PLAN_KEY_FILE=gw/plan-key
+./gateway</code></pre></div>
+<div class="code" data-lang="text" data-title="a new line in its window, shortened"><div class="code-title">a new line in its window, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">plan signing on (gateway_id=gw-1 plan_public_key_hex=0f8eb5e0...)</code></pre></div>
+<p>It made a new key pair for plans. Nobody without the admin key can have a plan signed.</p>
 </div></section>
-<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Enable GGML/Vulkan sharded inference &amp; multi-slot mTLS tests<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>To reproduce the real Vulkan split and Rank 10 multi-slot KV-isolation test (<code>HistoryTest/runs/2026-11-23_110642Z_sharded_c685296</code>), enable <code>P2PGPU_WITH_LLAMA=ON</code>, <code>P2PGPU_LLAMA_VULKAN=ON</code>, and <code>P2PGPU_ENABLE_MTLS=ON</code>, and pin your GGUF model's SHA-256 digest:</p>
-<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">cmake -S P2P-AI-Distributed/CPP -B build-vulkan -G Ninja \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DP2PGPU_WITH_LLAMA=ON \
-  -DP2PGPU_LLAMA_VULKAN=ON \
-  -DP2PGPU_ENABLE_MTLS=ON
-
-cmake --build build-vulkan --target test_sharded test_mtls p2p_stage_worker
-
-<span class="hljs-comment"># Run mTLS + rendezvous slot guards (378 checks on Windows, full POSIX suite on Linux)</span>
-./build-vulkan/test_mtls
-
-<span class="hljs-comment"># Run real 18:18 split + 2 interleaved session slots against single-node llama.cpp baseline</span>
-P2PGPU_TEST_MODEL=/home/user/models/qwen2.5-3b.gguf \
-P2PGPU_TEST_MODEL_SHA256=&lt;64-hex-sha256-of-gguf&gt; \
-P2PGPU_TEST_STAGE_BACKEND=vulkan \
-./build-vulkan/test_sharded</code></pre></div>
-<p>Expected output verifies token-for-token parity against single-node <code>llama.cpp</code> and exact 2-slot KV allocation (<code>18,874,368 bytes</code> for 2 interleaved slots on the 18-layer tail stage).</p>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Make certificates and keys<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Each half must prove to the other who it is. Go to a new folder in another window and save this script as <code>keys.sh</code>. It makes a small
+authority for certificates, and for each half a certificate and an identity.</p>
+<div class="code" data-lang="sh" data-title="keys.sh"><div class="code-title">keys.sh</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-meta">#!/usr/bin/env bash</span>
+<span class="hljs-comment"># For practice on this computer only: a certificate authority, and one certificate and identity key for each half.</span>
+<span class="hljs-built_in">set</span> -euo pipefail
+<span class="hljs-built_in">umask</span> 077
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 30 -subj <span class="hljs-string">&quot;/CN=practice CA&quot;</span> \
+  -addext <span class="hljs-string">&quot;basicConstraints=critical,CA:TRUE&quot;</span> -addext <span class="hljs-string">&quot;keyUsage=critical,keyCertSign&quot;</span> \
+  -keyout ca.key -out ca.pem 2&gt;/dev/null
+<span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> node-a node-b; <span class="hljs-keyword">do</span>
+  openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj <span class="hljs-string">&quot;/CN=<span class="hljs-variable">$n</span>&quot;</span> \
+    -keyout <span class="hljs-variable">$n</span>.key -out <span class="hljs-variable">$n</span>.csr 2&gt;/dev/null
+  <span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;%s\n&#x27;</span> <span class="hljs-string">&quot;subjectAltName=URI:spiffe://p2p.example/peer/<span class="hljs-variable">$n</span>,IP:127.0.0.1&quot;</span> \
+    <span class="hljs-string">&quot;extendedKeyUsage=serverAuth,clientAuth&quot;</span> <span class="hljs-string">&quot;keyUsage=critical,digitalSignature&quot;</span> \
+    <span class="hljs-string">&quot;basicConstraints=critical,CA:FALSE&quot;</span> &gt; <span class="hljs-variable">$n</span>.ext
+  openssl x509 -req -<span class="hljs-keyword">in</span> <span class="hljs-variable">$n</span>.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 30 \
+    -extfile <span class="hljs-variable">$n</span>.ext -out <span class="hljs-variable">$n</span>.pem 2&gt;/dev/null
+  openssl rand -hex 32 &gt; <span class="hljs-variable">$n</span>.seed
+  <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$n</span> <span class="hljs-subst">$(../cppbuild/p2p_stage_worker --print-public-key $n.seed)</span>&quot;</span> &gt;&gt; trust.txt
+<span class="hljs-keyword">done</span>
+<span class="hljs-built_in">rm</span> ca.key node-a.csr node-b.csr</code></pre></div>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">mkdir</span> <span class="hljs-built_in">split</span> &amp;&amp; <span class="hljs-built_in">cd</span> <span class="hljs-built_in">split</span>
+<span class="hljs-comment"># save keys.sh here, then:</span>
+<span class="hljs-built_in">chmod</span> +x keys.sh &amp;&amp; ./keys.sh
+curl -s http://127.0.0.1:8080/v1/admin/plans/key -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-subst">$(cat ../gw/admin-key)</span>&quot;</span> \
+  | python3 -c <span class="hljs-string">&#x27;import json,sys; print(json.load(sys.stdin)[&quot;trust_line&quot;])&#x27;</span> &gt;&gt; trust.txt
+<span class="hljs-built_in">ln</span> -s ../qwen2.5-0.5b-instruct-q4_k_m.gguf model.gguf
+<span class="hljs-built_in">sha256sum</span> model.gguf | <span class="hljs-built_in">cut</span> -d<span class="hljs-string">&#x27; &#x27;</span> -f1 &gt; sha</code></pre></div>
+<p>The file <code>trust.txt</code> now has three lines: the public keys of both halves and of the gateway.</p>
 </div></section>
-<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Archive benchmark and test runs with HistoryTest<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Whenever you run benchmarks or component tests, record them using the shared SHA-256-chained archiver (<code>scripts/history_test.py</code>) and verify zero secret/privacy leaks before committing:</p>
-<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Run and archive a component check</span>
-python3 scripts/history_test.py run --area sharded -- \
-  ctest --test-dir P2P-AI-Distributed/CPP/build --output-on-failure
-
-<span class="hljs-comment"># Verify SHA-256 manifest chain and run gitleaks on the archived snapshot</span>
-python3 scripts/history_test.py verify
-gitleaks detect --no-git --<span class="hljs-built_in">source</span> HistoryTest/runs/</code></pre></div>
-<p>Browse all archived benchmark comparisons (including RX 7900 XT <code>113.6 tok/s</code> vs. Ryzen 9 5900X <code>9.3 tok/s</code> on <code>qwen2.5-coder:7b</code>) on <a href="../benchmarks/index.html">Benchmarks</a>.</p>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Start the worker<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In the folder <code>split</code>:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">../cppbuild/p2p_stage_worker --listen 127.0.0.1:7443 \
+  --ca ca.pem --cert node-b.pem --key node-b.key --peer-id node-b --identity-seed node-b.seed \
+  --trust trust.txt --trusted-gateway gw-1 --model model.gguf --model-sha256 <span class="hljs-string">&quot;<span class="hljs-subst">$(cat sha)</span>&quot;</span> \
+  --layers 12:24 --ledger used-plans --threads 2</code></pre></div>
+<div class="code" data-lang="text" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">stage layers 12:24 on CPU (backend cpu): weights 253 MiB, kv cache 6 MiB for 1 session(s)
+event=listening port=7443 slots=1</code></pre></div>
+<p>This model has 24 layers. The worker holds the last twelve and waits.</p>
 </div></section>
-<aside class="callout honest"><p class="callout-title">Multi-host WAN sharding status</p><div class="callout-body">
-<p>Single-machine Vulkan splits (<code>Qwen2.5-32B</code> 46:18, <code>qwen3-coder:30b</code> MoE, and <code>qwen2.5:3b</code> 18:18 2-slot) pass locally, while live two-machine WAN sharding wired through the Go Gateway head driver remains an open Phase P1 deliverable. Never represent single-machine splits as two-host WAN proof.</p>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Get a plan and start the head<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In a further window, again in the folder <code>split</code>, save these two scripts:</p>
+<div class="code" data-lang="sh" data-title="plan.sh"><div class="code-title">plan.sh</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-meta">#!/usr/bin/env bash</span>
+<span class="hljs-comment"># Asks the gateway to sign a plan for two halves of a model with 24 layers.</span>
+<span class="hljs-built_in">set</span> -euo pipefail
+curl -sf http://127.0.0.1:8080/v1/admin/plans -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-subst">$(cat ../gw/admin-key)</span>&quot;</span> -d <span class="hljs-string">&quot;{
+  \&quot;model\&quot;: {\&quot;name\&quot;: \&quot;qwen-small\&quot;, \&quot;digest\&quot;: \&quot;<span class="hljs-subst">$(cat sha)</span>\&quot;, \&quot;layer_count\&quot;: 24},
+  \&quot;stages\&quot;: [
+    {\&quot;peer_id\&quot;: \&quot;node-a\&quot;, \&quot;device_index\&quot;: 0, \&quot;layer_begin\&quot;: 0,  \&quot;layer_end\&quot;: 12},
+    {\&quot;peer_id\&quot;: \&quot;node-b\&quot;, \&quot;device_index\&quot;: 0, \&quot;layer_begin\&quot;: 12, \&quot;layer_end\&quot;: 24}],
+  \&quot;ttl_s\&quot;: 600}&quot;</span> | python3 -c <span class="hljs-string">&#x27;import json,sys; print(json.load(sys.stdin)[&quot;plan_b64&quot;])&#x27;</span> &gt; plan.b64</code></pre></div>
+<div class="code" data-lang="sh" data-title="head.sh"><div class="code-title">head.sh</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-meta">#!/usr/bin/env bash</span>
+<span class="hljs-comment"># head.sh N: runs the first half with the plan in plan.b64 and makes at most N tokens.</span>
+<span class="hljs-built_in">exec</span> ../cppbuild/p2p_stage_head --connect 127.0.0.1:7443 \
+  --ca ca.pem --cert node-a.pem --key node-a.key --peer-id node-a --identity-seed node-a.seed \
+  --trust trust.txt --trusted-gateway gw-1 --plan plan.b64 --model model.gguf \
+  --model-sha256 <span class="hljs-string">&quot;<span class="hljs-subst">$(cat sha)</span>&quot;</span> --prompt-file prompt.txt --max-new-tokens <span class="hljs-string">&quot;<span class="hljs-variable">$1</span>&quot;</span> --threads 2</code></pre></div>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">chmod</span> +x *.sh
+<span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;The capital of France is&#x27;</span> &gt; prompt.txt
+./plan.sh
+./head.sh 12 2&gt; head.log
+<span class="hljs-built_in">tail</span> -1 head.log</code></pre></div>
+<div class="code" data-lang="text" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"> Paris. It is the largest city in Europe and the second
+stage head: done tokens=12 hit_eos=false remote_steps=12</code></pre></div>
+<p>Twelve pieces of text, called tokens, and twelve trips to the worker. The model simply continues your sentence. That it calls Paris the
+largest city in Europe is a mistake of a very small model.</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Compare with the whole model, and use the plan twice<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">../cppbuild/infer_cli model.gguf cpu <span class="hljs-string">&quot;The capital of France is&quot;</span> 12 2&gt;/dev/null</code></pre></div>
+<div class="code" data-lang="text" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">backend=cpu device=cpu arch=qwen2 prompt_tokens=5 generated=12 eos=0
+---
+ Paris. It is the largest city in Europe and the second</code></pre></div>
+<p>The same text. The cut did not change the result. Now try to use the old plan a second time:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">./head.sh 12 2&gt; head.log
+<span class="hljs-built_in">tail</span> -1 head.log</code></pre></div>
+<div class="code" data-lang="text" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">error: session failed [PlanReplay]: tail refused: PlanReplay</code></pre></div>
+<p>A plan works once. The worker writes used plans into the file <code>used-plans</code>.</p>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>Take the time<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Each run needs a new plan. We measure a short and a long answer:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> 8 72 8 72 8 72; <span class="hljs-keyword">do</span> ./plan.sh; <span class="hljs-keyword">time</span> ./head.sh <span class="hljs-variable">$n</span> &gt;/dev/null 2&gt;&amp;1; <span class="hljs-keyword">done</span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tokens</th>
+<th>Our three tries, in seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td>3.19, 2.75, 2.55</td>
+</tr>
+<tr>
+<td>72</td>
+<td>6.69, 6.91, 7.23</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each time includes the loading of the first half. To take that out, subtract the two middle values: 6.91 minus 2.75 is 4.16 seconds
+for 64 more tokens. That is 0.065 seconds for one token, or about 15 tokens a second.</p>
+<p>Yours will be different. In a later try, while other programs kept all processor cores busy, the 72 tokens took 25 seconds. So close other
+programs, repeat the measurement, and never trust a single number.</p>
+</div></section>
+<section class="step" id="step-8" data-step="8"><h3 class="step-title"><span class="step-num">8</span>Rehearse a measurement by a helper<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>You timed your own computer. A gateway can also hand out measurements to helpers. Here you play both sides, with a stand-in that
+measures nothing. Stop the gateway, and start it again as in step 2 with one more line, <code>export GATEWAY_BENCH=on</code>. Then go to a
+window in the folder <code>p2p-first</code>. Build the program for helpers, write the stand-in, and make a second key for the helper:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">(<span class="hljs-built_in">cd</span> src/P2P-AI-Nodes/Go &amp;&amp; go build -o ../../../p2pbench ./cmd/p2pbench)
+<span class="hljs-built_in">mkdir</span> -p scratch
+<span class="hljs-built_in">cat</span> &gt; practice.sh &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>
+<span class="hljs-comment">#!/bin/sh</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;{&quot;note&quot;:&quot;practice, nothing was measured&quot;}&#x27;</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$NEXUS_BENCH_WORKSPACE</span>/result.json&quot;</span>
+EOF
+<span class="hljs-built_in">chmod</span> +x practice.sh
+<span class="hljs-built_in">umask</span> 077
+curl -s http://127.0.0.1:8080/v1/admin/keys -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-subst">$(cat gw/admin-key)</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;name&quot;:&quot;helper&quot;,&quot;monthly_token_cap&quot;:1000}&#x27;</span> \
+  | python3 -c <span class="hljs-string">&#x27;import json,sys; print(json.load(sys.stdin)[&quot;key&quot;])&#x27;</span> &gt; helper.key</code></pre></div>
+<p>Send a job with your own key. The model is named by its fingerprint, written in a form called CID:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">CID=$(python3 -c <span class="hljs-string">&#x27;import base64
+h = bytes.fromhex(open(&quot;split/sha&quot;).read())
+print(&quot;b&quot; + base64.b32encode(b&quot;\x01\x55\x12\x20&quot; + h).decode().lower().rstrip(&quot;=&quot;))&#x27;</span>)
+curl -s http://127.0.0.1:8080/v1/bench/jobs -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -d <span class="hljs-string">&quot;{\&quot;model_cid\&quot;:\&quot;<span class="hljs-variable">$CID</span>\&quot;,
+  \&quot;suite\&quot;:\&quot;gsm8k\&quot;,\&quot;needs\&quot;:{\&quot;disk_mb\&quot;:10,\&quot;ram_mb\&quot;:10,\&quot;modality\&quot;:\&quot;text\&quot;}}&quot;</span></code></pre></div>
+<p>Now the helper asks for work, once:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">./p2pbench once --gateway http://127.0.0.1:8080 --key-file helper.key \
+  --scratch <span class="hljs-string">&quot;<span class="hljs-variable">$PWD</span>/scratch&quot;</span> --runner <span class="hljs-string">&quot;<span class="hljs-variable">$PWD</span>/practice.sh&quot;</span> --floor-mb 1000</code></pre></div>
+<div class="code" data-lang="text" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">bench: running job bj_da385c84... shard 0 (gsm8k, quick)
+bench: job bj_da385c84... shard 0 submitted (42 bytes)</code></pre></div>
+<p>If it prints nothing, there was no job for this key. Nobody gets a job of their own, so your own key would wait in vain. For real
+measurements the stand-in is replaced by a program that asks the model questions.</p>
+</div></section>
+<h2 id="if-something-does-not-work">If something does not work</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Reason and remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CMake says nothing about <code>p2p_stage_worker</code>, and the build does not know this target</td>
+<td>The developer files of OpenSSL are missing. Install them and start with an empty folder <code>cppbuild</code>.</td>
+</tr>
+<tr>
+<td><code>plan.b64</code> is empty</td>
+<td>The gateway runs without <code>GATEWAY_PLAN_KEY_FILE</code>, or the port is wrong.</td>
+</tr>
+<tr>
+<td><code>PlanReplay</code></td>
+<td>Run <code>./plan.sh</code> before each <code>head.sh</code>.</td>
+</tr>
+<tr>
+<td>A plan is refused as too old</td>
+<td>It is valid for 10 minutes. Make a new one.</td>
+</tr>
+<tr>
+<td><code>p2pbench: refusing to run as root</code></td>
+<td>Use an ordinary user for the last step.</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout honest"><p class="callout-title">What this shows, and what not</p><div class="callout-body">
+<ul>
+<li>Both halves ran in one computer. The way between two computers was never tried in this project, and it adds the time of a trip to every
+token.</li>
+<li>Splitting does not make a model faster, because the halves wait for each other. It is for models that do not fit in one place. On two
+graphics cards an <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-23_035000Z_sharded_901474c/RUN.md" rel="noopener noreferrer" class="src-link">archived run</a> made 4.92 tokens a second with
+a model of 32 billion parameters.</li>
+<li>The worker can learn your text. In daily use run it only on a computer that you trust.</li>
+<li>The certificates of this page are for practice. They end after 30 days.</li>
+<li>We ran all steps on Linux on 22 December 2026 with other port numbers. The build used g++ 13.3 and CMake 3.28. Windows was not tried with these
+steps.</li>
+</ul>
 </div></aside>
-<p>Next: <a href="workspaces-agents-and-sandbox.html">Workspaces, Drafts, Agent Runs &amp; Sandboxes</a>.</p>
+<h2 id="stop-and-clean-up">Stop and clean up</h2>
+<p>Press Ctrl+C in the window of the worker and of the gateway. Delete the folders <code>split</code>, <code>scratch</code> and <code>cppbuild</code>; the build takes
+about 300 MB. Delete <code>helper.key</code> and <code>practice.sh</code> too.
+The key for plans stays in <code>gw/plan-key</code>.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../learn/distributed-cpp-runtime-and-math.html">What is inside the frames, and the arithmetic for memory</a>.</li>
+<li><a href="../learn/split-models.html">Easier ways to use a split model</a>.</li>
+<li><a href="../learn/benchmarks-on-the-network.html">How volunteers measure models together</a>.</li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/peer-health-and-scheduler-explain.html"><span>Previous</span>Peer Health, Trust Levels &amp; Scheduler Explain</a><a class="pager-next" href="../tutorials/workspaces-agents-and-sandbox.html"><span>Next</span>Workspaces, Drafts, Agent Runs &amp; Sandboxes</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/offline-security-lab-and-guardrails.html"><span>Previous</span>Look for weak spots in a program, and put a guard on a model</a><span></span></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l3"><a href="#step-1">1. Install the C++20 build toolchain</a></li><li class="toc-l3"><a href="#step-2">2. Build and run the C++20 runtime core test suite</a></li><li class="toc-l3"><a href="#step-3">3. Enable GGML/Vulkan sharded inference &amp; multi-slot mTLS tests</a></li><li class="toc-l3"><a href="#step-4">4. Archive benchmark and test runs with HistoryTest</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l3"><a href="#step-1">1. Build the programs</a></li><li class="toc-l3"><a href="#step-2">2. Let the gateway sign plans</a></li><li class="toc-l3"><a href="#step-3">3. Make certificates and keys</a></li><li class="toc-l3"><a href="#step-4">4. Start the worker</a></li><li class="toc-l3"><a href="#step-5">5. Get a plan and start the head</a></li><li class="toc-l3"><a href="#step-6">6. Compare with the whole model, and use the plan twice</a></li><li class="toc-l3"><a href="#step-7">7. Take the time</a></li><li class="toc-l3"><a href="#step-8">8. Rehearse a measurement by a helper</a></li><li class="toc-l2"><a href="#if-something-does-not-work">If something does not work</a></li><li class="toc-l2"><a href="#stop-and-clean-up">Stop and clean up</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

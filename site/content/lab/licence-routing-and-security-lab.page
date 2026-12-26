@@ -1,6 +1,6 @@
 ---
 title: Licence Routing & Security Lab
-description: Dual-engine 3D simulation of three-way project/model/provider licence intersection and fail-closed HTTP 403 enforcement.
+description: Dual-engine 3D simulation of three-way project/model/provider licence intersection that refuses a request when no licence fits.
 group: NEXUS Engine & Security
 order: 30
 scene: licence-routing-and-security-lab
@@ -11,5 +11,5 @@ scene: licence-routing-and-security-lab
 ```
 
 :::plain In plain English
-Before a job reaches any remote volunteer node, NEXUS P2P Network intersects the project's detected repository licence with model weights and provider node policy — refusing `licence_denied` or `licence_unknown` fail-closed with HTTP `403`.
+Before a job reaches any remote volunteer node, NEXUS P2P Network intersects the project's detected repository licence with model weights and provider node policy — refusing the request when nothing fits: `licence_denied` with HTTP `503`, or `licence_conflict` with HTTP `403` when two rules contradict each other.
 :::

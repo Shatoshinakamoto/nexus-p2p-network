@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Licence Routing &amp; Security Lab · NEXUS P2P Network</title>
-<meta name="description" content="Dual-engine 3D simulation of three-way project/model/provider licence intersection and fail-closed HTTP 403 enforcement.">
+<meta name="description" content="Dual-engine 3D simulation of three-way project/model/provider licence intersection that refuses a request when no licence fits.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="Licence Routing &amp; Security Lab">
-<meta property="og:description" content="Dual-engine 3D simulation of three-way project/model/provider licence intersection and fail-closed HTTP 403 enforcement.">
+<meta property="og:description" content="Dual-engine 3D simulation of three-way project/model/provider licence intersection that refuses a request when no licence fits.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -44,7 +44,7 @@
 <h1 id="licence-routing--security-lab">Licence Routing &amp; Security Lab</h1>
 <div class="lab-embed" data-lab-scene="licence-routing-and-security-lab"><noscript><p class="muted">This interactive 3D scene needs JavaScript and WebGL.</p></noscript></div>
 <aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>Before a job reaches any remote volunteer node, NEXUS P2P Network intersects the project's detected repository licence with model weights and provider node policy — refusing <code>licence_denied</code> or <code>licence_unknown</code> fail-closed with HTTP <code>403</code>.</p>
+<p>Before a job reaches any remote volunteer node, NEXUS P2P Network intersects the project's detected repository licence with model weights and provider node policy — refusing the request when nothing fits: <code>licence_denied</code> with HTTP <code>503</code>, or <code>licence_conflict</code> with HTTP <code>403</code> when two rules contradict each other.</p>
 </div></aside>
 
 </article>

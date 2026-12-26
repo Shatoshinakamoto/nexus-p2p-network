@@ -1,3 +1,19 @@
+## 2026-12-26 — File buckets and the hosting page: new routes, tokens and programs
+- **Type:** hardening of a new feature (DSV-04, 06, 15, 70)
+- **CVE / CWE / advisory:** none
+- **Severity:** not applicable
+- **Affected:** `internal/peerhost`, `bucketstore`, gateway `buckets_http.go`, desktop `hosting.rs`, `hosting_cmds.rs`
+- **What changed:** the gateway can store files of its API keys, encrypted, and three kinds of address work without a key: a
+  signed link, an upload in progress, a file of a public bucket. The desktop app runs `p2phost`.
+- **Why it is secure:** off by default; public buckets need a second switch. A bucket is found by key and name together (CWE-639).
+  Links are authenticated tokens that end with their time or their key (CWE-613); tokens stay out of the access log (CWE-532).
+  Uploaded content cannot run on the gateway's address (CWE-79). Limits per file, key and gateway hold under parallel uploads
+  (CWE-367, CWE-770). The app starts one fixed program with values that cannot become options (CWE-88), saves limits only after
+  that program accepted them, and the program ends with the app (CWE-404).
+- **Accepted risk:** the gateway's operator holds the keys and can read bucket files; the page says so. Two transfers may change
+  the same name at once: the last one to finish wins.
+- **Verification:** VERIFY_HERE
+
 ## 2026-12-26 — A-10 marketplace routes: the caller's key decides the tenant
 - **Type:** patch
 - **CVE / CWE / advisory:** none assigned; CWE-639, CWE-862, CWE-345, CWE-190, CWE-770, CWE-772; OWASP API1:2023
@@ -36,6 +52,21 @@
 - **Verification:** hostile records, a hostile provider, strangers and other owners, restart, a relay in between
   ([run](../HistoryTest/runs/2026-12-26_130944Z_node-go_7500757/RUN.md)).
 
+## 2026-12-22 — Documentation site: pages may connect to the site only
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-693, CWE-200, CWE-1021, CWE-798
+- **Severity:** not scored, no known way to use it. No new dependency; `npm audit` in `site/tools` on 2026-12-22: no known
+  vulnerability.
+- **Affected:** `site/vercel.json`, `site/tools/check.mjs`, `site/tools/lib/md.mjs`, `lib/apipages.mjs`, `lib/api.mjs`;
+  `site/assets/live.js` removed.
+- **What changed:** the policy of the public site allowed every page to connect to any port of the reader's own computer,
+  and `/examples/apps/` could be framed by the site. Both served buttons that could never show an answer. The policy is now
+  `connect-src 'self'` everywhere, the exception for the example apps is gone, and so is the script that sent the requests.
+- **Why it is secure now:** if a mistake ever let foreign script text onto a page, it could not look for programs on a
+  reader's computer (CWE-200, OWASP ASVS V14.4). Readers no longer type an admin key into a web page; the commands name a
+  shell variable (CWE-798). `check.mjs` fails when `connect-src` is loosened or a sub-folder gets a looser rule.
+- **Verification:** `HistoryTest/runs/2026-12-26_132601Z_site_5ab818c`; `site/tools/api-pages.test.mjs` tests the policy, the addresses against the
+  Go source and the quoting of the commands. The header on the live site is checked after the next publication.
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2
