@@ -26,6 +26,8 @@
 // that time, under a new provider id that it prints. Ctrl-C or a stop signal ends serve and removes the
 // registration at once.
 //
+// serve checks a signed revocation list with --revocations and --revocations-key (revocations.go).
+//
 // Environment (secrets come from files, never flags):
 //
 //	P2P_HANDS_GATEWAY    gateway base URL (https; http only with --allow-http, INSECURE, DEV ONLY)
@@ -274,8 +276,15 @@ func serve(args []string) error {
 	yieldWait := fs.Int("yield-wait-s", 0, "yield and resume: pause a running task up to N seconds in total while the person is there, then resume (5-600; 0 = stop at once; needs --yield-idle-s or --presence-file)")
 	execScore := fs.String("executor-score", "", "benchmark host bundle of the executor's fallback model (p2pbench host-card; needs GATEWAY_BENCH_HOSTS=on)")
 	offerS := fs.Int("offer-s", 7200, "how long the body is offered, in seconds (60-28800); serve ends when the time is over")
+	revFrom := fs.String("revocations", "", "signed revocation list of the master: https address or absolute file path; tasks then need a fresh list")
+	revKeys := fs.String("revocations-key", "", "comma-separated Ed25519 public keys (hex) of the master that signs the revocation list")
+	revAge := fs.Int("revocations-max-age-s", 3600, "how old the newest revocation list may be, in seconds (60-86400)")
 	if err := fs.Parse(args); err != nil {
 		return usageErr{err.Error()}
+	}
+	revs, err := newRevocationSource(*revFrom, *revKeys, *revAge, *allowHTTP)
+	if err != nil {
+		return err
 	}
 	// SECURITY: an offer always has an end the owner chose (CWE-613); the range is the gateway's own (CWE-20).
 	if *offerS < 60 || *offerS > 28800 {
@@ -340,6 +349,17 @@ func serve(args []string) error {
 	// gateway's 90 s idle limit dropped it.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if revs != nil {
+		// SECURITY: the first list must be there and valid before the body is offered; afterwards every task and every
+		// step uses the newest one, and a task without a fresh list is refused (CWE-636).
+		if err := revs.load(ctx); err != nil {
+			return fmt.Errorf("revocation list: %w", err)
+		}
+		p.Policy.RequireRevocations, p.Policy.RevocationsMaxAge, p.Revocations = true, revs.maxAge, revs.held.Load
+		go revs.keep(ctx, func(m string) { fmt.Fprintln(os.Stderr, m) })
+	} else {
+		fmt.Fprintln(os.Stderr, "note: no revocation list is checked; a withdrawn requester key or scope stays valid until it expires (--revocations)")
+	}
 	if err := p.Register(ctx); err != nil {
 		return err
 	}

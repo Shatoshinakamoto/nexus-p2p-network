@@ -3,10 +3,9 @@
 // SECURITY: all SQL uses bound parameters (CWE-89); the 2-model-per-peer policy is also enforced by a
 // DB trigger so no code path can bypass it (defense in depth).
 import { DatabaseSync } from "node:sqlite";
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
 import { randomUUID } from "node:crypto";
 import { config } from "./config";
+import { makeDatabasePrivate } from "./private-file";
 import { MAX_MODELS_PER_PEER } from "./types";
 import { seedIfEmpty } from "./seed";
 
@@ -124,7 +123,8 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
 type G = typeof globalThis & { __p2pdb?: DatabaseSync };
 
 function open(): DatabaseSync {
-  if (config.dbPath !== ":memory:") mkdirSync(dirname(config.dbPath), { recursive: true });
+  // SECURITY: owner-only files whatever the umask is (CWE-732); must run before SQLite opens the database.
+  if (config.dbPath !== ":memory:") makeDatabasePrivate(config.dbPath);
   const db = new DatabaseSync(config.dbPath);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
   db.exec(SCHEMA);

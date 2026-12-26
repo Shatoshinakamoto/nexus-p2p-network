@@ -5,6 +5,8 @@
 #include <fstream>
 #include <sstream>
 #include <cmath>
+#include <cstdio>
+#include <tuple>
 #include "p2p.hpp"
 
 namespace p2p {
@@ -170,6 +172,17 @@ Config parse_config(const std::string& text) {
   // SECURITY: 1..100 only; 0 would refuse every load and job, and above 100 would silently disable the RAM check that
   // refuses gateway overcommit (NODE-SPEC section 4; CWE-1287, CWE-770). 100 turns it off on purpose.
   if (!(c.max_ram_util_pct >= 1 && c.max_ram_util_pct <= 100)) throw runtime_error("max_ram_util_pct must be a number from 1 to 100");
+  // SECURITY: never negative. A value no reading reaches (above 100 %, above 110 degrees C) used to switch the check off
+  // without a word (CWE-1284, CWE-770); it becomes the bound and is reported, so a node with such a file still starts
+  // after an update. 100 % stays the way to switch a check off.
+  for (auto [k, val, top] : {std::tuple<const char*, double*, int>{"max_cpu_util_pct", &c.max_cpu_util_pct, 100},
+                             {"max_gpu_util_pct", &c.max_gpu_util_pct, 100}, {"max_temp_c", &c.max_temp_c, 110}}) {
+    if (!(*val >= 0)) throw runtime_error(std::string(k) + " must be a number from 0 to " + std::to_string(top));
+    if (*val > top) {
+      std::fprintf(stderr, "config: %s is above %d, which no reading reaches; using %d. Please correct the config file.\n", k, top, top);
+      *val = top;
+    }
+  }
   c.heartbeat_interval_s = F(v, "heartbeat_interval_s", 5);
   c.rate_limit_per_min = (uint32_t)F(v, "rate_limit_per_min", 60);
   c.max_concurrent_jobs = (size_t)F(v, "max_concurrent_jobs", 2);

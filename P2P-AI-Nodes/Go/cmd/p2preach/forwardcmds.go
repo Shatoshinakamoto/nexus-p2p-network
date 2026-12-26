@@ -3,7 +3,7 @@ package main
 // forwardcmds.go: the port-forward commands of p2preach (plan row SHP-N15, docs/features/reach-port-forward.md).
 //
 //	p2preach serve ... --port-forward-ports 3000,5173 [--port-forward-keys FILE] [--port-forward-service 4700]
-//	               [--port-forward-max 8] [--port-forward-max-conns 16] [--port-forward-idle 10m]
+//	               [--port-forward-max 8] [--port-forward-max-per-device 0] [--port-forward-max-conns 16] [--port-forward-idle 10m]
 //	               [--port-forward-admin /run/user/1000/p2preach/forwards.sock]
 //	    Serving side: lets listed devices open forwards to the listed loopback ports of this machine. Off unless
 //	    --port-forward-ports is given.
@@ -49,9 +49,9 @@ import (
 
 // portForwardFlags are the serve flags of the port-forward service.
 type portForwardFlags struct {
-	ports, keys, admin     *string
-	service, max, maxConns *int
-	idle                   *time.Duration
+	ports, keys, admin                *string
+	service, max, perDevice, maxConns *int
+	idle                              *time.Duration
 }
 
 func addPortForwardFlags(fs *flag.FlagSet) *portForwardFlags {
@@ -62,7 +62,9 @@ func addPortForwardFlags(fs *flag.FlagSet) *portForwardFlags {
 			"allowed to open forwards; re-read on SIGHUP; default: the --dial-allow / --dial-allow-fleet list"),
 		service: fs.Int("port-forward-service", reach.DefaultPortForwardService, "the tunnel port devices dial for the "+
 			"port-forward service, 1-65535; must not be a --forward port"),
-		max:      fs.Int("port-forward-max", 8, "forwards open at once, 1-64"),
+		max: fs.Int("port-forward-max", 8, "forwards open at once, 1-64"),
+		perDevice: fs.Int("port-forward-max-per-device", 0, "forwards one device may have open at once, 1 to "+
+			"--port-forward-max; 0 = all of them while one device is allowed, otherwise half"),
 		maxConns: fs.Int("port-forward-max-conns", 16, "connections per forward at once, 1-256"),
 		idle: fs.Duration("port-forward-idle", 10*time.Minute, "close a forward that carried nothing for this long, and a "+
 			"connection silent this long, 1m-24h"),
@@ -116,6 +118,10 @@ func (p *portForwardFlags) start(ctx context.Context, key ed25519.PrivateKey, fw
 		fmt.Fprintln(stderr, "p2preach: --port-forward-max must be 1-64 and --port-forward-max-conns 1-256")
 		return 2
 	}
+	if *p.perDevice < 0 || *p.perDevice > *p.max {
+		fmt.Fprintln(stderr, "p2preach: --port-forward-max-per-device must be 0 (automatic) or from 1 to --port-forward-max")
+		return 2
+	}
 	if *p.idle < time.Minute || *p.idle > 24*time.Hour {
 		fmt.Fprintln(stderr, "p2preach: --port-forward-idle must be 1m to 24h")
 		return 2
@@ -138,7 +144,7 @@ func (p *portForwardFlags) start(ctx context.Context, key ed25519.PrivateKey, fw
 		return 2
 	}
 	srv, err := reach.NewPortForwardServer(reach.PortForwardConfig{Key: key, Ports: ports, Keys: keys, MaxForwards: *p.max,
-		MaxConns: *p.maxConns, IdleTimeout: *p.idle, RequirePostQuantum: requirePQ, Logf: log.Printf})
+		MaxPerDevice: *p.perDevice, MaxConns: *p.maxConns, IdleTimeout: *p.idle, RequirePostQuantum: requirePQ, Logf: log.Printf})
 	if err != nil {
 		fmt.Fprintln(stderr, "p2preach:", err)
 		return 2

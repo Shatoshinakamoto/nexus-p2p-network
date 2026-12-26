@@ -106,17 +106,19 @@ type Config struct {
 	MaxModelDiskGB float64 `json:"max_model_disk_gb"`
 	// AutoLoad re-loads one allowed, already-installed model when Ollama has none loaded
 	// (e.g. after the provider Ollama restarts). Never pulls. Default false.
-	AutoLoad           bool    `json:"auto_load"`
-	MaxContextTokens   int     `json:"max_context_tokens"`
-	MaxGPUUtilPct      float64 `json:"max_gpu_util_pct"`
-	MaxCPUUtilPct      float64 `json:"max_cpu_util_pct"`
-	MaxTempC           float64 `json:"max_temp_c"`
-	MaxRAMUtilPct      float64 `json:"max_ram_util_pct"` // NODE-SPEC 4 resource admission, 1..100, default 95
-	HeartbeatIntervalS float64 `json:"heartbeat_interval_s"`
-	RateLimitPerMin    int     `json:"rate_limit_per_min"`
-	MaxConcurrentJobs  int     `json:"max_concurrent_jobs"`
-	CompressMinBytes   int     `json:"compress_min_bytes"`
-	CompressResults    bool    `json:"compress_results"`
+	AutoLoad         bool    `json:"auto_load"`
+	MaxContextTokens int     `json:"max_context_tokens"`
+	MaxGPUUtilPct    float64 `json:"max_gpu_util_pct"`
+	MaxCPUUtilPct    float64 `json:"max_cpu_util_pct"`
+	MaxTempC         float64 `json:"max_temp_c"`
+	// Notes are plain sentences about values ParseConfig had to change; the program prints them at start.
+	Notes              []string `json:"-"`
+	MaxRAMUtilPct      float64  `json:"max_ram_util_pct"` // NODE-SPEC 4 resource admission, 1..100, default 95
+	HeartbeatIntervalS float64  `json:"heartbeat_interval_s"`
+	RateLimitPerMin    int      `json:"rate_limit_per_min"`
+	MaxConcurrentJobs  int      `json:"max_concurrent_jobs"`
+	CompressMinBytes   int      `json:"compress_min_bytes"`
+	CompressResults    bool     `json:"compress_results"`
 	// CompressZstd (PRC-G-12, default false): advertise zstd in capabilities, accept zstd prompts/files and send zstd
 	// result copies to a gateway whose command lists it. gzip is unchanged.
 	CompressZstd bool `json:"compress_zstd"`
@@ -529,6 +531,9 @@ func ParseConfig(data []byte) (Config, error) {
 	if !(c.MaxRAMUtilPct >= 1 && c.MaxRAMUtilPct <= 100) {
 		return c, cfgErr("max_ram_util_pct must be a number from 1 to 100")
 	}
+	if err := c.boundLoadLimits(); err != nil {
+		return c, err
+	}
 	// SECURITY: the model disk quota bounds what a gateway can make the node download (NODE-SPEC section 4.1;
 	// CWE-400, CWE-770). encoding/json already refuses strings and booleans for a float64 field; the range check
 	// refuses negatives and typos far above any disk. 0 = no quota, so pulls are refused (deny by default).
@@ -783,4 +788,32 @@ func LoadConfig(file string) (Config, error) {
 		return c, err
 	}
 	return c, nil
+}
+
+// maxTempLimitC is the highest useful max_temp_c: processors protect themselves around this temperature, so a higher
+// limit would never refuse anything. The Manager's settings page has the same bound (config_edit.py).
+const maxTempLimitC = 110
+
+// boundLoadLimits checks max_cpu_util_pct, max_gpu_util_pct and max_temp_c (NODE-SPEC section 4 resource admission).
+// A negative value is an error. A value above the highest reading (100 %, 110 °C) becomes that bound and adds a line to
+// c.Notes.
+//
+// SECURITY: a typo such as 950 used to switch the check off without a word, so a gateway could overload the machine
+// (CWE-1284, CWE-770). It is corrected and reported instead of refused, so a node with such a file still starts after
+// an update; 100 % stays the documented way to switch a check off.
+func (c *Config) boundLoadLimits() error {
+	for _, l := range []struct {
+		name string
+		v    *float64
+		max  float64
+	}{{"max_cpu_util_pct", &c.MaxCPUUtilPct, 100}, {"max_gpu_util_pct", &c.MaxGPUUtilPct, 100}, {"max_temp_c", &c.MaxTempC, maxTempLimitC}} {
+		if !(*l.v >= 0) {
+			return cfgErr("%s must be a number from 0 to %g", l.name, l.max)
+		}
+		if *l.v > l.max {
+			c.Notes = append(c.Notes, fmt.Sprintf("%s is above %g, which no reading reaches; using %g. Please correct the config file.", l.name, l.max, l.max))
+			*l.v = l.max
+		}
+	}
+	return nil
 }
