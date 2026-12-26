@@ -308,6 +308,10 @@ func newSweepNode(t *testing.T) *sweepNode {
 		reply := "NOT FOUND"
 		if strings.Contains(user, sweepFact) {
 			reply = "ANSWER: violet\nEVIDENCE: \"" + sweepFact + "\""
+		} else {
+			// A slice without the answer is a little slower, so the other worker cannot race through many slices before
+			// the answer stops the sweep. Without this TestNexusSweepRoute failed in about 1 of 20 runs on a busy machine.
+			time.Sleep(20 * time.Millisecond)
 		}
 		_ = json.NewEncoder(w).Encode(Map{"message": Map{"role": "assistant", "content": reply}, "done": true,
 			"prompt_eval_count": 50, "eval_count": 8})
