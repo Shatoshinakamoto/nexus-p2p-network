@@ -12,6 +12,7 @@
 #          TRAIN_MODEL (a GGUF base model), TRAIN_DATA and TRAIN_HELDOUT (JSONL rows). Optional: TRAIN_ROWS (160),
 #          TRAIN_ROWS_HELD (24), TRAIN_ROWS_CHECK (24), TRAIN_STEPS (40), TRAIN_LR_NANO (200000), TRAIN_VIA (commands),
 #          TRAIN_SKIP=1 (stops before the training: about a minute and little memory, no proof of the rest),
+#          TRAIN_SECOND=1 (the same provider trains a second job with the same data key; about twice the time),
 #          TRAIN_OUT (a folder that receives the public records of the run).
 # Security: loopback only; throwaway keys; everything in a mktemp folder that is removed at the end; no key and no data
 #          row is printed. Checks CWE-639 (files only for the two parties), CWE-200 and CWE-311 (no readable row on the
@@ -36,6 +37,7 @@ gateway, p2pai, engine = (os.path.realpath(env[k]) for k in ("GATEWAY_BIN", "P2P
 ROWS, HELD, CHECK = num("TRAIN_ROWS", "160"), num("TRAIN_ROWS_HELD", "24"), num("TRAIN_ROWS_CHECK", "24")
 START, CAP, PRICE = 1000, 500, 200  # credits: the requester's balance, the most it pays, what both providers ask
 desktop = {"commands": False, "desktop": True}[env.get("TRAIN_VIA", "commands")]
+twice = {"0": False, "1": True}[env.get("TRAIN_SECOND", "0")] and not desktop  # train a second job as well
 seen = []
 
 # --- The gateway ----------------------------------------------------------------------------------------------------
@@ -303,9 +305,11 @@ try:
         assert got["pick"]["others"] == 1 and not got["refused"], got
         tool("nexus-distil", "release", second, *folders, "--data", f"{me.d}/train.jsonl", "--out", f"{me.d}/{again}.nxl",
              *mine, "--release-yes")
-        me.train("withdraw", again)
-        assert me.credits() == (START - CAP, 0), me.credits()
-        print("a second job finds the same two providers with the same data keys; taken back, its credits are free again")
+        if not twice:
+            me.train("withdraw", again)
+        assert me.credits() == (START - CAP - twice * PRICE, 0), me.credits()
+        print("a second job finds the same two providers with the same data keys"
+              + ("" if twice else "; taken back, its credits are free again"))
     me.refused("not a sealed package", "send", claim, f"{me.d}/train.jsonl")
     if desktop:
         assert "data sent" in carry() and window.order()["state"] == "sent"
@@ -359,7 +363,7 @@ try:
         verdict = [f for f in os.listdir(f"{me.d}/ledger") if f.endswith(".json")
                    and json.load(open(f"{me.d}/ledger/{f}")).get("format") == "nexus-lora-verdict-v1"]
         me.train("post", *(f"{me.d}/ledger/{f}" for f in verdict))
-    assert me.credits() == (START - PRICE, 0) and p.credits() == (0, PRICE) and other.credits() == (0, 0)
+    assert me.credits() == (START - PRICE - twice * PRICE, 0) and p.credits() == (0, PRICE) and other.credits() == (0, 0)
     print(f"{PRICE} credits went to the provider as pending, the rest went back, nothing was made")
     assert "finished" in p.carry() and not os.path.exists(f"{p.c['outbox']}/{job}")
     if desktop:
@@ -367,6 +371,30 @@ try:
         carry()
         assert job in me.train("list", "--kind", "job").stdout, "a finished job must stay on the board"
         assert os.listdir(f"{window.exchange}/in") == []
+    if twice:
+        # The same provider serves its second job with the data key of the first one, from the sealed data to the credits.
+        # The requester's own ledger now holds accepted work of this provider, so its program chooses it again.
+        folders = me.train("fetch", again, "--out", f"{me.d}/second").stdout.split()
+        os.remove(f"{me.d}/{again}.nxl")
+        rel = tool("nexus-distil", "release", second, *folders, "--data", f"{me.d}/train.jsonl", "--out", f"{me.d}/{again}.nxl",
+                   *mine, "--release-yes")
+        assert rel["to"] == p.signer, rel
+        claim2 = next(os.path.basename(f) for f in folders
+                      if json.load(open(f"{f}/claim.json"))["sig"]["public_key"] == p.signer)
+        me.train("send", claim2, f"{me.d}/{again}.nxl")
+        assert "data arrived" in p.carry()
+        s = p.step()
+        assert s["state"] == "kept" and s["job_cid"] == again, s
+        assert "result delivered" in p.carry()
+        me.train("fetch", again, "--out", f"{me.d}/second")
+        v = tool("nexus-runtime", "lora-accept", "--job", second, "--from", f"{me.d}/second/{claim2}", "--model", model,
+                 "--data", f"{me.d}/train.jsonl", "--heldout", f"{me.d}/mine.jsonl", "--out", f"{me.d}/accepted2.nxu", *mine)
+        assert v["state"] == "accepted", v
+        me.train("post", *(f"{me.d}/ledger/{f}" for f in os.listdir(f"{me.d}/ledger") if f.endswith(".json") and f not in verdict
+                           and json.load(open(f"{me.d}/ledger/{f}")).get("format") == "nexus-lora-verdict-v1"))
+        assert me.credits() == (START - 2 * PRICE, 0) and p.credits() == (0, 2 * PRICE), (me.credits(), p.credits())
+        assert "finished" in p.carry() and not os.path.exists(f"{p.c['outbox']}/{again}")
+        print("the same provider served the second job with the same data key: trained, accepted, paid")
     # The provider's own switch takes its offer from the board.
     p.write(level="off")
     assert p.step()["state"] == "off"
