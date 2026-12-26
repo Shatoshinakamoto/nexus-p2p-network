@@ -2345,4 +2345,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_141041Z_gateway_03850ed,2026-12-26T14:10:41Z,gateway,03850ed,claude/project-thread-8ifzon,cloud container,pass,25,0,,Audit plans: whole gateway suite
 2026-12-26_141049Z_node-go_03850ed,2026-12-26T14:10:49Z,node-go,03850ed,claude/project-thread-8ifzon,cloud container,pass,41,0,,Audit planner and offline lab: whole node suite
 2026-12-26_141050Z_security-scan_03850ed,2026-12-26T14:10:50Z,security-scan,03850ed,claude/project-thread-8ifzon,cloud container,pass,,,,"Audit plans: SAST gate, secrets, known vulnerabilities"
+2026-12-26_141417Z_site_12ac6df,2026-12-26T14:14:17Z,site,12ac6df,,cloud container,pass,66,0,0,"Public site: all 64 Visual Labs, page checks and a browser check of every lab"
+2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
 2026-12-26_142019Z_gateway_13c1fef,2026-12-26T14:20:19Z,gateway,13c1fef,,cloud container,pass,28,0,,Audit plans: whole gateway suite with the race detector after merging main

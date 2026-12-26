@@ -468,6 +468,12 @@ safest switch is per hub and needs paid jobs on. Built in <code>pay_federation.g
 (<a href="paid-jobs.html">paid-jobs.md</a>, <a href="federation-member.html">federation-member.md</a>).</li>
 </ol>
 </li>
+<li>NSR-33g <strong>Refund for a streamed answer that breaks off</strong> (open, for the owner to decide, 2026-12-22): a paid job counts as
+answered as soon as its first words have gone out. When the node is lost or the gateway stops after that, there is no
+<code>refund_due</code> record, and a prepaid session keeps the price. Options: leave it (the client has a part of the answer, and
+the missing <code>served</code> record shows such jobs), or record a refund whenever no <code>served</code> record follows. The second one is
+fairer to the client, but a client could leave just before the end of every answer and ask for the money back, so it
+must only count when the node or the gateway broke off, not the client.</li>
 <li>NSR-34 <strong>Fair limits</strong>: paid requests have their own rate/concurrency budget so paying never starves free use.</li>
 <li>NSR-35 <strong>Desktop core</strong> (<code>crypto_ledger.rs</code>): verify the same canonical receipt signatures — <strong>done 2026-12-19</strong> (with <code>ring</code>; also fixed zkSync Era / KuCoin wire names that disagreed with the gateway).</li>
 <li>NSR-36 <strong>All 13 chains</strong>, built as three chain families so every chain is real, not a name in a list:

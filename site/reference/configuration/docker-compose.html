@@ -911,6 +911,11 @@
 <td>Back up <code>gateway_data</code>: it holds the API keys and the node-signing key. If that key is lost, nodes must be given the new public key.</td>
 </tr>
 <tr>
+<td><code>stop_grace_period</code></td>
+<td><code>1m</code></td>
+<td>Time for the last requests, their records and a payment that is being settled (<a href="../features/paid-jobs.html">features/paid-jobs.md</a>). With Docker's default of 10 seconds the gateway could be killed between a charge and its receipt (CWE-404, added 2026-12-22).</td>
+</tr>
+<tr>
 <td><code>networks</code></td>
 <td><code>web_control</code>, <code>gateway_bridge</code>, <code>provider_control</code></td>
 <td><code>gateway_bridge</code> now carries only Redis (the name predates the removal of NodeBridge). No Ollama network.</td>

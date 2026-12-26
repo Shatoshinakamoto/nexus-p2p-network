@@ -153,6 +153,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-26 14:20:19 | gateway | `13c1fef` | pass | [Audit plans: whole gateway suite with the race detector after merging main](runs/2026-12-26_142019Z_gateway_13c1fef/RUN.md) |
+| 2026-12-26 14:16:38 | ci-replay | `12ac6df` | pass | [CI job 'Script and Compose validation', replayed before the push](runs/2026-12-26_141638Z_ci-replay_12ac6df/RUN.md) |
+| 2026-12-26 14:14:17 | site | `12ac6df` | pass | [Public site: all 64 Visual Labs, page checks and a browser check of every lab](runs/2026-12-26_141417Z_site_12ac6df/RUN.md) |
 | 2026-12-26 14:10:50 | security-scan | `03850ed` | pass | [Audit plans: SAST gate, secrets, known vulnerabilities](runs/2026-12-26_141050Z_security-scan_03850ed/RUN.md) |
 | 2026-12-26 14:10:49 | node-go | `03850ed` | pass | [Audit planner and offline lab: whole node suite](runs/2026-12-26_141049Z_node-go_03850ed/RUN.md) |
 | 2026-12-26 14:10:41 | gateway | `03850ed` | pass | [Audit plans: whole gateway suite](runs/2026-12-26_141041Z_gateway_03850ed/RUN.md) |

@@ -1,8 +1,8 @@
 ---
 title: How many requests may be open at once
 description: A gateway works on only so many model requests, such as chats, at the same time. One limit covers the whole gateway. A second limit covers each API key, so one caller cannot take every place. A request over a limit does not wait in a line. It is refused at once and told to try again after 1 second.
-group: Inference & Pipelines
-order: 103
+group: Asking for an answer
+order: 105
 scene: p2p-backpressure-queue
 ---
 # How many requests may be open at once
