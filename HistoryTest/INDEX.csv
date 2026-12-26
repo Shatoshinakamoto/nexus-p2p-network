@@ -2379,6 +2379,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_181341Z_go_8d1ee0c,2026-12-26T18:13:41Z,go,8d1ee0c,,cloud container,pass,70,0,13,"All three Go modules with the race detector: carry command, repeat and effect records"
 2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
+2026-12-26_183952Z_sast_62900df,2026-12-26T18:39:52Z,sast,62900df,,cloud container,pass,,,,SAST gate for the training board batch
 2026-12-26_184828Z_gateway_ae1b7ea,2026-12-26T18:48:28Z,gateway,ae1b7ea,PR 829,cloud container,fail,2133,1,18,"GitHub's Windows job on PR 829, and the gateway suite with the fix"
 2026-12-26_185709Z_gateway_68a9b5d,2026-12-26T18:57:09Z,gateway,68a9b5d,PR 829,cloud container,pass,4285,0,35,The second fault branch with main 543e46957
 2026-12-26_191633Z_fleet_020dea0,2026-12-26T19:16:33Z,fleet,020dea0,,cloud container,fail,0,4,0,"Fleet rows SHP-N6, N7, N10 to N14 joined with main: full local replay"
@@ -2386,20 +2387,32 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_195758Z_go_7b7dfcc,2026-12-26T19:57:58Z,go,7b7dfcc,,cloud container,pass,30,0,,Both Go modules of the 9router sign-in branch after merging main
 2026-12-26_195759Z_ci-checks_7b7dfcc,2026-12-26T19:57:59Z,ci-checks,7b7dfcc,,cloud container,pass,4,0,,SAST gate replay and script checks of the 9router sign-in branch
 2026-12-26_200314Z_fleet_115d4e3,2026-12-26T20:03:14Z,fleet,115d4e3,,cloud container,fail,2,2,0,"Fleet rows: the steps that failed in 2026-12-26_191633Z_fleet_020dea0, after the fixes"
+2026-12-26_200412Z_train-board_e4438ed,2026-12-26T20:04:12Z,train-board,e4438ed,,cloud container,fail,,,,"Training board: one provider, one data key, two jobs"
 2026-12-26_200720Z_site_0e4da15,2026-12-26T20:07:20Z,site,0e4da15,,cloud container,pass,40,0,0,"Whole P2P site after the comparison with main of 26 December, 20:00 UTC"
 2026-12-26_200737Z_gateway_2eb600f,2026-12-26T20:07:37Z,gateway,2eb600f,PR 829,cloud container,pass,2630,0,20,The second fault branch with main 6b7836c25
+2026-12-26_201144Z_train-board_1cbd66a,2026-12-26T20:11:44Z,train-board,1cbd66a,,cloud container,pass,,,,"Training board: two jobs, the same providers and data keys (part before the training)"
 2026-12-26_201445Z_gateway_a195a9d,2026-12-26T20:14:45Z,gateway,a195a9d,PR 829,cloud container,pass,2866,0,20,The second fault branch with main 52c2b70c3
+2026-12-26_201518Z_go_c30cba9,2026-12-26T20:15:18Z,go,c30cba9,,cloud container,pass,70,0,13,All Go tests with the race detector
+2026-12-26_202257Z_sast_c30cba9,2026-12-26T20:22:57Z,sast,c30cba9,,cloud container,pass,,,,Static analysis as in CI
 2026-12-26_202329Z_site_6cfcd0e,2026-12-26T20:23:29Z,site,6cfcd0e,,cloud container,pass,40,0,0,"Whole P2P site after the comparison with main of 26 December, 20:30 UTC"
 2026-12-26_202336Z_fleet_3d14fe2,2026-12-26T20:23:36Z,fleet,3d14fe2,,cloud container,pass,3,0,0,"Fleet rows after joining main: Go packages with the race detector, bundle list, scanners"
+2026-12-26_202848Z_ci-checks_b8948b3,2026-12-26T20:28:48Z,ci-checks,b8948b3,,cloud container,pass,69,0,1,"Script checks, API docs, licence mirrors and secret scan for the training board repair"
 2026-12-26_203013Z_gateway_8388b18,2026-12-26T20:30:13Z,gateway,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,2219,0,,Gateway tests with the long text mode
 2026-12-26_203014Z_desktop_8388b18,2026-12-26T20:30:14Z,desktop,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,7,0,,File tool tests with the plain path form
 2026-12-26_203015Z_sast_8388b18,2026-12-26T20:30:15Z,sast,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,4,0,,Static scan of the long text branch
 2026-12-26_203020Z_gateway_95a45be,2026-12-26T20:30:20Z,gateway,95a45be,third fault branch,cloud container,pass,4761,0,37,"Check commands of a project, settings check, node messages, lab report"
+2026-12-26_203830Z_train-board_fac2b22,2026-12-26T20:38:30Z,train-board,fac2b22,,cloud container,pass,1,0,,Training board: one provider trains two jobs with one data key
+2026-12-26_205649Z_go_1f3be89,2026-12-26T20:56:49Z,go,1f3be89,,cloud container,pass,2,0,0,Go client: the state file of p2pai train without a hard link
+2026-12-26_205800Z_go_d8b823f,2026-12-26T20:58:00Z,go,d8b823f,,user PC (Windows),pass,80,0,,The state file of p2pai train on Windows
 2026-12-26_212024Z_test-all_ec506d6,2026-12-26T21:20:24Z,test-all,ec506d6,PR 829,user PC (Windows),partial,,,,Windows job of PR 829 on the owner's PC (report)
 2026-12-26_212025Z_gateway_e6fca78,2026-12-26T21:20:25Z,gateway,e6fca78,PR 829,cloud container,pass,4647,0,39,"Final tree of the second fault branch, main fdd4e6554 merged"
 2026-12-26_212559Z_gateway_413c012,2026-12-26T21:25:59Z,gateway,413c012,third fault branch,cloud container,pass,4650,0,39,Third fault branch on main 2d880ac4c
 2026-12-26_214627Z_node-go_166146a,2026-12-26T21:46:27Z,node-go,166146a,PR 837,cloud container,pass,42,0,0,Lab package after the Windows path repair
 2026-12-26_215737Z_test-all_43f552a,2026-12-26T21:57:37Z,test-all,43f552a,PR 837,user PC (Windows),partial,,,,Windows job of PR 837 on the owner's PC (report)
+2026-12-26_220140Z_go_593fe71,2026-12-26T22:01:40Z,go,593fe71,,cloud container,pass,76,0,14,All Go tests with the race detector after merging main 9eac6e7c
 2026-12-26_220314Z_node-go_ee29e62,2026-12-26T22:03:14Z,node-go,ee29e62,windows command fix,cloud container,partial,,,,Shard package and syntax checks after the command text change
 2026-12-26_220653Z_node-go_0fe2211,2026-12-26T22:06:53Z,node-go,0fe2211,PR 838,cloud container,partial,,,,Shard package and the PC report after the two-shell commands
 2026-12-26_220910Z_scripts_34b5258,2026-12-26T22:09:10Z,scripts,34b5258,PR 838,cloud container,partial,,,,Script tests after the access-list repair
+2026-12-26_221025Z_ci-checks_593fe71,2026-12-26T22:10:25Z,ci-checks,593fe71,,cloud container,pass,69,0,1,"Script checks, API docs, licence mirrors and secret scan for the training board repair"
+2026-12-26_221036Z_sast_593fe71,2026-12-26T22:10:36Z,sast,593fe71,,cloud container,pass,,,,Code scan and its gate after merging main 9eac6e7c
+2026-12-26_221923Z_train-board_593fe71,2026-12-26T22:19:23Z,train-board,593fe71,,cloud container,pass,,,,"Training board up to the training, after merging main 9eac6e7c"

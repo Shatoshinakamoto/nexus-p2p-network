@@ -1,0 +1,4 @@
+As reported from the PC, Windows, commit d8b823f98abbefe332bd3f304ef9174a60ac9792, package ./cmd/p2pai:
+TestTrainProvideCarriesAJobThrough: 40 of 40 passed
+TestSaveStateReplacesTheFileAndLeavesNothingBeside: 40 of 40 passed
+Without the repair a few minutes earlier, same folder and tools: TestTrainProvideCarriesAJobThrough failed 12 of 40
