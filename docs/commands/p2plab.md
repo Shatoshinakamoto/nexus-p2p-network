@@ -91,7 +91,7 @@ Each selected tool then runs:
 
 | Tool (catalogue id) | Runs when | Command (after placeholders) |
 |---|---|---|
-| `p2plab-rules` | always | built in: RE2 line rules (eval/exec, shell=True, yaml.load, pickle, innerHTML, string-built SQL, weak hashes, InsecureSkipVerify, AWS keys, private keys, generic secrets) |
+| `p2plab-rules` | always | built in: RE2 line rules (eval/exec, shell=True, yaml.load, pickle, innerHTML, string-built SQL, weak hashes, InsecureSkipVerify, AWS keys, private keys, generic secrets), and since 2026-12-26 the 63 rules of the [audit catalogue](../files/audit-playbooks-catalog.md) for contracts, drivers, firmware, mobile, hardware and infrastructure files |
 | `gitleaks` | any target | `gitleaks detect --no-git --no-banner --redact --source <target> --report-format sarif --report-path <private>/report.out` |
 | `semgrep` | Python, JavaScript, TypeScript or Go files, and the rule pack present | `semgrep --quiet --metrics off --disable-version-check --sarif --timeout 0 --config <rules> <target>` |
 | `bandit` | Python files | `bandit -r -f json -q <target>` |
@@ -124,6 +124,8 @@ instrumentation).
   engine saw), `files_scanned`, `skipped_files` (up to 200, with the reason) and `skipped_count`, `tools` (ids that ran), `findings[]`
   (`rule_id`, `severity`, `cwe`, `message`, `file` relative to the target, `line`, `evidence`, `source` = catalogue
   id, `secret` when it is about a credential), `tool_plan` (the plan above), `tool_errors`, `model_note`.
+  Since 2026-12-26 `tool_plan` also has `project_types` (kinds found, with review questions) and `elsewhere` (checks that
+  fit but do not run in the lab).
 - `findings.sarif` — SARIF 2.1.0 for CI / code-scanning tools (no evidence text); files that were not scanned are tool
   execution notifications.
 - `report.md` — a human report with a "Tool plan" table (every tool, ran or not, and why), tool errors, a "Not scanned"

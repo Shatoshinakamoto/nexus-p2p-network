@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3392ccfc7b700fbfaa3d7b98686d14848d0d71b622968625f6810f6335d5780e",
+   "size": 1802
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "3f5d4845f8e7e5d9e34394354d7373f0af87b3f9230abe0a3b8b2c6c28e17b68",
+   "size": 132
+  },
+  "results/gate.json": {
+   "sha256": "8b0db6c760c4be0dab85c411ff62f43f9c96bf76a9c60ec5c856b079a1c8cae1",
+   "size": 43912
+  },
+  "results/summary.txt": {
+   "sha256": "e45e9186271b790d7a55a1ec26b2a823dbe6ebcd3d143439db83aa66a202b12a",
+   "size": 290
+  }
+ },
+ "previous": {
+  "manifest_sha256": "61b8ddaaaf5f47e4f3c4c13446274878c0d8bf5042feaa01e6467d492abf8870",
+  "run_id": "2026-12-26_141049Z_node-go_03850ed"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "claude/project-thread-8ifzon",
+  "collected_utc": "2026-12-26T14:10:50Z",
+  "commit": "03850ed9d0946cf0923b8e32c747f9b933e940d2",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:10:50Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_141050Z_security-scan_03850ed",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Audit plans: SAST gate, secrets, known vulnerabilities",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

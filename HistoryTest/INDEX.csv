@@ -2349,12 +2349,17 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_133441Z_sast_b5771a7,2026-12-26T13:34:41Z,sast,b5771a7,claude/project-thread-asvsel,cloud container,fail,0,1,,Code scan before the review of one new finding: the gate stops
 2026-12-26_133442Z_ci-checks_23597fd,2026-12-26T13:34:42Z,ci-checks,23597fd,claude/project-thread-asvsel,cloud container,pass,187,0,,"Script job, web app, component stack, protocol and secret scan"
 2026-12-26_135543Z_ci-secret-scan_bced16d,2026-12-26T13:55:43Z,ci-secret-scan,bced16d,,cloud container,pass,20,0,0,The secret scan judges the change under test and warns about other branches
+2026-12-26_141041Z_gateway_03850ed,2026-12-26T14:10:41Z,gateway,03850ed,claude/project-thread-8ifzon,cloud container,pass,25,0,,Audit plans: whole gateway suite
+2026-12-26_141049Z_node-go_03850ed,2026-12-26T14:10:49Z,node-go,03850ed,claude/project-thread-8ifzon,cloud container,pass,41,0,,Audit planner and offline lab: whole node suite
+2026-12-26_141050Z_security-scan_03850ed,2026-12-26T14:10:50Z,security-scan,03850ed,claude/project-thread-8ifzon,cloud container,pass,,,,"Audit plans: SAST gate, secrets, known vulnerabilities"
 2026-12-26_141315Z_gateway_8c4f450,2026-12-26T14:13:15Z,gateway,8c4f450,PR 817,cloud container,pass,2576,0,20,"Gateway race tests, code scan, script checks and secret scan after merging main 1c9a22df5"
 2026-12-26_141417Z_site_12ac6df,2026-12-26T14:14:17Z,site,12ac6df,,cloud container,pass,66,0,0,"Public site: all 64 Visual Labs, page checks and a browser check of every lab"
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
+2026-12-26_142019Z_gateway_13c1fef,2026-12-26T14:20:19Z,gateway,13c1fef,,cloud container,pass,28,0,,Audit plans: whole gateway suite with the race detector after merging main
 2026-12-26_143528Z_site_b95c441,2026-12-26T14:35:28Z,site,b95c441,,cloud container,pass,68,0,0,"Public site: site map, page heads and all pages in a browser"
 2026-12-26_143637Z_node-go_728d9d0,2026-12-26T14:36:37Z,node-go,728d9d0,PR 817,cloud container,pass,1,0,,Lab tests after the repair of the Windows file name
 2026-12-26_143637Z_nodes-windows_ccabe37,2026-12-26T14:36:37Z,nodes-windows,ccabe37,PR 817,CI runner,fail,2731,1,,Windows job of pull request 817: a test used a file name that Windows does not allow
+2026-12-26_144436Z_gateway_da87009,2026-12-26T14:44:36Z,gateway,da87009,,CI runner,fail,,1,,CI on windows-latest: the audit catalogue lost its bytes in the checkout
 2026-12-26_150205Z_gateway_1bfe773,2026-12-26T15:02:05Z,gateway,1bfe773,,cloud container,pass,31,0,0,"Policy file guard, package updates and test recorder: checks before the pull request"
 2026-12-26_153031Z_gateway_b03f8c8,2026-12-26T15:30:31Z,gateway,b03f8c8,,cloud container,pass,28,0,0,"Client selection: tiers, combos, peers, auto and the served record"
 2026-12-26_153818Z_ci-checks_92b79ee,2026-12-26T15:38:18Z,ci-checks,92b79ee,PR 817,cloud container,pass,20,0,0,Script checks and secret scan after merging main ee32cb1c5
@@ -2363,6 +2368,9 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
 2026-12-26_155718Z_sast_1ae939f,2026-12-26T15:57:18Z,sast,1ae939f,,cloud container,pass,,,,"SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0"
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
+2026-12-26_180545Z_gateway_3654526,2026-12-26T18:05:45Z,gateway,3654526,PR-821,cloud container,pass,28,0,,"Audit plans after merging main of 26 December, evening"
+2026-12-26_180546Z_node-go_3654526,2026-12-26T18:05:46Z,node-go,3654526,PR-821,cloud container,pass,41,0,,Offline lab with main's coverage report and the audit catalogue together
 2026-12-26_181341Z_go_8d1ee0c,2026-12-26T18:13:41Z,go,8d1ee0c,,cloud container,pass,70,0,13,"All three Go modules with the race detector: carry command, repeat and effect records"
 2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
+2026-12-26_194029Z_go_eda566d,2026-12-26T19:40:29Z,go,eda566d,821,cloud container,pass,,0,,"PR 821 after the second merge of main: gateway, nodes and clients with the race detector"

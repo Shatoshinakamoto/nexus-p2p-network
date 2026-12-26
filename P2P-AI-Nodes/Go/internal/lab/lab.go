@@ -21,6 +21,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/auditplan"
 )
 
 const (
@@ -117,6 +119,10 @@ func Run(mode string) error {
 	if err != nil {
 		return err
 	}
+	audit, err := auditplan.Load()
+	if err != nil {
+		return err
+	}
 	if mode == "catalog" {
 		_, err := os.Stdout.Write(EmbeddedCatalogJSON())
 		return err
@@ -171,6 +177,17 @@ func Run(mode string) error {
 		}
 	}
 	plan := SelectTools(cat, prof, opt)
+	// AUDIT-SEC-12: what kind of project it is, which other checks fit it, and what a reviewer has to ask.
+	ap := audit.Build(prof.names, func(rel string) string {
+		// SECURITY: rel comes from the profiler's own list of regular files below the target, never from a link (CWE-59).
+		return string(readHead(target, filepath.FromSlash(rel), auditplan.MarkerBytes))
+	}, "deep")
+	plan.ProjectTypes = ap.Types
+	for _, s := range ap.Steps {
+		if s.Where == "own-computer" {
+			plan.Elsewhere = append(plan.Elsewhere, s)
+		}
+	}
 	if mode == "plan" {
 		b, err := json.MarshalIndent(plan, "", "  ")
 		if err != nil {
@@ -181,7 +198,7 @@ func Run(mode string) error {
 	}
 
 	rep := &Report{Engine: engine, Target: relOrDot(ws, target), Plan: &plan}
-	scanTree(target, maxFindings, rep)
+	scanTree(audit, target, maxFindings, rep)
 	if replicaErr != "" {
 		rep.ToolErrors = append(rep.ToolErrors, replicaErr)
 	}

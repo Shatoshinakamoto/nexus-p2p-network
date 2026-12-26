@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6aeb7735fd61739534da8831e564cb8a6083df728a6aeae25544b9fe80095dbf",
+   "size": 1898
+  },
+  "command.txt": {
+   "sha256": "eeaccc8d9281aecc2f30187b30a369bbf3d8a08553f35879d277d6c73468f5f7",
+   "size": 99
+  },
+  "environment.md": {
+   "sha256": "2349d013f25e91cd72cf0b7d0130d5cd34a31fef1b13111da2b964678b659db4",
+   "size": 121
+  },
+  "logs/net-cl.log": {
+   "sha256": "a884a71f61956808b7027011a87657fe7ae3dd728585e388e635fe35fa1c2cd5",
+   "size": 132
+  },
+  "logs/net-gw.log": {
+   "sha256": "e3dbd37be1a8adcdfa8a204bac06047d94c13925bb7c2d1c053b419fccccca4c",
+   "size": 1975
+  },
+  "logs/net-gw2.log": {
+   "sha256": "f8569aec10b7bcaa0fca6a4e0573a20cbac63c1a94e9b6bff2092d649401828e",
+   "size": 73
+  },
+  "logs/net-no.log": {
+   "sha256": "d5cbfb8a9db7f84101579569f8e40b3feb217307476ed7beff71f03a4a11575b",
+   "size": 2920
+  },
+  "results/summary.txt": {
+   "sha256": "8233a68bc3cd88a1f5f6a49cf2167a2eb592aca19013b873dcc1cddfa3c8cfb3",
+   "size": 268
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a0d0f2999f097c7489f4da4968555555ffe330f995dd20482f6a6efaf3b2ecc8",
+  "run_id": "2026-12-26_183943Z_ci-checks_62900df"
+ },
+ "run": {
+  "area": "go",
+  "branch_or_pr": "821",
+  "collected_utc": "2026-12-26T19:40:29Z",
+  "commit": "eda566dd32c1ae64d67b4160146c6631aaf75e32",
+  "count_unit": "",
+  "date_utc": "2026-12-26T19:40:29Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_194029Z_go_eda566d",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Support security audits for any project",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PR 821 after the second merge of main: gateway, nodes and clients with the race detector",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

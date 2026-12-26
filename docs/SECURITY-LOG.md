@@ -1,3 +1,20 @@
+## 2026-12-26 — More source types may be uploaded; audit plans that start nothing
+- **Type:** hardening (new feature with its controls) and a wider upload allow-list
+- **CVE / CWE / advisory:** none; CWE-434, CWE-79 (uploads); CWE-639, CWE-918, CWE-20, CWE-400 (plan route); CWE-532 (reports)
+- **Severity:** not scored; no weakness is fixed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/uploads/policy.go`, `internal/gateway/audits.go`, `P2P-AI-Nodes/Go/auditplan`,
+  `P2P-AI-Nodes/Go/internal/lab`
+- **What changed:** 54 source and patch extensions joined the upload allow-list. `POST /v1/audits/plan` recognises a project and
+  plans its audit. The lab applies the shared catalogue's rules.
+- **Why it is secure now:** the new types must sniff as text and are stored and sent only as `text/plain` attachments. Scripts
+  that a click or a web server can start (shell, batch, PowerShell, PHP, Perl), HTML, XML and SVG stay refused. An operator
+  who set `GATEWAY_UPLOAD_ALLOWED_EXTENSIONS` keeps exactly that list. The plan route needs a key and a statement, takes no
+  address, and gives no step that runs the project's code to the network (NIST AC-6, CM-7).
+- **Also repaired:** the lab reads the start of a file through `os.OpenInRoot`, so a file that is swapped for a link during the
+  walk gives nothing (CWE-22, CWE-59, CWE-367; found by gosec G703 in `internal/lab/profile.go`).
+- **Dependencies:** none added.
+- **Verification:** [gateway suite](../HistoryTest/runs/2026-12-26_141041Z_gateway_03850ed/RUN.md), [node suite and offline lab](../HistoryTest/runs/2026-12-26_141049Z_node-go_03850ed/RUN.md), [code, secret and vulnerability scans](../HistoryTest/runs/2026-12-26_141050Z_security-scan_03850ed/RUN.md).
+
 ## 2026-12-26 — A client's choice of tier, peer or model only narrows
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; design against CWE-863, CWE-636, CWE-204, CWE-200, CWE-639, CWE-113

@@ -50,7 +50,7 @@ func TestSkippedFilesAreReported(t *testing.T) {
 	write("long.js", "var a='"+strings.Repeat("a", 3<<19)+"';\neval(b)\n")
 	write("picture.png", strings.Repeat("x", maxFileBytes+1)) // not source: no entry
 	rep := &Report{Engine: "native", Target: "."}
-	scanTree(d, 100, rep)
+	scanTree(auditCatalog(t), d, 100, rep)
 	if rep.Files != 1 || len(rep.Findings) == 0 || rep.Findings[0].File != "long.js" || rep.Findings[0].Line != 2 {
 		t.Fatalf("files %d findings %d", rep.Files, len(rep.Findings))
 	}
@@ -77,7 +77,7 @@ func TestSkippedFilesAreReported(t *testing.T) {
 	}
 	// The limit of findings: the rest is named, and the list is bounded.
 	rep = &Report{}
-	scanTree(d, 0, rep)
+	scanTree(auditCatalog(t), d, 0, rep)
 	if rep.SkippedCount != 1 || !strings.Contains(rep.Skipped[0].Reason, "limit of findings") {
 		t.Fatalf("limit: %+v", rep.Skipped)
 	}

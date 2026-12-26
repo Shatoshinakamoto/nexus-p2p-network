@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/auditplan"
 )
 
 func writeTree(t *testing.T) string {
@@ -27,10 +29,20 @@ func writeTree(t *testing.T) string {
 	return d
 }
 
+// auditCatalog is the shared audit catalogue, as Run loads it.
+func auditCatalog(t *testing.T) *auditplan.Catalog {
+	t.Helper()
+	c, err := auditplan.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
 func TestScanTree(t *testing.T) {
 	d := writeTree(t)
 	rep := &Report{}
-	scanTree(d, 1000, rep)
+	scanTree(auditCatalog(t), d, 1000, rep)
 	fnd := rep.Findings
 	if rep.Files < 3 || rep.SkippedCount != 0 {
 		t.Fatalf("files=%d skipped=%v", rep.Files, rep.Skipped)
