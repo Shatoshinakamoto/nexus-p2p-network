@@ -1,0 +1,4 @@
+gateway main package, go test -race: 944 + 605 + 583 = 2132 pass, 18 skip, 0 fail
+SAST gate: pass, 0 new findings
+TestContextPoolEmbeddings with the old context_pool.go: fail ("readable again": retrieval lexical); with the change: pass
+internal/lab with -race: pass; TestRealToolsOffline with gosec on PATH: fail before, pass after
