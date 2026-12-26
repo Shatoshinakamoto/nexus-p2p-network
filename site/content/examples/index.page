@@ -1,48 +1,28 @@
 ---
-title: Runnable Web Examples
-description: Zero-mock, dependency-free HTML and JavaScript web apps that talk directly to a live P2P-AI Go Gateway on loopback (http://127.0.0.1:8080) with strict CSP, memory-only API keys, and zero innerHTML.
+title: Example programs
+description: Small programs to copy and run against your own gateway, without a framework and without invented answers.
 ---
-# Runnable Web Examples ({{examples.count}} real-stack apps)
-
-Every application here is a standalone static folder (`index.html`, `app.js`, `style.css`) with **zero frameworks, zero npm build steps, and zero mock engines**. If your local NEXUS P2P Go Gateway is not running on loopback, the page tells you clearly instead of inventing fake model answers.
+# Example programs
 
 :::plain In plain English
-You can copy any example folder straight onto your computer, start your local NEXUS P2P Go Gateway on `http://127.0.0.1:8080`, serve the folder over local HTTP, and watch real requests flow through the gateway to an attached P2P node and back. Every line of JavaScript is commented to explain both what it does and which security threat it stops.
+These are small, complete programs. Copy one, start your own gateway, and see real answers. If no gateway is running, the
+program says so.
 :::
 
-## Runnable web apps
-
-```gen pages section=examples group="Runnable Web Apps"
+```gen pages section=examples group="Example programs"
 ```
 
-## How to run any example locally
+## Why the web pages need a small server
 
-1. Start the segmented P2P-AI stack (Go gateway on `http://127.0.0.1:8080` + an attached P2P node, plus optional `p2p-accounts` on `:8081` and Federation Hub on `:8082`):
-   ```sh
-   # See Tutorial 1 (Run the Segmented P2P Stack) for secret exports
-   NODE_LANG=go docker compose --profile p2p-node up --build --wait -d p2p-ollama gateway web p2p-node ingress
-   ```
-2. Serve the built site (or a single example folder) over **loopback HTTP** so the browser sends a local `Origin`:
-   ```sh
-   node site/tools/serve.mjs --port 8099
-   # Open http://127.0.0.1:8099/examples/apps/p2p-web-chat/index.html
-   # Or   http://127.0.0.1:8099/examples/apps/peer-mesh-console/index.html
-   # Or   http://127.0.0.1:8099/examples/apps/accounts-and-federation/index.html
-   ```
-   Or serve one folder directly with Python:
-   ```sh
-   cd site/examples/apps/p2p-web-chat
-   python3 -m http.server 8099 --bind 127.0.0.1
-   ```
-3. Paste a scoped user API key (or `GATEWAY_ADMIN_KEY` in the Peer Mesh Console) into the password field. Keys remain strictly in memory and are cleared on page reload or button click.
+A browser lets a page read answers only from the address the page came from, unless the other address allows it. The
+gateway gives no such permission, on purpose: otherwise any website you visit could try to talk to it. So the example
+pages come from [a small program on your computer](local-page-server.html) that serves the files and passes a short list
+of calls on to the gateway.
 
-## Shared security invariants across all examples
+## What all the programs have in common
 
-| Invariant | How Every Example App Enforces It | Standard |
-|---|---|---|
-| **Loopback-only target** | Regex `/^http:\/\/(127\.0\.0\.1\|localhost)(:\d{1,5})?$/` plus port `1..65535` checked before every `fetch()` | `CWE-918`, `NIST SC-7` |
-| **Zero XSS from model output** | Zero `innerHTML` anywhere; DOM constructed via `document.createElement` and `textContent` exclusively | `CWE-79`, `OWASP ASVS V5.3` |
-| **Strict CSP compatibility** | Separate `app.js` and `style.css`; zero inline `<script>`, zero `style="..."`, zero `on*=` attributes | `OWASP ASVS V14.4` |
-| **Memory-only credentials** | `<input type="password" autocomplete="off">`; never written to `localStorage`, `sessionStorage`, cookies, URLs, or logs; header ASCII validated | `CWE-522`, `CWE-798`, `CWE-113` |
-| **No redirect hijacking** | Every `fetch()` sets `redirect: 'error'` so a misconfigured endpoint cannot forward credentials elsewhere | `CWE-601` |
-| **Bounded resources** | `AbortController` timeouts, interactive **Stop** button (triggers signed `cancel_job`), capped history and raw wire buffers | `CWE-400`, `NIST SC-5` |
+- They talk to your own computer only and refuse other addresses.
+- Your key stays in the memory of the page or in an environment variable. It is not written to a file, to the address bar
+  or to a log.
+- Text from a model is shown as text, never as a part of the page (CWE-79).
+- Requests have a time limit, and answers a size limit.

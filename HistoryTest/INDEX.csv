@@ -2330,3 +2330,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_190052Z_embodied-irreversible_a4b1722,2026-12-22T19:00:52Z,embodied-irreversible,a4b1722,,cloud container,pass,64,0,0,"Embodied commons: the rule for steps that send, pay, publish or delete (ENW-12), Go and the gateway"
 2026-12-22_191030Z_release-workflow_8436541,2026-12-22T19:10:30Z,release-workflow,8436541,,cloud container,pass,18,0,0,"Release workflow: five programs built, and the cases in which a job must stop"
 2026-12-26_125016Z_ci-replay_6f8a978,2026-12-26T12:50:16Z,ci-replay,6f8a978,,cloud container,pass,12,0,0,"The parts of the CI workflow that this change can affect, run before the pull request, and the offline lab with its new"
+2026-12-26_132147Z_site_5ab818c,2026-12-26T13:21:47Z,site,5ab818c,,cloud container,fail,64,0,0,"Documentation site: every page opened in a real browser, page checks, site tools"
+2026-12-26_132538Z_ci-replay_5ab818c,2026-12-26T13:25:38Z,ci-replay,5ab818c,,cloud container,pass,248,0,1,GitHub job 'Script and Compose validation' run on a cloud machine
+2026-12-26_132601Z_site_5ab818c,2026-12-26T13:26:01Z,site,5ab818c,,cloud container,pass,64,0,0,"Documentation site: guides, tutorials, examples and API pages in a real browser"
