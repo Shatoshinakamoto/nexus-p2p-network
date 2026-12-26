@@ -22,6 +22,7 @@
 package gateway
 
 import (
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -190,6 +191,19 @@ var unitChoices = []struct {
 		"10000", "")},
 }
 
+// hostPath turns a usual place into a path that this system takes. configPaths are written as the container's paths;
+// on Windows "/data/x" is not absolute (it lacks a drive), and settings that must be absolute would refuse the value the
+// list offers. The result names the same file: the current drive is added. On Linux and macOS nothing changes.
+func hostPath(p string) string {
+	if filepath.IsAbs(p) {
+		return p
+	}
+	if abs, err := filepath.Abs(p); err == nil {
+		return abs
+	}
+	return p
+}
+
 // choicesFor returns the values offered for one setting, or nil. The default is always in a list, marked as such, so a
 // person can go back to it.
 //
@@ -203,7 +217,7 @@ func choicesFor(s configSetting) []configChoice {
 	case configFixed[s.Key] != nil:
 		from = configFixed[s.Key]
 	case configPaths[s.Key] != "":
-		from = cc(configPaths[s.Key], "the usual place")
+		from = cc(hostPath(configPaths[s.Key]), "the usual place")
 	case s.Type == "integer" || s.Type == "number":
 	unit:
 		for _, u := range unitChoices {

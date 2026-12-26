@@ -1,3 +1,10 @@
+## 2026-12-26 - Config wizard on Windows: offered folders are paths Windows accepts
+
+### Fixed
+- On a gateway that runs on Windows without a container, the wizard offered `/data/settings-shares`, which the gateway
+  refuses because it names no drive. The usual places now get the current drive there. Linux and macOS are unchanged.
+  Found by the Windows test run of UIX-30.
+
 ## 2026-12-26 - Desktop app: every page is walked with the keyboard (UIX-27)
 
 ### Added
