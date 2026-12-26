@@ -20,6 +20,12 @@
 - The page of the training board says that the finished adapter is not sealed on the gateway's disk, that an admin key sees
   jobs for named machines, and how long credits stay held after a failed training.
 
+## 2026-12-26 - Public pages: media jobs do not work with a released engine yet
+
+### Fixed
+- The learn page on chat APIs and the media jobs page no longer say that these jobs work: a NEXUS Engine runtime needs a
+  change (engine pull request 615, not merged) before a node can reach its media routes.
+
 ## 2026-12-26 - A project's check commands belong to its owner; messages and documents that were wrong
 
 ### Security
