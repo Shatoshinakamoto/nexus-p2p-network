@@ -8,10 +8,12 @@ package gateway
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
 	"net/url"
+	"sort"
 	"strings"
 )
 
@@ -169,6 +171,110 @@ type AuditReceipt struct {
 	Target       string `json:"target"`
 	Payload      []byte `json:"payload"`
 	DigestSHA256 string `json:"digest_sha256"`
+}
+
+// AuditFinding is the bounded, scope-neutral input used to create a SARIF audit artifact.
+// File is always a relative repository path; host paths and executable payloads are not accepted.
+type AuditFinding struct {
+	RuleID    string `json:"rule_id"`
+	Level     string `json:"level"` // note | warning | error
+	Message   string `json:"message"`
+	File      string `json:"file,omitempty"`
+	StartLine int    `json:"start_line,omitempty"`
+}
+
+const (
+	MaxAuditFindings     = 1000
+	MaxAuditFindingBytes = 4096
+)
+
+// BuildSARIFAuditReceipt creates a deterministic SARIF 2.1.0 payload for a scoped audit.
+// It is intentionally a serializer only: scanners run in an approved sandbox and their output
+// still requires VerifyAuditReceipt against the caller's explicit scope allow-list.
+func BuildSARIFAuditReceipt(target string, findings []AuditFinding) (AuditReceipt, error) {
+	if err := validateAuditText("target", target, 256); err != nil {
+		return AuditReceipt{}, err
+	}
+	if len(findings) > MaxAuditFindings {
+		return AuditReceipt{}, fmt.Errorf("findings must contain at most %d entries", MaxAuditFindings)
+	}
+	clean := make([]AuditFinding, len(findings))
+	copy(clean, findings)
+	for i := range clean {
+		f := &clean[i]
+		if err := validateAuditText("rule_id", f.RuleID, 128); err != nil {
+			return AuditReceipt{}, err
+		}
+		if f.Level != "note" && f.Level != "warning" && f.Level != "error" {
+			return AuditReceipt{}, fmt.Errorf("finding %q has invalid level", f.RuleID)
+		}
+		if err := validateAuditText("message", f.Message, MaxAuditFindingBytes); err != nil {
+			return AuditReceipt{}, err
+		}
+		if f.File != "" {
+			cleanPath := strings.ReplaceAll(f.File, "\\", "/")
+			if strings.HasPrefix(cleanPath, "/") || cleanPath == ".." || strings.HasPrefix(cleanPath, "../") || strings.Contains(cleanPath, "//") || strings.IndexByte(cleanPath, 0) >= 0 {
+				return AuditReceipt{}, errors.New("finding file must be a relative repository path")
+			}
+			f.File = cleanPath
+			if f.StartLine < 1 {
+				return AuditReceipt{}, errors.New("finding start_line must be positive")
+			}
+		}
+	}
+	sort.SliceStable(clean, func(i, j int) bool {
+		if clean[i].RuleID != clean[j].RuleID {
+			return clean[i].RuleID < clean[j].RuleID
+		}
+		if clean[i].File != clean[j].File {
+			return clean[i].File < clean[j].File
+		}
+		return clean[i].StartLine < clean[j].StartLine
+	})
+	sarifResults := make([]map[string]any, 0, len(clean))
+	for _, finding := range clean {
+		result := map[string]any{
+			"ruleId":  finding.RuleID,
+			"level":   finding.Level,
+			"message": map[string]any{"text": finding.Message},
+		}
+		if finding.File != "" {
+			result["locations"] = []any{map[string]any{
+				"physicalLocation": map[string]any{
+					"artifactLocation": map[string]any{"uri": finding.File},
+					"region":           map[string]any{"startLine": finding.StartLine},
+				},
+			}}
+		}
+		sarifResults = append(sarifResults, result)
+	}
+	run := map[string]any{
+		"tool":    map[string]any{"driver": map[string]any{"name": "NEXUS authorized audit", "version": "1"}},
+		"results": sarifResults,
+	}
+	payload, err := json.Marshal(map[string]any{
+		"$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+		"version": "2.1.0",
+		"runs":    []any{run},
+	})
+	if err != nil {
+		return AuditReceipt{}, fmt.Errorf("marshal SARIF: %w", err)
+	}
+	sum := sha256.Sum256(payload)
+	return AuditReceipt{Target: strings.TrimSpace(target), Payload: payload, DigestSHA256: hex.EncodeToString(sum[:])}, nil
+}
+
+func validateAuditText(name, value string, maxBytes int) error {
+	trimmed := strings.TrimSpace(value)
+	if trimmed == "" || len([]byte(trimmed)) > maxBytes || strings.IndexByte(trimmed, 0) >= 0 {
+		return fmt.Errorf("%s is required and must be at most %d bytes", name, maxBytes)
+	}
+	for _, r := range trimmed {
+		if r < 0x20 && r != '\t' {
+			return fmt.Errorf("%s contains a control character", name)
+		}
+	}
+	return nil
 }
 
 // VerifyAuditReceipt ensures target is in scopeAllowList and payload matches DigestSHA256.
