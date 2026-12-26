@@ -300,7 +300,7 @@ func (b *benchBook) benchShareable() []string {
 // GATEWAY_BENCH_RESULTS_DIR and verified before they leave.
 func (g *Gateway) ownBenchRecords(after string, n int) ([]string, string) {
 	b := g.benchBook()
-	if b.loadErr != nil || b.resultsDir == "" {
+	if b.down() != nil || b.resultsDir == "" {
 		return []string{}, after
 	}
 	ids := b.benchShareable()

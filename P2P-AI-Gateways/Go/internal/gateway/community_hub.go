@@ -497,7 +497,7 @@ func (g *Gateway) hubBenchAuto(l *sharepkg.Listing, addedAt int64) Map {
 		return Map{"queued": 0, "reason": "the benchmark queue is off on this gateway"}
 	}
 	b := g.benchBook()
-	if b.loadErr != nil {
+	if b.down() != nil {
 		return Map{"queued": 0, "reason": "the benchmark queue is unavailable"}
 	}
 	mod := "text"
