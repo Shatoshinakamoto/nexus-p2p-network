@@ -166,3 +166,5 @@ ccae910dca7688b4292cdf4080e80106a3273c4b:P2P-AI-Nodes/Go/cmd/p2pnode/fleet_test.
 # 2026-12-22: made-up hex strings in the recorder's own test (the values it must blank), in a first push of this change on branch claude/history-keylike-gate-17979390999245. The final version builds them from short pieces; the branch could not be deleted from the cloud, and the scan reads every branch.
 a37cd7023ef9540fcb39a6afc68db3d8f908fe63:scripts/test_history_test.py:generic-api-key:93
 a37cd7023ef9540fcb39a6afc68db3d8f908fe63:scripts/test_history_test.py:generic-api-key:94
+# 2026-12-26: a public key in the peer hosting test vectors (device_key_hex). It is made from the bytes 00 to 1f, protects nothing, and is published on purpose for programs in other languages.
+7500757cd3e7c16e0fa21ac5731bb9aa8c87f94f:P2P-AI-Nodes/Go/internal/peerhost/testdata/vectors.json:generic-api-key:2

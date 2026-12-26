@@ -1070,6 +1070,8 @@
 644 P2P-AI-Nodes/Go/cmd/p2phands/resync_test.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/signals.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/signals_test.go
+644 P2P-AI-Nodes/Go/cmd/p2phost/main.go
+644 P2P-AI-Nodes/Go/cmd/p2phost/main_test.go
 644 P2P-AI-Nodes/Go/cmd/p2plab-artex/cleanup_linux.go
 644 P2P-AI-Nodes/Go/cmd/p2plab-artex/cleanup_other.go
 644 P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
@@ -1477,6 +1479,18 @@
 644 P2P-AI-Nodes/Go/internal/packs/manifest.json
 644 P2P-AI-Nodes/Go/internal/packs/packs.go
 644 P2P-AI-Nodes/Go/internal/packs/packs_test.go
+644 P2P-AI-Nodes/Go/internal/peerhost/client.go
+644 P2P-AI-Nodes/Go/internal/peerhost/format.go
+644 P2P-AI-Nodes/Go/internal/peerhost/limits.go
+644 P2P-AI-Nodes/Go/internal/peerhost/owner.go
+644 P2P-AI-Nodes/Go/internal/peerhost/peerhost_test.go
+644 P2P-AI-Nodes/Go/internal/peerhost/pool.go
+644 P2P-AI-Nodes/Go/internal/peerhost/provider.go
+644 P2P-AI-Nodes/Go/internal/peerhost/seal.go
+644 P2P-AI-Nodes/Go/internal/peerhost/serve.go
+644 P2P-AI-Nodes/Go/internal/peerhost/testdata/vectors.json
+644 P2P-AI-Nodes/Go/internal/peerhost/transport.go
+644 P2P-AI-Nodes/Go/internal/peerhost/web.go
 644 P2P-AI-Nodes/Go/internal/reach/devicetls.go
 644 P2P-AI-Nodes/Go/internal/reach/devicetls_test.go
 644 P2P-AI-Nodes/Go/internal/reach/dial.go
@@ -1595,6 +1609,7 @@
 644 P2P-AI-Nodes/Go/internal/teleport/receipt.go
 644 P2P-AI-Nodes/Go/internal/teleport/receipt_test.go
 644 P2P-AI-Nodes/Go/internal/teleport/roundtrip_test.go
+644 P2P-AI-Nodes/Go/internal/teleport/scanfile_test.go
 644 P2P-AI-Nodes/Go/internal/teleport/secrets.go
 644 P2P-AI-Nodes/Go/internal/teleport/source.go
 644 P2P-AI-Nodes/Go/internal/teleport/source_test.go
@@ -1662,6 +1677,7 @@
 644 P2P-AI-Nodes/Go/sharestore/filecid.go
 644 P2P-AI-Nodes/Go/sharestore/filecid_test.go
 644 P2P-AI-Nodes/Go/sharestore/lease.go
+644 P2P-AI-Nodes/Go/sharestore/list_test.go
 644 P2P-AI-Nodes/Go/sharestore/sharestore.go
 644 P2P-AI-Nodes/Go/sharestore/sharestore_test.go
 644 P2P-AI-Nodes/Go/sharestore/testdata/content.car
