@@ -104,6 +104,9 @@ the checks call (cargo, npm/node, go, Python, PowerShell; MinGW/CMake/Ninja for 
 See every option in [commands/local-ci.md](../commands/local-ci.md) and every key in
 [configuration/local-ci.md](../configuration/local-ci.md).
 
+To run a check on another of your machines, see [fleet-ci-runners.md](fleet-ci-runners.md) (`p2pnode --ci-op`, SHP-N14). It is a
+separate tool: it reads its own checks file and posts no commit statuses.
+
 ## Dependencies
 
 | Name | Version | Purpose | CVE check |

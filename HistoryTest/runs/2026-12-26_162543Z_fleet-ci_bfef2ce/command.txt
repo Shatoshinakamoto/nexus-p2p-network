@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash /tmp/net-ci-run/check.sh /tmp/wt/net-ci /tmp/net-ci-run/bin/gosec /tmp/nbx-net-ci/release/p2p-nativebox

@@ -84,6 +84,7 @@ var NativeClients = map[string]string{
 	"tandemforge": "TandemForge",
 	"p2p-desktop": "P2P-AI desktop app",
 	"p2pai-cli":   "p2pai command line",
+	"9router":     "9Router", // NSR-8: the 9Router gateway signs in instead of holding a pasted key
 }
 
 // ConfigFromEnv reads and validates the settings.

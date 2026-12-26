@@ -284,6 +284,30 @@ func looksLikeAccountToken(tok string) bool {
 	return len(tok) <= accounts.MaxTokenBytes && strings.Count(tok, ".") == 2 && strings.HasPrefix(tok, "eyJ")
 }
 
+// signInInfo answers GET /v1/sign-in (NSR-8): which account services this gateway trusts and the name to ask a token
+// for. An app needs both to start a sign-in, so its user types only the gateway's address.
+//
+// Anyone may ask, because an app has no credential before the sign-in. The per-IP limit has already run.
+// Returns 404 while GATEWAY_ACCOUNTS_ACCEPT is off or no home is known yet.
+//
+// SECURITY: only public values: issuer addresses and the gateway id, never the pinned keys' settings, the account key
+// or a feed key (CWE-200). The answer is a claim of this gateway, not a proof: a hostile gateway could name another
+// gateway's id to receive a token meant for that one. So an app must show id and account service to the person before
+// it opens the sign-in (docs/features/gateway-universal-accounts.md, CWE-441).
+func (g *Gateway) signInInfo(w http.ResponseWriter) *apiErr {
+	issuers := []string{}
+	if g.Cfg.AccountsAccept == "on" {
+		for _, h := range g.accountHomes() {
+			issuers = append(issuers, h.issuer)
+		}
+	}
+	if len(issuers) == 0 {
+		return newErr(404, "this gateway does not take account sign-ins", "not_found")
+	}
+	return ok(w, Map{"object": "sign_in", "gateway_id": g.Cfg.GatewayID, "account_services": issuers,
+		"scopes": accounts.DefaultScopes})
+}
+
 // accountRouteScope returns the scope a route needs from an account token, or "" when account tokens
 // may not use it at all.
 func accountRouteScope(method, p string) string {

@@ -1,0 +1,11 @@
+id: 2026-12-26_162254Z_fuzz_dd9ccf1
+verdict: pass
+verdict_reason: Both calls ended with exit code 0
+passed: 36
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: dd9ccf15e8b7e99674b4eadd6588a17c2ae5583d
+machine: cloud

@@ -90,6 +90,9 @@ file contents are never kept, only what happened. **Show only refused and failed
 
 #### Files and history
 
+**Folders for AI apps** at the top (since 2026-12-26) lets apps such as Claude Code or Cursor work with files on this
+computer, only in the folders you add and only the way you choose there ([how it works](features/desktop-file-tool.md)).
+
 When the network's agents work on a project copy on your computer, this page shows a git-style timeline: every file
 added, changed, moved or deleted, with lines added and removed. Pick a project copy on the left; type part of a path to
 filter.
