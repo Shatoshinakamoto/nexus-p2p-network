@@ -1,3 +1,42 @@
+## 2026-12-26 — The way between two machines over the relays of a signed list
+- **Type:** hardening (security design of a new feature)
+- **CVE / CWE / advisory:** none; CWE-441, CWE-294, CWE-613, CWE-668, CWE-863, CWE-1188; NIST SP 800-53 AC-2(3), AC-3, CM-7, SC-8
+- **Severity:** none; no fault was fixed. Nothing connects to a relay without `--relays-file` and `--relays-key`.
+- **Affected:** `P2P-AI-Nodes/Go`: new `internal/fleetway`, `cmd/p2pnode/way.go`; `internal/reach/tunnel.go` can ask for the local target of each
+  connection (`Targets`). No new dependency.
+- **What changed:** the services of `p2pnode` register at the relays of a signed list themselves, and the other side dials them there.
+- **Why it is secure now:** only relays that enforce a list of keys are used, and they get the members of the fleet log. Every
+  service still checks key, membership and switches itself. A number leads to a loopback port only while the program that offered it lives.
+- **Verification:** the tests are written and not run yet; the archived run is linked here once it is recorded (RUNLINK).
+
+## 2026-12-26 — New access to chats, files and a terminal of a machine without SSH (SHP-N10)
+- **Type:** hardening (security design of a new feature)
+- **CVE / CWE / advisory:** none; CWE-22, CWE-59, CWE-78, CWE-287, CWE-362, CWE-552, CWE-613, CWE-862, CWE-1188;
+  NIST SP 800-53 AC-3, AC-6, AC-12, AC-17, AU-2, AU-3, IA-3, SC-8
+- **Severity:** none; no fault was fixed. Off until a person writes an access file and starts `serve` with `--host-accept on`.
+- **Affected:** `P2P-AI-Nodes/Go`: new `internal/hostapi`, `cmd/p2pnode/host.go`, `rawterm_*.go`. No new dependency.
+- **What changed:** devices of a fleet can read conversations, get and put files and open a shell, each ability given by itself.
+- **Why it is secure now:** both device keys are proven, and fleet log, access file and switches are read again for every session
+  and twice a second while one is open. Files stay in the listed folders through `os.Root`; links, names for secrets and git's own
+  folder are refused. Every session is listed and can be ended at once.
+- **Accepted:** `terminal` is a login to the account, equal to SSH; a program started with `setsid` goes on after it, as with SSH.
+- **Verification:** the tests are written and not run yet; the archived run is linked here once it is recorded (RUNLINK).
+
+## 2026-12-26 — New read-only sharing of agent conversations (SHP-N13)
+- **Type:** hardening (security design of a new feature)
+- **CVE / CWE / advisory:** none; CWE-200, CWE-311, CWE-345, CWE-150, CWE-214, CWE-362, CWE-613; NIST SP 800-53 AC-6, AC-12, AC-22, SC-8, SC-13
+- **Severity:** none; no fault was fixed. Nothing is shared until a person starts it.
+- **Affected:** `P2P-AI-Nodes/Go`: new `internal/convshare`, `internal/convo`, `internal/ownfile`, `internal/teleport/redact.go`,
+  `cmd/p2pnode/share.go`. No new dependency, no change in the gateway.
+- **What changed:** a person can show a conversation with an agent to a guest through the settings-share relay of a gateway.
+- **Why it is secure now:** the text is sealed with AES-256-GCM on the person's machine, with keys that HKDF-SHA-256 makes from 32 random
+  bytes in the link; optionally also bound to the guest's own key with HPKE (ML-KEM-768 and X25519). The person reads a draft and
+  says yes; a draft with a known kind of key in it is refused. The guest has no way to send anything. Expiry, view limit and
+  revocation for each guest.
+- **Accepted:** without a guest key the link is the key; the gateway sees addresses, times, number and rough sizes of parts; no
+  scan finds every private word, so the person has to read the draft.
+- **Verification:** the tests are written and not run yet; the archived run is linked here once it is recorded (RUNLINK).
+
 ## 2026-12-26 — New exchange between the machines of one fleet: layout, sessions and use (SHP-N12, SHP-N11)
 - **Type:** hardening (security design of a new feature)
 - **CVE / CWE / advisory:** none; CWE-287, CWE-290, CWE-294, CWE-362, CWE-367, CWE-770, CWE-863, CWE-1188, CWE-200, CWE-150;

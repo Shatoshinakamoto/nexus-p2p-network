@@ -31,8 +31,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net"
-	"net/netip"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -43,8 +41,8 @@ import (
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetway"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
-	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport"
 )
 
@@ -62,6 +60,7 @@ type ciFlags struct {
 	maxMB                                                         int
 	yes                                                           bool
 	set                                                           []string
+	way                                                           wayFlags
 }
 
 // ciArgs says for every action which arguments it takes; the ones before the "|" are needed.
@@ -110,7 +109,7 @@ func (a *ciFlags) validate(f fleetFlags, configPath string) error {
 		return errors.New("--ci-op must be offer, run, list, fetch, cancel or verify")
 	}
 	needed, more, _ := strings.Cut(spec, "|")
-	for _, n := range strings.Fields(needed) {
+	for _, n := range a.way.needs(needed) {
 		if !slices.Contains(a.set, n) {
 			return fmt.Errorf("%s needs --ci-%s", a.op, n)
 		}
@@ -119,6 +118,9 @@ func (a *ciFlags) validate(f fleetFlags, configPath string) error {
 		if n != "op" && !slices.Contains(strings.Fields(needed+more), n) {
 			return fmt.Errorf("%s takes no --ci-%s", a.op, n)
 		}
+	}
+	if err := a.way.check(a.op != "verify" && (a.op != "list" || a.to != "")); err != nil {
+		return err
 	}
 	best := a.op == "run" && a.to == ciBest
 	plain := fleetFlags{key: f.key, log: f.log, id: f.id}
@@ -138,7 +140,7 @@ func (a *ciFlags) validate(f fleetFlags, configPath string) error {
 		return errors.New("--ci-job is 8 to 32 characters of a job id")
 	case a.op == "run" && !fleetci.ValidCheckName(a.check):
 		return errors.New("--ci-check is the name of a check: a-z, 0-9, dot, dash and underscore")
-	case a.op == "list" && (a.to == "") != (len(a.peers) == 0):
+	case a.op == "list" && (a.to == "") != (len(a.peers) == 0) && !(a.to != "" && a.way.on()):
 		return errors.New("to list this device's jobs on another machine give --ci-to and --ci-peer")
 	// SECURITY: CWE-1188; two decisions, not one: the action and the switch, so a copied command line does not open a runner.
 	case a.op == "offer" && a.accept != "on" && a.accept != "off":
@@ -277,10 +279,16 @@ func (c *ciCall) offer(ctx context.Context, conf *fleetci.Config) error {
 	if err := r.Prepare(); err != nil {
 		return err
 	}
-	ln, err := reach.ListenLoopback(c.listen)
+	ln, err := c.way.listen(c.listen)
 	if err != nil {
 		return errors.New("--ci-listen must be a free loopback address such as 127.0.0.1:7950")
 	}
+	end, err := c.way.offer(ctx, c.id, c.keeper, c.fleet.log, fleetway.CI, ln, c.err)
+	if err != nil {
+		_ = ln.Close()
+		return err
+	}
+	defer end()
 	c.say("this machine runs these checks for the devices of its fleet: %s", strings.Join(conf.Names(), ", "))
 	switch conf.Sandbox {
 	case fleetci.SandboxNone:
@@ -312,9 +320,8 @@ func (c *ciCall) device(name string) (fleet.Member, error) {
 	return fleet.Member{}, errors.New("--ci-to is no device of this fleet: use a key (64 characters) or an id (40 characters) from p2pnode --fleet-op devices, or best")
 }
 
-// client talks to the runner m through the port forward the person named for it. ok is false when there is none.
-//
-// Security: CWE-668 / CWE-918; a literal loopback address only, as for every other end of a forward.
+// client talks to the runner m through the port forward the person named for it, else over the relays of --relays-file. ok is
+// false when there is neither.
 func (c *ciCall) client(m fleet.Member) (cl *fleetci.Client, ok bool, err error) {
 	addr := ""
 	for _, p := range c.peers {
@@ -327,19 +334,12 @@ func (c *ciCall) client(m fleet.Member) (cl *fleetci.Client, ok bool, err error)
 			return nil, false, errors.New("--ci-peer must be DEVICE_ID=127.0.0.1:PORT when there are several machines, or with --ci-to best")
 		}
 	}
-	if addr == "" {
+	if addr == "" && !c.way.on() {
 		return nil, false, nil
 	}
-	ap, err := netip.ParseAddrPort(addr)
-	if err != nil || !ap.Addr().IsLoopback() || ap.Port() == 0 {
-		return nil, false, errors.New("--ci-peer must be a loopback address such as 127.0.0.1:7951, the --listen address of p2preach forward")
-	}
-	dial := func(ctx context.Context) (net.Conn, error) {
-		conn, err := (&net.Dialer{Timeout: 10 * time.Second}).DialContext(ctx, "tcp", ap.String())
-		if err != nil {
-			return nil, errors.New("nothing answers at " + ap.String() + ": is p2preach forward running there?")
-		}
-		return conn, nil
+	dial, err := c.way.dialer(c.id, m.Device, fleetway.CI, addr, "--ci-peer")
+	if err != nil {
+		return nil, false, err
 	}
 	return &fleetci.Client{Key: c.id.Priv, Runner: m.Device, Dial: dial, OnState: func(state string, ahead int) {
 		if state == fleetci.StateQueued && ahead > 0 {
@@ -548,9 +548,9 @@ func (c *ciCall) toRunner(key string) (*fleetci.Client, error) {
 	return cl, err
 }
 
-// cancel is cancel: with --ci-peer a job of this device on another machine, without it a job of anybody on this one.
+// cancel is cancel: with --ci-peer or --relays-file a job of this device on another machine, without it a job of anybody on this one.
 func (c *ciCall) cancel(ctx context.Context) error {
-	if len(c.peers) == 0 {
+	if len(c.peers) == 0 && !c.way.on() {
 		store, err := fleetci.OpenStore(filepath.Join(c.dir, "runner", "jobs"))
 		if err != nil {
 			return err

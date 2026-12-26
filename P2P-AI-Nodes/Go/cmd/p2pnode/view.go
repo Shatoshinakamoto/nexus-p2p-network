@@ -29,8 +29,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net"
-	"net/netip"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -41,8 +39,8 @@ import (
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetview"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetway"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
-	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 )
 
 // viewFlags are the --view-* arguments. set holds the names of the ones that were given, without the prefix.
@@ -53,6 +51,7 @@ type viewFlags struct {
 	interval                                          time.Duration
 	changes                                           bool
 	set                                               []string
+	way                                               wayFlags
 }
 
 const viewPrefix = "view-"
@@ -110,7 +109,7 @@ func (a *viewFlags) check(f fleetFlags) error {
 		return errors.New("--view-op must be layout-show, layout-set, layout-remove, layout-put, layout-watch, usage-show, usage-sync or serve")
 	}
 	needed, more, _ := strings.Cut(spec, "|")
-	for _, n := range strings.Fields(needed) {
+	for _, n := range a.way.needs(needed) {
 		if !a.has(n) {
 			return fmt.Errorf("%s needs --view-%s", a.op, n)
 		}
@@ -123,10 +122,13 @@ func (a *viewFlags) check(f fleetFlags) error {
 	if f != (fleetFlags{key: f.key, log: f.log, id: f.id}) {
 		return errors.New("--view-op takes --fleet-key, --fleet-log and --fleet-id, and no other --fleet-* argument")
 	}
+	if err := a.way.check(a.has("to") || a.op == "serve"); err != nil {
+		return err
+	}
 	from, to := a.days()
 	switch {
-	case a.has("to") != a.has("peer"):
-		return errors.New("--view-to and --view-peer go together")
+	case a.has("to") != a.has("peer") && !(a.has("to") && a.way.on()):
+		return errors.New("--view-to and --view-peer go together (or give --relays-file instead of --view-peer)")
 	case a.has("to") && a.has("layout"):
 		return errors.New("with --view-to the other machine's own layout file is used: drop --view-layout")
 	case a.has("expect") && !fleetview.ValidTag(a.expect):
@@ -161,12 +163,13 @@ func (a *viewFlags) days() (from, to string) {
 // viewCall is one run of --view-op.
 type viewCall struct {
 	viewFlags
-	id     *node.Identity // nil for an action on this machine's own layout file
-	keeper *fleet.Keeper
-	ls     *fleetview.LayoutStore
-	us     *fleetview.UsageStore
-	out    io.Writer
-	err    io.Writer
+	id      *node.Identity // nil for an action on this machine's own layout file
+	keeper  *fleet.Keeper
+	logPath string // of the fleet log
+	ls      *fleetview.LayoutStore
+	us      *fleetview.UsageStore
+	out     io.Writer
+	err     io.Writer
 }
 
 // viewRun runs one action and returns the exit code. SIGINT and SIGTERM end it.
@@ -182,7 +185,7 @@ func viewRunCtx(ctx context.Context, a viewFlags, f fleetFlags, configPath strin
 	if err := a.check(f); err != nil {
 		return bad(err)
 	}
-	c := &viewCall{viewFlags: a, out: &lockedWriter{w: stdout}, err: stderr}
+	c := &viewCall{viewFlags: a, logPath: f.log, out: &lockedWriter{w: stdout}, err: stderr}
 	remote := a.has("to")
 	needsKey := remote || a.op == "serve" || a.op == "usage-show"
 	switch {
@@ -292,8 +295,7 @@ func (c *viewCall) emitLayout(l *fleetview.Layout) {
 
 // client returns the way to the machine --view-to names.
 //
-// Security: a key or an id only, never a label: any member can give any device any label (CWE-290). The address must be a
-// literal loopback address, the near end of a port forward (CWE-668, CWE-918).
+// Security: a key or an id only, never a label: any member can give any device any label (CWE-290).
 func (c *viewCall) client() (*fleetview.Client, error) {
 	l, err := c.keeper.Load(time.Now())
 	if err != nil {
@@ -313,17 +315,11 @@ func (c *viewCall) client() (*fleetview.Client, error) {
 	if b, err := hex.DecodeString(key); err != nil || len(b) != 32 {
 		return nil, fmt.Errorf("%w: --view-to is no device of this fleet: use a key (64 characters) or an id (40 characters) from p2pnode --fleet-op devices", errViewArgs)
 	}
-	ap, err := netip.ParseAddrPort(c.peer)
-	if err != nil || !ap.Addr().IsLoopback() || ap.Port() == 0 {
-		return nil, fmt.Errorf("%w: --view-peer must be a loopback address such as 127.0.0.1:7950, the --listen address of p2preach forward", errViewArgs)
+	dial, err := c.way.dialer(c.id, key, fleetway.View, c.peer, "--view-peer")
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", errViewArgs, err)
 	}
-	return &fleetview.Client{Key: c.id.Priv, Fleet: c.keeper, To: key, Now: time.Now, Dial: func(ctx context.Context) (net.Conn, error) {
-		conn, err := (&net.Dialer{Timeout: 10 * time.Second}).DialContext(ctx, "tcp", ap.String())
-		if err != nil {
-			return nil, errors.New("nothing answers at " + ap.String() + ": is p2preach forward running there?")
-		}
-		return conn, nil
-	}}, nil
+	return &fleetview.Client{Key: c.id.Priv, Fleet: c.keeper, To: key, Now: time.Now, Dial: dial}, nil
 }
 
 // load returns the layout of this machine, or of the one --view-to names.
@@ -505,7 +501,7 @@ func (c *viewCall) sync(ctx context.Context) error {
 
 // serve is serve.
 func (c *viewCall) serve(ctx context.Context) error {
-	ln, err := reach.ListenLoopback(c.listen)
+	ln, err := c.way.listen(c.listen)
 	if err != nil {
 		return fmt.Errorf("%w: --view-listen must be a free loopback address such as 127.0.0.1:7949", errViewArgs)
 	}
@@ -518,6 +514,12 @@ func (c *viewCall) serve(ctx context.Context) error {
 	if strings.Contains(c.share, fleetview.ViewUsage) {
 		s.Usage = c.us
 	}
+	end, err := c.way.offer(ctx, c.id, c.keeper, c.logPath, fleetway.View, ln, c.err)
+	if err != nil {
+		_ = ln.Close()
+		return err
+	}
+	defer end()
 	c.emit(map[string]any{"listening": ln.Addr().String(), "share": strings.Split(c.share, ","), "changes": c.changes})
 	return s.Serve(ctx, ln)
 }

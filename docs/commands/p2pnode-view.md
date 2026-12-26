@@ -53,6 +53,7 @@ and does nothing (CWE-20).
 | `--view-usage` | file | `fleet_usage_file` of `--config`, else `fleet-usage.json` next to `--fleet-log` | | The index. Same file rules |
 | `--view-to` | text | this machine | device key (64 hex characters) or device id (40), from `p2pnode --fleet-op devices` | The other machine. **Never a label**: any member can give any device any label (CWE-290). Needs `--view-peer` |
 | `--view-peer` | address | none | a loopback IP literal with a port | Where `p2preach forward` listens on this machine. Names and other addresses are refused (CWE-668, CWE-918) |
+| `--relays-file`, `--relays-key`, `--allow-private-relay` | | none | | The way over the relays of a signed list instead of `--view-listen` and `--view-peer`: [features/fleet-way.md](../features/fleet-way.md) |
 | `--view-listen` | address | none | a loopback IP literal with a port; `:0` picks a free one | Where `serve` answers. Nothing listens on the network |
 | `--view-share` | text | none, needed | `layout`, `usage`, `layout,usage` | What **every** member of the fleet can read here (CWE-1188) |
 | `--view-changes` | switch | off | | **Every** member of the fleet can change this machine's layout. Without it they only read (NIST AC-6). Takes no value |

@@ -1,3 +1,27 @@
+## 2026-12-26 - The way between my machines opens by itself
+
+### Added
+- `p2pnode --view-op`, `--ci-op`, `--teleport-op` and `--host-op` take `--relays-file` and `--relays-key`: the way to the other machine
+  opens over the relays of the signed list. Nobody has to start `p2preach serve` and `p2preach forward` first. Only members of the
+  fleet get through, as before ([features/fleet-way.md](features/fleet-way.md)).
+
+## 2026-12-26 - Chats, files and a terminal of my machine without SSH (SHP-N10)
+
+### Added
+- `p2pnode --host-op serve|sessions|end` and `can|ls|get|put|chats|chat|terminal`: a machine whose SSH is off can be used by the devices
+  that its owner writes into an access file, each ability by itself. The owner sees who is in and can end it at once. Off by
+  default; a shell needs a switch of its own ([features/fleet-host-access.md](features/fleet-host-access.md),
+  [commands/p2pnode-host.md](commands/p2pnode-host.md), [configuration/host-access.md](configuration/host-access.md)).
+
+## 2026-12-26 - Show a conversation with an agent to a guest, read-only (SHP-N13)
+
+### Added
+- `p2pnode --share-op prepare|start|list|revoke|view|guest-key`: a fixed copy or a live view of an agent conversation for a guest,
+  encrypted end to end. You read and change a draft first; known kinds of secrets are taken out. Each guest has a link of
+  their own with expiry and a limit of views, and each can be ended at once
+  ([features/session-sharing.md](features/session-sharing.md), [commands/p2pnode-share.md](commands/p2pnode-share.md)).
+- The gateway's settings-share relay carries the sealed parts; it needs no change.
+
 ## 2026-12-26 - My machines show each other what is open and what they did (SHP-N12, SHP-N11)
 
 ### Added

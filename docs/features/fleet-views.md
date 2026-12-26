@@ -163,7 +163,7 @@ therefore no new advisory to look up.
   numbers; adding both would count twice.
 * **The layout is what clients write into it.** Nothing fills it by itself, and the desktop app and the IDE do not read it yet.
 * **Every pair of machines has to meet once.** Numbers of a third machine do not travel through the second one.
-* **The way to another machine is set up by hand** (`p2preach serve` and `forward`). `layout-watch` on another machine asks again
+* The way to another machine opens by itself with `--relays-file` ([fleet way](fleet-way.md)), else you set it up by hand (`p2preach serve` and `forward`). `layout-watch` on another machine asks again
   every few seconds; there is no push.
 * **The oldest records go** after 4,000 for a machine. A machine whose index file was deleted starts a new one; the others keep the
   old numbers and add the new ones. If an old copy of the file is put back, the others ignore its use records until their version

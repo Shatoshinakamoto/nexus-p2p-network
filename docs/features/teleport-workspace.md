@@ -160,6 +160,9 @@ everything as your ordinary user.
 
 ### Straight to the other machine
 
+With a signed relay list the way opens by itself: add `--relays-file relays.json --relays-key PUBLISHER_KEY` on both machines and leave out
+`--teleport-listen` and `--teleport-peer` ([fleet way](fleet-way.md)). By hand:
+
 **Desktop, the machine that receives.** One window for the inbox, one for the way to it:
 
 ```bash
