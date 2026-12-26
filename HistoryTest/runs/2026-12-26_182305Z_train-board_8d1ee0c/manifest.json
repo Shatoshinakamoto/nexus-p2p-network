@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "383f3ba8664a59eb1efef998780fce802d9bca0f2d8a311a9bdbd89eed7a96ae",
+   "size": 1921
+  },
+  "command.txt": {
+   "sha256": "4da306b084252748ac4fa58fcbef0ff6c2447259f759fad1074b2f6ce2a3a04a",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "6402d47dc4c9f1ed2d5b2f48bef27306d9c40f8dd7b51154c49760ac90cbf612",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "d7a3a0cf33599f4a1872a6a080419971dabaf68ba6103b41ca0250b355e3aaa0",
+   "size": 630
+  },
+  "results/summary.txt": {
+   "sha256": "1e87cd77a946fd408e72b858321d586b35c0d186a01bc1da41a3adee4623146b",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d18c90285ff3172a650285f8f4c69c3893f1f9d300d5dfc6cec2149cf4b1e985",
+  "run_id": "2026-12-26_181341Z_go_8d1ee0c"
+ },
+ "run": {
+  "area": "train-board",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8d1ee0cbe62ef730449177034a5213fe67e91aa2",
+  "count_unit": "",
+  "date_utc": "2026-12-26T18:23:05Z",
+  "dirty": false,
+  "duration_s": 657.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_182305Z_train-board_8d1ee0c",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

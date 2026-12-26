@@ -1,0 +1,38 @@
+15:30:28 provider hp_45d178d4e3115983 node e30a0148d2ee70692a6d3f133ebbc2cb84aa6194a06983ed60ae85e7edd8b894 offering desktop.app [notepad] in [vm] for 7200 s
+15:30:28 waiting for 15 s without mouse or keyboard
+15:30:29 [long] started ht_0ee45ca7508e5e76
+15:32:34 waiting for 15 s without mouse or keyboard
+== results
+long [{"status": "done", "error": null, "steps": 12}, "120 s", "same provider True", "registered again False", "pauses 0"]
+reputation {"disputed": 0, "done": 1, "good": 0, "logged": 0, "node_key": "[REDACTED:secret]", "score": 0, "tasks": 1, "witness_rejected": 0, "witnessed": 0}
+drop ["gateway stop 0", "registered again 2.6 s after the gateway was back", ["2026-12-22T15:32:34Z the gateway had dropped this provider; registered again as hp_aee15c180ed32811 for the rest of the offer"], "new id True", {"status": "done", "error": null, "steps": 12}]
+stop ["Ctrl-C 0: gone after 0.0 s, exit 0", "window closed 3221225786: listed before True, gone after 0.2 s, exit 0"]
+== serve window
+provider hp_45d178d4e3115983 node e30a0148d2ee70692a6d3f133ebbc2cb84aa6194a06983ed60ae85e7edd8b894 offering desktop.app [notepad] in [vm] for 7200 s
+task ht_0ee45ca7508e5e76: step 1 navigate in notepad allowed (dry run, nothing done)
+task ht_0ee45ca7508e5e76: step 2 click in notepad allowed (dry run, nothing done)
+task ht_0ee45ca7508e5e76: step 3 click in notepad allowed (dry run, nothing done)
+task ht_0ee45ca7508e5e76: step 4 click in notepad allowed (dry run, nothing done)
+task ht_0ee45ca7508e5e76: step 5 click in notepad allowed (dry run, nothing done)
+task ht_0ee45ca7508e5e76: step 6 click in notepad allowed (dry run, nothing done)
+task ht_0ee45ca7508e5e76: step 7 click in notepad allowed (dry run, nothing done)
+task ht_0ee45ca7508e5e76: step 8 click in notepad allowed (dry run, nothing done)
+task ht_0ee45ca7508e5e76: step 9 click in notepad allowed (dry run, nothing done)
+task ht_0ee45ca7508e5e76: step 10 click in notepad allowed (dry run, nothing done)
+task ht_0ee45ca7508e5e76: step 11 click in notepad allowed (dry run, nothing done)
+task ht_0ee45ca7508e5e76: step 12 click in notepad allowed (dry run, nothing done)
+2026-12-22T15:32:34Z the gateway had dropped this provider; registered again as hp_aee15c180ed32811 for the rest of the offer
+task ht_e29e71728812decd: step 1 navigate in notepad allowed (dry run, nothing done)
+task ht_e29e71728812decd: step 2 click in notepad allowed (dry run, nothing done)
+task ht_e29e71728812decd: step 3 click in notepad allowed (dry run, nothing done)
+task ht_e29e71728812decd: step 4 click in notepad allowed (dry run, nothing done)
+task ht_e29e71728812decd: step 5 click in notepad allowed (dry run, nothing done)
+task ht_e29e71728812decd: step 6 click in notepad allowed (dry run, nothing done)
+task ht_e29e71728812decd: step 7 click in notepad allowed (dry run, nothing done)
+task ht_e29e71728812decd: step 8 click in notepad allowed (dry run, nothing done)
+task ht_e29e71728812decd: step 9 click in notepad allowed (dry run, nothing done)
+task ht_e29e71728812decd: step 10 click in notepad allowed (dry run, nothing done)
+task ht_e29e71728812decd: step 11 click in notepad allowed (dry run, nothing done)
+task ht_e29e71728812decd: step 12 click in notepad allowed (dry run, nothing done)
+
+total 264 s

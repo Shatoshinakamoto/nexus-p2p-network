@@ -1,0 +1,218 @@
+panic: test timed out after 10m0s
+	running tests:
+		TestHostBetweenTwoMachines (9m14s)
+
+goroutine 1542 [running]:
+testing.(*M).startAlarm.func1()
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2961 +0x605
+created by time.goFunc
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/time/sleep.go:182 +0x45
+
+goroutine 1 [chan receive, 9 minutes]:
+testing.(*T).Run(0xc0000f6908, {0xeb54fc, 0x1a}, 0x15abce8)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2268 +0xb3e
+testing.runTests.func1(0xc0000f6908)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2744 +0x85
+testing.tRunner(0xc0000f6908, 0xc0008ffa08)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2195 +0x21d
+testing.runTests({0xec7151, 0x2b}, {0xed0a8c, 0x37}, 0xc000240060, {0x161a740, 0x24, 0x24}, {0xc2c425d90cfd50ac, 0x8bb9a113e0, ...})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2742 +0x9ea
+testing.(*M).Run(0xc0001d5e00)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2602 +0xf45
+github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.TestMain(0xc0001d5e00)
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/ci_test.go:34 +0x38
+main.main()
+	_testmain.go:118 +0x172
+
+goroutine 1540 [syscall, 9 minutes]:
+syscall.Syscall6(0xf7, 0x1, 0x2a1b, 0x0, 0x1000004, 0x0, 0x0)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/syscall/syscall_linux.go:96 +0x45
+golang.org/x/sys/unix.Waitid(0x1, 0x2a1b, 0x0, 0x1000004, 0x0)
+	/root/go/pkg/mod/golang.org/x/sys@v0.50.0/unix/zsyscall_linux.go:249 +0xab
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.startTerminal.func3()
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/pty_linux.go:93 +0x88
+created by github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.startTerminal in goroutine 1515
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/pty_linux.go:91 +0x12b1
+
+goroutine 20 [syscall, 10 minutes]:
+os/signal.signal_recv()
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/runtime/sigqueue.go:152 +0x98
+os/signal.loop()
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/os/signal/signal_unix.go:23 +0x1d
+created by os/signal.Notify.func2.1 in goroutine 34
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/os/signal/signal.go:164 +0x47
+
+goroutine 1515 [IO wait, 9 minutes]:
+internal/poll.runtime_pollWait(0x7ffab3951200, 0x72)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0xc0000a9ac0, 0x72, 0x1)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_poll_runtime.go:84 +0xb1
+internal/poll.(*pollDesc).waitRead(...)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Read(0xc0000a9aa0, {0xc000812000, 0x8000, 0x8000})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_unix.go:170 +0x499
+os.(*File).read(...)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/os/file_posix.go:30
+os.(*File).Read(0xc0003202a8, {0xc000812000, 0x8000, 0x8000})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/os/file.go:144 +0xad
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*session).terminal(0xc000b6e140, {0x15a99b8, 0xc000c30550}, 0xc0005d5200)
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/server.go:575 +0x90d
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*session).answer(0xc000b6e140, {0x15a99b8, 0xc000c30550}, 0xc0005d5200)
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/server.go:404 +0xac5
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*Server).serve(0xc000e44800, {0x15a99b8, 0xc000d66780}, {0x15ab230, 0xc000320258}, 0xc000bce1e0)
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/server.go:370 +0x1fcf
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*Server).Serve.func3()
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/server.go:170 +0x179
+sync.(*WaitGroup).Go.func1()
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/sync/waitgroup.go:258 +0x4a
+created by sync.(*WaitGroup).Go in goroutine 1524
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/sync/waitgroup.go:238 +0x73
+
+goroutine 1525 [select]:
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*Server).watch(0xc000e44800, {0x15a99b8, 0xc000d66780})
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/server.go:180 +0x185
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*Server).Serve.func2()
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/server.go:151 +0x47
+sync.(*WaitGroup).Go.func1()
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/sync/waitgroup.go:258 +0x4a
+created by sync.(*WaitGroup).Go in goroutine 1524
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/sync/waitgroup.go:238 +0x73
+
+goroutine 1531 [select, 9 minutes]:
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*Client).Terminal.func1()
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/client.go:273 +0x12f
+created by github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*Client).Terminal in goroutine 1539
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/client.go:271 +0x4bd
+
+goroutine 1505 [chan receive, 9 minutes]:
+github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.TestHostBetweenTwoMachines(0xc000f31b08)
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/host_test.go:204 +0x28a6
+testing.tRunner(0xc000f31b08, 0x15abce8)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2195 +0x21d
+created by testing.(*T).Run in goroutine 1
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2260 +0xb13
+
+goroutine 1532 [select, 9 minutes]:
+io.(*pipe).read(0xc000db3aa0, {0xc0008a8000, 0x1000, 0x4c86e9?})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/io/pipe.go:57 +0x145
+io.(*PipeReader).Read(0xc000db3aa0, {0xc0008a8000, 0x1000, 0x1000})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/io/pipe.go:134 +0x47
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*Client).Terminal.func2()
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/client.go:284 +0x9f
+created by github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*Client).Terminal in goroutine 1539
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/client.go:281 +0x5d3
+
+goroutine 1541 [IO wait, 9 minutes]:
+internal/poll.runtime_pollWait(0x7ffab3b19000, 0x72)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0xc00031c9a0, 0x72, 0x0)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_poll_runtime.go:84 +0xb1
+internal/poll.(*pollDesc).waitRead(...)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Read(0xc00031c980, {0xc00098c900, 0x900, 0x900})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_unix.go:170 +0x499
+net.(*netFD).Read(0xc00031c980, {0xc00098c900, 0x900, 0x900})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/net/fd_posix.go:68 +0x4b
+net.(*conn).Read(0xc000320258, {0xc00098c900, 0x900, 0x900})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/net/net.go:196 +0xad
+crypto/tls.(*Conn).readFromUntil(0xc000338408, {0x15a5e28, 0xc000320258}, 0x5)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/crypto/tls/conn.go:820 +0x299
+crypto/tls.(*Conn).readRecordOrCCS(0xc000338408, 0x0)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/crypto/tls/conn.go:626 +0x337
+crypto/tls.(*Conn).readRecord(...)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/crypto/tls/conn.go:588
+crypto/tls.(*Conn).Read(0xc000338408, {0xc000a00000, 0x8005, 0x0?})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/crypto/tls/conn.go:1392 +0x2d0
+bufio.(*Reader).Read(0xc0000a9740, {0xc000680cfb, 0x5, 0x5})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bufio/bufio.go:245 +0x4b8
+io.ReadAtLeast({0x15a5088, 0xc0000a9740}, {0xc000680cfb, 0x5, 0x5}, 0x5)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/io/io.go:335 +0xc7
+io.ReadFull(...)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/io/io.go:354
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*link).next(0xc00037d680)
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/wire.go:102 +0xa5
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*session).terminal.func1()
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/server.go:552 +0xc5
+created by github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*session).terminal in goroutine 1515
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/server.go:549 +0x733
+
+goroutine 1539 [IO wait, 9 minutes]:
+internal/poll.runtime_pollWait(0x7ffab3951000, 0x72)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0xc00082b820, 0x72, 0x0)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_poll_runtime.go:84 +0xb1
+internal/poll.(*pollDesc).waitRead(...)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Read(0xc00082b800, {0xc00094c000, 0xa80, 0xa80})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_unix.go:170 +0x499
+net.(*netFD).Read(0xc00082b800, {0xc00094c000, 0xa80, 0xa80})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/net/fd_posix.go:68 +0x4b
+net.(*conn).Read(0xc00062e328, {0xc00094c000, 0xa80, 0xa80})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/net/net.go:196 +0xad
+crypto/tls.(*Conn).readFromUntil(0xc000274c08, {0x15a5e28, 0xc00062e328}, 0x5)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/crypto/tls/conn.go:820 +0x299
+crypto/tls.(*Conn).readRecordOrCCS(0xc000274c08, 0x0)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/crypto/tls/conn.go:626 +0x337
+crypto/tls.(*Conn).readRecord(...)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/crypto/tls/conn.go:588
+crypto/tls.(*Conn).Read(0xc000274c08, {0xc00099a000, 0x8005, 0xffffffff?})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/crypto/tls/conn.go:1392 +0x2d0
+bufio.(*Reader).Read(0xc0005dec60, {0xc0003e228b, 0x5, 0x5})
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bufio/bufio.go:245 +0x4b8
+io.ReadAtLeast({0x15a5088, 0xc0005dec60}, {0xc0003e228b, 0x5, 0x5}, 0x5)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/io/io.go:335 +0xc7
+io.ReadFull(...)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/io/io.go:354
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*link).next(0xc00073dac0)
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/wire.go:102 +0xa5
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*Client).Terminal(0xc00073d900, {0x15a98a0, 0x1644640}, {0xc00001808b, 0x5}, {0x3f?, 0x0?}, 0xc000cdf480, {0x15a50a8, 0xc000db3aa0}, ...)
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/client.go:302 +0x71e
+github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.(*hostCall).shell(0xc000cba6c8, {0x15a98a0, 0x1644640})
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/host.go:471 +0x28a
+github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.hostRunCtx({_, _}, {{0xea51e5, 0x8}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}, ...}, ...)
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/host.go:228 +0x16eb
+github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.hostCtx(0xc000f31b08, {0x15a98a0, 0x1644640}, {0x15a50a8, 0xc000db3aa0}, {0x15a5028, 0xc00081e1b0}, {0x15a5028, 0xc00081e1e0}, {0xc0000e03c0, ...})
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/host_test.go:46 +0x837
+github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.TestHostBetweenTwoMachines.func3()
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/host_test.go:189 +0x38b
+created by github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.TestHostBetweenTwoMachines in goroutine 1505
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/host_test.go:188 +0x2209
+
+goroutine 1524 [IO wait, 9 minutes]:
+internal/poll.runtime_pollWait(0x7ffab3951400, 0x72)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0xc000e448a0, 0x72, 0x0)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_poll_runtime.go:84 +0xb1
+internal/poll.(*pollDesc).waitRead(...)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Accept(0xc000e44880)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/internal/poll/fd_unix.go:618 +0x4ea
+net.(*netFD).accept(0xc000e44880)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/net/fd_unix.go:149 +0x45
+net.(*TCPListener).accept(0xc00063abc0)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/net/tcpsock_posix.go:159 +0x4e
+net.(*TCPListener).Accept(0xc00063abc0)
+	/root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/net/tcpsock.go:387 +0x65
+github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi.(*Server).Serve(0xc000e44800, {0x15a99b8, 0xc000d664b0}, {0x15a9268, 0xc00063abc0})
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/internal/hostapi/server.go:154 +0x694
+github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.(*hostCall).serve(0xc00065e008, {0x15a99b8, 0xc000d664b0})
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/host.go:282 +0x135e
+github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.hostRunCtx({_, _}, {{0xea3a78, 0x5}, {0xc00058eac0, 0x38}, {0xea302a, 0x2}, {0xea302a, 0x2}, ...}, ...)
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/host.go:222 +0x16ae
+github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.hostCtx(0xc000f31b08, {0x15a99b8, 0xc000d664b0}, {0x15a50c8, 0xc0009b8fc0}, {0x15a5028, 0xc0009afaa0}, {0x15a5028, 0xc0009afad0}, {0xc0006a00e0, ...})
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/host_test.go:46 +0x837
+github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.TestHostBetweenTwoMachines.func1()
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/host_test.go:138 +0x547
+created by github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode.TestHostBetweenTwoMachines in goroutine 1505
+	/home/user/wt-net-pq/P2P-AI-Nodes/Go/cmd/p2pnode/host_test.go:137 +0x5b7
+FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	600.143s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/convshare	3.195s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi	22.050s
+FAIL
+STEP-FAILED: go packages
+setup_bundle: list is current
+== sast job: bandit 1.9.4, gosec v2.31.0, semgrep 1.184.0, then the gate (gosec for Linux, Windows and macOS)
+OK
+high-severity findings: 232  in baseline: 232  new: 0  baseline entries no longer found: 0
+note: Semgrep could not parse a part of 3 file(s) and read the rest: P2P-AI-Clients/TypeScript/src/index.ts, deploy/volunteer/setup.sh, scripts/volunteer_stack_e2e.sh
+SAST gate: PASS

@@ -211,6 +211,7 @@ class Config:
     git_url_template: str = "https://github.com/{repo}.git"
     use_gh_credentials: bool = True
     post_statuses: bool = True
+    source_text: str = ""          # the text this configuration was read from; only compared, see config_notice()
 
 
 def _require(obj: dict, key: str, typ: type | tuple, where: str) -> Any:
@@ -342,7 +343,8 @@ def load_config(path: Path) -> Config:
     Security: unknown keys are refused (deny by default), so a typo never silently disables a control.
     """
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        source_text = path.read_text(encoding="utf-8")
+        raw = json.loads(source_text)
     except (OSError, json.JSONDecodeError) as exc:
         raise ConfigError(f"cannot read {path.name}: {exc.__class__.__name__}") from None
     if not isinstance(raw, dict):
@@ -404,6 +406,7 @@ def load_config(path: Path) -> Config:
         git_url_template=tmpl,
         use_gh_credentials=bool(raw.get("use_gh_credentials", True)),
         post_statuses=bool(raw.get("post_statuses", True)),
+        source_text=source_text,
     )
 
 
@@ -734,6 +737,32 @@ class Runner:
             raise RuntimeError("worktree is not at the target commit")
         return wt
 
+    def config_notice(self, wt: Path) -> str:
+        """Say when the commit under test carries another list of checks than this runner uses.
+
+        The runner's own list decides, on purpose. But a runner that nobody updates then prepares the machine the old
+        way: on 2026-12-25 `test-all` got a step that installs Pillow, the PC kept the older list, and three
+        required tests were skipped there until someone looked (they need Pillow).
+
+        Args:
+            wt: the checked-out commit.
+        Returns:
+            one line for the check's log, or "" when both are equal or the commit has no such file.
+        Security: the commit's file is compared as text and never parsed, printed or obeyed (CWE-829). It is read only
+        inside the worktree (CWE-22) and only up to 1 MB (CWE-400).
+        """
+        try:
+            theirs = inside(wt, "scripts/local-ci.json")
+            if not self.cfg.source_text or not theirs.is_file() or theirs.stat().st_size > 1_000_000:
+                return ""
+            if theirs.read_text(encoding="utf-8", errors="replace") == self.cfg.source_text:
+                return ""
+        except (OSError, ConfigError):
+            return ""
+        return ("note: scripts/local-ci.json of this commit differs from the one this runner uses. If the commit is on main, "
+                "the runner's own checkout is out of date: review the change and run `git pull` there "
+                "(docs/configuration/local-ci.md).")
+
     # ---- checks --------------------------------------------------------------------------------
     def run_check(self, target: Target, check: Check, wt: Path, run_dir: Path) -> CheckResult:
         """Run every step of one check in order; the first failing step fails the check.
@@ -754,9 +783,17 @@ class Runner:
             extra.setdefault("CARGO_TARGET_DIR", str(cache / "cargo-target"))
         env = child_env(extra, [venv_bin] if check.venv_on_path else [])
         log_path = run_dir / f"{check.name}.log"
+        notice = self.config_notice(wt)
 
         def done(state: str, desc: str) -> CheckResult:
             secs = time.monotonic() - started
+            if notice and state != "success":
+                # Last in the log as well, because that is where people look first when a check is red.
+                try:
+                    with log_path.open("ab") as tail:
+                        tail.write(f"{notice}\n".encode())
+                except OSError:
+                    pass  # the result counts more than the hint
             return CheckResult(check.name, state, f"{desc} ({fmt_secs(secs)})", secs)
 
         try:
@@ -764,6 +801,9 @@ class Runner:
         except ConfigError:
             return done("error", "check cwd leaves the worktree")
         with log_path.open("ab") as log:
+            if notice:
+                log.write(f"{notice}\n".encode())
+                log.flush()
             for i, step in enumerate(check.steps, start=1):
                 head = f"\n==> [{utc_now()}] step {i}: {step.describe()}\n"
                 log.write(head.encode())
@@ -799,8 +839,10 @@ class Runner:
                         code = run_logged(argv, cwd, env, log, remaining)
                 except (OSError, ConfigError) as exc:
                     log.write(f"could not start: {exc.__class__.__name__}\n".encode())
+                    log.flush()
                     return done("error", f"step {i} could not start")
                 log.write(f"exit {code}\n".encode())
+                log.flush()  # done() may add its line through a handle of its own
                 if code == -9:
                     return done("error", f"timed out at step {i}: {step.describe()}")
                 if code != 0:

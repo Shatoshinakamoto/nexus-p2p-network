@@ -1,4 +1,4 @@
-# `train_board_e2e.sh`: the training board with the real programs and a real model (DST-10b, LTS-6)
+# `train_board_e2e.sh`: the training board with the real programs and a real model (DST-10b, LTS-6, LTS-8)
 
 `scripts/real/train_board_e2e.sh` starts a real gateway with `GATEWAY_TRAIN_BOARD=on` and moves one LoRA job over it, with
 [`p2pai train`](p2pai-train.md) and the built programs of nexus-engine. Feature:
@@ -15,6 +15,12 @@
 7. the public distillation ledger goes over the board to a third machine, which verifies it;
 8. no row and no key appears in any output or in the gateway's log.
 
+With `TRAIN_VIA=desktop` the requester works the way NEXUS Desktop does: a runtime server signs the order, shows the offers,
+releases the data only after a confirmed yes and checks the adapter, all through `/v1/nexus/training/orders`, and
+`p2pai train carry` moves the files. All checks above stay the same. In addition: no answer without the management token, no data
+leaves before the yes, the accepted adapter is stored but not switched on, and removing the finished job in the window leaves
+its records on the board.
+
 | Variable | Required | Meaning |
 |---|---|---|
 | `GATEWAY_BIN`, `P2PAI_BIN` | yes | built programs of this repository |
@@ -23,10 +29,12 @@
 | `TRAIN_DATA`, `TRAIN_HELDOUT` | yes | rows to train on and rows of the requester's own, JSON lines with `prompt` and `completion`; for example from nexus-engine's `scripts/real/dst_rows_gsm8k.py` |
 | `TRAIN_ROWS`, `TRAIN_ROWS_HELD`, `TRAIN_ROWS_CHECK` | no (160, 24, 24) | rows sent, how many of them the provider holds out, rows the requester measures on |
 | `TRAIN_STEPS`, `TRAIN_LR_NANO` | no (40, 200000) | length and learning rate (billionths). With too few steps the loss does not fall enough, the adapter is not accepted, and the script stops there |
+| `TRAIN_VIA` | no (`commands`) | `commands` or `desktop`, see above |
 | `TRAIN_OUT` | no | a folder that receives the signed records of the run |
 
 Privileges: an ordinary user. Network: loopback only. Keys are random, live in an owner-only temporary folder and are deleted at
-the end, also after a failure (CWE-459). The script stops only the gateway it started. Exit code 0: pass; otherwise the last
+the end, also after a failure (CWE-459). The script stops only the gateway and the runtime
+server it started. That server gets its own settings folders, so your settings are neither read nor changed. Exit code 0: pass; otherwise the last
 lines name the check that failed.
 
 ```bash

@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-// masterVector is testdata/verified-list-vector.json, made by P2P-AI-Private master/registry (fixed test seeds).
+// masterVector is testdata/verified-list-vector.json, made by the private master repository, master/registry (fixed test seeds).
 type masterVector struct {
 	Now       int64    `json:"now"`
 	RootKey   string   `json:"root_key"`

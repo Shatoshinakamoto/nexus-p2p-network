@@ -1,6 +1,6 @@
 # Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)
 
-Status: **built** 2026-12-07 (gateway phases SF1 and SF2). The chat app part (SF3, P2P-AI-Private) follows. The
+Status: **built** 2026-12-07 (gateway phases SF1 and SF2). The chat app part (SF3, the private master repository) follows. The
 design and every choice are in [chat-schedules-feedback-design.md](chat-schedules-feedback-design.md) and
 [ADR-059](../DECISIONS.md).
 

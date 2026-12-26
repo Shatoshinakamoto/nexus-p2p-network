@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ce7a3ac0abbc27fb3bb80e9d59e9a94115188712f665aa1acdd75c30baa382d7",
+   "size": 1854
+  },
+  "command.txt": {
+   "sha256": "cde39766a99849cb0fadbf1dbaac108c4dfe91cefe6c6627e311533f37d145ca",
+   "size": 48
+  },
+  "environment.md": {
+   "sha256": "1e13b72139d9ce930c075de2a8616d79aadbe32c970b94a035279966cb7fd8d8",
+   "size": 128
+  },
+  "logs/audit.log": {
+   "sha256": "e2ef58e096ea5680399fa4d0bdd51df0805e0b2aca467c912c14b305cda681d8",
+   "size": 48
+  },
+  "logs/sast.log": {
+   "sha256": "dc939ad3b703b69809bcaf833ff8e8a71e56de4ac2147ef756f7b11dcb08a6ad",
+   "size": 1198
+  },
+  "logs/scripts.log": {
+   "sha256": "1c197cc457f30df16c1a3d6d389e6a823bcba937c1aeb227a830ea1f27d131d8",
+   "size": 955
+  },
+  "logs/smoke.log": {
+   "sha256": "4325bb835f390a15b89cae1b29f60d44779e41e05d1c2b3b33e730e8d0e6a49a",
+   "size": 2419
+  },
+  "results/summary.txt": {
+   "sha256": "243c6f60343bd1fe3dd68ccaed57a526026737e27af3268d106bfa21a5930d7e",
+   "size": 269
+  }
+ },
+ "previous": {
+  "manifest_sha256": "aef7a97aa44d12f532307609a3f73e45db221e75c5dfae58c2546ab05f1bf466",
+  "run_id": "2026-12-26_143933Z_nodes_8aa3518"
+ },
+ "run": {
+  "area": "ci-checks",
+  "branch_or_pr": "claude/project-thread-asvsel",
+  "collected_utc": "2026-12-26T14:39:34Z",
+  "commit": "8aa351832b78115879f41c089905052c3a33faf0",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:39:34Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_143934Z_ci-checks_8aa3518",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 56,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Code scan, script checks and container stack: sections B to E of the fault list",
+  "verdict": "pass",
+  "verdict_reason": "Everything that ran passed."
+ },
+ "schema": 1
+}

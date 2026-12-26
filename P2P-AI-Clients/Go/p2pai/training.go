@@ -86,11 +86,18 @@ type TrainingRecord struct {
 	Kept      bool     `json:"kept,omitempty"`
 	Accepted  bool     `json:"accepted,omitempty"`
 	Reason    string   `json:"reason,omitempty"`
-	Open      bool     `json:"open,omitempty"` // of an offer: takes jobs of strangers
-	MaxHours  int64    `json:"max_hours,omitempty"`
-	RAMMB     int64    `json:"ram_mb,omitempty"`
-	CreatedAt string   `json:"created_at,omitempty"`
-	ExpiresAt string   `json:"expires_at,omitempty"`
+	Second    string   `json:"second,omitempty"`   // of a repeat: the other machine's result
+	Agrees    bool     `json:"agrees,omitempty"`   // the two adapters are the same but for rounding
+	Axis      string   `json:"axis,omitempty"`     // of a plan or an effect: the skill
+	Improved  bool     `json:"improved,omitempty"` // of an effect: better there and nowhere worse
+
+	// DistanceMicro of a repeat says how far the two adapters are apart, in millionths of their size.
+	DistanceMicro int64  `json:"distance_micro,omitempty"`
+	Open          bool   `json:"open,omitempty"` // of an offer: takes jobs of strangers
+	MaxHours      int64  `json:"max_hours,omitempty"`
+	RAMMB         int64  `json:"ram_mb,omitempty"`
+	CreatedAt     string `json:"created_at,omitempty"`
+	ExpiresAt     string `json:"expires_at,omitempty"`
 }
 
 // TrainingFilter narrows TrainingRecords; empty fields match everything.

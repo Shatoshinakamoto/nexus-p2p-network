@@ -203,7 +203,7 @@ func TestAccountTokenRefusals(t *testing.T) {
 	eq(t, f.call("POST", "/v1/projects", projOnly, Map{"name": "p"}).status, 403, "write without projects:write")
 	// Route table (the agent-runs routes answer 503 here before auth because runs are off).
 	for _, c := range []struct{ m, p, want string }{
-		{"POST", "/v1/chat/completions", "chat"}, {"POST", "/api/generate", "chat"}, {"GET", "/v1/models/m", "chat"},
+		{"POST", "/v1/chat/completions", "chat"}, {"POST", "/api/generate", "chat"}, {"GET", "/v1/models/m", "chat"}, {"GET", "/v1/tiers", "chat"}, {"GET", "/v1/combos", "chat"}, {"POST", "/v1/tiers", ""},
 		{"POST", "/v1/agents/runs", "missions"}, {"GET", "/v1/agents/runs/r1", "missions"}, {"POST", "/v1/runs", "missions"},
 		{"GET", "/v1/projects/p1", "projects:read"}, {"DELETE", "/v1/projects/p1", "projects:write"}, {"POST", "/v1/uploads", "projects:write"},
 		{"POST", "/v1/models", ""}, {"GET", "/v1/admin/keys", ""}, {"POST", "/v1/nodes/register", ""}, {"GET", "/v1/status", ""},
@@ -245,4 +245,24 @@ func expiredToken(t *testing.T, k *accounts.Keys) string {
 	now := time.Now().Add(-10 * time.Minute)
 	tok, _ := k.Sign(accounts.Claims{Iss: acctHomeURL, Sub: "u_x", Aud: acctGW, Iat: now.Unix(), Exp: now.Unix() + 300, Jti: "j", Scope: "chat", ClientID: "p2p-ai-ide"})
 	return tok
+}
+
+// NSR-8: an app finds the account service and the gateway id without a credential; a gateway that takes no sign-ins says
+// nothing, and no secret is in the answer.
+func TestSignInInfo(t *testing.T) {
+	f := setupAccounts(t, nil)
+	r := f.call("GET", "/v1/sign-in", "", nil)
+	eq(t, r.status, 200, "status")
+	eq(t, r.json["gateway_id"], any(acctGW), "gateway id")
+	list, _ := r.json["account_services"].([]any)
+	if len(list) != 1 || list[0] != any(acctHomeURL) {
+		t.Fatalf("account services: %v", r.json["account_services"])
+	}
+	if len(r.json) != 4 { // object, gateway_id, account_services, scopes: a new field needs a look at what it reveals
+		t.Fatalf("unexpected fields: %v", r.json)
+	}
+	eq(t, f.call("POST", "/v1/sign-in", "", Map{}).status == 200, false, "read only")
+
+	off := setup(t, nil)
+	eq(t, off.call("GET", "/v1/sign-in", "", nil).status, 404, "accounts off")
 }

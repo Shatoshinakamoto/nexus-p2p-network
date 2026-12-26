@@ -140,7 +140,7 @@ operator who lies or sends hostile text; an API client who sends hostile require
 | The probe is tricked into running another binary | Fixed tool list, fixed `PATH`, `/etc/os-release` is parsed, never sourced, each probe has a 5 s limit | CWE-426, CWE-94, CWE-400 |
 | The listing offers a peer or a model that routing would refuse | The listing uses the scheduler's node states and the model catalog check that routing uses, so quarantined or drained peers and models outside the catalog (or held with another digest) are not shown. A model-limited key sees only its models, as in `/v1/models` | NIST SI-17, CWE-345, CWE-639 |
 | A malformed `/v1/models` filter silently returns the whole list | The `requirements` query value is bounded to 2048 bytes, must appear once, must decode as exactly one JSON object and then goes through the same strict `ParseRequirements` as chat requests (unknown keys refused); any failure is a `400` | CWE-20, CWE-235, CWE-770 |
-| Peer ids or hardware leak to ordinary API keys (information disclosure) | `GET /v1/peers/capabilities` shows the routed name, kind, tier, models and record only; peer ids and hardware stay on the admin-only `GET /v1/admin/nodes/attached` | OWASP API3, CWE-200 |
+| Peer ids or hardware leak to ordinary API keys (information disclosure) | `GET /v1/peers/capabilities` shows the routed name, kind, tier, models and record only; the internal peer ids and hardware (a hashed `peer_id` appears only when the operator turns on [peer choice](client-selection.md)) stay on the admin-only `GET /v1/admin/nodes/attached` | OWASP API3, CWE-200 |
 
 These are engineering controls, not a compliance claim; formal compliance needs an assessment.
 

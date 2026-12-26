@@ -43,7 +43,7 @@ None new (no package change).
 
 ## 6. Limitations and known risks
 Open members are strangers: they can give wrong answers or read prompts. Use only for `min_trust: public` keys and say so to users
-(design section 4.4). They can fill the cap (availability only). The offering member (a gateway that reads `hub_url` and `hub_public_key` from discovery and joins) is not built yet.
+(design section 4.4). They can fill the cap (availability only). The offering member (a gateway that reads `hub_url` and `hub_public_key` from discovery and joins) is [public-offer-auto.md](public-offer-auto.md).
 
 ## 7. Troubleshooting
 401 on hello: open joining is off. 503: cap reached. 403: the key is revoked, or joined with a token before.

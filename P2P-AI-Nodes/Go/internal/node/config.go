@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -337,6 +339,10 @@ type Config struct {
 	// WorkflowWorker (WFR-8, default nil/off): opt-in configuration allowing this node to accept signed
 	// workflow-v1 leased task commands (`run_workflow_task`, `cancel_workflow_task`) with local policy ceilings.
 	WorkflowWorker *WorkflowWorkerConfig `json:"workflow_worker,omitempty"`
+	// FleetUsageFile (SHP-N11, fleet_usage.go, default "" = off): the file in which this node counts its model jobs,
+	// tokens and agent loops per day and model, for the owner's own machines (`p2pnode --view-op usage-show`).
+	// SECURITY: numbers and model names only, never a prompt, answer, goal or file name (CWE-532).
+	FleetUsageFile string `json:"fleet_usage_file"`
 }
 
 var ErrConfig = errors.New("config error")
@@ -450,6 +456,9 @@ func ParseConfig(data []byte) (Config, error) {
 		return c, cfgErr("node_name, gateway_url and gateway_id are required")
 	} else if !strings.HasPrefix(c.GatewayURL, "http://") && !strings.HasPrefix(c.GatewayURL, "https://") {
 		return c, cfgErr("gateway_url must be http(s)")
+	} else if plainToOtherComputer(c.GatewayURL) {
+		// SECURITY-WARNING: kept working for networks that rely on it, but said at every start (CWE-319, NIST SC-8).
+		c.Notes = append(c.Notes, "gateway_url is plain http to another computer: the node's session and the prompts can be read on the way. Use https.")
 	}
 	if c.OllamaURL == "" {
 		return c, cfgErr("ollama_url must not be empty")
@@ -774,6 +783,9 @@ func LoadConfig(file string) (Config, error) {
 	if c.NexusRuntimeTokenFile != "" && !filepath.IsAbs(c.NexusRuntimeTokenFile) {
 		c.NexusRuntimeTokenFile = filepath.Join(baseDir, c.NexusRuntimeTokenFile) // NR-8 native_lane.go
 	}
+	if c.FleetUsageFile != "" && !filepath.IsAbs(c.FleetUsageFile) {
+		c.FleetUsageFile = filepath.Join(baseDir, c.FleetUsageFile) // SHP-N11 fleet_usage.go
+	}
 	if c.NexusParityList != "" && !filepath.IsAbs(c.NexusParityList) {
 		c.NexusParityList = filepath.Join(baseDir, c.NexusParityList)
 	}
@@ -824,4 +836,19 @@ func (c *Config) boundLoadLimits() error {
 		}
 	}
 	return nil
+}
+
+// plainToOtherComputer reports whether raw is a plain http address of another computer. Not reported: this computer,
+// names without a dot and host.docker.internal (a container network of one computer), and reach names, which travel
+// inside the reach tunnel. It only chooses a note; it does not decide what is allowed.
+func plainToOtherComputer(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "http" || isReachHost(raw) {
+		return false
+	}
+	h := strings.ToLower(u.Hostname())
+	if ip := net.ParseIP(h); ip != nil {
+		return !ip.IsLoopback()
+	}
+	return strings.Contains(h, ".") && h != "host.docker.internal" && !strings.HasSuffix(h, ".localhost")
 }

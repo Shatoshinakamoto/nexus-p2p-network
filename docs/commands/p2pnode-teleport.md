@@ -58,6 +58,7 @@ An argument that does not belong to the action is an error, and so is a word tha
 | `--teleport-leave-out` | path | none | a changed or new file as the list shows it, or a folder with a `/` at the end; repeatable | Stays here. The receiver sees its name. A name that is not in the list is an error |
 | `--teleport-name-ok` | path | none | one file; repeatable | Says that a file is harmless although its **name** looks like a secret. Its content is scanned all the same, and a key in it still stops the pack |
 | `--teleport-peer` | address | none | a loopback IP literal with a port | Where `p2preach forward` listens on this machine. Names and other addresses are refused (CWE-668, CWE-918) |
+| `--relays-file`, `--relays-key`, `--allow-private-relay` | | none | | The way over the relays of a signed list instead of `--teleport-listen` and `--teleport-peer`: [features/fleet-way.md](../features/fleet-way.md) |
 | `--teleport-accept` | text | off | `on`, `off` | The inbox starts only with `on`. A second decision on purpose (CWE-1188) |
 | `--teleport-listen` | address | none | a loopback IP literal with a port; `:0` picks a free one | Where the inbox answers. Nothing listens on the network; other machines come through `p2preach serve --port-forward-ports` |
 | `--teleport-into` | folder | none | a folder that exists | Every workspace becomes a new folder in it |

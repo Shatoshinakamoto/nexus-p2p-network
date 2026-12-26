@@ -95,6 +95,13 @@ func newDraft(t *testing.T, a, b *machine, repo string) *draft {
 	return d
 }
 
+// again is d once more, with an id of its own: one honest pack serves all cases of a test.
+func (d *draft) again(t *testing.T) *draft {
+	c := &draft{m: d.m, bundle: d.bundle, files: slices.Clone(d.files)}
+	c.m.Files, c.m.PackID = slices.Clone(d.m.Files), newID(t)
+	return c
+}
+
 func newID(t *testing.T) string {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {
@@ -242,8 +249,7 @@ func TestHostileManifest(t *testing.T) {
 	base := newDraft(t, a, b, repo)
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			d := &draft{m: base.m, bundle: base.bundle, files: slices.Clone(base.files)}
-			d.m.Files, d.m.PackID = slices.Clone(base.m.Files), newID(t)
+			d := base.again(t)
 			tc.change(d)
 			_, err := unpack(b.receiver(), d.bytes(t, a.key))
 			refusedAs(t, err, tc.word)
@@ -427,21 +433,24 @@ func TestNeverOverSomethingThatExists(t *testing.T) {
 		t.Fatal(err)
 	}
 	put(t, b.into, "file", "mine\n")
-	for link, target := range map[string]string{"link": filepath.Join(b.into, "empty"), "dangling": filepath.Join(b.into, "nowhere")} {
-		if err := os.Symlink(target, filepath.Join(b.into, link)); err != nil {
-			t.Skip("links are not allowed here")
+	taken := []string{"project", "empty", "file"}
+	if canLink(t) {
+		for link, target := range map[string]string{"link": filepath.Join(b.into, "empty"), "dangling": filepath.Join(b.into, "nowhere")} {
+			if err := os.Symlink(target, filepath.Join(b.into, link)); err != nil {
+				t.Fatal(err)
+			}
+			taken = append(taken, link)
 		}
 	}
 	clean := untouched(t, b)
-	for _, n := range []string{"project", "empty", "file", "link", "dangling"} {
-		_, raw := pack(t, a, options(a, b, repo))
+	p, raw := pack(t, a, options(a, b, repo)) // a refusal does not use it up
+	for _, n := range taken {
 		r := b.receiver()
 		r.Name = n
 		_, err := unpack(r, raw)
 		refusedAs(t, err, RefusedExists)
 	}
 	for _, n := range []string{"../out", "a/b", ".git", ".teleport-9", ".."} {
-		_, raw := pack(t, a, options(a, b, repo))
 		r := b.receiver()
 		r.Name = n
 		_, err := unpack(r, raw)
@@ -449,7 +458,6 @@ func TestNeverOverSomethingThatExists(t *testing.T) {
 	}
 	clean(t)
 	// The name is taken after Accept looked: the last step still sees it.
-	p, raw := pack(t, a, options(a, b, repo))
 	r := b.receiver()
 	r.Name = "late"
 	src := bytes.NewReader(raw)

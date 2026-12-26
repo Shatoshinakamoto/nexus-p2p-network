@@ -557,6 +557,10 @@ jobs:
       # (docs/features/ci-security-scanning.md, section 2). Added 2026-12-22.
       - name: Check the cancel rule, time limits and publish gates of this workflow
         run: python3 -I scripts/test_ci_concurrency.py
+      # The weekly fuzz job must find every fuzz test and must not take a crash for a pass
+      # (docs/configuration/fuzz-workflow.md). Go is not started here. Added 2026-12-26.
+      - name: Check the runner and the limits of the fuzz job
+        run: python3 -I scripts/test_fuzz_all.py
       # Every HTTP route the source serves must be named in the developer API reference (docs/api/).
       # Lexical scan, files read as text and never executed (docs/commands/check-api-docs.md). Added 2026-11-12;
       # it replaced the syntax check of the root test_integration.py harness, removed the same day.

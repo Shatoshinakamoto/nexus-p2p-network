@@ -11,6 +11,14 @@
 # language statistics. On a merge conflict, do not edit it by hand: rebuild it on the merged tree.
 DOCUMENTATION.md linguist-generated=true
 
+# Bulk goal lists that DOCUMENTATION.md links to instead of copying in: the same patterns as LINK_ONLY in
+# scripts/build_docs_bundle.py (docs/commands/build-docs-bundle.md). The bundle prints the size of each of these pages
+# as stat reports it, without reading the page. A CRLF checkout makes a file larger by one byte for each line, so the
+# sizes, and with them `build_docs_bundle.py --check`, would differ between Windows and Linux. Keep them LF everywhere.
+# scripts/test_build_docs_bundle.py fails when a LINK_ONLY pattern has no line here. No security effect.
+docs/roadmap/universal-100k/*.md text eol=lf
+docs/roadmap/UNIVERSAL-10K-P2P-EXPANSION-MATRIX.md text eol=lf
+
 # Node toolkits are started only when every file matches its pinned SHA-256 (p2pnode/toolkit.py, Go
 # internal/node/toolkit*.go). With core.autocrlf=true a Windows checkout rewrote them to CRLF, the digests no longer
 # matched and the workspace tools stayed off (seen on the Windows PC, 2026-11-18). Keep the bytes exactly as committed.

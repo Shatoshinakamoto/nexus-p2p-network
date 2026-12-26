@@ -344,7 +344,7 @@ func TestRevocations(t *testing.T) {
 	}
 }
 
-// TestMasterVector checks the list the P2P-AI-Private master signs (testdata/embodied-revocations-vector.json, written
+// TestMasterVector checks the list the private master signs (testdata/embodied-revocations-vector.json, written
 // by master/registry/tests/embodied_revocations.test.ts) byte for byte.
 func TestMasterVector(t *testing.T) {
 	b, err := os.ReadFile("testdata/embodied-revocations-vector.json")

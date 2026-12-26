@@ -4,8 +4,8 @@
 // Purpose: file_info and extract_text (tools.mjs) need to know what a workspace file is and,
 // for the formats with an explicit handler, its text: plain text (UTF-8, UTF-16 with a byte
 // order mark), HTML, Word (docx), Excel (xlsx), PowerPoint (pptx) and OpenDocument text,
-// spreadsheet and presentation files (odt, ods, odp). Every other format, encrypted
-// documents and PDF get an explicit error code instead of "plain text" made of bytes.
+// spreadsheet and presentation files (odt, ods, odp), and simple PDFs (pdf.mjs). Every other format,
+// encrypted documents and PDFs without readable text get an explicit error code instead of "plain text" made of bytes.
 //
 // Inputs / trust boundaries: the file bytes are untrusted. The output is data for a model
 // and is marked untrusted by the Go node; it is never parsed as instructions here.

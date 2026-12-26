@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "77afa29300968307f01faec29dafa71037014f543b8838bbc47b8fb87b0ed4be",
+   "size": 1932
+  },
+  "command.txt": {
+   "sha256": "65fce0981c14d9404d9599debcd182895a674600be8eddfcdfc2b939c4f8c614",
+   "size": 63
+  },
+  "environment.md": {
+   "sha256": "90451b6acc912da55a52b0e7ab8e0f17cb5aad6f7a91b591f68e7ad45bd2a372",
+   "size": 126
+  },
+  "logs/sast.log": {
+   "sha256": "dc939ad3b703b69809bcaf833ff8e8a71e56de4ac2147ef756f7b11dcb08a6ad",
+   "size": 1198
+  },
+  "logs/scripts.log": {
+   "sha256": "1c197cc457f30df16c1a3d6d389e6a823bcba937c1aeb227a830ea1f27d131d8",
+   "size": 955
+  },
+  "logs/windows-job-2.log": {
+   "sha256": "4e2ecf6e6965a54f8f8bc1e3e3a8f19b9af58a78869d88d825825fb58f2c785d",
+   "size": 1719
+  },
+  "results/sum.txt": {
+   "sha256": "4578931ed328e4b7633e925a0db23ebdf31dcd1b3009dd7b0f9ae12687ceb69c",
+   "size": 342
+  },
+  "results/summary.txt": {
+   "sha256": "b861c8f5e20708ebffad2dc12d0e5efe80b9ccb0e38d29175637c9b245749692",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "498b1e04fc99164b15ef3a627a70187b74f70aa44244bc2ed69971b1f7a38d0a",
+  "run_id": "2026-12-26_185709Z_gateway_68a9b5d"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "PR 829",
+  "collected_utc": "2026-12-26T20:07:37Z",
+  "commit": "2eb600fe5",
+  "count_unit": "",
+  "date_utc": "2026-12-26T20:07:37Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_200737Z_gateway_2eb600f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2630,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 20,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The second fault branch with main 6b7836c25",
+  "verdict": "pass",
+  "verdict_reason": "All local checks pass. The Go node's tests were not run on Windows for this tree."
+ },
+ "schema": 1
+}

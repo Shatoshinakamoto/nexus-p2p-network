@@ -297,7 +297,9 @@ func upstreamConfig(main Config, u UpstreamConfig, workspaceRoot string) Config 
 	}
 	// SECURITY: a sibling of the main root, never inside it: inside, the main gateway could name the folder as a
 	// workspace id (it matches the id pattern) and read or prune another upstream's copies (CWE-22, CWE-200).
-	c.WorkspaceRoot = filepath.Join(workspaceRoot+".upstreams", u.Name)
+	if workspaceRoot != "" { // "" = no project copies, for no gateway
+		c.WorkspaceRoot = filepath.Join(workspaceRoot+".upstreams", u.Name)
+	}
 	c.StatusListen, c.Discovery = "", "off"
 	c.SandboxSocket, c.SandboxAddr, c.WebSocket, c.ComposeSocket = "", "", "", ""
 	c.Upstreams = nil

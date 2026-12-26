@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { goFlags, goPrograms, goString } from './lib/goflags.mjs';
+import { makeGenerators } from './lib/gen.mjs';
 import { readKnown, textProblems } from './lib/page-checks.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -80,4 +81,14 @@ test('a very long hostile page is answered at once', () => {
   textProblems(page('p2preach --a '.repeat(9000)), known);
   textProblems(page('`GET /'.repeat(20000)), known);
   assert.ok(Date.now() - t < 3000);
+});
+
+test('a named option of another command group stops the build instead of vanishing from the page', () => {
+  const gen = makeGenerators({ repo: REPO, repoUrl: 'https://example.invalid' });
+  const all = goFlags(REPO, 'p2preach').filter((f) => f.cmd.trim());
+  const one = all[0];
+  const other = all.find((f) => f.cmd !== one.cmd && !all.some((g) => g.name === f.name && g.cmd === one.cmd));
+  const build = (names) => gen('flags', { program: 'p2preach', cmd: one.cmd.trim(), names }, '', { pageUrl: 'learn/x.html' });
+  assert.ok(build(one.name).includes(`--${one.name}`));
+  assert.throws(() => build(`${one.name},${other.name}`), /is not under cmd/);
 });
