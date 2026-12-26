@@ -12,7 +12,8 @@ package gateway
 //
 //	sender   (member, GATEWAY_BENCH_FEDERATION=share|both, needs GATEWAY_BENCH=on and GATEWAY_BENCH_RESULTS_DIR)
 //	         POST /v1/member/bench {accept, records[]}   at most every 10 min, 8 records a call (rotating)
-//	hub      (GATEWAY_BENCH_FEDERATION_HUB=on, announces hello feature bench_v1)   verifies, stamps the origin, relays
+//	hub      (GATEWAY_BENCH_FEDERATION_HUB=on|queue, announces hello feature bench_v1)   verifies, stamps the origin,
+//	         relays; queue also keeps the queue that the members share (bench_fed_queue.go)
 //	receiver (member, GATEWAY_BENCH_FEDERATION=accept|both, needs GATEWAY_BENCH=on)   signed command
 //	         fed_bench_records {from, records[]}; readable at GET /v1/bench/federated and /v1/bench/federated/{sha256}
 //
@@ -107,7 +108,9 @@ func (f FabricConfig) benchFedShare() bool {
 func (f FabricConfig) benchFedAccept() bool {
 	return f.BenchFederation == "accept" || f.BenchFederation == "both"
 }
-func (f FabricConfig) benchFedHubOn() bool { return f.BenchFederationHub == "on" }
+func (f FabricConfig) benchFedHubOn() bool {
+	return f.BenchFederationHub == "on" || f.BenchFederationHub == "queue" // queue: the shared queue too (bench_fed_queue.go)
+}
 
 // validateBenchFed checks the NBS-27 switches at start (fail closed on unknown words, CWE-20).
 func (f FabricConfig) validateBenchFed() error {
@@ -117,9 +120,9 @@ func (f FabricConfig) validateBenchFed() error {
 		return errors.New("GATEWAY_BENCH_FEDERATION must be off, share, accept or both")
 	}
 	switch f.BenchFederationHub {
-	case "", "off", "on":
+	case "", "off", "on", "queue":
 	default:
-		return errors.New("GATEWAY_BENCH_FEDERATION_HUB must be off or on")
+		return errors.New("GATEWAY_BENCH_FEDERATION_HUB must be off, on or queue")
 	}
 	if (f.benchFedShare() || f.benchFedAccept()) && f.Bench != "on" {
 		return errors.New("GATEWAY_BENCH_FEDERATION needs GATEWAY_BENCH=on")

@@ -136,11 +136,11 @@ func TestStoreForgets(t *testing.T) {
 	mustAdd(t, s, hubA, claim, job, result)
 	epoch := s.Epoch()
 	left := func() (out []string) {
-		got, _, more, e := s.Since(0, 10, 1<<20, nil)
-		if more || e != epoch {
-			t.Fatalf("more %v, epoch %s, not %s", more, e, epoch)
+		p := s.Since(epoch, 0, 10, 1<<20, nil)
+		if p.More || p.Epoch != epoch {
+			t.Fatalf("more %v, epoch %s, not %s", p.More, p.Epoch, epoch)
 		}
-		for _, h := range got {
+		for _, h := range p.Recs {
 			out = append(out, h.Kind)
 		}
 		return out
@@ -223,12 +223,12 @@ func TestStorePages(t *testing.T) {
 		all = append(all, sharepkg.CIDOf(raw))
 	}
 	read := func(n, size int, skip func(*Held) bool) (out []string, pages int) {
-		for at, more := uint64(0), true; more; pages++ {
-			var got []*Held
-			if got, at, more, _ = s.Since(at, n, size, skip); len(got) > n || pages > 10 {
-				t.Fatalf("a page of %d", len(got))
+		for p := (Page{More: true}); p.More; pages++ {
+			at := p.Next
+			if p = s.Since(p.Epoch, at, n, size, skip); len(p.Recs) > n || p.From != at || pages > 10 {
+				t.Fatalf("a page of %d from %d, not %d", len(p.Recs), p.From, at)
 			}
-			for _, h := range got {
+			for _, h := range p.Recs {
 				out = append(out, h.CID)
 			}
 		}
@@ -244,8 +244,12 @@ func TestStorePages(t *testing.T) {
 	if got, _ := read(2, 1<<20, notB); len(got) != 5 || slices.Contains(got, all[2]) || slices.Contains(got, all[5]) {
 		t.Fatalf("%d records", len(got))
 	}
-	if got, next, more, _ := s.Since(1000, 10, 10, nil); len(got) != 0 || next != 1000 || more {
-		t.Fatalf("behind the end: %d, next %d, %v", len(got), next, more)
+	if p := s.Since(s.Epoch(), 1000, 10, 10, nil); len(p.Recs) != 0 || p.Next != 1000 || p.More {
+		t.Fatalf("behind the end: %+v", p)
+	}
+	// A place of another life of the store means nothing: the reader gets everything.
+	if p := s.Since("0123456789abcdef", 5, 10, 1<<20, nil); len(p.Recs) != 7 || p.From != 0 || p.Epoch != s.Epoch() {
+		t.Fatalf("after a restart: %d records from %d", len(p.Recs), p.From)
 	}
 }
 
@@ -328,7 +332,7 @@ func TestStoreAtOnce(t *testing.T) {
 		all.Go(func() {
 			for i := range 30 {
 				_, _ = s.Add(witnessRec(k, storeDay0.Add(-time.Duration(i)*time.Second)), Origin{Label: fmt.Sprint("m-", n)})
-				_, _, _, _ = s.Since(0, 5, 1000, nil)
+				_ = s.Since("", 0, 5, 1000, nil)
 				_ = s.Signers(func(h *Held) bool { return h.Kind == "witness" })
 			}
 			if n == 0 {

@@ -108,6 +108,7 @@ type Gateway struct {
 	hubFed         *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
 	benchSwarm     *benchSwarmRelay // NBS-35 relay to the benchmark peer network (bench_swarm_relay.go); nil when off
 	benchFed       *benchFederation // NBS-27 benchmark federation state (bench_federation.go); nil unless a switch is on
+	benchQ         *benchFedQueue   // NBS-27 the queue that a federation shares, on its hub (bench_fed_queue.go); else nil
 	benchHostOnce  sync.Once        // NBS-45 parsed settings (bench_hosts.go hostRules)
 	benchHostRules *benchHostRules
 	hands          *embodiedHands  // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
@@ -753,9 +754,13 @@ func New(cfg Config) *Gateway {
 		g.benchFed = newBenchFederation()
 		log.Printf("benchmark federation on (GATEWAY_BENCH_FEDERATION=%s, hub=%s)", cfg.Fabric.BenchFederation, cfg.Fabric.BenchFederationHub)
 	}
+	if cfg.Fabric.benchFedQueueHub() && g.hub != nil {
+		// NBS-27 one benchmark queue for the members of this hub (bench_fed_queue.go). Memory only.
+		g.benchQ = newBenchFedQueue()
+	}
 	if cfg.Fabric.benchSwarmExport() || cfg.Fabric.benchSwarmImport() {
 		// NBS-35 optional relay to the benchmark peer network (bench_swarm_relay.go). Started with the other loops.
-		g.benchSwarm = newBenchSwarmRelay()
+		g.benchSwarm = newBenchSwarmRelay(g.benchRelayStore())
 		log.Print(benchSwarmStartLog(cfg.Fabric))
 	}
 	if cfg.Fabric.trainBoardOn() {

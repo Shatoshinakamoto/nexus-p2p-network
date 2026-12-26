@@ -330,6 +330,8 @@ type fedMember struct {
 	hubBoards bool
 	// hubCoord: the hub announced coord_v1 (CWF-17 hub queues, coord_federation.go).
 	hubCoord bool
+	// hubBenchQueue: the hub announced bench_queue_v1 (NBS-27 shared benchmark queue, bench_fed_queue.go).
+	hubBenchQueue bool
 }
 
 // newFedMember loads the federation secrets and builds the hub client. The link starts with
@@ -596,6 +598,8 @@ func (m *fedMember) connect(ctx context.Context) error {
 	m.noteA2ADirHello(hello.Features)   // A2A-4a card directory (a2a_directory.go)
 	m.noteHubFedHello(hello.Features)   // CSH-15 hub listings (hub_federation.go)
 	m.noteBenchFedHello(hello.Features) // NBS-27 benchmark records (bench_federation.go)
+	// NBS-27 shared benchmark queue (bench_fed_queue.go)
+	m.noteBenchQueueHello(hello.Features)
 	m.hubAccounts = slices.Contains(hello.Features, fedAccountsFeature)
 	m.mu.Unlock()
 	m.audit("joined", "", "", Map{"hub_id": hello.HubID, "member_id": m.memberID})

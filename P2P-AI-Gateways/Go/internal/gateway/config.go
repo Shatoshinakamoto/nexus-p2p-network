@@ -2133,6 +2133,9 @@ func (c *Config) validateRules() error {
 	if err := c.Fabric.validate(); err != nil {
 		return err
 	}
+	if err := validateBenchFedQueue(c); err != nil {
+		return err
+	}
 	switch c.ToolHost {
 	case "", toolHostAny, toolHostToolsNode:
 	case toolHostGateway:

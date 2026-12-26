@@ -270,28 +270,40 @@ func (s *Store) Drop(gone func(label string) bool) int {
 	return s.remove(func(h *Held) bool { return labels[h.Origin.Label] })
 }
 
-// Since returns the records that arrived after place seq, oldest first: at most n of them and size bytes, but always one if
-// there is one. Those that skip names are left out. next is the place to go on from, more says that others follow, and
-// epoch says to which life of the store the places belong.
-func (s *Store) Since(seq uint64, n, size int, skip func(*Held) bool) (out []*Held, next uint64, more bool, epoch string) {
+// Page is a part of a store's records, oldest first.
+type Page struct {
+	Epoch string // the life of the store to which the places belong
+	From  uint64 // the page begins behind this place
+	Next  uint64 // go on from here
+	More  bool   // others follow
+	Recs  []*Held
+}
+
+// Since returns the records that arrived after place after of epoch, or all from the first one on when epoch is not the
+// present one: at most n of them and size bytes, but always one if there is one. Those that skip names are left out.
+func (s *Store) Since(epoch string, after uint64, n, size int, skip func(*Held) bool) Page {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.sweep()
-	next = seq
-	start, _ := slices.BinarySearchFunc(s.recs, seq+1, func(h *Held, at uint64) int { return cmp.Compare(h.seq, at) })
+	if epoch != s.epoch {
+		after = 0
+	}
+	p := Page{Epoch: s.epoch, From: after, Next: after}
+	start, _ := slices.BinarySearchFunc(s.recs, after+1, func(h *Held, at uint64) int { return cmp.Compare(h.seq, at) })
 	for _, h := range s.recs[start:] {
 		if skip == nil || !skip(h) {
-			if size -= len(h.Raw); len(out) == n || (size < 0 && len(out) > 0) {
-				return out, next, true, s.epoch
+			if size -= len(h.Raw); len(p.Recs) == n || (size < 0 && len(p.Recs) > 0) {
+				p.More = true
+				break
 			}
-			out = append(out, h)
+			p.Recs = append(p.Recs, h)
 		}
-		next = h.seq
+		p.Next = h.seq
 	}
-	return out, next, false, s.epoch
+	return p
 }
 
-// Epoch names the present life of the store: places (Since) of another one mean nothing.
+// Epoch names the present life of the store: places of another one mean nothing.
 func (s *Store) Epoch() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -380,12 +392,9 @@ func (s *Store) answer(method, path string, q url.Values, body []byte) (int, []b
 			limit = pageSize
 		}
 		after, _ := strconv.ParseUint(q.Get("after"), 10, 64)
-		if e := q.Get("epoch"); e != "" && e != s.Epoch() {
-			after = 0
-		}
 		// This program knows what its own providers run, better than their claims do: a lease that ended early leaves a claim
 		// behind.
-		got, next, _, epoch := s.Since(after, limit, storeBytes, func(h *Held) bool {
+		p := s.Since(q.Get("epoch"), after, limit, storeBytes, func(h *Held) bool {
 			return h.Kind != kind || (kind == "claim" && h.Origin.Label == "")
 		})
 		type line struct {
@@ -395,11 +404,11 @@ func (s *Store) answer(method, path string, q url.Values, body []byte) (int, []b
 			KeepUntil int64  `json:"keep_until"`
 			Bytes     int    `json:"bytes"`
 		}
-		list := make([]line, 0, len(got))
-		for _, h := range got {
+		list := make([]line, 0, len(p.Recs))
+		for _, h := range p.Recs {
 			list = append(list, line{h.CID, h.Kind, h.Signer, h.until, len(h.Raw)})
 		}
-		return js(http.StatusOK, map[string]any{"ok": true, "epoch": epoch, "next": next, "records": list})
+		return js(http.StatusOK, map[string]any{"ok": true, "epoch": p.Epoch, "next": p.Next, "records": list})
 	}
 	return js(http.StatusNotFound, map[string]string{"error": "not found"})
 }

@@ -190,13 +190,15 @@ type FabricConfig struct {
 	// BenchFederation (off|share|accept|both, default off; GATEWAY_BENCH_FEDERATION): NBS-27 member side of benchmark
 	// federation: share sends this gateway's own signed result records (needs GATEWAY_BENCH_RESULTS_DIR), accept keeps
 	// records other trusted members shared (GET /v1/bench/federated). Needs GATEWAY_BENCH=on.
-	// BenchFederationHub (off|on; GATEWAY_BENCH_FEDERATION_HUB): the federation hub relays them between trusted members
-	// (POST /v1/member/bench, hello feature bench_v1). bench_federation.go.
+	// BenchFederationHub (off|on|queue; GATEWAY_BENCH_FEDERATION_HUB): the federation hub relays them between trusted
+	// members (POST /v1/member/bench, hello feature bench_v1). bench_federation.go. queue: it also keeps one benchmark
+	// queue for them (POST /v1/member/bench/sync, hello feature bench_queue_v1). bench_fed_queue.go.
 	BenchFederation    string
 	BenchFederationHub string
 	// BenchSwarm (off|export|import|both, default off; GATEWAY_BENCH_SWARM): NBS-35 optional relay between the benchmark
 	// queue and the peer network of benchmark records, through a nexus-runtime on this machine (bench_swarm_relay.go).
-	// BenchSwarmURL (GATEWAY_BENCH_SWARM_URL) is that runtime's loopback address, BenchSwarmTokenFile
+	// BenchSwarmURL (GATEWAY_BENCH_SWARM_URL) is that runtime's loopback address, or the word federation: then the relay
+	// works with the queue that the gateways of a federation share (bench_fed_queue.go). BenchSwarmTokenFile
 	// (GATEWAY_BENCH_SWARM_TOKEN_FILE) an owner-only file with its management token, BenchSwarmPollSec
 	// (GATEWAY_BENCH_SWARM_POLL_SEC, 10..3600, default 60) the time between rounds.
 	BenchSwarm, BenchSwarmURL, BenchSwarmTokenFile string

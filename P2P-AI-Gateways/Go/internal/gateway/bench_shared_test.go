@@ -254,7 +254,7 @@ func TestBenchSharedJobsThroughAReplicaThatIsBehind(t *testing.T) {
 	}
 	benchSubmit(t, a, sub, "bbh", 1)
 	b.gw.share = &communityHub{listings: map[string]*hubListing{job.ModelCID: l}}
-	b.gw.benchSwarm = newBenchSwarmRelay()
+	b.gw.benchSwarm = newBenchSwarmRelay(nil)
 	if err := b.gw.benchSwarmQueue(job, []byte(recs[0]), b.gw.benchBook(), time.Now()); err != nil || b.gw.benchSwarm.jobsQueued != 1 {
 		t.Fatalf("network job: %v, %d queued", err, b.gw.benchSwarm.jobsQueued)
 	}
