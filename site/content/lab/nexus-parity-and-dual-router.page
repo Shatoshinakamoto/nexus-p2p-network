@@ -1,74 +1,11 @@
 ---
-title: NEXUS Parity Gate & Dual Ollama/NEXUS Router
-description: Interactive 3D scene illustrating ADR-038 (E1-E10) nexus_parity_gate.py greedy 6-prompt + tool-call verification against Ollama, reviewed parity-pass-list.json pinning, and ADR-039 Part G simultaneous dual routing (9router-style Ollama combos with RTK compression alongside NEXUS routing and signed mid-prompt injection relay).
-group: Inference & Pipelines
-order: 30
+title: Shortening long tool output before a model reads it
+description: An agent sends the output of its tools to the model again on every turn: logs, file lists, search hits. The gateway can shorten that text first. Repeated lines become one line, a very long text loses its middle, and an exact copy of an earlier text in the same request becomes a short note.
+group: Asking for an answer
+order: 109
 scene: nexus-parity-and-dual-router
 ---
-# NEXUS Parity Gate &amp; Dual Ollama/NEXUS Router
+# Shortening long tool output before a model reads it
 
-```lab nexus-parity-and-dual-router
-```
-
-:::plain In plain English
-P2P-AI treats engine correctness as a **hard security and quality gate** rather than an assumption:
-1. **ADR-038 Parity Gate (`E3`, built 2026-12-02):** `nexus-proxy` safely fronts Ollama for every model (`E1a`/`E1b`), whereas the native `nexus-runtime` (`.nexus`/`.nxm` models) is allowed to serve a model only after `scripts/nexus_parity_gate.py` proves exact greedy text parity across **6 fixed prompts** (`temp=0, top_k=1, seed=42`, 32 tokens) plus **1 `get_weather` tool-call check** against Ollama. Passing builds enter `deploy/nexus/parity-pass-list.json` via reviewed PR + `HistoryTest` evidence, and the Go gateway independently confirms node claims against its own copy (`GATEWAY_NEXUS_PARITY_LIST_FILE`). Today **0 models** are on the pass list yet (`E4` native stage worker comes next).
-2. **ADR-039 Part G Dual Routing (planned `M9`–`M10`):** inside the Dev-Orchestrator, two disjoint routing setups run at the same time — **Setup 1 (`routing.ollama`)** with 9router-style ordered fallback combos and local **RTK** tool-output compression, and **Setup 2 (`routing.nexus`)** with ToolCard savings and signed **mid-prompt injection relay** (`POST /api/nexus/sessions/{id}/inject`, `native` on NEXUS vs labelled `restart` on Ollama). A local one-pass typed decision model (`pjev-2b`) picks pools locally and falls back to plain combo rules whenever confidence drops below `0.90`.
-:::
-
-## Parity verification &amp; simultaneous dual routing
-
-```mermaid alt="ADR-038 parity gate feeding reviewed pass list into ADR-039 Part G dual Ollama and NEXUS smart router"
-flowchart LR
-  O["Ollama Baseline\n(model M)"] -->|"6 greedy + tool call"| G["nexus_parity_gate.py\n(fail closed, no partial score)"]
-  NR["nexus-runtime\n(.nexus copy)"] -->|"6 greedy + tool call"| G
-  G -->|"verdict=pass + PR"| PL["parity-pass-list.json\n(model, sha256, ver, <=180d)"]
-  P["Owner Prompt\n(IDE / Agent / API)"] --> D{"Local pjev-2b\n(1 forward pass)"}
-  D -->|"p >= 0.90 -> nexus\n& pass list OK"| RN["Setup 2: routing.nexus\nToolCards + signed inject"]
-  D -->|"ollama pool or\np < 0.90 rules"| RO["Setup 1: routing.ollama\n9router combos + RTK"]
-  PL -.->|"Gateway confirms"| RN
-  RN --> NP["NEXUS Nodes / Swarms"]
-  RO --> OP["Ollama Nodes"]
-```
-
-## Parity acceptance, decision threshold &amp; token-saving equations
-
-:::math Fail-closed parity gate and local compression savings
-1. **Strict parity acceptance** (no partial score; any mismatch or missing tool baseline fails closed):
-
-$$
-\text{Pass}(M, d, v) \iff \left(\forall i \in \{1,\dots,6\}:\; T_{\text{nexus}}^{(i)} = T_{\text{ollama}}^{(i)}\right) \;\wedge\; \left(\text{ToolArgs}_{\text{nexus}} = \text{ToolArgs}_{\text{ollama}} \neq \emptyset\right) \;\wedge\; \left(\text{age} \le 180\text{ days}\right)
-$$
-
-2. **Local decision-model confidence gate** (typed probabilities only — never free-form generated text or tool calls):
-
-$$
-\text{Pool}(x) = \begin{cases} \arg\max_c P_{\text{jev}}(c \mid x) & \text{if } \max_c P_{\text{jev}}(c \mid x) \ge 0.90 \\ \text{DeterministicComboRules}(x) & \text{otherwise} \end{cases}
-$$
-
-3. **Local RTK / ToolCard token reduction** applied before prompts leave the owner's machine:
-
-$$
-N_{\text{sent}}^{\text{RTK}} = N_{\text{raw}} \cdot (1 - r_{\text{RTK}}), \qquad N_{\text{sent}}^{\text{ToolCard}} \approx (0.01\text{ to }0.10)\cdot N_{\text{raw}}
-$$
-:::
-
-## ADR-038 &amp; ADR-039 Part G status matrix
-
-| Piece | Current Status | Where in Repo |
-|---|---|---|
-| Node `model_engine: auto\|ollama\|nexus-proxy` &amp; `compose.nexus.yml` (`E1a`, `E1b`) | Built 2026-12-01 | `P2P-AI-Nodes/Go/internal/node/`, `docs/features/nexus-model-engine.md` |
-| Parity gate script + node/gateway pass-list readers (`E3`) | Built 2026-12-02 (experimental; 0 models listed yet) | `scripts/nexus_parity_gate.py`, `deploy/nexus/parity-pass-list.json`, `docs/features/nexus-parity-gate.md` |
-| NEXUS stage worker (`RCR-1` + `P2PG` mTLS, `E4`) &amp; gateway engine picker (`E5`) | Planned | `docs/features/nexus-network-runtime-plan.md` |
-| Simultaneous `routing.ollama` + `routing.nexus`, mid-prompt relay &amp; `pjev-2b` (`M9`, `M10`) | Planned | `docs/features/multi-upstream-dev-orchestrators-plan.md` (Part G) |
-
-:::secure Security controls demonstrated
-- **CWE-636 / CWE-807 / NIST SI-7**: the gateway checks its own reviewed `parity-pass-list.json` (exact keys, max 256 entries / 256 KiB, pinned model + Ollama SHA-256 + `engine_version` + expiry `<=180 d`); node self-claims alone grant nothing.
-- **CWE-918 / CWE-522**: `nexus_parity_gate.py` enforces loopback-only URLs unless `--allow-remote` with HTTPS, refuses redirects, and reads runtime tokens strictly from owner-only files.
-- **CWE-639 / CWE-200**: mid-prompt injection uses a 128-bit session capability bound to the owner key and serving node; `pjev-2b` and RTK run locally so prompts never traverse a cloud router, and routing can only narrow — never widen — trust tiers (`NIST AC-4`).
-:::
-
-## Explore more scenes
-
-```gen lab-list
+```gen lab-spec nexus-parity-and-dual-router
 ```

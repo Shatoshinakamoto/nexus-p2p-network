@@ -75,7 +75,7 @@ generated files <code>site/assets/lab/scenes/&lt;id&gt;.js</code> and <code>site
 <td><code>--strict</code></td>
 <td>none</td>
 <td>off</td>
-<td>Also reports every lab that has no spec. Use it once a site is fully converted. Cannot be combined with <code>--only</code></td>
+<td>Also reports every lab that has no spec. The site check (<code>check.mjs</code>) always does this. Cannot be combined with <code>--only</code></td>
 <td>None</td>
 </tr>
 <tr>
@@ -128,7 +128,7 @@ and runs no shell command.</p>
 </tbody>
 </table></div>
 <p>Output: one line per problem (<code>lab &lt;id&gt;: &lt;message&gt;</code>), then one summary line, for example
-<code>check-labs: 1 lab(s) with a spec, 55 without one, 0 problem(s)</code>.</p>
+<code>check-labs: 64 lab(s) with a spec, 0 without one, 0 problem(s)</code>.</p>
 <h2 id="security-notes">Security notes</h2>
 <ul>
 <li>A spec file is repository code. The checker imports and runs it, with the same trust as the site build. Do not
@@ -144,7 +144,7 @@ node site/tools/check-labs.mjs
 <span class="hljs-comment"># Common: while writing one lab, write its generated files and check only that lab</span>
 node site/tools/check-labs.mjs --write --only p2p-rate-limit-token-bucket
 
-<span class="hljs-comment"># Advanced: a fully converted site, machine-readable, labs without a spec refused</span>
+<span class="hljs-comment"># Advanced: machine-readable, labs without a spec refused</span>
 node site/tools/check-labs.mjs --strict --json
 
 <span class="hljs-comment"># The tests of the rules and of this command</span>

@@ -83,7 +83,15 @@ shard time (last 50 shards) / providers seen in the last 10 minutes, given only 
 answer. Each line has a counter <code>n</code>, the SHA-256 of the previous line (<code>prev</code>) and an Ed25519 signature with the queue
 key over <code>NEXUS-BENCH-QUEUE-LOG-v1\0</code> + the line without its signature. At start the file is replayed. Heartbeats are
 not written; every lease restored from the file gets a fresh lease period, so a restart never costs a provider its
-shard.</li>
+shard. A write that fails half way (a full disk) is taken back, so the next line does not start inside the torn one.
+Each line is written under a lock on the file, and only when the file still has the length that this gateway left. If
+another program has written to it, for example a second gateway that was started before the first one had ended, the
+gateway writes nothing more and answers 503 until a restart. The other one goes on, and the file stays readable.</li>
+<li><strong>Slow clients.</strong> The gateway reads the whole request before it takes the queue's lock, and sends the answer after it
+has given the lock back. A client that sends or reads slowly holds up nobody but itself.</li>
+<li><strong>Stop.</strong> The gateway closes the file last, after the requests in flight have ended: they have five seconds, then their
+connections are closed. A change that comes later gets 503 &quot;the gateway is stopping&quot; and is not kept: a queue with a
+file never goes on in memory only.</li>
 </ul>
 <h3 id="routes-all-need-a-user-or-admin-key">Routes (all need a <code>user</code> or <code>admin</code> key)</h3>
 <div class="table-wrap"><table>
@@ -276,7 +284,9 @@ log is a Redis list of the same signed, chained lines as the queue file. Each be
 one with the queue public key (chain + Ed25519 + field checks, exactly like a file line) and applies it. A change is
 appended with a Lua script that adds line N only when the list holds N-1 lines, so even a replica whose lock ran out
 can never fork the chain. Each replica also appends every line to its own <code>GATEWAY_BENCH_QUEUE_FILE</code>, so the file is a
-full verified copy (restarts, <code>GET /v1/bench/log</code>). Shared beside the log: heartbeats (<code>benchq:hb</code>, lease period),
+full verified copy (restarts, <code>GET /v1/bench/log</code>). A replica that cannot write its copy answers 503 until a restart and
+adds no later line, so the copy never has a gap; at the start it reads the missing lines from the shared list. Shared
+beside the log: heartbeats (<code>benchq:hb</code>, lease period),
 uploaded result records (<code>benchq:rec</code>, 7 days, re-hashed when read) and signed capability adverts (<code>benchq:adv</code>, until
 they expire, signature re-checked when read). A replica that starts with a local queue and an empty Redis list seeds
 the list from its file. Rules: every replica needs the same <code>GATEWAY_BENCH_KEY_FILE</code> (refused at start otherwise); a
@@ -292,18 +302,27 @@ lease token hash, result digest, verification fields), one <code>snap_tally</cod
 shards, and <code>checkpoint_end</code> with the same counts. The checkpoint's first line continues the hash chain of the old
 file (<code>n</code> = old head + 1, <code>prev</code> = old head hash), so the archive and the new file form one unbroken chain and an
 up-to-date replica just reads the checkpoint lines next. Steps: write a temporary file (0600) and fsync it, replay it
-into a scratch queue and compare, hard-link the old file to <code>&lt;file&gt;.to-&lt;n&gt;.archived</code> (nothing is deleted), rename the
-new file into place and fsync the folder. Leases stay valid. Answer: <code>{first_line, head, bytes_before, bytes_after, archived, jobs}</code>; 409 <code>compaction_failed</code> when there is nothing new since the last compaction or a step fails (the
-old file stays in use). After compaction <code>GET /v1/bench/log</code> answers 410 <code>compacted</code> for <code>from</code> before <code>first_line</code>:
-a replica that far behind reads the archived file. A checkpoint without <code>checkpoint_end</code> refuses to load (503).
+into a scratch queue and compare, hard-link the old file to <code>&lt;file&gt;.to-&lt;n&gt;.archived</code> (nothing is deleted), close the
+old file, rename the new file into place and fsync the folder. The gateway closes the old file first because Windows
+does not replace an open file. When the rename still fails after two seconds of trying, for example because another
+program has the file open, the gateway removes the new file and the archive name, opens the old file again, checks that
+it is the same file with the same length, and goes on with it; without that proof the queue answers 503 until a
+restart. If somebody has the file for himself at that moment, as some virus scanners do on Windows, the gateway tries
+again for up to two seconds. An archive that already exists is left alone. If the archive name is still there from an
+interrupted compaction and names the current file, the next compaction uses it. Leases stay valid.
+Answer: <code>{first_line, head, bytes_before, bytes_after, archived, jobs}</code>; 409 <code>compaction_failed</code> when there is nothing
+new since the last compaction or a step fails (the old file stays in use). After compaction <code>GET /v1/bench/log</code> answers
+410 <code>compacted</code> for <code>from</code> before <code>first_line</code>: a replica that far behind reads the archived file. A checkpoint without
+<code>checkpoint_end</code> refuses to load (503).
 Memory-only facts are not kept: shard duration samples for the ETA and finished jobs already pruned from memory
 (those stay in the archive). Code <code>bench_compact.go</code>, tests <code>bench_compact_test.go</code>, run
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_071110Z_gateway_14d11ca/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_071110Z_gateway_14d11ca</a>.</p>
 <h3 id="queue-log-replica-nbs-19">Queue log replica (NBS-19)</h3>
 <p><code>GET /v1/bench/log?from=N&amp;limit=M</code> (full admin key, <code>bench_log.go</code>) hands out the signed queue file page by page:
 <code>public_key</code> (the queue key), <code>domain</code> (<code>NEXUS-BENCH-QUEUE-LOG-v1</code>), <code>head</code> (lines in the file), <code>from</code> and up to 1,000
-lines (8 MiB) exactly as written. Only bytes that were complete when the call started are read, and the queue lock is
-held only to read the head, so a replica pulling a large file never blocks claims. The master registry in
+lines (8 MiB) exactly as written. Only bytes that were complete when the call started are read. The queue lock is held
+only to read the head and to open the file, so a replica pulling a large file never blocks claims, and a compaction in
+between cannot mix the numbers of one file with the lines of the other. The master registry in
 master-service keeps a verified copy (<code>bench_replica.ts</code>, <code>MASTER_BENCH_REPLICA</code>): it pins the queue key, checks
 every line's chain link and Ed25519 signature (the signed text is the line with its <code>sig</code> value emptied), stores it
 owner-only and witnesses the head in its receipt transparency log. A gateway that rewrote its history would then
@@ -374,6 +393,21 @@ left-over workspaces at start).</p>
 <td>Lost jobs on crash or restart</td>
 <td>fsync before answering; replay on start; leases restored with a fresh period</td>
 <td>NIST AU-9, CP-10</td>
+</tr>
+<tr>
+<td>Losing changes when the gateway stops, or when a compaction fails half way</td>
+<td>One handle that belongs to the queue and is closed once, after the last request; changes after that are refused; the old file is taken back only when it is the same file with the same length</td>
+<td>CWE-404, CWE-636, NIST SI-11</td>
+</tr>
+<tr>
+<td>One slow client stops the queue for everybody, or the gateway's stop with it</td>
+<td>No route sends, receives or looks anything up while it holds the queue's lock; a stop closes the connections that are left after five seconds</td>
+<td>CWE-400, CWE-667, NIST SC-5</td>
+</tr>
+<tr>
+<td>Two gateways on one queue file</td>
+<td>The length of the file is compared before each line, under a lock on the file; the gateway that writes second stops with 503 and leaves the file as it is</td>
+<td>CWE-362, CWE-636, NIST AU-9</td>
 </tr>
 <tr>
 <td>Edited, reordered or removed log lines</td>
@@ -557,6 +591,18 @@ if it changes, requests fail closed (502/403).</li>
 <td>The queue file or key did not load: see the <code>bench:</code> log line (link, chain broken, signature does not verify, unreadable). Restore the file from backup or the matching key; the file is never written over</td>
 </tr>
 <tr>
+<td>Every route answers 503 and the log says <code>bench: queue stopped</code></td>
+<td>Another program has written to the queue file, or a line that did not fit could not be taken back. See that no other gateway uses the file and that it ends with a complete line, then restart this gateway</td>
+</tr>
+<tr>
+<td>503 &quot;the gateway is stopping; try again shortly&quot;</td>
+<td>The gateway received the stop signal and has closed the queue file. Ask again after the restart; the change was not taken</td>
+</tr>
+<tr>
+<td>409 <code>compaction_failed</code> &quot;the queue goes on with the old one&quot;</td>
+<td>The new file could not take the place of the old one. On Windows, another program (a backup, an editor, a virus scan) had the queue file open; close it and call the route again. Nothing was lost</td>
+</tr>
+<tr>
 <td>Start fails with &quot;needs GATEWAY_BENCH_KEY_FILE&quot;</td>
 <td>A queue file needs a durable key</td>
 </tr>
@@ -639,6 +685,11 @@ if it changes, requests fail closed (502/403).</li>
 </tbody>
 </table></div>
 <h2 id="8-test-evidence">8. Test evidence</h2>
+<p>Stop, compaction and Windows (2026-12-26, <code>bench_queue_close_test.go</code>, <code>line_log_test.go</code>): every gateway test on Linux with
+<code>-race</code>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_125917Z_gateway_271869e/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-26_125917Z_gateway_271869e</a> (2,169 passed, 0 failed, 20 skipped, no data
+race), and the Windows build under Wine, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_130214Z_gateway_271869e/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-26_130214Z_gateway_271869e</a>: of the 35 tests
+that were red on <code>windows-latest</code> on 2026-12-22, 33 pass. The other two and twelve more need things that Wine does not
+have; they passed on GitHub's <code>windows-latest</code> with main of 2026-12-26 (CI run 51941691355).</p>
 <p>NBS-39/41 (scores in the answer, model details on disk and on the lease, refusals, licence rule):
 <code>go test -race ./internal/gateway -run &quot;TestBench&quot;</code> and <code>go test -race ./internal/benchprov ./sharepkg</code>:
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_081751Z_gateway_f769321/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_081751Z_gateway_f769321</a>,
