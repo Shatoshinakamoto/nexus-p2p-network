@@ -10,8 +10,10 @@
   that a click or a web server can start (shell, batch, PowerShell, PHP, Perl), HTML, XML and SVG stay refused. An operator
   who set `GATEWAY_UPLOAD_ALLOWED_EXTENSIONS` keeps exactly that list. The plan route needs a key and a statement, takes no
   address, and gives no step that runs the project's code to the network (NIST AC-6, CM-7).
+- **Also repaired:** the lab reads the start of a file through `os.OpenInRoot`, so a file that is swapped for a link during the
+  walk gives nothing (CWE-22, CWE-59, CWE-367; found by gosec G703 in `internal/lab/profile.go`).
 - **Dependencies:** none added.
-- **Verification:** RUNLINKS
+- **Verification:** [gateway suite](../HistoryTest/runs/2026-12-26_141041Z_gateway_03850ed/RUN.md), [node suite and offline lab](../HistoryTest/runs/2026-12-26_141049Z_node-go_03850ed/RUN.md), [code, secret and vulnerability scans](../HistoryTest/runs/2026-12-26_141050Z_security-scan_03850ed/RUN.md).
 
 ## 2026-12-22 — Documentation site: pages may connect to the site only
 - **Type:** hardening

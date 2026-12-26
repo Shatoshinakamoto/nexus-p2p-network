@@ -2330,3 +2330,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_132147Z_site_5ab818c,2026-12-26T13:21:47Z,site,5ab818c,,cloud container,fail,64,0,0,"Documentation site: every page opened in a real browser, page checks, site tools"
 2026-12-26_132538Z_ci-replay_5ab818c,2026-12-26T13:25:38Z,ci-replay,5ab818c,,cloud container,pass,248,0,1,GitHub job 'Script and Compose validation' run on a cloud machine
 2026-12-26_132601Z_site_5ab818c,2026-12-26T13:26:01Z,site,5ab818c,,cloud container,pass,64,0,0,"Documentation site: guides, tutorials, examples and API pages in a real browser"
+2026-12-26_141041Z_gateway_03850ed,2026-12-26T14:10:41Z,gateway,03850ed,claude/project-thread-8ifzon,cloud container,pass,25,0,,Audit plans: whole gateway suite
+2026-12-26_141049Z_node-go_03850ed,2026-12-26T14:10:49Z,node-go,03850ed,claude/project-thread-8ifzon,cloud container,pass,41,0,,Audit planner and offline lab: whole node suite
+2026-12-26_141050Z_security-scan_03850ed,2026-12-26T14:10:50Z,security-scan,03850ed,claude/project-thread-8ifzon,cloud container,pass,,,,"Audit plans: SAST gate, secrets, known vulnerabilities"
