@@ -138,6 +138,9 @@ type benchShard struct {
 	// Until then a peer runs this shard, or its run waits for a check, so own providers leave it alone
 	// (bench_swarm_offer.go). Memory only.
 	peerUntil time.Time
+	// rival says that a peer ran the items of this primary shard too, as far as the last round of the relay knew. Memory
+	// only.
+	rival bool
 }
 
 // benchJob is one queued benchmark job. State: queued | running | submitted | cancelled.

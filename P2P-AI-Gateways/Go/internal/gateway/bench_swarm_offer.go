@@ -61,7 +61,6 @@ const (
 	benchOfferTake      = 64                  // runs taken over per round
 	benchOfferAgain     = time.Hour           // a job that the runtime did not keep is not signed again before that
 	benchOfferRenew     = 28 * 24 * time.Hour // providers ignore jobs older than 30 days, so a new record comes before
-	benchOfferBack      = 14 * 24 * time.Hour // in a federation a record says when the job was posted: at most so long ago
 	benchOfferReuse     = 30 * 24 * time.Hour // a score made this long before our record still answers it, as for providers
 	benchOfferCheckWait = 30 * time.Minute    // how long a run waits for somebody who starts to check it
 	benchOfferHold      = 5 * time.Minute     // own providers leave a shard alone while the run of a peer is fetched
@@ -242,8 +241,10 @@ func (g *Gateway) benchSwarmOffer(ctx context.Context, c *benchnet.Client, now t
 		st.asked[o.j.ID] = now
 		posted := now
 		if fed {
-			// The other gateways put the job where it stands in this queue. A record that got lost is signed again as it was.
-			posted = time.UnixMilli(min(max(o.j.OrderAt, now.Add(-benchOfferBack).UnixMilli()), now.UnixMilli()))
+			// The other gateways put the job where it stands in this queue. A record that got lost is signed again as it was, so
+			// it is still the same job for them.
+			posted = time.UnixMilli(o.j.OrderAt)
+			posted = posted.Add(now.Sub(posted) / benchOfferRenew * benchOfferRenew)
 		}
 		if o.net, err = b.offerJob(ctx, c, o, posted, now); err != nil {
 			return benchNetErr(ctx, err)
@@ -532,14 +533,14 @@ func (b *benchBook) offerJob(ctx context.Context, c *benchnet.Client, o *benchOf
 // benchMayYield says whether shard s could still be given to a peer that began it too: an own provider has it, and not for
 // long.
 func benchMayYield(s *benchShard, at time.Time) bool {
-	return s.Role == "" && (s.State == "leased" || s.State == "running") && at.Sub(s.Leased) < benchYieldMax
+	return (s.State == "leased" || s.State == "running") && at.Sub(s.Leased) < benchYieldMax
 }
 
-// yields says whether the own provider at work on primary shard i gives way to the provider peer of another gateway, which
-// claims the same shard. The network's rule for claims decides, so exactly one of two gateways goes on. A provider without
-// a node key can't claim: nobody else knows of its run.
-func (o *benchOffer) yields(i int, s *benchShard, peer string, at time.Time) bool {
-	rank := func(key string) string { return sharepkg.BenchClaimRank(o.net.CID, int64(i), "primary", key) }
+// yields says whether the own provider at work on s, a run of item shard i, gives way to the provider peer of another
+// gateway, which claims the same items. The network's rule for claims decides, so exactly one of two gateways goes on. A
+// provider without a node key can't claim: nobody else knows of its run.
+func (o *benchOffer) yields(i int64, s *benchShard, peer string, at time.Time) bool {
+	rank := func(key string) string { return sharepkg.BenchClaimRank(o.net.CID, i, "primary", key) }
 	return benchMayYield(s, at) && (s.Node == "" || rank(peer) < rank(s.Node))
 }
 
@@ -564,6 +565,16 @@ func (b *benchBook) peerRuns(st *benchOffers, offers []*benchOffer, x *sharepkg.
 			claims[c.JobCID] = append(claims[c.JobCID], c)
 		}
 	}
+	type items struct { // a slice of the test of a job
+		job   string
+		shard int64
+	}
+	said := map[items][]*sharepkg.BenchPart{} // who says that it ran them, also when its result is not here
+	for _, p := range st.view.Parts.Recs {
+		if p != nil && p.Role == "primary" {
+			said[items{p.JobCID, p.Shard}] = append(said[items{p.JobCID, p.Shard}], p)
+		}
+	}
 	seen := map[string]time.Time{}
 	for _, o := range offers {
 		j := o.j
@@ -572,7 +583,7 @@ func (b *benchBook) peerRuns(st *benchOffers, offers []*benchOffer, x *sharepkg.
 		}
 		j.netJob = ""
 		for _, s := range j.Shards {
-			s.peerUntil = time.Time{} // what the network says now counts, not what it said in the last round
+			s.peerUntil, s.rival = time.Time{}, false // what the network says now counts, not what it said in the last round
 		}
 		if o.net == nil {
 			continue
@@ -580,9 +591,9 @@ func (b *benchBook) peerRuns(st *benchOffers, offers []*benchOffer, x *sharepkg.
 		j.netJob = o.net.CID
 		// holder is the peer that runs a shard, or checks a result, at the moment.
 		// SECURITY: signing claim after claim without a result doesn't keep a shard from others (CWE-400).
-		holder := func(role string, shard int, result string, exclude ...string) *sharepkg.BenchClaim {
-			w := sharepkg.BenchClaimWinner(claims[o.net.CID], sharepkg.BenchClaimQuery{JobCID: o.net.CID, Shard: int64(shard),
-				Role: role, Now: now.Unix(), Exclude: append(exclude, o.net.Key), Admitted: o.trusted, ResultCID: result,
+		holder := func(role string, shard int64, result string, exclude ...string) *sharepkg.BenchClaim {
+			w := sharepkg.BenchClaimWinner(claims[o.net.CID], sharepkg.BenchClaimQuery{JobCID: o.net.CID, Shard: shard,
+				Role: role, Now: now.Unix(), Exclude: append([]string{o.net.Key}, exclude...), Admitted: o.trusted, ResultCID: result,
 				VerifyPermille: o.net.VerifyPermille})
 			if w == nil || sharepkg.BenchClaimStalled(claims[o.net.CID], w) {
 				return nil
@@ -594,8 +605,23 @@ func (b *benchBook) peerRuns(st *benchOffers, offers []*benchOffer, x *sharepkg.
 			runs[int(r.Shard)] = r
 		}
 		for i, s := range j.Shards {
+			n := j.itemShard(i)
+			var ran, hidden []string // who is done with these items, whatever their claims say; those whose result is not here
+			for _, p := range said[items{o.net.CID, n}] {
+				if !slices.Contains(o.trusted, p.Key) {
+					continue
+				}
+				ran = append(ran, p.Key)
+				if x.Result(p.ResultCID) == nil {
+					hidden = append(hidden, p.Key)
+				}
+			}
+			s.rival = len(ran) > 0
+			if s.Role == "" && !fed {
+				ran = nil // among peers without a gateway a result comes soon after its part record
+			}
 			if benchMayYield(s, at) {
-				if w := holder("primary", i, ""); w != nil && o.yields(i, s, w.Key, at) {
+				if w := holder("primary", n, "", ran...); w != nil && o.yields(n, s, w.Key, at) {
 					if err := b.append(&benchLogEntry{Op: "release", Job: j.ID, Shard: i}); err != nil {
 						return nil, yielded, newErr(503, "the benchmark queue could not record a release", "unavailable")
 					}
@@ -610,36 +636,41 @@ func (b *benchBook) peerRuns(st *benchOffers, offers []*benchOffer, x *sharepkg.
 			r, has := runs[i]
 			switch {
 			case s.Role != "":
-				t.cid = b.peerCheck(o, s, x, at)
+				if t.cid = b.peerCheck(o, s, x, at); t.cid != "" {
+					break
+				}
+				fallthrough // somebody may be at it: a run of the same items is the check
 			case !has:
-				if w := holder("primary", i, ""); w != nil {
+				if w := holder("primary", n, "", ran...); w != nil {
 					s.peerUntil = time.Unix(w.ExpiresAt, 0)
 				}
 			case !b.peerFits(j, s, r.Result, at) || (j.Verify && len(r.Result.ItemScoresMicro) == 0): // of no use here
 			case !j.Verify:
 				t.cid = r.CID
 			case r.Checked.Verdict == "disputed": // own providers may run it; a third peer may also settle it
-			case r.Checked.Verdict == "unchecked" && fed:
-				// The gateway that had the shard run also decided about a check. When it had one made, both runs are here, and this
-				// queue compares them itself.
-				t.cid, t.verdict = r.CID, "unsampled"
-				if o.twice(x, i, r.Result) {
-					t.verdict = "pending"
-				}
 			case r.Checked.Verdict == "unchecked":
+				// In a federation the gateway that had the shard run also decided about a check. When there were two runs, both are
+				// here or come soon, and this queue compares them itself. Among peers somebody may still begin a check.
+				t.cid, t.verdict = r.CID, "unsampled"
+				wait := o.net.VerifyPermille > 0
+				if fed {
+					wait = slices.ContainsFunc(hidden, func(key string) bool { return key != r.Result.ProducerKey })
+					if o.twice(x, i, r.Result) {
+						t.verdict, wait = "pending", false
+					}
+				}
 				first, waits := st.seen[r.CID]
 				if !waits {
 					first = now
 				}
 				until := first.Add(benchOfferCheckWait)
-				if w := holder("verify", i, r.CID, r.Result.ProducerKey); w != nil {
+				if w := holder("verify", n, r.CID, r.Result.ProducerKey); w != nil {
 					until = time.Unix(max(until.Unix(), w.ExpiresAt), 0)
 				}
-				if o.net.VerifyPermille > 0 && now.Before(until) {
+				if wait && now.Before(until) {
 					seen[r.CID], s.peerUntil = first, until
 					continue
 				}
-				t.cid, t.verdict = r.CID, "unsampled"
 			default: // confirmed, or rejected: then r is already the run that stands instead
 				t.cid, t.verdict = r.CID, "verified"
 				if l := r.Checked.Strikes; len(l) > 0 {

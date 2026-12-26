@@ -144,11 +144,20 @@ func (s *benchSwarmRelay) addClaim(raw []byte) {
 	s.claims = append(s.claims, raw)
 }
 
-// benchOwn is one record of this gateway's providers for the peer network.
+// benchOwn is one run of this gateway's providers for the peer network.
 type benchOwn struct {
-	digest string
+	digest string    // of its result record
 	shard  bool      // one shard of several: goes out only with its part record
-	begun  time.Time // when its run began
+	hold   bool      // for now only the part record goes out: the run waits for a check
+	begun  time.Time // when the run began
+}
+
+// name tells the part record alone from the whole run.
+func (o benchOwn) name() string {
+	if o.hold {
+		return o.digest + ".part"
+	}
+	return o.digest
 }
 
 // lastCheck returns the run that settled the verdict on primary shard i of j. It agrees with the record that stands. Nil
@@ -171,7 +180,13 @@ func (j *benchJob) lastCheck(i int) *benchShard {
 // there is left out.
 //
 // fed is true for the queue of a federation. It gets only runs of jobs that are known there, and with a checked one also
-// the run that confirmed it, so that the other gateways can compare the two themselves.
+// the run that confirmed it, so that the other gateways can compare the two themselves. Of a run that still waits for a
+// check it gets the part record alone, which asks the providers of all gateways for one. The run itself follows when one
+// of them says that it has run the same items.
+//
+// Security: so the answers of two providers are both fixed, by the digests in their part records, before either of them
+// can be seen (CWE-345). In a federation a gateway with a single provider would otherwise never get a run checked: each
+// one would wait for a run that the others hold back.
 func (b *benchBook) benchForPeers(fed bool) []benchOwn {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -180,15 +195,23 @@ func (b *benchBook) benchForPeers(fed bool) []benchOwn {
 		if j.Cancelled || j.Reference != "" || (j.networkJob() == "" && (fed || !j.finished())) {
 			continue
 		}
-		add := func(s *benchShard) {
-			if s != nil && !strings.HasPrefix(s.Provider, benchPeerPrefix) {
-				out = append(out, benchOwn{s.Result, j.Primary > 1, s.Leased})
+		add := func(s *benchShard, hold bool) {
+			if s != nil && s.State == "submitted" && !strings.HasPrefix(s.Provider, benchPeerPrefix) {
+				out = append(out, benchOwn{s.Result, j.Primary > 1, hold, s.Leased})
 			}
 		}
 		for i := range j.Primary {
-			s := j.standing(i)
-			if add(s); s != nil && fed {
-				add(j.lastCheck(i))
+			if s := j.standing(i); s != nil {
+				add(s, false)
+				if fed {
+					add(j.lastCheck(i), false)
+				}
+			} else if fed {
+				for n, s := range j.Shards {
+					if j.itemShard(n) == int64(i) {
+						add(s, !j.Shards[i].rival)
+					}
+				}
 			}
 		}
 	}
@@ -232,34 +255,44 @@ func (g *Gateway) benchSwarmExportStep(ctx context.Context, base, tok string) er
 	if b.down() != nil || b.resultsDir == "" {
 		return nil
 	}
-	// give hands over one result, and says false when it isn't fit for the network or not wanted there.
+	fed := s.store != nil
+	// give hands over one run, and says false when it isn't fit for the network or not wanted there.
 	give := func(o benchOwn) (bool, error) {
 		raw := b.ownRecord(o.digest)
 		if raw == nil {
 			return false, nil
 		}
 		part, err := os.ReadFile(b.partPath(o.digest)) // SECURITY: the name is a digest from the signed log (CWE-22)
+		if err != nil || len(part) > sharepkg.MaxBenchQueueRecord {
+			if part = nil; o.shard || o.hold {
+				return false, nil // nobody could tell what it is a run of
+			}
+		}
 		said := false
-		if err == nil && len(part) <= sharepkg.MaxBenchQueueRecord {
+		if part != nil && (o.hold || !fed) {
 			// The part record goes first, so nobody sees the result without it.
 			if said, err = send(part); err != nil {
 				return false, err
 			}
 		}
-		if o.shard && !said {
-			return false, nil
+		if o.hold || (o.shard && !fed && !said) {
+			return said, nil
 		}
 		took, err := send(raw)
 		if took {
 			s.count(&s.sent)
 		}
+		if err == nil && part != nil && fed {
+			// Here it goes last: a part record without its result means that the run waits for a check.
+			_, err = send(part)
+		}
 		return took, err
 	}
-	own, most := b.benchForPeers(s.store != nil), benchExportNew
-	if s.store != nil {
+	own, most := b.benchForPeers(fed), benchExportNew
+	if fed {
 		most = benchExportFedNew
 	}
-	fresh := slices.DeleteFunc(slices.Clone(own), func(o benchOwn) bool { return s.handed[o.digest] })
+	fresh := slices.DeleteFunc(slices.Clone(own), func(o benchOwn) bool { return s.handed[o.name()] })
 	slices.SortStableFunc(fresh, func(a, c benchOwn) int { return c.begun.Compare(a.begun) })
 	just := map[string]bool{}
 	for _, o := range fresh[:min(len(fresh), most)] {
@@ -269,9 +302,9 @@ func (g *Gateway) benchSwarmExportStep(ctx context.Context, base, tok string) er
 		if len(s.handed) >= benchHandedMax {
 			clear(s.handed) // SECURITY: bounded memory (CWE-770); a record that is handed over twice does no harm
 		}
-		s.handed[o.digest], just[o.digest] = true, true
+		s.handed[o.name()], just[o.digest] = true, true
 	}
-	if s.store != nil {
+	if fed {
 		return nil
 	}
 	s.mu.Lock()

@@ -439,23 +439,24 @@ func TestBenchOfferChecksOwnProvider(t *testing.T) {
 	j, x := n.offer("gsm8k", 2)
 	own := n.userKey(-1)
 	l := benchClaim(t, n.env, own)
+	i := int(l["shard"].(float64))         // depends on this gateway's key
 	submitRec(t, n.env, own, l, liar, 200) // signed by peer 0's key, which the record names as its producer
-	if s := n.shard(j, 0); s.Verdict != "pending" || len(j.Shards) != 3 {
+	if s := n.shard(j, i); s.Verdict != "pending" || len(j.Shards) != 3 {
 		t.Fatalf("no re-run was drawn: %+v", s)
 	}
-	n.run(1, x, 0, "primary", "", honest)
+	n.run(1, x, int64(i), "primary", "", honest)
 	n.later(time.Minute)
-	if s := n.shard(j, 2); s.State != "submitted" || s.Node != peerPub(1) || n.shard(j, 0).Verdict != "disputed" || len(j.Shards) != 4 {
+	if s := n.shard(j, 2); s.State != "submitted" || s.Node != peerPub(1) || n.shard(j, i).Verdict != "disputed" || len(j.Shards) != 4 {
 		t.Fatalf("re-run: %+v", s)
 	}
 	n.later(time.Minute)
 	if s := n.shard(j, 3); s.State != "queued" {
 		t.Fatalf("the same peer decided its own dispute: %+v", s)
 	}
-	n.run(2, x, 0, "primary", "", honest)
+	n.run(2, x, int64(i), "primary", "", honest)
 	n.later(time.Minute)
-	if s := n.shard(j, 0); s.Verdict != "corrected" || s.Use != 2 || n.b.strikes[s.Provider] != 1 {
-		t.Fatalf("shard 0: %+v", s)
+	if s := n.shard(j, i); s.Verdict != "corrected" || s.Use != 2 || n.b.strikes[s.Provider] != 1 {
+		t.Fatalf("shard %d: %+v", i, s)
 	}
 }
 

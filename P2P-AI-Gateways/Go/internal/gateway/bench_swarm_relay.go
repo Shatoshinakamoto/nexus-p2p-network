@@ -94,7 +94,7 @@ type benchSwarmRelay struct {
 	witnesses benchnet.Kept[sharepkg.BenchWitness] // this gateway's own ones in the network (bench_swarm_jobs.go)
 	waiting   map[string]*benchHeldJob             // job id -> an accepted job that is not in the queue yet (bench_swarm_jobs.go)
 	arrived   int                                  // how many of them there were
-	handed    map[string]bool                      // digests of own results that were handed over since the start (bench_swarm_parts.go)
+	handed    map[string]bool                      // names of own runs that were handed over since the start (bench_swarm_parts.go)
 }
 
 // count adds one to a counter of the relay.
@@ -252,9 +252,17 @@ func (g *Gateway) benchSwarmRound(ctx context.Context, now time.Time) error {
 // benchSwarmSteps does the steps that are turned on: export, import, jobs and offers. c reads and writes the records at
 // base, which want the bearer token tok.
 func (g *Gateway) benchSwarmSteps(ctx context.Context, c *benchnet.Client, base, tok string, now time.Time) error {
-	f := g.Cfg.Fabric
-	if f.benchSwarmExport() {
-		if err := g.benchSwarmExportStep(ctx, base, tok); err != nil {
+	f, fed := g.Cfg.Fabric, g.benchSwarm.store != nil
+	export := func() error {
+		if !f.benchSwarmExport() {
+			return nil
+		}
+		return g.benchSwarmExportStep(ctx, base, tok)
+	}
+	// First, so that this gateway's records also reach a runtime that can't do the other steps. In a federation last: what
+	// this round settled then goes out at its end, and the others needn't wait another round for it.
+	if !fed {
+		if err := export(); err != nil {
 			return err
 		}
 	}
@@ -269,7 +277,12 @@ func (g *Gateway) benchSwarmSteps(ctx context.Context, c *benchnet.Client, base,
 		}
 	}
 	if f.benchSwarmFollows() {
-		return g.benchSwarmOffer(ctx, c, now)
+		if err := g.benchSwarmOffer(ctx, c, now); err != nil {
+			return err
+		}
+	}
+	if fed {
+		return export()
 	}
 	return nil
 }
