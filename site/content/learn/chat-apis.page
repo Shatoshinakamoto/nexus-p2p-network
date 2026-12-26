@@ -1,11 +1,11 @@
 ---
 title: The interfaces for clients
-description: The OpenAI, Ollama, Anthropic and Responses forms the gateway answers, with streaming, tool calls, embeddings, files, and what differs from the originals.
+description: The OpenAI, Ollama, Anthropic and Responses forms the gateway answers, with streaming, tool calls, embeddings, files, stored messages, licence rules, and what differs from the originals.
 group: How the network works
 order: 60
 status: tested
 status_note: The official Python libraries of Anthropic and OpenAI passed 25 checks in an archived run with a stand-in model, and the plain requests on this page were run with a real model.
-ref: docs/features/gateway-api-dialects.md, docs/features/chat-answer-options.md, docs/features/file-attachments-and-agentic-workspaces.md, docs/features/media-jobs.md
+ref: docs/features/gateway-api-dialects.md, docs/features/chat-answer-options.md, docs/features/file-attachments-and-agentic-workspaces.md, docs/features/media-jobs.md, docs/features/licence-routing.md
 tutorial: streaming-chat-and-models
 ---
 # The interfaces for clients
@@ -86,6 +86,15 @@ curl -s $GW/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" -d '{"model"
 
 With a text file of 1,106 bytes the model found the right line. The node writes the text of the file under your question, so it counts against the length limits. At most 8 files fit in one request, and one file may have up to 8 MiB by default. More is on the page about [files and workspaces](files-and-workspaces.html).
 
+### Stored messages
+
+The gateway does not keep your conversations. A program that wants them on another computer as well can store them itself, message by message, in a [project](files-and-workspaces.html):
+
+```gen routes service=gateway prefix=/v1/sessions
+```
+
+A session holds up to 200 messages. Storing one does not ask a model, and a question does not read them. Your program still sends the whole conversation with each question.
+
 ### Shape of the answer
 
 `temperature`, `top_p`, `seed`, `stop` and the output limit reach the model. `response_format` asks for JSON, and `think` or `reasoning_effort` asks a model that can reason to show or skip it. If a node or model can do that depends on its engine. Values out of range are refused with 400.
@@ -101,13 +110,19 @@ The routes under `/v1/media/` make pictures and sound on nodes with a NEXUS Engi
 | `Authorization: Bearer` or `x-api-key` | your key |
 | `X-P2P-Trust` | the lowest [trust level](scheduler-and-trust.html) of a node for this request |
 | `X-P2P-Project` | which [project budget](gateway-keys-and-limits.html) to count |
+| `X-P2P-Accept-Licenses` | licences that you accept, such as `MIT, Apache-2.0`, or a group such as `permissive` |
+| `X-P2P-License-Use` | what you want to do. `commercial` drops models that forbid paid work. Any other word also needs `X-P2P-Accept-Licenses` |
+| `X-P2P-Project-License` | the licence of your own work. `MIT` or `proprietary` drops models that forbid paid work, and no others |
 | `X-P2P-Engine-Policy`, `X-P2P-Route` | which [engine and size group](engines-and-nexus.html). Only when the operator switched engine routing on |
+
+The three licence headers work in every form of the first table that asks a model. If the model does not fit, the answer is an error that names the reason, with status 503 or 403. A model whose licence the gateway does not know does not fit. An unknown word is refused with 400. If a header and the rule of your key have no licence in common, you get 403. The groups, the uses and the matching fields in the body are on the page about [licence rules](licence-rules.html).
 
 | Header you get | Meaning |
 |---|---|
 | `X-Request-Id` | number of this request in the log of the gateway, on every answer |
 | `X-P2P-Job-Id` | the job. `GET /v1/jobs/{id}` shows its state |
 | `X-P2P-Tools-Dropped` | how many tool descriptions the Messages or Responses form left out |
+| `X-P2P-Model-License`, `X-P2P-License-Obligations` | the licence of the model that answered and what it asks of you, if the gateway knows the licence |
 | `Retry-After` | how many seconds to wait after a refusal such as 429 |
 
 The body has one more field than the originals: `served_model_engine` names the kind of engine that the node reported, never the node. [Which engine answers](engines-and-nexus.html) explains the values.
@@ -117,7 +132,7 @@ The body has one more field than the originals: `served_model_engine` names the 
 - **Do not count on pictures in a question.** The OpenAI form passes on only text and uploaded files, so a picture is left out without a message. The Messages and Responses forms refuse pictures, documents and sound with 400. The Ollama field `images` goes to the engine of the node as it is. With our text model such a request failed, and we did not try a model that can see pictures.
 - The gateway gives one answer per request. The OpenAI field `n` has no effect.
 - An answer from a node always says that it ended normally, also when the output limit cut it. The field is called `finish_reason`, `done_reason`, `stop_reason` or `status`, depending on the form. To notice a cut, compare the number of tokens in the answer with your limit.
-- Responses are not stored. `previous_response_id` is refused, so send the whole conversation each time.
+- Responses are not stored by themselves. `previous_response_id` is refused, so send the whole conversation each time.
 - Tools that the vendor would run on its own servers are left out. A tool can not be forced with `tool_choice`.
 - `count_tokens` is an estimate of about four characters per token.
 - In the Ollama form the field `format` is not read. Use `response_format` in the OpenAI form.
@@ -142,6 +157,7 @@ Every form goes through the same check of key, model list, rate limit and budget
 :::code
 - OpenAI and Ollama forms: [`server.go`](repo:P2P-AI-Gateways/Go/internal/gateway/server.go), functions `parseOpenAI` and `parseOllama`
 - Messages and Responses forms: [`api_dialects.go`](repo:P2P-AI-Gateways/Go/internal/gateway/api_dialects.go)
+- Licence headers: [`licence_headers.go`](repo:P2P-AI-Gateways/Go/internal/gateway/licence_headers.go), stored messages: [`session_history.go`](repo:P2P-AI-Gateways/Go/internal/gateway/session_history.go)
 - Embeddings: [`api_embeddings.go`](repo:P2P-AI-Gateways/Go/internal/gateway/api_embeddings.go)
 - JSON answers and thinking: [`response_format.go`](repo:P2P-AI-Gateways/Go/internal/gateway/response_format.go)
 - Test with the official libraries: [archived run](repo:HistoryTest/runs/2026-12-12_141707Z_gateway-dialects_8bb311c/RUN.md)

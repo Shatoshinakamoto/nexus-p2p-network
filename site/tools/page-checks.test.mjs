@@ -28,6 +28,9 @@ test('options of the Go programs are read from their source', () => {
   assert.ok(reach.some((f) => f.name === 'stun' && f.cmd.startsWith('natcheck')));
   assert.ok(reach.length > 80);
   for (const f of [...node, ...reach]) assert.ok(f.line > 0 && f.file.endsWith('.go') && !f.file.endsWith('_test.go'));
+  // Options whose name is put together from a constant and a word, and options that a small helper function registers.
+  for (const n of ['teleport-op', 'teleport-into', 'teleport-clone', 'teleport-max-mb', 'teleport-yes']) assert.equal(node.filter((f) => f.name === n).length, 1, n);
+  assert.ok(node.find((f) => f.name === 'teleport-op').help.length > 10);
 });
 
 test('a program is found by name only, never by a path', () => {

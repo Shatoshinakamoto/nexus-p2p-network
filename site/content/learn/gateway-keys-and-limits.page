@@ -1,11 +1,11 @@
 ---
 title: Keys and limits of a gateway
-description: The admin key and user keys, narrower roles, allowed models, monthly budgets, rate limits, and which route needs which key.
+description: The admin key and user keys, narrower roles, allowed models and licences, monthly budgets, rate limits, and which route needs which key.
 group: Run a gateway
 order: 310
 status: tested
 status_note: The key, cap and rate limit tests of the Go gateway passed in an archived run, and every command on this page was run against one gateway on one computer.
-ref: docs/features/request-and-project-caps.md, docs/features/admin-scopes.md, docs/features/per-user-gateway-keys.md, docs/features/gateway-trust-levels.md
+ref: docs/features/request-and-project-caps.md, docs/features/admin-scopes.md, docs/features/per-user-gateway-keys.md, docs/features/gateway-trust-levels.md, docs/features/licence-routing.md
 lab: p2p-rate-limit-token-bucket
 ---
 # Keys and limits of a gateway
@@ -19,7 +19,7 @@ A gateway is like the front desk of a shared workshop. The owner holds one maste
 A **key** is a long secret text that a program sends with each request. The gateway reads it from the header `Authorization: Bearer YOUR-KEY` or from `x-api-key`. With keys you can:
 
 - give each person or program an own key and see how much it used
-- limit a key to some models, to a number of tokens or requests per month, and to a speed
+- limit a key to some models, to models with certain licences, to a number of tokens or requests per month, and to a speed
 - switch one key off at once
 
 The gateway does not start without an **admin key** of at least 16 characters. You set it in `GATEWAY_ADMIN_KEY` or, better, in a file named by `GATEWAY_ADMIN_KEY_FILE`. Everything below works without another switch, except where a switch is named.
@@ -61,8 +61,27 @@ After the delete the next request with that key gets 401. Files and projects tha
 | `min_trust` | yes | yes | `GATEWAY_DEFAULT_MIN_TRUST`, normally `trusted` |
 | `monthly_request_cap` | no | yes | off |
 | `project_monthly_token_cap`, `project_monthly_request_cap` | no | yes | off |
+| `licence` | yes | yes, `null` removes it | no rule |
 
 `min_trust` says which nodes may work for the key. See [How a gateway chooses a node](scheduler-and-trust.html).
+
+### Only models with certain licences
+
+A licence says what you may do with a model. This key gets chat answers only from models under one of two licences:
+
+```bash
+curl -s $GW/v1/admin/keys -H "Authorization: Bearer $ADMIN_KEY" \
+  -d '{"name":"open-only","licence":{"accepted":["MIT","Apache-2.0"]}}'
+```
+
+The gateway had no licence on record for our test model, so a chat with this key was refused with status 503:
+
+```json
+{"error":{"code":"licence_denied","message":"no model in this request's licence set can run on
+ this network: node's model licence is unknown","type":"licence_denied"}}
+```
+
+After a PATCH with `{"licence":null}` the same chat was answered. The rule holds for chats, text completions, embeddings and agent runs, but not for the separate jobs that make pictures or sound. A rule that a client sends with a chat can only make the choice smaller, never larger. [Only models whose licence fits](licence-rules.html) explains the other fields.
 
 A key has **no expiry date**. It works until you delete it. A field that the gateway does not know, such as an expiry date, is ignored when you create a key, without an error.
 
@@ -83,7 +102,7 @@ While the switch is off, a key with one of the last two roles gets 403 everywher
 
 1. **Address.** An address that sent 10 wrong keys within 60 seconds is locked out for 60 seconds. A correct key from the same address has to wait as well. Then 20 requests per second per address are allowed, with bursts of 40.
 2. **Key.** An unknown key gets 401. A user key on an admin route gets 403.
-3. **Speed.** 5 requests per second per key, with bursts of 10, or the key's own `rps`. A key may have 4 requests running at the same time, and the whole gateway 256.
+3. **Speed.** 5 requests per second per key, with bursts of 10, or the key's own `rps`. A key may have 4 requests running at the same time, and the whole gateway 256. For files that are sent in one request there is a separate limit: 8 at a time for a user key and 32 for the whole gateway. More wait up to 10 seconds and are then refused.
 4. **Model.** A model outside the list of the key gets 404 `model_not_found`, whether the network has it or not. The model list of that key does not show it either.
 5. **Budget.** The gateway estimates the size of the question, adds the longest answer you asked for (`max_tokens`), and refuses the request with 429 `quota_exceeded` when the sum would pass the cap. After the answer it counts the real numbers.
 
@@ -137,6 +156,8 @@ The web app can hold one gateway key per person, so that caps count per person a
 :::code
 - Keys, hashes and usage: [`core.go`](repo:P2P-AI-Gateways/Go/internal/gateway/core.go)
 - Request and project caps: [`caps.go`](repo:P2P-AI-Gateways/Go/internal/gateway/caps.go)
+- Uploads at the same time: [`file_upload.go`](repo:P2P-AI-Gateways/Go/internal/gateway/file_upload.go)
+- Licence rules: [`licence_headers.go`](repo:P2P-AI-Gateways/Go/internal/gateway/licence_headers.go)
 - Narrower admin roles: [`admin_scopes.go`](repo:P2P-AI-Gateways/Go/internal/gateway/admin_scopes.go) and [`key_issuer.go`](repo:P2P-AI-Gateways/Go/internal/gateway/key_issuer.go)
 - Rate limits and lock-out: [`ratelimit.go`](repo:P2P-AI-Gateways/Go/internal/api/ratelimit.go)
 - Tests: [archived run](repo:HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md)

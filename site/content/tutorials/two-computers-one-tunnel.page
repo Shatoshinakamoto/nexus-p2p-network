@@ -98,7 +98,7 @@ port forwarding on: service port 4700, 1 allowed ports, 1 device keys, at most 8
 reach tunnel kind=register outcome=ok gateway=3f554a47b145...
 ```
 
-`--allow-private-relay` is needed here because the relay runs on your own computer. Without it the program refuses local addresses.
+`--allow-private-relay` allows a relay on your own computer or in your home network. The command on the laptop, in the next step, refuses such an address without it.
 ::::
 
 ::::step Open the port on the laptop (window 4)

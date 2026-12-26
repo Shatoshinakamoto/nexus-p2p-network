@@ -5,7 +5,7 @@ group: Work on the network
 order: 420
 status: tested
 status_note: Runs, approvals, the tool guard and the MCP endpoint have automated tests and were run for this page with a very small model; Autopilot and Auto Improve are experimental and solved six of ten small tasks in one archived run on a Windows computer and fewer in another.
-ref: docs/features/agent-runs.md, docs/features/autopilot-and-auto-improve.md, docs/features/approval-window-run-trees.md, docs/features/agent-guardrail.md, docs/features/remote-mcp-endpoint.md, docs/features/chat-connectors.md, docs/features/coding-agents.md
+ref: docs/features/agent-runs.md, docs/features/autopilot-and-auto-improve.md, docs/features/approval-window-run-trees.md, docs/features/agent-guardrail.md, docs/features/remote-mcp-endpoint.md, docs/features/chat-connectors.md, docs/features/coding-agents.md, docs/features/project-memory.md, docs/features/sec-scan.md
 lab: hermes-mcp-and-workspace-sync
 tutorial: workspaces-agents-and-sandbox
 ---
@@ -30,6 +30,8 @@ Everything here is off until the person who runs the gateway switches it on.
 | Guard for tool calls | works | `GATEWAY_AGENT_GUARDRAIL=on` |
 | Helper runs | works | `GATEWAY_SPAWN_AGENT=true`, up to four helpers |
 | Task board | works | comes with `GATEWAY_CONTEXT_POOL=true` |
+| Notes of a project | works | come with the same switch: `memory_list`, `memory_put`, `memory_delete` |
+| Look for keys and risky code | works | the tool `sec_scan`, in a project that has a copy on a node |
 | Project tools for other programs | works | `GATEWAY_MCP_ENDPOINT=true` |
 | Tools from outside servers | works | `GATEWAY_CONNECTORS`, a key file, a public address, and a list made by the operator |
 | Runs at set times | works | `GATEWAY_SCHEDULES` |
@@ -75,6 +77,25 @@ In it, writes and the project's own check commands go through by themselves. Pro
 still ask. Runs at set times can also write without a question, if the operator (`GATEWAY_SCHEDULE_AUTO`) and the
 project owner both allow it.
 
+## Notes and a look for keys
+
+A run forgets everything when it ends. With `memory_put` a model can keep a short **note** for the project, for example "Use
+Python only". In a run, writing or deleting a note waits for your yes, like any other change. A project keeps up to 128 notes of 512
+bytes. The next run sees them only if you give it the tool `memory_list`.
+
+`sec_scan` reads the copy of a project and reports places that look like a password or a key, some risky lines of code, and
+packages without a fixed version. This is what it said about our small test project of two files:
+
+```text title="findings, shortened"
+high    app.py line 2            possible AWS access key ID detected (value omitted)
+high    app.py line 4            shell command execution pattern
+high    app.py line 6            dynamic code evaluation detected
+medium  requirements.txt line 1  Python requirement is not exact-pinned with ==
+```
+
+It runs none of your code and asks nobody outside. It knows a small, fixed set of patterns and reads at most 80 files, 64 KiB of
+each.
+
 ## Limits of a run
 
 | What | Default | Most |
@@ -114,7 +135,9 @@ model of 7 billion parameters, Autopilot solved six of ten small programming tas
   event with a fingerprint chained to the one before. With no budget at all in our test, the call was refused with
   `guard_side_effect_budget`, and no person was asked.
 - The gateway keeps prompts and tool results in memory, not on disk. It stores the events, the final answer and, unless you switch
-  that off, a copy of the files that the run wrote.
+  that off, a copy of the files that the run wrote. Notes stay on its disk until you delete them or the project.
+- A [licence rule](licence-rules.html) on the key that starts a run holds for every question that the run sends to a model.
+  Put the rule on the key if your runs may use only certain models.
 :::
 
 :::honest What this does not do
@@ -123,7 +146,8 @@ model of 7 billion parameters, Autopilot solved six of ten small programming tas
 - **Do not believe the last sentence of a small model.** In our guard test the tool was refused, and the model still wrote
   that the file "was successfully replaced". The events tell what happened.
 - The guard looks at tool calls in runs. It does not filter what people write in a chat, and its chain is not signed.
-- The volunteer whose computer answers can read the messages of the run.
+- The volunteer whose computer answers can read the messages of the run, and with them the notes that the model looked up.
+- A clean result of `sec_scan` does not mean that a project is safe. It is a first look, not a review.
 - For this page we used a model of 0.5 billion parameters, which needed very exact instructions.
 :::
 
@@ -132,6 +156,8 @@ model of 7 billion parameters, Autopilot solved six of ten small programming tas
   [the guard](repo:P2P-AI-Gateways/Go/internal/gateway/agent_guardrail.go)
 - [Task board](repo:P2P-AI-Gateways/Go/internal/gateway/task_board_tools.go) and
   [missions](repo:P2P-AI-Gateways/Go/internal/gateway/missions_api.go) (Autopilot, Auto Improve)
+- [Notes](repo:P2P-AI-Gateways/Go/internal/gateway/project_memory_tools.go) and
+  [the look for keys](repo:P2P-AI-Gateways/Go/internal/gateway/sec_scan_tools.go)
 :::
 
 ## Next

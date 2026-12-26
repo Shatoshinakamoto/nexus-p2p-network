@@ -4,8 +4,8 @@ description: Programs alone, the container stack, the volunteer setup or the des
 group: Run a gateway
 order: 320
 status: partial
-status_note: The settings, the start-up checks and encryption were tried with the real gateway on Linux on 22 December 2026. The container stacks were not started here; their last archived runs are linked in the table.
-ref: DEPLOYMENT.md, dockers.md, docs/configuration/docker-compose.md, docs/features/volunteer-all-in-one.md, docs/run-without-the-app.md
+status_note: The settings, the start-up checks and encryption were tried with the real gateway on Linux on 22 and 26 December 2026. The container stacks were not started here; their last archived runs are linked in the table.
+ref: DEPLOYMENT.md, dockers.md, docs/configuration/docker-compose.md, docs/features/volunteer-all-in-one.md, docs/run-without-the-app.md, docs/features/node-endpoint-guard.md
 tutorial: run-without-containers
 ---
 # Ways to run the network and its settings
@@ -60,7 +60,8 @@ We could not run it here, because this computer has no container engine. All cho
 ## The settings of a gateway
 
 A gateway reads its settings from environment variables when it starts. An **environment variable** is a name with a value
-that you set before you start a program. There are about 370. These matter most:
+that you set before you start a program. There are more than 400, all in [one list](../reference/environment-index.html). These
+matter most:
 
 | Setting | Default | What it decides |
 |---|---|---|
@@ -74,10 +75,31 @@ that you set before you start a program. There are about 370. These matter most:
 | `GATEWAY_NODE_REQUIRE_APPROVAL` | `false` | whether a new node waits for your yes |
 | `GATEWAY_NODE_TRUST` | `trusted` | how far a node is trusted when it joins |
 | `GATEWAY_OLLAMA_URL` | not set | an engine that the gateway asks directly, without a node |
+| `GATEWAY_ALLOW_PRIVATE_NODES` | `true` | whether the gateway may call nodes at addresses of a private network, see below |
 
 Without `GATEWAY_STATE_FILE` all keys and counters are lost at a restart. For programs alone, also set
 `GATEWAY_ATTACHMENT_DIR` and `GATEWAY_WORKSPACE_DIR` to folders that you may write to. Their defaults begin with `/data`
 and are meant for containers.
+
+### Nodes that the gateway calls
+
+The usual node calls the gateway and keeps the line open. A second kind registers an address and waits until the gateway calls,
+such as the first computer of a [split model](split-models.html). For this kind you decide which addresses are allowed. The
+gateway judges the address again at every connection. With `GATEWAY_ALLOW_PRIVATE_NODES=false` it refuses addresses of a home
+or company network. `GATEWAY_NODE_PRIVATE_HOSTS` then opens single ones, for example `nas.example:11434`.
+
+A gateway that you start alone has `true`. The container stack and the volunteer setup set `false`; the older layout
+`docker-compose.direct.yml` sets `true`.
+
+### Newer parts that are off
+
+| Setting | Default | What it switches on |
+|---|---|---|
+| `GATEWAY_WORKFLOW_DISPATCH` | `off` | `on` lets nodes work on [steps of a NEXUS workflow](workflow-jobs.html) |
+| `GATEWAY_A10_MARKETPLACE` | `false` | `true` opens the routes for [services, capacity and receipts](service-marketplace.html) |
+| `GATEWAY_NODE_PQ_KEY_FILE` | not set | a second key, meant to withstand quantum computers, for signing the permissions of a NEXUS swarm |
+
+No compose file and no setup script of the repository sets one of these three.
 
 ### Test a setting before you use it
 
@@ -93,8 +115,9 @@ curl -s http://127.0.0.1:8080/v1/admin/config/validate -H "Authorization: Bearer
  set GATEWAY_ALLOW_INSECURE_HTTP=true for development","valid":false}
 ```
 
-Do this after every change. The check also finds a name that does not exist and answers `unknown setting ...`. The start
-of the gateway does not look for such typing errors, so this check is the place to find them.
+Do this after every change. The check also finds a typing error in a name and answers `unknown setting ...`. The start of the
+gateway does not look for those. The check does not have every newer name, for example not `GATEWAY_WORKFLOW_DISPATCH`. So when it
+calls a name unknown, look it up in [the list](../reference/environment-index.html) as well.
 
 ### Secrets as files
 
@@ -149,6 +172,7 @@ memory and processes.
 ## Where it lives in the code
 
 - [`config.go`](repo:P2P-AI-Gateways/Go/internal/gateway/config.go): all settings and the checks at the start
+- [`nexus_fabric_config.go`](repo:P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go): settings for NEXUS and for workflow steps
 - [`certreload.go`](repo:P2P-AI-Gateways/Go/internal/gateway/certreload.go): encryption
 - [`docker-compose.yml`](repo:docker-compose.yml) and [`deploy/volunteer`](repo:deploy/volunteer/compose.yml): the stacks
 

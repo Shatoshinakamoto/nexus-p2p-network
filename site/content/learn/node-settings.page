@@ -86,6 +86,30 @@ Read this before you change it: today's gateway marks every chat question as pub
 
 Two more switches are off in the Go node until you turn them on: `serve_public_network` (work that comes from the public network) and `serve_master` (work that another gateway passes on). In the nodes of the other four languages `serve_master` is on until you write `false`. With `self_training` you can let the node do training or test work while nobody uses the computer. That block is the only one with times of day (`windows`), minutes per day and a rule for running on battery. There is no timetable for chat: stop the program when you do not want to lend.
 
+## Steps of a workflow
+
+With the block `workflow_worker` a gateway may also send the node single steps of a [NEXUS workflow](workflow-jobs.html). It is off, and the gateway needs a switch of its own.
+
+```json
+"workflow_worker": {
+  "enabled": true,
+  "allowed_models": ["qwen2.5:0.5b"],
+  "max_tokens": 1024
+}
+```
+
+| Setting | Default | What it limits |
+|---|---|---|
+| `enabled` | `false` | Whether steps are accepted at all |
+| `allowed_models` | empty list | Models for steps. Empty means every model that your engine has |
+| `max_tokens` | 8,192 | Length of the answer of one step |
+| `max_wall_ms` | 60,000 | Time for one step in thousandths of a second |
+| `max_artifact_bytes` | 1,048,576 | Size of the result, and of what a step brings along |
+| `allow_egress` | `false` | Whether a step may ask for the internet |
+| `allowed_capabilities` | empty list | Abilities that a step may ask for, by name. Names such as `shell` are never allowed, and the node does not start with them |
+
+For steps, these limits count. `mode` and the first table are for chat and other jobs. So write your list of models here as well, and switch the block on only for a gateway that you trust.
+
 ## Settings that need care
 
 - `ollama_url` is the address of the engine, the program that runs the model. An address on this computer or in your home network is accepted. An address on the internet needs `https` and `"ollama_allow_remote": true`. Addresses that cloud providers use for machine passwords are always refused.
@@ -102,11 +126,11 @@ There are nodes in five languages, and the limits above exist in all of them. Th
 | All limits in the table above, `mode`, rules for `ollama_url` | on by default | all five nodes |
 | `self_training` | off until you set it | all five nodes |
 | `mcp_host` (a program with extra tools that the node starts) | off until you set it | Go and Python |
-| Several gateways (`upstreams`), NEXUS Engine paths (`nexus_url` and others), fit reports, pictures and sound (`media_kinds`) | off until you set them | Go only |
+| Steps of a workflow (`workflow_worker`), several gateways (`upstreams`), NEXUS Engine paths (`nexus_url` and others), fit reports, pictures and sound (`media_kinds`) | off until you set them | Go only |
 
 :::secure What a gateway can never change
 - **Your settings.** There is no command that writes the settings file or raises a limit. The list of commands is closed, and an unknown one is refused.
-- **The list of models.** A command for a model outside `allowed_models` is refused, also when it is signed correctly.
+- **The list of models.** A command to load a model outside `allowed_models`, or to answer a chat with it, is refused, also when it is signed correctly. For workflow steps the list in `workflow_worker` counts.
 - **The numbers used for the checks.** The node reads load, temperature, free memory and model size itself. It does not use figures from the gateway.
 - **The engine address.** It is checked at start and again at every connection, so a changed name on the internet cannot send the node to a blocked address (CWE-918 in the code).
 :::
@@ -122,7 +146,7 @@ There are nodes in five languages, and the limits above exist in all of them. Th
 :::code Where this lives
 - [All settings of the Go node with their checks](repo:P2P-AI-Nodes/Go/internal/node/config.go)
 - [The rule that accepts or refuses a command](repo:P2P-AI-Nodes/Go/internal/node/policy.go)
-- [Limit for the length of an answer](repo:P2P-AI-Nodes/Go/internal/node/output_limit.go)
+- [Limit for the length of an answer](repo:P2P-AI-Nodes/Go/internal/node/output_limit.go) and the [rules for workflow steps](repo:P2P-AI-Nodes/Go/internal/node/workflow_task.go)
 - [Example file with many settings](repo:P2P-AI-Nodes/spec/node.example.json) and the [rules all five nodes follow](repo:P2P-AI-Nodes/spec/NODE-SPEC.md)
 - [Shared test cases](repo:P2P-AI-Nodes/spec/vectors.json) and an [archived run of the Go node tests](repo:HistoryTest/runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md)
 :::
@@ -131,6 +155,8 @@ There are nodes in five languages, and the limits above exist in all of them. Th
 
 ```gen flags program=p2pnode names=config,once,print-capabilities,keygen,log-json,version
 ```
+
+`./p2pnode --help` shows more. Options that begin with `--fleet-` keep a signed [list of your own computers](port-forwards-and-signals.html). Those that begin with `--teleport-` [move a folder with your work](move-a-workspace.html) from one of them to another. In such a command a word that belongs to no option stops everything before it starts, for example the `no` in `--fleet-yes no`.
 
 ## Next steps
 

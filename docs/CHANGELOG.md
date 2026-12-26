@@ -10,9 +10,12 @@
 - The home page and the first page of every section are new and in plain words. The marks of the guides ("run for real",
   "tests pass", "not tested") have an explanation beside them.
 - Every route of the API pages has a `curl` command for the reader's own server, or says why there is none.
-- 51 guides, tutorials and example pages are written new from the code: 34 guides, 12 tutorials and 5 examples. Each says
+- 55 guides, tutorials and example pages are written new from the code: 38 guides, 12 tutorials and 5 examples. Four of the
+  guides are about parts that had no page: moving a workspace, workflow jobs, licence rules and the service list. Each says
   what is on, what is off until somebody switches it on, and what was never tried. A second reader compared every page
   with the source and ran its commands. The page server of the examples is a file you can download, `site/examples/files/local-page-server.py`.
+- `gen flags` and the page check also read options whose name is put together from a constant and a word, such as the 19
+  `--teleport-*` options of `p2pnode`.
 - `site/tools/browse.mjs` opens every page and every Visual Lab in a real browser, at desktop and at phone size, and
   reports what does not work or does not fit. Command page: [commands/site-browse.md](commands/site-browse.md).
 
@@ -25,6 +28,8 @@
   the table with the reason to ignore them.
 - The old address `/architecture` led to a page that does not exist. `check.mjs` now tests where redirects lead.
 - Long titles in the links to the previous and next page made some pages scroll sideways on a phone.
+- 14 guides follow the changes of 23 to 26 December: files and messages of a project, licence rules on a key, sandboxes on
+  Windows, limits shared by several gateways, and the settings check.
 
 ### Security
 - The pages of the site can no longer open connections to the reader's own computer (`connect-src 'self'`). See

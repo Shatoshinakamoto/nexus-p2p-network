@@ -1,11 +1,11 @@
 ---
 title: Running a gateway for other people
-description: Is it alive, what is it doing, why was that slow, what if it breaks. Health, metrics, logs, traces, two copies side by side, backups and the admin page.
+description: Is it alive, what is it doing, why was that slow, what if it breaks. Health, metrics, logs, traces, two copies side by side, what to update, backups and the admin page.
 group: Run a gateway
 order: 330
 status: tested
 status_note: Everything in the table except the container backup was tried with the real gateway on Linux on 22 December 2026. The container backup is covered by a test without containers.
-ref: docs/features/gateway-metrics.md, docs/features/gateway-structured-logs.md, docs/features/request-tracing.md, docs/features/gateway-replicas.md, docs/features/backup-encryption.md, docs/commands/backup.md
+ref: docs/features/gateway-metrics.md, docs/features/gateway-structured-logs.md, docs/features/request-tracing.md, docs/features/gateway-replicas.md, docs/features/backup-encryption.md, docs/commands/backup.md, docs/features/node-endpoint-guard.md, docs/files/address-rule.md
 ---
 # Running a gateway for other people
 
@@ -104,6 +104,27 @@ the copy with the node, the other one had no node any more. With `GATEWAY_NODE_S
 worked in [an archived run](repo:HistoryTest/runs/2026-12-12_191249Z_gateway_72e270e/RUN.md), even in the middle of an answer.
 Redis itself is then the part that must not stop: without it our second copy refused the key.
 
+A node that registers an address and waits for calls is known to all copies, with its limits for jobs at the same time and per
+minute. Each copy counts only the jobs that it sent itself. The node still refuses what goes over its own limits.
+
+## What to update
+
+The newest published gateway is `v0.1.0-alpha.5` of 17 December 2026. After it, on 22 December, two things were fixed
+that every operator should have:
+
+- **Addresses of nodes.** The gateway now judges the address of a registered node at every connection, not only when the node
+  registers. With `GATEWAY_ALLOW_PRIVATE_NODES=false` a name that leads into your own network is refused as well. Addresses
+  that cloud providers use for machine passwords are never opened.
+- **Copies of uploads.** The gateway removes the temporary copy of an upload in every case, and old ones when it starts.
+
+So build the gateway from the source, or take an [image of the main branch](releases-and-packages.html) from after that day,
+and use the compose files of the same day. If a node can then no longer register, or the log of the gateway
+says that it "was not called", add its `host:port` to [`GATEWAY_NODE_PRIVATE_HOSTS`](configuration-and-deployment.html).
+
+If you run a [decentralized gateway](decentralized-network.html), update it too: since the same day a broken request no longer
+stops it. The [security log](repo:docs/SECURITY-LOG.md) says for each fix who is concerned and what to do. The gateway
+does not tell you about a new version, so look there now and then.
+
 ## Backup and restore
 
 These files make your gateway what it is:
@@ -164,6 +185,7 @@ A gateway can get routes of your own without changing its source: a small Go pro
   [`tracing.go`](repo:P2P-AI-Gateways/Go/internal/gateway/tracing.go),
   [`admin_ui.go`](repo:P2P-AI-Gateways/Go/internal/gateway/admin_ui.go)
 - [`shared_relay.go`](repo:P2P-AI-Gateways/Go/internal/gateway/shared_relay.go) for several copies
+- [`node_dial.go`](repo:P2P-AI-Gateways/Go/internal/gateway/node_dial.go) for the addresses of nodes
 - [`backupcrypt`](repo:P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go) and [`backup.py`](repo:scripts/backup.py)
 - [`ext`](repo:P2P-AI-Gateways/Go/ext/ext.go) for extensions
 

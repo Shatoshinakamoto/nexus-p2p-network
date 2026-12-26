@@ -104,6 +104,10 @@ The result is `passed`, `failed`, `unhealthy`, `timeout`, `start_failed` or `dis
 - The images come from the internet and are run. The broker does not look for weak spots in them.
 - The services can not reach the internet, so a program that needs it fails its test here.
 - Programs that connect through the [MCP endpoint](agent-runs.html) do not get `compose_up_test`.
+- The source of the gateway has a second part with a similar purpose,
+  [sandbox_compose.go](repo:P2P-AI-Gateways/Go/internal/gateway/sandbox_compose.go). It checks a list of up to 16 services
+  and keeps their state and log lines in memory. It starts no container, and no program calls it. Only `p2pcompose` starts
+  something. See [built but not connected](built-not-connected.html).
 - We had no container engine for this page. Starting a group is described from the code and these runs:
   [on Linux with Docker](repo:HistoryTest/runs/2026-11-12_145444Z_compose-broker_4fbdeb6/RUN.md),
   [through a gateway and a node](repo:HistoryTest/runs/2026-11-12_153239Z_compose-test_2e2d86c/RUN.md), and

@@ -102,9 +102,20 @@ export function goFlags(repoDir, program) {
     const sets = new Set(['flag']);
     for (const m of text.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*:?=\s*flag\.NewFlagSet\(/g)) sets.add(m[1]);
     for (const m of text.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s+\*flag\.FlagSet\b/g)) sets.add(m[1]);
+    // Constants of this file that hold one string, so that `prefix+"name"` can be read as well.
+    const consts = new Map([...text.matchAll(/^(?:const\s+|\t)([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"([a-z0-9-]*)"/gm)].map((m) => [m[1], m[2]]));
+    const plain = (expr) => String(expr).replace(/^([A-Za-z_][A-Za-z0-9_]*)\s*\+/, (all, id) => (consts.has(id) ? `${JSON.stringify(consts.get(id))}+` : all));
+    // A helper `str := func(p *string, name, usage string) { fs.StringVar(p, prefix+name, "", usage) }` and its calls.
+    for (const h of text.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*) := func\(p \*string, name, usage string\) \{ ([A-Za-z_][A-Za-z0-9_]*)\.StringVar\(p, ([A-Za-z_][A-Za-z0-9_]*)\+name, "", usage\) \}/g)) {
+      if (!sets.has(h[2]) || !consts.has(h[3])) continue;
+      for (const m of text.matchAll(new RegExp(`\\n\\t${h[1]}\\((?=&)`, 'g'))) {
+        const list = callArguments(text, m.index + m[0].length); const flag = goString(list[1] || '');
+        if (flag) out.push({ name: consts.get(h[3]) + flag, kind: KIND.String, def: '""', help: goString(list[2] || '') ?? '', cmd: '', file, line: text.slice(0, m.index + 1).split('\n').length });
+      }
+    }
     for (const m of text.matchAll(CALL_RE)) {
       if (!sets.has(m[1])) continue;
-      const list = callArguments(text, m.index + m[0].length);
+      const list = callArguments(text, m.index + m[0].length).map(plain);
       // `Var(value, "name", "help")` and every `…Var(&v, "name", …)` name the option second.
       const at = m[3] || m[2] === 'Var' ? 1 : 0;
       const flag = goString(list[at] || '');

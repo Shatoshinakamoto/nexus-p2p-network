@@ -330,6 +330,10 @@ against the account's repository list on 2026-12-22: all seven were public.</p>
 </table></div>
 <p>A link to any other repository of that account fails the check. This is how private repositories stay off the
 public sites without being named in public code (CWE-200; allow-list instead of deny-list, CWE-183).</p>
+<p>A document of a repository may still link to another repository of the account. When a builder turns such a document into
+a reference page, <code>unlinkUnlisted(html)</code> keeps the words and takes the link off, unless the repository is on the list. The
+builders of the NEXUS Engine and the P2P Network site use it, because they publish the documents of <code>docs/</code>. A page
+written by hand does not go through it, so a wrong link there still fails the check.</p>
 <h2 id="names-of-private-repositories-in-page-text">Names of private repositories in page text</h2>
 <p>The public repositories mention a private one in their own documents, and those documents are published as reference
 pages. <code>hidePrivate(text)</code> in <code>ecosystem.mjs</code> replaces such a name, a path written inside that repository, and a path

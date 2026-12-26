@@ -97,6 +97,8 @@
   <url><loc>https://p2p-ai-docs.vercel.app/learn/glossary</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/internet-tools</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/learn/licence-rules</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/learn/move-a-workspace</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/multi-language-parity-and-hermes</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/multi-upstream-and-dev-orchestrators</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/node-settings</loc></url>
@@ -111,9 +113,11 @@
   <url><loc>https://p2p-ai-docs.vercel.app/learn/sandboxes</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/scheduler-and-trust</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/security-and-network-isolation</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/learn/service-marketplace</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/split-models</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/web-and-desktop-apps</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/what-a-relay-sees</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/learn/workflow-jobs</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/environment-index</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/roadmap/</loc></url>

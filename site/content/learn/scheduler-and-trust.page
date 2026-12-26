@@ -30,6 +30,7 @@ The gateway goes through its nodes and leaves out each one that:
 - is offline, taken out of service ("draining") or paused after failures ("quarantined")
 - already works on as many jobs as the node or the gateway allows, or has used up its own rate limit
 - does not have the model, or has another build of it than the operator's catalog names
+- has a model that does not fit the [licence rule](licence-rules.html) of the key or the request, if there is one
 - does not have room for the model and the asked length of the conversation in the memory of **one** device
 
 Three failures in a row pause a node for 30 seconds (`GATEWAY_NODE_QUARANTINE_SEC`). An answer such as "I am busy" does not count for this pause, but it costs the node some points.
@@ -105,6 +106,10 @@ You may add `context_tokens` to ask about a long conversation. The admin also se
 
 In an archived run one of the two nodes was killed for a minute under a steady load of 1.5 requests per second. All 272 requests got an answer ([archived run](repo:HistoryTest/runs/2026-11-14_191728Z_load_fdf2ab9/RUN.md)). The engine behind the real nodes was a small test program that answers at once.
 
+## Several copies of a gateway
+
+Some operators run [two or more copies](gateway-operations.html) of a gateway that share a memory program called Redis. For nodes that registered over HTTP, the copies then share the list of nodes, the two limits of each node (jobs at the same time and jobs per minute) and the memory that running requests hold. Each copy still counts only the jobs that it sent itself. With two copies a node can therefore be offered more jobs than one copy alone would send. A node that keeps a connection open belongs to the copy to which it is connected.
+
 ## Reputation for strangers' nodes
 
 With `GATEWAY_REPUTATION=on` the gateway keeps a record for each `public` node: one good point for a finished request, three bad points for a failure. Old points lose half their weight every 7 days. A new node starts low, so it gets little work at first. A node with enough record and a score below 0.25 is taken out until the admin puts it back.
@@ -142,6 +147,8 @@ The trust level is a required input of every ranking in the code, so no way thro
 - Reputation is kept by each gateway for itself, in memory unless you set `GATEWAY_REPUTATION_FILE`.
 - The weights were set by hand. No measured study shows that they are the best ones.
 - The kill test ran on one Windows computer with containers, not over the internet between homes.
+- The scheduler does not read answers to judge them. A check that looks for empty, endlessly repeated or off-topic output of a [split model](split-models.html) is in the source, but [no program calls it](built-not-connected.html).
+- With `GATEWAY_NEXUS_SWARM=on` the gateway can also work out which node could hold which part of a model made of many "experts". It only calculates, from a list that the caller sends. No request is routed by the result.
 :::
 
 ## Where it is in the code
@@ -149,6 +156,7 @@ The trust level is a required input of every ranking in the code, so no way thro
 :::code
 - Filters, points, order: [`scheduler.go`](repo:P2P-AI-Gateways/Go/internal/gateway/scheduler.go)
 - Trust levels: [`trust.go`](repo:P2P-AI-Gateways/Go/internal/gateway/trust.go)
+- What several copies share: [`shared_registry.go`](repo:P2P-AI-Gateways/Go/internal/gateway/shared_registry.go) and [`shared_sched.go`](repo:P2P-AI-Gateways/Go/internal/gateway/shared_sched.go)
 - Waiting and moving after a failure: [`failover_wait.go`](repo:P2P-AI-Gateways/Go/internal/gateway/failover_wait.go) and [`job_failover.go`](repo:P2P-AI-Gateways/Go/internal/gateway/job_failover.go)
 - Reputation: [`reputation.go`](repo:P2P-AI-Gateways/Go/internal/gateway/reputation.go)
 - Replay tool: [`main.go`](repo:P2P-AI-Gateways/Go/cmd/sched-replay/main.go)

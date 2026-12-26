@@ -61,7 +61,7 @@ Wrong keys are counted for each network address, and an address with too many is
 
 | Header | Values | Effect |
 |---|---|---|
-| `X-P2P-Trust` | `private`, `trusted`, `public` | The least trust level a computer must have to see this request. It can raise the level of your key, never lower it. Another value is refused with 400. See [trust levels](doc:docs/features/gateway-trust-levels.md) |
+| `X-P2P-Trust` | `private`, `trusted`, `public` | The least trust level a computer must have to see this request. For chat requests it can raise the level of your key, never lower it. Another value is refused with 400. See [trust levels](doc:docs/features/gateway-trust-levels.md) |
 | `X-P2P-Mode` | `climb`, `tiered` | How the gateway plans the request over computers of different size. Another value is ignored and the gateway's own setting applies |
 | `X-P2P-Project` | 32 characters, 0 to 9 and a to f | A pseudonym of your project, for limits per project and, on a federation hub, for keeping a project on the same member |
 

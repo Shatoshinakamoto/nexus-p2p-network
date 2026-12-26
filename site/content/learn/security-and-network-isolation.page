@@ -1,11 +1,11 @@
 ---
 title: Protections, separate networks and gaps
-description: Every protection of the network in one table, with the place in the code and whether it is on by default; who is protected from what; which data is kept; and the gaps.
+description: Every protection of the network in one table, with the place in the code and whether it is on by default; who is protected from what; what was fixed lately; which data is kept; and the gaps.
 group: Safety and status
 order: 710
 status: partial
 status_note: The protections in the first table were read in the code and most were tried on a real gateway and node on one Linux computer; no outside expert has checked them and nothing was tested under attack from the internet.
-ref: docs/SECURITY.md, docs/features/retention-and-data-deletion.md, docs/features/node-output-checks.md, docs/configuration/docker-compose.md, docs/features/gateway-trust-levels.md
+ref: docs/SECURITY.md, docs/features/retention-and-data-deletion.md, docs/features/node-output-checks.md, docs/configuration/docker-compose.md, docs/features/gateway-trust-levels.md, docs/features/node-endpoint-guard.md, docs/files/address-rule.md
 tutorial: run-segmented-stack
 ---
 # Protections, separate networks and gaps
@@ -36,8 +36,11 @@ answers your question can read your question. No setting changes that.
 | Encrypted connections with TLS 1.2 or newer | You give a certificate | [certreload.go](repo:P2P-AI-Gateways/Go/internal/gateway/certreload.go) |
 | Web pages from other addresses get no permission to read answers | Yes | no such header is sent |
 | Every command to a node is signed; the node checks the signature, the gateway's name and the time, and refuses a repeated command | Yes | [crypto.go](repo:P2P-AI-Nodes/Go/internal/node/crypto.go) |
-| The node accepts a short fixed list of commands and only its allowed models | Yes | [policy.go](repo:P2P-AI-Nodes/Go/internal/node/policy.go) |
+| The node accepts a short fixed list of commands and only its allowed models. Steps of a workflow, which are off, have [a list of their own](node-settings.html) | Yes | [policy.go](repo:P2P-AI-Nodes/Go/internal/node/policy.go) |
 | The node sends prompts only to an engine on this computer or in the private network, unless its owner allows another | Yes | [netpolicy.go](repo:P2P-AI-Nodes/Go/internal/node/netpolicy.go) |
+| The gateway judges the address of a node that waits for calls at every connection, and never calls the addresses that cloud providers use for machine passwords | Yes. A private network is closed only with `GATEWAY_ALLOW_PRIVATE_NODES=false`, which the container stack and the volunteer setup set | [node_dial.go](repo:P2P-AI-Gateways/Go/internal/gateway/node_dial.go) |
+| At most 8 files at the same time from one user key and 32 in all, when each is sent in one request | Yes | [file_upload.go](repo:P2P-AI-Gateways/Go/internal/gateway/file_upload.go) |
+| The file with the token for [benchmark work](benchmarks-on-the-network.html) may be open to its owner only. On Windows also to the system and its administrators | Yes, when that part is on | [bench_swarm_relay.go](repo:P2P-AI-Gateways/Go/internal/gateway/bench_swarm_relay.go) |
 | Trust levels: a question goes only to nodes of its level or higher | Yes, but see below | [trust.go](repo:P2P-AI-Gateways/Go/internal/gateway/trust.go) |
 | A new node waits for your yes | No, `GATEWAY_NODE_REQUIRE_APPROVAL=true` | [node_approval.go](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval.go) |
 | A record for each public node; bad ones are stopped | No, `GATEWAY_REPUTATION=true` | [reputation.go](repo:P2P-AI-Gateways/Go/internal/gateway/reputation.go) |
@@ -75,6 +78,23 @@ answer.
 **What nobody is protected from.** A volunteer can read a question, keep it, or answer with something wrong. The checks
 for public nodes make a dishonest node easier to notice. They do not prove that an answer is right.
 
+## What was fixed on 22 December 2026
+
+The project writes down each fault that it fixes in the [security log](repo:docs/SECURITY-LOG.md), with the versions that have it.
+These are the newest entries that ask you to do something:
+
+| If you run | What was fixed | What to do |
+|---|---|---|
+| a gateway from before that day, also `v0.1.0-alpha.5` | calls to nodes that registered an address; temporary copies of uploads that stayed on the disk | build it from the source, or take a newer [image of the main branch](releases-and-packages.html) |
+| a [decentralized gateway](decentralized-network.html) from before that day | a broken request could stop the program | the same |
+| the job runner on Windows with `codex-elevated` or `windows-mxc` | variables of a job are now kept apart from the programs that start it | build [both programs](sandboxes.html) again |
+| `p2pnode` with options that begin with `--fleet-` | a word such as the `no` in `--fleet-yes no` no longer counts as a yes | build it again |
+
+The fixes were tested: [gateways](repo:HistoryTest/runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md),
+[decentralized gateway](repo:HistoryTest/runs/2026-12-22_174813Z_gateway_c167669/RUN.md),
+[job runner](repo:HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md) (with Wine, not on Windows), and
+[p2pnode](repo:HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461/RUN.md).
+
 ## The networks of the container stack
 
 `docker-compose.yml` puts each part on its own network. Only one part, `ingress`, opens ports, and only on 127.0.0.1.
@@ -104,6 +124,7 @@ page was written. The checks of these networks passed in
 | Uploaded files, job outputs | Attachment folder | Until deleted, or as long as you set with `GATEWAY_FILE_RETENTION_SEC` and `GATEWAY_ARTIFACT_RETENTION_SEC` |
 | Zip exports | Attachment folder | 7 days |
 | Projects | Workspace folder | Until deleted |
+| [Messages of a chat](files-and-workspaces.html) that a program stored in a project, and [notes](agent-runs.html) of a model | Workspace folder, readable text | Until the project is deleted; notes also one by one |
 | List of commands on the node, without contents | Memory of the node | The newest 500 |
 | Talks in the [web app](web-and-desktop-apps.html) | Its database, readable text | Until deleted there |
 
@@ -151,7 +172,7 @@ The table above links the file of each protection. The networks are at the end o
 [docker-compose.yml](repo:docker-compose.yml), the check that tries the forbidden ways is
 [p2p-network-check.py](repo:scripts/p2p-network-check.py), and deleting data is
 [admin_data_api.go](repo:P2P-AI-Gateways/Go/internal/gateway/admin_data_api.go). Archived results of automatic checks:
-[a scan of the Go code](repo:HistoryTest/runs/2026-12-22_170847Z_sast_6726078/RUN.md) and
+[a scan of the Go code](repo:HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md), also of the files for Windows and macOS, and
 [a scan of the libraries for known faults](repo:HistoryTest/runs/2026-12-22_143942Z_security-scan_a80eedd/RUN.md).
 :::
 
