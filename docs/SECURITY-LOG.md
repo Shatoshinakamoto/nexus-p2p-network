@@ -1,3 +1,21 @@
+## 2026-12-26 — New exchange between the machines of one fleet: layout, sessions and use (SHP-N12, SHP-N11)
+- **Type:** hardening (security design of a new feature)
+- **CVE / CWE / advisory:** none; CWE-287, CWE-290, CWE-294, CWE-362, CWE-367, CWE-770, CWE-863, CWE-1188, CWE-200, CWE-150;
+  NIST SP 800-53 AC-2(3), AC-3, AC-6, AU-3, IA-3, SC-8
+- **Severity:** none; no fault was fixed. Off until a person starts `serve` or sets `fleet_usage_file`.
+- **Affected:** `P2P-AI-Nodes/Go`: new `internal/fleetview`, `internal/node/fleet_usage.go`, `cmd/p2pnode/view.go`; one hook each in
+  `executor.go`, `foreman.go`, `config.go`. No new dependency.
+- **What changed:** machines of one fleet can read each other's list of workspaces and agent tabs, change it when allowed, and
+  exchange numbers about model jobs and agent loops.
+- **Why it is secure now:** the session is teleport's (mutual TLS 1.3 by device key, post-quantum key exchange always). The fleet
+  log is read for every session and once more under the file lock before a change, so a removed device is out at once. Records are
+  filed under the proven key and cannot name another machine. Reading and changing are separate opt-ins. No field can hold a
+  path, prompt or answer, and titles that look like a path are refused.
+- **Accepted:** every member of the fleet can read what `serve` shares; the numbers are each machine's own word.
+- **Verification:** tests with a lying member, replay, oversized and broken input, a device removed in the middle of a session,
+  three processes on one file, and the real programs through a relay that records every byte; gosec v2.30.0 without a finding in
+  the new files. RUNLINK
+
 ## 2026-12-26 — CI: the secret scan decides on the change under test and warns about the other branches
 - **Type:** hardening of a gate, with one accepted change of what it blocks
 - **CVE / CWE / advisory:** none; CWE-798 and CWE-312 (what the scan looks for); NIST SP 800-53 IA-5(7), SI-4;

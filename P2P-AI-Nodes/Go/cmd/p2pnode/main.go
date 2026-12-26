@@ -111,8 +111,8 @@ func run() int {
 	fleetArgs.register(fs)
 	var teleArgs teleportFlags
 	teleArgs.register(fs)
-	var viewArgs viewFlags
-	viewArgs.register(fs)
+	var viewing viewFlags
+	viewing.register(fs)
 	logJSON := fs.Bool("log-json", false, "write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -129,7 +129,7 @@ func run() int {
 		return contributorProof(*contribProof, *contribGW, *contribCh)
 	}
 	teleportGiven := teleArgs.given(fs)
-	viewGiven := viewArgs.given(fs)
+	viewGiven := viewing.given(fs)
 	if teleportGiven || viewGiven || fleetArgs != (fleetFlags{}) {
 		if err := noStrayWords(fs); err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -141,7 +141,7 @@ func run() int {
 		return 2
 	}
 	if viewGiven {
-		return viewRun(viewArgs, fleetArgs, *cfgPath, os.Stdout, os.Stderr)
+		return viewRun(viewing, fleetArgs, *cfgPath, os.Stdout, os.Stderr)
 	}
 	if teleportGiven {
 		// Checked as a whole there: an unknown action, a missing one, and any --fleet-op beside it are errors.

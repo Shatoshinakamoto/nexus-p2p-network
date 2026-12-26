@@ -1,3 +1,15 @@
+## 2026-12-26 - My machines show each other what is open and what they did (SHP-N12, SHP-N11)
+
+### Added
+- `p2pnode --view-op layout-show|layout-set|layout-remove|layout-put|layout-watch`: one small document per machine with its
+  workspaces and agent tabs (id, short title, state). Two clients cannot lose each other's change. With `--view-to` it works
+  for another machine of the fleet ([features/fleet-views.md](features/fleet-views.md)).
+- `p2pnode --view-op usage-show|usage-sync`: agent sessions, model jobs and tokens of all your machines, by label, day and
+  model. A machine can only report about itself; a removed machine is marked and left out of the totals.
+- `p2pnode --view-op serve`: answers the other machines of the fleet on a loopback port, only for the views you name
+  ([commands/p2pnode-view.md](commands/p2pnode-view.md)).
+- Go node config `fleet_usage_file` (default off): the node counts its model jobs, tokens and agent loops there.
+
 ## 2026-12-26 - Documentation site: the site map names addresses that answer
 
 ### Fixed

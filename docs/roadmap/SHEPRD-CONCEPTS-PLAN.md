@@ -136,8 +136,8 @@ What Sheprd adds is a **personal fleet** layer on top: "my machines" as one work
 | SHP-N8 | B | **Borrow a sandbox or VM on another of my machines** with the same claim commands as a local one, when the local slots are full | sandbox sessions, native sandbox, container engines | [ ] |
 | SHP-N9 | B | **Phone and browser remote control.** Pair with a code both sides confirm (dual approval); follow agents, answer their questions and approvals from the phone; push notifications sealed end to end through a push relay that sees nothing, "generic" (no text on the lock screen) by default; pushing code or opening PRs needs the host's opt-in | P2P-AI-Web, mutual opt-in handshake, held tool calls | [ ] |
 | SHP-N10 | C | **Typed host API when SSH is off.** A host whose SSH is disabled by policy is still reachable for chats, terminals and files through the node's authenticated API over the relay; SSH stays first when it answers. Treat this as equal to SSH access in the threat model | node command envelopes, node workspace tools | [ ] |
-| SHP-N11 | B | **Fleet-wide traces and usage.** Agent session index and token / credit usage replicated across my machines, bound to the host id proven in the authenticated handshake (never by host name), filterable by device label | contributor credits, receipt log verifier | [ ] |
-| SHP-N12 | C | **Shared workspace layout per node.** One small document per node (bounded size and counts) listing its workspaces and agent tabs, so every client of that node shows the same ones | node manager, projects and workspaces | [ ] |
+| SHP-N11 | B | **Fleet-wide traces and usage.** Agent session index and token / credit usage replicated across my machines, bound to the host id proven in the authenticated handshake (never by host name), filterable by device label | contributor credits, receipt log verifier | [~] built 2026-12-26 in the Go node (`internal/fleetview`, `internal/node/fleet_usage.go`, config `fleet_usage_file`, `p2pnode --view-op usage-show\|usage-sync\|serve`); see `docs/features/fleet-views.md`. The node counts model jobs and tokens per day and model and its agent loops; a record belongs to the key proven in the session, a machine sends only its own, merging is order free, a removed machine is marked and out of the totals; filters by label, day and model. Open: credits (only the gateway knows them); embedding, media and sandbox sessions; the Python node; a screen in the app and the IDE; finding the way to the other machines by itself; Windows and macOS (SHP-PC-N11) |
+| SHP-N12 | C | **Shared workspace layout per node.** One small document per node (bounded size and counts) listing its workspaces and agent tabs, so every client of that node shows the same ones | node manager, projects and workspaces | [~] built 2026-12-26 in the Go node (`internal/fleetview`, `p2pnode --view-op layout-show\|layout-set\|layout-remove\|layout-put\|layout-watch\|serve`); see `docs/features/fleet-views.md`. Id, short title and state only, no path passes; compare-and-swap changes under a file lock, also for another machine of the fleet when it allows that. Open: the desktop app and the IDE read and write it; push instead of asking every few seconds; Windows and macOS (SHP-PC-N11) |
 | SHP-N13 | C | **Read-only session sharing.** A live link or a fixed snapshot of an agent conversation for a guest, end-to-end encrypted, admission per guest, revocable | settings-shares relay, turn relay | [ ] |
 | SHP-N14 | B | **My fleet as local CI runners.** Idle machines of my fleet take queued local-CI replay jobs (the owner's "prove CI locally before push" rule) and the SHP-24 merge-queue groups, with per-job caps and results signed by the runner | local CI, gateway scheduler, foreman run grants | [ ] |
 | SHP-N15 | C | **Forward a listening port** of a remote agent's dev server to my machine over the tunnel, loopback only, opt-in per port, shown in the UI with who opened it | reach portmap, egress proxy | [~] built 2026-12-22 in the Go agent (`internal/reach/portforward.go`, `portforwardadmin.go`; `p2preach serve --port-forward-ports`, `p2preach forward`, `p2preach forwards list\|close`); see `docs/features/reach-port-forward.md`. Open: a UI that shows the list (the data is `forwards list --json`), the gateway's in-process agent, the Python node and p2pegress, per-device caps, UDP, changing the port list without a restart, Windows (SHP-PC-N15) |
@@ -264,6 +264,10 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   large, so the refusal had the wrong word; on Windows a file that another program had open at the end of a run kept the private
   folder until the next run, and the person's list of ignored files was not looked for in `HOME`. The tests no longer depend on
   the settings of Git for Windows, on the right to make links or on the version of git. They have not run on Windows yet.
+* 2026-12-26: SHP-N12 and SHP-N11 built in nexus-p2p-network (Go): one exchange between two machines of a fleet, on teleport's
+  session, for the layout of a machine and for an index of agent sessions and token use that the node feeds itself. Tested with
+  a member that lies about its id, replays, oversized and broken input, a machine removed in the middle of a session, three
+  processes on one file, and the real programs through a relay. Open items are in the rows. New PC check SHP-PC-N11. RUNLINK
 
 ## 7. PC checks
 
@@ -333,6 +337,13 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   again); whether Defender or an indexer holds a new file long enough to block the last rename (it is tried again for a few
   seconds, then the answer is `failed` and nothing is left); `taskkill` on git's children; who can read the private folder
   and the log (no POSIX modes: they take the folder's ACL); and Windows Firewall asking about the loopback listener.
+* SHP-PC-N11: fleet views on Windows (nexus-p2p-network, `p2pnode --view-op`). Not run yet. Check: `go test ./internal/fleetview
+  ./cmd/p2pnode -run "View|Layout|Usage|Process|Merge|Server|Member|Sync"` and `go test ./internal/node -run FleetUsage`; then by
+  hand: `layout-watch` in one window while `layout-set` runs again and again in two others (no change lost, no `.fleet-view-*` file
+  left, no "in use"); a node with `fleet_usage_file` stopped with Ctrl+C (the last job is in `usage-show`); titles with umlauts typed
+  in PowerShell and cmd; `serve` and `usage-sync` with a Linux machine through `p2preach`. Unknown there: how long Defender keeps the
+  file open after a rename (it is tried again for five seconds), and who can read the files (no POSIX modes: they take the
+  folder's ACL).
 * SHP-PC-N15: port forwarding on Windows (nexus-p2p-network, `p2preach`). PC run 2026-12-22 (nexus-p2p-network
   7a1f6fa22): the by-hand part passed on loopback. `go test ./internal/reach` had one failure in an older test of the
   package, `TestPunchTCPMappedCandidate`: Windows keeps TCP ports 49697 to 49996 reserved there and all 8 tries of the

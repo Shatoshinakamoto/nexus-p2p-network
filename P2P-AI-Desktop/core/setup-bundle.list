@@ -1104,6 +1104,8 @@
 644 P2P-AI-Nodes/Go/cmd/p2pnode/teleport.go
 644 P2P-AI-Nodes/Go/cmd/p2pnode/teleport_relay_test.go
 644 P2P-AI-Nodes/Go/cmd/p2pnode/teleport_test.go
+644 P2P-AI-Nodes/Go/cmd/p2pnode/view.go
+644 P2P-AI-Nodes/Go/cmd/p2pnode/view_test.go
 644 P2P-AI-Nodes/Go/cmd/p2preach/fleetallow.go
 644 P2P-AI-Nodes/Go/cmd/p2preach/fleetallow_test.go
 644 P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds.go
@@ -1225,6 +1227,15 @@
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_test.go
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_unix.go
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_windows.go
+644 P2P-AI-Nodes/Go/internal/fleetview/helpers_test.go
+644 P2P-AI-Nodes/Go/internal/fleetview/layout.go
+644 P2P-AI-Nodes/Go/internal/fleetview/layout_test.go
+644 P2P-AI-Nodes/Go/internal/fleetview/link.go
+644 P2P-AI-Nodes/Go/internal/fleetview/link_test.go
+644 P2P-AI-Nodes/Go/internal/fleetview/report.go
+644 P2P-AI-Nodes/Go/internal/fleetview/store.go
+644 P2P-AI-Nodes/Go/internal/fleetview/usage.go
+644 P2P-AI-Nodes/Go/internal/fleetview/usage_test.go
 644 P2P-AI-Nodes/Go/internal/guardrail/copy_test.go
 644 P2P-AI-Nodes/Go/internal/guardrail/guardrail.go
 644 P2P-AI-Nodes/Go/internal/guardrail/guardrail_test.go
@@ -1329,6 +1340,8 @@
 644 P2P-AI-Nodes/Go/internal/node/fleet_keep_test.go
 644 P2P-AI-Nodes/Go/internal/node/fleet_peer.go
 644 P2P-AI-Nodes/Go/internal/node/fleet_sign.go
+644 P2P-AI-Nodes/Go/internal/node/fleet_usage.go
+644 P2P-AI-Nodes/Go/internal/node/fleet_usage_test.go
 644 P2P-AI-Nodes/Go/internal/node/foreman.go
 644 P2P-AI-Nodes/Go/internal/node/foreman_guard.go
 644 P2P-AI-Nodes/Go/internal/node/foreman_guard_test.go
