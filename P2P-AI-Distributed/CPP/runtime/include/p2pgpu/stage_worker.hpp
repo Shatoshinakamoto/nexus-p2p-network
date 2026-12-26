@@ -1,7 +1,7 @@
-// stage_worker.hpp -- long-running tail-stage worker: StageServer behind MtlsListener.
+// stage_worker.hpp -- long-running worker for a tail or middle stage: StageServer behind MtlsListener.
 //
 // Purpose: the building blocks of the `p2p_stage_worker` binary (runtime/src/stage_worker_main.cpp), which
-//   loads the tail layers of a model once and then serves two-stage sessions (stage_protocol.hpp) from head
+//   loads its layers of a model once and then serves sessions (stage_protocol.hpp) from the previous stage's
 //   nodes over mutually authenticated TLS 1.3: one session at a time by default, or up to --sessions (1-16) at
 //   once, each on its own KV-cache slot of the one loaded copy of the weights (rank 10). Kept as a library so the accept loop,
 //   argument parsing and key/trust loading are unit-tested (runtime/tests/test_mtls.cpp) without a model.
@@ -30,17 +30,36 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
 
 #include "backend_registry.hpp"
 #include "ed25519_verifier.hpp"
+#include "fair_scheduler.hpp"
 #include "mtls_transport.hpp"
 #include "result.hpp"
 #include "stage_protocol.hpp"
 
 namespace p2pgpu {
+
+struct PeerAddress { std::string host; uint16_t port = 0; };  // IPv4 literal and port
+using PeerAddressBook = std::map<std::string, PeerAddress>;   // plan peer id -> address
+constexpr size_t kMaxNextPeers = 64;
+
+// Parses "PEER_ID=IPV4:PORT" into book. False for a bad id or address, a repeated peer or a full book.
+bool parse_next_peer(const std::string& v, PeerAddressBook& book);
+
+// A StageServerConfig::connect_next that dials the plan's next peer over mTLS at the address the OPERATOR configured
+// for it. SECURITY: a peer without an entry is refused (NotAssigned), so a plan can only select among configured
+// addresses (CWE-918); the certificate must name exactly that peer (CWE-287, CWE-290).
+std::function<Result<Channel>(const ExecutionPlan&, const StageAssignment&)> make_mtls_next_connector(
+    MtlsTransport::Config tls, PeerAddressBook book, StageLimits limits, int connect_timeout_ms);
+
+// "none", "lz4", "zstd", "adaptive" or "f16" for --next-codec and p2p_stage_head --activation-codec.
+struct ActivationCodec { CompressionAlgorithm algorithm = CompressionAlgorithm::NONE; bool adaptive = false, f16 = false; };
+bool parse_activation_codec(const std::string& v, ActivationCodec& out);
 
 // Everything the worker binary is configured with. Defaults are the secure choices.
 struct StageWorkerOptions {
@@ -59,7 +78,7 @@ struct StageWorkerOptions {
   std::set<std::string> trusted_gateways;  // gateway ids whose plans are accepted (at least one)
   std::set<std::string> allowed_digests;   // always exactly {model_sha256} after parsing (see the parser)
   std::string ledger_path;             // persistent plan ledger (required: replay protection across restarts)
-  // Model and stage. layer_end must be the model's last layer (this is the tail stage).
+  // Model and stage. layer_end is the model's last layer for a tail; a middle stage needs --next.
   std::string model_path;
   std::string model_sha256;  // required: SHA-256 of the GGUF file, verified at load; plans must name this digest
   uint32_t layer_begin = 0, layer_end = 0;
@@ -79,6 +98,16 @@ struct StageWorkerOptions {
   // --protocol-range MIN:MAX (PRC-F-09): stage-protocol versions this tail speaks; used when a head announces a
   // range in its signed Open (legacy Opens are always served). Default 1:1.
   uint16_t protocol_min = 1, protocol_max = 1;
+  // --next PEER_ID=IPV4:PORT (repeatable): where the stages that may follow this one listen. Required for a middle
+  // stage (layers that do not reach the end of the model), refused for a tail.
+  PeerAddressBook next_peers;
+  int connect_timeout_ms = 5000;   // --connect-timeout-ms: TCP connect and TLS handshake to the next stage
+  ActivationCodec next_codec;      // --next-codec: how activations go to the next stage
+  bool accept_compressed = false;  // --accept-compressed on: accept lz4/zstd activations from the previous stage
+  // Fair queueing (fair_scheduler.hpp). Defaults keep the old behaviour: nothing waits here, no per-peer cap.
+  uint32_t queue = 0;              // --queue: authenticated connections that may wait for a slot, 0-256
+  int queue_timeout_ms = 10000;    // --queue-timeout-ms: longest wait
+  uint32_t sessions_per_peer = 0;  // --sessions-per-peer: running sessions of one peer, 0 = no cap
   int accept_timeout_ms = 1000;  // accept poll + handshake deadline
   int recv_timeout_ms = 10000;
   int send_timeout_ms = kDefaultSendTimeoutMs;
@@ -106,6 +135,8 @@ struct StageWorkerStats {
   uint64_t sessions_ok = 0;         // sessions that ended with Close/Cancel
   uint64_t sessions_failed = 0;     // authenticated connections whose session was rejected or failed
   uint64_t handshakes_failed = 0;   // connections that failed the mTLS handshake
+  uint64_t queue_refused = 0;       // connections closed because the queue or the peer's share of it was full
+  uint64_t queue_expired = 0;       // connections closed after waiting longer than the queue timeout
   uint64_t steps = 0;               // tail compute steps served
 };
 
@@ -120,12 +151,15 @@ Result<StageWorkerStats> run_stage_worker(MtlsListener& listener, const StageSer
                                           const std::atomic<bool>& stop,
                                           const std::function<void(const std::string&)>& log);
 // This form serves up to slots.size() sessions at once (1-16), session i on its own thread with a free slot. Each
-// slot is a tail stage with the same layers (e.g. GgmlStageExecutor::session(i)); server_cfg.compute may be null
+// slot is the same tail or middle stage (e.g. GgmlStageExecutor::session(i)); server_cfg.compute may be null
 // or one of them. While every slot is busy no connection is accepted (heads wait in the listen backlog or time
 // out), so the worker never holds more sessions than slots (CWE-400). Returns after every session has ended.
+// With queue.max_waiting > 0 up to that many authenticated connections wait here instead, and SessionScheduler picks
+// the next one fairly across peers. `stop` ends the worker after the running sessions; waiting ones are closed.
 Result<StageWorkerStats> run_stage_worker(MtlsListener& listener, const StageServerConfig& server_cfg,
                                           const std::vector<StageCompute*>& slots, uint32_t max_sessions,
                                           int accept_timeout_ms, const std::atomic<bool>& stop,
-                                          const std::function<void(const std::string&)>& log);
+                                          const std::function<void(const std::string&)>& log,
+                                          const SessionScheduler::Config& queue = {});
 
 }  // namespace p2pgpu

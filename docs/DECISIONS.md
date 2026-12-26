@@ -1884,3 +1884,31 @@ target intake and no way for an LLM-driven engine to reach a model offline.
 * People can pentest their own code with real tools and an agent, and the worst a lab can attack is itself.
 * Residual risks: host-kernel escape from a container, dishonest third-party runners, authorization is an attestation.
 * Docs: [features/offline-security-lab-design.md](features/offline-security-lab-design.md).
+
+## ADR-064 — Gateway Tool Executor: The Same Program Again, Confined, One Job Per Process (Accepted)
+
+* **Status:** Accepted and built 2026-12-26 under the owner's rule to go with the recommended option.
+* **Deciders:** thread "Finish network distributed runtime rows"; the maintainer can overrule.
+* **Sources:** R-023, [features/gateway-tool-executor-design.md](features/gateway-tool-executor-design.md) (proposed this ADR),
+  ADR-019, ADR-037, ADR-057.
+
+### Context
+
+The design planned a second service with a socket, signed jobs, a pinned manifest and copies of project files. The
+gateway has only one kind of tool that reads foreign data with a third-party parser: the compose tools with their YAML
+library. Tools that need a project's files already run in the sandboxes of nodes.
+
+### Decision
+
+1. The gateway starts **its own program** again with one fixed argument, for one job, with pipes only. No socket, so no
+   peer check, signature or replay cache is needed, and nothing new has to be deployed.
+2. The child takes its rights away before it reads the job: a system call allow-list, `no_new_privs`, resource limits.
+3. A start-up test proves the confinement, otherwise the gateway does not start (fail closed).
+4. The child only turns YAML into JSON. The policy that decides what is allowed stays in the gateway.
+5. Off by default (`GATEWAY_EXEC_GATEWAY=off|readonly`), Linux on amd64 and arm64 only.
+
+### Consequences
+
+* A fault in the YAML library no longer reaches the gateway's keys. Cost: about 3 ms per compose file.
+* Tools with file or write access stay on nodes. A later slice would need its own decision.
+* Docs: [features/gateway-tool-executor.md](features/gateway-tool-executor.md).

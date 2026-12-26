@@ -1,0 +1,11 @@
+id: 2026-12-26_135844Z_gateway_2b10267
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 128
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 78.4
+commit: 2b102670bf422da02a17627f48f468685cdd6250
+machine: cloud

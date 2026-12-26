@@ -30,6 +30,7 @@ import (
 	"regexp"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -90,13 +91,14 @@ func (c *nonceCache) use(nonce string, now, until int64) bool {
 
 // Server answers the gateway. Create it with NewServer.
 type Server struct {
-	cfg    *Config
-	key    []byte
-	run    Runner
-	log    *slog.Logger
-	now    func() time.Time
-	slot   chan struct{} // capacity 1: one head run at a time
-	nonces *nonceCache
+	cfg     *Config
+	key     []byte
+	run     Runner
+	log     *slog.Logger
+	now     func() time.Time
+	slot    chan struct{} // capacity 1: one head run at a time
+	waiting atomic.Int32  // requests waiting for the slot
+	nonces  *nonceCache
 }
 
 // NewServer builds the handler state. key is GATEWAY_SIGNING_KEY's value (from cfg.SigningKeyFile).
@@ -231,6 +233,29 @@ func (s *Server) maxTokens(opts map[string]any) int {
 	return n
 }
 
+// takeSlot reserves the one head for a request, waiting up to queue_wait_s; false = busy or the caller went away.
+func (s *Server) takeSlot(ctx context.Context) bool {
+	select {
+	case s.slot <- struct{}{}:
+		return true
+	default:
+	}
+	if s.waiting.Add(1) > MaxWaiting || *s.cfg.QueueWaitS == 0 {
+		s.waiting.Add(-1)
+		return false
+	}
+	defer s.waiting.Add(-1)
+	t := time.NewTimer(time.Duration(*s.cfg.QueueWaitS) * time.Second)
+	defer t.Stop()
+	select {
+	case s.slot <- struct{}{}:
+		return true
+	case <-t.C:
+	case <-ctx.Done():
+	}
+	return false
+}
+
 func (s *Server) chat(w http.ResponseWriter, r *http.Request) *apiError {
 	// SECURITY: bounded read before anything else (CWE-770); a gzip body is refused (p2pshard never registers
 	// accepts_gzip), so no decompression bomb path exists (CWE-409).
@@ -271,10 +296,9 @@ func (s *Server) chat(w http.ResponseWriter, r *http.Request) *apiError {
 	if _, err := base64.StdEncoding.DecodeString(plan); err != nil {
 		return fail(400, "a gateway-signed execution plan is required")
 	}
-	// SECURITY: one run at a time; a second request gets 429 and the gateway tries another node (NIST SC-5).
-	select {
-	case s.slot <- struct{}{}:
-	default:
+	// SECURITY: one run at a time; a few requests wait a bounded time, the rest get 429 and the gateway tries another
+	// node (NIST SC-5, CWE-770). Go serves channel senders in arrival order, so nobody is overtaken.
+	if !s.takeSlot(r.Context()) {
 		return fail(http.StatusTooManyRequests, "busy")
 	}
 	defer func() { <-s.slot }()

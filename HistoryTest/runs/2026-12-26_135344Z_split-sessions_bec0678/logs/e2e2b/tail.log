@@ -1,0 +1,7 @@
+stage layers 12:24 on CPU (backend cpu): weights 319 MiB (0 MiB of them in host memory), kv cache 6 MiB for 1 session(s)
+2026-12-26T13:39:57Z event=listening port=58459 slots=1
+2026-12-26T13:39:59Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:39:59Z event=session_ok peer=split-head session=3211133439186480115 steps=2 slot=0
+2026-12-26T13:40:00Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:40:00Z event=session_ok peer=split-head session=9660409503671064768 steps=2 slot=0
+stage worker stopped: sessions_ok=2 sessions_rejected=0 handshakes_failed=0 steps=4

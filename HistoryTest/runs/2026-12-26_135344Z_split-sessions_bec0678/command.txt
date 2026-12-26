@@ -1,0 +1,1 @@
+python3 scripts/split_session_e2e.py --layers 24 --split 12 --n-ctx 512

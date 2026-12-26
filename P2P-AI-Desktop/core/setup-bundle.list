@@ -817,6 +817,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/session_history_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/settings_shares.go
 644 P2P-AI-Gateways/Go/internal/gateway/settings_shares_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/shard_checks.go
+644 P2P-AI-Gateways/Go/internal/gateway/shard_checks_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/shard_drift.go
 644 P2P-AI-Gateways/Go/internal/gateway/shard_drift_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/sharded_pipelines.go
@@ -824,6 +826,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/shared.go
 644 P2P-AI-Gateways/Go/internal/gateway/shared_admin.go
 644 P2P-AI-Gateways/Go/internal/gateway/shared_attached_vram_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/shared_embed.go
+644 P2P-AI-Gateways/Go/internal/gateway/shared_embed_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/shared_files.go
 644 P2P-AI-Gateways/Go/internal/gateway/shared_files_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/shared_leases.go
@@ -932,6 +936,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/testdata/toolchain-manifest.release.json
 644 P2P-AI-Gateways/Go/internal/gateway/tool_bundles.go
 644 P2P-AI-Gateways/Go/internal/gateway/tool_bundles_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/tool_executor.go
+644 P2P-AI-Gateways/Go/internal/gateway/tool_executor_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/tool_fail_reason_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/tool_host.go
 644 P2P-AI-Gateways/Go/internal/gateway/tool_host_test.go
@@ -1068,6 +1074,12 @@
 644 P2P-AI-Gateways/Go/internal/syncfabric/hlc.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/merkle.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/syncfabric_test.go
+644 P2P-AI-Gateways/Go/internal/toolexec/confine_linux.go
+644 P2P-AI-Gateways/Go/internal/toolexec/confine_linux_amd64.go
+644 P2P-AI-Gateways/Go/internal/toolexec/confine_linux_arm64.go
+644 P2P-AI-Gateways/Go/internal/toolexec/confine_other.go
+644 P2P-AI-Gateways/Go/internal/toolexec/toolexec.go
+644 P2P-AI-Gateways/Go/internal/toolexec/toolexec_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/clamd.go
 644 P2P-AI-Gateways/Go/internal/uploads/documents.go
 644 P2P-AI-Gateways/Go/internal/uploads/documents_fuzz_test.go

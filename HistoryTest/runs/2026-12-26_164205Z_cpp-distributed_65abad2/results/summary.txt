@@ -1,0 +1,11 @@
+id: 2026-12-26_164205Z_cpp-distributed_65abad2
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 36.7
+commit: 65abad21bdc7f735fb39ba925a846d23cb202f21
+machine: cloud

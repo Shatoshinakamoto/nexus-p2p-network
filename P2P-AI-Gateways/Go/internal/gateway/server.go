@@ -18,6 +18,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/toolexec"
 	"io"
 	"log"
 	"log/slog"
@@ -73,6 +74,8 @@ type job struct {
 	// node is the serving node's name, kept in memory only for the opt-in rating feed (feedback.go). Never
 	// shown to the job's owner (CWE-200).
 	node string
+	// planStages replaces the pipeline's stages for a redundant sample (shard_checks.go). Set by the gateway only.
+	planStages []PlanStage
 	// Nexus is what a NEXUS node reported about the answer (nexus_receipts.go, ADR-061 NI1): {original, packed,
 	// saved, receipt}, validated; nil for other nodes. Shown to the job's own key only.
 	Nexus Map
@@ -189,6 +192,10 @@ type Gateway struct {
 	provisioner *provisioner
 	// checks runs the canary and duplicate checks of public nodes' output (output_checks.go, rank 9b); nil = off.
 	checks *outputChecks
+	// shardChecks holds the checks of split models' answers (shard_checks.go, PRC-F-37); nil without pipelines.
+	shardChecks *shardChecks
+	// toolExec starts the confined tool process (tool_executor.go, R-023); nil when GATEWAY_EXEC_GATEWAY is off.
+	toolExec *toolexec.Runner
 	// credits is the contribution ledger (GATEWAY_CREDITS, credits.go, rank 9c); nil = off.
 	credits *creditLedger
 	// contrib holds contributor bindings node key -> account (GATEWAY_CONTRIBUTOR_ACCOUNTS, contributor_accounts.go,
@@ -643,6 +650,7 @@ func New(cfg Config) *Gateway {
 			}
 		} else {
 			g.pipelines = pl
+			g.shardChecks = newShardChecks(&cfg)
 			names := make([]string, 0, len(pl))
 			for m, p := range pl {
 				names = append(names, m+"@"+p.HeadNode+" engine="+p.Engine)
@@ -819,6 +827,10 @@ func New(cfg Config) *Gateway {
 	}
 	if cfg.ReachRendezvous == "on" || cfg.ReachRelayOffer == "on" {
 		g.reachStats = newReachStats() // operator statistics (reach_stats.go): counts of the services' own log lines
+	}
+	// SECURITY: a confinement that does not work stops start-up (fail closed, CWE-636).
+	if err := g.startToolExecutor(); err != nil && g.initErr == nil {
+		g.initErr = fmt.Errorf("tool executor (GATEWAY_EXEC_GATEWAY): %w", err)
 	}
 	if cfg.ReachRendezvous == "on" {
 		// ADR-026 phase 3b: hole-punch signaling for gateways behind NAT; logs carry ids, never addresses (CWE-532).
@@ -1402,9 +1414,34 @@ const (
 // node listener.
 type drainCapKey struct{}
 
-// withDrainCap returns r with the drain bound n set.
+// drainCap is the value under drainCapKey: the body cap, and whether the body was already read to its end.
+type drainCap struct {
+	max  int64
+	done atomic.Bool
+}
+
+// drainBody notes in c that the request body ended.
+type drainBody struct {
+	io.ReadCloser
+	c *drainCap
+}
+
+func (b drainBody) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	if err == io.EOF {
+		b.c.done.Store(true)
+	}
+	return n, err
+}
+
+// withDrainCap returns r with the drain bound n set and its body watched for its end.
 func withDrainCap(r *http.Request, n int64) *http.Request {
-	return r.WithContext(context.WithValue(r.Context(), drainCapKey{}, n))
+	c := &drainCap{max: n}
+	r = r.WithContext(context.WithValue(r.Context(), drainCapKey{}, c))
+	if r.Body != nil && r.Body != http.NoBody {
+		r.Body = drainBody{r.Body, c}
+	}
+	return r
 }
 
 // drainRejected reads what is left of the request body before an error answer is written. A request refused before
@@ -1425,8 +1462,16 @@ func drainRejected(w http.ResponseWriter, r *http.Request, status int) {
 		return
 	}
 	limit := int64(rejectDrainBytes)
-	if v, ok := r.Context().Value(drainCapKey{}).(int64); ok && v > limit {
-		limit = min(v, rejectDrainMax)
+	if c, ok := r.Context().Value(drainCapKey{}).(*drainCap); ok {
+		if c.done.Load() {
+			// Nothing is left to read. From the end of the body on, net/http itself reads the connection to notice a
+			// client that leaves. A read deadline would end that read, and net/http would then cancel the context of
+			// this and of every later request on the connection, although the client is still there.
+			return
+		}
+		if c.max > limit {
+			limit = min(c.max, rejectDrainMax)
+		}
 	}
 	if r.ContentLength > limit {
 		w.Header().Set("Connection", "close") // not read: tell the client the connection ends with this answer
@@ -3807,10 +3852,14 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 		g.observeNodeStats(n, out)
 		g.notePrefix(ctx, n) // ADR-050 prefix affinity, opt-in
 		g.served(j, l)
-		g.noteNexus(j, n, body, out)                                             // ADR-061 NI1: the answer's NEXUS receipt
-		g.payServed(n, body, out)                                                // NSR-33b: co-signed served record + payout
-		noteRunNode(ctx, n, out)                                                 // agent-run node affinity (run_affinity.go, P11-2)
-		g.afterPublicAnswer(ctx, n, body, out)                                   // canary and duplicate checks (rank 9b)
+		g.noteNexus(j, n, body, out)             // ADR-061 NI1: the answer's NEXUS receipt
+		g.payServed(n, body, out)                // NSR-33b: co-signed served record + payout
+		noteRunNode(ctx, n, out)                 // agent-run node affinity (run_affinity.go, P11-2)
+		g.afterPublicAnswer(ctx, n, body, out)   // canary and duplicate checks (rank 9b)
+		if t := g.shardTextFor(body); t != nil { // drift check and sampling of split models (PRC-F-37)
+			t.add(out)
+			g.afterShardAnswer(ctx, n, body, t.text())
+		}
 		g.creditServed(n, body, out, ctx.Value(noChecksKey{}) != nil)            // contributor credits (rank 9c)
 		g.noteRunModelTokens(ctx, n, body, out, ctx.Value(noChecksKey{}) != nil) // solved-run bonus tally (run_bonus.go, P11-8)
 		return out, nil
@@ -3884,6 +3933,7 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 		started := false
 		firstChunk := 0.0 // seconds from sending the job to its first chunk (Outcome.StartSeconds)
 		var final Map
+		shard := g.shardTextFor(body) // nil unless the model is split (shard_checks.go)
 		sc := bufio.NewScanner(resp.Body)
 		sc.Buffer(make([]byte, 64<<10), 8<<20)
 		var serr *apiErr
@@ -3916,6 +3966,7 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 			if d, _ := chunk["done"].(bool); d {
 				final = chunk
 			}
+			shard.add(chunk)
 			if err := emit(chunk); err != nil {
 				serr = newErr(499, "client closed request", "client_closed")
 				break
@@ -3931,10 +3982,13 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 			o.StartSeconds = firstChunk // measured here, so the scheduler can rank nodes by how soon they start
 			g.Reg.Release(l, o)
 			g.observeNodeStats(n, final)
-			g.notePrefix(ctx, n)                                            // ADR-050 prefix affinity, opt-in
-			g.noteNexus(j, n, body, final)                                  // ADR-061 NI1: the answer's NEXUS receipt
-			g.payServed(n, body, final)                                     // NSR-33b: co-signed served record + payout
-			g.afterPublicAnswer(ctx, n, body, nil)                          // canary check (rank 9b); streams are not duplicated
+			g.notePrefix(ctx, n)                   // ADR-050 prefix affinity, opt-in
+			g.noteNexus(j, n, body, final)         // ADR-061 NI1: the answer's NEXUS receipt
+			g.payServed(n, body, final)            // NSR-33b: co-signed served record + payout
+			g.afterPublicAnswer(ctx, n, body, nil) // canary check (rank 9b); streams are not duplicated
+			if shard != nil {
+				g.afterShardAnswer(ctx, n, body, shard.text())
+			}
 			g.creditServed(n, body, final, ctx.Value(noChecksKey{}) != nil) // contributor credits (rank 9c)
 			return nil
 		}

@@ -1294,6 +1294,7 @@ func (g *Gateway) writeSchedulerMetrics(b *strings.Builder, family func(name, ty
 		fmt.Fprintf(b, "p2p_gateway_output_checks_total{kind=\"duplicate\",result=\"sent\"} %d\n", oc.duplicatesSent.Load())
 		fmt.Fprintf(b, "p2p_gateway_output_checks_total{kind=\"duplicate\",result=\"mismatch\"} %d\n", oc.duplicateMismatches.Load())
 	}
+	g.shardChecks.writeMetrics(b, family)
 	family("p2p_gateway_scheduler_busy_refusals_total", "counter", "Jobs a node refused because it was full (queue, concurrency or rate limit); never a fault.")
 	fmt.Fprintf(b, "p2p_gateway_scheduler_busy_refusals_total %d\n", busy)
 	family("p2p_gateway_scheduler_idle_unloads_total", "counter", "Models released by the idle-TTL policy (attached nodes were sent unload_model).")

@@ -25,6 +25,10 @@ import (
 // Main runs the gateway until it is stopped and returns the process exit code: 0 after a clean stop, 1 for a
 // start-up or server error, 2 for a configuration error. name is printed in the listen log line.
 func Main(name string) int {
+	// The confined tool process is this same program (tool_executor.go); it must do nothing else first.
+	if code, child := gateway.ToolExecutorChild(); child {
+		return code
+	}
 	cfg, err := gateway.ConfigFromOS()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "configuration error:", err)

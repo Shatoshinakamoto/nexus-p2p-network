@@ -1,0 +1,11 @@
+{"time":"2026-12-26T13:39:27.295551523Z","level":"INFO","msg":"p2pshard serving","version":"0.1.0","listen":"127.0.0.1:33277","model":"split-e2e-model","tls":false}
+{"time":"2026-12-26T13:39:27.296790084Z","level":"INFO","msg":"registered with the gateway","node_id":"a04f64a27eb3bae9","model":"split-e2e-model","heartbeat_s":10}
+{"time":"2026-12-26T13:39:27.799616176Z","level":"INFO","msg":"resident head started; its layers load with the first request"}
+{"time":"2026-12-26T13:39:30.150063399Z","level":"INFO","msg":"head run done","job_id":"job-be05fb46bda7ea55","turns":1,"seconds":2.356448084,"eval_tokens":1}
+{"time":"2026-12-26T13:39:30.353855928Z","level":"INFO","msg":"head run done","job_id":"check-9531f8dcbbb7","turns":1,"seconds":0.202284157,"eval_tokens":1}
+{"time":"2026-12-26T13:39:30.558116274Z","level":"INFO","msg":"head run done","job_id":"job-f1262df690d3c13f","turns":1,"seconds":0.20398351,"eval_tokens":1}
+{"time":"2026-12-26T13:39:30.761700865Z","level":"INFO","msg":"head run done","job_id":"check-0397d5945f05","turns":1,"seconds":0.202444171,"eval_tokens":1}
+{"time":"2026-12-26T13:39:30.966061447Z","level":"INFO","msg":"head run done","job_id":"job-82749df978679cfb","turns":1,"seconds":0.204170401,"eval_tokens":1}
+{"time":"2026-12-26T13:39:46.529502345Z","level":"WARN","msg":"request refused","reason":"missing or malformed gateway signature","remote":"127.0.0.1:39466"}
+{"time":"2026-12-26T13:39:46.530766348Z","level":"ERROR","msg":"head run failed","job_id":"","exit_code":2,"detail":"p2p_stage_head exit 2: plan refused [InvalidPlan]: tag"}
+{"time":"2026-12-26T13:39:46.532954214Z","level":"WARN","msg":"deregister failed","error":"gateway unreachable"}

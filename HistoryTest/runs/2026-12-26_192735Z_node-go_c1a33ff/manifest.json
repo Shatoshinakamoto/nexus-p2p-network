@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4c384378876004c12a94105e29217d1870a0a70b7cedab13c73499fa9b764a61",
+   "size": 1381
+  },
+  "command.txt": {
+   "sha256": "58c10ef7468ecd587736b0e9176ce6bab0dfed113a80e46b68d66542a068f847",
+   "size": 97
+  },
+  "environment.md": {
+   "sha256": "01bb3e70c2a714a2776aade0d06ae7b3ff43117d0b82a69f106a60d0747aa2f6",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "ec65ecbd3667a5685f9fb4eb1026d6ce2aef97723f352ecca4b55b74ff30b0e3",
+   "size": 3503
+  },
+  "results/summary.txt": {
+   "sha256": "5425edff58ca816c37317a893300fc8e31249f10d7deeb8332992e3bfaea6180",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a0d0f2999f097c7489f4da4968555555ffe330f995dd20482f6a6efaf3b2ecc8",
+  "run_id": "2026-12-26_183943Z_ci-checks_62900df"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c1a33ffb85650fabec3e7b3f81f18532932efa26",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T19:27:35Z",
+  "dirty": false,
+  "duration_s": 175.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_192735Z_node-go_c1a33ff",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 40,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go node: full suite with the race detector after the p2preach test fix and merge of main",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

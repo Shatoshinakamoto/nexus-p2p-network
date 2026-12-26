@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2b31acaad173366f4126f3b36eeee684af7c303ad78041ace216e8ad4555e4cc",
+   "size": 1349
+  },
+  "command.txt": {
+   "sha256": "b27c6adacedaf73ce462f536e68a6eb465dc4f776bbf2c7d401654108bff5b56",
+   "size": 109
+  },
+  "environment.md": {
+   "sha256": "86545f6ba8671a3089f14040ba4153db99ea88286f53320b71cea1305ab0c433",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "cf57e7347e5421e25d49cdaaefe0cbdd0dd5b046931b385a91e2a040010abca7",
+   "size": 69
+  },
+  "results/summary.txt": {
+   "sha256": "7e4af0f3dc1db6ce05e95dac181864d7001dcc34b4704e0c20f2f4341e77f5be",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0df41df1ef35e1faff018ae723d024fc8822dedf6968d48d9b9a474f55f6f498",
+  "run_id": "2026-12-26_164637Z_sast_65abad2"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "65abad21bdc7f735fb39ba925a846d23cb202f21",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T16:48:49Z",
+  "dirty": false,
+  "duration_s": 4.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_164849Z_node-go_65abad2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go node: lab package again without scanners on PATH, as in CI",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

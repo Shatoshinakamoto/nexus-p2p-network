@@ -71,6 +71,24 @@ Result<StageHeadOptions> parse_stage_head_args(const std::vector<std::string>& a
     uint64_t n = 0;
     if (flag == "--connect") {
       if (!parse_ipv4_port(v, o.connect_host, o.connect_port)) return bad(flag, "expected IPV4:PORT, port 1-65535");
+    } else if (flag == "--next") {
+      if (!parse_next_peer(v, o.next_peers)) return bad(flag, "expected PEER_ID=IPV4:PORT, each peer once, at most 64");
+    } else if (flag == "--activation-codec") {
+      if (!parse_activation_codec(v, o.codec)) return bad(flag, "must be one of none, lz4, zstd, adaptive, f16");
+    } else if (flag == "--probe" || flag == "--resume") {
+      if (v != "on" && v != "off") return bad(flag, "must be on or off");
+      (flag == "--probe" ? o.probe : o.resume) = v == "on";
+    } else if (flag == "--failover-plan") {
+      if (v.empty() || o.failover_plans.size() + 1 >= kMaxRecoveryAttempts) return bad(flag, "needs a path, at most 7 times");
+      o.failover_plans.push_back(v);
+    } else if (flag == "--checkpoint") { o.checkpoint_path = v;
+    } else if (flag == "--checkpoint-key") { o.checkpoint_key_path = v;
+    } else if (flag == "--replay") {
+      if (v != "fast" && v != "exact") return bad(flag, "must be fast or exact");
+      o.replay_exact = v == "exact";
+    } else if (flag == "--checkpoint-every") {
+      if (!parse_uint(v, 1, 4096, n)) return bad(flag, "must be 1-4096");
+      o.checkpoint_every = static_cast<uint32_t>(n);
     } else if (flag == "--ca") { o.ca_path = v;
     } else if (flag == "--cert") { o.cert_path = v;
     } else if (flag == "--key") { o.key_path = v;
@@ -166,7 +184,7 @@ Result<StageHeadOptions> parse_stage_head_args(const std::vector<std::string>& a
   // SECURITY: every control is mandatory; there are no insecure defaults (deny by default).
   struct Req { const char* flag; bool present; };
   const Req required[] = {
-      {"--connect", o.connect_port != 0},     {"--ca", !o.ca_path.empty()},
+      {"--connect or --next", o.connect_port != 0 || !o.next_peers.empty()}, {"--ca", !o.ca_path.empty()},
       {"--cert", !o.cert_path.empty()},       {"--key", !o.key_path.empty()},
       {"--peer-id", !o.peer_id.empty()},      {"--identity-seed", !o.identity_seed_path.empty()},
       {"--trust", !o.trust_path.empty()},     {"--trusted-gateway", !o.trusted_gateways.empty()},
@@ -178,13 +196,20 @@ Result<StageHeadOptions> parse_stage_head_args(const std::vector<std::string>& a
     // Resident mode: plans and prompts come per request on stdin, never from files named at start.
     if (!o.plan_path.empty()) return bad("--plan", "is not used with --mode serve (each request carries its plan)");
     if (!o.prompt_path.empty()) return bad("--prompt-file", "is not used with --mode serve (each request carries its prompt)");
+    if (!o.failover_plans.empty() || !o.checkpoint_path.empty() || o.resume || o.replay_exact)
+      return bad("--failover-plan, --checkpoint, --resume, --replay", "are only used with --mode once");
   } else {
     if (o.plan_path.empty()) return bad("--plan", "is required");
-    if (o.prompt_path.empty()) return bad("--prompt-file", "is required");
+    // SECURITY: a resumed prompt comes from the authenticated checkpoint; a second source would be ambiguous.
+    if (o.resume != o.prompt_path.empty()) return bad("--prompt-file", o.resume ? "is not used with --resume on" : "is required");
+    if (o.checkpoint_path.empty() != o.checkpoint_key_path.empty()) return bad("--checkpoint", "and --checkpoint-key go together");
+    if (o.resume && o.checkpoint_path.empty()) return bad("--resume", "needs --checkpoint and --checkpoint-key");
     if (o.serve_preload) return bad("--layers", "is only used with --mode serve");
   }
   // --stream is for one-request mode; resident mode streams per request (RUNS), so a flag there would be ignored.
   if (o.serve && o.stream) return bad("--stream", "is not used with --mode serve (use the RUNS request)");
+  if ((o.codec.f16 || o.probe) && o.protocol_max < kStageVersionF16)
+    return bad(o.probe ? "--probe" : "--activation-codec f16", "needs --protocol-range with a maximum of 2 or more");
   return o;
 }
 
@@ -229,9 +254,12 @@ Result<StageAssignment> authorize_head_plan(const ExecutionPlan& plan, const Sta
   // before the model is loaded or the network is touched (CWE-345, NIST AC-3).
   auto mine = authorize_plan(plan, pol, verifier, cache, now_s);
   if (!mine.ok()) return mine.error();
-  if (plan.stages.size() != 2) return Err(ErrorCode::NotAssigned, "only two-stage plans are supported");
+  if (plan.stages.size() < 2) return Err(ErrorCode::NotAssigned, "a plan needs at least two stages");
   if (mine.value().index != 0) return Err(ErrorCode::NotAssigned, "this node is not stage 0 (the head) of the plan");
-  if (plan.stages[1].peer_id == o.peer_id) return Err(ErrorCode::NotAssigned, "head and tail are the same peer");
+  // SECURITY: every peer once: a hop's messages are bound to the two peers' keys (stage_protocol.cpp, CWE-345).
+  std::set<std::string> peers;
+  for (const auto& st : plan.stages)
+    if (!peers.insert(st.peer_id).second) return Err(ErrorCode::NotAssigned, "a peer holds two stages of the plan");
   // The tail signs every frame it sends; without its pinned key nothing it says could be verified.
   if (!verifier.has_key(plan.stages[1].peer_id))
     return Err(ErrorCode::UntrustedSigner, "the tail peer '" + safe_log(plan.stages[1].peer_id) + "' has no key in the trust file");
@@ -275,6 +303,34 @@ Result<std::vector<ChatPromptTurn>> parse_chat_prompt(const std::string& text) {
   }
   if (turns.empty()) return Err(ErrorCode::InvalidArgument, "chat prompt has no turns");
   return turns;
+}
+
+Result<CheckpointKey> load_checkpoint_key(const std::string& path) {
+  if (sodium_init() < 0) return Err(ErrorCode::InvalidArgument, "libsodium init");
+  std::string buf;
+  // SECURITY: read straight into buf, wiped on every path (CWE-226); owner-only file (CWE-732).
+  struct Wipe { std::string& b; ~Wipe() { sodium_memzero(&b[0], b.capacity()); } } wipe{buf};
+  const auto r = read_checked_file(path, 256, FileRule::OwnerOnly, buf);
+  if (r == FileReadError::Permissions)
+    return Err(ErrorCode::InvalidArgument, std::string("checkpoint key file ") + permission_fix(FileRule::OwnerOnly));
+  if (r != FileReadError::None) return Err(ErrorCode::InvalidArgument, "checkpoint key file not found or unreadable");
+  size_t n = buf.size();
+  while (n > 64 && (buf[n - 1] == '\n' || buf[n - 1] == '\r')) --n;
+  CheckpointKey key;
+  size_t got = 0;
+  if (n != 64 || sodium_hex2bin(key.k.data(), key.k.size(), buf.data(), n, nullptr, &got, nullptr) != 0 || got != 32)
+    return Err(ErrorCode::InvalidArgument, "checkpoint key must be 64 hex characters");
+  return key;
+}
+
+Result<SessionCheckpoint> load_checkpoint(const StageHeadOptions& o, const CheckpointKey& key) {
+  auto f = read_bounded_file(o.checkpoint_path, 1u << 20, "checkpoint");
+  if (!f.ok()) return f.error();
+  auto c = open_checkpoint(std::vector<uint8_t>(f.value().begin(), f.value().end()), key);
+  if (!c.ok()) return c;
+  // SECURITY: token ids mean something else in another model; never continue with different weights (CWE-494).
+  if (c.value().model_digest != o.model_sha256) return Err(ErrorCode::ModelNotAllowed, "the checkpoint belongs to another model");
+  return c;
 }
 
 Result<std::string> read_prompt(const std::string& path) {
@@ -383,7 +439,10 @@ Result<StageGeneration> run_stage_head_session(const StageHeadOptions& o, const 
                                                StageCompute* compute, const std::vector<int32_t>& prompt,
                                                const std::function<bool(int32_t)>& is_eos,
                                                const StageHeadHooks* hooks) {
-  if (plan.stages.size() != 2) return Err(ErrorCode::NotAssigned, "only two-stage plans are supported");
+  if (plan.stages.size() < 2) return Err(ErrorCode::NotAssigned, "a plan needs at least two stages");
+  PeerAddress at{o.connect_host, o.connect_port};
+  if (auto it = o.next_peers.find(plan.stages[1].peer_id); it != o.next_peers.end()) at = it->second;
+  if (at.port == 0) return Err(ErrorCode::NotAssigned, "no --next or --connect address for the plan's stage 1");
   MtlsTransport::Config tls;
   tls.ca_cert_path = o.ca_path;
   tls.client_cert_path = o.cert_path;
@@ -396,7 +455,7 @@ Result<StageGeneration> run_stage_head_session(const StageHeadOptions& o, const 
   tls.expected_peer_id = plan.stages[1].peer_id;
   auto t = std::make_unique<MtlsTransport>();
   if (auto s = t->initialize(tls); !s.ok()) return s.error();
-  if (auto c = t->connect(o.connect_host, o.connect_port, o.connect_timeout_ms); !c.ok()) return c.error();
+  if (auto c = t->connect(at.host, at.port, o.connect_timeout_ms); !c.ok()) return c.error();
 
   StageHeadConfig hcfg;
   hcfg.plan = plan;
@@ -410,9 +469,15 @@ Result<StageGeneration> run_stage_head_session(const StageHeadOptions& o, const 
   hcfg.negotiate_version = o.negotiate_version;  // PRC-F-09 (opt-in)
   hcfg.protocol_min = o.protocol_min;
   hcfg.protocol_max = o.protocol_max;
+  hcfg.activation_compression = o.codec.algorithm;
+  hcfg.adaptive_compression = o.codec.adaptive;
+  hcfg.activation_f16 = o.codec.f16;
+  hcfg.probe_link = o.probe;
   if (hooks) {
     hcfg.cancel_requested = hooks->cancel_requested;  // PRC-E-16 / PRC-F-11
     hcfg.on_token = hooks->on_token;                  // PRC-F-10
+    hcfg.on_link = hooks->on_link;
+    hcfg.replay_from = hooks->replay_from;
   }
   Channel ch(std::move(t), plan.session_id, stage_max_payload(hcfg.limits));
   StageHead head(hcfg);

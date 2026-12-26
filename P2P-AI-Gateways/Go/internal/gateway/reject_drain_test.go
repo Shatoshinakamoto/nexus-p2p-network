@@ -9,8 +9,10 @@ package gateway
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
@@ -148,3 +150,37 @@ type hdrWriter struct{ h http.Header }
 func (w hdrWriter) Header() http.Header         { return w.h }
 func (w hdrWriter) Write(p []byte) (int, error) { return len(p), nil }
 func (w hdrWriter) WriteHeader(int)             {}
+
+// A refused request whose body was read completely must not leave a read deadline behind. When the handler was held up
+// for longer than the deadline (a busy computer), net/http took the timeout for a client that had left and cancelled
+// the context of every later request on that connection: a good tool call got "the call was abandoned" (Windows CI,
+// 2026-12-26). The delay after the answer stands for the busy computer.
+func TestRefusedRequestKeepsLaterRequestsAlive(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/later" {
+			if r.Context().Err() != nil {
+				w.WriteHeader(503)
+			}
+			return
+		}
+		r = withDrainCap(r, 1<<20)
+		_, _ = io.ReadAll(r.Body)
+		sendErr(w, r, newErr(409, "refused", "refused"))
+		time.Sleep(rejectDrainBase + 300*time.Millisecond)
+	}))
+	defer srv.Close()
+	for _, want := range []struct {
+		path   string
+		status int
+	}{{"/refused", 409}, {"/later", 200}} {
+		resp, err := srv.Client().Post(srv.URL+want.path, "application/json", strings.NewReader(`{"a":1}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _ = io.Copy(io.Discard, resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != want.status {
+			t.Fatalf("%s: status %d, want %d", want.path, resp.StatusCode, want.status)
+		}
+	}
+}

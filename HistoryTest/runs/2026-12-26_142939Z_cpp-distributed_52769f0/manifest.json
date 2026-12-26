@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8fe0829620b86b5fa431616cfd108b7b1044e66d139507ccd9925fcda98a7e91",
+   "size": 1517
+  },
+  "command.txt": {
+   "sha256": "aacb3733aababa807b443f97521f05b1c07fde36bfc5850d6bee2956f542a18d",
+   "size": 119
+  },
+  "environment.md": {
+   "sha256": "cf429d0ac82401066dd00f6e01910caa720d32eca305d9b057e4f9b96d914c15",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "6164e5afc2fa36fbed59d7ff738eb9a9a90035171a90a3471aabe9c7b8a232d4",
+   "size": 3013
+  },
+  "results/summary.txt": {
+   "sha256": "5423a73cd2c770f1702741257e3c2e3ad70b3883b4d593d1d8abbe29610b005d",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "cfcce837f9c596fd3ff52161641bdcb24be87afe750cf84ec6a992ac44396228",
+  "run_id": "2026-12-26_141915Z_gateway_66fa715"
+ },
+ "run": {
+  "area": "cpp-distributed",
+  "branch_or_pr": "claude/project-thread-ubjtbh",
+  "collected_utc": "",
+  "commit": "52769f024e941a6454db286f35fb0b0a80f26454",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T14:29:39Z",
+  "dirty": false,
+  "duration_s": 36.6,
+  "exit_code": 8,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_142939Z_cpp-distributed_52769f0",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish network distributed runtime rows",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "C++ runtime suite with the new stage planner command",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 8."
+ },
+ "schema": 1
+}

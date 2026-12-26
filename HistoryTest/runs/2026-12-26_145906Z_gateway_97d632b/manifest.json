@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "04c7c82453d6ce1dbe25935a490b08d01fea3c16e875981376bb5a8f3ca092ce",
+   "size": 1402
+  },
+  "command.txt": {
+   "sha256": "fd5a8acb299b1d8e2afa54dc866d4e1e851bb67266e06754e08d32274b8af6a5",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "c0ea66f59b5f48527d14655ffa37b3876696862f6f287c8920fadeb991bfdae0",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "ba874163946fed306a937f5a7f67582ed14a74e8a54d0a28fa3225c1441f58a8",
+   "size": 2525
+  },
+  "results/summary.txt": {
+   "sha256": "e49e83904b5032d701e231909b27ee09c2b0b76971e949fa8fc3cb82e9659b8f",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "71f8ca822fbb33d3bc23f71c8c2d463ab23123eb13fbaee5a1fa1679e3581451",
+  "run_id": "2026-12-26_143140Z_cpp-distributed_52769f0"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "823",
+  "collected_utc": "",
+  "commit": "97d632bdc178f83429c1ff73c4a6cf65a226f693",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T14:59:06Z",
+  "dirty": false,
+  "duration_s": 304.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_145906Z_gateway_97d632b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 29,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish network distributed runtime rows",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway full suite with the race detector after the read deadline fix",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

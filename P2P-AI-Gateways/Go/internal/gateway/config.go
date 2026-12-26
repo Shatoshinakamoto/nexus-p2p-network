@@ -489,6 +489,11 @@ type Config struct {
 	// registered "distributed" head node and the plan template (sharded_pipelines.go). The gateway then signs a
 	// fresh single-use plan for every request it sends to that head. Needs PlanKeyFile. Empty = off.
 	ShardedPipelinesFile string
+	// ShardDrift (GATEWAY_SHARD_DRIFT, default true) checks every split answer for broken output; ShardSampleShare
+	// (GATEWAY_SHARD_SAMPLE_SHARE, default 0 = off, 0..0.5) repeats that share on the pipeline's check_stages and
+	// compares with DuplicateMinSimilarity (shard_checks.go, PRC-F-37).
+	ShardDrift       bool
+	ShardSampleShare float64
 	// HeadDriver (GATEWAY_HEAD_DRIVER*, default off) starts and supervises the C++ head driver and routes chats of models
 	// with an approved signed plan to it (head_driver.go, PRC-B-21 / PRC-C-07).
 	HeadDriver HeadDriverConfig
@@ -503,7 +508,10 @@ type Config struct {
 	// request, RunMaxResultBytes (GATEWAY_RUN_MAX_RESULT_BYTES, 24 MiB) bounds a peer's result
 	// for a run it was sent, and RunMaxConcurrent (GATEWAY_RUN_MAX_CONCURRENT, 4) caps runs in
 	// flight, which bounds the memory runs can use.
-	Exec               string
+	Exec string
+	// ExecGateway (GATEWAY_EXEC_GATEWAY, off or readonly, default off) runs the gateway tools' third-party parsers in a
+	// confined process (tool_executor.go, R-023, ADR-064).
+	ExecGateway        string
 	RunMaxRequestBytes int64
 	RunMaxResultBytes  int64
 	RunMaxConcurrent   int
@@ -1441,6 +1449,17 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.FlowLinuxBackends = splitList(g("FLOW_LINUX_BACKENDS", "container,linux-native,codex-linux"))
 	c.PlanKeyFile = strings.TrimSpace(g("PLAN_KEY_FILE", ""))
 	c.PlanJournalFile = strings.TrimSpace(g("PLAN_JOURNAL_FILE", ""))
+	switch strings.ToLower(strings.TrimSpace(g("SHARD_DRIFT", "true"))) {
+	case "true", "on", "1", "yes":
+		c.ShardDrift = true
+	case "false", "off", "0", "no":
+		c.ShardDrift = false
+	default: // SECURITY: a typo in a check's switch stops the start instead of turning the check off (CWE-636)
+		if firstErr == nil {
+			firstErr = errors.New("GATEWAY_SHARD_DRIFT must be true or false")
+		}
+	}
+	c.ShardSampleShare = num("SHARD_SAMPLE_SHARE", c.ShardSampleShare)
 	c.ShardedPipelinesFile = strings.TrimSpace(g("SHARDED_PIPELINES_FILE", ""))
 	if hd, err := loadHeadDriverConfig(g); err != nil && firstErr == nil {
 		firstErr = err
@@ -1448,6 +1467,7 @@ func parseEnv(get func(string) string) (Config, error) {
 		c.HeadDriver = hd
 	}
 	c.NexusParityListFile = strings.TrimSpace(g("NEXUS_PARITY_LIST_FILE", ""))
+	c.ExecGateway = strings.ToLower(strings.TrimSpace(g("EXEC_GATEWAY", "off")))
 	c.Exec = strings.ToLower(strings.TrimSpace(g("EXEC", c.Exec)))
 	c.RunMaxRequestBytes = int64(num("RUN_MAX_REQUEST_BYTES", float64(c.RunMaxRequestBytes)))
 	c.RunMaxResultBytes = int64(num("RUN_MAX_RESULT_BYTES", float64(c.RunMaxResultBytes)))
@@ -2157,6 +2177,12 @@ func (c *Config) validateRules() error {
 		return err
 	}
 	if err := validPlanConfig(c); err != nil {
+		return err
+	}
+	if err := validExecGatewayConfig(c); err != nil {
+		return err
+	}
+	if err := validShardChecksConfig(c); err != nil {
 		return err
 	}
 	if err := validPipelinesConfig(c); err != nil {

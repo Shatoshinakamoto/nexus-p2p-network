@@ -117,6 +117,8 @@ class MtlsTransport final : public Transport {
   // peer ids, e.g. the stage protocol requires it to equal the plan's peer (CWE-287).
   std::string peer_identity() const override { return peer_identity_; }
 
+  std::optional<TcpLossSample> loss_sample() const override { return tcp_loss_sample(sockfd_); }
+
  private:
   // OpenSSL types managed with RAII.
   struct SslDeleter { void operator()(SSL* s) const { if (s) SSL_free(s); } };

@@ -39,6 +39,8 @@ build-*/
 target/
 node_modules/
 dist/
+# The shared page package (P2P-AI-Desktop/app, npm run build:package).
+dist-package/
 # The desktop app's UI smoke screenshots (P2P-AI-Desktop/app/tests/ui-smoke.mjs); archive them in HistoryTest instead.
 ui-smoke-shots/
 

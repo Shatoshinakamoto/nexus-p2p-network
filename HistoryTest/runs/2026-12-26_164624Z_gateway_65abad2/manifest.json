@@ -1,0 +1,63 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f047c8f25a965f33adc8aef8b5ff6dae58aea6399f50bf934ce5ea19a39b74bc",
+   "size": 1507
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "0fe4ebf0983841ec3cb3c97ed9507fa5e27d8395c35c155acbb98e57e73f1b18",
+   "size": 126
+  },
+  "results/gw.json": {
+   "sha256": "e07b6df865596d1155d862c132ec372c4567a380eb715fbb128a3b7c65ec0a31",
+   "size": 11272779
+  },
+  "results/summary.txt": {
+   "sha256": "cef21a4d1a02b9d50aee982750d8f876a6892070994fdaf5b6668343827da95e",
+   "size": 255
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6e5db78f229d87bfa90def43e8ee593f3f8b1d1ae1f6038e1e333add6db5b7f5",
+  "run_id": "2026-12-26_164622Z_client-go_65abad2"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T16:46:35Z",
+  "commit": "65abad21bdc7f735fb39ba925a846d23cb202f21",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:46:24Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_164624Z_gateway_65abad2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2605,
+  "record": "reported",
+  "redactions": {
+   "results/gw.json": {
+    "keylike": 1,
+    "secret": 40
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 20,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway: full Go suite after merging main 817 and 827",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

@@ -157,6 +157,75 @@ Result<ActivationMsg> decode_activation(const std::vector<uint8_t>& body, const 
   return m;
 }
 
+uint16_t float_to_half(float f) {
+  uint32_t x;
+  std::memcpy(&x, &f, 4);
+  const uint16_t sign = static_cast<uint16_t>((x >> 16) & 0x8000u);
+  const uint32_t mag = x & 0x7FFFFFFFu;
+  if (mag > 0x7F800000u) return static_cast<uint16_t>(sign | 0x7E00u);   // NaN
+  if (mag >= 0x477FF000u) return static_cast<uint16_t>(sign | 0x7C00u);  // rounds to more than 65504: infinity
+  if (mag < 0x33000001u) return sign;                                    // rounds to zero
+  uint32_t man = (mag & 0x7FFFFFu) | 0x800000u;
+  const int exp = static_cast<int>(mag >> 23) - 127;
+  // Normal halves drop 13 mantissa bits, subnormal ones more; exp >= -25 here, so the shift is at most 24.
+  const int shift = exp >= -14 ? 13 : -exp - 1;
+  const uint32_t rest = man & ((1u << shift) - 1u), half = 1u << (shift - 1);
+  man >>= shift;
+  if (rest > half || (rest == half && (man & 1u))) ++man;  // to nearest, ties to even; a carry moves up correctly
+  const uint32_t base = exp >= -14 ? static_cast<uint32_t>(exp + 14) << 10 : 0u;
+  return static_cast<uint16_t>(sign | (base + man));
+}
+
+float half_to_float(uint16_t h) {
+  const uint32_t sign = static_cast<uint32_t>(h & 0x8000u) << 16;
+  uint32_t exp = (h >> 10) & 31u, man = h & 0x3FFu, x;
+  if (exp == 31u) x = sign | 0x7F800000u | man << 13;
+  else if (exp != 0) x = sign | (exp + 112u) << 23 | man << 13;
+  else if (man == 0) x = sign;
+  else {  // subnormal half: normalize (at most 10 steps)
+    exp = 113u;
+    while (!(man & 0x400u)) { man <<= 1; --exp; }
+    x = sign | exp << 23 | (man & 0x3FFu) << 13;
+  }
+  float f;
+  std::memcpy(&f, &x, 4);
+  return f;
+}
+
+std::vector<uint8_t> encode_activation_f16(uint32_t n_past, uint32_t n_tokens, uint32_t n_embd,
+                                           const std::vector<float>& hidden) {
+  std::vector<uint8_t> o;
+  o.reserve(13 + hidden.size() * 2);
+  o.push_back(kActivationF16Tag);
+  put_u32(o, n_past); put_u32(o, n_tokens); put_u32(o, n_embd);
+  for (float f : hidden) {
+    const uint16_t h = float_to_half(f);
+    if ((h & 0x7C00u) == 0x7C00u) return {};  // infinity or NaN: this frame does not fit binary16
+    put_u16(o, h);
+  }
+  return o;
+}
+
+Result<ActivationMsg> decode_activation_f16(const std::vector<uint8_t>& body, const StageLimits& lim) {
+  if (body.size() < 13 || body[0] != kActivationF16Tag) return Err(ErrorCode::Truncated, "f16 activation header");
+  ActivationMsg m;
+  m.n_past = get_u32(body.data() + 1);
+  m.n_tokens = get_u32(body.data() + 5);
+  m.n_embd = get_u32(body.data() + 9);
+  // SECURITY: the same range checks as decode_activation, before any allocation (CWE-130, CWE-770).
+  if (m.n_tokens == 0 || m.n_tokens > lim.max_tokens_per_frame) return Err(ErrorCode::InvalidArgument, "n_tokens");
+  if (m.n_embd == 0 || m.n_embd > lim.max_embd) return Err(ErrorCode::InvalidArgument, "n_embd");
+  if (m.n_past > lim.max_ctx || m.n_tokens > lim.max_ctx - m.n_past) return Err(ErrorCode::ResourceExhausted, "context");
+  const uint64_t count = static_cast<uint64_t>(m.n_tokens) * m.n_embd;
+  if (body.size() != 13 + count * 2) return Err(ErrorCode::InvalidArgument, "activation length");
+  m.hidden.resize(static_cast<size_t>(count));
+  for (size_t i = 0; i < m.hidden.size(); ++i) {
+    m.hidden[i] = half_to_float(get_u16(body.data() + 13 + i * 2));
+    if (!std::isfinite(m.hidden[i])) return Err(ErrorCode::InvalidArgument, "non-finite activation");
+  }
+  return m;
+}
+
 // ---- PlanLedger ---------------------------------------------------------------------------------------------
 std::string PlanLedger::key(const ExecutionPlan& p) {
   static const char* hex = "0123456789abcdef";
@@ -291,7 +360,9 @@ Status StageServer::serve_session(Channel& ch) { return serve_session(ch, cfg_.c
 Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* steps_out) {
   if (steps_out) *steps_out = 0;
   if (!cfg_.verifier || !cfg_.identity || !compute) return Err(ErrorCode::InvalidArgument, "config");
-  if (!compute->is_tail() || compute->is_head()) return Err(ErrorCode::InvalidArgument, "not a tail stage");
+  // A tail always; a middle stage only when the operator configured where the next stages live (fail closed).
+  if (compute->is_head() || (!compute->is_tail() && !cfg_.connect_next))
+    return Err(ErrorCode::InvalidArgument, "not a tail stage, and no next stage is configured");
   // A session slot must be the same stage as the configured one (same layers of the same model).
   if (cfg_.compute && cfg_.compute != compute &&
       (compute->layer_begin() != cfg_.compute->layer_begin() || compute->layer_end() != cfg_.compute->layer_end() ||
@@ -363,14 +434,26 @@ Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* 
   if (!plan.ok()) return fail(plan.error());
   const ExecutionPlan& P = plan.value();
   if (auto s = validate_structure(P); !s.ok()) return fail(s.error());
-  if (P.session_id != sid || P.stages.size() != 2) return fail(Err(ErrorCode::InvalidPlan, "session/stage count"));
-  if (auto s = check_transport_peer(ch, P.stages[0].peer_id); !s.ok()) return fail(s.error());
+  if (P.session_id != sid || P.stages.size() < 2) return fail(Err(ErrorCode::InvalidPlan, "session/stage count"));
+  // Where this node stands in the chain. The plan is still unverified here; the position only selects WHICH peer has
+  // to prove itself (certificate and signature below), and authorize_plan re-derives it from the verified plan.
+  size_t my_index = 1;
+  for (size_t i = 1; i < P.stages.size(); ++i)
+    if (P.stages[i].peer_id == cfg_.policy.local_peer_id) { my_index = i; break; }
+  // SECURITY: in a chain every peer appears once. A repeated peer would make "who may speak for this hop" ambiguous
+  // and let one node's signature on one hop be accepted on another (CWE-345).
+  for (size_t i = 0; i < P.stages.size(); ++i)
+    for (size_t k = 0; k < i; ++k)
+      if (P.stages.size() > 2 && P.stages[i].peer_id == P.stages[k].peer_id)
+        return fail(Err(ErrorCode::InvalidPlan, "a peer holds two stages"));
+  const std::string prev_id = P.stages[my_index - 1].peer_id;
+  if (auto s = check_transport_peer(ch, prev_id); !s.ok()) return fail(s.error());
   // SECURITY: the head's signature is checked BEFORE the plan is consumed so an observer who only holds the
   // (public) plan cannot burn it by sending a forged Open.
-  auto opened = open_message(*cfg_.verifier, P.stages[0].peer_id, StageDir::HeadToTail, MsgType::Hello, sid, 0,
+  auto opened = open_message(*cfg_.verifier, prev_id, StageDir::HeadToTail, MsgType::Hello, sid, 0,
                              kZeroHash, f0.payload);
   if (!opened.ok()) return fail(opened.error());
-  // The head holding stage 0's key signed this Open for this session: its refusals may now be signed.
+  // The holder of the previous stage's key signed this Open for this session: its refusals may now be signed.
   head_authenticated = true;
   err_sid = sid;
   err_phash = plan_hash(P);
@@ -392,8 +475,8 @@ Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* 
     auto mine = authorize_plan(P, cfg_.policy, *cfg_.verifier, cache_, now);
     if (!mine.ok()) { lk.unlock(); return fail(mine.error()); }
     const auto& m = mine.value();
-    if (m.index != 1 || m.layer_begin != compute->layer_begin() || m.layer_end != compute->layer_end() ||
-        P.model.layer_count != compute->n_layer() || P.stages[0].layer_end != m.layer_begin) {
+    if (m.index != my_index || m.layer_begin != compute->layer_begin() || m.layer_end != compute->layer_end() ||
+        P.model.layer_count != compute->n_layer() || P.stages[my_index - 1].layer_end != m.layer_begin) {
       lk.unlock();
       return fail(Err(ErrorCode::NotAssigned, "layer range does not match loaded stage"));
     }
@@ -404,6 +487,39 @@ Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* 
   // layer range) and the head's Open signature have been verified (CWE-345, CWE-294).
   if (session_from_plan) {
     if (auto s = ch.bind_session(sid); !s.ok()) return fail(s.error());
+  }
+
+  // Middle stage: open the hop to the next stage first. Its refusal (or a failed connection) is this node's refusal,
+  // signed with this node's own key, so the head learns the reason from the neighbour it can authenticate.
+  std::unique_ptr<Channel> next_ch;
+  std::unique_ptr<StageLink> next;
+  struct CloseNext {  // the next stage is told at every exit, so it frees its slot at once instead of timing out
+    std::unique_ptr<Channel>& c; std::unique_ptr<StageLink>& l; bool armed = false;
+    ~CloseNext() { if (armed && c && l) (void)l->close(*c); }
+  } close_next{next_ch, next};
+  if (!compute->is_tail()) {
+    auto c = cfg_.connect_next(P, P.stages[my_index + 1]);
+    if (!c.ok()) return fail(c.error());
+    next_ch = std::make_unique<Channel>(std::move(c.value()));
+    StageLinkConfig lc;
+    lc.plan = P;
+    lc.local_index = static_cast<uint16_t>(my_index);
+    lc.verifier = cfg_.verifier;
+    lc.identity = cfg_.identity;
+    lc.limits = cfg_.limits;
+    lc.n_vocab = compute->n_vocab();
+    lc.allow_plaintext_dev_only = cfg_.allow_plaintext_dev_only;
+    lc.recv_timeout_ms = cfg_.recv_timeout_ms;
+    lc.send_timeout_ms = cfg_.send_timeout_ms;
+    lc.activation_compression = cfg_.next_compression;
+    lc.adaptive_compression = cfg_.next_adaptive_compression;
+    lc.activation_f16 = cfg_.next_f16;
+    lc.negotiate_version = cfg_.next_f16;  // a legacy Open otherwise, which every worker understands
+    lc.protocol_min = cfg_.protocol_min;
+    lc.protocol_max = cfg_.protocol_max;
+    next = std::make_unique<StageLink>(std::move(lc));
+    if (auto s = next->open(*next_ch); !s.ok()) return fail(s.error());
+    close_next.armed = true;
   }
 
   const auto phash = plan_hash(P);
@@ -429,7 +545,7 @@ Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* 
   (void)guard.accept(sid, 0);
   uint32_t pos = 0;
   const uint32_t ctx_cap = std::min(cfg_.limits.max_ctx, compute->n_ctx());
-  const std::string head_id = P.stages[0].peer_id;
+  uint32_t probe_frames = 0;
   for (;;) {
     auto fr = ch.recv_frame(cfg_.recv_timeout_ms);
     if (!fr.ok()) return fr.error();
@@ -438,19 +554,41 @@ Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* 
     if (f.header.session_id != sid) return fail(Err(ErrorCode::InvalidArgument, "session id"));
     if (auto s = guard.accept(sid, f.header.sequence); !s.ok()) return fail(s.error());  // replay / gap
     if (f.header.type == MsgType::Cancel) {
-      auto b = open_message(*cfg_.verifier, head_id, StageDir::HeadToTail, MsgType::Cancel, sid, f.header.sequence,
+      auto b = open_message(*cfg_.verifier, prev_id, StageDir::HeadToTail, MsgType::Cancel, sid, f.header.sequence,
                             phash, f.payload);
       if (!b.ok()) return fail(b.error());
       return Ok();
     }
+    if (f.header.type == MsgType::Heartbeat && selected_version >= kStageVersionLinkProbe) {
+      // Link probe (version 2): answer with the number of body bytes received. SECURITY: verified like every other
+      // message, counted and size-capped (CWE-400, CWE-770); the content is ignored and never echoed, so a probe
+      // cannot be used for amplification: the answer is smaller than the smallest probe.
+      auto b = open_message(*cfg_.verifier, prev_id, StageDir::HeadToTail, MsgType::Heartbeat, sid, f.header.sequence,
+                            phash, f.payload);
+      if (!b.ok()) return fail(b.error());
+      if (++probe_frames > kMaxProbeFrames || b.value().size() > kMaxProbeBytes)
+        return fail(Err(ErrorCode::ResourceExhausted, "probe limit"));
+      std::vector<uint8_t> rb;
+      put_u32(rb, static_cast<uint32_t>(b.value().size()));
+      if (auto s = ch.send_frame(MsgType::Heartbeat, f.header.sequence,
+                                 seal_message(*cfg_.identity, StageDir::TailToHead, MsgType::Heartbeat, sid,
+                                              f.header.sequence, phash, rb),
+                                 cfg_.send_timeout_ms);
+          !s.ok()) return s;
+      ch.grant_credits(f.payload.size());
+      continue;
+    }
     // SECURITY: a compressed frame is accepted only when THIS tail announced it in the signed Ack (CWE-345/CWE-20).
     const bool is_compressed = f.header.type == MsgType::CompressedActivation;
-    if (f.header.type != MsgType::Activation && !(is_compressed && compression_on))
+    const bool f16_on = selected_version >= kStageVersionF16;
+    if (f.header.type != MsgType::Activation && !(is_compressed && (compression_on || f16_on)))
       return fail(Err(ErrorCode::InvalidTransition, "unexpected type"));
-    auto body = open_message(*cfg_.verifier, head_id, StageDir::HeadToTail, f.header.type, sid,
+    auto body = open_message(*cfg_.verifier, prev_id, StageDir::HeadToTail, f.header.type, sid,
                              f.header.sequence, phash, f.payload);
     if (!body.ok()) return fail(body.error());
-    if (is_compressed) {
+    const bool is_f16 = is_compressed && f16_on && !body.value().empty() && body.value()[0] == kActivationF16Tag;
+    if (is_compressed && !is_f16) {
+      if (!compression_on) return fail(Err(ErrorCode::InvalidTransition, "compression not announced"));
       // SECURITY: the signature was verified first, then the output is capped at the largest legal activation
       // body (header + max_tokens * max_embd floats) so a malicious compressed body cannot balloon (CWE-409,
       // CWE-770). decode_activation below still checks the exact length and finite floats.
@@ -462,7 +600,7 @@ Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* 
       if (!raw.ok()) return fail(raw.error());
       body = std::move(raw.value().data);
     }
-    auto act = decode_activation(body.value(), cfg_.limits);
+    auto act = is_f16 ? decode_activation_f16(body.value(), cfg_.limits) : decode_activation(body.value(), cfg_.limits);
     if (!act.ok()) return fail(act.error());
     ActivationMsg& a = act.value();
     if (a.n_embd != compute->n_embd()) return fail(Err(ErrorCode::InvalidArgument, "n_embd mismatch"));
@@ -472,12 +610,19 @@ Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* 
     in.n_past = a.n_past; in.n_tokens = a.n_tokens; in.hidden = std::move(a.hidden);
     auto out = compute->run(in);
     if (!out.ok()) return fail(out.error());
+    int32_t token = out.value().token;
+    if (next) {
+      // Middle stage: the token comes from the rest of the chain. A failure there ends this session too.
+      auto t = next->forward(*next_ch, a.n_past, a.n_tokens, compute->n_embd(), out.value().hidden);
+      if (!t.ok()) { close_next.armed = false; return fail(t.error()); }
+      token = t.value();
+    }
     pos += a.n_tokens;
     ++steps_;
     if (steps_out) ++*steps_out;
     std::vector<uint8_t> rb;
     put_u32(rb, pos);
-    put_u32(rb, static_cast<uint32_t>(out.value().token));
+    put_u32(rb, static_cast<uint32_t>(token));
     if (auto s = ch.send_frame(MsgType::TokenEvent, f.header.sequence,
                                seal_message(*cfg_.identity, StageDir::TailToHead, MsgType::TokenEvent, sid,
                                             f.header.sequence, phash, rb),
@@ -487,44 +632,32 @@ Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* 
   }
 }
 
-// ---- StageHead ----------------------------------------------------------------------------------------------
-Error StageHead::tail_refusal(const Frame& f, uint64_t seq, const char* unsigned_detail) const {
-  // SECURITY: the reason is believed only when the plan's tail signed it for this session, this sequence and
+// ---- StageLink ----------------------------------------------------------------------------------------------
+Error StageLink::peer_refusal(const Frame& f, uint64_t seq, const char* unsigned_detail) const {
+  // SECURITY: the reason is believed only when the plan's next stage signed it for this session, this sequence and
   // this plan (CWE-345); an unsigned or forged Error still ends the session, but only as InvalidTransition.
-  auto body = open_message(*cfg_.verifier, cfg_.plan.stages[1].peer_id, StageDir::TailToHead, MsgType::Error,
-                           cfg_.plan.session_id, seq, phash_, f.payload);
+  auto body = open_message(*cfg_.verifier, peer_id(), StageDir::TailToHead, MsgType::Error, cfg_.plan.session_id, seq,
+                           phash_, f.payload);
   if (!body.ok()) return Err(ErrorCode::InvalidTransition, unsigned_detail);
   auto code = decode_stage_error(body.value());
   if (!code.ok()) return Err(ErrorCode::InvalidTransition, unsigned_detail);
   return Err(code.value(), std::string("tail refused: ") + to_string(code.value()));
 }
 
-Status StageHead::check_config(const Channel& ch) const {
+Status StageLink::open(Channel& ch) {
   const auto& c = cfg_;
-  if (!c.verifier || !c.identity || !c.compute) return Err(ErrorCode::InvalidArgument, "config");
+  if (!c.verifier || !c.identity || c.local_index + 1u >= c.plan.stages.size())
+    return Err(ErrorCode::InvalidArgument, "config");
   if (!ch.transport_encrypted() && !c.allow_plaintext_dev_only)
-    return Err(ErrorCode::InvalidTransition, "plaintext transport refused");
-  if (auto s = validate_structure(c.plan); !s.ok()) return s;
-  if (c.plan.stages.size() != 2 || c.plan.stages[0].peer_id != c.local_peer_id)
-    return Err(ErrorCode::NotAssigned, "head must be stage 0 of a 2-stage plan");
-  if (!c.compute->is_head() || c.compute->is_tail() || c.compute->layer_end() != c.plan.stages[0].layer_end ||
-      c.compute->n_layer() != c.plan.model.layer_count)
-    return Err(ErrorCode::NotAssigned, "compute does not match plan");
+    return Err(ErrorCode::InvalidTransition, "plaintext transport refused");  // CWE-319
   if (c.plan.session_id != ch.session_id()) return Err(ErrorCode::InvalidArgument, "session binding");
   if (c.negotiate_version && (c.protocol_min < kStageVersionFloor || c.protocol_min > c.protocol_max ||
                               c.protocol_max > kStageVersionCeiling))
     return Err(ErrorCode::InvalidArgument, "protocol version range");
-  if (auto s = check_transport_peer(ch, c.plan.stages[1].peer_id); !s.ok()) return s;
-  if (!c.verifier->verify(canonical_bytes(c.plan), c.plan.signature, c.plan.gateway_id))
-    return Err(ErrorCode::BadSignature, "plan");
-  return Ok();
-}
-
-Status StageHead::open(Channel& ch) {
-  if (auto s = check_config(ch); !s.ok()) return s;
+  if (auto s = check_transport_peer(ch, peer_id()); !s.ok()) return s;
   phash_ = plan_hash(cfg_.plan);
-  if (auto s = cfg_.compute->reset(); !s.ok()) return s;
-  seq_ = 0; n_past_ = 0; remote_steps_ = 0;
+  seq_ = 0; n_past_ = 0; steps_ = 0; probes_sent_ = 0;
+  compressed_sent_ = f16_sent_ = bytes_sent_ = bytes_original_ = 0;
   const uint64_t sid = cfg_.plan.session_id;
   auto open_body = encode_plan(cfg_.plan);
   negotiated_version_ = 1;
@@ -542,59 +675,69 @@ Status StageHead::open(Channel& ch) {
   auto r = ch.recv_frame(cfg_.recv_timeout_ms);
   if (!r.ok()) return r.error();
   const Frame& f = r.value();
-  if (f.header.type == MsgType::Error) return tail_refusal(f, 0, "tail rejected session");
+  if (f.header.type == MsgType::Error) return peer_refusal(f, 0, "tail rejected session");
   if (f.header.type != MsgType::Ack || f.header.sequence != 0 || f.header.session_id != sid)
     return Err(ErrorCode::InvalidTransition, "expected Ack");
-  auto b = open_message(*cfg_.verifier, cfg_.plan.stages[1].peer_id, StageDir::TailToHead, MsgType::Ack, sid, 0,
-                        phash_, f.payload);
+  auto b = open_message(*cfg_.verifier, peer_id(), StageDir::TailToHead, MsgType::Ack, sid, 0, phash_, f.payload);
   if (!b.ok()) return b.error();
   // Legacy: 8 bytes, or 9 where the ninth announces compressed-activation support and must be exactly 1.
-  // Versioned (PRC-F-09, only when this head announced a range): exactly 11 = session | capability 0/1 | version.
+  // Versioned (PRC-F-09, only when this side announced a range): exactly 11 = session | capability 0/1 | version.
   const size_t ack_n = b.value().size();
   if (ack_n < 8 || get_u64(b.value().data()) != sid ||
       (cfg_.negotiate_version ? ack_n != 11 : (ack_n != 8 && ack_n != 9)))
     return Err(ErrorCode::InvalidArgument, "ack body");
-  tail_accepts_compression_ = false;
+  peer_accepts_compression_ = false;
   if (cfg_.negotiate_version) {
     const uint8_t cap = b.value()[8];
     const uint16_t ver = get_u16(b.value().data() + 9);
     if (cap > 1) return Err(ErrorCode::InvalidArgument, "ack capability byte");
     // SECURITY: the answer must lie in our own range, or a peer could pick a version we never offered (CWE-757).
     if (ver < cfg_.protocol_min || ver > cfg_.protocol_max) return Err(ErrorCode::UnsupportedVersion, "selected version");
-    tail_accepts_compression_ = cap == 1;
+    peer_accepts_compression_ = cap == 1;
     negotiated_version_ = ver;
   } else if (ack_n == 9) {
     if (b.value()[8] != 1) return Err(ErrorCode::InvalidArgument, "ack capability byte");
-    tail_accepts_compression_ = true;
+    peer_accepts_compression_ = true;
   }
-  compressed_sent_ = 0;
   seq_ = 1;
   return Ok();
 }
 
-Result<int32_t> StageHead::step(Channel& ch, const StageInput& in) {
-  if (in.tokens.empty() || in.tokens.size() > cfg_.limits.max_tokens_per_frame)
-    return Err(ErrorCode::InvalidArgument, "tokens per step");
-  auto out = cfg_.compute->run(in);
-  if (!out.ok()) return out.error();
-  const uint32_t nt = static_cast<uint32_t>(in.tokens.size());
+Result<int32_t> StageLink::forward(Channel& ch, uint32_t n_past, uint32_t n_tokens, uint32_t n_embd,
+                                   const std::vector<float>& hidden) {
   const uint64_t sid = cfg_.plan.session_id;
   const uint64_t seq = seq_;
-  auto body = encode_activation(in.n_past, nt, cfg_.compute->n_embd(), out.value().hidden);
+  auto body = encode_activation(n_past, n_tokens, n_embd, hidden);
+  bytes_original_ += body.size();
   MsgType wire_type = MsgType::Activation;
-  if (tail_accepts_compression_ && cfg_.activation_compression != CompressionAlgorithm::NONE) {
+  std::vector<uint8_t> half;
+  if (cfg_.activation_f16 && negotiated_version_ >= kStageVersionF16) half = encode_activation_f16(n_past, n_tokens, n_embd, hidden);
+  if (!half.empty()) {
+    body = std::move(half);  // half the bytes; lz4 or zstd on top gains nothing worth its time (measured, see docs)
+    wire_type = MsgType::CompressedActivation;
+    ++f16_sent_;
+  } else if (compression_negotiated()) {
     // Both sides opted in for this session. compress() falls back to the NONE tag when the body is small or
     // incompressible; then the plain Activation frame is sent instead (no pointless tag byte).
-    CompressionConfig cc;
-    cc.min_compress_bytes = cfg_.activation_compression_min_bytes;
-    CompressionEngine engine;
-    auto z = engine.compress(body.data(), body.size(), cfg_.activation_compression, cc);
-    if (z.ok() && !z.value().data.empty() && z.value().data[0] != static_cast<uint8_t>(CompressionAlgorithm::NONE)) {
-      body = std::move(z.value().data);
-      wire_type = MsgType::CompressedActivation;
-      ++compressed_sent_;
+    const bool adapt = cfg_.adaptive_compression && body.size() >= cfg_.activation_compression_min_bytes;
+    const CompressionAlgorithm alg = cfg_.adaptive_compression ? (adapt ? adaptive_.pick(body.size()) : CompressionAlgorithm::NONE)
+                                                               : cfg_.activation_compression;
+    if (alg != CompressionAlgorithm::NONE) {
+      CompressionConfig cc;
+      cc.min_compress_bytes = cfg_.activation_compression_min_bytes;
+      CompressionEngine engine;
+      const auto t0 = std::chrono::steady_clock::now();
+      auto z = engine.compress(body.data(), body.size(), alg, cc);
+      const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
+      if (adapt) adaptive_.observe(alg, body.size(), z.ok() ? z.value().data.size() : body.size(), us);
+      if (z.ok() && !z.value().data.empty() && z.value().data[0] != static_cast<uint8_t>(CompressionAlgorithm::NONE)) {
+        body = std::move(z.value().data);
+        wire_type = MsgType::CompressedActivation;
+        ++compressed_sent_;
+      }
     }
   }
+  bytes_sent_ += body.size();
   // SECURITY: the signature covers the frame type, so a compressed body cannot be replayed as a plain one.
   auto sealed = seal_message(*cfg_.identity, StageDir::HeadToTail, wire_type, sid, seq, phash_, body);
   if (auto s = ch.send_frame(wire_type, seq, sealed, cfg_.send_timeout_ms); !s.ok()) return s.error();
@@ -602,28 +745,139 @@ Result<int32_t> StageHead::step(Channel& ch, const StageInput& in) {
   auto r = ch.recv_frame(cfg_.recv_timeout_ms);
   if (!r.ok()) return r.error();
   const Frame& f = r.value();
-  if (f.header.type == MsgType::Error) return tail_refusal(f, seq, "tail error");
+  if (f.header.type == MsgType::Error) return peer_refusal(f, seq, "tail error");
   if (f.header.type != MsgType::TokenEvent || f.header.sequence != seq || f.header.session_id != sid)
     return Err(ErrorCode::InvalidTransition, "unexpected reply");
-  auto rb = open_message(*cfg_.verifier, cfg_.plan.stages[1].peer_id, StageDir::TailToHead, MsgType::TokenEvent,
-                         sid, seq, phash_, f.payload);
+  auto rb = open_message(*cfg_.verifier, peer_id(), StageDir::TailToHead, MsgType::TokenEvent, sid, seq, phash_, f.payload);
   if (!rb.ok()) return rb.error();
   if (rb.value().size() != 8) return Err(ErrorCode::InvalidArgument, "reply body");
   const uint32_t pos = get_u32(rb.value().data());
   const int32_t tok = static_cast<int32_t>(get_u32(rb.value().data() + 4));
-  if (pos != n_past_ + nt) return Err(ErrorCode::SequenceReplay, "position echo");
-  if (tok < 0 || static_cast<uint32_t>(tok) >= cfg_.compute->n_vocab()) return Err(ErrorCode::InvalidArgument, "token range");
+  if (pos != n_past_ + n_tokens) return Err(ErrorCode::SequenceReplay, "position echo");
+  if (tok < 0 || (cfg_.n_vocab != 0 && static_cast<uint32_t>(tok) >= cfg_.n_vocab))
+    return Err(ErrorCode::InvalidArgument, "token range");
   n_past_ = pos;
-  ++remote_steps_;
+  ++steps_;
   ch.grant_credits(sealed.size());
   return tok;
 }
 
-Status StageHead::close(Channel& ch) {
+Result<LinkMetrics> StageLink::probe(Channel& ch) {
+  if (seq_ == 0 || negotiated_version_ < kStageVersionLinkProbe)
+    return Err(ErrorCode::UnsupportedVersion, "link probes need stage protocol version 2");
+  constexpr int kSmall = 8, kBulk = 3;
+  if (probes_sent_ + kSmall + kBulk > kMaxProbeFrames) return Err(ErrorCode::ResourceExhausted, "probe limit");
+  const uint64_t sid = cfg_.plan.session_id;
+  const auto before = ch.loss_sample();
+  std::vector<uint64_t> small_us, big_us;
+  // The bulk probe never exceeds what the peer's frame cap and this side's credit window allow.
+  const size_t bulk = std::min<size_t>(kMaxProbeBytes, stage_max_payload(cfg_.limits) - kSig);
+  for (int i = 0; i < kSmall + kBulk; ++i) {
+    std::vector<uint8_t> body(i < kSmall ? size_t{64} : bulk);
+    // Random bytes: a compressing tunnel on the way (VPN, some WAN boxes) must not make the link look faster.
+    randombytes_buf(body.data(), body.size());
+    const uint64_t seq = seq_;
+    // Signing is done before the clock starts; only sending, the network and the peer's answer are timed.
+    const auto sealed = seal_message(*cfg_.identity, StageDir::HeadToTail, MsgType::Heartbeat, sid, seq, phash_, body);
+    const auto t0 = std::chrono::steady_clock::now();
+    if (auto s = ch.send_frame(MsgType::Heartbeat, seq, sealed, cfg_.send_timeout_ms); !s.ok()) return s.error();
+    ++seq_; ++probes_sent_;
+    auto r = ch.recv_frame(cfg_.recv_timeout_ms);
+    const auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
+    if (!r.ok()) return r.error();
+    const Frame& f = r.value();
+    if (f.header.type == MsgType::Error) return peer_refusal(f, seq, "tail error");
+    if (f.header.type != MsgType::Heartbeat || f.header.sequence != seq || f.header.session_id != sid)
+      return Err(ErrorCode::InvalidTransition, "unexpected probe reply");
+    // SECURITY: the answer is signed for this sequence, so an earlier answer cannot be replayed to look fast.
+    auto rb = open_message(*cfg_.verifier, peer_id(), StageDir::TailToHead, MsgType::Heartbeat, sid, seq, phash_, f.payload);
+    if (!rb.ok()) return rb.error();
+    if (rb.value().size() != 4 || get_u32(rb.value().data()) != body.size())
+      return Err(ErrorCode::InvalidArgument, "probe reply body");
+    ch.grant_credits(sealed.size());
+    (i < kSmall ? small_us : big_us).push_back(static_cast<uint64_t>(std::max<long long>(us, 1)));
+  }
+  auto m = summarize_probes(small_us, big_us, bulk);
+  if (!m.ok()) return m;
+  const auto after = ch.loss_sample();
+  if (before && after && after->mss != 0) {
+    // Retransmissions during the probe over the segments it needed. A lower bound on a quiet link: few samples.
+    const uint64_t lost = after->retransmitted_segments - std::min(before->retransmitted_segments, after->retransmitted_segments);
+    const uint64_t segs = std::max<uint64_t>(1, (kBulk * static_cast<uint64_t>(bulk)) / after->mss + kSmall);
+    m.value().loss_ppm = static_cast<uint32_t>(std::min<uint64_t>(1'000'000, lost * 1'000'000 / segs));
+    m.value().loss_known = true;
+  }
+  adaptive_.set_bandwidth(m.value().bandwidth_kbps);
+  return m;
+}
+
+Status StageLink::close(Channel& ch) {
   const uint64_t sid = cfg_.plan.session_id;
   return ch.send_frame(MsgType::Cancel, seq_,
                        seal_message(*cfg_.identity, StageDir::HeadToTail, MsgType::Cancel, sid, seq_, phash_, {}),
                        cfg_.send_timeout_ms);
+}
+
+// ---- StageHead ----------------------------------------------------------------------------------------------
+Status StageHead::check_config() const {
+  const auto& c = cfg_;
+  if (!c.verifier || !c.identity || !c.compute) return Err(ErrorCode::InvalidArgument, "config");
+  if (auto s = validate_structure(c.plan); !s.ok()) return s;
+  if (c.plan.stages.size() < 2 || c.plan.stages[0].peer_id != c.local_peer_id)
+    return Err(ErrorCode::NotAssigned, "head must be stage 0 of a plan with at least 2 stages");
+  if (!c.compute->is_head() || c.compute->is_tail() || c.compute->layer_end() != c.plan.stages[0].layer_end ||
+      c.compute->n_layer() != c.plan.model.layer_count)
+    return Err(ErrorCode::NotAssigned, "compute does not match plan");
+  if (!c.verifier->verify(canonical_bytes(c.plan), c.plan.signature, c.plan.gateway_id))
+    return Err(ErrorCode::BadSignature, "plan");
+  return Ok();
+}
+
+Status StageHead::open(Channel& ch) {
+  link_.reset();
+  if (!ch.transport_encrypted() && !cfg_.allow_plaintext_dev_only)
+    return Err(ErrorCode::InvalidTransition, "plaintext transport refused");  // CWE-319, before anything else
+  if (auto s = check_config(); !s.ok()) return s;
+  if (auto s = cfg_.compute->reset(); !s.ok()) return s;
+  StageLinkConfig lc;
+  lc.plan = cfg_.plan;
+  lc.local_index = 0;
+  lc.verifier = cfg_.verifier;
+  lc.identity = cfg_.identity;
+  lc.limits = cfg_.limits;
+  lc.n_vocab = cfg_.compute->n_vocab();
+  lc.allow_plaintext_dev_only = cfg_.allow_plaintext_dev_only;
+  lc.recv_timeout_ms = cfg_.recv_timeout_ms;
+  lc.send_timeout_ms = cfg_.send_timeout_ms;
+  lc.activation_compression = cfg_.activation_compression;
+  lc.adaptive_compression = cfg_.adaptive_compression;
+  lc.activation_f16 = cfg_.activation_f16;
+  lc.activation_compression_min_bytes = cfg_.activation_compression_min_bytes;
+  lc.negotiate_version = cfg_.negotiate_version;
+  lc.protocol_min = cfg_.protocol_min;
+  lc.protocol_max = cfg_.protocol_max;
+  link_ = std::make_unique<StageLink>(std::move(lc));
+  if (auto s = link_->open(ch); !s.ok()) return s;
+  if (cfg_.probe_link && link_->negotiated_version() >= kStageVersionLinkProbe) {
+    auto m = link_->probe(ch);
+    if (!m.ok()) return m.error();
+    if (cfg_.on_link) cfg_.on_link(m.value());
+  }
+  return Ok();
+}
+
+Result<int32_t> StageHead::step(Channel& ch, const StageInput& in) {
+  if (!link_) return Err(ErrorCode::InvalidTransition, "session not open");
+  if (in.tokens.empty() || in.tokens.size() > cfg_.limits.max_tokens_per_frame)
+    return Err(ErrorCode::InvalidArgument, "tokens per step");
+  auto out = cfg_.compute->run(in);
+  if (!out.ok()) return out.error();
+  return link_->forward(ch, in.n_past, static_cast<uint32_t>(in.tokens.size()), cfg_.compute->n_embd(), out.value().hidden);
+}
+
+Status StageHead::close(Channel& ch) {
+  if (!link_) return Err(ErrorCode::InvalidTransition, "session not open");
+  return link_->close(ch);
 }
 
 Result<StageGeneration> StageHead::generate(Channel& ch, const std::vector<int32_t>& prompt, uint32_t max_new,
@@ -639,15 +893,16 @@ Result<StageGeneration> StageHead::generate(Channel& ch, const std::vector<int32
     if (!cfg_.cancel_requested || !cfg_.cancel_requested()) return false;
     (void)close(ch);  // best effort: the tail's own receive timeout bounds cleanup if this send fails
     g.cancelled = true;
-    g.remote_steps = remote_steps_;
+    g.remote_steps = link_->steps();
     return true;
   };
   int32_t tok = -1;
   for (size_t off = 0; off < prompt.size();) {
     if (cancelled()) return g;
-    const size_t n = std::min<size_t>(cfg_.limits.max_tokens_per_frame, prompt.size() - off);
+    const size_t batch_end = cfg_.replay_from != 0 ? std::min<size_t>(cfg_.replay_from, prompt.size()) : prompt.size();
+    const size_t n = off < batch_end ? std::min<size_t>(cfg_.limits.max_tokens_per_frame, batch_end - off) : 1;
     StageInput in;
-    in.n_past = n_past_;
+    in.n_past = link_->position();
     in.tokens.assign(prompt.begin() + static_cast<std::ptrdiff_t>(off), prompt.begin() + static_cast<std::ptrdiff_t>(off + n));
     in.n_tokens = static_cast<uint32_t>(n);
     auto t = step(ch, in);
@@ -663,13 +918,13 @@ Result<StageGeneration> StageHead::generate(Channel& ch, const std::vector<int32
     if (g.tokens.size() >= max_new) break;
     if (cancelled()) return g;
     StageInput in;
-    in.n_past = n_past_; in.tokens = {tok}; in.n_tokens = 1;
+    in.n_past = link_->position(); in.tokens = {tok}; in.n_tokens = 1;
     auto t = step(ch, in);
     if (!t.ok()) return t.error();
     tok = t.value();
   }
   (void)close(ch);
-  g.remote_steps = remote_steps_;
+  g.remote_steps = link_->steps();
   return g;
 }
 

@@ -195,6 +195,9 @@ type relayAdvert struct {
 	// sends the job itself (shared_node_failover.go) can ask for and check the co-signature. Bound to Peer: the peer
 	// id is the first 40 hex of sha256(key), checked in validAdvert (CWE-345).
 	AttestKey string `json:"attest_key,omitempty"`
+	// PRC-E-03: the node answers `embed` commands (embed_v1). Set only with GATEWAY_NODE_SESSIONS=failover, whose
+	// home-less jobs carry them (shared_embed.go), so a replica that predates the field never sees it otherwise.
+	Embeds bool `json:"embeds,omitempty"`
 }
 
 // relayLoaded is one loaded model of an advert (scheduler.go LoadedModel).
@@ -434,7 +437,8 @@ func (rl *replicaRelay) localAdverts() map[string]*relayAdvert {
 			ad = &relayAdvert{V: 1, Replica: rl.id, Peer: it.peer, ID: n.ID, Name: n.Name, Kind: n.Kind, VRAMGB: n.VRAMGB,
 				RAMGB: n.RAMGB, CPUCores: n.CPUCores, Devices: append([]float64{}, n.Devices...), MaxLoaded: n.MaxLoaded,
 				Trust: n.Trust().String(), Public: n.ServesPublic, Master: n.ServesMaster, JobLimit: n.JobLimit,
-				RatePerMin: n.RatePerMin, AttestKey: it.attest}
+				RatePerMin: n.RatePerMin, AttestKey: it.attest,
+				Embeds: n.Embeds && a.ns != nil && a.ns.failover}
 			for _, m := range n.Models {
 				if relayModelOK(m) && len(ad.Models) < maxResidents {
 					ad.Models = append(ad.Models, m)
@@ -719,7 +723,7 @@ func (rl *replicaRelay) apply(ads map[string]*relayAdvert) {
 		n := &Node{Name: ad.Name, Kind: ad.Kind, VRAMGB: ad.VRAMGB, RAMGB: ad.RAMGB, CPUCores: ad.CPUCores,
 			Endpoint: "node-relay:" + peer, Models: append([]string{}, ad.Models...), Attached: true, attachPeer: peer,
 			relayHome: ad.Replica, Devices: append([]float64{}, ad.Devices...), MaxLoaded: ad.MaxLoaded,
-			ServesPublic: ad.Public, ServesMaster: ad.Master, JobLimit: ad.JobLimit, RatePerMin: ad.RatePerMin}
+			ServesPublic: ad.Public, ServesMaster: ad.Master, JobLimit: ad.JobLimit, RatePerMin: ad.RatePerMin, Embeds: ad.Embeds}
 		n.SetTrust(t)
 		if _, err := rl.g.Reg.Register(n); err != nil {
 			continue

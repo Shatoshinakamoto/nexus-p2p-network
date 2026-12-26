@@ -1,0 +1,11 @@
+id: 2026-12-26_135344Z_compression_bec0678
+verdict: pass
+verdict_reason: measurement complete
+passed: 1
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: bec06785ce6f7147600491f4a11ee993aa1c4d7b
+machine: cloud

@@ -2348,13 +2348,34 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_133441Z_sast_23597fd,2026-12-26T13:34:41Z,sast,23597fd,claude/project-thread-asvsel,cloud container,pass,1,0,,Code scan after the review: no new finding
 2026-12-26_133441Z_sast_b5771a7,2026-12-26T13:34:41Z,sast,b5771a7,claude/project-thread-asvsel,cloud container,fail,0,1,,Code scan before the review of one new finding: the gate stops
 2026-12-26_133442Z_ci-checks_23597fd,2026-12-26T13:34:42Z,ci-checks,23597fd,claude/project-thread-asvsel,cloud container,pass,187,0,,"Script job, web app, component stack, protocol and secret scan"
+2026-12-26_134557Z_gateway_bec0678,2026-12-26T13:45:57Z,gateway,bec0678,,cloud container,fail,0,2,0,"Gateway: full Go suite with the race detector (shard checks, tool executor, home-less embeddings)"
+2026-12-26_135059Z_node-go_bec0678,2026-12-26T13:50:59Z,node-go,bec0678,,cloud container,pass,40,0,8,"Go node: full suite with the race detector (p2pshard address book, codec, waiting line)"
+2026-12-26_135338Z_desktop_bec0678,2026-12-26T13:53:38Z,desktop,bec0678,,cloud container,pass,79,0,0,"Desktop pages: type check, unit tests, both builds and the page package smoke test"
+2026-12-26_135343Z_cpp-distributed_bec0678,2026-12-26T13:53:43Z,cpp-distributed,bec0678,,cloud container,pass,24,0,,C++ runtime: ctest 24 of 24 with a real model
+2026-12-26_135343Z_split-sessions_bec0678,2026-12-26T13:53:43Z,split-sessions,bec0678,,cloud container,pass,18,0,,"Split session end to end, three stages plus a spare, f16 activations: 18 of 18"
+2026-12-26_135344Z_compression_bec0678,2026-12-26T13:53:44Z,compression,bec0678,,cloud container,pass,1,0,,Go lz4 against zstd and gzip for node answers
+2026-12-26_135344Z_desktop-ui-smoke_bec0678,2026-12-26T13:53:44Z,desktop-ui-smoke,bec0678,,cloud container,pass,84,0,,Desktop UI smoke after the host split: 84 of 84
+2026-12-26_135344Z_split-sessions_bec0678,2026-12-26T13:53:44Z,split-sessions,bec0678,,cloud container,pass,11,0,,"Split session end to end, two stages: 11 of 11"
+2026-12-26_135344Z_stage-bench_bec0678,2026-12-26T13:53:44Z,stage-bench,bec0678,,cloud container,pass,2,0,,Split pipeline and collectives benchmarks on one machine
 2026-12-26_135543Z_ci-secret-scan_bced16d,2026-12-26T13:55:43Z,ci-secret-scan,bced16d,,cloud container,pass,20,0,0,The secret scan judges the change under test and warns about other branches
+2026-12-26_135700Z_cpp-distributed-sanitizers_23ab998,2026-12-26T13:57:00Z,cpp-distributed-sanitizers,23ab998,,cloud container,fail,,,,C++ runtime under AddressSanitizer and UndefinedBehaviorSanitizer
+2026-12-26_135807Z_cpp-distributed-sanitizers_2b10267,2026-12-26T13:58:07Z,cpp-distributed-sanitizers,2b10267,,cloud container,fail,,,,"C++ runtime under AddressSanitizer and UndefinedBehaviorSanitizer, after the lz4 empty-input fix"
+2026-12-26_135844Z_gateway_2b10267,2026-12-26T13:58:44Z,gateway,2b10267,,cloud container,pass,128,0,0,"Gateway: the packages that failed in the full run, after the fixes"
+2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e,2026-12-26T14:00:49Z,cpp-distributed-sanitizers,c57ba5e,,cloud container,pass,,,,"C++ runtime under the sanitizers, after both lz4 empty-size fixes"
+2026-12-26_140126Z_cpp-distributed_c57ba5e,2026-12-26T14:01:26Z,cpp-distributed,c57ba5e,,cloud container,pass,,,,"C++ runtime: ctest as in CI (no llama.cpp), final sources"
+2026-12-26_140422Z_stage-bench_c57ba5e,2026-12-26T14:04:22Z,stage-bench,c57ba5e,,cloud container,pass,1,0,,Ring all-reduce and the tensor-parallel estimate
 2026-12-26_141315Z_gateway_8c4f450,2026-12-26T14:13:15Z,gateway,8c4f450,PR 817,cloud container,pass,2576,0,20,"Gateway race tests, code scan, script checks and secret scan after merging main 1c9a22df5"
 2026-12-26_141417Z_site_12ac6df,2026-12-26T14:14:17Z,site,12ac6df,,cloud container,pass,66,0,0,"Public site: all 64 Visual Labs, page checks and a browser check of every lab"
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
+2026-12-26_141915Z_gateway_66fa715,2026-12-26T14:19:15Z,gateway,66fa715,claude/project-thread-ubjtbh,cloud container,pass,29,0,5,Gateway full suite with the race detector after merging main (#773)
+2026-12-26_142939Z_cpp-distributed_52769f0,2026-12-26T14:29:39Z,cpp-distributed,52769f0,claude/project-thread-ubjtbh,cloud container,fail,0,1,0,C++ runtime suite with the new stage planner command
+2026-12-26_143027Z_cpp-distributed_52769f0,2026-12-26T14:30:27Z,cpp-distributed,52769f0,claude/project-thread-ubjtbh,cloud container,pass,,,,"C++ runtime suite, CI configuration, with p2p_stage_plan"
+2026-12-26_143116Z_split-sessions_52769f0,2026-12-26T14:31:16Z,split-sessions,52769f0,claude/project-thread-ubjtbh,cloud container,pass,,,,Three stages through the gateway after merging main
+2026-12-26_143140Z_cpp-distributed_52769f0,2026-12-26T14:31:40Z,cpp-distributed,52769f0,claude/project-thread-ubjtbh,cloud container,pass,,,,C++ runtime suite with llama.cpp and a real model
 2026-12-26_143528Z_site_b95c441,2026-12-26T14:35:28Z,site,b95c441,,cloud container,pass,68,0,0,"Public site: site map, page heads and all pages in a browser"
 2026-12-26_143637Z_node-go_728d9d0,2026-12-26T14:36:37Z,node-go,728d9d0,PR 817,cloud container,pass,1,0,,Lab tests after the repair of the Windows file name
 2026-12-26_143637Z_nodes-windows_ccabe37,2026-12-26T14:36:37Z,nodes-windows,ccabe37,PR 817,CI runner,fail,2731,1,,Windows job of pull request 817: a test used a file name that Windows does not allow
+2026-12-26_145906Z_gateway_97d632b,2026-12-26T14:59:06Z,gateway,97d632b,823,cloud container,pass,29,0,5,Gateway full suite with the race detector after the read deadline fix
 2026-12-26_150205Z_gateway_1bfe773,2026-12-26T15:02:05Z,gateway,1bfe773,,cloud container,pass,31,0,0,"Policy file guard, package updates and test recorder: checks before the pull request"
 2026-12-26_153031Z_gateway_b03f8c8,2026-12-26T15:30:31Z,gateway,b03f8c8,,cloud container,pass,28,0,0,"Client selection: tiers, combos, peers, auto and the served record"
 2026-12-26_153818Z_ci-checks_92b79ee,2026-12-26T15:38:18Z,ci-checks,92b79ee,PR 817,cloud container,pass,20,0,0,Script checks and secret scan after merging main ee32cb1c5
@@ -2363,6 +2384,17 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
 2026-12-26_155718Z_sast_1ae939f,2026-12-26T15:57:18Z,sast,1ae939f,,cloud container,pass,,,,"SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0"
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
+2026-12-26_164047Z_cpp-distributed-windows_65abad2,2026-12-26T16:40:47Z,cpp-distributed-windows,65abad2,,cloud container,pass,,,,"Windows (MinGW, msvcrt) build of the C++ runtime under Wine 9: full ctest"
+2026-12-26_164205Z_cpp-distributed_65abad2,2026-12-26T16:42:05Z,cpp-distributed,65abad2,,cloud container,pass,,,,"C++ runtime, CI configuration on Linux: full ctest after the checkpoint and TicketLock test change"
+2026-12-26_164411Z_node-go_65abad2,2026-12-26T16:44:11Z,node-go,65abad2,,cloud container,fail,0,1,0,Go node: full suite after merging main 817 and 827
+2026-12-26_164622Z_client-go_65abad2,2026-12-26T16:46:22Z,client-go,65abad2,,cloud container,pass,2,0,0,Go client: full suite after merging main 817 and 827
+2026-12-26_164624Z_gateway_65abad2,2026-12-26T16:46:24Z,gateway,65abad2,,cloud container,pass,2605,0,20,Gateway: full Go suite after merging main 817 and 827
+2026-12-26_164637Z_sast_65abad2,2026-12-26T16:46:37Z,sast,65abad2,,cloud container,pass,,,,SAST gate after merging main 817 and 827: 0 new findings
+2026-12-26_164849Z_node-go_65abad2,2026-12-26T16:48:49Z,node-go,65abad2,,cloud container,pass,1,0,0,"Go node: lab package again without scanners on PATH, as in CI"
 2026-12-26_181341Z_go_8d1ee0c,2026-12-26T18:13:41Z,go,8d1ee0c,,cloud container,pass,70,0,13,"All three Go modules with the race detector: carry command, repeat and effect records"
 2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
+2026-12-26_182419Z_gateway_dd8f0e1,2026-12-26T18:24:19Z,gateway,dd8f0e1,,cloud container,pass,29,0,5,Gateway: full Go suite with the race detector after the community hub test fix
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
+2026-12-26_192735Z_node-go_c1a33ff,2026-12-26T19:27:35Z,node-go,c1a33ff,,cloud container,pass,40,0,8,Go node: full suite with the race detector after the p2preach test fix and merge of main
+2026-12-26_193156Z_gateway_c1a33ff,2026-12-26T19:31:56Z,gateway,c1a33ff,,cloud container,pass,29,0,5,Gateway: full suite with the race detector after merging main 825 and 831
+2026-12-26_193742Z_client-go_c1a33ff,2026-12-26T19:37:42Z,client-go,c1a33ff,,cloud container,pass,2,0,0,Go client: full suite with the race detector after merging main 825 and 831

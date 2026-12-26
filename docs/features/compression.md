@@ -96,7 +96,10 @@ For a 100 KB prompt with attachments:
 ### C++ (Project A)
 
 - `runtime/include/p2pgpu/compression.hpp` — CompressionEngine interface
-- `runtime/src/compression.cpp` — NoCompression default implementation
+- `runtime/src/compression.cpp` — zstd and lz4 with a size cap; NoCompression is the default
+- `runtime/include/p2pgpu/adaptive_compression.hpp` (2026-12-26) — picks none, lz4 or zstd per activation frame from the
+  measured link speed, ratio and CPU time. Used with `--activation-codec adaptive` ([pipeline-chains.md](pipeline-chains.md)).
+  The receiver must allow compressed frames in its signed Ack.
 - `CompressionAlgorithm` — swap-in interface for zstd/lz4/toon
 - `CompressionConfig` — gateway-configurable limits
 
@@ -124,8 +127,10 @@ For a 100 KB prompt with attachments:
   `prompt_zstd_b64` and `files[].zstd_b64` (same `max_decompressed_bytes` cap and SHA-256 file check as gzip) and sends
   `result_zstd_b64` only to a gateway whose command carries `accept_compression` with `zstd`. A node with it off
   refuses zstd prompts and files.
-- lz4 is not built: it would add a second dependency (`klauspost/compress` has no lz4 frame codec) for a small gain over
-  zstd level 3. Open until a measured need exists.
+- lz4 was measured on 2026-12-26 and is not built ([run](../../HistoryTest/runs/2026-12-26_135344Z_compression_bec0678/RUN.md),
+  `pierrec/lz4` v4.2.0): an answer of 16 KB is 10,591 bytes with lz4 and 7,194 with zstd, 47 % more. lz4 saves about 94 µs
+  of CPU time per answer, which pays off only on a link above about 290 Mbit/s and then by less than 0.1 ms. That is not
+  worth a second dependency.
 - Dependency check 2026-12-12: `go list -m -versions` shows v1.20.5 as latest; OSV.dev lists GHSA-259r-337f-4rfw and
   GO-2026-5841 (fixed 1.18.7) and GHSA-fpmh-frq8-7rj8 and GO-2026-6865 (fixed 1.20.2) for the module, none open for 1.20.5.
   `govulncheck` was not installed here: run `govulncheck ./...` in both Go modules.
@@ -134,7 +139,6 @@ For a 100 KB prompt with attachments:
 
 ## Future Work
 
-- Real lz4 library integration (zstd is done in the Go gateway and node; the C++ engine is still NoCompression)
 - zstd for HTTP-registered nodes (`accepts_zstd`) and for gateway-to-node prompts
-- Adaptive compression based on network conditions
+- Adaptive choice in the Go programs (built in the C++ runtime only; HTTP answers gain little from it)
 - Compression metrics and monitoring

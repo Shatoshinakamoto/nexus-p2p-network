@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ef0827d549edf6fbade786d667d4fb14305fadfa7e25949f720c2f7709b0e020",
+   "size": 1371
+  },
+  "command.txt": {
+   "sha256": "fd5a8acb299b1d8e2afa54dc866d4e1e851bb67266e06754e08d32274b8af6a5",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "681dd1c02ad0356dac6e38e668fb292538dbcfdf121ce66c118f255e4645e250",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "1d1443d51d5e804d74c02877e062c536892b40dce974a4ccf85b0c7b232f8b20",
+   "size": 2515
+  },
+  "results/summary.txt": {
+   "sha256": "fa8e595d77195cba431b6a74911e56c95f41430d8b7db9c084d6a785661940c8",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "48fb9626002ff0fb71828ab5ab687ce3ad18d6faac0b0926a0d85ed514886de9",
+  "run_id": "2026-12-26_164849Z_node-go_65abad2"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "dd8f0e194608594a7661c699375de9e191af0cde",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T18:24:19Z",
+  "dirty": false,
+  "duration_s": 322.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_182419Z_gateway_dd8f0e1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 29,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway: full Go suite with the race detector after the community hub test fix",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

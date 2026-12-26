@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Desktop/app`, as an argument list (no shell)
+bash -c npm run check && npm test && npm run build && npm run build:package && npm run package-smoke

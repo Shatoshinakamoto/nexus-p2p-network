@@ -1,0 +1,74 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "427a206c4c17ada55cf300d2535c1dfa1d30748fcc9a5be77571a335989f54d5",
+   "size": 1589
+  },
+  "command.txt": {
+   "sha256": "a51d38229ff7afeb7a8149f20d5b2f5307d701c13e24407469827cadc0fcfef8",
+   "size": 72
+  },
+  "environment.md": {
+   "sha256": "facd6972f6f96489cf0bb50a82007ced6972531147c36a7a7de71e450dbf50f5",
+   "size": 161
+  },
+  "logs/e2e2b/gateway.log": {
+   "sha256": "439cd374b9a545b3ddd6ad2410c5507931d8cfc64fc813896d5332920416318e",
+   "size": 2577
+  },
+  "logs/e2e2b/p2pshard.log": {
+   "sha256": "b4d7afcce8dafc236a36003dfab0d2db31645f04f698de6264d8d5823e961d94",
+   "size": 1219
+  },
+  "logs/e2e2b/results.json": {
+   "sha256": "14753b1c6bd733a7a8e14ef836de4d03ba6b8d61eb7c1f35515ec3c2f865e95b",
+   "size": 902
+  },
+  "logs/e2e2b/tail.log": {
+   "sha256": "7b9741a87e48f2c243761abadc31c8f8cebbed43816b84b4d6c87972e442f06d",
+   "size": 601
+  },
+  "results/results.json": {
+   "sha256": "14753b1c6bd733a7a8e14ef836de4d03ba6b8d61eb7c1f35515ec3c2f865e95b",
+   "size": 902
+  },
+  "results/summary.txt": {
+   "sha256": "d467cb74c01190d8f4bf0a3d86eb9678cce41b6d14fd7b3e477b1c412ab50a04",
+   "size": 266
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e7209f1e56fd874fb5dbe5deedd846a20c5b3230830e073db71c05caf8370ac2",
+  "run_id": "2026-12-26_135343Z_split-sessions_bec0678"
+ },
+ "run": {
+  "area": "split-sessions",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T13:53:44Z",
+  "commit": "bec06785ce6f7147600491f4a11ee993aa1c4d7b",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:53:44Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135344Z_split-sessions_bec0678",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "finish-distributed-runtime-rows",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Split session end to end, two stages: 11 of 11",
+  "verdict": "pass",
+  "verdict_reason": "11 of 11"
+ },
+ "schema": 1
+}

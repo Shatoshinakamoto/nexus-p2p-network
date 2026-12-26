@@ -1,0 +1,11 @@
+id: 2026-12-26_140422Z_stage-bench_c57ba5e
+verdict: pass
+verdict_reason: measurement complete
+passed: 1
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: c57ba5e971a5ac7f4ef6cdf668b66c86a53af1bc
+machine: cloud

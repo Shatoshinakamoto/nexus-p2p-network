@@ -320,10 +320,39 @@ func TestChatRefusesBadRequests(t *testing.T) {
 	}
 }
 
-// SECURITY: one run at a time; a second request is told 429 at once (NIST SC-5).
+// A second request waits for the head and is answered after the first (queue_wait_s, default 30).
+func TestChatWaitsForTheHead(t *testing.T) {
+	run := &fakeRunner{block: make(chan struct{})}
+	srv, ts := newTestServer(t, run)
+	body := chatBody(nil)
+	codes := make(chan int, 2)
+	for i := 0; i < 2; i++ {
+		go func() { c, _, _ := post(t, ts.URL, body, signedHeaders(body)); codes <- c }()
+	}
+	for i := 0; i < 400 && srv.waiting.Load() == 0; i++ {
+		time.Sleep(5 * time.Millisecond)
+	}
+	if srv.waiting.Load() != 1 {
+		t.Fatal("nobody waits")
+	}
+	// SECURITY: the line is bounded (CWE-770): with MaxWaiting waiting, the next one is refused at once.
+	srv.waiting.Add(MaxWaiting - 1)
+	if code, _, _ := post(t, ts.URL, body, signedHeaders(body)); code != 429 {
+		t.Errorf("a full line: %d", code)
+	}
+	srv.waiting.Add(-(MaxWaiting - 1))
+	close(run.block)
+	if a, b := <-codes, <-codes; a != 200 || b != 200 || srv.waiting.Load() != 0 {
+		t.Errorf("answers %d %d", a, b)
+	}
+}
+
+// SECURITY: one run at a time; with queue_wait_s 0 a second request is told 429 at once (NIST SC-5).
 func TestChatBusyIs429(t *testing.T) {
 	run := &fakeRunner{block: make(chan struct{})}
-	_, ts := newTestServer(t, run)
+	srv, ts := newTestServer(t, run)
+	none := 0
+	srv.cfg.QueueWaitS = &none
 	body := chatBody(nil)
 	done := make(chan int)
 	go func() { c, _, _ := post(t, ts.URL, body, signedHeaders(body)); done <- c }()
@@ -662,5 +691,39 @@ func TestHeadRunnerNexusCommandLine(t *testing.T) {
 	lines := strings.Split(strings.TrimSpace(string(got)), "\n")
 	if len(lines) < 3 || lines[0] != "stage" || lines[1] != "head" || lines[2] != "--connect" {
 		t.Fatalf("nexus head argv: %v", lines)
+	}
+}
+
+// head.next and head.activation_codec (stages on more than two machines): the flags they become and what is refused.
+func TestHeadNextAndCodec(t *testing.T) {
+	with := func(mod func(h map[string]any)) (*Config, error) {
+		m := validConfigJSON()
+		mod(m["head"].(map[string]any))
+		b, _ := json.Marshal(m)
+		return ParseConfig(b)
+	}
+	c, err := with(func(h map[string]any) {
+		h["connect"], h["activation_codec"] = "", "f16"
+		h["next"] = map[string]any{"node-z": "10.0.0.9:7400", "node-b": "10.0.0.2:7400"}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	args := strings.Join(commonArgs(c), " ")
+	if !strings.Contains(args, "--next node-b=10.0.0.2:7400 --next node-z=10.0.0.9:7400 --activation-codec f16 --protocol-range 1:2") ||
+		strings.Contains(args, "--connect") {
+		t.Fatalf("args: %s", args)
+	}
+	for name, mod := range map[string]func(h map[string]any){
+		"host name":   func(h map[string]any) { h["next"] = map[string]any{"node-b": "example.com:7400"} },
+		"port 0":      func(h map[string]any) { h["next"] = map[string]any{"node-b": "10.0.0.2:0"} },
+		"flag as id":  func(h map[string]any) { h["next"] = map[string]any{"a=b --x": "10.0.0.2:7400"} },
+		"itself":      func(h map[string]any) { h["next"] = map[string]any{h["peer_id"].(string): "10.0.0.2:7400"} },
+		"codec":       func(h map[string]any) { h["activation_codec"] = "gzip" },
+		"nexus codec": func(h map[string]any) { h["engine"], h["activation_codec"] = "nexus", "f16" },
+	} {
+		if _, err := with(mod); err == nil {
+			t.Errorf("%s was accepted", name)
+		}
 	}
 }

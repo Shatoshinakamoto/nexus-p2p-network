@@ -2,8 +2,8 @@
 
 ## Protocol v0.1
 - [x] Frame envelope and framing (`framing.hpp`)
-- [ ] Version negotiation (only strict version check exists)
-- [ ] PeerIdentity, HELLO/CHALLENGE
+- [x] Version negotiation: range in the signed Open, highest common version in the signed Ack (PRC-F-09, 2026-12-12; protocol-v0.2.md section 8; `test_sharded`, `test_mtls`)
+- [x] PeerIdentity, HELLO/CHALLENGE: `control_plane.hpp/cpp` (`test_integration`; example bytes in `test_runtime` `test_control_vector`, 2026-12-26)
 - [x] TensorDescriptor, activation transfer header/encoding
 - [x] ExecutionPlan + deterministic canonical bytes
 - [x] Signed-plan verification (interface + policy; Ed25519 via libsodium, linked in the CMake build). The Go gateway signs plans in this format; shared vector `protocol/examples/plan-v1.txt` is verified in `test_runtime` (2026-11-08)
@@ -11,7 +11,7 @@
 - [x] Sequence/replay rules (CRC is accidental-corruption only)
 - [x] Cancellation: caller-initiated cancel on `StageHead` (`StageHeadConfig::cancel_requested`, checked between steps, sealed Cancel to the tail) and from the head binary (SIGINT/SIGTERM, `P2PHEAD1 CANCEL` on stdin), built 2026-12-12 (PRC-E-16, PRC-F-11); loopback and mTLS tests incl. slot release and either peer dropping. (Earlier note, now closed:) Left partial 2026-12-12: `StageHead::close` sends a sealed Cancel and the tail handles it, but no caller-initiated mid-generation cancel API or network test exists; PRC-E-16 (BUILD).
 - [x] Error taxonomy and Error frames on the wire (2026-11-08): u16 code, signed by the tail after the head's Open verified, unsigned 1-byte form before; see protocol/protocol-v0.2.md section 7
-- [ ] Token streaming event schema, resource-policy schema, more protocol examples
+- [x] Token streaming event schema, resource-policy schema, more protocol examples: `protocol/message-schemas.md`, `protocol/examples/control-v1.txt`, checked by `test_runtime` and `tools/control_vectors.py` (2026-12-26)
 
 ## Runtime
 - [x] PipelinePlanner (capacity + latency aware)
@@ -26,7 +26,7 @@
       decompression bomb protection, savings calculation Closed 2026-12-12; on the activation path since 2026-12-12 (type 13 `CompressedActivation`, negotiated per session through the signed Ack, default off; tests in `sharded_inference`). Remaining: not measured on a real two-machine link.
 - [x] Prompt verifier (prompt_verifier.hpp/cpp): original prompt vs cluster
       response drift check as messages climb the ladder Closed 2026-12-12; called per rung by `climb_ladder` (`cluster_runtime.hpp`, blocks drifted responses, test `cluster_runtime`) since 2026-12-12. Remaining: no network transport between clusters exists yet, so the rungs are callbacks.
-- [ ] Control channel to gateway (Protobuf/gRPC)
+- [x] Control channel to gateway: done another way. `p2pshard` (Go) registers the head, sends heartbeats and receives signed plans over HTTPS with HMAC-SHA256 (`docs/features/split-sessions.md`, 2026-11-23). Protobuf/gRPC in the C++ runtime is not planned: it would add a dependency for the same function.
 - [x] Local KV-cache ownership per stage (done 2026-11-23 via session slots, `p2p_stage_worker --sessions 1-16`, weights loaded once and one isolated KV cache per slot per stage; verified on RX 7900 XT Vulkan in `HistoryTest/runs/2026-11-23_110642Z_sharded_c685296`, `test_sharded` 156/156 + `test_mtls` 378/378, tail KV 18,874,368 bytes for 2 interleaved slots)
 - [x] Token streaming, cancellation over network: per-token `on_token` hook, serve protocol `RUNS`/`TOKEN`, `--stream on`, cancel over the mTLS session (PRC-F-10, PRC-F-11, 2026-12-12). The gateway-to-caller HTTP leg for sharded sessions is not built.
 - [x] Tail-stage worker binary `p2p_stage_worker` (StageServer behind MtlsListener, 2026-11-02)

@@ -1,0 +1,44 @@
+Internal ctest changing into directory: /tmp/build-win
+Test project /tmp/build-win
+      Start  9: stage_pipeline
+      Start  1: runtime_unit
+ 1/19 Test  #1: runtime_unit .....................   Passed    0.60 sec
+      Start  3: backend_selection
+ 2/19 Test  #3: backend_selection ................   Passed    0.03 sec
+      Start  8: sharded_inference
+ 3/19 Test  #8: sharded_inference ................   Passed   38.93 sec
+      Start 15: fuzz_plan
+ 4/19 Test  #9: stage_pipeline ...................   Passed   40.08 sec
+      Start 18: fuzz_gguf
+ 5/19 Test #18: fuzz_gguf ........................   Passed   24.62 sec
+      Start 10: stage_bench_collectives
+ 6/19 Test #10: stage_bench_collectives ..........   Passed    3.47 sec
+      Start 14: stage_plan
+ 7/19 Test #15: fuzz_plan ........................   Passed   29.14 sec
+      Start 19: fuzz_decompress
+ 8/19 Test #14: stage_plan .......................   Passed    2.68 sec
+      Start 12: interop_python
+ 9/19 Test #12: interop_python ...................   Passed    0.12 sec
+      Start  7: gpu_option_configure
+10/19 Test #19: fuzz_decompress ..................   Passed    3.85 sec
+      Start  2: integration
+11/19 Test  #7: gpu_option_configure .............   Passed    2.52 sec
+      Start  5: verified_model_toctou
+12/19 Test  #5: verified_model_toctou ............   Passed    0.13 sec
+      Start 16: fuzz_frame
+13/19 Test #16: fuzz_frame .......................   Passed    0.03 sec
+      Start 17: fuzz_messages
+14/19 Test #17: fuzz_messages ....................   Passed    0.04 sec
+      Start  4: gguf_inference_boundaries
+15/19 Test  #4: gguf_inference_boundaries ........   Passed    0.06 sec
+      Start  6: cluster_runtime
+16/19 Test  #6: cluster_runtime ..................   Passed    0.12 sec
+      Start 11: smoke_two_stage
+17/19 Test #11: smoke_two_stage ..................   Passed    0.21 sec
+      Start 13: control_vectors_python
+18/19 Test #13: control_vectors_python ...........   Passed    0.09 sec
+19/19 Test  #2: integration ......................   Passed    2.79 sec
+
+100% tests passed, 0 tests failed out of 19
+
+Total Test time (real) =  75.34 sec

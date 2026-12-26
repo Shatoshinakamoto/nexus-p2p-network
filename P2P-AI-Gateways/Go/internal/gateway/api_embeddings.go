@@ -245,7 +245,12 @@ func (g *Gateway) callEmbed(ctx context.Context, nodes []*Node, body Map, want i
 			// In-process: the signed embed command to a node on this replica's listener (node_embed.go).
 			// SECURITY: never over HTTP (an attached node's Endpoint is not a URL).
 			infoOf(ctx).update(func(x *reqInfo) { x.node, x.tier, x.nodeAttempts = n.Name, n.Cluster, x.nodeAttempts+1 })
-			vecs, pt, status, err = g.attach.embedOnAttached(ctx, n, body, want)
+			if n.relayHome != "" {
+				// Attached to another replica: through Redis, without that replica in the path (shared_embed.go).
+				vecs, pt, status, err = g.attach.ns.embedRemote(ctx, n, body, want)
+			} else {
+				vecs, pt, status, err = g.attach.embedOnAttached(ctx, n, body, want)
+			}
 		} else {
 			vecs, pt, status, err = g.embedOnce(ctx, n, raw, want)
 		}
@@ -387,7 +392,10 @@ func (g *Gateway) embedCapable(n *Node) bool {
 		return false
 	}
 	if n.Attached {
-		return n.Embeds && g.attach != nil && n.relayHome == "" // relayed nodes take chat only
+		if n.relayHome != "" && (g.attach == nil || g.attach.ns == nil || !g.attach.ns.failover) {
+			return false // a node of another replica takes embeddings only as home-less jobs (shared_embed.go)
+		}
+		return n.Embeds && g.attach != nil
 	}
 	return true
 }

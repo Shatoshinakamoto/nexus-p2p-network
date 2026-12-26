@@ -23,13 +23,16 @@
 | `model.sha256` | string | none | 64 hex | yes | The pinned digest, equal to the pipeline's `model.digest` (CWE-494) |
 | `max_new_tokens` | integer | 512 | 1-4096 | no | Upper bound per answer. A request's `options.num_predict` can only lower it (CWE-770) |
 | `run_timeout_s` | integer | 900 | 10-3600 | no | Hard limit for one request. When it passes, the head is killed; in resident mode the next request starts a new one (NIST SC-5) |
+| `queue_wait_s` | integer | 30 | 0-300 | no | Added 2026-12-26. The head serves one request at a time; another one waits this long for it before it gets 429. At most 8 wait (CWE-770). 0 = refuse at once, as before |
 | `vram_gb`, `ram_gb` | number | 0 | 0-4096, 0-65536 | no | Reported to the gateway at registration |
 
 ## `head` keys (flags passed to `p2p_stage_head`, see [p2p-stage-head.md](../commands/p2p-stage-head.md))
 | Key | Type | Default | Allowed | Required | Description and security impact |
 |---|---|---|---|---|---|
 | `binary` | path | `p2p_stage_head` (PATH lookup); `nexus-runtime` when `engine` is `nexus` | executable | no | Prefer an absolute path to a binary only the operator can write (CWE-426) |
-| `connect` | string | none | `IPV4:PORT` | yes | The tail worker's address |
+| `connect` | string | none | `IPV4:PORT` | yes, unless `next` is set | The address of stage 1 |
+| `next` | object | empty | peer id to `IPV4:PORT`, at most 64 | no, `cpp` engine only | Added 2026-12-26. Address book for stage 1 (`p2p_stage_head --next`). Needed when the pipeline has `check_stages` with another stage 1. A plan that names a peer outside the list is refused (CWE-918) |
+| `activation_codec` | string | `none` | `none`, `lz4`, `zstd`, `adaptive`, `f16` | no, `cpp` engine only | Added 2026-12-26. How activations are sent to stage 1. `f16` makes p2pshard announce protocol versions 1 to 2 |
 | `ca`, `cert`, `key` | path | none | PEM files | yes | mTLS cluster CA, this head's certificate (URI SAN `spiffe://<domain>/peer/<peer_id>`) and key (0600) |
 | `crl` | path | empty | PEM CRL | no | Turns on revocation checks (CWE-299) |
 | `trust_domain` | string | empty (any under `ca`) | `[a-z0-9._-]{1,255}` | no | Pins the tail's SPIFFE trust domain |

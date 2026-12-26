@@ -1,0 +1,61 @@
+Internal ctest changing into directory: /tmp/build-asan
+Test project /tmp/build-asan
+      Start  1: runtime_unit
+      Start  2: integration
+      Start  3: backend_selection
+ 1/24 Test  #3: backend_selection ................   Passed    0.02 sec
+      Start  4: gguf_inference_boundaries
+ 2/24 Test  #4: gguf_inference_boundaries ........   Passed    0.03 sec
+      Start  5: verified_model_toctou
+ 3/24 Test  #2: integration ......................   Passed    0.41 sec
+      Start  6: cluster_runtime
+ 4/24 Test  #5: verified_model_toctou ............   Passed    0.37 sec
+      Start  7: gpu_option_configure
+ 5/24 Test  #6: cluster_runtime ..................   Passed    0.02 sec
+      Start  8: sharded_inference
+ 6/24 Test  #1: runtime_unit .....................   Passed    0.52 sec
+      Start  9: stage_pipeline
+ 7/24 Test  #9: stage_pipeline ...................   Passed    0.53 sec
+      Start 10: stage_bench_collectives
+ 8/24 Test  #7: gpu_option_configure .............   Passed    0.82 sec
+      Start 11: smoke_two_stage
+ 9/24 Test #11: smoke_two_stage ..................   Passed    0.01 sec
+      Start 12: mtls_loopback
+10/24 Test #10: stage_bench_collectives ..........   Passed    1.83 sec
+      Start 13: stage_worker_usage
+11/24 Test #13: stage_worker_usage ...............   Passed    0.04 sec
+      Start 14: stage_head_usage
+12/24 Test #14: stage_head_usage .................   Passed    0.03 sec
+      Start 15: stage_head_no_argv_prompt
+13/24 Test #15: stage_head_no_argv_prompt ........   Passed    0.02 sec
+      Start 16: stage_worker_print_public_key
+14/24 Test #16: stage_worker_print_public_key ....   Passed    0.08 sec
+      Start 17: interop_python
+15/24 Test #17: interop_python ...................   Passed    0.06 sec
+      Start 18: control_vectors_python
+16/24 Test #18: control_vectors_python ...........   Passed    0.02 sec
+      Start 19: fuzz_plan
+17/24 Test #19: fuzz_plan ........................   Passed    0.21 sec
+      Start 20: fuzz_frame
+18/24 Test #20: fuzz_frame .......................   Passed    0.07 sec
+      Start 21: fuzz_messages
+19/24 Test #21: fuzz_messages ....................   Passed    0.10 sec
+      Start 22: fuzz_gguf
+20/24 Test #22: fuzz_gguf ........................   Passed    2.30 sec
+      Start 23: fuzz_decompress
+21/24 Test #23: fuzz_decompress ..................***Failed  Required regular expression not found. Regex=[all passed
+]  0.73 sec
+/tmp/build-asan/_deps/lz4-src/lib/lz4hc.c:1138:23: runtime error: applying non-zero offset 18446744073709551604 to null pointer
+
+      Start 24: fuzz_text
+22/24 Test #12: mtls_loopback ....................   Passed    6.24 sec
+23/24 Test #24: fuzz_text ........................   Passed    2.17 sec
+24/24 Test  #8: sharded_inference ................   Passed   36.78 sec
+
+96% tests passed, 1 tests failed out of 24
+
+Total Test time (real) =  37.22 sec
+
+The following tests FAILED:
+	 23 - fuzz_decompress (Failed)
+Errors while running CTest

@@ -1,3 +1,26 @@
+## 2026-12-26 — Confined compose reader, checks of split answers, lz4 null pointer arithmetic
+- **Type:** hardening and patch
+- **CVE / CWE / advisory:** none; CWE-693, CWE-250, CWE-345, CWE-476, CWE-770, CWE-918
+- **Severity:** not scored. No known way to use the lz4 fault: it was undefined behaviour with no wrong read or write seen.
+- **Affected:** `P2P-AI-Gateways/Go/internal/toolexec`, `internal/gateway/{tool_executor,shard_checks,shared_embed}.go`,
+  `P2P-AI-Distributed/CPP/runtime`
+- **What changed:** (1) `GATEWAY_EXEC_GATEWAY=readonly` reads compose files in a process without files, network or programs.
+  (2) Split-model answers are scanned, and a share can be repeated on other machines. (3) The C++ runtime passed a null
+  pointer to lz4 for an empty input and for a frame that declares size 0, which a peer could send where compressed frames
+  are accepted. (4) New stage options take addresses only from the operator's list, never from a plan.
+  (5) On Windows the temporary checkpoint file is created with `CREATE_NEW` and without following links. The exclusive
+  mode of `fopen` did this job before, but MinGW builds with msvcrt.dll refuse it, so no checkpoint was saved at all
+  there (it failed closed: nothing was written in the clear).
+- **Why it is secure now:** least privilege and process separation (NIST SC-39, AC-6); output integrity (NIST SI-7); no
+  undefined arithmetic on values from a peer (NIST SI-10, SSDF PW.8). Start-up fails when the confinement does not work.
+- **Accepted risk:** checkpoints use XChaCha20-Poly1305, which is not FIPS-approved. They are off by default; do not use them
+  where FIPS is required. A sample on `check_stages` shows the prompt to those machines, which the operator chooses.
+- **Dependencies:** none added.
+- **Verification:** `HistoryTest/runs/2026-12-26_164047Z_cpp-distributed-windows_65abad2` (19 of 19, Windows build under Wine);
+  `HistoryTest/runs/2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e` (24 of 24 with ASan and UBSan; the
+  two runs before it show the lz4 fault), `HistoryTest/runs/2026-12-26_135844Z_gateway_2b10267`,
+  `HistoryTest/runs/2026-12-26_135343Z_split-sessions_bec0678`
+
 ## 2026-12-26 — A client's choice of tier, peer or model only narrows
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; design against CWE-863, CWE-636, CWE-204, CWE-200, CWE-639, CWE-113

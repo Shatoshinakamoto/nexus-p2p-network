@@ -1,6 +1,7 @@
 # Split sessions started by the gateway
 
-Added 2026-11-23 (step S5 of the sharded GPU plan).
+Added 2026-11-23 (step S5 of the sharded GPU plan). Since 2026-12-26 a split model can have more than two stages, and its
+answers are checked: [pipeline-chains.md](pipeline-chains.md), [node-output-checks.md](node-output-checks.md) section 2.
 
 ## 1. Overview
 A model too big for one GPU can run as two stages of the C++ runtime: the head runs the first layers, and the tail runs the rest on another GPU or machine ([sharded-inference.md](../../P2P-AI-Distributed/CPP/docs/features/sharded-inference.md)). Every session needs an execution plan that the gateway signed. Before this feature, an admin had to call `POST /v1/admin/plans` by hand for every prompt and start `p2p_stage_head` themselves.
@@ -49,7 +50,7 @@ All four programs run natively on Linux and Windows. The Windows port uses Winso
 | Prompt injection into the chat template | Content is base64 in the prompt file. ChatML markers are inserted by token id, and the text is tokenized with special-token parsing off | CWE-74 |
 | Command injection | No shell is used. The argument vector is fixed and built from the operator's config, and the request supplies no arguments | CWE-78, CWE-88 |
 | Prompt leaks | The prompt never appears on a command line or in a log. It goes to a 0600 file, created with O_EXCL in a fresh 0700 directory, which is removed after the run | CWE-214, CWE-532, CWE-377 |
-| Resource exhaustion | Body ≤ 2 MiB, prompt ≤ 1 MiB, 512 turns, output ≤ 4 MiB, stderr ≤ 64 KiB, run deadline with kill. A head runs one request at a time and answers others with 429, so the gateway tries elsewhere | CWE-400, CWE-770, NIST SC-5 |
+| Resource exhaustion | Body ≤ 2 MiB, prompt ≤ 1 MiB, 512 turns, output ≤ 4 MiB, stderr ≤ 64 KiB, run deadline with kill. A head runs one request at a time; at most 8 others wait up to `queue_wait_s` and then get 429, so the gateway tries elsewhere | CWE-400, CWE-770, NIST SC-5 |
 | Error details leak | Callers see a fixed message. The head's sanitized status line goes to the log only | CWE-209, CWE-117 |
 | Secrets readable by others | On POSIX, files are refused when the mode is group/other readable. On Windows they are refused when the DACL grants anyone but this account, SYSTEM or Administrators (the OpenSSH rule). This covers p2pshard's token and key files and the stages' seed. Trust files must not be writable by others | CWE-732, NIST AC-6 |
 | Token forwarding | Registration never follows redirects, verifies TLS, and accepts a pinned CA | CWE-601, CWE-295 |
@@ -115,8 +116,8 @@ No new third-party dependencies. The gateway, p2pshard and `p2psplit` use the Go
 - **Streaming arrives in one chunk.** The head prints the answer at the end, so a streamed request gets the whole text in one chunk followed by the done line.
 - **No tools, images, files or JSON formats.** These requests get 400; the head would silently drop them.
 - **Greedy sampling only**, as in the stage runtime. `options.num_predict` can lower the operator's `max_new_tokens`, never raise it.
-- **One head node per model and one run at a time.** Concurrent requests get 429 and then the gateway's "busy" answer.
-- **The tail's output is trusted.** A malicious tail can return wrong tokens (see the runtime threat model).
+- **One head node per model and one run at a time.** Concurrent requests wait in p2pshard (`queue_wait_s`, 30 s by default) before they get 429 and the gateway's "busy" answer.
+- **A stage can return wrong tokens.** The gateway notices broken text, and with `GATEWAY_SHARD_SAMPLE_SHARE` it repeats a share of the answers on other machines. Neither proves that an answer is right.
 - **p2pshard on Windows** checks the secret file's DACL by path before reading it, not through one handle as the C++ stages do. The files are operator-owned, so the race needs local write access to them.
 - The two-machine test (S4) is still to come. Tests so far ran both stages on one host.
 - **Split helper:** the head node is reachable only from this computer. On a native Linux engine it listens on the docker0 address, so other containers on that bridge can connect too; every request still needs the gateway's HMAC signature and a fresh signed plan. Podman needs `--listen` set to an address its containers reach as `host.containers.internal`.
@@ -142,6 +143,7 @@ No new third-party dependencies. The gateway, p2pshard and `p2psplit` use the Go
 | Split helper: the gateway answers 503 for the split model | The helper is not running or is still loading. See the Models page panel or `split/logs/` |
 
 ## 8. Test evidence
+- Three stages, a spare and f16 activations (2026-12-26, cloud CPU): 18 of 18 ([run](../../HistoryTest/runs/2026-12-26_135343Z_split-sessions_bec0678/RUN.md)); two stages 11 of 11 ([run](../../HistoryTest/runs/2026-12-26_135344Z_split-sessions_bec0678/RUN.md)).
 - ADR-038 E5 engine choice (2026-12-07, cloud): gateway Go suite ([run](../../HistoryTest/runs/2026-12-07_082119Z_gateway_6cf0685/RUN.md)), Go node
   suite ([run](../../HistoryTest/runs/2026-12-07_082358Z_node-go_6cf0685/RUN.md)), desktop core + typecheck ([run](../../HistoryTest/runs/2026-12-07_082454Z_desktop_6cf0685/RUN.md)),
   new split CA with every NEXUS/C++ pairing on qwen2.5 0.5B 8/8 ([run](../../HistoryTest/runs/2026-12-07_082510Z_split-nexus-interop_6cf0685/RUN.md)); desktop UI

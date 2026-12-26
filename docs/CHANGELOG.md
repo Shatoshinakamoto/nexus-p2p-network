@@ -1,3 +1,35 @@
+## 2026-12-26 - Distributed runtime: longer chains, recovery, checked answers, confined parser
+
+### Added
+- **C++ runtime:** chains of 3 to 64 stages, sealed checkpoints with resume and failover, a fair queue per worker, link
+  probe, link-aware planner, adaptive and half-precision activations, `p2p_stage_bench`, `p2p_stage_plan`. Pages:
+  [features/pipeline-chains.md](features/pipeline-chains.md),
+  [features/split-pipeline-benchmarks.md](features/split-pipeline-benchmarks.md). Tensor parallelism between machines was
+  measured and not built: [features/tensor-parallel-evaluation.md](features/tensor-parallel-evaluation.md).
+- **Gateway:** every split-model answer is checked for broken text (`GATEWAY_SHARD_DRIFT`), and a share can be computed again
+  on other machines (`GATEWAY_SHARD_SAMPLE_SHARE`, pipeline key `check_stages`). Compose files can be read in a confined
+  process (`GATEWAY_EXEC_GATEWAY=readonly`, ADR-064). With `GATEWAY_NODE_SESSIONS=failover`, embeddings run on nodes of other
+  replicas and survive the crash of the replica that holds the node.
+- **p2pshard:** `head.next`, `head.activation_codec`, `queue_wait_s`.
+- **Desktop app:** the pages can be built as a package for another program
+  ([features/desktop-page-package.md](features/desktop-page-package.md)).
+- Checked example bytes for the control messages: `P2P-AI-Distributed/CPP/protocol/message-schemas.md`.
+
+### Changed
+- p2pshard lets up to 8 requests wait 30 s for a busy head; before, it answered 429 at once (`queue_wait_s` 0 restores that).
+- `p2p_stage_head` prints `next=` instead of `tail=` in its status line.
+- Update all gateway replicas in one go when `GATEWAY_REPLICA_RELAY` is on: an older replica refuses the new node adverts.
+
+### Fixed
+- **Gateway:** after a refused request on a busy computer, later requests on the same connection could end with "the call was
+  abandoned" (503), or a search could miss its semantic part, although the client was still there.
+- `TestContextPoolEmbeddings` no longer fails when the computer is slow: its node counted as offline after one second.
+- `TestHubListSearchAndServeRustManifest` no longer fails when two listings get the same millisecond; it now checks that case.
+- The `p2preach` command tests no longer share an unprotected buffer with commands that still run (data race in a test).
+- C++ runtime on Windows: saving a checkpoint failed every time in MinGW builds that use the old C library (msvcrt.dll). It
+  now uses the Windows file calls and, as on Linux, writes to disk before it replaces the old file.
+- lz4 frames of size 0 no longer lead to arithmetic on a null pointer in the C++ runtime.
+
 ## 2026-12-26 - Clients choose tier, peer or "auto" and see what answered; policy file guard, safer test records
 
 ### Added
