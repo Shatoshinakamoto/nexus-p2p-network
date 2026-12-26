@@ -1,84 +1,11 @@
 ---
-title: STUN / ICE NAT Hole Punching & Relay Upgrade
-description: Interactive 3D scene of p2preach (ADR-026) and P2P-AI-Stuns (ADR-032) — RFC 5389 STUN external port discovery, symmetric NAT detection, relay/rendezvous candidate signaling, direct QUIC UDP hole punching, and end-to-end TLS upgrade.
-group: Networking & Consensus
-order: 10
+title: One open door in your home router, for a short time
+description: A gateway at home sits behind a router that blocks calls from outside. Its agent can ask the router to open one port for it. The agent asks for 10 minutes, renews at half time and closes the port when it stops. After a crash the port closes by itself when the time is over.
+group: Connections between computers
+order: 402
 scene: stun-nat-hole-punching
 ---
-# STUN / ICE NAT Hole Punching &amp; Relay Upgrade
+# One open door in your home router, for a short time
 
-```lab stun-nat-hole-punching
-```
-
-:::plain In plain English
-When both a volunteer's node **and** a home gateway sit behind home routers (NAT), neither computer knows its real public port and each router drops unsolicited incoming packets.
-1. Both edge helpers (`p2preach dial` and `p2preach serve`) send tiny 20-byte **STUN Binding** packets to two **P2P-AI-Stuns** servers (`UDP :3478`) from the exact UDP socket they will use for traffic.
-2. Both sides swap their discovered candidate addresses through a **relay or HTTPS rendezvous** (`/v1/reach/*`) — signed by the gateway's pinned key.
-3. Simultaneously, both sides fire UDP packets at each other's mapped addresses, **punching a stateful hole** in both routers so a direct **QUIC (RFC 9000) + TLS 1.3** tunnel replaces the relay seamlessly.
-4. If both routers use strict **symmetric NAT** (changing ports per destination), traffic flows immediately over the end-to-end encrypted **relay tunnel** without stalling.
-:::
-
-## Signaling, hole punch, and background upgrade flow
-
-```mermaid alt="p2preach STUN binding, relay/rendezvous signaling, QUIC UDP hole punch, and fallback"
-sequenceDiagram
-  participant D as p2preach dial (Node NAT)
-  participant S as P2P-AI-Stuns (UDP :3478)
-  participant R as Relay / HTTPS Rendezvous
-  participant G as p2preach serve (Gateway NAT)
-
-  D->>S: 20B STUN Binding (UDP)
-  S-->>D: Mapped external IP:Port (C_dial)
-  G->>S: 20B STUN Binding (UDP)
-  S-->>G: Mapped external IP:Port (C_gw)
-  D->>R: PUNCH <gateway_id> + offer (C_dial)
-  R->>G: Forward verified source-IP offer
-  G->>R: Signed Answer (C_gw, Ed25519 gateway key)
-  R-->>D: Signed Answer (verified against pinned gateway key)
-  par Direct QUIC Punch (Rank 4)
-    D->>G: Simultaneous UDP hole-punch + QUIC TLS 1.3
-    G->>D: Simultaneous UDP hole-punch
-  and Immediate Relay Tunnel (Rank 5)
-    D->>R: End-to-end TLS bytes (gateway cert pin checked inside)
-    R->>G: Forward opaque TLS stream to 127.0.0.1:8090
-  end
-```
-
-## NAT classification &amp; candidate-race mathematics
-
-:::math External port invariance and direct-connectivity probability
-Querying two distinct STUN responders $(S_1, S_2)$ from the same local UDP socket produces mapped pairs $(a_1, p_1)$ and $(a_2, p_2)$:
-
-$$
-\text{NAT}_{\text{class}} = \begin{cases}
-\text{Cone / Endpoint-Independent (Punchable)} & \text{if } a_1 = a_2 \text{ and } p_1 = p_2 \\
-\text{Symmetric / Address-Port-Dependent} & \text{if } p_1 \ne p_2
-\end{cases}
-$$
-
-A direct UDP hole punch succeeds whenever **at most one side** is behind a symmetric NAT (or both hold global IPv6 addresses through stateful firewalls). If $\sigma$ is the fraction of peers behind symmetric NAT/CGNAT, the probability that a random pair requires the Rank 5 relay fallback is:
-
-$$
-P_{\text{relay}} = \sigma^2, \qquad P_{\text{direct/punched}} = 1 - \sigma^2
-$$
-
-For typical residential networks ($\sigma \approx 0.30$–$0.40$), $1 - \sigma^2 \approx 84\%$–$91\%$ establish direct or hole-punched QUIC paths while the remaining $9\%$–$16\%$ stay reliably connected through the TLS-opaque relay.
-:::
-
-## Security properties of `p2preach` and P2P-AI-Stuns
-
-| Threat | Defense Built into `p2preach` | Standard / Evidence |
-|---|---|---|
-| Relay or rendezvous inspects prompts or credentials | Node runs **end-to-end TLS 1.3** with `pin_sha256` inside the tunnel; relay sees ciphertext only | `CWE-319`, `NIST SC-8`; verified in two-NAT container tests |
-| Malicious rendezvous redirects node to fake gateway | Gateway's candidate answer is signed by the **pinned gateway Ed25519 key**; unsigned or mismatched answers are dropped | ADR-021, `CWE-345` |
-| STUN server abused for UDP DDoS reflection | `p2preach stuns` accepts only exact 20-byte Binding frames, rate-limited per `/24` or `/56`, amplification $\le 2.2\times$ | `CWE-406`, `NIST SC-5`; `HistoryTest/runs/2026-11-21_182017Z_stuns_e365c82` |
-| Unverified STUN servers poison the registry | Registry requires Ed25519-signed `P2PSTUNS-REG-V1` with monotonic `seq`, `900 s` TTL, **plus** its own live STUN probe | `CWE-294`, `CWE-345` |
-
-:::secure Key separation for home gateways without DNS
-Home gateways behind NAT sign certificates for the deterministic RFC 6761 name `<gateway_id>.reach.p2p-ai.invalid` (never resolvable on public DNS), paired with `pin_sha256` from the join file so no public CA or rogue DNS server can hijack the session.
-:::
-
-## Explore more scenes
-
-```gen lab-list
+```gen lab-spec stun-nat-hole-punching
 ```

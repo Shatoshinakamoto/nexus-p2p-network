@@ -237,7 +237,9 @@ built.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Exit codes: <code>0</code> stopped with Ctrl-C; <code>1</code> the port is in use; <code>2</code> bad argument. Only <code>GET</code> and <code>HEAD</code> are answered.</p>
+<p>Exit codes: <code>0</code> stopped with Ctrl-C; <code>1</code> the port is in use; <code>2</code> bad argument. Only <code>GET</code> and <code>HEAD</code> are answered.
+The redirects of <code>site/vercel.json</code> work here too. Like Vercel, the server puts the missing slash behind a folder address
+before it looks at them.</p>
 <h2 id="vendormjs"><code>vendor.mjs</code></h2>
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">cd site/tools &amp;&amp; npm ci &amp;&amp; node vendor.mjs</code></pre></div>
 <p>No flags. It refuses to copy when the installed three.js version differs from the pinned one, and writes the SHA-256

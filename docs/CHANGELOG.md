@@ -1,4 +1,4 @@
-## 2026-12-26 - Desktop app: pick instead of type, a short page list, and search (UIX-30)
+## 2026-12-26 - Desktop app and web page: pick instead of type, a short page list, and search (UIX-30)
 
 ### Added
 - Fields for models, digests, hours, tokens, context windows, Windows VM sizes and shared capacity offer known answers and still
@@ -6,6 +6,8 @@
 - Gateway settings: pick a setting and one of its values, or put a preset into the draft.
 - **Search** (Ctrl+K) opens any page or task; Home starts with what people come to do
   ([features/desktop-easy-use.md](features/desktop-easy-use.md)).
+- The web page (`decentralized/web`) offers usual token caps, project counts, group names and example goals in the same way
+  ([features/decentralized-web.md](features/decentralized-web.md)).
 - Shell commands `pick_file` and `pick_save_file`. They return a path and read or write nothing.
 - `tests/ui-smoke.mjs`: `SMOKE_SCHEME=light` or `dark` runs one theme, so the two can run side by side.
 
@@ -17,6 +19,48 @@
 ### Removed
 - Home's "Coming next" note: the Activity, Models and Usage pages show what it announced.
 
+## 2026-12-26 - Documentation site: the site map names addresses that answer
+
+### Fixed
+- `site/sitemap.xml` listed 684 pages without `.html`. The public host takes such an address for a folder and answers "not
+  found", so search engines could reach almost none of the pages. The site map names each page as it is served now.
+- The description of the lab list showed a placeholder instead of the number of labs. Titles and descriptions of pages can
+  name counted facts now, and quotation marks around a value in the head of a `.page` file are not part of the text.
+
+### Added
+- `site/robots.txt` names the site map. Two tests check that every address in it is a page and that every page has a title and a
+  description that are filled in ([commands/site-tools.md](commands/site-tools.md)).
+
+### Changed
+- `site/tools/browse.mjs --live` opens one page at a time with a pause of two seconds, and stops after the host of the
+  site refused three pages in a row. A refused page is reported as `refused` instead of as three faults of the page
+  ([commands/site-browse.md](commands/site-browse.md)).
+
+## 2026-12-26 - Documentation site: every Visual Lab follows the code
+
+### Changed
+- The last 38 labs that were drawn by the two old engines are written new: each has a small model that follows named
+  functions and constants of this repository, worked examples that the site check runs, links to the files, and a mark that
+  says whether the part is on, off until it is switched on, or an experiment. All 64 labs have this form now. A second
+  reader compared every lab with the source. List: [files/site-lab-specs.md](files/site-lab-specs.md).
+- The lab list is in eight groups named in plain words, and says what a lab shows and what it does not.
+- The site check fails for a lab that has no spec (`LAB_STRICT` in `site/tools/check.mjs`).
+
+### Removed
+- The two old lab engines, whose numbers were made up (`_claude_studio.js`, `_gemini_studio.js`).
+- The lab about limits and noise on shared updates (differential privacy): no code in this repository does that. Its old
+  address leads to the lab about the checks that exist ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+## 2026-12-26 - Documentation site: old addresses work again
+
+### Fixed
+- Old addresses without `.html`, such as `/architecture` or `/wiki`, ended at "not found": the host adds a slash before it
+  looks at the redirects, and the redirects did not allow it. They lead to the new pages again
+  ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+### Changed
+- `site/tools/serve.mjs` does the slash step before the redirects, as the public host does, and a test follows every old
+  address in `site/vercel.json` to a page.
 ## 2026-12-26 - CI: the secret scan judges the change itself, not other people's unfinished branches
 
 ### Changed

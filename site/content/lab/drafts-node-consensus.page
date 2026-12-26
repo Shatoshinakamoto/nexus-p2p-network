@@ -1,68 +1,11 @@
 ---
-title: Project Drafts & Cross-Node Workspace Sync
-description: Interactive 3D scene visualizing ADR-035 Project Drafts — copy-on-write manifest branching, isolated Linux/Windows node copies, delta commits, optimistic compare-and-swap promotion, SnapRefs garbage collection, and owner-gated flow-file protection.
-group: Networking & Consensus
-order: 20
+title: Bringing file changes from another computer back into a project
+description: A node is another computer that works on a copy of your project. When its changes come back, the gateway checks every changed file. If you changed the same file in another way since the copy was made, there is a conflict. One conflict stops the whole return, so nothing is half done.
+group: Projects and agent work
+order: 702
 scene: drafts-node-consensus
 ---
-# Project Drafts &amp; Cross-Node Workspace Sync
+# Bringing file changes from another computer back into a project
 
-```lab drafts-node-consensus
-```
-
-:::plain In plain English
-When multiple AI agent runs or cross-OS sandboxes (Linux container, Windows `codex-elevated`, or macOS baseline) work on the same software project, letting them edit `main` directly would cause race conditions and half-finished broken states.
-1. Each run forks an isolated **Draft** from `main` at version $v_{\text{base}}$ — instantly and with zero file duplication because blobs are shared by immutable content hash (`SnapRefs`).
-2. `POST /workspace/sync {draft_id}` pushes the draft onto an eligible node copy, where tools edit files safely in isolation.
-3. Deltas commit back **only into that draft** (`base_version` checked optimistically); `main` never sees work in progress.
-4. **Promote** atomically swaps the draft manifest into `main` only if `main` has not moved (`main.version == draft.base_version`) — and blocks any agent-authored edits to control files like `P2P-AI.md` or `AGENTS.md` unless the project owner explicitly confirms!
-:::
-
-## Optimistic compare-and-swap &amp; safety gates
-
-```mermaid alt="Copy-on-write draft lifecycle with node sync, optimistic promote, and flow-control owner gate"
-flowchart TD
-  Main["main manifest (version v)"] -->|"POST /drafts\n(limit <= 16)"| Draft["Draft d (base = v, d_ver = 1)\nSnapRefs++"]
-  Draft -->|"POST /workspace/sync {draft_id}"| Node["Isolated Node Copy\n(trust >= key.min_trust)"]
-  Node -->|"POST /workspace/sync/delta"| Commit{"draft.version ==\nreq.base_version?"}
-  Commit -->|"no"| C409["409 version_conflict"]
-  Commit -->|"yes"| Draft2["Draft d (d_ver = 2)\nNew manifest file, atomic save"]
-  Draft2 -->|"POST /drafts/d/promote"| MainCheck{"main.version ==\ndraft.base_version?"}
-  MainCheck -->|"no (main_moved=true)"| P409["409 version_conflict\n(start fresh draft)"]
-  MainCheck -->|"yes"| FlowCheck{"Changes P2P-AI.md,\nAGENTS.md, or .p2p-ai/?"}
-  FlowCheck -->|"yes & not owner"| F403["403 flow_change_needs_owner"]
-  FlowCheck -->|"yes & unconfirmed"| F409["409 confirm_flow_change required"]
-  FlowCheck -->|"clear / owner confirmed"| Swap["main becomes v + 1\nOld unreferenced blobs GC'd"]
-```
-
-## Reference-counting &amp; CAS invariants
-
-:::math Content-addressed reference counting (`SnapRefs`) and atomic promotion
-Let $B(M)$ be the set of immutable blob IDs referenced by a manifest $M$, $\mathcal{S}$ the set of immutable snapshots, and $\mathcal{D}$ the active drafts ($|\mathcal{D}| \le 16$). For every blob $b$ on disk, the gateway maintains:
-
-$$
-\text{refcount}(b) = \mathbb{I}[b \in B(M_{\text{main}})] + \sum_{s \in \mathcal{S}} \mathbb{I}[b \in B(s)] + \sum_{d \in \mathcal{D}} \mathbb{I}[b \in B(d)]
-$$
-
-- **Zero premature deletion (`CWE-416` logical analogue)**: blob $b$ is eligible for garbage collection **if and only if** $\text{refcount}(b) = 0$ *after* the updated project metadata file is durably fsync'd and renamed.
-- **Linearizable compare-and-swap (CAS) promotion**: promoting draft $d$ transitions $(M_{\text{main}}, v) \mapsto (M_d, v + 1)$ if and only if $v = d.\text{base\_version}$ under the project lock; any concurrent promotion of another draft $d'$ increments $v \to v+1$, deterministically rejecting $d$ with `409 version_conflict` (`CWE-362`).
-:::
-
-## Guardrails enforced on every draft operation
-
-| Failure Mode / Attack | Gateway Defense | Error Code |
-|---|---|---|
-| Concurrent run silently overwrites committed main | Strict CAS check `main.version == draft.base_version` | `409 version_conflict` |
-| Prompt-injected model rewrites steering rules (`AGENTS.md`, `P2P-AI.md`, `.p2p-ai/`) | Case-insensitive path detection requires owner role + `confirm_flow_change: true` | `403 flow_change_needs_owner` / `409` |
-| Delta from a main-copy tries to commit into a draft (or deleted draft) | Node copy records its source draft ID | `409 copy_not_from_draft` / `draft_gone` |
-| Tampered manifest on disk or path traversal in commit | Full path normalization, symlink/case-collision validation on commit, load, and promote | `400` / `500 draft is damaged` |
-| Draft proliferation exhausts disk | Hard cap of `16` drafts per project plus project byte/file limits | `409 limit_reached` |
-
-:::secure Audit trail and test verification
-Every create, commit, promote, and delete emits a structured audit log naming key ID, project ID, and draft ID (`NIST AU-2`, `AU-3`). Verified by `internal/gateway/drafts_test.go` and `drafts_sync_test.go` (`HistoryTest/runs/2026-11-24_055927Z_gateway-drafts_c0e3755`).
-:::
-
-## Explore more scenes
-
-```gen lab-list
+```gen lab-spec drafts-node-consensus
 ```
