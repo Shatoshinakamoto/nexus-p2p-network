@@ -1,0 +1,4 @@
+Cause shown on linux: a 1.5 s pause before the last search, without the repair, gives the message of the CI run of PR 822 ("readable again": lexical); with the repair the test passes.
+go test -race -run ^TestContextPool: pool.json {'pass': 17} []
+-count=200 TestContextPoolEmbeddings -race: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	24.717s
+Not run on Windows.
