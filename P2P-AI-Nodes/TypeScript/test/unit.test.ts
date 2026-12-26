@@ -296,6 +296,15 @@ test("pull_quota vectors", () => {
   }
 });
 
+test("config: CPU, GPU and temperature limits are bounded", () => {
+  // Never negative or another type; a value above any reading becomes the bound (CWE-1284).
+  const base = { node_name: "t", gateway_url: "http://g", gateway_id: "g", gateway_public_key_hex: "0".repeat(64) };
+  for (const [k, top] of [["max_cpu_util_pct", 100], ["max_gpu_util_pct", 100], ["max_temp_c", 110]] as const) {
+    for (const [v, want] of [[0, 0], [80.5, 80.5], [top, top], [950, top]] as const) assert.equal(parse(JSON.stringify({ ...base, [k]: v }))[k], want);
+    for (const bad of [-1, "90", true, null, [90]]) assert.throws(() => parse(JSON.stringify({ ...base, [k]: bad })), new RegExp(k));
+  }
+});
+
 test("pull_quota sizes and config", () => {
   assert.equal(quotaBytes(1.5), 1610612736); assert.equal(quotaBytes(0), 0);
   // SECURITY: a hostile size never counts negative, boolean, string or absurd (CWE-190, CWE-1287).

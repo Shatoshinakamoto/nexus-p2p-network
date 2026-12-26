@@ -202,7 +202,7 @@ pub fn parse(text: &str) -> Result<Config, String> {
     // SECURITY: the block is checked whether or not it is enabled; any problem stops the node at start-up (CWE-1287).
     let self_training = crate::selftrain::parse_block(get(&v, "self_training"))?;
     let hw = get(&v, "hardware").cloned().unwrap_or(json!({}));
-    let c = Config {
+    let mut c = Config {
         node_name: s(&v, "node_name", "")?,
         gateway_url: s(&v, "gateway_url", "")?,
         gateway_id: s(&v, "gateway_id", "")?,
