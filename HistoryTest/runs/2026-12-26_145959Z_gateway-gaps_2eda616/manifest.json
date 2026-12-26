@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "346bbf2bd776d7abfd6e1558c8dbc9657672d814302d6cf29139a3978cf09999",
+   "size": 1407
+  },
+  "command.txt": {
+   "sha256": "0ca8ccf810dda2557841c0ebfd08257a11f2315b45ce4f2b25a7acaf80a598ed",
+   "size": 223
+  },
+  "environment.md": {
+   "sha256": "864a660df8af7c9068981004d6085249e6509d2e77800f09b1d88604fd167464",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "378757fd72ffcdc292bdf851d0f2d4d21e1296d5d4ed8176a356e7ef679a65e8",
+   "size": 746
+  },
+  "results/summary.txt": {
+   "sha256": "7e49ed4a1cd5a6b83b7c3e90b4f4968158bfa0de159ee44e8c5e260c1976b3b6",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b432b24b3c16fe79c9494c312f8da179061b4c8c682eb81e48c5338450605135",
+  "run_id": "2026-12-26_143748Z_ci-replay_a71dfdb"
+ },
+ "run": {
+  "area": "gateway-gaps",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "2eda616d0177e15e19379764121189a110f4f944",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T14:59:59Z",
+  "dirty": false,
+  "duration_s": 56.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_145959Z_gateway-gaps_2eda616",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 15,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gap rows have one order",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
