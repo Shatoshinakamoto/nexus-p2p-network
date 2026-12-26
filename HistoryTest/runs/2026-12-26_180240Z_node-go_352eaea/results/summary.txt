@@ -1,0 +1,11 @@
+id: 2026-12-26_180240Z_node-go_352eaea
+verdict: partial
+verdict_reason: not recorded
+passed: 139
+failed: 2
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 352eaea17c795848f129b7d615c61d9cfb34e101
+machine: cloud

@@ -2381,3 +2381,11 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_161402Z_security-scan_ff2c40f-2,2026-12-26T16:14:02Z,security-scan,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,Known vulnerabilities in the node module
 2026-12-26_161428Z_node-go_ff2c40f,2026-12-26T16:14:28Z,node-go,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,partial,125,2,,"Windows builds under Wine: shared pages, limits file, p2pshard, p2pegress"
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
+2026-12-26_175702Z_node-go_352eaea,2026-12-26T17:57:02Z,node-go,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,44,0,10,"Shared tables, sealed forms and canvas (DSV-31, 32, 35)"
+2026-12-26_175952Z_desktop_352eaea,2026-12-26T17:59:52Z,desktop,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,"Desktop commands with the real p2phost: table, form, canvas"
+2026-12-26_180000Z_desktop_352eaea,2026-12-26T18:00:00Z,desktop,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,Desktop core tests
+2026-12-26_180007Z_desktop_352eaea,2026-12-26T18:00:07Z,desktop,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,102,0,0,Desktop interface logic tests
+2026-12-26_180009Z_desktop_352eaea,2026-12-26T18:00:09Z,desktop,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,"Desktop interface in a browser: tables, forms, canvas"
+2026-12-26_180147Z_security-scan_352eaea,2026-12-26T18:01:47Z,security-scan,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,SAST gate after shared tables and canvas
+2026-12-26_180147Z_security-scan_352eaea-2,2026-12-26T18:01:47Z,security-scan,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,Known vulnerabilities in the node module
+2026-12-26_180240Z_node-go_352eaea,2026-12-26T18:02:40Z,node-go,352eaea,"claude/project-thread-teq3go,PR815",cloud container,partial,139,2,,"Windows builds under Wine: shared tables, forms, canvas"

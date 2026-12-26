@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a439c202e51bb2f0d433732e0ba65ded09a3889b3e7ea7670372fd298793441d",
+   "size": 1569
+  },
+  "command.txt": {
+   "sha256": "e73e0fb2f56de27f204da55b23fcc7f84badfce3c6a9e2cdb87ac190218a0fb2",
+   "size": 110
+  },
+  "environment.md": {
+   "sha256": "0329b94f3939d20c252be434ee5feddbc863b5cb09b254244a7f928dcc7e80e4",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "763e4e459dd6a83f58205d79524448075677477264e02f226ab5b73f483e296c",
+   "size": 3959
+  },
+  "results/summary.txt": {
+   "sha256": "37f822543c756ad7ad47256fc1ed3c84449d3b412cc0c960c6beb0efaa2bfce8",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea2c2bd138473838508048851e1e828c4feb02d71922bed9228b33f46da75aa7",
+  "run_id": "2026-12-26_162649Z_gateway_4b7baed"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-teq3go,PR815",
+  "collected_utc": "",
+  "commit": "352eaea17c795848f129b7d615c61d9cfb34e101",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T17:57:02Z",
+  "dirty": false,
+  "duration_s": 159.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_175702Z_node-go_352eaea",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 44,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 10,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Shared tables, sealed forms and canvas (DSV-31, 32, 35)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

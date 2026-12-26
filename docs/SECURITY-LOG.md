@@ -12,7 +12,11 @@
   pages hold only checked numbers, closed words and escaped text (CWE-79).
 - **Accepted risk:** an answer does not prove who sent it, and whoever has the code can fill the inbox. A provider sees the network
   address of a sender. The name on a canvas comment is what the writer's app says.
-- **Verification:** @RUNS@
+- **Verification:** all node packages with the race detector ([run](../HistoryTest/runs/2026-12-26_175702Z_node-go_352eaea/RUN.md)); desktop [with the real program](../HistoryTest/runs/2026-12-26_175952Z_desktop_352eaea/RUN.md),
+  [core](../HistoryTest/runs/2026-12-26_180000Z_desktop_352eaea/RUN.md), [interface logic](../HistoryTest/runs/2026-12-26_180007Z_desktop_352eaea/RUN.md) and [interface in a browser](../HistoryTest/runs/2026-12-26_180009Z_desktop_352eaea/RUN.md); Windows builds under [Wine](../HistoryTest/runs/2026-12-26_180240Z_node-go_352eaea/RUN.md), where
+  two tests fail that fail only under Wine.
+  [SAST gate](../HistoryTest/runs/2026-12-26_180147Z_security-scan_352eaea/RUN.md): no new finding. [govulncheck](../HistoryTest/runs/2026-12-26_180147Z_security-scan_352eaea-2/RUN.md) and `npm audit`: none
+  (2026-12-26). No new dependency. Not tested: a real Windows PC, two homes behind real routers, a form with thousands of answers.
 
 ## 2026-12-26 — Shared pages, guests at a provider, and the limits file in every lending program
 - **Type:** hardening of new features (DSV-30, 70, 72)

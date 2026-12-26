@@ -88,4 +88,8 @@ No new one: Go 1.27.5 standard library (`crypto/hpke`, `encoding/csv`). CVE stat
 ## 8. Test evidence
 
 `internal/shareddoc/record_test.go`, `internal/peerhost/tables_test.go` (two members, forms with several providers, hostile answers, inbox
-rules), `cmd/p2phost/page_test.go`, desktop `shared-table.test.ts`, `ui-smoke.mjs` and `hosting_cmds.rs`. @RUNS@
+rules), `cmd/p2phost/page_test.go`, desktop `shared-table.test.ts`, `ui-smoke.mjs` and `hosting_cmds.rs`.
+
+Runs: all node packages with the race detector ([run](../../HistoryTest/runs/2026-12-26_175702Z_node-go_352eaea/RUN.md)); desktop [with the real program](../../HistoryTest/runs/2026-12-26_175952Z_desktop_352eaea/RUN.md),
+[core](../../HistoryTest/runs/2026-12-26_180000Z_desktop_352eaea/RUN.md), [interface logic](../../HistoryTest/runs/2026-12-26_180007Z_desktop_352eaea/RUN.md) and [interface in a browser](../../HistoryTest/runs/2026-12-26_180009Z_desktop_352eaea/RUN.md); Windows builds under [Wine](../../HistoryTest/runs/2026-12-26_180240Z_node-go_352eaea/RUN.md), where
+two tests fail that fail only under Wine.
