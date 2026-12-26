@@ -112,7 +112,7 @@ func TestBucketsOffAndConfig(t *testing.T) {
 		"no size":         func(c *Config) { c.BucketsFileMaxMB = 0 },
 	} {
 		c := DefaultConfig()
-		c.Buckets, c.BucketsDir, c.BucketsFileMaxMB, c.BucketsKeyMaxGB, c.BucketsMaxGB = true, "/srv/buckets", 1, 1, 1
+		c.Buckets, c.BucketsDir, c.BucketsFileMaxMB, c.BucketsKeyMaxGB, c.BucketsMaxGB = true, t.TempDir(), 1, 1, 1 // absolute on every system
 		if validBucketsConfig(&c) != nil {
 			t.Fatal("a good config was refused")
 		}
