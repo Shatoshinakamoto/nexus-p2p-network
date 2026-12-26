@@ -96,36 +96,41 @@ func (j *job) pub() Map {
 
 // Gateway is the server.
 type Gateway struct {
-	Cfg             Config
-	acctHomes       []acctHome       // trusted account services (accounts_accept.go); empty unless GATEWAY_ACCOUNTS_ACCEPT=on
-	acctFeed        *acctFeed        // PRC-B-39 revocation feed of pinned homes (accounts_feed.go); nil = off
-	acct            acctLive         // the hub-announced home and revocations (accounts_accept.go, phase A2b)
-	rv              *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
-	commons         *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
-	share           *communityHub    // /v1/hub/* (community_hub.go, CSH-14); nil unless GATEWAY_HUB=on
-	pubs            *hubPublishers   // CSH-17 publisher keys bound to MFA contributor accounts (hub_publishers.go)
-	hubRev          *hubRevocations  // CSH-18 master hub revocation list reader (hub_revocations.go); nil = off
-	hubFed          *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
-	benchSwarm      *benchSwarmRelay // NBS-35 relay to the benchmark peer network (bench_swarm_relay.go); nil when off
-	benchFed        *benchFederation // NBS-27 benchmark federation state (bench_federation.go); nil unless a switch is on
-	benchHostOnce   sync.Once        // NBS-45 parsed settings (bench_hosts.go hostRules)
-	benchHostRules  *benchHostRules
-	hands           *embodiedHands  // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
-	train           *trainBoard     // /v1/training/* (train_board.go); nil unless GATEWAY_TRAIN_BOARD=on
-	gaps            *embodiedGaps   // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
-	embFed          *embodiedFed    // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
-	toolShares      *shareStore     // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
-	shares          *settingsShares // /v1/settings-shares/* (settings_shares.go); nil unless GATEWAY_SETTINGS_SHARES is open or keys
-	audit           auditLog        // admin changes and refused admin requests (admin_observe.go)
-	adminLogAt      atomic.Int64    // last Redis admin-history log line (shared_admin.go)
-	usageHist       *usageHistory   // hourly token totals for the admin charts (admin_observe.go)
-	Keys            *KeyStore
-	Reg             *Registry
-	ipLimit         Limiter // *RateLimiter, or *SharedLimiter when GATEWAY_REDIS_URL is set
-	keyLimit        Limiter
-	shared          *SharedState
-	initErr         error // set when the state file or the configured shared state could not be loaded
-	fails           *AuthFailTracker
+	Cfg            Config
+	acctHomes      []acctHome       // trusted account services (accounts_accept.go); empty unless GATEWAY_ACCOUNTS_ACCEPT=on
+	acctFeed       *acctFeed        // PRC-B-39 revocation feed of pinned homes (accounts_feed.go); nil = off
+	acct           acctLive         // the hub-announced home and revocations (accounts_accept.go, phase A2b)
+	rv             *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
+	commons        *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
+	share          *communityHub    // /v1/hub/* (community_hub.go, CSH-14); nil unless GATEWAY_HUB=on
+	pubs           *hubPublishers   // CSH-17 publisher keys bound to MFA contributor accounts (hub_publishers.go)
+	hubRev         *hubRevocations  // CSH-18 master hub revocation list reader (hub_revocations.go); nil = off
+	hubFed         *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
+	benchSwarm     *benchSwarmRelay // NBS-35 relay to the benchmark peer network (bench_swarm_relay.go); nil when off
+	benchFed       *benchFederation // NBS-27 benchmark federation state (bench_federation.go); nil unless a switch is on
+	benchHostOnce  sync.Once        // NBS-45 parsed settings (bench_hosts.go hostRules)
+	benchHostRules *benchHostRules
+	hands          *embodiedHands  // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
+	train          *trainBoard     // /v1/training/* (train_board.go); nil unless GATEWAY_TRAIN_BOARD=on
+	gaps           *embodiedGaps   // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
+	embFed         *embodiedFed    // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
+	toolShares     *shareStore     // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
+	shares         *settingsShares // /v1/settings-shares/* (settings_shares.go); nil unless GATEWAY_SETTINGS_SHARES is open or keys
+	audit          auditLog        // admin changes and refused admin requests (admin_observe.go)
+	adminLogAt     atomic.Int64    // last Redis admin-history log line (shared_admin.go)
+	usageHist      *usageHistory   // hourly token totals for the admin charts (admin_observe.go)
+	Keys           *KeyStore
+	Reg            *Registry
+	ipLimit        Limiter // *RateLimiter, or *SharedLimiter when GATEWAY_REDIS_URL is set
+	keyLimit       Limiter
+	shared         *SharedState
+	initErr        error // set when the state file or the configured shared state could not be loaded
+	fails          *AuthFailTracker
+	// nodeFails counts failed node sign-ins (enrollment token, node signature, node or session token) per address,
+	// apart from fails, which counts API keys and the other client credentials.
+	// SECURITY: with one counter, ten wrong API keys locked out every node behind the same address (CWE-645), and a
+	// node that signed in cleared the count of wrong API keys (CWE-307). Both counters use GATEWAY_AUTH_FAIL_LIMIT.
+	nodeFails       *AuthFailTracker
 	AttachmentStore *AttachmentStore
 	Workspaces      *WorkspaceStore
 	uploads         *uploadState       // resumable upload sessions and scan queue (uploads_api.go)
@@ -472,6 +477,7 @@ func New(cfg Config) *Gateway {
 	g.ipLimit = NewRateLimiter(cfg.IPRateRPS, cfg.IPRateBurst, MonoClock, 50000)
 	g.keyLimit = NewRateLimiter(cfg.KeyRateRPS, cfg.KeyRateBurst, MonoClock, 50000)
 	g.fails = NewAuthFailTracker(cfg.AuthFailLimit, 60, 60, MonoClock)
+	g.nodeFails = NewAuthFailTracker(cfg.AuthFailLimit, 60, 60, MonoClock)
 	if cfg.SigningKey != "" {
 		g.signKey = []byte(cfg.SigningKey)
 	} else {
@@ -527,6 +533,8 @@ func New(cfg Config) *Gateway {
 					}
 				} else {
 					g.attach.approvals = st
+					// SECURITY: servers that register over HTTP wait for approval too (node_approval_http.go, CWE-862).
+					g.Reg.HoldUnapproved()
 				}
 			}
 			if cfg.NodePubKeyFile != "" {
@@ -883,6 +891,7 @@ func (g *Gateway) UseSharedState(s *SharedState) error {
 			if n > 0 {
 				log.Printf("node approval: %d approval(s) from GATEWAY_NODE_APPROVALS_FILE added to the shared approvals", n)
 			}
+			g.syncHTTPApprovals() // the servers read from Redis above start held (node_approval_http.go)
 		}
 	}
 	if g.Cfg.ReplicaRelay {
@@ -1335,6 +1344,8 @@ func (g *Gateway) syncLoop() {
 				log.Printf("gateway: shared node registry sync recovered")
 			}
 			failing = err != nil
+			// Approvals and revocations made on another replica, and servers registered there (node_approval_http.go).
+			g.syncHTTPApprovals()
 		}
 	}
 }
@@ -1408,13 +1419,43 @@ const (
 	rejectDrainMaxWait = 10 * time.Second
 )
 
-// drainCapKey carries the listener's body cap (GATEWAY_MAX_BODY_BYTES) to drainRejected. Set by g.handle and the
-// node listener.
+// drainCapKey carries the listener's body cap (GATEWAY_MAX_BODY_BYTES) to drainRejected, as a drainState. Set by
+// g.handle and the node listener.
 type drainCapKey struct{}
 
-// withDrainCap returns r with the drain bound n set.
+// drainState is what drainRejected must know about a request: the drain bound, and the body as the listener gave it
+// (nil when there is none). It is kept in the context because handlers put their own reader into r.Body.
+type drainState struct {
+	limit int64
+	body  *endBody
+}
+
+// endBody is a request body that remembers that it was read to its end. A handler may read on another goroutine.
+type endBody struct {
+	io.ReadCloser
+	end atomic.Bool
+}
+
+// Read passes the bytes on unchanged and notes the end (io.EOF).
+func (b *endBody) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	if err == io.EOF {
+		b.end.Store(true)
+	}
+	return n, err
+}
+
+// withDrainCap returns r with the drain bound n set, and with a body whose end drainRejected can see.
 func withDrainCap(r *http.Request, n int64) *http.Request {
-	return r.WithContext(context.WithValue(r.Context(), drainCapKey{}, n))
+	st := drainState{limit: n}
+	if r.Body != nil && r.Body != http.NoBody {
+		st.body = &endBody{ReadCloser: r.Body}
+	}
+	r = r.WithContext(context.WithValue(r.Context(), drainCapKey{}, st)) // a copy: the server's own request keeps its body
+	if st.body != nil {
+		r.Body = st.body
+	}
+	return r
 }
 
 // drainRejected reads what is left of the request body before an error answer is written. A request refused before
@@ -1430,13 +1471,22 @@ func withDrainCap(r *http.Request, n int64) *http.Request {
 // or large body cannot hold the handler (CWE-400, CWE-770, NIST SC-5); the per-IP limits and the lockout still count
 // every rejected request. A body declared larger than the cap is not read: the answer says "Connection: close" and
 // net/http closes, as for any oversized body. A 413 is never drained. Nothing read is kept or logged (CWE-532).
+//
+// A body the handler already read to its end is left alone, its deadline too. From that moment net/http itself reads
+// on the connection to notice a client that leaves, and a deadline set now belongs to that read. On Windows runners the
+// NEXT request on the connection then came a second late and was cancelled at its start: a well-formed call after a
+// refused one failed with "the call was abandoned" or a 502 (CI 2026-12-26, CWE-362).
 func drainRejected(w http.ResponseWriter, r *http.Request, status int) {
 	if r == nil || r.Body == nil || r.Body == http.NoBody || status == http.StatusRequestEntityTooLarge || r.ContentLength == 0 {
 		return
 	}
+	st, _ := r.Context().Value(drainCapKey{}).(drainState)
+	if st.body != nil && st.body.end.Load() {
+		return // nothing is left, and the connection's read now belongs to net/http
+	}
 	limit := int64(rejectDrainBytes)
-	if v, ok := r.Context().Value(drainCapKey{}).(int64); ok && v > limit {
-		limit = min(v, rejectDrainMax)
+	if st.limit > limit {
+		limit = min(st.limit, rejectDrainMax)
 	}
 	if r.ContentLength > limit {
 		w.Header().Set("Connection", "close") // not read: tell the client the connection ends with this answer
@@ -1509,7 +1559,7 @@ func (g *Gateway) handle(rw http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	ip := g.clientIP(r)
-	if l := g.fails.LockedFor(ip); l > 0 {
+	if l := g.failsFor(r.URL.Path).LockedFor(ip); l > 0 {
 		e := newErr(429, "too many failed authentication attempts", "locked_out")
 		e.retry = l
 		fail(e)
@@ -1546,6 +1596,18 @@ func (g *Gateway) handle(rw http.ResponseWriter, r *http.Request) {
 	keyID := ri.keyID
 	ri.mu.Unlock()
 	g.recordAdmin(r.Method, r.URL.Path, ip, keyID, status)
+}
+
+// failsFor is the failure counter that decides whether a request for path from a locked address is refused: node
+// sign-ins for the two routes that take only an enrollment or node token, client credentials for everything else.
+//
+// SECURITY: DELETE /v1/nodes/{id} also takes an admin key, so it stays with the client counter; otherwise it would be
+// a second budget for guessing keys (CWE-307, NIST AC-7).
+func (g *Gateway) failsFor(path string) *AuthFailTracker {
+	if path == "/v1/nodes/register" || path == "/v1/nodes/heartbeat" {
+		return g.nodeFails
+	}
+	return g.fails
 }
 
 func (g *Gateway) auth(ip string, r *http.Request, admin bool) (*APIKey, *apiErr) {
@@ -1818,7 +1880,7 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 			return sharedUnavailable(err)
 		}
 		if n == nil {
-			g.fails.Failure(ip)
+			g.nodeFails.Failure(ip)
 			return newErr(401, "invalid node token", "unauthenticated")
 		}
 		b, e := g.readBody(w, r)
@@ -1843,6 +1905,12 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 				return newErr(401, "invalid node token", "unauthenticated")
 			}
 			return sharedUnavailable(err)
+		}
+		if g.Reg.Held(n) {
+			g.syncHTTPApprovals() // a record this replica has only just read from Redis starts held
+			if g.Reg.Held(n) {
+				return ok(w, Map{"ok": true, "cluster": n.Cluster, "state": StateAwaiting, "approval_id": httpPeerID(n.Name, n.Endpoint)})
+			}
 		}
 		return ok(w, Map{"ok": true, "cluster": n.Cluster})
 	case m == "DELETE" && nodeIDRe.MatchString(p):
@@ -2732,7 +2800,7 @@ func num(m Map, k string, d float64) (float64, bool) {
 
 func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string) *apiErr {
 	if g.Cfg.EnrollToken == "" || !SafeEqual(bearer(r), g.Cfg.EnrollToken) {
-		g.fails.Failure(ip)
+		g.nodeFails.Failure(ip)
 		return newErr(401, "invalid enrollment token", "unauthenticated")
 	}
 	b, e := g.readBody(w, r)
@@ -2797,7 +2865,12 @@ func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string
 	// SECURITY: the level comes from GATEWAY_NODE_TRUST only; a "trust" field in the body is
 	// never read (CWE-807, CWE-639). Registering again under the same name replaces the node,
 	// so an admin's earlier change does not carry over to the new registration.
-	n.SetTrust(g.Cfg.nodeTrustLevel())
+	// With approval on, the level is the one the operator approved this name and address with.
+	lvl, aerr := g.admitHTTP(name, ep)
+	if aerr != nil {
+		return aerr
+	}
+	n.SetTrust(lvl)
 	token, err := g.Reg.Register(n)
 	if errors.Is(err, ErrRegistryFull) {
 		e := newErr(503, "node registry is full", "registry_full")
@@ -2807,7 +2880,10 @@ func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string
 	if err != nil {
 		return sharedUnavailable(err)
 	}
-	send(w, 201, Map{"node_id": n.ID, "node_token": token, "protocol_version": proto, "cluster": n.Cluster, "heartbeat_interval_sec": int(math.Max(1, math.Floor(g.Cfg.HeartbeatTimeoutSec/3)))}, nil)
+	out := g.noteHTTPRegistration(n) // state and approval_id while the server waits for approval
+	out["node_id"], out["node_token"], out["protocol_version"], out["cluster"] = n.ID, token, proto, n.Cluster
+	out["heartbeat_interval_sec"] = int(math.Max(1, math.Floor(g.Cfg.HeartbeatTimeoutSec/3)))
+	send(w, 201, out, nil)
 	return nil
 }
 
@@ -3524,6 +3600,11 @@ func (g *Gateway) postNodeOnce(ctx context.Context, n *Node, body Map, j *job) (
 		j.BytesSent += len(raw)
 		g.mu.Unlock()
 		return g.attach.dispatchOrigin(ctx, n, body, j.Origin)
+	}
+	if g.Reg.Held(n) {
+		// SECURITY: defense in depth, as for attached nodes (CWE-284): never a server without approval, even when it
+		// was planned just before the approval was revoked.
+		return nil, errors.New("node is not approved")
 	}
 	// A split model's head node gets a fresh signed plan with every attempt (sharded_pipelines.go).
 	planB64, perr := g.planForRequest(n, body, j)

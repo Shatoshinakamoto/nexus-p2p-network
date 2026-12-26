@@ -93,10 +93,12 @@ func (g *Gateway) chatWithTools(w http.ResponseWriter, r *http.Request, k *APIKe
 	}
 	if mergedPol, le := resolveRequestLicence(r, k, b, p2pPol); le != nil {
 		return le
+	} else if mergedPol.EmptyAcceptedConflict {
+		// SECURITY: the rules exclude every licence. A request field cannot say that (an empty list there means "no
+		// list"), so the chat is refused here instead of starting without the rule (CWE-863).
+		return newErr(403, "the licence rules of this request exclude every model", "licence_conflict")
 	} else if m := policyToMap(mergedPol); len(m) > 0 {
 		run["licence"] = m
-	} else if mergedPol.Active {
-		run["licence"] = Map{"unknown": "stop", "accepted": []any{}}
 	}
 	if v, present := b["temperature"]; present {
 		run["temperature"] = v

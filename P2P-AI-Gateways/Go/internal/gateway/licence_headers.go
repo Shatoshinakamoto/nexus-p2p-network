@@ -711,7 +711,19 @@ func validateStoredKeyLicence(ls *flow.LicenceSettings) bool {
 	return err == nil
 }
 
-// policyToMap serialises a parsedLicencePolicy into the fixed 5-key JSON map used by agent runs.
+// anyList copies names into the list type that JSON decoding gives, so that a policy reads the same before and after
+// a run is stored, and parseLicenceStringList accepts it.
+func anyList(names []string) []any {
+	out := make([]any, len(names))
+	for i, s := range names {
+		out[i] = s
+	}
+	return out
+}
+
+// policyToMap serialises a parsedLicencePolicy into the JSON map used by agent runs; storedLicencePolicy reads it.
+// SECURITY: every part of the policy is written, also the accepted list that a conflict left empty, because a part
+// that is left out here is a rule that no longer holds (CWE-863).
 func policyToMap(p parsedLicencePolicy) Map {
 	if !p.Active {
 		return nil
@@ -727,17 +739,23 @@ func policyToMap(p parsedLicencePolicy) Map {
 	}
 	if len(reqFlags) > 0 {
 		sort.Strings(reqFlags)
-		m["required"] = reqFlags
+		m["required"] = anyList(reqFlags)
 	}
-	if p.HasAcceptedFilter && len(p.Accepted) > 0 {
+	if len(p.RequiredLicences) > 0 {
+		m["required_licences"] = anyList(sortedCopy(p.RequiredLicences))
+	}
+	if p.Redistribute {
+		m["redistribute"] = true
+	}
+	if p.HasAcceptedFilter || p.EmptyAcceptedConflict {
 		acc := append([]string(nil), p.Accepted...)
 		sort.Strings(acc)
-		m["accepted"] = acc
+		m["accepted"] = anyList(acc)
 	}
 	if len(p.Uses) > 0 {
 		uses := append([]string(nil), p.Uses...)
 		sort.Strings(uses)
-		m["deny_use"] = uses
+		m["deny_use"] = anyList(uses)
 	}
 	if p.AllowUnknown {
 		m["unknown"] = "allow-this-request"

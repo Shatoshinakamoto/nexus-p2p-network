@@ -101,10 +101,14 @@ func (g *Gateway) summarizePool(ctx context.Context, pr *Project, ixf *contextpo
 		t, known := ParseTrust(e.Trust)
 		return known && e.Source == source && t.Meets(o.need)
 	}
-	licReq, licAcc, _, _ := g.resolveProjectLicence(pr)
+	// SECURITY: a flow that cannot be read stops the build; it used to run without the project's rule (CWE-863).
+	lic, le := g.projectLicencePolicy(pr)
+	if le != nil {
+		return errors.New(le.code)
+	}
 	ask := func(system, user string) (string, error) {
 		res, _, _, _, _, e := g.completeOnceEngine(ctx, o.key, o.need, o.model, "",
-			[]Map{{"role": "system", "content": system}, {"role": "user", "content": user}}, nil, Map{"num_predict": float64(400)}, nil, true, licReq, licAcc)
+			[]Map{{"role": "system", "content": system}, {"role": "user", "content": user}}, nil, Map{"num_predict": float64(400)}, nil, true, lic)
 		if e != nil {
 			return "", errors.New(e.code)
 		}

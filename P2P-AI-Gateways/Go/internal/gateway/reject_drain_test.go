@@ -9,6 +9,7 @@ package gateway
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/url"
@@ -148,3 +149,38 @@ type hdrWriter struct{ h http.Header }
 func (w hdrWriter) Header() http.Header         { return w.h }
 func (w hdrWriter) Write(p []byte) (int, error) { return len(p), nil }
 func (w hdrWriter) WriteHeader(int)             {}
+
+// deadlineWriter counts the read deadlines that a handler sets on its connection.
+type deadlineWriter struct {
+	hdrWriter
+	set int
+}
+
+func (w *deadlineWriter) SetReadDeadline(time.Time) error { w.set++; return nil }
+
+// An error answer after the body was read to its end must not set a read deadline: net/http is already reading on the
+// connection for the next request, and on Windows runners that request was cancelled (CI 2026-12-26). A body that was
+// not read, or only in part, still gets its bounded drain (CWE-400), also when the handler wrapped r.Body.
+func TestDrainRejectedLeavesAReadBodyAlone(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		read int64
+		want int
+	}{{"read to the end", 1 << 20, 0}, {"not read", 0, 1}, {"read in part", 10, 1}} {
+		body := strings.NewReader(strings.Repeat("x", 1000))
+		r, _ := http.NewRequest("POST", "http://x/", body)
+		r = withDrainCap(r, 1<<20)
+		w := &deadlineWriter{hdrWriter: hdrWriter{http.Header{}}}
+		r.Body = http.MaxBytesReader(w, r.Body, 1<<20) // as the handlers do
+		_, _ = io.CopyN(io.Discard, r.Body, c.read)
+		drainRejected(w, r, 503)
+		if w.set != c.want || body.Len() != 0 {
+			t.Errorf("%s: %d deadline(s) set, want %d; %d byte(s) left", c.name, w.set, c.want, body.Len())
+		}
+	}
+	// A request without a body stays without one.
+	r, _ := http.NewRequest("GET", "http://x/", nil)
+	if r2 := withDrainCap(r, 1); r2.Body != nil {
+		t.Error("a body was added to a request without one")
+	}
+}

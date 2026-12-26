@@ -411,14 +411,8 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 		return nil, le
 	}
 	var runLicence any
-	if m := policyToMap(mergedPol); len(m) > 0 {
+	if m := policyToMap(mergedPol); len(m) > 0 { // an active policy always gives a map, also after a conflict
 		runLicence = m
-	} else if mergedPol.Active {
-		// Conflict / strict empty intersection still needs a non-empty fail-closed block.
-		runLicence = Map{"unknown": "stop", "accepted": []any{}}
-		if mergedPol.ForbidNonCommercial {
-			runLicence.(Map)["required"] = []any{"commercial-allowed"}
-		}
 	}
 	switch {
 	case !okApproval:
