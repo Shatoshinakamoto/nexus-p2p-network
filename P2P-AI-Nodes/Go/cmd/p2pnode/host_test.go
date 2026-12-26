@@ -83,6 +83,7 @@ func accessFor(t *testing.T, who device) (file, work string) {
 
 // A folder that holds a runner's checks file, its jobs, or a program it starts is not given away, whoever starts first.
 func TestHostKeepsTheRunnersFiles(t *testing.T) {
+	notOnWindows(t) // the checks file names Unix programs; internal/hostapi covers Windows
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	_, d := twoMachines(t)
 	file, work := accessFor(t, d)
@@ -250,8 +251,13 @@ func TestHostBetweenTwoMachines(t *testing.T) {
 		if code := code2; code != 1 || !strings.Contains(shellErr.String(), "ended on the other machine") {
 			t.Errorf("%d %s", code, shellErr.String())
 		}
-	} else if out := ask(1, "terminal"); out["word"] != "no_terminal_here" {
-		t.Logf("%v", out)
+	} else {
+		// The shell owns standard output, so a refusal is words for a person and no JSON.
+		var shellOut, shellErr syncBuffer
+		code := hostCtx(t, context.Background(), strings.NewReader(""), &shellOut, &shellErr, a.host("terminal", way...)...)
+		if code != 1 || !strings.Contains(shellErr.String(), "works on Linux only") {
+			t.Errorf("%d %q %s", code, shellOut.String(), shellErr.String())
+		}
 	}
 	offline(t, b, fleetFlags{op: "remove", device: a.pub})
 	if out := ask(1, "can"); out["word"] != "removed_device" {

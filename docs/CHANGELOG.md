@@ -1,6 +1,8 @@
 ## 2026-12-26 - Shared folders keep away from what the machine runs
 
 ### Security
+- On Windows a folder is also recognised by its other names (junction, short 8.3 name, capital letters). Reading a small state file while
+  another program replaces it is tried again instead of failing; the CI job list could come up empty for a moment.
 - `p2pnode --host-op serve` refuses a folder that holds the checks file or the jobs of a CI runner on the same machine, also through a link or a
   parent folder, and a folder for writing that holds a program the runner or the terminal starts. It never replaces a file with the content of a
   checks file, a node's config or an access file, and writes nothing into a bare git repository

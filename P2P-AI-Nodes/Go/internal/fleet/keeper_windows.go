@@ -18,9 +18,24 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+var errNotPlain = errors.New("the fleet log file is not a regular file")
+
 // openOwnerOnly opens path for reading after checking that it is a regular file and not a link.
 // A missing file gives os.ErrNotExist.
-func openOwnerOnly(path string) (*os.File, error) {
+//
+// While another program replaces the file, Windows can for a moment refuse to open it, show no file, or hand out the old one
+// under the new name, so those answers are asked for again (at most about a second). Every try checks everything anew.
+func openOwnerOnly(path string) (f *os.File, err error) {
+	for try := 0; ; try++ {
+		f, err = openOnce(path)
+		if err == nil || errors.Is(err, errNotPlain) || try >= 100 || try >= 3 && errors.Is(err, os.ErrNotExist) {
+			return f, err
+		}
+		time.Sleep(time.Duration(min(try+1, 10)) * time.Millisecond)
+	}
+}
+
+func openOnce(path string) (*os.File, error) {
 	st, err := os.Lstat(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -29,7 +44,7 @@ func openOwnerOnly(path string) (*os.File, error) {
 		return nil, errors.New("cannot open the fleet log file")
 	}
 	if !st.Mode().IsRegular() {
-		return nil, errors.New("the fleet log file is not a regular file")
+		return nil, errNotPlain
 	}
 	f, err := os.Open(path)
 	if err != nil {

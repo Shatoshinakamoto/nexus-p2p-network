@@ -7,7 +7,8 @@
 - **Affected:** `P2P-AI-Nodes/Go`: `internal/hostapi` (`p2pnode --host-op serve`) since pull request 836.
 - **What changed:** the server refuses folders with the runner's checks file or jobs, and folders for writing with its programs, with and without
   links and under second names. The runner notes these places next to the fleet log and does not start when it cannot. A file whose content is
-  a checks file, a node's config or an access file is never replaced. Bare git repositories take nothing. No new dependency.
+  a checks file, a node's config or an access file is never replaced. Bare git repositories take nothing. On Windows names are resolved by the
+  system itself (`GetFinalPathNameByHandle`), so junctions and short names are seen through. No new dependency.
 - **Why it is secure now:** the list is read again with the access file, for every session and while one is open; a damaged list closes everything (CWE-636).
 - **Verification:** `HistoryTest/runs/2026-12-26_205858Z_fleet_709f06d` (changed packages with the race detector, DCO, secret scan, SAST gate: pass)
 
