@@ -617,6 +617,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/node_attach_timings_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_attach_unloaded_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_busy_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/node_counts.go
+644 P2P-AI-Gateways/Go/internal/gateway/node_counts_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_dial.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_dial_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_embed.go

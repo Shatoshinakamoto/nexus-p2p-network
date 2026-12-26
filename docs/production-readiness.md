@@ -6,7 +6,7 @@ Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the
 
 ## Evidence
 
-- **CI on GitHub** (`.github/workflows/ci-cd.yml`): last fully green on 2026-11-02 (after PR #22). It has not run since. The jobs are:
+- **CI on GitHub** (`.github/workflows/ci-cd.yml`): runs for every push to `main` and every pull request again since 2026-12-17; `main` was fully green at f66277201 on 2026-12-26. The jobs are:
   - one per language: `go`, `rust`, `cpp`, `typescript`, `python`, `web`, plus `protocol`;
   - `test-all` on Windows and Ubuntu;
   - scanning: `security-scans`, `secret-scan` and, from 2026-11-12, `sast` (Bandit, gosec, Semgrep with a reviewed baseline, [commands/sast-gate.md](commands/sast-gate.md));
@@ -14,10 +14,10 @@ Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the
   - stacks: `component-stack` and `compose-smoke`;
   - `build-images` (publishes to GHCR from `main`).
 
-  While it is off, [manual-test-procedure.md](manual-test-procedure.md) maps every job to the command that replaces it.
+  [manual-test-procedure.md](manual-test-procedure.md) maps every job to the command that replaces it when GitHub cannot run it.
 - **Test history:** 1,219 runs archived up to 2026-11-18 (995 pass, 64 partial, 125 fail, 35 invalid); 373 of them on the maintainer's Windows PC, the rest in cloud Linux containers.
 - **Local CI on the PC** (since 2026-11-18, [features/local-ci.md](features/local-ci.md)): `scripts/local_ci.py` runs the old CI checks for all three repositories on the maintainer's PC and posts commit statuses; all three were green on 2026-11-18.
-- **Unit and integration tests:** all 4 gateways, all 5 nodes, the C++ runtime, the web app. Reproduce with `scripts/test-all.sh` or `scripts\test-all.ps1`.
+- **Unit and integration tests:** both gateways, all 5 nodes, the C++ runtime, the web app. Reproduce with `scripts/test-all.sh` or `scripts\test-all.ps1`.
 - **Load test** (2026-11-12, Windows PC, Docker Desktop, [commands/load-test.md](commands/load-test.md)): the first run found that full nodes were quarantined under load (90 % errors). After the fix the same load passes with 0 errors and clean 503 load shedding. A one-hour soak at 1.5 requests a second answered 5,400 of 5,400 with p95 under 1 s in every 5-minute window and no memory growth.
 - **Windows node setup** (2026-11-12, [commands/setup-ps1-pc-check.md](commands/setup-ps1-pc-check.md)): `setup.ps1` in PowerShell 5.1 and 7 against a TLS gateway on the same PC, 65 of 65, single node and three OSes with the host Ollama. It found and fixed two faults (a node advertising the owner's own host models; multi-OS with the host Ollama refused by Compose).
 - **Docker runs on the PC:** all five node images against real Ollama (2026-11-07, 189/0 each); the negative and restart suites with all five images (2026-11-09).
@@ -27,7 +27,7 @@ Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the
 
 | Area | Required before public launch | State |
 |---|---|---|
-| Build | All components compile in CI on clean machines | 🟡 they did on 2026-11-02, the last CI run. Since then builds are checked by hand (cloud container and Windows PC). |
+| Build | All components compile in CI on clean machines | ✅ all 22 jobs of `ci-cd.yml` passed on GitHub's machines for f66277201 on 2026-12-26: gateways, nodes, clients, C++ runtime, web app, the desktop app on Linux, `test-all` on Windows and Ubuntu, and the images. Installers of the desktop app are built by hand. |
 | Tests | Unit, integration, e2e, load, soak, 2-machine distributed test | 🟡 unit and integration tests for every component; Docker stack suites; a load test and a one-hour soak on one PC (2026-11-12); chaos runs (node crash, backend crash, gateway restart) with Go nodes, each recovered (2026-11-14); backend-crash runs with every node language after the backend breaker, worst request 3.4 to 4.4 s, and 1.4 to 2.4 s with the integration stack's DNS bound; a network partition of a node, given up on in about 6 s, and a slow, lossy link to a node (2026-11-15). Real-model load runs found busy nodes taken for gone (fixed by PR #592; the follow-up for slow model lists is PR #605). The 24 h soak of 2026-11-17 stopped at 14 h 43 min on a Windows Update restart and is recorded `invalid` (PR #602). Missing: a full 24 h soak, any test across two machines or a WAN. |
 | AuthN/Z | Strong password hashing, server-side sessions, API keys, real roles, MFA | 🟡 **Web:** Argon2id (PBKDF2 for FIPS, scrypt fallback), opaque HttpOnly sessions, CSRF, roles in the database, TOTP two-factor with recovery codes and `MFA_REQUIRE_ADMIN`, per-user gateway keys (2026-11-08). **Gateways:** hash-only API keys, owner-only atomic key store. **Universal accounts** (ADR-030): account service with PBKDF2, TOTP, passkeys, PKCE and 5-minute per-gateway tokens; gateways and hubs accept them when opted in (PRs #565, #570, #582, #595). Missing: the apps signing in through it (A3). |
 | Limits | Fail-closed rate limits, caps, per-IP flood control, graceful overload | ✅ per-key and per-IP rate limits, lockout, monthly and concurrency caps in every gateway; the Go gateway shares them across replicas through Redis. Since 2026-11-12 a full node is failed over, not quarantined, and an overloaded model answers 503 with `Retry-After`. Since 2026-12-12 the gateway also learns a node's own job limits (register, heartbeat and attach; NODE-SPEC 7.1), and since 2026-12-25 carries them across Redis replicas for HTTP-registered nodes (`PRC-F-30`). |
@@ -42,7 +42,6 @@ Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the
 
 ## Known blockers
 
-- **CI on GitHub is off** (no Actions minutes since 2026-11-02). Local CI on the maintainer's PC replaces it for now; it is not a clean, independent machine.
 - **Secrets in git history:** the dev secrets committed in the root `.env` (commit 3a6d2fd) were rotated on 2026-11-17; the old values stay in git history and must never be used again.
 - **No multi-machine evidence:** no two-host run over a LAN or WAN (stages 2 and 3 of [testing/two-host-tls-test-plan.md](testing/two-host-tls-test-plan.md)), no live discovery with public gateways, no two-machine sharded inference.
 - **No Linux host run:** the stacks have not run on a dedicated Linux Docker Engine host, nor with GPU passthrough (AMD ROCm or NVIDIA) on Linux.
@@ -56,6 +55,7 @@ Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the
 Full prioritized plan: [MASTER-TODO.md](MASTER-TODO.md) and [../NEXT_TODO.md](../NEXT_TODO.md) (release gates G0 to G9).
 
 ## History
+- **2026-12-26:** Build closed and the blocker "CI on GitHub is off" removed: CI runs on GitHub again since 2026-12-17.
 - **2026-12-12 (third pass):** Limits, Enrolment and Ops closed; Build, Tests, AuthN/Z, Transport and Inference stay 🟡 ([PARTIAL-ROW-CLOSURE-2026-12-12-H](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md)).
 - **2026-12-12:** API, Supply chain and Containers closed; Limits, Enrolment and Ops text brought up to date; the other rows stay 🟡 ([PARTIAL-ROW-CLOSURE-2026-12-12-F](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md)).
 - **2026-11-21:** page refreshed for `main` 29eced74: local CI on the PC, secrets rotated, Go-only gateway, universal accounts, tracing, GPU backends, the invalid 24 h soak and the release pause.

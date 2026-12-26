@@ -1,3 +1,29 @@
+## 2026-12-26 — Gateways: a node's token counts are limited before a key is charged (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned. CWE-1284, CWE-20, CWE-770; OWASP API4
+- **Severity:** 5.4 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:L`, our own assessment; no EPSS without a CVE; KEV no
+- **Affected versions:** the Go gateway of the pre-releases `v0.1.0-alpha.1`, `v0.1.0-alpha.2`, `v0.1.0-alpha.3` and
+  `v0.1.0-alpha.5` and of every image published from `main` before this change, and the TypeScript gateway
+  (`decentralized/gateway`), which is built from source. It matters where keys have a monthly cap and other people's nodes
+  answer the requests. A gateway that sends them to its owner's nodes only is not concerned.
+- **What was fixed:** a key's monthly use is counted with the numbers that the answering node reports, and both gateways
+  checked those numbers too little, so a key's limit could be wrong. No key, prompt or answer was exposed. The credits that
+  contributors earn have a limit of their own and were not affected.
+- **What to do:** update the gateway. `GET /v1/admin/usage` shows the use of each key: a number that does not fit what the key
+  did comes from before the update, and starts anew with the next month.
+- **Why it is secure now:** a reported count is taken only within what the request can have: its output limit for the reply, its
+  size for the prompt. That happens once, where an answer enters the gateway, before metering, usage or credits read it
+  (CWE-1284, NIST SI-10). Anything else counts as missing, and the gateway's own estimate is charged, under the same limit
+  (CWE-636). The TypeScript gateway also refuses a chat that cannot fit into the key's month before a node works on it, as the
+  Go gateway does since 2026-12-12 (CWE-770, NIST SC-5).
+- **Accepted risk:** a node can still report less than it did. The gateway has no tokenizer of the model to check that with
+  ([features/request-and-project-caps.md](features/request-and-project-caps.md), section 6).
+- **Found by:** our own review while the TypeScript gateway got the Go gateway's check. No sign that anybody used this is
+  known.
+- **Dependencies:** none added or updated.
+- **Verification:** the tests of both gateways, false counts of every kind for plain and streamed answers, attached nodes,
+  attachments, embeddings, swarm runs and a hub's answers, and the 129 shared API cases with both gateways.
+
 ## 2026-12-26 — Offline security lab: gosec v2.31.0 in the lab images
 - **Type:** update of a scanner
 - **CVE / CWE / advisory:** none; CWE-754
@@ -14,7 +40,8 @@
   Licences: none that needs a review ([files/dependency-licences.md](files/dependency-licences.md)).
 - **Residual risk:** the two images were not built here, for lack of a container engine; the tools were built and run the way
   the images do it.
-- **Verification:** the lab's tests and `scripts/offline_lab_e2e.py --offline` with the six real tools.
+- **Verification:** the lab's 38 tests and `scripts/offline_lab_e2e.py --offline`, both with the six real tools: 14 findings in
+  the test project, 0 tool errors ([run](../HistoryTest/runs/2026-12-26_125016Z_ci-replay_6f8a978/RUN.md)).
 
 ## 2026-12-26 — Release workflow: least rights, pinned actions, no hidden build error
 - **Type:** hardening

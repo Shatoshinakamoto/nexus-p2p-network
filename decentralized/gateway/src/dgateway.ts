@@ -17,6 +17,7 @@ import type http from "node:http";
 import { Readable } from "node:stream";
 import { Gateway, ApiError, parseOpenAI, refuseRequirements, requestUrl, type Ctx } from "p2p-gateway";
 import { mayUse } from "p2p-gateway/core";
+import { answerTokens, boundNodeCounts } from "p2p-gateway/node_counts";
 import { capOutput } from "p2p-gateway/options";
 import { randomBytes } from "node:crypto";
 import { loadOrCreatePoolSecret, projectPseudonym, poolAnswer, completionJson, completionSse } from "./hub_pool.js";
@@ -222,6 +223,7 @@ export class DecentralizedGateway extends Gateway {
     this.enforce(key);
     // SECURITY: the key's model allow-list and the model catalog answer like an unknown model (OWASP API5, CWE-204)
     if (!mayUse(key, canon.model) || (this.registry.modelCatalog && !this.registry.modelCatalog.lookup(canon.model))) throw new ApiError(404, "model not found", "model_not_found");
+    this.capPrecheck(key, canon); // SECURITY: the hub's answer counts towards this key's monthly cap; before capOutput (CWE-770)
     capOutput(canon.options, this.cfg.maxOutputTokens); // bounded output (CWE-770)
     if (this.globalInflight >= this.cfg.maxConcurrentGlobal) throw new ApiError(503, "gateway busy", "overloaded", 1);
     if (key.role !== "admin" && (this.keyInflight.get(key.id) ?? 0) >= this.cfg.maxConcurrentPerKey) throw new ApiError(429, "too many concurrent requests", "concurrency_limit", 1);
@@ -236,6 +238,10 @@ export class DecentralizedGateway extends Gateway {
     if (!("json" in r)) throw new ApiError(r.status, r.error, r.status === 503 ? "no_capacity" : r.status === 404 ? "model_not_found" : r.status === 400 ? "invalid_request" : "hub_unreachable");
     const a = poolAnswer(r.json);
     if (!a) throw new ApiError(502, "the hub is unreachable or answered something unexpected", "hub_unreachable");
+    // SECURITY: the hub's token counts are limited like a node's before they are charged and shown (CWE-1284).
+    const counts = { prompt_eval_count: a.prompt, eval_count: a.completion }, sent = { messages: out.messages, options: canon.options };
+    boundNodeCounts(counts, sent, Buffer.byteLength(JSON.stringify(out)), this.cfg.maxOutputTokens);
+    [a.prompt, a.completion] = answerTokens(counts, sent, a.text, this.cfg.maxOutputTokens);
     this.keys.record(key.id, a.prompt, a.completion); // the caller's key pays, as for a local answer
     const id = "chatcmpl-" + randomBytes(12).toString("hex"), now = Math.floor(Date.now() / 1000);
     if (canon.stream) {

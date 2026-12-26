@@ -251,10 +251,10 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/cluster-architecture.md](features/cluster-architecture.md), [features/latency-optimization.md](features/latency-optimization.md) | Feature notes |
 | [features/node-gateway-tls.md](features/node-gateway-tls.md) | C++ and Rust node https/mTLS/pin to the gateway |
 | [features/gateway-metrics.md](features/gateway-metrics.md) | All four gateways: Prometheus `/metrics` behind its own token; every metric and label |
-| [features/request-and-project-caps.md](features/request-and-project-caps.md) | Go gateway: opt-in monthly request caps, per-project caps and the pre-dispatch token-estimate check |
+| [features/request-and-project-caps.md](features/request-and-project-caps.md) | Monthly caps of a key: token cap with an estimate before dispatch, limits for the token counts a node reports (both gateways), opt-in request and per-project caps (Go gateway) |
 | [features/tier-prompt-check.md](features/tier-prompt-check.md) | Go gateway tiered mode: lower-tier notes checked against the original prompt (Jidoka), `GATEWAY_TIER_PROMPT_CHECK` |
 | [features/gateway-shared-state.md](features/gateway-shared-state.md) | Go gateway: Redis-shared rate limits, usage caps and API keys across replicas |
-| [features/gateway-conformance.md](features/gateway-conformance.md) | Conformance suite: the same requests against the Go, Python, TypeScript and Rust gateways with a mock node; what it covers and how it is secure |
+| [features/gateway-conformance.md](features/gateway-conformance.md) | Conformance suite: the same requests against the Go and the TypeScript gateway with a mock node; what it covers and how it is secure |
 | [features/gateway-trust-levels.md](features/gateway-trust-levels.md) | All four gateways: `private`/`trusted`/`public` node levels, key `min_trust`, `X-P2P-Trust`, no fallback to lower levels; in Go also approval levels, Redis and workspace copies |
 | [features/node-endpoint-guard.md](features/node-endpoint-guard.md) | Go and TypeScript gateway: where the gateway may call when a node registered an address. The rule at connect time, `GATEWAY_NODE_PRIVATE_HOSTS`, refusals and limits |
 | [features/gateway-plan-signing.md](features/gateway-plan-signing.md) | Go gateway: signed execution plans for the distributed runtime, the plan key, and the shared Go/C++ test vector |

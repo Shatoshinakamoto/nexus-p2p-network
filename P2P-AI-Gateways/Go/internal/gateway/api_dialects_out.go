@@ -252,7 +252,7 @@ func (s *streamOut) dialectBegin() {
 		// input_tokens is an estimate here; the exact count from the node goes in message_delta at the end.
 		s.event("message_start", Map{"type": "message_start", "message": Map{"id": s.ds.id, "type": "message",
 			"role": "assistant", "model": s.c.Model, "content": []any{}, "stop_reason": nil, "stop_sequence": nil,
-			"usage": Map{"input_tokens": EstimateTokens(msgText(s.msgs)), "output_tokens": 0}}})
+			"usage": Map{"input_tokens": int(creditPromptEstimate(s.body)), "output_tokens": 0}}})
 		s.event("ping", Map{"type": "ping"})
 	case apiResponses:
 		s.ds.id = "resp_" + randHex(12)

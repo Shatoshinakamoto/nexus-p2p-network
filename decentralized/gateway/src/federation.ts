@@ -21,7 +21,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import https from "node:https";
 import { GatewayKey, verifySig } from "p2p-decentralized-protocol";
-import { checkOptions, capOutput } from "p2p-gateway/options";
+import { checkOptions } from "p2p-gateway/options";
 import { meetsTrust, stricterTrust, modelBase, MODEL_NAME_RE, type ApiKey, type Json, type Trust } from "p2p-gateway/core";
 import type { Gateway } from "p2p-gateway";
 import { loadOrCreateKey } from "./advertiser.js";
@@ -327,10 +327,11 @@ export class FederationMember {
     };
     try {
       const { secret } = this.internalKey();
-      const opts: Json = { ...req.opts }; capOutput(opts, this.gw.cfg.maxOutputTokens);
       const timer = setTimeout(() => job.ac.abort(), (this.gw.cfg.nodeTimeoutSec + 30) * 1000); timer.unref();
       let r: { status: number; body: Json };
-      try { r = await this.loopback(secret, need, { model: req.model, messages: req.msgs, stream: false, options: opts }, job.ac.signal); }
+      // The options go in as the hub set them: this gateway's own chat route bounds the output length (capOutput) and
+      // checks the internal key's monthly cap against the limit that was asked for (capPrecheck).
+      try { r = await this.loopback(secret, need, { model: req.model, messages: req.msgs, stream: false, options: req.opts }, job.ac.signal); }
       finally { clearTimeout(timer); }
       if (job.cancelled) return finish("cancelled", "cancelled", { status: "cancelled" });
       if (r.status !== 200) {

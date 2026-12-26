@@ -1,3 +1,25 @@
+## 2026-12-26 - Monthly limits of API keys: a node's token counts are checked (please update)
+
+### Security
+- Both gateways charge a key with the token counts that the answering node reports, and checked them too little. They are now
+  limited to what the request can have. Affected: gateways whose keys have a monthly cap and whose requests are answered by
+  other people's nodes, in `v0.1.0-alpha.1`, `.2`, `.3`, `.5`, in every gateway image published from `main` before this change,
+  and in the TypeScript gateway built from source. **Please update**; severity and advice are in the
+  [SECURITY-LOG](SECURITY-LOG.md) entry of the same day.
+
+### Changed
+- The TypeScript gateway (`decentralized/gateway`) refuses a chat that cannot fit into its key's monthly cap before a node works
+  on it (429 `quota_exceeded`), as the Go gateway does since 2026-12-12. A key with little left is refused earlier than before
+  ([features/request-and-project-caps.md](features/request-and-project-caps.md)).
+- An answer without a usable count is charged with the gateway's estimate, now never with more than the request's output limit.
+
+### Fixed
+- CI checks the 129 shared API cases with both gateways on Linux. It had checked the Go gateway only, so two cases that the
+  TypeScript gateway failed went unnoticed ([features/gateway-conformance.md](features/gateway-conformance.md)). It also runs
+  the 143 tests of the protocol library, the decentralized gateway and the directory, which no job had run.
+- Documents: `DGW_ACCOUNTS_MONTHLY_CAP=none` gives a new account the gateway's cap for new keys, not a key without a cap.
+  [production-readiness.md](production-readiness.md) says that CI on GitHub is back.
+
 ## 2026-12-26 - Offline security lab: gosec v2.31.0
 
 ### Changed

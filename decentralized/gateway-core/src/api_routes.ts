@@ -39,6 +39,7 @@ import {
   ApiKey, Json, KeyStore, MODEL_NAME_RE, Node, Registry, Trust, canServe, estimateTokens, gzipBody, mayUse, meetsTrust,
   modelBase, modelVramGb, signRequest, validateMessages,
 } from "./core.js";
+import { boundCount, embedTokenLimit } from "./node_counts.js";
 import type { NodeRule } from "./node_dial.js";
 import { checkOptions } from "./options.js";
 import { ApiError, Canon, Ctx } from "./server.js";
@@ -330,7 +331,8 @@ async function embeddings(g: Host, c: Ctx): Promise<void> {
     data: vecs.map((v, i) => ({ object: "embedding", index: i, embedding: q.base64 ? float32B64(v) : v })) });
 }
 
-/** Signed /api/embed on each node in turn; 404/405/501 = no embeddings there (skipped, not a failure). */
+/** Signed /api/embed on each node in turn; 404/405/501 = no embeddings there (skipped, not a failure). Returns the
+ * vectors and the node's own prompt token count, limited to what the inputs can hold (0 = none; the caller estimates). */
 async function callEmbed(g: Host, nodes: Node[], body: Json, want: number): Promise<[number[][], number]> {
   const raw = Buffer.from(JSON.stringify(body)); let last = "no capacity";
   for (const n of nodes) {
@@ -350,8 +352,8 @@ async function callEmbed(g: Host, nodes: Node[], body: Json, want: number): Prom
       const out = JSON.parse((await readLimited(r, MAX_EMBED_REPLY)).toString("utf8"));
       const vecs = out && typeof out === "object" ? out.embeddings : undefined;
       if (!validVectors(vecs, want)) { n.failures++; last = "node returned invalid response"; continue; } // SECURITY: untrusted node output validated (CWE-20)
-      const pec = out.prompt_eval_count;
-      return [vecs, isNum(pec) && pec > 0 && pec < 1e9 ? Math.floor(pec) : 0];
+      // SECURITY: the count is the node's claim and is charged to the caller's key (node_counts.ts, CWE-1284).
+      return [vecs, boundCount(out.prompt_eval_count, embedTokenLimit(body.input))];
     } catch (e) {
       if (e instanceof ApiError) throw e;
       g.nodeRule.note(n.name, e);

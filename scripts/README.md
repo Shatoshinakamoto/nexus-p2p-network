@@ -52,7 +52,7 @@ bash scripts/lint-all.sh
 Build compiles each discovered Go module, Rust manifest, and the C++ runtime,
 syntax-checks the Python node/gateway code, and builds the web frontend. Test
 runs Go/Rust/C++ tests, Python tests if present, the gateway conformance suite
-(the same requests against all four gateways on loopback,
+(the same requests against the Go gateway and, on Linux, the TypeScript gateway on loopback,
 [docs/commands/gateway-conformance.md](../docs/commands/gateway-conformance.md)), and web typechecking. Lint runs
 gofmt/go vet, cargo fmt/clippy, the C++ warning-as-error build, Python syntax
 checks, and frontend ESLint/typechecking. Python test files require pytest and

@@ -54,7 +54,7 @@ Reputation signals (`first_seen_unix`, `reliability`, `reliability_recent`) are 
 
 The answer carries `X-P2P-Route: hub-pool`.
 
-Before the call, the same checks as a local request apply: rate limit, monthly cap (charged with the hub's token counts), model allow-list, output cap and concurrency limits. Some requests always stay on this gateway: those that need `private` (members are never private), requests with tools, and chats without a project.
+Before the call, the same checks as a local request apply: rate limit, monthly cap (the request must fit into it), model allow-list, output cap and concurrency limits. The key is charged with the hub's token counts, which are limited to what the request can have, like a node's ([request-and-project-caps.md](request-and-project-caps.md)). Some requests always stay on this gateway: those that need `private` (members are never private), requests with tools, and chats without a project.
 
 Only text messages and a few generation options go out. The answer is rebuilt from its text, finish reason and whole token counts; a `stream: true` request gets it as a short SSE stream. Hub failures become fixed texts.
 
@@ -107,7 +107,7 @@ Add the discovery settings to advertise:
 | `DGW_ACCOUNTS_FILE` | none | Absolute path of the accounts file (required when on). Holds password hashes and TOTP secrets: keep it `0600` on a volume only the gateway user can read; a damaged or group-readable file stops start-up. |
 | `DGW_ACCOUNTS_SIGNUP` | `closed` | `closed`: the operator creates accounts (Admin > Accounts). `open`: anyone who can reach the gateway may register (5 per IP per hour). |
 | `DGW_ACCOUNTS_MAX` | `1000` | 1-100000 accounts in total. |
-| `DGW_ACCOUNTS_MONTHLY_CAP` | `200000` | Monthly token cap of each new account's key (0-10^12, or `none`). |
+| `DGW_ACCOUNTS_MONTHLY_CAP` | `200000` | Monthly token cap of each new account's key (0-10^12). `none` gives it the gateway's cap for new keys, `DEFAULT_MONTHLY_TOKENS` (1000000), not a key without a cap. |
 | `DGW_ACCOUNTS_SESSION_HOURS` | `12` | 1-168: absolute session lifetime; sessions also end after 60 idle minutes. |
 | `DGW_ACCOUNTS_HASH` | `scrypt` | `scrypt` or `pbkdf2`: the hash for new passwords. `pbkdf2` is PBKDF2-HMAC-SHA-256 with 600000 iterations, the FIPS 140-3 approved choice (NIST SP 800-132); use it with a FIPS-validated OpenSSL provider. Both kinds always verify, and each person's hash moves to the chosen one at their next sign-in, so switching locks nobody out. Anything else stops start-up. |
 | `DGW_HUB_ADMIN_URL` | none (off) | Admin API of a federation hub (the Go `federation-hub`) whose member list the network map shows: https, or http to a loopback address. Set together with `DGW_HUB_MONITOR_KEY_FILE`. |

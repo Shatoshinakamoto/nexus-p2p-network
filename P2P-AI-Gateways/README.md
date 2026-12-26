@@ -17,9 +17,9 @@ the last commit that has them is 56e497b. The TypeScript gateway's code lives on
 decentralized gateway, in [`decentralized/gateway-core`](../decentralized/gateway-core/README.md). Nodes still come in five
 languages (`P2P-AI-Nodes/`) and all attach to the Go gateway.
 
-The Go gateway must also pass the **conformance suite** in [`conformance/`](conformance/): 129 requests on loopback with a
-mock node (`python3 conformance/run.py`; add `--gateway go,dts` to check the decentralized gateway too; see
-[docs/features/gateway-conformance.md](../docs/features/gateway-conformance.md)).
+The Go gateway and the decentralized gateway must also pass the **conformance suite** in [`conformance/`](conformance/): 129
+requests on loopback with a mock node (`python3 conformance/run.py --gateway go,dts`; without the option it checks the Go
+gateway only; see [docs/features/gateway-conformance.md](../docs/features/gateway-conformance.md)). CI on Linux runs both.
 
 ## Docs
 - [`.env.example`](.env.example): all configuration keys.

@@ -396,6 +396,12 @@ rate-limited the cloud container, so the image build and an in-image e2e are PC 
 The full gateway→node→lab-runner container path (with a real no-network container and live egress canaries) is a
 PC/cloud container run, tracked as a follow-up.
 
+gosec v2.31.0 (2026-12-26, commit `6f8a97863`):
+
+- [runs/2026-12-26_125016Z_ci-replay_6f8a978](../../HistoryTest/runs/2026-12-26_125016Z_ci-replay_6f8a978/RUN.md) — among the
+  steps of the CI workflow: the lab's 38 tests and the offline end-to-end script with the six real tools in the versions of
+  the lab images, `govulncheck` on the two Go tools. **pass**.
+
 ARTEX engine increment 1 (2026-12-12, commit `51d839f`):
 
 - [runs/2026-12-12_122111Z_labartex_51d839f](../../HistoryTest/runs/2026-12-12_122111Z_labartex_51d839f) — unit

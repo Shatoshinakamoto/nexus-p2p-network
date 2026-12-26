@@ -46,7 +46,16 @@ pytest_junit() {
 # Go modules that feed the gate. Their exit codes still gate the run (set -e).
 go_json "$report_dir/gateways-go.json" P2P-AI-Gateways/Go
 step "Gateway core TS (decentralized)"; (cd decentralized/gateway-core && npm ci && npm test)
-step "Gateway conformance"; python3 -m unittest P2P-AI-Gateways/conformance/test_run.py && python3 P2P-AI-Gateways/conformance/run.py
+# Both gateways answer the same shared cases. Until 2026-12-26 only the Go gateway was checked, and two cases failed on
+# the TypeScript one unnoticed. Two commands, because a failure in front of && does not stop a script under set -e.
+step "Gateway conformance"
+python3 -m unittest P2P-AI-Gateways/conformance/test_run.py
+python3 P2P-AI-Gateways/conformance/run.py --gateway go,dts
+# The decentralized gateway's own tests and those of the packages around it; it links protocol and gateway-core, which
+# the line above has built.
+for p in protocol gateway directory; do
+  step "Decentralized TS ($p)"; (cd "decentralized/$p" && npm ci && npm test)
+done
 # Deterministic node tests: no host GPU probing; mocked nvidia-smi/rocm-smi/WMI output is tested.
 export P2P_NODE_GPU_PROBE=0
 go_json "$report_dir/node-go.json" P2P-AI-Nodes/Go

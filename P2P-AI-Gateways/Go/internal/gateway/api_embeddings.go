@@ -229,9 +229,11 @@ func float32Base64(v []float64) string {
 	return base64.StdEncoding.EncodeToString(buf)
 }
 
-// callEmbed posts body to /api/embed on each node in turn until one returns want valid vectors.
+// callEmbed posts body to /api/embed on each node in turn until one returns want valid vectors. It also returns the
+// node's own prompt token count, limited to what the inputs can hold (0 = none; the caller then estimates it).
 func (g *Gateway) callEmbed(ctx context.Context, nodes []*Node, body Map, want int) ([][]float64, int, *apiErr) {
 	raw, _ := json.Marshal(body)
+	inputs, _ := body["input"].([]string)
 	last := "no capacity"
 	for _, n := range nodes {
 		if ctx.Err() != nil {
@@ -252,7 +254,8 @@ func (g *Gateway) callEmbed(ctx context.Context, nodes []*Node, body Map, want i
 		g.Reg.AddInflight(n, -1)
 		switch {
 		case err == nil:
-			return vecs, pt, nil
+			// SECURITY: the count is the node's claim and is charged to the caller's key (node_counts.go, CWE-1284).
+			return vecs, min(pt, embedTokenLimit(inputs)), nil
 		case ctx.Err() != nil:
 			return nil, 0, newErr(499, "client closed request", "client_closed")
 		case status == 404 || status == 405 || status == 501:
