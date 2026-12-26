@@ -217,6 +217,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/attachments.go
 644 P2P-AI-Gateways/Go/internal/gateway/attachments_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/attachments_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/audit_playbooks.go
+644 P2P-AI-Gateways/Go/internal/gateway/audit_playbooks_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/autocluster.go
 644 P2P-AI-Gateways/Go/internal/gateway/autocluster_sim_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker.go
@@ -908,6 +910,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/upstream_load.go
 644 P2P-AI-Gateways/Go/internal/gateway/upstream_load_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/usage_models_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/usage_receipt.go
+644 P2P-AI-Gateways/Go/internal/gateway/usage_receipt_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/usage_summary.go
 644 P2P-AI-Gateways/Go/internal/gateway/usage_summary_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/versions.go
