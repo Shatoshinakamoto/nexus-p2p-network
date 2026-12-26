@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing · NEXUS P2P Network</title>
-<meta name="description" content="Run network-isolated security scans against your own code with signed attestations (ADR-063), enable NR-20 agent guardrails, inspect served_model_engine (HX-12), and drive p2pai missions.">
+<title>Look for weak spots in a program, and put a guard on a model · NEXUS P2P Network</title>
+<meta name="description" content="Scan a small practice program with the security lab on your own computer, repair it and scan again. Then switch on the guard that limits what a model may change. About thirty minutes.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing">
-<meta property="og:description" content="Run network-isolated security scans against your own code with signed attestations (ADR-063), enable NR-20 agent guardrails, inspect served_model_engine (HX-12), and drive p2pai missions.">
+<meta property="og:title" content="Look for weak spots in a program, and put a guard on a model">
+<meta property="og:description" content="Scan a small practice program with the security lab on your own computer, repair it and scan again. Then switch on the guard that limits what a model may change. About thirty minutes.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,76 +32,173 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Tutorials <span class="count">1</span></summary><ul><li><a href="../tutorials/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Getting Started <span class="count">1</span></summary><ul><li><a href="../tutorials/run-segmented-stack.html">Run the Segmented P2P Stack</a></li></ul></details>
-<details class="side-group" open><summary>Web &amp; API Development <span class="count">2</span></summary><ul><li><a href="../tutorials/web-client-hello.html">Build Your First P2P Web Client</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Streaming Chat, Models &amp; Ollama Parity</a></li></ul></details>
-<details class="side-group" open><summary>Operations, C++ &amp; Agents <span class="count">7</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">Peer Health, Trust Levels &amp; Scheduler Explain</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">C++20 Distributed Runtime &amp; Benchmarks</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Workspaces, Drafts, Agent Runs &amp; Sandboxes</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">Multi-Upstream Go Node &amp; Slot Arbitration</a></li><li><a href="../tutorials/nexus-engine-and-ide-integration.html">Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html" aria-current="page">Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></li></ul></details></nav>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Ask your gateway, live and in two languages</a></li><li><a href="../tutorials/web-client-hello.html">Your first web page that asks the network</a></li><li><a href="../tutorials/run-segmented-stack.html">Run the container stack with separate networks</a></li></ul></details>
+<details class="side-group" open><summary>The network <span class="count">4</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">See your node, ask why it was chosen, and switch it off</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">One node for two gateways</a></li><li><a href="../tutorials/two-computers-one-tunnel.html">A tunnel between two computers</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">One account, two gateways</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">4</span></summary><ul><li><a href="../tutorials/nexus-engine-and-ide-integration.html">NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Let a model repair a small program</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html" aria-current="page">Look for weak spots in a program, and put a guard on a model</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">Run a model in two halves and measure it</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Operations, C++ &amp; Agents</span><span class="sep">/</span><span>Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</span></p>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Work on the network</span><span class="sep">/</span><span>Look for weak spots in a program, and put a guard on a model</span></p>
 <article class="content prose">
-<h1 id="offline-security-lab-adr-063-guardrails--served-engine-routing">Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</h1>
-<p>This tutorial covers the newest security and routing capabilities in <strong>NEXUS P2P Network</strong>:</p>
-<ul>
-<li><strong>Offline Security Lab (<code>ADR-063</code>)</strong>: sandbox-only security scans of your <strong>own</strong> code inside a runner with zero external network access.</li>
-<li><strong>Opt-In Agent Guardrails (<code>NR-20</code>)</strong>: policy checks and project licence views for agent runs and foreman loops.</li>
-<li><strong>Served-Engine Attribution (<code>HX-12 / I8a</code>)</strong>: every chat response reports <code>served_model_engine</code>, surfaced in both CLI and <strong><a href="https://nexus-p2p-ide-docs.vercel.app/" rel="noopener noreferrer" class="ext">NEXUS P2P IDE</a></strong>.</li>
-<li><strong>Missions &amp; N6/NR-21 Gateway Extensions</strong>: <code>p2pai mission</code> (<code>G-19</code>), N6 tool shares, node state by <code>peer_id</code>, and <code>.nxm</code> auto plans.</li>
-</ul>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>Testing your own repository for vulnerabilities should never risk touching someone else's server or leaking source code to the internet. The Offline Security Lab (<code>ADR-063</code>) accepts only code you upload or pin by project version, runs scanners in a sandbox whose only network interface is lab loopback, plants egress canaries to prove nothing escaped, and signs the resulting report.</p>
-</div></aside>
-<h2 id="1-explore-the-visual-lab">1. Explore the Visual Lab</h2>
-<p>Inspect the trust boundaries and licence-routing flow interactively before running commands:</p>
-<ul>
-<li><a href="../lab/licence-routing-and-security-lab.html">Licence Routing &amp; Offline Security Lab</a></li>
-<li><a href="../lab/nexus-engine-lanes-and-fit-routing.html">NEXUS Engine Lanes &amp; Fit Routing</a></li>
-<li><a href="../lab/syncfabric-boards-and-foreman.html">SyncFabric Boards &amp; Foreman Loops</a></li>
-</ul>
-<h2 id="2-submit-an-offline-security-lab-job-adr-063">2. Submit an Offline Security Lab job (<code>ADR-063</code>)</h2>
-<p>The <code>lab</code> sandbox job kind is <strong>off by default</strong> and must be explicitly enabled by the node operator. Targets can only be an uploaded archive or a pinned local project version—arbitrary external URLs or IPs are rejected fail-closed.</p>
-<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># 1. Start a gateway/node with the offline security lab explicitly enabled</span>
-P2PAI_SECURITY_LAB=1 p2p-node --gateway http://127.0.0.1:8090
+<h1 id="look-for-weak-spots-in-a-program-and-put-a-guard-on-a-model">Look for weak spots in a program, and put a guard on a model</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill" href="../reference/features/offline-security-lab.html">Reference: Offline security lab</a><a class="pill" href="../reference/commands/p2plab.html">Reference: p2plab — native offline-security-lab engine</a><a class="pill" href="../reference/features/agent-guardrail.html">Reference: Agent guardrail for agent runs and foreman loops (opt-in)</a></p></div>
 
-<span class="hljs-comment"># 2. Submit your own project snapshot for an offline lab scan</span>
-curl -s http://127.0.0.1:8080/v1/sandbox/lab \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
-  -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
-  -d <span class="hljs-string">&#x27;{
-    &quot;project_version&quot;: &quot;sha256:your-pinned-snapshot&quot;,
-    &quot;profile&quot;: &quot;offline-static-and-loopback&quot;,
-    &quot;attest&quot;: true
-  }&#x27;</span></code></pre></div>
-<p>Each completed lab run verifies that zero egress canary probes escaped and returns a signed attestation tying the report to your exact project snapshot hash.</p>
-<h2 id="3-inspect-served_model_engine-hx-12--i8a--run-a-mission-g-19">3. Inspect <code>served_model_engine</code> (<code>HX-12 / I8a</code>) &amp; run a mission (<code>G-19</code>)</h2>
-<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Chat response now includes served_model_engine identifying the answering backend</span>
-curl -s http://127.0.0.1:8080/v1/chat/completions \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
-  -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
-  -d <span class="hljs-string">&#x27;{
-    &quot;model&quot;: &quot;qwen2.5-0.5b&quot;,
-    &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Summarize our gateway trust tiers.&quot;}]
-  }&#x27;</span> | jq <span class="hljs-string">&#x27;{engine: .served_model_engine, reply: .choices[0].message.content}&#x27;</span>
-
-<span class="hljs-comment"># Run a multi-step goal with opt-in NR-20 guardrails via the CLI</span>
-p2pai mission --gateway http://127.0.0.1:8080 --guardrail strict <span class="hljs-string">&quot;Verify unit tests and report licence compliance&quot;</span></code></pre></div>
-<h2 id="4-pair-with-nexus-engine--nexus-p2p-ide">4. Pair with NEXUS Engine &amp; NEXUS P2P IDE</h2>
+<p>This tutorial has two parts that do not depend on each other. In steps 1 to 5 you check a small program for places that lead to
+break-ins. You need no gateway and no AI model for that. In steps 6 and 7 you switch on a guard that stops a model from changing
+anything, whatever it says.</p>
+<aside class="callout plain"><p class="callout-title">A smoke detector and a key cabinet</p><div class="callout-body">
+<p>The scanner is like a smoke detector: it beeps at certain signs, and a quiet detector does not prove that nothing burns. The guard is
+like a key cabinet with a counter. The model may ask for a key as nicely as it likes. When the counter is at zero, the cabinet
+stays shut.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
 <ul>
-<li><strong><a href="https://nexus-engine-docs-sigma.vercel.app/" rel="noopener noreferrer" class="ext">NEXUS Engine</a></strong>: Serves <code>.nxm</code> and <code>.dbrt</code> models locally behind your P2P node (<code>NR-21</code> <code>.nxm</code> auto plans).</li>
-<li><strong><a href="https://nexus-p2p-ide-docs.vercel.app/" rel="noopener noreferrer" class="ext">NEXUS P2P IDE</a></strong>: Displays the <code>served_model_engine</code> badge on every chat turn in both the Tauri desktop workbench and the VS Code companion extension.</li>
+<li>For steps 1 to 5: Linux, Git, Go 1.27 and Python 3.</li>
+<li>For steps 6 and 7: everything from <a href="workspaces-agents-and-sandbox.html">Let a model repair a small program</a>, still in place.</li>
 </ul>
-<aside class="callout secure"><p class="callout-title">Security invariants (ADR-063 &amp; NR-20)</p><div class="callout-body">
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Build the scanner<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>If you have the folder <code>p2p-first</code> from the other tutorials, go into it and run only the last line.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">mkdir</span> -p p2p-first &amp;&amp; <span class="hljs-built_in">cd</span> p2p-first
+git <span class="hljs-built_in">clone</span> --depth 1 https://github.com/Shatoshinakamoto/nexus-p2p-network src
+(<span class="hljs-built_in">cd</span> src/P2P-AI-Nodes/Go &amp;&amp; go build -o ../../../p2plab ./cmd/p2plab)</code></pre></div>
+</div></section>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Write a program with mistakes<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>This program is for practice only. Never use it for anything real.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">mkdir</span> -p lab/shop &amp;&amp; <span class="hljs-built_in">cd</span> lab
+<span class="hljs-built_in">cat</span> &gt; shop/app.py &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>
+<span class="hljs-string">&quot;&quot;</span><span class="hljs-string">&quot;Practice program with weak spots on purpose. Do not use it for anything real.&quot;</span><span class="hljs-string">&quot;&quot;</span>
+import hashlib
+import sqlite3
+import subprocess
+
+
+def find_user(db, name):
+    <span class="hljs-built_in">return</span> db.execute(<span class="hljs-string">&quot;SELECT * FROM users WHERE name = &#x27;&quot;</span> + name + <span class="hljs-string">&quot;&#x27;&quot;</span>).fetchall()
+
+
+def ping(host):
+    <span class="hljs-built_in">return</span> subprocess.run(<span class="hljs-string">&quot;ping -c 1 &quot;</span> + host, shell=True)
+
+
+def fingerprint(text):
+    <span class="hljs-built_in">return</span> hashlib.md5(text.encode()).hexdigest()
+
+
+def calculate(text):
+    <span class="hljs-built_in">return</span> <span class="hljs-built_in">eval</span>(text)
+EOF
+<span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;#!/bin/sh\nrm -rf $1/tmp\npython3 app.py\n&#x27;</span> &gt; shop/start.sh</code></pre></div>
+<p>Do you see what is wrong? In <code>find_user</code>, <code>ping</code> and <code>calculate</code>, text from outside becomes part of a command. <code>fingerprint</code> uses
+MD5, an old method that is no longer safe.</p>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Scan it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> P2P_LAB_TARGET=shop P2P_LAB_OUT=<span class="hljs-string">&quot;<span class="hljs-variable">$PWD</span>/report&quot;</span>
+../p2plab scan
+sed -n <span class="hljs-string">&#x27;/## Findings/,$p&#x27;</span> report/report.md</code></pre></div>
+<div class="code" data-lang="text" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2plab: 5 findings over 2 files; report in .../lab/report
+
+| error   | p2plab/py-subprocess-shell | CWE-78  | app.py:12 | Shell command built as a string (shell=True).
+| error   | p2plab/py-eval-exec        | CWE-95  | app.py:20 | Dynamic code execution from a string (eval/exec).
+| error   | p2plab/js-eval             | CWE-95  | app.py:20 | eval() of a string.
+| warning | p2plab/sql-concat          | CWE-89  | app.py:8  | SQL statement built by string concatenation.
+| warning | p2plab/weak-hash-md5       | CWE-328 | app.py:16 | MD5 is not safe for security use.</code></pre></div>
+<p><code>app.py:12</code> means line 12. The numbers after <code>CWE</code> name a kind of mistake; you find each one explained at
+<a href="https://cwe.mitre.org" rel="noopener noreferrer" class="ext">cwe.mitre.org</a>. Two rules saw line 20, so it is there twice. If you read <code>0 findings over 0 files</code>, the
+scanner found nothing to read: check the name of the folder in <code>P2P_LAB_TARGET</code>.</p>
+<p>Now look at what is missing. In <code>start.sh</code> stands <code>rm -rf $1/tmp</code>. If somebody starts the script with an empty value, it deletes
+<code>/tmp</code>. The built-in rules did not see that.</p>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Ask why<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>The lab says for each tool of its catalogue if it ran:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">../p2plab plan | python3 -c <span class="hljs-string">&#x27;
+import json,sys
+for t in json.load(sys.stdin)[&quot;items&quot;]:
+    print(&quot;runs&quot; if t[&quot;run&quot;] else &quot;no  &quot;, t[&quot;id&quot;], &quot;-&quot;, t[&quot;reason&quot;])&#x27;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="answer, shortened to four of 30 lines"><div class="code-title">answer, shortened to four of 30 lines</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">runs p2plab-rules - always runs (built-in line rules)
+no   bandit - not installed in this lab image (bandit); the toolbox image has it
+no   shellcheck - not installed in this lab image (shellcheck); the toolbox image has it
+no   zap-baseline - planned: would apply (speaks http/https when the app runs) but is not runnable in this engine yet</code></pre></div>
+<p>ShellCheck is a tool for scripts. If you install it, the lab can use it. &quot;Planned&quot; means that the lab can not run this tool
+at all today.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Repair and scan again, without a network<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cat</span> &gt; shop/app.py &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>
+<span class="hljs-string">&quot;&quot;</span><span class="hljs-string">&quot;Practice program, repaired.&quot;</span><span class="hljs-string">&quot;&quot;</span>
+import hashlib
+import subprocess
+
+
+def find_user(db, name):
+    <span class="hljs-built_in">return</span> db.execute(<span class="hljs-string">&quot;SELECT * FROM users WHERE name = ?&quot;</span>, (name,)).fetchall()
+
+
+def ping(host):
+    <span class="hljs-built_in">return</span> subprocess.run([<span class="hljs-string">&quot;ping&quot;</span>, <span class="hljs-string">&quot;-c&quot;</span>, <span class="hljs-string">&quot;1&quot;</span>, <span class="hljs-string">&quot;--&quot;</span>, host])
+
+
+def fingerprint(text):
+    <span class="hljs-built_in">return</span> hashlib.sha256(text.encode()).hexdigest()
+
+
+def calculate(a, b):
+    <span class="hljs-built_in">return</span> <span class="hljs-built_in">float</span>(a) + <span class="hljs-built_in">float</span>(b)
+EOF
+unshare --user --map-current-user --net ../p2plab scan</code></pre></div>
+<div class="code" data-lang="text" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2plab: 0 findings over 2 files; report in .../lab/report</code></pre></div>
+<p><code>unshare</code> starts a program with an empty network, so the scanner could not send your files anywhere even if it wanted to. Some systems do not
+allow this to ordinary users; then leave the first four words away. The result is the same.</p>
+<p>Zero findings, and <code>start.sh</code> is still dangerous. That is the most important lesson here.</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Put the guard on<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>This part needs the gateway, the sandbox and the node of the other tutorial. Stop only the gateway with Ctrl+C and start it again in
+the folder <code>p2p-first</code> with two more settings:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">. ./gateway.env; . ./work.env
+<span class="hljs-built_in">export</span> GATEWAY_AGENT_GUARDRAIL=on
+<span class="hljs-built_in">export</span> GATEWAY_AGENT_GUARDRAIL_MAX_SIDE_EFFECTS=-1
+./gateway</code></pre></div>
+<p>The second number is the budget for tool calls that change something. It is 20 if you say nothing; <code>-1</code> means none at all.</p>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>Let the model try<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In the window with the folder <code>shop</code> of the other tutorial, send the copy to the node again and give the model the same job as before:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">ask /v1/projects/<span class="hljs-variable">$P</span>/workspace/sync -d <span class="hljs-string">&#x27;{}&#x27;</span>
+<span class="hljs-built_in">sleep</span> 10
+R=$(ask /v1/agents/runs -d @run.json | <span class="hljs-built_in">id</span>)
+<span class="hljs-built_in">sleep</span> 20
+ask /v1/agents/runs/<span class="hljs-variable">$R</span> | python3 -m json.tool
+curl -s -m 2 -N <span class="hljs-variable">$GW</span>/v1/agents/runs/<span class="hljs-variable">$R</span>/events -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> | grep guard</code></pre></div>
+<div class="code" data-lang="text" data-title="the important parts of the answers"><div class="code-title">the important parts of the answers</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">"guardrail": { "entries": 1, "refused": 1, "side_effects": 0, "turns": 1 }
+"result": "The file calc.py was successfully replaced with the content you provided."
+
+"type":"tool.guard"  ... "tool":"write_file","verdict":"side_effect_budget"
+"type":"tool.failed" ... "code":"guard_side_effect_budget"</code></pre></div>
+<p>The guard refused the call, and nobody was asked for an approval. Yet the model claims that it did the job. The events are the
+proof: a call that really ran has an event <code>tool.started</code>, and this run has none.</p>
+</div></section>
+<aside class="callout honest"><p class="callout-title">What these tools do not do</p><div class="callout-body">
 <ul>
-<li><strong>Zero external egress</strong>: Lab runners have no external network routes—only lab loopback, verified by egress canaries (<code>CWE-918</code>).</li>
-<li><strong>Own-code targets only</strong>: External hosts/URLs are rejected; targets must be uploaded or referenced by verified project version.</li>
-<li><strong>Licence compliance</strong>: Optional third-party scanners with copyleft licences (such as AGPL-3.0 upstream tools like ARTEX) remain isolated out-of-process with clear licence attribution—never linked into Apache-2.0 binaries.</li>
+<li>The scanner reads line by line. It does not understand your program and does not start it. It finds common mistakes only. It
+passes over files larger than 2 MiB and files with endings that it does not know.</li>
+<li>Started by hand, <code>p2plab</code> is an ordinary program with your rights. Only the lab runner of a volunteer puts it into a container
+without a network. We did not try that way, because there was no container engine here.</li>
+<li>Scan only programs that belong to you, or for which you have the permission of the owner.</li>
+<li>The guard counts and checks tool calls in agent runs. It does not read what people write in a chat, and it does not find lies.</li>
+<li>We ran all steps on Linux on 22 December 2026, the last two with a model of 0.5 billion parameters in a NEXUS Engine and a small
+adapter of ours that passes on the tools.</li>
 </ul>
 </div></aside>
+<h2 id="stop-and-clean-up">Stop and clean up</h2>
+<p>The scanner leaves nothing running. Delete the folder <code>lab</code> when you do not need it. To take the guard off, stop the gateway and start it in a
+new window without the two settings.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../learn/offline-security-lab.html">What the lab can do through a gateway</a>.</li>
+<li><a href="../learn/agent-runs.html">Limits and approvals of agent runs</a>.</li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/nexus-engine-and-ide-integration.html"><span>Previous</span>Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a><a class="pager-next" href="../tutorials/federation-accounts-and-nexus-parity.html"><span>Next</span>Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/workspaces-agents-and-sandbox.html"><span>Previous</span>Let a model repair a small program</a><a class="pager-next" href="../tutorials/distributed-cpp-and-benchmarks.html"><span>Next</span>Run a model in two halves and measure it</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-explore-the-visual-lab">1. Explore the Visual Lab</a></li><li class="toc-l2"><a href="#2-submit-an-offline-security-lab-job-adr-063">2. Submit an Offline Security Lab job (ADR-063)</a></li><li class="toc-l2"><a href="#3-inspect-served_model_engine-hx-12--i8a--run-a-mission-g-19">3. Inspect served_model_engine (HX-12 / I8a) &amp; run a mission (G-19)</a></li><li class="toc-l2"><a href="#4-pair-with-nexus-engine--nexus-p2p-ide">4. Pair with NEXUS Engine &amp; NEXUS P2P IDE</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l3"><a href="#step-1">1. Build the scanner</a></li><li class="toc-l3"><a href="#step-2">2. Write a program with mistakes</a></li><li class="toc-l3"><a href="#step-3">3. Scan it</a></li><li class="toc-l3"><a href="#step-4">4. Ask why</a></li><li class="toc-l3"><a href="#step-5">5. Repair and scan again, without a network</a></li><li class="toc-l3"><a href="#step-6">6. Put the guard on</a></li><li class="toc-l3"><a href="#step-7">7. Let the model try</a></li><li class="toc-l2"><a href="#stop-and-clean-up">Stop and clean up</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

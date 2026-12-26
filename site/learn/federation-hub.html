@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateways that work together · NEXUS P2P Network</title>
+<meta name="description" content="A hub lets gateways of different people share work. How a member joins, which requests it gets, what the hub sees and how a bad member is stopped.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Gateways that work together">
+<meta property="og:description" content="A hub lets gateways of different people share work. How a member joins, which requests it gets, what the hub sees and how a bad member is stopped.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group" open><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html" aria-current="page">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Run a gateway</span><span class="sep">/</span><span>Gateways that work together</span></p>
+<article class="content prose">
+<h1 id="gateways-that-work-together">Gateways that work together</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-verified" title="An archived run of the real program stands behind this page.">run for real</span> <span class="meta-note">A hub and two members passed all checks in containers on one Windows PC, with test engines instead of real models; hubs of different people over the open internet are not in the archive.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/p2p-hub-spoke-federation.html">Interactive 3D Lab: Hubs under hubs: how far one request can travel</a><a class="pill" href="../reference/features/federation-hub.html">Reference: Federation hub (Go gateway)</a><a class="pill" href="../reference/features/federation-member.html">Reference: Federation member (Go gateway)</a><a class="pill" href="../reference/features/master-scope-grants.html">Reference: Master scope grants (NR-13, RS-2b)</a><a class="pill" href="../reference/commands/federation-hub.html">Reference: federation-hub</a><a class="pill" href="../tutorials/federation-accounts-and-nexus-parity.html">Tutorial: One account, two gateways</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">Clubs with a common front desk</p><div class="callout-body">
+<p>Several sports clubs own halls. Each club keeps its own keys and its own rules.
+Together they open one front desk. Who comes to the desk gets a place in a free hall, no matter which club owns it.
+The desk is the <strong>hub</strong>. The clubs are the <strong>member</strong> gateways. A club can leave at any time, and the desk can send a club away.</p>
+</div></aside>
+<h2 id="what-you-can-do-with-it">What you can do with it</h2>
+<p>A hub joins the gateways of several owners. Its users need one address and one key, and the hub looks for a member that has the model and is free.</p>
+<p><strong>Both sides are off by default, and there is no hub built in.</strong> Somebody runs one, and you must want to join it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hub</td>
+<td>checked in containers and with a real small model on one computer</td>
+<td>the program <code>federation-hub</code>, or <code>GATEWAY_FEDERATION_HUB=on</code></td>
+</tr>
+<tr>
+<td>Member</td>
+<td>the same</td>
+<td><code>GATEWAY_FEDERATION=on</code> in the Go gateway, or <code>DGW_FEDERATION=on</code> in the <a href="decentralized-network.html">second gateway</a></td>
+</tr>
+<tr>
+<td>Members without an invitation, always <code>public</code>, 20 at most</td>
+<td>tested, off</td>
+<td><code>GATEWAY_FEDERATION_HUB_OPEN=true</code> at the hub, <code>GATEWAY_FEDERATION_OPEN=true</code> at the member</td>
+</tr>
+<tr>
+<td>Hub below another hub</td>
+<td>tested, off</td>
+<td>both switches on one gateway</td>
+</tr>
+<tr>
+<td>Outsiders who may look at settings</td>
+<td>tested, off</td>
+<td>see &quot;Who may look at your gateway&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<p>All settings are environment variables. The tutorial <a href="../tutorials/federation-accounts-and-nexus-parity.html">One account, two gateways</a> starts both sides.</p>
+<h2 id="how-a-member-joins">How a member joins</h2>
+<ol>
+<li>The hub admin makes a <strong>token</strong> for one member. It is shown once.</li>
+<li>The member writes three things from the hub into its settings: the address, the public key, and the token. If the hub made its own certificate, it hands that out too.</li>
+<li>The member calls the hub. It needs no open port of its own. The token is tied to the key of this member from now on.</li>
+<li>The member is <code>pending</code>. It gets no work.</li>
+<li>The hub admin approves it as <code>trusted</code> or <code>public</code>.</li>
+</ol>
+<figure class="diagram"><a class="only-dark" href="../diagrams/cc634585f5d343c5-dark.svg" title="Open the diagram at full size"><img src="../diagrams/cc634585f5d343c5-dark.svg" alt="A user asks the hub, the hub gives the question to an approved member when the member calls in, and the member&#39;s own node answers." loading="lazy"></a><a class="only-light" href="../diagrams/cc634585f5d343c5-light.svg" title="Open the diagram at full size"><img src="../diagrams/cc634585f5d343c5-light.svg" alt="A user asks the hub, the hub gives the question to an approved member when the member calls in, and the member&#39;s own node answers." loading="lazy"></a></figure>
+<h2 id="which-requests-a-member-gets">Which requests a member gets</h2>
+<ul>
+<li><strong>Plain chat only.</strong> Requests with tools, pictures, files or a workspace stay on the computers of the hub.</li>
+<li><strong>Never <code>private</code> requests.</strong> They stay with the hub operator. A <code>public</code> member gets only requests that allow it.</li>
+<li>The member decides too. By default it uses only its own nodes that are at least <code>trusted</code>, runs 2 requests at once, and gives 1,000,000 tokens a month.</li>
+<li>The answer comes back in one piece, not word by word.</li>
+</ul>
+<h2 id="what-each-side-sees">What each side sees</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hub</td>
+<td>all questions and answers of its users, names of models, how many nodes a member has at each trust level</td>
+</tr>
+<tr>
+<td>Member</td>
+<td>the questions that it answers, a made-up name for each hub user that stays the same, never the real key</td>
+</tr>
+<tr>
+<td>Node of the member</td>
+<td>the question that it answers</td>
+</tr>
+</tbody>
+</table></div>
+<p>The hub is not told the names, the addresses or the hardware of a member's nodes.</p>
+<h2 id="when-a-member-misbehaves">When a member misbehaves</h2>
+<ul>
+<li><strong>It fails or is slow.</strong> The hub waits for a limited time, then tries another one. After three failures in a row the member rests for 30 seconds (<code>GATEWAY_NODE_QUARANTINE_SEC</code>).</li>
+<li><strong>It answers with a strange form.</strong> The hub takes only known fields: text up to 4 MiB, and token numbers that it caps by the size of the request.</li>
+<li><strong>It is often unreliable.</strong> The member list shows a reliability number from the last 24 hours.</li>
+<li><strong>You want it gone.</strong> <code>DELETE /v1/admin/federation/members/{member_id}</code> ends the link at once and blocks its key.</li>
+</ul>
+<p>What the hub can <strong>not</strong> see is whether an answer is true, or whether the member used the model that it names.</p>
+<h2 id="who-may-look-at-your-gateway">Who may look at your gateway</h2>
+<p>Three ways give other people or programs a view without the full admin key:</p>
+<ul>
+<li><strong>Monitor key</strong>: a key with the role <code>monitor</code> can read four pages of the hub: status, members, groups of members and placement. Every other address answers 403.</li>
+<li><strong>Scoped admin keys</strong> (<code>GATEWAY_ADMIN_SCOPES=on</code>): <code>admin_observe</code> may read status, usage and the audit list, but no keys, tokens or projects. <code>admin_propose</code> may also try out a change without saving it.</li>
+<li><strong>Grants for an outside operator</strong> (<code>GATEWAY_MASTER_GRANTS=on</code>, needs the switch above too): you name the public key of somebody you trust. That side can then sign a pass for your gateway, for 30 days at most, to read or to try out. No pass can change something. You can cancel a pass at any time; write its id into <code>GATEWAY_MASTER_GRANTS_REVOKED</code> too, so that this lasts after a restart. This project ships no program that writes such passes.</li>
+</ul>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The link is https only, with no switch to turn that off. The member checks the certificate and the signature of every task (CWE-345, CWE-294).</li>
+<li>A member knows only a short list of tasks: run a chat, stop it, and a few exchanges of records. The hub can not change keys, users or files of a member.</li>
+<li>Tokens are stored as a fingerprint only (CWE-256).</li>
+<li>A request crosses at most 4 hubs, so hubs can not send it in a circle.</li>
+<li>Log lines hold ids, times and token numbers, never questions or answers.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What this does not do</p><div class="callout-body">
+<ul>
+<li><strong>The people behind a member can read what it answers.</strong> Approve only operators that you would show the question to.</li>
+<li>A hub can read everything that passes through it. Join only hubs that you trust.</li>
+<li>There is no proof that a member did honest work. Numbers from a member are its own claim.</li>
+<li>A hub runs as one program. A second copy for safety is not possible today.</li>
+<li>Archived run: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_071337Z_federation_ea821d2/RUN.md" rel="noopener noreferrer" class="src-link">a hub and two members behind simulated routers, 56 of 56 checks</a>, with test engines. Hostile members are covered by automated tests only.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/federation_hub.go" rel="noopener noreferrer" class="src-link">federation_hub.go</a>: members, tokens, tasks and answers.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/federation_member.go" rel="noopener noreferrer" class="src-link">federation_member.go</a>: the member side and its limits.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/master_grants.go" rel="noopener noreferrer" class="src-link">master_grants.go</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/admin_scopes.go" rel="noopener noreferrer" class="src-link">admin_scopes.go</a>: who may look.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Gateways/Go/cmd/federation-hub" rel="noopener noreferrer" class="src-link">cmd/federation-hub</a>: the program.</li>
+</ul>
+</div></aside>
+<p>The admin addresses of a hub:</p>
+<div class="table-wrap"><table class="fields routes-table"><thead><tr><th>Method</th><th>Path on Gateway</th><th>Access</th><th>Purpose</th></tr></thead><tbody><tr><td><span class="verb verb-get">GET</span></td><td><a href="../api/gateway.html#get-v1-admin-federation"><code>/v1/admin/federation</code></a></td><td><span class="chip chip-warn">admin</span></td><td>Federation link state, last capacity record and the federation key's usage.</td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="../api/gateway.html#post-v1-admin-federation-leave"><code>/v1/admin/federation/leave</code></a></td><td><span class="chip chip-warn">admin</span></td><td>SECURITY: admin only (adminGuard and auth); effective at once and kept across restarts (NIST AC-2(3)).</td></tr></tbody></table></div>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="scheduler-and-trust.html">Scheduler and trust</a>: what <code>private</code>, <code>trusted</code> and <code>public</code> mean.</li>
+<li><a href="accounts-federation-and-reputation.html">Accounts for your network</a>: one sign-in for all gateways of a hub.</li>
+<li><a href="public-directory.html">Finding a public gateway</a>: when you do not know each other.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/accounts-federation-and-reputation.html"><span>Previous</span>Accounts for your network</a><a class="pager-next" href="../learn/files-and-workspaces.html"><span>Next</span>Files and workspaces</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-it">What you can do with it</a></li><li class="toc-l2"><a href="#how-a-member-joins">How a member joins</a></li><li class="toc-l2"><a href="#which-requests-a-member-gets">Which requests a member gets</a></li><li class="toc-l2"><a href="#what-each-side-sees">What each side sees</a></li><li class="toc-l2"><a href="#when-a-member-misbehaves">When a member misbehaves</a></li><li class="toc-l2"><a href="#who-may-look-at-your-gateway">Who may look at your gateway</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

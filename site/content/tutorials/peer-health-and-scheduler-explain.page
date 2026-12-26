@@ -1,101 +1,202 @@
 ---
-title: Peer Health, Trust Levels & Scheduler Explain
-description: Inspect attached nodes and per-device VRAM ledgers via GET /v1/status, run dry-run placement scoring via POST /v1/admin/scheduler/explain, approve nodes with hardware caps, and verify trust-level fail-closed routing.
+title: See your node, ask why it was chosen, and switch it off
+description: Look at the state of a node, ask the gateway why it would choose or refuse it, stop the node in the middle of an answer, and bring it back.
 group: The network
 order: 110
+ref: docs/features/gateway-scheduler.md, docs/features/gateway-trust-levels.md, docs/features/node-lifecycle.md
 ---
-# Peer Health, Trust Levels &amp; Scheduler Explain
+# See your node, ask why it was chosen, and switch it off
 
-Operating a multi-node P2P-AI gateway requires knowing **which** nodes are attached, **how much** per-GPU VRAM is reserved vs. free, **why** the scheduler chose one peer over another, and **how** to approve, drain, or re-classify a peer's trust level without dropping active chats.
+You look at the node behind your gateway, ask the gateway for its reasons, and then pull the plug while the node is
+writing. After that you know what your users see when a computer disappears. It takes about twenty minutes.
 
-:::plain In plain English
-Instead of guessing why a request went to GPU B instead of GPU A — or why a 32k-context prompt returned `503 no_capacity` — the Go Gateway exposes a **dry-run explain endpoint** (`POST /v1/admin/scheduler/explain`). It computes the exact 0–120 score for every candidate node, shows how much extra KV-cache memory your context window needs, and lists every excluded node with its plain-English reason — without reserving a single byte of VRAM.
+:::plain The board in the office
+A taxi office has a board with all cars: which are on the road, which are full, which are in the garage. The person at
+the desk can say at any time why car 7 would get the next ride and why car 9 would not. Here you read that board, ask the
+desk, and then let car 7 stop in the middle of a ride.
 :::
 
-::::step Inspect gateway status and per-device VRAM ledgers
-Call `GET /v1/status` with your operator admin key (or open our runnable [Peer Mesh &amp; Scheduler Console](../examples/peer-mesh-console.html) on loopback). Each node entry lists `state`, `trust`, `model_engine`, `devices[]` (`total_gb`, `reserved_gb`, `free_gb`), `resident_models[]`, `tokens_per_s`, and `failure_rate`.
+## What you need
 
-```live GET gateway /v1/status token
-```
+- The network from [Run a gateway and a node on one computer](run-without-containers.html), running, with your key in
+  `P2P_KEY`.
+- A terminal in the folder `p2p-first`. With Ollama, write `qwen2.5:0.5b` wherever this page says `qwen-small`.
 
-:::tabs
-```sh title="curl + jq summary"
-curl -s http://127.0.0.1:8080/v1/status \
-  -H "Authorization: Bearer $GATEWAY_ADMIN_KEY" \
-  | jq '.nodes[] | {id, name, state, trust, model_engine, devices, tokens_per_s, failure_rate}'
-```
-
-```sh title="Prometheus /metrics (separate metrics token)"
-curl -s http://127.0.0.1:8080/metrics \
-  -H "Authorization: Bearer $GATEWAY_METRICS_TOKEN" \
-  | grep '^p2p_gateway_scheduler_'
-```
-:::
-::::
-
-::::step Run a dry-run scheduler explanation (standard vs. 32k context)
-Compare how the scheduler scores candidates for an ordinary context (`4096`) versus a long `32768`-token context (`context_tokens` triggers extra KV-cache reservation $\Delta M_{\text{KV}} = 0.025 \cdot M_{\text{model}} \cdot (\text{num\_ctx} - 4096)/1000$):
-
-```live POST gateway /v1/admin/scheduler/explain token
-{
-  "model": "llama3.2:1b",
-  "context_tokens": 32768,
-  "trust": "trusted"
-}
-```
-
-Inspect the JSON fields returned:
-- `candidates[]`: sorted in exact routing order with `score` (`0..120`), `breakdown` (`affinity`, `headroom`, `queue`, `speed`, `health`, `latency`), `device`, `free_after_gb`, `start_s`, `start_s_effective`, and `evict[]`.
-- `excluded[]`: every peer rejected along with its exact reason (e.g., `"node trust public is below trusted"`, `"no room on the model's device for the requested context (KV cache)"`, `"node is draining"`, `"node is at its own job limit"`).
-- `context_gb`: extra KV-cache memory reserved on the model's device for this request.
-::::
-
-::::step Approve new peers with VRAM caps and explicit trust tiers
-On public or shared gateways (`GATEWAY_NODE_REQUIRE_APPROVAL=true`), enrolling nodes sit in `pending` until an admin approves their `peer_id` with upper bounds on VRAM, RAM, CPU cores, and assigned trust tier (`public`, `trusted`, or `private`):
-
-:::tabs
-```sh title="Approve peer with caps & trust"
-curl -s -X POST http://127.0.0.1:8080/v1/admin/nodes/approve \
-  -H "Authorization: Bearer $GATEWAY_ADMIN_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"peer_id":"0123456789abcdef0123456789abcdef01234567","trust":"trusted","max_vram_gb":24,"max_ram_gb":64,"max_cores":16}'
-```
-
-```sh title="Change live node trust tier"
-curl -s -X POST http://127.0.0.1:8080/v1/admin/nodes/<node-id>/trust \
-  -H "Authorization: Bearer $GATEWAY_ADMIN_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"trust":"public"}'
-```
-
-```sh title="Verify fail-closed trust rejection (503 no_eligible_node)"
-# Requesting X-P2P-Trust: private when only trusted/public nodes exist fails closed:
-curl -i -X POST http://127.0.0.1:8080/v1/chat/completions \
-  -H "Authorization: Bearer $P2P_KEY" \
-  -H "X-P2P-Trust: private" \
-  -H 'Content-Type: application/json' \
-  -d '{"model":"llama3.2:1b","messages":[{"role":"user","content":"sensitive test"}]}'
-```
-:::
-::::
-
-::::step Run multi-node failover and negative security suites
-Verify multi-node routing, Ollama-down failover, same-identity restart, and forged/replayed command rejection automatically:
+Set the address and read the admin key into a variable. The key is then not shown on the screen.
 
 ```sh
-# Two-node failover & eligible-node selection
-python3 scripts/p2p.py docker-multi --model llama3.2:1b --node-lang go
+export GW=http://127.0.0.1:8080
+export ADMIN_KEY=$(cat gw/admin-key)
+```
 
-# 35 negative crypto/replay/forgery checks against a rogue gateway
-python3 scripts/p2p.py docker-negative --node-lang go
+::::step Is anybody there?
+This question needs no key, so a monitoring program can ask it too.
 
-# Independent gateway & node restart recovery (34 checks)
-python3 scripts/p2p.py docker-restart --node-lang go
+```sh
+curl -s $GW/health
+```
+
+```json title="answer"
+{"nodes_online":1,"status":"ok"}
+```
+
+`ok` only says that the gateway runs. `nodes_online` says if somebody can answer.
+::::
+
+::::step Look at the node
+The gateway shows what it knows about the nodes that are connected:
+
+```sh
+curl -s $GW/v1/admin/nodes/attached -H "Authorization: Bearer $ADMIN_KEY"
+```
+
+```json title="answer, shortened"
+{"approval_required":false,"nodes":[{"node_name":"my-first-node-82cc04","routed":true,"last_seen_s":0,
+  "claimed":{"attestation_status":"self-reported","cpu_cores":4,"ram_gb":15.71,"vram_gb":0},
+  "models":["qwen-small"],"peer_id":"82cc04649446d755b69a344f5175c509178e74fe"}]}
+```
+
+`claimed` and `self-reported` mean that the node told this about itself. The gateway did not check it.
+
+Copy the value of `node_name` from your own answer. You need it in step 5.
+
+The node has a small status page of its own. It listens only on the computer of the node:
+
+```sh
+curl -s http://127.0.0.1:8081/status
+```
+
+```json title="answer, shortened"
+{"active_jobs":0,"counters":{"jobs_failed":0,"jobs_ok":1,"jobs_rejected":0},"loaded":["qwen-small"],
+ "mode":"PUBLIC","registered":true,"upstreams":[{"name":"main","online":true,"running":0,"available":2}]}
 ```
 ::::
 
-:::secure Trust claims never come from volunteers
-If an untrusted node claims `999 GB` of VRAM or includes `"trust": "private"` in its registration payload, the gateway clamps hardware claims to the admin approval record (`max_vram_gb`) and ignores node-supplied trust fields completely (`CWE-807`).
+::::step Ask why the node would be chosen
+```sh
+curl -s $GW/v1/admin/scheduler/explain -H "Authorization: Bearer $ADMIN_KEY" -d '{"model":"qwen-small"}'
+```
+
+```json title="answer, shortened"
+{"candidates":[{"node":"my-first-node-82cc04","state":"ready","trust":"trusted","score":113.63,
+   "components":{"affinity":25,"headroom":6.82,"health":6.82,"latency":20,"queue":30,"speed":25},
+   "resident":true,"inflight":0,"tokens_per_s":8.61}],
+ "excluded":[]}
+```
+
+`candidates` are the nodes that could answer, the best one first. `affinity` 25 means that the model is already loaded,
+and `queue` 30 means that nobody waits. `health` was 10 at first. It dropped here because some of our earlier test
+requests had failed. This question sends no job and changes nothing.
+::::
+
+::::step Ask why it would be refused
+Ask for things your node can not do:
+
+```sh
+curl -s $GW/v1/admin/scheduler/explain -H "Authorization: Bearer $ADMIN_KEY" -d '{"model":"other-model"}'
+curl -s $GW/v1/admin/scheduler/explain -H "Authorization: Bearer $ADMIN_KEY" \
+  -d '{"model":"qwen-small","trust":"private"}'
+curl -s $GW/v1/admin/scheduler/explain -H "Authorization: Bearer $ADMIN_KEY" \
+  -d '{"model":"qwen-small","context_tokens":131072}'
+```
+
+Now `candidates` is empty and the node stands in `excluded`. The three reasons were:
+
+```text title="the field reason"
+model not available on node
+node trust trusted is below private
+no room on the model's device for the requested context (KV cache)
+```
+
+The last one is about a very long conversation: a model needs extra memory for every word it has to keep in mind. On a
+computer with more memory you may get no refusal there.
+::::
+
+::::step Take the node out of service
+Imagine that you want to update the computer. `draining` lets running jobs finish and gives the node no new ones. Use
+your own node name.
+
+```sh
+curl -s $GW/v1/admin/nodes/state -H "Authorization: Bearer $ADMIN_KEY" \
+  -d '{"node":"my-first-node-82cc04","state":"draining"}'
+curl -s $GW/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" \
+  -d '{"model":"qwen-small","max_tokens":20,"messages":[{"role":"user","content":"Name one fruit."}]}'
+```
+
+```json title="answers"
+{"node":"my-first-node-82cc04","state":"draining"}
+{"error":{"code":"no_capacity","message":"no capacity for this model","type":"no_capacity"}}
+```
+
+Put it back with the same command and `"state":"ready"`. The question then works again.
+::::
+
+::::step Stop the node in the middle of an answer
+Start a long answer:
+
+```sh
+curl -sN $GW/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" \
+  -d '{"model":"qwen-small","max_tokens":300,"stream":true,
+       "messages":[{"role":"user","content":"Tell me a story about a lighthouse."}]}'
+```
+
+When the first text is there, go to the window of the node and press Ctrl+C. The answer ends like this:
+
+```text title="end of the answer"
+data: {"error":{"message":"upstream stream interrupted","type":"upstream_error"}}
+```
+
+There is no `data: [DONE]`. A program can see from this that the text is not complete. The gateway does not let another
+node continue a half-written text.
+::::
+
+::::step See what the next person gets
+```sh
+curl -s $GW/health
+curl -si $GW/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" \
+  -d '{"model":"qwen-small","messages":[{"role":"user","content":"Name one fruit."}]}'
+```
+
+```text title="answers, shortened"
+{"nodes_online":0,"status":"ok"}
+HTTP/1.1 503 Service Unavailable
+Retry-After: 2
+{"error":{"code":"no_capacity","message":"no capacity for this model","type":"no_capacity"}}
+```
+
+The refusal comes at once, not after a long wait. The gateway wrote in its window that the node
+`closed its held heartbeat; out of routing until it heartbeats again`. The same happened when we killed the node program
+without a warning. Only when a connection falls silent, for example because a cable was pulled, does it take longer. The
+gateway gives such a node up after 30 seconds, or after 5 seconds when it sent a question and the node did not confirm it.
+::::
+
+::::step Bring it back
+```sh
+./p2pnode --config node/node.json
+curl -s $GW/health
+```
+
+Type the second line in your own window. Within a second our gateway counted one node again, and the question was
+answered. You did not have to enrol the node again: it proved with its key file that it is the same one.
+::::
+
+:::honest What this tutorial does not show
+- There is only one node here, so nobody could take over. With two nodes, a request that has not sent any text yet goes
+  to the other one. [An archived run](repo:HistoryTest/runs/2026-11-14_191728Z_load_fdf2ab9/RUN.md) with two nodes
+  answered all 272 requests while one node was dead for a minute.
+- We did not pull a cable. The times come from the settings `GATEWAY_HEARTBEAT_TIMEOUT_SEC` and
+  `GATEWAY_NODE_ACK_TIMEOUT_SEC`.
+- We ran the steps on one Linux computer with other port numbers. Windows and macOS were not tried.
+- The admin key opens everything. Close the terminal when you are done, or run `unset ADMIN_KEY`.
 :::
 
-Next: [Build the C++20 Distributed Runtime &amp; Run Benchmarks](distributed-cpp-and-benchmarks.html).
+## Stop and clean up
+
+Check with step 3 that the node is `ready` again. Then leave the network running for the next tutorial, or press Ctrl+C in
+the windows of the node, the gateway and the engine.
+
+## Next
+
+- [How a gateway chooses a node](../learn/scheduler-and-trust.html) explains every part of the score.
+- [One node for two gateways](multi-upstream-node-and-slots.html)
+- [How a node joins and works](../learn/p2p-protocol-and-nat-traversal.html)

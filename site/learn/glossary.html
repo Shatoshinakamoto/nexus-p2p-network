@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glossary · NEXUS P2P Network</title>
-<meta name="description" content="Plain-English and technical definitions of core P2P-AI concepts, protocols, security controls, and components.">
+<meta name="description" content="The words used on this site in alphabetical order, each explained in one or two plain sentences, with a link to a page that uses it.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="Glossary">
-<meta property="og:description" content="Plain-English and technical definitions of core P2P-AI concepts, protocols, security controls, and components.">
+<meta property="og:description" content="The words used on this site in alphabetical order, each explained in one or two plain sentences, with a link to a page that uses it.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,191 +32,361 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Core Architecture <span class="count">3</span></summary><ul><li><a href="../learn/full-stack-architecture.html">Full-Stack Architecture</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">P2P Protocol &amp; NAT Traversal</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Universal Accounts, Federation Hubs, Reputation &amp; Credits</a></li></ul></details>
-<details class="side-group" open><summary>Distributed Runtime &amp; Parity <span class="count">3</span></summary><ul><li><a href="../learn/distributed-cpp-runtime-and-math.html">C++20 Distributed Runtime &amp; Math</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Multi-Language Parity, Workspaces &amp; Hermes Integration</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing</a></li></ul></details>
-<details class="side-group" open><summary>Security &amp; Operations <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Security &amp; Network Isolation</a></li><li><a href="../learn/configuration-and-deployment.html">Configuration &amp; Deployment</a></li><li><a href="../learn/glossary.html" aria-current="page">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details>
-<details class="side-group" open><summary>Capabilities and architecture <span class="count">1</span></summary><ul><li><a href="../learn/p2p-fit-and-federation.html">P2P Fit-Card Routing, Quorum Scheduling &amp; Federation</a></li></ul></details></nav>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group" open><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html" aria-current="page">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Security &amp; Operations</span><span class="sep">/</span><span>Glossary</span></p>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Safety and status</span><span class="sep">/</span><span>Glossary</span></p>
 <article class="content prose">
 <h1 id="glossary">Glossary</h1>
-<p>Plain-English definitions paired with the exact P2P-AI component, protocol, or setting where each term appears.</p>
-<aside class="callout plain"><p class="callout-title">How to use this glossary</p><div class="callout-body">
-<p>Every term below appears across the <a href="index.html">Learn</a> guides, <a href="../lab/index.html">Visual Lab</a> scenes, and <a href="../api/index.html">API Reference</a>. You can also press <code>/</code> anywhere on this site to search for a term across all guides and repository docs.</p>
+<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
+<p>Every trade has its own words. This page is the small dictionary for this site. You do not have to read it from top to
+bottom: look up a word when you meet it. Words in <code>this type</code> are programs, settings or commands that you can type.</p>
 </div></aside>
-<h2 id="core-networking--architecture">Core networking &amp; architecture</h2>
+<p>If you read only six entries, take <strong>gateway</strong>, <strong>node</strong>, <strong>engine</strong>, <strong>key</strong>, <strong>trust level</strong> and <strong>token</strong>.</p>
+<h2 id="a-to-d">A to D</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Term</th>
-<th>Plain-English Meaning</th>
-<th>Technical Context in P2P-AI</th>
+<th>Plain meaning</th>
+<th>Read more</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Gateway</strong></td>
-<td>The central gatekeeper and dispatcher that accepts client API calls, enforces keys/quotas/trust, and signs work for nodes.</td>
-<td>Canonical Go implementation in <code>P2P-AI-Gateways/Go/</code> (<code>:8080</code> API, <code>:8090</code> node port; sole gateway since ADR-031).</td>
+<td>Account service</td>
+<td>The program <code>p2p-accounts</code>. People sign in there once and use the same account at several gateways, the website and the desktop app</td>
+<td><a href="accounts-federation-and-reputation.html">Accounts</a></td>
 </tr>
 <tr>
-<td><strong>Node / Peer / Worker</strong></td>
-<td>A volunteer computer lending GPU or CPU compute next to its local Ollama (or NEXUS proxy). Never opens an inbound port.</td>
-<td>Outbound NODE-SPEC client (<code>P2P-AI-Nodes/Go/</code> reference; Python, TypeScript, Rust, C++ parity implementations).</td>
+<td>Admin key</td>
+<td>The key of the person who runs a gateway. With it you make and delete all other keys, so it never belongs in an app</td>
+<td><a href="gateway-keys-and-limits.html">Keys and limits</a></td>
 </tr>
 <tr>
-<td><strong>Control Plane vs. Data Plane</strong></td>
-<td>Small coordination messages (keys, plans, heartbeats) vs. heavy neural-network tensor activations.</td>
-<td>Separated by ADR-001 and ADR-008: the gateway is control-plane only and <strong>never</strong> relays tensor payloads.</td>
+<td>Agent run</td>
+<td>A model works on a task in several steps and may use tools. Before it changes something, a person is asked</td>
+<td><a href="agent-runs.html">Agent runs</a></td>
 </tr>
 <tr>
-<td><strong>NODE-SPEC</strong></td>
-<td>The outbound HTTP/JSON + Ed25519 protocol nodes use to enroll, heartbeat, and execute signed jobs.</td>
-<td>Defined in <code>P2P-AI-Nodes/spec/NODE-SPEC.md</code> and pinned by shared <code>vectors.json</code>.</td>
+<td>API</td>
+<td>The agreed form in which one program asks another for something. The gateway understands the forms of OpenAI, Ollama and Anthropic</td>
+<td><a href="chat-apis.html">Chat forms</a></td>
 </tr>
 <tr>
-<td><strong>Mandatory P2P Mode</strong></td>
-<td>Configuration enforcing that every inference traverses an attached P2P node with zero fallback to local Ollama.</td>
-<td>Controlled by <code>GATEWAY_P2P_ONLY=true</code>; verified by <code>scripts/p2p.py docker-p2p</code> and <code>p2p-network-check.py</code>.</td>
+<td>Approval</td>
+<td>A yes from a person: for a new node that wants to join, or for a step of an agent</td>
+<td><a href="p2p-protocol-and-nat-traversal.html">How a node joins</a></td>
 </tr>
 <tr>
-<td><strong>Fixed-Upstream Ingress</strong></td>
-<td>A minimal Go reverse proxy that is the only container publishing loopback ports (<code>:3000</code>, <code>:8080</code>) in segmented dev Compose.</td>
-<td>Joins only <code>host_access</code> and <code>web_control</code>; blocks <code>:8090</code> node protocol routes (<code>404</code>).</td>
+<td>Budget</td>
+<td>How many tokens a key may use in a month</td>
+<td><a href="gateway-keys-and-limits.html">Keys and limits</a></td>
 </tr>
 <tr>
-<td><strong><code>p2preach</code></strong></td>
-<td>Go edge connectivity helper enabling NAT traversal without router port forwarding (ADR-026).</td>
-<td>Supports <code>dial</code>, <code>serve</code>, <code>relay</code>, <code>rendezvous</code>, and <code>stuns</code> modes; upgrades from relay to direct QUIC (RFC 9000) over punched UDP.</td>
+<td>Certificate</td>
+<td>A file with which a server shows who it is. Without a valid one, an encrypted connection is refused</td>
+<td><a href="configuration-and-deployment.html">Settings and start</a></td>
 </tr>
 <tr>
-<td><strong>P2P-AI-Stuns</strong></td>
-<td>Project-run and opt-in volunteer STUN servers (RFC 5389 Binding, UDP <code>3478</code>) registered with Ed25519 signatures (ADR-032).</td>
-<td><code>deploy/stuns/</code> (<code>scratch</code>, UID <code>10008</code>); answers only 20-byte Binding requests (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>2.2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">\le 2.2\times</annotation></semantics></math></span> amplification).</td>
+<td>Community hub</td>
+<td>A place at a gateway where people share packages with skills and prompts. Every package is signed</td>
+<td><a href="community-sharing.html">Sharing</a></td>
 </tr>
 <tr>
-<td><strong>Federation Hub</strong></td>
-<td>A Go gateway listening for independent member gateways so separate communities can pool capacity (<code>fed_infer</code>).</td>
-<td>Supports clusters, weighted rendezvous placement (<code>X-P2P-Project</code>), <code>monitor</code> keys, and nested hubs up to depth 3 (4 hops).</td>
+<td>Container</td>
+<td>A closed box in which a program runs, with its own files and its own network</td>
+<td><a href="../tutorials/run-segmented-stack.html">The container stack</a></td>
 </tr>
 <tr>
-<td><strong>Multi-Upstream Node</strong></td>
-<td>A single Go node serving its main gateway plus up to 7 standby gateways or Dev-Orchestrators (ADR-039 M1a/M1b).</td>
-<td>Enforces global concurrency cap, <code>main-first</code> or <code>parallel</code> weighted slots, and separate keys/workspaces per upstream.</td>
+<td>CORS</td>
+<td>A rule in web browsers that decides which pages may read the answers of a server. The gateway gives no such permission, so example pages use a small page server</td>
+<td><a href="../examples/local-page-server.html">Page server</a></td>
+</tr>
+<tr>
+<td>Credits</td>
+<td>Points for people who lend their computer. They are not money</td>
+<td><a href="accounts-federation-and-reputation.html">Accounts</a></td>
+</tr>
+<tr>
+<td>CWE</td>
+<td>A public list of typical programming mistakes, each with a number. A CWE number on this site names the mistake that a protection is made against</td>
+<td><a href="security-and-network-isolation.html">Protections</a></td>
+</tr>
+<tr>
+<td>Directory</td>
+<td>A signed list of gateways. Anybody can run one</td>
+<td><a href="public-directory.html">Public directory</a></td>
+</tr>
+<tr>
+<td>Draft</td>
+<td>A copy of a project in which you or an agent can work. The main version changes only when the draft is taken over</td>
+<td><a href="files-and-workspaces.html">Files and projects</a></td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="inference-scheduling--sharded-runtime">Inference, scheduling &amp; sharded runtime</h2>
+<h2 id="e-to-k">E to K</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Term</th>
-<th>Plain-English Meaning</th>
-<th>Technical Context in P2P-AI</th>
+<th>Plain meaning</th>
+<th>Read more</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Tier / Cluster (Apex)</strong></td>
-<td>Grouping nodes by single-device VRAM strength (<code>standard</code>, <code>aggregator</code>, <code>apex-prep</code>, <code>apex &gt;= 64 GB</code>).</td>
-<td>Requests can climb from smaller tiers to apex (<code>X-P2P-Mode: climb</code> or <code>tiered</code>) with prompt-drift rechecking.</td>
+<td>Ed25519</td>
+<td>A method for digital signatures. The gateway signs every job with it, and the node checks the signature</td>
+<td><a href="p2p-protocol-and-nat-traversal.html">How a node takes work</a></td>
 </tr>
 <tr>
-<td><strong>Per-Device VRAM Ledger</strong></td>
-<td>Accounting table tracking total, reserved, and free memory on <strong>each individual GPU</strong> (never summed across GPUs or peers).</td>
-<td>Implemented in <code>P2P-AI-Gateways/Go/internal/gateway/scheduler.go</code>; atomic <code>Acquire</code> prevents concurrent over-allocation.</td>
+<td>Engine</td>
+<td>The program that really runs the model, on the computer of the node: Ollama, LM Studio, llama.cpp or NEXUS Engine</td>
+<td><a href="engines-and-nexus.html">Engines</a></td>
 </tr>
 <tr>
-<td><strong>Scheduler Explain</strong></td>
-<td>Dry-run placement query showing candidate scores (0–120), VRAM headroom, evictions, and exclusion reasons without reserving memory.</td>
-<td><code>POST /v1/admin/scheduler/explain</code> (admin key).</td>
+<td>Enrolment token</td>
+<td>A secret word that lets a new node join. The gateway's owner gives it to people who may help</td>
+<td><a href="p2p-protocol-and-nat-traversal.html">How a node joins</a></td>
 </tr>
 <tr>
-<td><strong>Pipeline Parallelism</strong></td>
-<td>Splitting one large model's contiguous transformer layers across multiple GPUs/machines so each holds only its slice.</td>
-<td>Implemented in <code>P2P-AI-Distributed/CPP</code> (ADR-002); verified on real Vulkan two-GPU splits (<code>46:18</code> Qwen2.5-32B, <code>18:18</code> qwen2.5:3b).</td>
+<td>Federation hub</td>
+<td>A gateway for gateways. Groups with their own gateways can share work through it</td>
+<td><a href="federation-hub.html">Federation hub</a></td>
 </tr>
 <tr>
-<td><strong>Pipeline Bubble</strong></td>
-<td>Fraction of GPU time spent idle filling/draining a <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span>-stage pipeline with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span> micro-batches: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>m</mi><mo>+</mo><mi>p</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{p-1}{m+p-1}</annotation></semantics></math></span>.</td>
-<td>Reduced by Rank 10 multi-slot session interleaving (<code>--sessions 2</code> verified with byte-exact KV isolation).</td>
+<td>Gateway</td>
+<td>The program in the middle. It takes requests from apps, checks the key, chooses a computer and passes the answer back</td>
+<td><a href="full-stack-architecture.html">The whole picture</a></td>
 </tr>
 <tr>
-<td><strong>ExecutionPlan (<code>P2PGPU-PLAN-V1</code>)</strong></td>
-<td>Gateway-signed Ed25519 manifest authorizing stage workers' layer ranges, SHA-256 model digest, session ID, and expiry.</td>
-<td>Verified fail-closed by <code>p2p_stage_worker</code> via libsodium before loading any weights or accepting activations.</td>
+<td>GPU</td>
+<td>The graphics card. It runs most models much faster than the processor</td>
+<td><a href="../benchmarks/index.html">Measured speeds</a></td>
 </tr>
 <tr>
-<td><strong>Protocol v0.2 Framing</strong></td>
-<td>Big-endian 32-byte binary header (<code>magic 0x50325047</code>, version, type <code>1..12</code>, session, sequence, length, CRC32) for worker-to-worker mTLS channels.</td>
-<td>Enforces sequence replay checks and pre-allocation payload caps (<code>max_decompressed_bytes = 64 MiB</code>).</td>
+<td>Heartbeat</td>
+<td>A short message with which a node says every few seconds that it is still there and how busy it is</td>
+<td><a href="p2p-protocol-and-nat-traversal.html">How a node takes work</a></td>
 </tr>
 <tr>
-<td><strong>NEXUS Engine Profile</strong></td>
-<td>Opt-in Go node integration (<code>model_engine: auto</code>, ADR-038) routing inference through local <code>nexus-proxy --profile p2p-ai</code> (<code>:11435</code>).</td>
-<td>Performs strict 60 s handshake and falls back to Ollama on pre-first-chunk failure.</td>
+<td>Hole punching</td>
+<td>Two computers behind home routers send at the same moment, so that each router lets the other side in</td>
+<td><a href="reach.html">Two computers behind routers</a></td>
+</tr>
+<tr>
+<td>Key</td>
+<td>A long secret text that an app sends with each request. It decides which models may be used and how much</td>
+<td><a href="gateway-keys-and-limits.html">Keys and limits</a></td>
+</tr>
+<tr>
+<td>KV cache</td>
+<td>Notes that a model keeps while it reads and writes, so that it does not start again for every word. They need memory too</td>
+<td><a href="distributed-cpp-runtime-and-math.html">The split runtime</a></td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="security-identity--workspaces">Security, identity &amp; workspaces</h2>
+<h2 id="l-to-p">L to P</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Term</th>
-<th>Plain-English Meaning</th>
-<th>Technical Context in P2P-AI</th>
+<th>Plain meaning</th>
+<th>Read more</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Trust Level (<code>private</code>, <code>trusted</code>, <code>public</code>)</strong></td>
-<td>Sensitivity classification keeping sensitive prompts, files, tools, and runs off untrusted volunteer machines.</td>
-<td>Ordered <code>private &gt; trusted &gt; public</code>; <code>X-P2P-Trust</code> may only raise a key's <code>min_trust</code>; fails closed with <code>503 no_eligible_node</code>.</td>
+<td>Layer</td>
+<td>One of many similar steps inside a model. A model can be cut between two layers</td>
+<td><a href="split-models.html">Split models</a></td>
 </tr>
 <tr>
-<td><strong>RBAC Roles (<code>admin</code>, <code>monitor</code>, <code>key_issuer</code>, <code>user</code>)</strong></td>
-<td>Least-privilege scopes assigned to gateway API keys.</td>
-<td><code>monitor</code> reads federation status only; <code>key_issuer</code> mints/deletes its own <code>user</code> keys for <code>P2P-AI-Web</code>.</td>
+<td>Metrics</td>
+<td>Numbers about a running gateway, such as requests and waiting time, for a program that draws curves</td>
+<td><a href="gateway-operations.html">Running a gateway</a></td>
 </tr>
 <tr>
-<td><strong>Universal Accounts (<code>p2p-accounts</code>)</strong></td>
-<td>Single-sign-on Go service issuing 5-minute pairwise EdDSA JWTs via OAuth 2.0 + PKCE (<code>S256</code>), WebAuthn Passkeys, and TOTP.</td>
-<td>Pairwise <code>sub</code> prevents cross-gateway tracking; refresh token reuse revokes the entire session.</td>
+<td>Model</td>
+<td>The file with the learned numbers that turn a question into an answer</td>
+<td><a href="../tutorials/run-without-containers.html">First steps</a></td>
 </tr>
 <tr>
-<td><strong>Ed25519 &amp; SHA-256 Digest</strong></td>
-<td>Cryptographic signature scheme for gateway commands/plans and content fingerprint identifying exact model weights (ADR-005).</td>
-<td>Nodes refuse unsigned, expired, replayed, or digest-mismatched models and jobs.</td>
+<td>NAT</td>
+<td>What your home router does so that all your devices share one address. It is why nobody can call them from outside</td>
+<td><a href="reach.html">Two computers behind routers</a></td>
 </tr>
 <tr>
-<td><strong>Project Draft (ADR-035)</strong></td>
-<td>Isolated copy-on-write branch of a project's workspace files where agent runs and cross-OS sandboxes commit before atomic promotion.</td>
-<td><code>POST /v1/projects/{id}/drafts</code>; protects <code>P2P-AI.md</code> / <code>AGENTS.md</code> / <code>.p2p-ai/</code> behind owner + <code>confirm_flow_change: true</code>.</td>
+<td>Node</td>
+<td>The program on a computer that lends its power. It calls the gateway, takes signed jobs and asks its own engine</td>
+<td><a href="node-settings.html">Settings of a node</a></td>
 </tr>
 <tr>
-<td><strong><code>p2psandbox</code> &amp; <code>p2p-winbox-codex</code></strong></td>
-<td>Hardened code-execution runners for Linux (<code>network_mode: none</code> container) and Windows (<code>codex-elevated</code> local account + P2P-AI WFP loopback/outbound block).</td>
-<td>Both re-verify the gateway's Ed25519 signature independently of the node; <code>codex-restricted</code> is refused for model jobs.</td>
+<td>P2P</td>
+<td>Short for peer to peer: computers of equal standing help each other. Here a gateway still decides who gets which job</td>
+<td><a href="full-stack-architecture.html">The whole picture</a></td>
 </tr>
 <tr>
-<td><strong><code>inhibit_ipv4</code></strong></td>
-<td>Docker bridge option (<code>com.docker.network.bridge.inhibit_ipv4: &quot;true&quot;</code>) removing the host's IP from internal container networks.</td>
-<td>Closes the Docker <code>internal: true</code> host-bridge reachability gap; verified by <code>isolation_probe.py</code> at every startup.</td>
+<td><code>p2preach</code></td>
+<td>The program that connects two computers behind home routers</td>
+<td><a href="reach.html">Two computers behind routers</a></td>
 </tr>
 <tr>
-<td><strong>HistoryTest</strong></td>
-<td>Append-only, SHA-256-chained archive of every test run, benchmark, and security scan in <code>HistoryTest/runs/</code>.</td>
-<td>Indexed in the <a href="../test-history/index.html">TestHistory Archive</a>; development record excluded from shipped artifacts.</td>
+<td>Passkey</td>
+<td>A way to sign in with the lock of your phone or computer in place of a password</td>
+<td><a href="accounts-federation-and-reputation.html">Accounts</a></td>
+</tr>
+<tr>
+<td>Port</td>
+<td>A numbered door of a computer. The gateway uses 8080 for apps and 8090 for nodes</td>
+<td><a href="configuration-and-deployment.html">Settings and start</a></td>
+</tr>
+<tr>
+<td>Port forward</td>
+<td>A port of one of your computers that you can use on another one, through the encrypted tunnel</td>
+<td><a href="port-forwards-and-signals.html">Port forwards</a></td>
 </tr>
 </tbody>
 </table></div>
+<h2 id="r-to-s">R to S</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Plain meaning</th>
+<th>Read more</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rate limit</td>
+<td>How many requests a key or an address may send in a second. Labs show it as a bucket that fills again</td>
+<td><a href="../lab/p2p-rate-limit-token-bucket.html">Lab: token bucket</a></td>
+</tr>
+<tr>
+<td>Receipt</td>
+<td>A record of what a helper did on another computer. The gateway gets only its fingerprint</td>
+<td><a href="remote-hands.html">Remote hands</a></td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>A small database that two gateways can share, so that a key made at one also works at the other</td>
+<td><a href="gateway-operations.html">Running a gateway</a></td>
+</tr>
+<tr>
+<td>Relay</td>
+<td>A computer with a public address that passes encrypted data between two others. It can not read the content</td>
+<td><a href="what-a-relay-sees.html">What a relay sees</a></td>
+</tr>
+<tr>
+<td>Rendezvous</td>
+<td>A meeting point where two computers learn each other's address. The data itself does not go through it</td>
+<td><a href="reach.html">Two computers behind routers</a></td>
+</tr>
+<tr>
+<td>Sandbox</td>
+<td>A closed place for code that a model wrote. The code can use only what you allow</td>
+<td><a href="sandboxes.html">Sandboxes</a></td>
+</tr>
+<tr>
+<td>Scheduler</td>
+<td>The part of the gateway that chooses the computer for a job. It leaves out those that do not fit and gives points to the rest</td>
+<td><a href="scheduler-and-trust.html">How a gateway chooses</a></td>
+</tr>
+<tr>
+<td>SHA-256</td>
+<td>A calculation that turns a file into a short fingerprint. If one letter changes, the fingerprint changes</td>
+<td><a href="releases-and-packages.html">Downloads</a></td>
+</tr>
+<tr>
+<td>Speed card</td>
+<td>A note in which a node says how many tokens per second it expects for each model. It is a claim, and off by default</td>
+<td><a href="p2p-fit-and-federation.html">Speed and fit</a></td>
+</tr>
+<tr>
+<td>Split model</td>
+<td>One model whose layers are shared between two cards or two programs</td>
+<td><a href="split-models.html">Split models</a></td>
+</tr>
+<tr>
+<td>Streaming</td>
+<td>The answer arrives word by word, not in one piece at the end</td>
+<td><a href="../tutorials/streaming-chat-and-models.html">Tutorial: streaming</a></td>
+</tr>
+<tr>
+<td>STUN</td>
+<td>A server that tells you under which address the internet sees you</td>
+<td><a href="reach.html">Two computers behind routers</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="t-to-z">T to Z</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Plain meaning</th>
+<th>Read more</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test archive</td>
+<td>The folder <code>HistoryTest</code> with a record of every archived test run, the failed ones too</td>
+<td><a href="../test-history/index.html">Test archive</a></td>
+</tr>
+<tr>
+<td>TLS</td>
+<td>The encryption behind <code>https</code>. With mTLS both sides show a certificate</td>
+<td><a href="configuration-and-deployment.html">Settings and start</a></td>
+</tr>
+<tr>
+<td>Token</td>
+<td>A piece of a word. Models read and write in tokens, and limits are counted in them. A sign-in token is something else: a short text that shows who you are</td>
+<td><a href="gateway-keys-and-limits.html">Keys and limits</a></td>
+</tr>
+<tr>
+<td>Tool call</td>
+<td>The model asks for a tool, for example a search. A program runs it and gives the result back to the model</td>
+<td><a href="agent-runs.html">Agent runs</a></td>
+</tr>
+<tr>
+<td>Trust level</td>
+<td>How much a computer is trusted: <code>private</code>, <code>trusted</code> or <code>public</code>. A request can ask for a higher level, never for a lower one than its key demands</td>
+<td><a href="scheduler-and-trust.html">How a gateway chooses</a></td>
+</tr>
+<tr>
+<td>Upstream</td>
+<td>From the view of a node: the gateway it takes work from. One node can have several</td>
+<td><a href="multi-upstream-and-dev-orchestrators.html">Several gateways</a></td>
+</tr>
+<tr>
+<td>VRAM</td>
+<td>The memory of a graphics card. A model that does not fit in it runs slowly or not at all. The memory of two cards is not added up</td>
+<td><a href="scheduler-and-trust.html">How a gateway chooses</a></td>
+</tr>
+<tr>
+<td>Workspace</td>
+<td>The folder of a project at the gateway, with files that people and agents share</td>
+<td><a href="files-and-workspaces.html">Files and projects</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>A word is missing? Press <code>/</code> on any page to search the guides and the documents of the repository.</p>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/configuration-and-deployment.html"><span>Previous</span>Configuration &amp; Deployment</a><a class="pager-next" href="../learn/credits.html"><span>Next</span>Credits, Licences &amp; Notices</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/built-not-connected.html"><span>Previous</span>Built, but not connected</a><a class="pager-next" href="../learn/credits.html"><span>Next</span>Credits, Licences &amp; Notices</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#core-networking--architecture">Core networking &amp; architecture</a></li><li class="toc-l2"><a href="#inference-scheduling--sharded-runtime">Inference, scheduling &amp; sharded runtime</a></li><li class="toc-l2"><a href="#security-identity--workspaces">Security, identity &amp; workspaces</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#a-to-d">A to D</a></li><li class="toc-l2"><a href="#e-to-k">E to K</a></li><li class="toc-l2"><a href="#l-to-p">L to P</a></li><li class="toc-l2"><a href="#r-to-s">R to S</a></li><li class="toc-l2"><a href="#t-to-z">T to Z</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

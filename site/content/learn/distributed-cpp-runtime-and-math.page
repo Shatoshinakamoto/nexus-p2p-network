@@ -1,168 +1,140 @@
 ---
-title: C++20 Distributed Runtime & Math
-description: Mathematical foundations of P2P-AI's C++20 sharded inference runtime (P2P-AI-Distributed/CPP) — pipeline parallelism bubbles, KV-cache VRAM placement equations, Protocol v0.2 activation framing bandwidth, scheduler scoring math, and CPU vs GPU hardware rooflines.
+title: The C++ runtime that splits a model, with the arithmetic
+description: Head and worker, the frames between them, keys and certificates, how much memory each half needs, what a token costs on the line, and which models work.
 group: Big models
 order: 520
+status: verified
+status_note: Both halves ran for this page on one Linux computer without a graphics card and gave the same text as the model in one piece; on two graphics cards of one Windows computer archived runs passed; two separate computers were never tried.
+ref: docs/commands/p2p-stage-head.md, docs/commands/p2p-stage-worker.md, docs/features/gateway-plan-signing.md, docs/build-matrix.md
+lab: p2p-kv-activation-frame, p2p-quant-transcode-gate
+tutorial: distributed-cpp-and-benchmarks
 ---
-# C++20 Distributed Runtime &amp; Math
+# The C++ runtime that splits a model, with the arithmetic
 
-When a large language model exceeds the VRAM of any single GPU (for example, a 32B or 70B checkpoint across multiple 12–24 GiB cards), ordinary replica routing cannot run it without severe CPU offload. **`P2P-AI-Distributed/CPP`** is a C++20 data-plane runtime that splits a single GGUF model contiguously across $p$ pipeline stages, executing layers on GGML/Vulkan (or CPU reference) and streaming framed activations directly worker-to-worker over mTLS (ADR-001, ADR-002).
-
-:::plain In plain English
-Think of a giant AI model as a 64-floor factory assembly line. No single desktop GPU has enough memory to hold all 64 floors at once, so **pipeline parallelism** puts floors 0–31 on GPU A and floors 32–63 on GPU B.
-- GPU A runs the first half of the layers and sends only the compact **activation vector** (the intermediate numbers for the current token) directly to GPU B over an encrypted TCP/mTLS link.
-- GPU B finishes the remaining layers and emits the next token.
-- The **Go Gateway never touches those activations** — it only signs the execution plan telling GPU A and GPU B which layers they own, for how long, and under which SHA-256 model digest.
+:::plain Two cooks, one recipe
+One cook does the first twelve steps of a recipe and passes the bowl through a hatch. The second cook does the other twelve and
+calls back what came out. Then the first cook starts the next round. The bowl is small, so passing it is quick. But the
+second cook can not begin before the bowl arrives. That waiting is the price of two kitchens.
 :::
 
-## 1. Pipeline parallelism vs. tensor parallelism (ADR-002)
+This page is for readers who want to know what happens inside. To just use a split model, read
+[the three ways](split-models.html) first.
 
-Why does P2P-AI choose **pipeline parallelism (PP)** instead of **tensor parallelism (TP)** across peers?
+## The two programs
 
-Suppose a transformer has $L$ layers, hidden dimension $d_{\text{model}}$, sequence/batch size $B$ tokens per step, and activation element size $b_a$ bytes (`FP16` = 2 bytes, `FP32` = 4 bytes):
-- **Tensor parallelism** requires two All-Reduce synchronizations **per transformer layer** (attention output + MLP output), exchanging $O(2 L \cdot B \cdot d_{\text{model}} \cdot b_a)$ bytes with $2L$ network round trips per token. Even on a fast 1 Gbps LAN with $0.5\text{ ms}$ RTT, 64 layers incur $128 \times 0.5\text{ ms} = 64\text{ ms}$ of pure latency overhead per token before any compute happens.
-- **Pipeline parallelism** across $p$ stages communicates only at the **$p - 1$ stage boundaries**, sending a single activation tensor of size $B \cdot d_{\text{model}} \cdot b_a$ bytes per boundary!
+- `p2p_stage_head` runs the first layers of the model and the loop that makes token after token.
+- `p2p_stage_worker` runs the rest, picks the next token, and waits for the next round. It is the server; the head calls it.
 
-### Micro-batch pipeline bubble mathematics
+They are built from source with CMake; the project has no ready download of them, only a
+[recipe for a container](repo:deploy/Dockerfile.stage). Nothing starts by itself. With `--backend` a half
+can use the processor (the default) or a graphics card, if the programs were built for it.
 
-With $p$ pipeline stages and $m$ concurrent micro-batches (or interleaved session slots) flowing through the pipeline, the stages sit idle while filling and draining the pipe. The exact **pipeline bubble fraction** is:
+## One round
 
-:::math Pipeline bubble fraction and throughput efficiency
-$$
-f_{\text{bubble}}(p, m) = \frac{p - 1}{m + p - 1}, \qquad \eta_{\text{pipe}}(p, m) = 1 - f_{\text{bubble}}(p, m) = \frac{m}{m + p - 1}
-$$
-
-- For a single request ($m = 1$) split across $p = 2$ GPUs, $f_{\text{bubble}} = \frac{1}{2} = 50\%$ (only one GPU computes at any instant while the other waits).
-- Adding **Rank 10 multi-slot session interleaving** ($m = 2$ concurrent sessions on the tail worker, verified in `HistoryTest/runs/2026-11-23_110642Z_sharded_c685296`) immediately reduces the bubble on $p = 2$ from $50\%$ to $f_{\text{bubble}}(2, 2) = \frac{1}{3} \approx 33.3\%$, raising utilization to $66.7\%$.
-- With $m = 8$ micro-batches across $p = 4$ stages, $f_{\text{bubble}}(4, 8) = \frac{3}{11} \approx 27.3\%$ ($\eta_{\text{pipe}} \approx 72.7\%$).
-:::
-
-For uneven stage compute times $t_0, t_1, \dots, t_{p-1}$ and inter-stage link transfer latencies $\tau_{i \to i+1}$, the steady-state token latency for a single autoregressive request ($m = 1$) is the sum along the critical path:
-
-$$
-T_{\text{tok}}(m = 1) = \sum_{i=0}^{p-1} t_i + \sum_{i=0}^{p-2} \left( \text{RTT}_{i,i+1} + \frac{S_{\text{act}} + H_{\text{frame}}}{BW_{i,i+1}} \right)
-$$
-
-Whereas under saturated pipelining ($m \ge p$), steady-state throughput is governed by the bottleneck stage:
-
-$$
-\text{Throughput}_{\text{sat}} = \frac{1}{\max\left(\max_{i} t_i,\; \max_{i} \tau_{i \to i+1}\right)}
-$$
-
-This is why `PipelinePlanner` (`pipeline_planner.hpp`) partitions layers proportionally to each GPU's **usable VRAM and compute speed** rather than blindly dividing $L / p$ — for example, splitting `Qwen2.5-32B` (64 layers) as **46:18** across an asymmetric two-GPU AMD Vulkan setup (`STATUS.md`, 2026-11-23).
-
-## 2. Per-stage VRAM and KV-cache placement equations
-
-P2P-AI **never sums VRAM across devices** for an unsharded model, and for a sharded model every stage $i$ holding layer range $[\ell_i^{\text{start}}, \ell_i^{\text{end}})$ with $L_i = \ell_i^{\text{end}} - \ell_i^{\text{start}}$ layers must independently satisfy its single-device memory invariant:
-
-:::math Per-stage VRAM constraint (weights + multi-slot KV cache + scratch)
-$$
-M_{\text{stage}, i} = M_{\text{emb}, i} + \sum_{\ell = \ell_i^{\text{start}}}^{\ell_i^{\text{end}}-1} M_{\text{weights}}(\ell) + M_{\text{head}, i} + S_{\text{slots}} \cdot M_{\text{KV}, i}(C_{\max}) + M_{\text{scratch}} \;\le\; \alpha_{\text{safe}} \cdot \text{VRAM}_i
-$$
-
-where the KV-cache bytes for $L_i$ transformer layers using Grouped-Query Attention (GQA) with $n_{\text{kv}}$ KV heads, head dimension $d_h$, context length $C_{\max}$, and $b_{\text{kv}}$ bytes per element (`FP16` = 2) are:
-
-$$
-M_{\text{KV}, i}(C_{\max}) = 2 \cdot L_i \cdot n_{\text{kv}} \cdot d_h \cdot C_{\max} \cdot b_{\text{kv}}
-$$
-:::
-
-**Real verification from `HistoryTest/runs/2026-11-23_110642Z_sharded_c685296`:**
-On `qwen2.5:3b` ($L = 36$, split $18:18$, $n_{\text{kv}} = 2$, $d_h = 128$, `FP16` $b_{\text{kv}} = 2$, context window $C = 512$):
-- One slot on the 18-layer tail stage uses $2 \times 18 \times 2 \times 128 \times 512 \times 2 = 9,437,184\text{ bytes}$ ($9.0\text{ MiB}$).
-- Two isolated concurrent session slots (`--sessions 2`) measured **exactly `18,874,368` bytes** ($18.0\text{ MiB}$), matching the analytic formula to the single byte while reproducing bit-exact tokens against single-node `llama.cpp`.
-
-### Go Gateway dynamic KV-cache reservation formula
-
-On ordinary replica nodes, the Go Gateway (`scheduler.go`, `Registry.CandidatesKV`) prevents long-context OOM thrashing when a client sets `options.num_ctx` above `GATEWAY_DEFAULT_CONTEXT_TOKENS` (default $C_0 = 4096$) by atomically reserving extra context memory on the chosen GPU:
-
-$$
-\text{context\_gb} = \max\left(0,\; \gamma_{\text{kv}} \cdot M_{\text{model\_gb}} \cdot \frac{\text{num\_ctx} - C_0}{1000}\right)
-$$
-
-With default $\gamma_{\text{kv}} = \text{GATEWAY\_KV\_CACHE\_RATIO} = 0.025$: an 8B model ($M_{\text{model\_gb}} \approx 5.8\text{ GiB}$) requesting $\text{num\_ctx} = 32768$ reserves an extra $0.025 \times 5.8 \times \frac{32768 - 4096}{1000} \approx 4.16\text{ GiB}$, cleanly placing it on a 12 GiB GPU instead of crashing an 8 GiB card.
-
-## 3. Protocol v0.2 framing and activation bandwidth math
-
-Worker-to-worker links speak **Protocol v0.2** (`P2P-AI-Distributed/CPP/protocol/protocol-v0.2.md`) over TLS 1.3 mTLS with a deterministic big-endian **32-byte frame header**:
-
-```text
- 0      3 4    5 6    7 8              15 16             23 24     27 28     31
-+--------+------+------+-----------------+-----------------+---------+---------+
-| magic  | ver  | type |   session_id    |    sequence     | pay_len |  crc32  |
-| 0x5032 | u16  | u16  |       u64       |       u64       |   u32   |   u32   |
-| 0x5047 | (1)  |(1..12)|                | (replay guard)  |         | (zlib)  |
-+--------+------+------+-----------------+-----------------+---------+---------+
+```mermaid alt="The head sends the numbers of its last layer to the worker over TLS; the worker answers with one token."
+flowchart LR
+  g["Gateway"] -->|"signed plan"| h["Head, layers 0 to 11"]
+  h -->|"frame: 3,692 bytes per token"| w["Worker, layers 12 to 23"]
+  w -->|"frame: next token"| h
 ```
 
-- **Fail-closed framing**: decoders reject unknown frame types, `payload_len > max` *before* allocating memory (anti-OOM), CRC32 mismatches, and non-monotonic sequences — closing the connection immediately with zero resync.
-- **Anti-bomb compression envelope**: `[algo: u8 (0=none, 1=zstd, 2=lz4)][body]`, enforcing `max_decompressed_bytes` (default `64 MiB`) prior to allocation. Adaptive policy skips compression if payload size is below `min_compress_bytes`, sampled Shannon entropy exceeds $7.5\text{ bits/byte}$ (random FP16/FP32 floats barely compress), or link speed $\ge 10\text{ Gbps}$.
+1. The gateway signs a plan: the fingerprint of the model file, which half has which layers, and a time limit.
+2. The head and the worker both check the plan and that the other side is the one named in it.
+3. The head computes its layers for the whole question and sends the result as one frame.
+4. The worker computes its layers and answers with one token, always the most likely one.
+5. The head computes its layers for this token, and so on until the end.
 
-### Bandwidth requirement per decode token
+So there is exactly one trip there and back for each token. In our run the head printed `done tokens=12 ... remote_steps=12`.
 
-For single-token decode ($B = 1$) of a 32B/70B model with hidden dimension $d_{\text{model}} = 8192$ in `FP16` ($b_a = 2$ bytes):
+## How big a frame is
 
-$$
-S_{\text{frame}} = 32\text{ B} + d_{\text{model}} \cdot b_a = 32 + 16{,}384 = 16{,}416\text{ bytes} \approx 16.03\text{ KiB/token}
-$$
+A model turns each token into a row of numbers. How many is a property of the model. Qwen2.5 with 0.5 billion parameters, the
+model of this page, has 896. Each number takes 4 bytes.
 
-At $30\text{ tok/s}$, required steady-state inter-stage bandwidth is only:
+| Part of a frame | Bytes |
+|---|---|
+| Header | 32 |
+| Which tokens these are | 12 |
+| 896 numbers of 4 bytes | 3,584 |
+| Signature | 64 |
+| **Sum for one token** | **3,692** |
 
-$$
-BW_{\text{decode}} = 30 \times 16{,}416 \times 8 \approx 3.94\text{ Mbps}
-$$
+TLS adds a little more. A question of 5 tokens goes as one frame with 5 rows, which is 18,028 bytes.
 
-By contrast, **prefill** of $B = 2048$ prompt tokens transfers $2048 \times 16{,}384 \approx 32.0\text{ MiB}$ across each boundary ($268\text{ ms}$ on a 1 Gbps LAN, $26.8\text{ ms}$ on 10 Gbps). Therefore:
-- **Decode** across pipeline stages is **RTT-latency bound**, not bandwidth-bound.
-- **Prefill** is **bandwidth bound**, making LAN/10GbE and zstd/lz4 (for sparse/quantized activations) critical for time-to-first-token (TTFT).
+## How much memory a half needs
 
-## 4. Go Gateway deterministic scheduler scoring (0–120 scale)
+Each half needs its layers, and a memory for the text so far, called the **KV cache**. The code counts it like this:
 
-Inside each tier, the Go Gateway (`scheduler.go`) scores every eligible candidate node deterministically from gateway-measured telemetry (never trusting self-reported node speed):
+```text
+bytes = 2 x layers x width x text length x 4 bytes x sessions
+```
 
-:::math Total candidate score $S(n) \in [0, 120]$
-$$
-S(n) = S_{\text{aff}} + S_{\text{head}} + S_{\text{queue}} + S_{\text{speed}} + S_{\text{health}} + S_{\text{lat}}
-$$
+`width` is 128 for our model, and the text length is `--n-ctx`, by default 512 tokens. For 12 layers and one session:
 
-$$
-\begin{aligned}
-S_{\text{aff}} &= 25 \cdot \mathbb{I}[\text{model resident on } n] \\
-S_{\text{head}} &= 10 \cdot \frac{\text{VRAM}_{\text{free\_after}}}{\text{VRAM}_{\text{device}}} \\
-S_{\text{queue}} &= \frac{30}{1 + q_{\text{inflight}}(n)} \\
-S_{\text{speed}} &= 25 \cdot \frac{\text{EWMA}(\text{tok/s}_n)}{\max_{j} \text{EWMA}(\text{tok/s}_j)} \quad (12.5\text{ until measured}) \\
-S_{\text{health}} &= 10 \cdot \bigl(1 - \text{EWMA}(\text{fail\_rate}_n)\bigr) \\
-S_{\text{lat}} &= 20 \cdot \frac{\min_{j} \tau_{\text{eff}}(j)}{\tau_{\text{eff}}(n)} \quad (10.0\text{ until measured})
-\end{aligned}
-$$
+```text
+2 x 12 x 128 x 512 x 4 = 6,291,456 bytes = 6 MiB
+```
+
+The worker printed the same number when it started:
+
+```text title="log of the worker, shortened"
+stage layers 12:24 on CPU (backend cpu): weights 253 MiB, kv cache 6 MiB for 1 session(s)
+```
+
+With `--n-ctx 4096` it would be eight times as much, 48 MiB. The head printed 209 MiB of weights for its 12 layers. The halves
+are not equal, because the worker also holds the last table that turns numbers into words.
+
+On a graphics card the program adds 5 percent and 256 MiB to this sum as a reserve and compares it with the free memory. If
+it does not fit, it stops before it loads anything. On a processor there is no such check, so look at your free memory yourself. In an
+[archived run](repo:HistoryTest/runs/2026-11-23_034800Z_sharded_901474c/RUN.md) it refused a part that was too big for a card.
+
+## What a token costs in time
+
+```text
+time for one token = head + worker + the way there and back + bytes / speed of the line
+```
+
+The bytes hardly matter. 3,692 bytes are 29,536 bits. On a line with 10 million bits a second that is 3 thousandths of a
+second. The way there and back matters more. If it takes 40 thousandths of a second, as between two homes it easily can, no pair of
+computers makes more than 25 tokens a second, however fast they are. This is arithmetic and not a measurement: we have no run over a
+real line.
+
+What we measured on one computer, with 2 threads for each half and three tries each: 8 tokens took 2.5 to 3.2 seconds and 72 tokens
+6.7 to 7.2 seconds, both with the loading of the first half. Between the middle values lie 64 tokens and 4.16 seconds, so about 0.065
+seconds for each token. On two graphics cards an
+archived run made [4.92 tokens a second with a model of 32 billion parameters](repo:HistoryTest/runs/2026-11-23_035000Z_sharded_901474c/RUN.md).
+
+## Which models work
+
+Files in the format GGUF with the architectures `qwen2`, `qwen3` and `qwen3moe`. Other models are refused. The model must have
+two or more layers; each half has a whole number of them.
+
+:::secure How it is kept safe
+- The connection uses TLS 1.3, and both sides must show a certificate with their own name in it.
+- Each frame has a signature (Ed25519) and a checksum. A frame that is too long or damaged ends the session.
+- A plan works once. When we used one twice, the worker refused with `PlanReplay`.
+- Each half compares the SHA-256 of the whole model file with the plan before it uses it.
+- The question comes from a file and not from the command line, so it does not show up in the list of programs.
 :::
 
-To prevent permanent starvation of a node that suffered a temporary network spike, the excess start-latency penalty above the fastest peer decays exponentially with a **10-second half-life** whenever the node receives no new sample:
-
-$$
-\tau_{\text{eff}}(n, \Delta t) = \tau_{\min} + \bigl(\tau(n) - \tau_{\min}\bigr) \cdot 2^{-\Delta t / 10\text{ s}}
-$$
-
-And across Federation Hubs, project placement uses **weighted rendezvous hashing** where each member's power is $P_m = \text{max\_concurrent}_m \times R_m$ with Laplace-smoothed 24-hour reliability $R_m = \frac{\text{ok} + 1}{\text{ok} + \text{failed} + 2}$ (filtering out members below $R_m < 0.2$).
-
-## 5. Memory-bandwidth roofline &amp; measured TandemForge CPU vs. GPU reality
-
-Autoregressive LLM decoding ($B = 1$) performs roughly $2 N_{\text{active}}$ FLOPs while streaming the entire active weight footprint $M_{\text{active}}$ bytes from memory once per token. Its arithmetic intensity is $I \approx 2 / b_w$ FLOPs/byte ($\approx 3.5$ FLOPs/byte at `Q4_K_M`), far below the compute ridge point of modern CPUs and GPUs — meaning decode is strictly **memory-bandwidth bound**:
-
-$$
-\text{tok/s}_{\text{roof}} \approx \frac{BW_{\text{mem}}}{M_{\text{active}} + M_{\text{KV}}}
-$$
-
-Compare the analytic roofline against **real archived TandemForge measurements** (`HistoryTest/runs/2026-11-23_052816Z_tandemforge-model-bench_71c73b3`, `qwen2.5-coder:7b` Q4_K_M ~4.7 GB weights, `num_ctx=8192`, Ollama 0.40.17):
-
-| Hardware | Peak Memory BW | Short-Prompt TTFT | Long-Prompt TTFT (2264 tok) | Prefill Speed | Decode Speed (1 req) | 4 Concurrent Total | Footprint |
-|---|---|---|---|---|---|---|---|
-| **AMD RX 7900 XT (GPU)** | ~800 GB/s GDDR6 | **0.07 s** | **0.74 s** | **3,408 tok/s** | **113.6 / 108.9 tok/s** | **114.2 tok/s** | 7,445 MB VRAM |
-| **Ryzen 9 5900X (CPU only)** | ~51 GB/s Dual DDR4 | 0.34 s | 24.3 s | 93 tok/s | 9.3 / 8.2 tok/s | — | 7,769 MB RAM |
-
-Notice how tightly reality follows the roofline: the GPU delivers **~15.7× higher memory bandwidth** than dual-channel DDR4 and achieves **~12.2–13.3× higher decode tok/s** and **36.6× faster compute-bound prefill**! Adding 4 concurrent requests on the GPU barely moves aggregate decode (113.6 → 114.2 tok/s total) because weight reads amortize while KV-cache traffic grows.
-
-:::honest Sharded runtime scope today
-- **Verified**: `P2P-AI-Distributed/CPP` builds with `-Wall -Wextra -Werror`, `-fstack-protector-strong`, `-D_FORTIFY_SOURCE=3`, PIE, and full RELRO; `test_mtls` (378 pass) and `test_sharded` (156 pass) pass on real AMD Vulkan hardware, including 46:18 `Qwen2.5-32B` and 18:18 `qwen2.5:3b` two-slot KV-isolated execution matching single-node `llama.cpp`.
-- **Not yet verified**: live two-physical-machine WAN sharding wired end-to-end into the Go Gateway head driver (tracked in `NEXT_TODO.md` P1 and [Roadmap](../roadmap/index.html)).
+:::honest Limits
+- **Exactly two halves.** Plans with more parts can be signed, but the programs refuse them. The source also has code that plans
+  for many computers. Only tests call it.
+- The worker sees enough to know the text. Join only a worker that you trust; nobody checks its results.
+- Text only, IPv4 only, up to 4,096 new tokens in one answer, and always the most likely token.
+- The halves work one after the other. Splitting makes room for a larger model; it does not make a model faster.
 :::
+
+:::code Where it lives
+- [Memory, layers and models](repo:P2P-AI-Distributed/CPP/runtime/src/ggml_stage.cpp)
+- [The loop of the head](repo:P2P-AI-Distributed/CPP/runtime/src/stage_head.cpp) and
+  [the messages](repo:P2P-AI-Distributed/CPP/runtime/src/stage_protocol.cpp)
+- [The format of a frame](repo:P2P-AI-Distributed/CPP/protocol/protocol-v0.2.md) and
+  [the list of threats](repo:P2P-AI-Distributed/CPP/docs/THREAT-MODEL.md)
+- [Tests in an archived run](repo:HistoryTest/runs/2026-12-12_142050Z_distributed-cpp_a0e1f03/RUN.md)
+:::
+
+## Next
+
+- [Build it and run both halves](../tutorials/distributed-cpp-and-benchmarks.html).
+- [Split models for daily use](split-models.html).

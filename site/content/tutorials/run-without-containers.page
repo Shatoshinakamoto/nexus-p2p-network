@@ -1,9 +1,253 @@
 ---
 title: Run a gateway and a node on one computer
-description: Build the Go gateway and the Go node, start an engine, enrol the node and ask a question.
+description: Build the Go gateway and the Go node, start an engine, enrol the node and ask a question. No containers, no second computer.
 group: First steps
 order: 10
+ref: docs/configuration/gateway-settings-env.md
 ---
 # Run a gateway and a node on one computer
 
-STUB
+You start the three programs of the network on your own computer, let them find each other, and ask a question. The
+question goes all the way through the network and comes back. With an engine that is ready to use, this takes about half
+an hour.
+
+:::plain A small taxi company on your desk
+The **engine** is the driver: it runs the AI model and does the work. The **node** is the car: it belongs to the person
+who lends the computer, and it decides which jobs it takes. The **gateway** is the office: people phone the office, and
+the office sends a car. Here you are the office, the car, the driver and the customer at the same time. Later the cars
+can be on other computers.
+:::
+
+## What you need
+
+- Linux with a terminal. The steps were run on Linux only, see the box at the end.
+- Git and Go 1.27 or newer ([go.dev/dl](https://go.dev/dl/)). Check with `go version`.
+- `curl` and `openssl`, which most systems already have.
+- About 3 GB of free disk space and 1 GB of free memory, not counting the engine itself.
+- An engine. The quick way is [Ollama](https://ollama.com), which you only install. The other way is the
+  [NEXUS Engine](https://nexus-engine-docs-sigma.vercel.app/tutorials/run-the-runtime.html), which you build from its
+  source. That can take another half hour, and one step of it needs about 7 GB of memory. Step 2 shows both.
+
+Keep four terminal windows open, all in the same folder: one each for the engine, the gateway and the node, and one for
+your questions.
+
+::::step Get the source and build two programs
+```sh
+mkdir p2p-first && cd p2p-first
+git clone --depth 1 https://github.com/Shatoshinakamoto/nexus-p2p-network src
+(cd src/P2P-AI-Gateways/Go && go build -o ../../../gateway ./cmd/gateway)
+(cd src/P2P-AI-Nodes/Go && go build -o ../../../p2pnode ./cmd/p2pnode)
+./p2pnode --version
+```
+
+```text title="answer of the last line"
+p2pnode-go 0.1.0
+```
+
+The first build also fetches a few libraries and takes a minute or so. You now have the programs `gateway` and `p2pnode`
+in the folder `p2p-first`.
+::::
+
+::::step Start the engine
+Use one of the two ways, in the first window.
+
+:::tabs
+```sh title="NEXUS Engine"
+mkdir -p models
+curl -LO https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf
+nexus-ollama compile qwen2.5-0.5b-instruct-q4_k_m.gguf -o models/qwen-small.nexus --policy q8_0
+nexus-runtime serve --models-dir models
+```
+
+```sh title="Ollama"
+ollama serve
+# leave it running, and in another window:
+ollama pull qwen2.5:0.5b
+```
+:::
+
+**NEXUS Engine.** This way uses two programs of the engine. Its own tutorial builds `nexus-runtime`. Build the second one
+in the same folder with `cargo build --release -p nexus-ollama --bin nexus-ollama`. Both are then in the folder
+`target/release` there; write that path in front of their names. The `curl` line fetches a small model of about 490 MB,
+and `compile` turns it into the engine's own format. Do not skip that: the gateway only uses models that have a
+fingerprint, called a *digest*. This engine reports one for its own format, but not for a `.gguf` file that it opens
+directly. At the end it prints `listening on http://127.0.0.1:11436`.
+
+**Ollama.** It listens on port 11434 and often runs already after it was installed. Then `ollama serve` says that the
+address is in use, and that is fine.
+::::
+
+::::step Make two secrets and start the gateway
+In the second window, first make a folder for the gateway and one for the node, with two long random secrets. `umask 077`
+makes sure that only your user can read the new files.
+
+```sh
+umask 077
+mkdir -p gw node
+openssl rand -hex 32 > gw/admin-key
+openssl rand -hex 32 > gw/enroll-token
+cp gw/enroll-token node/enroll-token
+```
+
+The **admin key** opens everything on the gateway; it stays with you. The **enrolment token** is what a node shows when
+it wants to join. Now save the settings as `gateway.env`:
+
+```sh title="gateway.env"
+export GATEWAY_LISTEN=127.0.0.1:8080
+export GATEWAY_NODE_LISTEN=127.0.0.1:8090
+export GATEWAY_ADMIN_KEY_FILE=gw/admin-key
+export GATEWAY_ENROLL_TOKEN_FILE=gw/enroll-token
+export GATEWAY_NODE_KEY_FILE=gw/node-key
+export GATEWAY_NODE_PUBKEY_FILE=gw/node-key.pub
+export GATEWAY_STATE_FILE=gw/state.json
+export GATEWAY_ATTACHMENT_DIR=gw/attachments
+export GATEWAY_WORKSPACE_DIR=gw/workspaces
+```
+
+Port 8080 is for people who ask, port 8090 is for nodes. Load the settings and start:
+
+```sh
+. ./gateway.env
+./gateway
+```
+
+```text title="what you see, shortened"
+p2p-gateway listening on 127.0.0.1:8080
+node attachment listening on 127.0.0.1:8090 (gateway_id=gw-1 gateway_public_key_hex=ab4a868f...)
+```
+
+On its first start the gateway made a key pair in `gw/node-key`. It signs every job with it. The public half is in
+`gw/node-key.pub`; the node needs it in the next step.
+::::
+
+::::step Enrol the node
+In the third window, write the settings of the node. The command puts the public key of the gateway into the file for
+you.
+
+```sh
+cat > node/node.json <<EOF
+{
+  "node_name": "my-first-node",
+  "gateway_url": "http://127.0.0.1:8090",
+  "gateway_id": "gw-1",
+  "gateway_public_key_hex": "$(cat gw/node-key.pub)",
+  "enroll_token_file": "enroll-token",
+  "identity_key_file": "node.key",
+  "ollama_url": "http://127.0.0.1:11436",
+  "allowed_models": ["qwen-small"],
+  "auto_load": true
+}
+EOF
+./p2pnode --config node/node.json
+```
+
+With Ollama, write `http://127.0.0.1:11434` as `ollama_url` and `qwen2.5:0.5b` in `allowed_models`. `auto_load` lets
+the node load that model by itself, because the gateway only offers models that are loaded.
+
+```text title="window of the node, shortened"
+auto-loaded qwen-small
+```
+
+```text title="window of the gateway, shortened"
+node attach: peer 0bce2772... authenticated from 127.0.0.1
+node attach: peer 0bce2772... routed as my-first-node-0bce27 (cluster edge)
+```
+
+The node made its own key pair in `node/node.key`. The number after `peer` comes from it and is the node's name in the
+network.
+::::
+
+::::step Make a key for yourself
+In the fourth window, use the admin key once to make an ordinary key with a monthly limit.
+
+```sh
+curl -s http://127.0.0.1:8080/v1/admin/keys -H "Authorization: Bearer $(cat gw/admin-key)" \
+  -d '{"name":"me","monthly_token_cap":100000}'
+```
+
+```json title="answer, shortened"
+{"id":"kba2097c725","key":"p2p-...","min_trust":"trusted","monthly_cap":100000,"name":"me","role":"user"}
+```
+
+The value after `"key"` is shown only this once; the gateway keeps just a hash of it. Put yours in place of `YOUR-KEY`:
+
+```sh
+export P2P_KEY=YOUR-KEY
+```
+::::
+
+::::step Ask a question
+```sh
+curl -s http://127.0.0.1:8080/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen-small","max_tokens":20,
+       "messages":[{"role":"user","content":"What is the capital of France? One word."}]}'
+```
+
+```json title="answer, shortened"
+{
+  "choices": [{ "finish_reason": "stop", "message": { "content": "Paris.", "role": "assistant" } }],
+  "model": "qwen-small",
+  "usage": { "completion_tokens": 2, "prompt_tokens": 39, "total_tokens": 41 }
+}
+```
+
+With Ollama, write `qwen2.5:0.5b` as the model. The window of the node shows that the job went through it, and not
+straight from the gateway to the engine:
+
+```text title="window of the node"
+job fc54da1be09458c2 accepted (gateway request req-aa97d13b453cb4d6)
+job fc54da1be09458c2 ended: completed
+```
+::::
+
+::::step See what the network knows
+```sh
+curl -s http://127.0.0.1:8080/health
+curl -s http://127.0.0.1:8080/v1/models -H "Authorization: Bearer $P2P_KEY"
+curl -s http://127.0.0.1:8080/v1/usage -H "Authorization: Bearer $P2P_KEY"
+```
+
+```json title="answers, shortened"
+{"nodes_online":1,"status":"ok"}
+{"data":[{"id":"qwen-small","object":"model","p2p":{"engines":["ollama"],"providers":1}}],"object":"list"}
+{"monthly_cap":100000,"period":"2026-12","prompt_tokens":39,"completion_tokens":2,"requests":1,"total_tokens":41}
+```
+
+`providers` is the number of nodes that offer the model. `ollama` in `engines` means the Ollama interface, which both
+engines speak. The page `http://127.0.0.1:8080/admin` shows more in your browser; it asks for the admin key.
+::::
+
+## If something does not work
+
+| You see | Reason and remedy |
+|---|---|
+| `configuration error: GATEWAY_ADMIN_KEY is required ...` | The settings were not loaded in this window. Run `. ./gateway.env` and start again. |
+| `no_capacity`, "every node for this model is busy" | The node refuses work while its computer is more than 95 percent busy. Wait a moment, or write `"max_cpu_util_pct": 100` into `node/node.json` and start the node again. |
+| `/v1/models` gives an empty list | No model is loaded. Compare the name in `allowed_models` with the list of the engine: `curl -s http://127.0.0.1:11436/api/tags`. |
+| The node ends right after the start | It also shows its own state on `127.0.0.1:8081`. When another program has that port, write `"status_listen": "127.0.0.1:8082"` into `node/node.json`. |
+| `address already in use` | Another program has the port. Change the number in `gateway.env` or `node/node.json`, and in your questions. |
+
+## Stop and clean up
+
+Press Ctrl+C in the windows of the node, the gateway and the engine. The gateway saves its keys and counters in
+`gw/state.json`, so your key still works after the next start. To remove everything, delete the folder `p2p-first`. With
+Ollama, `ollama rm qwen2.5:0.5b` also removes the model.
+
+:::honest What this tutorial leaves out
+- All programs talk over plain HTTP. That is fine inside one computer. The gateway refuses to listen on another address
+  without a certificate, unless you switch that check off. For two computers go on with
+  [the tunnel tutorial](two-computers-one-tunnel.html).
+- The person who runs a node can read the questions it answers. Here that person is you.
+- We ran all steps on Linux on 22 December 2026, with a NEXUS Engine and with other port numbers. The Ollama way was not
+  run for this page. The Go node has answered with a real Ollama
+  [in an archived run](repo:HistoryTest/runs/2026-11-17_151155Z_busy-heartbeat_75bd1b3/RUN.md). Windows and macOS were
+  not tried with these steps.
+- A model this small makes mistakes. It is here because it runs on any computer.
+:::
+
+## Next
+
+- [How a gateway is configured](../learn/configuration-and-deployment.html), and the other ways to run the network.
+- [All settings of a node](../learn/node-settings.html), for example which jobs it takes and when.
+- [Read an answer word by word](streaming-chat-and-models.html), or [make a first web page](web-client-hello.html).

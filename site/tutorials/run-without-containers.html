@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run a gateway and a node on one computer · NEXUS P2P Network</title>
+<meta name="description" content="Build the Go gateway and the Go node, start an engine, enrol the node and ask a question. No containers, no second computer.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Run a gateway and a node on one computer">
+<meta property="og:description" content="Build the Go gateway and the Go node, start an engine, enrol the node and ask a question. No containers, no second computer.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="tutorials">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html">Learn</a><a href="../tutorials/index.html" aria-current="true">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Tutorials <span class="count">1</span></summary><ul><li><a href="../tutorials/index.html">Overview</a></li></ul></details>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/run-without-containers.html" aria-current="page">Run a gateway and a node on one computer</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Ask your gateway, live and in two languages</a></li><li><a href="../tutorials/web-client-hello.html">Your first web page that asks the network</a></li><li><a href="../tutorials/run-segmented-stack.html">Run the container stack with separate networks</a></li></ul></details>
+<details class="side-group" open><summary>The network <span class="count">4</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">See your node, ask why it was chosen, and switch it off</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">One node for two gateways</a></li><li><a href="../tutorials/two-computers-one-tunnel.html">A tunnel between two computers</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">One account, two gateways</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">4</span></summary><ul><li><a href="../tutorials/nexus-engine-and-ide-integration.html">NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Let a model repair a small program</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Look for weak spots in a program, and put a guard on a model</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">Run a model in two halves and measure it</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>First steps</span><span class="sep">/</span><span>Run a gateway and a node on one computer</span></p>
+<article class="content prose">
+<h1 id="run-a-gateway-and-a-node-on-one-computer">Run a gateway and a node on one computer</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill" href="../reference/configuration/gateway-settings-env.html">Reference: deploy/volunteer/gateway-settings.env</a></p></div>
+
+<p>You start the three programs of the network on your own computer, let them find each other, and ask a question. The
+question goes all the way through the network and comes back. With an engine that is ready to use, this takes about half
+an hour.</p>
+<aside class="callout plain"><p class="callout-title">A small taxi company on your desk</p><div class="callout-body">
+<p>The <strong>engine</strong> is the driver: it runs the AI model and does the work. The <strong>node</strong> is the car: it belongs to the person
+who lends the computer, and it decides which jobs it takes. The <strong>gateway</strong> is the office: people phone the office, and
+the office sends a car. Here you are the office, the car, the driver and the customer at the same time. Later the cars
+can be on other computers.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>Linux with a terminal. The steps were run on Linux only, see the box at the end.</li>
+<li>Git and Go 1.27 or newer (<a href="https://go.dev/dl/" rel="noopener noreferrer" class="ext">go.dev/dl</a>). Check with <code>go version</code>.</li>
+<li><code>curl</code> and <code>openssl</code>, which most systems already have.</li>
+<li>About 3 GB of free disk space and 1 GB of free memory, not counting the engine itself.</li>
+<li>An engine. The quick way is <a href="https://ollama.com" rel="noopener noreferrer" class="ext">Ollama</a>, which you only install. The other way is the
+<a href="https://nexus-engine-docs-sigma.vercel.app/tutorials/run-the-runtime.html" rel="noopener noreferrer" class="ext">NEXUS Engine</a>, which you build from its
+source. That can take another half hour, and one step of it needs about 7 GB of memory. Step 2 shows both.</li>
+</ul>
+<p>Keep four terminal windows open, all in the same folder: one each for the engine, the gateway and the node, and one for
+your questions.</p>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Get the source and build two programs<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">mkdir</span> p2p-first &amp;&amp; <span class="hljs-built_in">cd</span> p2p-first
+git <span class="hljs-built_in">clone</span> --depth 1 https://github.com/Shatoshinakamoto/nexus-p2p-network src
+(<span class="hljs-built_in">cd</span> src/P2P-AI-Gateways/Go &amp;&amp; go build -o ../../../gateway ./cmd/gateway)
+(<span class="hljs-built_in">cd</span> src/P2P-AI-Nodes/Go &amp;&amp; go build -o ../../../p2pnode ./cmd/p2pnode)
+./p2pnode --version</code></pre></div>
+<div class="code" data-lang="text" data-title="answer of the last line"><div class="code-title">answer of the last line</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pnode-go 0.1.0</code></pre></div>
+<p>The first build also fetches a few libraries and takes a minute or so. You now have the programs <code>gateway</code> and <code>p2pnode</code>
+in the folder <code>p2p-first</code>.</p>
+</div></section>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Start the engine<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Use one of the two ways, in the first window.</p>
+<div class="tabs" data-tabs>
+<div class="code" data-lang="sh" data-title="NEXUS Engine"><div class="code-title">NEXUS Engine</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">mkdir</span> -p models
+curl -LO https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf
+nexus-ollama compile qwen2.5-0.5b-instruct-q4_k_m.gguf -o models/qwen-small.nexus --policy q8_0
+nexus-runtime serve --models-dir models</code></pre></div>
+<div class="code" data-lang="sh" data-title="Ollama"><div class="code-title">Ollama</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">ollama serve
+<span class="hljs-comment"># leave it running, and in another window:</span>
+ollama pull qwen2.5:0.5b</code></pre></div>
+</div>
+<p><strong>NEXUS Engine.</strong> This way uses two programs of the engine. Its own tutorial builds <code>nexus-runtime</code>. Build the second one
+in the same folder with <code>cargo build --release -p nexus-ollama --bin nexus-ollama</code>. Both are then in the folder
+<code>target/release</code> there; write that path in front of their names. The <code>curl</code> line fetches a small model of about 490 MB,
+and <code>compile</code> turns it into the engine's own format. Do not skip that: the gateway only uses models that have a
+fingerprint, called a <em>digest</em>. This engine reports one for its own format, but not for a <code>.gguf</code> file that it opens
+directly. At the end it prints <code>listening on http://127.0.0.1:11436</code>.</p>
+<p><strong>Ollama.</strong> It listens on port 11434 and often runs already after it was installed. Then <code>ollama serve</code> says that the
+address is in use, and that is fine.</p>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Make two secrets and start the gateway<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In the second window, first make a folder for the gateway and one for the node, with two long random secrets. <code>umask 077</code>
+makes sure that only your user can read the new files.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">umask</span> 077
+<span class="hljs-built_in">mkdir</span> -p gw node
+openssl rand -hex 32 &gt; gw/admin-key
+openssl rand -hex 32 &gt; gw/enroll-token
+<span class="hljs-built_in">cp</span> gw/enroll-token node/enroll-token</code></pre></div>
+<p>The <strong>admin key</strong> opens everything on the gateway; it stays with you. The <strong>enrolment token</strong> is what a node shows when
+it wants to join. Now save the settings as <code>gateway.env</code>:</p>
+<div class="code" data-lang="sh" data-title="gateway.env"><div class="code-title">gateway.env</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> GATEWAY_LISTEN=127.0.0.1:8080
+<span class="hljs-built_in">export</span> GATEWAY_NODE_LISTEN=127.0.0.1:8090
+<span class="hljs-built_in">export</span> GATEWAY_ADMIN_KEY_FILE=gw/admin-key
+<span class="hljs-built_in">export</span> GATEWAY_ENROLL_TOKEN_FILE=gw/enroll-token
+<span class="hljs-built_in">export</span> GATEWAY_NODE_KEY_FILE=gw/node-key
+<span class="hljs-built_in">export</span> GATEWAY_NODE_PUBKEY_FILE=gw/node-key.pub
+<span class="hljs-built_in">export</span> GATEWAY_STATE_FILE=gw/state.json
+<span class="hljs-built_in">export</span> GATEWAY_ATTACHMENT_DIR=gw/attachments
+<span class="hljs-built_in">export</span> GATEWAY_WORKSPACE_DIR=gw/workspaces</code></pre></div>
+<p>Port 8080 is for people who ask, port 8090 is for nodes. Load the settings and start:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">. ./gateway.env
+./gateway</code></pre></div>
+<div class="code" data-lang="text" data-title="what you see, shortened"><div class="code-title">what you see, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2p-gateway listening on 127.0.0.1:8080
+node attachment listening on 127.0.0.1:8090 (gateway_id=gw-1 gateway_public_key_hex=ab4a868f...)</code></pre></div>
+<p>On its first start the gateway made a key pair in <code>gw/node-key</code>. It signs every job with it. The public half is in
+<code>gw/node-key.pub</code>; the node needs it in the next step.</p>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Enrol the node<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In the third window, write the settings of the node. The command puts the public key of the gateway into the file for
+you.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cat</span> &gt; node/node.json &lt;&lt;<span class="hljs-string">EOF
+{
+  &quot;node_name&quot;: &quot;my-first-node&quot;,
+  &quot;gateway_url&quot;: &quot;http://127.0.0.1:8090&quot;,
+  &quot;gateway_id&quot;: &quot;gw-1&quot;,
+  &quot;gateway_public_key_hex&quot;: &quot;$(cat gw/node-key.pub)&quot;,
+  &quot;enroll_token_file&quot;: &quot;enroll-token&quot;,
+  &quot;identity_key_file&quot;: &quot;node.key&quot;,
+  &quot;ollama_url&quot;: &quot;http://127.0.0.1:11436&quot;,
+  &quot;allowed_models&quot;: [&quot;qwen-small&quot;],
+  &quot;auto_load&quot;: true
+}
+EOF</span>
+./p2pnode --config node/node.json</code></pre></div>
+<p>With Ollama, write <code>http://127.0.0.1:11434</code> as <code>ollama_url</code> and <code>qwen2.5:0.5b</code> in <code>allowed_models</code>. <code>auto_load</code> lets
+the node load that model by itself, because the gateway only offers models that are loaded.</p>
+<div class="code" data-lang="text" data-title="window of the node, shortened"><div class="code-title">window of the node, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">auto-loaded qwen-small</code></pre></div>
+<div class="code" data-lang="text" data-title="window of the gateway, shortened"><div class="code-title">window of the gateway, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">node attach: peer 0bce2772... authenticated from 127.0.0.1
+node attach: peer 0bce2772... routed as my-first-node-0bce27 (cluster edge)</code></pre></div>
+<p>The node made its own key pair in <code>node/node.key</code>. The number after <code>peer</code> comes from it and is the node's name in the
+network.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Make a key for yourself<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In the fourth window, use the admin key once to make an ordinary key with a monthly limit.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/admin/keys -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-subst">$(cat gw/admin-key)</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;name&quot;:&quot;me&quot;,&quot;monthly_token_cap&quot;:100000}&#x27;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;kba2097c725&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;key&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;p2p-...&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;min_trust&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;trusted&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;monthly_cap&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">100000</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;me&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;user&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>The value after <code>&quot;key&quot;</code> is shown only this once; the gateway keeps just a hash of it. Put yours in place of <code>YOUR-KEY</code>:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> P2P_KEY=YOUR-KEY</code></pre></div>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Ask a question<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;max_tokens&quot;:20,
+       &quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;What is the capital of France? One word.&quot;}]}&#x27;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;choices&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;finish_reason&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;stop&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;content&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Paris.&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;assistant&quot;</span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;model&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;qwen-small&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;usage&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;completion_tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;prompt_tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">39</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;total_tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">41</span> <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<p>With Ollama, write <code>qwen2.5:0.5b</code> as the model. The window of the node shows that the job went through it, and not
+straight from the gateway to the engine:</p>
+<div class="code" data-lang="text" data-title="window of the node"><div class="code-title">window of the node</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">job fc54da1be09458c2 accepted (gateway request req-aa97d13b453cb4d6)
+job fc54da1be09458c2 ended: completed</code></pre></div>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>See what the network knows<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/health
+curl -s http://127.0.0.1:8080/v1/models -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span>
+curl -s http://127.0.0.1:8080/v1/usage -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answers, shortened"><div class="code-title">answers, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;nodes_online&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;ok&quot;</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;data&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;qwen-small&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;object&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;model&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;p2p&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;engines&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-string">&quot;ollama&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;providers&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;object&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;list&quot;</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;monthly_cap&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">100000</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;period&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;2026-12&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;prompt_tokens&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">39</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;completion_tokens&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">2</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;requests&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;total_tokens&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">41</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p><code>providers</code> is the number of nodes that offer the model. <code>ollama</code> in <code>engines</code> means the Ollama interface, which both
+engines speak. The page <code>http://127.0.0.1:8080/admin</code> shows more in your browser; it asks for the admin key.</p>
+</div></section>
+<h2 id="if-something-does-not-work">If something does not work</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Reason and remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>configuration error: GATEWAY_ADMIN_KEY is required ...</code></td>
+<td>The settings were not loaded in this window. Run <code>. ./gateway.env</code> and start again.</td>
+</tr>
+<tr>
+<td><code>no_capacity</code>, &quot;every node for this model is busy&quot;</td>
+<td>The node refuses work while its computer is more than 95 percent busy. Wait a moment, or write <code>&quot;max_cpu_util_pct&quot;: 100</code> into <code>node/node.json</code> and start the node again.</td>
+</tr>
+<tr>
+<td><code>/v1/models</code> gives an empty list</td>
+<td>No model is loaded. Compare the name in <code>allowed_models</code> with the list of the engine: <code>curl -s http://127.0.0.1:11436/api/tags</code>.</td>
+</tr>
+<tr>
+<td>The node ends right after the start</td>
+<td>It also shows its own state on <code>127.0.0.1:8081</code>. When another program has that port, write <code>&quot;status_listen&quot;: &quot;127.0.0.1:8082&quot;</code> into <code>node/node.json</code>.</td>
+</tr>
+<tr>
+<td><code>address already in use</code></td>
+<td>Another program has the port. Change the number in <code>gateway.env</code> or <code>node/node.json</code>, and in your questions.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="stop-and-clean-up">Stop and clean up</h2>
+<p>Press Ctrl+C in the windows of the node, the gateway and the engine. The gateway saves its keys and counters in
+<code>gw/state.json</code>, so your key still works after the next start. To remove everything, delete the folder <code>p2p-first</code>. With
+Ollama, <code>ollama rm qwen2.5:0.5b</code> also removes the model.</p>
+<aside class="callout honest"><p class="callout-title">What this tutorial leaves out</p><div class="callout-body">
+<ul>
+<li>All programs talk over plain HTTP. That is fine inside one computer. The gateway refuses to listen on another address
+without a certificate, unless you switch that check off. For two computers go on with
+<a href="two-computers-one-tunnel.html">the tunnel tutorial</a>.</li>
+<li>The person who runs a node can read the questions it answers. Here that person is you.</li>
+<li>We ran all steps on Linux on 22 December 2026, with a NEXUS Engine and with other port numbers. The Ollama way was not
+run for this page. The Go node has answered with a real Ollama
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_151155Z_busy-heartbeat_75bd1b3/RUN.md" rel="noopener noreferrer" class="src-link">in an archived run</a>. Windows and macOS were
+not tried with these steps.</li>
+<li>A model this small makes mistakes. It is here because it runs on any computer.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../learn/configuration-and-deployment.html">How a gateway is configured</a>, and the other ways to run the network.</li>
+<li><a href="../learn/node-settings.html">All settings of a node</a>, for example which jobs it takes and when.</li>
+<li><a href="streaming-chat-and-models.html">Read an answer word by word</a>, or <a href="web-client-hello.html">make a first web page</a>.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/index.html"><span>Previous</span>Overview</a><a class="pager-next" href="../tutorials/streaming-chat-and-models.html"><span>Next</span>Ask your gateway, live and in two languages</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l3"><a href="#step-1">1. Get the source and build two programs</a></li><li class="toc-l3"><a href="#step-2">2. Start the engine</a></li><li class="toc-l3"><a href="#step-3">3. Make two secrets and start the gateway</a></li><li class="toc-l3"><a href="#step-4">4. Enrol the node</a></li><li class="toc-l3"><a href="#step-5">5. Make a key for yourself</a></li><li class="toc-l3"><a href="#step-6">6. Ask a question</a></li><li class="toc-l3"><a href="#step-7">7. See what the network knows</a></li><li class="toc-l2"><a href="#if-something-does-not-work">If something does not work</a></li><li class="toc-l2"><a href="#stop-and-clean-up">Stop and clean up</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,132 +1,230 @@
 ---
-title: Multi-Upstream Go Node & Slot Arbitration
-description: Configure one Go node to serve multiple gateways under ADR-039 M1a/M1b (main-first vs. parallel weighted round-robin, reserve_for_main, per-upstream keys/pins, AllowLoad model guard), run the Go race test suite, and inspect live node capacity on loopback.
+title: One node for two gateways
+description: Start a second gateway on your computer, let one node serve both, and watch who gets the place when both ask at once.
 group: The network
 order: 120
+ref: docs/features/multi-upstream-nodes.md
 ---
-# Multi-Upstream Go Node &amp; Slot Arbitration
+# One node for two gateways
 
-Learn how to configure a single P2P-AI Go node (`P2P-AI-Nodes/Go`) to serve multiple independent gateways safely under **ADR-039 `M1a`/`M1b`** — enforcing one global `max_concurrent_jobs` ceiling, isolated per-upstream Ed25519 keys and work folders, `main-first` vs. `parallel` slot arbitration, and standby model-load protection.
-
-:::plain In plain English
-Instead of running two separate node binaries that fight over your GPU and evict each other's Ollama models, ADR-039 `M1a`/`M1b` lets **one Go node process** dial a main gateway plus up to 7 additional gateways or Dev-Orchestrators. Your main gateway always gets priority (and reserved slots), while secondary upstreams safely share idle capacity from bounded queues.
+:::plain One taxi, two companies
+A taxi driver takes calls from two companies. The car is still one car. So the driver needs a rule: either the first company always comes first and the second one gets the quiet hours, or both take turns. A node that serves two gateways has exactly these two rules. You will try both.
 :::
 
-::::step Configure `node.json` with `main-first` and an isolated secondary upstream
-Create or update your Go node configuration file (`node.json`, owner-only `0600`) with a secondary entry in `upstreams[]`. Keep `separate_node_keys: true` (default) so each upstream sees a distinct Ed25519 node identity and pin each gateway's TLS leaf certificate:
+A **gateway** receives questions and hands them to nodes. A **node** is the program that lends a computer. The node of this project written in Go can hold connections to several gateways at the same time; the nodes in the other languages can not.
 
-:::tabs
-```json title="node.json (main-first default)"
+## What you need
+
+- The network from [Run a gateway and a node on one computer](run-without-containers.html), running, with your key in `P2P_KEY`. Work in the same folder `p2p-first`.
+- Two more windows (terminals) and about 15 minutes.
+
+We ran every step with other port numbers than the ones shown here, on one Linux computer with the NEXUS Engine and the small model `qwen-small`.
+
+::::step Start a second gateway
+Make a folder with its own secrets, and copy the settings with other ports:
+
+```sh
+umask 077
+mkdir -p gw2
+openssl rand -hex 32 > gw2/admin-key
+openssl rand -hex 32 > gw2/enroll-token
+cp gw2/enroll-token node/enroll-token-2
+sed -e 's#=gw/#=gw2/#; s#8080#8180#; s#8090#8190#' gateway.env > gateway2.env
+echo 'export GATEWAY_ID=gw-2' >> gateway2.env
+```
+
+Then start it in a new window:
+
+```sh
+. ./gateway2.env
+./gateway
+```
+
+```text title="what you see, shortened"
+p2p-gateway listening on 127.0.0.1:8180
+node attachment listening on 127.0.0.1:8190 (gateway_id=gw-2 gateway_public_key_hex=6adefad8...)
+```
+
+You now have two gateways that know nothing of each other.
+::::
+
+::::step Tell the node about the second gateway
+Stop the node with Ctrl+C. Write a second settings file. The first half is the one you know. New are the lines from `max_concurrent_jobs` on:
+
+```sh
+cat > node/two.json <<EOF
 {
-  "gateway_url": "https://main-gateway.example:8443",
-  "gateway_id": "gw-main",
-  "gateway_public_key_hex": "<64-hex main gateway command pubkey>",
-  "enroll_token_file": "/run/secrets/main-enroll.token",
-  "max_concurrent_jobs": 4,
+  "node_name": "my-first-node",
+  "gateway_url": "http://127.0.0.1:8090",
+  "gateway_id": "gw-1",
+  "gateway_public_key_hex": "$(cat gw/node-key.pub)",
+  "enroll_token_file": "enroll-token",
+  "identity_key_file": "node.key",
+  "ollama_url": "http://127.0.0.1:11436",
+  "allowed_models": ["qwen-small"],
+  "auto_load": true,
+  "max_concurrent_jobs": 1,
   "upstream_mode": "main-first",
-  "max_upstreams": 4,
-  "queue_depth": 2,
-  "queue_wait_s": 20,
-  "main_idle_s": 30,
-  "reserve_for_main": 1,
-  "help_dev_orchestrators": "off",
-  "separate_node_keys": true,
   "upstreams": [
     {
-      "name": "gw2",
-      "kind": "gateway",
-      "gateway_url": "https://gateway-2.example:8443",
+      "name": "second",
+      "gateway_url": "http://127.0.0.1:8190",
       "gateway_id": "gw-2",
-      "gateway_public_key_hex": "<64-hex second gateway command pubkey>",
-      "enroll_token_file": "/run/secrets/gw2-enroll.token",
-      "tls": { "pin_sha256": "<sha256 leaf pin of gateway-2>" },
-      "weight": 1,
-      "mode": "PUBLIC"
+      "gateway_public_key_hex": "$(cat gw2/node-key.pub)",
+      "enroll_token_file": "enroll-token-2"
     }
   ]
 }
+EOF
+./p2pnode --config node/two.json
 ```
 
-```json title="node.json (parallel weighted round-robin)"
-{
-  "max_concurrent_jobs": 4,
-  "upstream_mode": "parallel",
-  "main_weight": 2,
-  "queue_depth": 2,
-  "queue_wait_s": 20,
-  "upstreams": [
-    {
-      "name": "gw2",
-      "kind": "gateway",
-      "gateway_url": "https://gateway-2.example:8443",
-      "gateway_id": "gw-2",
-      "gateway_public_key_hex": "<64-hex pubkey>",
-      "enroll_token_file": "/run/secrets/gw2-enroll.token",
-      "tls": { "pin_sha256": "<sha256 leaf pin>" },
-      "weight": 1,
-      "mode": "TRUSTED"
-    }
-  ]
+With Ollama, change `ollama_url` and `allowed_models` as in the first tutorial. `max_concurrent_jobs` is set to 1, so there is only one place. That makes it easy to see who gets it.
+::::
+
+::::step Look at the node from three sides
+The status page of the node lists both gateways:
+
+```sh
+curl -s http://127.0.0.1:8081/status
+```
+
+```json title="the end of the answer, shortened"
+"upstream_mode": "main-first",
+"upstreams": [
+  {"name":"main","online":true,"running":0,"queued":0,"available":1,"standby":false,"gateway_id":"gw-1"},
+  {"name":"second","online":true,"running":0,"queued":0,"available":1,"standby":false,"gateway_id":"gw-2"}
+]
+```
+
+Now look at the windows of the gateways:
+
+```text title="the same node, seen by gateway 1 and by gateway 2"
+node attach: peer 82cc0464... routed as my-first-node-82cc04 (cluster edge)
+node attach: peer c5dcaa79... routed as my-first-node-c5dcaa (cluster edge)
+```
+
+The numbers differ because the node made a second key pair, `node/node.key.second`. Each gateway sees another identity. The name `my-first-node` and the description of the computer are the same for both.
+::::
+
+::::step Make a key at the second gateway and ask it
+```sh
+curl -s http://127.0.0.1:8180/v1/admin/keys -H "Authorization: Bearer $(cat gw2/admin-key)" \
+  -d '{"name":"me","monthly_token_cap":100000}'
+SECOND_KEY=YOUR-KEY
+```
+
+Put the value after `"key"` in place of `YOUR-KEY`. For the next steps we need questions that take a while. Paste this small helper into the same window. It asks one gateway for a long answer and prints the status and the time:
+
+```sh
+ask() {  # ask NAME PORT KEY
+  start=$(date +%s)
+  code=$(curl -s -o "answer-$1.json" -w '%{http_code}' "http://127.0.0.1:$2/v1/chat/completions" \
+    -H "Authorization: Bearer $3" -H "Content-Type: application/json" \
+    -d '{"model":"qwen-small","max_tokens":150,
+         "messages":[{"role":"user","content":"Tell a long story about a lighthouse."}]}')
+  echo "$1: status $code after $(( $(date +%s) - start )) seconds"
 }
 ```
+
+```sh
+ask second 8180 "$SECOND_KEY"
+```
+
+```text title="our result"
+second: status 200 after 8 seconds
+```
+
+The second gateway has no computer of its own, but it gets an answer from your node. The text is in `answer-second.json`.
+::::
+
+::::step The first rule: main gateway first
+Wait about six seconds after the last answer. The main gateway hears only with the next message of the node that the place is free again, and a question before that gets status 503. Then ask the main gateway, and six seconds later the other one:
+
+```sh
+ask first 8080 "$P2P_KEY" &
+sleep 6; ask second 8180 "$SECOND_KEY"; wait
+```
+
+```text title="our result"
+second: status 503 after 0 seconds
+first: status 200 after 12 seconds
+```
+
+Status 503 means "no room now, try again". The node is on **standby** for the second gateway, and the status page shows it as `"standby":true`. A gateway hears this with the next heartbeat, a short message that the node sends about every five seconds. That is why you waited six seconds. When we asked after one second, the question still reached the node, waited there for 20 seconds and ended with status 502.
+
+The second gateway gets work again when the main one has sent nothing for 30 seconds. Wait that long and ask again:
+
+```sh
+sleep 30; ask second 8180 "$SECOND_KEY"
+```
+
+```text title="our result"
+second: status 200 after 8 seconds
+```
+::::
+
+::::step The second rule: both take turns
+Stop the node, change one word and start it again:
+
+```sh
+sed 's/main-first/parallel/' node/two.json > node/parallel.json
+./p2pnode --config node/parallel.json
+```
+
+Now ask both at the same moment. In another window, look at the status page while they work.
+
+```sh
+ask first 8080 "$P2P_KEY" & ask second 8180 "$SECOND_KEY" & wait
+```
+
+```text title="our result"
+first: status 200 after 10 seconds
+second: status 200 after 22 seconds
+```
+
+```json title="status page after two seconds, shortened"
+{"name":"main","running":1,"queued":0,"available":0,"standby":false}
+{"name":"second","running":0,"queued":1,"available":0,"standby":false}
+```
+
+Nobody was refused. The second question waited in a queue until the only place was free. The longest wait is 20 seconds, so on a slower computer the second question can end with an error. Which of the two comes first depends on which one arrives first. With `"max_concurrent_jobs": 2` both ran together, and we had the answers after 12 and 13 seconds.
+::::
+
+::::step Switch the main gateway off
+Go back to the first rule: stop the node and start it with `node/two.json`. Then stop the **first** gateway with Ctrl+C and ask the second one:
+
+```sh
+ask second 8180 "$SECOND_KEY"
+```
+
+```text title="our result"
+second: status 200 after 7 seconds
+```
+
+A main gateway that is gone does not block the others, and there is no wait of 30 seconds. Start the first gateway again. The node comes back to it by itself. The pauses between its tries grow to a minute at most; in our run it took about half a minute.
+::::
+
+:::honest What this showed, and what not
+- Both gateways, the node and the engine ran on one computer. We did not try it with gateways on two real computers for this page.
+- The computer did not become faster. Two gateways share the places that the owner allows.
+- The person who runs the node can read the questions from both gateways.
+- A second gateway gets chat and embeddings (lists of numbers that stand for a text). Work that runs programs in a sandbox stays with the main gateway.
 :::
 
-Notice the hard safety defaults checked by `validateUpstreamPolicy`:
-- Listing the same `gateway_id` or `gateway_url` twice aborts startup (`CWE-770`).
-- Adding an entry with `"kind": "dev-orchestrator"` fails closed unless `"help_dev_orchestrators"` is explicitly `"ask"` or `"auto"` (`NIST AC-6`).
-- Extra upstream work copies live outside the main root at `<workspace_root>.upstreams/<name>` (`CWE-22`).
-::::
+## Stop and clean up
 
-::::step Run the real Go multi-upstream scheduler &amp; isolation race tests
-Verify `main-first` reservation, `parallel` weighted round-robin (`ceil(cap * w / sum(w))`), `AllowLoad` standby model-load refusal, executor key separation (`<name>\x1f<job_id>`), and two live mock gateways simultaneously with Go's race detector:
+Press Ctrl+C in the windows of the node and of the second gateway. Then remove what this tutorial made:
 
-:::tabs
-```sh title="Bash / Linux / macOS"
-cd P2P-AI-Nodes/Go
-go test ./internal/node \
-  -run 'Sched|ValidateUpstream|Upstream|ExecKeys|ExecutorKeeps|TwoUpstreams|RunServes|MainFirstStandby' \
-  -race -count=3 -v
-go vet ./...
+```sh
+rm -r gw2 gateway2.env answer-first.json answer-second.json
+rm node/two.json node/parallel.json node/enroll-token-2 node/node.key.second
 ```
 
-```ps1 title="PowerShell (Windows)"
-Set-Location P2P-AI-Nodes/Go
-go test ./internal/node `
-  -run 'Sched|ValidateUpstream|Upstream|ExecKeys|ExecutorKeeps|TwoUpstreams|RunServes|MainFirstStandby' `
-  -race -count=3 -v
-go vet ./...
-```
-:::
+Start the node with `node/node.json` to have the simple network back.
 
-Expected outcome: **63/63 tests pass** with zero race warnings (matching archived cloud run `2026-12-02_005232Z_node-go_75c3a9e`).
-::::
+## Next steps
 
-::::step Inspect attached node capacity and scheduler placement on loopback
-Once your local Go gateway (`http://127.0.0.1:8080`) has attached nodes, inspect live node state via `GET /v1/status` and dry-run placement scoring via `POST /v1/admin/scheduler/explain`:
-
-```live GET gateway /v1/status token
-```
-
-```live POST gateway /v1/admin/scheduler/explain token
-{
-  "model": "llama3.2:1b",
-  "context_tokens": 8192,
-  "trust": "public"
-}
-```
-::::
-
-::::step Verify ADR-039 M0 signed advert vectors (`role`, `open_slots`, `offers.sandbox_os`)
-Verify that the decentralized protocol reference verifier and Go gateway accept the ADR-039 `M0` advert fields (`role: "dev-orchestrator"`, `open_slots`, `offers.sandbox_os`) and reject malformed shapes:
-
-```sh title="Run ADR-039 M0 protocol & gateway advert checks"
-cd decentralized/protocol && npm test
-cd ../../P2P-AI-Gateways/Go && go test ./internal/gateway -run 'Advert|Discovery' -v
-```
-::::
-
-:::secure Never share enrollment tokens or node keys across upstreams
-Each upstream entry in `upstreams[]` must point to its own `0600` `enroll_token_file` and pin that gateway's TLS leaf (`tls.pin_sha256`). Keeping `separate_node_keys: true` prevents independent gateway operators from correlating your compute activity (`CWE-359`, `NIST AC-21`).
-:::
-
-Next: [Federation Hub, Universal Accounts &amp; NEXUS Parity Gate](federation-accounts-and-nexus-parity.html) · Deep dive: [Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing](../learn/multi-upstream-and-dev-orchestrators.html).
+- [One node for several gateways](../learn/multi-upstream-and-dev-orchestrators.html), the guide with all settings and the development orchestrator
+- [Settings of a node](../learn/node-settings.html)
+- [Which computer gets the question, and why](peer-health-and-scheduler-explain.html)

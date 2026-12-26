@@ -1,9 +1,125 @@
 ---
-title: Built, not connected
-description: Parts with code or a design that no program uses yet.
+title: Built, but not connected
+description: Parts of the source code that work in tests but that no program uses yet, parts that exist only as a design, and how you can check it yourself.
 group: Safety and status
 order: 720
+status: partial
+status_note: The parts in the first table pass their own automated tests; a search of the source on 22 December 2026 found no program that uses them.
+ref: docs/features/dht-transport.md, docs/features/failsafe-discovery-escalation.md, docs/features/mutual-optin-handshake.md, docs/features/split-brain-reconcile.md, docs/features/distil-ledger-reader.md, docs/features/gateway-tool-executor-design.md, docs/features/network-selection-and-9router-plan.md, docs/features/universal-accounts-design.md
+tutorial: run-without-containers
 ---
-# Built, not connected
+# Built, but not connected
 
-STUB
+:::plain Spare parts on the shelf
+Think of a workshop that builds a car. Some parts are finished and tested on the bench, but nobody has screwed them into
+the car yet. Others are only a drawing. If you read the parts list, you may think that the car already has them. This
+page is the list of the shelf, so that nobody looks for a switch that does not exist.
+:::
+
+## What you can do with this list
+
+- **You want to use the network:** do not plan with anything on this page.
+- **You read the source or the documents:** here you see which chapters describe a part without a use.
+- **You want to help:** these parts need somebody who connects them to a program.
+
+There is nothing to switch on here. No setting, command or address of the network starts these parts.
+
+## Parts with code and tests, but no program that uses them
+
+| Part | What it would do | Code | What is used today |
+|---|---|---|---|
+| Search through the public BitTorrent address book (DHT) | Find other computers without a server in the middle | [internal/dht](repo:P2P-AI-Gateways/Go/internal/dht) | [Signed notices and the public directory](public-directory.html), search in the local network |
+| Search in five steps | Try one way of finding a gateway after the other until one answers | [decentralized_discovery_escalation.go](repo:P2P-AI-Gateways/Go/internal/gateway/decentralized_discovery_escalation.go) | The same as above |
+| Agreement of two sides by signed offers | A network without a centre and a central directory agree to know each other | [mutual_optin_handshake.go](repo:P2P-AI-Gateways/Go/internal/gateway/mutual_optin_handshake.go) | Nothing |
+| Joining two lists after a break | Merge two views of the network that lost each other for a time | [split_brain_reconcile.go](repo:P2P-AI-Gateways/Go/internal/gateway/split_brain_reconcile.go) | Nothing |
+| Signed receipts with a list of points per computer | Note which computer did which work and lock out liars | [compute_receipts.go](repo:P2P-AI-Gateways/Go/internal/gateway/compute_receipts.go) | [The record of public nodes](scheduler-and-trust.html), off by default |
+| Moving the end of a split model to a spare computer | Go on when one computer of a [split model](split-models.html) disappears | [tail_migration.go](repo:P2P-AI-Gateways/Go/internal/gateway/tail_migration.go) | Nothing |
+| Ten named ways to choose a node, a "tier ladder" step, packing files as ZIP | Another way to spread questions | [routing_strategies_and_relay.go](repo:P2P-AI-Gateways/Go/internal/gateway/routing_strategies_and_relay.go) | [The scheduler](scheduler-and-trust.html) |
+| Choosing by kind of model, pairing a model computer with a tools computer, counting groups | Another way to group nodes | [cluster_autoscaler.go](repo:P2P-AI-Gateways/Go/internal/gateway/cluster_autoscaler.go) | [The scheduler](scheduler-and-trust.html) |
+| Reader for a file with a routing profile | Load rules for licences of models from one file | [routing_profile.go](repo:P2P-AI-Gateways/Go/internal/gateway/routing_profile.go) | The licence rules inside an [agent run](agent-runs.html) |
+| List of goals, check of a workflow file, search for credits | Helpers for planning work | [goals_and_credits_engine.go](repo:P2P-AI-Gateways/Go/internal/gateway/goals_and_credits_engine.go) | Nothing |
+| Score for nodes that keep parts of a model in memory, check of a computer that hosts bots | Helpers for choosing a node | [nubobot_openbot_federation.go](repo:P2P-AI-Gateways/Go/internal/gateway/nubobot_openbot_federation.go) | Nothing |
+| Reader for records of model training | Check who trained which model from which | [distilrecord.go](repo:P2P-AI-Nodes/Go/sharepkg/distilrecord.go) | Nothing |
+| The witness side of [remote hands](remote-hands.html) | A second computer confirms that a task was done | [witness.go](repo:P2P-AI-Nodes/Go/embodiedhands/witness.go) | The gateway has the addresses for it; the program `p2phands` does not answer them |
+
+Two more things look like switches, but are only partly connected:
+
+- **The list of search ways.** `GET /v1/admin/mesh/discovery` answers with names such as `mainline_dht_webtorrent`. The
+  names come from a fixed list. They do not show how the gateway really looks for others, and a change there does not
+  change it. The page [How gateways are found](decentralized-network.html) has the ways that work.
+- **The list of 22 permissions.** `/v1/admin/uacl/policy` stores your choice. Only the three permissions whose names
+  begin with `diagnostics_` have an effect: they decide what the public page `/v1/p2p/diagnostics/public` shows. What
+  nodes and agents may really do is set elsewhere, see [Node settings](node-settings.html) and
+  [Agent runs](agent-runs.html).
+
+The container stack has one part of this kind too: the profile `postgres` starts a database that no program reads or
+writes.
+
+## Parts that are only a design
+
+| Design | What it describes | State |
+|---|---|---|
+| [A separate box for the gateway's own tools](doc:docs/features/gateway-tool-executor-design.md) | Tools of the gateway run in a closed program of their own | No code |
+| [Small computers as one big one](doc:docs/features/network-selection-and-9router-plan.md) | A group of small computers counts as one node of a higher class; every user sees the list of classes and may pick one computer | Not in the gateway: it has no such settings, and the planned addresses `/v1/tiers` and `/v1/combos` answered 404 |
+| [Projects at the home of your account](doc:docs/features/universal-accounts-design.md) | The later phases: projects with history at your account service, short copies on gateways that you visit, joining old accounts | No code. The [account service](accounts-federation-and-reputation.html) itself exists |
+| [A Codex sandbox on macOS](doc:docs/features/multi-upstream-dev-orchestrators-plan.md) | Running code of agents in a closed box on a Mac | No such part in the code of the sandbox |
+
+**A file name can mislead.** Many files in `docs/features` end in `-design.md` or `-plan.md`, and much of what they
+describe has been built since. Examples are connections behind a router, the federation of gateways, the offline
+security lab and flows for agents. Some of these files still say "nothing is built" at the top. The guides on this site
+follow the code.
+
+## How to check it yourself
+
+The Go project has a small tool that starts at every program and follows all calls. What it never reaches, it lists. We
+ran it for the gateway and for the node:
+
+```sh
+go install golang.org/x/tools/cmd/deadcode@latest
+cd P2P-AI-Gateways/Go
+"$(go env GOPATH)/bin/deadcode" ./cmd/...
+```
+
+A few of its 114 lines for the gateway:
+
+```text
+internal/gateway/split_brain_reconcile.go:214:6: unreachable func: Reconcile
+internal/gateway/tail_migration.go:35:6: unreachable func: NewTailMigrator
+internal/gateway/mutual_optin_handshake.go:323:6: unreachable func: NegotiateMutualOptIn
+```
+
+Most of the other lines are small helpers for tests, single checks that nothing asks for, or functions that are meant for
+programs outside this repository, such as [extensions of the gateway](gateway-operations.html). They are not in the
+table. The tool does not list a
+package that no program loads at all, so we also compared the list of packages. That is how `internal/dht` was found.
+
+:::secure What this means for safety
+Code that no program calls can not be reached from the network, so these parts do not open a door. It also means the
+other way round: a protection that is described in one of them does not protect you. The protections that work are in
+[one table](security-and-network-isolation.html).
+:::
+
+:::honest What this page can not tell
+- It is a picture of one day. A part can be connected tomorrow, and the page can be late.
+- It covers the Go gateway, the Go node and the documents. The four other nodes, the other gateways, the two apps and
+  the C++ programs were not searched in this way.
+- Tests show that a part does what its author expected. They do not show that it works in a real network.
+- It does not say when or whether a part will be connected.
+:::
+
+:::code Where it is in the code
+- Programs of the gateway: [P2P-AI-Gateways/Go/cmd](repo:P2P-AI-Gateways/Go/cmd), programs of the node:
+  [P2P-AI-Nodes/Go/cmd](repo:P2P-AI-Nodes/Go/cmd)
+- The two partly connected lists:
+  [fullstack_uacl_and_mesh_api.go](repo:P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go)
+- Archived tests of some parts: [DHT](repo:HistoryTest/runs/2026-12-21_104145Z_gateway_a4c1042/RUN.md),
+  [five steps](repo:HistoryTest/runs/2026-12-20_210142Z_gateway_9f1de64/RUN.md),
+  [signed offers](repo:HistoryTest/runs/2026-12-20_220057Z_gateway_37f7db5/RUN.md),
+  [joining lists](repo:HistoryTest/runs/2026-12-20_221627Z_gateway_39d85fe/RUN.md)
+:::
+
+## Next steps
+
+- [How the whole system fits together](full-stack-architecture.html)
+- [What can be downloaded today](releases-and-packages.html)
+- [How gateways are found](decentralized-network.html)

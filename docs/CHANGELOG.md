@@ -10,6 +10,11 @@
 - The home page and the first page of every section are new and in plain words. The marks of the guides ("run for real",
   "tests pass", "not tested") have an explanation beside them.
 - Every route of the API pages has a `curl` command for the reader's own server, or says why there is none.
+- 51 guides, tutorials and example pages are written new from the code: 34 guides, 12 tutorials and 5 examples. Each says
+  what is on, what is off until somebody switches it on, and what was never tried. A second reader compared every page
+  with the source and ran its commands. The page server of the examples is a file you can download, `site/examples/files/local-page-server.py`.
+- `site/tools/browse.mjs` opens every page and every Visual Lab in a real browser, at desktop and at phone size, and
+  reports what does not work or does not fit. Command page: [commands/site-browse.md](commands/site-browse.md).
 
 ### Fixed
 - The buttons "Run against local service" and the calls of four example web apps could never work: the gateway and the

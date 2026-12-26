@@ -1,167 +1,251 @@
 ---
-title: Streaming Chat, Models & Ollama Parity
-description: Query the live entitlement-filtered model catalog with ETag caching, stream OpenAI Server-Sent Events and Ollama NDJSON completions, invoke client-executed tool calls, and test mid-stream cancellation through the Go Gateway.
+title: Ask your gateway, live and in two languages
+description: List the models, ask a question, watch the answer arrive in pieces, stop it early, call it from Python and JavaScript, and let the model ask for a tool.
 group: First steps
 order: 20
+ref: docs/features/gateway-api-dialects.md, docs/features/chat-answer-options.md
 ---
-# Streaming Chat, Models &amp; Ollama Parity
+# Ask your gateway, live and in two languages
 
-The Go Gateway serves **both** the OpenAI wire format (`/v1/*`) and the Ollama wire format (`/api/*`) on port `8080`, routing every request through the exact same entitlement allow-list, trust filter (`X-P2P-Trust`), per-device VRAM reservation, and Ed25519-signed node dispatch.
+In the first tutorial you asked one question. Here you use the gateway the way a chat program does: you look at what
+is on offer, read an answer while it is being written, stop it, and do the same from two small programs. It takes about
+twenty minutes.
 
-:::plain In plain English
-You do not need a proprietary SDK to use P2P-AI. Point any OpenAI SDK at `http://127.0.0.1:8080/v1` or any Ollama client at `http://127.0.0.1:8080`, pass your user API key as a `Bearer` token, and the gateway handles finding an online P2P node, signing the work, and streaming tokens back to you live.
+:::plain Ordering at a counter
+You first read the board to see what is available today. Then you order. You can wait until everything is on the tray,
+or take each thing as soon as it is ready. If you change your mind, you walk away and the kitchen stops. The gateway is
+the counter, and the model is the kitchen.
 :::
 
-::::step Discover live models with ETag conditional caching
-`GET /v1/models` aggregates only models currently loaded on online, non-quarantined, non-draining nodes that meet your key's `min_trust` and `models` allow-list.
+## What you need
 
-```live GET gateway /v1/models token
+- The network from [Run a gateway and a node on one computer](run-without-containers.html), running, and your key in
+  the variable `P2P_KEY`.
+- `curl`. For the two programs Python 3 and Node.js 22. We used Python 3.13 and Node.js 22.24.
+- With Ollama as the engine, write `qwen2.5:0.5b` wherever this page says `qwen-small`.
+
+::::step See what is on offer
+Save the address of the gateway once, so that the commands stay short. Then ask for the models your key may use.
+
+```sh
+export GW=http://127.0.0.1:8080
+curl -s $GW/v1/models -H "Authorization: Bearer $P2P_KEY"
 ```
 
-:::tabs
-```sh title="curl (ETag revalidation)"
-# Initial fetch — capture ETag header
-curl -s -D headers.txt http://127.0.0.1:8080/v1/models \
-  -H "Authorization: Bearer $P2P_KEY"
-
-# Conditional re-fetch — returns HTTP 304 Not Modified when catalog is unchanged
-ETAG=$(grep -i '^etag:' headers.txt | awk '{print $2}' | tr -d '\r')
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/v1/models \
-  -H "Authorization: Bearer $P2P_KEY" \
-  -H "If-None-Match: $ETAG"
+```json title="answer, shortened"
+{"data":[{"id":"qwen-small","object":"model","owned_by":"p2p-network",
+  "p2p":{"clusters":["edge"],"embeddings":true,"engines":["ollama"],"providers":1}}],"object":"list"}
 ```
 
-```sh title="Ollama inventory routes"
-curl -s http://127.0.0.1:8080/api/tags -H "Authorization: Bearer $P2P_KEY"
-curl -s http://127.0.0.1:8080/api/ps   -H "Authorization: Bearer $P2P_KEY"
-curl -s http://127.0.0.1:8080/api/show -H "Authorization: Bearer $P2P_KEY" \
-  -H 'Content-Type: application/json' -d '{"model":"llama3.2:1b"}'
-```
-
-```go title="Go (p2pai CLI)"
-p2pai --gateway http://127.0.0.1:8080 models list
-```
-:::
+The list shows only models that a node has loaded at this moment. `providers` counts the nodes that offer the model. An
+empty list means that no node is ready.
 ::::
 
-::::step Run a non-streaming OpenAI chat completion
-Send a structured OpenAI chat request. Notice the response headers `X-Request-Id` (`req-...`) and `X-P2P-Job-Id` — quote `X-Request-Id` in logs to correlate the request across gateway and node.
+::::step Ask once and read the headers
+The option `-i` also prints the **headers**: short notes that travel in front of the answer.
 
-```live POST gateway /v1/chat/completions token
-{
-  "model": "llama3.2:1b",
-  "stream": false,
-  "max_tokens": 128,
-  "temperature": 0.2,
-  "messages": [
-    { "role": "system", "content": "Answer concisely in two sentences." },
-    { "role": "user", "content": "Why do P2P-AI nodes initiate outbound connections to port 8090?" }
-  ]
-}
+```sh
+curl -si $GW/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" \
+  -d '{"model":"qwen-small","max_tokens":30,"messages":[{"role":"user","content":"Name three fruits."}]}'
+```
+
+```text title="answer, shortened"
+HTTP/1.1 200 OK
+Cache-Control: no-store
+X-P2p-Job-Id: job-dc18e2e54ec6c496
+X-Request-Id: req-58eabd5cdb165cb9
+
+{"choices":[{"finish_reason":"stop","index":0,"message":{"content":"Sure, here are three fruits:\n\n1. Apple\n2.
+Orange\n3. Banana","role":"assistant"}}],"model":"qwen-small","object":"chat.completion",
+"served_model_engine":"ollama","usage":{"completion_tokens":18,"prompt_tokens":33,"total_tokens":51}}
+```
+
+- **200** means that it worked. A wrong key gives 401.
+- **X-Request-Id** is written in the log of the gateway, so you can find this request again.
+- **usage** counts **tokens**, the word pieces a model reads and writes. They count against the monthly limit of your key.
+
+Ask the gateway about the job itself with the number from your own answer:
+
+```sh
+curl -s $GW/v1/jobs/job-dc18e2e54ec6c496 -H "Authorization: Bearer $P2P_KEY"
 ```
 ::::
 
-::::step Stream OpenAI Server-Sent Events (SSE) and cancel cleanly
-Set `"stream": true`. The Go gateway emits standard `data: {chunk}` lines, optional `: p2p {status}` SSE comments (safely ignored by stock OpenAI clients), and finishes with `data: [DONE]`. Closing the HTTP socket mid-stream causes the gateway to queue a signed `cancel_job` command to the node and immediately release your concurrency slot.
+::::step Watch the answer arrive
+Add `"stream":true`, and `-N` so that curl shows each piece at once.
 
-```live POST gateway /v1/chat/completions stream token
-{
-  "model": "llama3.2:1b",
-  "stream": true,
-  "max_tokens": 192,
-  "temperature": 0.5,
-  "messages": [
-    { "role": "user", "content": "List five short principles of zero-trust networking." }
-  ]
-}
+```sh
+curl -sN $GW/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" \
+  -d '{"model":"qwen-small","max_tokens":70,"stream":true,
+       "messages":[{"role":"user","content":"Tell me a story about a lighthouse."}]}'
 ```
 
-:::tabs
-```sh title="curl (SSE stream)"
-curl -sN http://127.0.0.1:8080/v1/chat/completions \
-  -H "Authorization: Bearer $P2P_KEY" \
-  -H "X-P2P-Trust: trusted" \
-  -H 'Content-Type: application/json' \
-  -d '{"model":"llama3.2:1b","stream":true,"max_tokens":192,"messages":[{"role":"user","content":"List five zero-trust rules."}]}'
+```text title="answer, shortened"
+: p2p {"eta_basis":"tokens_per_s","eta_s":9,"job":"job-b591b137d4de06de","progress":0,"stage":"final",...}
+data: {"choices":[{"delta":{"content":"","role":"assistant"},"finish_reason":null,"index":0}],...}
+data: {"choices":[{"delta":{"content":"Once upon a time, in a small town nestled between the mountains,"},...}],...}
+data: {"choices":[{"delta":{"content":" there was a lighthouse that stood tall and proud. ..."},...}],...}
+data: {"choices":[{"delta":{},"finish_reason":"stop","index":0}],...}
+data: [DONE]
 ```
 
-```python title="Python (OpenAI SDK)"
-import os
-from openai import OpenAI
+The first line is a note of the gateway with an estimate in seconds. Each `data:` line holds one more piece of text. How
+large the pieces are depends on the engine: the NEXUS Engine we used collects half a sentence or more before it sends.
+::::
 
-client = OpenAI(
-    base_url="http://127.0.0.1:8080/v1",
-    api_key=os.environ["P2P_KEY"],
-)
-stream = client.chat.completions.create(
-    model="llama3.2:1b",
-    stream=True,
-    max_tokens=192,
-    messages=[{"role": "user", "content": "List five zero-trust rules."}],
-    extra_headers={"X-P2P-Trust": "trusted"},
-)
-for chunk in stream:
-    delta = chunk.choices[0].delta.content
-    if delta:
-        print(delta, end="", flush=True)
+::::step Ask in the Ollama form
+Programs written for Ollama use other addresses and another shape. The gateway answers them too, with the same key.
+
+```sh
+curl -sN $GW/api/chat -H "Authorization: Bearer $P2P_KEY" \
+  -d '{"model":"qwen-small","options":{"num_predict":30},"messages":[{"role":"user","content":"Name three fruits."}]}'
+```
+
+```json title="answer"
+{"created_at":"2026-12-22T17:51:25.327713919Z","done":false,"message":{"content":"Sure, here are three fruits:\n\n1. Apple\n2. Orange\n3. Banana","role":"assistant"},"model":"qwen-small"}
+{"created_at":"2026-12-22T17:51:25.330687707Z","done":true,"done_reason":"stop","eval_count":18,"message":{"content":"","role":"assistant"},"model":"qwen-small","prompt_eval_count":33,"served_model_engine":"ollama"}
+```
+
+This form streams unless you write `"stream":false`. The output limit is called `num_predict` here, not `max_tokens`.
+::::
+
+::::step Stop early
+Send the question from step 3 again with `"max_tokens":300` and press Ctrl+C after some seconds. Look at the window of
+the node:
+
+```text title="window of the node"
+job d11ad25f09eaa1a2 accepted (gateway request req-7aaa013baca36f85)
+job d11ad25f09eaa1a2 ended: error cancelled
+```
+
+The gateway noticed that you left and told the node to stop. The computer of the node does not go on working for nobody.
+::::
+
+::::step Ask from Python
+Save this as `ask.py`. It needs no extra package.
+
+```python title="ask.py"
+# ask.py: send one question to the gateway and print the answer piece by piece.
+# Uses only Python's standard library. The key comes from the environment, never from this file.
+import json, os, urllib.request
+
+gw = os.environ.get("GW", "http://127.0.0.1:8080")
+body = {"model": "qwen-small", "max_tokens": 60, "stream": True,
+        "messages": [{"role": "user", "content": "Name three fruits."}]}
+request = urllib.request.Request(gw + "/v1/chat/completions", json.dumps(body).encode(),
+    {"Authorization": "Bearer " + os.environ["P2P_KEY"], "Content-Type": "application/json"})
+
+with urllib.request.urlopen(request, timeout=120) as answer:
+    print("job:", answer.headers["X-P2P-Job-Id"])
+    for line in answer:                       # one line at a time, as it arrives
+        text = line.decode().strip()
+        if not text.startswith("data: ") or text == "data: [DONE]":
+            continue                          # empty lines, comments and the end mark
+        piece = json.loads(text[6:])
+        if "error" in piece:
+            raise SystemExit("the answer broke off: " + piece["error"]["message"])
+        print(piece["choices"][0]["delta"].get("content", ""), end="", flush=True)
 print()
 ```
 
-```js title="JavaScript (ReadableStream)"
-const ctl = new AbortController();
-const res = await fetch('http://127.0.0.1:8080/v1/chat/completions', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${apiKey}`,
-  },
-  redirect: 'error',
-  signal: ctl.signal,
-  body: JSON.stringify({
-    model: 'llama3.2:1b',
-    stream: true,
-    max_tokens: 192,
-    messages: [{ role: 'user', content: 'List five zero-trust rules.' }],
-  }),
-});
-const reader = res.body.getReader();
-const decoder = new TextDecoder();
-let buf = '';
-for (;;) {
-  const { value, done } = await reader.read();
-  if (done) break;
-  buf += decoder.decode(value, { stream: true });
-  // Split SSE frames on "\n\n" and parse "data: " JSON payloads
-}
+```text title="python3 ask.py"
+job: job-536b11bdc04c01fd
+Sure, here are three fruits:
+
+1. Apple
+2. Orange
+3. Banana
 ```
-:::
 ::::
 
-::::step Call Ollama-compatible chat and embeddings routes
-Ollama endpoints use NDJSON (`application/x-ndjson`) when streaming and accept `options.num_ctx` (up to `131072`, which triggers dynamic KV-cache VRAM reservation in the Go scheduler).
+::::step Ask from JavaScript
+The same for Node.js. Save it as `ask.mjs` and start it as before, with `node` in the place of `python3`. It prints the
+same three fruits.
 
-```live POST gateway /api/chat token
-{
-  "model": "llama3.2:1b",
-  "stream": false,
-  "options": { "num_predict": 64, "temperature": 0 },
-  "messages": [
-    { "role": "user", "content": "Reply with one word: what cryptographic curve signs P2P-AI jobs?" }
-  ]
+```js title="ask.mjs"
+// ask.mjs: the same as ask.py, in JavaScript for Node.js. No package is needed.
+const gw = process.env.GW ?? 'http://127.0.0.1:8080';
+const answer = await fetch(`${gw}/v1/chat/completions`, {
+  method: 'POST',
+  headers: { authorization: `Bearer ${process.env.P2P_KEY}`, 'content-type': 'application/json' },
+  body: JSON.stringify({ model: 'qwen-small', max_tokens: 60, stream: true,
+    messages: [{ role: 'user', content: 'Name three fruits.' }] }),
+});
+if (!answer.ok) throw new Error(`status ${answer.status}: ${await answer.text()}`);
+
+let rest = '';
+for await (const part of answer.body.pipeThrough(new TextDecoderStream())) {
+  const lines = (rest + part).split('\n');
+  rest = lines.pop();                         // the last line may not be complete yet
+  for (const line of lines) {
+    if (!line.startsWith('data: ') || line === 'data: [DONE]') continue;
+    const piece = JSON.parse(line.slice(6));
+    if (piece.error) throw new Error(piece.error.message);
+    process.stdout.write(piece.choices[0].delta.content ?? '');
+  }
 }
+console.log();
 ```
+
+This runs on your computer, not in a web page. A key inside a web page can be read by every visitor.
+::::
+
+::::step Let the model ask for a tool
+A model does not know the weather. You can tell it which **tools** your program has. Then it can answer with a wish
+instead of a text.
 
 ```sh
-# OpenAI embeddings (routed to nodes advertising embed_v1 in capabilities)
-curl -s http://127.0.0.1:8080/v1/embeddings \
-  -H "Authorization: Bearer $P2P_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"model":"nomic-embed-text","input":["Control plane","Data plane"]}'
+curl -s $GW/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" -d '{"model":"qwen-small",
+  "messages":[{"role":"user","content":"What is the weather in Paris?"}],
+  "tools":[{"type":"function","function":{"name":"get_weather","description":"Get the weather of a city",
+    "parameters":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}}]}'
 ```
+
+```json title="answer, shortened"
+{"choices":[{"finish_reason":"tool_calls","index":0,"message":{"content":null,"role":"assistant","tool_calls":[
+  {"id":"call_1d57fceb8650","type":"function",
+   "function":{"name":"get_weather","arguments":"{\"city\":\"Paris\"}"}}]}}]}
+```
+
+This step needs Ollama behind the node. With a NEXUS Engine behind the node you get
+`{"error":{"code":"upstream_error","message":"node error 503",...}}`, because that engine takes tools only without
+streaming, and a node always asks with streaming. The answer above comes from a gateway that was connected straight to
+the NEXUS Engine.
+
+The gateway did not look up any weather. Your program does that, and sends the result back as one more message:
+
+```sh
+curl -s $GW/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" -d '{"model":"qwen-small","messages":[
+  {"role":"user","content":"What is the weather in Paris?"},
+  {"role":"assistant","content":null,"tool_calls":[{"id":"call_1","type":"function",
+    "function":{"name":"get_weather","arguments":"{\"city\":\"Paris\"}"}}]},
+  {"role":"tool","tool_call_id":"call_1","content":"14 degrees, light rain"}]}'
+```
+
+```text title="the text in the answer"
+The weather in Paris is currently 14 degrees, with light rain. It's a pleasant day to explore the city and enjoy
+the beautiful weather.
+```
+
+This second request worked through the node.
 ::::
 
-:::secure Generation bounds enforced automatically
-Even if a client passes `"num_predict": -1` or omits `max_tokens`, the gateway caps output tokens at `GATEWAY_MAX_OUTPUT_TOKENS` (default `4096`), drops unknown option keys before signing the node job, and rejects out-of-range temperature/top-p/stop parameters with HTTP `400` (`CWE-20`, `CWE-770`).
+:::honest What to keep in mind
+- The person who runs the node can read your questions and the answers. Here that is you.
+- We ran every step on one Linux computer on 22 December 2026 with a NEXUS Engine and other port numbers. We did not
+  run them with Ollama. In [an archived run](repo:HistoryTest/runs/2026-11-12_100400Z_toolkits_a3417ab/RUN.md) a larger
+  model on Ollama used tools through a gateway and a node.
+- A model this small often gets facts wrong and may ignore a tool. Look at the shape of the answers, not at their wisdom.
+- `finish_reason` is `stop` in this form also when `max_tokens` cut the text.
 :::
 
-Next: [Peer Health &amp; Scheduler Explain](peer-health-and-scheduler-explain.html).
+## Stop and clean up
+
+Nothing keeps running from these steps. Delete `ask.py` and `ask.mjs` if you do not need them. The page of the first
+tutorial says how to stop the gateway, the node and the engine.
+
+## Next
+
+- [All request forms and what differs from the originals](../learn/chat-apis.html)
+- [See which node answered and why](peer-health-and-scheduler-explain.html)
+- [Build a first web page that asks the network](web-client-hello.html)

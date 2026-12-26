@@ -1,102 +1,159 @@
 ---
-title: Configuration & Deployment
-description: Complete deployment guide for P2P-AI — Docker Compose profiles, all-in-one volunteer stack overlays, peer-node and public-gateway topologies, TLS/CA and pinning setup, Redis shared state, and environment variable precedence.
+title: Ways to run the network and its settings
+description: Programs alone, the container stack, the volunteer setup or the desktop app, and which one to choose. Then the settings of a gateway that matter, secrets as files, encryption and ports.
 group: Run a gateway
 order: 320
+status: partial
+status_note: The settings, the start-up checks and encryption were tried with the real gateway on Linux on 22 December 2026. The container stacks were not started here; their last archived runs are linked in the table.
+ref: DEPLOYMENT.md, dockers.md, docs/configuration/docker-compose.md, docs/features/volunteer-all-in-one.md, docs/run-without-the-app.md
+tutorial: run-without-containers
 ---
-# Configuration &amp; Deployment
+# Ways to run the network and its settings
 
-P2P-AI ships purpose-built Docker Compose stacks for four distinct roles — local P2P development, all-in-one volunteer hosting, remote peer contribution, and public TLS gateways — plus native bare-metal binaries and optional Redis shared state for multi-replica gateways. Every default is **loopback-only and deny-by-default** so a development stack is never accidentally exposed to the internet.
-
-:::plain In plain English
-Choose the deployment layout that matches what you are doing:
-- **Trying P2P-AI on one computer (dev &amp; verification):** run `python scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang go` (uses root `docker-compose.yml` with `--profile p2p-node`).
-- **All-in-one volunteer box (recommended final release shape):** run `deploy/volunteer/setup.sh` (or use the desktop app). It detects your host Ollama and GPU, generates local TLS certs and secrets, starts only what you selected, and verifies network isolation automatically.
-- **Lending a PC to someone else's public gateway:** run `deploy/peer-node/setup.sh` (or `setup.ps1` on Windows). Runs only `p2p-node` + `ollama` (with `gateway-relay` isolating network egress) and requires `https://` + pinned public key + secret token file.
-- **Hosting a public gateway for remote volunteers:** run `deploy/gateway/compose.yml` with real TLS certificates, `GATEWAY_NODE_REQUIRE_APPROVAL=true`, and loopback-bound API port behind your reverse proxy.
+:::plain A tent, a caravan or a house
+You can camp in a tent: quick to put up, and you see every peg. A caravan has separate rooms and doors that lock. And you can
+rent a furnished flat where somebody has already chosen everything. The network can be run in the same three ways. The
+programs inside are always the same. The difference is how much is set up for you, and how well the parts are kept apart.
 :::
 
-## 1. Docker Compose profiles and overlays
+## Which way fits you
 
-| Stack / File | Profile / Overlay | Services Started | Intended Use |
+| Way | Good for | You need | State |
 |---|---|---|---|
-| `docker-compose.yml` | `--profile p2p-node` | `gateway` (`:8080`, `:8090`), `p2p-node`, `p2p-ollama`, `web` (`:3000`), `ingress`, one-shot `p2p-model-init` | Canonical isolated P2P development stack (`GATEWAY_P2P_ONLY=true`) |
-| `docker-compose.yml` + `docker-compose.direct.yml` | `--profile direct-ollama` | `gateway` (direct Ollama enabled), `ollama`, `web`, `ingress` | Legacy direct-Ollama compatibility smoke only (not P2P) |
-| `deploy/compose.yml` | `--profile test` | `gateway`, `p2p-node`, mock Ollama, `smoke` | Fast CI component verification (`9/9` across all 5 node languages) |
-| `deploy/volunteer/compose.yml` | Base + overlays below | Volunteer `gateway` (TLS) or remote `gateway-relay`, `p2p-node`, `ollama` or `ollama-guard`, optional `sandbox`, `web-runner`, `egress` | All-in-one volunteer stack with automatic `inhibit_ipv4` isolation probes |
-| `deploy/peer-node/compose.yml` | Base | `p2p-node`, `ollama`, `gateway-relay` | Remote contributor lending compute to an external HTTPS gateway |
-| `deploy/gateway/compose.yml` | Base | `gateway` (TLS on `8080` + `8090`, approval required) | Public internet-facing gateway accepting remote volunteers |
-| `deploy/stuns/compose.yml` | Base | `p2preach stuns` (UDP `3478`, `scratch` UID `10008`) | Self-hosted P2P-AI-Stuns server on a public IP host |
+| **Programs alone** | learning, developing, one computer | Go to build them | [run for these pages](../tutorials/run-without-containers.html) on Linux |
+| **Container stack**, file `docker-compose.yml` | developing with separate networks and the web app | Docker with Compose | [last run in December](repo:HistoryTest/runs/2026-12-19_190000Z_ci-local-compose_664cbe5/RUN.md), partly passed; see [the tutorial](../tutorials/run-segmented-stack.html) |
+| **Volunteer setup**, folder `deploy/volunteer` | lending your computer, or a small network of your own | Docker or Podman | experimental; [run on a Windows PC](repo:HistoryTest/runs/2026-11-23_170023Z_container-engine_579217d/RUN.md) |
+| **Desktop app** | the same as the volunteer setup, with buttons | Docker or Podman, and building the app | no published installer yet, see [the apps](web-and-desktop-apps.html) |
+| **Ready packages** | a gateway without building anything | nothing | only the gateway program, see [downloads](releases-and-packages.html) |
 
-### All-in-one volunteer overlays (`deploy/volunteer/`)
+A **container** is a program in a closed box with its own files and network. Compose starts several of them together. The
+older folders `deploy/gateway`, `deploy/peer-node` and `deploy/everything` still work, but the volunteer setup replaces
+them and they will be removed. Do not start with them.
 
-`setup.sh` automatically composes `COMPOSE_FILE` and `COMPOSE_PROFILES` in `deploy/volunteer/.env` based on hardware detection and flags:
+## The container stack and its profiles
 
-| Overlay File | Trigger Flag | What It Adds |
-|---|---|---|
-| `compose.nvidia.yml` / `compose.amd.yml` | Auto-detected GPU | Exposes NVIDIA CUDA or AMD ROCm device into bundled Ollama container |
-| `compose.remote-gateway.yml` | `--gateway-url https://...` | Drops local gateway; connects node through `gateway-relay` (`p2pegress`) over `relay_internal` |
-| `compose.nexus.yml` | `--nexus` | Builds and runs `nexus-proxy --profile p2p-ai` (`:11435`) in front of Ollama using `secrets/nexus_token` |
-| `compose.windows-host.yml` | `--windows-jobs codex-elevated` | Adds `<name>-winhost` node + socket bridge to host `p2psandbox.exe` (`127.0.0.1:7400`) running `p2p-winbox-codex` |
-| `compose.docker-tests.yml` | `--docker-tests` | Adds scoped Compose test broker for `compose_up_test` agent tool |
-| `compose.mock-ollama.yml` | Test scripts only | Deterministic mock Ollama for headless CI verification |
+The file `docker-compose.yml` always describes a gateway, the web app and a small door in front of them, the *ingress*.
+Everything else starts only when you name its **profile**:
 
-## 2. Essential environment variables (gateway, node, web)
+| Profile | Adds |
+|---|---|
+| `p2p-node` | a node with its own Ollama, on a network that the gateway can not enter |
+| `sandbox` | a closed box for running code, without any network |
+| `cache` | Redis, a shared memory for several gateways |
+| `direct-ollama`, `init` | an older layout in which the gateway asks Ollama itself |
+| `postgres` | a database that no other part uses yet |
+| `test`, `p2p-test` | tests |
 
-For the exhaustive build-time scan of all `{{env.count}}` variables read in the repository, see the [Environment Variable Index](../reference/environment-index.html). Below are the critical production and security switches:
+## The volunteer setup
 
-### Go Gateway (`GATEWAY_*`)
+One script looks at your computer, writes the settings and secrets, starts the containers and then checks that they can not
+reach your home network. If the check fails, it stops them again.
 
-| Variable | Default | Security / Operational Effect |
-|---|---|---|
-| `GATEWAY_ADMIN_KEY` | *(required, $\ge 16$ chars)* | Root operator credential for `/v1/admin/*`, `/v1/status`, `/api/pull`. Pass from secrets manager or secret file. |
-| `GATEWAY_ENROLL_TOKEN` | *(required for node port)* | Shared invite secret nodes present at `/v1/node/hello`; rotate independently of signing keys. |
-| `GATEWAY_SIGNING_KEY` | *(required, $\ge 16$ chars)* | HMAC key for legacy HTTP-registered node requests. |
-| `GATEWAY_P2P_ONLY` | `false` (`true` in P2P Compose) | Refuses startup if `GATEWAY_OLLAMA_URL` is non-empty (fail-closed no-fallback guard). |
-| `GATEWAY_LISTEN` / `GATEWAY_NODE_LISTEN` | `127.0.0.1:8080` / empty (`:8090` in Compose) | Main API port and native outbound NODE-SPEC attachment port. Non-loopback requires TLS unless `GATEWAY_ALLOW_INSECURE_HTTP` (**INSECURE — DEV ONLY**). |
-| `GATEWAY_TLS_CERT` / `GATEWAY_TLS_KEY` | empty | Enables native TLS 1.2+ on **both** `:8080` and `:8090`. |
-| `GATEWAY_NODE_REQUIRE_APPROVAL` | `false` (`true` in public gateway) | Holds new attached peers in `pending` until admin calls `POST /v1/admin/nodes/approve` with capped VRAM/RAM/CPU and trust level. |
-| `GATEWAY_NODE_TRUST` / `GATEWAY_DEFAULT_MIN_TRUST` | `trusted` / `trusted` | Default trust tier assigned to enrolling nodes (`trusted` or `public`) and minimum tier required by user keys (`private`, `trusted`, `public`). |
-| `GATEWAY_ALLOW_PRIVATE_NODES` | `true` (`false` in Compose) | Set `false` in production to block SSRF (`CWE-918`) from HTTP-registered nodes pointing to RFC 1918/loopback targets. |
-| `GATEWAY_MODEL_CATALOG_FILE` | empty | Enforces strict model allow-list + pinned SHA-256 digests across `/v1/models`, routing, and `/api/pull`. |
-| `GATEWAY_MAX_OUTPUT_TOKENS` | `4096` | Upper bound enforced across OpenAI and Ollama generation routes (`1..1000000`). |
-| `GATEWAY_KV_CACHE_RATIO` / `GATEWAY_DEFAULT_CONTEXT_TOKENS` | `0.025` / `4096` | Controls dynamic per-device extra KV-cache reservation for long `num_ctx` requests. |
-| `GATEWAY_MODEL_IDLE_TTL_SEC` | `900` | Unloads idle resident models (`unload_model` signed command to attached nodes) after 15 minutes (`0` disables). |
-| `GATEWAY_REDIS_URL` | empty | Enables multi-replica shared state (`rediss://` required off-host). |
-| `GATEWAY_METRICS_TOKEN` | empty | Enables Prometheus `GET /metrics` authenticated solely by this token. |
-| `GATEWAY_LOG_FORMAT` | `text` | Set `json` for structured access and audit logs (`X-Request-Id`, no prompts/secrets). |
-
-### P2P Node container (`P2P_NODE_*` / `node.json`)
-
-- `P2P_NODE_GATEWAY_URL`: target gateway node port (`https://` enforced when `P2P_NODE_REQUIRE_HTTPS=1`).
-- `P2P_NODE_ENROLL_TOKEN_FILE`: path to `0600` Compose secret file (never expose enrollment tokens via environment variables in production).
-- `P2P_NODE_GATEWAY_PUBKEY_FILE`: path to read-only 64-hex Ed25519 public key (`/keys/gateway_public_key_hex` in dev Compose).
-- `P2P_NODE_MODEL_ENGINE`, `P2P_NODE_NEXUS_URL`, `P2P_NODE_NEXUS_TOKEN_FILE`: optional NEXUS Engine proxy wiring (`auto`, `ollama`, `nexus-proxy`).
-
-### Web App (`P2P-AI-Web`)
-
-- `GATEWAY_URL`, `WEB_DATA_KEY` (or `WEB_DATA_KEY_FILE`, 32 random bytes base64), `WEB_GATEWAY_PER_USER_KEYS=true`, and `WEB_GATEWAY_KEY_ISSUER_KEY` (least-privilege `key_issuer` key instead of root admin key).
-- `MFA_REQUIRE_ADMIN=true` (`WEB_MFA_REQUIRE_ADMIN=true` in Compose) once admin TOTP is enrolled.
-- `ALLOW_REGISTRATION=false`, `COOKIE_SECURE=true`, `TRUST_PROXY=true` only behind a reverse proxy you control.
-
-## 3. TLS, private CAs, and certificate pinning
-
-```mermaid alt="TLS trust and Ed25519 key separation across gateway, CA, and remote peer node"
-flowchart LR
-  CA["Local CA Key\ntls/ca/ca.key (host only, never mounted)"] -.->|"signs"| Cert["Gateway TLS Cert\nCN/SAN: gateway, 127.0.0.1, <id>.reach.p2p-ai.invalid"]
-  Cert --> GW["Go Gateway :8080 / :8090\nPrivate signing key in gateway_data"]
-  GW -->|"read-only volume / out-of-band"| Pub["gateway_public_key_hex (64 hex)"]
-  Node["Remote Peer Node"] -->|"HTTPS verified by ca.pem + pin_sha256\nRedirects disabled"| GW
-  Pub --> Node
+```sh
+cd deploy/volunteer
+./setup.sh --models llama3.2:1b
 ```
 
-- **CA private key isolation**: in `deploy/volunteer/`, `tls/ca/ca.key` stays on the host and is **never** mounted into any container; containers only mount `tls/server/` or `gateway/ca.pem` read-only.
-- **Certificate pinning**: peer nodes accept `--pin` / `tls.pin_sha256` (SHA-256 of leaf certificate DER) alongside `--ca` / `tls.ca_file` and optional client mTLS (`client_cert_file` + `client_key_file`).
-- **Gateway command signing key backup**: losing the Ed25519 private key inside `gateway_data` invalidates every node's pinned `gateway_public_key_hex`. Use `scripts/backup.py` to back up `gateway_data` and `web_data` encrypted — while keeping `WEB_DATA_KEY` separately in your secrets manager so a database backup alone cannot decrypt sealed user gateway keys or MFA seeds.
+We could not run it here, because this computer has no container engine. All choices are in
+[the list of options](doc:docs/run-without-the-app.md). On Windows the script is `setup.ps1`.
 
-## 4. Scaling &amp; Redis shared state
+## The settings of a gateway
 
-When running multiple Go Gateway replicas behind a TLS load balancer with `GATEWAY_REDIS_URL=rediss://...`:
-- **Shared across replicas**: API keys, per-key rate limits, monthly token quotas, per-key concurrency limits, node registry entries, admin node trust/drain overrides, job records, and atomic VRAM reservations (fail-closed `503` if Redis refuses a trust write).
-- **Per-replica local state**: `GATEWAY_MAX_CONCURRENT_GLOBAL` (protects each replica's own memory/CPU) and **attached NODE-SPEC peer connections** (currently held by the single gateway replica the node dialed into; run one replica for `:8090` until multi-replica node attachment lands).
-- **Web frontend**: run a single `P2P-AI-Web` replica because its user/session store uses local SQLite (`node:sqlite`) on `web_data`.
+A gateway reads its settings from environment variables when it starts. An **environment variable** is a name with a value
+that you set before you start a program. There are about 370. These matter most:
+
+| Setting | Default | What it decides |
+|---|---|---|
+| `GATEWAY_LISTEN` | `127.0.0.1:8080` | address and port for people who ask |
+| `GATEWAY_NODE_LISTEN` | not set, no node can join | address and port for nodes |
+| `GATEWAY_ADMIN_KEY` | none, required | the key of the operator, at least 16 characters |
+| `GATEWAY_ENROLL_TOKEN` | none, required for a node port | the secret that a new node must show |
+| `GATEWAY_NODE_KEY_FILE` | none, required for a node port | the key with which the gateway signs jobs; made at the first start |
+| `GATEWAY_STATE_FILE` | not set, nothing is kept | file for keys and counters |
+| `GATEWAY_TLS_CERT` and `GATEWAY_TLS_KEY` | not set, no encryption | certificate and its key |
+| `GATEWAY_NODE_REQUIRE_APPROVAL` | `false` | whether a new node waits for your yes |
+| `GATEWAY_NODE_TRUST` | `trusted` | how far a node is trusted when it joins |
+| `GATEWAY_OLLAMA_URL` | not set | an engine that the gateway asks directly, without a node |
+
+Without `GATEWAY_STATE_FILE` all keys and counters are lost at a restart. For programs alone, also set
+`GATEWAY_ATTACHMENT_DIR` and `GATEWAY_WORKSPACE_DIR` to folders that you may write to. Their defaults begin with `/data`
+and are meant for containers.
+
+### Test a setting before you use it
+
+A running gateway checks new settings without taking them over:
+
+```sh
+curl -s http://127.0.0.1:8080/v1/admin/config/validate -H "Authorization: Bearer $(cat gw/admin-key)" \
+  -d '{"env":{"GATEWAY_LISTEN":"0.0.0.0:8080"},"overlay":true}'
+```
+
+```json title="answer"
+{"error":"public non-loopback HTTP is disabled; configure TLS_CERT/TLS_KEY or explicitly
+ set GATEWAY_ALLOW_INSECURE_HTTP=true for development","valid":false}
+```
+
+Do this after every change. The check also finds a name that does not exist and answers `unknown setting ...`. The start
+of the gateway does not look for such typing errors, so this check is the place to find them.
+
+### Secrets as files
+
+A secret in a variable can be seen by other programs of the same user. So put it into a file and give the gateway the
+name of the file: `GATEWAY_ADMIN_KEY_FILE` instead of `GATEWAY_ADMIN_KEY`. This works for nine secrets, among them the
+enrolment token, the signing key and the metrics token. If you set both, the gateway does not start.
+
+### Encryption
+
+```sh
+export GATEWAY_TLS_CERT=tls.crt
+export GATEWAY_TLS_KEY=tls.key
+```
+
+With these two files the gateway speaks https on both its ports, TLS 1.2 or newer. It looks at the files again when they
+change, at most every 10 seconds, so a renewed certificate needs no restart.
+
+## Ports
+
+| Port | Who uses it | Default address |
+|---|---|---|
+| 8080 | people and programs that ask | this computer only |
+| 8090 | nodes; it opens only when `GATEWAY_NODE_LISTEN` is set | none; port 8090 is a habit of the guides |
+| 8081 | the page on which a node shows its own state | this computer only |
+| 3000 | the web app of the container stack | this computer only |
+
+A node opens no port to the outside. It calls the gateway. Only the gateway's node port has to be reachable, and
+[there are ways without that](p2p-protocol-and-nat-traversal.html).
+
+:::secure What the gateway refuses at the start
+- no admin key, or one with fewer than 16 characters
+- an address that other computers can reach, without a certificate, unless you allow it with
+  `GATEWAY_ALLOW_INSECURE_HTTP=true`
+- a node port without an enrolment token and a key file for signing
+- a metrics token that is the same as another secret
+
+It then writes one line that begins with `configuration error:` and ends with exit code 2. In the container stack the
+gateway, the node, the web app and the others run without extra rights, with a read-only file system and with limits for
+memory and processes.
+:::
+
+:::honest What to know before you open it to others
+- This is test software. No outside expert has checked it.
+- The container stack `docker-compose.yml` is made for development. Its two ports are open on your own computer only and
+  speak plain HTTP.
+- By default a node that shows the enrolment token gets the trust level `trusted` at once. For a gateway with nodes of
+  other people, set `GATEWAY_NODE_REQUIRE_APPROVAL=true`, or give a lower level.
+- The gateway does not get a certificate for you, and it does not open ports in your router.
+- The volunteer setup was tried on Linux and on one Windows PC, not on a Mac.
+:::
+
+## Where it lives in the code
+
+- [`config.go`](repo:P2P-AI-Gateways/Go/internal/gateway/config.go): all settings and the checks at the start
+- [`certreload.go`](repo:P2P-AI-Gateways/Go/internal/gateway/certreload.go): encryption
+- [`docker-compose.yml`](repo:docker-compose.yml) and [`deploy/volunteer`](repo:deploy/volunteer/compose.yml): the stacks
+
+## Next
+
+- [Run a gateway for others](gateway-operations.html): health, logs, copies and backups.
+- [Settings of a node](node-settings.html).
+- [Keys and limits](gateway-keys-and-limits.html).

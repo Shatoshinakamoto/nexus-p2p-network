@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding a gateway you do not know yet · NEXUS P2P Network</title>
+<meta name="description" content="Signed lists of gateways, joining without a token, how a node chooses, and what to decide before you help strangers.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Finding a gateway you do not know yet">
+<meta property="og:description" content="Signed lists of gateways, joining without a token, how a node chooses, and what to decide before you help strangers.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group" open><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html" aria-current="page">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Connections between computers</span><span class="sep">/</span><span>Finding a gateway you do not know yet</span></p>
+<article class="content prose">
+<h1 id="finding-a-gateway-you-do-not-know-yet">Finding a gateway you do not know yet</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">Joining without a token was run with the real gateway and node on one computer; publishing and choosing through a directory is covered by automated tests, not by a run on the open internet.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/p2p-signed-directory-sync.html">Interactive 3D Lab: Signed Gateway Directory Verification</a><a class="pill" href="../reference/features/discovery-advertise.html">Reference: Discovery advertising in the Go gateway — phase 1c</a><a class="pill" href="../reference/features/node-discovery.html">Reference: Node discovery (suggest mode) and servepublicnetwork</a><a class="pill" href="../reference/features/open-enrollment.html">Reference: Open enrollment (gateway side)</a><a class="pill" href="../reference/project/public-network.html">Reference: Public Network Architecture</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A notice board with signed cards</p><div class="callout-body">
+<p>Think of a notice board in a library. Each club pins up a card: who we are, where we meet, whether new people may walk in.
+The card carries the club's own seal, so a change would be seen. The librarian does not vouch for any club.
+You read the cards, visit the clubs that sound right, and choose one yourself.</p>
+</div></aside>
+<p>A gateway takes requests and passes them to the computers with the models, the nodes. Usually its operator gives you the
+address, the key and a token. This page is about the other case: a gateway that wants to be found, and a node that looks for one.</p>
+<p><strong>All of it is off by default, and the project does not come with the address of a directory.</strong> You choose one or run one.</p>
+<h2 id="the-parts">The parts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A directory, the notice board</td>
+<td>Works, own small program</td>
+<td><code>node decentralized/run.mjs directory</code>, or its container image</td>
+</tr>
+<tr>
+<td>A gateway that publishes a signed card</td>
+<td>Off</td>
+<td><code>GATEWAY_DISCOVERY_ADVERTISE=on</code>, a key file, directories and public https addresses</td>
+</tr>
+<tr>
+<td>Nodes may join without a token</td>
+<td>Off</td>
+<td><code>GATEWAY_NODE_OPEN_ENROLLMENT=true</code>, and <code>GATEWAY_DISCOVERY_ENROLLMENT=open</code> so that the card says it</td>
+</tr>
+<tr>
+<td>A node that lists gateways</td>
+<td>Off</td>
+<td><code>&quot;discovery&quot;: &quot;suggest&quot;</code> or <code>&quot;auto&quot;</code>, then <code>p2pnode --discover</code></td>
+</tr>
+<tr>
+<td>A node that picks one itself</td>
+<td>Off</td>
+<td><code>&quot;discovery&quot;: &quot;auto&quot;</code>, no address and no token</td>
+</tr>
+<tr>
+<td>Lending your nodes to an open <a href="federation-hub.html">hub</a></td>
+<td>Off</td>
+<td>You copy the address and key of a hub, or <code>GATEWAY_PUBLIC_OFFER=on</code> picks a hub from the cards</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-a-gateway-gets-on-the-board">How a gateway gets on the board</h2>
+<ol>
+<li>The gateway makes a key only for this purpose. Its public name is a fingerprint of that key.</li>
+<li>Every ten minutes it signs a small card and sends it to each directory you listed, eight at most. A card is valid for one hour.</li>
+<li>The directory checks the signature, the time and that all addresses are public https addresses. Then it lists the card.</li>
+</ol>
+<p>The card holds the addresses, the names of the models, how many nodes there are at each trust level, whether new nodes may
+join, and what you add, such as a region or a contact. It holds no names or addresses of nodes and no users. The gateway
+refuses to start with an address that others cannot reach. The real program said (one line, broken here):</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">configuration error: GATEWAY_DISCOVERY_PUBLIC_URL must be this gateway's public https:// URL
+(not localhost or a private address)</code></pre></div>
+<h2 id="how-a-node-chooses">How a node chooses</h2>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;node_name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;guest&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;identity_key_file&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/home/you/p2p/guest.key&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;discovery&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;auto&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;discovery_directories&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;https://dir.example.org&quot;</span><span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<p><strong>Look first.</strong> <code>p2pnode --config node.json --discover</code> prints a list and joins nothing. The node checks every signature itself.
+Then it measures the time to each gateway with a question that only the owner of the key on the card can answer. The fastest
+comes first, and refused cards are shown with the reason. We could only try it with this example address, so our list was empty.</p>
+<p><strong>Then let it choose.</strong> Without <code>--discover</code>, the node joins the fastest gateway that is open to everyone and starts to
+answer, after an approval if the gateway asks for one. It looks again every 15 minutes. It changes when its gateway is no
+longer among the checked open ones, or when another, tested over some rounds, is faster by at least 20 milliseconds and a
+quarter of the time.</p>
+<p>With <code>suggest</code> a node can print the list, but it keeps the gateway you gave it. You can leave out gateways or regions with
+<code>discovery_denylist</code> and <code>discovery_allow_regions</code>.</p>
+<h2 id="what-joining-without-a-token-means">What joining without a token means</h2>
+<p>We started a real gateway with open joining and approval by hand, and a real node with no token, on one computer:</p>
+<ul>
+<li>The node signed in and got no work until we approved it. Then it was listed with <code>&quot;trust&quot;:&quot;public&quot;</code>, the lowest level.</li>
+<li>A normal key got the answer <code>no_eligible_node</code>, and its list of models was empty.</li>
+<li>A key made with <code>&quot;min_trust&quot;:&quot;public&quot;</code> got an answer from that node.</li>
+</ul>
+<p>So with the normal settings a stranger's node sees only the requests of keys that allow public nodes. At most 20 such nodes are
+attached at one time. One address can bring three new ones a day, and its neighbourhood of addresses ten. These numbers are settings.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li><strong>Cards cannot be changed on the way.</strong> The reader checks the signature again (CWE-345). An old card does not replace a newer one (CWE-294).</li>
+<li><strong>A node does not follow a card from a directory into a private network.</strong> Local and private addresses are refused after the name is looked up (CWE-918).</li>
+<li><strong>No token for a gateway found this way.</strong> With <code>auto</code> the node refuses to start when a token file is set.</li>
+<li><strong>The certificate can be part of the card.</strong> With <code>GATEWAY_DISCOVERY_TLS_PIN=auto</code> the choosing node accepts only that certificate.</li>
+<li><strong>Open joining is always at the lowest level</strong>, with approval by hand if you set <code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code>.</li>
+</ul>
+</div></aside>
+<h2 id="decide-this-before-you-volunteer">Decide this before you volunteer</h2>
+<ul>
+<li><strong>You lend a node.</strong> Strangers will send text to your computer, and your power and hardware answer it. List the models you
+want to offer in <code>allowed_models</code>. Work that an open hub passes on is refused until you set <code>serve_public_network</code> to <code>true</code>.</li>
+<li><strong>You open a gateway.</strong> Names of your models become public. Which keys may use public nodes? Do you approve each node by hand?</li>
+<li><strong>You ask questions.</strong> A volunteer who answers a prompt can read it. So can the gateway. Send nothing private to strangers.</li>
+</ul>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>A valid signature shows that a card comes from the holder of a key. It does not show that this person is honest.</li>
+<li>What a card says about models and nodes is the gateway's own claim. Only the speed is measured.</li>
+<li>A directory can leave cards out. Use more than one.</li>
+<li>We found no archived run with a directory, a gateway and a node on the open internet. The node's choice is tested with
+test gateways: the <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-01_031011Z_p4-cloud_69a4244/RUN.md" rel="noopener noreferrer" class="src-link">unit checks of the automatic choice</a>
+and the <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-07_111410Z_decentralized-directory_04375d3/RUN.md" rel="noopener noreferrer" class="src-link">35 tests of the directory</a> passed in a Linux container.</li>
+<li>We have not tried <code>GATEWAY_PUBLIC_OFFER</code>, nor <code>--open-enrollment</code> and <code>--join auto</code> of the volunteer setup, which need containers.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives in the code</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/discovery_advertise.go" rel="noopener noreferrer" class="src-link">The gateway's card and the signed answer</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_attach.go" rel="noopener noreferrer" class="src-link">Joining on the node port, with the limits</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/discovery.go" rel="noopener noreferrer" class="src-link">How a node reads, checks and chooses</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/decentralized/directory/src/store.ts" rel="noopener noreferrer" class="src-link">The directory</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/decentralized/protocol/src/advert.ts" rel="noopener noreferrer" class="src-link">the format of the card</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="decentralized-network.html">The part that needs no central server</a>: the folder the directory comes from.</li>
+<li><a href="scheduler-and-trust.html">How the scheduler uses trust levels</a></li>
+<li><a href="federation-hub.html">Gateways that share work through a hub</a></li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/port-forwards-and-signals.html"><span>Previous</span>Port forwards and signals</a><a class="pager-next" href="../learn/decentralized-network.html"><span>Next</span>The part that needs no central server</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-parts">The parts</a></li><li class="toc-l2"><a href="#how-a-gateway-gets-on-the-board">How a gateway gets on the board</a></li><li class="toc-l2"><a href="#how-a-node-chooses">How a node chooses</a></li><li class="toc-l2"><a href="#what-joining-without-a-token-means">What joining without a token means</a></li><li class="toc-l2"><a href="#decide-this-before-you-volunteer">Decide this before you volunteer</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

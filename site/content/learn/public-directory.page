@@ -1,9 +1,120 @@
 ---
-title: Finding a public gateway
-description: Signed lists of gateways, open enrolment, and what a volunteer decides first.
+title: Finding a gateway you do not know yet
+description: Signed lists of gateways, joining without a token, how a node chooses, and what to decide before you help strangers.
 group: Connections between computers
 order: 140
+status: tested
+status_note: Joining without a token was run with the real gateway and node on one computer; publishing and choosing through a directory is covered by automated tests, not by a run on the open internet.
+ref: docs/features/discovery-advertise.md, docs/features/node-discovery.md, docs/features/open-enrollment.md, docs/public-network.md
+lab: p2p-signed-directory-sync
 ---
-# Finding a public gateway
+# Finding a gateway you do not know yet
 
-STUB
+:::plain A notice board with signed cards
+Think of a notice board in a library. Each club pins up a card: who we are, where we meet, whether new people may walk in.
+The card carries the club's own seal, so a change would be seen. The librarian does not vouch for any club.
+You read the cards, visit the clubs that sound right, and choose one yourself.
+:::
+
+A gateway takes requests and passes them to the computers with the models, the nodes. Usually its operator gives you the
+address, the key and a token. This page is about the other case: a gateway that wants to be found, and a node that looks for one.
+
+**All of it is off by default, and the project does not come with the address of a directory.** You choose one or run one.
+
+## The parts
+
+| Part | State | How to use it |
+|---|---|---|
+| A directory, the notice board | Works, own small program | `node decentralized/run.mjs directory`, or its container image |
+| A gateway that publishes a signed card | Off | `GATEWAY_DISCOVERY_ADVERTISE=on`, a key file, directories and public https addresses |
+| Nodes may join without a token | Off | `GATEWAY_NODE_OPEN_ENROLLMENT=true`, and `GATEWAY_DISCOVERY_ENROLLMENT=open` so that the card says it |
+| A node that lists gateways | Off | `"discovery": "suggest"` or `"auto"`, then `p2pnode --discover` |
+| A node that picks one itself | Off | `"discovery": "auto"`, no address and no token |
+| Lending your nodes to an open [hub](federation-hub.html) | Off | You copy the address and key of a hub, or `GATEWAY_PUBLIC_OFFER=on` picks a hub from the cards |
+
+## How a gateway gets on the board
+
+1. The gateway makes a key only for this purpose. Its public name is a fingerprint of that key.
+2. Every ten minutes it signs a small card and sends it to each directory you listed, eight at most. A card is valid for one hour.
+3. The directory checks the signature, the time and that all addresses are public https addresses. Then it lists the card.
+
+The card holds the addresses, the names of the models, how many nodes there are at each trust level, whether new nodes may
+join, and what you add, such as a region or a contact. It holds no names or addresses of nodes and no users. The gateway
+refuses to start with an address that others cannot reach. The real program said (one line, broken here):
+
+```text
+configuration error: GATEWAY_DISCOVERY_PUBLIC_URL must be this gateway's public https:// URL
+(not localhost or a private address)
+```
+
+## How a node chooses
+
+```json
+{
+  "node_name": "guest",
+  "identity_key_file": "/home/you/p2p/guest.key",
+  "discovery": "auto",
+  "discovery_directories": ["https://dir.example.org"]
+}
+```
+
+**Look first.** `p2pnode --config node.json --discover` prints a list and joins nothing. The node checks every signature itself.
+Then it measures the time to each gateway with a question that only the owner of the key on the card can answer. The fastest
+comes first, and refused cards are shown with the reason. We could only try it with this example address, so our list was empty.
+
+**Then let it choose.** Without `--discover`, the node joins the fastest gateway that is open to everyone and starts to
+answer, after an approval if the gateway asks for one. It looks again every 15 minutes. It changes when its gateway is no
+longer among the checked open ones, or when another, tested over some rounds, is faster by at least 20 milliseconds and a
+quarter of the time.
+
+With `suggest` a node can print the list, but it keeps the gateway you gave it. You can leave out gateways or regions with
+`discovery_denylist` and `discovery_allow_regions`.
+
+## What joining without a token means
+
+We started a real gateway with open joining and approval by hand, and a real node with no token, on one computer:
+
+- The node signed in and got no work until we approved it. Then it was listed with `"trust":"public"`, the lowest level.
+- A normal key got the answer `no_eligible_node`, and its list of models was empty.
+- A key made with `"min_trust":"public"` got an answer from that node.
+
+So with the normal settings a stranger's node sees only the requests of keys that allow public nodes. At most 20 such nodes are
+attached at one time. One address can bring three new ones a day, and its neighbourhood of addresses ten. These numbers are settings.
+
+:::secure How it is kept safe
+- **Cards cannot be changed on the way.** The reader checks the signature again (CWE-345). An old card does not replace a newer one (CWE-294).
+- **A node does not follow a card from a directory into a private network.** Local and private addresses are refused after the name is looked up (CWE-918).
+- **No token for a gateway found this way.** With `auto` the node refuses to start when a token file is set.
+- **The certificate can be part of the card.** With `GATEWAY_DISCOVERY_TLS_PIN=auto` the choosing node accepts only that certificate.
+- **Open joining is always at the lowest level**, with approval by hand if you set `GATEWAY_NODE_REQUIRE_APPROVAL=true`.
+:::
+
+## Decide this before you volunteer
+
+- **You lend a node.** Strangers will send text to your computer, and your power and hardware answer it. List the models you
+  want to offer in `allowed_models`. Work that an open hub passes on is refused until you set `serve_public_network` to `true`.
+- **You open a gateway.** Names of your models become public. Which keys may use public nodes? Do you approve each node by hand?
+- **You ask questions.** A volunteer who answers a prompt can read it. So can the gateway. Send nothing private to strangers.
+
+:::honest What it does not do
+- A valid signature shows that a card comes from the holder of a key. It does not show that this person is honest.
+- What a card says about models and nodes is the gateway's own claim. Only the speed is measured.
+- A directory can leave cards out. Use more than one.
+- We found no archived run with a directory, a gateway and a node on the open internet. The node's choice is tested with
+  test gateways: the [unit checks of the automatic choice](repo:HistoryTest/runs/2026-12-01_031011Z_p4-cloud_69a4244/RUN.md)
+  and the [35 tests of the directory](repo:HistoryTest/runs/2026-12-07_111410Z_decentralized-directory_04375d3/RUN.md) passed in a Linux container.
+- We have not tried `GATEWAY_PUBLIC_OFFER`, nor `--open-enrollment` and `--join auto` of the volunteer setup, which need containers.
+:::
+
+:::code Where it lives in the code
+- [The gateway's card and the signed answer](repo:P2P-AI-Gateways/Go/internal/gateway/discovery_advertise.go)
+- [Joining on the node port, with the limits](repo:P2P-AI-Gateways/Go/internal/gateway/node_attach.go)
+- [How a node reads, checks and chooses](repo:P2P-AI-Nodes/Go/internal/node/discovery.go)
+- [The directory](repo:decentralized/directory/src/store.ts) and [the format of the card](repo:decentralized/protocol/src/advert.ts)
+:::
+
+## Next
+
+- [The part that needs no central server](decentralized-network.html): the folder the directory comes from.
+- [How the scheduler uses trust levels](scheduler-and-trust.html)
+- [Gateways that share work through a hub](federation-hub.html)

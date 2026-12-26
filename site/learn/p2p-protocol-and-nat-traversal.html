@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P2P Protocol &amp; NAT Traversal · NEXUS P2P Network</title>
-<meta name="description" content="Deep dive into NODE-SPEC Ed25519 peer identity, signed commands, STUN/ICE/QUIC NAT traversal via p2preach and P2P-AI-Stuns, multi-upstream sessions (ADR-039 M1b), project drafts sync (ADR-035), redirect refusal, and custom CA TLS pinning.">
+<title>How a node joins and takes work · NEXUS P2P Network</title>
+<meta name="description" content="Identity key, enrolment token, approval, heartbeat and signed commands, step by step, and what happens when a node goes away.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="P2P Protocol &amp; NAT Traversal">
-<meta property="og:description" content="Deep dive into NODE-SPEC Ed25519 peer identity, signed commands, STUN/ICE/QUIC NAT traversal via p2preach and P2P-AI-Stuns, multi-upstream sessions (ADR-039 M1b), project drafts sync (ADR-035), redirect refusal, and custom CA TLS pinning.">
+<meta property="og:title" content="How a node joins and takes work">
+<meta property="og:description" content="Identity key, enrolment token, approval, heartbeat and signed commands, step by step, and what happens when a node goes away.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,136 +32,124 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Core Architecture <span class="count">3</span></summary><ul><li><a href="../learn/full-stack-architecture.html">Full-Stack Architecture</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html" aria-current="page">P2P Protocol &amp; NAT Traversal</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Universal Accounts, Federation Hubs, Reputation &amp; Credits</a></li></ul></details>
-<details class="side-group" open><summary>Distributed Runtime &amp; Parity <span class="count">3</span></summary><ul><li><a href="../learn/distributed-cpp-runtime-and-math.html">C++20 Distributed Runtime &amp; Math</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Multi-Language Parity, Workspaces &amp; Hermes Integration</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing</a></li></ul></details>
-<details class="side-group" open><summary>Security &amp; Operations <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Security &amp; Network Isolation</a></li><li><a href="../learn/configuration-and-deployment.html">Configuration &amp; Deployment</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details>
-<details class="side-group" open><summary>Capabilities and architecture <span class="count">1</span></summary><ul><li><a href="../learn/p2p-fit-and-federation.html">P2P Fit-Card Routing, Quorum Scheduling &amp; Federation</a></li></ul></details></nav>
+<details class="side-group" open><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html" aria-current="page">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Core Architecture</span><span class="sep">/</span><span>P2P Protocol &amp; NAT Traversal</span></p>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>How the network works</span><span class="sep">/</span><span>How a node joins and takes work</span></p>
 <article class="content prose">
-<h1 id="p2p-protocol--nat-traversal">P2P Protocol &amp; NAT Traversal</h1>
-<p>Connecting volunteer computers across home routers, corporate firewalls, and carrier-grade NAT (CGNAT) without sacrificing cryptographic authentication is the central networking problem of P2P-AI. Every node speaks <strong>NODE-SPEC</strong> outbound to the gateway, uses <strong><code>p2preach</code></strong> (ADR-026) when the gateway itself sits behind NAT, can serve multiple independent upstreams safely (ADR-039 M1b), and synchronizes isolated project workspaces through atomic <strong>drafts</strong> (ADR-035).</p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>In a normal client-server system, the server dials workers directly — which forces every volunteer to open router ports and expose their home IP to attackers. P2P-AI flips that completely:</p>
-<ul>
-<li><strong>Volunteer nodes always dial out</strong>, like a web browser visiting a website. No inbound firewall rule is needed on a volunteer PC.</li>
-<li><strong>Even if the gateway is at home behind a router</strong>, our small Go edge helper (<code>p2preach</code>) asks <strong>P2P-AI-Stuns</strong> servers what its public address looks like, coordinates a direct <strong>QUIC UDP hole punch</strong>, and falls back to an end-to-end encrypted <strong>relay tunnel</strong> when both sides are stuck behind strict symmetric NATs.</li>
-<li><strong>Every command is cryptographically signed</strong>: even if a relay or rendezvous server is untrusted, it only sees encrypted TLS bytes and can never forge a job or steal a prompt.</li>
-</ul>
+<h1 id="how-a-node-joins-and-takes-work">How a node joins and takes work</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-verified" title="An archived run of the real program stands behind this page.">run for real</span> <span class="meta-note">In an archived run a node was killed while questions kept coming in and all 272 of them were answered; that run used one Windows computer with containers and a stand-in for the engine, not the open internet.</span></p><p class="meta-links"><a class="pill" href="../reference/project/protocol-and-api.html">Reference: Protocol &amp; API Overview</a><a class="pill" href="../reference/features/node-lifecycle.html">Reference: Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a><a class="pill" href="../reference/features/job-failover.html">Reference: Failover of a running job to another node (GATEWAYJOBFAILOVER)</a><a class="pill" href="../tutorials/run-without-containers.html">Tutorial: Run a gateway and a node on one computer</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A courier who calls in</p><div class="callout-body">
+<p>A courier works for a parcel office, but the office never calls him. He calls the office, shows his badge and asks: &quot;Anything for me?&quot; He stays on the line for a few seconds. If there is a parcel, he gets a signed order. He checks the signature, delivers and reports back. If he stops calling, the office gives the next parcel to somebody else.</p>
 </div></aside>
-<h2 id="1-node-spec-identity-enrollment-and-signed-commands">1. NODE-SPEC identity, enrollment, and signed commands</h2>
-<p>A P2P node's cryptographic identity is an <strong>Ed25519</strong> keypair generated on first start and stored in an owner-only (<code>0600</code>) key file (<code>identity_key_file</code>). Its <code>peer_id</code> (40 lowercase hex characters) is derived deterministically from its public key, so no peer can impersonate another node's ID.</p>
-<figure class="diagram"><a class="only-dark" href="../diagrams/3ef6c95d04ee6ae0-dark.svg" title="Open the diagram at full size"><img src="../diagrams/3ef6c95d04ee6ae0-dark.svg" alt="NODE-SPEC outbound enrollment, Ed25519 challenge-response, heartbeat, and signed command execution" loading="lazy"></a><a class="only-light" href="../diagrams/3ef6c95d04ee6ae0-light.svg" title="Open the diagram at full size"><img src="../diagrams/3ef6c95d04ee6ae0-light.svg" alt="NODE-SPEC outbound enrollment, Ed25519 challenge-response, heartbeat, and signed command execution" loading="lazy"></a></figure>
-<h3 id="mandatory-verification-checks-on-every-command">Mandatory verification checks on every command</h3>
-<p>Before executing any typed operation (<code>run_inference</code>, <code>embed</code>, <code>model_info</code>, <code>load_model</code>, <code>unload_model</code>, <code>cancel_job</code>, <code>run_job</code>, <code>workspace_sync</code>, <code>workspace_tool</code>), the node enforces six fail-closed checks:</p>
-<ol>
-<li><strong>Gateway binding</strong>: <code>gateway_id</code> inside the envelope must match the configured pinned gateway ID.</li>
-<li><strong>Signature verification</strong>: Ed25519 signature over the canonical signed bytes must verify under the pinned <code>gateway_public_key_hex</code> (64 hex chars mounted read-only or verified out-of-band).</li>
-<li><strong>Freshness &amp; expiry</strong>: current wall-clock time must fall within <code>[issued_at - skew, expires_at]</code>.</li>
-<li><strong>Replay resistance</strong>: the command's one-time <code>nonce</code> is inserted into a bounded replay cache; duplicates are rejected immediately (<code>CWE-294</code>).</li>
-<li><strong>Closed operation set (ADR-004)</strong>: unknown operation names are refused; there is no arbitrary shell command op.</li>
-<li><strong>Local Policy Engine (ADR-006)</strong>: verifies model SHA-256 digest allowlist, two-model hard cap, <code>max_prompt_bytes</code> (counting <code>messages</code>, tool definitions, and inflated attachments), context token ceiling, temperature/utilization bounds, and contribution mode (<code>PUBLIC</code>, <code>TRUSTED</code>, <code>PRIVATE</code>, <code>ADMIN_ONLY</code>, <code>DISABLED</code>).</li>
-</ol>
-<h3 id="heartbeat-liveness--busy-keep-alive">Heartbeat liveness &amp; busy keep-alive</h3>
-<p>The Go gateway distinguishes idle disconnections from real model generation:</p>
+<p>A <strong>node</strong> is the program on a computer that somebody lends. The <strong>gateway</strong> is the server that receives questions and gives them to nodes. The node programs of this project always call the gateway, never the other way round. So the owner of the node does not have to open anything in the router at home. When the <em>gateway</em> stands behind a router, other helpers are needed: <a href="reach.html">Reaching a computer behind a router</a>.</p>
+<p>To see all of this happen, follow <a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a>.</p>
+<h2 id="before-the-first-call">Before the first call</h2>
 <ul>
-<li>Every authenticated call from a node (heartbeat, streaming token event, or command result) refreshes <code>lastContact</code>.</li>
-<li>An <strong>idle</strong> node using instant-pickup long-poll that goes silent for <code>GATEWAY_NODE_ACK_TIMEOUT_SEC</code> (default <code>5 s</code>) plus its hold window, or fails to acknowledge a dispatched job within <code>5 s</code>, is pulled from routing in roughly <code>6 s</code>.</li>
-<li>A <strong>busy</strong> node actively running a gateway-acknowledged job receives the full <code>GATEWAY_HEARTBEAT_TIMEOUT_SEC</code> (default <code>30 s</code>) grace window so heavy prompt prefill (for example, <code>qwen2.5-coder:7b</code> prefill on a large context) never triggers a false eviction.</li>
-<li>Nodes bound their own local Ollama <code>/api/tags</code> probe to <code>2 s</code> when cached data exists and <code>30 s</code> on cold start (fixed 2026-11-21 after 54-model Ollama instances needed ~2.3 s per scan).</li>
+<li><strong>Identity key.</strong> At its first start the node makes a key pair (Ed25519, a common kind of digital signature) and stores it in <code>node.key</code>. The secret half never leaves the computer. The first 40 characters of a fingerprint of the public half are the <strong>peer id</strong>, the name of the node in the network.</li>
+<li><strong>Public key of the gateway.</strong> The owner writes it into the settings of the node. With it the node can tell whether an order really comes from this gateway.</li>
+<li><strong>Enrolment token.</strong> A secret word of the gateway that says: this node may join. It lies in its own file.</li>
 </ul>
-<h2 id="2-stun-ice-style-connectivity-ladder-and-quic-hole-punching-p2preach">2. STUN, ICE-style connectivity ladder, and QUIC hole punching (<code>p2preach</code>)</h2>
-<p>Since ADR-025 lets volunteers run home gateways (<code>role: gateway</code> or <code>both</code>), gateways themselves often sit behind residential NAT or CGNAT. ADR-026 solves this with a single hardened Go edge agent, <strong><code>p2preach</code></strong>, placed outside the sandboxed node container (<code>dial</code> mode) and in front of the home gateway (<code>serve</code> mode).</p>
-<h3 id="the-5-rank-connectivity-ladder">The 5-rank connectivity ladder</h3>
-<p>Candidates are gathered on both sides and raced Happy-Eyeballs style; the first path that completes a verified <strong>TLS 1.3</strong> handshake against the <strong>pinned gateway identity</strong> wins, and better paths upgrade transparently in the background:</p>
+<h2 id="joining">Joining</h2>
+<p>All of this goes to the <strong>node port</strong> of the gateway, which is separate from the port for clients.</p>
+<ol>
+<li><strong>Hello.</strong> The node sends its peer id, its public key and a fresh random number to <code>POST /v1/node/hello</code>, together with the enrolment token. The gateway answers with its own random number. Without the right token the answer is a refusal.</li>
+<li><strong>Proof.</strong> The node signs both numbers and the name of the gateway and sends the signature to <code>POST /v1/node/auth</code>. This proves that it owns the secret key, without showing it. It must happen within 60 seconds. The gateway answers with a session token for the next requests.</li>
+<li><strong>Description.</strong> With <code>POST /v1/node/capabilities</code> the node says what it has: memory, graphics cards, models, limits. These are <a href="p2p-fit-and-federation.html">claims</a>, not proofs.</li>
+<li><strong>Approval, if the operator wants it.</strong> With <code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code> a new node waits until an administrator says yes. It is connected, but gets no work. The default is off: the token is enough.</li>
+</ol>
+<p>An operator can also let nodes join without a token (<code>GATEWAY_NODE_OPEN_ENROLLMENT=true</code>). That is off by default. Such nodes get the lowest trust level, <code>public</code>, and at most 20 of them are connected at a time unless the operator changes the number.</p>
+<h2 id="taking-work">Taking work</h2>
+<figure class="diagram"><a class="only-dark" href="../diagrams/654a8d9a038d1107-dark.svg" title="Open the diagram at full size"><img src="../diagrams/654a8d9a038d1107-dark.svg" alt="The node calls in, gets a signed command, checks it, works and reports back" loading="lazy"></a><a class="only-light" href="../diagrams/654a8d9a038d1107-light.svg" title="Open the diagram at full size"><img src="../diagrams/654a8d9a038d1107-light.svg" alt="The node calls in, gets a signed command, checks it, works and reports back" loading="lazy"></a></figure>
+<p><strong>Heartbeat.</strong> The node calls <code>POST /v1/node/heartbeat</code>, says how busy it is and asks the gateway to hold the call open for five seconds (<code>heartbeat_interval_s</code>; the gateway allows at most ten). When a question arrives meanwhile, it goes out as the answer to this call. When nothing arrives, the call ends and the node calls again. So a waiting node can start at once.</p>
+<p><strong>Signed command.</strong> Every command comes in an envelope with a signature, the name of the gateway, two times and a number that is used only once. The node refuses it when</p>
+<ul>
+<li>the signature does not fit the public key in its settings,</li>
+<li>it is meant for another gateway,</li>
+<li>it has expired (this gateway writes 60 seconds; a node never accepts more than 300), or</li>
+<li>the same number was already used. The node remembers the last 4,096 numbers.</li>
+</ul>
+<p>Then the node checks its <a href="node-settings.html">own settings</a>: is this model allowed, is the question small enough, is the computer cool and free enough? It may say no to a correct command.</p>
+<p><strong>A closed list.</strong> A command can ask for a chat answer, stop a job, load or unload a model, make embeddings, or ask for information. Other kinds, for example running a program in a sandbox or reading a web page, need a second program beside the node that the owner starts on purpose. An unknown kind is refused. The node itself has no command that opens a shell.</p>
+<p><strong>Answer.</strong> The node says &quot;accepted&quot; within five seconds; otherwise the gateway tries another node and sends this one nothing until it calls again. A whole job may take 300 seconds (<code>GATEWAY_NODE_TIMEOUT_SEC</code>); then the gateway stops waiting. The words then travel as events to <code>POST /v1/node/events</code>. At the end the node sends a checksum of the whole text. If the text at the gateway is not the same, the answer counts as failed and not as finished.</p>
+<h2 id="when-a-node-goes-away">When a node goes away</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Rank</th>
-<th>Candidate Path</th>
-<th>Condition</th>
-<th>Underlying Transport</th>
+<th>What happens</th>
+<th>What the gateway does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>1</strong></td>
-<td><strong>LAN direct</strong></td>
-<td>Same IPv4 subnet / host candidate</td>
-<td>TCP + TLS 1.3</td>
+<td>The program is stopped or crashes, and the connection closes</td>
+<td>The node gets no more work at once</td>
 </tr>
 <tr>
-<td><strong>2</strong></td>
-<td><strong>Public / port-forwarded</strong></td>
-<td>Gateway publishes <code>reach.public</code> or global IPv6</td>
-<td>TCP + TLS 1.3</td>
+<td>The connection becomes silent, for example because a cable was pulled</td>
+<td>The node counts as gone after 30 seconds without a sign (<code>GATEWAY_HEARTBEAT_TIMEOUT_SEC</code>)</td>
 </tr>
 <tr>
-<td><strong>3</strong></td>
-<td><strong>Router-mapped (opt-in)</strong></td>
-<td>Home router accepts PCP / NAT-PMP</td>
-<td>TCP + TLS 1.3</td>
+<td>The node comes back</td>
+<td>It joins again by itself with the same key. It does not need a new approval</td>
 </tr>
 <tr>
-<td><strong>4</strong></td>
-<td><strong>UDP hole-punched</strong></td>
-<td>STUN mapping found &amp; at least one side is non-symmetric NAT (or stateful IPv6 firewall)</td>
-<td><strong>QUIC (RFC 9000)</strong> + TLS 1.3 over the single punched UDP socket</td>
+<td>It was working on an answer, and nothing was sent to the client yet</td>
+<td>The gateway can start the question again on another suitable node</td>
 </tr>
 <tr>
-<td><strong>5</strong></td>
-<td><strong>Relayed fallback</strong></td>
-<td>Always available (dual symmetric NAT, CGNAT, UDP blocked)</td>
-<td>TCP + TLS 1.3 end-to-end tunnel via opted-in public gateway/hub</td>
+<td>Part of a streamed answer was already sent</td>
+<td>The stream ends with an error. The gateway does not glue two answers together</td>
 </tr>
 </tbody>
 </table></div>
-<figure class="diagram"><a class="only-dark" href="../diagrams/8f6275c2b6286137-dark.svg" title="Open the diagram at full size"><img src="../diagrams/8f6275c2b6286137-dark.svg" alt="p2preach STUN discovery, signaling via relay or HTTPS rendezvous, QUIC hole punch, and relay fallback" loading="lazy"></a><a class="only-light" href="../diagrams/8f6275c2b6286137-light.svg" title="Open the diagram at full size"><img src="../diagrams/8f6275c2b6286137-light.svg" alt="p2preach STUN discovery, signaling via relay or HTTPS rendezvous, QUIC hole punch, and relay fallback" loading="lazy"></a></figure>
-<h3 id="p2p-ai-stuns-adr-032--nat-classification">P2P-AI-Stuns (ADR-032) &amp; NAT classification</h3>
-<p>Instead of leaking every peer's IP to third-party public STUN operators, P2P-AI ships <code>p2preach stuns</code> (a 14 MB static Go binary on <code>scratch</code>, UID <code>10008</code>, read-only root, UDP <code>3478</code> only):</p>
+<p>With <code>GATEWAY_JOB_FAILOVER=on</code> (default off) the fourth case follows stricter rules: at most one move unless you allow two, only to a node with the same or higher trust and exactly the same model file, and a note in the record of the job.</p>
+<p>A node that cannot reach its gateway keeps trying. It waits about one second, then two, then four and so on, at most a minute. When you stop a node with Ctrl+C, it takes no new work, tells the gateway that its running jobs end, and closes after about five seconds at most. A model that is just being loaded can add some seconds.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
 <ul>
-<li>Each STUN responder sends an Ed25519-signed registration (<code>&quot;P2PSTUNS-REG-V1\n&quot;</code> + canonical JSON with 900 s TTL and monotonic <code>seq</code>) every <code>300 s</code> to the master registry, which independently sends a live STUN Binding probe before listing it.</li>
-<li>Amplification defense (<code>CWE-406</code>): <code>p2preach stuns</code> answers only exact 20-byte Binding requests, rate-limited per <code>/24</code> (IPv4) or <code>/56</code> (IPv6), keeping response amplification <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>2.2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">\le 2.2\times</annotation></semantics></math></span>.</li>
-<li>Comparing mapped ports across two independent STUN servers classifies the NAT: identical external port <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(p_1 = p_2)</annotation></semantics></math></span> indicates endpoint-independent mapping (punchable); differing ports <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>p</mi><mn>1</mn></msub><mo mathvariant="normal">≠</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(p_1 \ne p_2)</annotation></semantics></math></span> indicates <strong>symmetric NAT</strong>, signalling immediate relay activation if the peer is also symmetric.</li>
-<li>For home gateways without a DNS name, the local CA signs a certificate for <code>&lt;gateway_id&gt;.reach.p2p-ai.invalid</code> (RFC 6761 <code>.invalid</code> never resolves on public DNS), paired with <code>pin_sha256</code> verification so neither the relay nor the rendezvous is a trust anchor.</li>
+<li>The secret key of the node and the secret key of the gateway are never sent.</li>
+<li>A recorded sign-in cannot be used again, because both random numbers count only once (CWE-294 in the code).</li>
+<li>The gateway stores only a fingerprint of the session token.</li>
+<li>After ten wrong tries within a minute an address is locked out for a minute.</li>
+<li>The number of nodes (1,024), waiting hellos and waiting commands is limited, so that nobody can fill the memory of the gateway (CWE-770).</li>
 </ul>
-<h2 id="3-multi-upstream-node-sessions-adr-039-m1a--m1b">3. Multi-upstream node sessions (ADR-039 M1a + M1b)</h2>
-<p>A single Go node can serve its primary gateway <strong>plus up to seven additional gateways or owner Dev-Orchestrators</strong> (<code>max_upstreams: 1..8</code>) without overloading local hardware or leaking data between tenants:</p>
-<ul>
-<li><strong>One session per upstream (<code>upstreams.go</code>)</strong>: each extra upstream has its own TLS pin, enrollment token file (<code>0600</code>), gateway public key, trust mode, and — by default (<code>separate_node_keys: true</code>) — its own Ed25519 node identity key (<code>&lt;identity_key_file&gt;.&lt;name&gt;</code>) so distinct networks cannot correlate the volunteer's machine (<code>CWE-359</code>).</li>
-<li><strong>Two scheduling policies (<code>scheduler.go</code>)</strong>:
-<ul>
-<li><strong><code>main-first</code> (default)</strong>: main gateway always wins. Standby upstreams may start jobs only when main has nothing queued, has been quiet for <code>main_idle_s</code> (default <code>30 s</code>) or offline, and at least <code>reserve_for_main</code> slots remain free. Standby <code>load_model</code> calls are refused (<code>resource_exhausted</code>) while main is active so standby work never evicts main's resident model.</li>
-<li><strong><code>parallel</code></strong>: every upstream <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> with weight <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>100</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">w_i \in [1, 100]</annotation></semantics></math></span> receives a guaranteed slot share under global cap <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mtext>max_concurrent_jobs</mtext></mrow><annotation encoding="application/x-tex">C = \text{max\_concurrent\_jobs}</annotation></semantics></math></span>:<div class="math-block" role="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><mrow><mo fence="true">⌈</mo><mi>C</mi><mo>⋅</mo><mfrac><msub><mi>w</mi><mi>i</mi></msub><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>w</mi><mi>j</mi></msub></mrow></mfrac><mo fence="true">⌉</mo></mrow></mrow><annotation encoding="application/x-tex">S_i = \left\lceil C \cdot \frac{w_i}{\sum_{j=1}^{k} w_j} \right\rceil</annotation></semantics></math></span></div>
-An upstream may borrow spare slots above <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">S_i</annotation></semantics></math></span> only while no other upstream has waiters queued; freed slots wake waiters round-robin.</li>
-</ul>
-</li>
-<li><strong>Strict cross-upstream isolation</strong>: extra upstream job IDs are namespaced internally as <code>&lt;name&gt;\x1f&lt;job_id&gt;</code> (control characters in caller job IDs are rejected), workspace copies live in separate <code>&lt;workspace_root&gt;.upstreams/&lt;name&gt;</code> trees outside main's root (<code>CWE-22</code>), and sandbox/web/compose runners stay restricted to the main session.</li>
-</ul>
-<h2 id="4-atomic-project-drafts--node-workspace-sync-adr-035">4. Atomic Project Drafts &amp; Node Workspace Sync (ADR-035)</h2>
-<p>When an agent run or cross-OS sandbox edits a project's files, it never mutates <code>main</code> in place. Instead, <strong>Project Drafts</strong> provide copy-on-write, optimistic-concurrency isolation:</p>
-<figure class="diagram"><a class="only-dark" href="../diagrams/7ad22a629f350cd5-dark.svg" title="Open the diagram at full size"><img src="../diagrams/7ad22a629f350cd5-dark.svg" alt="Project Drafts lifecycle: branch from main, commit deltas on node copies, atomic promote or discard" loading="lazy"></a><a class="only-light" href="../diagrams/7ad22a629f350cd5-light.svg" title="Open the diagram at full size"><img src="../diagrams/7ad22a629f350cd5-light.svg" alt="Project Drafts lifecycle: branch from main, commit deltas on node copies, atomic promote or discard" loading="lazy"></a></figure>
-<ul>
-<li><strong>Zero-copy reference counting (<code>SnapRefs</code>)</strong>: blobs are immutable content-addressed files shared between <code>main</code>, snapshots, and up to 16 active drafts per project; garbage collection deletes unreferenced blobs only after metadata commit succeeds.</li>
-<li><strong>Flow-control file protection (<code>CWE-15</code>, <code>NIST CM-5</code>)</strong>: any draft modifying <code>P2P-AI.md</code>, <code>AGENTS.md</code>, or <code>.p2p-ai/</code> (checked case-insensitively) cannot be promoted by an ordinary editor or model run — it requires the project <strong>owner</strong> plus explicit <code>confirm_flow_change: true</code>.</li>
-</ul>
-<h2 id="5-transport-hardening-custom-ca-tls--redirect-refusal">5. Transport hardening: custom CA TLS &amp; redirect refusal</h2>
-<p>Both the Go Gateway and Go Node enforce transport-layer defenses on every HTTP client:</p>
-<ul>
-<li><strong>Independent TLS trust policies</strong>: <code>tls</code> (for the gateway connection), <code>ollama_tls</code> (for provider-local Ollama), and <code>nexus_tls</code> (for a local NEXUS Engine proxy) are configured independently (<code>ca_file</code>, <code>client_cert_file</code>, <code>client_key_file</code>, <code>pin_sha256</code>). Supplying TLS fields on a plain <code>http://</code> URL, malformed SHA-256 pins, or a client key without its certificate is a startup error (fail closed).</li>
-<li><strong>Zero HTTP redirect following (<code>CWE-601</code>)</strong>: <code>CheckRedirect</code> returns <code>http.ErrUseLastResponse</code> / error on both gateway-to-node and node-to-Ollama/NEXUS clients. A compromised upstream cannot issue a <code>302</code> to harvest prompts, signed commands, or bearer headers.</li>
-<li><strong>SSRF &amp; DNS rebinding protection (<code>NODE-SPEC §10.1</code>)</strong>: <code>ollama_url</code> and <code>nexus_url</code> validate resolved IP addresses at connect time; remote URLs require explicit <code>ollama_allow_remote</code> plus HTTPS, and link-local / cloud metadata addresses (<code>169.254.169.254</code>) are always blocked.</li>
-</ul>
-<aside class="callout secure"><p class="callout-title">Remember the ADR-021 rule</p><div class="callout-body">
-<p>Reachability never confers trust. Whether a node arrives over localhost, LAN, IPv6, a QUIC hole punch, or a relay tunnel, it must pass the exact same TLS certificate/pin verification, enrollment token check, Ed25519 challenge-response, and gateway admin approval gate before receiving a single inference job.</p>
 </div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li><strong>The signature protects the command, not the secrecy.</strong> The node reads the question in plain text, and so can the person who owns the computer.</li>
+<li>The way between node and gateway is encrypted only when the gateway address begins with <code>https</code>. The tutorial uses <code>http</code> on one computer.</li>
+<li>The checksum shows that no words got lost on the way. It does not show that the answer is right, or which model wrote it.</li>
+<li>Whoever has the enrolment token can add a node. Keep it like a password, or switch on the approval.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/spec/NODE-SPEC.md" rel="noopener noreferrer" class="src-link">Rules for all nodes, with every field</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/spec/vectors.json" rel="noopener noreferrer" class="src-link">shared test cases</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_attach.go" rel="noopener noreferrer" class="src-link">Gateway side: joining, heartbeat, commands</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_approval.go" rel="noopener noreferrer" class="src-link">approval</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/job_failover.go" rel="noopener noreferrer" class="src-link">moving a job</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/node.go" rel="noopener noreferrer" class="src-link">Node side</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/policy.go" rel="noopener noreferrer" class="src-link">its policy</a></li>
+<li>Archived runs: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-14_191728Z_load_fdf2ab9/RUN.md" rel="noopener noreferrer" class="src-link">a node killed under load</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_144829Z_gateway_07e2b10/RUN.md" rel="noopener noreferrer" class="src-link">moving a job, tests</a></li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="scheduler-and-trust.html">How a gateway chooses a node</a></li>
+<li><a href="node-settings.html">Settings of a node</a></li>
+<li><a href="full-stack-architecture.html">The parts of the network</a></li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/full-stack-architecture.html"><span>Previous</span>Full-Stack Architecture</a><a class="pager-next" href="../learn/accounts-federation-and-reputation.html"><span>Next</span>Universal Accounts, Federation Hubs, Reputation &amp; Credits</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/full-stack-architecture.html"><span>Previous</span>The parts of the network</a><a class="pager-next" href="../learn/scheduler-and-trust.html"><span>Next</span>How a gateway chooses a node</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-node-spec-identity-enrollment-and-signed-commands">1. NODE-SPEC identity, enrollment, and signed commands</a></li><li class="toc-l3"><a href="#mandatory-verification-checks-on-every-command">Mandatory verification checks on every command</a></li><li class="toc-l3"><a href="#heartbeat-liveness--busy-keep-alive">Heartbeat liveness &amp; busy keep-alive</a></li><li class="toc-l2"><a href="#2-stun-ice-style-connectivity-ladder-and-quic-hole-punching-p2preach">2. STUN, ICE-style connectivity ladder, and QUIC hole punching (p2preach)</a></li><li class="toc-l3"><a href="#the-5-rank-connectivity-ladder">The 5-rank connectivity ladder</a></li><li class="toc-l3"><a href="#p2p-ai-stuns-adr-032--nat-classification">P2P-AI-Stuns (ADR-032) &amp; NAT classification</a></li><li class="toc-l2"><a href="#3-multi-upstream-node-sessions-adr-039-m1a--m1b">3. Multi-upstream node sessions (ADR-039 M1a + M1b)</a></li><li class="toc-l2"><a href="#4-atomic-project-drafts--node-workspace-sync-adr-035">4. Atomic Project Drafts &amp; Node Workspace Sync (ADR-035)</a></li><li class="toc-l2"><a href="#5-transport-hardening-custom-ca-tls--redirect-refusal">5. Transport hardening: custom CA TLS &amp; redirect refusal</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#before-the-first-call">Before the first call</a></li><li class="toc-l2"><a href="#joining">Joining</a></li><li class="toc-l2"><a href="#taking-work">Taking work</a></li><li class="toc-l2"><a href="#when-a-node-goes-away">When a node goes away</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

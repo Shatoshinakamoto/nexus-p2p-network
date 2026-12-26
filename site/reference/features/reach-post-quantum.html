@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-quantum key exchange between my machines (SHP-N3) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Post-quantum key exchange between my machines (SHP-N3)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">253</span></summary><ul><li><a href="../../reference/features/index.html">Features: overview</a></li><li><a href="../../reference/features/failsafe-discovery-escalation.html">5-tier failsafe discovery: real probe + escalation engine</a></li><li><a href="../../reference/features/gateway-tool-executor-design.html">A separately sandboxed gateway tool executor: design</a></li><li><a href="../../reference/features/a2a-protocol-support.html">A2A protocol support</a></li><li><a href="../../reference/features/a2a-server.html">A2A server (Go gateway, GATEWAYA2A)</a></li><li><a href="../../reference/features/account-service.html">Account service</a></li><li><a href="../../reference/features/decentralized-accounts.html">Accounts on the decentralized gateway (DGWACCOUNTS)</a></li><li><a href="../../reference/features/agent-guardrail.html">Agent guardrail for agent runs and foreman loops (opt-in)</a></li><li><a href="../../reference/features/agent-runs.html">Agent runs (Go gateway)</a></li><li><a href="../../reference/features/volunteer-all-in-one.html">All-in-one volunteer stack (deploy/volunteer/)</a></li><li><a href="../../reference/features/approval-window-run-trees.html">Approval window, run trees and helper agents (ADR-060)</a></li><li><a href="../../reference/features/artifacts-and-exports.html">Artifacts and ZIP exports (Go gateway)</a></li><li><a href="../../reference/features/benchmark-queue.html">Benchmark queue</a></li><li><a href="../../reference/features/bounded-security-state.html">Bounded security state</a></li><li><a href="../../reference/features/branding.html">Branding: one logo, one badge per app</a></li><li><a href="../../reference/features/native-sandbox.html">Built-in native sandbox (p2p-nativebox, no Docker, no VM)</a></li><li><a href="../../reference/features/bundled-setup.html">Bundled setup: the desktop app carries its own setup files</a></li><li><a href="../../reference/features/chat-answer-options.html">Chat answer options</a></li><li><a href="../../reference/features/chat-channels.html">Chat channels: Telegram, Slack and Discord (PRV-23m H3)</a></li><li><a href="../../reference/features/ci-security-scanning.html">CI security scanning and pinned build inputs</a></li><li><a href="../../reference/features/cluster-architecture.html">Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a></li><li><a href="../../reference/features/codex-linux-sandbox.html">Codex Linux sandbox backend (codex-linux, ADR-039 M11)</a></li><li><a href="../../reference/features/codex-windows-sandbox.html">Codex Windows sandbox backend (p2p-winbox-codex)</a></li><li><a href="../../reference/features/coding-agents.html">Coding agents page (B4 agents matrix)</a></li><li><a href="../../reference/features/community-hub.html">Community sharing hub on the gateway (CSH-14)</a></li><li><a href="../../reference/features/compression.html">Compression — Eco-Friendly Bandwidth Reduction</a></li><li><a href="../../reference/features/container-engines.html">Container engines: Docker or Podman</a></li><li><a href="../../reference/features/context-pool.html">Context pool</a></li><li><a href="../../reference/features/contributor-accounts.html">Contributor accounts with MFA bound to node keys, combined scor…</a></li><li><a href="../../reference/features/contributor-credits.html">Contributor credits (no money) and the contributor terms version</a></li><li><a href="../../reference/features/coordinator-queues.html">Coordinator queues</a></li><li><a href="../../reference/features/cpu-speedups.html">CPU speed-ups for Autopilot eval rounds (measurements and plan)</a></li><li><a href="../../reference/features/decentralized-network-design.html">decentralized discovery, public network access and the decentra…</a></li><li><a href="../../reference/features/decentralized-gateway.html">Decentralized main gateway (decentralized/gateway)</a></li><li><a href="../../reference/features/decentralized-protocol.html">Decentralized protocol library (decentralized/protocol)</a></li><li><a href="../../reference/features/files-workspaces-agents-mcp-design.html">Design record</a></li><li><a href="../../reference/features/desktop-account-sign-in.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app-core.html">Desktop app core: options list to setup command</a></li><li><a href="../../reference/features/desktop-config-gateway-sandbox.html">Desktop app setup</a></li><li><a href="../../reference/features/desktop-commander-upstream.html">Desktop Commander upstream, opt-in</a></li><li><a href="../../reference/features/desktop-installers.html">Desktop installers</a></li><li><a href="../../reference/features/desktop-local-boards.html">Desktop: editable "My boards" (PRC-G-28 / G-17)</a></li><li><a href="../../reference/features/desktop-boards-page.html">Desktop: task boards panel (NR-11)</a></li><li><a href="../../reference/features/dev-orchestrator.html">Dev-Orchestrator mode of the Go gateway</a></li><li><a href="../../reference/features/dev-images.html">Developer sandbox images (dev-core)</a></li><li><a href="../../reference/features/discovery-advertise.html">Discovery advertising in the Go gateway — phase 1c</a></li><li><a href="../../reference/features/decentralized-directory.html">Discovery directory (decentralized/directory) — phase 1b</a></li><li><a href="../../reference/features/distil-ledger-reader.html">Distillation ledger reader (DST-10a)</a></li><li><a href="../../reference/features/dual-engine-slot-split.html">Dual-engine memory ledger and slot split (NR-7)</a></li><li><a href="../../reference/features/embedding-retrieval.html">Embedding retrieval for Autopilot and large codebases</a></li><li><a href="../../reference/features/embodied-commons.html">Embodied skill and atlas commons (EMB-40, EMB-41, EMB-42)</a></li><li><a href="../../reference/features/backup-encryption.html">Encrypted backups (p2p-backupcrypt)</a></li><li><a href="../../reference/features/engine-routing-and-auto-clusters.html">Engine lanes, engine routing, routing modes and automatic clusters</a></li><li><a href="../../reference/features/engine-routing-shadow-and-replay.html">Engine routing shadow mode and offline replay (NR-14)</a></li><li><a href="../../reference/features/autopilot-and-auto-improve.html">Experimental</a></li><li><a href="../../reference/features/job-failover.html">Failover of a running job to another node (GATEWAYJOBFAILOVER)</a></li><li><a href="../../reference/features/federation-hub.html">Federation hub (Go gateway)</a></li><li><a href="../../reference/features/federation-member.html">Federation member (Go gateway)</a></li><li><a href="../../reference/features/federation-design.html">federation v1 (gateway of gateways)</a></li><li><a href="../../reference/features/file-attachments-and-agentic-workspaces.html">File Input / Output and Agentic Workspace System (Go Gateway + …</a></li><li><a href="../../reference/features/fit-card-routing.html">Fit-card routing (NR-15)</a></li><li><a href="../../reference/features/fleet-dispatch.html">Fleet dispatch</a></li><li><a href="../../reference/features/foreman-run-grants.html">Foreman run grants for tools nodes (NR-10)</a></li><li><a href="../../reference/features/reach-port-forward.html">Forward a port of a remote dev server to my machine (SHP-N15)</a></li><li><a href="../../reference/features/fuzz-testing.html">Fuzz testing</a></li><li><a href="../../reference/features/gateway-admin-gui.html">Gateway admin GUI (Go gateway)</a></li><li><a href="../../reference/features/gateway-conformance.html">Gateway API conformance suite</a></li><li><a href="../../reference/features/gateway-api-dialects.html">Gateway API dialects</a></li><li><a href="../../reference/features/benchmark-swarm-relay.html">Gateway as an optional relay to the benchmark peer network (NBS…</a></li><li><a href="../../reference/features/gateway-extensions.html">Gateway extensions (ADR-051 RS-1) and the registry restructure …</a></li><li><a href="../../reference/features/gateway-metrics.html">Gateway metrics (GET /metrics)</a></li><li><a href="../../reference/features/nxm-auto-plans.html">Gateway plans that dispatch .nxm slices (NR-21, opt-in)</a></li><li><a href="../../reference/features/gateway-presets.html">Gateway presets and language gateway images</a></li><li><a href="../../reference/features/gateway-routing-setup.html">Gateway routing setup</a></li><li><a href="../../reference/features/gateway-scheduler.html">Gateway scheduler</a></li><li><a href="../../reference/features/gateway-shared-state.html">Gateway shared state (Redis)</a></li><li><a href="../../reference/features/gateway-structured-logs.html">Gateway structured logs and request ids (all four gateways)</a></li><li><a href="../../reference/features/nexus-tool-loop.html">Gateway Tool Loops on NEXUS Nodes (ADR-038 Phase E2)</a></li><li><a href="../../reference/features/gateway-trust-levels.html">Gateway trust levels (private, trusted, public)</a></li><li><a href="../../reference/features/gateway-plan-signing.html">Gateway-signed execution plans (Go gateway)</a></li><li><a href="../../reference/features/gateway-head-driver.html">Gateway-supervised head driver (PRC-B-21, PRC-C-07; live-route …</a></li><li><a href="../../reference/features/git-commit-tool.html">gitcommit: save an agent's work as a checkpoint, a patch or a c…</a></li><li><a href="../../reference/features/client-sdk-go.html">Go client library and CLI (p2pai)</a></li><li><a href="../../reference/features/nexus-model-engine.html">Go node model engine</a></li><li><a href="../../reference/features/multi-upstream-nodes.html">Go node serving several gateways or Dev-Orchestrators</a></li><li><a href="../../reference/features/gpu-speedups.html">GPU speed-ups for Autopilot eval rounds and hardware profiles</a></li><li><a href="../../reference/features/site-pages.html">Hand-written pages of the documentation site</a></li><li><a href="../../reference/features/host-ollama.html">Host Ollama behind the ollama-guard proxy (AMD GPU on Windows a…</a></li><li><a href="../../reference/features/benchmark-hf-provider.html">Hugging Face models on a benchmark provider (NBS-41)</a></li><li><a href="../../reference/features/network-self-training.html">idle-time network self-training (opt-in)</a></li><li><a href="../../reference/features/desktop-ollama-install.html">Installing Ollama on this computer from the desktop app</a></li><li><a href="../../reference/features/node-net-compose-desktop-design.html">Internet tools, compose testing and desktop-style toolkits on v…</a></li><li><a href="../../reference/features/job-artifacts.html">Job outputs as artifacts (slice D)</a></li><li><a href="../../reference/features/lan-discovery.html">LAN discovery</a></li><li><a href="../../reference/features/latency-optimization.html">Latency Optimization — Simple Improvements</a></li><li><a href="../../reference/features/licence-routing.html">Licence selection, detection and routing</a></li><li><a href="../../reference/features/node-linux-package.html">Linux package for the P2P-AI Node</a></li><li><a href="../../reference/features/discovery-client-access.html">Listing a gateway for users (clientaccess)</a></li><li><a href="../../reference/features/local-ci.html">Local checks without GitHub Actions (local-ci)</a></li><li><a href="../../reference/features/node-macos-package.html">macOS app for the P2P-AI Node</a></li><li><a href="../../reference/features/dht-bep5-codec.html">Mainline DHT (BEP-5) codec and routing table</a></li><li><a href="../../reference/features/dht-transport.html">Mainline DHT (BEP-5) UDP transport, bootstrap and iterative lookup</a></li><li><a href="../../reference/features/master-gateway-design.html">Master gateway, P2P-AI-Stuns and the opt-out (design)</a></li><li><a href="../../reference/features/master-scope-grants.html">Master scope grants (NR-13, RS-2b)</a></li><li><a href="../../reference/features/diagnostics-measured-benchmark.html">Measured diagnostics benchmark (P09 truth fix)</a></li><li><a href="../../reference/features/chat-media-jobs-design.html">Media generation jobs and safeguards for the chat app (design, …</a></li><li><a href="../../reference/features/media-jobs.html">Media jobs</a></li><li><a href="../../reference/features/minimum-score-routing.html">Minimum-score routing and own-model scoring (NBS-45, NBS-46)</a></li><li><a href="../../reference/features/model-catalog.html">Model catalog</a></li><li><a href="../../reference/features/gateway-api-routes.html">Model catalog, completions, embeddings, show, ps and pull (all …</a></li><li><a href="../../reference/features/request-and-project-caps.html">Monthly request caps, per-project caps and the pre-dispatch cap…</a></li><li><a href="../../reference/features/mutual-optin-handshake.html">Mutual opt-in handshake (decentralized ↔ centralized discovery)</a></li><li><a href="../../reference/features/fleet-membership-log.html">My fleet: a signed membership log (SHP-N1)</a></li><li><a href="../../reference/features/nat-traversal-design.html">NAT traversal</a></li><li><a href="../../reference/features/nexus-native-lane.html">Native NEXUS lane in the Go node (NR-8)</a></li><li><a href="../../reference/features/native-reach.html">Native reach</a></li><li><a href="../../reference/features/nexus-councils.html">Network councils (ADR-038 E9c)</a></li><li><a href="../../reference/features/network-map.html">Network map</a></li><li><a href="../../reference/features/network-selection-and-9router-plan.html">Network selection, 9Router support and pooled tiers</a></li><li><a href="../../reference/features/nexus-sweep-jobs.html">Network sweep jobs (ADR-038 E9a)</a></li><li><a href="../../reference/features/nexus-receipts-chat-memory.html">NEXUS answer receipts, token savings and the chat memory store …</a></li><li><a href="../../reference/features/nexus-network-runtime-plan.html">Nexus Engine as the network's runtime (plan)</a></li><li><a href="../../reference/features/nexus-engine-integration-design.html">Nexus Engine models in P2P-AI (design)</a></li><li><a href="../../reference/features/nexus-parity-gate.html">NEXUS Engine parity gate and pass list (ADR-038 E3)</a></li><li><a href="../../reference/features/nexus-swarm-grants.html">NEXUS swarm grants (ADR-038 E10, with E9d) — specification</a></li><li><a href="../../reference/features/node-approval.html">Node approval and approved hardware limits (Go gateway)</a></li><li><a href="../../reference/features/node-discovery.html">Node discovery (suggest mode) and servepublicnetwork</a></li><li><a href="../../reference/features/node-endpoint-guard.html">Node endpoint guard: where the gateway may call</a></li><li><a href="../../reference/features/node-hardware-claims.html">Node hardware claims</a></li><li><a href="../../reference/features/node-manager.html">Node Manager</a></li><li><a href="../../reference/features/node-model-disk-quota.html">Node model disk quota (maxmodeldiskgb)</a></li><li><a href="../../reference/features/node-ollama-url-policy.html">Node ollamaurl policy (SSRF defence)</a></li><li><a href="../../reference/features/node-reputation.html">Node reputation, slow start and quarantine (public nodes)</a></li><li><a href="../../reference/features/node-gateway-tls.html">Node to gateway TLS (C++ and Rust nodes)</a></li><li><a href="../../reference/features/node-workspace-sync.html">Node workspace sync (Go gateway; Go and Python nodes)</a></li><li><a href="../../reference/features/node-workspace-tools.html">Node workspace tools (Go and Python nodes, MCP host)</a></li><li><a href="../../reference/features/node-windows-hardening.html">Nodes on Windows</a></li><li><a href="../../reference/features/multi-upstream-dev-orchestrators-plan.html">Nodes serving several gateways, and Dev-Orchestrators (plan)</a></li><li><a href="../../reference/features/node-output-token-cap.html">Nodes: output-token cap (maxoutputtokens)</a></li><li><a href="../../reference/features/node-key-file.html">Nodes: owner-only identity key file (NODE-SPEC 2.1)</a></li><li><a href="../../reference/features/node-resource-admission.html">Nodes: resource admission (refuse gateway overcommit)</a></li><li><a href="../../reference/features/node-lifecycle.html">Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></li><li><a href="../../reference/features/node-command-envelopes.html">Nodes: signed command envelopes, parsed the same way in every n…</a></li><li><a href="../../reference/features/node-job-log.html">Nodes: structured JSON job-log fields</a></li><li><a href="../../reference/features/offline-security-lab-design.html">Offline security lab</a></li><li><a href="../../reference/features/offline-security-lab.html">Offline security lab</a></li><li><a href="../../reference/features/embodied-body.html">One owner, one body (ENW-9, ENW-26)</a></li><li><a href="../../reference/features/open-enrollment.html">Open enrollment (gateway side)</a></li><li><a href="../../reference/features/operator-identity-and-limits.html">Operator identity on gateway adverts, per-person caps and the r…</a></li><li><a href="../../reference/features/turn-relay.html">Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a></li><li><a href="../../reference/features/docker-gpu-backend.html">Opt-in GPU backend for docker-p2p (--backend gpu)</a></li><li><a href="../../reference/features/runtime-routing.html">Opt-in runtime routing</a></li><li><a href="../../reference/features/node-output-checks.html">Output checks of public nodes</a></li><li><a href="../../reference/features/p2p-ai-stuns.html">P2P-AI-Stuns: the project's own public STUN servers</a></li><li><a href="../../reference/features/p2p-web-decentralized-network.html">P2P-Web: Decentralized network admin page</a></li><li><a href="../../reference/features/paid-jobs.html">Paid chat jobs (x402 settlement, NSR-33)</a></li><li><a href="../../reference/features/pay-quotes.html">Paid network quotes (x402, NSR-31)</a></li><li><a href="../../reference/features/peer-capabilities.html">Peer capability records and requirements routing</a></li><li><a href="../../reference/features/phase-routing.html">Phase routing</a></li><li><a href="../../reference/features/reach-post-quantum.html" aria-current="page">Post-quantum key exchange between my machines (SHP-N3)</a></li><li><a href="../../reference/features/sandbox-sessions.html">Process sessions in the sandbox runner (shell-session, runner h…</a></li><li><a href="../../reference/features/project-drafts.html">Project drafts</a></li><li><a href="../../reference/features/project-memory-snapshot.html">Project memory snapshot</a></li><li><a href="../../reference/features/projects-and-workspaces.html">Projects and workspaces (Go gateway)</a></li><li><a href="../../reference/features/tool-capability-plan.html">Proposal: more public MCP tools, and getting more out of small …</a></li><li><a href="../../reference/features/benchmark-swarm-work.html">Providers take benchmark jobs from the peer network, with no ga…</a></li><li><a href="../../reference/features/public-consume.html">Public network, consume side</a></li><li><a href="../../reference/features/public-offer-auto.html">Public network, offer side</a></li><li><a href="../../reference/features/public-offer.html">Public network, offer side: joining an open hub</a></li><li><a href="../../reference/features/client-sdk-python.html">Python client library (p2pai)</a></li><li><a href="../../reference/features/python-node-reach.html">Python node</a></li><li><a href="../../reference/features/reach-mode.html">Reach mode switch and LAN paths in link statistics (ADR-026 sec…</a></li><li><a href="../../reference/features/reach-rendezvous.html">Reach rendezvous</a></li><li><a href="../../reference/features/receipt-log-verifier.html">Receipt transparency log verifier (EMB-46)</a></li><li><a href="../../reference/features/recorded-capture-replica.html">Recorded-capture replica and passive web checks (offline lab, B5)</a></li><li><a href="../../reference/features/relay-dial-allow-list.html">Relay dial allow-list (SHP-N2)</a></li><li><a href="../../reference/features/release-process.html">Release process: manual test gates and signed releases</a></li><li><a href="../../reference/features/release-products.html">Release products: the peer-node and peer-gateway archives</a></li><li><a href="../../reference/features/chat-connectors.html">Remote connectors</a></li><li><a href="../../reference/features/chat-connectors-design.html">Remote connectors and GitHub for chats and agent runs (design, …</a></li><li><a href="../../reference/features/embodied-hands.html">Remote hands and the body directory (EMB-43, ENW-2, ENW-6)</a></li><li><a href="../../reference/features/embodied-remote-hands-scope.html">Remote hands scope grammar (EMB-43, EMB-47, ENW-6, ENW-12)</a></li><li><a href="../../reference/features/remote-mcp-endpoint.html">Remote MCP endpoint (Go gateway)</a></li><li><a href="../../reference/features/embodied-trust.html">Remote-hands trust</a></li><li><a href="../../reference/features/request-tracing.html">Request tracing (OpenTelemetry, opt-in)</a></li><li><a href="../../reference/features/web-results.html">Results page</a></li><li><a href="../../reference/features/upload-sessions.html">Resumable upload sessions, quarantine and downloads (Go gateway)</a></li><li><a href="../../reference/features/retention-and-data-deletion.html">Retention and data deletion (Go gateway)</a></li><li><a href="../../reference/features/reach-portmap.html">Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a></li><li><a href="../../reference/features/routing-presets-endpoint.html">Routing presets on the gateway (NR-13, RS-2d)</a></li><li><a href="../../reference/features/sandbox-runner.html">Sandbox runner and POST /v1/runs</a></li><li><a href="../../reference/features/sandbox-workspace-tools.html">Sandbox workspace tools (exec-sandbox and git)</a></li><li><a href="../../reference/features/chat-schedules-feedback.html">Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a></li><li><a href="../../reference/features/chat-schedules-feedback-design.html">Scheduled prompts and shared ratings for the chat app (design, …</a></li><li><a href="../../reference/features/sched-replay.html">Scheduler weight replay harness (EV-1, PRC-G-29)</a></li><li><a href="../../reference/features/admin-scopes.html">Scoped admin keys: observe and propose (NR-13, RS-2a)</a></li><li><a href="../../reference/features/settings-shares-relay.html">Settings-share relay (/v1/settings-shares)</a></li><li><a href="../../reference/features/hardware-gating.html">Setup options gated by hardware (desktop app)</a></li><li><a href="../../reference/features/gateway-replicas.html">several Go gateway replicas with attached nodes</a></li><li><a href="../../reference/features/shell-session-tools.html">Shell-session toolkit (process, sessionclose)</a></li><li><a href="../../reference/features/relay-directory.html">Signed relay directory with pinned certificates (SHP-N4)</a></li><li><a href="../../reference/features/toolchain-manifests.html">Signed toolchain manifests</a></li><li><a href="../../reference/features/split-sessions.html">Split sessions started by the gateway</a></li><li><a href="../../reference/features/split-brain-reconcile.html">Split-brain reconcile (decentralized ↔ centralized discovery re…</a></li><li><a href="../../reference/features/sync-fabric.html">Sync fabric building blocks (internal/syncfabric)</a></li><li><a href="../../reference/features/tandemforge-interop.html">TandemForge as a P2P-AI node (design, phase 0)</a></li><li><a href="../../reference/features/task-board.html">Task board toolkit (task-board)</a></li><li><a href="../../reference/features/test-matrix.html">testmatrix: the project's tests on every Linux environment</a></li><li><a href="../../reference/features/text-extraction-and-search.html">Text extraction and search (fs-workspace 1.1.0)</a></li><li><a href="../../reference/features/everything-bundle.html">The "everything" bundle</a></li><li><a href="../../reference/features/code-nav.html">The code-nav toolkit: finddefinition for small models</a></li><li><a href="../../reference/features/compose-broker.html">The compose broker</a></li><li><a href="../../reference/features/compose-lab.html">The compose-lab toolkit</a></li><li><a href="../../reference/features/edit-toolkit.html">The edit toolkit</a></li><li><a href="../../reference/features/egress-proxy.html">The egress proxy</a></li><li><a href="../../reference/features/offline-docs.html">The offline-docs toolkit: lookupdocs for small models</a></li><li><a href="../../reference/features/quality-toolkit.html">The quality toolkit</a></li><li><a href="../../reference/features/tier-prompt-check.html">Tier prompt check (Jidoka) in the Go gateway (PRC-G-08, PRC-H-05)</a></li><li><a href="../../reference/features/chat-bypass-subagents-design.html">Time-boxed approval window and run trees for the chat app (desi…</a></li><li><a href="../../reference/features/tool-bundles.html">Tool bundles for agent runs (bundle)</a></li><li><a href="../../reference/features/tool-shares.html">Tool shares</a></li><li><a href="../../reference/features/tool-score-gate.html">Tool-call scorecard as an admission gate (tool-capability item 12)</a></li><li><a href="../../reference/features/tool-output-reducers.html">Tool-output reducers for agent runs (opt-in)</a></li><li><a href="../../reference/features/toolchain-packs.html">Toolchain packs for the built-in native sandbox (ADR-057 NB5)</a></li><li><a href="../../reference/features/probe-jobs.html">Toolchain probe jobs</a></li><li><a href="../../reference/features/toolkit-orchestration.html">Toolkit orchestration (experimental additions to the toolkit re…</a></li><li><a href="../../reference/features/chat-nexus-inspector-design.html">Turn inspector, token savings, memory and add-to-answer for the…</a></li><li><a href="../../reference/features/client-sdk-typescript.html">TypeScript client library (p2pai-client)</a></li><li><a href="../../reference/features/gateway-universal-accounts.html">Universal account sign-in at the Go gateway (ADR-030 phase A2a)</a></li><li><a href="../../reference/features/universal-accounts-design.html">Universal accounts on the gateway of gateways (design, ADR-030)</a></li><li><a href="../../reference/features/universal-sandbox-and-flows-design.html">Universal sandbox, per-OS copies and the project flow file (des…</a></li><li><a href="../../reference/features/usage-page.html">Usage page and tokens-saved ledger (B4)</a></li><li><a href="../../reference/features/site-visual-lab.html">Visual Lab: labs that run a model taken from the code</a></li><li><a href="../../reference/features/volunteer-relay.html">Volunteer relays</a></li><li><a href="../../reference/features/decentralized-web.html">Web app (decentralized/web)</a></li><li><a href="../../reference/features/content-security-policy.html">Web app: Content-Security-Policy with per-request nonces</a></li><li><a href="../../reference/features/onboarding.html">Web app: Getting started page (guided onboarding)</a></li><li><a href="../../reference/features/health-endpoints.html">Web app: liveness and inference readiness</a></li><li><a href="../../reference/features/password-hashing.html">Web app: password hashing (Argon2id evaluation and migration)</a></li><li><a href="../../reference/features/per-user-gateway-keys.html">Web app: per-user gateway keys</a></li><li><a href="../../reference/features/project-instructions.html">Web app: project instructions on the OpenAI- and Ollama-compati…</a></li><li><a href="../../reference/features/support-page.html">Web app: public "Support the network" page</a></li><li><a href="../../reference/features/mfa.html">Web app: two-factor authentication (authenticator app, passkeys…</a></li><li><a href="../../reference/features/web-browse.html">Web browse on a volunteer node</a></li><li><a href="../../reference/features/web-fetch.html">Web fetch on a volunteer node</a></li><li><a href="../../reference/features/web-search.html">Web search and documentation lookup (websearch, docslookup)</a></li><li><a href="../../reference/features/native-web-tools.html">Web tools on native nodes (ADR-057 NB7)</a></li><li><a href="../../reference/features/web-account-sign-in.html">Website: sign in with a P2P-AI account (ADR-030 phase A3, web)</a></li><li><a href="../../reference/features/network-capabilities-brainstorm.html">What else the P2P-AI network could do (brainstorm)</a></li><li><a href="../../reference/features/node-windows-installer.html">Windows installer for the P2P-AI Node</a></li><li><a href="../../reference/features/volunteer-windows-vm.html">Windows VM for the all-in-one volunteer stack (setup.sh --windows)</a></li><li><a href="../../reference/features/workspace-snapshots.html">Workspace snapshots</a></li></ul></details>
+<a class="side-link" href="../../reference/commands/index.html">Commands (143)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
+<a class="side-link" href="../../reference/files/index.html">Files (60)</a>
+<a class="side-link" href="../../reference/api/index.html">API guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repository tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Test plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specifications (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>Post-quantum key exchange between my machines (SHP-N3)</span></p>
+<article class="content prose">
+<h1 id="post-quantum-key-exchange-between-my-machines-shp-n3">Post-quantum key exchange between my machines (SHP-N3)</h1>
+<p>Status: <strong>built 2026-12-22</strong> in Go: <code>P2P-AI-Nodes/Go/internal/reach</code> (<code>keyexchange.go</code>, <code>tlshello.go</code>, <code>watchconn.go</code>),
+used by <code>p2preach</code>, the Go node, <code>p2pegress</code> and the Go gateway's built-in agent. Plan row SHP-N3 of
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/SHEPRD-CONCEPTS-PLAN.md" rel="noopener noreferrer" class="src-link">roadmap/SHEPRD-CONCEPTS-PLAN.md</a> section 4.7. Concept from Sheprd (Apache-2.0),
+ideas only, no code copied (credited in <code>CREDITS.md</code>).</p>
+<p>Related: <a href="../commands/p2preach.html">commands/p2preach.md</a>, <a href="../commands/p2pegress.html">commands/p2pegress.md</a>,
+<a href="native-reach.html">native-reach.md</a>, <a href="reach-port-forward.html">reach-port-forward.md</a>,
+<a href="relay-dial-allow-list.html">relay-dial-allow-list.md</a>, <a href="nat-traversal-design.html">nat-traversal-design.md</a>.</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>Two machines of yours talk through a relay. The relay sees only ciphertext, but whoever runs it (or breaks into it)
+can <strong>record</strong> that ciphertext today and try to decrypt it in ten or twenty years. If an elliptic curve alone protects
+the keys, a large quantum computer could do that. A hybrid key exchange protects against it: X25519 and ML-KEM-768
+(FIPS 203) together, so the recorded traffic stays secret as long as one of the two holds.</p>
+<p>Go's TLS library has offered this hybrid by default since Go 1.24, so most sessions already had it. But nothing in this
+repository named it, checked it, showed it or failed when it was missing, and no test proved that a relay sees
+ciphertext only. This row adds:</p>
+<ul>
+<li><strong>one place</strong> that sets the key exchange of every session between two machines (<code>reach.SessionTLS</code>);</li>
+<li><strong>the name of it</strong> wherever a person looks: <code>post-quantum hybrid</code>, <code>classical</code> or <code>unknown</code>;</li>
+<li><strong>a switch</strong> <code>--require-post-quantum on|off</code> (default <code>off</code>) that refuses a session without it, with a clear message on
+both ends;</li>
+<li><strong>a proof</strong>: tests with a relay whose operator writes down every byte.</li>
+</ul>
+<p><strong>The switch is off by default</strong> because a machine with an older program would lose its connection. Turn it on when all
+your machines show <code>post-quantum hybrid</code>.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/a14e2175bd73bea4-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/a14e2175bd73bea4-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/a14e2175bd73bea4-light.svg" title="Open the diagram at full size"><img src="../../diagrams/a14e2175bd73bea4-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<h3 id="which-sessions-this-is-about">Which sessions this is about</h3>
+<p>A <strong>session between two machines</strong> is TLS 1.3 whose two ends are the two machines:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Who has the TLS session</th>
+<th>How the key exchange is set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relay</td>
+<td>the program behind <code>dial</code> (or the node itself) and the gateway behind <code>serve</code></td>
+<td>The Go node uses <code>SessionTLS</code>. A program behind <code>p2preach dial</code> brings its own TLS; reach reads what the two agreed on</td>
+</tr>
+<tr>
+<td>Direct: QUIC, TLS over TCP, QUIC through a TURN server</td>
+<td>the two agents; the program's own TLS runs inside it as well</td>
+<td><code>SessionTLS</code> on both ends</td>
+</tr>
+<tr>
+<td>Port forward (SHP-N15)</td>
+<td>the two agents, on every path</td>
+<td><code>SessionTLS</code> on both ends</td>
+</tr>
+</tbody>
+</table></div>
+<p>The TLS <strong>to</strong> a relay, a rendezvous or a TURN server is not one of them. The relay is the other end of it, so it hides
+the signaling from third parties only.</p>
+<h3 id="the-one-place">The one place</h3>
+<p><code>SessionTLS</code> allows TLS 1.3 only and lists four groups: X25519MLKEM768, then X25519, P-256 and P-384 for a peer that
+lacks the hybrid. Go chooses the order itself and always takes the hybrid when both ends have it. Naming the groups in
+code also means that the environment setting <code>GODEBUG=tlsmlkem=0</code> cannot switch the hybrid off unnoticed. Certificate,
+name and pin checks are not touched.</p>
+<h3 id="where-the-name-comes-from">Where the name comes from</h3>
+<ul>
+<li>On sessions that this code opens itself, from the finished handshake (<code>tls.ConnectionState</code>).</li>
+<li>On a relayed path the TLS belongs to the two programs. Both agents read the two hello messages as they pass
+(<code>tlshello.go</code>): what the client offers and what the server picks. They change, delay and hold back nothing.</li>
+</ul>
+<p><code>classical</code> means an elliptic curve alone, or TLS 1.2 and older. <code>unknown</code> means that no TLS handshake was seen, or a
+group this code does not know. <strong>On a relayed path <code>unknown</code> usually means that the program uses no TLS at all, and then
+the relay can read everything.</strong> reach adds no encryption of its own there.</p>
+<h3 id="where-you-see-it">Where you see it</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What it looks like</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p2preach dial</code>, one line per connection</td>
+<td><code>p2preach dial outcome=ok path=relay ... key_exchange=&quot;post-quantum hybrid&quot;</code></td>
+</tr>
+<tr>
+<td><code>p2preach serve</code> and the gateway's agent</td>
+<td><code>reach tunnel kind=connect port=8090 outcome=ok ... key_exchange=&quot;...&quot;</code>, the same on <code>reach quic</code> and <code>reach tcp</code> lines</td>
+</tr>
+<tr>
+<td>A new direct path</td>
+<td><code>reach dial kind=punch ... outcome=ok path=quic ... key_exchange=&quot;...&quot;</code></td>
+</tr>
+<tr>
+<td><code>p2preach forward</code></td>
+<td><code>forward &lt;id&gt; open: ... key exchange: post-quantum hybrid</code></td>
+</tr>
+<tr>
+<td><code>p2preach forwards list</code></td>
+<td>a KEY EXCHANGE column, and <code>key_exchange</code> in <code>--json</code>. A forward with several streams shows the weakest one</td>
+</tr>
+<tr>
+<td>Go node, <code>GET /status</code> on the loopback listener</td>
+<td><code>gateway_key_exchange</code>, and <code>key_exchange</code> for every entry of <code>upstreams</code></td>
+</tr>
+<tr>
+<td>Go node log</td>
+<td><code>node: gateway connection host=... key_exchange=&quot;...&quot;</code>, when it changes</td>
+</tr>
+<tr>
+<td><code>p2pegress</code> log</td>
+<td><code>egress kind=relay target=... outcome=ok ... key_exchange=&quot;...&quot;</code> for gateways reached by relay name</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only these fixed words are shown: never a key, a certificate or an address.</p>
+<h3 id="the-switch">The switch</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Program</th>
+<th>Setting</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p2preach serve</code>, <code>dial</code>, <code>forward</code></td>
+<td><code>--require-post-quantum on|off</code></td>
+<td><code>off</code></td>
+</tr>
+<tr>
+<td>Go node</td>
+<td>node.json <code>&quot;reach&quot;: {&quot;require_post_quantum&quot;: true}</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>p2pegress</code>, mode <code>gateway</code></td>
+<td><code>P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM=1</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td>Go gateway, built-in agent</td>
+<td><code>GATEWAY_REACH_SERVE_REQUIRE_POST_QUANTUM=on</code></td>
+<td><code>off</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>With it on, a session without the hybrid is refused, whichever end it is set on and whichever path is used. On a
+relayed path the agent holds the first bytes of each direction until it has read the hello, so a program without TLS
+gets <strong>no byte</strong> across. The refusal is told to both ends:</p>
+<ul>
+<li>A TLS program gets the standard TLS alert <code>insufficient_security</code>. A Go program shows it as
+<code>remote error: tls: insufficient security level</code>.</li>
+<li>The agent that refused logs <code>outcome=refused:post_quantum_required</code>; the other one logs the same with <code>by=dialer</code> or
+<code>by=gateway</code>, or a sentence that says that the other side refused.</li>
+<li><code>p2preach forward</code> prints <code>forward refused (post_quantum_required): ...</code> with what to do.</li>
+<li>The Go node writes <code>tls: refused gateway session host=... reason=post_quantum_required hint=&quot;...&quot;</code> (at most once in
+five minutes for the same reason) and shows <code>refused</code> in <code>/status</code>.</li>
+</ul>
+<p>In the <strong>node</strong> the setting is about the gateway connection as such, so it also counts for a gateway that is reached
+directly, without a relay, and for <code>gateway_proxy</code>. It needs an <code>https</code> <code>gateway_url</code>. It stays in force in
+<code>discovery: &quot;auto&quot;</code> (a gateway without the hybrid fails the probe and is never picked) and under <code>reach_mode</code>
+<code>public</code> and <code>off</code>.</p>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<p>Trust boundaries: every byte from a relay, a peer and a local program is untrusted. The relay is <strong>not</strong> trusted with
+content, and it cannot weaken the key exchange.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recorded traffic is decrypted years later</td>
+<td>X25519MLKEM768 whenever both ends have it; the switch refuses a session without it</td>
+<td>FIPS 203, NIST SC-8, SC-12, SC-13, CWE-326</td>
+</tr>
+<tr>
+<td>Nobody notices that a session is only classical</td>
+<td>Every session is named in logs, lists and <code>/status</code>; what is not recognised is <code>unknown</code>, never <code>post-quantum hybrid</code></td>
+<td>NIST AU-3, CWE-636</td>
+</tr>
+<tr>
+<td>A relay removes the hybrid from a hello, so that both ends settle for X25519</td>
+<td>Both TLS ends sign over the hellos as each of them saw them, so the handshake fails, with the switch off as well (<code>TestRelayCannotWeakenTheKeyExchange</code>)</td>
+<td>CWE-757, NIST SC-8(1)</td>
+</tr>
+<tr>
+<td>A relay reads the traffic</td>
+<td>It never holds a key of the inner session. <code>TestRelaySeesOnlyCiphertext</code> records every byte at the relay's place and looks for a known text</td>
+<td>CWE-319, NIST SC-8</td>
+</tr>
+<tr>
+<td>A program without TLS sends plain text through the relay</td>
+<td>The log says <code>unknown</code>; with the switch on nothing is forwarded</td>
+<td>CWE-319, CWE-636</td>
+</tr>
+<tr>
+<td>The check is passed with a fake or cut-up hello</td>
+<td>A bounded parser, one hello per direction, exact lengths. Data before the check, early data, a hello after an alert and trailing bytes are refused</td>
+<td>CWE-20, CWE-125, CWE-757</td>
+</tr>
+<tr>
+<td>Exhaustion through the parser</td>
+<td>One hello of at most 16 KiB and one record are kept per direction, bytes are kept only as they arrive (never by a length field alone), and work is linear in them; waiting for a refusal to arrive is bounded in time and bytes</td>
+<td>CWE-400, CWE-770, CWE-835</td>
+</tr>
+<tr>
+<td>A certificate or pin check gets lost</td>
+<td><code>SessionTLS</code> sets versions and groups only. The node's extra check runs after the certificate checks and cannot replace them (<code>TestKeyExchangeCheckKeepsCertificateChecks</code>)</td>
+<td>CWE-295</td>
+</tr>
+<tr>
+<td>A typo leaves the switch off unnoticed</td>
+<td>Only <code>on</code> and <code>off</code> (or <code>0</code> and <code>1</code>, or a strict boolean) are accepted; anything else stops the start</td>
+<td>NIST CM-6, CWE-20</td>
+</tr>
+<tr>
+<td>Leaks in logs</td>
+<td>Fixed words only, no key material and no address</td>
+<td>CWE-532, CWE-117</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>No cryptography of our own.</strong> The key exchange is Go's <code>crypto/tls</code>. This code sets which groups may be used and reads
+which one was used.</p>
+<h3 id="what-a-relay-still-learns">What a relay still learns</h3>
+<p>Encryption between the two ends hides <strong>what</strong> is said. It does not hide <strong>who</strong> talks to whom, when and how much. The
+operator of a relay (or whoever breaks into it) can see:</p>
+<ul>
+<li>the public key of the serving machine (it registers with it), and for every connection the gateway id or route id that
+is dialed (a hash of that key) and the port;</li>
+<li>the IP address of the serving machine and of every machine that dials it;</li>
+<li>when each connection starts and ends, how many bytes go each way, and the sizes and times of the packets, which can
+give away what kind of traffic it is;</li>
+<li>the first message of each side, which TLS sends in the clear: the server name (it holds the gateway id), the
+protocol names (ALPN) and the key exchange groups on offer;</li>
+<li>on a relay in dial allow-list mode: the public key of the dialing device, and the serving machine's list of the
+devices that may dial it;</li>
+<li>when a direct path is tried: the addresses both sides offer for it, public ones and those of the local network;</li>
+<li><strong>everything</strong>, when a program uses no TLS on a relayed path (<code>key_exchange=&quot;unknown&quot;</code>).</li>
+</ul>
+<p>The relay does not see the gateway's certificate (TLS 1.3 encrypts it) and not a byte of the content.
+<code>TestWhatARelayStillLearns</code> keeps the main lines of this list honest.</p>
+<h3 id="what-the-hybrid-does-not-do">What the hybrid does not do</h3>
+<ul>
+<li><strong>It does not protect identities.</strong> The machines still prove who they are with Ed25519 or ECDSA keys. Somebody with a
+large quantum computer <em>at the time of the connection</em> could forge those. Recorded traffic stays safe; a live attack of
+that kind does not exist today. Post-quantum signatures (FIPS 204, FIPS 205) are a later step.</li>
+<li><strong>It does not hide the list above.</strong></li>
+</ul>
+<p>In FIPS mode Go allows the hybrid, P-256, P-384 and P-521 for the key exchange, and not X25519 alone. Following these
+standards does not make a deployment certified or compliant; that needs an assessment.</p>
+<h3 id="the-python-node">The Python node</h3>
+<p>The Python node is deprecated (ADR-034), so it got no new hardening. What its TLS can do was measured against the Go
+side on 2026-12-22:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path of the Python node</th>
+<th>Library</th>
+<th>Key exchange</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relay: its own TLS from Python's <code>ssl</code></td>
+<td>OpenSSL 3.5.9</td>
+<td><code>post-quantum hybrid</code></td>
+</tr>
+<tr>
+<td>Relay: the same Python 3.13.18</td>
+<td>OpenSSL 3.0.13 (for example the <code>python3</code> of Ubuntu 24.04)</td>
+<td><code>classical</code></td>
+</tr>
+<tr>
+<td>Direct QUIC</td>
+<td>aioquic 1.9.2 with cryptography 50.0.2</td>
+<td><code>post-quantum hybrid</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>OpenSSL has ML-KEM since version 3.5. The pinned image of the Python node (<code>python:3.13-slim</code>, Debian 13) contains
+OpenSSL 3.5.10, so it should have the hybrid; this was read from the image's files, the image itself was not run.</p>
+<p>Python's <code>ssl</code> module cannot say which group a session has, so the Python node cannot show it and cannot require it. A
+node.json with <code>require_post_quantum</code> stops its start instead of being ignored (CWE-636). The Go side of the connection
+does name it, and can refuse it.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<p><strong>See what your sessions have.</strong> Nothing to set up. Connect and look at the log line of <code>p2preach dial</code>, or on a Go node:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8081/status | python3 -c 'import json,sys; print(json.load(sys.stdin)["gateway_key_exchange"])'</code></pre></div>
+<p><strong>Require it</strong>, when every machine shows <code>post-quantum hybrid</code>:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"># Serving machine
+p2preach serve --relay https://relay.example.org/ --key-file ~/.p2preach/agent.key \
+  --forward 8090=127.0.0.1:8090 --require-post-quantum on
+# Dialing machine
+p2preach dial --relay https://relay.example.org/ --to &lt;agent id&gt;.reach.p2p-ai.invalid:8090 --require-post-quantum on
+# A port forward
+p2preach forward ... --remote-port 3000 --require-post-quantum on</code></pre></div>
+<p>Go node, in node.json:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;reach&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;relays&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;https://relay.example.org/&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;require_post_quantum&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span></code></pre></div>
+<p>Go gateway with the built-in agent: <code>GATEWAY_REACH_SERVE_REQUIRE_POST_QUANTUM=on</code>. Volunteer stack:
+<code>P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM=1</code> for <code>p2pegress</code>.</p>
+<p>It is enough to set it on one of the two ends. Setting it on both also covers a session with a machine that has other
+settings.</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>No new dependency. Go standard library (<code>crypto/tls</code>, Go 1.27.5 toolchain; X25519MLKEM768 has been in it since Go 1.24)
+and quic-go v0.65.0, which was used before and takes its TLS from Go. <code>govulncheck</code> v1.9.0 ran over the Go modules as
+part of the runs in section 8.</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li><strong>Off by default.</strong> Until you turn it on, a classical session works and is only named.</li>
+<li><strong>TLS 1.3 is now needed on every reach path.</strong> A gateway that speaks TLS 1.2 only no longer works through a relay
+or a punched path with the Go node (log: <code>reason=no_tls13</code>). Direct <code>https</code> gateways keep TLS 1.2 as before.</li>
+<li><strong>On a relayed path the agents read the hellos only.</strong> A program that starts a handshake on purpose and then sends
+something else is not caught. Both programs belong to the person who turned the switch on.</li>
+<li><strong>The word is about the hellos, also when the handshake fails afterwards.</strong> The log line of a session that never came
+about may still name one.</li>
+<li><strong>A refusal can be forged.</strong> The alert is not signed. Somebody on the path, the relay for example, can end a session
+with it and put a wrong reason in a log. It can end the session anyway, and can never get one through.</li>
+<li><strong>An older <code>p2preach forwards</code> command cannot read the list of a newer agent</strong>, because the list got a new field. Use the
+same version for both.</li>
+<li><strong>The desktop app does not show the word yet.</strong> Its Connectivity page still reads the log lines.</li>
+<li><strong>Not covered:</strong> the TLS to relays, rendezvous and TURN servers has no switch (Go offers the hybrid there too), nor
+has traffic outside reach, such as the hub links.</li>
+<li><strong>Windows and macOS are not tested</strong> (PC check SHP-PC-N3 in the plan).</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key_exchange=&quot;classical&quot;</code></td>
+<td>One of the two programs has no hybrid. Go: build with Go 1.24 or newer. OpenSSL: 3.5 or newer</td>
+</tr>
+<tr>
+<td><code>key_exchange=&quot;unknown&quot;</code> on a relayed path</td>
+<td>The program sends no TLS: the relay can read it. Use <code>https</code>, or a port forward, which encrypts by itself</td>
+</tr>
+<tr>
+<td><code>reach: refused: this side requires a post-quantum key exchange and this session has none</code></td>
+<td>The switch is on here. Update the other machine, or set it to <code>off</code></td>
+</tr>
+<tr>
+<td><code>refused by the other side as not secure enough</code></td>
+<td>The switch is on at the other machine. Update the program that lacks the hybrid</td>
+</tr>
+<tr>
+<td>A program says <code>tls: insufficient security level</code></td>
+<td>The same, told to the program with the standard TLS alert</td>
+</tr>
+<tr>
+<td>Node log <code>reason=no_tls13</code></td>
+<td>The gateway speaks no TLS 1.3. Turn it on there</td>
+</tr>
+<tr>
+<td><code>/status</code> shows <code>&quot;gateway_key_exchange&quot;: &quot;refused&quot;</code></td>
+<td>The newest connection was refused; the node's log has the reason and a hint</td>
+</tr>
+<tr>
+<td>Discovery rejects a gateway with <code>no post-quantum key exchange (reach.require_post_quantum)</code></td>
+<td>That gateway has no hybrid; it would be refused after joining as well</td>
+</tr>
+<tr>
+<td><code>reach.require_post_quantum works in the Go node only</code></td>
+<td>You run the Python node. Use the Go node, or remove the key and require it on the gateway side</td>
+</tr>
+<tr>
+<td><code>forwards list</code> says <code>bad answer on the admin socket</code></td>
+<td>The <code>p2preach</code> that asks is older than the agent. Use the same version for both</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Verdict</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_153801Z_reach_4b682df/RUN.md" rel="noopener noreferrer" class="src-link"><code>2026-12-22_153801Z_reach_4b682df</code></a></td>
+<td>pass</td>
+<td>The workflow's Go, Python, scripts, DCO, secret scan and SAST jobs replayed locally on commit <code>4b682df</code>; the pushed commits hold the same code, they were only rebased over changes to the website and the documentation (69 Go package results <code>ok</code> with the race detector where the workflow uses it, 1082 + 12 Python tests passed and 11 skipped, govulncheck without a finding, SAST gate <code>new: 0</code>), the row's own tests repeated, the hello parser fuzzed for a minute (613,371 inputs) and the measurement of the Python node</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_151440Z_reach_ad10588/RUN.md" rel="noopener noreferrer" class="src-link"><code>2026-12-22_151440Z_reach_ad10588</code></a></td>
+<td>fail</td>
+<td>The first full replay. Two steps failed: two new integer conversion findings of gosec in the hello parser, corrected since, and a test of another area that only failed because the recorder had put gitleaks on the PATH. Its note says more</td>
+</tr>
+</tbody>
+</table></div>
+<p>What the tests cover:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TestRelaySeesOnlyCiphertext</code></td>
+<td>A recorder at the relay's place writes down every byte while sessions carry a known random text, through the plain relay and the allow-list relay, with the switch off and on: the text never appears, every hello offers the hybrid and every answer picks it</td>
+</tr>
+<tr>
+<td><code>TestRelaySeesOnlyCiphertextOfAPortForward</code></td>
+<td>The same for a web page through a port forward: not the page, the path, the headers, the port or the forward's own messages</td>
+</tr>
+<tr>
+<td><code>TestRelayEyesAreOpen</code></td>
+<td>The control: without TLS the same recorder does find the text, the word is <code>unknown</code>, and the switch on either side stops it before the relay sees any of it</td>
+</tr>
+<tr>
+<td><code>TestRelayedPeerWithoutHybrid</code></td>
+<td>A program, and a gateway, that has X25519 only: works and is named while the switch is off, refused at either end while it is on</td>
+</tr>
+<tr>
+<td><code>TestRelayCannotWeakenTheKeyExchange</code></td>
+<td>A relay that strikes the hybrid out of the hello gets no session, switch off or on</td>
+</tr>
+<tr>
+<td><code>TestWhatARelayStillLearns</code></td>
+<td>The list in section 3</td>
+</tr>
+<tr>
+<td><code>TestDirectPaths...</code>, <code>TestPortForward...</code></td>
+<td>The word and the refusal on QUIC, TLS over TCP, TURN and port forwards, for both ends</td>
+</tr>
+<tr>
+<td><code>TestHelloScan...</code>, <code>FuzzHelloScan</code>, <code>TestWatchedConn...</code></td>
+<td>Hostile hellos: cut, too long, repeated extensions, wrong lengths, an alert before a hello, early data, a hello byte by byte</td>
+</tr>
+<tr>
+<td><code>TestNodeKeyExchangeWithItsGateway</code> and the other tests in <code>key_exchange_test.go</code></td>
+<td>The Go node with a hybrid, a classical and a TLS 1.2 gateway, through a relay and directly; status, log, discovery and <code>reach_mode</code></td>
+</tr>
+<tr>
+<td><code>TestRequirePostQuantumEndToEnd</code></td>
+<td>The <code>p2preach</code> commands with real flags</td>
+</tr>
+<tr>
+<td><code>TestGatewayModeKeyExchange</code></td>
+<td><code>p2pegress</code>: log line, refusal code, and the alert the node gets</td>
+</tr>
+<tr>
+<td><code>TestOnePlaceSetsTheGroups</code></td>
+<td>No other file of the Go node module sets key exchange groups</td>
+</tr>
+<tr>
+<td><code>TestPythonDialerInterop</code>, <code>TestPythonSSLKeyExchange</code></td>
+<td>The measurements of the Python node; they run only when a Python is named in <code>P2P_PY_DIALER</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Not tested: Windows and macOS; a real relay on the internet; the Python node's container image; FIPS mode.</p>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/reach-post-quantum.md"><code>docs/features/reach-post-quantum.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/phase-routing.html"><span>Previous</span>Phase routing</a><a class="pager-next" href="../../reference/features/sandbox-sessions.html"><span>Next</span>Process sessions in the sandbox runner (shell-session, runner h…</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#which-sessions-this-is-about">Which sessions this is about</a></li><li class="toc-l3"><a href="#the-one-place">The one place</a></li><li class="toc-l3"><a href="#where-the-name-comes-from">Where the name comes from</a></li><li class="toc-l3"><a href="#where-you-see-it">Where you see it</a></li><li class="toc-l3"><a href="#the-switch">The switch</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l3"><a href="#what-a-relay-still-learns">What a relay still learns</a></li><li class="toc-l3"><a href="#what-the-hybrid-does-not-do">What the hybrid does not do</a></li><li class="toc-l3"><a href="#the-python-node">The Python node</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,9 +1,118 @@
 ---
 title: Gateways that work together
-description: A hub and its members: joining, what a hub sees and what happens when a member misbehaves.
+description: A hub lets gateways of different people share work. How a member joins, which requests it gets, what the hub sees and how a bad member is stopped.
 group: Run a gateway
 order: 350
+status: verified
+status_note: A hub and two members passed all checks in containers on one Windows PC, with test engines instead of real models; hubs of different people over the open internet are not in the archive.
+ref: docs/features/federation-hub.md, docs/features/federation-member.md, docs/features/master-scope-grants.md, docs/commands/federation-hub.md
+lab: p2p-hub-spoke-federation
+tutorial: federation-accounts-and-nexus-parity
 ---
 # Gateways that work together
 
-STUB
+:::plain Clubs with a common front desk
+Several sports clubs own halls. Each club keeps its own keys and its own rules.
+Together they open one front desk. Who comes to the desk gets a place in a free hall, no matter which club owns it.
+The desk is the **hub**. The clubs are the **member** gateways. A club can leave at any time, and the desk can send a club away.
+:::
+
+## What you can do with it
+
+A hub joins the gateways of several owners. Its users need one address and one key, and the hub looks for a member that has the model and is free.
+
+**Both sides are off by default, and there is no hub built in.** Somebody runs one, and you must want to join it.
+
+| Part | State | How to use it |
+|---|---|---|
+| Hub | checked in containers and with a real small model on one computer | the program `federation-hub`, or `GATEWAY_FEDERATION_HUB=on` |
+| Member | the same | `GATEWAY_FEDERATION=on` in the Go gateway, or `DGW_FEDERATION=on` in the [second gateway](decentralized-network.html) |
+| Members without an invitation, always `public`, 20 at most | tested, off | `GATEWAY_FEDERATION_HUB_OPEN=true` at the hub, `GATEWAY_FEDERATION_OPEN=true` at the member |
+| Hub below another hub | tested, off | both switches on one gateway |
+| Outsiders who may look at settings | tested, off | see "Who may look at your gateway" |
+
+All settings are environment variables. The tutorial [One account, two gateways](../tutorials/federation-accounts-and-nexus-parity.html) starts both sides.
+
+## How a member joins
+
+1. The hub admin makes a **token** for one member. It is shown once.
+2. The member writes three things from the hub into its settings: the address, the public key, and the token. If the hub made its own certificate, it hands that out too.
+3. The member calls the hub. It needs no open port of its own. The token is tied to the key of this member from now on.
+4. The member is `pending`. It gets no work.
+5. The hub admin approves it as `trusted` or `public`.
+
+```mermaid alt="A user asks the hub, the hub gives the question to an approved member when the member calls in, and the member's own node answers."
+flowchart LR
+  u["User with a hub key"] --> h["Hub"]
+  m["Member gateway"] -->|"calls every 5 seconds"| h
+  h -.->|"signed task in the answer"| m
+  m --> n["Node of the member"]
+```
+
+## Which requests a member gets
+
+- **Plain chat only.** Requests with tools, pictures, files or a workspace stay on the computers of the hub.
+- **Never `private` requests.** They stay with the hub operator. A `public` member gets only requests that allow it.
+- The member decides too. By default it uses only its own nodes that are at least `trusted`, runs 2 requests at once, and gives 1,000,000 tokens a month.
+- The answer comes back in one piece, not word by word.
+
+## What each side sees
+
+| | Sees |
+|---|---|
+| Hub | all questions and answers of its users, names of models, how many nodes a member has at each trust level |
+| Member | the questions that it answers, a made-up name for each hub user that stays the same, never the real key |
+| Node of the member | the question that it answers |
+
+The hub is not told the names, the addresses or the hardware of a member's nodes.
+
+## When a member misbehaves
+
+- **It fails or is slow.** The hub waits for a limited time, then tries another one. After three failures in a row the member rests for 30 seconds (`GATEWAY_NODE_QUARANTINE_SEC`).
+- **It answers with a strange form.** The hub takes only known fields: text up to 4 MiB, and token numbers that it caps by the size of the request.
+- **It is often unreliable.** The member list shows a reliability number from the last 24 hours.
+- **You want it gone.** `DELETE /v1/admin/federation/members/{member_id}` ends the link at once and blocks its key.
+
+What the hub can **not** see is whether an answer is true, or whether the member used the model that it names.
+
+## Who may look at your gateway
+
+Three ways give other people or programs a view without the full admin key:
+
+- **Monitor key**: a key with the role `monitor` can read four pages of the hub: status, members, groups of members and placement. Every other address answers 403.
+- **Scoped admin keys** (`GATEWAY_ADMIN_SCOPES=on`): `admin_observe` may read status, usage and the audit list, but no keys, tokens or projects. `admin_propose` may also try out a change without saving it.
+- **Grants for an outside operator** (`GATEWAY_MASTER_GRANTS=on`, needs the switch above too): you name the public key of somebody you trust. That side can then sign a pass for your gateway, for 30 days at most, to read or to try out. No pass can change something. You can cancel a pass at any time; write its id into `GATEWAY_MASTER_GRANTS_REVOKED` too, so that this lasts after a restart. This project ships no program that writes such passes.
+
+:::secure How it is kept safe
+- The link is https only, with no switch to turn that off. The member checks the certificate and the signature of every task (CWE-345, CWE-294).
+- A member knows only a short list of tasks: run a chat, stop it, and a few exchanges of records. The hub can not change keys, users or files of a member.
+- Tokens are stored as a fingerprint only (CWE-256).
+- A request crosses at most 4 hubs, so hubs can not send it in a circle.
+- Log lines hold ids, times and token numbers, never questions or answers.
+:::
+
+:::honest What this does not do
+- **The people behind a member can read what it answers.** Approve only operators that you would show the question to.
+- A hub can read everything that passes through it. Join only hubs that you trust.
+- There is no proof that a member did honest work. Numbers from a member are its own claim.
+- A hub runs as one program. A second copy for safety is not possible today.
+- Archived run: [a hub and two members behind simulated routers, 56 of 56 checks](repo:HistoryTest/runs/2026-11-17_071337Z_federation_ea821d2/RUN.md), with test engines. Hostile members are covered by automated tests only.
+:::
+
+:::code Where this lives in the code
+- [federation_hub.go](repo:P2P-AI-Gateways/Go/internal/gateway/federation_hub.go): members, tokens, tasks and answers.
+- [federation_member.go](repo:P2P-AI-Gateways/Go/internal/gateway/federation_member.go): the member side and its limits.
+- [master_grants.go](repo:P2P-AI-Gateways/Go/internal/gateway/master_grants.go) and [admin_scopes.go](repo:P2P-AI-Gateways/Go/internal/gateway/admin_scopes.go): who may look.
+- [cmd/federation-hub](repo:P2P-AI-Gateways/Go/cmd/federation-hub): the program.
+:::
+
+The admin addresses of a hub:
+
+```gen routes service=gateway prefix=/v1/admin/federation
+```
+
+## Next
+
+- [Scheduler and trust](scheduler-and-trust.html): what `private`, `trusted` and `public` mean.
+- [Accounts for your network](accounts-federation-and-reputation.html): one sign-in for all gateways of a hub.
+- [Finding a public gateway](public-directory.html): when you do not know each other.

@@ -1,9 +1,149 @@
 ---
 title: Keys and limits of a gateway
-description: Admin and user keys, scopes, allowed models, monthly budgets and rate limits.
+description: The admin key and user keys, narrower roles, allowed models, monthly budgets, rate limits, and which route needs which key.
 group: Run a gateway
 order: 310
+status: tested
+status_note: The key, cap and rate limit tests of the Go gateway passed in an archived run, and every command on this page was run against one gateway on one computer.
+ref: docs/features/request-and-project-caps.md, docs/features/admin-scopes.md, docs/features/per-user-gateway-keys.md, docs/features/gateway-trust-levels.md
+lab: p2p-rate-limit-token-bucket
 ---
 # Keys and limits of a gateway
 
-STUB
+:::plain Badges for a workshop
+A gateway is like the front desk of a shared workshop. The owner holds one master badge. Every guest gets an own badge that opens only the room with the machines, and each badge has a monthly budget. A lost badge is switched off without changing the others. The desk does not keep the badges themselves, only a fingerprint of each one, so somebody who copies the desk's list can not make a badge from it.
+:::
+
+## What you can do with it
+
+A **key** is a long secret text that a program sends with each request. The gateway reads it from the header `Authorization: Bearer YOUR-KEY` or from `x-api-key`. With keys you can:
+
+- give each person or program an own key and see how much it used
+- limit a key to some models, to a number of tokens or requests per month, and to a speed
+- switch one key off at once
+
+The gateway does not start without an **admin key** of at least 16 characters. You set it in `GATEWAY_ADMIN_KEY` or, better, in a file named by `GATEWAY_ADMIN_KEY_FILE`. Everything below works without another switch, except where a switch is named.
+
+## Make a key, change it, remove it
+
+`$GW` is the address of your gateway, for example `http://127.0.0.1:8080`. `$ADMIN_KEY` is the admin key.
+
+```bash
+curl -s $GW/v1/admin/keys -H "Authorization: Bearer $ADMIN_KEY" \
+  -d '{"name":"reader","models":["llama3*"],"monthly_token_cap":50000,"rps":1}'
+```
+
+The answer, with the secret replaced:
+
+```json
+{"id":"k8cb0f4a4f0","key":"YOUR-KEY","min_trust":"trusted","models":["llama3*"],
+ "monthly_cap":50000,"monthly_request_cap":null,"name":"reader",
+ "project_monthly_request_cap":null,"project_monthly_token_cap":null,"role":"user","rps":1}
+```
+
+The field `key` appears in this answer and never again. Copy it now. If it is lost, make a new key.
+
+```bash
+curl -s -X PATCH $GW/v1/admin/keys/k8cb0f4a4f0 -H "Authorization: Bearer $ADMIN_KEY" \
+  -d '{"monthly_token_cap":10000,"monthly_request_cap":300}'
+curl -s -X DELETE $GW/v1/admin/keys/k8cb0f4a4f0 -H "Authorization: Bearer $ADMIN_KEY"
+```
+
+After the delete the next request with that key gets 401. Files and projects that belonged to the key stay. The answer lists them under `data_kept`, and `DELETE /v1/admin/keys/{id}/data` removes them.
+
+| Field | When you create | Later with PATCH | Without a value |
+|---|---|---|---|
+| `name` | yes | no | required |
+| `role` | yes | no | `user` |
+| `models` | yes, names or a beginning with `*` | no | every model |
+| `rps`, requests per second | yes | no | the gateway's own limit |
+| `monthly_token_cap` | yes | yes | 1,000,000 tokens, `GATEWAY_DEFAULT_MONTHLY_TOKENS` |
+| `min_trust` | yes | yes | `GATEWAY_DEFAULT_MIN_TRUST`, normally `trusted` |
+| `monthly_request_cap` | no | yes | off |
+| `project_monthly_token_cap`, `project_monthly_request_cap` | no | yes | off |
+
+`min_trust` says which nodes may work for the key. See [How a gateway chooses a node](scheduler-and-trust.html).
+
+A key has **no expiry date**. It works until you delete it. A field that the gateway does not know, such as an expiry date, is ignored when you create a key, without an error.
+
+## Roles
+
+| Role | What the key may do | Switch |
+|---|---|---|
+| `admin` | everything. No rate limit and no cap | none |
+| `user` | models, chats, files and its own usage | none |
+| `key_issuer` | create user keys and delete the ones it created, at most 5 requests per second | none |
+| `monitor` | read four status routes of a federation hub | none |
+| `admin_observe` | read a fixed list of admin routes, such as usage, audit and nodes. Never keys | `GATEWAY_ADMIN_SCOPES=on` |
+| `admin_propose` | the same, and two dry runs that change nothing | `GATEWAY_ADMIN_SCOPES=on` |
+
+While the switch is off, a key with one of the last two roles gets 403 everywhere. The key from `GATEWAY_ADMIN_KEY` can not be deleted through the API: you change the setting and restart.
+
+## How a request is checked
+
+1. **Address.** An address that sent 10 wrong keys within 60 seconds is locked out for 60 seconds. A correct key from the same address has to wait as well. Then 20 requests per second per address are allowed, with bursts of 40.
+2. **Key.** An unknown key gets 401. A user key on an admin route gets 403.
+3. **Speed.** 5 requests per second per key, with bursts of 10, or the key's own `rps`. A key may have 4 requests running at the same time, and the whole gateway 256.
+4. **Model.** A model outside the list of the key gets 404 `model_not_found`, whether the network has it or not. The model list of that key does not show it either.
+5. **Budget.** The gateway estimates the size of the question, adds the longest answer you asked for (`max_tokens`), and refuses the request with 429 `quota_exceeded` when the sum would pass the cap. After the answer it counts the real numbers.
+
+A key with a cap of 50 tokens that asks for up to 100 gets:
+
+```json
+{"error":{"code":"quota_exceeded","message":"monthly token quota would be exceeded by this request",
+ "type":"quota_exceeded"}}
+```
+
+The month starts new at midnight UTC on the first day. A **project** budget counts per value of the header `X-P2P-Project`, 32 characters from `0-9a-f`. Requests without the header share one budget of their own, so leaving it out does not pass the limit.
+
+These are the settings behind the numbers above:
+
+```gen env names=GATEWAY_IP_RATE_RPS,GATEWAY_IP_RATE_BURST,GATEWAY_KEY_RATE_RPS,GATEWAY_KEY_RATE_BURST,GATEWAY_MAX_CONCURRENT_PER_KEY,GATEWAY_DEFAULT_MONTHLY_TOKENS,GATEWAY_STATE_FILE
+```
+
+A key can look at its own numbers with `GET /v1/usage`. The admin sees all keys with `GET /v1/admin/usage`.
+
+## Which route needs which key
+
+| Route | Key |
+|---|---|
+| `GET /health` | none |
+| `GET /metrics` | a separate token, `GATEWAY_METRICS_TOKEN`. While none is set, the route answers 404 |
+| `/v1/models`, `/v1/chat/completions`, `/api/chat`, `GET /v1/usage` and the other client routes | a user key or an admin key |
+| `/v1/status` and the routes under `/v1/admin/` | an admin key, or a narrower role from the table |
+
+## How it is kept safe
+
+:::secure What the gateway stores
+Keys come from the random generator of the operating system, 32 bytes each. The gateway keeps only the SHA-256 hash of a key, its limits and its counters. The access log holds the key id, not the key. Without `GATEWAY_STATE_FILE` or a Redis address everything is in memory only, and a restart forgets all user keys. The state file is written with access for its owner only. The roles follow least privilege (NIST AC-6), and the lock-out after wrong keys covers CWE-307.
+:::
+
+The web app can hold one gateway key per person, so that caps count per person and not for the whole web app. [Web and desktop apps](web-and-desktop-apps.html) describes it.
+
+## What it does not do
+
+:::honest Limits of keys and caps
+- The estimate before a request can be wrong in both directions. A request close to the cap may be refused although it would have fitted.
+- If a request names no longest answer, the gateway can not add it before. The last answer may then go over the cap. In our try a key with 50 tokens ended at 74, and the next request got 429.
+- Requests that run at the same moment are counted when they end. A burst can pass a request cap by a few requests.
+- With several copies of a gateway and Redis, the counters of keys are shared, but the counters of projects are kept by each copy alone.
+- Whoever holds a key can use it. The gateway does not tie a key to a computer.
+- A key limits what a client may ask. It does not hide the question from the node: the person who runs the node that answers can read the prompt.
+- The checks were tested by automated tests and by hand on one computer, not under an attack from the internet.
+:::
+
+## Where it is in the code
+
+:::code
+- Keys, hashes and usage: [`core.go`](repo:P2P-AI-Gateways/Go/internal/gateway/core.go)
+- Request and project caps: [`caps.go`](repo:P2P-AI-Gateways/Go/internal/gateway/caps.go)
+- Narrower admin roles: [`admin_scopes.go`](repo:P2P-AI-Gateways/Go/internal/gateway/admin_scopes.go) and [`key_issuer.go`](repo:P2P-AI-Gateways/Go/internal/gateway/key_issuer.go)
+- Rate limits and lock-out: [`ratelimit.go`](repo:P2P-AI-Gateways/Go/internal/api/ratelimit.go)
+- Tests: [archived run](repo:HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md)
+:::
+
+## Next steps
+
+- [Try the client routes with your new key](../tutorials/streaming-chat-and-models.html)
+- [Run a gateway day by day](gateway-operations.html)
+- [All routes of the gateway](../api/gateway.html)

@@ -1,54 +1,95 @@
 ---
 title: Glossary
-description: Plain-English and technical definitions of core P2P-AI concepts, protocols, security controls, and components.
+description: The words used on this site in alphabetical order, each explained in one or two plain sentences, with a link to a page that uses it.
 group: Safety and status
 order: 730
 ---
 # Glossary
 
-Plain-English definitions paired with the exact P2P-AI component, protocol, or setting where each term appears.
-
-:::plain How to use this glossary
-Every term below appears across the [Learn](index.html) guides, [Visual Lab](../lab/index.html) scenes, and [API Reference](../api/index.html). You can also press `/` anywhere on this site to search for a term across all guides and repository docs.
+:::plain In plain English
+Every trade has its own words. This page is the small dictionary for this site. You do not have to read it from top to
+bottom: look up a word when you meet it. Words in `this type` are programs, settings or commands that you can type.
 :::
 
-## Core networking &amp; architecture
+If you read only six entries, take **gateway**, **node**, **engine**, **key**, **trust level** and **token**.
 
-| Term | Plain-English Meaning | Technical Context in P2P-AI |
+## A to D
+
+| Term | Plain meaning | Read more |
 |---|---|---|
-| **Gateway** | The central gatekeeper and dispatcher that accepts client API calls, enforces keys/quotas/trust, and signs work for nodes. | Canonical Go implementation in `P2P-AI-Gateways/Go/` (`:8080` API, `:8090` node port; sole gateway since ADR-031). |
-| **Node / Peer / Worker** | A volunteer computer lending GPU or CPU compute next to its local Ollama (or NEXUS proxy). Never opens an inbound port. | Outbound NODE-SPEC client (`P2P-AI-Nodes/Go/` reference; Python, TypeScript, Rust, C++ parity implementations). |
-| **Control Plane vs. Data Plane** | Small coordination messages (keys, plans, heartbeats) vs. heavy neural-network tensor activations. | Separated by ADR-001 and ADR-008: the gateway is control-plane only and **never** relays tensor payloads. |
-| **NODE-SPEC** | The outbound HTTP/JSON + Ed25519 protocol nodes use to enroll, heartbeat, and execute signed jobs. | Defined in `P2P-AI-Nodes/spec/NODE-SPEC.md` and pinned by shared `vectors.json`. |
-| **Mandatory P2P Mode** | Configuration enforcing that every inference traverses an attached P2P node with zero fallback to local Ollama. | Controlled by `GATEWAY_P2P_ONLY=true`; verified by `scripts/p2p.py docker-p2p` and `p2p-network-check.py`. |
-| **Fixed-Upstream Ingress** | A minimal Go reverse proxy that is the only container publishing loopback ports (`:3000`, `:8080`) in segmented dev Compose. | Joins only `host_access` and `web_control`; blocks `:8090` node protocol routes (`404`). |
-| **`p2preach`** | Go edge connectivity helper enabling NAT traversal without router port forwarding (ADR-026). | Supports `dial`, `serve`, `relay`, `rendezvous`, and `stuns` modes; upgrades from relay to direct QUIC (RFC 9000) over punched UDP. |
-| **P2P-AI-Stuns** | Project-run and opt-in volunteer STUN servers (RFC 5389 Binding, UDP `3478`) registered with Ed25519 signatures (ADR-032). | `deploy/stuns/` (`scratch`, UID `10008`); answers only 20-byte Binding requests ($\le 2.2\times$ amplification). |
-| **Federation Hub** | A Go gateway listening for independent member gateways so separate communities can pool capacity (`fed_infer`). | Supports clusters, weighted rendezvous placement (`X-P2P-Project`), `monitor` keys, and nested hubs up to depth 3 (4 hops). |
-| **Multi-Upstream Node** | A single Go node serving its main gateway plus up to 7 standby gateways or Dev-Orchestrators (ADR-039 M1a/M1b). | Enforces global concurrency cap, `main-first` or `parallel` weighted slots, and separate keys/workspaces per upstream. |
+| Account service | The program `p2p-accounts`. People sign in there once and use the same account at several gateways, the website and the desktop app | [Accounts](accounts-federation-and-reputation.html) |
+| Admin key | The key of the person who runs a gateway. With it you make and delete all other keys, so it never belongs in an app | [Keys and limits](gateway-keys-and-limits.html) |
+| Agent run | A model works on a task in several steps and may use tools. Before it changes something, a person is asked | [Agent runs](agent-runs.html) |
+| API | The agreed form in which one program asks another for something. The gateway understands the forms of OpenAI, Ollama and Anthropic | [Chat forms](chat-apis.html) |
+| Approval | A yes from a person: for a new node that wants to join, or for a step of an agent | [How a node joins](p2p-protocol-and-nat-traversal.html) |
+| Budget | How many tokens a key may use in a month | [Keys and limits](gateway-keys-and-limits.html) |
+| Certificate | A file with which a server shows who it is. Without a valid one, an encrypted connection is refused | [Settings and start](configuration-and-deployment.html) |
+| Community hub | A place at a gateway where people share packages with skills and prompts. Every package is signed | [Sharing](community-sharing.html) |
+| Container | A closed box in which a program runs, with its own files and its own network | [The container stack](../tutorials/run-segmented-stack.html) |
+| CORS | A rule in web browsers that decides which pages may read the answers of a server. The gateway gives no such permission, so example pages use a small page server | [Page server](../examples/local-page-server.html) |
+| Credits | Points for people who lend their computer. They are not money | [Accounts](accounts-federation-and-reputation.html) |
+| CWE | A public list of typical programming mistakes, each with a number. A CWE number on this site names the mistake that a protection is made against | [Protections](security-and-network-isolation.html) |
+| Directory | A signed list of gateways. Anybody can run one | [Public directory](public-directory.html) |
+| Draft | A copy of a project in which you or an agent can work. The main version changes only when the draft is taken over | [Files and projects](files-and-workspaces.html) |
 
-## Inference, scheduling &amp; sharded runtime
+## E to K
 
-| Term | Plain-English Meaning | Technical Context in P2P-AI |
+| Term | Plain meaning | Read more |
 |---|---|---|
-| **Tier / Cluster (Apex)** | Grouping nodes by single-device VRAM strength (`standard`, `aggregator`, `apex-prep`, `apex >= 64 GB`). | Requests can climb from smaller tiers to apex (`X-P2P-Mode: climb` or `tiered`) with prompt-drift rechecking. |
-| **Per-Device VRAM Ledger** | Accounting table tracking total, reserved, and free memory on **each individual GPU** (never summed across GPUs or peers). | Implemented in `P2P-AI-Gateways/Go/internal/gateway/scheduler.go`; atomic `Acquire` prevents concurrent over-allocation. |
-| **Scheduler Explain** | Dry-run placement query showing candidate scores (0–120), VRAM headroom, evictions, and exclusion reasons without reserving memory. | `POST /v1/admin/scheduler/explain` (admin key). |
-| **Pipeline Parallelism** | Splitting one large model's contiguous transformer layers across multiple GPUs/machines so each holds only its slice. | Implemented in `P2P-AI-Distributed/CPP` (ADR-002); verified on real Vulkan two-GPU splits (`46:18` Qwen2.5-32B, `18:18` qwen2.5:3b). |
-| **Pipeline Bubble** | Fraction of GPU time spent idle filling/draining a $p$-stage pipeline with $m$ micro-batches: $\frac{p-1}{m+p-1}$. | Reduced by Rank 10 multi-slot session interleaving (`--sessions 2` verified with byte-exact KV isolation). |
-| **ExecutionPlan (`P2PGPU-PLAN-V1`)** | Gateway-signed Ed25519 manifest authorizing stage workers' layer ranges, SHA-256 model digest, session ID, and expiry. | Verified fail-closed by `p2p_stage_worker` via libsodium before loading any weights or accepting activations. |
-| **Protocol v0.2 Framing** | Big-endian 32-byte binary header (`magic 0x50325047`, version, type `1..12`, session, sequence, length, CRC32) for worker-to-worker mTLS channels. | Enforces sequence replay checks and pre-allocation payload caps (`max_decompressed_bytes = 64 MiB`). |
-| **NEXUS Engine Profile** | Opt-in Go node integration (`model_engine: auto`, ADR-038) routing inference through local `nexus-proxy --profile p2p-ai` (`:11435`). | Performs strict 60 s handshake and falls back to Ollama on pre-first-chunk failure. |
+| Ed25519 | A method for digital signatures. The gateway signs every job with it, and the node checks the signature | [How a node takes work](p2p-protocol-and-nat-traversal.html) |
+| Engine | The program that really runs the model, on the computer of the node: Ollama, LM Studio, llama.cpp or NEXUS Engine | [Engines](engines-and-nexus.html) |
+| Enrolment token | A secret word that lets a new node join. The gateway's owner gives it to people who may help | [How a node joins](p2p-protocol-and-nat-traversal.html) |
+| Federation hub | A gateway for gateways. Groups with their own gateways can share work through it | [Federation hub](federation-hub.html) |
+| Gateway | The program in the middle. It takes requests from apps, checks the key, chooses a computer and passes the answer back | [The whole picture](full-stack-architecture.html) |
+| GPU | The graphics card. It runs most models much faster than the processor | [Measured speeds](../benchmarks/index.html) |
+| Heartbeat | A short message with which a node says every few seconds that it is still there and how busy it is | [How a node takes work](p2p-protocol-and-nat-traversal.html) |
+| Hole punching | Two computers behind home routers send at the same moment, so that each router lets the other side in | [Two computers behind routers](reach.html) |
+| Key | A long secret text that an app sends with each request. It decides which models may be used and how much | [Keys and limits](gateway-keys-and-limits.html) |
+| KV cache | Notes that a model keeps while it reads and writes, so that it does not start again for every word. They need memory too | [The split runtime](distributed-cpp-runtime-and-math.html) |
 
-## Security, identity &amp; workspaces
+## L to P
 
-| Term | Plain-English Meaning | Technical Context in P2P-AI |
+| Term | Plain meaning | Read more |
 |---|---|---|
-| **Trust Level (`private`, `trusted`, `public`)** | Sensitivity classification keeping sensitive prompts, files, tools, and runs off untrusted volunteer machines. | Ordered `private > trusted > public`; `X-P2P-Trust` may only raise a key's `min_trust`; fails closed with `503 no_eligible_node`. |
-| **RBAC Roles (`admin`, `monitor`, `key_issuer`, `user`)** | Least-privilege scopes assigned to gateway API keys. | `monitor` reads federation status only; `key_issuer` mints/deletes its own `user` keys for `P2P-AI-Web`. |
-| **Universal Accounts (`p2p-accounts`)** | Single-sign-on Go service issuing 5-minute pairwise EdDSA JWTs via OAuth 2.0 + PKCE (`S256`), WebAuthn Passkeys, and TOTP. | Pairwise `sub` prevents cross-gateway tracking; refresh token reuse revokes the entire session. |
-| **Ed25519 &amp; SHA-256 Digest** | Cryptographic signature scheme for gateway commands/plans and content fingerprint identifying exact model weights (ADR-005). | Nodes refuse unsigned, expired, replayed, or digest-mismatched models and jobs. |
-| **Project Draft (ADR-035)** | Isolated copy-on-write branch of a project's workspace files where agent runs and cross-OS sandboxes commit before atomic promotion. | `POST /v1/projects/{id}/drafts`; protects `P2P-AI.md` / `AGENTS.md` / `.p2p-ai/` behind owner + `confirm_flow_change: true`. |
-| **`p2psandbox` &amp; `p2p-winbox-codex`** | Hardened code-execution runners for Linux (`network_mode: none` container) and Windows (`codex-elevated` local account + P2P-AI WFP loopback/outbound block). | Both re-verify the gateway's Ed25519 signature independently of the node; `codex-restricted` is refused for model jobs. |
-| **`inhibit_ipv4`** | Docker bridge option (`com.docker.network.bridge.inhibit_ipv4: "true"`) removing the host's IP from internal container networks. | Closes the Docker `internal: true` host-bridge reachability gap; verified by `isolation_probe.py` at every startup. |
-| **HistoryTest** | Append-only, SHA-256-chained archive of every test run, benchmark, and security scan in `HistoryTest/runs/`. | Indexed in the [TestHistory Archive](../test-history/index.html); development record excluded from shipped artifacts. |
+| Layer | One of many similar steps inside a model. A model can be cut between two layers | [Split models](split-models.html) |
+| Metrics | Numbers about a running gateway, such as requests and waiting time, for a program that draws curves | [Running a gateway](gateway-operations.html) |
+| Model | The file with the learned numbers that turn a question into an answer | [First steps](../tutorials/run-without-containers.html) |
+| NAT | What your home router does so that all your devices share one address. It is why nobody can call them from outside | [Two computers behind routers](reach.html) |
+| Node | The program on a computer that lends its power. It calls the gateway, takes signed jobs and asks its own engine | [Settings of a node](node-settings.html) |
+| P2P | Short for peer to peer: computers of equal standing help each other. Here a gateway still decides who gets which job | [The whole picture](full-stack-architecture.html) |
+| `p2preach` | The program that connects two computers behind home routers | [Two computers behind routers](reach.html) |
+| Passkey | A way to sign in with the lock of your phone or computer in place of a password | [Accounts](accounts-federation-and-reputation.html) |
+| Port | A numbered door of a computer. The gateway uses 8080 for apps and 8090 for nodes | [Settings and start](configuration-and-deployment.html) |
+| Port forward | A port of one of your computers that you can use on another one, through the encrypted tunnel | [Port forwards](port-forwards-and-signals.html) |
+
+## R to S
+
+| Term | Plain meaning | Read more |
+|---|---|---|
+| Rate limit | How many requests a key or an address may send in a second. Labs show it as a bucket that fills again | [Lab: token bucket](../lab/p2p-rate-limit-token-bucket.html) |
+| Receipt | A record of what a helper did on another computer. The gateway gets only its fingerprint | [Remote hands](remote-hands.html) |
+| Redis | A small database that two gateways can share, so that a key made at one also works at the other | [Running a gateway](gateway-operations.html) |
+| Relay | A computer with a public address that passes encrypted data between two others. It can not read the content | [What a relay sees](what-a-relay-sees.html) |
+| Rendezvous | A meeting point where two computers learn each other's address. The data itself does not go through it | [Two computers behind routers](reach.html) |
+| Sandbox | A closed place for code that a model wrote. The code can use only what you allow | [Sandboxes](sandboxes.html) |
+| Scheduler | The part of the gateway that chooses the computer for a job. It leaves out those that do not fit and gives points to the rest | [How a gateway chooses](scheduler-and-trust.html) |
+| SHA-256 | A calculation that turns a file into a short fingerprint. If one letter changes, the fingerprint changes | [Downloads](releases-and-packages.html) |
+| Speed card | A note in which a node says how many tokens per second it expects for each model. It is a claim, and off by default | [Speed and fit](p2p-fit-and-federation.html) |
+| Split model | One model whose layers are shared between two cards or two programs | [Split models](split-models.html) |
+| Streaming | The answer arrives word by word, not in one piece at the end | [Tutorial: streaming](../tutorials/streaming-chat-and-models.html) |
+| STUN | A server that tells you under which address the internet sees you | [Two computers behind routers](reach.html) |
+
+## T to Z
+
+| Term | Plain meaning | Read more |
+|---|---|---|
+| Test archive | The folder `HistoryTest` with a record of every archived test run, the failed ones too | [Test archive](../test-history/index.html) |
+| TLS | The encryption behind `https`. With mTLS both sides show a certificate | [Settings and start](configuration-and-deployment.html) |
+| Token | A piece of a word. Models read and write in tokens, and limits are counted in them. A sign-in token is something else: a short text that shows who you are | [Keys and limits](gateway-keys-and-limits.html) |
+| Tool call | The model asks for a tool, for example a search. A program runs it and gives the result back to the model | [Agent runs](agent-runs.html) |
+| Trust level | How much a computer is trusted: `private`, `trusted` or `public`. A request can ask for a higher level, never for a lower one than its key demands | [How a gateway chooses](scheduler-and-trust.html) |
+| Upstream | From the view of a node: the gateway it takes work from. One node can have several | [Several gateways](multi-upstream-and-dev-orchestrators.html) |
+| VRAM | The memory of a graphics card. A model that does not fit in it runs slowly or not at all. The memory of two cards is not added up | [How a gateway chooses](scheduler-and-trust.html) |
+| Workspace | The folder of a project at the gateway, with files that people and agents share | [Files and projects](files-and-workspaces.html) |
+
+A word is missing? Press `/` on any page to search the guides and the documents of the repository.

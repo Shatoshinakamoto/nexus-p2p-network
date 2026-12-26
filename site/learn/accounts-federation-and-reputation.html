@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Universal Accounts, Federation Hubs, Reputation &amp; Credits · NEXUS P2P Network</title>
-<meta name="description" content="Complete architectural guide to p2p-accounts (:8081 OAuth 2.0 PKCE, Passkeys, TOTP, crypto-shredded visited copies), nested Federation Hubs (:8082 HTTPS-only, clusters, monitor role), public-node reputation, known-answer canary &amp; duplicate output checks, non-monetary contributor credits, and opt-in Master Gateway / P2P-AI-Stuns.">
+<title>Accounts for your network · NEXUS P2P Network</title>
+<meta name="description" content="One account for gateways, the website and the desktop app, with password, passkey or a second factor, short tokens, and credits for helpers.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Universal Accounts, Federation Hubs, Reputation &amp; Credits">
-<meta property="og:description" content="Complete architectural guide to p2p-accounts (:8081 OAuth 2.0 PKCE, Passkeys, TOTP, crypto-shredded visited copies), nested Federation Hubs (:8082 HTTPS-only, clusters, monitor role), public-node reputation, known-answer canary &amp; duplicate output checks, non-monetary contributor credits, and opt-in Master Gateway / P2P-AI-Stuns.">
+<meta property="og:title" content="Accounts for your network">
+<meta property="og:description" content="One account for gateways, the website and the desktop app, with password, passkey or a second factor, short tokens, and credits for helpers.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,107 +32,142 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Core Architecture <span class="count">3</span></summary><ul><li><a href="../learn/full-stack-architecture.html">Full-Stack Architecture</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">P2P Protocol &amp; NAT Traversal</a></li><li><a href="../learn/accounts-federation-and-reputation.html" aria-current="page">Universal Accounts, Federation Hubs, Reputation &amp; Credits</a></li></ul></details>
-<details class="side-group" open><summary>Distributed Runtime &amp; Parity <span class="count">3</span></summary><ul><li><a href="../learn/distributed-cpp-runtime-and-math.html">C++20 Distributed Runtime &amp; Math</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Multi-Language Parity, Workspaces &amp; Hermes Integration</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing</a></li></ul></details>
-<details class="side-group" open><summary>Security &amp; Operations <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Security &amp; Network Isolation</a></li><li><a href="../learn/configuration-and-deployment.html">Configuration &amp; Deployment</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details>
-<details class="side-group" open><summary>Capabilities and architecture <span class="count">1</span></summary><ul><li><a href="../learn/p2p-fit-and-federation.html">P2P Fit-Card Routing, Quorum Scheduling &amp; Federation</a></li></ul></details></nav>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group" open><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html" aria-current="page">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Core Architecture</span><span class="sep">/</span><span>Universal Accounts, Federation Hubs, Reputation &amp; Credits</span></p>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Run a gateway</span><span class="sep">/</span><span>Accounts for your network</span></p>
 <article class="content prose">
-<h1 id="universal-accounts-federation-hubs-reputation--credits">Universal Accounts, Federation Hubs, Reputation &amp; Credits</h1>
-<div class="page-meta"><p class="meta-links"><a class="pill pill-lab" href="../lab/ed25519-federation-hub-mesh.html">Interactive 3D Lab: Ed25519 Federation Hub Mesh &amp; Universal Accounts</a><a class="pill" href="../tutorials/federation-accounts-and-nexus-parity.html">Tutorial: Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></p></div>
+<h1 id="accounts-for-your-network">Accounts for your network</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-verified" title="An archived run of the real program stands behind this page.">run for real</span> <span class="meta-note">The account service, sign-in at a gateway, at the website and from the desktop app, and passkeys in a real browser passed with the real programs, always on one computer; credits passed in automated tests only.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/p2p-universal-account-id.html">Interactive 3D Lab: One account for many gateways</a><a class="pill" href="../reference/features/account-service.html">Reference: Account service</a><a class="pill" href="../reference/features/contributor-accounts.html">Reference: Contributor accounts with MFA bound to node keys, combined scor…</a><a class="pill" href="../reference/features/contributor-credits.html">Reference: Contributor credits (no money) and the contributor terms version</a><a class="pill" href="../reference/features/mfa.html">Reference: Web app: two-factor authentication (authenticator app, passkeys…</a><a class="pill" href="../reference/commands/p2p-accounts.html">Reference: p2p-accounts: the universal account service</a><a class="pill" href="../tutorials/federation-accounts-and-nexus-parity.html">Tutorial: One account, two gateways</a></p></div>
 
-<p>Running a single private gateway for your team is straightforward. Scaling P2P-AI into an interconnected community of independent operators — without forcing everyone into one central database or trusting strangers blindly — relies on five interlocking Go subsystems: <strong>Universal Accounts</strong> (<code>ADR-030</code>), <strong>Nested Federation Hubs</strong> (<code>ADR-024</code>), <strong>Node Reputation &amp; Output Checks</strong> (Rank 9a/9b), <strong>Contributor Credits</strong> (Rank 9c), and the <strong>Opt-In Master Gateway / <code>P2P-AI-Stuns</code></strong> (<code>ADR-032</code>/<code>ADR-037</code>).</p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>Think of P2P-AI's community layer like federated email combined with short-lived hotel keycards:</p>
-<ul>
-<li><strong>Universal Accounts (<code>p2p-accounts</code> <code>:8081</code>)</strong> let you keep one sign-in (with Passkeys and TOTP MFA) at a home you trust, while visited gateways receive only a <strong>5-minute single-gateway token</strong> and an encrypted temporary project copy whose decryption key lives strictly in RAM and vanishes when you leave.</li>
-<li><strong>Federation Hubs (<code>:8082</code> HTTPS-only)</strong> let independent gateways pool spare capacity — and even nest inside parent hubs — without ever handing a hub admin access over member nodes or user files.</li>
-<li><strong>Reputation, Canaries &amp; Contributor Credits</strong> protect public gateways from flaky or dishonest stranger nodes (slow start at <code>0.2</code>, random known-answer canaries, trusted-node duplicate comparisons, and a 7-day credit holding window that voids pending credits on any strike — with <strong>zero money or payment data</strong>).</li>
-</ul>
+<aside class="callout plain"><p class="callout-title">One membership card instead of many keys</p><div class="callout-body">
+<p>A gateway normally hands out keys, like a house that gives each guest a copy of the door key. With many guests and many houses that gets messy.
+An account works like a membership card. You show it at one office, and the office gives you a day ticket for the house that you want to visit.
+The house sees that the ticket is real. It learns neither your password nor your mail address.
+Here the office is the program <code>p2p-accounts</code>, and a ticket is good for 5 minutes.</p>
 </div></aside>
-<h2 id="1-universal-accounts-p2p-accounts-8081-adr-030">1. Universal Accounts (<code>p2p-accounts</code> <code>:8081</code>, ADR-030)</h2>
-<p>Implemented in <code>P2P-AI-Gateways/Go/internal/accounts/</code> (Phases <code>A1</code>, <code>A2a</code>, <code>A2b</code>, Web &amp; Desktop sign-in built):</p>
+<h2 id="what-you-can-do-with-it">What you can do with it</h2>
+<p><code>p2p-accounts</code> is a small program that you run yourself, usually beside a <a href="federation-hub.html">hub</a>. People have one account there. They use it at each gateway that trusts this service.</p>
+<p><strong>It is not part of a normal installation, and nothing uses it until you set it up.</strong> Without it the <a href="gateway-keys-and-limits.html">keys of the gateway</a> work as always.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Account service</td>
+<td>checked with the real program</td>
+<td><code>p2p-accounts</code>, set by environment variables only</td>
+</tr>
+<tr>
+<td>Sign-in at a Go gateway</td>
+<td>checked with the real programs, off</td>
+<td><code>GATEWAY_ACCOUNTS_ACCEPT=on</code></td>
+</tr>
+<tr>
+<td>Sign-in on the website</td>
+<td>checked with the real programs, off</td>
+<td>the <code>WEB_ACCOUNTS_</code> settings</td>
+</tr>
+<tr>
+<td>Sign-in in the desktop app</td>
+<td>checked on one Windows PC</td>
+<td>on the Account page of the app</td>
+</tr>
+<tr>
+<td>Helper accounts</td>
+<td>checked with the real programs, off</td>
+<td><code>GATEWAY_CONTRIBUTOR_ACCOUNTS=on</code></td>
+</tr>
+<tr>
+<td>Credits</td>
+<td>automated tests, off</td>
+<td><code>GATEWAY_CREDITS=on</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ways-to-sign-in">Ways to sign in</h2>
 <ul>
-<li><strong>Strict OAuth 2.0 + PKCE S256 (<code>RFC 7636</code>, <code>RFC 8252</code>):</strong> every sign-in requires S256 PKCE (<code>43</code>-char challenge), returns <code>iss</code> (<code>RFC 9207</code>) against mix-up attacks, and limits native apps to <code>http://127.0.0.1:&lt;port&gt;</code> or <code>http://[::1]:&lt;port&gt;</code> loopback literals (never <code>localhost</code>, which can be re-pointed).</li>
-<li><strong>Modern phishing-resistant auth:</strong> supports <strong>WebAuthn Passkeys</strong> (<code>/authorize/passkey/*</code>, <code>/v1/me/passkeys</code>), <strong>TOTP MFA</strong> (<code>/v1/me/totp/*</code>), SP 800-63B password blocklists, double-submit CSRF cookies (<code>HttpOnly</code>, <code>SameSite=Strict</code>), and per-IP rate limiting (<code>20/min</code> credentials, <code>5/h</code> signups).</li>
-<li><strong>Public discovery &amp; JWKS:</strong> <code>GET /healthz</code>, <code>GET /.well-known/oauth-authorization-server</code> (RFC 8414 metadata), <code>GET /v1/config</code>, and <code>GET /v1/keys</code> (Ed25519 <code>EdDSA</code> OKP JWK).</li>
-<li><strong>Privacy &amp; crypto-shredding on visited gateways:</strong>
-<ul>
-<li>Access tokens live <strong>5 minutes</strong>, carry <strong>one gateway ID</strong> as <code>aud</code>, and use a <strong>pairwise subject ID</strong> so two visited gateways cannot correlate the same user across logs (<code>OIDC Core 8.1</code>).</li>
-<li>Temporary project copies on visited gateways are encrypted with <strong>AES-256-GCM</strong> (random 96-bit nonce per file) under a 256-bit copy key held strictly in memory; dropping the key on disconnect or revocation immediately crypto-shreds the copy ahead of the 24-hour purge timer (<code>NIST SP 800-88</code>).</li>
-<li>Revocations propagate from <code>p2p-accounts</code> through the Federation Hub heartbeat to every member gateway in <strong>~4 seconds</strong> (measured in Phase <code>A2b</code>).</li>
+<li><strong>Mail address and password.</strong> The password has 10 to 128 characters and must not be on the list of common ones.</li>
+<li><strong>A code from an app on your phone</strong> as a second factor. It changes every 30 seconds.</li>
+<li><strong>A passkey.</strong> Your device proves who you are with a PIN, a fingerprint or your face. A false website can not pass it on.</li>
 </ul>
-</li>
-</ul>
-<h2 id="2-nested-federation-hubs--clusters-8082-adr-024">2. Nested Federation Hubs &amp; Clusters (<code>:8082</code>, ADR-024)</h2>
-<p>Implemented in <code>P2P-AI-Gateways/Go/internal/gateway/{federation_hub.go,federation_hub_clusters.go,federation_member.go}</code>:</p>
-<ul>
-<li><strong>HTTPS-only member listener (<code>:8082</code>):</strong> refuses to start without TLS 1.2+ (<code>CWE-319</code>). Members always connect <strong>outbound</strong> (<code>POST /v1/member/hello</code>, <code>/v1/member/auth</code>, <code>/v1/member/heartbeat</code>, <code>/v1/member/command_result</code>, <code>/v1/member/leave</code>), authenticating via a SHA-256-stored enrollment token + Ed25519 challenge (<code>P2PFED-AUTH-V1</code>).</li>
-<li><strong>Narrow command allow-list (<code>P2PFED-CMD-V1</code>, 120 s TTL):</strong> a hub can send only <code>fed_infer</code>, <code>fed_cancel</code>, and opt-in <code>fed_experience</code>. There is <strong>no</strong> admin, file, or shell command — even a stolen hub key can only spend a member's configured federation quota (<code>GATEWAY_FEDERATION_MAX_CONCURRENT</code>, <code>GATEWAY_FEDERATION_MONTHLY_TOKENS</code>).</li>
-<li><strong>Nested gateways of gateways &amp; clusters (<code>Slices 7e–7g</code>):</strong> a hub can itself enroll as a member of an upper hub, reporting bounded <code>gateways</code> and <code>depth</code> counts. Operators group members into up to <code>64</code> named clusters and expose live dashboards safely using a least-privilege <strong><code>monitor</code> key role</strong> restricted strictly to 4 <code>GET</code> routes (<code>/v1/admin/federation/{hub,members,clusters,placement}</code>).</li>
-<li><strong>Effective trust floor:</strong> <code>private</code> requests stay strictly local; federated work requires both the member and its node to satisfy the request tier:</li>
-</ul>
-<div class="math-block" role="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>T</mi><mtext>eff</mtext></msub><mo stretchy="false">(</mo><mi>m</mi><mo separator="true">,</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mi>min</mi><mo>⁡</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>T</mi><mtext>hub</mtext></msub><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mtext>  </mtext><msub><mi>T</mi><mtext>member</mtext></msub><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mo separator="true">,</mo><mspace width="2em"/><msub><mi>R</mi><mrow><mn>24</mn><mtext>h</mtext></mrow></msub><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msub><mi>N</mi><mrow><mtext>ok</mtext><mo separator="true">,</mo><mn>24</mn><mtext>h</mtext></mrow></msub><mo>+</mo><mn>1</mn></mrow><mrow><msub><mi>N</mi><mrow><mtext>ok</mtext><mo separator="true">,</mo><mn>24</mn><mtext>h</mtext></mrow></msub><mo>+</mo><msub><mi>N</mi><mrow><mtext>fail</mtext><mo separator="true">,</mo><mn>24</mn><mtext>h</mtext></mrow></msub><mo>+</mo><mn>2</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">T_{\text{eff}}(m, n) = \min\bigl(T_{\text{hub}}(m),\; T_{\text{member}}(n)\bigr), \qquad R_{24\text{h}}(m) = \frac{N_{\text{ok}, 24\text{h}} + 1}{N_{\text{ok}, 24\text{h}} + N_{\text{fail}, 24\text{h}} + 2}</annotation></semantics></math></span></div>
-<h2 id="3-public-node-reputation-output-checks--contributor-credits-rank-9">3. Public-Node Reputation, Output Checks &amp; Contributor Credits (Rank 9)</h2>
-<p>Built 2026-11-23 in <code>P2P-AI-Gateways/Go/internal/gateway/{reputation.go,output_checks.go,credits.go}</code>:</p>
-<figure class="diagram"><a class="only-dark" href="../diagrams/c3ea9a1e513f54a5-dark.svg" title="Open the diagram at full size"><img src="../diagrams/c3ea9a1e513f54a5-dark.svg" alt="Public node request flowing through reputation scoring, background canary and duplicate checks, and 7-day contributor credit hold" loading="lazy"></a><a class="only-light" href="../diagrams/c3ea9a1e513f54a5-light.svg" title="Open the diagram at full size"><img src="../diagrams/c3ea9a1e513f54a5-light.svg" alt="Public node request flowing through reputation scoring, background canary and duplicate checks, and 7-day contributor credit hold" loading="lazy"></a></figure>
-<aside class="callout formula"><p class="callout-title">Reputation decay, output-check strikes &amp;amp; credit bounds</p><div class="callout-body">
+<p>The operator makes new accounts, each with a one-time password that the person must change. Sign-up for everybody is <code>closed</code> unless you set <code>ACCOUNTS_SIGNUP=open</code>. Checking addresses by mail (<code>ACCOUNTS_EMAIL_VERIFY</code>) is off by default.</p>
+<p>The website program has its own accounts too, with ten recovery codes. They are separate from this service unless the operator connects them.</p>
+<h2 id="what-happens-when-you-sign-in">What happens when you sign in</h2>
 <ol>
-<li><strong>Reputation score</strong> (<code>GATEWAY_REPUTATION=on</code>, applied to <code>public</code> nodes only — never lowers or raises admin-assigned <code>trusted</code>/<code>private</code> tiers):
-<ul>
-<li>Every fresh public identity starts at <strong>slow start</strong> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>0</mn><mo>+</mo><mn>1</mn></mrow><mrow><mn>0</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>5</mn></mrow></mfrac><mo>=</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">S_0 = \frac{0 + 1}{0 + 0 + 5} = 0.20</annotation></semantics></math></span>, limiting Sybil traffic gain.</li>
-<li>Completed requests add <code>+1</code> to <code>good</code>; faults add <code>+3</code> to <code>bad</code>; canary mismatches add strike weight <code>20</code>; duplicate mismatches add weight <code>10</code>. Tallies decay exponentially with half-life <code>GATEWAY_REPUTATION_HALF_LIFE_DAYS</code> (default 7 d):</li>
-</ul>
-</li>
+<li>An app opens the page of the account service in your browser. The app never sees your password.</li>
+<li>The browser brings a short code back to the app. It is good for 60 seconds and works once.</li>
+<li>The app changes the code for a <strong>refresh token</strong>. This one stays on your device, up to 30 days, and changes at every use.</li>
+<li>For each gateway the app asks for an <strong>access token</strong>. It opens one gateway, for 5 minutes.</li>
+<li>The gateway checks the signature and makes an ordinary user key for you. So limits, budgets and usage work as for any key.</li>
 </ol>
-<div class="math-block" role="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mtext>good</mtext><mo>+</mo><mn>1</mn></mrow><mrow><mtext>good</mtext><mo>+</mo><mtext>bad</mtext><mo>+</mo><mn>5</mn></mrow></mfrac><mo>∈</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><mtext>PlacementBonus</mtext><mo>=</mo><mn>30</mn><mo>⋅</mo><mi>S</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">S(n) = \frac{\text{good} + 1}{\text{good} + \text{bad} + 5} \in (0, 1), \qquad \text{PlacementBonus} = 30 \cdot S(n)</annotation></semantics></math></span></div>
+<div class="code" data-lang="json" data-title="a token answer from the tutorial, shortened"><div class="code-title">a token answer from the tutorial, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;scope&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;chat projects:read projects:write missions&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;audience&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;hub-1&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;expires_in&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">300</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>Each gateway knows you under another made-up name. Two gateways can not see from it that you are the same person. An account never opens the admin pages of a gateway. We tried it:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;code&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;forbidden&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;this route needs an API key, not an account sign-in&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>You can see your signed-in devices and sign one out. A hub passes this on to its gateways within seconds. A gateway without a hub can ask the service every 30 seconds, if you give it a key for this. Without both, an open token ends after its 5 minutes.</p>
+<h2 id="accounts-for-helpers">Accounts for helpers</h2>
+<p>Somebody who lends a computer to your network can tie it to an account. This needs a sign-in with a second factor or a passkey. A password alone is refused. The computer then signs a one-time question of the gateway, which shows that this person really has its key. An account can have 8 computers unless you change the limit.</p>
+<p>The gateway can count what a computer did well and badly. This is called <strong>reputation</strong> (<code>GATEWAY_REPUTATION=on</code>, off by default). A helper sees one number for all own computers.</p>
+<h2 id="credits-are-not-money">Credits are not money</h2>
+<p>With <code>GATEWAY_CREDITS=on</code> a helper earns credits for the words that the own computer answered, counted in tokens.</p>
 <ul>
-<li>Once <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>good</mtext><mo>+</mo><mtext>bad</mtext><mo>≥</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\text{good} + \text{bad} \ge 10</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>&lt;</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">S(n) &lt; 0.25</annotation></semantics></math></span> (<code>GATEWAY_REPUTATION_QUARANTINE</code>), the node is automatically <strong>quarantined</strong> across all Redis replicas until an admin explicitly clears it (<code>POST /v1/admin/nodes/state</code>).</li>
+<li>Credits wait for 7 days. If the computer fails a check in this time, the waiting credits are lost.</li>
+<li>They do one thing only: when your key reaches its monthly limit on <strong>this</strong> gateway, credits pay for the rest.</li>
+<li>They have no price. They can not be paid out, sold or taken to another gateway.</li>
+<li>The operator must switch on approval of computers (<code>GATEWAY_NODE_REQUIRE_APPROVAL</code>) and reputation first.</li>
+<li>Without a file (<code>GATEWAY_CREDITS_FILE</code>) or a Redis database they are gone when the gateway restarts.</li>
 </ul>
-<ol start="2">
-<li>
-<p><strong>Output checks (<code>output_checks.go</code>):</strong></p>
+<p><code>GET /v1/usage</code> shows your own credits.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
 <ul>
-<li><strong>Canaries (<code>GATEWAY_CANARY_FILE</code>, <code>GATEWAY_CANARY_EVERY=50</code>):</strong> <code>crypto/rand</code> picks ~2% of public completions to follow with a private known-answer prompt (<code>temperature=0</code>, at most 2 concurrent background checks, 60 s cap).</li>
-<li><strong>Duplicates (<code>GATEWAY_DUPLICATE_SHARE</code>, <code>GATEWAY_DUPLICATE_MIN_SIMILARITY=0.5</code>):</strong> re-runs a share of non-streamed <code>temperature=0</code> public answers (never files, tools, or workspaces) on a <code>trusted</code>/<code>private</code> node and checks Jaccard word overlap.</li>
-</ul>
-</li>
-<li>
-<p><strong>Contributor credits (<code>credits.go</code>, non-monetary):</strong></p>
-<ul>
-<li>Approved nodes linked to a non-admin <code>contributor_key</code> and current <code>terms_version</code> accrue bounded token counts (<code>eval_count &lt;= num_predict</code>, <code>prompt_eval_count &lt;= 2 * est + 64</code>) into a <strong>7-day holding ledger</strong> (<code>GATEWAY_CREDITS_HOLD_DAYS</code>).</li>
-<li>Any canary/duplicate strike or quarantine <strong>voids all pending credits</strong> earned by that node. Matured credits automatically pay for overage past the contributor key's <code>monthly_token_cap</code> — with zero currency, pricing, or payout surface.</li>
-</ul>
-</li>
-</ol>
-</div></aside>
-<h2 id="4-opt-in-master-gateway--p2p-ai-stuns-adr-032--adr-037">4. Opt-In Master Gateway &amp; <code>P2P-AI-Stuns</code> (<code>ADR-032</code> / <code>ADR-037</code>)</h2>
-<p>Originally designed in <code>ADR-032</code> (2026-11-21) and updated to <strong>strict opt-in</strong> by <code>ADR-037</code> (2026-11-30):</p>
-<ul>
-<li><strong>Default off:</strong> <code>GATEWAY_MASTER=off</code> on gateways and <code>serve_master=false</code> on all five node languages; public STUN (<code>--stun public</code>) works independently without contacting any master server.</li>
-<li><strong>Opt-in benefits (<code>--master</code>):</strong> registered gateways appear in the project directory, join the root open hub under the dedicated <code>master</code> origin (separate from <code>public_network</code>), and can pull the master's signed <code>GET /v1/stuns</code> list (up to 16 <code>P2P-AI-Stuns</code> servers running <code>p2preach stun-serve</code> on UDP 3478, live-probed by the master and signed for 1 h against the pinned release root key).</li>
-</ul>
-<aside class="callout secure"><p class="callout-title">Defense-in-depth across accounts, federation &amp;amp; public nodes</p><div class="callout-body">
-<ul>
-<li><strong>CWE-208 / CWE-307 / CWE-352</strong>: constant-time SHA-256 admin key &amp; enrollment token checks, per-IP lockouts, strict double-submit CSRF cookies, and <code>Cache-Control: no-store</code> on every account response.</li>
-<li><strong>CWE-807</strong>: reputation scores, output checks, and contributor credit bounds rely strictly on the gateway's own measurements — never on node self-reports.</li>
-<li><strong>CWE-362 / CWE-636</strong>: contributor credits refuse to start alongside multi-replica Redis until shared ledgers exist; damaged reputation, canary, or credit state files abort startup rather than silently resetting balances.</li>
+<li>Passwords are stored only as a slow fingerprint (PBKDF2, 600,000 rounds) (CWE-916).</li>
+<li>After 5 wrong tries in 15 minutes the account is locked for 15 minutes (CWE-307).</li>
+<li>Somebody who uses an old refresh token again ends the whole session.</li>
+<li>The service refuses plain http, except on your own computer with a test switch.</li>
+<li>Files with keys must be readable for their owner only, or the program does not start (CWE-732).</li>
 </ul>
 </div></aside>
-<h2 id="next-steps">Next steps</h2>
+<aside class="callout honest"><p class="callout-title">What this does not do</p><div class="callout-body">
 <ul>
-<li>Run the live loopback inspector app: <a href="../examples/accounts-and-federation.html">Accounts, Federation &amp; Hub Inspector</a></li>
-<li>Follow the hands-on lab: <a href="../tutorials/federation-accounts-and-nexus-parity.html">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></li>
-<li>Inspect the 3D simulation: <a href="../lab/ed25519-federation-hub-mesh.html">Ed25519 Federation Hub Mesh &amp; Universal Accounts</a></li>
+<li>The operator of the account service can sign in as anybody at the gateways that trust it. Trust only a service of people you know.</li>
+<li>There is no &quot;password forgotten&quot; mail. The operator deletes the account and makes a new one.</li>
+<li>The signing key can not be changed by a command yet. The service runs as one single program.</li>
+<li>An account says nothing about who may read your question. A volunteer who answers it can read it.</li>
+<li>Archived runs: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_135703Z_accounts_94afe16/RUN.md" rel="noopener noreferrer" class="src-link">the service, with mail check</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_091705Z_accounts_babbfc1/RUN.md" rel="noopener noreferrer" class="src-link">sign-in at a gateway</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_194219Z_accounts_76ed3dd/RUN.md" rel="noopener noreferrer" class="src-link">passkeys in a browser</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_141343Z_contributor-e2e_aa93421/RUN.md" rel="noopener noreferrer" class="src-link">helper accounts</a> on Linux, and the <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-23_042119Z_desktop_c662931/RUN.md" rel="noopener noreferrer" class="src-link">desktop app</a> on Windows. There is none for a public server with many people.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Gateways/Go/internal/accounts" rel="noopener noreferrer" class="src-link">internal/accounts</a>: passwords, passkeys, tokens and pages.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/accounts_accept.go" rel="noopener noreferrer" class="src-link">accounts_accept.go</a>: how a gateway checks a token.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/contributor_accounts.go" rel="noopener noreferrer" class="src-link">contributor_accounts.go</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/credits.go" rel="noopener noreferrer" class="src-link">credits.go</a>: helpers and credits.</li>
+</ul>
+</div></aside>
+<p>The addresses of the account service:</p>
+<div class="table-wrap"><table class="fields routes-table"><thead><tr><th>Method</th><th>Path on Accounts</th><th>Access</th><th>Purpose</th></tr></thead><tbody><tr><td><span class="verb verb-get">GET</span></td><td><a href="../api/accounts.html#get-v1-me"><code>/v1/me</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="../api/accounts.html#post-v1-me-email-verify"><code>/v1/me/email/verify</code></a></td><td><span class="chip">see page</span></td><td>Email verification (email.go); answer 404 email_verify_off unless ACCOUNTS_EMAIL_VERIFY is on or require.</td></tr><tr><td><span class="verb verb-get">GET</span></td><td><a href="../api/accounts.html#get-v1-me-passkeys"><code>/v1/me/passkeys</code></a></td><td><span class="chip">see page</span></td><td>---- account API ----</td></tr><tr><td><span class="verb verb-delete">DELETE</span></td><td><a href="../api/accounts.html#delete-v1-me-passkeys-id"><code>/v1/me/passkeys/{id}</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="../api/accounts.html#post-v1-me-password"><code>/v1/me/password</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-get">GET</span></td><td><a href="../api/accounts.html#get-v1-me-sessions"><code>/v1/me/sessions</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-delete">DELETE</span></td><td><a href="../api/accounts.html#delete-v1-me-sessions-id"><code>/v1/me/sessions/{id}</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="../api/accounts.html#post-v1-me-totp-disable"><code>/v1/me/totp/disable</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="../api/accounts.html#post-v1-me-totp-enable"><code>/v1/me/totp/enable</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="../api/accounts.html#post-v1-me-totp-setup"><code>/v1/me/totp/setup</code></a></td><td><span class="chip">see page</span></td><td></td></tr></tbody></table></div>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/federation-accounts-and-nexus-parity.html">One account, two gateways</a>: try all of it on one computer.</li>
+<li><a href="web-and-desktop-apps.html">Web and desktop apps</a>: where people sign in.</li>
 </ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/p2p-protocol-and-nat-traversal.html"><span>Previous</span>P2P Protocol &amp; NAT Traversal</a><a class="pager-next" href="../learn/distributed-cpp-runtime-and-math.html"><span>Next</span>C++20 Distributed Runtime &amp; Math</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/gateway-operations.html"><span>Previous</span>Running a gateway for other people</a><a class="pager-next" href="../learn/federation-hub.html"><span>Next</span>Gateways that work together</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-universal-accounts-p2p-accounts-8081-adr-030">1. Universal Accounts (p2p-accounts :8081, ADR-030)</a></li><li class="toc-l2"><a href="#2-nested-federation-hubs--clusters-8082-adr-024">2. Nested Federation Hubs &amp; Clusters (:8082, ADR-024)</a></li><li class="toc-l2"><a href="#3-public-node-reputation-output-checks--contributor-credits-rank-9">3. Public-Node Reputation, Output Checks &amp; Contributor Credits (Rank 9)</a></li><li class="toc-l2"><a href="#4-opt-in-master-gateway--p2p-ai-stuns-adr-032--adr-037">4. Opt-In Master Gateway &amp; P2P-AI-Stuns (ADR-032 / ADR-037)</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-it">What you can do with it</a></li><li class="toc-l2"><a href="#ways-to-sign-in">Ways to sign in</a></li><li class="toc-l2"><a href="#what-happens-when-you-sign-in">What happens when you sign in</a></li><li class="toc-l2"><a href="#accounts-for-helpers">Accounts for helpers</a></li><li class="toc-l2"><a href="#credits-are-not-money">Credits are not money</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

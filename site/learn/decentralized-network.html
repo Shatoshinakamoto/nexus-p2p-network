@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The part that needs no central server · NEXUS P2P Network</title>
+<meta name="description" content="A second gateway with a web app, and a directory that anybody can run. What of it works today and what is still a design.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="The part that needs no central server">
+<meta property="og:description" content="A second gateway with a web app, and a directory that anybody can run. What of it works today and what is still a design.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group" open><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html" aria-current="page">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Connections between computers</span><span class="sep">/</span><span>The part that needs no central server</span></p>
+<article class="content prose">
+<h1 id="the-part-that-needs-no-central-server">The part that needs no central server</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it was tested. The note says what was not.">partly tested</span> <span class="meta-note">The gateway, its web app and the directory were run on one computer and answered; the search without any directory is code that no program uses yet, and none of it was run on the open internet by us.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/p2p-signed-directory-sync.html">Interactive 3D Lab: Signed Gateway Directory Verification</a><a class="pill" href="../reference/features/decentralized-gateway.html">Reference: Decentralized main gateway (decentralized/gateway)</a><a class="pill" href="../reference/features/decentralized-directory.html">Reference: Discovery directory (decentralized/directory) — phase 1b</a><a class="pill" href="../reference/tutorials/decentralized-quickstart.html">Reference: Tutorial: run the decentralized gateway and connect the origina…</a><a class="pill" href="../reference/features/dht-transport.html">Reference: Mainline DHT (BEP-5) UDP transport, bootstrap and iterative lookup</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">Many small shops, no head office</p><div class="callout-body">
+<p>Think of small shops in a town that have no head office. Each shop has its own door, its own staff and its own books. There
+are lists of shops, but anybody may print one, and a shop can be on several lists. If one shop or one list closes, the others
+stay open. That is the idea of this part: many gateways, run by different people, with no one in the middle.</p>
+</div></aside>
+<p>The folder <code>decentralized/</code> holds a complete second gateway with its own web app, and a small directory. The project does not
+run a server for you. You start the programs yourself, and they work with the same nodes as the main gateway. &quot;No central
+server&quot; does not mean &quot;no server&quot;: each gateway and each directory is still a computer that somebody keeps running.</p>
+<h2 id="what-is-in-it">What is in it</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gateway and web app: chat, projects, admin pages</td>
+<td>Works on one computer</td>
+<td><code>run.mjs start</code></td>
+</tr>
+<tr>
+<td>Nodes of the main project</td>
+<td>They join without a change</td>
+<td><code>run.mjs node-config</code></td>
+</tr>
+<tr>
+<td>Directory, a list of signed cards</td>
+<td>Works</td>
+<td><code>run.mjs directory</code></td>
+</tr>
+<tr>
+<td>Being listed in a directory</td>
+<td>Off</td>
+<td><code>DGW_DISCOVERY_ADVERTISE=on</code> and a public https address</td>
+</tr>
+<tr>
+<td>Seeing other gateways in the admin pages</td>
+<td>Off</td>
+<td><code>DGW_PEER_DIRECTORIES</code></td>
+</tr>
+<tr>
+<td>Joining a <a href="federation-hub.html">hub</a> as a member</td>
+<td>Off</td>
+<td><code>DGW_FEDERATION=on</code></td>
+</tr>
+<tr>
+<td>Directories that copy from each other</td>
+<td>Design, not built</td>
+<td>No switch</td>
+</tr>
+<tr>
+<td>Search without any directory (DHT)</td>
+<td>Code with tests, no program uses it</td>
+<td>No switch</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="try-it-on-one-computer">Try it on one computer</h2>
+<p>You need Node.js 22.12 or newer (of version 20, at least 20.19: the build tool of the web app asks for it) and an engine that
+speaks the Ollama interface, such as Ollama itself. We ran these commands from the folder of the repository on Linux, with
+Node.js 22, the NEXUS engine and other port numbers.</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">node decentralized/run.mjs setup
+node decentralized/run.mjs start --ollama http://127.0.0.1:11434</code></pre></div>
+<p><code>setup</code> downloads the packages and builds the parts. <code>start</code> prints where everything is. These are the first lines, shown with the usual port numbers:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Decentralized gateway (development)
+  Web app and API : http://127.0.0.1:8180/
+  Sign in with    : the admin key in decentralized/.dev/admin.key ("API key"); people sign in with email
+                    accounts (sign-up closed: create them under Admin &gt; Accounts)
+  Node attachment : http://127.0.0.1:8091  (original nodes: node decentralized/run.mjs node-config)</code></pre></div>
+<p>Open the address in a browser, choose &quot;API key&quot; and paste the key from the file. We did this with a real browser. The page
+showed our model, and the question &quot;Say hello in one short sentence.&quot; got the answer &quot;Hello! It's a pleasure to meet you!&quot;.
+The admin page showed one node online and the values that another node needs to join.</p>
+<p>To see that a node of the main project works with this gateway, there is a check. It starts a gateway, a real node and a
+stand-in for the engine. A node that is not built is skipped. We ran it for the two nodes we had ready. These are the last lines:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">$ node decentralized/run.mjs check-nodes go python
+original nodes attaching to the decentralized gateway:
+  go          PASS
+  python      PASS</code></pre></div>
+<p>On our first try both failed, because the computer was busy with other work. A node refuses requests when its computer is
+overloaded. When it was quiet again, both passed.</p>
+<h2 id="how-the-parts-find-each-other">How the parts find each other</h2>
+<figure class="diagram"><a class="only-dark" href="../diagrams/40a214c7696ef836-dark.svg" title="Open the diagram at full size"><img src="../diagrams/40a214c7696ef836-dark.svg" alt="Two gateways send signed cards to two directories. A node reads both directories, measures the gateways and joins one." loading="lazy"></a><a class="only-light" href="../diagrams/40a214c7696ef836-light.svg" title="Open the diagram at full size"><img src="../diagrams/40a214c7696ef836-light.svg" alt="Two gateways send signed cards to two directories. A node reads both directories, measures the gateways and joins one." loading="lazy"></a></figure>
+<p>Each gateway signs its own card, so a directory cannot change one. Readers check the signature again and use more than one
+directory. <a href="public-directory.html">Finding a gateway you do not know yet</a> explains the cards and the choice.</p>
+<p>A <strong>DHT</strong> goes one step further: every computer keeps a small piece of the list, and they ask each other. File sharing
+programs work like this. The repository has this code, for IPv4, with 29 passing tests on one computer. No
+gateway or node of the project uses it today, so you cannot switch it on.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li><strong>Closed at the start.</strong> <code>start</code> listens on 127.0.0.1 only, and nobody can make an account until you allow it.</li>
+<li><strong>Keys are made for you</strong>, at random. On Linux and macOS only you can read the files (<code>decentralized/.dev/</code>). On Windows the
+rights of the folder count.</li>
+<li><strong>A node checks the gateway.</strong> It holds the gateway's id and public key, and it needs a token to join.</li>
+<li><strong>A directory gives no trust.</strong> It takes only cards with a valid signature (CWE-345), refuses old ones (CWE-294), and
+never calls an address from a card (CWE-918).</li>
+<li><strong>Projects are for their members</strong> and for the admin of the gateway. Everyone else gets &quot;project not found&quot;.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>It does not hide your questions. The gateway you use and the node that answers can read them.</li>
+<li><code>start</code> is a setup for development on one computer. For other computers you need https and your own settings. We did not try that.</li>
+<li>There is no common list of all gateways, and the project publishes no address of a directory.</li>
+<li>What was run: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_083442Z_decentralized-interop_a99cabb/RUN.md" rel="noopener noreferrer" class="src-link">nodes in five languages with this gateway</a>
+and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_142744Z_decentralized-interop_c180c95/RUN.md" rel="noopener noreferrer" class="src-link">this gateway as a member of a hub</a>,
+both in a Linux container, and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_161345Z_hub-site_f7c62a2/RUN.md" rel="noopener noreferrer" class="src-link">the containers of a hub with its site and a directory on one Windows PC</a>.
+The DHT has <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-21_104145Z_gateway_a4c1042/RUN.md" rel="noopener noreferrer" class="src-link">tests on one computer</a> only.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives in the code</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/decentralized/run.mjs" rel="noopener noreferrer" class="src-link">The start program, with all its commands</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/decentralized/gateway/src/dgateway.ts" rel="noopener noreferrer" class="src-link">The gateway</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/decentralized/gateway/src/node_attach.ts" rel="noopener noreferrer" class="src-link">where nodes join</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/decentralized/web/src/App.tsx" rel="noopener noreferrer" class="src-link">The web app</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/decentralized/directory/src/server.ts" rel="noopener noreferrer" class="src-link">The directory</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/dht/server.go" rel="noopener noreferrer" class="src-link">The DHT code that no program uses yet</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="public-directory.html">Finding a gateway you do not know yet</a></li>
+<li><a href="federation-hub.html">Gateways that share work through a hub</a></li>
+<li><a href="built-not-connected.html">Built, but not connected</a>: other code that is waiting for a program.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/public-directory.html"><span>Previous</span>Finding a gateway you do not know yet</a><a class="pager-next" href="../learn/node-settings.html"><span>Next</span>Settings of a node</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-is-in-it">What is in it</a></li><li class="toc-l2"><a href="#try-it-on-one-computer">Try it on one computer</a></li><li class="toc-l2"><a href="#how-the-parts-find-each-other">How the parts find each other</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

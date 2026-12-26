@@ -1,9 +1,117 @@
 ---
 title: What a relay can see
-description: Encryption between your computers, the key exchange, and what a server in the middle still learns.
+description: What is encrypted between your computers, what a server in the middle still learns, the key exchange with ML-KEM and signed lists of relays.
 group: Connections between computers
 order: 120
+status: tested
+status_note: The key exchange, the signed relay list and the list of allowed callers passed on Linux with real programs on one computer; a relay on the open internet is not in the archive.
+ref: docs/features/reach-post-quantum.md, docs/features/relay-directory.md, docs/features/relay-dial-allow-list.md, docs/features/volunteer-relay.md, docs/features/native-reach.md
+lab: p2p-quic-mtls-handshake
+tutorial: two-computers-one-tunnel
 ---
 # What a relay can see
 
-STUB
+:::plain A courier with a locked box
+When two computers can not reach each other directly, a relay carries the traffic between them.
+Think of a courier with a locked box. The courier can not open the box.
+But the courier knows who sent it, who received it, when it happened and how heavy it was.
+A relay is the same: the content is closed, the outside of the box is not.
+:::
+
+## Who carries your traffic
+
+A **relay** passes on all bytes until a direct path is found. A **rendezvous** passes on only addresses, so that two computers can find a direct path. Both are explained in [Two computers behind routers](reach.html). Anybody can run one, so you should know what it learns.
+
+| | Relay | Rendezvous |
+|---|---|---|
+| Your prompts, answers and files | no, when the two ends use TLS (see below) | no, no traffic goes there |
+| The public keys of both sides, or the names made from them | the served computer; the caller too when an allow-list is used | the served computer |
+| Internet addresses of both sides | yes | yes |
+| Addresses in your home network, offered for a direct path | yes, when a direct path is tried | yes |
+| When, how long and how many bytes | yes | only when they met |
+| The number of the port that was asked for | yes | no |
+
+`p2preach relay` writes one line for each connection with the id of the served computer, the result, the bytes and the time. It writes no addresses in this line. That is how our program behaves. Somebody who runs a changed relay can write down everything in the table.
+
+## The session inside
+
+The two ends make their own encrypted session (TLS) inside the tunnel. The relay sees the first messages of it, because they have to be open: the name that is called and the kinds of key exchange that are offered. After that it sees only encrypted bytes.
+
+This holds between a node and a gateway and for [port forwards](port-forwards-and-signals.html). There is one case where **you** must take care: `p2preach serve --forward` passes on the bytes of any program. If that program speaks without TLS, the relay can read it. The log then says `unknown` for the key exchange.
+
+## A key exchange for the time of quantum computers
+
+Two computers must first agree on a secret key. The usual way (X25519) could be broken one day by a large quantum computer. Somebody could record traffic today and open it then. So our Go programs offer a **hybrid** first: the usual way together with ML-KEM-768, a newer method that is made to resist such computers. An attacker would have to break both.
+
+This is on by default in the Go gateway, the Go node and `p2preach`. A node in another language uses what its own TLS library can do. The Go programs write which one was used:
+
+```text title="a real line, id shortened"
+reach portfwd kind=open outcome=ok forward=1542f8d1 port=22300 key_exchange="post-quantum hybrid"
+```
+
+The other word is `classical`. It appears when the other side does not know the hybrid. To refuse such connections, set this on one of the two sides:
+
+```sh
+p2preach serve --relay "$URL" --key-file agent.key --port-forward-ports 3000 \
+  --port-forward-keys forward-keys --require-post-quantum on
+```
+
+In the settings of a Go node it is `require_post_quantum` in the `reach` block. In the gateway it is `GATEWAY_REACH_SERVE_REQUIRE_POST_QUANTUM=on`. All three are off by default. The keys that prove who is who are still of the usual kind (for example Ed25519).
+
+## A signed list of relays
+
+You can hand out a list of relays that you trust. It is signed with a key, and every program that uses it checks the signature. The draft names each relay. The value for `spki_sha256` is printed by the relay when it starts:
+
+```json title="draft.json"
+{"relays": [{"name": "relay.example.org", "address": "relay.example.org:8443", "spki_sha256": "64 characters"}]}
+```
+
+```sh
+LIST_KEY=$(p2preach relays keygen --out publisher.key)
+p2preach relays sign --key-file publisher.key --in draft.json --out relays.json --version 1
+p2preach relays show --file relays.json --publisher "$LIST_KEY"
+```
+
+```text title="real answers, shortened"
+signed version 1 with 1 relays
+signature ok, version 1
+```
+
+You use it with `--relays-file relays.json --relays-key "$LIST_KEY"` instead of `--relay`, in `p2preach serve`, `dial` and `forward`. Then only the relays of the list are used and no direct path is tried. A changed file is refused: `relay list is not signed by the configured publisher`. A computer that has seen a newer version refuses an older one. A list is valid for 30 days unless you choose another time. After that no relay of the list is used. A list holds up to 16 relays. The project publishes no list and no key for one. You bring the file to your computers yourself.
+
+## A relay only for the keys that you name
+
+With `p2preach relay --dial-allow-list on` the served computer gives the relay its list of callers (`serve --dial-allow FILE`). The caller shows its key (`--dialer-key-file`, and `--to-key` with the public key of the served computer). A caller who is not on the list gets the same answer as if the computer were switched off:
+
+```text title="p2preach forward"
+the serving agent is offline at its relays, or this device's key is not on its dial allow-list
+```
+
+The price: the relay now knows the keys of the callers too, and no direct path is tried.
+
+:::secure How it is kept safe
+- The calling program checks the certificate or the key of the other end, so a relay can not put itself in the middle unseen.
+- The address of a relay without a normal certificate carries a fingerprint (`/pin/` and 64 characters). Another certificate is refused.
+- A relay can not change a signed list, only the holder of the list key can.
+- A test sends traffic through a relay and looks for the content in what the relay handled.
+:::
+
+:::honest What this does not do
+- It does not hide who talks to whom, when and how much. If the owner of the relay must not know that, run the relay yourself.
+- A relay can refuse, slow down or cut a connection.
+- The relay is not the only one who sees something: **the volunteer computer that answers your prompt can read the prompt**, whatever the connection looks like.
+- The hybrid protects recorded traffic. It does not make the identity keys safe against a quantum computer.
+- Checked on Linux with programs on one computer: [key exchange](repo:HistoryTest/runs/2026-12-22_153801Z_reach_4b682df/RUN.md), [signed list](repo:HistoryTest/runs/2026-12-22_091515Z_reach_548337d/RUN.md), [allowed callers](repo:HistoryTest/runs/2026-12-22_073928Z_reach_e2915ab/RUN.md). Not checked: Windows, macOS, a relay on the open internet.
+:::
+
+:::code Where this lives in the code
+- [keyexchange.go](repo:P2P-AI-Nodes/Go/internal/reach/keyexchange.go): the hybrid, and the word for what was used.
+- [relaylist.go](repo:P2P-AI-Nodes/Go/internal/reach/relaylist.go): the signed list.
+- [relayallow.go](repo:P2P-AI-Nodes/Go/internal/reach/relayallow.go): the list of allowed callers.
+- [relayserver.go](repo:P2P-AI-Nodes/Go/internal/reach/relayserver.go): the relay itself.
+:::
+
+## Next
+
+- [A tunnel between two computers](../tutorials/two-computers-one-tunnel.html): start your own relay.
+- [Scheduler and trust](scheduler-and-trust.html): which computers may see your prompts.

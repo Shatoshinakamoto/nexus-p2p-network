@@ -1,38 +1,106 @@
 ---
-title: Accounts, Federation & Hub Inspector
-description: Zero-mock vanilla HTML and ES2022 loopback web app inspecting live Go Gateway (:8080 /health, /v1/status, /v1/admin/federation/*), Universal Accounts p2p-accounts (:8081 /healthz, /.well-known/oauth-authorization-server, /v1/keys, /v1/config), and Federation Hub (:8082 /health, /v1/member/identity).
+title: Accounts and hub on one page
+description: A page that shows how an account service is set up and which gateways have joined a hub. It only reads.
 group: Example programs
 order: 40
+status: tested
+status_note: Tested in Chromium on Linux with a real account service, hub and member gateway on one computer, on 22 December 2026. Not tried with a public server.
+ref: docs/commands/p2p-accounts.md, docs/commands/federation-hub.md, docs/features/federation-hub.md
 ---
-# Accounts, Federation &amp; Hub Inspector
+# Accounts and hub on one page
 
-A zero-dependency, zero-mock operator dashboard inspecting all three P2P-AI Go control-plane services simultaneously on loopback:
+A **hub** is a gateway that passes questions on to other gateways. An **account service** gives people one account for
+several gateways. This page shows both on one screen.
 
-- **Go Gateway (`http://127.0.0.1:8080`)**: `GET /health`, `GET /v1/status` (attached nodes, public-node reputation scores, confirmed `nexus_parity_models`), and `GET /v1/admin/federation/{hub,members,clusters}` (compatible with both `GATEWAY_ADMIN_KEY` and least-privilege `monitor` keys).
-- **Universal Accounts `p2p-accounts` (`http://127.0.0.1:8081`)**: `GET /healthz`, `GET /.well-known/oauth-authorization-server`, `GET /v1/config`, `GET /v1/keys` (Ed25519 OKP JWKS), and optional admin account/revocation counts.
-- **Federation Hub listener (`http://127.0.0.1:8082`)**: `GET /health` and `GET /v1/member/identity` (`hub_id`, `hub_public_key_hex`).
-
-[Open runnable app](apps/accounts-and-federation/index.html) · Walkthrough: [Federation Hub, Universal Accounts &amp; NEXUS Parity Gate](../tutorials/federation-accounts-and-nexus-parity.html)
-
-:::plain In plain English
-Need to verify that your local `p2p-accounts` service publishes its Ed25519 JWKS key with `S256` PKCE enabled, inspect your Federation Hub's connected members and 24-hour reliability scores using a read-only `monitor` key, or confirm which NEXUS models passed the gateway parity list? Serve this folder on loopback HTTP and click **Probe All 3 Services**. Offline services are reported honestly with zero fake data.
+:::plain The notice board in the entrance hall
+Several clubs share a front desk. In the entrance hall hangs a board: which clubs take part, whether they are here
+today, and what they offer. Next to it hangs a sheet about the membership office: how to join and what a card is good
+for. Everybody may read the sheet. For the board you need a small key. Neither lets you change anything.
 :::
 
-:::secure Loopback enforcement &amp; least-privilege keys
-All three target URLs are validated against `/^http:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/` (port `1..65535`) with `redirect: 'error'` and `credentials: 'omit'` (`CWE-918`, `CWE-601`). Use a read-only **`monitor`** key whenever you only need Federation Hub visibility (`NIST AC-6`); keys stay strictly in browser memory (`CWE-522`, `CWE-798`).
-:::
+## What you need
 
-## Complete `index.html`
+- The programs of the tutorial
+  [One account, two gateways](../tutorials/federation-accounts-and-nexus-parity.html): an account service, a hub and a
+  member gateway. Do its steps up to "Say yes to the member" and leave the programs running.
+- Python 3 for the [local page server](local-page-server.html).
+- A key that may only watch. In the window of the tutorial, the admin key of the hub makes one:
 
-```gen source path=site/examples/apps/accounts-and-federation/index.html lang=html
+```sh
+curl -s --cacert hub/tls.crt -H "Authorization: Bearer $ADMIN" \
+  -d '{"name":"watcher","role":"monitor"}' $HUB/v1/admin/keys
 ```
 
-## Complete `app.js`
+The answer shows the new key once. Copy it.
+
+## Run it
+
+In a second window, in the folder of the repository:
+
+```sh
+python3 site/examples/files/local-page-server.py site/examples/apps/accounts-and-federation \
+  --operator --gateway-port 22080 --gateway-ca ~/two-gateways/hub/tls.crt --accounts-port 22095
+```
+
+The hub speaks https with a certificate that you made yourself. `--gateway-ca` names this certificate, so the page
+server accepts this one and no other. Open `http://127.0.0.1:8099/` and press **Show the account service**.
+
+```text title="the account service in our test"
+The account service answers.
+
+Address in every token            http://127.0.0.1:24195
+Anybody can make an account       yes
+Confirms mail addresses           off
+An access token is good for       300 seconds
+An app may ask for                chat, projects:read, projects:write, missions, account
+Public key bd1d923a87890ec0 (Ed25519)   l6XUhOgu7w... (shortened)
+```
+
+Then paste the key and press **Show the gateways**.
+
+```text title="the hub in our test"
+Hub hub-1: 1 connected, 1 approved, 0 waiting for a yes.
+
+Gateway         Approval  Trust    Connected  Models it offers  Free places  Questions answered
+second network  approved  trusted  yes        qwen-small, ...   2 of 2       1
+```
+
+With a wrong key the page says `invalid or missing API key (status 401)`.
+
+## The script
 
 ```gen source path=site/examples/apps/accounts-and-federation/app.js lang=javascript
 ```
 
-## Complete `style.css`
+The other two files are [`index.html`](repo:site/examples/apps/accounts-and-federation/index.html) and
+[`style.css`](repo:site/examples/apps/accounts-and-federation/style.css).
 
-```gen source path=site/examples/apps/accounts-and-federation/style.css lang=css
-```
+## How it works
+
+1. The first button reads three public addresses of the account service: its description, its public keys and its
+   settings. No key is needed.
+2. The second button reads two lists of the hub: a short summary and the members.
+3. Neither the hub nor the account service allows a page from another address to read its answers. That is why all calls
+   go through the local page server.
+
+:::secure What protects you here
+- A key with the role `monitor` can read four lists about the hub and nothing else. Every other call is refused by the
+  hub (NIST AC-6).
+- The page never asks for the password of an account. Signing in belongs on the page of the account service itself.
+- Names of gateways and models were chosen by other people. They are shown as text only (CWE-79).
+- The certificate of the hub is checked on each call. In our test, a wrong certificate led to status 502 and no answer
+  (CWE-295).
+:::
+
+:::honest What it does not do
+- It is a window to look through, not a tool to manage accounts. To make accounts or to approve gateways, use the
+  commands of the tutorial.
+- "Free places" and the list of models are what a member says about itself. The hub does not measure them.
+- It works for an account service on the same computer only.
+- "Anybody can make an account: yes" is a setting for tests here. By default an account service takes no new accounts.
+:::
+
+## Next
+
+- [How a hub works](../learn/federation-hub.html).
+- [Accounts for a network](../learn/accounts-federation-and-reputation.html).

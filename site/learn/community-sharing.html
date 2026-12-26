@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharing packages · NEXUS P2P Network</title>
+<meta name="description" content="Share skills, prompts and other packages through a gateway, with a signature on every package, a promise to keep it available, and settings through a short code.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Sharing packages">
+<meta property="og:description" content="Share skills, prompts and other packages through a gateway, with a signature on every package, a promise to keep it available, and settings through a short code.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html" aria-current="page">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Work on the network</span><span class="sep">/</span><span>Sharing packages</span></p>
+<article class="content prose">
+<h1 id="sharing-packages">Sharing packages</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">Listing, promises, votes and installing passed with the real programs on one computer; exchange between many real computers is not in the archive.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/p2p-artifact-merkle-store.html">Interactive 3D Lab: A block store that checks every block</a><a class="pill" href="../reference/features/community-hub.html">Reference: Community sharing hub on the gateway (CSH-14)</a><a class="pill" href="../reference/features/tool-shares.html">Reference: Tool shares</a><a class="pill" href="../reference/features/settings-shares-relay.html">Reference: Settings-share relay (/v1/settings-shares)</a><a class="pill" href="../reference/commands/p2pshare.html">Reference: p2pshare</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A notice board with sealed parcels</p><div class="callout-body">
+<p>Think of a notice board in a village hall. People pin up cards: &quot;I made this recipe, here is my seal, you can get it from me.&quot;
+The board holds only the cards. The parcel itself comes from somebody who has it, and you compare the seal before you open it.
+The <strong>hub</strong> of a gateway is such a board. The cards are signed lists of contents, the parcels are the packages.
+A seal shows who packed the parcel. It does not say that the content is good.</p>
+</div></aside>
+<h2 id="what-you-can-do-with-it">What you can do with it</h2>
+<p>You can offer a piece of work to other people who use the same gateway: a skill or a prompt for an AI agent, settings, a model or an adapter for one, and more kinds. Others can search for it, check it and install it.</p>
+<p><strong>All of it is off by default.</strong> The operator of the gateway switches on what is wanted:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to switch it on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hub: list, search, promise, vote</td>
+<td>tested, off</td>
+<td><code>GATEWAY_HUB=on</code>, and <code>GATEWAY_HUB_DIR</code> to keep it after a restart</td>
+</tr>
+<tr>
+<td>Keep a copy of the packages on the gateway</td>
+<td>tested, off</td>
+<td><code>GATEWAY_HUB_MIRROR=on</code>, an admin uploads them</td>
+</tr>
+<tr>
+<td>Exchange of lists between gateways</td>
+<td>tested, off</td>
+<td><code>GATEWAY_HUB_FEDERATION</code></td>
+</tr>
+<tr>
+<td>Lend tools of your own computer to a project</td>
+<td>gateway side tested, off</td>
+<td><code>GATEWAY_TOOL_SHARES=on</code></td>
+</tr>
+<tr>
+<td>Settings through a short code</td>
+<td>tested, off</td>
+<td><code>GATEWAY_SETTINGS_SHARES=open</code> or <code>keys</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>You need two programs. <code>nexus-share</code> makes, checks and installs packages. It belongs to the sister project NEXUS Engine and is built there. <code>p2pshare</code> keeps packages available. You build it in the folder <code>P2P-AI-Nodes/Go</code> of this project with <code>go build ./cmd/p2pshare</code>.</p>
+<h2 id="make-and-list-a-package">Make and list a package</h2>
+<p>Here the folder <code>skill</code> holds the skill (<code>SKILL.md</code>) and a <code>README.md</code>. <code>$P2P_KEY</code> is your key for the gateway.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">nexus-share pack skill --out pkg --kind skill --name tidy-notes --version 1.0.0 \
+  --title <span class="hljs-string">&quot;Tidy notes&quot;</span> --summary <span class="hljs-string">&quot;Rough notes to a short list.&quot;</span> \
+  --licence MIT --key-dir keys --apply-redaction
+
+jq -Rs <span class="hljs-string">&#x27;{manifest: .}&#x27;</span> pkg/manifest.json | curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> -d @- http://127.0.0.1:22180/v1/hub/listings</code></pre></div>
+<p><code>pack</code> makes two files: the content, and a signed list of contents (the <strong>manifest</strong>). <code>--apply-redaction</code> looks for things that should not be in there, such as mail addresses and keys, and replaces them. In our test the line in the package became:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">contact: [REDACTED_EMAIL] key [REDACTED_TOKEN]</code></pre></div>
+<p>Use <code>--dry-run</code> first to see what it would remove. It does not find everything, so read your files yourself.</p>
+<h2 id="find-check-and-install">Find, check and install</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  <span class="hljs-string">&quot;http://127.0.0.1:22180/v1/hub/listings?q=notes&amp;kind=skill&quot;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;data&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;tidy-notes&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.0.0&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;skill&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;licence&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;MIT&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;contains_scripts&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;verified&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;mature&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;availability&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;providers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;recruit&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;object&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;list&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>Each answer has a <code>cid</code>, the fingerprint of the manifest. With it you fetch the manifest. The content comes from a folder of somebody who has it, here <code>blocks</code> from the next section:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  <span class="hljs-string">&quot;http://127.0.0.1:22180/v1/hub/listings/<span class="hljs-variable">$CID</span>&quot;</span> | jq -jr .manifest &gt; m.json
+nexus-share fetch --manifest m.json --store mystore --peer-store blocks --to installed</code></pre></div>
+<p><code>fetch</code> checks the signature and every block of the content again. It does not trust the hub.</p>
+<h2 id="keep-a-package-available">Keep a package available</h2>
+<p>The hub stores the card, not the parcel. Somebody must have the parcel. With <code>p2pshare</code> a computer signs a <strong>lease</strong>: &quot;I keep this package until this day.&quot;</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> P2PSHARE_API_KEY_FILE=<span class="hljs-variable">$PWD</span>/api.key    <span class="hljs-comment"># a file that holds only your gateway key</span>
+p2pshare keygen --key provider.key
+p2pshare import --store blocks --car pkg/content.car
+p2pshare lease --store blocks --key provider.key --leases leases \
+  --manifest pkg/manifest.json --days 14 --gateway https://gw.example.org</code></pre></div>
+<p>A lease lasts 1 to 30 days, 7 if you say nothing. <code>p2pshare</code> signs only for packages that it holds completely. The hub shows how many computers have a lease. With fewer than 3, or when the last lease ends within 2 days, it says <code>recruit: true</code>, a call for help. For our test gateway without https we had to add <code>--allow-http</code>, which is for tests only.</p>
+<h2 id="what-is-refused">What is refused</h2>
+<p>We tried these on a running gateway:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What was tried</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a manifest in which one word was changed</td>
+<td>400 <code>bad_manifest</code>, with the reason <code>bad_signature</code></td>
+</tr>
+<tr>
+<td>other content under the same name and version</td>
+<td>409 <code>conflict</code>, the first one stays</td>
+</tr>
+<tr>
+<td>a damaged content file</td>
+<td><code>bad_block</code>, nothing is installed</td>
+</tr>
+<tr>
+<td>deleting the listing of somebody else</td>
+<td>403</td>
+</tr>
+<tr>
+<td>reading the hub without a key</td>
+<td>401</td>
+</tr>
+</tbody>
+</table></div>
+<p>There are limits too: 256 KiB for a manifest, 256 listings for one key, 20,000 for one gateway. Listings marked as mature are hidden unless you ask for them. The operator can connect a signed block list (<code>GATEWAY_HUB_REVOCATIONS_URL</code>). Without it only the uploader or an admin removes a listing.</p>
+<h2 id="lend-a-tool-share-settings">Lend a tool, share settings</h2>
+<p><strong>Tool share.</strong> You lend a tool of your own computer to the members of one project, for 2 hours unless you say otherwise. The gateway only queues the calls. Your app fetches them, runs the tool at home and sends the result. When the app stops asking for 60 seconds, the share ends. A tool that changes something needs the yes of the person who started the run. You need an app that does this work: this project has the gateway side only.</p>
+<p><strong>Settings share.</strong> NEXUS programs can store encrypted settings on the gateway and give you a short code for them. The gateway keeps only the encrypted file, up to 256 KiB and 30 days, and can delete it after a number of uses. It never gets the code.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>A manifest is signed with Ed25519, and with ML-DSA-65 too if you want (<code>--pq</code>). <code>NEXUS_REQUIRE_PQ</code> refuses packages without the second one.</li>
+<li>Every block of a package has a fingerprint. It is checked when it is stored and when it is read (CWE-345).</li>
+<li>A package file can not write outside its own folder, and sizes are limited (CWE-22, CWE-400).</li>
+<li>Results of a lent tool are marked as text that is not to be trusted.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What this does not do</p><div class="callout-body">
+<ul>
+<li><strong>A signature is no recommendation.</strong> A skill or a script can be harmful and still be signed correctly. Read it, and install from people whose key you know.</li>
+<li><code>verified</code> means that a person with a second sign-in factor owns the key. Nobody has looked at the package.</li>
+<li>Leases are promises. Nobody can force a computer to stay on.</li>
+<li><code>p2pshare serve</code> speaks plain http on your own computer. For others you must put your own https server in front.</li>
+<li>There is no public hub of this project. You use the gateway that you know.</li>
+<li>Archived runs: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_045023Z_hub_3c2383d/RUN.md" rel="noopener noreferrer" class="src-link">the hub</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_051341Z_node-share_99ceb29/RUN.md" rel="noopener noreferrer" class="src-link">packing, promising and installing</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-07_053655Z_gateway_9aa43b0/RUN.md" rel="noopener noreferrer" class="src-link">settings</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-08_201610Z_gateway_7fe9c03/RUN.md" rel="noopener noreferrer" class="src-link">tool shares</a>. All of them ran on Linux on one computer.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/community_hub.go" rel="noopener noreferrer" class="src-link">community_hub.go</a>: the hub.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Nodes/Go/sharepkg" rel="noopener noreferrer" class="src-link">sharepkg</a>: checks manifests, leases and votes.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Nodes/Go/sharestore" rel="noopener noreferrer" class="src-link">sharestore</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Nodes/Go/cmd/p2pshare" rel="noopener noreferrer" class="src-link">p2pshare</a>: blocks and leases on a node.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/tool_share.go" rel="noopener noreferrer" class="src-link">tool_share.go</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/settings_shares.go" rel="noopener noreferrer" class="src-link">settings_shares.go</a>.</li>
+</ul>
+</div></aside>
+<p>The addresses of the hub:</p>
+<div class="table-wrap"><table class="fields routes-table"><thead><tr><th>Method</th><th>Path on Gateway</th><th>Access</th><th>Purpose</th></tr></thead><tbody><tr><td><span class="verb verb-post">POST</span></td><td><a href="../api/gateway.html#post-v1-hub-leases"><code>/v1/hub/leases</code></a></td><td><span class="chip">see page</span></td><td>hubLeasePost handles POST /v1/hub/leases {lease}.</td></tr><tr><td><span class="verb verb-get">GET</span></td><td><a href="../api/gateway.html#get-v1-hub-listings"><code>/v1/hub/listings</code></a></td><td><span class="chip">see page</span></td><td>hubList handles GET /v1/hub/listings.</td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="../api/gateway.html#post-v1-hub-listings"><code>/v1/hub/listings</code></a></td><td><span class="chip">see page</span></td><td>hubPublish handles POST /v1/hub/listings {manifest}.</td></tr><tr><td><span class="verb verb-get">GET</span></td><td><a href="../api/gateway.html#get-v1-hub-manifests"><code>/v1/hub/manifests</code></a></td><td><span class="chip">see page</span></td><td>hubManifests handles GET /v1/hub/manifests?after=&lt;listed_at ms&gt;&amp;limit=: signed texts in listing order, for nodes that keep their own index in sync (<code>nexus-share index-add</code> verifies each again).</td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="../api/gateway.html#post-v1-hub-votes"><code>/v1/hub/votes</code></a></td><td><span class="chip">see page</span></td><td>hubVotePost handles POST /v1/hub/votes {vote}.</td></tr></tbody></table></div>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="agent-runs.html">Agent runs</a>: where skills and lent tools are used.</li>
+<li><a href="accounts-federation-and-reputation.html">Accounts for your network</a>: what stands behind <code>verified</code>.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/offline-security-lab.html"><span>Previous</span>The offline security lab</a><a class="pager-next" href="../learn/remote-hands.html"><span>Next</span>Remote hands</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-it">What you can do with it</a></li><li class="toc-l2"><a href="#make-and-list-a-package">Make and list a package</a></li><li class="toc-l2"><a href="#find-check-and-install">Find, check and install</a></li><li class="toc-l2"><a href="#keep-a-package-available">Keep a package available</a></li><li class="toc-l2"><a href="#what-is-refused">What is refused</a></li><li class="toc-l2"><a href="#lend-a-tool-share-settings">Lend a tool, share settings</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

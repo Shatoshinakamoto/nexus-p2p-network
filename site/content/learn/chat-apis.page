@@ -1,9 +1,154 @@
 ---
 title: The interfaces for clients
-description: OpenAI, Ollama and other request forms, streaming, tools, embeddings and files.
+description: The OpenAI, Ollama, Anthropic and Responses forms the gateway answers, with streaming, tool calls, embeddings, files, and what differs from the originals.
 group: How the network works
 order: 60
+status: tested
+status_note: The official Python libraries of Anthropic and OpenAI passed 25 checks in an archived run with a stand-in model, and the plain requests on this page were run with a real model.
+ref: docs/features/gateway-api-dialects.md, docs/features/chat-answer-options.md, docs/features/file-attachments-and-agentic-workspaces.md, docs/features/media-jobs.md
+tutorial: streaming-chat-and-models
 ---
 # The interfaces for clients
 
-STUB
+:::plain One kitchen, several menus
+Programs that talk to AI models expect one of a few well-known request forms, like guests who only read the menu in their own language. The gateway prints the same menu in several languages. Whatever menu a guest orders from, the order goes to the same kitchen, with the same rules about who may order and how much.
+:::
+
+## What you can do with it
+
+Most programs that let you type in a server address and a key can use the gateway. You need the address of the gateway, a [gateway key](gateway-keys-and-limits.html), and the name of a model from the model list. All forms in this table are on by default:
+
+| Form | Routes | For |
+|---|---|---|
+| OpenAI chat | `POST /v1/chat/completions`, `POST /v1/completions` | most chat programs |
+| Ollama | `POST /api/chat`, `POST /api/generate` | programs written for Ollama |
+| Anthropic Messages | `POST /v1/messages`, `POST /v1/messages/count_tokens` | programs written for that interface |
+| OpenAI Responses | `POST /v1/responses` | newer OpenAI-style programs |
+| Embeddings | `POST /v1/embeddings`, `POST /api/embed` | search by meaning: a text becomes a list of numbers |
+| Model lists | `GET /v1/models`, `GET /api/tags`, `GET /api/ps` | the models your key may use now |
+
+The operator can switch off the Messages and Responses forms with `GATEWAY_API_DIALECTS=none`.
+
+A question in the OpenAI form:
+
+```bash
+curl -s $GW/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" \
+  -d '{"model":"qwen-small","max_tokens":30,"messages":[{"role":"user","content":"Name one fruit."}]}'
+```
+
+The same question in the Messages form, with its answer:
+
+```bash
+curl -s $GW/v1/messages -H "Authorization: Bearer $P2P_KEY" \
+  -d '{"model":"qwen-small","max_tokens":30,"messages":[{"role":"user","content":"Name one fruit."}]}'
+```
+
+```json
+{"content":[{"text":"One fruit is an apple.","type":"text"}],"id":"msg_a70db16a3f5cbe7a1fc529b7",
+ "model":"qwen-small","role":"assistant","served_model_engine":"ollama","stop_reason":"end_turn",
+ "stop_sequence":null,"type":"message","usage":{"input_tokens":33,"output_tokens":6}}
+```
+
+## How it works
+
+1. The gateway checks the key, the speed limit and the size of the request.
+2. It translates the request into one inner form. Every interface uses the same inner form from here on, so the same rules apply to all.
+3. It chooses a node, sends the job and translates the answer back.
+
+### Streaming
+
+With `"stream": true` the text comes in pieces while the model writes. The OpenAI form sends lines that begin with `data:` and ends with `data: [DONE]`. The Ollama form sends one JSON object per line, and there streaming is on unless you say `"stream": false`. The first line of an OpenAI stream is a comment of the gateway with the job number and a time estimate:
+
+```text
+: p2p {"eta_basis":"tokens_per_s","eta_s":3.43,"job":"job-b7cab5169a924ffa","progress":0,"stage":"final",...}
+```
+
+When you close the connection, the gateway cancels the job on the node. How large each piece is depends on the engine.
+
+### Tool calls
+
+A **tool call** is an answer in which the model asks your program to do something, for example to look up the weather. You send a list of up to 128 tool descriptions in `tools`. The model answers with the name and the arguments, your program does the work and sends the result back. The gateway passes on only calls to tools that you named. It does not run your tools.
+
+Tool calls arrive whole at the end, also in a stream. They work with nodes that use Ollama. The NEXUS Engine we tested accepts tools only without streaming, and a node always asks its engine with streaming. There, a gateway connected straight to the engine (`GATEWAY_OLLAMA_URL`) gave us tool calls.
+
+The gateway can also run its own reading tools for a chat, through an extra field `p2p` in the request. That belongs to [agent runs](agent-runs.html).
+
+### Files
+
+Upload a file with `POST /v1/files`, then name it in the question:
+
+```bash
+curl -s $GW/v1/files -H "Authorization: Bearer $P2P_KEY" -F purpose=assistants -F file=@rules.txt
+curl -s $GW/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" -d '{"model":"qwen-small","max_tokens":30,
+  "messages":[{"role":"user","content":[{"type":"text","text":"What is the password of the shed?"},
+  {"type":"file","file_id":"THE-ID-FROM-THE-FIRST-ANSWER"}]}]}'
+```
+
+With a text file of 1,106 bytes the model found the right line. The node writes the text of the file under your question, so it counts against the length limits. At most 8 files fit in one request, and one file may have up to 8 MiB by default. More is on the page about [files and workspaces](files-and-workspaces.html).
+
+### Shape of the answer
+
+`temperature`, `top_p`, `seed`, `stop` and the output limit reach the model. `response_format` asks for JSON, and `think` or `reasoning_effort` asks a model that can reason to show or skip it. If a node or model can do that depends on its engine. Values out of range are refused with 400.
+
+### Pictures, speech and music
+
+The routes under `/v1/media/` make pictures and sound on nodes with a NEXUS Engine runtime that can do it. They are off by default. An operator needs `GATEWAY_MEDIA=true`, and a node owner has to list the kinds. We did not run this for this page.
+
+## Headers
+
+| Header you may send | Meaning |
+|---|---|
+| `Authorization: Bearer` or `x-api-key` | your key |
+| `X-P2P-Trust` | the lowest [trust level](scheduler-and-trust.html) of a node for this request |
+| `X-P2P-Project` | which [project budget](gateway-keys-and-limits.html) to count |
+| `X-P2P-Engine-Policy`, `X-P2P-Route` | which [engine and size group](engines-and-nexus.html). Only when the operator switched engine routing on |
+
+| Header you get | Meaning |
+|---|---|
+| `X-Request-Id` | number of this request in the log of the gateway, on every answer |
+| `X-P2P-Job-Id` | the job. `GET /v1/jobs/{id}` shows its state |
+| `X-P2P-Tools-Dropped` | how many tool descriptions the Messages or Responses form left out |
+| `Retry-After` | how many seconds to wait after a refusal such as 429 |
+
+The body has one more field than the originals: `served_model_engine` names the kind of engine that the node reported, never the node. [Which engine answers](engines-and-nexus.html) explains the values.
+
+## What differs from the originals
+
+- **Do not count on pictures in a question.** The OpenAI form passes on only text and uploaded files, so a picture is left out without a message. The Messages and Responses forms refuse pictures, documents and sound with 400. The Ollama field `images` goes to the engine of the node as it is. With our text model such a request failed, and we did not try a model that can see pictures.
+- The gateway gives one answer per request. The OpenAI field `n` has no effect.
+- An answer from a node always says that it ended normally, also when the output limit cut it. The field is called `finish_reason`, `done_reason`, `stop_reason` or `status`, depending on the form. To notice a cut, compare the number of tokens in the answer with your limit.
+- Responses are not stored. `previous_response_id` is refused, so send the whole conversation each time.
+- Tools that the vendor would run on its own servers are left out. A tool can not be forced with `tool_choice`.
+- `count_tokens` is an estimate of about four characters per token.
+- In the Ollama form the field `format` is not read. Use `response_format` in the OpenAI form.
+
+## How it is kept safe
+
+:::secure One set of rules for all forms
+Every form goes through the same check of key, model list, rate limit and budget (NIST AC-3), and the size of a request is limited to 4 MiB by default. The gateway does not open a web address only because it appears in a question. Error texts are written by the gateway and do not show internal details.
+:::
+
+## What it does not do
+
+:::honest Limits of the interfaces
+- The person who runs the node that answers can read your question, your files and the answer, whichever form you use.
+- The 25 checks with the official libraries used a stand-in model. The coding programs of the vendors themselves were not run against the gateway for this page.
+- Error answers in the OpenAI and Ollama forms are close to the originals, not equal.
+- A form may change in the original at any time. The gateway follows only when somebody updates it.
+:::
+
+## Where it is in the code
+
+:::code
+- OpenAI and Ollama forms: [`server.go`](repo:P2P-AI-Gateways/Go/internal/gateway/server.go), functions `parseOpenAI` and `parseOllama`
+- Messages and Responses forms: [`api_dialects.go`](repo:P2P-AI-Gateways/Go/internal/gateway/api_dialects.go)
+- Embeddings: [`api_embeddings.go`](repo:P2P-AI-Gateways/Go/internal/gateway/api_embeddings.go)
+- JSON answers and thinking: [`response_format.go`](repo:P2P-AI-Gateways/Go/internal/gateway/response_format.go)
+- Test with the official libraries: [archived run](repo:HistoryTest/runs/2026-12-12_141707Z_gateway-dialects_8bb311c/RUN.md)
+:::
+
+## Next steps
+
+- [Try all of this step by step](../tutorials/streaming-chat-and-models.html)
+- [All routes of the gateway](../api/gateway.html)
+- [Which engine answers](engines-and-nexus.html)

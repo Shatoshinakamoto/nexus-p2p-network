@@ -1,9 +1,145 @@
 ---
 title: Sharing packages
-description: Signed skills, prompts and tools through a hub, and settings through a short code.
+description: Share skills, prompts and other packages through a gateway, with a signature on every package, a promise to keep it available, and settings through a short code.
 group: Work on the network
 order: 470
+status: tested
+status_note: Listing, promises, votes and installing passed with the real programs on one computer; exchange between many real computers is not in the archive.
+ref: docs/features/community-hub.md, docs/features/tool-shares.md, docs/features/settings-shares-relay.md, docs/commands/p2pshare.md
+lab: p2p-artifact-merkle-store
 ---
 # Sharing packages
 
-STUB
+:::plain A notice board with sealed parcels
+Think of a notice board in a village hall. People pin up cards: "I made this recipe, here is my seal, you can get it from me."
+The board holds only the cards. The parcel itself comes from somebody who has it, and you compare the seal before you open it.
+The **hub** of a gateway is such a board. The cards are signed lists of contents, the parcels are the packages.
+A seal shows who packed the parcel. It does not say that the content is good.
+:::
+
+## What you can do with it
+
+You can offer a piece of work to other people who use the same gateway: a skill or a prompt for an AI agent, settings, a model or an adapter for one, and more kinds. Others can search for it, check it and install it.
+
+**All of it is off by default.** The operator of the gateway switches on what is wanted:
+
+| Part | State | How to switch it on |
+|---|---|---|
+| Hub: list, search, promise, vote | tested, off | `GATEWAY_HUB=on`, and `GATEWAY_HUB_DIR` to keep it after a restart |
+| Keep a copy of the packages on the gateway | tested, off | `GATEWAY_HUB_MIRROR=on`, an admin uploads them |
+| Exchange of lists between gateways | tested, off | `GATEWAY_HUB_FEDERATION` |
+| Lend tools of your own computer to a project | gateway side tested, off | `GATEWAY_TOOL_SHARES=on` |
+| Settings through a short code | tested, off | `GATEWAY_SETTINGS_SHARES=open` or `keys` |
+
+You need two programs. `nexus-share` makes, checks and installs packages. It belongs to the sister project NEXUS Engine and is built there. `p2pshare` keeps packages available. You build it in the folder `P2P-AI-Nodes/Go` of this project with `go build ./cmd/p2pshare`.
+
+## Make and list a package
+
+Here the folder `skill` holds the skill (`SKILL.md`) and a `README.md`. `$P2P_KEY` is your key for the gateway.
+
+```sh
+nexus-share pack skill --out pkg --kind skill --name tidy-notes --version 1.0.0 \
+  --title "Tidy notes" --summary "Rough notes to a short list." \
+  --licence MIT --key-dir keys --apply-redaction
+
+jq -Rs '{manifest: .}' pkg/manifest.json | curl -s -H "Authorization: Bearer $P2P_KEY" \
+  -H 'Content-Type: application/json' -d @- http://127.0.0.1:22180/v1/hub/listings
+```
+
+`pack` makes two files: the content, and a signed list of contents (the **manifest**). `--apply-redaction` looks for things that should not be in there, such as mail addresses and keys, and replaces them. In our test the line in the package became:
+
+```text
+contact: [REDACTED_EMAIL] key [REDACTED_TOKEN]
+```
+
+Use `--dry-run` first to see what it would remove. It does not find everything, so read your files yourself.
+
+## Find, check and install
+
+```sh
+curl -s -H "Authorization: Bearer $P2P_KEY" \
+  "http://127.0.0.1:22180/v1/hub/listings?q=notes&kind=skill"
+```
+
+```json title="answer, shortened"
+{"data": [{"name": "tidy-notes", "version": "1.0.0", "kind": "skill", "licence": "MIT",
+  "contains_scripts": false, "verified": false, "mature": false,
+  "availability": {"providers": 0, "recruit": true}}], "object": "list"}
+```
+
+Each answer has a `cid`, the fingerprint of the manifest. With it you fetch the manifest. The content comes from a folder of somebody who has it, here `blocks` from the next section:
+
+```sh
+curl -s -H "Authorization: Bearer $P2P_KEY" \
+  "http://127.0.0.1:22180/v1/hub/listings/$CID" | jq -jr .manifest > m.json
+nexus-share fetch --manifest m.json --store mystore --peer-store blocks --to installed
+```
+
+`fetch` checks the signature and every block of the content again. It does not trust the hub.
+
+## Keep a package available
+
+The hub stores the card, not the parcel. Somebody must have the parcel. With `p2pshare` a computer signs a **lease**: "I keep this package until this day."
+
+```sh
+export P2PSHARE_API_KEY_FILE=$PWD/api.key    # a file that holds only your gateway key
+p2pshare keygen --key provider.key
+p2pshare import --store blocks --car pkg/content.car
+p2pshare lease --store blocks --key provider.key --leases leases \
+  --manifest pkg/manifest.json --days 14 --gateway https://gw.example.org
+```
+
+A lease lasts 1 to 30 days, 7 if you say nothing. `p2pshare` signs only for packages that it holds completely. The hub shows how many computers have a lease. With fewer than 3, or when the last lease ends within 2 days, it says `recruit: true`, a call for help. For our test gateway without https we had to add `--allow-http`, which is for tests only.
+
+## What is refused
+
+We tried these on a running gateway:
+
+| What was tried | Answer |
+|---|---|
+| a manifest in which one word was changed | 400 `bad_manifest`, with the reason `bad_signature` |
+| other content under the same name and version | 409 `conflict`, the first one stays |
+| a damaged content file | `bad_block`, nothing is installed |
+| deleting the listing of somebody else | 403 |
+| reading the hub without a key | 401 |
+
+There are limits too: 256 KiB for a manifest, 256 listings for one key, 20,000 for one gateway. Listings marked as mature are hidden unless you ask for them. The operator can connect a signed block list (`GATEWAY_HUB_REVOCATIONS_URL`). Without it only the uploader or an admin removes a listing.
+
+## Lend a tool, share settings
+
+**Tool share.** You lend a tool of your own computer to the members of one project, for 2 hours unless you say otherwise. The gateway only queues the calls. Your app fetches them, runs the tool at home and sends the result. When the app stops asking for 60 seconds, the share ends. A tool that changes something needs the yes of the person who started the run. You need an app that does this work: this project has the gateway side only.
+
+**Settings share.** NEXUS programs can store encrypted settings on the gateway and give you a short code for them. The gateway keeps only the encrypted file, up to 256 KiB and 30 days, and can delete it after a number of uses. It never gets the code.
+
+:::secure How it is kept safe
+- A manifest is signed with Ed25519, and with ML-DSA-65 too if you want (`--pq`). `NEXUS_REQUIRE_PQ` refuses packages without the second one.
+- Every block of a package has a fingerprint. It is checked when it is stored and when it is read (CWE-345).
+- A package file can not write outside its own folder, and sizes are limited (CWE-22, CWE-400).
+- Results of a lent tool are marked as text that is not to be trusted.
+:::
+
+:::honest What this does not do
+- **A signature is no recommendation.** A skill or a script can be harmful and still be signed correctly. Read it, and install from people whose key you know.
+- `verified` means that a person with a second sign-in factor owns the key. Nobody has looked at the package.
+- Leases are promises. Nobody can force a computer to stay on.
+- `p2pshare serve` speaks plain http on your own computer. For others you must put your own https server in front.
+- There is no public hub of this project. You use the gateway that you know.
+- Archived runs: [the hub](repo:HistoryTest/runs/2026-12-22_045023Z_hub_3c2383d/RUN.md), [packing, promising and installing](repo:HistoryTest/runs/2026-12-22_051341Z_node-share_99ceb29/RUN.md), [settings](repo:HistoryTest/runs/2026-12-07_053655Z_gateway_9aa43b0/RUN.md), [tool shares](repo:HistoryTest/runs/2026-12-08_201610Z_gateway_7fe9c03/RUN.md). All of them ran on Linux on one computer.
+:::
+
+:::code Where this lives in the code
+- [community_hub.go](repo:P2P-AI-Gateways/Go/internal/gateway/community_hub.go): the hub.
+- [sharepkg](repo:P2P-AI-Nodes/Go/sharepkg): checks manifests, leases and votes.
+- [sharestore](repo:P2P-AI-Nodes/Go/sharestore) and [p2pshare](repo:P2P-AI-Nodes/Go/cmd/p2pshare): blocks and leases on a node.
+- [tool_share.go](repo:P2P-AI-Gateways/Go/internal/gateway/tool_share.go) and [settings_shares.go](repo:P2P-AI-Gateways/Go/internal/gateway/settings_shares.go).
+:::
+
+The addresses of the hub:
+
+```gen routes service=gateway prefix=/v1/hub
+```
+
+## Next
+
+- [Agent runs](agent-runs.html): where skills and lent tools are used.
+- [Accounts for your network](accounts-federation-and-reputation.html): what stands behind `verified`.

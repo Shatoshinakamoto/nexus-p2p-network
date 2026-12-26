@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Full-Stack Architecture · NEXUS P2P Network</title>
-<meta name="description" content="Complete system topology of P2P-AI — Go Gateway, Universal Accounts, Federation Hub, outbound P2P nodes, p2p-winbox-codex, C++20 sharded runtime, multi-language clients, Desktop and Web UIs, and segmented Docker networks.">
+<title>The parts of the network · NEXUS P2P Network</title>
+<meta name="description" content="Gateway, node, engine, web app, account service, hub and helpers. What each one does, how one question travels through them, and what the gateway keeps.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Full-Stack Architecture">
-<meta property="og:description" content="Complete system topology of P2P-AI — Go Gateway, Universal Accounts, Federation Hub, outbound P2P nodes, p2p-winbox-codex, C++20 sharded runtime, multi-language clients, Desktop and Web UIs, and segmented Docker networks.">
+<meta property="og:title" content="The parts of the network">
+<meta property="og:description" content="Gateway, node, engine, web app, account service, hub and helpers. What each one does, how one question travels through them, and what the gateway keeps.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,196 +32,214 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Core Architecture <span class="count">3</span></summary><ul><li><a href="../learn/full-stack-architecture.html" aria-current="page">Full-Stack Architecture</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">P2P Protocol &amp; NAT Traversal</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Universal Accounts, Federation Hubs, Reputation &amp; Credits</a></li></ul></details>
-<details class="side-group" open><summary>Distributed Runtime &amp; Parity <span class="count">3</span></summary><ul><li><a href="../learn/distributed-cpp-runtime-and-math.html">C++20 Distributed Runtime &amp; Math</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Multi-Language Parity, Workspaces &amp; Hermes Integration</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing</a></li></ul></details>
-<details class="side-group" open><summary>Security &amp; Operations <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Security &amp; Network Isolation</a></li><li><a href="../learn/configuration-and-deployment.html">Configuration &amp; Deployment</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details>
-<details class="side-group" open><summary>Capabilities and architecture <span class="count">1</span></summary><ul><li><a href="../learn/p2p-fit-and-federation.html">P2P Fit-Card Routing, Quorum Scheduling &amp; Federation</a></li></ul></details></nav>
+<details class="side-group" open><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html" aria-current="page">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Core Architecture</span><span class="sep">/</span><span>Full-Stack Architecture</span></p>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>How the network works</span><span class="sep">/</span><span>The parts of the network</span></p>
 <article class="content prose">
-<h1 id="full-stack-architecture">Full-Stack Architecture</h1>
-<p>P2P-AI separates <strong>control-plane coordination</strong> (authentication, API compatibility, quotas, model catalogs, trust domains, scheduling, workspaces, and signed command dispatch) from <strong>compute-plane execution</strong> (local model inference behind volunteer-owned nodes and direct worker-to-worker C++20 tensor pipelines). Since ADR-031 (2026-11-17), the <strong>Go Gateway</strong> (<code>P2P-AI-Gateways/Go</code>) is the sole canonical gateway implementation, accepting nodes directly on its native NODE-SPEC attachment port (<code>:8090</code>) without any transitional NodeBridge process.</p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>Think of P2P-AI as a secure dispatch office paired with independent volunteer workshops:</p>
-<ol>
-<li><strong>Your app or browser</strong> talks to one <strong>Go Gateway</strong> (<code>:8080</code>) using standard OpenAI or Ollama APIs.</li>
-<li><strong>Volunteer computers</strong> run a <strong>P2P Node</strong> next to their own Ollama (or NEXUS Engine proxy). Each node dials <strong>out</strong> to the gateway's node port (<code>:8090</code>), proves its identity, and asks for signed jobs.</li>
-<li><strong>Universal Accounts</strong> (<code>p2p-accounts</code>) and <strong>Federation Hubs</strong> let users sign in once with OAuth 2.0 + PKCE/Passkeys and let independent gateways pool capacity without exposing private user data.</li>
-<li><strong>Segmented Docker networks</strong> make it physically impossible at the kernel routing layer for the gateway or web server to bypass a node and reach a volunteer's Ollama or host LAN directly.</li>
-<li><strong>For giant models</strong> that do not fit on one GPU, the <strong>C++20 Distributed Runtime</strong> (<code>P2P-AI-Distributed/CPP</code>) sends activation tensors directly between workers over mTLS — never through the gateway.</li>
-</ol>
+<h1 id="the-parts-of-the-network">The parts of the network</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-verified" title="An archived run of the real program stands behind this page.">run for real</span> <span class="meta-note">An archived run had the web app, the gateway, three nodes and a real Ollama work together on one cloud computer; the archive has no run of all parts together over the open internet.</span></p><p class="meta-links"><a class="pill" href="../reference/project/protocol-and-api.html">Reference: Protocol &amp; API Overview</a><a class="pill" href="../reference/commands/p2p-accounts.html">Reference: p2p-accounts: the universal account service</a><a class="pill" href="../reference/commands/federation-hub.html">Reference: federation-hub</a><a class="pill" href="../reference/configuration/web-env.html">Reference: Web app environment</a><a class="pill" href="../tutorials/run-without-containers.html">Tutorial: Run a gateway and a node on one computer</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A repair service</p><div class="callout-body">
+<p>You call a repair service. The office checks your contract, picks a free craftsman and passes on the job. The craftsman works with the machine in his own workshop, and the office hands you the result.
+Here the <strong>gateway</strong> is the office, a <strong>node</strong> is a craftsman, and the <strong>engine</strong> is his machine. All other parts are extras: a nicer telephone, one customer card for several offices, or special tools for special jobs.</p>
 </div></aside>
-<h2 id="end-to-end-system-topology">End-to-end system topology</h2>
-<figure class="diagram"><a class="only-dark" href="../diagrams/4e66c4c25f9fc11e-dark.svg" title="Open the diagram at full size"><img src="../diagrams/4e66c4c25f9fc11e-dark.svg" alt="P2P-AI full-stack control, compute, identity, federation, and data-plane topology" loading="lazy"></a><a class="only-light" href="../diagrams/4e66c4c25f9fc11e-light.svg" title="Open the diagram at full size"><img src="../diagrams/4e66c4c25f9fc11e-light.svg" alt="P2P-AI full-stack control, compute, identity, federation, and data-plane topology" loading="lazy"></a></figure>
-<h2 id="subsystem-ownership-and-repository-layout">Subsystem ownership and repository layout</h2>
-<p>Each subsystem uses the language best suited to its trust boundary and performance requirements (ADR-012):</p>
+<h2 id="what-you-need-and-what-is-extra">What you need, and what is extra</h2>
+<p>Three programs are enough to ask a question and get an answer: a gateway, a node and an engine. They can run on one computer or on different ones. <a href="../tutorials/run-without-containers.html">This tutorial</a> starts them on one.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Subsystem</th>
-<th>Canonical Path</th>
-<th>Language / Runtime</th>
-<th>Primary Responsibility</th>
+<th>Part</th>
+<th>What it does</th>
+<th>Do you need it?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Go Gateway</strong></td>
-<td><code>P2P-AI-Gateways/Go/</code></td>
-<td>Go (standard library + optional <code>go-redis</code>)</td>
-<td>OpenAI &amp; Ollama APIs (<code>:8080</code>), native NODE-SPEC attachment (<code>:8090</code>), per-device VRAM scheduler, trust levels, projects/drafts, agent runs, remote MCP, federation hub</td>
+<td><strong>Client</strong></td>
+<td>asks. It is any program that speaks the interface of OpenAI, Ollama or Anthropic</td>
+<td>yes, <code>curl</code> is enough</td>
 </tr>
 <tr>
-<td><strong>Universal Accounts</strong></td>
-<td><code>P2P-AI-Gateways/Go/cmd/p2p-accounts/</code></td>
-<td>Go (standard library only)</td>
-<td>OAuth 2.0 Authorization Code + PKCE (<code>S256</code>), WebAuthn Passkeys (<code>ES256</code>/<code>EdDSA</code>/<code>RS256</code>), PBKDF2-HMAC-SHA-256 (600,000 iterations), TOTP MFA, 5-minute pairwise EdDSA JWTs</td>
+<td><strong>Gateway</strong></td>
+<td>checks keys and limits, chooses a node, passes on the answer</td>
+<td>yes</td>
 </tr>
 <tr>
-<td><strong>Federation Hub</strong></td>
-<td><code>P2P-AI-Gateways/Go/cmd/federation-hub/</code></td>
-<td>Go</td>
-<td>Multi-gateway compute pooling, signed <code>fed_infer</code>, weighted rendezvous project placement (<code>X-P2P-Project</code>), named clusters, nested hubs up to depth 3 (4 hops), revocation relay</td>
+<td><strong>Node</strong></td>
+<td>runs on the computer that somebody lends. Takes orders from the gateway within the owner's limits</td>
+<td>yes</td>
 </tr>
 <tr>
-<td><strong>Compute Nodes</strong></td>
-<td><code>P2P-AI-Nodes/{Go,Python,TypeScript,Rust,CPP}/</code></td>
-<td>Go (reference); Py/TS/Rust/C++ parity</td>
-<td>Outbound Ed25519 peer identity, signed command verification, local policy gate, model allowlist &amp; SHA-256 digest enforcement, Ollama/NEXUS execution, multi-upstream scheduling</td>
+<td><strong>Engine</strong></td>
+<td>does the calculations for the model. <a href="engines-and-nexus.html">Ollama or NEXUS Engine</a></td>
+<td>yes</td>
 </tr>
 <tr>
-<td><strong>Windows Sandbox Helper</strong></td>
-<td><code>P2P-AI-Nodes/winbox-codex/</code></td>
-<td>Rust (<code>p2p-winbox-codex.exe</code>)</td>
-<td>Opt-in Windows <code>codex-elevated</code> sandbox running under a separate local account (<code>CodexSandboxOffline</code>) with P2P-AI WFP filters blocking all outbound and loopback connects</td>
+<td><a href="web-and-desktop-apps.html">Web app</a></td>
+<td>chat in a browser, with accounts and stored talks</td>
+<td>no</td>
 </tr>
 <tr>
-<td><strong>Connectivity Agent</strong></td>
-<td><code>P2P-AI-Nodes/Go/cmd/p2preach/</code></td>
-<td>Go</td>
-<td>NAT traversal without port forwarding (<code>p2preach dial</code>, <code>serve</code>, <code>relay</code>, <code>rendezvous</code>, <code>stuns</code>), RFC 5389 STUN, QUIC (RFC 9000) hole punching, TLS-end-to-end relay fallback</td>
+<td><a href="web-and-desktop-apps.html">Desktop app</a></td>
+<td>sets up and starts a node or a gateway without typed commands</td>
+<td>no</td>
 </tr>
 <tr>
-<td><strong>Distributed Sharded Runtime</strong></td>
-<td><code>P2P-AI-Distributed/CPP/</code></td>
-<td>C++20 + CMake/Ninja + libsodium + OpenSSL + GGML/llama.cpp</td>
-<td>Pipeline-parallel layer partitioning across GPUs/hosts, GGUF v3 parsing, 32-byte framed activation protocol (<code>v0.2</code>), mTLS worker transport, replay ledger, multi-slot KV isolation</td>
+<td><a href="accounts-federation-and-reputation.html">Account service</a>, <code>p2p-accounts</code></td>
+<td>one sign-in for several gateways</td>
+<td>no</td>
 </tr>
 <tr>
-<td><strong>Clients &amp; CLI</strong></td>
-<td><code>P2P-AI-Clients/{Go,Python,TypeScript}/</code></td>
-<td>Go (<code>p2pai</code> CLI), Python, TypeScript</td>
-<td>Typed gateway SDKs enforcing redirect refusal, TLS pinning, streaming SSE parsing, and project/workspace commands</td>
+<td><a href="federation-hub.html">Hub</a>, <code>federation-hub</code></td>
+<td>lets gateways of different owners share work</td>
+<td>no</td>
 </tr>
 <tr>
-<td><strong>Web Frontend</strong></td>
-<td><code>P2P-AI-Web/TypeScript/</code></td>
-<td>Next.js 16, Node.js 22 (<code>node:sqlite</code>)</td>
-<td>Chat UI, user management, CSRF-protected sessions, TOTP MFA, AES-256-GCM sealed per-user gateway keys (<code>key_issuer</code> role), admin cluster &amp; peer dashboards</td>
+<td><a href="reach.html"><code>p2preach</code></a></td>
+<td>connects two sides that both stand behind a router</td>
+<td>only then</td>
 </tr>
 <tr>
-<td><strong>Desktop App</strong></td>
-<td><code>desktop/</code> / <code>deploy/volunteer/</code></td>
-<td>Rust core + TypeScript UI</td>
-<td>Single-window Node / Gateway / Both launcher, automatic local CA and Ed25519 key generation, P2P-AI-Stuns verification, NEXUS toggle, and Windows sandbox setup</td>
-</tr>
-<tr>
-<td><strong>Decentralized Gateway</strong></td>
-<td><code>decentralized/</code></td>
-<td>TypeScript (<code>gateway-core</code>, <code>directory</code>, mobile web)</td>
-<td>Phone-friendly gateway and signed advert discovery directory (<code>:8787</code>)</td>
+<td>Runners: <a href="sandboxes.html"><code>p2psandbox</code></a>, <a href="internet-tools.html"><code>p2pweb</code> with <code>p2pegress</code></a>, <a href="compose-lab.html"><code>p2pcompose</code></a></td>
+<td>run code, read web pages or start a test project on the lender's computer</td>
+<td>no, each is off until the owner starts it</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="segmented-docker-network-topology">Segmented Docker network topology</h2>
-<p>In both the root development P2P stack (<code>docker-compose.yml --profile p2p-node</code>) and the all-in-one volunteer stack (<code>deploy/volunteer/compose.yml</code>), containers are partitioned across isolated Docker networks with <code>internal: true</code> and <code>com.docker.network.bridge.inhibit_ipv4: &quot;true&quot;</code> so the Linux host bridge cannot even be addressed from inside the container:</p>
+<h2 id="two-doors-of-the-gateway">Two doors of the gateway</h2>
+<p>The gateway has two addresses, and they are for different callers:</p>
+<ul>
+<li><strong>The API port</strong> is for people and their programs. Without a setting it is <code>127.0.0.1:8080</code>, so only the same computer can reach it. Every question needs a <a href="gateway-keys-and-limits.html">key</a>. The routes for the administrator are here too, with a key of their own.</li>
+<li><strong>The node port</strong> is for nodes. It is closed until you set <code>GATEWAY_NODE_LISTEN</code>. A node needs the enrolment token, unless the operator opened the network for everybody, and proves who it is with a signature.</li>
+</ul>
+<p>Our node programs have no door for the gateway. A node calls the gateway and asks for work. The engine only has to be reachable for the node on the same computer.</p>
+<p>Two other ways exist. An operator can connect an engine to the gateway without a node (<code>GATEWAY_OLLAMA_URL</code>). And a server of your own can register on the API port with the enrolment token; then the gateway calls that server. No node program of this project uses this second way.</p>
+<h2 id="the-way-of-one-question">The way of one question</h2>
+<figure class="diagram"><a class="only-dark" href="../diagrams/0bf18d344a336a36-dark.svg" title="Open the diagram at full size"><img src="../diagrams/0bf18d344a336a36-dark.svg" alt="A question goes from the client or the web app to the gateway, to a node, to its engine and back" loading="lazy"></a><a class="only-light" href="../diagrams/0bf18d344a336a36-light.svg" title="Open the diagram at full size"><img src="../diagrams/0bf18d344a336a36-light.svg" alt="A question goes from the client or the web app to the gateway, to a node, to its engine and back" loading="lazy"></a></figure>
+<ol>
+<li><strong>Ask.</strong> The client sends <code>POST /v1/chat/completions</code> with its key to the API port. The web app does the same for its users.</li>
+<li><strong>Check.</strong> The gateway looks up the key, the list of models for this key, the speed limit, the budget of the month and the size of the request.</li>
+<li><strong>Choose.</strong> It leaves out nodes that lack the model, the memory or the needed trust, and <a href="scheduler-and-trust.html">gives points to the rest</a>.</li>
+<li><strong>Order.</strong> The node has a call open at the node port. The gateway answers this call with an order that carries its signature.</li>
+<li><strong>Check again.</strong> The node tests the signature, the time and its <a href="node-settings.html">own limits</a>. Then it accepts or refuses.</li>
+<li><strong>Calculate.</strong> The node asks the engine on its computer and gets the words one after the other.</li>
+<li><strong>Return.</strong> The node sends the words to the node port, and at the end a checksum of the whole text. The gateway writes them in the form that the client expects and counts the tokens, the pieces of words that models work with.</li>
+</ol>
+<p>This is what one real question left in the log of the gateway, and below it in the log of the node (times cut off, the long line is folded):</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">INFO request request_id=req-7271e9aa78fbb5fe method=POST route=inference path=/v1/chat/completions
+  status=200 duration_ms=2757 client_ip=127.0.0.1 key_id=k6eed41fd4a job_id=job-18189a174a13c71a
+  model=qwen-small node=my-first-node-82cc04 tier=edge node_attempts=1
+
+job d156c48bc4eb5ec0 accepted (gateway request req-7271e9aa78fbb5fe)
+job d156c48bc4eb5ec0 ended: completed</code></pre></div>
+<p>Normally one node works on a question. If it fails before the first word was sent, the gateway may ask another one. With <code>GATEWAY_ROUTING_MODE=tiered</code>, or with the header <code>X-P2P-Mode: tiered</code> in a request, nodes of smaller groups first write short notes and a larger node writes the answer. Then several nodes read the question.</p>
+<h2 id="what-the-gateway-keeps-and-where">What the gateway keeps, and where</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Network</th>
-<th>Members</th>
-<th>Outbound Internet?</th>
-<th>Purpose &amp; Enforcement</th>
+<th>What</th>
+<th>Where</th>
+<th>Without a setting</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>host_access</code> / <code>gateway_public</code></td>
-<td>Fixed-upstream ingress (or volunteer TLS gateway)</td>
-<td>Loopback publish (<code>127.0.0.1:8080</code>, <code>:3000</code>, <code>:8090</code>)</td>
-<td>Sole host boundary; node protocol (<code>:8090</code>) is never routed through API ingress (verified <code>404</code>)</td>
+<td>Keys, only as a SHA-256 fingerprint, and used tokens for each key and month</td>
+<td>file <code>GATEWAY_STATE_FILE</code></td>
+<td>in memory only, lost at a restart</td>
 </tr>
 <tr>
-<td><code>web_control</code></td>
-<td>Ingress, Web (<code>:3000</code>), Go Gateway (<code>:8080</code>)</td>
-<td>No (<code>internal: true</code>)</td>
-<td>Carries authenticated API/web traffic; web container has <code>OLLAMA_URL</code> unset</td>
+<td>The secret key that signs orders for nodes</td>
+<td>file <code>GATEWAY_NODE_KEY_FILE</code></td>
+<td>the gateway refuses to open the node port without it</td>
 </tr>
 <tr>
-<td><code>gw_internal</code> / <code>provider_control</code></td>
-<td>Go Gateway (<code>:8090</code>), P2P Node</td>
-<td>No (<code>internal: true</code>, <code>inhibit_ipv4</code>)</td>
-<td>Outbound NODE-SPEC attachment, heartbeats, and Ed25519-signed commands</td>
+<td>Nodes that the administrator approved</td>
+<td>file <code>GATEWAY_NODE_APPROVALS_FILE</code></td>
+<td>in memory only. Approval itself is off</td>
 </tr>
 <tr>
-<td><code>backend</code> / <code>provider_backend</code></td>
-<td>P2P Node, Provider Ollama (or <code>ollama-guard</code> / NEXUS proxy)</td>
-<td>No (<code>internal: true</code>, <code>inhibit_ipv4</code>)</td>
-<td>Only the node can reach provider Ollama; gateway has zero membership on this network</td>
+<td>Uploaded files</td>
+<td>folder <code>GATEWAY_ATTACHMENT_DIR</code></td>
+<td><code>/data/attachments</code>, until somebody deletes them</td>
 </tr>
 <tr>
-<td><code>sandbox</code> (<code>network_mode: none</code>)</td>
-<td><code>p2psandbox</code> runner</td>
-<td>Zero interfaces (loopback only, no NIC)</td>
-<td>Reaches node exclusively via mounted Unix domain socket; re-verifies Ed25519 command signature</td>
+<td><a href="files-and-workspaces.html">Projects</a>, and records of <a href="agent-runs.html">agent runs</a> with their last answer</td>
+<td>folder <code>GATEWAY_WORKSPACE_DIR</code></td>
+<td><code>/data/workspaces</code></td>
 </tr>
 <tr>
-<td><code>web_internal</code> + <code>web_out</code></td>
-<td>Web runner + <code>p2pegress</code> proxy (<code>:3128</code>)</td>
-<td>Public ports 80/443 only via <code>p2pegress</code></td>
-<td>Refuses private RFC 1918, loopback, link-local, and cloud metadata IPs (<code>CWE-918</code>)</td>
+<td>The last 500 jobs: model, state and size, not the text</td>
+<td>memory</td>
+<td>lost at a restart</td>
 </tr>
 <tr>
-<td><code>relay_internal</code> + <code>gateway_egress</code></td>
-<td>Remote-mode P2P Node + <code>gateway-relay</code> (<code>p2pegress</code>)</td>
-<td>Single configured <code>host:port</code> only</td>
-<td>Keeps remote volunteer nodes off ordinary Docker bridges while tunnelling TLS end to end</td>
-</tr>
-<tr>
-<td><code>model_egress</code></td>
-<td>One-shot <code>p2p-model-init</code> container</td>
-<td>Temporary during model download only</td>
-<td>Exits immediately after pulling and warming the model digest</td>
+<td>Use for each hour, and the list of admin changes</td>
+<td>memory, or file <code>GATEWAY_ADMIN_HISTORY_FILE</code></td>
+<td>lost at a restart</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="two-execution-modes-never-conflated">Two execution modes, never conflated</h2>
-<p>P2P-AI strictly distinguishes two execution architectures so operators and users always know how VRAM and latency behave:</p>
-<ol>
-<li><strong>Ordinary P2P replica &amp; tiered inference (live in Docker today):</strong> A complete model resides on one node's GPU (or CPU RAM). Requests route through the Go Gateway to the highest-scoring eligible node (or climb across tiers from standard GPUs up to an apex tier in <code>tiered</code> mode). Aggregate VRAM across peers is <strong>never</strong> summed to pretend a 4 × 24 GiB cluster can load a 70B unsharded checkpoint on Ollama.</li>
-<li><strong>Sharded single-model pipeline inference (<code>P2P-AI-Distributed/CPP</code>, experimental):</strong> A single GGUF model is split contiguously by transformer layers across <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span> workers. Each worker holds only its assigned slice of weights and KV cache, and streams activations directly over mTLS using Protocol v0.2 framing. The gateway issues a signed <code>ExecutionPlan</code> (<code>P2PGPU-PLAN-V1</code>) and never touches activation tensors (ADR-001).</li>
-</ol>
-<aside class="callout secure"><p class="callout-title">Key architectural security guarantees</p><div class="callout-body">
+<p><strong>The text of a plain chat is not in this list.</strong> We asked a question with a rare word through a gateway and a Go node and then searched all their files and logs. The word was not there. After a restart of the gateway the job was gone too, and the key and its counters were still there.</p>
+<p>Other parts keep other things:</p>
 <ul>
-<li><strong>Fail-closed P2P-only startup (<code>GATEWAY_P2P_ONLY=true</code>)</strong>: the Go gateway refuses to start if <code>GATEWAY_OLLAMA_URL</code> is non-empty, preventing silent fallback to a local daemon.</li>
-<li><strong>No redirects anywhere</strong>: both the Go gateway and Go node HTTP clients refuse <code>3xx</code> redirects (<code>CWE-601</code>), stopping rogue nodes or proxies from redirecting prompts or bearer tokens.</li>
-<li><strong>Zero-trust verification at every hop</strong>: the node verifies the gateway's Ed25519 signature, gateway ID, expiry, and replay nonce — and when code runs, <code>p2psandbox</code> or <code>p2p-winbox-codex</code> verifies the gateway's signature a second time independently of the node.</li>
+<li>The <strong>web app</strong> stores accounts, talks and answers in one SQLite file (<code>DB_PATH</code>). Who can read this file can read the talks.</li>
+<li>The <strong>account service</strong> keeps accounts and sign-ins in its own folder. It has no route for questions.</li>
+<li>The <strong>client</strong> and the <strong>engine</strong> may keep logs of their own. That depends on the program you use.</li>
+</ul>
+<p>Optional functions can add files, for example the schedules of agent runs. If you run several copies of a gateway, they share counters through Redis, a small database (<a href="gateway-operations.html">running a gateway</a>).</p>
+<h2 id="how-it-is-kept-safe">How it is kept safe</h2>
+<aside class="callout secure"><p class="callout-title">Each part has its own limit</p><div class="callout-body">
+<ul>
+<li>The gateway can order only what is on a closed list, and the node checks each order by itself.</li>
+<li>A runner checks the signature of the gateway again. It does not trust the node beside it.</li>
+<li>State, key and approval files are written so that only the owner of the program can read them (CWE-732).</li>
+<li>The log names the address, the key id, the model and the node, but not the question, the answer or the key (CWE-532).</li>
+<li>The member door of a hub works only with encryption. For the other doors you decide: use <code>https</code> as soon as more than one computer takes part.</li>
 </ul>
 </div></aside>
-<aside class="callout honest"><p class="callout-title">Current boundaries of the full stack</p><div class="callout-body">
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<aside class="callout honest"><p class="callout-title">What to know before you build on this</p><div class="callout-body">
 <ul>
-<li>The Go gateway + all five node container images + provider Ollama + Next.js web app pass 189/189 end-to-end Docker integration and negative network-isolation probes on Windows 11 Docker Desktop.</li>
-<li>The C++20 distributed runtime passes real Vulkan two-GPU splits (<code>Qwen2.5-32B</code> 46:18 and <code>qwen2.5:3b</code> 18:18 with 2 interleaved session slots) on a single machine, but wiring the head-side driver into the live gateway scheduler across two physical hosts remains open work.</li>
-<li>See <a href="p2p-protocol-and-nat-traversal.html">P2P Protocol &amp; NAT Traversal</a> next for the exact wire contracts between these components.</li>
+<li><strong>Everybody on the way can read the question:</strong> the owner of the web app, of the gateway and of the node that answers. With a hub, the owner of the hub and of the member gateway can read it as well. No encryption hides it from them.</li>
+<li>Uploaded files and projects lie on the disk of the gateway as they are. The gateway does not encrypt them.</li>
+<li>A signed order proves who gave the order. It does not prove that the answer is right.</li>
+<li>For this page we ran a gateway, nodes, an engine, and the account service and the hub up to a first answer, all on one Linux computer without a graphics card. We did not run the web app or the desktop app ourselves.</li>
+<li>Some code in the repository is not connected to these parts yet. It has <a href="built-not-connected.html">a page of its own</a>.</li>
 </ul>
 </div></aside>
+<h2 id="where-this-lives">Where this lives</h2>
+<aside class="callout source"><p class="callout-title">Folders and files</p><div class="callout-body">
+<ul>
+<li>Gateway: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/cmd/gateway/main.go" rel="noopener noreferrer" class="src-link">start</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/server.go" rel="noopener noreferrer" class="src-link">routes and jobs</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_attach.go" rel="noopener noreferrer" class="src-link">node port</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/core.go" rel="noopener noreferrer" class="src-link">keys and counters</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/logging.go" rel="noopener noreferrer" class="src-link">log</a></li>
+<li>Nodes in five languages: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/README.md" rel="noopener noreferrer" class="src-link"><code>P2P-AI-Nodes</code></a>, and their <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/spec/NODE-SPEC.md" rel="noopener noreferrer" class="src-link">common rules</a></li>
+<li>Helpers and runners: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Nodes/Go/cmd" rel="noopener noreferrer" class="src-link"><code>P2P-AI-Nodes/Go/cmd</code></a></li>
+<li>Web app: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Web/TypeScript/src/lib/gateway.ts" rel="noopener noreferrer" class="src-link">call to the gateway</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Web/TypeScript/src/lib/db.ts" rel="noopener noreferrer" class="src-link">tables of its database</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/cmd/p2p-accounts/main.go" rel="noopener noreferrer" class="src-link">Account service</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/cmd/federation-hub/main.go" rel="noopener noreferrer" class="src-link">hub</a></li>
+<li>Archived runs: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-21_175543Z_e2e-tiers_b40fcbf/RUN.md" rel="noopener noreferrer" class="src-link">web app, gateway, three nodes and Ollama</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-19_190000Z_ci-local-compose_664cbe5/RUN.md" rel="noopener noreferrer" class="src-link">a gateway, a node and Ollama in containers, and the web app with a gateway that was restarted</a></li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a></li>
+<li><a href="p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li>
+<li><a href="configuration-and-deployment.html">Ways to run the network and its settings</a></li>
+<li><a href="../api/gateway.html">All routes of the gateway</a></li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/index.html"><span>Previous</span>Overview</a><a class="pager-next" href="../learn/p2p-protocol-and-nat-traversal.html"><span>Next</span>P2P Protocol &amp; NAT Traversal</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/index.html"><span>Previous</span>Overview</a><a class="pager-next" href="../learn/p2p-protocol-and-nat-traversal.html"><span>Next</span>How a node joins and takes work</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#end-to-end-system-topology">End-to-end system topology</a></li><li class="toc-l2"><a href="#subsystem-ownership-and-repository-layout">Subsystem ownership and repository layout</a></li><li class="toc-l2"><a href="#segmented-docker-network-topology">Segmented Docker network topology</a></li><li class="toc-l2"><a href="#two-execution-modes-never-conflated">Two execution modes, never conflated</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need-and-what-is-extra">What you need, and what is extra</a></li><li class="toc-l2"><a href="#two-doors-of-the-gateway">Two doors of the gateway</a></li><li class="toc-l2"><a href="#the-way-of-one-question">The way of one question</a></li><li class="toc-l2"><a href="#what-the-gateway-keeps-and-where">What the gateway keeps, and where</a></li><li class="toc-l2"><a href="#how-it-is-kept-safe">How it is kept safe</a></li><li class="toc-l2"><a href="#what-it-does-not-do">What it does not do</a></li><li class="toc-l2"><a href="#where-this-lives">Where this lives</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

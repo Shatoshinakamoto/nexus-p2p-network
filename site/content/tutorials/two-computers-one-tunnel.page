@@ -1,9 +1,185 @@
 ---
 title: A tunnel between two computers
-description: Keys, a relay and a port forward with p2preach, tried on one computer.
+description: Make keys, start a relay and open a port of one computer on another one with p2preach. Tried on one computer with two folders.
 group: The network
 order: 130
+ref: docs/commands/p2preach.md, docs/features/reach-port-forward.md
+lab: p2p-relay-fallback-tunnel
 ---
 # A tunnel between two computers
 
-STUB
+:::plain What you build here
+A small web page runs on a "server". You want to read it on a "laptop", but the laptop can not reach the server directly.
+So both call a third program, the relay, and it connects them, like a switchboard connects two phone calls.
+You do all of it on one computer. Two folders stand for the two computers, so nothing on your network changes and you can not break anything.
+:::
+
+## What you need
+
+- Linux or macOS with a terminal. We ran every step on Linux. It has not been tried on macOS or Windows.
+- Go 1.27 or newer to build the program, Python 3 for the test page, and `curl`.
+- A normal user account. The program refuses to run as `root`.
+- About 15 minutes and five terminal windows. The first build downloads a few packages.
+
+::::step Build the program
+In the folder of the repository:
+
+```sh
+mkdir -p ~/tunnel-test
+cd P2P-AI-Nodes/Go
+go build -o ~/tunnel-test/p2preach ./cmd/p2preach
+cd ~/tunnel-test
+mkdir -m 700 server laptop relay
+```
+
+You now have one program and three folders. In every new window, go there first with `cd ~/tunnel-test`.
+::::
+
+::::step Give each computer a key
+A key pair is like a lock and its only key. The public part may be known by everybody. The secret part stays in the file.
+
+```sh
+./p2preach keygen --public-key --out server/agent.key | tee server/public.txt
+./p2preach keygen --public-key --out laptop/device.key | tee laptop/public.txt
+```
+
+Each command says that it made a new key and prints three lines: a short id, a name made from it, and the public key.
+
+```text title="the three lines for the server"
+3f554a47b145c12275b59b5f9446870cc0cca6d6
+3f554a47b145c12275b59b5f9446870cc0cca6d6.reach.p2p-ai.invalid
+o6yVj9gNPUIE63h7gl68LJe7wtGV0bH3e3g4p8uuTVY=
+```
+
+Your lines are different. Never send the files `agent.key` and `device.key` to anybody.
+::::
+
+::::step Start the relay (window 1)
+```sh
+./p2preach relay --name localhost --self-signed relay \
+  --listen 127.0.0.1:22443 2>&1 | tee relay.log
+```
+
+The last line shows the address of the relay. The long number at the end is the fingerprint of its certificate. Whoever uses this address notices a false relay.
+
+```text title="answer, time and one line left out"
+p2preach 0.4.0: relay localhost on 127.0.0.1:22443 (STUN true, dial allow-list off)
+p2preach relay url=https://localhost:22443/pin/37e3fab2b4d6b1f2...
+```
+
+Leave this window open.
+::::
+
+::::step Start the web page (window 2)
+```sh
+mkdir server/page
+echo '<h1>Hello from the server</h1>' > server/page/index.html
+python3 -m http.server 22300 --bind 127.0.0.1 --directory server/page
+```
+
+This is the program that you want to reach. Leave it running.
+::::
+
+::::step Let the server offer its port (window 3)
+The first lines read the relay address and put the public key of the laptop on the list of allowed keys.
+
+```sh
+URL=$(grep -o 'https://[^ ]*' relay.log | head -1)
+sed -n 3p laptop/public.txt > server/forward-keys
+./p2preach serve --relay "$URL" --allow-private-relay --key-file server/agent.key \
+  --port-forward-ports 22300 --port-forward-keys server/forward-keys \
+  --port-forward-admin "$PWD/server/forwards.sock"
+```
+
+You see that one port and one key are allowed, and that the relay accepted the server:
+
+```text title="answer, shortened"
+port forwarding on: service port 4700, 1 allowed ports, 1 device keys, at most 8 forwards
+reach tunnel kind=register outcome=ok gateway=3f554a47b145...
+```
+
+`--allow-private-relay` is needed here because the relay runs on your own computer. Without it the program refuses local addresses.
+::::
+
+::::step Open the port on the laptop (window 4)
+```sh
+URL=$(grep -o 'https://[^ ]*' relay.log | head -1)
+AGENT_ID=$(sed -n 1p server/public.txt)
+AGENT_KEY=$(sed -n 3p server/public.txt)
+./p2preach forward --relay "$URL" --allow-private-relay \
+  --to "$AGENT_ID.reach.p2p-ai.invalid:4700" --server-key "$AGENT_KEY" \
+  --device-key-file laptop/device.key --remote-port 22300 --listen 127.0.0.1:22301
+```
+
+```text title="answer, shortened"
+reach dial kind=punch outcome=failed err="reach: no UDP candidates (UDP blocked?)"
+forward f411d80d34b3... open: 127.0.0.1:22301 reaches port 22300 on gateway 3f554a47b145...,
+  key exchange: post-quantum hybrid
+```
+
+The line with `punch` is expected. The program also looks for a direct path without the relay, and on one computer there is none.
+::::
+
+::::step Read the page through the tunnel
+Open a fifth window and ask for the page. Your browser at `http://127.0.0.1:22301/` works too.
+
+```sh
+curl http://127.0.0.1:22301/
+```
+
+```text title="answer"
+<h1>Hello from the server</h1>
+```
+
+You asked port 22301, but the answer came from port 22300, through the relay. Look at window 1: the relay wrote down how many bytes went through (`bytes_down`), and nothing of the page.
+::::
+
+::::step See who is connected, and close it
+```sh
+./p2preach forwards list --admin "$PWD/server/forwards.sock"
+```
+
+```text title="answer, two columns left out"
+FORWARD                           PORT   CONNS  KEY EXCHANGE
+f411d80d34b36de9e0654821b1e563a4  22300  0      post-quantum hybrid
+```
+
+Now close it. Put your own number from the first column here:
+
+```sh
+./p2preach forwards close --admin "$PWD/server/forwards.sock" f411d80d34b36de9e0654821b1e563a4
+```
+
+The answer is `closed`. The program in window 4 ends and says `the serving side closed the forward`. The `curl` command from before now fails with `Couldn't connect to server`.
+::::
+
+::::step Try something that is not allowed
+In window 4, start the `./p2preach forward` command again with `--remote-port 22` instead of `22300`:
+
+```text title="answer"
+p2preach: forward refused (port_not_allowed): the serving machine does not expose this port (its --port-forward-ports list)
+```
+
+With a key that is not on the list you get `unknown_key`.
+::::
+
+:::honest What this tutorial does not show
+- **Two real computers need a relay that both can reach.** Start it on a computer with a public address or name, for example `--name relay.example.org`, let its port through the firewall (TCP, and UDP for the direct path), listen on more than `127.0.0.1`, and give the `url=` line to both sides. Then leave out `--allow-private-relay`. We did not try this over the internet for this page.
+- You must bring the public keys to the other computer yourself, on a way that you trust.
+- On one computer no direct path is found, so you do not see hole punching here.
+- Everybody who can use your laptop can open the page while the forward runs.
+- A relay can not read the page, but it knows who is connected, when and how much. See [What a relay can see](../learn/what-a-relay-sees.html).
+:::
+
+## Stop and clean up
+
+Press Ctrl and C in windows 4 (if something still runs there), 3, 2 and 1, in this order. Then delete the folder with the keys:
+
+```sh
+rm -r ~/tunnel-test
+```
+
+## Next
+
+- [Port forwards and signals](../learn/port-forwards-and-signals.html): limits, key lists and how to take a device off.
+- [Two computers behind routers](../learn/reach.html): how a direct path is found, and when it can not work.

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two computers behind routers · NEXUS P2P Network</title>
+<meta name="description" content="How p2preach connects two home computers: STUN, hole punching, port mapping, a relay and a rendezvous, and what must be switched on.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Two computers behind routers">
+<meta property="og:description" content="How p2preach connects two home computers: STUN, hole punching, port mapping, a relay and a rendezvous, and what must be switched on.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group" open><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html" aria-current="page">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Connections between computers</span><span class="sep">/</span><span>Two computers behind routers</span></p>
+<article class="content prose">
+<h1 id="two-computers-behind-routers">Two computers behind routers</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">Direct paths and the relay passed in simulated routers made of containers; no archived run connects two real homes over the internet.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/stun-nat-hole-punching.html">Interactive 3D Lab: STUN / ICE NAT Hole Punching &amp; Relay Upgrade</a><a class="pill" href="../reference/features/reach-mode.html">Reference: Reach mode switch and LAN paths in link statistics (ADR-026 sec…</a><a class="pill" href="../reference/features/native-reach.html">Reference: Native reach</a><a class="pill" href="../reference/features/reach-rendezvous.html">Reference: Reach rendezvous</a><a class="pill" href="../reference/features/reach-portmap.html">Reference: Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a><a class="pill" href="../reference/features/turn-relay.html">Reference: Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a><a class="pill" href="../reference/features/p2p-ai-stuns.html">Reference: P2P-AI-Stuns: the project's own public STUN servers</a><a class="pill" href="../reference/features/lan-discovery.html">Reference: LAN discovery</a><a class="pill" href="../reference/commands/p2preach.html">Reference: p2preach: the connectivity agent</a><a class="pill" href="../tutorials/two-computers-one-tunnel.html">Tutorial: A tunnel between two computers</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">Two people in houses without a doorbell</p><div class="callout-body">
+<p>Your home router lets calls out, but it turns away every call that nobody inside has asked for.
+So two computers at two homes are like two people in houses without a doorbell: both can go out, neither can be visited.
+Both can step outside at the same moment and meet. One of them can ask the router for a door.
+Or both go to a café that they know and talk there. The program <code>p2preach</code> tries these ways for you.</p>
+</div></aside>
+<h2 id="what-you-can-do-with-it">What you can do with it</h2>
+<p>With <code>p2preach</code> a gateway or another program on a computer at home can be reached from outside, without opening a port by hand. It runs beside the gateway or the node. The Go gateway and the Go node have the same code built in.</p>
+<p><strong>Nothing of this is on by default.</strong> You switch it on at each side, and you need at least one server that both sides can call. The project does not run one for you.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find out what kind of router you have</td>
+<td>works</td>
+<td><code>p2preach natcheck</code> with STUN servers that you name</td>
+</tr>
+<tr>
+<td><strong>Relay</strong>: a computer with a public address that passes encrypted bytes</td>
+<td>works, off</td>
+<td><code>p2preach relay</code></td>
+</tr>
+<tr>
+<td><strong>Hole punching</strong>: both sides send at the same moment, so each router thinks its own side asked first</td>
+<td>works in the tests</td>
+<td>on as soon as a relay or a rendezvous is set; off with a list of allowed callers or a signed list of relays</td>
+</tr>
+<tr>
+<td><strong>Port mapping</strong>: a program asks the router to open one port for a while</td>
+<td>works in the tests, off</td>
+<td><code>p2preach serve --portmap auto</code> on Linux, elsewhere the address of the router</td>
+</tr>
+<tr>
+<td><strong>Rendezvous</strong>: a meeting point that passes on only addresses, never the traffic</td>
+<td>works in the tests, off</td>
+<td><code>p2preach rendezvous</code>, or <code>GATEWAY_REACH_RENDEZVOUS=on</code></td>
+</tr>
+<tr>
+<td>Search in the same home network</td>
+<td>tested in one computer only, off</td>
+<td><code>GATEWAY_DISCOVERY_LAN</code> and <code>discovery_lan</code></td>
+</tr>
+<tr>
+<td>TURN server (another kind of relay) that you already have</td>
+<td>tested with a small test server only, off</td>
+<td>the <code>--turn</code> options</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="see-what-your-router-does">See what your router does</h2>
+<p>A <strong>STUN server</strong> is a mirror: it answers a small packet with &quot;I see you at this address and port&quot;. <code>natcheck</code> asks such servers and tells you if hole punching has a chance. This is a run with a STUN server on the same computer:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2preach stun-serve --listen 127.0.0.1:22478 &amp;
+p2preach natcheck --stun 127.0.0.1:22478 --allow-private-stun --<span class="hljs-built_in">bind</span> 127.0.0.1 --ip 4</code></pre></div>
+<div class="code" data-lang="text" data-title="answer, last line left out"><div class="code-title">answer, last line left out</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">IPv4 NAT: open (no address translation; a firewall may still block unsolicited traffic, which hole punching handles)
+  Public address: 127.0.0.1:39474</code></pre></div>
+<p>At home you name <strong>two</strong> real STUN servers, with a comma between them. <code>--use-public-stun</code> asks servers of Google and Cloudflare, and their operators then see your address. The volunteer setup script does so unless you give it <code>--stun off</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>open</code></td>
+<td>no address translation in the way</td>
+</tr>
+<tr>
+<td><code>cone</code></td>
+<td>the router keeps one outside port, hole punching can work</td>
+</tr>
+<tr>
+<td><code>symmetric</code></td>
+<td>the router picks a new port for every target, hole punching usually fails</td>
+</tr>
+<tr>
+<td><code>unknown</code></td>
+<td>only one server answered, which is not enough to tell the last two apart</td>
+</tr>
+<tr>
+<td><code>no_udp</code></td>
+<td>no answer: UDP, the packet type used here, may be blocked</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-which-order-it-is-tried">In which order it is tried</h2>
+<ol>
+<li><strong>A direct path that is already open</strong> is used first.</li>
+<li><strong>The relays, one after the other.</strong> The caller can name up to four. The connection works at once.</li>
+<li><strong>Hole punching runs behind it.</strong> Both sides learn their outside addresses and send test packets for 3 seconds. If a pair of addresses answers, new connections use the direct path. If not, the relay stays, and a new try comes after 2 minutes at the earliest.</li>
+<li><strong>With a rendezvous and no relay</strong> there is only the direct path. Both sides then need a STUN server too.</li>
+</ol>
+<p>Port mapping helps step 3. It is renewed while the program runs and given back when it stops. The router must speak PCP or NAT-PMP; UPnP is not used.</p>
+<figure class="diagram"><a class="only-dark" href="../diagrams/879741f536f0cff4-dark.svg" title="Open the diagram at full size"><img src="../diagrams/879741f536f0cff4-dark.svg" alt="Both computers call a relay, the relay passes encrypted traffic, and a direct path replaces it when hole punching works." loading="lazy"></a><a class="only-light" href="../diagrams/879741f536f0cff4-light.svg" title="Open the diagram at full size"><img src="../diagrams/879741f536f0cff4-light.svg" alt="Both computers call a relay, the relay passes encrypted traffic, and a direct path replaces it when hole punching works." loading="lazy"></a></figure>
+<p>When one router is symmetric, or UDP is blocked, count on the relay. In the tests, one mapped port on the other side was enough to get a direct path again. <code>serve --punch-tcp</code> also offers the direct path over TCP.</p>
+<h2 id="what-each-side-must-switch-on">What each side must switch on</h2>
+<ul>
+<li><strong>The computer that is reached</strong> runs <code>p2preach serve</code> with the address of the relay, or a Go gateway with <code>GATEWAY_REACH_SERVE=on</code>. It gets a name that exists only inside this system, for example <code>YOUR-GATEWAY-ID.reach.p2p-ai.invalid</code>.</li>
+<li><strong>The computer that calls</strong> runs <code>p2preach dial</code>, or a Go or Python node with a <code>reach</code> block in its settings file.</li>
+<li><strong>Somebody</strong> runs the relay or the rendezvous on a public address.</li>
+<li><code>GATEWAY_REACH_MODE</code> and, in a Go node, <code>reach_mode</code> switch things off, never on. <code>auto</code> changes nothing. <code>public</code> means &quot;only at the gateway's own address&quot;: no relay, no hole punching. <code>off</code> also ends the search in the home network, and the relay or rendezvous that this gateway runs for others.</li>
+</ul>
+<div class="table-wrap"><table class="fields"><thead><tr><th>Option</th><th>Takes</th><th>Default in the code</th><th>What it does</th></tr></thead><tbody><tr><td><code>--portmap</code></td><td>text</td><td><code>"off"</code></td><td>router port mapping of the punch socket with PCP/NAT-PMP (phase 4): off, auto, or the router's private IPv4 address; needs --punch and the host's own network (not a Docker bridge) <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go#L281">source</a></td></tr><tr><td><code>--forward</code></td><td>text</td><td><span class="muted">none</span></td><td>PORT=HOST:PORT entries that dialers may reach, 1-8 <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go#L271">source</a></td></tr><tr><td><code>--dial-allow</code></td><td>text</td><td><span class="muted">none</span></td><td>file of device public keys (base64 Ed25519, one per line, at most 64) allowed to dial; needs a relay started with --dial-allow-list on; turns the punch path off; re-read on SIGHUP <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go#L297">source</a></td></tr></tbody></table></div>
+<h2 id="in-the-same-home-network">In the same home network</h2>
+<p>A Go gateway can announce itself in the local network, and a Go node can look for it, the way printers are found. The node joins on its own only a gateway that is open to everybody and whose signed notice and certificate match. It does not work through the usual Docker network.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The computer in the middle never holds the key: a node and a gateway make their own encrypted session (TLS) inside the tunnel. <a href="what-a-relay-sees.html">What a relay can see</a> also explains the case of a program that does not encrypt.</li>
+<li><code>p2preach</code> refuses to run as root.</li>
+<li>The caller refuses a relay at a private or local address unless you allow it (CWE-918).</li>
+<li>A STUN server answers one source network at most 10 times a second, so it is of little use for flooding others.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What this does not do</p><div class="callout-body">
+<ul>
+<li>There is no public relay, rendezvous or list of STUN servers of this project. You run one, or you know somebody who does.</li>
+<li>A STUN server learns your public address. A relay and a rendezvous also learn your addresses in the home network, because both sides offer them for a direct path.</li>
+<li>The tests used simulated home routers made of containers on one Windows PC: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_084400Z_reach_b73cc5f/RUN.md" rel="noopener noreferrer" class="src-link">66 of 66 checks</a> for cone and symmetric routers, rendezvous and port mapping, and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-23_075205Z_reach-gateway_d22563d/RUN.md" rel="noopener noreferrer" class="src-link">131 checks</a> of a later version (that run is marked partial because of another test).</li>
+<li>On a real home network only <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-16_160252Z_reach_9f4b823/RUN.md" rel="noopener noreferrer" class="src-link">natcheck was run</a>. We have no archived run that connects two real homes, none on macOS, and none of the search in a real local network.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/reach/dial.go" rel="noopener noreferrer" class="src-link">dial.go</a>: the order of the paths.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/reach/punch.go" rel="noopener noreferrer" class="src-link">punch.go</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/reach/portmap.go" rel="noopener noreferrer" class="src-link">portmap.go</a>: hole punching and the router.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/reach/relayserver.go" rel="noopener noreferrer" class="src-link">relayserver.go</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/reach/rendezvous.go" rel="noopener noreferrer" class="src-link">rendezvous.go</a>: the servers in the middle.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/reach_serve.go" rel="noopener noreferrer" class="src-link">reach_serve.go</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/reach_client.go" rel="noopener noreferrer" class="src-link">reach_client.go</a>: the same inside the gateway and the node.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li>Try it on one computer: <a href="../tutorials/two-computers-one-tunnel.html">A tunnel between two computers</a>.</li>
+<li><a href="port-forwards-and-signals.html">Port forwards and signals</a>: use a port of another computer.</li>
+<li>All options of the program: <a href="../reference/index.html">the reference</a>.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/chat-apis.html"><span>Previous</span>The interfaces for clients</a><a class="pager-next" href="../learn/what-a-relay-sees.html"><span>Next</span>What a relay can see</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-it">What you can do with it</a></li><li class="toc-l2"><a href="#see-what-your-router-does">See what your router does</a></li><li class="toc-l2"><a href="#in-which-order-it-is-tried">In which order it is tried</a></li><li class="toc-l2"><a href="#what-each-side-must-switch-on">What each side must switch on</a></li><li class="toc-l2"><a href="#in-the-same-home-network">In the same home network</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A local page server · NEXUS P2P Network</title>
+<meta name="description" content="A small Python program that serves a web page on your computer and passes a short, fixed list of calls on to the gateway.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="A local page server">
+<meta property="og:description" content="A small Python program that serves a web page on your computer and passes a short, fixed list of calls on to the gateway.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="examples">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html" aria-current="true">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Examples <span class="count">1</span></summary><ul><li><a href="../examples/index.html">Overview</a></li></ul></details>
+<details class="side-group" open><summary>Example programs <span class="count">5</span></summary><ul><li><a href="../examples/local-page-server.html" aria-current="page">A local page server</a></li><li><a href="../examples/p2p-web-chat.html">A chat page</a></li><li><a href="../examples/peer-mesh-console.html">Nodes and scheduler on one page</a></li><li><a href="../examples/accounts-and-federation.html">Accounts and hub on one page</a></li><li><a href="../examples/p2p-fit-gateway-console.html">Claimed and measured speed</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Example programs</span><span class="sep">/</span><span>A local page server</span></p>
+<article class="content prose">
+<h1 id="a-local-page-server">A local page server</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">Run by hand on Linux with Python 3.11, 3.12 and 3.13 and with Chromium, against a real gateway, node and engine on 22 December 2026. Not run on Windows or macOS.</span></p><p class="meta-links"><a class="pill" href="../reference/api/gateway.html">Reference: Gateway API (Go reference gateway, plus the Python, TypeScript …</a></p></div>
+
+<p>A web page can not talk to the gateway directly. This program stands between them. All other example pages use it.</p>
+<aside class="callout plain"><p class="callout-title">A porter who takes letters to one office only</p><div class="callout-body">
+<p>A browser lets a page read answers only from the house the page itself lives in. The gateway lives in another house, so
+the page gets nothing. This program is a porter: it gives you the page <strong>and</strong> carries the page's letters to the
+gateway. To the browser, both now live in one house. The porter has a short list of letters it carries. Everything else
+it refuses.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>Python 3.9 or newer. The program uses only parts that come with Python.</li>
+<li>A running gateway on the same computer, for example from
+<a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a>. There the repository lies in the
+folder <code>src</code>.</li>
+<li>A folder with a web page. The other examples bring one each.</li>
+</ul>
+<h2 id="run-it">Run it</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> src
+python3 site/examples/files/local-page-server.py site/examples/apps/p2p-web-chat</code></pre></div>
+<div class="code" data-lang="text" data-title="what you see"><div class="code-title">what you see</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">page:    http://127.0.0.1:8099/
+gateway: port 8080 (4 calls are passed on)</code></pre></div>
+<p>Open the first address in your browser. The program writes one line for each request, without your key and without what
+you asked:</p>
+<div class="code" data-lang="text" data-title="after one question, shortened"><div class="code-title">after one question, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">22/Dec/2026 18:06:08 GET / 200
+22/Dec/2026 18:06:08 GET /v1/models 200
+22/Dec/2026 18:06:10 POST /v1/chat/completions 200</code></pre></div>
+<p>Stop it with Ctrl+C.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--port</code></td>
+<td>8099</td>
+<td>the port of the page</td>
+</tr>
+<tr>
+<td><code>--gateway-port</code></td>
+<td>8080</td>
+<td>the port of the gateway on this computer</td>
+</tr>
+<tr>
+<td><code>--gateway-ca FILE</code></td>
+<td>not set</td>
+<td>for a gateway that speaks https: the file with its certificate</td>
+</tr>
+<tr>
+<td><code>--operator</code></td>
+<td>off</td>
+<td>also carries six calls that show the state of the gateway</td>
+</tr>
+<tr>
+<td><code>--accounts-port</code></td>
+<td>not set</td>
+<td>also carries three calls to an account service</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-calls-it-carries">The calls it carries</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /health</code>, <code>GET /v1/models</code>, <code>GET /v1/usage</code>, <code>POST /v1/chat/completions</code></td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>GET /v1/status</code>, <code>GET /v1/admin/fit</code>, <code>POST /v1/admin/scheduler/explain</code></td>
+<td>with <code>--operator</code></td>
+</tr>
+<tr>
+<td><code>GET /v1/admin/federation/hub</code>, <code>GET /v1/admin/federation/members</code>, <code>GET /v1/admin/federation/clusters</code></td>
+<td>with <code>--operator</code></td>
+</tr>
+<tr>
+<td><code>/accounts/metadata</code>, <code>/accounts/keys</code>, <code>/accounts/config</code></td>
+<td>with <code>--accounts-port</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The list is a table in the program. To let a page do more, add a line there.</p>
+<h2 id="the-program">The program</h2>
+<div class="code code-file" data-lang="py" data-title="examples/files/local-page-server.py"><div class="code-title">examples/files/local-page-server.py</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment">#!/usr/bin/env python3</span>
+<span class="hljs-string">&quot;&quot;&quot;Serve one folder of web pages and pass a short, fixed list of calls on to the gateway.
+
+File:     site/examples/files/local-page-server.py
+Purpose:  A browser lets a page read an answer only from the address that the page itself came from, unless
+          the other address allows more. The gateway allows nothing more. This program gives the example
+          pages and the calls one common address on this computer, so that a page can talk to the gateway.
+Usage:    python3 local-page-server.py FOLDER [--port 8099] [--gateway-port 8080] [--gateway-ca FILE]
+                                       [--operator] [--accounts-port N]
+Inputs:   the files below FOLDER; requests of a browser on this computer; answers of the gateway.
+Outputs:  the files; the answers of the gateway; one log line per request on standard error.
+Exit:     0 stopped with Ctrl+C, 1 the port is in use, 2 wrong arguments.
+
+Trust boundary: everything that arrives at the port is untrusted, also from pages of other websites that are
+open in the same browser. The person who starts the program chooses the folder and the ports.
+
+Security controls:
+  - Listens on 127.0.0.1 only, and connects to this computer only: there is no option for another address
+    (CWE-918 server-side request forgery, NIST SC-7).
+  - A gateway that speaks https must show a certificate for &quot;localhost&quot; that the given file vouches for
+    (CWE-295).
+  - The Host header must name this server, so a foreign name that points to 127.0.0.1 is refused
+    (CWE-350, &quot;DNS rebinding&quot;). A foreign Origin header is refused too (CWE-346, CWE-352).
+  - Calls: exact method and path from a fixed table, nothing else (NIST AC-3, CWE-441). The routes of an
+    operator need --operator.
+  - Files: allow-listed names and endings, no hidden files, nothing outside FOLDER, also not through a link
+    (CWE-22, CWE-59).
+  - Limits for the request body, the answer, the time and the number of requests at once (CWE-400).
+  - Every file carries a strict content security policy: no script from elsewhere, no script inside a page
+    (CWE-79).
+  - Neither headers nor bodies nor query strings are written to the log (CWE-532); a path is cleaned first
+    (CWE-117).
+Dependencies: Python 3.9 or newer, standard library only.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">import</span> argparse
+<span class="hljs-keyword">import</span> http.client
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">import</span> re
+<span class="hljs-keyword">import</span> ssl
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">import</span> threading
+<span class="hljs-keyword">from</span> http.server <span class="hljs-keyword">import</span> BaseHTTPRequestHandler, ThreadingHTTPServer
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+HOST = <span class="hljs-string">&quot;127.0.0.1&quot;</span>                    <span class="hljs-comment"># SECURITY: fixed; there is no option for another address (NIST SC-7)</span>
+MAX_REQUEST_BYTES = <span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>       <span class="hljs-comment"># largest question that is passed on</span>
+MAX_ANSWER_BYTES = <span class="hljs-number">32</span> * <span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>   <span class="hljs-comment"># largest answer that is passed back</span>
+MAX_FILE_BYTES = <span class="hljs-number">5</span> * <span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>      <span class="hljs-comment"># largest file that is served</span>
+MAX_HEADER_CHARS = <span class="hljs-number">1024</span>               <span class="hljs-comment"># longest header value that is passed on</span>
+MAX_AT_ONCE = <span class="hljs-number">16</span>                      <span class="hljs-comment"># requests that are worked on at the same time</span>
+BROWSER_TIMEOUT_S = <span class="hljs-number">30</span>                <span class="hljs-comment"># patience with a browser that sends slowly</span>
+GATEWAY_TIMEOUT_S = <span class="hljs-number">300</span>               <span class="hljs-comment"># patience with a gateway that is silent</span>
+
+<span class="hljs-comment"># The calls that are passed on: (method, path) -&gt; (program, path there). Nothing else leaves this program.</span>
+USER_CALLS = {
+    (<span class="hljs-string">&quot;GET&quot;</span>, <span class="hljs-string">&quot;/health&quot;</span>): (<span class="hljs-string">&quot;gateway&quot;</span>, <span class="hljs-string">&quot;/health&quot;</span>),
+    (<span class="hljs-string">&quot;GET&quot;</span>, <span class="hljs-string">&quot;/v1/models&quot;</span>): (<span class="hljs-string">&quot;gateway&quot;</span>, <span class="hljs-string">&quot;/v1/models&quot;</span>),
+    (<span class="hljs-string">&quot;GET&quot;</span>, <span class="hljs-string">&quot;/v1/usage&quot;</span>): (<span class="hljs-string">&quot;gateway&quot;</span>, <span class="hljs-string">&quot;/v1/usage&quot;</span>),
+    (<span class="hljs-string">&quot;POST&quot;</span>, <span class="hljs-string">&quot;/v1/chat/completions&quot;</span>): (<span class="hljs-string">&quot;gateway&quot;</span>, <span class="hljs-string">&quot;/v1/chat/completions&quot;</span>),
+}
+<span class="hljs-comment"># Only with --operator. They read; none of them changes the gateway. They still need a key of the operator.</span>
+OPERATOR_CALLS = {
+    (<span class="hljs-string">&quot;GET&quot;</span>, <span class="hljs-string">&quot;/v1/status&quot;</span>): (<span class="hljs-string">&quot;gateway&quot;</span>, <span class="hljs-string">&quot;/v1/status&quot;</span>),
+    (<span class="hljs-string">&quot;GET&quot;</span>, <span class="hljs-string">&quot;/v1/admin/fit&quot;</span>): (<span class="hljs-string">&quot;gateway&quot;</span>, <span class="hljs-string">&quot;/v1/admin/fit&quot;</span>),
+    (<span class="hljs-string">&quot;POST&quot;</span>, <span class="hljs-string">&quot;/v1/admin/scheduler/explain&quot;</span>): (<span class="hljs-string">&quot;gateway&quot;</span>, <span class="hljs-string">&quot;/v1/admin/scheduler/explain&quot;</span>),
+    (<span class="hljs-string">&quot;GET&quot;</span>, <span class="hljs-string">&quot;/v1/admin/federation/hub&quot;</span>): (<span class="hljs-string">&quot;gateway&quot;</span>, <span class="hljs-string">&quot;/v1/admin/federation/hub&quot;</span>),
+    (<span class="hljs-string">&quot;GET&quot;</span>, <span class="hljs-string">&quot;/v1/admin/federation/members&quot;</span>): (<span class="hljs-string">&quot;gateway&quot;</span>, <span class="hljs-string">&quot;/v1/admin/federation/members&quot;</span>),
+    (<span class="hljs-string">&quot;GET&quot;</span>, <span class="hljs-string">&quot;/v1/admin/federation/clusters&quot;</span>): (<span class="hljs-string">&quot;gateway&quot;</span>, <span class="hljs-string">&quot;/v1/admin/federation/clusters&quot;</span>),
+}
+<span class="hljs-comment"># Only with --accounts-port. The account service uses path names that the gateway uses too, hence the prefix.</span>
+ACCOUNT_CALLS = {
+    (<span class="hljs-string">&quot;GET&quot;</span>, <span class="hljs-string">&quot;/accounts/metadata&quot;</span>): (<span class="hljs-string">&quot;accounts&quot;</span>, <span class="hljs-string">&quot;/.well-known/oauth-authorization-server&quot;</span>),
+    (<span class="hljs-string">&quot;GET&quot;</span>, <span class="hljs-string">&quot;/accounts/keys&quot;</span>): (<span class="hljs-string">&quot;accounts&quot;</span>, <span class="hljs-string">&quot;/v1/keys&quot;</span>),
+    (<span class="hljs-string">&quot;GET&quot;</span>, <span class="hljs-string">&quot;/accounts/config&quot;</span>): (<span class="hljs-string">&quot;accounts&quot;</span>, <span class="hljs-string">&quot;/v1/config&quot;</span>),
+}
+
+<span class="hljs-comment"># SECURITY: allow-lists for the headers in both directions; cookies and everything else stay behind (CWE-200).</span>
+REQUEST_HEADERS = (<span class="hljs-string">&quot;Authorization&quot;</span>, <span class="hljs-string">&quot;Content-Type&quot;</span>, <span class="hljs-string">&quot;Accept&quot;</span>, <span class="hljs-string">&quot;X-P2P-Trust&quot;</span>)
+ANSWER_HEADERS = (<span class="hljs-string">&quot;Content-Type&quot;</span>, <span class="hljs-string">&quot;Content-Length&quot;</span>, <span class="hljs-string">&quot;Retry-After&quot;</span>, <span class="hljs-string">&quot;X-Request-Id&quot;</span>, <span class="hljs-string">&quot;X-P2P-Job-Id&quot;</span>)
+
+FILE_TYPES = {
+    <span class="hljs-string">&quot;.html&quot;</span>: <span class="hljs-string">&quot;text/html; charset=utf-8&quot;</span>, <span class="hljs-string">&quot;.js&quot;</span>: <span class="hljs-string">&quot;text/javascript; charset=utf-8&quot;</span>,
+    <span class="hljs-string">&quot;.css&quot;</span>: <span class="hljs-string">&quot;text/css; charset=utf-8&quot;</span>, <span class="hljs-string">&quot;.json&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span>,
+    <span class="hljs-string">&quot;.svg&quot;</span>: <span class="hljs-string">&quot;image/svg+xml&quot;</span>, <span class="hljs-string">&quot;.png&quot;</span>: <span class="hljs-string">&quot;image/png&quot;</span>, <span class="hljs-string">&quot;.ico&quot;</span>: <span class="hljs-string">&quot;image/x-icon&quot;</span>,
+}
+<span class="hljs-comment"># SECURITY: one part of a path. It starts with a letter, a digit or &quot;_&quot;, so &quot;.&quot;, &quot;..&quot; and hidden files can not</span>
+<span class="hljs-comment"># match (CWE-22).</span>
+NAME_RE = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$&quot;</span>)
+PAGE_POLICY = (<span class="hljs-string">&quot;default-src &#x27;none&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; &quot;</span>
+               <span class="hljs-string">&quot;connect-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-ancestors &#x27;none&#x27;&quot;</span>)
+
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PageServer</span>(<span class="hljs-title class_ inherited__">ThreadingHTTPServer</span>):
+    <span class="hljs-string">&quot;&quot;&quot;The listening server with its settings. Every request runs in a thread of its own.&quot;&quot;&quot;</span>
+
+    daemon_threads = <span class="hljs-literal">True</span>             <span class="hljs-comment"># Ctrl+C ends the program although an answer is still running</span>
+    allow_reuse_address = os.name != <span class="hljs-string">&quot;nt&quot;</span>   <span class="hljs-comment"># on Windows this option would let two programs share one port</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, folder: Path, port: <span class="hljs-built_in">int</span>, ports: <span class="hljs-built_in">dict</span>, calls: <span class="hljs-built_in">dict</span>, tls=<span class="hljs-literal">None</span></span>):
+        <span class="hljs-string">&quot;&quot;&quot;Open the port. Raises OSError when it is taken.
+
+        folder: the folder to serve. port: the port to listen on. ports: program name -&gt; its port on this
+        computer. calls: the allowed calls. tls: an ssl.SSLContext when the gateway speaks https, else None.
+        &quot;&quot;&quot;</span>
+        <span class="hljs-built_in">super</span>().__init__((HOST, port), Handler)
+        <span class="hljs-variable language_">self</span>.folder = folder
+        <span class="hljs-variable language_">self</span>.ports = ports
+        <span class="hljs-variable language_">self</span>.calls = calls
+        <span class="hljs-variable language_">self</span>.tls = tls
+        <span class="hljs-variable language_">self</span>.names = {<span class="hljs-string">f&quot;<span class="hljs-subst">{HOST}</span>:<span class="hljs-subst">{port}</span>&quot;</span>, <span class="hljs-string">f&quot;localhost:<span class="hljs-subst">{port}</span>&quot;</span>}   <span class="hljs-comment"># the only accepted Host headers</span>
+        <span class="hljs-variable language_">self</span>.slots = threading.BoundedSemaphore(MAX_AT_ONCE)
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">handle_error</span>(<span class="hljs-params">self, request, client_address</span>):
+        <span class="hljs-string">&quot;&quot;&quot;Say only the kind of an unexpected error; a full trace could show a header (CWE-209, CWE-532).&quot;&quot;&quot;</span>
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;error: <span class="hljs-subst">{sys.exc_info()[<span class="hljs-number">0</span>].__name__}</span>&quot;</span>, file=sys.stderr)
+
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Handler</span>(<span class="hljs-title class_ inherited__">BaseHTTPRequestHandler</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Answers one request: a file of the folder, or a call from the table.&quot;&quot;&quot;</span>
+
+    server_version = <span class="hljs-string">&quot;local-page-server&quot;</span>
+    sys_version = <span class="hljs-string">&quot;&quot;</span>                  <span class="hljs-comment"># do not tell the Python version</span>
+    timeout = BROWSER_TIMEOUT_S       <span class="hljs-comment"># SECURITY: silence does not hold a thread for ever (CWE-400)</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">do_GET</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-variable language_">self</span>.answer()
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">do_HEAD</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-variable language_">self</span>.answer()
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">do_POST</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-variable language_">self</span>.answer()
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">answer</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-string">&quot;&quot;&quot;Check where the request comes from, then serve a file or pass the call on.&quot;&quot;&quot;</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-variable language_">self</span>.server.slots.acquire(blocking=<span class="hljs-literal">False</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">503</span>, <span class="hljs-string">&quot;too many requests at once&quot;</span>)
+        <span class="hljs-keyword">try</span>:
+            <span class="hljs-comment"># SECURITY: a page of another website can reach 127.0.0.1 under its own name; that name shows up</span>
+            <span class="hljs-comment"># here (CWE-350). Two Host headers are refused as well.</span>
+            hosts = <span class="hljs-variable language_">self</span>.headers.get_all(<span class="hljs-string">&quot;Host&quot;</span>) <span class="hljs-keyword">or</span> []
+            <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(hosts) != <span class="hljs-number">1</span> <span class="hljs-keyword">or</span> hosts[<span class="hljs-number">0</span>].lower() <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>.server.names:
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">403</span>, <span class="hljs-string">&quot;wrong host name; open the address that the program printed&quot;</span>)
+            origin = <span class="hljs-variable language_">self</span>.headers.get(<span class="hljs-string">&quot;Origin&quot;</span>)
+            <span class="hljs-comment"># SECURITY: a call from the page of another address names that address here (CWE-346, CWE-352).</span>
+            <span class="hljs-keyword">if</span> origin <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">and</span> origin.lower() != <span class="hljs-string">f&quot;http://<span class="hljs-subst">{hosts[<span class="hljs-number">0</span>].lower()}</span>&quot;</span>:
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">403</span>, <span class="hljs-string">&quot;this server answers its own pages only&quot;</span>)
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-variable language_">self</span>.path.startswith(<span class="hljs-string">&quot;/&quot;</span>):
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">400</span>, <span class="hljs-string">&quot;the path must start with /&quot;</span>)
+            call = <span class="hljs-variable language_">self</span>.server.calls.get((<span class="hljs-variable language_">self</span>.command, <span class="hljs-variable language_">self</span>.path))
+            <span class="hljs-keyword">if</span> call <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.pass_on(*call)
+            <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.command == <span class="hljs-string">&quot;POST&quot;</span>:
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">404</span>, <span class="hljs-string">&quot;this path is not on the list&quot;</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.send_file()
+        <span class="hljs-keyword">finally</span>:
+            <span class="hljs-variable language_">self</span>.server.slots.release()
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">send_file</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-string">&quot;&quot;&quot;Send one file of the folder. A path that ends with &quot;/&quot; means the index.html there.&quot;&quot;&quot;</span>
+        parts = <span class="hljs-variable language_">self</span>.path.split(<span class="hljs-string">&quot;/&quot;</span>)[<span class="hljs-number">1</span>:]
+        <span class="hljs-keyword">if</span> parts[-<span class="hljs-number">1</span>] == <span class="hljs-string">&quot;&quot;</span>:
+            parts[-<span class="hljs-number">1</span>] = <span class="hljs-string">&quot;index.html&quot;</span>
+        path = <span class="hljs-variable language_">self</span>.server.folder.joinpath(*parts) <span class="hljs-keyword">if</span> <span class="hljs-built_in">all</span>(NAME_RE.<span class="hljs-keyword">match</span>(p) <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> parts) <span class="hljs-keyword">else</span> <span class="hljs-literal">None</span>
+        kind = FILE_TYPES.get(path.suffix.lower()) <span class="hljs-keyword">if</span> path <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> <span class="hljs-literal">None</span>
+        <span class="hljs-keyword">try</span>:
+            <span class="hljs-comment"># SECURITY: resolve() follows links; the result must still lie inside the folder (CWE-22, CWE-59).</span>
+            <span class="hljs-keyword">if</span> kind <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> path.resolve(strict=<span class="hljs-literal">True</span>).is_relative_to(<span class="hljs-variable language_">self</span>.server.folder):
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">404</span>, <span class="hljs-string">&quot;no such file, and this path is not on the list of calls&quot;</span>)
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> path.is_file():
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">404</span>, <span class="hljs-string">&quot;no such file, and this path is not on the list of calls&quot;</span>)
+            <span class="hljs-keyword">if</span> path.stat().st_size &gt; MAX_FILE_BYTES:
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">413</span>, <span class="hljs-string">&quot;the file is too large&quot;</span>)
+            data = path.read_bytes()
+        <span class="hljs-keyword">except</span> OSError:
+            <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">404</span>, <span class="hljs-string">&quot;no such file, and this path is not on the list of calls&quot;</span>)
+        <span class="hljs-variable language_">self</span>.send_response(<span class="hljs-number">200</span>)
+        <span class="hljs-variable language_">self</span>.send_header(<span class="hljs-string">&quot;Content-Type&quot;</span>, kind)
+        <span class="hljs-variable language_">self</span>.send_header(<span class="hljs-string">&quot;Content-Length&quot;</span>, <span class="hljs-built_in">str</span>(<span class="hljs-built_in">len</span>(data)))
+        <span class="hljs-variable language_">self</span>.send_header(<span class="hljs-string">&quot;Content-Security-Policy&quot;</span>, PAGE_POLICY)   <span class="hljs-comment"># SECURITY: own scripts only (CWE-79)</span>
+        <span class="hljs-variable language_">self</span>.safe_headers()
+        <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.command != <span class="hljs-string">&quot;HEAD&quot;</span>:
+            <span class="hljs-variable language_">self</span>.wfile.write(data)
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">pass_on</span>(<span class="hljs-params">self, program: <span class="hljs-built_in">str</span>, path: <span class="hljs-built_in">str</span></span>):
+        <span class="hljs-string">&quot;&quot;&quot;Send the call to the gateway (or the account service) and hand the answer back piece by piece.&quot;&quot;&quot;</span>
+        body = <span class="hljs-literal">None</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.command == <span class="hljs-string">&quot;POST&quot;</span>:
+            <span class="hljs-comment"># SECURITY: one clear length, checked before anything is read (CWE-400, CWE-444).</span>
+            length = <span class="hljs-variable language_">self</span>.headers.get(<span class="hljs-string">&quot;Content-Length&quot;</span>, <span class="hljs-string">&quot;&quot;</span>)
+            <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.headers.get(<span class="hljs-string">&quot;Transfer-Encoding&quot;</span>) <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> re.fullmatch(<span class="hljs-string">r&quot;[0-9]{1,9}&quot;</span>, length):
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">411</span>, <span class="hljs-string">&quot;a body needs a Content-Length&quot;</span>)
+            <span class="hljs-keyword">if</span> <span class="hljs-built_in">int</span>(length) &gt; MAX_REQUEST_BYTES:
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">413</span>, <span class="hljs-string">&quot;the body is larger than 1 MiB&quot;</span>)
+            body = <span class="hljs-variable language_">self</span>.rfile.read(<span class="hljs-built_in">int</span>(length))
+            <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(body) != <span class="hljs-built_in">int</span>(length):
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">400</span>, <span class="hljs-string">&quot;the body is shorter than announced&quot;</span>)
+        headers = {name: <span class="hljs-variable language_">self</span>.headers[name] <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> REQUEST_HEADERS <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.headers.get(name) <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>}
+        <span class="hljs-comment"># SECURITY: short and without control signs, so no second header can hide in a value (CWE-113).</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">any</span>(<span class="hljs-built_in">len</span>(v) &gt; MAX_HEADER_CHARS <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> v.isprintable() <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> headers.values()):
+            <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">400</span>, <span class="hljs-string">&quot;a header is too long or not plain text&quot;</span>)
+        port = <span class="hljs-variable language_">self</span>.server.ports[program]
+        <span class="hljs-keyword">if</span> program == <span class="hljs-string">&quot;gateway&quot;</span> <span class="hljs-keyword">and</span> <span class="hljs-variable language_">self</span>.server.tls <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+            <span class="hljs-comment"># SECURITY: the context checks the certificate and the name &quot;localhost&quot; in it (CWE-295).</span>
+            connection = http.client.HTTPSConnection(<span class="hljs-string">&quot;localhost&quot;</span>, port, context=<span class="hljs-variable language_">self</span>.server.tls,
+                                                     timeout=GATEWAY_TIMEOUT_S)
+        <span class="hljs-keyword">else</span>:
+            connection = http.client.HTTPConnection(HOST, port, timeout=GATEWAY_TIMEOUT_S)
+        <span class="hljs-keyword">try</span>:
+            <span class="hljs-keyword">try</span>:
+                connection.request(<span class="hljs-variable language_">self</span>.command, path, body=body, headers=headers)
+                answer = connection.getresponse()   <span class="hljs-comment"># redirects are not followed (CWE-601)</span>
+            <span class="hljs-keyword">except</span> (OSError, http.client.HTTPException):
+                <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.refuse(<span class="hljs-number">502</span>, <span class="hljs-string">f&quot;the program &#x27;<span class="hljs-subst">{program}</span>&#x27; on port <span class="hljs-subst">{port}</span> does not answer&quot;</span>)
+            <span class="hljs-variable language_">self</span>.send_response(answer.status)
+            <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> ANSWER_HEADERS:
+                <span class="hljs-keyword">if</span> answer.headers.get(name) <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+                    <span class="hljs-variable language_">self</span>.send_header(name, answer.headers[name])
+            <span class="hljs-variable language_">self</span>.safe_headers()
+            sent = <span class="hljs-number">0</span>
+            <span class="hljs-keyword">while</span> sent &lt; MAX_ANSWER_BYTES:
+                piece = answer.read1(<span class="hljs-number">65536</span>)   <span class="hljs-comment"># returns as soon as something is there, so a stream stays one</span>
+                <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> piece:
+                    <span class="hljs-keyword">break</span>
+                <span class="hljs-variable language_">self</span>.wfile.write(piece)
+                sent += <span class="hljs-built_in">len</span>(piece)
+        <span class="hljs-keyword">except</span> (OSError, http.client.HTTPException):
+            <span class="hljs-keyword">pass</span>   <span class="hljs-comment"># The browser or the gateway went away in the middle. Nobody is left to tell.</span>
+        <span class="hljs-keyword">finally</span>:
+            connection.close()   <span class="hljs-comment"># the gateway sees that and stops the work</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">safe_headers</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-string">&quot;&quot;&quot;Headers for every answer, then the empty line that ends them.&quot;&quot;&quot;</span>
+        <span class="hljs-variable language_">self</span>.send_header(<span class="hljs-string">&quot;X-Content-Type-Options&quot;</span>, <span class="hljs-string">&quot;nosniff&quot;</span>)
+        <span class="hljs-variable language_">self</span>.send_header(<span class="hljs-string">&quot;Referrer-Policy&quot;</span>, <span class="hljs-string">&quot;no-referrer&quot;</span>)
+        <span class="hljs-variable language_">self</span>.send_header(<span class="hljs-string">&quot;Cache-Control&quot;</span>, <span class="hljs-string">&quot;no-store&quot;</span>)   <span class="hljs-comment"># answers and pages are not kept on disk (CWE-525)</span>
+        <span class="hljs-variable language_">self</span>.end_headers()
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">refuse</span>(<span class="hljs-params">self, status: <span class="hljs-built_in">int</span>, message: <span class="hljs-built_in">str</span></span>):
+        <span class="hljs-string">&quot;&quot;&quot;Send an error in the same form as the gateway.&quot;&quot;&quot;</span>
+        data = json.dumps({<span class="hljs-string">&quot;error&quot;</span>: {<span class="hljs-string">&quot;message&quot;</span>: message, <span class="hljs-string">&quot;type&quot;</span>: <span class="hljs-string">&quot;local_page_server&quot;</span>}}).encode()
+        <span class="hljs-variable language_">self</span>.send_response(status)
+        <span class="hljs-variable language_">self</span>.send_header(<span class="hljs-string">&quot;Content-Type&quot;</span>, <span class="hljs-string">&quot;application/json&quot;</span>)
+        <span class="hljs-variable language_">self</span>.send_header(<span class="hljs-string">&quot;Content-Length&quot;</span>, <span class="hljs-built_in">str</span>(<span class="hljs-built_in">len</span>(data)))
+        <span class="hljs-variable language_">self</span>.safe_headers()
+        <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.command != <span class="hljs-string">&quot;HEAD&quot;</span>:
+            <span class="hljs-variable language_">self</span>.wfile.write(data)
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">log_request</span>(<span class="hljs-params">self, code=<span class="hljs-string">&quot;-&quot;</span>, size=<span class="hljs-string">&quot;-&quot;</span></span>):
+        <span class="hljs-string">&quot;&quot;&quot;One line: method, path, status.
+
+        SECURITY: no query, no header, no body (CWE-532), and no control signs (CWE-117).
+        &quot;&quot;&quot;</span>
+        path = re.sub(<span class="hljs-string">r&quot;[^A-Za-z0-9._/-]&quot;</span>, <span class="hljs-string">&quot;?&quot;</span>, (<span class="hljs-built_in">getattr</span>(<span class="hljs-variable language_">self</span>, <span class="hljs-string">&quot;path&quot;</span>, <span class="hljs-string">&quot;&quot;</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;&quot;</span>).split(<span class="hljs-string">&quot;?&quot;</span>)[<span class="hljs-number">0</span>])[:<span class="hljs-number">120</span>]
+        method = re.sub(<span class="hljs-string">r&quot;[^A-Z]&quot;</span>, <span class="hljs-string">&quot;?&quot;</span>, <span class="hljs-variable language_">self</span>.command <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;&quot;</span>)[:<span class="hljs-number">10</span>]
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{self.log_date_time_string()}</span> <span class="hljs-subst">{method}</span> <span class="hljs-subst">{path}</span> <span class="hljs-subst">{<span class="hljs-built_in">int</span>(code)}</span>&quot;</span>, file=sys.stderr, flush=<span class="hljs-literal">True</span>)
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">log_message</span>(<span class="hljs-params">self, <span class="hljs-built_in">format</span>, *args</span>):
+        <span class="hljs-string">&quot;&quot;&quot;Silence the other messages of the base class: they repeat text of the request (CWE-532).&quot;&quot;&quot;</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">port_number</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">int</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Turn an argument into a port from 1024 to 65535, or raise the error that argparse shows (CWE-20).&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> re.fullmatch(<span class="hljs-string">r&quot;[0-9]{4,5}&quot;</span>, text) <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> <span class="hljs-number">1024</span> &lt;= <span class="hljs-built_in">int</span>(text) &lt;= <span class="hljs-number">65535</span>:
+        <span class="hljs-keyword">raise</span> argparse.ArgumentTypeError(<span class="hljs-string">&quot;must be a number from 1024 to 65535&quot;</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">int</span>(text)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-built_in">int</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Read the arguments, start the server and run until Ctrl+C. Returns the exit code.&quot;&quot;&quot;</span>
+    parser = argparse.ArgumentParser(
+        description=<span class="hljs-string">&quot;Serve a folder on 127.0.0.1 and pass a fixed list of calls on to the gateway on this computer.&quot;</span>)
+    parser.add_argument(<span class="hljs-string">&quot;folder&quot;</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;folder with the page (it needs an index.html)&quot;</span>)
+    parser.add_argument(<span class="hljs-string">&quot;--port&quot;</span>, <span class="hljs-built_in">type</span>=port_number, default=<span class="hljs-number">8099</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;port of this server (default 8099)&quot;</span>)
+    parser.add_argument(<span class="hljs-string">&quot;--gateway-port&quot;</span>, <span class="hljs-built_in">type</span>=port_number, default=<span class="hljs-number">8080</span>,
+                        <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;port of the gateway (default 8080)&quot;</span>)
+    parser.add_argument(<span class="hljs-string">&quot;--gateway-ca&quot;</span>, metavar=<span class="hljs-string">&quot;FILE&quot;</span>,
+                        <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;the gateway speaks https; FILE holds its certificate or CA&quot;</span>)
+    parser.add_argument(<span class="hljs-string">&quot;--operator&quot;</span>, action=<span class="hljs-string">&quot;store_true&quot;</span>,
+                        <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;also pass on calls that need a key of the operator&quot;</span>)
+    parser.add_argument(<span class="hljs-string">&quot;--accounts-port&quot;</span>, <span class="hljs-built_in">type</span>=port_number, <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;also pass on calls to an account service&quot;</span>)
+    args = parser.parse_args()
+    folder = Path(args.folder).resolve()
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> (folder / <span class="hljs-string">&quot;index.html&quot;</span>).is_file():
+        parser.error(<span class="hljs-string">&quot;the folder has no index.html&quot;</span>)   <span class="hljs-comment"># stops with exit code 2</span>
+    <span class="hljs-keyword">try</span>:
+        tls = ssl.create_default_context(cafile=args.gateway_ca) <span class="hljs-keyword">if</span> args.gateway_ca <span class="hljs-keyword">else</span> <span class="hljs-literal">None</span>
+    <span class="hljs-keyword">except</span> (OSError, ssl.SSLError):
+        parser.error(<span class="hljs-string">&quot;--gateway-ca is not a certificate file&quot;</span>)
+    calls, ports = <span class="hljs-built_in">dict</span>(USER_CALLS), {<span class="hljs-string">&quot;gateway&quot;</span>: args.gateway_port}
+    <span class="hljs-keyword">if</span> args.operator:
+        calls.update(OPERATOR_CALLS)
+    <span class="hljs-keyword">if</span> args.accounts_port:
+        calls.update(ACCOUNT_CALLS)
+        ports[<span class="hljs-string">&quot;accounts&quot;</span>] = args.accounts_port
+    <span class="hljs-keyword">try</span>:
+        server = PageServer(folder, args.port, ports, calls, tls)
+    <span class="hljs-keyword">except</span> OSError <span class="hljs-keyword">as</span> error:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;cannot listen on port <span class="hljs-subst">{args.port}</span>: <span class="hljs-subst">{error.strerror}</span>&quot;</span>, file=sys.stderr)
+        <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;page:    http://<span class="hljs-subst">{HOST}</span>:<span class="hljs-subst">{args.port}</span>/&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;gateway: port <span class="hljs-subst">{args.gateway_port}</span> (<span class="hljs-subst">{<span class="hljs-built_in">len</span>(calls)}</span> calls are passed on)&quot;</span>, flush=<span class="hljs-literal">True</span>)
+    <span class="hljs-keyword">try</span>:
+        server.serve_forever()
+    <span class="hljs-keyword">except</span> KeyboardInterrupt:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;stopped&quot;</span>, file=sys.stderr)
+    <span class="hljs-keyword">finally</span>:
+        server.server_close()
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    sys.exit(main())</code></pre></div><p class="src-note">Read at build time from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/site/examples/files/local-page-server.py"><code>site/examples/files/local-page-server.py</code></a>.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>It looks at the sender.</strong> The browser writes into each request which house it thinks it is talking to (<code>Host</code>) and
+which page asks (<code>Origin</code>). Both must be the address of this program.</li>
+<li><strong>It compares the call with its table.</strong> Method and path must match exactly. Otherwise it looks for a file.</li>
+<li><strong>It passes the call on</strong> with four headers only: your key, the kind of content, what the page accepts, and the wish
+for a trust level. Cookies and everything else stay behind.</li>
+<li><strong>It hands the answer back in pieces</strong>, as they arrive. So a long answer appears while the model is still writing.
+When you close the page, it closes the call at the next piece, and the gateway stops the node.</li>
+</ol>
+<h2 id="when-something-is-wrong">When something is wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What we did</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stopped the gateway</td>
+<td><code>the program 'gateway' on port 8080 does not answer</code> (status 502)</td>
+</tr>
+<tr>
+<td>Asked for a path that is not on the list</td>
+<td><code>no such file, and this path is not on the list of calls</code> (404)</td>
+</tr>
+<tr>
+<td>Called it under another name</td>
+<td><code>wrong host name; open the address that the program printed</code> (403)</td>
+</tr>
+<tr>
+<td>Called it from the page of another address</td>
+<td><code>this server answers its own pages only</code> (403)</td>
+</tr>
+<tr>
+<td>Sent more than 1 MiB</td>
+<td><code>the body is larger than 1 MiB</code> (413)</td>
+</tr>
+<tr>
+<td>Started it twice on one port</td>
+<td><code>cannot listen on port 8099: Address already in use</code>, exit code 1</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout secure"><p class="callout-title">What protects you here</p><div class="callout-body">
+<ul>
+<li>It listens on <code>127.0.0.1</code> only. Other computers can not reach it (NIST SC-7).</li>
+<li>It has no option for another address, so nobody can use it as a bridge into your network (CWE-918).</li>
+<li>A foreign website that is open in the same browser is refused by its name (CWE-350) and by its origin (CWE-346).</li>
+<li>It serves only files with an expected name and ending from the one folder, no hidden files, and it does not follow a
+link out of the folder (CWE-22, CWE-59).</li>
+<li>Pages may load scripts only from this address, and scripts inside a page do not run (CWE-79).</li>
+<li>Limits: 1 MiB for a question, 32 MiB for an answer, 16 requests at once, 5 minutes of silence (CWE-400).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>It is a tool for one person on one computer. It has no login. Another user of the same computer can open the page, but
+needs a key of their own to ask something.</li>
+<li>It sends your key to the gateway as it is, over plain HTTP inside the computer, unless you use <code>--gateway-ca</code>.</li>
+<li>With <code>--gateway-ca</code> the certificate must be made for the name <code>localhost</code>.</li>
+<li>It keeps nothing: no pages, no answers, no counters.</li>
+<li>The gateway can send answers in bigger pieces than single words. How big they are depends on the engine.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/web-client-hello.html">Make a first page yourself</a>.</li>
+<li><a href="p2p-web-chat.html">The chat page</a>, <a href="peer-mesh-console.html">nodes and scheduler</a>,
+<a href="p2p-fit-gateway-console.html">claimed and measured speed</a>, <a href="accounts-and-federation.html">accounts and hub</a>.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/index.html"><span>Previous</span>Overview</a><a class="pager-next" href="../examples/p2p-web-chat.html"><span>Next</span>A chat page</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#run-it">Run it</a></li><li class="toc-l2"><a href="#the-calls-it-carries">The calls it carries</a></li><li class="toc-l2"><a href="#the-program">The program</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l2"><a href="#when-something-is-wrong">When something is wrong</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

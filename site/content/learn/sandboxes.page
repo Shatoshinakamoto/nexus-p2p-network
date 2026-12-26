@@ -1,9 +1,122 @@
 ---
-title: Where code runs
-description: Runners with and without containers on Linux and Windows, and what each protects.
+title: Where code runs that a model wrote
+description: The sandbox runner of a volunteer computer: with a container, without a container on Linux and Windows, long sessions, images with languages, limits, and what each kind protects.
 group: Work on the network
 order: 430
+status: verified
+status_note: The container runner and the runners without containers passed archived end-to-end runs on Linux and on one Windows computer; the runner in a Windows virtual machine was never run whole, and macOS has none.
+ref: docs/features/sandbox-runner.md, docs/features/native-sandbox.md, docs/features/codex-linux-sandbox.md, docs/features/codex-windows-sandbox.md, docs/features/sandbox-sessions.md, docs/features/dev-images.md, docs/commands/p2psandbox.md
+lab: p2p-docker-zero-egress, segmented-docker-sandbox, p2p-windows-job-sandbox
+tutorial: workspaces-agents-and-sandbox
 ---
-# Where code runs
+# Where code runs that a model wrote
 
-STUB
+:::plain A playroom with a locked door
+A child may paint, cut and glue in the playroom as wildly as it likes. The door to the rest of the house is closed, there
+is no telephone, and after an hour somebody tidies up. A **sandbox** is such a room for programs. Code written by a model,
+or sent by a stranger, runs in it and reaches neither your files nor the internet. How thick the walls are depends on the
+kind of room.
+:::
+
+## What you can do with it
+
+A person or an [agent run](agent-runs.html) can have code run on a volunteer's computer: run the tests of a project, start
+a script, build a program. The answer holds every command, its exit code, its output and the time it took.
+
+It needs a yes on both sides:
+
+- the operator of the gateway sets `GATEWAY_EXEC` to `admin` or `all`;
+- the volunteer starts the program `p2psandbox` next to the node and names its socket in the node's settings.
+
+A runner without a container needs one more yes from the operator, `GATEWAY_ACCEPT_HOST_RUNNERS=true`, because its walls
+are thinner. The [volunteer setup script](repo:deploy/volunteer/setup.sh) already includes a runner in a container;
+`--linux off` leaves it out, and `--linux` with a name picks another image.
+
+## The kinds of runner, by system
+
+| System | Runner | What holds the code back | State |
+|---|---|---|---|
+| Any with Docker or Podman | container (default) | no network, read-only system, no special rights, own user, limits for memory, processor and processes | passed on [a Windows computer with Docker Desktop](repo:HistoryTest/runs/2026-11-12_100300Z_sandbox_a3417ab/RUN.md) |
+| Linux without containers | `linux-native` | the kernel functions Landlock (which files) and seccomp (which system calls, no network) | passed in [an archived run](repo:HistoryTest/runs/2026-12-06_124852Z_native-sandbox_f082615/RUN.md) and for this page |
+| Linux without containers | `codex-linux` | the program bubblewrap gives the job its own small view of the files; seccomp blocks system calls | the runner's tests passed with the real helper in [an archived run](repo:HistoryTest/runs/2026-12-07_081410Z_codexbox-linux_a98ce5c/RUN.md) |
+| Windows 11 | `windows-mxc` | a process container of Windows, a preview by Microsoft | passed on [one computer](repo:HistoryTest/runs/2026-12-06_130107Z_native-sandbox_edf8354/RUN.md) |
+| Windows | `codex-elevated` | a separate local account and firewall rules, needs administrator rights once | passed on [one computer](repo:HistoryTest/runs/2026-11-30_111852Z_winbox-codex_de98a60/RUN.md) |
+| Windows inside a virtual machine | `vm` | a whole second Windows | parts tested; the full installation [stopped for lack of KVM](repo:HistoryTest/runs/2026-11-12_170707Z_windows-vm_c3d03b0/RUN.md) |
+| macOS | none | | not built |
+
+## See the walls
+
+`p2psandbox --check` tries out its own walls and prints what it found. It refuses to work as the administrator `root`:
+
+```text title="p2psandbox --check, as an ordinary user, shortened"
+jobs confined by p2p-nativebox 0.1.0 (map[landlock:partial landlock_abi:7 netns:true private_tmp:true seccomp:true])
+{ "backend": "linux-native", "isolation": "host-os", "network": "none", "version": "0.4.0" }
+```
+
+We then let a small Python file try four things through the gateway, with the runner `linux-native`:
+
+```text title="output of the job"
+open a network connection -> Operation not permitted
+read the person's home folder -> Permission denied
+write outside the project -> Permission denied
+write inside the project -> allowed
+```
+
+## How a job goes
+
+1. The gateway checks the request and picks a node whose runner has no network and enough room.
+2. It signs the job. The node passes it on without changing it.
+3. The runner checks the signature again by itself, makes an empty folder and starts each command directly, without a shell.
+4. It stops everything that is left over, packs the files you asked for, and deletes the folder.
+
+| Limit | Value |
+|---|---|
+| Commands in one job, time for the job | 16, 10 minutes |
+| Files sent with a job | 256 files, 8 MiB |
+| Kept output for each command and stream | 128 KiB |
+| Copy of a project that a job may use | 4,096 files, 32 MiB |
+| Files that come back | 1,024 files, 8 MiB |
+| Jobs at the same time on one runner | 1 |
+
+## Sessions
+
+A job ends after its commands. A **session** stays open, so that a model can start a program, read what it says and type
+something in. It needs `GATEWAY_SHELL_SESSIONS=true`. It lasts at most 30 minutes and ends after 5 minutes without use. While
+it is open, the runner takes no other job. Each step travels with the node's regular message to the gateway, by default every 5 seconds, so
+it feels slow.
+
+## Languages
+
+A job can not download anything. What it needs must be in the image already. The repository has recipes for images with
+Python, Node.js and C++ (`dev-core`), Go and Rust (`dev-systems`), number crunching in Python (`dev-data`), a web browser
+(`dev-web`), and all together (`dev-all`, about 4 to 5 GB). A runner without containers uses *toolchain packs* instead:
+`p2psandbox --install-packs` downloads pinned versions and checks their fingerprints.
+
+:::secure How it is kept safe
+- The runner checks the gateway's signature itself, so a node that was tampered with can not slip in its own job.
+- A runner without containers tests its walls first. If a test fails, it does not start.
+- Code from the public network needs a further switch before it may go to a runner without containers.
+:::
+
+:::honest What the walls do not do
+- **A sandbox shares the kernel of the computer**, except in the virtual machine. A hole in the kernel can be a way out.
+- `linux-native` runs under the same user as the runner. A job can see the list of running programs and read the system files
+  that every user may read. Its memory limit counts for each process, not for the whole job. The container is the stronger
+  choice.
+- The image `dev-web` starts its browser without the browser's own sandbox. The container is the only wall there.
+- The volunteer can read the code, the files and the output. The operator's gateway only has the volunteer's word for the
+  result; the answer says `self_reported`.
+- We had no container engine and no Windows here. Those rows rest on the linked runs.
+:::
+
+:::code Where it lives
+- [The runner](repo:P2P-AI-Nodes/Go/internal/sandbox) and [its command](repo:P2P-AI-Nodes/Go/cmd/p2psandbox)
+- [The helper without containers](repo:P2P-AI-Nodes/nativebox)
+- [The images](repo:deploy)
+:::
+
+## Next
+
+- [Run the tests of a project in a sandbox](../tutorials/workspaces-agents-and-sandbox.html).
+- [Tools for the internet](internet-tools.html), which use a different program with its own rules.
+- [Small groups of containers for a test](compose-lab.html).

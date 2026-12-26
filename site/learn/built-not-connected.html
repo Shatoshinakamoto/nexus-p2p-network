@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Built, but not connected · NEXUS P2P Network</title>
+<meta name="description" content="Parts of the source code that work in tests but that no program uses yet, parts that exist only as a design, and how you can check it yourself.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Built, but not connected">
+<meta property="og:description" content="Parts of the source code that work in tests but that no program uses yet, parts that exist only as a design, and how you can check it yourself.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group" open><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html" aria-current="page">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Safety and status</span><span class="sep">/</span><span>Built, but not connected</span></p>
+<article class="content prose">
+<h1 id="built-but-not-connected">Built, but not connected</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it was tested. The note says what was not.">partly tested</span> <span class="meta-note">The parts in the first table pass their own automated tests; a search of the source on 22 December 2026 found no program that uses them.</span></p><p class="meta-links"><a class="pill" href="../reference/features/dht-transport.html">Reference: Mainline DHT (BEP-5) UDP transport, bootstrap and iterative lookup</a><a class="pill" href="../reference/features/failsafe-discovery-escalation.html">Reference: 5-tier failsafe discovery: real probe + escalation engine</a><a class="pill" href="../reference/features/mutual-optin-handshake.html">Reference: Mutual opt-in handshake (decentralized ↔ centralized discovery)</a><a class="pill" href="../reference/features/split-brain-reconcile.html">Reference: Split-brain reconcile (decentralized ↔ centralized discovery re…</a><a class="pill" href="../reference/features/distil-ledger-reader.html">Reference: Distillation ledger reader (DST-10a)</a><a class="pill" href="../reference/features/gateway-tool-executor-design.html">Reference: A separately sandboxed gateway tool executor: design</a><a class="pill" href="../reference/features/network-selection-and-9router-plan.html">Reference: Network selection, 9Router support and pooled tiers</a><a class="pill" href="../reference/features/universal-accounts-design.html">Reference: Universal accounts on the gateway of gateways (design, ADR-030)</a><a class="pill" href="../tutorials/run-without-containers.html">Tutorial: Run a gateway and a node on one computer</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">Spare parts on the shelf</p><div class="callout-body">
+<p>Think of a workshop that builds a car. Some parts are finished and tested on the bench, but nobody has screwed them into
+the car yet. Others are only a drawing. If you read the parts list, you may think that the car already has them. This
+page is the list of the shelf, so that nobody looks for a switch that does not exist.</p>
+</div></aside>
+<h2 id="what-you-can-do-with-this-list">What you can do with this list</h2>
+<ul>
+<li><strong>You want to use the network:</strong> do not plan with anything on this page.</li>
+<li><strong>You read the source or the documents:</strong> here you see which chapters describe a part without a use.</li>
+<li><strong>You want to help:</strong> these parts need somebody who connects them to a program.</li>
+</ul>
+<p>There is nothing to switch on here. No setting, command or address of the network starts these parts.</p>
+<h2 id="parts-with-code-and-tests-but-no-program-that-uses-them">Parts with code and tests, but no program that uses them</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it would do</th>
+<th>Code</th>
+<th>What is used today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search through the public BitTorrent address book (DHT)</td>
+<td>Find other computers without a server in the middle</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Gateways/Go/internal/dht" rel="noopener noreferrer" class="src-link">internal/dht</a></td>
+<td><a href="public-directory.html">Signed notices and the public directory</a>, search in the local network</td>
+</tr>
+<tr>
+<td>Search in five steps</td>
+<td>Try one way of finding a gateway after the other until one answers</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/decentralized_discovery_escalation.go" rel="noopener noreferrer" class="src-link">decentralized_discovery_escalation.go</a></td>
+<td>The same as above</td>
+</tr>
+<tr>
+<td>Agreement of two sides by signed offers</td>
+<td>A network without a centre and a central directory agree to know each other</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/mutual_optin_handshake.go" rel="noopener noreferrer" class="src-link">mutual_optin_handshake.go</a></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Joining two lists after a break</td>
+<td>Merge two views of the network that lost each other for a time</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/split_brain_reconcile.go" rel="noopener noreferrer" class="src-link">split_brain_reconcile.go</a></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Signed receipts with a list of points per computer</td>
+<td>Note which computer did which work and lock out liars</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/compute_receipts.go" rel="noopener noreferrer" class="src-link">compute_receipts.go</a></td>
+<td><a href="scheduler-and-trust.html">The record of public nodes</a>, off by default</td>
+</tr>
+<tr>
+<td>Moving the end of a split model to a spare computer</td>
+<td>Go on when one computer of a <a href="split-models.html">split model</a> disappears</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/tail_migration.go" rel="noopener noreferrer" class="src-link">tail_migration.go</a></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Ten named ways to choose a node, a &quot;tier ladder&quot; step, packing files as ZIP</td>
+<td>Another way to spread questions</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/routing_strategies_and_relay.go" rel="noopener noreferrer" class="src-link">routing_strategies_and_relay.go</a></td>
+<td><a href="scheduler-and-trust.html">The scheduler</a></td>
+</tr>
+<tr>
+<td>Choosing by kind of model, pairing a model computer with a tools computer, counting groups</td>
+<td>Another way to group nodes</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/cluster_autoscaler.go" rel="noopener noreferrer" class="src-link">cluster_autoscaler.go</a></td>
+<td><a href="scheduler-and-trust.html">The scheduler</a></td>
+</tr>
+<tr>
+<td>Reader for a file with a routing profile</td>
+<td>Load rules for licences of models from one file</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/routing_profile.go" rel="noopener noreferrer" class="src-link">routing_profile.go</a></td>
+<td>The licence rules inside an <a href="agent-runs.html">agent run</a></td>
+</tr>
+<tr>
+<td>List of goals, check of a workflow file, search for credits</td>
+<td>Helpers for planning work</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/goals_and_credits_engine.go" rel="noopener noreferrer" class="src-link">goals_and_credits_engine.go</a></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Score for nodes that keep parts of a model in memory, check of a computer that hosts bots</td>
+<td>Helpers for choosing a node</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/nubobot_openbot_federation.go" rel="noopener noreferrer" class="src-link">nubobot_openbot_federation.go</a></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Reader for records of model training</td>
+<td>Check who trained which model from which</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/sharepkg/distilrecord.go" rel="noopener noreferrer" class="src-link">distilrecord.go</a></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>The witness side of <a href="remote-hands.html">remote hands</a></td>
+<td>A second computer confirms that a task was done</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/embodiedhands/witness.go" rel="noopener noreferrer" class="src-link">witness.go</a></td>
+<td>The gateway has the addresses for it; the program <code>p2phands</code> does not answer them</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two more things look like switches, but are only partly connected:</p>
+<ul>
+<li><strong>The list of search ways.</strong> <code>GET /v1/admin/mesh/discovery</code> answers with names such as <code>mainline_dht_webtorrent</code>. The
+names come from a fixed list. They do not show how the gateway really looks for others, and a change there does not
+change it. The page <a href="decentralized-network.html">How gateways are found</a> has the ways that work.</li>
+<li><strong>The list of 22 permissions.</strong> <code>/v1/admin/uacl/policy</code> stores your choice. Only the three permissions whose names
+begin with <code>diagnostics_</code> have an effect: they decide what the public page <code>/v1/p2p/diagnostics/public</code> shows. What
+nodes and agents may really do is set elsewhere, see <a href="node-settings.html">Node settings</a> and
+<a href="agent-runs.html">Agent runs</a>.</li>
+</ul>
+<p>The container stack has one part of this kind too: the profile <code>postgres</code> starts a database that no program reads or
+writes.</p>
+<h2 id="parts-that-are-only-a-design">Parts that are only a design</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Design</th>
+<th>What it describes</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../reference/features/gateway-tool-executor-design.html">A separate box for the gateway's own tools</a></td>
+<td>Tools of the gateway run in a closed program of their own</td>
+<td>No code</td>
+</tr>
+<tr>
+<td><a href="../reference/features/network-selection-and-9router-plan.html">Small computers as one big one</a></td>
+<td>A group of small computers counts as one node of a higher class; every user sees the list of classes and may pick one computer</td>
+<td>Not in the gateway: it has no such settings, and the planned addresses <code>/v1/tiers</code> and <code>/v1/combos</code> answered 404</td>
+</tr>
+<tr>
+<td><a href="../reference/features/universal-accounts-design.html">Projects at the home of your account</a></td>
+<td>The later phases: projects with history at your account service, short copies on gateways that you visit, joining old accounts</td>
+<td>No code. The <a href="accounts-federation-and-reputation.html">account service</a> itself exists</td>
+</tr>
+<tr>
+<td><a href="../reference/features/multi-upstream-dev-orchestrators-plan.html">A Codex sandbox on macOS</a></td>
+<td>Running code of agents in a closed box on a Mac</td>
+<td>No such part in the code of the sandbox</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A file name can mislead.</strong> Many files in <code>docs/features</code> end in <code>-design.md</code> or <code>-plan.md</code>, and much of what they
+describe has been built since. Examples are connections behind a router, the federation of gateways, the offline
+security lab and flows for agents. Some of these files still say &quot;nothing is built&quot; at the top. The guides on this site
+follow the code.</p>
+<h2 id="how-to-check-it-yourself">How to check it yourself</h2>
+<p>The Go project has a small tool that starts at every program and follows all calls. What it never reaches, it lists. We
+ran it for the gateway and for the node:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">go install golang.org/x/tools/cmd/deadcode@latest
+<span class="hljs-built_in">cd</span> P2P-AI-Gateways/Go
+<span class="hljs-string">&quot;<span class="hljs-subst">$(go env GOPATH)</span>/bin/deadcode&quot;</span> ./cmd/...</code></pre></div>
+<p>A few of its 114 lines for the gateway:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">internal/gateway/split_brain_reconcile.go:214:6: unreachable func: Reconcile
+internal/gateway/tail_migration.go:35:6: unreachable func: NewTailMigrator
+internal/gateway/mutual_optin_handshake.go:323:6: unreachable func: NegotiateMutualOptIn</code></pre></div>
+<p>Most of the other lines are small helpers for tests, single checks that nothing asks for, or functions that are meant for
+programs outside this repository, such as <a href="gateway-operations.html">extensions of the gateway</a>. They are not in the
+table. The tool does not list a
+package that no program loads at all, so we also compared the list of packages. That is how <code>internal/dht</code> was found.</p>
+<aside class="callout secure"><p class="callout-title">What this means for safety</p><div class="callout-body">
+<p>Code that no program calls can not be reached from the network, so these parts do not open a door. It also means the
+other way round: a protection that is described in one of them does not protect you. The protections that work are in
+<a href="security-and-network-isolation.html">one table</a>.</p>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What this page can not tell</p><div class="callout-body">
+<ul>
+<li>It is a picture of one day. A part can be connected tomorrow, and the page can be late.</li>
+<li>It covers the Go gateway, the Go node and the documents. The four other nodes, the other gateways, the two apps and
+the C++ programs were not searched in this way.</li>
+<li>Tests show that a part does what its author expected. They do not show that it works in a real network.</li>
+<li>It does not say when or whether a part will be connected.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>Programs of the gateway: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Gateways/Go/cmd" rel="noopener noreferrer" class="src-link">P2P-AI-Gateways/Go/cmd</a>, programs of the node:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Nodes/Go/cmd" rel="noopener noreferrer" class="src-link">P2P-AI-Nodes/Go/cmd</a></li>
+<li>The two partly connected lists:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go" rel="noopener noreferrer" class="src-link">fullstack_uacl_and_mesh_api.go</a></li>
+<li>Archived tests of some parts: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-21_104145Z_gateway_a4c1042/RUN.md" rel="noopener noreferrer" class="src-link">DHT</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-20_210142Z_gateway_9f1de64/RUN.md" rel="noopener noreferrer" class="src-link">five steps</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-20_220057Z_gateway_37f7db5/RUN.md" rel="noopener noreferrer" class="src-link">signed offers</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-20_221627Z_gateway_39d85fe/RUN.md" rel="noopener noreferrer" class="src-link">joining lists</a></li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="full-stack-architecture.html">How the whole system fits together</a></li>
+<li><a href="releases-and-packages.html">What can be downloaded today</a></li>
+<li><a href="decentralized-network.html">How gateways are found</a></li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/security-and-network-isolation.html"><span>Previous</span>Protections, separate networks and gaps</a><a class="pager-next" href="../learn/glossary.html"><span>Next</span>Glossary</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-this-list">What you can do with this list</a></li><li class="toc-l2"><a href="#parts-with-code-and-tests-but-no-program-that-uses-them">Parts with code and tests, but no program that uses them</a></li><li class="toc-l2"><a href="#parts-that-are-only-a-design">Parts that are only a design</a></li><li class="toc-l2"><a href="#how-to-check-it-yourself">How to check it yourself</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

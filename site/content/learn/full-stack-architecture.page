@@ -1,123 +1,140 @@
 ---
-title: Full-Stack Architecture
-description: Complete system topology of P2P-AI — Go Gateway, Universal Accounts, Federation Hub, outbound P2P nodes, p2p-winbox-codex, C++20 sharded runtime, multi-language clients, Desktop and Web UIs, and segmented Docker networks.
+title: The parts of the network
+description: Gateway, node, engine, web app, account service, hub and helpers. What each one does, how one question travels through them, and what the gateway keeps.
 group: How the network works
 order: 10
+status: verified
+status_note: An archived run had the web app, the gateway, three nodes and a real Ollama work together on one cloud computer; the archive has no run of all parts together over the open internet.
+ref: docs/protocol-and-api.md, docs/commands/p2p-accounts.md, docs/commands/federation-hub.md, docs/configuration/web-env.md
+tutorial: run-without-containers
 ---
-# Full-Stack Architecture
+# The parts of the network
 
-P2P-AI separates **control-plane coordination** (authentication, API compatibility, quotas, model catalogs, trust domains, scheduling, workspaces, and signed command dispatch) from **compute-plane execution** (local model inference behind volunteer-owned nodes and direct worker-to-worker C++20 tensor pipelines). Since ADR-031 (2026-11-17), the **Go Gateway** (`P2P-AI-Gateways/Go`) is the sole canonical gateway implementation, accepting nodes directly on its native NODE-SPEC attachment port (`:8090`) without any transitional NodeBridge process.
-
-:::plain In plain English
-Think of P2P-AI as a secure dispatch office paired with independent volunteer workshops:
-1. **Your app or browser** talks to one **Go Gateway** (`:8080`) using standard OpenAI or Ollama APIs.
-2. **Volunteer computers** run a **P2P Node** next to their own Ollama (or NEXUS Engine proxy). Each node dials **out** to the gateway's node port (`:8090`), proves its identity, and asks for signed jobs.
-3. **Universal Accounts** (`p2p-accounts`) and **Federation Hubs** let users sign in once with OAuth 2.0 + PKCE/Passkeys and let independent gateways pool capacity without exposing private user data.
-4. **Segmented Docker networks** make it physically impossible at the kernel routing layer for the gateway or web server to bypass a node and reach a volunteer's Ollama or host LAN directly.
-5. **For giant models** that do not fit on one GPU, the **C++20 Distributed Runtime** (`P2P-AI-Distributed/CPP`) sends activation tensors directly between workers over mTLS — never through the gateway.
+:::plain A repair service
+You call a repair service. The office checks your contract, picks a free craftsman and passes on the job. The craftsman works with the machine in his own workshop, and the office hands you the result.
+Here the **gateway** is the office, a **node** is a craftsman, and the **engine** is his machine. All other parts are extras: a nicer telephone, one customer card for several offices, or special tools for special jobs.
 :::
 
-## End-to-end system topology
+## What you need, and what is extra
 
-```mermaid alt="P2P-AI full-stack control, compute, identity, federation, and data-plane topology"
-flowchart TB
-  subgraph Clients["Clients & User Surfaces"]
-    Web["P2P-AI-Web (Next.js 16, :3000)\nSQLite sessions, CSRF, per-user keys"]
-    Desktop["P2P-AI Desktop App\n(Rust + TypeScript: Node / Gateway / Both)"]
-    SDKs["P2P-AI-Clients\n(Go p2pai CLI, Python, TypeScript, Hermes)"]
-  end
+Three programs are enough to ask a question and get an answer: a gateway, a node and an engine. They can run on one computer or on different ones. [This tutorial](../tutorials/run-without-containers.html) starts them on one.
 
-  subgraph IdentityFed["Identity & Federation Plane (Go)"]
-    Accounts["p2p-accounts (:8443)\nOAuth 2.0 PKCE, Passkeys, TOTP, EdDSA JWT"]
-    FedHub["Federation Hub\nSigned fed_infer, clusters, nested hubs <= 4"]
-  end
+| Part | What it does | Do you need it? |
+|---|---|---|
+| **Client** | asks. It is any program that speaks the interface of OpenAI, Ollama or Anthropic | yes, `curl` is enough |
+| **Gateway** | checks keys and limits, chooses a node, passes on the answer | yes |
+| **Node** | runs on the computer that somebody lends. Takes orders from the gateway within the owner's limits | yes |
+| **Engine** | does the calculations for the model. [Ollama or NEXUS Engine](engines-and-nexus.html) | yes |
+| [Web app](web-and-desktop-apps.html) | chat in a browser, with accounts and stored talks | no |
+| [Desktop app](web-and-desktop-apps.html) | sets up and starts a node or a gateway without typed commands | no |
+| [Account service](accounts-federation-and-reputation.html), `p2p-accounts` | one sign-in for several gateways | no |
+| [Hub](federation-hub.html), `federation-hub` | lets gateways of different owners share work | no |
+| [`p2preach`](reach.html) | connects two sides that both stand behind a router | only then |
+| Runners: [`p2psandbox`](sandboxes.html), [`p2pweb` with `p2pegress`](internet-tools.html), [`p2pcompose`](compose-lab.html) | run code, read web pages or start a test project on the lender's computer | no, each is off until the owner starts it |
 
-  subgraph ControlPlane["Canonical Control Plane (P2P-AI-Gateways/Go)"]
-    Ingress["Fixed-Upstream Ingress\nLoopback :3000 / :8080 only"]
-    GW["Go Gateway\nAPI :8080 | Node Port :8090\nOpenAI + Ollama APIs, Scheduler, Drafts, Agents"]
-    Redis[("Optional Redis\nShared keys, rate limits, reservations")]
-  end
+## Two doors of the gateway
 
-  subgraph VolunteerHost["Volunteer Compute Plane (Zero Inbound Ports)"]
-    Node["P2P Node (Go canonical; Py/TS/Rust/C++ parity)\nEd25519 verify, Local Policy, Multi-Upstream"]
-    Nexus["Optional NEXUS Engine Proxy (:11435)\n--profile p2p-ai handshake + fallback"]
-    Ollama[("Provider-Local Ollama (:11434)\nPrivate backend network only")]
-    Sandbox["Linux p2psandbox (network_mode: none)\nor Windows p2p-winbox-codex (WFP netblock)"]
-  end
+The gateway has two addresses, and they are for different callers:
 
-  subgraph DataPlane["Sharded Tensor Data Plane (P2P-AI-Distributed/CPP)"]
-    W0["Stage 0 Worker (C++20 + GGML/Vulkan)\nLayers 0..k-1"]
-    W1["Stage 1 Tail Worker (p2p_stage_worker)\nLayers k..L-1, mTLS + Ed25519 Plan"]
-  end
+- **The API port** is for people and their programs. Without a setting it is `127.0.0.1:8080`, so only the same computer can reach it. Every question needs a [key](gateway-keys-and-limits.html). The routes for the administrator are here too, with a key of their own.
+- **The node port** is for nodes. It is closed until you set `GATEWAY_NODE_LISTEN`. A node needs the enrolment token, unless the operator opened the network for everybody, and proves who it is with a signature.
 
-  Web --> Ingress
-  Desktop --> GW
-  SDKs --> Ingress
-  Ingress --> GW
-  Accounts -.->|"JWK / pairwise JWT"| GW
-  GW <-->|"Outbound member TLS"| FedHub
-  GW --- Redis
+Our node programs have no door for the gateway. A node calls the gateway and asks for work. The engine only has to be reachable for the node on the same computer.
 
-  Node -->|"Outbound HTTPS/mTLS or p2preach\nEnroll, Heartbeat, Stream Results"| GW
-  GW -.->|"Ed25519-signed commands\n(in heartbeat response)"| Node
-  Node --> Nexus
-  Nexus --> Ollama
-  Node --> Ollama
-  Node -.->|"Unix socket / 127.0.0.1:7400"| Sandbox
+Two other ways exist. An operator can connect an engine to the gateway without a node (`GATEWAY_OLLAMA_URL`). And a server of your own can register on the API port with the enrolment token; then the gateway calls that server. No node program of this project uses this second way.
 
-  GW -.->|"Signed ExecutionPlan (P2PGPU-PLAN-V1)\nNo tensors relayed (ADR-001)"| W0
-  GW -.->|"Signed ExecutionPlan"| W1
-  W0 ==>|"Direct mTLS framed activations\n32B header + CRC32 + credits"| W1
+## The way of one question
+
+```mermaid alt="A question goes from the client or the web app to the gateway, to a node, to its engine and back"
+flowchart LR
+  B["Browser"] --> W["Web app"]
+  W -->|"question and key"| G["Gateway"]
+  C["Your program"] -->|"question and key"| G
+  N["Node"] -->|"asks for work"| G
+  G -->|"signed order"| N
+  N -->|"question"| E["Engine"]
+  E -->|"words"| N
+  N -->|"words and checksum"| G
+  G -->|"answer"| C
 ```
 
-## Subsystem ownership and repository layout
+1. **Ask.** The client sends `POST /v1/chat/completions` with its key to the API port. The web app does the same for its users.
+2. **Check.** The gateway looks up the key, the list of models for this key, the speed limit, the budget of the month and the size of the request.
+3. **Choose.** It leaves out nodes that lack the model, the memory or the needed trust, and [gives points to the rest](scheduler-and-trust.html).
+4. **Order.** The node has a call open at the node port. The gateway answers this call with an order that carries its signature.
+5. **Check again.** The node tests the signature, the time and its [own limits](node-settings.html). Then it accepts or refuses.
+6. **Calculate.** The node asks the engine on its computer and gets the words one after the other.
+7. **Return.** The node sends the words to the node port, and at the end a checksum of the whole text. The gateway writes them in the form that the client expects and counts the tokens, the pieces of words that models work with.
 
-Each subsystem uses the language best suited to its trust boundary and performance requirements (ADR-012):
+This is what one real question left in the log of the gateway, and below it in the log of the node (times cut off, the long line is folded):
 
-| Subsystem | Canonical Path | Language / Runtime | Primary Responsibility |
-|---|---|---|---|
-| **Go Gateway** | `P2P-AI-Gateways/Go/` | Go (standard library + optional `go-redis`) | OpenAI &amp; Ollama APIs (`:8080`), native NODE-SPEC attachment (`:8090`), per-device VRAM scheduler, trust levels, projects/drafts, agent runs, remote MCP, federation hub |
-| **Universal Accounts** | `P2P-AI-Gateways/Go/cmd/p2p-accounts/` | Go (standard library only) | OAuth 2.0 Authorization Code + PKCE (`S256`), WebAuthn Passkeys (`ES256`/`EdDSA`/`RS256`), PBKDF2-HMAC-SHA-256 (600,000 iterations), TOTP MFA, 5-minute pairwise EdDSA JWTs |
-| **Federation Hub** | `P2P-AI-Gateways/Go/cmd/federation-hub/` | Go | Multi-gateway compute pooling, signed `fed_infer`, weighted rendezvous project placement (`X-P2P-Project`), named clusters, nested hubs up to depth 3 (4 hops), revocation relay |
-| **Compute Nodes** | `P2P-AI-Nodes/{Go,Python,TypeScript,Rust,CPP}/` | Go (reference); Py/TS/Rust/C++ parity | Outbound Ed25519 peer identity, signed command verification, local policy gate, model allowlist &amp; SHA-256 digest enforcement, Ollama/NEXUS execution, multi-upstream scheduling |
-| **Windows Sandbox Helper** | `P2P-AI-Nodes/winbox-codex/` | Rust (`p2p-winbox-codex.exe`) | Opt-in Windows `codex-elevated` sandbox running under a separate local account (`CodexSandboxOffline`) with P2P-AI WFP filters blocking all outbound and loopback connects |
-| **Connectivity Agent** | `P2P-AI-Nodes/Go/cmd/p2preach/` | Go | NAT traversal without port forwarding (`p2preach dial`, `serve`, `relay`, `rendezvous`, `stuns`), RFC 5389 STUN, QUIC (RFC 9000) hole punching, TLS-end-to-end relay fallback |
-| **Distributed Sharded Runtime** | `P2P-AI-Distributed/CPP/` | C++20 + CMake/Ninja + libsodium + OpenSSL + GGML/llama.cpp | Pipeline-parallel layer partitioning across GPUs/hosts, GGUF v3 parsing, 32-byte framed activation protocol (`v0.2`), mTLS worker transport, replay ledger, multi-slot KV isolation |
-| **Clients &amp; CLI** | `P2P-AI-Clients/{Go,Python,TypeScript}/` | Go (`p2pai` CLI), Python, TypeScript | Typed gateway SDKs enforcing redirect refusal, TLS pinning, streaming SSE parsing, and project/workspace commands |
-| **Web Frontend** | `P2P-AI-Web/TypeScript/` | Next.js 16, Node.js 22 (`node:sqlite`) | Chat UI, user management, CSRF-protected sessions, TOTP MFA, AES-256-GCM sealed per-user gateway keys (`key_issuer` role), admin cluster &amp; peer dashboards |
-| **Desktop App** | `desktop/` / `deploy/volunteer/` | Rust core + TypeScript UI | Single-window Node / Gateway / Both launcher, automatic local CA and Ed25519 key generation, P2P-AI-Stuns verification, NEXUS toggle, and Windows sandbox setup |
-| **Decentralized Gateway** | `decentralized/` | TypeScript (`gateway-core`, `directory`, mobile web) | Phone-friendly gateway and signed advert discovery directory (`:8787`) |
+```text
+INFO request request_id=req-7271e9aa78fbb5fe method=POST route=inference path=/v1/chat/completions
+  status=200 duration_ms=2757 client_ip=127.0.0.1 key_id=k6eed41fd4a job_id=job-18189a174a13c71a
+  model=qwen-small node=my-first-node-82cc04 tier=edge node_attempts=1
 
-## Segmented Docker network topology
+job d156c48bc4eb5ec0 accepted (gateway request req-7271e9aa78fbb5fe)
+job d156c48bc4eb5ec0 ended: completed
+```
 
-In both the root development P2P stack (`docker-compose.yml --profile p2p-node`) and the all-in-one volunteer stack (`deploy/volunteer/compose.yml`), containers are partitioned across isolated Docker networks with `internal: true` and `com.docker.network.bridge.inhibit_ipv4: "true"` so the Linux host bridge cannot even be addressed from inside the container:
+Normally one node works on a question. If it fails before the first word was sent, the gateway may ask another one. With `GATEWAY_ROUTING_MODE=tiered`, or with the header `X-P2P-Mode: tiered` in a request, nodes of smaller groups first write short notes and a larger node writes the answer. Then several nodes read the question.
 
-| Network | Members | Outbound Internet? | Purpose &amp; Enforcement |
-|---|---|---|---|
-| `host_access` / `gateway_public` | Fixed-upstream ingress (or volunteer TLS gateway) | Loopback publish (`127.0.0.1:8080`, `:3000`, `:8090`) | Sole host boundary; node protocol (`:8090`) is never routed through API ingress (verified `404`) |
-| `web_control` | Ingress, Web (`:3000`), Go Gateway (`:8080`) | No (`internal: true`) | Carries authenticated API/web traffic; web container has `OLLAMA_URL` unset |
-| `gw_internal` / `provider_control` | Go Gateway (`:8090`), P2P Node | No (`internal: true`, `inhibit_ipv4`) | Outbound NODE-SPEC attachment, heartbeats, and Ed25519-signed commands |
-| `backend` / `provider_backend` | P2P Node, Provider Ollama (or `ollama-guard` / NEXUS proxy) | No (`internal: true`, `inhibit_ipv4`) | Only the node can reach provider Ollama; gateway has zero membership on this network |
-| `sandbox` (`network_mode: none`) | `p2psandbox` runner | Zero interfaces (loopback only, no NIC) | Reaches node exclusively via mounted Unix domain socket; re-verifies Ed25519 command signature |
-| `web_internal` + `web_out` | Web runner + `p2pegress` proxy (`:3128`) | Public ports 80/443 only via `p2pegress` | Refuses private RFC 1918, loopback, link-local, and cloud metadata IPs (`CWE-918`) |
-| `relay_internal` + `gateway_egress` | Remote-mode P2P Node + `gateway-relay` (`p2pegress`) | Single configured `host:port` only | Keeps remote volunteer nodes off ordinary Docker bridges while tunnelling TLS end to end |
-| `model_egress` | One-shot `p2p-model-init` container | Temporary during model download only | Exits immediately after pulling and warming the model digest |
+## What the gateway keeps, and where
 
-## Two execution modes, never conflated
+| What | Where | Without a setting |
+|---|---|---|
+| Keys, only as a SHA-256 fingerprint, and used tokens for each key and month | file `GATEWAY_STATE_FILE` | in memory only, lost at a restart |
+| The secret key that signs orders for nodes | file `GATEWAY_NODE_KEY_FILE` | the gateway refuses to open the node port without it |
+| Nodes that the administrator approved | file `GATEWAY_NODE_APPROVALS_FILE` | in memory only. Approval itself is off |
+| Uploaded files | folder `GATEWAY_ATTACHMENT_DIR` | `/data/attachments`, until somebody deletes them |
+| [Projects](files-and-workspaces.html), and records of [agent runs](agent-runs.html) with their last answer | folder `GATEWAY_WORKSPACE_DIR` | `/data/workspaces` |
+| The last 500 jobs: model, state and size, not the text | memory | lost at a restart |
+| Use for each hour, and the list of admin changes | memory, or file `GATEWAY_ADMIN_HISTORY_FILE` | lost at a restart |
 
-P2P-AI strictly distinguishes two execution architectures so operators and users always know how VRAM and latency behave:
+**The text of a plain chat is not in this list.** We asked a question with a rare word through a gateway and a Go node and then searched all their files and logs. The word was not there. After a restart of the gateway the job was gone too, and the key and its counters were still there.
 
-1. **Ordinary P2P replica &amp; tiered inference (live in Docker today):** A complete model resides on one node's GPU (or CPU RAM). Requests route through the Go Gateway to the highest-scoring eligible node (or climb across tiers from standard GPUs up to an apex tier in `tiered` mode). Aggregate VRAM across peers is **never** summed to pretend a 4 × 24 GiB cluster can load a 70B unsharded checkpoint on Ollama.
-2. **Sharded single-model pipeline inference (`P2P-AI-Distributed/CPP`, experimental):** A single GGUF model is split contiguously by transformer layers across $p$ workers. Each worker holds only its assigned slice of weights and KV cache, and streams activations directly over mTLS using Protocol v0.2 framing. The gateway issues a signed `ExecutionPlan` (`P2PGPU-PLAN-V1`) and never touches activation tensors (ADR-001).
+Other parts keep other things:
 
-:::secure Key architectural security guarantees
-- **Fail-closed P2P-only startup (`GATEWAY_P2P_ONLY=true`)**: the Go gateway refuses to start if `GATEWAY_OLLAMA_URL` is non-empty, preventing silent fallback to a local daemon.
-- **No redirects anywhere**: both the Go gateway and Go node HTTP clients refuse `3xx` redirects (`CWE-601`), stopping rogue nodes or proxies from redirecting prompts or bearer tokens.
-- **Zero-trust verification at every hop**: the node verifies the gateway's Ed25519 signature, gateway ID, expiry, and replay nonce — and when code runs, `p2psandbox` or `p2p-winbox-codex` verifies the gateway's signature a second time independently of the node.
+- The **web app** stores accounts, talks and answers in one SQLite file (`DB_PATH`). Who can read this file can read the talks.
+- The **account service** keeps accounts and sign-ins in its own folder. It has no route for questions.
+- The **client** and the **engine** may keep logs of their own. That depends on the program you use.
+
+Optional functions can add files, for example the schedules of agent runs. If you run several copies of a gateway, they share counters through Redis, a small database ([running a gateway](gateway-operations.html)).
+
+## How it is kept safe
+
+:::secure Each part has its own limit
+- The gateway can order only what is on a closed list, and the node checks each order by itself.
+- A runner checks the signature of the gateway again. It does not trust the node beside it.
+- State, key and approval files are written so that only the owner of the program can read them (CWE-732).
+- The log names the address, the key id, the model and the node, but not the question, the answer or the key (CWE-532).
+- The member door of a hub works only with encryption. For the other doors you decide: use `https` as soon as more than one computer takes part.
 :::
 
-:::honest Current boundaries of the full stack
-- The Go gateway + all five node container images + provider Ollama + Next.js web app pass 189/189 end-to-end Docker integration and negative network-isolation probes on Windows 11 Docker Desktop.
-- The C++20 distributed runtime passes real Vulkan two-GPU splits (`Qwen2.5-32B` 46:18 and `qwen2.5:3b` 18:18 with 2 interleaved session slots) on a single machine, but wiring the head-side driver into the live gateway scheduler across two physical hosts remains open work.
-- See [P2P Protocol &amp; NAT Traversal](p2p-protocol-and-nat-traversal.html) next for the exact wire contracts between these components.
+## What it does not do
+
+:::honest What to know before you build on this
+- **Everybody on the way can read the question:** the owner of the web app, of the gateway and of the node that answers. With a hub, the owner of the hub and of the member gateway can read it as well. No encryption hides it from them.
+- Uploaded files and projects lie on the disk of the gateway as they are. The gateway does not encrypt them.
+- A signed order proves who gave the order. It does not prove that the answer is right.
+- For this page we ran a gateway, nodes, an engine, and the account service and the hub up to a first answer, all on one Linux computer without a graphics card. We did not run the web app or the desktop app ourselves.
+- Some code in the repository is not connected to these parts yet. It has [a page of its own](built-not-connected.html).
 :::
+
+## Where this lives
+
+:::code Folders and files
+- Gateway: [start](repo:P2P-AI-Gateways/Go/cmd/gateway/main.go), [routes and jobs](repo:P2P-AI-Gateways/Go/internal/gateway/server.go), [node port](repo:P2P-AI-Gateways/Go/internal/gateway/node_attach.go), [keys and counters](repo:P2P-AI-Gateways/Go/internal/gateway/core.go), [log](repo:P2P-AI-Gateways/Go/internal/gateway/logging.go)
+- Nodes in five languages: [`P2P-AI-Nodes`](repo:P2P-AI-Nodes/README.md), and their [common rules](repo:P2P-AI-Nodes/spec/NODE-SPEC.md)
+- Helpers and runners: [`P2P-AI-Nodes/Go/cmd`](repo:P2P-AI-Nodes/Go/cmd)
+- Web app: [call to the gateway](repo:P2P-AI-Web/TypeScript/src/lib/gateway.ts), [tables of its database](repo:P2P-AI-Web/TypeScript/src/lib/db.ts)
+- [Account service](repo:P2P-AI-Gateways/Go/cmd/p2p-accounts/main.go) and [hub](repo:P2P-AI-Gateways/Go/cmd/federation-hub/main.go)
+- Archived runs: [web app, gateway, three nodes and Ollama](repo:HistoryTest/runs/2026-11-21_175543Z_e2e-tiers_b40fcbf/RUN.md), [a gateway, a node and Ollama in containers, and the web app with a gateway that was restarted](repo:HistoryTest/runs/2026-12-19_190000Z_ci-local-compose_664cbe5/RUN.md)
+:::
+
+## Next steps
+
+- [Run a gateway and a node on one computer](../tutorials/run-without-containers.html)
+- [How a node joins and takes work](p2p-protocol-and-nat-traversal.html)
+- [Ways to run the network and its settings](configuration-and-deployment.html)
+- [All routes of the gateway](../api/gateway.html)

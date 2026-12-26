@@ -1,105 +1,71 @@
 <!doctype html>
 <!--
-  File: site/examples/apps/p2p-web-chat/index.html
-  Purpose: Runnable, dependency-free streaming chat client for the P2P-AI Go
-           Gateway (default http://127.0.0.1:8080). Lists models via
-           GET /v1/models and streams multi-turn chat completions over
-           Server-Sent Events via POST /v1/chat/completions.
-  Inputs:  Loopback gateway base URL, user API key (memory only), routing trust
-           header (X-P2P-Trust), model choice, system prompt, and user messages.
-  Outputs: Streamed assistant tokens, P2P SSE status comments (: p2p {...}),
-           X-Request-Id / X-P2P-Job-Id correlation metadata, and raw wire log.
-  Trust boundary: Localhost browser page -> P2P-AI Go Gateway on loopback
-                  (which dispatches signed NODE-SPEC jobs to attached P2P nodes).
-  Security controls:
-    - CSP script-src 'self'; style-src 'self' (OWASP ASVS V14.4): zero inline
-      scripts, zero inline styles, zero event-handler attributes.
-    - CWE-79: all assistant output and wire frames rendered via textContent.
-    - CWE-918 / NIST SC-7: strict loopback origin regex in app.js.
-    - CWE-522 / CWE-798: API key kept in memory only, never persisted to disk.
-    - CWE-400: AbortController Stop button, request timeouts, bounded history.
-  Dependencies: None (vanilla HTML5 + ES2022 + style.css + app.js).
+  File:     site/examples/apps/p2p-web-chat/index.html
+  Purpose:  A small chat page for a gateway of the NEXUS P2P Network. app.js does the work.
+  Inputs:   a user key, a model from the list of the gateway, a message.
+  Outputs:  the answer, word by word, and the lines in which it arrived.
+  Trust boundary: the page comes from site/examples/files/local-page-server.py on this computer. The answer is written
+            by a model on the computer of somebody else, so it is untrusted text.
+  Security controls: no script and no style inside the page, so the content security policy of the server can forbid
+            them (CWE-79). The key field is a password field without a name and without autofill (CWE-522).
+  Dependencies: none.
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P2P-AI Example: Streaming Web Chat</title>
-  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <title>Chat with your gateway</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>P2P-AI Streaming Web Chat</h1>
-  <p class="lead">
-    Connect directly to a local P2P-AI Go Gateway on loopback, list live catalog models from attached P2P nodes,
-    and stream OpenAI-compatible Server-Sent Events with mid-stream cancellation. Zero mocks and zero frameworks.
-  </p>
+  <h1>Chat with your gateway</h1>
 
-  <fieldset>
-    <legend>Gateway Connection</legend>
+  <section>
+    <h2>Connect</h2>
     <div class="row">
       <div>
-        <label for="base">Gateway loopback URL</label>
-        <input id="base" type="text" value="http://127.0.0.1:8080" autocomplete="off" spellcheck="false">
+        <label for="key">Your key (stays in this page)</label>
+        <input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="512">
       </div>
-      <div>
-        <label for="apiKey">Gateway user API key (memory only, never saved)</label>
-        <input id="apiKey" type="password" placeholder="Paste key from POST /v1/admin/keys" autocomplete="off" spellcheck="false">
-      </div>
-      <button id="loadModels" type="button" class="secondary">Load Models</button>
+      <button id="load" type="button">Load models</button>
+      <button id="forget" type="button" class="quiet">Forget the key</button>
     </div>
     <div class="row">
       <div>
-        <label for="model">Model (from live P2P catalog)</label>
+        <label for="model">Model</label>
         <select id="model"></select>
       </div>
       <div>
-        <label for="trust">Minimum trust header (<code>X-P2P-Trust</code>)</label>
+        <label for="trust">Which nodes may read my question</label>
         <select id="trust">
-          <option value="">Key default (no header override)</option>
-          <option value="public">public</option>
-          <option value="trusted">trusted</option>
-          <option value="private">private</option>
+          <option value="">as set in my key</option>
+          <option value="trusted">at least trusted nodes</option>
+          <option value="private">only private nodes</option>
         </select>
       </div>
-      <div>
-        <label for="maxTokens">Max output tokens</label>
-        <input id="maxTokens" type="number" min="1" max="4096" value="256">
-      </div>
-      <div>
-        <label for="temp">Temperature</label>
-        <input id="temp" type="number" min="0" max="2" step="0.1" value="0.7">
-      </div>
     </div>
-    <label for="system">System instruction</label>
-    <input id="system" type="text" maxlength="1000" value="You are a concise, accurate engineering assistant running on a P2P-AI node.">
-    <p id="connStatus" class="status" role="status" aria-live="polite"></p>
-  </fieldset>
+    <p id="connect-state" class="state" role="status"></p>
+  </section>
 
-  <fieldset>
-    <legend>Conversation</legend>
-    <div id="log" class="chat-log" aria-live="polite"></div>
-    <label for="prompt">Message</label>
-    <textarea id="prompt" maxlength="4000">Explain in three crisp bullets why P2P-AI separates the control plane from the data plane.</textarea>
+  <section>
+    <h2>Talk</h2>
+    <div id="talk"></div>
+    <label for="message">Message</label>
+    <textarea id="message" maxlength="8000"></textarea>
     <div class="actions">
       <button id="send" type="button">Send</button>
-      <button id="stop" type="button" class="danger" disabled>Stop</button>
-      <button id="clear" type="button" class="secondary">New Conversation</button>
-      <button id="wipeKey" type="button" class="secondary">Clear API Key</button>
+      <button id="stop" type="button" class="quiet" disabled>Stop</button>
+      <button id="clear" type="button" class="quiet">New talk</button>
     </div>
-    <p id="status" class="status" role="status" aria-live="polite"></p>
-  </fieldset>
+    <p id="talk-state" class="state" role="status"></p>
+  </section>
 
-  <fieldset>
-    <legend>Live Wire Stream (SSE Frames &amp; Gateway Telemetry)</legend>
-    <p class="muted">
-      The Go gateway streams <code>data: {json}</code> OpenAI deltas plus optional <code>: p2p {json}</code> SSE
-      progress comments and ends with <code>data: [DONE]</code>. Stopping aborts the fetch stream so the gateway
-      queues a signed <code>cancel_job</code> to the attached P2P node.
-    </p>
-    <pre id="wire" class="out"></pre>
-  </fieldset>
+  <section>
+    <h2>What came over the line</h2>
+    <pre id="lines"></pre>
+  </section>
 </main>
 <script src="app.js"></script>
 </body>

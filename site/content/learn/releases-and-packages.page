@@ -1,9 +1,146 @@
 ---
-title: Downloads and packages
-description: What can be downloaded today, how to check it, and building from source.
+title: What you can download and how to check it
+description: The early test versions of the gateway, the container images, packages for Linux, macOS and Windows, checksums and signatures, and building from source.
 group: Apps and packages
 order: 620
+status: partial
+status_note: The published gateway program and one image signature were checked on Linux on 22 December 2026. The programs for macOS and Windows were not started, and the installers exist only as recipes.
+ref: docs/features/release-process.md, docs/features/desktop-installers.md, docs/features/node-linux-package.md, docs/features/node-windows-installer.md
+tutorial: run-without-containers
 ---
-# Downloads and packages
+# What you can download and how to check it
 
-STUB
+:::plain A bakery before opening day
+The bakery is not open yet. Behind a side door you can get some early loaves: they are baked in the real oven, but nobody
+promises that they are good. On each bag there is a number. If you weigh the loaf at home and get the same number, nobody
+changed it on the way. And there is the recipe. Whoever wants the whole range, or the freshest loaf, bakes it at home.
+:::
+
+## What there is today
+
+As of 22 December 2026. All published versions are **early test versions** ("alpha"). Settings, routes and file formats
+can still change.
+
+| Part | State | How to get it |
+|---|---|---|
+| Gateway as a single program for Linux, macOS and Windows | published as `v0.1.0-alpha.5` | [the release page](https://github.com/Shatoshinakamoto/nexus-p2p-network/releases/tag/v0.1.0-alpha.5) |
+| Go node as a container image | published, for two kinds of processor | `ghcr.io/shatoshinakamoto/p2p-ai-node-go` |
+| Gateway and web app as container images | published after changes on the main branch | `ghcr.io/shatoshinakamoto/nexus-p2p-network-gateway` and `...-web` |
+| Go node as a single program | not published | build it, one command |
+| Desktop app for Linux and Windows | installers were built and tested, but not published | build it |
+| Node with a small dashboard, packed for Linux, macOS or Windows | recipes only | build it |
+
+So the shortest way to a complete network is still the
+[first tutorial](../tutorials/run-without-containers.html): it builds the gateway and the node in about a minute.
+
+## Download the gateway and check it
+
+There are five files, one for each system. `amd64` means a usual Intel or AMD processor, `arm64` means an ARM processor,
+such as in a newer Mac. This is the way on Linux:
+
+```sh
+V=v0.1.0-alpha.5
+U=https://github.com/Shatoshinakamoto/nexus-p2p-network/releases/download/$V
+curl -LO $U/p2p-ai-gateway-linux-amd64
+curl -LO $U/SHA256SUMS-binaries.txt
+sha256sum --check --ignore-missing SHA256SUMS-binaries.txt
+```
+
+```text title="answer"
+p2p-ai-gateway-linux-amd64: OK
+```
+
+A **checksum** is a fingerprint of a file. `OK` means that your copy is the same as the one on the release page. If you
+see `FAILED`, delete the file. Then make it a program with `chmod +x p2p-ai-gateway-linux-amd64` and use it wherever a
+guide says `./gateway`. It needs at least an admin key, see
+[settings of a gateway](configuration-and-deployment.html).
+
+On macOS the command is `shasum -a 256`, on Windows `Get-FileHash`. Compare the number with the line in
+`SHA256SUMS-binaries.txt`. We did not try these two. The programs carry no signature of Apple or Microsoft, so expect both
+systems to warn you.
+
+## Container images
+
+| Image | Tags | Can you check who built it? |
+|---|---|---|
+| `p2p-ai-node-go`, `p2p-ai-egress` | version, such as `v0.1.0-alpha.5` | yes, see below |
+| `nexus-p2p-network-gateway`, `-web`, `-ingress` | the number of the commit, no version | no signature |
+
+`egress` is the guard that lets a sandbox reach public web pages only. `ingress` is the small door in front of the
+container stack. All names begin with `ghcr.io/shatoshinakamoto/`. The images of the gateway and the web app with a version
+as the tag need a sign-in and are not public.
+
+The images with a version carry a signed note that says from which source and by which workflow they were built. The tool
+[slsa-verifier](https://github.com/slsa-framework/slsa-verifier) checks it. The long number is the fingerprint of the
+image, called *digest*. We ran this:
+
+```sh
+D=sha256:384e1b0af66685db87eb7fd02ac115347ce5dec09a67c9d8c7708a668dae967e
+slsa-verifier verify-image ghcr.io/shatoshinakamoto/p2p-ai-node-go@$D \
+  --source-uri github.com/Shatoshinakamoto/nexus-p2p-network --source-tag v0.1.0-alpha.5
+```
+
+```text title="answer, shortened"
+Verified build using builder ".../generator_container_slsa3.yml@refs/tags/v2.1.0" at commit 8b1a097f82fe...
+PASSED: SLSA verification passed
+```
+
+Use images by their digest, not by the tag. A tag can be moved to another image, a digest can not.
+
+## Packages that you build yourself
+
+| Package | Recipe | What was shown |
+|---|---|---|
+| Desktop app: `.deb` and `.rpm` for Linux, setup program for Windows | [`release_app.py`](repo:scripts/release_app.py) | [Linux packages in the cloud](repo:HistoryTest/runs/2026-11-17_085431Z_installers_13b1bc5/RUN.md), [both on a Windows PC](repo:HistoryTest/runs/2026-11-17_194142Z_installers_3017a96/RUN.md) |
+| Node with dashboard for Linux | [`packaging/linux`](repo:P2P-AI-Nodes/Python/packaging/linux/build.sh) | [built and tested](repo:HistoryTest/runs/2026-11-12_070431Z_node-python_25816d4/RUN.md) |
+| Node with dashboard for macOS | [`packaging/macos`](repo:P2P-AI-Nodes/Python/packaging/macos/build.sh) | only its install script, with stand-ins for the Mac programs |
+| Node with dashboard for Windows | [`packaging/windows`](repo:P2P-AI-Nodes/Python/packaging/windows/build.ps1) | only its start-up code, on a Windows PC |
+
+The packages "node with dashboard" hold the older node written in Python. New functions go into the Go node.
+[The page about the five nodes](multi-language-parity-and-hermes.html) explains the difference.
+
+Building the main programs from source needs only Go 1.27 or newer:
+
+```sh
+git clone --depth 1 https://github.com/Shatoshinakamoto/nexus-p2p-network src
+(cd src/P2P-AI-Gateways/Go && go build -o ../../../gateway ./cmd/gateway)
+(cd src/P2P-AI-Nodes/Go && go build -o ../../../p2pnode ./cmd/p2pnode)
+```
+
+[`BUILD.md`](repo:BUILD.md) lists the tools for the other parts.
+
+:::secure How downloads are protected
+- Every library of the Go programs is fixed with its fingerprint in `go.sum`, so a changed library stops the build.
+- The jobs that build the images with a version use other people's building blocks only by fixed fingerprints. The one that
+  signs is the exception; it must be named by its version (CWE-1357).
+- Images from the main branch are published only after tests, a search for secrets and a scan for known weak points.
+- For later full releases there is a [release tool](repo:scripts/release.py) that signs one list with all checksums. The
+  [public key](repo:docs/files/release-signing-key.pub) for it is in the repository.
+:::
+
+:::honest What this does not give you
+- The checksum list of the gateway lies on the same page as the program and is **not signed**. It shows that a download is
+  complete. It does not show that the page itself was not changed.
+- No version was tested by strangers in daily use. Do not put important data on it.
+- Nothing updates itself. Look at the release page from time to time.
+- The published program has no command that shows its version. With the admin key, `GET /v1/status` shows the number of the
+  source commit it was built from, not the name of the release. Keep that name with the file.
+- The published version is from 17 December 2026. These pages describe the newest source code, so a setting on them can be
+  missing in the published program. Build it yourself if you need it.
+- We started only the program for Linux on an Intel processor. No container could be started here; we asked the registry for
+  the image and checked its signature.
+- There is no package for macOS other than the gateway program, and no app store has any of this.
+:::
+
+## Where it lives in the code
+
+- [`.github/workflows/release.yml`](repo:.github/workflows/release.yml): images with a version, and their signature
+- [`.github/workflows/ci-cd.yml`](repo:.github/workflows/ci-cd.yml): images from the main branch
+- [`scripts/release.py`](repo:scripts/release.py) and [`scripts/release_app.py`](repo:scripts/release_app.py): the tools
+  for full releases
+
+## Next
+
+- [Run a gateway and a node on one computer](../tutorials/run-without-containers.html).
+- [Ways to run the network](configuration-and-deployment.html).
+- [The web app and the desktop app](web-and-desktop-apps.html).

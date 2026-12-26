@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HTTP API Reference · NEXUS P2P Network</title>
-<meta name="description" content="Complete HTTP API reference extracted directly from the P2P-AI Go source code — Go Gateway (:8080 / :8090), Universal Accounts service (p2p-accounts), and Federation Hub — with auth rules, RBAC roles, streaming formats, and loopback quickstarts.">
+<title>HTTP API reference · NEXUS P2P Network</title>
+<meta name="description" content="Every HTTP route of the gateway, the account service and the federation hub, read from the Go source, with the key each one needs, the form of errors and a curl command.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="HTTP API Reference">
-<meta property="og:description" content="Complete HTTP API reference extracted directly from the P2P-AI Go source code — Go Gateway (:8080 / :8090), Universal Accounts service (p2p-accounts), and Federation Hub — with auth rules, RBAC roles, streaming formats, and loopback quickstarts.">
+<meta property="og:title" content="HTTP API reference">
+<meta property="og:description" content="Every HTTP route of the gateway, the account service and the federation hub, read from the Go source, with the key each one needs, the form of errors and a curl command.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -37,135 +37,151 @@
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
 <p class="crumbs"><a href="../api/index.html">API</a></p>
 <article class="content prose">
-<h1 id="http-api-reference-299-go-routes">HTTP API Reference (299 Go routes)</h1>
-<p>Every route listed across this section is extracted straight from the canonical Go routers in <code>P2P-AI-Gateways/Go</code> at build time: <strong>235</strong> Go Gateway routes, <strong>37</strong> Universal Accounts routes (<code>p2p-accounts</code>), and <strong>27</strong> Federation Hub routes at commit <code>dc9b27c57</code>.</p>
+<h1 id="http-api-reference">HTTP API reference</h1>
 <aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>An HTTP API is the contract your apps, browsers, SDKs, and curl scripts use to talk to NEXUS P2P Network. Point any OpenAI library at <code>http://127.0.0.1:8080/v1</code> or any Ollama tool at <code>http://127.0.0.1:8080</code>, authenticate with a least-privilege Bearer API key (or a 5-minute Universal Accounts JWT), and the Go gateway handles trust checks, quotas, VRAM scheduling, and signed node dispatch automatically.</p>
+<p>The gateway is the one address your programs talk to. It understands the same requests as OpenAI and as Ollama, so most
+tools only need a new base address and a key. The gateway then picks a computer of the network that has the model and
+sends the answer back.</p>
 </div></aside>
-<h2 id="services-extracted-from-the-go-source">Services extracted from the Go source</h2>
-<div class="table-wrap"><table class="fields"><thead><tr><th>Service</th><th>Default Loopback</th><th>Routes</th><th>Admin / Mgmt</th><th>Primary Go Router</th></tr></thead><tbody><tr><td><a href="gateway.html"><strong>Gateway</strong></a></td><td><code>http://127.0.0.1:8080</code></td><td class="num"><strong>235</strong></td><td class="num">47</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/server.go"><code>P2P-AI-Gateways/Go/internal/gateway/server.go</code></a></td></tr><tr><td><a href="accounts.html"><strong>Accounts</strong></a></td><td><code>http://127.0.0.1:8081</code></td><td class="num"><strong>37</strong></td><td class="num">10</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/accounts/server.go"><code>P2P-AI-Gateways/Go/internal/accounts/server.go</code></a></td></tr><tr><td><a href="federation.html"><strong>Federation Hub</strong></a></td><td><code>http://127.0.0.1:8082</code></td><td class="num"><strong>27</strong></td><td class="num">13</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/federation_hub.go"><code>P2P-AI-Gateways/Go/internal/gateway/federation_hub.go</code></a></td></tr><tr class="total"><td colspan="2"><strong>Total extracted Go HTTP routes</strong></td><td class="num"><strong>299</strong></td><td class="num">70</td><td>Parsed directly at build time</td></tr></tbody></table></div>
+<p>The 299 routes on these pages are read from the Go source each time the site is built.</p>
+<div class="table-wrap"><table class="fields"><thead><tr><th>Service</th><th>Address</th><th>Routes</th><th>Need an admin or service key</th><th>Source</th></tr></thead><tbody><tr><td><a href="gateway.html"><strong>Gateway</strong></a></td><td><code>http://127.0.0.1:8080</code></td><td class="num"><strong>235</strong></td><td class="num">47</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/server.go"><code>P2P-AI-Gateways/Go/internal/gateway/server.go</code></a></td></tr><tr><td><a href="accounts.html"><strong>Accounts</strong></a></td><td><code>http://127.0.0.1:8095</code></td><td class="num"><strong>37</strong></td><td class="num">10</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/accounts/server.go"><code>P2P-AI-Gateways/Go/internal/accounts/server.go</code></a></td></tr><tr><td><a href="federation.html"><strong>Federation Hub</strong></a></td><td><code>set by GATEWAY_FEDERATION_HUB_LISTEN (HTTPS)</code></td><td class="num"><strong>27</strong></td><td class="num">13</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/federation_hub.go"><code>P2P-AI-Gateways/Go/internal/gateway/federation_hub.go</code></a></td></tr><tr class="total"><td colspan="2"><strong>All services</strong></td><td class="num"><strong>299</strong></td><td class="num">70</td><td></td></tr></tbody></table></div>
 <div class="cards">
-<p><a class="card" href="gateway.html"><span class="card-kicker">:8080 / :8090 · 235 routes</span><span class="card-title">Go Gateway API</span><span class="card-text">OpenAI and Ollama inference, live model catalog, embeddings, node port attachment, scheduler explain, projects, drafts, uploads, agent runs, sandboxes, and remote MCP.</span></a>
-<a class="card" href="accounts.html"><span class="card-kicker">:8443 · 37 routes</span><span class="card-title">Universal Accounts API</span><span class="card-text">OAuth 2.0 Authorization Code + PKCE (S256), WebAuthn Passkeys, TOTP MFA, rotating refresh tokens, pairwise EdDSA JWTs, and hub audience sync.</span></a>
-<a class="card" href="federation.html"><span class="card-kicker">Hub Listener · 27 routes</span><span class="card-title">Federation Hub API</span><span class="card-text">Member gateway enrollment, approval, heartbeat capacity, signed fed_infer, named clusters, weighted rendezvous placement, and monitor-role views.</span></a></p>
+<p><a class="card" href="gateway.html"><span class="card-kicker">235 routes</span><span class="card-title">Gateway</span><span class="card-text">Chat, embeddings, models, files, projects, agent runs, sandboxes, MCP, and the admin routes for nodes, keys and jobs.</span></a>
+<a class="card" href="accounts.html"><span class="card-kicker">37 routes</span><span class="card-title">Account service</span><span class="card-text">Sign-in for people: OAuth 2.0, passkeys, one-time codes, sessions and the public keys that check a sign-in.</span></a>
+<a class="card" href="federation.html"><span class="card-kicker">27 routes</span><span class="card-title">Federation hub</span><span class="card-text">Several gateways that work together: member gateways, join tokens, clusters and where a request is placed.</span></a></p>
 </div>
-<h2 id="authentication-rbac--trust-conventions">Authentication, RBAC &amp; trust conventions</h2>
+<h2 id="a-first-call">A first call</h2>
+<p>Start a gateway (<a href="../tutorials/index.html">tutorial</a>), put a user key into the shell variable <code>P2P_KEY</code>, and ask which
+models are online:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/health
+curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> http://127.0.0.1:8080/v1/models</code></pre></div>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;nodes_online&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;ok&quot;</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;data&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;object&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;list&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>This is the answer of a new gateway without a node. With a node attached, <code>data</code> lists its models. In a program, set the
+base address of an OpenAI library to <code>http://127.0.0.1:8080/v1</code>, or of an Ollama tool to <code>http://127.0.0.1:8080</code>.</p>
+<h2 id="keys">Keys</h2>
+<p>Send a key as <code>Authorization: Bearer ...</code> or as <code>x-api-key: ...</code>. <code>GET /health</code> needs none. The gateway stores only a
+hash of a key, and shows a new key once.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Credential / Header</th>
-<th>Used On</th>
-<th>Rules &amp; Security Controls</th>
+<th>Role of a key</th>
+<th>What it may do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Authorization: Bearer &lt;key&gt;</code> or <code>x-api-key: &lt;key&gt;</code></td>
-<td><code>/v1/*</code>, <code>/api/*</code></td>
-<td>Stored as SHA-256 digest only, shown once at creation; repeated failures trigger per-IP lockout (<code>CWE-307</code>).</td>
+<td><code>user</code></td>
+<td>Chat, models, its own files, projects and runs. A key can be limited to some models, to a number of tokens a month and to a least trust level</td>
 </tr>
 <tr>
-<td>Role <code>admin</code></td>
-<td><code>/v1/admin/*</code>, <code>/v1/status</code>, <code>/api/pull</code></td>
-<td>Full operator control (<code>GATEWAY_ADMIN_KEY</code>); never embed in browser pages (<code>CWE-798</code>).</td>
+<td><code>admin</code></td>
+<td>Everything, including <code>/v1/admin/...</code>. The first one is <code>GATEWAY_ADMIN_KEY</code>. Never put it into a web page or an app</td>
 </tr>
 <tr>
-<td>Role <code>monitor</code></td>
-<td><code>GET /v1/admin/federation/{hub,members,clusters,placement}</code></td>
-<td>Read-only federation status; all other routes return <code>403</code> before handler execution.</td>
+<td><code>monitor</code></td>
+<td>Reads the status, members, clusters and placement of a federation hub, nothing else</td>
 </tr>
 <tr>
-<td>Role <code>key_issuer</code></td>
-<td><code>POST /v1/admin/keys</code> (<code>user</code> only), <code>DELETE</code> own keys</td>
-<td>Least-privilege web-app credential (<code>5 req/s</code>); cannot elevate role or delete foreign keys (<code>404</code>).</td>
-</tr>
-<tr>
-<td>Role <code>user</code></td>
-<td>Inference, catalog, owned files, projects, drafts, agent runs</td>
-<td>Scoped by optional model allow-list (<code>models[]</code>), monthly token cap, and <code>min_trust</code>.</td>
-</tr>
-<tr>
-<td><code>X-P2P-Trust: private|trusted|public</code></td>
-<td>Inference, tools, runs, sandboxes</td>
-<td>May <strong>only raise</strong> a key's <code>min_trust</code>; unknown or repeated headers return <code>400</code>; fails closed with <code>503 no_eligible_node</code>.</td>
-</tr>
-<tr>
-<td><code>X-P2P-Mode: climb|tiered</code></td>
-<td>Chat &amp; completions</td>
-<td>Selects smallest-fitting-tier climb vs. multi-tier ladder synthesis into the apex tier.</td>
-</tr>
-<tr>
-<td><code>X-P2P-Project: &lt;32 lowercase hex&gt;</code></td>
-<td>Federation Hub inference</td>
-<td>Pseudonymous project ID for weighted rendezvous member placement (<code>X-P2P-Project-Cluster</code> optional pin).</td>
-</tr>
-<tr>
-<td><code>GATEWAY_METRICS_TOKEN</code></td>
-<td><code>GET /metrics</code></td>
-<td>Dedicated Prometheus scrape bearer token; bounded labels with zero peer names.</td>
+<td><code>key_issuer</code></td>
+<td>Creates user keys and deletes the ones it created: for a website that signs people up</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="error-envelope--http-status-semantics">Error envelope &amp; HTTP status semantics</h2>
-<p>OpenAI-shaped routes (<code>/v1/*</code>) return <code>{&quot;error&quot;: {&quot;message&quot;: &quot;...&quot;, &quot;type&quot;: &quot;...&quot;, &quot;code&quot;: &quot;...&quot;}}</code>, while Ollama-shaped routes (<code>/api/*</code>) return <code>{&quot;error&quot;: &quot;...&quot;}</code>. Every response includes <code>X-Request-Id</code> (<code>req-</code> + 16 hex) for log correlation — stack traces and local host paths are never returned (<code>CWE-209</code>).</p>
+<p>Wrong keys are counted for each network address, and an address with too many is locked out for a while. The sources are
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/server.go" rel="noopener noreferrer" class="src-link"><code>server.go</code></a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/key_issuer.go" rel="noopener noreferrer" class="src-link"><code>key_issuer.go</code></a>.</p>
+<h2 id="headers-you-can-send">Headers you can send</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Values</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>X-P2P-Trust</code></td>
+<td><code>private</code>, <code>trusted</code>, <code>public</code></td>
+<td>The least trust level a computer must have to see this request. It can raise the level of your key, never lower it. Another value is refused with 400. See <a href="../reference/features/gateway-trust-levels.html">trust levels</a></td>
+</tr>
+<tr>
+<td><code>X-P2P-Mode</code></td>
+<td><code>climb</code>, <code>tiered</code></td>
+<td>How the gateway plans the request over computers of different size. Another value is ignored and the gateway's own setting applies</td>
+</tr>
+<tr>
+<td><code>X-P2P-Project</code></td>
+<td>32 characters, 0 to 9 and a to f</td>
+<td>A pseudonym of your project, for limits per project and, on a federation hub, for keeping a project on the same member</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every answer carries <code>X-Request-Id</code>. Name it when you look for a request in the log of the gateway.</p>
+<h2 id="errors">Errors</h2>
+<p>The two families of routes answer in the form that their clients expect. These answers are from a real gateway without a
+node:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;code&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;no_capacity&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;no capacity for this model&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;no_capacity&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;no capacity for this model&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>The first is from <code>/v1/chat/completions</code>, the second from <code>/api/chat</code>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Status</th>
-<th>Meaning</th>
+<th>Usual meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>400</code></td>
-<td>Validation error (unknown field, out-of-range generation option, invalid trust/project header, bad path).</td>
+<td>400</td>
+<td>A field or a header has a wrong value; the message names it</td>
 </tr>
 <tr>
-<td><code>401</code></td>
-<td>Missing or invalid key/JWT; contributes to IP brute-force lockout.</td>
+<td>401</td>
+<td>The key is missing or wrong</td>
 </tr>
 <tr>
-<td><code>403</code></td>
-<td>Authenticated key lacks required RBAC role, project role, or owner permission (e.g. <code>flow_change_needs_owner</code>).</td>
+<td>403</td>
+<td>The key is right, but its role or a project rule does not allow this</td>
 </tr>
 <tr>
-<td><code>404</code></td>
-<td>Missing resource, foreign tenant object (BOLA/IDOR defense), model outside key allow-list, or disabled feature route.</td>
+<td>404</td>
+<td>No such route or object, an object of somebody else, or a feature that is switched off</td>
 </tr>
 <tr>
-<td><code>409</code></td>
-<td>Optimistic version conflict on draft commit/promote (<code>version_conflict</code>), concurrent pull (<code>Retry-After: 30</code>), or confirmation required.</td>
+<td>409</td>
+<td>Somebody changed the object in the meantime, or the step needs a confirmation</td>
 </tr>
 <tr>
-<td><code>413</code></td>
-<td>Request body exceeds <code>GATEWAY_MAX_REQUEST_BYTES</code> (default <code>16 MiB</code>).</td>
+<td>413</td>
+<td>The request is larger than <code>GATEWAY_MAX_BODY_BYTES</code> (4 MiB unless set; the Compose file of the repository sets 16 MiB)</td>
 </tr>
 <tr>
-<td><code>429</code></td>
-<td>Per-key rate limit, monthly token quota exhausted, or lockout (<code>Retry-After</code> header set).</td>
+<td>429</td>
+<td>Too many requests, or the monthly limit of the key is used up. <code>Retry-After</code> says how long to wait</td>
 </tr>
 <tr>
-<td><code>502</code></td>
-<td>Upstream node or provider Ollama returned invalid or malformed output.</td>
-</tr>
-<tr>
-<td><code>503</code></td>
-<td>No capacity (<code>no_capacity</code>), no node meets required trust level (<code>no_eligible_node</code>), or feature switched off.</td>
+<td>503</td>
+<td>No computer has the model free, none has the trust level the request asks for, or a feature needs something that is not running</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="core-gateway-inference--scheduler-routes-at-a-glance">Core Gateway inference &amp; scheduler routes at a glance</h2>
-<div class="table-wrap"><table class="fields routes-table"><thead><tr><th>Method</th><th>Path on Gateway (port 8080)</th><th>Access</th><th>Purpose</th></tr></thead><tbody><tr><td><span class="verb verb-get">GET</span></td><td><a href="gateway.html#get-health"><code>/health</code></a></td><td><span class="chip">API key / peer</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="gateway.html#post-v1-admin-scheduler-explain"><code>/v1/admin/scheduler/explain</code></a></td><td><span class="chip chip-warn">admin</span></td><td>Dry run of a placement: every candidate's score breakdown and every excluded node with the reason. Reserves nothing.</td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="gateway.html#post-v1-chat-completions"><code>/v1/chat/completions</code></a></td><td><span class="chip">API key / peer</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="gateway.html#post-v1-completions"><code>/v1/completions</code></a></td><td><span class="chip">API key / peer</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="gateway.html#post-v1-embeddings"><code>/v1/embeddings</code></a></td><td><span class="chip">API key / peer</span></td><td>embeddings serves the three embeddings routes.</td></tr><tr><td><span class="verb verb-get">GET</span></td><td><a href="gateway.html#get-v1-models"><code>/v1/models</code></a></td><td><span class="chip">API key / peer</span></td><td></td></tr><tr><td><span class="verb verb-get">GET</span></td><td><a href="gateway.html#get-v1-models-model-id"><code>/v1/models/{model_id}</code></a></td><td><span class="chip">API key / peer</span></td><td>Retrieve details and capabilities for a single model ID from online P2P nodes.</td></tr><tr><td><span class="verb verb-get">GET</span></td><td><a href="gateway.html#get-v1-status"><code>/v1/status</code></a></td><td><span class="chip">API key / peer</span></td><td>Status is the admin status document.</td></tr></tbody></table></div>
-<h2 id="test-live-against-your-local-gateway">Test live against your local gateway</h2>
-<p>Serve this site locally (<code>node site/tools/serve.mjs --port 8099</code>) and click <strong>Run against my engine</strong> to probe your running Go gateway on <code>http://127.0.0.1:8080</code>:</p>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/health&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:false,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/health" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/v1/models&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:true,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/v1/models" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"><span class="chip chip-warn">admin / bearer key</span></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
+<h2 id="what-a-browser-page-can-do">What a browser page can do</h2>
+<aside class="callout note"><p class="callout-title">Use the same address</p><div class="callout-body">
+<p>The gateway sends no permission for pages of other addresses (CORS). A web page can use the API only when it comes from
+the same address as the API, for example through a small server of your own that passes the calls on and keeps the key.
+That is also why this site shows curl commands and has no &quot;try it&quot; button.</p>
+</div></aside>
+<h2 id="the-routes-most-programs-need">The routes most programs need</h2>
+<div class="table-wrap"><table class="fields routes-table"><thead><tr><th>Method</th><th>Path on Gateway</th><th>Access</th><th>Purpose</th></tr></thead><tbody><tr><td><span class="verb verb-get">GET</span></td><td><a href="gateway.html#get-health"><code>/health</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="gateway.html#post-v1-chat-completions"><code>/v1/chat/completions</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="gateway.html#post-v1-completions"><code>/v1/completions</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="gateway.html#post-v1-embeddings"><code>/v1/embeddings</code></a></td><td><span class="chip">see page</span></td><td>embeddings serves the three embeddings routes.</td></tr><tr><td><span class="verb verb-get">GET</span></td><td><a href="gateway.html#get-v1-models"><code>/v1/models</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-get">GET</span></td><td><a href="gateway.html#get-v1-models-model-id"><code>/v1/models/{model_id}</code></a></td><td><span class="chip">see page</span></td><td>Retrieve details and capabilities for a single model ID from online P2P nodes.</td></tr></tbody></table></div>
+<p>The written reference with examples for each group is <a href="../reference/api/readme.html">docs/api</a> in the repository.</p>
 
 </article>
 
 <nav class="pager" aria-label="Previous and next page"><span></span><a class="pager-next" href="../api/gateway.html"><span>Next</span>Gateway API</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#services-extracted-from-the-go-source">Services extracted from the Go source</a></li><li class="toc-l2"><a href="#authentication-rbac--trust-conventions">Authentication, RBAC &amp; trust conventions</a></li><li class="toc-l2"><a href="#error-envelope--http-status-semantics">Error envelope &amp; HTTP status semantics</a></li><li class="toc-l2"><a href="#core-gateway-inference--scheduler-routes-at-a-glance">Core Gateway inference &amp; scheduler routes at a glance</a></li><li class="toc-l2"><a href="#test-live-against-your-local-gateway">Test live against your local gateway</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#a-first-call">A first call</a></li><li class="toc-l2"><a href="#keys">Keys</a></li><li class="toc-l2"><a href="#headers-you-can-send">Headers you can send</a></li><li class="toc-l2"><a href="#errors">Errors</a></li><li class="toc-l2"><a href="#what-a-browser-page-can-do">What a browser page can do</a></li><li class="toc-l2"><a href="#the-routes-most-programs-need">The routes most programs need</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
@@ -184,6 +200,5 @@
   <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
 </dialog>
 <script type="module" src="../assets/site.js"></script>
-<script type="module" src="../assets/live.js"></script>
 </body>
 </html>

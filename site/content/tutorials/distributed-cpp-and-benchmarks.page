@@ -1,88 +1,279 @@
 ---
-title: C++20 Distributed Runtime & Benchmarks
-description: Build P2P-AI-Distributed/CPP with CMake, Ninja, hardening flags, and SHA-256-pinned dependencies; run unit, mTLS, and two-stage Vulkan/CPU sharded tests; and reproduce TandemForge GPU vs CPU speed benchmarks archived in HistoryTest.
+title: Run a model in two halves and measure it
+description: Build the C++ programs, make certificates, let a gateway sign a plan, run the two halves of a small model on one computer, and read how long a token takes. About an hour, most of it for the build.
 group: Work on the network
 order: 240
+ref: docs/commands/p2p-stage-head.md, docs/commands/p2p-stage-worker.md, docs/features/gateway-plan-signing.md
+lab: distributed-tensor-pipeline
 ---
-# C++20 Distributed Runtime &amp; Benchmarks
+# Run a model in two halves and measure it
 
-This tutorial walks through building **`P2P-AI-Distributed/CPP`** — the C++20 sharded tensor data plane — running its unit, mTLS, and multi-slot stage tests, and reproducing real benchmark evidence recorded in `HistoryTest/`.
+You cut a small AI model in the middle, start each half as its own program, and let them answer together. Then you compare the answer
+with that of the whole model and take the time. At the end you rehearse how volunteers measure a model for each other. No graphics
+card is needed.
 
-:::plain In plain English
-Ordinary P2P-AI nodes run complete models on Ollama. When a model is too big for one GPU, `P2P-AI-Distributed/CPP` splits its GGUF layers across separate stages (`Stage 0` → `p2p_stage_worker`) communicating directly over encrypted mTLS frames. Because this is low-level C++20 touching untrusted network frames, it compiles with strict security flags (`-Werror`, stack protector, PIE, full RELRO) and SHA-256-pinned dependency tarballs.
+:::plain A relay race in your living room
+Two runners share the way. The first one runs half of it and hands over the baton, the second one runs the rest and calls out one word.
+Then they start again for the next word. Before the race the referee signs a paper: who runs which part, and only for this race.
+The runners are the **head** and the **worker**. The referee is the gateway.
 :::
 
-::::step Install the C++20 build toolchain
-You need CMake, Ninja, GCC 12+ (or MSYS2 MinGW64 GCC on Windows), and OpenSSL 3 + libsodium headers (CMake fetches pinned tarballs by SHA-256 on first configure).
+There are exactly two halves: one head and one worker. More parts are not possible with these programs.
 
-:::tabs
-```sh title="Ubuntu / Debian Linux"
-sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ libssl-dev libsodium-dev
+## What you need
+
+- Linux, a compiler for C++20, CMake (we used 3.28), Ninja, Git, Python 3, and the files for developers of OpenSSL. On Debian or
+  Ubuntu: `sudo apt install g++ cmake ninja-build git python3 libssl-dev openssl`.
+- The gateway from [Run a gateway and a node on one computer](run-without-containers.html), in the folder `p2p-first`, and for the last
+  step your key in `P2P_KEY` and Go. The node and the engine can stay off.
+- The model file `qwen2.5-0.5b-instruct-q4_k_m.gguf` from
+  [Hugging Face](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF), about 490 MB, in the same folder.
+- About 1.5 GB of free memory.
+
+::::step Build the programs
+```sh
+cmake -S src/P2P-AI-Distributed/CPP -B cppbuild -G Ninja -DCMAKE_BUILD_TYPE=Release -DP2PGPU_WITH_LLAMA=ON
+cmake --build cppbuild --target p2p_stage_head p2p_stage_worker infer_cli
 ```
 
-```powershell title="Windows (MSYS2 / WinLibs)"
-# Use scripts/setup-toolchains.ps1 to check installed toolchains
-pwsh scripts\setup-toolchains.ps1
+CMake downloads the source of some libraries, among them llama.cpp and libsodium, and compares each with a fingerprint that is written in the repository. The
+build took us about 6 minutes with one processor core. The folder `cppbuild` then has the head, the worker, and `infer_cli`, which runs a
+model in one piece.
+::::
+
+::::step Let the gateway sign plans
+The gateway needs one more setting. Stop it with Ctrl+C and start it again:
+
+```sh
+. ./gateway.env
+export GATEWAY_PLAN_KEY_FILE=gw/plan-key
+./gateway
 ```
+
+```text title="a new line in its window, shortened"
+plan signing on (gateway_id=gw-1 plan_public_key_hex=0f8eb5e0...)
+```
+
+It made a new key pair for plans. Nobody without the admin key can have a plan signed.
+::::
+
+::::step Make certificates and keys
+Each half must prove to the other who it is. Go to a new folder in another window and save this script as `keys.sh`. It makes a small
+authority for certificates, and for each half a certificate and an identity.
+
+```sh title="keys.sh"
+#!/usr/bin/env bash
+# For practice on this computer only: a certificate authority, and one certificate and identity key for each half.
+set -euo pipefail
+umask 077
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 30 -subj "/CN=practice CA" \
+  -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign" \
+  -keyout ca.key -out ca.pem 2>/dev/null
+for n in node-a node-b; do
+  openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj "/CN=$n" \
+    -keyout $n.key -out $n.csr 2>/dev/null
+  printf '%s\n' "subjectAltName=URI:spiffe://p2p.example/peer/$n,IP:127.0.0.1" \
+    "extendedKeyUsage=serverAuth,clientAuth" "keyUsage=critical,digitalSignature" \
+    "basicConstraints=critical,CA:FALSE" > $n.ext
+  openssl x509 -req -in $n.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 30 \
+    -extfile $n.ext -out $n.pem 2>/dev/null
+  openssl rand -hex 32 > $n.seed
+  echo "$n $(../cppbuild/p2p_stage_worker --print-public-key $n.seed)" >> trust.txt
+done
+rm ca.key node-a.csr node-b.csr
+```
+
+```sh
+mkdir split && cd split
+# save keys.sh here, then:
+chmod +x keys.sh && ./keys.sh
+curl -s http://127.0.0.1:8080/v1/admin/plans/key -H "Authorization: Bearer $(cat ../gw/admin-key)" \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["trust_line"])' >> trust.txt
+ln -s ../qwen2.5-0.5b-instruct-q4_k_m.gguf model.gguf
+sha256sum model.gguf | cut -d' ' -f1 > sha
+```
+
+The file `trust.txt` now has three lines: the public keys of both halves and of the gateway.
+::::
+
+::::step Start the worker
+In the folder `split`:
+
+```sh
+../cppbuild/p2p_stage_worker --listen 127.0.0.1:7443 \
+  --ca ca.pem --cert node-b.pem --key node-b.key --peer-id node-b --identity-seed node-b.seed \
+  --trust trust.txt --trusted-gateway gw-1 --model model.gguf --model-sha256 "$(cat sha)" \
+  --layers 12:24 --ledger used-plans --threads 2
+```
+
+```text title="answer, shortened"
+stage layers 12:24 on CPU (backend cpu): weights 253 MiB, kv cache 6 MiB for 1 session(s)
+event=listening port=7443 slots=1
+```
+
+This model has 24 layers. The worker holds the last twelve and waits.
+::::
+
+::::step Get a plan and start the head
+In a further window, again in the folder `split`, save these two scripts:
+
+```sh title="plan.sh"
+#!/usr/bin/env bash
+# Asks the gateway to sign a plan for two halves of a model with 24 layers.
+set -euo pipefail
+curl -sf http://127.0.0.1:8080/v1/admin/plans -H "Authorization: Bearer $(cat ../gw/admin-key)" -d "{
+  \"model\": {\"name\": \"qwen-small\", \"digest\": \"$(cat sha)\", \"layer_count\": 24},
+  \"stages\": [
+    {\"peer_id\": \"node-a\", \"device_index\": 0, \"layer_begin\": 0,  \"layer_end\": 12},
+    {\"peer_id\": \"node-b\", \"device_index\": 0, \"layer_begin\": 12, \"layer_end\": 24}],
+  \"ttl_s\": 600}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["plan_b64"])' > plan.b64
+```
+
+```sh title="head.sh"
+#!/usr/bin/env bash
+# head.sh N: runs the first half with the plan in plan.b64 and makes at most N tokens.
+exec ../cppbuild/p2p_stage_head --connect 127.0.0.1:7443 \
+  --ca ca.pem --cert node-a.pem --key node-a.key --peer-id node-a --identity-seed node-a.seed \
+  --trust trust.txt --trusted-gateway gw-1 --plan plan.b64 --model model.gguf \
+  --model-sha256 "$(cat sha)" --prompt-file prompt.txt --max-new-tokens "$1" --threads 2
+```
+
+```sh
+chmod +x *.sh
+printf 'The capital of France is' > prompt.txt
+./plan.sh
+./head.sh 12 2> head.log
+tail -1 head.log
+```
+
+```text title="answer"
+ Paris. It is the largest city in Europe and the second
+stage head: done tokens=12 hit_eos=false remote_steps=12
+```
+
+Twelve pieces of text, called tokens, and twelve trips to the worker. The model simply continues your sentence. That it calls Paris the
+largest city in Europe is a mistake of a very small model.
+::::
+
+::::step Compare with the whole model, and use the plan twice
+```sh
+../cppbuild/infer_cli model.gguf cpu "The capital of France is" 12 2>/dev/null
+```
+
+```text title="answer"
+backend=cpu device=cpu arch=qwen2 prompt_tokens=5 generated=12 eos=0
+---
+ Paris. It is the largest city in Europe and the second
+```
+
+The same text. The cut did not change the result. Now try to use the old plan a second time:
+
+```sh
+./head.sh 12 2> head.log
+tail -1 head.log
+```
+
+```text title="answer"
+error: session failed [PlanReplay]: tail refused: PlanReplay
+```
+
+A plan works once. The worker writes used plans into the file `used-plans`.
+::::
+
+::::step Take the time
+Each run needs a new plan. We measure a short and a long answer:
+
+```sh
+for n in 8 72 8 72 8 72; do ./plan.sh; time ./head.sh $n >/dev/null 2>&1; done
+```
+
+| Tokens | Our three tries, in seconds |
+|---|---|
+| 8 | 3.19, 2.75, 2.55 |
+| 72 | 6.69, 6.91, 7.23 |
+
+Each time includes the loading of the first half. To take that out, subtract the two middle values: 6.91 minus 2.75 is 4.16 seconds
+for 64 more tokens. That is 0.065 seconds for one token, or about 15 tokens a second.
+
+Yours will be different. In a later try, while other programs kept all processor cores busy, the 72 tokens took 25 seconds. So close other
+programs, repeat the measurement, and never trust a single number.
+::::
+
+::::step Rehearse a measurement by a helper
+You timed your own computer. A gateway can also hand out measurements to helpers. Here you play both sides, with a stand-in that
+measures nothing. Stop the gateway, and start it again as in step 2 with one more line, `export GATEWAY_BENCH=on`. Then go to a
+window in the folder `p2p-first`. Build the program for helpers, write the stand-in, and make a second key for the helper:
+
+```sh
+(cd src/P2P-AI-Nodes/Go && go build -o ../../../p2pbench ./cmd/p2pbench)
+mkdir -p scratch
+cat > practice.sh <<'EOF'
+#!/bin/sh
+echo '{"note":"practice, nothing was measured"}' > "$NEXUS_BENCH_WORKSPACE/result.json"
+EOF
+chmod +x practice.sh
+umask 077
+curl -s http://127.0.0.1:8080/v1/admin/keys -H "Authorization: Bearer $(cat gw/admin-key)" \
+  -d '{"name":"helper","monthly_token_cap":1000}' \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["key"])' > helper.key
+```
+
+Send a job with your own key. The model is named by its fingerprint, written in a form called CID:
+
+```sh
+CID=$(python3 -c 'import base64
+h = bytes.fromhex(open("split/sha").read())
+print("b" + base64.b32encode(b"\x01\x55\x12\x20" + h).decode().lower().rstrip("="))')
+curl -s http://127.0.0.1:8080/v1/bench/jobs -H "Authorization: Bearer $P2P_KEY" -d "{\"model_cid\":\"$CID\",
+  \"suite\":\"gsm8k\",\"needs\":{\"disk_mb\":10,\"ram_mb\":10,\"modality\":\"text\"}}"
+```
+
+Now the helper asks for work, once:
+
+```sh
+./p2pbench once --gateway http://127.0.0.1:8080 --key-file helper.key \
+  --scratch "$PWD/scratch" --runner "$PWD/practice.sh" --floor-mb 1000
+```
+
+```text title="answer, shortened"
+bench: running job bj_da385c84... shard 0 (gsm8k, quick)
+bench: job bj_da385c84... shard 0 submitted (42 bytes)
+```
+
+If it prints nothing, there was no job for this key. Nobody gets a job of their own, so your own key would wait in vain. For real
+measurements the stand-in is replaced by a program that asks the model questions.
+::::
+
+## If something does not work
+
+| You see | Reason and remedy |
+|---|---|
+| CMake says nothing about `p2p_stage_worker`, and the build does not know this target | The developer files of OpenSSL are missing. Install them and start with an empty folder `cppbuild`. |
+| `plan.b64` is empty | The gateway runs without `GATEWAY_PLAN_KEY_FILE`, or the port is wrong. |
+| `PlanReplay` | Run `./plan.sh` before each `head.sh`. |
+| A plan is refused as too old | It is valid for 10 minutes. Make a new one. |
+| `p2pbench: refusing to run as root` | Use an ordinary user for the last step. |
+
+:::honest What this shows, and what not
+- Both halves ran in one computer. The way between two computers was never tried in this project, and it adds the time of a trip to every
+  token.
+- Splitting does not make a model faster, because the halves wait for each other. It is for models that do not fit in one place. On two
+  graphics cards an [archived run](repo:HistoryTest/runs/2026-11-23_035000Z_sharded_901474c/RUN.md) made 4.92 tokens a second with
+  a model of 32 billion parameters.
+- The worker can learn your text. In daily use run it only on a computer that you trust.
+- The certificates of this page are for practice. They end after 30 days.
+- We ran all steps on Linux on 22 December 2026 with other port numbers. The build used g++ 13.3 and CMake 3.28. Windows was not tried with these
+  steps.
 :::
-::::
 
-::::step Build and run the C++20 runtime core test suite
-Configure with Ninja and run `ctest` (verifies framing v0.2, CRC32, sequence replay guard, Ed25519 signed ExecutionPlan verification, PipelinePlanner, GGUF v3 parser, and two-stage smoke):
+## Stop and clean up
 
-```sh
-cd P2P-AI-Distributed/CPP
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-ctest --test-dir build --output-on-failure
-```
+Press Ctrl+C in the window of the worker and of the gateway. Delete the folders `split`, `scratch` and `cppbuild`; the build takes
+about 300 MB. Delete `helper.key` and `practice.sh` too.
+The key for plans stays in `gw/plan-key`.
 
-Every target builds with `-Wall -Wextra -Werror`, `-fstack-protector-strong`, `-D_FORTIFY_SOURCE=3`, PIE, and full RELRO (`CLAUDE.md §3`).
-::::
+## Next
 
-::::step Enable GGML/Vulkan sharded inference & multi-slot mTLS tests
-To reproduce the real Vulkan split and Rank 10 multi-slot KV-isolation test (`HistoryTest/runs/2026-11-23_110642Z_sharded_c685296`), enable `P2PGPU_WITH_LLAMA=ON`, `P2PGPU_LLAMA_VULKAN=ON`, and `P2PGPU_ENABLE_MTLS=ON`, and pin your GGUF model's SHA-256 digest:
-
-```sh
-cmake -S P2P-AI-Distributed/CPP -B build-vulkan -G Ninja \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DP2PGPU_WITH_LLAMA=ON \
-  -DP2PGPU_LLAMA_VULKAN=ON \
-  -DP2PGPU_ENABLE_MTLS=ON
-
-cmake --build build-vulkan --target test_sharded test_mtls p2p_stage_worker
-
-# Run mTLS + rendezvous slot guards (378 checks on Windows, full POSIX suite on Linux)
-./build-vulkan/test_mtls
-
-# Run real 18:18 split + 2 interleaved session slots against single-node llama.cpp baseline
-P2PGPU_TEST_MODEL=/home/user/models/qwen2.5-3b.gguf \
-P2PGPU_TEST_MODEL_SHA256=<64-hex-sha256-of-gguf> \
-P2PGPU_TEST_STAGE_BACKEND=vulkan \
-./build-vulkan/test_sharded
-```
-
-Expected output verifies token-for-token parity against single-node `llama.cpp` and exact 2-slot KV allocation (`18,874,368 bytes` for 2 interleaved slots on the 18-layer tail stage).
-::::
-
-::::step Archive benchmark and test runs with HistoryTest
-Whenever you run benchmarks or component tests, record them using the shared SHA-256-chained archiver (`scripts/history_test.py`) and verify zero secret/privacy leaks before committing:
-
-```sh
-# Run and archive a component check
-python3 scripts/history_test.py run --area sharded -- \
-  ctest --test-dir P2P-AI-Distributed/CPP/build --output-on-failure
-
-# Verify SHA-256 manifest chain and run gitleaks on the archived snapshot
-python3 scripts/history_test.py verify
-gitleaks detect --no-git --source HistoryTest/runs/
-```
-
-Browse all archived benchmark comparisons (including RX 7900 XT `113.6 tok/s` vs. Ryzen 9 5900X `9.3 tok/s` on `qwen2.5-coder:7b`) on [Benchmarks](../benchmarks/index.html).
-::::
-
-:::honest Multi-host WAN sharding status
-Single-machine Vulkan splits (`Qwen2.5-32B` 46:18, `qwen3-coder:30b` MoE, and `qwen2.5:3b` 18:18 2-slot) pass locally, while live two-machine WAN sharding wired through the Go Gateway head driver remains an open Phase P1 deliverable. Never represent single-machine splits as two-host WAN proof.
-:::
-
-Next: [Workspaces, Drafts, Agent Runs &amp; Sandboxes](workspaces-agents-and-sandbox.html).
+- [What is inside the frames, and the arithmetic for memory](../learn/distributed-cpp-runtime-and-math.html).
+- [Easier ways to use a split model](../learn/split-models.html).
+- [How volunteers measure models together](../learn/benchmarks-on-the-network.html).

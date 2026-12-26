@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Security &amp; Network Isolation · NEXUS P2P Network</title>
-<meta name="description" content="Defense-in-depth security model of P2P-AI — GATEWAY_P2P_ONLY, segmented Docker internal networks with inhibit_ipv4, Windows p2p-winbox-codex WFP netblock sandbox, OAuth PKCE/Passkeys/TOTP, trust levels (private/trusted/public), and RBAC (admin/monitor/key_issuer/user).">
+<title>Protections, separate networks and gaps · NEXUS P2P Network</title>
+<meta name="description" content="Every protection of the network in one table, with the place in the code and whether it is on by default; who is protected from what; which data is kept; and the gaps.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Security &amp; Network Isolation">
-<meta property="og:description" content="Defense-in-depth security model of P2P-AI — GATEWAY_P2P_ONLY, segmented Docker internal networks with inhibit_ipv4, Windows p2p-winbox-codex WFP netblock sandbox, OAuth PKCE/Passkeys/TOTP, trust levels (private/trusted/public), and RBAC (admin/monitor/key_issuer/user).">
+<meta property="og:title" content="Protections, separate networks and gaps">
+<meta property="og:description" content="Every protection of the network in one table, with the place in the code and whether it is on by default; who is protected from what; which data is kept; and the gaps.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,180 +32,300 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Core Architecture <span class="count">3</span></summary><ul><li><a href="../learn/full-stack-architecture.html">Full-Stack Architecture</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">P2P Protocol &amp; NAT Traversal</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Universal Accounts, Federation Hubs, Reputation &amp; Credits</a></li></ul></details>
-<details class="side-group" open><summary>Distributed Runtime &amp; Parity <span class="count">3</span></summary><ul><li><a href="../learn/distributed-cpp-runtime-and-math.html">C++20 Distributed Runtime &amp; Math</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Multi-Language Parity, Workspaces &amp; Hermes Integration</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing</a></li></ul></details>
-<details class="side-group" open><summary>Security &amp; Operations <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html" aria-current="page">Security &amp; Network Isolation</a></li><li><a href="../learn/configuration-and-deployment.html">Configuration &amp; Deployment</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details>
-<details class="side-group" open><summary>Capabilities and architecture <span class="count">1</span></summary><ul><li><a href="../learn/p2p-fit-and-federation.html">P2P Fit-Card Routing, Quorum Scheduling &amp; Federation</a></li></ul></details></nav>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group" open><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html" aria-current="page">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Security &amp; Operations</span><span class="sep">/</span><span>Security &amp; Network Isolation</span></p>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Safety and status</span><span class="sep">/</span><span>Protections, separate networks and gaps</span></p>
 <article class="content prose">
-<h1 id="security--network-isolation">Security &amp; Network Isolation</h1>
-<p>P2P-AI treats every layer as a hostile boundary: volunteer nodes do not trust untrusted prompts or unsigned jobs; gateways do not trust volunteer capability claims or model outputs; sandboxes do not trust the node process; and host networks must remain unreachable even if a container or model tool is compromised. Controls align with <strong>NIST SP 800-53 Rev. 5</strong>, <strong>NIST SP 800-63B</strong>, <strong>OWASP ASVS / API Security Top 10</strong>, <strong>CIS Docker Benchmark</strong>, and <strong>CWE Top 25</strong> (formal compliance requires an independent assessment).</p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>Security in P2P-AI works like watertight compartments in a ship:</p>
-<ol>
-<li><strong>No shortcut around the P2P node</strong>: in P2P mode, the gateway cannot physically connect to Ollama even if a bug tried to make it do so.</li>
-<li><strong>No path from containers to your home Wi-Fi/LAN</strong>: internal Docker bridges disable host IPv4 addresses (<code>inhibit_ipv4: true</code>) and an automatic probe shuts down the whole stack if any container can ping your router, host, or cloud metadata IP.</li>
-<li><strong>Code jobs run in double-checked sandboxes</strong>: Linux jobs run in <code>network_mode: none</code> containers; Windows jobs run in <strong><code>p2p-winbox-codex</code></strong> under a separate OS account blocked from both the internet and <code>127.0.0.1</code> via Windows Filtering Platform (WFP) kernel rules.</li>
-<li><strong>Trust levels keep sensitive prompts off strangers' GPUs</strong>: you mark nodes <code>private</code>, <code>trusted</code>, or <code>public</code>, and keys never silently fall back to a weaker tier.</li>
-<li><strong>Least-privilege roles</strong> (<code>admin</code>, <code>monitor</code>, <code>key_issuer</code>, <code>user</code>) ensure dashboards and web apps hold only the narrow authority they actually need.</li>
-</ol>
+<h1 id="protections-separate-networks-and-gaps">Protections, separate networks and gaps</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it was tested. The note says what was not.">partly tested</span> <span class="meta-note">The protections in the first table were read in the code and most were tried on a real gateway and node on one Linux computer; no outside expert has checked them and nothing was tested under attack from the internet.</span></p><p class="meta-links"><a class="pill" href="../reference/project/security-policy.html">Reference: Security Policy</a><a class="pill" href="../reference/features/retention-and-data-deletion.html">Reference: Retention and data deletion (Go gateway)</a><a class="pill" href="../reference/features/node-output-checks.html">Reference: Output checks of public nodes</a><a class="pill" href="../reference/configuration/docker-compose.html">Reference: Root docker-compose.yml</a><a class="pill" href="../reference/features/gateway-trust-levels.html">Reference: Gateway trust levels (private, trusted, public)</a><a class="pill" href="../tutorials/run-segmented-stack.html">Tutorial: Run the container stack with separate networks</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">Locks on many doors, and one window</p><div class="callout-body">
+<p>Think of a parcel service with volunteer drivers. The office asks for your membership card, seals each order with its own
+stamp, and a driver accepts only orders with that stamp. A driver never opens the door of his house to the office: he
+always calls first. But the driver has to read the address to deliver the parcel. In the same way, the computer that
+answers your question can read your question. No setting changes that.</p>
 </div></aside>
-<h2 id="1-mandatory-p2p-routing-gateway_p2p_only--docker-segmentation">1. Mandatory P2P routing (<code>GATEWAY_P2P_ONLY</code>) &amp; Docker segmentation</h2>
-<p>Two complementary layers stop direct-Ollama bypasses and lateral movement:</p>
-<ol>
-<li><strong>Config-layer fail-closed guard (<code>GATEWAY_P2P_ONLY=true</code>)</strong>: the Go gateway refuses to start if <code>GATEWAY_OLLAMA_URL</code> is non-empty (<code>docker-compose.yml</code> enables <code>GATEWAY_P2P_ONLY=true</code>; only the explicit legacy <code>docker-compose.direct.yml</code> overlay disables it). Similarly, <code>P2P-AI-Web</code> has <code>OLLAMA_URL</code> removed in P2P profiles.</li>
-<li><strong>Kernel network segmentation + <code>inhibit_ipv4</code></strong>:
+<h2 id="what-to-remember">What to remember</h2>
 <ul>
-<li>During testing on 2026-11-12, P2P-AI discovered that Docker's <code>internal: true</code> removes the default gateway route, <strong>but still leaves a host bridge IP (<code>x.y.z.1</code>) reachable from containers</strong>.</li>
-<li>Adding <code>com.docker.network.bridge.inhibit_ipv4: &quot;true&quot;</code> on <code>backend</code>, <code>gw_internal</code>, <code>web_internal</code>, and <code>relay_internal</code> removes the host IP from the bridge completely, yielding <code>ENETUNREACH</code>.</li>
-<li>Every volunteer startup runs <code>isolation_probe.py</code> on every internal network; if <strong>any</strong> probe reaches the default route, cloud metadata (<code>169.254.169.254</code>), LAN/router, <code>host.docker.internal</code>, or the bridge gateway, <code>setup.sh</code> halts and tears down the stack (exit code <code>5</code>).</li>
-<li>In <code>scripts/p2p.py docker-p2p</code>, a live legacy Ollama canary runs on <code>direct_ollama</code> while provider Ollama runs on <code>provider_backend</code>; <code>scripts/p2p-network-check.py</code> verifies exact per-container network membership and proves gateway, web, ingress, and node fail to reach the canary while only the node reaches provider Ollama.</li>
+<li><strong>A volunteer can read the prompt it answers.</strong> So can the person who runs the gateway, and a hub that passes the
+question on. Send private things only to nodes you trust.</li>
+<li>Most protections of the gateway and the node are on from the start. Encryption between computers needs a certificate
+from you.</li>
+<li>To let strangers join, turn on two more things: approval of nodes and the level <code>public</code> for them.</li>
 </ul>
-</li>
-</ol>
-<figure class="diagram"><a class="only-dark" href="../diagrams/2f756109cb6264fa-dark.svg" title="Open the diagram at full size"><img src="../diagrams/2f756109cb6264fa-dark.svg" alt="Segmented Docker networks and host boundary isolation" loading="lazy"></a><a class="only-light" href="../diagrams/2f756109cb6264fa-light.svg" title="Open the diagram at full size"><img src="../diagrams/2f756109cb6264fa-light.svg" alt="Segmented Docker networks and host boundary isolation" loading="lazy"></a></figure>
-<p>All container images are hardened per CIS Docker Benchmarks: non-root UIDs, <code>cap_drop: [ALL]</code>, <code>no-new-privileges</code>, read-only root filesystems, explicit memory/CPU/PID limits, and base images pinned by immutable <code>@sha256:</code> digests.</p>
-<h2 id="2-windows-sandbox-hardening-p2p-winbox-codex-adr-036">2. Windows sandbox hardening (<code>p2p-winbox-codex</code>, ADR-036)</h2>
-<p>Linux volunteers run code jobs inside <code>network_mode: none</code> Docker containers (<code>p2psandbox</code>). On Windows hosts, P2P-AI ships <strong><code>p2p-winbox-codex.exe</code></strong> (Rust, pinning OpenAI's Apache-2.0 <code>codex-windows-sandbox</code> crate at <code>rust-v0.172.0</code> behind a narrow JSON stdin/stdout contract) alongside native AppContainer sandboxes:</p>
+<h2 id="all-protections-in-one-table">All protections in one table</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Mode</th>
-<th>Isolation Mechanism</th>
-<th>Network Blocking</th>
-<th>Allowed for Model / Gateway Work?</th>
+<th>Protection</th>
+<th>On by default?</th>
+<th>Code</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong><code>vm</code></strong></td>
-<td>Isolated Windows 11 VM container (<code>setup.sh --windows</code>, KVM)</td>
-<td>Zero outbound after install; socket bridge only</td>
-<td><strong>Yes</strong> (<code>isolation: container</code>)</td>
+<td>Every question and every admin call needs a key; the gateway stores only the SHA-256 value of a key</td>
+<td>Yes</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/core.go" rel="noopener noreferrer" class="src-link">core.go</a></td>
 </tr>
 <tr>
-<td><strong><code>appcontainer</code></strong></td>
-<td>Native Windows AppContainer SID + Job Object</td>
-<td>No AppContainer network capability</td>
-<td><strong>Yes</strong> (<code>isolation: host-os</code>, requires <code>GATEWAY_ACCEPT_HOST_RUNNERS</code>)</td>
+<td>10 wrong keys in a minute: that address waits 60 seconds</td>
+<td>Yes</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/api/ratelimit.go" rel="noopener noreferrer" class="src-link">ratelimit.go</a></td>
 </tr>
 <tr>
-<td><strong><code>codex-elevated</code></strong></td>
-<td>Separate local OS account (<code>CodexSandboxOffline</code>) + restricted write ACLs + read-only <code>.git</code>/<code>.codex</code></td>
-<td>Windows Firewall + <strong>P2P-AI top-sublayer WFP hard block</strong> blocking <em>every</em> connect and accept, <strong>including <code>127.0.0.1</code> loopback</strong></td>
-<td><strong>Yes</strong> (<code>isolation: host-os</code>, requires <code>--setup</code> + start-up self-test proof)</td>
+<td>Limits per key: 5 requests a second, 4 at the same time, 1,000,000 tokens a month; requests up to 4 MiB</td>
+<td>Yes</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/config.go" rel="noopener noreferrer" class="src-link">config.go</a></td>
 </tr>
 <tr>
-<td><strong><code>codex-restricted</code></strong></td>
-<td>Write-restricted token of current user</td>
-<td>Reads &amp; network <strong>not</strong> blocked by OS</td>
-<td><strong>Refused</strong> for <code>origin: &quot;model&quot;</code>, agent runs, workspace tools, MCP, public/master jobs</td>
+<td>The gateway listens on 127.0.0.1 and does not start on another address without a certificate</td>
+<td>Yes, <code>GATEWAY_ALLOW_INSECURE_HTTP=true</code> switches it off</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/config.go" rel="noopener noreferrer" class="src-link">config.go</a></td>
+</tr>
+<tr>
+<td>Encrypted connections with TLS 1.2 or newer</td>
+<td>You give a certificate</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/certreload.go" rel="noopener noreferrer" class="src-link">certreload.go</a></td>
+</tr>
+<tr>
+<td>Web pages from other addresses get no permission to read answers</td>
+<td>Yes</td>
+<td>no such header is sent</td>
+</tr>
+<tr>
+<td>Every command to a node is signed; the node checks the signature, the gateway's name and the time, and refuses a repeated command</td>
+<td>Yes</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/crypto.go" rel="noopener noreferrer" class="src-link">crypto.go</a></td>
+</tr>
+<tr>
+<td>The node accepts a short fixed list of commands and only its allowed models</td>
+<td>Yes</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/policy.go" rel="noopener noreferrer" class="src-link">policy.go</a></td>
+</tr>
+<tr>
+<td>The node sends prompts only to an engine on this computer or in the private network, unless its owner allows another</td>
+<td>Yes</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/netpolicy.go" rel="noopener noreferrer" class="src-link">netpolicy.go</a></td>
+</tr>
+<tr>
+<td>Trust levels: a question goes only to nodes of its level or higher</td>
+<td>Yes, but see below</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/trust.go" rel="noopener noreferrer" class="src-link">trust.go</a></td>
+</tr>
+<tr>
+<td>A new node waits for your yes</td>
+<td>No, <code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_approval.go" rel="noopener noreferrer" class="src-link">node_approval.go</a></td>
+</tr>
+<tr>
+<td>A record for each public node; bad ones are stopped</td>
+<td>No, <code>GATEWAY_REPUTATION=true</code></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/reputation.go" rel="noopener noreferrer" class="src-link">reputation.go</a></td>
+</tr>
+<tr>
+<td>Test questions with a known answer, and a second opinion from a trusted node, for public nodes</td>
+<td>No, needs the record above and more settings</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/output_checks.go" rel="noopener noreferrer" class="src-link">output_checks.go</a></td>
+</tr>
+<tr>
+<td>Running code and internet tools</td>
+<td>Switched off; when on, they need a <a href="sandboxes.html">sandbox</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/config.go" rel="noopener noreferrer" class="src-link">config.go</a></td>
+</tr>
+<tr>
+<td>Admin calls only from listed addresses</td>
+<td>No, <code>GATEWAY_ADMIN_ALLOW_CIDRS</code></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/config.go" rel="noopener noreferrer" class="src-link">config.go</a></td>
+</tr>
+<tr>
+<td>Uploaded files are scanned for harmful programs</td>
+<td>No, needs your own ClamAV</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/uploads_api.go" rel="noopener noreferrer" class="src-link">uploads_api.go</a></td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Critical defense found and closed on 2026-11-30:</strong> PC testing revealed that stock Codex firewall rules blocked internet egress but allowed a sandboxed job to connect to <code>127.0.0.1</code> (reaching local Ollama or the gateway). P2P-AI closed this with <code>p2p-winbox-codex --install-netblock</code>, adding top-sublayer <strong>Windows Filtering Platform (WFP)</strong> filters that drop all outbound connects and inbound accepts for the sandbox account — and <code>p2psandbox.exe</code> refuses to start if its live start-up probe can connect to a loopback listener OR if its work directory grants <code>Everyone</code> write access (<code>HistoryTest/runs/2026-11-30_111852Z_winbox-codex_de98a60</code>).</p>
-<p>Additional contract guards (<code>contract.rs</code>):</p>
-<ul>
-<li>Only absolute <code>X:\</code> paths and <code>.exe</code> binaries (<code>.bat</code>/<code>.cmd</code> refused to prevent <code>cmd.exe</code> argument injection, <code>CWE-78</code>).</li>
-<li>Refuses <code>..</code>, UNC paths, <code>\\?\</code>, <code>\\.\</code>, alternate data streams, and drive roots as writable roots (<code>CWE-22</code>).</li>
-<li>Refuses environment override attacks (<code>CODEX_HOME</code>, <code>COMSPEC</code>, <code>PATHEXT</code>, <code>SystemRoot</code>, <code>windir</code>, <code>__COMPAT_LAYER</code>).</li>
-<li>Strict size limits: request <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>1</mn><mtext> MiB</mtext></mrow><annotation encoding="application/x-tex">\le 1\text{ MiB}</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">\le 256</annotation></semantics></math></span> args, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">\le 128</annotation></semantics></math></span> env vars, output cap <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>64</mn><mtext> MiB</mtext></mrow><annotation encoding="application/x-tex">\le 64\text{ MiB}</annotation></semantics></math></span>/stream (<code>CWE-400</code>).</li>
-</ul>
-<h2 id="3-universal-accounts-oauth-20-pkce-passkeys-webauthn-and-totp">3. Universal Accounts: OAuth 2.0 PKCE, Passkeys (WebAuthn), and TOTP</h2>
-<p>The <strong><code>p2p-accounts</code></strong> service (<code>P2P-AI-Gateways/Go/cmd/p2p-accounts/</code>, Go standard library only) provides phishing-resistant single sign-on across desktop, CLI, IDE, TandemForge, and web apps (ADR-030):</p>
-<ul>
-<li><strong>OAuth 2.0 Authorization Code + mandatory PKCE (<code>S256</code>)</strong>: 256-bit single-use codes expiring in <code>60 s</code>, bound to <code>client_id</code>, <code>redirect_uri</code>, and <code>code_challenge</code>, returning <code>iss</code> (RFC 9207). Native apps are restricted to loopback IP literals (<code>http://127.0.0.1:&lt;port&gt;</code> or <code>http://[::1]:&lt;port&gt;</code>); <code>localhost</code> is refused for native redirects (RFC 8252 §7.3).</li>
-<li><strong>WebAuthn Passkeys (<code>ES256</code>, <code>EdDSA</code>, <code>RS256 &gt;= 3072-bit</code>)</strong>: discoverable credentials with mandatory User Presence (UP), User Verification (UV), monotonic sign-counter checks, and a fuzz-tested definite-length CBOR parser (depth 8, max 64 entries). Passkey login is verifier-impersonation resistant (NIST SP 800-63B AAL2/AAL3) and satisfies MFA without prompting for TOTP.</li>
-<li><strong>Passwords &amp; TOTP</strong>: PBKDF2-HMAC-SHA-256 with <strong>600,000 iterations</strong> and 16-byte random salt (NIST SP 800-132), 10–128 char length + blocklist, constant-time/equal-response lookup (<code>CWE-208</code>), lockout after 5 failures in 15 min, and optional TOTP with replay refusal.</li>
-<li><strong>Short-lived pairwise EdDSA JWTs (RFC 9068)</strong>: <code>5 minute</code> expiry, single <code>aud</code> (one gateway ID), strict header allow-list (<code>alg: EdDSA</code>, <code>typ: at+jwt</code>), and <strong>pairwise subject</strong> <code>sub = &quot;u_&quot; + base32(HMAC-SHA-256(pairwise_key, account_id, gateway_id))[:26]</code> so separate gateways cannot track or correlate the same person (<code>CWE-359</code>).</li>
-<li><strong>Refresh token rotation with reuse detection</strong>: every refresh rotates the token (stored as SHA-256 only); presenting any of the last 16 retired tokens immediately revokes the entire session and writes an audit record (RFC 9700 §4.14.2).</li>
-</ul>
-<h2 id="4-trust-levels-private--trusted--public">4. Trust levels (<code>private</code> &gt; <code>trusted</code> &gt; <code>public</code>)</h2>
-<p>When a network mixes operator hardware, known contributors, and open public volunteers, trust levels control information flow (<code>NIST AC-4</code>, <code>docs/features/gateway-trust-levels.md</code>):</p>
+<p><strong>About trust levels.</strong> There are three: <code>private</code>, <code>trusted</code> and <code>public</code>. With the defaults every node that knows the
+enrolment token counts as <code>trusted</code>, because you gave it the token. When you hand the token to people you do not know,
+set <code>GATEWAY_NODE_TRUST=public</code>. A question then reaches them only when its key allows <code>public</code>.</p>
+<p>We tried several of these on a fresh gateway. The real answers, shortened to the code and the message:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">no key                        401 unauthenticated   invalid or missing API key
+a body of 5 MB                413 too_large         request too large
+running code (/v1/runs)       404 not_found         not found
+the 11th wrong key            429 locked_out        too many failed authentication attempts
+someone else's job            404 not_found         job not found
+admin call with a user key    403 forbidden         admin key required</code></pre></div>
+<h2 id="who-is-protected-from-what">Who is protected from what</h2>
+<p><strong>The volunteer.</strong> The node only calls out, so no port has to be opened. Its status page listens on 127.0.0.1. It takes
+at most 60 questions a minute and 2 at the same time, loads no more than 2 models, and refuses work when the processor,
+graphics card or memory is more than 95 % busy or the card is hotter than 85 degrees. A gateway can not make it
+run code of others: that needs a sandbox which the volunteer sets up.</p>
+<p><strong>The person who asks.</strong> Other people with a key can not see your jobs or files, and get no other prompts. The log has no
+prompts and no answers. You choose with the key, or per question with the header <code>X-P2P-Trust</code>, which kind of node may
+answer.</p>
+<p><strong>What nobody is protected from.</strong> A volunteer can read a question, keep it, or answer with something wrong. The checks
+for public nodes make a dishonest node easier to notice. They do not prove that an answer is right.</p>
+<h2 id="the-networks-of-the-container-stack">The networks of the container stack</h2>
+<p><code>docker-compose.yml</code> puts each part on its own network. Only one part, <code>ingress</code>, opens ports, and only on 127.0.0.1.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Trust Level</th>
-<th>Typical Node Operator</th>
-<th>Who Can See Prompts</th>
-<th>Assignment Authority</th>
+<th>Part</th>
+<th>Networks</th>
+<th>Way to the internet</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong><code>private</code></strong></td>
-<td>Gateway operator (<code>GATEWAY_OLLAMA_URL</code> or explicitly admin-promoted node)</td>
-<td>Operator only</td>
-<td>Gateway config / admin only (<code>GATEWAY_NODE_TRUST=private</code> refused at startup)</td>
+<td>Entrance (<code>ingress</code>)</td>
+<td><code>web_control</code>, <code>host_access</code></td>
+<td>yes</td>
 </tr>
 <tr>
-<td><strong><code>trusted</code></strong></td>
-<td>Vetted contributor holding enrollment token or approved at <code>trusted</code></td>
-<td>Operator + vetted contributor</td>
-<td>Default <code>GATEWAY_NODE_TRUST=trusted</code></td>
+<td>Gateway</td>
+<td><code>web_control</code>, <code>gateway_bridge</code>, <code>provider_control</code></td>
+<td>none</td>
 </tr>
 <tr>
-<td><strong><code>public</code></strong></td>
-<td>Open volunteer network peer</td>
-<td>Any approved public volunteer</td>
-<td><code>GATEWAY_NODE_TRUST=public</code> or admin approval <code>{&quot;trust&quot;: &quot;public&quot;}</code></td>
+<td>Web app</td>
+<td><code>web_control</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>Node</td>
+<td><code>provider_control</code>, <code>provider_backend</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>Ollama of the node</td>
+<td><code>provider_backend</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>Model download, stops when done</td>
+<td><code>provider_backend</code>, <code>model_egress</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Sandbox</td>
+<td>no network at all</td>
+<td>none</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="information-flow-invariant">Information-flow invariant</h3>
-<p>Let <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>level</mtext><mo stretchy="false">(</mo><mtext>private</mtext><mo stretchy="false">)</mo><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\text{level}(\text{private}) = 3</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>level</mtext><mo stretchy="false">(</mo><mtext>trusted</mtext><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\text{level}(\text{trusted}) = 2</annotation></semantics></math></span>, and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>level</mtext><mo stretchy="false">(</mo><mtext>public</mtext><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\text{level}(\text{public}) = 1</annotation></semantics></math></span>. For a request authenticated by API key <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> with optional header <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mtext>X-P2P-Trust</mtext></mrow><annotation encoding="application/x-tex">h = \text{X-P2P-Trust}</annotation></semantics></math></span>:</p>
-<div class="math-block" role="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>R</mi><mtext>req</mtext></msub><mo>=</mo><mi>max</mi><mo>⁡</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mtext>level</mtext><mo stretchy="false">(</mo><mi>k</mi><mi mathvariant="normal">.</mi><mtext>min_trust</mtext><mo stretchy="false">)</mo><mo separator="true">,</mo><mtext>  </mtext><mtext>level</mtext><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">R_{\text{req}} = \max\bigl(\text{level}(k.\text{min\_trust}),\; \text{level}(h)\bigr)</annotation></semantics></math></span></div>
-<p>A node <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span> is eligible <strong>if and only if</strong> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>level</mtext><mo stretchy="false">(</mo><mi>n</mi><mi mathvariant="normal">.</mi><mtext>trust</mtext><mo stretchy="false">)</mo><mo>≥</mo><msub><mi>R</mi><mtext>req</mtext></msub></mrow><annotation encoding="application/x-tex">\text{level}(n.\text{trust}) \ge R_{\text{req}}</annotation></semantics></math></span> — enforced identically across chat, completions, embeddings, tiered drafts, failover, model catalogs, automatic provisioning, workspace sync, workspace tools, agent runs, remote MCP sessions, and sandbox runs.</p>
-<ul>
-<li><code>X-P2P-Trust</code> can <strong>only raise</strong> the requirement; lower values are ignored and unknown/repeated headers return <code>400</code>.</li>
-<li>If no node meets <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext>req</mtext></msub></mrow><annotation encoding="application/x-tex">R_{\text{req}}</annotation></semantics></math></span> while lower-trust nodes exist, the gateway <strong>fails closed</strong> with <code>503 no_eligible_node</code> (never falling back to a lower trust tier).</li>
-<li>In Federation Hubs, a member's effective trust is <span class="math-wide"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mtext>member_trust_at_hub</mtext><mo separator="true">,</mo><mtext>  </mtext><mtext>node_trust_on_member</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\min(\text{member\_trust\_at\_hub},\; \text{node\_trust\_on\_member})</annotation></semantics></math></span></span> and federated members are <strong>never</strong> <code>private</code>.</li>
-</ul>
-<h2 id="5-role-based-access-control-rbac-across-gateway-keys">5. Role-Based Access Control (RBAC) across gateway keys</h2>
-<p>The Go Gateway enforces four distinct API key roles (stored only as SHA-256 digests and shown once at creation):</p>
+<p>So the web app can not reach Ollama past the gateway. All parts also give up special rights of the system
+(<code>cap_drop: ALL</code>), and all but a test container have a read-only file system. Inside these networks the parts talk over
+plain HTTP, so the stack is for one computer. The stack could not be started where this
+page was written. The checks of these networks passed in
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-19_190000Z_ci-local-compose_664cbe5/RUN.md" rel="noopener noreferrer" class="src-link">an archived run on Linux</a>.</p>
+<h2 id="what-is-kept-and-how-to-delete-it">What is kept, and how to delete it</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Role</th>
-<th>Permitted Routes</th>
-<th>Explicit Prohibitions &amp; Rationale</th>
+<th>Data</th>
+<th>Where</th>
+<th>How long</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong><code>admin</code></strong></td>
-<td>Full <code>/v1/admin/*</code>, <code>/v1/status</code>, <code>/api/pull</code>, node approvals, trust promotion, federation management, key lifecycle</td>
-<td>Root admin key (<code>GATEWAY_ADMIN_KEY</code>) stays out of web/dashboard containers when narrower roles suffice (<code>NIST AC-6</code>).</td>
+<td>Question and answer</td>
+<td>In memory while the job runs, not in the log</td>
+<td>Not stored by the gateway in the default setup</td>
 </tr>
 <tr>
-<td><strong><code>monitor</code></strong></td>
-<td><code>GET</code> only on <code>/v1/admin/federation/hub</code>, <code>/members</code>, <code>/clusters</code>, and <code>/placement</code></td>
-<td>Every other route (admin or inference) returns <code>403</code> before hitting any handler; built for read-only Federation Hub status sites.</td>
+<td>Keys (as SHA-256) and counted tokens</td>
+<td>State file of the gateway</td>
+<td>Until you delete the key</td>
 </tr>
 <tr>
-<td><strong><code>key_issuer</code></strong></td>
-<td>Create <code>user</code>-role keys only (<code>POST /v1/admin/keys</code>) and delete <strong>only keys it created</strong> (<code>DELETE /v1/admin/keys/{id}</code>)</td>
-<td>Cannot mint <code>admin</code>/<code>monitor</code>/<code>key_issuer</code> keys, cannot delete other keys (<code>404</code>), rate-limited to <code>5 req/s</code>. Used by <code>P2P-AI-Web</code> (<code>WEB_GATEWAY_KEY_ISSUER_KEY</code>) to seal per-user keys in SQLite with AES-256-GCM bound to <code>gateway-key:&lt;user_id&gt;</code> AAD.</td>
+<td>Uploaded files, job outputs</td>
+<td>Attachment folder</td>
+<td>Until deleted, or as long as you set with <code>GATEWAY_FILE_RETENTION_SEC</code> and <code>GATEWAY_ARTIFACT_RETENTION_SEC</code></td>
 </tr>
 <tr>
-<td><strong><code>user</code></strong></td>
-<td>Inference (<code>/v1/chat/completions</code>, <code>/v1/completions</code>, <code>/v1/embeddings</code>, <code>/api/*</code>), <code>/v1/models</code> (filtered by key allow-list &amp; <code>min_trust</code>), owned <code>/v1/jobs/{id}</code>, <code>/v1/files</code>, <code>/v1/projects</code>, <code>/v1/agents/runs</code></td>
-<td>Zero access to <code>/v1/admin/*</code>, <code>/v1/status</code>, or other users' objects (<code>404</code> on foreign IDs, <code>CWE-639</code>).</td>
+<td>Zip exports</td>
+<td>Attachment folder</td>
+<td>7 days</td>
+</tr>
+<tr>
+<td>Projects</td>
+<td>Workspace folder</td>
+<td>Until deleted</td>
+</tr>
+<tr>
+<td>List of commands on the node, without contents</td>
+<td>Memory of the node</td>
+<td>The newest 500</td>
+</tr>
+<tr>
+<td>Talks in the <a href="web-and-desktop-apps.html">web app</a></td>
+<td>Its database, readable text</td>
+<td>Until deleted there</td>
 </tr>
 </tbody>
 </table></div>
-<p>Separately, <code>/metrics</code> uses its own dedicated <code>GATEWAY_METRICS_TOKEN</code> with bounded Prometheus label cardinality (no peer names or attacker-controlled labels), and node attachment uses <code>GATEWAY_ENROLL_TOKEN</code> (passed to peer nodes exclusively via <code>0600</code> secret files).</p>
-<aside class="callout secure"><p class="callout-title">Audit logging without secret leakage</p><div class="callout-body">
-<p>Every access line includes a gateway-generated <code>X-Request-Id</code> (<code>req-</code> + 16 hex), key ID (never key material), status code, and security events (401/403/429 lockouts, trust changes, draft promotions, pull verifications, token reuse). Prompts, completions, bearer headers, private key seeds, and file contents are never written to logs (<code>NIST AU-2</code>, <code>AU-3</code>, <code>AU-9</code>, <code>CWE-532</code>).</p>
+<p>Deleting a key does not delete its files. There are two steps, both with the admin key; <code>KEY_ID</code> is the id from the list
+of keys:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -X DELETE http://127.0.0.1:8080/v1/admin/keys/KEY_ID -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span>
+curl -X DELETE http://127.0.0.1:8080/v1/admin/keys/KEY_ID/data -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span></code></pre></div>
+<p>The first answer lists under <code>data_kept</code> what is left. The second one deletes it. In our test, with one file and one
+project (shortened):</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">{"bytes_freed":13,"complete":true,"files_deleted":1,"projects_deleted":1,"records_not_removed":0, ...}</code></pre></div>
+<p>With several copies of a gateway, do it on each copy. Backups that you made keep the data. Some optional parts, such as
+agent runs and scheduled questions, store text of their own. They are off by default.</p>
+<aside class="callout secure"><p class="callout-title">What the design leans on</p><div class="callout-body">
+<ul>
+<li>The node refuses unsigned, foreign, old and repeated commands (CWE-294), and commands outside its fixed list.</li>
+<li>Keys are compared by their SHA-256 values in constant time.</li>
+<li>Another person's job or file looks as if it did not exist (404).</li>
+<li>Some unsafe combinations of settings, such as an outside address without a certificate, stop the start with an error.</li>
+</ul>
 </div></aside>
+<aside class="callout honest"><p class="callout-title">The gaps, in one list</p><div class="callout-body">
+<ul>
+<li>The node that answers, the gateway and a hub on the way can read questions and answers.</li>
+<li>There is no proof that an answer comes from the model you asked for or is correct.</li>
+<li>With the defaults, nodes need no approval, and nobody checks their answers.</li>
+<li>With a stolen enrolment token somebody can attach a node that gets questions, until you change the token. Approval of
+nodes prevents this.</li>
+<li>Without a certificate everything between two computers is readable on the way. Use an <code>https</code> address in the
+settings of a node when the gateway is on another computer.</li>
+<li>Files on the disk of the gateway are not encrypted by the gateway. Use an encrypted disk.</li>
+<li>Whoever has the admin key can change everything. Keep it in a file that only the gateway's user can read.</li>
+<li>One gateway is one point that can fail. <a href="gateway-operations.html">Several copies</a> help, but need more setup.</li>
+<li>No outside expert has checked the project. The programs are early test versions, not made for sensitive data.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<p>The table above links the file of each protection. The networks are at the end of
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docker-compose.yml" rel="noopener noreferrer" class="src-link">docker-compose.yml</a>, the check that tries the forbidden ways is
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/scripts/p2p-network-check.py" rel="noopener noreferrer" class="src-link">p2p-network-check.py</a>, and deleting data is
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/admin_data_api.go" rel="noopener noreferrer" class="src-link">admin_data_api.go</a>. Archived results of automatic checks:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_170847Z_sast_6726078/RUN.md" rel="noopener noreferrer" class="src-link">a scan of the Go code</a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_143942Z_security-scan_a80eedd/RUN.md" rel="noopener noreferrer" class="src-link">a scan of the libraries for known faults</a>.</p>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="scheduler-and-trust.html">How the scheduler uses trust</a></li>
+<li><a href="gateway-keys-and-limits.html">Keys and limits</a></li>
+<li><a href="what-a-relay-sees.html">What a relay sees</a></li>
+<li><a href="built-not-connected.html">Parts that are built but not connected</a></li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/multi-upstream-and-dev-orchestrators.html"><span>Previous</span>Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing</a><a class="pager-next" href="../learn/configuration-and-deployment.html"><span>Next</span>Configuration &amp; Deployment</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/releases-and-packages.html"><span>Previous</span>What you can download and how to check it</a><a class="pager-next" href="../learn/built-not-connected.html"><span>Next</span>Built, but not connected</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-mandatory-p2p-routing-gateway_p2p_only--docker-segmentation">1. Mandatory P2P routing (GATEWAY_P2P_ONLY) &amp; Docker segmentation</a></li><li class="toc-l2"><a href="#2-windows-sandbox-hardening-p2p-winbox-codex-adr-036">2. Windows sandbox hardening (p2p-winbox-codex, ADR-036)</a></li><li class="toc-l2"><a href="#3-universal-accounts-oauth-20-pkce-passkeys-webauthn-and-totp">3. Universal Accounts: OAuth 2.0 PKCE, Passkeys (WebAuthn), and TOTP</a></li><li class="toc-l2"><a href="#4-trust-levels-private--trusted--public">4. Trust levels (private &gt; trusted &gt; public)</a></li><li class="toc-l3"><a href="#information-flow-invariant">Information-flow invariant</a></li><li class="toc-l2"><a href="#5-role-based-access-control-rbac-across-gateway-keys">5. Role-Based Access Control (RBAC) across gateway keys</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-to-remember">What to remember</a></li><li class="toc-l2"><a href="#all-protections-in-one-table">All protections in one table</a></li><li class="toc-l2"><a href="#who-is-protected-from-what">Who is protected from what</a></li><li class="toc-l2"><a href="#the-networks-of-the-container-stack">The networks of the container stack</a></li><li class="toc-l2"><a href="#what-is-kept-and-how-to-delete-it">What is kept, and how to delete it</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

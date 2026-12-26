@@ -1,77 +1,166 @@
 ---
-title: Build Your First P2P Web Client
-description: Build a zero-framework, CSP-clean HTML and JavaScript web page that talks to the local P2P-AI Go Gateway (:8080), keeps API keys in memory only, prevents XSS and SSRF, and streams answers from attached P2P nodes.
+title: Your first web page that asks the network
+description: Two small files and a page server. In ten minutes your own web page sends a question to the gateway and shows the answer.
 group: First steps
 order: 30
+ref: docs/api/gateway.md
 ---
-# Build Your First P2P Web Client
+# Your first web page that asks the network
 
-In this tutorial you will assemble a complete, dependency-free browser client (matching our runnable [P2P Streaming Web Chat](../examples/p2p-web-chat.html) example) using plain HTML5, CSS, and ES2022 JavaScript — zero npm packages, zero build tools, zero inline scripts, and zero mocks.
-
-:::plain In plain English
-A browser page can talk directly to your local P2P-AI Go Gateway using `fetch()` — the exact same way a web app talks to any JSON API. To keep your API key and your computer safe:
-1. We validate that the gateway URL is **strictly loopback** (`http://127.0.0.1:<port>` or `http://localhost:<port>`).
-2. We keep the user API key **in memory only** (`<input type="password">`) and never write it to `localStorage`.
-3. We render every word from the remote P2P node using `textContent` (never `innerHTML`), so a malicious or prompt-injected volunteer node cannot run scripts in your browser.
+:::plain What you build here
+You build a very small shop window: one field for a question, one button, one line for the answer. Behind the window
+works the whole network from the first tutorial. Browsers are strict about one thing: a page may read answers only from
+the address it came from. So you also start a small helper that gives the page and the gateway one common address.
 :::
 
-::::step Create a clean project folder
-Create a folder anywhere on your machine (for example `/home/user/p2p-hello`) or inspect the runnable copy already shipped at `site/examples/apps/p2p-web-chat/`:
+## What you need
+
+- The gateway, the node and the engine from
+  [Run a gateway and a node on one computer](run-without-containers.html), running, with the folder `p2p-first` and your
+  own key.
+- Python 3.9 or newer, a browser and a text editor.
+
+You do not need to know JavaScript. You can copy everything.
+
+::::step Check that the gateway answers
+Open a new terminal in the folder `p2p-first`:
 
 ```sh
-mkdir p2p-hello && cd p2p-hello
+curl -s http://127.0.0.1:8080/health
 ```
 
-Copy `style.css` from [site/examples/apps/p2p-web-chat/style.css](../examples/apps/p2p-web-chat/style.css) or use your own stylesheet — the JavaScript works cleanly without any CSS dependencies.
+```json title="answer"
+{"nodes_online":1,"status":"ok"}
+```
+
+If `nodes_online` is 0, start the node again as in the first tutorial.
 ::::
 
-::::step Write CSP-clean index.html (zero inline script or style)
-Every script lives in `app.js` and every style lives in `style.css`, so the page runs unmodified under a strict `script-src 'self'; style-src 'self'` Content Security Policy (`OWASP ASVS V14.4`).
+::::step Write the page
+Make a folder with `mkdir my-page`. Save this text in it as `index.html`:
 
-```gen source path=site/examples/apps/p2p-web-chat/index.html lang=html
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My first page</title>
+</head>
+<body>
+  <h1>Ask the network</h1>
+  <p><label>Key <input id="key" type="password" autocomplete="off"></label></p>
+  <p><label>Question <input id="question" size="50" value="What is the capital of France? One word."></label></p>
+  <button id="ask">Ask</button>
+  <p id="answer"></p>
+  <script src="hello.js"></script>
+</body>
+</html>
 ```
+
+The words `id="..."` are names. The script uses them to find the fields.
 ::::
 
-::::step Enforce loopback-only URLs and safe header tokens
-Never allow an arbitrary URL in a client that carries bearer credentials. This helper enforces `/^http:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/` plus port bounds `1..65535` (`CWE-918`, `NIST SC-7`) and refuses CR/LF or spaces in the API key (`CWE-113`):
+::::step Write the script
+Save this text in the same folder as `hello.js`:
 
-```gen source path=site/examples/apps/p2p-web-chat/app.js from=43 to=125 lang=javascript
+```js
+const field = (id) => document.getElementById(id);
+
+async function ask() {
+  field('answer').textContent = 'Waiting for a node ...';
+  try {
+    const reply = await fetch('/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${field('key').value.trim()}`,
+      },
+      body: JSON.stringify({
+        model: 'qwen-small',
+        max_tokens: 100,
+        messages: [{ role: 'user', content: field('question').value }],
+      }),
+    });
+    const data = await reply.json();
+    // textContent shows the words as text, also when they look like HTML.
+    field('answer').textContent = reply.ok ? data.choices[0].message.content : data.error.message;
+  } catch (error) {
+    field('answer').textContent = `No answer: ${error.message}`;
+  }
+}
+
+field('ask').addEventListener('click', ask);
 ```
+
+`qwen-small` is the name of the model in the first tutorial. If yours has another name, change this one word.
 ::::
 
-::::step Load live models with redirect refusal and textContent
-Pass `redirect: 'error'` so a misconfigured or hostile proxy cannot bounce your bearer key to another origin (`CWE-601`), and build `<option>` nodes with `document.createElement` + `textContent` (`CWE-79`):
-
-```gen source path=site/examples/apps/p2p-web-chat/app.js from=210 to=277 lang=javascript
+::::step Start the page server
+```sh
+cd src
+python3 site/examples/files/local-page-server.py ../my-page
 ```
+
+```text title="what you see"
+page:    http://127.0.0.1:8099/
+gateway: port 8080 (4 calls are passed on)
+```
+
+Leave this window open. The program gives your page to the browser, and it passes the calls of the page on to the
+gateway. [This page](../examples/local-page-server.html) explains it line by line.
 ::::
 
-::::step Serve on loopback and test live against your gateway
-Do **not** double-click `index.html` from disk (`file://` sends `Origin: null`). Serve it over loopback HTTP so the browser has a valid loopback origin:
+::::step Ask
+Open `http://127.0.0.1:8099/` in your browser. First type any word as the key and press **Ask**. You see:
 
-:::tabs
-```sh title="Python static server"
-python3 -m http.server 8099 --bind 127.0.0.1
-# Open http://127.0.0.1:8099/
+```text
+invalid or missing API key
 ```
 
-```sh title="P2P-AI site server (same CSP as production)"
-node site/tools/serve.mjs --port 8099
-# Open http://127.0.0.1:8099/examples/apps/p2p-web-chat/index.html
+That is the gateway speaking. Now paste your real key and press **Ask** again:
+
+```text
+Paris.
 ```
+
+In the window of the page server a line appears for each request. Your key is not in it.
+::::
+
+::::step See why the helper is needed
+This step is optional. In `hello.js`, change the address to `'http://127.0.0.1:8080/v1/chat/completions'`. Then serve the
+folder with the plain web server of Python, in one more window in `p2p-first`:
+
+```sh
+python3 -m http.server 8098 --bind 127.0.0.1 --directory my-page
+```
+
+Open `http://127.0.0.1:8098/` and ask again. In our Chromium the page says:
+
+```text
+No answer: Failed to fetch
+```
+
+The page now comes from port 8098 and wants to read an answer from port 8080. The browser asks the gateway whether this
+page may do that. The gateway gives no such permission to any page, so the browser stops the call. Change the address
+back and stop this server with Ctrl+C.
+::::
+
+:::honest What this page does not do
+- It waits for the whole answer. The [chat page](../examples/p2p-web-chat.html) shows the words while they arrive.
+- It has no memory. Each question stands alone.
+- It works on your own computer only. To offer a page to other people you need a real web server, encryption and a
+  sign-in. The [web app](../learn/web-and-desktop-apps.html) of the project has them.
+- The person who runs the node that answers can read the question.
+- We tried it with Chromium on Linux, not with other browsers.
 :::
 
-Verify your gateway responds first, then paste your user API key into the page and click **Load Models** → **Send**:
+## Stop and clean up
 
-```live GET gateway /health
-```
+Stop the page server with Ctrl+C. Delete the folder `my-page` when you do not need it any more. The gateway, the node and
+the engine keep running until you stop them as described in the first tutorial.
 
-```live GET gateway /v1/models token
-```
-::::
+## Next
 
-:::secure Why browser apps never receive GATEWAY_ADMIN_KEY
-Browser JavaScript and DevTools are readable by the user and any browser extension. In real deployments, serve user authentication through `P2P-AI-Web` (which uses a server-side `key_issuer` key to mint isolated `user` keys sealed with AES-256-GCM) or Universal Accounts (`p2p-accounts` OAuth 2.0 + PKCE issuing 5-minute pairwise JWTs). Only paste a local `user` API key on loopback during development, and click **Clear API Key** when finished.
-:::
-
-Next: [Streaming Chat, Models &amp; Ollama Parity](streaming-chat-and-models.html).
+- [A chat page](../examples/p2p-web-chat.html) with streaming, a list of models and a stop button.
+- [Ask with streaming and choose models](streaming-chat-and-models.html), the same with `curl`.
+- [The chat interfaces of the gateway](../learn/chat-apis.html).

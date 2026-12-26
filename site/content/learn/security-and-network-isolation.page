@@ -1,112 +1,163 @@
 ---
-title: Security & Network Isolation
-description: Defense-in-depth security model of P2P-AI — GATEWAY_P2P_ONLY, segmented Docker internal networks with inhibit_ipv4, Windows p2p-winbox-codex WFP netblock sandbox, OAuth PKCE/Passkeys/TOTP, trust levels (private/trusted/public), and RBAC (admin/monitor/key_issuer/user).
+title: Protections, separate networks and gaps
+description: Every protection of the network in one table, with the place in the code and whether it is on by default; who is protected from what; which data is kept; and the gaps.
 group: Safety and status
 order: 710
+status: partial
+status_note: The protections in the first table were read in the code and most were tried on a real gateway and node on one Linux computer; no outside expert has checked them and nothing was tested under attack from the internet.
+ref: docs/SECURITY.md, docs/features/retention-and-data-deletion.md, docs/features/node-output-checks.md, docs/configuration/docker-compose.md, docs/features/gateway-trust-levels.md
+tutorial: run-segmented-stack
 ---
-# Security &amp; Network Isolation
+# Protections, separate networks and gaps
 
-P2P-AI treats every layer as a hostile boundary: volunteer nodes do not trust untrusted prompts or unsigned jobs; gateways do not trust volunteer capability claims or model outputs; sandboxes do not trust the node process; and host networks must remain unreachable even if a container or model tool is compromised. Controls align with **NIST SP 800-53 Rev. 5**, **NIST SP 800-63B**, **OWASP ASVS / API Security Top 10**, **CIS Docker Benchmark**, and **CWE Top 25** (formal compliance requires an independent assessment).
-
-:::plain In plain English
-Security in P2P-AI works like watertight compartments in a ship:
-1. **No shortcut around the P2P node**: in P2P mode, the gateway cannot physically connect to Ollama even if a bug tried to make it do so.
-2. **No path from containers to your home Wi-Fi/LAN**: internal Docker bridges disable host IPv4 addresses (`inhibit_ipv4: true`) and an automatic probe shuts down the whole stack if any container can ping your router, host, or cloud metadata IP.
-3. **Code jobs run in double-checked sandboxes**: Linux jobs run in `network_mode: none` containers; Windows jobs run in **`p2p-winbox-codex`** under a separate OS account blocked from both the internet and `127.0.0.1` via Windows Filtering Platform (WFP) kernel rules.
-4. **Trust levels keep sensitive prompts off strangers' GPUs**: you mark nodes `private`, `trusted`, or `public`, and keys never silently fall back to a weaker tier.
-5. **Least-privilege roles** (`admin`, `monitor`, `key_issuer`, `user`) ensure dashboards and web apps hold only the narrow authority they actually need.
+:::plain Locks on many doors, and one window
+Think of a parcel service with volunteer drivers. The office asks for your membership card, seals each order with its own
+stamp, and a driver accepts only orders with that stamp. A driver never opens the door of his house to the office: he
+always calls first. But the driver has to read the address to deliver the parcel. In the same way, the computer that
+answers your question can read your question. No setting changes that.
 :::
 
-## 1. Mandatory P2P routing (`GATEWAY_P2P_ONLY`) &amp; Docker segmentation
+## What to remember
 
-Two complementary layers stop direct-Ollama bypasses and lateral movement:
+- **A volunteer can read the prompt it answers.** So can the person who runs the gateway, and a hub that passes the
+  question on. Send private things only to nodes you trust.
+- Most protections of the gateway and the node are on from the start. Encryption between computers needs a certificate
+  from you.
+- To let strangers join, turn on two more things: approval of nodes and the level `public` for them.
 
-1. **Config-layer fail-closed guard (`GATEWAY_P2P_ONLY=true`)**: the Go gateway refuses to start if `GATEWAY_OLLAMA_URL` is non-empty (`docker-compose.yml` enables `GATEWAY_P2P_ONLY=true`; only the explicit legacy `docker-compose.direct.yml` overlay disables it). Similarly, `P2P-AI-Web` has `OLLAMA_URL` removed in P2P profiles.
-2. **Kernel network segmentation + `inhibit_ipv4`**:
-   - During testing on 2026-11-12, P2P-AI discovered that Docker's `internal: true` removes the default gateway route, **but still leaves a host bridge IP (`x.y.z.1`) reachable from containers**.
-   - Adding `com.docker.network.bridge.inhibit_ipv4: "true"` on `backend`, `gw_internal`, `web_internal`, and `relay_internal` removes the host IP from the bridge completely, yielding `ENETUNREACH`.
-   - Every volunteer startup runs `isolation_probe.py` on every internal network; if **any** probe reaches the default route, cloud metadata (`169.254.169.254`), LAN/router, `host.docker.internal`, or the bridge gateway, `setup.sh` halts and tears down the stack (exit code `5`).
-   - In `scripts/p2p.py docker-p2p`, a live legacy Ollama canary runs on `direct_ollama` while provider Ollama runs on `provider_backend`; `scripts/p2p-network-check.py` verifies exact per-container network membership and proves gateway, web, ingress, and node fail to reach the canary while only the node reaches provider Ollama.
+## All protections in one table
 
-```mermaid alt="Segmented Docker networks and host boundary isolation"
-flowchart LR
-  Host["Host Loopback\n127.0.0.1:3000 / :8080"] -->|"host_access"| Ingress["Fixed-Upstream Ingress\nNon-root, cap_drop ALL"]
-  Ingress -->|"web_control (internal)"| Web["Web App :3000\nNo OLLAMA_URL"]
-  Ingress -->|"web_control (internal)"| GW["Go Gateway :8080/:8090\nGATEWAY_P2P_ONLY=true"]
-  Web -->|"web_control (internal)"| GW
-  GW <-->|"gw_internal (internal + inhibit_ipv4)"| Node["P2P Node\nOutbound Only"]
-  Node <-->|"backend (internal + inhibit_ipv4)"| Ollama["Provider Ollama :11434"]
-  Node -.->|"Unix socket only"| Sandbox["p2psandbox\nnetwork_mode: none"]
-  Canary["Legacy Ollama Canary\n(direct_ollama)"] -.-x|"BLOCKED: zero shared nets"| GW
+| Protection | On by default? | Code |
+|---|---|---|
+| Every question and every admin call needs a key; the gateway stores only the SHA-256 value of a key | Yes | [core.go](repo:P2P-AI-Gateways/Go/internal/gateway/core.go) |
+| 10 wrong keys in a minute: that address waits 60 seconds | Yes | [ratelimit.go](repo:P2P-AI-Gateways/Go/internal/api/ratelimit.go) |
+| Limits per key: 5 requests a second, 4 at the same time, 1,000,000 tokens a month; requests up to 4 MiB | Yes | [config.go](repo:P2P-AI-Gateways/Go/internal/gateway/config.go) |
+| The gateway listens on 127.0.0.1 and does not start on another address without a certificate | Yes, `GATEWAY_ALLOW_INSECURE_HTTP=true` switches it off | [config.go](repo:P2P-AI-Gateways/Go/internal/gateway/config.go) |
+| Encrypted connections with TLS 1.2 or newer | You give a certificate | [certreload.go](repo:P2P-AI-Gateways/Go/internal/gateway/certreload.go) |
+| Web pages from other addresses get no permission to read answers | Yes | no such header is sent |
+| Every command to a node is signed; the node checks the signature, the gateway's name and the time, and refuses a repeated command | Yes | [crypto.go](repo:P2P-AI-Nodes/Go/internal/node/crypto.go) |
+| The node accepts a short fixed list of commands and only its allowed models | Yes | [policy.go](repo:P2P-AI-Nodes/Go/internal/node/policy.go) |
+| The node sends prompts only to an engine on this computer or in the private network, unless its owner allows another | Yes | [netpolicy.go](repo:P2P-AI-Nodes/Go/internal/node/netpolicy.go) |
+| Trust levels: a question goes only to nodes of its level or higher | Yes, but see below | [trust.go](repo:P2P-AI-Gateways/Go/internal/gateway/trust.go) |
+| A new node waits for your yes | No, `GATEWAY_NODE_REQUIRE_APPROVAL=true` | [node_approval.go](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval.go) |
+| A record for each public node; bad ones are stopped | No, `GATEWAY_REPUTATION=true` | [reputation.go](repo:P2P-AI-Gateways/Go/internal/gateway/reputation.go) |
+| Test questions with a known answer, and a second opinion from a trusted node, for public nodes | No, needs the record above and more settings | [output_checks.go](repo:P2P-AI-Gateways/Go/internal/gateway/output_checks.go) |
+| Running code and internet tools | Switched off; when on, they need a [sandbox](sandboxes.html) | [config.go](repo:P2P-AI-Gateways/Go/internal/gateway/config.go) |
+| Admin calls only from listed addresses | No, `GATEWAY_ADMIN_ALLOW_CIDRS` | [config.go](repo:P2P-AI-Gateways/Go/internal/gateway/config.go) |
+| Uploaded files are scanned for harmful programs | No, needs your own ClamAV | [uploads_api.go](repo:P2P-AI-Gateways/Go/internal/gateway/uploads_api.go) |
+
+**About trust levels.** There are three: `private`, `trusted` and `public`. With the defaults every node that knows the
+enrolment token counts as `trusted`, because you gave it the token. When you hand the token to people you do not know,
+set `GATEWAY_NODE_TRUST=public`. A question then reaches them only when its key allows `public`.
+
+We tried several of these on a fresh gateway. The real answers, shortened to the code and the message:
+
+```text
+no key                        401 unauthenticated   invalid or missing API key
+a body of 5 MB                413 too_large         request too large
+running code (/v1/runs)       404 not_found         not found
+the 11th wrong key            429 locked_out        too many failed authentication attempts
+someone else's job            404 not_found         job not found
+admin call with a user key    403 forbidden         admin key required
 ```
 
-All container images are hardened per CIS Docker Benchmarks: non-root UIDs, `cap_drop: [ALL]`, `no-new-privileges`, read-only root filesystems, explicit memory/CPU/PID limits, and base images pinned by immutable `@sha256:` digests.
+## Who is protected from what
 
-## 2. Windows sandbox hardening (`p2p-winbox-codex`, ADR-036)
+**The volunteer.** The node only calls out, so no port has to be opened. Its status page listens on 127.0.0.1. It takes
+at most 60 questions a minute and 2 at the same time, loads no more than 2 models, and refuses work when the processor,
+graphics card or memory is more than 95 % busy or the card is hotter than 85 degrees. A gateway can not make it
+run code of others: that needs a sandbox which the volunteer sets up.
 
-Linux volunteers run code jobs inside `network_mode: none` Docker containers (`p2psandbox`). On Windows hosts, P2P-AI ships **`p2p-winbox-codex.exe`** (Rust, pinning OpenAI's Apache-2.0 `codex-windows-sandbox` crate at `rust-v0.172.0` behind a narrow JSON stdin/stdout contract) alongside native AppContainer sandboxes:
+**The person who asks.** Other people with a key can not see your jobs or files, and get no other prompts. The log has no
+prompts and no answers. You choose with the key, or per question with the header `X-P2P-Trust`, which kind of node may
+answer.
 
-| Mode | Isolation Mechanism | Network Blocking | Allowed for Model / Gateway Work? |
-|---|---|---|---|
-| **`vm`** | Isolated Windows 11 VM container (`setup.sh --windows`, KVM) | Zero outbound after install; socket bridge only | **Yes** (`isolation: container`) |
-| **`appcontainer`** | Native Windows AppContainer SID + Job Object | No AppContainer network capability | **Yes** (`isolation: host-os`, requires `GATEWAY_ACCEPT_HOST_RUNNERS`) |
-| **`codex-elevated`** | Separate local OS account (`CodexSandboxOffline`) + restricted write ACLs + read-only `.git`/`.codex` | Windows Firewall + **P2P-AI top-sublayer WFP hard block** blocking *every* connect and accept, **including `127.0.0.1` loopback** | **Yes** (`isolation: host-os`, requires `--setup` + start-up self-test proof) |
-| **`codex-restricted`** | Write-restricted token of current user | Reads &amp; network **not** blocked by OS | **Refused** for `origin: "model"`, agent runs, workspace tools, MCP, public/master jobs |
+**What nobody is protected from.** A volunteer can read a question, keep it, or answer with something wrong. The checks
+for public nodes make a dishonest node easier to notice. They do not prove that an answer is right.
 
-**Critical defense found and closed on 2026-11-30:** PC testing revealed that stock Codex firewall rules blocked internet egress but allowed a sandboxed job to connect to `127.0.0.1` (reaching local Ollama or the gateway). P2P-AI closed this with `p2p-winbox-codex --install-netblock`, adding top-sublayer **Windows Filtering Platform (WFP)** filters that drop all outbound connects and inbound accepts for the sandbox account — and `p2psandbox.exe` refuses to start if its live start-up probe can connect to a loopback listener OR if its work directory grants `Everyone` write access (`HistoryTest/runs/2026-11-30_111852Z_winbox-codex_de98a60`).
+## The networks of the container stack
 
-Additional contract guards (`contract.rs`):
-- Only absolute `X:\` paths and `.exe` binaries (`.bat`/`.cmd` refused to prevent `cmd.exe` argument injection, `CWE-78`).
-- Refuses `..`, UNC paths, `\\?\`, `\\.\`, alternate data streams, and drive roots as writable roots (`CWE-22`).
-- Refuses environment override attacks (`CODEX_HOME`, `COMSPEC`, `PATHEXT`, `SystemRoot`, `windir`, `__COMPAT_LAYER`).
-- Strict size limits: request $\le 1\text{ MiB}$, $\le 256$ args, $\le 128$ env vars, output cap $\le 64\text{ MiB}$/stream (`CWE-400`).
+`docker-compose.yml` puts each part on its own network. Only one part, `ingress`, opens ports, and only on 127.0.0.1.
 
-## 3. Universal Accounts: OAuth 2.0 PKCE, Passkeys (WebAuthn), and TOTP
-
-The **`p2p-accounts`** service (`P2P-AI-Gateways/Go/cmd/p2p-accounts/`, Go standard library only) provides phishing-resistant single sign-on across desktop, CLI, IDE, TandemForge, and web apps (ADR-030):
-
-- **OAuth 2.0 Authorization Code + mandatory PKCE (`S256`)**: 256-bit single-use codes expiring in `60 s`, bound to `client_id`, `redirect_uri`, and `code_challenge`, returning `iss` (RFC 9207). Native apps are restricted to loopback IP literals (`http://127.0.0.1:<port>` or `http://[::1]:<port>`); `localhost` is refused for native redirects (RFC 8252 §7.3).
-- **WebAuthn Passkeys (`ES256`, `EdDSA`, `RS256 >= 3072-bit`)**: discoverable credentials with mandatory User Presence (UP), User Verification (UV), monotonic sign-counter checks, and a fuzz-tested definite-length CBOR parser (depth 8, max 64 entries). Passkey login is verifier-impersonation resistant (NIST SP 800-63B AAL2/AAL3) and satisfies MFA without prompting for TOTP.
-- **Passwords &amp; TOTP**: PBKDF2-HMAC-SHA-256 with **600,000 iterations** and 16-byte random salt (NIST SP 800-132), 10–128 char length + blocklist, constant-time/equal-response lookup (`CWE-208`), lockout after 5 failures in 15 min, and optional TOTP with replay refusal.
-- **Short-lived pairwise EdDSA JWTs (RFC 9068)**: `5 minute` expiry, single `aud` (one gateway ID), strict header allow-list (`alg: EdDSA`, `typ: at+jwt`), and **pairwise subject** `sub = "u_" + base32(HMAC-SHA-256(pairwise_key, account_id, gateway_id))[:26]` so separate gateways cannot track or correlate the same person (`CWE-359`).
-- **Refresh token rotation with reuse detection**: every refresh rotates the token (stored as SHA-256 only); presenting any of the last 16 retired tokens immediately revokes the entire session and writes an audit record (RFC 9700 §4.14.2).
-
-## 4. Trust levels (`private` &gt; `trusted` &gt; `public`)
-
-When a network mixes operator hardware, known contributors, and open public volunteers, trust levels control information flow (`NIST AC-4`, `docs/features/gateway-trust-levels.md`):
-
-| Trust Level | Typical Node Operator | Who Can See Prompts | Assignment Authority |
-|---|---|---|---|
-| **`private`** | Gateway operator (`GATEWAY_OLLAMA_URL` or explicitly admin-promoted node) | Operator only | Gateway config / admin only (`GATEWAY_NODE_TRUST=private` refused at startup) |
-| **`trusted`** | Vetted contributor holding enrollment token or approved at `trusted` | Operator + vetted contributor | Default `GATEWAY_NODE_TRUST=trusted` |
-| **`public`** | Open volunteer network peer | Any approved public volunteer | `GATEWAY_NODE_TRUST=public` or admin approval `{"trust": "public"}` |
-
-### Information-flow invariant
-
-Let $\text{level}(\text{private}) = 3$, $\text{level}(\text{trusted}) = 2$, and $\text{level}(\text{public}) = 1$. For a request authenticated by API key $k$ with optional header $h = \text{X-P2P-Trust}$:
-
-$$
-R_{\text{req}} = \max\bigl(\text{level}(k.\text{min\_trust}),\; \text{level}(h)\bigr)
-$$
-
-A node $n$ is eligible **if and only if** $\text{level}(n.\text{trust}) \ge R_{\text{req}}$ — enforced identically across chat, completions, embeddings, tiered drafts, failover, model catalogs, automatic provisioning, workspace sync, workspace tools, agent runs, remote MCP sessions, and sandbox runs.
-- `X-P2P-Trust` can **only raise** the requirement; lower values are ignored and unknown/repeated headers return `400`.
-- If no node meets $R_{\text{req}}$ while lower-trust nodes exist, the gateway **fails closed** with `503 no_eligible_node` (never falling back to a lower trust tier).
-- In Federation Hubs, a member's effective trust is $\min(\text{member\_trust\_at\_hub},\; \text{node\_trust\_on\_member})$ and federated members are **never** `private`.
-
-## 5. Role-Based Access Control (RBAC) across gateway keys
-
-The Go Gateway enforces four distinct API key roles (stored only as SHA-256 digests and shown once at creation):
-
-| Role | Permitted Routes | Explicit Prohibitions &amp; Rationale |
+| Part | Networks | Way to the internet |
 |---|---|---|
-| **`admin`** | Full `/v1/admin/*`, `/v1/status`, `/api/pull`, node approvals, trust promotion, federation management, key lifecycle | Root admin key (`GATEWAY_ADMIN_KEY`) stays out of web/dashboard containers when narrower roles suffice (`NIST AC-6`). |
-| **`monitor`** | `GET` only on `/v1/admin/federation/hub`, `/members`, `/clusters`, and `/placement` | Every other route (admin or inference) returns `403` before hitting any handler; built for read-only Federation Hub status sites. |
-| **`key_issuer`** | Create `user`-role keys only (`POST /v1/admin/keys`) and delete **only keys it created** (`DELETE /v1/admin/keys/{id}`) | Cannot mint `admin`/`monitor`/`key_issuer` keys, cannot delete other keys (`404`), rate-limited to `5 req/s`. Used by `P2P-AI-Web` (`WEB_GATEWAY_KEY_ISSUER_KEY`) to seal per-user keys in SQLite with AES-256-GCM bound to `gateway-key:<user_id>` AAD. |
-| **`user`** | Inference (`/v1/chat/completions`, `/v1/completions`, `/v1/embeddings`, `/api/*`), `/v1/models` (filtered by key allow-list &amp; `min_trust`), owned `/v1/jobs/{id}`, `/v1/files`, `/v1/projects`, `/v1/agents/runs` | Zero access to `/v1/admin/*`, `/v1/status`, or other users' objects (`404` on foreign IDs, `CWE-639`). |
+| Entrance (`ingress`) | `web_control`, `host_access` | yes |
+| Gateway | `web_control`, `gateway_bridge`, `provider_control` | none |
+| Web app | `web_control` | none |
+| Node | `provider_control`, `provider_backend` | none |
+| Ollama of the node | `provider_backend` | none |
+| Model download, stops when done | `provider_backend`, `model_egress` | yes |
+| Sandbox | no network at all | none |
 
-Separately, `/metrics` uses its own dedicated `GATEWAY_METRICS_TOKEN` with bounded Prometheus label cardinality (no peer names or attacker-controlled labels), and node attachment uses `GATEWAY_ENROLL_TOKEN` (passed to peer nodes exclusively via `0600` secret files).
+So the web app can not reach Ollama past the gateway. All parts also give up special rights of the system
+(`cap_drop: ALL`), and all but a test container have a read-only file system. Inside these networks the parts talk over
+plain HTTP, so the stack is for one computer. The stack could not be started where this
+page was written. The checks of these networks passed in
+[an archived run on Linux](repo:HistoryTest/runs/2026-12-19_190000Z_ci-local-compose_664cbe5/RUN.md).
 
-:::secure Audit logging without secret leakage
-Every access line includes a gateway-generated `X-Request-Id` (`req-` + 16 hex), key ID (never key material), status code, and security events (401/403/429 lockouts, trust changes, draft promotions, pull verifications, token reuse). Prompts, completions, bearer headers, private key seeds, and file contents are never written to logs (`NIST AU-2`, `AU-3`, `AU-9`, `CWE-532`).
+## What is kept, and how to delete it
+
+| Data | Where | How long |
+|---|---|---|
+| Question and answer | In memory while the job runs, not in the log | Not stored by the gateway in the default setup |
+| Keys (as SHA-256) and counted tokens | State file of the gateway | Until you delete the key |
+| Uploaded files, job outputs | Attachment folder | Until deleted, or as long as you set with `GATEWAY_FILE_RETENTION_SEC` and `GATEWAY_ARTIFACT_RETENTION_SEC` |
+| Zip exports | Attachment folder | 7 days |
+| Projects | Workspace folder | Until deleted |
+| List of commands on the node, without contents | Memory of the node | The newest 500 |
+| Talks in the [web app](web-and-desktop-apps.html) | Its database, readable text | Until deleted there |
+
+Deleting a key does not delete its files. There are two steps, both with the admin key; `KEY_ID` is the id from the list
+of keys:
+
+```sh
+curl -X DELETE http://127.0.0.1:8080/v1/admin/keys/KEY_ID -H "Authorization: Bearer $ADMIN_KEY"
+curl -X DELETE http://127.0.0.1:8080/v1/admin/keys/KEY_ID/data -H "Authorization: Bearer $ADMIN_KEY"
+```
+
+The first answer lists under `data_kept` what is left. The second one deletes it. In our test, with one file and one
+project (shortened):
+
+```text
+{"bytes_freed":13,"complete":true,"files_deleted":1,"projects_deleted":1,"records_not_removed":0, ...}
+```
+
+With several copies of a gateway, do it on each copy. Backups that you made keep the data. Some optional parts, such as
+agent runs and scheduled questions, store text of their own. They are off by default.
+
+:::secure What the design leans on
+- The node refuses unsigned, foreign, old and repeated commands (CWE-294), and commands outside its fixed list.
+- Keys are compared by their SHA-256 values in constant time.
+- Another person's job or file looks as if it did not exist (404).
+- Some unsafe combinations of settings, such as an outside address without a certificate, stop the start with an error.
 :::
+
+:::honest The gaps, in one list
+- The node that answers, the gateway and a hub on the way can read questions and answers.
+- There is no proof that an answer comes from the model you asked for or is correct.
+- With the defaults, nodes need no approval, and nobody checks their answers.
+- With a stolen enrolment token somebody can attach a node that gets questions, until you change the token. Approval of
+  nodes prevents this.
+- Without a certificate everything between two computers is readable on the way. Use an `https` address in the
+  settings of a node when the gateway is on another computer.
+- Files on the disk of the gateway are not encrypted by the gateway. Use an encrypted disk.
+- Whoever has the admin key can change everything. Keep it in a file that only the gateway's user can read.
+- One gateway is one point that can fail. [Several copies](gateway-operations.html) help, but need more setup.
+- No outside expert has checked the project. The programs are early test versions, not made for sensitive data.
+:::
+
+:::code Where it is in the code
+The table above links the file of each protection. The networks are at the end of
+[docker-compose.yml](repo:docker-compose.yml), the check that tries the forbidden ways is
+[p2p-network-check.py](repo:scripts/p2p-network-check.py), and deleting data is
+[admin_data_api.go](repo:P2P-AI-Gateways/Go/internal/gateway/admin_data_api.go). Archived results of automatic checks:
+[a scan of the Go code](repo:HistoryTest/runs/2026-12-22_170847Z_sast_6726078/RUN.md) and
+[a scan of the libraries for known faults](repo:HistoryTest/runs/2026-12-22_143942Z_security-scan_a80eedd/RUN.md).
+:::
+
+## Next steps
+
+- [How the scheduler uses trust](scheduler-and-trust.html)
+- [Keys and limits](gateway-keys-and-limits.html)
+- [What a relay sees](what-a-relay-sees.html)
+- [Parts that are built but not connected](built-not-connected.html)

@@ -1,9 +1,140 @@
 ---
 title: Settings of a node
-description: The settings file of a node and the limits that the owner of the computer sets.
+description: The settings file of a node, the limits that the owner of the computer sets, and what a gateway can never change.
 group: Lend your computer
 order: 210
+status: tested
+status_note: The rules on this page are covered by automated tests, and every example here was run with the real Go node on Linux; graphics card limits were not tried on a real card for this page.
+ref: docs/features/node-resource-admission.md, docs/features/node-output-token-cap.md, docs/features/node-model-disk-quota.md, docs/features/node-ollama-url-policy.md
+lab: p2p-vram-budget-balancer
+tutorial: run-without-containers
 ---
 # Settings of a node
 
-STUB
+:::plain A note on the door of your workshop
+You let other people use your workshop. You write a note and pin it on the inside of the door: these two machines may be used, not longer than an hour, and not when the room is hotter than 30 degrees. The helper who opens the door reads the note before every visit. A visitor can ask for anything, but cannot rewrite the note. The settings file of a node is that note.
+:::
+
+A **node** is the program on a computer that lends its power. A **gateway** is the server that receives questions and hands them to nodes. The settings file belongs to the owner of the computer. The node checks each piece of work against it, also when the gateway is wrong or somebody else runs it.
+
+## A short complete file
+
+The file is JSON, a plain text format of names and values. This is enough for a working node:
+
+```json
+{
+  "node_name": "my-first-node",
+  "gateway_url": "https://gw.example.org",
+  "gateway_id": "gw-1",
+  "gateway_public_key_hex": "THE-64-CHARACTERS-YOUR-GATEWAY-PRINTS",
+  "enroll_token_file": "enroll-token",
+  "ollama_url": "http://127.0.0.1:11434",
+  "allowed_models": ["qwen2.5:0.5b"],
+  "auto_load": true,
+  "max_concurrent_jobs": 1,
+  "max_output_tokens": 1024,
+  "max_cpu_util_pct": 80
+}
+```
+
+Start the node with it, or first look at what it would tell a gateway:
+
+```bash
+./p2pnode --config node.json --print-capabilities
+./p2pnode --config node.json
+```
+
+The first command prints and ends. Among other things it shows the models, the limits, the mode and the memory that the gateway will see.
+
+Four values are required: `node_name`, `gateway_url`, `gateway_id` and `gateway_public_key_hex`. The last one is the public key of the gateway. The node obeys only commands signed with the matching secret key. Everything else has a default. The node reads the file **once at start**, so restart it after a change. Many wrong values stop the start with a message that begins `config error:`. The node does not test every number, so read your limits once more yourself. A name that the node does not know is ignored without a message, so check your spelling too.
+
+## The limits you set
+
+A **token** is a piece of a word; models read and write tokens. The defaults below are those of the Go node.
+
+| Setting | Default | What it limits |
+|---|---|---|
+| `allowed_models` | empty list | Only these models are offered and run. Empty means a short built-in list of common names (`llama3.2:1b`, `qwen2.5:7b` and five more), so write your own list |
+| `allow_pull` | `false` | Whether a gateway may ask the node to download a model that is missing |
+| `max_model_disk_gb` | `0` | Disk space for all installed models. With 0 every download is refused, also when `allow_pull` is on |
+| `max_loaded_models` | 2 | Models in memory at the same time. More than 2 is never used, whatever you write |
+| `max_concurrent_jobs` | 2 | Jobs at the same time |
+| `rate_limit_per_min` | 60 | Jobs accepted in a minute |
+| `max_prompt_bytes` | 1,048,576 | Size of a question with everything attached to it |
+| `max_context_tokens` | 8,192 | Largest working memory a job may ask for |
+| `max_output_tokens` | 4,096 | Length of an answer. A larger wish of the gateway is cut to this value |
+| `max_cpu_util_pct`, `max_gpu_util_pct`, `max_ram_util_pct` | 95 | Load of processor, graphics card and memory in percent. Above it, new work is refused |
+| `max_temp_c` | 85 | Temperature of the graphics card in degrees Celsius. Above it, new work is refused |
+
+The load limits work at the moment a job arrives. They do not slow down a job that is already running. A reading that the computer does not give, for example the temperature of a card without a sensor program, is not checked. Before a model is loaded, the node also compares its size with the free memory and refuses what does not fit.
+
+We tried some of them with the real programs. With `max_output_tokens` set to 3 the answer stopped after three tokens (`Hello! How`). With `max_ram_util_pct` set to 10 the node wrote `error resource_exhausted` and the client got status 503.
+
+## Who may use the node
+
+`mode` decides for whom the node answers questions. The default is `PUBLIC`: everyone whom the gateway lets in.
+
+| Mode | Answers work that the gateway marks as |
+|---|---|
+| `PUBLIC` | anything |
+| `TRUSTED` | owner or trusted |
+| `PRIVATE` | owner |
+| `ADMIN_ONLY` | admin |
+| `DISABLED` | nothing at all |
+
+Read this before you change it: today's gateway marks every chat question as public, also those of its administrator. So a node with one of the last four modes refuses chat. The mode is useful for running code, where the gateway does mark the work of an administrator. To give a node to a few people only, use your own gateway and hand out keys: [Keys and limits](gateway-keys-and-limits.html).
+
+Two more switches are off in the Go node until you turn them on: `serve_public_network` (work that comes from the public network) and `serve_master` (work that another gateway passes on). In the nodes of the other four languages `serve_master` is on until you write `false`. With `self_training` you can let the node do training or test work while nobody uses the computer. That block is the only one with times of day (`windows`), minutes per day and a rule for running on battery. There is no timetable for chat: stop the program when you do not want to lend.
+
+## Settings that need care
+
+- `ollama_url` is the address of the engine, the program that runs the model. An address on this computer or in your home network is accepted. An address on the internet needs `https` and `"ollama_allow_remote": true`. Addresses that cloud providers use for machine passwords are always refused.
+- `status_listen` is a small status page on `127.0.0.1:8081`. It has no password, so only an address of this computer is allowed. A second node on the same computer needs another port.
+- `identity_key_file` (default `node.key`) holds the secret key of the node. Do not copy it to a second computer.
+- The enrol token belongs in its own file, named in `enroll_token_file`, not in the settings.
+
+## Not every language has every setting
+
+There are nodes in five languages, and the limits above exist in all of them. The Go node is the one the setup programs install, and it has the most settings.
+
+| Part | State | Where |
+|---|---|---|
+| All limits in the table above, `mode`, rules for `ollama_url` | on by default | all five nodes |
+| `self_training` | off until you set it | all five nodes |
+| `mcp_host` (a program with extra tools that the node starts) | off until you set it | Go and Python |
+| Several gateways (`upstreams`), NEXUS Engine paths (`nexus_url` and others), fit reports, pictures and sound (`media_kinds`) | off until you set them | Go only |
+
+:::secure What a gateway can never change
+- **Your settings.** There is no command that writes the settings file or raises a limit. The list of commands is closed, and an unknown one is refused.
+- **The list of models.** A command for a model outside `allowed_models` is refused, also when it is signed correctly.
+- **The numbers used for the checks.** The node reads load, temperature, free memory and model size itself. It does not use figures from the gateway.
+- **The engine address.** It is checked at start and again at every connection, so a changed name on the internet cannot send the node to a blocked address (CWE-918 in the code).
+:::
+
+:::honest What the settings do not do
+- They do not hide questions from you or your answers from others. **Whoever runs a node can read the questions it answers.**
+- They cannot make a model polite, correct or safe.
+- They do not limit electricity or noise. The limits only decide whether a new job is accepted.
+- What a gateway *can* do inside your limits: load and unload allowed models, send work, and cancel work. If its operator has switched it on, it can also store copies of projects on your computer, up to 512 MiB each. The Go node puts them into the folder `p2pnode-workspaces` for temporary files, or into the folder that you name in `workspace_root`.
+- The temperature and graphics card limits need a tool of the card maker that reports the values. We had no graphics card for this page.
+:::
+
+:::code Where this lives
+- [All settings of the Go node with their checks](repo:P2P-AI-Nodes/Go/internal/node/config.go)
+- [The rule that accepts or refuses a command](repo:P2P-AI-Nodes/Go/internal/node/policy.go)
+- [Limit for the length of an answer](repo:P2P-AI-Nodes/Go/internal/node/output_limit.go)
+- [Example file with many settings](repo:P2P-AI-Nodes/spec/node.example.json) and the [rules all five nodes follow](repo:P2P-AI-Nodes/spec/NODE-SPEC.md)
+- [Shared test cases](repo:P2P-AI-Nodes/spec/vectors.json) and an [archived run of the Go node tests](repo:HistoryTest/runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md)
+:::
+
+## The options of the program
+
+```gen flags program=p2pnode names=config,once,print-capabilities,keygen,log-json,version
+```
+
+## Next steps
+
+- [Run a gateway and a node on one computer](../tutorials/run-without-containers.html)
+- [How a node joins and takes work](p2p-protocol-and-nat-traversal.html)
+- [The five nodes compared](multi-language-parity-and-hermes.html)
+- [One node for several gateways](multi-upstream-and-dev-orchestrators.html)

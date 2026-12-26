@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The offline security lab · NEXUS P2P Network</title>
+<meta name="description" content="A lab that looks for weak spots in your own program while it has no network at all: what goes in, which tools run, what the report holds, and what it can not find.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="The offline security lab">
+<meta property="og:description" content="A lab that looks for weak spots in your own program while it has no network at all: what goes in, which tools run, what the report holds, and what it can not find.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html" aria-current="page">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Work on the network</span><span class="sep">/</span><span>The offline security lab</span></p>
+<article class="content prose">
+<h1 id="the-offline-security-lab">The offline security lab</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">Experimental and off by default. The scanner ran for this page and in archived runs without a network; no archived run shows the built-in engine on the whole way from the gateway to a lab container.</span></p><p class="meta-links"><a class="pill" href="../reference/features/offline-security-lab.html">Reference: Offline security lab</a><a class="pill" href="../reference/commands/p2plab.html">Reference: p2plab — native offline-security-lab engine</a><a class="pill" href="../reference/files/pentest-tools-catalog.html">Reference: Lab tool catalogue (pentest-tools.catalog.json)</a><a class="pill" href="../reference/files/offline-lab-target.html">Reference: scripts/testdata/offline-lab-target/app.py</a><a class="pill" href="../tutorials/offline-security-lab-and-guardrails.html">Tutorial: Look for weak spots in a program, and put a guard on a model</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A car inspection in a closed hall</p><div class="callout-body">
+<p>You drive your own car into a hall. The gate closes, and there is no telephone. Inside, somebody goes through a list: brakes,
+lights, tyres. You get a paper with what was found and where. The inspector does not repair anything, can miss
+something, and only looks at cars that belong to the person who brings them. The lab does that with your program.</p>
+</div></aside>
+<h2 id="what-you-can-do-with-it">What you can do with it</h2>
+<p>You hand in the source files of a program of yours. The lab reads them and lists places that often lead to break-ins, each with
+the file, the line and a number from the CWE list, a public catalogue of kinds of mistakes.</p>
+<p>There are two ways:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Way</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On your own computer</td>
+<td>works</td>
+<td>the program <code>p2plab</code>, no gateway needed</td>
+</tr>
+<tr>
+<td>Through a gateway, on a node with a lab runner</td>
+<td><strong>experimental</strong>, off</td>
+<td><code>GATEWAY_OFFLINE_LAB=on</code> with <code>GATEWAY_EXEC</code>, and a lab runner</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/deploy/volunteer/setup.sh" rel="noopener noreferrer" class="src-link">volunteer setup script</a> sets up both sides of the second way with <code>--offline-lab</code>, but only
+together with a gateway of your own. It can not add a lab to somebody else's gateway yet.</p>
+<p>Try the first way in the <a href="../tutorials/offline-security-lab-and-guardrails.html">tutorial</a>. It takes a few minutes.</p>
+<h2 id="which-tools-run">Which tools run</h2>
+<p>The lab has a catalogue of 30 tools. It looks at your files and picks the tools that fit, for example one for Python only if
+there is Python. No AI model takes part in this. The report says for every tool if it ran, and why or why not.</p>
+<ul>
+<li><strong>Always</strong>: the built-in rules. They look at each line for patterns, such as a command built from text, a password in the
+source, or a check of certificates that was switched off. They read files with common endings for source code, up to 2 MiB
+each, and pass over the rest without a word.</li>
+<li><strong>When they are installed</strong>: Semgrep, Bandit, Gosec, Gitleaks, Flawfinder, ShellCheck, Trivy, checksec, Hadolint, REA. The
+repository has a recipe for an image with all of these but Trivy.</li>
+<li><strong>With a recording of your website</strong> (a HAR file from your browser): some checks of headers and cookies. Nothing is sent to
+the website.</li>
+<li><strong>Only when the operator allows it and you agree for this one run</strong>: WhatWeb, against a copy of your site that is made from
+the recording.</li>
+<li><strong>Not yet</strong>: more than half of the catalogue is a plan, for example <code>nmap</code>, <code>sqlmap</code> and ZAP. The report says &quot;planned&quot;.</li>
+</ul>
+<p>A second engine, ARTEX, lets a model search. It is an experiment of its own and failed in many of its archived runs.</p>
+<h2 id="what-happens-through-a-gateway">What happens through a gateway</h2>
+<ol>
+<li>You name files that you have <a href="files-and-workspaces.html">uploaded</a> or that are in one of your projects, and state that you
+may test them. The gateway accepts
+only a few fields and refuses all others, so nobody can enter an address to attack.</li>
+<li>The gateway signs the job. It goes only to a runner that is a Linux container without a network.</li>
+<li>Before and after the scan the runner tries to get out in several ways, for example with a connection and a name look-up. If
+one attempt succeeds, there is no report.</li>
+<li>The runner signs what it saw. The gateway checks that and gives you the report.</li>
+</ol>
+<p>Defaults: 10 labs per key and day, at most 30 minutes each, not for the public network.</p>
+<h2 id="what-the-report-holds">What the report holds</h2>
+<p>Three files: <code>report.md</code> to read, <code>findings.json</code> for programs, and <code>findings.sarif</code>, a format that many code editors open.
+These lines are from a small practice program:</p>
+<div class="code" data-lang="text" data-title="report.md, shortened"><div class="code-title">report.md, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">5 findings: 3 error, 2 warning, 0 note.
+
+| error   | p2plab/py-subprocess-shell | CWE-78  | app.py:12 | Shell command built as a string (shell=True).
+| error   | p2plab/py-eval-exec        | CWE-95  | app.py:20 | Dynamic code execution from a string (eval/exec).
+| warning | p2plab/sql-concat          | CWE-89  | app.py:8  | SQL statement built by string concatenation.
+| warning | p2plab/weak-hash-md5       | CWE-328 | app.py:16 | MD5 is not safe for security use.</code></pre></div>
+<p>If a password is found, the report shows that there is one, but not the password. A lab runner can also be connected to a
+model on the same computer. The model gets the names and the numbers of the findings, never your source, and writes a short
+note for the report.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The scan with the built-in engine only reads. It does not start your program.</li>
+<li>Through a gateway the scan runs in a container without a network, and the runner tests that before and after the scan.</li>
+<li>Tools run with a fixed command line from the catalogue. Nothing from your files becomes part of a command.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it can not do</p><div class="callout-body">
+<ul>
+<li><strong>An empty report does not mean that a program is safe.</strong> Our practice folder also had a script with a dangerous line,
+<code>rm -rf $1/tmp</code>. The built-in rules did not report it; the tool for scripts was not installed.</li>
+<li>One place can appear twice, when two rules match the same line.</li>
+<li><strong>Only for your own programs</strong>, or with the permission of the owner. There is no way to give it an address, and that is on
+purpose.</li>
+<li>If you start <code>p2plab</code> by hand, it has the network that your computer has. Only the lab runner shuts it off.</li>
+<li>The volunteer who runs the lab can read the files that you hand in, and the report.</li>
+<li>Not tried here: the way through a gateway and a container. Archived runs cover the scanner with
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_134830Z_offline-lab_25eb672/RUN.md" rel="noopener noreferrer" class="src-link">six extra tools and no network</a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_160220Z_labreplica-e2e_5ca5db5/RUN.md" rel="noopener noreferrer" class="src-link">the copy of a website</a>.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Nodes/Go/internal/lab" rel="noopener noreferrer" class="src-link">The scanner</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Nodes/Go/cmd/p2plab" rel="noopener noreferrer" class="src-link">its command</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/lab/catalog/pentest-tools.catalog.json" rel="noopener noreferrer" class="src-link">The catalogue of tools</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/sandbox/lab.go" rel="noopener noreferrer" class="src-link">The lab runner</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/offline-security-lab-and-guardrails.html">Scan a small program of your own</a>.</li>
+<li><a href="sandboxes.html">Where other code runs</a>.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/compose-lab.html"><span>Previous</span>Small groups of containers for a test</a><a class="pager-next" href="../learn/community-sharing.html"><span>Next</span>Sharing packages</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-it">What you can do with it</a></li><li class="toc-l2"><a href="#which-tools-run">Which tools run</a></li><li class="toc-l2"><a href="#what-happens-through-a-gateway">What happens through a gateway</a></li><li class="toc-l2"><a href="#what-the-report-holds">What the report holds</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

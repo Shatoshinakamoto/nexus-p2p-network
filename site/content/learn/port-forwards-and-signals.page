@@ -1,9 +1,131 @@
 ---
 title: Port forwards and signals
-description: Use a port of one of your computers from another one, and send a short signal between them.
+description: Use a port of one of your computers from another one, and send a one-word signal between them. Who may do it, the limits, and how to stop it.
 group: Connections between computers
 order: 130
+status: tested
+status_note: The port forward and the signals passed with the real programs on Linux, on one computer; nothing is archived for Windows, macOS or two real computers.
+ref: docs/features/reach-port-forward.md, docs/files/port-forward-lists.md, docs/commands/p2preach.md, docs/commands/p2phands.md
+lab: p2p-relay-fallback-tunnel
+tutorial: two-computers-one-tunnel
 ---
 # Port forwards and signals
 
-STUB
+:::plain A long cable and a bell
+A port forward is like a very long cable: a web page that runs on your computer at home appears on your laptop, as if it ran there.
+Only laptops whose key is on a list may plug in, and only into the sockets that you named.
+A signal is like a bell with a short word on it: "the build has finished".
+It tells the other computer that something happened, and nothing more.
+:::
+
+## Port forward: what you can do with it
+
+A **port** is a numbered door of a computer. A program such as a web page or a database listens behind it. With a port forward you open a door of your home computer on another computer, through the same tunnel that [p2preach](reach.html) builds.
+
+It is off until the owner of the home computer starts the agent with a list of ports and a list of keys:
+
+```sh
+p2preach serve --relay "$URL" --key-file agent.key \
+  --port-forward-ports 3000,8080 \
+  --port-forward-keys forward-keys \
+  --port-forward-admin "$PWD/forwards.sock"
+```
+
+Then the laptop opens one of these ports for itself:
+
+```sh
+p2preach forward --relay "$URL" --to "$AGENT_ID.reach.p2p-ai.invalid:4700" \
+  --server-key "$AGENT_KEY" --device-key-file device.key \
+  --remote-port 3000 --listen 127.0.0.1:3000
+```
+
+Now `http://127.0.0.1:3000` on the laptop shows what runs on port 3000 at home. `4700` is the fixed door of the forward service, not the port that you want. The tutorial [A tunnel between two computers](../tutorials/two-computers-one-tunnel.html) goes through every step.
+
+## Who may do it
+
+- **The key list** is a text file with one public key per line. `#` starts a comment. It holds up to 64 keys. Without this file the list of devices that may call at all (`--dial-allow`) is used, and without both the agent does not start.
+- **The port list** has 1 to 16 numbers. Only programs that listen on the home computer itself (127.0.0.1) can be reached, never another machine in its network.
+- **Both sides show a key.** The laptop checks that it reached the right home computer (`--server-key`), and the home computer checks the key of the laptop.
+
+A request that is not allowed gets a clear answer. These are real ones:
+
+```text
+forward refused (port_not_allowed): the serving machine does not expose this port (its --port-forward-ports list)
+forward refused (unknown_key): this device's key is not on the serving machine's port-forward key list
+```
+
+## See and close open forwards
+
+The home computer has a small control socket, a file that only its owner may open. The folder of the socket must be closed to others (`chmod 700`), or the agent does not start.
+
+```sh
+p2preach forwards list --admin "$PWD/forwards.sock"
+p2preach forwards close --admin "$PWD/forwards.sock" 1542f8d11fadd112ecc2eebf05561b00
+```
+
+```text title="answer of list, one column left out"
+FORWARD                           PORT   OPENED (UTC)          CONNS  KEY EXCHANGE
+1542f8d11fadd112ecc2eebf05561b00  22300  2026-12-22T17:38:57Z  0      post-quantum hybrid
+```
+
+To take a device off, delete its line in the key list and send the agent the reload signal (`kill -HUP`). Its open forwards end at once. A change of the port list needs a restart.
+
+| Limit | Value |
+|---|---|
+| Open forwards | 8, can be raised to 64 |
+| Connections in one forward | 16, can be raised to 256 |
+| Closed when not used | after 10 minutes, can be set from 1 minute to 24 hours |
+| Closed when the laptop is gone | after 60 seconds without a sign of life |
+
+The number of open forwards counts for all devices together, not for each one.
+
+## Signals
+
+A signal is one word from one of your computers to the others, for example `build.finished`. It goes through your gateway, which must have the parts for [remote hands](remote-hands.html) switched on (`GATEWAY_EMBODIED_HANDS=on`, off by default).
+
+Each computer also needs a **device list**: a signed file that names your own computers. You make it with `p2pnode --fleet-op`, and a gateway with `GATEWAY_FLEET_LOG=on` brings it to your other computers. [The page about the device list](doc:docs/features/fleet-membership-log.md) shows how.
+
+```sh
+p2phands signal --node-key pc.key --fleet-log fleet.json --fleet-id "$FLEET_ID" --event build.finished
+p2phands listen --node-key laptop.key --fleet-log fleet.json --fleet-id "$FLEET_ID" --every 15
+```
+
+The first line runs on the sender, the second one on the computer that waits. Each uses its own key file and its own copy of the list. Both read the gateway address and the file with your gateway key from `P2P_HANDS_GATEWAY` and `P2P_HANDS_KEY_FILE`.
+
+```json title="one line of listen, real run, shortened"
+{"event":"build.finished","label":"home","sent":"2026-12-22T18:17:25Z","age_s":3}
+```
+
+The word has up to 48 small letters, digits and `_.-`, and starts with a letter. You can add one fingerprint of 64 hex characters with `--ref`. The gateway keeps a signal for 10 minutes in memory, the newest 32 from each sender for each receiver, and hands it out once. One gateway key may send 60 in a minute.
+
+:::secure How it is kept safe
+- The two ends of a forward make their own TLS 1.3 session, so the relay passes bytes that it can not read. It sees port 4700, not the port that you use.
+- The laptop opens its door on itself only (127.0.0.1). `--listen` with an address that others can reach is refused.
+- The control socket has the rights of its owner only (file mode 0600).
+- A signal is signed by the device that sends it, and the receiver checks the signer against your own device list.
+- `p2phands listen` prints a line. It starts no program. What happens next is up to your own script.
+:::
+
+:::honest What this does not do
+- It forwards TCP only. No UDP, no whole network, no way from home back into the laptop.
+- Everybody who can use the laptop can use the opened port while the forward runs. A web page without a password stays without a password.
+- The sender of a signal gets no notice that it arrived. A computer that was off for more than 10 minutes misses it.
+- The gateway can read the words of the signals and sees which device signals whom.
+- The checks ran on Linux: [the port forward](repo:HistoryTest/runs/2026-12-22_101544Z_reach_164e880/RUN.md) and [the signals](repo:HistoryTest/runs/2026-12-22_152502Z_embodied-signals-smoke_64f0ae1/RUN.md) with three folders that stood for three computers. Windows, macOS and two real computers are not in the archive.
+:::
+
+:::code Where this lives in the code
+- [portforward.go](repo:P2P-AI-Nodes/Go/internal/reach/portforward.go): lists, limits and the two ends of a forward.
+- [portforwardadmin.go](repo:P2P-AI-Nodes/Go/internal/reach/portforwardadmin.go): the control socket.
+- [signals.go](repo:P2P-AI-Nodes/Go/cmd/p2phands/signals.go) and [embodied_body.go](repo:P2P-AI-Gateways/Go/internal/gateway/embodied_body.go): the two sides of a signal.
+:::
+
+The main options of the forward command (the rest is in [the reference](../reference/index.html)):
+
+```gen flags program=p2preach cmd="shared" names=to,server-key,device-key-file,remote-port,listen,require-post-quantum
+```
+
+## Next
+
+- [What a relay can see](what-a-relay-sees.html) when it carries your forward.
+- [Remote hands](remote-hands.html): let another computer do a few named actions.

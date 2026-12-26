@@ -1,9 +1,122 @@
 ---
-title: Small container groups
-description: A broker that starts a checked Compose file for a test on a volunteer computer.
+title: Small groups of containers for a test
+description: How a volunteer computer can start a few containers from a Compose file for one test: what the file may contain, what is removed, who may talk to the container engine, and how everything is cleaned up.
 group: Work on the network
 order: 450
+status: verified
+status_note: Starting a group of containers passed archived runs on Linux and on a Windows computer with Docker Desktop; for this page only the check of a file was run, because there was no container engine here.
+ref: docs/features/compose-lab.md, docs/features/compose-broker.md, docs/commands/p2pcompose.md, docs/files/compose-allowlist.md
+lab: p2p-cgroup-cpu-quota, p2p-docker-zero-egress
 ---
-# Small container groups
+# Small groups of containers for a test
 
-STUB
+:::plain A model railway in a glass case
+You want to see if the trains, the points and the signals of your model railway work together. You hand the plan to a
+helper, who has a glass case. The helper first strikes out what does not belong in it: no cable to the power station, no
+hole in the glass. Then the railway runs for ten minutes at most. You get a report, and the case is emptied.
+:::
+
+A **container** is a program packed with everything it needs. Many applications are several containers, such as a website and
+its database. A **Compose file** lists them. The compose lab starts such a list on a volunteer's computer, waits until all
+parts are ready, runs one check command, and throws everything away.
+
+## What you can do with it
+
+| Part | State | How to use it |
+|---|---|---|
+| `compose_check`: read a Compose file and say what would be removed | on with the tools of a [project copy](files-and-workspaces.html) | `GATEWAY_WORKSPACE_TOOLS=true` |
+| `compose_up_test`: start it, test it, delete it | off | the three switches below |
+
+For `compose_up_test` the operator sets `GATEWAY_COMPOSE_TESTS=true` together with `GATEWAY_EXEC` and the workspace tools.
+The volunteer runs the program `p2pcompose` next to the node, which must be the Go node. The volunteer setup script does that with
+`--dev-tools --docker-tests`. In an [agent run](agent-runs.html) every single start waits for a person's approval.
+
+## What a file may contain
+
+The check does not search for bad things. It has a list of settings that are allowed, and drops all others. We gave it this file:
+
+```yaml title="compose.yml"
+services:
+  web:
+    image: busybox:1.37
+    command: ["httpd", "-f", "-p", "8080"]
+    privileged: true
+    volumes:
+      - /:/host
+      - data:/data
+    ports:
+      - "8080:8080"
+volumes:
+  data: {}
+```
+
+These are its findings, with the words of the program:
+
+| Setting | What happened | Reason given |
+|---|---|---|
+| `privileged` | removed | gives the container full control of the node |
+| `/:/host` | removed | a mount of a path of the node (a bind mount) is never allowed |
+| `ports` | removed | would publish a port on the node and its network |
+| `image` | note | not pinned by digest, so what runs can change between tests |
+| `networks` | note | every network is isolated: no internet, no node, not the node's network |
+
+The answer also has the cleaned file. It shows what is added to every service: no special rights, no way to gain more, 512
+MiB of memory, one processor, 256 processes, and no automatic restart. The verdict is `safe`, `changed` or `refused`.
+
+Also removed are devices, the network of the host, building an image from source, files with environment variables, secrets, and
+references to other files. The full list with the reason for each entry is in the
+[document about the allow-list](doc:docs/files/compose-allowlist.md).
+
+## How a test goes
+
+1. The gateway reads the file from the project copy and cleans it.
+2. It signs the order. The node passes it to `p2pcompose`, called the **broker**.
+3. The broker checks the signature and cleans the file a second time, with its own copy of the rules.
+4. It fetches the images. By default only from Docker Hub, GitHub, Quay and the Red Hat registry, and without a password.
+5. It starts the services, waits until they are ready, and runs your check command in one of them.
+6. It saves the end of each service's log and deletes containers, networks, volumes and the images that it fetched. When it
+   starts, it also removes what an earlier crash may have left.
+
+The result is `passed`, `failed`, `unhealthy`, `timeout`, `start_failed` or `disk_budget`.
+
+| Limit of the broker | Default |
+|---|---|
+| Tests at the same time | 1 |
+| Services in one test | 5 |
+| Time | 10 minutes; a request asks for 5 minutes if it says nothing |
+| Memory and processors of the whole group | 4 GiB, 4 processors |
+| New data on the drive, images | 2 GiB, 4 GiB |
+| Kept log for each service | the last 16 KiB |
+
+:::secure How it is kept safe
+- **Only the broker can talk to the container engine.** The node, the sandbox and the containers of the test can not.
+- The broker itself has no network, does not run as the administrator, and takes orders only with the signature of the
+  gateway that the volunteer has chosen.
+- The gateway and the broker both apply the rules, so an error on one side is not enough.
+:::
+
+:::honest What you should know before you switch it on
+- **Whoever can talk to a container engine can become the administrator of that computer.** The broker has this power. If it
+  had a serious mistake, the walls would be gone. The [document about the
+  broker](doc:docs/features/compose-broker.md) names this as an accepted risk and calls an engine without administrator rights
+  the safer choice.
+- Containers share the kernel of the computer. This is a place for tests, not for software that you believe to be harmful.
+- The images come from the internet and are run. The broker does not look for weak spots in them.
+- The services can not reach the internet, so a program that needs it fails its test here.
+- Programs that connect through the [MCP endpoint](agent-runs.html) do not get `compose_up_test`.
+- We had no container engine for this page. Starting a group is described from the code and these runs:
+  [on Linux with Docker](repo:HistoryTest/runs/2026-11-12_145444Z_compose-broker_4fbdeb6/RUN.md),
+  [through a gateway and a node](repo:HistoryTest/runs/2026-11-12_153239Z_compose-test_2e2d86c/RUN.md), and
+  [on a Windows computer](repo:HistoryTest/runs/2026-11-12_163622Z_compose-test_4fb9508/RUN.md).
+:::
+
+:::code Where it lives
+- [The rules](repo:P2P-AI-Gateways/Go/internal/gateway/compose_policy.go) and
+  [the broker's copy](repo:P2P-AI-Nodes/Go/internal/composebroker/policy.go)
+- [The broker](repo:P2P-AI-Nodes/Go/internal/composebroker) and [its command](repo:P2P-AI-Nodes/Go/cmd/p2pcompose)
+:::
+
+## Next
+
+- [Where single commands run](sandboxes.html).
+- [Check your own program for weak spots, without any network](offline-security-lab.html).

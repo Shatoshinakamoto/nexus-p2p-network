@@ -1,9 +1,162 @@
 ---
-title: Web and desktop app
-description: What the two apps show, where keys are kept and what is only in one of them.
+title: The web app and the desktop app
+description: What each app shows, which gateway it talks to, where keys are kept, how people sign in, and what works on which system.
 group: Apps and packages
 order: 610
+status: partial
+status_note: The web app was built, started and used with a real gateway on Linux; the desktop window was checked on one Windows computer, no macOS version exists and no installer is published.
+ref: docs/features/desktop-app.md, docs/features/web-account-sign-in.md, docs/configuration/web-env.md, docs/features/desktop-installers.md
+tutorial: run-without-containers
 ---
-# Web and desktop app
+# The web app and the desktop app
 
-STUB
+:::plain Two windows with different jobs
+Think of a library. The **web app** is the reading room: people come in with their account, ask questions and find
+their old talks again. The **desktop app** is the key ring of the caretaker: it sets the machines up, starts and stops
+them and shows what they do. You can have one without the other. The answers themselves come from a node, and the gateway
+passes the question to it.
+:::
+
+## Which one do I need?
+
+| You want to | App |
+|---|---|
+| Chat in a browser, keep talks, group them in projects | Web app |
+| Give friends or colleagues accounts with a limit | Web app |
+| Turn this computer into a node or a gateway without typing commands | Desktop app |
+| Write a join file for a volunteer, approve a node | Desktop app |
+| See what your own node was asked to do | Desktop app |
+
+The desktop app has no chat page. The gateway also has a small admin page of its own at `/admin`, see
+[Running a gateway for others](gateway-operations.html).
+
+## The web app
+
+It is a server program in TypeScript (Next.js) that a browser opens. It needs Node.js 22 or newer and keeps its data in
+one SQLite file.
+
+**Which gateway?** The one in the setting `GATEWAY_URL`. The browser only talks to the web app, and the web app talks
+to the gateway. Without `GATEWAY_URL` the app runs in a built-in mode for demonstrations: it asks the Ollama named in
+`OLLAMA_URL` when there is one, and otherwise it writes made-up answers.
+
+**What it shows.** Everybody: Getting started, Chat, Projects, Experimental, Results, Join the network, Usage, API keys,
+Security. An administrator also gets Overview, Peers & models, Users & caps, Gateway and Decentralized network. The page
+**Gateway** lists the real nodes of your gateway and the use of each key.
+
+:::note Some machines on the pages are examples
+Overview, Peers & models and Join the network show the web app's own list of machines, not the nodes of your gateway. At
+the first start this list is filled with 12 invented machines, marked "simulated" on the page Peers & models. Set
+`SIMULATED_PEERS=false` before the first start to leave them out.
+:::
+
+### Start it
+
+Start a gateway first, for example with [Run without containers](../tutorials/run-without-containers.html). The web app
+reads its secrets from three small files that only you can open: the gateway's admin key, a key for its own database and
+your first password. Start in the folder with the source, which that tutorial calls `src`. These lines were run on Linux.
+
+```sh
+umask 077
+mkdir -p ~/p2p-web
+cp ../gw/admin-key ~/p2p-web/gateway-admin-key
+openssl rand -base64 32 > ~/p2p-web/data-key
+openssl rand -base64 15 > ~/p2p-web/password
+cd P2P-AI-Web/TypeScript
+npm ci --ignore-scripts
+npm run build
+export GATEWAY_URL=http://127.0.0.1:8080
+export GATEWAY_ADMIN_KEY_FILE=$HOME/p2p-web/gateway-admin-key
+export WEB_DATA_KEY_FILE=$HOME/p2p-web/data-key
+export ADMIN_EMAIL=me@example.org ADMIN_PASSWORD_FILE=$HOME/p2p-web/password
+export DB_PATH=$HOME/p2p-web/web.sqlite SIMULATED_PEERS=false
+npm start -- --hostname 127.0.0.1 --port 3000
+```
+
+Open `http://127.0.0.1:3000/login` and sign in with that address and the password that `cat ~/p2p-web/password` shows. If
+you write your own password into the file, it needs at least 12 characters. In our run the chat answered "Paris" and
+wrote below it: `qwen-small · 42 tokens · 0.4s · gateway`. `ADMIN_EMAIL` and `ADMIN_PASSWORD_FILE` matter only until the
+first administrator exists; take them out afterwards.
+
+### Sign-in and keys
+
+- A person signs in with an e-mail address and a password. Nobody can open an account until you set
+  `ALLOW_REGISTRATION=true`. An ordinary account starts with 200,000 tokens a month and 200 questions a day; you change
+  that on Users & caps.
+- A second step (a code from an authenticator app) can be turned on by each person on the page Security. Passkeys need
+  the setting `WEB_WEBAUTHN_ORIGIN`.
+- "Sign in with a P2P-AI account" appears when you connect an [account service](accounts-federation-and-reputation.html).
+  It is off by default and needs four settings plus the data key.
+- With the admin key and a data key, the web app makes **one gateway key per person** at the first question. The browser
+  never receives it. In the database it is encrypted with your data key. A narrower key of the role `key_issuer` can make
+  these keys too; the web app then also needs an ordinary gateway key in `GATEWAY_API_KEY` for the list of models.
+- Keys a person makes on the page API keys belong to the web app (`/api/v1`), not to the gateway.
+
+## The desktop app
+
+It is a window for one computer, made with Tauri: a core in Rust and pages in React. You choose a role in the side bar:
+Node, Both, or Gateway. The app then drives the same [volunteer setup](configuration-and-deployment.html) that the script
+`setup.sh` uses, so it needs Docker or Podman. A panel called Built-in sandbox can run a node without them.
+
+**Which gateway?** On a gateway computer: the gateway of this setup, on 127.0.0.1 with its own certificate. On a node
+computer: the gateway named in the join file you were given.
+
+| Pages | For |
+|---|---|
+| Home, Setup, Containers and logs, Settings | Every role: set up, start, stop, read logs |
+| Activity, Models, Files and history | What your node was asked to do, which models it has, which files changed. No contents |
+| Network, Connectivity, Security | Which gateway, whether others can reach this computer, the isolation check |
+| Gateway overview, Usage, Live jobs, Nodes and join files, API keys for people, Audit log and eight more | Only for Both and Gateway |
+| Account, Coding agents | Sign in with an account; point Claude Code or Codex CLI at a gateway |
+
+**Where keys are.** The setup writes them as files into the folder `secrets` of the setup, in `~/.p2p-ai` or on Windows
+in `%APPDATA%\P2P-AI`. The Rust part reads the admin key for each call. The page only gets a secret when you press Show
+or Copy, and hides it again after 30 seconds. A sign-in to an account service is kept in the keychain of the system.
+
+## State per system
+
+| Part | Linux | Windows | macOS |
+|---|---|---|---|
+| Web app | Built, tested and used with a real gateway | Its tests passed | Not tried |
+| Desktop app | `.deb` and `.rpm` were built, the core is tested; the pages were tested with stand-in data | Built; the window was used with a real gateway and node on one computer | Not built |
+
+The desktop installers are not published, so today you build the app yourself:
+[repo:P2P-AI-Desktop/app](repo:P2P-AI-Desktop/app) and [the commands](doc:docs/commands/desktop-app.md).
+
+:::secure How the apps protect you
+- Passwords are stored as Argon2id on Node.js 24.7 or newer and as scrypt below that. After 8 wrong passwords in 15
+  minutes an account has to wait.
+- The session cookie can not be read by scripts of a page, and each change needs a second value that belongs to the
+  session, so another website can not act in your name.
+- When keys per person are on and one can not be made, the chat stops instead of using a shared key (CWE-636).
+- The desktop app loads no page from the internet and only accepts fixed names for the secret files.
+:::
+
+:::honest What the apps do not do
+- The web app keeps every question and answer in its database file as readable text. Whoever can read that file can read
+  the talks. The node that answers can read the question too.
+- The web app itself speaks plain HTTP. For other computers you need something with TLS in front of it. Without TLS a
+  browser on another computer does not keep the sign-in cookie.
+- The page Decentralized network works only with a separate experimental gateway, not with the Go gateway of this site.
+- The desktop app was never run on macOS, and there is no archived run of its Linux window with a real setup.
+- No outside company has checked either app.
+:::
+
+:::code Where it is in the code
+- Web app: settings [config.ts](repo:P2P-AI-Web/TypeScript/src/lib/config.ts), keys per person
+  [gateway-credentials.ts](repo:P2P-AI-Web/TypeScript/src/lib/gateway-credentials.ts), sign-in
+  [auth.ts](repo:P2P-AI-Web/TypeScript/src/lib/auth.ts), example machines
+  [seed.ts](repo:P2P-AI-Web/TypeScript/src/lib/seed.ts)
+- Desktop app: list of pages [view.ts](repo:P2P-AI-Desktop/app/src/view.ts), calls to the gateway
+  [admin.rs](repo:P2P-AI-Desktop/core/src/admin.rs), secrets
+  [setup_info.rs](repo:P2P-AI-Desktop/core/src/setup_info.rs)
+- Runs: [web app, 187 tests](repo:HistoryTest/runs/2026-12-22_143842Z_web_a80eedd/RUN.md),
+  [all desktop checks on Windows](repo:HistoryTest/runs/2026-12-12_222404Z_local-ci_f9777bd/RUN.md),
+  [the Windows window with a real node](repo:HistoryTest/runs/2026-11-17_085719Z_desktop_4a3de49-2/RUN.md),
+  [Linux and Windows packages](repo:HistoryTest/runs/2026-11-17_194142Z_installers_3017a96/RUN.md)
+:::
+
+## Next steps
+
+- [A small chat page of your own](../examples/p2p-web-chat.html), when you do not need accounts
+- [Ways to run the network](configuration-and-deployment.html)
+- [What can be downloaded today](releases-and-packages.html)

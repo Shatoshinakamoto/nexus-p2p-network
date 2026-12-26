@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What you can download and how to check it · NEXUS P2P Network</title>
+<meta name="description" content="The early test versions of the gateway, the container images, packages for Linux, macOS and Windows, checksums and signatures, and building from source.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="What you can download and how to check it">
+<meta property="og:description" content="The early test versions of the gateway, the container images, packages for Linux, macOS and Windows, checksums and signatures, and building from source.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group" open><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html" aria-current="page">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Apps and packages</span><span class="sep">/</span><span>What you can download and how to check it</span></p>
+<article class="content prose">
+<h1 id="what-you-can-download-and-how-to-check-it">What you can download and how to check it</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it was tested. The note says what was not.">partly tested</span> <span class="meta-note">The published gateway program and one image signature were checked on Linux on 22 December 2026. The programs for macOS and Windows were not started, and the installers exist only as recipes.</span></p><p class="meta-links"><a class="pill" href="../reference/features/release-process.html">Reference: Release process: manual test gates and signed releases</a><a class="pill" href="../reference/features/desktop-installers.html">Reference: Desktop installers</a><a class="pill" href="../reference/features/node-linux-package.html">Reference: Linux package for the P2P-AI Node</a><a class="pill" href="../reference/features/node-windows-installer.html">Reference: Windows installer for the P2P-AI Node</a><a class="pill" href="../tutorials/run-without-containers.html">Tutorial: Run a gateway and a node on one computer</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A bakery before opening day</p><div class="callout-body">
+<p>The bakery is not open yet. Behind a side door you can get some early loaves: they are baked in the real oven, but nobody
+promises that they are good. On each bag there is a number. If you weigh the loaf at home and get the same number, nobody
+changed it on the way. And there is the recipe. Whoever wants the whole range, or the freshest loaf, bakes it at home.</p>
+</div></aside>
+<h2 id="what-there-is-today">What there is today</h2>
+<p>As of 22 December 2026. All published versions are <strong>early test versions</strong> (&quot;alpha&quot;). Settings, routes and file formats
+can still change.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to get it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gateway as a single program for Linux, macOS and Windows</td>
+<td>published as <code>v0.1.0-alpha.5</code></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/releases/tag/v0.1.0-alpha.5" rel="noopener noreferrer" class="ext">the release page</a></td>
+</tr>
+<tr>
+<td>Go node as a container image</td>
+<td>published, for two kinds of processor</td>
+<td><code>ghcr.io/shatoshinakamoto/p2p-ai-node-go</code></td>
+</tr>
+<tr>
+<td>Gateway and web app as container images</td>
+<td>published after changes on the main branch</td>
+<td><code>ghcr.io/shatoshinakamoto/nexus-p2p-network-gateway</code> and <code>...-web</code></td>
+</tr>
+<tr>
+<td>Go node as a single program</td>
+<td>not published</td>
+<td>build it, one command</td>
+</tr>
+<tr>
+<td>Desktop app for Linux and Windows</td>
+<td>installers were built and tested, but not published</td>
+<td>build it</td>
+</tr>
+<tr>
+<td>Node with a small dashboard, packed for Linux, macOS or Windows</td>
+<td>recipes only</td>
+<td>build it</td>
+</tr>
+</tbody>
+</table></div>
+<p>So the shortest way to a complete network is still the
+<a href="../tutorials/run-without-containers.html">first tutorial</a>: it builds the gateway and the node in about a minute.</p>
+<h2 id="download-the-gateway-and-check-it">Download the gateway and check it</h2>
+<p>There are five files, one for each system. <code>amd64</code> means a usual Intel or AMD processor, <code>arm64</code> means an ARM processor,
+such as in a newer Mac. This is the way on Linux:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">V=v0.1.0-alpha.5
+U=https://github.com/Shatoshinakamoto/nexus-p2p-network/releases/download/<span class="hljs-variable">$V</span>
+curl -LO <span class="hljs-variable">$U</span>/p2p-ai-gateway-linux-amd64
+curl -LO <span class="hljs-variable">$U</span>/SHA256SUMS-binaries.txt
+<span class="hljs-built_in">sha256sum</span> --check --ignore-missing SHA256SUMS-binaries.txt</code></pre></div>
+<div class="code" data-lang="text" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2p-ai-gateway-linux-amd64: OK</code></pre></div>
+<p>A <strong>checksum</strong> is a fingerprint of a file. <code>OK</code> means that your copy is the same as the one on the release page. If you
+see <code>FAILED</code>, delete the file. Then make it a program with <code>chmod +x p2p-ai-gateway-linux-amd64</code> and use it wherever a
+guide says <code>./gateway</code>. It needs at least an admin key, see
+<a href="configuration-and-deployment.html">settings of a gateway</a>.</p>
+<p>On macOS the command is <code>shasum -a 256</code>, on Windows <code>Get-FileHash</code>. Compare the number with the line in
+<code>SHA256SUMS-binaries.txt</code>. We did not try these two. The programs carry no signature of Apple or Microsoft, so expect both
+systems to warn you.</p>
+<h2 id="container-images">Container images</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Tags</th>
+<th>Can you check who built it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p2p-ai-node-go</code>, <code>p2p-ai-egress</code></td>
+<td>version, such as <code>v0.1.0-alpha.5</code></td>
+<td>yes, see below</td>
+</tr>
+<tr>
+<td><code>nexus-p2p-network-gateway</code>, <code>-web</code>, <code>-ingress</code></td>
+<td>the number of the commit, no version</td>
+<td>no signature</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>egress</code> is the guard that lets a sandbox reach public web pages only. <code>ingress</code> is the small door in front of the
+container stack. All names begin with <code>ghcr.io/shatoshinakamoto/</code>. The images of the gateway and the web app with a version
+as the tag need a sign-in and are not public.</p>
+<p>The images with a version carry a signed note that says from which source and by which workflow they were built. The tool
+<a href="https://github.com/slsa-framework/slsa-verifier" rel="noopener noreferrer" class="ext">slsa-verifier</a> checks it. The long number is the fingerprint of the
+image, called <em>digest</em>. We ran this:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">D=sha256:384e1b0af66685db87eb7fd02ac115347ce5dec09a67c9d8c7708a668dae967e
+slsa-verifier verify-image ghcr.io/shatoshinakamoto/p2p-ai-node-go@<span class="hljs-variable">$D</span> \
+  --source-uri github.com/Shatoshinakamoto/nexus-p2p-network --source-tag v0.1.0-alpha.5</code></pre></div>
+<div class="code" data-lang="text" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Verified build using builder ".../generator_container_slsa3.yml@refs/tags/v2.1.0" at commit 8b1a097f82fe...
+PASSED: SLSA verification passed</code></pre></div>
+<p>Use images by their digest, not by the tag. A tag can be moved to another image, a digest can not.</p>
+<h2 id="packages-that-you-build-yourself">Packages that you build yourself</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Recipe</th>
+<th>What was shown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Desktop app: <code>.deb</code> and <code>.rpm</code> for Linux, setup program for Windows</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/scripts/release_app.py" rel="noopener noreferrer" class="src-link"><code>release_app.py</code></a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_085431Z_installers_13b1bc5/RUN.md" rel="noopener noreferrer" class="src-link">Linux packages in the cloud</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_194142Z_installers_3017a96/RUN.md" rel="noopener noreferrer" class="src-link">both on a Windows PC</a></td>
+</tr>
+<tr>
+<td>Node with dashboard for Linux</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Python/packaging/linux/build.sh" rel="noopener noreferrer" class="src-link"><code>packaging/linux</code></a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_070431Z_node-python_25816d4/RUN.md" rel="noopener noreferrer" class="src-link">built and tested</a></td>
+</tr>
+<tr>
+<td>Node with dashboard for macOS</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Python/packaging/macos/build.sh" rel="noopener noreferrer" class="src-link"><code>packaging/macos</code></a></td>
+<td>only its install script, with stand-ins for the Mac programs</td>
+</tr>
+<tr>
+<td>Node with dashboard for Windows</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Python/packaging/windows/build.ps1" rel="noopener noreferrer" class="src-link"><code>packaging/windows</code></a></td>
+<td>only its start-up code, on a Windows PC</td>
+</tr>
+</tbody>
+</table></div>
+<p>The packages &quot;node with dashboard&quot; hold the older node written in Python. New functions go into the Go node.
+<a href="multi-language-parity-and-hermes.html">The page about the five nodes</a> explains the difference.</p>
+<p>Building the main programs from source needs only Go 1.27 or newer:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">git <span class="hljs-built_in">clone</span> --depth 1 https://github.com/Shatoshinakamoto/nexus-p2p-network src
+(<span class="hljs-built_in">cd</span> src/P2P-AI-Gateways/Go &amp;&amp; go build -o ../../../gateway ./cmd/gateway)
+(<span class="hljs-built_in">cd</span> src/P2P-AI-Nodes/Go &amp;&amp; go build -o ../../../p2pnode ./cmd/p2pnode)</code></pre></div>
+<p><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/BUILD.md" rel="noopener noreferrer" class="src-link"><code>BUILD.md</code></a> lists the tools for the other parts.</p>
+<aside class="callout secure"><p class="callout-title">How downloads are protected</p><div class="callout-body">
+<ul>
+<li>Every library of the Go programs is fixed with its fingerprint in <code>go.sum</code>, so a changed library stops the build.</li>
+<li>The jobs that build the images with a version use other people's building blocks only by fixed fingerprints. The one that
+signs is the exception; it must be named by its version (CWE-1357).</li>
+<li>Images from the main branch are published only after tests, a search for secrets and a scan for known weak points.</li>
+<li>For later full releases there is a <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/scripts/release.py" rel="noopener noreferrer" class="src-link">release tool</a> that signs one list with all checksums. The
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/files/release-signing-key.pub" rel="noopener noreferrer" class="src-link">public key</a> for it is in the repository.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What this does not give you</p><div class="callout-body">
+<ul>
+<li>The checksum list of the gateway lies on the same page as the program and is <strong>not signed</strong>. It shows that a download is
+complete. It does not show that the page itself was not changed.</li>
+<li>No version was tested by strangers in daily use. Do not put important data on it.</li>
+<li>Nothing updates itself. Look at the release page from time to time.</li>
+<li>The published program has no command that shows its version. With the admin key, <code>GET /v1/status</code> shows the number of the
+source commit it was built from, not the name of the release. Keep that name with the file.</li>
+<li>The published version is from 17 December 2026. These pages describe the newest source code, so a setting on them can be
+missing in the published program. Build it yourself if you need it.</li>
+<li>We started only the program for Linux on an Intel processor. No container could be started here; we asked the registry for
+the image and checked its signature.</li>
+<li>There is no package for macOS other than the gateway program, and no app store has any of this.</li>
+</ul>
+</div></aside>
+<h2 id="where-it-lives-in-the-code">Where it lives in the code</h2>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/.github/workflows/release.yml" rel="noopener noreferrer" class="src-link"><code>.github/workflows/release.yml</code></a>: images with a version, and their signature</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/.github/workflows/ci-cd.yml" rel="noopener noreferrer" class="src-link"><code>.github/workflows/ci-cd.yml</code></a>: images from the main branch</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/scripts/release.py" rel="noopener noreferrer" class="src-link"><code>scripts/release.py</code></a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/scripts/release_app.py" rel="noopener noreferrer" class="src-link"><code>scripts/release_app.py</code></a>: the tools
+for full releases</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a>.</li>
+<li><a href="configuration-and-deployment.html">Ways to run the network</a>.</li>
+<li><a href="web-and-desktop-apps.html">The web app and the desktop app</a>.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/web-and-desktop-apps.html"><span>Previous</span>The web app and the desktop app</a><a class="pager-next" href="../learn/security-and-network-isolation.html"><span>Next</span>Protections, separate networks and gaps</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-there-is-today">What there is today</a></li><li class="toc-l2"><a href="#download-the-gateway-and-check-it">Download the gateway and check it</a></li><li class="toc-l2"><a href="#container-images">Container images</a></li><li class="toc-l2"><a href="#packages-that-you-build-yourself">Packages that you build yourself</a></li><li class="toc-l2"><a href="#where-it-lives-in-the-code">Where it lives in the code</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

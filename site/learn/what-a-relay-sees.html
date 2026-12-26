@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a relay can see · NEXUS P2P Network</title>
+<meta name="description" content="What is encrypted between your computers, what a server in the middle still learns, the key exchange with ML-KEM and signed lists of relays.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="What a relay can see">
+<meta property="og:description" content="What is encrypted between your computers, what a server in the middle still learns, the key exchange with ML-KEM and signed lists of relays.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group" open><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html" aria-current="page">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Connections between computers</span><span class="sep">/</span><span>What a relay can see</span></p>
+<article class="content prose">
+<h1 id="what-a-relay-can-see">What a relay can see</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">The key exchange, the signed relay list and the list of allowed callers passed on Linux with real programs on one computer; a relay on the open internet is not in the archive.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/p2p-quic-mtls-handshake.html">Interactive 3D Lab: Mutual-TLS 1.3 QUIC Peer Handshake</a><a class="pill" href="../reference/features/reach-post-quantum.html">Reference: Post-quantum key exchange between my machines (SHP-N3)</a><a class="pill" href="../reference/features/relay-directory.html">Reference: Signed relay directory with pinned certificates (SHP-N4)</a><a class="pill" href="../reference/features/relay-dial-allow-list.html">Reference: Relay dial allow-list (SHP-N2)</a><a class="pill" href="../reference/features/volunteer-relay.html">Reference: Volunteer relays</a><a class="pill" href="../reference/features/native-reach.html">Reference: Native reach</a><a class="pill" href="../tutorials/two-computers-one-tunnel.html">Tutorial: A tunnel between two computers</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A courier with a locked box</p><div class="callout-body">
+<p>When two computers can not reach each other directly, a relay carries the traffic between them.
+Think of a courier with a locked box. The courier can not open the box.
+But the courier knows who sent it, who received it, when it happened and how heavy it was.
+A relay is the same: the content is closed, the outside of the box is not.</p>
+</div></aside>
+<h2 id="who-carries-your-traffic">Who carries your traffic</h2>
+<p>A <strong>relay</strong> passes on all bytes until a direct path is found. A <strong>rendezvous</strong> passes on only addresses, so that two computers can find a direct path. Both are explained in <a href="reach.html">Two computers behind routers</a>. Anybody can run one, so you should know what it learns.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Relay</th>
+<th>Rendezvous</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your prompts, answers and files</td>
+<td>no, when the two ends use TLS (see below)</td>
+<td>no, no traffic goes there</td>
+</tr>
+<tr>
+<td>The public keys of both sides, or the names made from them</td>
+<td>the served computer; the caller too when an allow-list is used</td>
+<td>the served computer</td>
+</tr>
+<tr>
+<td>Internet addresses of both sides</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Addresses in your home network, offered for a direct path</td>
+<td>yes, when a direct path is tried</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>When, how long and how many bytes</td>
+<td>yes</td>
+<td>only when they met</td>
+</tr>
+<tr>
+<td>The number of the port that was asked for</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>p2preach relay</code> writes one line for each connection with the id of the served computer, the result, the bytes and the time. It writes no addresses in this line. That is how our program behaves. Somebody who runs a changed relay can write down everything in the table.</p>
+<h2 id="the-session-inside">The session inside</h2>
+<p>The two ends make their own encrypted session (TLS) inside the tunnel. The relay sees the first messages of it, because they have to be open: the name that is called and the kinds of key exchange that are offered. After that it sees only encrypted bytes.</p>
+<p>This holds between a node and a gateway and for <a href="port-forwards-and-signals.html">port forwards</a>. There is one case where <strong>you</strong> must take care: <code>p2preach serve --forward</code> passes on the bytes of any program. If that program speaks without TLS, the relay can read it. The log then says <code>unknown</code> for the key exchange.</p>
+<h2 id="a-key-exchange-for-the-time-of-quantum-computers">A key exchange for the time of quantum computers</h2>
+<p>Two computers must first agree on a secret key. The usual way (X25519) could be broken one day by a large quantum computer. Somebody could record traffic today and open it then. So our Go programs offer a <strong>hybrid</strong> first: the usual way together with ML-KEM-768, a newer method that is made to resist such computers. An attacker would have to break both.</p>
+<p>This is on by default in the Go gateway, the Go node and <code>p2preach</code>. A node in another language uses what its own TLS library can do. The Go programs write which one was used:</p>
+<div class="code" data-lang="text" data-title="a real line, id shortened"><div class="code-title">a real line, id shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">reach portfwd kind=open outcome=ok forward=1542f8d1 port=22300 key_exchange="post-quantum hybrid"</code></pre></div>
+<p>The other word is <code>classical</code>. It appears when the other side does not know the hybrid. To refuse such connections, set this on one of the two sides:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2preach serve --relay <span class="hljs-string">&quot;<span class="hljs-variable">$URL</span>&quot;</span> --key-file agent.key --port-forward-ports 3000 \
+  --port-forward-keys forward-keys --require-post-quantum on</code></pre></div>
+<p>In the settings of a Go node it is <code>require_post_quantum</code> in the <code>reach</code> block. In the gateway it is <code>GATEWAY_REACH_SERVE_REQUIRE_POST_QUANTUM=on</code>. All three are off by default. The keys that prove who is who are still of the usual kind (for example Ed25519).</p>
+<h2 id="a-signed-list-of-relays">A signed list of relays</h2>
+<p>You can hand out a list of relays that you trust. It is signed with a key, and every program that uses it checks the signature. The draft names each relay. The value for <code>spki_sha256</code> is printed by the relay when it starts:</p>
+<div class="code" data-lang="json" data-title="draft.json"><div class="code-title">draft.json</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;relays&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;relay.example.org&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;address&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;relay.example.org:8443&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;spki_sha256&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;64 characters&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span></code></pre></div>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">LIST_KEY=$(p2preach relays keygen --out publisher.key)
+p2preach relays sign --key-file publisher.key --<span class="hljs-keyword">in</span> draft.json --out relays.json --version 1
+p2preach relays show --file relays.json --publisher <span class="hljs-string">&quot;<span class="hljs-variable">$LIST_KEY</span>&quot;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="real answers, shortened"><div class="code-title">real answers, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">signed version 1 with 1 relays
+signature ok, version 1</code></pre></div>
+<p>You use it with <code>--relays-file relays.json --relays-key &quot;$LIST_KEY&quot;</code> instead of <code>--relay</code>, in <code>p2preach serve</code>, <code>dial</code> and <code>forward</code>. Then only the relays of the list are used and no direct path is tried. A changed file is refused: <code>relay list is not signed by the configured publisher</code>. A computer that has seen a newer version refuses an older one. A list is valid for 30 days unless you choose another time. After that no relay of the list is used. A list holds up to 16 relays. The project publishes no list and no key for one. You bring the file to your computers yourself.</p>
+<h2 id="a-relay-only-for-the-keys-that-you-name">A relay only for the keys that you name</h2>
+<p>With <code>p2preach relay --dial-allow-list on</code> the served computer gives the relay its list of callers (<code>serve --dial-allow FILE</code>). The caller shows its key (<code>--dialer-key-file</code>, and <code>--to-key</code> with the public key of the served computer). A caller who is not on the list gets the same answer as if the computer were switched off:</p>
+<div class="code" data-lang="text" data-title="p2preach forward"><div class="code-title">p2preach forward</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">the serving agent is offline at its relays, or this device's key is not on its dial allow-list</code></pre></div>
+<p>The price: the relay now knows the keys of the callers too, and no direct path is tried.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The calling program checks the certificate or the key of the other end, so a relay can not put itself in the middle unseen.</li>
+<li>The address of a relay without a normal certificate carries a fingerprint (<code>/pin/</code> and 64 characters). Another certificate is refused.</li>
+<li>A relay can not change a signed list, only the holder of the list key can.</li>
+<li>A test sends traffic through a relay and looks for the content in what the relay handled.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What this does not do</p><div class="callout-body">
+<ul>
+<li>It does not hide who talks to whom, when and how much. If the owner of the relay must not know that, run the relay yourself.</li>
+<li>A relay can refuse, slow down or cut a connection.</li>
+<li>The relay is not the only one who sees something: <strong>the volunteer computer that answers your prompt can read the prompt</strong>, whatever the connection looks like.</li>
+<li>The hybrid protects recorded traffic. It does not make the identity keys safe against a quantum computer.</li>
+<li>Checked on Linux with programs on one computer: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_153801Z_reach_4b682df/RUN.md" rel="noopener noreferrer" class="src-link">key exchange</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_091515Z_reach_548337d/RUN.md" rel="noopener noreferrer" class="src-link">signed list</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_073928Z_reach_e2915ab/RUN.md" rel="noopener noreferrer" class="src-link">allowed callers</a>. Not checked: Windows, macOS, a relay on the open internet.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/reach/keyexchange.go" rel="noopener noreferrer" class="src-link">keyexchange.go</a>: the hybrid, and the word for what was used.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/reach/relaylist.go" rel="noopener noreferrer" class="src-link">relaylist.go</a>: the signed list.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/reach/relayallow.go" rel="noopener noreferrer" class="src-link">relayallow.go</a>: the list of allowed callers.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/reach/relayserver.go" rel="noopener noreferrer" class="src-link">relayserver.go</a>: the relay itself.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/two-computers-one-tunnel.html">A tunnel between two computers</a>: start your own relay.</li>
+<li><a href="scheduler-and-trust.html">Scheduler and trust</a>: which computers may see your prompts.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/reach.html"><span>Previous</span>Two computers behind routers</a><a class="pager-next" href="../learn/port-forwards-and-signals.html"><span>Next</span>Port forwards and signals</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#who-carries-your-traffic">Who carries your traffic</a></li><li class="toc-l2"><a href="#the-session-inside">The session inside</a></li><li class="toc-l2"><a href="#a-key-exchange-for-the-time-of-quantum-computers">A key exchange for the time of quantum computers</a></li><li class="toc-l2"><a href="#a-signed-list-of-relays">A signed list of relays</a></li><li class="toc-l2"><a href="#a-relay-only-for-the-keys-that-you-name">A relay only for the keys that you name</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

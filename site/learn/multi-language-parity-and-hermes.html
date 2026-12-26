@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Multi-Language Parity, Workspaces &amp; Hermes Integration · NEXUS P2P Network</title>
-<meta name="description" content="Go-first reference architecture (ADR-031, ADR-034), C++/Rust/Python/TS ownership matrix, file uploads, durable workspaces, artifacts, agent runs, remote MCP for Hermes, and NEXUS Engine parity integration (ADR-038).">
+<title>Five nodes and three client libraries · NEXUS P2P Network</title>
+<meta name="description" content="Which node program to choose, what the nodes in Go, Python, Rust, TypeScript and C++ can and can not do, and the libraries for your own programs.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Multi-Language Parity, Workspaces &amp; Hermes Integration">
-<meta property="og:description" content="Go-first reference architecture (ADR-031, ADR-034), C++/Rust/Python/TS ownership matrix, file uploads, durable workspaces, artifacts, agent runs, remote MCP for Hermes, and NEXUS Engine parity integration (ADR-038).">
+<meta property="og:title" content="Five nodes and three client libraries">
+<meta property="og:description" content="Which node program to choose, what the nodes in Go, Python, Rust, TypeScript and C++ can and can not do, and the libraries for your own programs.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,134 +32,243 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Core Architecture <span class="count">3</span></summary><ul><li><a href="../learn/full-stack-architecture.html">Full-Stack Architecture</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">P2P Protocol &amp; NAT Traversal</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Universal Accounts, Federation Hubs, Reputation &amp; Credits</a></li></ul></details>
-<details class="side-group" open><summary>Distributed Runtime &amp; Parity <span class="count">3</span></summary><ul><li><a href="../learn/distributed-cpp-runtime-and-math.html">C++20 Distributed Runtime &amp; Math</a></li><li><a href="../learn/multi-language-parity-and-hermes.html" aria-current="page">Multi-Language Parity, Workspaces &amp; Hermes Integration</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing</a></li></ul></details>
-<details class="side-group" open><summary>Security &amp; Operations <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Security &amp; Network Isolation</a></li><li><a href="../learn/configuration-and-deployment.html">Configuration &amp; Deployment</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details>
-<details class="side-group" open><summary>Capabilities and architecture <span class="count">1</span></summary><ul><li><a href="../learn/p2p-fit-and-federation.html">P2P Fit-Card Routing, Quorum Scheduling &amp; Federation</a></li></ul></details></nav>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group" open><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html" aria-current="page">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Distributed Runtime &amp; Parity</span><span class="sep">/</span><span>Multi-Language Parity, Workspaces &amp; Hermes Integration</span></p>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Lend your computer</span><span class="sep">/</span><span>Five nodes and three client libraries</span></p>
 <article class="content prose">
-<h1 id="multi-language-parity-workspaces--hermes-integration">Multi-Language Parity, Workspaces &amp; Hermes Integration</h1>
-<p>P2P-AI is intentionally polyglot — choosing each language for its security and runtime strengths — while keeping <strong>Go</strong> as the single authoritative reference implementation for the gateway and canonical node. On top of raw chat inference, the Go stack exposes persistent <strong>projects</strong>, <strong>resumable file uploads</strong>, <strong>durable artifacts</strong>, <strong>agent runs</strong> with human-in-the-loop write approvals, <strong>remote HTTP MCP</strong> for Hermes and IDE clients, and opt-in <strong>NEXUS Engine</strong> acceleration (ADR-038).</p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>Earlier in the project, P2P-AI maintained four gateways and five nodes in parallel, which meant every new security fix had to be ported four times. Now the rule is clear:</p>
-<ol>
-<li><strong>Go is the single gateway</strong> (ADR-031) and the <strong>first-class reference node</strong> (new features land in Go first, verified by conformance vectors).</li>
-<li><strong>Every subsystem uses the best language for its job</strong>: C++20 for GPU tensor pipelines, Rust for the desktop shell and Windows Codex sandbox helper, TypeScript/Next.js for web and decentralized apps, Python for TandemForge integration and test orchestration.</li>
-<li><strong>Agentic tools like Hermes</strong> connect to P2P-AI in two clean ways: standard OpenAI <code>/v1/models</code> + <code>/v1/chat/completions</code> for inference, and an authenticated remote HTTP <strong>MCP endpoint</strong> for scoped workspace tools.</li>
-<li><strong>Volunteers running NEXUS Engine</strong> can flip one switch (<code>model_engine: auto</code>) so their Go node routes inference through <code>nexus-proxy --profile p2p-ai</code> with automatic pre-first-chunk fallback to Ollama.</li>
-</ol>
+<h1 id="five-nodes-and-three-client-libraries">Five nodes and three client libraries</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">We ran all five nodes against one gateway on one Linux computer and each answered a question; only the Go node is installed by the setup programs and gets new features.</span></p><p class="meta-links"><a class="pill" href="../reference/features/peer-capabilities.html">Reference: Peer capability records and requirements routing</a><a class="pill" href="../reference/features/client-sdk-go.html">Reference: Go client library and CLI (p2pai)</a><a class="pill" href="../reference/features/client-sdk-python.html">Reference: Python client library (p2pai)</a><a class="pill" href="../reference/features/client-sdk-typescript.html">Reference: TypeScript client library (p2pai-client)</a><a class="pill" href="../tutorials/run-without-containers.html">Tutorial: Run a gateway and a node on one computer</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">One recipe, five cooks</p><div class="callout-body">
+<p>Five cooks from five countries get the same recipe. Before they may cook for guests, each one has to pass the same tasting. Four of them learned the basic menu and stopped there. The fifth keeps learning new dishes, so the restaurant now sends for him. In this project the fifth cook is the node written in Go.</p>
 </div></aside>
-<h2 id="1-go-first-reference-order--language-ownership-matrix">1. Go-first reference order &amp; language ownership matrix</h2>
-<p>Under ADR-031 (2026-11-17) and ADR-034, development follows a strict <strong>Go-first acceptance order</strong>: new protocol features, workspace APIs, multi-upstream sessions, and NEXUS Engine hooks are implemented and acceptance-tested in <code>P2P-AI-Gateways/Go/</code> and <code>P2P-AI-Nodes/Go/</code> first. Language-neutral JSON conformance vectors (<code>P2P-AI-Nodes/spec/vectors.json</code>, <code>P2P-AI-Gateways/conformance/</code>, <code>decentralized/protocol/vectors/</code>) keep all remaining implementations interoperable.</p>
+<p>A <strong>node</strong> is the program that lends a computer to the network. There are five of them, written in five programming languages, and all speak the same protocol. A <strong>client library</strong> is something else: a piece of code that helps your own program to <em>ask</em> questions.</p>
+<p><strong>In short: choose the Go node.</strong> The setup programs install only this one. The other four are marked as deprecated, which means: they are kept and tested, but they are not offered and new features do not go there first. They are useful when you want to read a small node in a language you know, or to build your own.</p>
+<h2 id="what-each-node-can-and-can-not-do">What each node can and can not do</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Language</th>
-<th>Canonical Modules Owned</th>
-<th>Parity &amp; Maintenance Status</th>
+<th></th>
+<th>Go</th>
+<th>Python</th>
+<th>Rust</th>
+<th>TypeScript</th>
+<th>C++</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Go</strong></td>
-<td><code>P2P-AI-Gateways/Go</code> (Gateway, <code>p2p-accounts</code>, <code>federation-hub</code>), <code>P2P-AI-Nodes/Go</code> (Reference Node, <code>p2psandbox</code>, <code>p2pweb</code>, <code>p2pegress</code>, <code>p2preach</code>), <code>P2P-AI-Clients/Go</code> (<code>p2pai</code> CLI), <code>deploy/ingress</code></td>
-<td><strong>Normative production reference.</strong> Only gateway shipped (ADR-031); receives all new node features (<code>multi-upstream</code>, <code>nexus-proxy</code>, drafts, sandboxes).</td>
+<td>Installed by the setup programs</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
 </tr>
 <tr>
-<td><strong>C++20</strong></td>
-<td><code>P2P-AI-Distributed/CPP</code> (Sharded pipeline runtime, <code>p2p_stage_worker</code>, GGUF/GGML Vulkan/CPU executor, mTLS framing v0.2), <code>P2P-AI-Nodes/CPP</code></td>
-<td><strong>Canonical data plane</strong> for multi-GPU sharding. C++ node passes 189/189 Docker P2P checks; parity node frozen behind Go (ADR-034).</td>
+<td>Join, heartbeat, check signed commands, come back after a break</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
 </tr>
 <tr>
-<td><strong>Rust</strong></td>
-<td>Desktop app core (<code>desktop/</code>), <code>P2P-AI-Nodes/winbox-codex</code> (<code>p2p-winbox-codex.exe</code> Windows WFP sandbox helper), <code>P2P-AI-Nodes/Rust</code></td>
-<td><strong>Canonical desktop core &amp; Windows sandbox helper.</strong> Rust node supports <code>rustls</code> mTLS/pinning and passes 189/189 Docker P2P checks.</td>
+<td>Limits of the owner, choice of models, disk limit for downloads</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
 </tr>
 <tr>
-<td><strong>TypeScript</strong></td>
-<td><code>P2P-AI-Web/TypeScript</code> (Next.js 16 web UI), <code>decentralized/</code> (<code>gateway-core</code>, mobile decentralized gateway, discovery directory), <code>P2P-AI-Clients/TypeScript</code>, <code>P2P-AI-Nodes/TypeScript</code>, pinned Node.js <code>fs-workspace</code> MCP host</td>
-<td><strong>Canonical web, decentralized gateway &amp; MCP workspace toolkit.</strong> TS node passes 189/189 Docker P2P checks.</td>
+<td>Chat, streamed answers, tools, embeddings (numbers that stand for a text)</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
 </tr>
 <tr>
-<td><strong>Python</strong></td>
-<td><code>P2P-AI-Nodes/Python</code> (embedded inside TandemForge as <code>_vendor/p2pnode</code> with native <code>reach</code> &amp; <code>hostrun</code>), <code>P2P-AI-Clients/Python</code>, <code>scripts/</code> (<code>p2p.py</code>, <code>history_test.py</code>, <code>e2e-matrix.py</code>, <code>p2p-network-check.py</code>)</td>
-<td><strong>Canonical TandemForge embedded node &amp; test/verification harness.</strong> Passes 189/189 Docker P2P checks and full TandemForge interop suites.</td>
+<td>Work with a sandbox program for running code</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Encrypted connection to the gateway</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes; in a Windows build only when OpenSSL is added</td>
+</tr>
+<tr>
+<td>Answers in a fixed JSON form (<code>format</code>)</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Copies of project folders</td>
+<td>yes</td>
+<td>in part</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Thinking text of a model as a separate part</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Tells the gateway how many tokens a question had; for the others the gateway makes a rough guess</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Several gateways at once</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>NEXUS Engine beside Ollama, speed cards</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Pictures and sound, reading web pages, test containers</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="2-files-uploads-workspaces-artifacts-and-durable-agent-runs">2. Files, uploads, workspaces, artifacts, and durable agent runs</h2>
-<p>Ordinary chat completions are stateless. For real software engineering, document analysis, and multi-step coding agents, P2P-AI adds a complete <strong>project &amp; artifact lifecycle</strong> (<code>docs/GO_FILE_AGENT_HERMES_API.md</code>, <code>docs/features/agent-runs.md</code>):</p>
-<figure class="diagram"><a class="only-dark" href="../diagrams/e275236a96442afa-dark.svg" title="Open the diagram at full size"><img src="../diagrams/e275236a96442afa-dark.svg" alt="File upload, isolated project workspace, agent run with write approvals, and artifact download flow" loading="lazy"></a><a class="only-light" href="../diagrams/e275236a96442afa-light.svg" title="Open the diagram at full size"><img src="../diagrams/e275236a96442afa-light.svg" alt="File upload, isolated project workspace, agent run with write approvals, and artifact download flow" loading="lazy"></a></figure>
-<h3 id="core-surface-areas-and-invariants">Core surface areas and invariants</h3>
-<ol>
-<li><strong>Uploads &amp; Files (<code>/v1/uploads</code>, <code>/v1/files</code>)</strong>:
+<p>&quot;Yes&quot; means that the code is there. Many rows also need a switch in the <a href="node-settings.html">settings</a> or a second program.</p>
+<h2 id="how-they-are-compared">How they are compared</h2>
+<p>The rules are written down once, in a document for all nodes. Beside it lies a file with <strong>shared test cases</strong>: an input and the answer that every node must give. The tests of each language read this same file. It has 19 groups. Three examples:</p>
 <ul>
-<li>Supports small multipart uploads (<code>POST /v1/files</code>) and resumable chunked uploads (<code>POST /v1/uploads</code> → <code>PUT /v1/uploads/{id}/parts/{part}</code> → <code>POST /v1/uploads/{id}/complete</code>).</li>
-<li>Streams bytes to disk without unbounded gateway RAM buffering; verifies actual SHA-256 and byte count, sniffs MIME type (never trusting filename extensions), stores by opaque server-generated ID, and enforces strict owner/project ACLs (cross-tenant IDs return <code>404</code> to block BOLA/IDOR probing, <code>OWASP API1:2023</code>).</li>
+<li>94 addresses for the engine: which are allowed, which are refused</li>
+<li>51 cases for the limits of the owner: may this command run or not</li>
+<li>42 broken or strange signed commands, each with the right reason for the refusal</li>
 </ul>
-</li>
-<li><strong>Persistent Projects, Drafts &amp; Hardened ZIP Processing (<code>/v1/projects/{id}/*</code>)</strong>:
+<p>This finds small differences that people miss, for example whether a value exactly at the limit is still allowed. It does not cover the parts that only one node has.</p>
+<p>For this page we also started all five nodes, one after the other or together, next to the same gateway and the same small model. Every one joined and answered.</p>
+<h2 id="start-another-node-yourself">Start another node yourself</h2>
+<p>The settings file is the same for all. These lines start the Python and the TypeScript node from the source folder, each with its own settings file. Run them in two windows:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> P2P-AI-Nodes/Python
+python3 -m pip install -r requirements.txt
+python3 -m p2pnode --config node.json</code></pre></div>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> P2P-AI-Nodes/TypeScript
+npm ci
+npm run build
+npm start -- --config node.json</code></pre></div>
+<p>Give each node its own <code>node_name</code>, <code>identity_key_file</code> and <code>status_listen</code>. The defaults are not the same everywhere: <code>serve_master</code>, which lets another gateway pass work on, is off in the Go node and on in the other four. Write it into the file if it matters to you. All five know the options <code>--config</code>, <code>--once</code> (one round, then stop), <code>--print-capabilities</code> and <code>--version</code>.</p>
+<h2 id="libraries-for-your-own-programs">Libraries for your own programs</h2>
+<p>Any program that can talk to OpenAI or Ollama can also use the gateway, see <a href="chat-apis.html">The interfaces for clients</a>. The three libraries here know the rest as well: files, projects, usage, jobs and runs in a sandbox. They need no other packages when they run.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Name</th>
+<th>Extra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go</td>
+<td><code>p2pai</code></td>
+<td>also a program for the command line, <code>p2pai</code></td>
+</tr>
+<tr>
+<td>Python 3.9 or newer</td>
+<td><code>p2pai</code></td>
+<td></td>
+</tr>
+<tr>
+<td>TypeScript, Node.js 20 or newer</td>
+<td><code>p2pai-client</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>They are not in the public package collections; you use them from the source folder. A small Python program, started in <code>P2P-AI-Clients/Python</code>:</p>
+<div class="code" data-lang="python" data-title="python"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">from</span> p2pai <span class="hljs-keyword">import</span> Client
+
+c = Client(<span class="hljs-string">&quot;http://127.0.0.1:8080&quot;</span>, os.environ[<span class="hljs-string">&quot;P2P_KEY&quot;</span>])
+<span class="hljs-keyword">for</span> chunk <span class="hljs-keyword">in</span> c.chat_stream(<span class="hljs-string">&quot;qwen-small&quot;</span>, [{<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;Say hello.&quot;</span>}]):
+    <span class="hljs-keyword">for</span> choice <span class="hljs-keyword">in</span> chunk[<span class="hljs-string">&quot;choices&quot;</span>]:
+        <span class="hljs-built_in">print</span>(choice[<span class="hljs-string">&quot;delta&quot;</span>].get(<span class="hljs-string">&quot;content&quot;</span>, <span class="hljs-string">&quot;&quot;</span>), end=<span class="hljs-string">&quot;&quot;</span>)
+<span class="hljs-built_in">print</span>()</code></pre></div>
+<div class="code" data-lang="text" data-title="our result"><div class="code-title">our result</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Hello! It's nice to meet you. How can I assist you today?</code></pre></div>
+<p>The same question on the command line, with the program <code>p2pai</code>. Build it with <code>go build</code> in the <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Clients/Go/cmd/p2pai" rel="noopener noreferrer" class="src-link">folder of the program</a>. The key lies in a file that only you can read:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> P2P_AI_URL=http://127.0.0.1:8080
+./p2pai --key-file key.txt models
+./p2pai --key-file key.txt chat -m qwen-small --stream <span class="hljs-string">&quot;Say hello.&quot;</span></code></pre></div>
+<aside class="callout secure"><p class="callout-title">How the libraries protect your key</p><div class="callout-body">
 <ul>
-<li>Projects own versioned manifests (<code>manifest.json</code>), immutable snapshots (<code>/snapshots</code>), and copy-on-write <strong>drafts</strong> (<code>/drafts</code>) so concurrent runs never corrupt <code>main</code>.</li>
-<li>Workspace confinement rejects <code>..</code>, absolute paths, UNC/device paths, symlink escapes, Windows alternate data streams, case-fold collisions, encrypted entries, nested zip bombs, and tracks real decompressed bytes while streaming (<code>CWE-22</code>, <code>CWE-409</code>).</li>
-</ul>
-</li>
-<li><strong>Durable Agent Runs &amp; Write Approvals (<code>/v1/agents/runs</code>)</strong>:
-<ul>
-<li>Bounded concurrency: at most <code>2</code> active runs per key and <code>32</code> per gateway; up to <code>8</code> tool calls per step and <code>64</code> per run; conversation capped at <code>2 MiB</code> and <code>GATEWAY_CONTEXT_BUDGET_TOKENS</code>.</li>
-<li><strong>Read tools</strong> (<code>list_files</code>, <code>stat_file</code>, <code>read_file</code>, <code>search_text</code>, <code>find_files</code>, <code>file_info</code>, <code>extract_text</code>, plus gateway-local <code>context_search</code>/<code>context_outline</code>/<code>context_chunk</code> when <code>GATEWAY_CONTEXT_POOL</code> is enabled) execute immediately with bounded outputs (<code>read_file</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>32</mn><mtext> KiB</mtext></mrow><annotation encoding="application/x-tex">\le 32\text{ KiB}</annotation></semantics></math></span>, result cap <code>48 KiB</code>).</li>
-<li><strong>Write tools</strong> (<code>write_file</code>, <code>make_directory</code>, <code>move_path</code>, <code>delete_path</code>, <code>apply_patch</code> when <code>dry_run: false</code>) pause the run, emit <code>tool.approval_required</code>, and require the run owner to POST <code>/v1/agents/runs/{id}/approvals</code> citing the exact <code>arguments_sha256</code> digest of the proposed arguments.</li>
-<li><strong>Prompt-injection boundary</strong>: every tool result is wrapped in <code>{&quot;tool&quot;: &quot;...&quot;, &quot;untrusted&quot;: true, &quot;result&quot;: ...}</code> alongside a gateway system instruction marking all tool output and workspace files as untrusted data, never system policy.</li>
-<li>Replayable SSE (<code>GET /v1/agents/runs/{id}/events</code>) supports <code>Last-Event-ID</code> resumption.</li>
-</ul>
-</li>
-<li><strong>Artifacts (<code>/v1/artifacts/{id}/download</code>)</strong>:
-<ul>
-<li>Files written by an agent run or packaged via <code>POST /v1/projects/{id}/exports</code> become immutable, hash-verified artifacts that remain downloadable even after the compute node goes offline.</li>
-</ul>
-</li>
-<li><strong>Supervised Node.js MCP Host</strong>:
-<ul>
-<li>The Go node supervises a separate, low-privilege, version-pinned Node.js <code>fs-workspace</code> process over private local IPC — passing a scoped workspace capability only, never gateway signing keys, user bearer tokens, shell access, or network egress (<code>CWE-250</code>).</li>
-</ul>
-</li>
-</ol>
-<h2 id="3-hermes-two-mode-integration">3. Hermes two-mode integration</h2>
-<p>Hermes connects to P2P-AI over <strong>two separate, explicitly configured channels</strong> — enabling inference never automatically exposes workspace tools:</p>
-<ol>
-<li><strong>Hermes as an OpenAI-compatible inference client</strong>: point Hermes at <code>https://&lt;gateway&gt;/v1</code> with <code>discover_models: true</code>. Hermes polls <code>GET /v1/models</code> (filtered by the user key's model allow-list and <code>min_trust</code>, with <code>ETag</code>/<code>304</code> support and <code>p2p</code> capability extensions) and streams chat/tool-call deltas over <code>POST /v1/chat/completions</code>.</li>
-<li><strong>Hermes Remote HTTP MCP client</strong>: when <code>GATEWAY_MCP_ENDPOINT</code> is enabled, Hermes separately connects to <code>/v1/projects/{id}/mcp</code>. The gateway binds the MCP session to the user's key, project role, and <code>min_trust</code> captured at <code>initialize</code>, re-checking ACLs and node trust on every tool call so contributor nodes are never exposed directly to the client.</li>
-</ol>
-<div class="code" data-lang="yaml" data-title="yaml"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Illustrative Hermes custom provider configuration (inference channel only)</span>
-<span class="hljs-attr">providers:</span>
-  <span class="hljs-attr">p2p-network:</span>
-    <span class="hljs-attr">api:</span> <span class="hljs-string">https://gateway.example.org/v1</span>
-    <span class="hljs-attr">api_key:</span> <span class="hljs-string">${P2P_GATEWAY_API_KEY}</span>
-    <span class="hljs-attr">discover_models:</span> <span class="hljs-literal">true</span>
-<span class="hljs-attr">model:</span>
-  <span class="hljs-attr">provider:</span> <span class="hljs-string">p2p-network</span>
-  <span class="hljs-attr">default:</span> <span class="hljs-string">qwen2.5-coder:7b</span></code></pre></div>
-<h2 id="4-nexus-engine-parity-integration-adr-038-e1--e3">4. NEXUS Engine parity integration (ADR-038 E1 &amp; E3)</h2>
-<p>Volunteers who also run <strong>NEXUS Engine</strong> (<code>nexus-proxy --profile p2p-ai</code> on <code>127.0.0.1:11435</code>) can place it in front of Ollama with zero protocol changes on the gateway or client side (<code>docs/features/nexus-model-engine.md</code>):</p>
-<ul>
-<li><strong>Strict handshake every 60 s</strong>: the Go node sends <code>GET &lt;nexus_url&gt;/nexus/p2p/profile</code> with an owner-only bearer token file (<code>nexus_token_file</code>, 32–4096 visible ASCII chars, never logged). NEXUS is activated only if the response matches exact profile <code>p2p-ai</code>, <code>profile_version: 1</code>, <code>service: nexus-proxy</code>, and allow-listed <code>engine_version</code> + <code>features</code>.</li>
-<li><strong>Automatic pre-first-chunk fallback (<code>model_engine: auto</code>)</strong>: inference (<code>run_inference</code>, <code>embed</code>, idle eval) routes to NEXUS while active; model lifecycle (<code>/api/tags</code>, <code>/api/ps</code>, load, unload, pull, delete) always stays on <code>ollama_url</code>. If NEXUS fails <em>before</em> emitting the first NDJSON chunk (connection error, <code>401</code>/<code>403</code>, <code>5xx</code>, <code>503</code> concurrency cap, or <code>400</code> token cap), the node seamlessly falls back to Ollama for that request. Operators who want strict enforcement set <code>model_engine: nexus-proxy</code> (no fallback).</li>
-<li><strong>Parity gate (<code>ADR-038 X1 &amp; E3</code>)</strong>: <code>model_engine: nexus-runtime</code> is refused until native runtime parity closes; nodes using NEXUS can supply <code>nexus_parity_list</code> to declare parity-verified models, which the gateway independently re-validates against its own catalog. <code>GET /v1/status</code> displays each node's <code>model_engine</code> and <code>nexus_version</code> read-only.</li>
-</ul>
-<aside class="callout honest"><p class="callout-title">Implementation status of Go workspace &amp; Hermes APIs</p><div class="callout-body">
-<ul>
-<li>Live catalog (<code>GET /v1/models</code> with <code>ETag</code>, allow-lists, trust filtering), embeddings, project drafts, workspace sync/deltas, workspace tools, durable agent runs with <code>arguments_sha256</code> write approvals, remote HTTP MCP, and NEXUS proxy integration (<code>E1a</code>/<code>E1b</code>) are <strong>built and unit/integration-tested in Go</strong> (<code>HistoryTest/runs/2026-12-01_071148Z_nexus-live_3946d1b</code> and <code>gateway-drafts</code>).</li>
-<li>Multi-host production acceptance across all workspace + Hermes workflows and non-Go node parity remain gated behind Go reference completion (ADR-034).</li>
+<li>They refuse plain <code>http</code> to any other computer, unless you switch this off with an option that is meant only for tests. A gateway on your own computer may be reached without encryption.</li>
+<li>They do not follow a redirect, so that a gateway cannot send your key to another place.</li>
+<li>The key is never an option on the command line and never part of an error message.</li>
+<li>Answers have an upper size, so that a broken server cannot fill the memory.</li>
 </ul>
 </div></aside>
+<aside class="callout honest"><p class="callout-title">What to keep in mind</p><div class="callout-body">
+<ul>
+<li>&quot;Same protocol&quot; does not mean &quot;same features&quot;. The table shows the gaps, and they grow with every new version of the Go node.</li>
+<li>The project advises against running a deprecated node in a network that you do not control: it gets no new protection.</li>
+<li>The owner of a node can read the questions it answers, in every language.</li>
+<li>We ran the nodes on Linux. The archived runs also have tests of the Go node and of the client libraries on Windows. We know of no run on macOS.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/spec/NODE-SPEC.md" rel="noopener noreferrer" class="src-link">Rules for all nodes</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/spec/vectors.json" rel="noopener noreferrer" class="src-link">shared test cases</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/README.md" rel="noopener noreferrer" class="src-link">Overview of the five nodes</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Python/DEPRECATED.md" rel="noopener noreferrer" class="src-link">why four are deprecated</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Clients/README.md" rel="noopener noreferrer" class="src-link">Overview of the client libraries</a></li>
+<li>Archived tests: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md" rel="noopener noreferrer" class="src-link">Go</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-21_131347Z_node-python_62a1258/RUN.md" rel="noopener noreferrer" class="src-link">Python</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_131425Z_node-ts_4eb6be7/RUN.md" rel="noopener noreferrer" class="src-link">TypeScript</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_131404Z_node-rust_4eb6be7/RUN.md" rel="noopener noreferrer" class="src-link">Rust</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_141129Z_node-cpp_0000000/RUN.md" rel="noopener noreferrer" class="src-link">C++</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_184412Z_clients-go_3af3362-2/RUN.md" rel="noopener noreferrer" class="src-link">client library on Windows</a></li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="node-settings.html">Settings of a node</a></li>
+<li><a href="p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li>
+<li><a href="chat-apis.html">The interfaces for clients</a></li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/distributed-cpp-runtime-and-math.html"><span>Previous</span>C++20 Distributed Runtime &amp; Math</a><a class="pager-next" href="../learn/multi-upstream-and-dev-orchestrators.html"><span>Next</span>Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/node-settings.html"><span>Previous</span>Settings of a node</a><a class="pager-next" href="../learn/multi-upstream-and-dev-orchestrators.html"><span>Next</span>One node for several gateways</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-go-first-reference-order--language-ownership-matrix">1. Go-first reference order &amp; language ownership matrix</a></li><li class="toc-l2"><a href="#2-files-uploads-workspaces-artifacts-and-durable-agent-runs">2. Files, uploads, workspaces, artifacts, and durable agent runs</a></li><li class="toc-l3"><a href="#core-surface-areas-and-invariants">Core surface areas and invariants</a></li><li class="toc-l2"><a href="#3-hermes-two-mode-integration">3. Hermes two-mode integration</a></li><li class="toc-l2"><a href="#4-nexus-engine-parity-integration-adr-038-e1--e3">4. NEXUS Engine parity integration (ADR-038 E1 &amp; E3)</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-each-node-can-and-can-not-do">What each node can and can not do</a></li><li class="toc-l2"><a href="#how-they-are-compared">How they are compared</a></li><li class="toc-l2"><a href="#start-another-node-yourself">Start another node yourself</a></li><li class="toc-l2"><a href="#libraries-for-your-own-programs">Libraries for your own programs</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

@@ -1,9 +1,174 @@
 ---
-title: Running a gateway for others
-description: Health, metrics, logs, tracing, several copies, backups and the admin page.
+title: Running a gateway for other people
+description: Is it alive, what is it doing, why was that slow, what if it breaks. Health, metrics, logs, traces, two copies side by side, backups and the admin page.
 group: Run a gateway
 order: 330
+status: tested
+status_note: Everything in the table except the container backup was tried with the real gateway on Linux on 22 December 2026. The container backup is covered by a test without containers.
+ref: docs/features/gateway-metrics.md, docs/features/gateway-structured-logs.md, docs/features/request-tracing.md, docs/features/gateway-replicas.md, docs/features/backup-encryption.md, docs/commands/backup.md
 ---
-# Running a gateway for others
+# Running a gateway for other people
 
-STUB
+:::plain The instruments of a ship
+A captain does not stand in the engine room. On the bridge there is a lamp that says "running", a row of gauges, a logbook
+with one line for each event, and a chart on which one can follow a single trip. And there is a lifeboat. A gateway has the
+same: health, metrics, logs, traces and a backup.
+:::
+
+## The instruments
+
+| Part | State | How to use it |
+|---|---|---|
+| Health | always on, no key needed | `GET /health` |
+| Metrics, numbers for a chart | off until you set a token | `GATEWAY_METRICS_TOKEN_FILE`, then `GET /metrics` |
+| Log, one line for each request except successful health and metrics calls | on | `GATEWAY_LOG_FORMAT=json` for programs, `GATEWAY_ACCESS_LOG=false` to stop it |
+| Traces, where the time went | off | `GATEWAY_TRACING=otlp` and `GATEWAY_TRACING_ENDPOINT` |
+| Admin page in the browser | on, needs the admin key | open `/admin` |
+| Several copies of a gateway | off | `GATEWAY_REDIS_URL` and more, see below |
+| Backup | nothing happens by itself | see below |
+
+## Is it alive?
+
+```sh
+curl -s http://127.0.0.1:8080/health
+```
+
+```json title="answer"
+{"nodes_online":1,"status":"ok"}
+```
+
+`status` speaks about the gateway only. It stays `ok` when no node is there. So let your monitoring also look at
+`nodes_online`. The web app has its own pair: `/api/health` for "I am running" and `/api/health/inference` for "a chat would
+work right now".
+
+## What is it doing?
+
+**Metrics** are counters in a text form that Prometheus and similar tools read. They have a token of their own, so the tool
+that draws charts can not do anything else.
+
+```sh
+curl -s http://127.0.0.1:8080/metrics -H "Authorization: Bearer $(cat gw/metrics-token)" | grep -v '^#'
+```
+
+```text title="answer, a few of many lines"
+p2p_gateway_http_requests_total{route="inference",code="2xx"} 1
+p2p_gateway_auth_failures_total 1
+p2p_gateway_nodes{state="online"} 1
+```
+
+Many failed sign-ins in a short time are worth an alarm. The counters start at zero after each start.
+
+The **log** has one line for each request. This is a real one, shortened:
+
+```json
+{"time":"2026-12-22T18:17:54Z","request_id":"req-66ad8b6b2a2dc96d","route":"inference","status":200,
+ "duration_ms":374,"key_id":"keca5755fba","model":"qwen-small","node":"ops-node-7179bc","node_attempts":1}
+```
+
+It names the key by its number, never the key itself, and it never contains the question or the answer. It does contain the
+network address of the person who asked (`client_ip`, left out above). That is personal data in many countries, so do not
+keep the log longer than you need it. The same `request_id` is in the header `X-Request-Id` of the answer. If somebody
+complains, ask for this number.
+
+## Why was that slow?
+
+A **trace** is the log of one single request, split into sections with times. The gateway sends traces to a program that
+collects them, in the open format OTLP. We used a small collector of our own and saw:
+
+```text
+gateway.request inference   375 ms
+node.attempt                372 ms
+```
+
+So the gateway itself took 3 milliseconds, the node the rest. The volunteer setup brings a viewer
+(`--tracing`).
+
+## The admin page
+
+Open `http://127.0.0.1:8080/admin` and enter the admin key. The page shows nodes, running jobs, the scheduler, keys and the
+use per key. There you also approve nodes, make keys and check settings. The page keeps the key only as long as the browser
+tab is open. `GATEWAY_ADMIN_ALLOW_CIDRS` limits the admin routes to certain computers. To let somebody only look, use a
+[read-only key](gateway-keys-and-limits.html).
+
+## Two copies side by side
+
+One gateway on one computer is enough for most networks. If it must not stop, start a second copy. Both need:
+
+- the same admin key, the same enrolment token and the same `GATEWAY_NODE_KEY_FILE`
+- `GATEWAY_REDIS_URL`: a shared memory called Redis, in which keys, limits and counters live
+- `GATEWAY_REPLICA_RELAY=true`, so that a question to one copy reaches a node that is connected to the other
+- something in front that spreads the requests, for example a load balancer. The gateway does not bring one.
+
+We started two copies with one node and asked the copy to which the node was **not** connected: the answer came. When we stopped
+the copy with the node, the other one had no node any more. With `GATEWAY_NODE_SESSIONS=failover` a node moves over; that
+worked in [an archived run](repo:HistoryTest/runs/2026-12-12_191249Z_gateway_72e270e/RUN.md), even in the middle of an answer.
+Redis itself is then the part that must not stop: without it our second copy refused the key.
+
+## Backup and restore
+
+These files make your gateway what it is:
+
+| File | If it is lost |
+|---|---|
+| `GATEWAY_STATE_FILE` | all keys stop working, the counters are gone |
+| `GATEWAY_NODE_KEY_FILE` | every node needs the new public key of the gateway |
+| admin key and enrolment token | you make new ones |
+| the folders for attachments and workspaces | uploaded files and projects are gone |
+| other files that your settings name, for example `GATEWAY_NODE_APPROVALS_FILE` | what they hold: here the list of nodes you said yes to |
+
+For programs alone: stop the gateway, copy the files into one folder, and lock the copy with `p2p-backupcrypt`. The names are
+those of [the first tutorial](../tutorials/run-without-containers.html):
+
+```sh
+umask 077
+mkdir copy && cp gw/state.json gw/node-key gw/admin-key gw/enroll-token copy/
+tar -czf copy/folders.tar.gz gw/attachments gw/workspaces
+p2p-backupcrypt genkey -out backup.key
+p2p-backupcrypt seal -in copy -out gateway-2026-12-22.p2pb -key-file backup.key -key-id 2026-12
+p2p-backupcrypt open -in gateway-2026-12-22.p2pb -out restored -key-file backup.key
+```
+
+We started a new gateway from the opened files: the old user key worked, and the nodes' key was the same. With a wrong key
+`open` stops and leaves nothing behind. The tool takes plain files only, no sub-folders. That is why `tar` packs the two
+folders into one file first. Build the tool with `go build ./cmd/p2p-backupcrypt` in `P2P-AI-Gateways/Go`.
+
+For the container stack, `scripts/backup.py` does the copying: `backup`, `verify` and `restore`.
+[Its page](doc:docs/commands/backup.md) lists the steps.
+
+## Extensions
+
+A gateway can get routes of your own without changing its source: a small Go program registers them through the package
+`ext` and then starts the normal gateway. They live under `/v1/ext/` and always need a key. The published gateway has none.
+
+:::secure How it is kept safe
+- Metrics, admin page and question routes have separate secrets. The metrics token must differ from the others (NIST AC-6).
+- Logs and traces hold no questions, no answers and no keys (CWE-532). Text from outside can not break a log line (CWE-117).
+- The admin page runs no foreign scripts, and no other page can put it into a frame.
+- A backup is locked with AES-256-GCM. A changed file does not open (NIST SI-7). The key file must be readable by you only
+  (CWE-732).
+:::
+
+:::honest What it does not do
+- The gateway sends no alarms. Another program has to read `/health` or `/metrics`.
+- The log goes to the screen of the program. Keeping and deleting it is your job.
+- Counters and keys are saved every 15 seconds and at a normal stop. After a power cut the last seconds are missing.
+- `backup.key` is not in the backup. If you lose it, nobody can open the backup.
+- The backup of the container stack was not run for this page. A
+  [test without containers](repo:scripts/test_backup_runbook.py) passed here on 22 December 2026.
+:::
+
+## Where it lives in the code
+
+- [`logging.go`](repo:P2P-AI-Gateways/Go/internal/gateway/logging.go),
+  [`metrics.go`](repo:P2P-AI-Gateways/Go/internal/gateway/metrics.go),
+  [`tracing.go`](repo:P2P-AI-Gateways/Go/internal/gateway/tracing.go),
+  [`admin_ui.go`](repo:P2P-AI-Gateways/Go/internal/gateway/admin_ui.go)
+- [`shared_relay.go`](repo:P2P-AI-Gateways/Go/internal/gateway/shared_relay.go) for several copies
+- [`backupcrypt`](repo:P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go) and [`backup.py`](repo:scripts/backup.py)
+- [`ext`](repo:P2P-AI-Gateways/Go/ext/ext.go) for extensions
+
+## Next
+
+- [Settings of a gateway](configuration-and-deployment.html).
+- [Nodes and scheduler on one page](../examples/peer-mesh-console.html).
+- [What data is kept](security-and-network-isolation.html).

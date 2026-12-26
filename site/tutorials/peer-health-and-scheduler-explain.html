@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Peer Health, Trust Levels &amp; Scheduler Explain · NEXUS P2P Network</title>
-<meta name="description" content="Inspect attached nodes and per-device VRAM ledgers via GET /v1/status, run dry-run placement scoring via POST /v1/admin/scheduler/explain, approve nodes with hardware caps, and verify trust-level fail-closed routing.">
+<title>See your node, ask why it was chosen, and switch it off · NEXUS P2P Network</title>
+<meta name="description" content="Look at the state of a node, ask the gateway why it would choose or refuse it, stop the node in the middle of an answer, and bring it back.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Peer Health, Trust Levels &amp; Scheduler Explain">
-<meta property="og:description" content="Inspect attached nodes and per-device VRAM ledgers via GET /v1/status, run dry-run placement scoring via POST /v1/admin/scheduler/explain, approve nodes with hardware caps, and verify trust-level fail-closed routing.">
+<meta property="og:title" content="See your node, ask why it was chosen, and switch it off">
+<meta property="og:description" content="Look at the state of a node, ask the gateway why it would choose or refuse it, stop the node in the middle of an answer, and bring it back.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,84 +32,141 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Tutorials <span class="count">1</span></summary><ul><li><a href="../tutorials/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Getting Started <span class="count">1</span></summary><ul><li><a href="../tutorials/run-segmented-stack.html">Run the Segmented P2P Stack</a></li></ul></details>
-<details class="side-group" open><summary>Web &amp; API Development <span class="count">2</span></summary><ul><li><a href="../tutorials/web-client-hello.html">Build Your First P2P Web Client</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Streaming Chat, Models &amp; Ollama Parity</a></li></ul></details>
-<details class="side-group" open><summary>Operations, C++ &amp; Agents <span class="count">7</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html" aria-current="page">Peer Health, Trust Levels &amp; Scheduler Explain</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">C++20 Distributed Runtime &amp; Benchmarks</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Workspaces, Drafts, Agent Runs &amp; Sandboxes</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">Multi-Upstream Go Node &amp; Slot Arbitration</a></li><li><a href="../tutorials/nexus-engine-and-ide-integration.html">Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></li></ul></details></nav>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Ask your gateway, live and in two languages</a></li><li><a href="../tutorials/web-client-hello.html">Your first web page that asks the network</a></li><li><a href="../tutorials/run-segmented-stack.html">Run the container stack with separate networks</a></li></ul></details>
+<details class="side-group" open><summary>The network <span class="count">4</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html" aria-current="page">See your node, ask why it was chosen, and switch it off</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">One node for two gateways</a></li><li><a href="../tutorials/two-computers-one-tunnel.html">A tunnel between two computers</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">One account, two gateways</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">4</span></summary><ul><li><a href="../tutorials/nexus-engine-and-ide-integration.html">NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Let a model repair a small program</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Look for weak spots in a program, and put a guard on a model</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">Run a model in two halves and measure it</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Operations, C++ &amp; Agents</span><span class="sep">/</span><span>Peer Health, Trust Levels &amp; Scheduler Explain</span></p>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>The network</span><span class="sep">/</span><span>See your node, ask why it was chosen, and switch it off</span></p>
 <article class="content prose">
-<h1 id="peer-health-trust-levels--scheduler-explain">Peer Health, Trust Levels &amp; Scheduler Explain</h1>
-<p>Operating a multi-node P2P-AI gateway requires knowing <strong>which</strong> nodes are attached, <strong>how much</strong> per-GPU VRAM is reserved vs. free, <strong>why</strong> the scheduler chose one peer over another, and <strong>how</strong> to approve, drain, or re-classify a peer's trust level without dropping active chats.</p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>Instead of guessing why a request went to GPU B instead of GPU A — or why a 32k-context prompt returned <code>503 no_capacity</code> — the Go Gateway exposes a <strong>dry-run explain endpoint</strong> (<code>POST /v1/admin/scheduler/explain</code>). It computes the exact 0–120 score for every candidate node, shows how much extra KV-cache memory your context window needs, and lists every excluded node with its plain-English reason — without reserving a single byte of VRAM.</p>
+<h1 id="see-your-node-ask-why-it-was-chosen-and-switch-it-off">See your node, ask why it was chosen, and switch it off</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill" href="../reference/features/gateway-scheduler.html">Reference: Gateway scheduler</a><a class="pill" href="../reference/features/gateway-trust-levels.html">Reference: Gateway trust levels (private, trusted, public)</a><a class="pill" href="../reference/features/node-lifecycle.html">Reference: Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></p></div>
+
+<p>You look at the node behind your gateway, ask the gateway for its reasons, and then pull the plug while the node is
+writing. After that you know what your users see when a computer disappears. It takes about twenty minutes.</p>
+<aside class="callout plain"><p class="callout-title">The board in the office</p><div class="callout-body">
+<p>A taxi office has a board with all cars: which are on the road, which are full, which are in the garage. The person at
+the desk can say at any time why car 7 would get the next ride and why car 9 would not. Here you read that board, ask the
+desk, and then let car 7 stop in the middle of a ride.</p>
 </div></aside>
-<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Inspect gateway status and per-device VRAM ledgers<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Call <code>GET /v1/status</code> with your operator admin key (or open our runnable <a href="../examples/peer-mesh-console.html">Peer Mesh &amp; Scheduler Console</a> on loopback). Each node entry lists <code>state</code>, <code>trust</code>, <code>model_engine</code>, <code>devices[]</code> (<code>total_gb</code>, <code>reserved_gb</code>, <code>free_gb</code>), <code>resident_models[]</code>, <code>tokens_per_s</code>, and <code>failure_rate</code>.</p>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/v1/status&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:true,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/v1/status" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"><span class="chip chip-warn">admin / bearer key</span></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="curl + jq summary"><div class="code-title">curl + jq summary</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/status \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$GATEWAY_ADMIN_KEY</span>&quot;</span> \
-  | jq <span class="hljs-string">&#x27;.nodes[] | {id, name, state, trust, model_engine, devices, tokens_per_s, failure_rate}&#x27;</span></code></pre></div>
-<div class="code" data-lang="sh" data-title="Prometheus /metrics (separate metrics token)"><div class="code-title">Prometheus /metrics (separate metrics token)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/metrics \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$GATEWAY_METRICS_TOKEN</span>&quot;</span> \
-  | grep <span class="hljs-string">&#x27;^p2p_gateway_scheduler_&#x27;</span></code></pre></div>
-</div>
-</div></section>
-<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Run a dry-run scheduler explanation (standard vs. 32k context)<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Compare how the scheduler scores candidates for an ordinary context (<code>4096</code>) versus a long <code>32768</code>-token context (<code>context_tokens</code> triggers extra KV-cache reservation <span class="math-wide"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>M</mi><mtext>KV</mtext></msub><mo>=</mo><mn>0.025</mn><mo>⋅</mo><msub><mi>M</mi><mtext>model</mtext></msub><mo>⋅</mo><mo stretchy="false">(</mo><mtext>num_ctx</mtext><mo>−</mo><mn>4096</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>1000</mn></mrow><annotation encoding="application/x-tex">\Delta M_{\text{KV}} = 0.025 \cdot M_{\text{model}} \cdot (\text{num\_ctx} - 4096)/1000</annotation></semantics></math></span></span>):</p>
-<div class="live" data-live="{&quot;method&quot;:&quot;POST&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/v1/admin/scheduler/explain&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:true,&quot;body&quot;:&quot;{\n  \&quot;model\&quot;: \&quot;llama3.2:1b\&quot;,\n  \&quot;context_tokens\&quot;: 32768,\n  \&quot;trust\&quot;: \&quot;trusted\&quot;\n}&quot;}"><div class="live-head"><span class="verb verb-post">POST</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/v1/admin/scheduler/explain" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"><span class="chip chip-warn">admin / bearer key</span></span></div><label class="live-label">Request body (edit it, then run)</label><textarea class="live-body" spellcheck="false" rows="6">{
-  "model": "llama3.2:1b",
-  "context_tokens": 32768,
-  "trust": "trusted"
-}</textarea><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<p>Inspect the JSON fields returned:</p>
+<h2 id="what-you-need">What you need</h2>
 <ul>
-<li><code>candidates[]</code>: sorted in exact routing order with <code>score</code> (<code>0..120</code>), <code>breakdown</code> (<code>affinity</code>, <code>headroom</code>, <code>queue</code>, <code>speed</code>, <code>health</code>, <code>latency</code>), <code>device</code>, <code>free_after_gb</code>, <code>start_s</code>, <code>start_s_effective</code>, and <code>evict[]</code>.</li>
-<li><code>excluded[]</code>: every peer rejected along with its exact reason (e.g., <code>&quot;node trust public is below trusted&quot;</code>, <code>&quot;no room on the model's device for the requested context (KV cache)&quot;</code>, <code>&quot;node is draining&quot;</code>, <code>&quot;node is at its own job limit&quot;</code>).</li>
-<li><code>context_gb</code>: extra KV-cache memory reserved on the model's device for this request.</li>
+<li>The network from <a href="run-without-containers.html">Run a gateway and a node on one computer</a>, running, with your key in
+<code>P2P_KEY</code>.</li>
+<li>A terminal in the folder <code>p2p-first</code>. With Ollama, write <code>qwen2.5:0.5b</code> wherever this page says <code>qwen-small</code>.</li>
 </ul>
+<p>Set the address and read the admin key into a variable. The key is then not shown on the screen.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> GW=http://127.0.0.1:8080
+<span class="hljs-built_in">export</span> ADMIN_KEY=$(<span class="hljs-built_in">cat</span> gw/admin-key)</code></pre></div>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Is anybody there?<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>This question needs no key, so a monitoring program can ask it too.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/health</code></pre></div>
+<div class="code" data-lang="json" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;nodes_online&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;ok&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p><code>ok</code> only says that the gateway runs. <code>nodes_online</code> says if somebody can answer.</p>
 </div></section>
-<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Approve new peers with VRAM caps and explicit trust tiers<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>On public or shared gateways (<code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code>), enrolling nodes sit in <code>pending</code> until an admin approves their <code>peer_id</code> with upper bounds on VRAM, RAM, CPU cores, and assigned trust tier (<code>public</code>, <code>trusted</code>, or <code>private</code>):</p>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="Approve peer with caps &amp; trust"><div class="code-title">Approve peer with caps &amp; trust</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -X POST http://127.0.0.1:8080/v1/admin/nodes/approve \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$GATEWAY_ADMIN_KEY</span>&quot;</span> \
-  -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
-  -d <span class="hljs-string">&#x27;{&quot;peer_id&quot;:&quot;0123456789abcdef0123456789abcdef01234567&quot;,&quot;trust&quot;:&quot;trusted&quot;,&quot;max_vram_gb&quot;:24,&quot;max_ram_gb&quot;:64,&quot;max_cores&quot;:16}&#x27;</span></code></pre></div>
-<div class="code" data-lang="sh" data-title="Change live node trust tier"><div class="code-title">Change live node trust tier</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -X POST http://127.0.0.1:8080/v1/admin/nodes/&lt;node-id&gt;/trust \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$GATEWAY_ADMIN_KEY</span>&quot;</span> \
-  -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
-  -d <span class="hljs-string">&#x27;{&quot;trust&quot;:&quot;public&quot;}&#x27;</span></code></pre></div>
-<div class="code" data-lang="sh" data-title="Verify fail-closed trust rejection (503 no_eligible_node)"><div class="code-title">Verify fail-closed trust rejection (503 no_eligible_node)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Requesting X-P2P-Trust: private when only trusted/public nodes exist fails closed:</span>
-curl -i -X POST http://127.0.0.1:8080/v1/chat/completions \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
-  -H <span class="hljs-string">&quot;X-P2P-Trust: private&quot;</span> \
-  -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
-  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;llama3.2:1b&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;sensitive test&quot;}]}&#x27;</span></code></pre></div>
-</div>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Look at the node<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>The gateway shows what it knows about the nodes that are connected:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/admin/nodes/attached -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;approval_required&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;nodes&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;node_name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;my-first-node-82cc04&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;routed&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;last_seen_s&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;claimed&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;attestation_status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;self-reported&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;cpu_cores&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">4</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;ram_gb&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">15.71</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;vram_gb&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;models&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-string">&quot;qwen-small&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;peer_id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;82cc04649446d755b69a344f5175c509178e74fe&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p><code>claimed</code> and <code>self-reported</code> mean that the node told this about itself. The gateway did not check it.</p>
+<p>Copy the value of <code>node_name</code> from your own answer. You need it in step 5.</p>
+<p>The node has a small status page of its own. It listens only on the computer of the node:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8081/status</code></pre></div>
+<div class="code" data-lang="json" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;active_jobs&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;counters&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;jobs_failed&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;jobs_ok&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;jobs_rejected&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;loaded&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-string">&quot;qwen-small&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;mode&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;PUBLIC&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;registered&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;upstreams&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;main&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;online&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;running&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;available&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">2</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span></code></pre></div>
 </div></section>
-<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Run multi-node failover and negative security suites<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Verify multi-node routing, Ollama-down failover, same-identity restart, and forged/replayed command rejection automatically:</p>
-<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Two-node failover &amp; eligible-node selection</span>
-python3 scripts/p2p.py docker-multi --model llama3.2:1b --node-lang go
-
-<span class="hljs-comment"># 35 negative crypto/replay/forgery checks against a rogue gateway</span>
-python3 scripts/p2p.py docker-negative --node-lang go
-
-<span class="hljs-comment"># Independent gateway &amp; node restart recovery (34 checks)</span>
-python3 scripts/p2p.py docker-restart --node-lang go</code></pre></div>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Ask why the node would be chosen<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/admin/scheduler/explain -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span> -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;}&#x27;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;candidates&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;node&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;my-first-node-82cc04&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;state&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;ready&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;trust&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;trusted&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;score&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">113.63</span><span class="hljs-punctuation">,</span>
+   <span class="hljs-attr">&quot;components&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;affinity&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">25</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;headroom&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">6.82</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;health&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">6.82</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;latency&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">20</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;queue&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">30</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;speed&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">25</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+   <span class="hljs-attr">&quot;resident&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;inflight&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;tokens_per_s&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">8.61</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;excluded&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p><code>candidates</code> are the nodes that could answer, the best one first. <code>affinity</code> 25 means that the model is already loaded,
+and <code>queue</code> 30 means that nobody waits. <code>health</code> was 10 at first. It dropped here because some of our earlier test
+requests had failed. This question sends no job and changes nothing.</p>
 </div></section>
-<aside class="callout secure"><p class="callout-title">Trust claims never come from volunteers</p><div class="callout-body">
-<p>If an untrusted node claims <code>999 GB</code> of VRAM or includes <code>&quot;trust&quot;: &quot;private&quot;</code> in its registration payload, the gateway clamps hardware claims to the admin approval record (<code>max_vram_gb</code>) and ignores node-supplied trust fields completely (<code>CWE-807</code>).</p>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Ask why it would be refused<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Ask for things your node can not do:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/admin/scheduler/explain -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span> -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;other-model&quot;}&#x27;</span>
+curl -s <span class="hljs-variable">$GW</span>/v1/admin/scheduler/explain -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;trust&quot;:&quot;private&quot;}&#x27;</span>
+curl -s <span class="hljs-variable">$GW</span>/v1/admin/scheduler/explain -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;context_tokens&quot;:131072}&#x27;</span></code></pre></div>
+<p>Now <code>candidates</code> is empty and the node stands in <code>excluded</code>. The three reasons were:</p>
+<div class="code" data-lang="text" data-title="the field reason"><div class="code-title">the field reason</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">model not available on node
+node trust trusted is below private
+no room on the model's device for the requested context (KV cache)</code></pre></div>
+<p>The last one is about a very long conversation: a model needs extra memory for every word it has to keep in mind. On a
+computer with more memory you may get no refusal there.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Take the node out of service<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Imagine that you want to update the computer. <code>draining</code> lets running jobs finish and gives the node no new ones. Use
+your own node name.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/admin/nodes/state -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;node&quot;:&quot;my-first-node-82cc04&quot;,&quot;state&quot;:&quot;draining&quot;}&#x27;</span>
+curl -s <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;max_tokens&quot;:20,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Name one fruit.&quot;}]}&#x27;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answers"><div class="code-title">answers</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;node&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;my-first-node-82cc04&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;state&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;draining&quot;</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;code&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;no_capacity&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;no capacity for this model&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;no_capacity&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>Put it back with the same command and <code>&quot;state&quot;:&quot;ready&quot;</code>. The question then works again.</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Stop the node in the middle of an answer<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Start a long answer:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -sN <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;max_tokens&quot;:300,&quot;stream&quot;:true,
+       &quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Tell me a story about a lighthouse.&quot;}]}&#x27;</span></code></pre></div>
+<p>When the first text is there, go to the window of the node and press Ctrl+C. The answer ends like this:</p>
+<div class="code" data-lang="text" data-title="end of the answer"><div class="code-title">end of the answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">data: {"error":{"message":"upstream stream interrupted","type":"upstream_error"}}</code></pre></div>
+<p>There is no <code>data: [DONE]</code>. A program can see from this that the text is not complete. The gateway does not let another
+node continue a half-written text.</p>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>See what the next person gets<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/health
+curl -si <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Name one fruit.&quot;}]}&#x27;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="answers, shortened"><div class="code-title">answers, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">{"nodes_online":0,"status":"ok"}
+HTTP/1.1 503 Service Unavailable
+Retry-After: 2
+{"error":{"code":"no_capacity","message":"no capacity for this model","type":"no_capacity"}}</code></pre></div>
+<p>The refusal comes at once, not after a long wait. The gateway wrote in its window that the node
+<code>closed its held heartbeat; out of routing until it heartbeats again</code>. The same happened when we killed the node program
+without a warning. Only when a connection falls silent, for example because a cable was pulled, does it take longer. The
+gateway gives such a node up after 30 seconds, or after 5 seconds when it sent a question and the node did not confirm it.</p>
+</div></section>
+<section class="step" id="step-8" data-step="8"><h3 class="step-title"><span class="step-num">8</span>Bring it back<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">./p2pnode --config node/node.json
+curl -s <span class="hljs-variable">$GW</span>/health</code></pre></div>
+<p>Type the second line in your own window. Within a second our gateway counted one node again, and the question was
+answered. You did not have to enrol the node again: it proved with its key file that it is the same one.</p>
+</div></section>
+<aside class="callout honest"><p class="callout-title">What this tutorial does not show</p><div class="callout-body">
+<ul>
+<li>There is only one node here, so nobody could take over. With two nodes, a request that has not sent any text yet goes
+to the other one. <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-14_191728Z_load_fdf2ab9/RUN.md" rel="noopener noreferrer" class="src-link">An archived run</a> with two nodes
+answered all 272 requests while one node was dead for a minute.</li>
+<li>We did not pull a cable. The times come from the settings <code>GATEWAY_HEARTBEAT_TIMEOUT_SEC</code> and
+<code>GATEWAY_NODE_ACK_TIMEOUT_SEC</code>.</li>
+<li>We ran the steps on one Linux computer with other port numbers. Windows and macOS were not tried.</li>
+<li>The admin key opens everything. Close the terminal when you are done, or run <code>unset ADMIN_KEY</code>.</li>
+</ul>
 </div></aside>
-<p>Next: <a href="distributed-cpp-and-benchmarks.html">Build the C++20 Distributed Runtime &amp; Run Benchmarks</a>.</p>
+<h2 id="stop-and-clean-up">Stop and clean up</h2>
+<p>Check with step 3 that the node is <code>ready</code> again. Then leave the network running for the next tutorial, or press Ctrl+C in
+the windows of the node, the gateway and the engine.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a> explains every part of the score.</li>
+<li><a href="multi-upstream-node-and-slots.html">One node for two gateways</a></li>
+<li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and works</a></li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/streaming-chat-and-models.html"><span>Previous</span>Streaming Chat, Models &amp; Ollama Parity</a><a class="pager-next" href="../tutorials/distributed-cpp-and-benchmarks.html"><span>Next</span>C++20 Distributed Runtime &amp; Benchmarks</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/run-segmented-stack.html"><span>Previous</span>Run the container stack with separate networks</a><a class="pager-next" href="../tutorials/multi-upstream-node-and-slots.html"><span>Next</span>One node for two gateways</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l3"><a href="#step-1">1. Inspect gateway status and per-device VRAM ledgers</a></li><li class="toc-l3"><a href="#step-2">2. Run a dry-run scheduler explanation (standard vs. 32k context)</a></li><li class="toc-l3"><a href="#step-3">3. Approve new peers with VRAM caps and explicit trust tiers</a></li><li class="toc-l3"><a href="#step-4">4. Run multi-node failover and negative security suites</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l3"><a href="#step-1">1. Is anybody there?</a></li><li class="toc-l3"><a href="#step-2">2. Look at the node</a></li><li class="toc-l3"><a href="#step-3">3. Ask why the node would be chosen</a></li><li class="toc-l3"><a href="#step-4">4. Ask why it would be refused</a></li><li class="toc-l3"><a href="#step-5">5. Take the node out of service</a></li><li class="toc-l3"><a href="#step-6">6. Stop the node in the middle of an answer</a></li><li class="toc-l3"><a href="#step-7">7. See what the next person gets</a></li><li class="toc-l3"><a href="#step-8">8. Bring it back</a></li><li class="toc-l2"><a href="#stop-and-clean-up">Stop and clean up</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
@@ -128,6 +185,5 @@ python3 scripts/p2p.py docker-restart --node-lang go</code></pre></div>
   <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
 </dialog>
 <script type="module" src="../assets/site.js"></script>
-<script type="module" src="../assets/live.js"></script>
 </body>
 </html>

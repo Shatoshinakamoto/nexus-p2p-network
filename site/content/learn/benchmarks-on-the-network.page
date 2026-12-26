@@ -1,9 +1,126 @@
 ---
 title: Measuring models together
-description: Volunteers share the work of a benchmark: queue, shards, signed results and score floors.
+description: Volunteers share the work of testing a model: how a job is queued and cut into pieces, how results are signed, how you score your own model, and how a question can ask for a minimum score.
 group: Lend your computer
 order: 240
+status: verified
+status_note: Off by default. The queue, two providers, a model from Hugging Face, an own score and a minimum score passed archived runs with a small real model on Linux processors; on Windows scoring your own model was never run.
+ref: docs/features/benchmark-queue.md, docs/features/benchmark-swarm-work.md, docs/features/benchmark-hf-provider.md, docs/commands/p2pbench.md, docs/features/minimum-score-routing.md
+tutorial: distributed-cpp-and-benchmarks
 ---
 # Measuring models together
 
-STUB
+:::plain Marking a pile of exam papers
+A teacher has a thousand exam papers to mark. Friends help: each takes one stack, marks it, signs it and brings it back. At the
+end the stacks are counted together. A careful teacher gives a few stacks to a second friend as well, to see if both agree. Here the exam is a **benchmark**, a fixed list of questions with known answers, and the pupil is an AI
+model.
+:::
+
+## What you can do with it
+
+| You want to | State | How |
+|---|---|---|
+| Have a model measured by volunteers | works, off | `GATEWAY_BENCH=on` on the gateway, then `POST /v1/bench/jobs` |
+| Have a public model from Hugging Face measured | works, off | also `GATEWAY_BENCH_HF=on` and a folder for results, then `POST /v1/bench/hf` |
+| Lend your computer for it | works | the program `p2pbench run`, with a runner that does the measuring |
+| Score your own model on your own computer | works, tried on Linux only | `p2pbench own` |
+| Ask only computers whose copy of the model is good enough | works, off | `GATEWAY_BENCH_HOSTS=on`, then `min_score` in the question |
+| Share measurements without a gateway | works, for engineers | `p2pbench swarm-work`, with a NEXUS Engine |
+
+`p2pbench` does not contain the exams. It starts another program, the **runner**, that you name. For real measurements that is
+`nexus-bench` of the NEXUS Engine, for example with GSM8K (school mathematics), MMLU-Pro or IFEval.
+
+## How a job goes
+
+1. Somebody with a key sends a job: which suite, which model file, how large (`quick`, `standard` or `full`), and how much memory
+   and disk space it needs. The model is named by its fingerprint, so nobody can test a different file by mistake.
+2. The gateway puts it in a queue and answers with a signed receipt. The queue is in memory. If the operator names a file with
+   `GATEWAY_BENCH_QUEUE_FILE`, it also survives a restart, and every line of the file is chained to the one before.
+3. It cuts the job into **shards**, the stacks of the example. `quick` is one shard. For the other two it takes one shard for
+   every 100 questions, or 4 for `standard` and 16 for `full` if the job does not say how many questions there are.
+4. A volunteer's `p2pbench` says what its computer can do. For each shard the gateway draws one of the computers that fit. The
+   person who sent the job can not take it.
+5. `p2pbench` makes an empty work folder, starts the runner and reports every minute that it is still working. A real runner signs
+   its result. `p2pbench` sends the fingerprint of the result, and the result itself with `--upload` or when the job needs it.
+   Then it deletes the folder.
+6. If a computer disappears, its shard goes back into the queue.
+
+We tried this with a gateway and a practice runner that measures nothing. The last step of the
+[tutorial](../tutorials/distributed-cpp-and-benchmarks.html) shows how. This is the window of the volunteer:
+
+```text title="p2pbench once, shortened"
+running job bj_da242846... shard 0 (gsm8k, quick)
+submitted (67 bytes)
+```
+
+```gen routes service=gateway prefix=/v1/bench/jobs
+```
+
+## Is the result true?
+
+A signature shows **who** measured and that nobody changed the result. It does not show that the work was done honestly. Three
+things help:
+
+- **A second run.** The gateway can give some shards to a second volunteer and compare, and to a third if the two disagree. The
+  operator sets how many with `GATEWAY_BENCH_VERIFY_PERMILLE`. The default is zero, so by default nothing is checked twice.
+- **Strikes.** If the second runs show three wrong results, the gateway gives this volunteer no more work.
+- **Adding up.** For models from Hugging Face the gateway adds the shards up question by question, once all of them are in.
+
+## Your own score, and a minimum in a question
+
+The same model can be better on one computer than on another, for example because a file was made smaller with less exact
+numbers. `p2pbench own` measures the model that you offer and makes a signed **card**. Your node shows the card to the gateway
+(setting `bench_host_cards`). While somebody uses your model, the measuring stops.
+
+A question can then ask for a floor:
+
+```json title="part of a question"
+{"model": "qwen-small", "requirements": {"min_score": {"benchmark": "gsm8k", "min": 0.7}}}
+```
+
+Only nodes with such a score get the question. In our try no node had a card, and the gateway answered:
+
+```text title="answer, shortened"
+min_score_not_met: no node meets the minimum benchmark score for this model (no_card: 1)
+```
+
+By default the score must rest on at least 100 questions and be at most 30 days old. A node from the public network needs one more
+confirmation by somebody else. The newest score counts, not the best one.
+
+## What was measured
+
+| Archived run | Result |
+|---|---|
+| [Two volunteers measure the same shard](repo:HistoryTest/runs/2026-12-22_040206Z_bench_1b2945e/RUN.md) | passed, with only 2 questions |
+| [A model from Hugging Face in 4 shards](repo:HistoryTest/runs/2026-12-22_083049Z_bench_421d221/RUN.md) | 4 of 12 questions right |
+| [An own score and a floor](repo:HistoryTest/runs/2026-12-22_090414Z_bench_4a1bc9a/RUN.md) | 3 of 6 questions right; questions went only to the node with the score |
+
+With so few questions the numbers say almost nothing about the model.
+
+:::secure How it is kept safe
+- `p2pbench` refuses to run as the administrator `root`, and its key file must be readable by you alone.
+- A model from Hugging Face is fetched only as `.safetensors` or `.gguf` with small settings files, from one fixed version, and
+  each file is compared with its fingerprint. Files that can contain program code are not fetched.
+- The work folder is deleted after each shard, unless the volunteer asks for copies of the results.
+:::
+
+:::honest Limits
+- **The runner has the rights of your user.** `p2pbench` does not put it into a sandbox. Name only a runner that you trust.
+- Without the check by a second volunteer you rely on the word of the first.
+- Models may have seen the questions of public benchmarks during their training. A high score is then worth less.
+- A measurement can take hours and keeps your processor or graphics card busy. `p2pbench` also downloads models from Hugging
+  Face for such jobs, unless you start it with `--hf=false`. It leaves 20 GiB of your drive free.
+- Nobody pays for this. A volunteer gets a credit for a shard that a second one has confirmed. An operator can let credits count as
+  extra tokens; they are not money.
+:::
+
+:::code Where it lives
+- [The queue in the gateway](repo:P2P-AI-Gateways/Go/internal/gateway) and
+  [the program for volunteers](repo:P2P-AI-Nodes/Go/cmd/p2pbench)
+- [How the program is used, with all options](doc:docs/commands/p2pbench.md)
+:::
+
+## Next
+
+- [How a gateway picks a computer](scheduler-and-trust.html).
+- [Settings of a node](node-settings.html).

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Run the Segmented P2P Stack · NEXUS P2P Network</title>
-<meta name="description" content="Launch P2P-AI&#39;s mandatory-P2P Docker stack (Go Gateway :8080/:8090, outbound P2P node, provider-local Ollama, web app, and fixed-upstream ingress), prove network isolation, and verify live gateway health.">
+<title>Run the container stack with separate networks · NEXUS P2P Network</title>
+<meta name="description" content="Start gateway, node, Ollama and web app in containers, each on its own network, and check that nobody can take a short cut to the model.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Run the Segmented P2P Stack">
-<meta property="og:description" content="Launch P2P-AI&#39;s mandatory-P2P Docker stack (Go Gateway :8080/:8090, outbound P2P node, provider-local Ollama, web app, and fixed-upstream ingress), prove network isolation, and verify live gateway health.">
+<meta property="og:title" content="Run the container stack with separate networks">
+<meta property="og:description" content="Start gateway, node, Ollama and web app in containers, each on its own network, and check that nobody can take a short cut to the model.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,95 +32,190 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Tutorials <span class="count">1</span></summary><ul><li><a href="../tutorials/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Getting Started <span class="count">1</span></summary><ul><li><a href="../tutorials/run-segmented-stack.html" aria-current="page">Run the Segmented P2P Stack</a></li></ul></details>
-<details class="side-group" open><summary>Web &amp; API Development <span class="count">2</span></summary><ul><li><a href="../tutorials/web-client-hello.html">Build Your First P2P Web Client</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Streaming Chat, Models &amp; Ollama Parity</a></li></ul></details>
-<details class="side-group" open><summary>Operations, C++ &amp; Agents <span class="count">7</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">Peer Health, Trust Levels &amp; Scheduler Explain</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">C++20 Distributed Runtime &amp; Benchmarks</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Workspaces, Drafts, Agent Runs &amp; Sandboxes</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">Multi-Upstream Go Node &amp; Slot Arbitration</a></li><li><a href="../tutorials/nexus-engine-and-ide-integration.html">Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></li></ul></details></nav>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Ask your gateway, live and in two languages</a></li><li><a href="../tutorials/web-client-hello.html">Your first web page that asks the network</a></li><li><a href="../tutorials/run-segmented-stack.html" aria-current="page">Run the container stack with separate networks</a></li></ul></details>
+<details class="side-group" open><summary>The network <span class="count">4</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">See your node, ask why it was chosen, and switch it off</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">One node for two gateways</a></li><li><a href="../tutorials/two-computers-one-tunnel.html">A tunnel between two computers</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">One account, two gateways</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">4</span></summary><ul><li><a href="../tutorials/nexus-engine-and-ide-integration.html">NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Let a model repair a small program</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Look for weak spots in a program, and put a guard on a model</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">Run a model in two halves and measure it</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Getting Started</span><span class="sep">/</span><span>Run the Segmented P2P Stack</span></p>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>First steps</span><span class="sep">/</span><span>Run the container stack with separate networks</span></p>
 <article class="content prose">
-<h1 id="run-the-segmented-p2p-stack">Run the Segmented P2P Stack</h1>
-<p>By the end of this tutorial you will boot the complete segmented P2P-AI stack in Docker, confirm that an outbound P2P node attaches to gateway port <code>:8090</code> with Ed25519 signing, verify that the gateway cannot reach Ollama directly, and mint your first user API key.</p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>P2P-AI refuses to fake distributed inference by quietly calling a local Ollama behind the scenes. In the segmented stack, Docker puts Ollama on a private internal network that <strong>only the P2P node</strong> can touch, while the Go gateway sits on a separate control network and hands signed jobs to the node whenever the node phones in.</p>
+<h1 id="run-the-container-stack-with-separate-networks">Run the container stack with separate networks</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill" href="../reference/configuration/docker-compose.html">Reference: Root docker-compose.yml</a><a class="pill" href="../reference/project/dockers.html">Reference: Docker Stacks &amp; Profiles</a></p></div>
+
+<p>One file, <code>docker-compose.yml</code>, describes all parts of a small network on one computer. Each part runs in a
+<strong>container</strong>, a closed box with its own files and its own network cables. You start the boxes, ask a question, and
+check that the cables are laid as promised.</p>
+<aside class="callout plain"><p class="callout-title">A restaurant with separate doors</p><div class="callout-body">
+<p>Guests talk to the waiter. The waiter hands orders to the runner. Only the runner has the key to the kitchen. In this
+stack the guest is your browser, the waiter is the gateway, the runner is the node, and the kitchen is Ollama, the
+program that runs the AI model. The gateway has no door to the kitchen at all. So when an answer arrives, you know that
+it came through the node.</p>
 </div></aside>
-<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Verify prerequisites<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>You need Docker Engine 24+ (or Docker Desktop) with Compose v2.17+, Python 3.12+, roughly 8 GiB of free RAM, and disk space for one small model (<code>llama3.2:1b</code>, ~1.3 GB).</p>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="Linux / macOS"><div class="code-title">Linux / macOS</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">docker --version
-docker compose version
-python3 --version</code></pre></div>
-<div class="code" data-lang="powershell" data-title="Windows (PowerShell)"><div class="code-title">Windows (PowerShell)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">docker <span class="hljs-literal">--version</span>
-docker compose version
-python <span class="hljs-literal">--version</span></code></pre></div>
-</div>
-</div></section>
-<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Run the canonical automated P2P acceptance check<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>First, run the one-command P2P integration suite. It spawns a unique isolated Compose project with fresh random secrets, starts a <strong>live legacy Ollama canary</strong> on <code>direct_ollama</code> alongside <strong>provider-local Ollama</strong> on <code>provider_backend</code>, runs all 14 network isolation probes, exercises both API and authenticated web <code>/api/chat</code> through the node, verifies fail-closed <code>5xx</code> during simulated node/Ollama outages, revokes its temporary key, and cleans up.</p>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="Go Node (canonical)"><div class="code-title">Go Node (canonical)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang go</code></pre></div>
-<div class="code" data-lang="sh" data-title="Other Node Languages"><div class="code-title">Other Node Languages</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Verified 189 PASS / 0 FAIL across all five container images:</span>
-python3 scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang python
-python3 scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang rust
-python3 scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang typescript
-python3 scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang cpp</code></pre></div>
-<div class="code" data-lang="sh" data-title="All-in-One Volunteer Stack (TLS + auto-probe)"><div class="code-title">All-in-One Volunteer Stack (TLS + auto-probe)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> deploy/volunteer
-./setup.sh --models llama3.2:1b
-python3 ../../scripts/volunteer_stack_check.py --model llama3.2:1b</code></pre></div>
-</div>
-</div></section>
-<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Start a persistent local P2P dev stack for interactive work<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>To keep the gateway listening on <code>http://127.0.0.1:8080</code> (and web UI on <code>http://127.0.0.1:3000</code>) while you follow the rest of these tutorials, generate three random secrets (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">\ge 16</annotation></semantics></math></span> chars each) and start <code>--profile p2p-node</code>:</p>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="Bash (Linux / macOS / Git Bash)"><div class="code-title">Bash (Linux / macOS / Git Bash)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> GATEWAY_ADMIN_KEY=<span class="hljs-string">&quot;<span class="hljs-subst">$(python3 -c &#x27;import secrets; print(secrets.token_hex(24)</span>)&#x27;)&quot;</span>
-<span class="hljs-built_in">export</span> GATEWAY_ENROLL_TOKEN=<span class="hljs-string">&quot;<span class="hljs-subst">$(python3 -c &#x27;import secrets; print(secrets.token_hex(24)</span>)&#x27;)&quot;</span>
-<span class="hljs-built_in">export</span> GATEWAY_SIGNING_KEY=<span class="hljs-string">&quot;<span class="hljs-subst">$(python3 -c &#x27;import secrets; print(secrets.token_hex(24)</span>)&#x27;)&quot;</span>
-<span class="hljs-built_in">export</span> OLLAMA_MODEL=<span class="hljs-string">&quot;llama3.2:1b&quot;</span>
-
-<span class="hljs-comment"># 1. Start provider-local Ollama (internal network only) and pull/warm the model once</span>
-docker compose --profile p2p-node up --build --<span class="hljs-built_in">wait</span> -d p2p-ollama
-docker compose --profile p2p-node run --<span class="hljs-built_in">rm</span> p2p-model-init
-
-<span class="hljs-comment"># 2. Start Go gateway (GATEWAY_P2P_ONLY=true), Go node, web app, and loopback ingress</span>
-NODE_LANG=go docker compose --profile p2p-node up --build --<span class="hljs-built_in">wait</span> -d gateway web p2p-node ingress</code></pre></div>
-<div class="code" data-lang="powershell" data-title="PowerShell (Windows)"><div class="code-title">PowerShell (Windows)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-variable">$env:GATEWAY_ADMIN_KEY</span>   = python <span class="hljs-literal">-c</span> <span class="hljs-string">&quot;import secrets; print(secrets.token_hex(24))&quot;</span>
-<span class="hljs-variable">$env:GATEWAY_ENROLL_TOKEN</span> = python <span class="hljs-literal">-c</span> <span class="hljs-string">&quot;import secrets; print(secrets.token_hex(24))&quot;</span>
-<span class="hljs-variable">$env:GATEWAY_SIGNING_KEY</span>  = python <span class="hljs-literal">-c</span> <span class="hljs-string">&quot;import secrets; print(secrets.token_hex(24))&quot;</span>
-<span class="hljs-variable">$env:OLLAMA_MODEL</span>         = <span class="hljs-string">&quot;llama3.2:1b&quot;</span>
-
-docker compose <span class="hljs-literal">--profile</span> p2p<span class="hljs-literal">-node</span> up <span class="hljs-literal">--build</span> <span class="hljs-literal">--wait</span> <span class="hljs-literal">-d</span> p2p<span class="hljs-literal">-ollama</span>
-docker compose <span class="hljs-literal">--profile</span> p2p<span class="hljs-literal">-node</span> run <span class="hljs-literal">--rm</span> p2p<span class="hljs-literal">-model-init</span>
-<span class="hljs-variable">$env:NODE_LANG</span> = <span class="hljs-string">&quot;go&quot;</span>
-docker compose <span class="hljs-literal">--profile</span> p2p<span class="hljs-literal">-node</span> up <span class="hljs-literal">--build</span> <span class="hljs-literal">--wait</span> <span class="hljs-literal">-d</span> gateway web p2p<span class="hljs-literal">-node</span> ingress</code></pre></div>
-</div>
-</div></section>
-<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Confirm gateway health and attached node count<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Check the public API health route on port <code>8080</code> and inspect the internal node listener on port <code>8090</code> (which is intentionally <strong>not</strong> exposed through host ingress):</p>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/health&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:false,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/health" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Internal node listener (inside the gateway container only — expects {&quot;status&quot;:&quot;ok&quot;,&quot;nodes&quot;:1})</span>
-docker compose <span class="hljs-built_in">exec</span> gateway wget -q -O - http://127.0.0.1:8090/health
-
-<span class="hljs-comment"># Negative check: node protocol must return 404 through host ingress :8080</span>
-curl -i http://127.0.0.1:8080/v1/node/identity</code></pre></div>
-</div></section>
-<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Mint a least-privilege user API key<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Never use <code>GATEWAY_ADMIN_KEY</code> for everyday chat or browser apps. Create a scoped <code>user</code> key limited to <code>llama3.2*</code> and a monthly token budget:</p>
-<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -X POST http://127.0.0.1:8080/v1/admin/keys \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$GATEWAY_ADMIN_KEY</span>&quot;</span> \
-  -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
-  -d <span class="hljs-string">&#x27;{&quot;name&quot;:&quot;tutorial-user&quot;,&quot;role&quot;:&quot;user&quot;,&quot;models&quot;:[&quot;llama3.2*&quot;],&quot;min_trust&quot;:&quot;trusted&quot;,&quot;monthly_token_cap&quot;:500000}&#x27;</span></code></pre></div>
-<p>Copy the returned <code>key</code> value once (the gateway stores only its SHA-256 hash in <code>GATEWAY_STATE_FILE</code> on <code>gateway_data</code> so it survives restarts).</p>
-</div></section>
-<aside class="callout secure"><p class="callout-title">Clean shutdown without losing keys</p><div class="callout-body">
-<p>Run <code>docker compose --profile p2p-node down</code> to stop containers while preserving <code>gateway_data</code> (keys, signing key, approvals) and model blobs. Only pass <code>-v</code> when you intentionally want to wipe volumes and start fresh.</p>
+<aside class="callout note"><p class="callout-title">When this was last run</p><div class="callout-body">
+<p>This page was checked against the files of the repository, but not started for this page: the computer it was written on
+has no container engine. The same stack was last started by its automatic test on 19 December 2026, on Linux, with the
+Python node: all 35 checks of the question path and all checks of the networks passed
+(<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-19_190000Z_ci-local-compose_664cbe5/RUN.md" rel="noopener noreferrer" class="src-link">archived run</a>). With the Go node it passed
+on <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-21_182844Z_docker-p2p_d372a09/RUN.md" rel="noopener noreferrer" class="src-link">21 November 2026</a>.</p>
 </div></aside>
-<p>Next: <a href="web-client-hello.html">Build Your First P2P Web Client</a>.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>Docker with Compose 2.17 or newer. On Windows that is Docker Desktop with WSL 2; type the commands into the window of
+your WSL Linux. We did not try that.</li>
+<li>Python 3.10 or newer, Git and <code>openssl</code>.</li>
+<li>About 10 GB of free disk space. The container of the engine may use up to 8 GB of memory; the small model of this page
+needs about 3 GB.</li>
+<li>Ports 8080 and 3000 free on your computer.</li>
+</ul>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">git <span class="hljs-built_in">clone</span> --depth 1 https://github.com/Shatoshinakamoto/nexus-p2p-network
+<span class="hljs-built_in">cd</span> nexus-p2p-network
+docker compose version</code></pre></div>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Run the automatic test first<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 scripts/p2p.py docker-p2p --node-lang go</code></pre></div>
+<p>It builds the images, downloads the model <code>llama3.2:1b</code>, starts everything under a name of its own with new random
+keys, tests it, stops engine and node to see that no answer comes from elsewhere, and removes everything again. The
+first time takes long because of the downloads. The end of a good run contains lines like these:</p>
+<div class="code" data-lang="text" data-title="from the archived run of 19 December 2026, shortened"><div class="code-title">from the archived run of 19 December 2026, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">PASS network isolation: gateway cannot reach provider Ollama
+PASS network isolation: web cannot resolve provider Ollama
+PASS network isolation: p2p-node can reach provider Ollama
+PASS host port: node protocol not served through ingress (404)
+PASS non-empty completion routed gateway-&gt;node-&gt;ollama
+PASS inference fails closed while provider is unavailable (no direct Ollama fallback)</code></pre></div>
+<p>If this works on your computer, the next steps work as well: they use the same file.</p>
+</div></section>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Make the secrets<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 deploy/generate_env.py</code></pre></div>
+<p>This writes <code>deploy/.env</code> with three random values: the admin key, the token with which a node joins, and a signing key.
+The file for Compose asks for the signing key, but it is meant for an older way to connect nodes and has no use in this
+stack. Only your user can read <code>deploy/.env</code>, and Git ignores it. Add your choices and the first account of the web app:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cat</span> &gt;&gt; deploy/.env &lt;&lt;<span class="hljs-string">EOF
+NODE_LANG=go
+OLLAMA_MODEL=llama3.2:1b
+WEB_DATA_KEY=$(openssl rand -base64 32)
+WEB_ADMIN_EMAIL=you@example.org
+WEB_ADMIN_PASSWORD=$(openssl rand -hex 16)
+EOF</span></code></pre></div>
+<p><code>NODE_LANG</code> can also be <code>python</code>, <code>rust</code>, <code>cpp</code> or <code>typescript</code>. The web app needs <code>WEB_DATA_KEY</code> to give each account a
+gateway key of its own. Check the result. This also works while no container runs:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">docker compose --env-file deploy/.env --profile p2p-node config --services</code></pre></div>
+<div class="code" data-lang="text" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">gateway
+web
+ingress
+p2p-ollama
+p2p-model-init
+p2p-node</code></pre></div>
+<p>A <strong>profile</strong> is a named group of services. Without <code>--profile p2p-node</code> you get only the first three, and nobody could
+answer a question.</p>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Start the engine and load the model<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">docker compose --env-file deploy/.env --profile p2p-node up -d --build --<span class="hljs-built_in">wait</span> p2p-ollama
+docker compose --env-file deploy/.env --profile p2p-node run --<span class="hljs-built_in">rm</span> p2p-model-init</code></pre></div>
+<p>The second command is a short job. It alone may use the internet, downloads the model into the store of the engine, and
+ends. The engine itself has no way out.</p>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Start the gateway, the node and the web app<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">docker compose --env-file deploy/.env --profile p2p-node up -d --build --<span class="hljs-built_in">wait</span> gateway web p2p-node ingress
+docker compose --env-file deploy/.env --profile p2p-node ps
+curl -s http://127.0.0.1:8080/health</code></pre></div>
+<p><code>--wait</code> returns when every part says that it is healthy. The health answer should then name one node:
+<code>{&quot;nodes_online&quot;:1,&quot;status&quot;:&quot;ok&quot;}</code>.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Ask a question<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Make a key for yourself with the admin key, then ask.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">ADMIN=<span class="hljs-string">&quot;<span class="hljs-subst">$(sed -n &#x27;s/^GATEWAY_ADMIN_KEY=//p&#x27; deploy/.env)</span>&quot;</span>
+curl -s http://127.0.0.1:8080/v1/admin/keys -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;name&quot;:&quot;me&quot;,&quot;monthly_token_cap&quot;:100000}&#x27;</span>
+
+<span class="hljs-built_in">export</span> P2P_KEY=YOUR-KEY
+curl -s http://127.0.0.1:8080/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;llama3.2:1b&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Say hello.&quot;}]}&#x27;</span></code></pre></div>
+<p>Put the value after <code>&quot;key&quot;</code> in place of <code>YOUR-KEY</code>. The web app is at <code>http://127.0.0.1:3000</code>; sign in with the address
+and the password from <code>deploy/.env</code>.</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Try the short cut yourself<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>The gateway asks the engine directly. This must fail:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">docker compose --env-file deploy/.env --profile p2p-node <span class="hljs-built_in">exec</span> gateway \
+  wget -q -T 3 -O - http://p2p-ollama:11434/api/version</code></pre></div>
+<p>And the port for nodes must not be reachable from your computer. This must give 404:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -o /dev/null -w <span class="hljs-string">&#x27;%{http_code}\n&#x27;</span> http://127.0.0.1:8080/v1/node/identity</code></pre></div>
+<p>Both are also checks of the automatic test.</p>
+</div></section>
+<h2 id="the-networks">The networks</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Network</th>
+<th>Who is on it</th>
+<th>Way out to the internet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web_control</code></td>
+<td>ingress, web, gateway</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>provider_control</code></td>
+<td>gateway, node</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>provider_backend</code></td>
+<td>node, engine, the download job</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>gateway_bridge</code></td>
+<td>gateway, and Redis with the profile <code>cache</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>model_egress</code></td>
+<td>the download job only</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>host_access</code></td>
+<td>ingress only</td>
+<td>yes, because it carries the two open ports</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ingress</code> is a small doorman. It is the only part with ports on your computer, 8080 and 3000, and only on
+<code>127.0.0.1</code>. Other profiles add parts: <code>sandbox</code> for running code, <code>cache</code> for Redis, <code>postgres</code> for a database that
+nothing uses yet, <code>direct-ollama</code> for an older layout without a node. The <a href="../learn/configuration-and-deployment.html">settings of a gateway</a>
+explain when you need them.</p>
+<h2 id="stop-and-clean-up">Stop and clean up</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">docker compose --env-file deploy/.env --profile p2p-node down</code></pre></div>
+<p>Keys, accounts and models stay and are there after the next start. With <code>--volumes</code> at the end, <code>down</code> deletes them too.
+Then also delete <code>deploy/.env</code>.</p>
+<aside class="callout honest"><p class="callout-title">What this stack is and is not</p><div class="callout-body">
+<ul>
+<li>It is a stack for trying and developing. Inside the container networks the parts talk over plain HTTP; the file sets
+<code>GATEWAY_ALLOW_INSECURE_HTTP</code> for that. Do not publish its ports to other computers. For a gateway that others use,
+there are <a href="../learn/configuration-and-deployment.html">other layouts with TLS</a>.</li>
+<li>Containers share the kernel of the computer. They separate the parts, but they are a weaker wall than separate
+machines.</li>
+<li>Everything runs on one computer. It proves the way of a question, not the way through the internet.</li>
+<li>The archived run of 19 December is marked &quot;partial&quot;, because one job for Windows and one image for tests could not
+run there. The checks of this stack all passed in it.</li>
+<li>Steps 2 to 6 by hand were checked only with <code>docker compose config</code>. The outputs in step 1 come from the archive.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="run-without-containers.html">Run the same parts without containers</a>.</li>
+<li><a href="../learn/security-and-network-isolation.html">All protections in one table</a>.</li>
+<li><a href="../learn/community-sharing.html">Lend your computer with one setup script</a>.</li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/index.html"><span>Previous</span>Overview</a><a class="pager-next" href="../tutorials/web-client-hello.html"><span>Next</span>Build Your First P2P Web Client</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/web-client-hello.html"><span>Previous</span>Your first web page that asks the network</a><a class="pager-next" href="../tutorials/peer-health-and-scheduler-explain.html"><span>Next</span>See your node, ask why it was chosen, and switch it off</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l3"><a href="#step-1">1. Verify prerequisites</a></li><li class="toc-l3"><a href="#step-2">2. Run the canonical automated P2P acceptance check</a></li><li class="toc-l3"><a href="#step-3">3. Start a persistent local P2P dev stack for interactive work</a></li><li class="toc-l3"><a href="#step-4">4. Confirm gateway health and attached node count</a></li><li class="toc-l3"><a href="#step-5">5. Mint a least-privilege user API key</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l3"><a href="#step-1">1. Run the automatic test first</a></li><li class="toc-l3"><a href="#step-2">2. Make the secrets</a></li><li class="toc-l3"><a href="#step-3">3. Start the engine and load the model</a></li><li class="toc-l3"><a href="#step-4">4. Start the gateway, the node and the web app</a></li><li class="toc-l3"><a href="#step-5">5. Ask a question</a></li><li class="toc-l3"><a href="#step-6">6. Try the short cut yourself</a></li><li class="toc-l2"><a href="#the-networks">The networks</a></li><li class="toc-l2"><a href="#stop-and-clean-up">Stop and clean up</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
@@ -139,6 +234,5 @@ curl -i http://127.0.0.1:8080/v1/node/identity</code></pre></div>
   <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
 </dialog>
 <script type="module" src="../assets/site.js"></script>
-<script type="module" src="../assets/live.js"></script>
 </body>
 </html>

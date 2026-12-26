@@ -1,101 +1,114 @@
 ---
-title: Universal Accounts, Federation Hubs, Reputation & Credits
-description: Complete architectural guide to p2p-accounts (:8081 OAuth 2.0 PKCE, Passkeys, TOTP, crypto-shredded visited copies), nested Federation Hubs (:8082 HTTPS-only, clusters, monitor role), public-node reputation, known-answer canary & duplicate output checks, non-monetary contributor credits, and opt-in Master Gateway / P2P-AI-Stuns.
+title: Accounts for your network
+description: One account for gateways, the website and the desktop app, with password, passkey or a second factor, short tokens, and credits for helpers.
 group: Run a gateway
 order: 340
-lab: ed25519-federation-hub-mesh
+status: verified
+status_note: The account service, sign-in at a gateway, at the website and from the desktop app, and passkeys in a real browser passed with the real programs, always on one computer; credits passed in automated tests only.
+ref: docs/features/account-service.md, docs/features/contributor-accounts.md, docs/features/contributor-credits.md, docs/features/mfa.md, docs/commands/p2p-accounts.md
+lab: p2p-universal-account-id
 tutorial: federation-accounts-and-nexus-parity
 ---
-# Universal Accounts, Federation Hubs, Reputation &amp; Credits
+# Accounts for your network
 
-Running a single private gateway for your team is straightforward. Scaling P2P-AI into an interconnected community of independent operators — without forcing everyone into one central database or trusting strangers blindly — relies on five interlocking Go subsystems: **Universal Accounts** (`ADR-030`), **Nested Federation Hubs** (`ADR-024`), **Node Reputation &amp; Output Checks** (Rank 9a/9b), **Contributor Credits** (Rank 9c), and the **Opt-In Master Gateway / `P2P-AI-Stuns`** (`ADR-032`/`ADR-037`).
-
-:::plain In plain English
-Think of P2P-AI's community layer like federated email combined with short-lived hotel keycards:
-- **Universal Accounts (`p2p-accounts` `:8081`)** let you keep one sign-in (with Passkeys and TOTP MFA) at a home you trust, while visited gateways receive only a **5-minute single-gateway token** and an encrypted temporary project copy whose decryption key lives strictly in RAM and vanishes when you leave.
-- **Federation Hubs (`:8082` HTTPS-only)** let independent gateways pool spare capacity — and even nest inside parent hubs — without ever handing a hub admin access over member nodes or user files.
-- **Reputation, Canaries &amp; Contributor Credits** protect public gateways from flaky or dishonest stranger nodes (slow start at `0.2`, random known-answer canaries, trusted-node duplicate comparisons, and a 7-day credit holding window that voids pending credits on any strike — with **zero money or payment data**).
+:::plain One membership card instead of many keys
+A gateway normally hands out keys, like a house that gives each guest a copy of the door key. With many guests and many houses that gets messy.
+An account works like a membership card. You show it at one office, and the office gives you a day ticket for the house that you want to visit.
+The house sees that the ticket is real. It learns neither your password nor your mail address.
+Here the office is the program `p2p-accounts`, and a ticket is good for 5 minutes.
 :::
 
-## 1. Universal Accounts (`p2p-accounts` `:8081`, ADR-030)
+## What you can do with it
 
-Implemented in `P2P-AI-Gateways/Go/internal/accounts/` (Phases `A1`, `A2a`, `A2b`, Web &amp; Desktop sign-in built):
+`p2p-accounts` is a small program that you run yourself, usually beside a [hub](federation-hub.html). People have one account there. They use it at each gateway that trusts this service.
 
-- **Strict OAuth 2.0 + PKCE S256 (`RFC 7636`, `RFC 8252`):** every sign-in requires S256 PKCE (`43`-char challenge), returns `iss` (`RFC 9207`) against mix-up attacks, and limits native apps to `http://127.0.0.1:<port>` or `http://[::1]:<port>` loopback literals (never `localhost`, which can be re-pointed).
-- **Modern phishing-resistant auth:** supports **WebAuthn Passkeys** (`/authorize/passkey/*`, `/v1/me/passkeys`), **TOTP MFA** (`/v1/me/totp/*`), SP 800-63B password blocklists, double-submit CSRF cookies (`HttpOnly`, `SameSite=Strict`), and per-IP rate limiting (`20/min` credentials, `5/h` signups).
-- **Public discovery &amp; JWKS:** `GET /healthz`, `GET /.well-known/oauth-authorization-server` (RFC 8414 metadata), `GET /v1/config`, and `GET /v1/keys` (Ed25519 `EdDSA` OKP JWK).
-- **Privacy &amp; crypto-shredding on visited gateways:**
-  - Access tokens live **5 minutes**, carry **one gateway ID** as `aud`, and use a **pairwise subject ID** so two visited gateways cannot correlate the same user across logs (`OIDC Core 8.1`).
-  - Temporary project copies on visited gateways are encrypted with **AES-256-GCM** (random 96-bit nonce per file) under a 256-bit copy key held strictly in memory; dropping the key on disconnect or revocation immediately crypto-shreds the copy ahead of the 24-hour purge timer (`NIST SP 800-88`).
-  - Revocations propagate from `p2p-accounts` through the Federation Hub heartbeat to every member gateway in **~4 seconds** (measured in Phase `A2b`).
+**It is not part of a normal installation, and nothing uses it until you set it up.** Without it the [keys of the gateway](gateway-keys-and-limits.html) work as always.
 
-## 2. Nested Federation Hubs &amp; Clusters (`:8082`, ADR-024)
+| Part | State | How to use it |
+|---|---|---|
+| Account service | checked with the real program | `p2p-accounts`, set by environment variables only |
+| Sign-in at a Go gateway | checked with the real programs, off | `GATEWAY_ACCOUNTS_ACCEPT=on` |
+| Sign-in on the website | checked with the real programs, off | the `WEB_ACCOUNTS_` settings |
+| Sign-in in the desktop app | checked on one Windows PC | on the Account page of the app |
+| Helper accounts | checked with the real programs, off | `GATEWAY_CONTRIBUTOR_ACCOUNTS=on` |
+| Credits | automated tests, off | `GATEWAY_CREDITS=on` |
 
-Implemented in `P2P-AI-Gateways/Go/internal/gateway/{federation_hub.go,federation_hub_clusters.go,federation_member.go}`:
+## Ways to sign in
 
-- **HTTPS-only member listener (`:8082`):** refuses to start without TLS 1.2+ (`CWE-319`). Members always connect **outbound** (`POST /v1/member/hello`, `/v1/member/auth`, `/v1/member/heartbeat`, `/v1/member/command_result`, `/v1/member/leave`), authenticating via a SHA-256-stored enrollment token + Ed25519 challenge (`P2PFED-AUTH-V1`).
-- **Narrow command allow-list (`P2PFED-CMD-V1`, 120 s TTL):** a hub can send only `fed_infer`, `fed_cancel`, and opt-in `fed_experience`. There is **no** admin, file, or shell command — even a stolen hub key can only spend a member's configured federation quota (`GATEWAY_FEDERATION_MAX_CONCURRENT`, `GATEWAY_FEDERATION_MONTHLY_TOKENS`).
-- **Nested gateways of gateways &amp; clusters (`Slices 7e–7g`):** a hub can itself enroll as a member of an upper hub, reporting bounded `gateways` and `depth` counts. Operators group members into up to `64` named clusters and expose live dashboards safely using a least-privilege **`monitor` key role** restricted strictly to 4 `GET` routes (`/v1/admin/federation/{hub,members,clusters,placement}`).
-- **Effective trust floor:** `private` requests stay strictly local; federated work requires both the member and its node to satisfy the request tier:
+- **Mail address and password.** The password has 10 to 128 characters and must not be on the list of common ones.
+- **A code from an app on your phone** as a second factor. It changes every 30 seconds.
+- **A passkey.** Your device proves who you are with a PIN, a fingerprint or your face. A false website can not pass it on.
 
-$$
-T_{\text{eff}}(m, n) = \min\bigl(T_{\text{hub}}(m),\; T_{\text{member}}(n)\bigr), \qquad R_{24\text{h}}(m) = \frac{N_{\text{ok}, 24\text{h}} + 1}{N_{\text{ok}, 24\text{h}} + N_{\text{fail}, 24\text{h}} + 2}
-$$
+The operator makes new accounts, each with a one-time password that the person must change. Sign-up for everybody is `closed` unless you set `ACCOUNTS_SIGNUP=open`. Checking addresses by mail (`ACCOUNTS_EMAIL_VERIFY`) is off by default.
 
-## 3. Public-Node Reputation, Output Checks &amp; Contributor Credits (Rank 9)
+The website program has its own accounts too, with ten recovery codes. They are separate from this service unless the operator connects them.
 
-Built 2026-11-23 in `P2P-AI-Gateways/Go/internal/gateway/{reputation.go,output_checks.go,credits.go}`:
+## What happens when you sign in
 
-```mermaid alt="Public node request flowing through reputation scoring, background canary and duplicate checks, and 7-day contributor credit hold"
-flowchart LR
-  Req["Public Request"] --> Node["Public P2P Node"]
-  Node -->|"Answer"| User["Caller (unchanged)"]
-  Node -->|"good += 1 / fault: bad += 3"| Rep["Reputation Score\n(good+1)/(good+bad+5)\n7d half-life"]
-  Node -.->|"1 in N (crypto/rand)"| Can["Canary Check\n(known answer, wt=20)"]
-  Node -.->|"Share p (temp=0)"| Dup["Trusted Duplicate\n(Jaccard overlap, wt=10)"]
-  Can -->|"mismatch -> Strike"| Rep
-  Dup -->|"mismatch -> Strike"| Rep
-  Rep -->|"good+bad >= 10 &\nscore < 0.25"| Q["Quarantined\n(Admin clear only)"]
-  Node -->|"Bounded tokens"| Cred["Pending Credits\n(7-day hold)"]
-  Rep -.->|"Strike voids pending"| Cred
-  Cred -->|"7d clean"| Bal["Spendable Overage Credits\n(zero money)"]
+1. An app opens the page of the account service in your browser. The app never sees your password.
+2. The browser brings a short code back to the app. It is good for 60 seconds and works once.
+3. The app changes the code for a **refresh token**. This one stays on your device, up to 30 days, and changes at every use.
+4. For each gateway the app asks for an **access token**. It opens one gateway, for 5 minutes.
+5. The gateway checks the signature and makes an ordinary user key for you. So limits, budgets and usage work as for any key.
+
+```json title="a token answer from the tutorial, shortened"
+{"scope": "chat projects:read projects:write missions", "audience": "hub-1", "expires_in": 300}
 ```
 
-:::math Reputation decay, output-check strikes &amp; credit bounds
-1. **Reputation score** (`GATEWAY_REPUTATION=on`, applied to `public` nodes only — never lowers or raises admin-assigned `trusted`/`private` tiers):
-   - Every fresh public identity starts at **slow start** $S_0 = \frac{0 + 1}{0 + 0 + 5} = 0.20$, limiting Sybil traffic gain.
-   - Completed requests add `+1` to `good`; faults add `+3` to `bad`; canary mismatches add strike weight `20`; duplicate mismatches add weight `10`. Tallies decay exponentially with half-life `GATEWAY_REPUTATION_HALF_LIFE_DAYS` (default 7 d):
+Each gateway knows you under another made-up name. Two gateways can not see from it that you are the same person. An account never opens the admin pages of a gateway. We tried it:
 
-$$
-S(n) = \frac{\text{good} + 1}{\text{good} + \text{bad} + 5} \in (0, 1), \qquad \text{PlacementBonus} = 30 \cdot S(n)
-$$
+```json
+{"error": {"code": "forbidden", "message": "this route needs an API key, not an account sign-in"}}
+```
 
-   - Once $\text{good} + \text{bad} \ge 10$ and $S(n) < 0.25$ (`GATEWAY_REPUTATION_QUARANTINE`), the node is automatically **quarantined** across all Redis replicas until an admin explicitly clears it (`POST /v1/admin/nodes/state`).
+You can see your signed-in devices and sign one out. A hub passes this on to its gateways within seconds. A gateway without a hub can ask the service every 30 seconds, if you give it a key for this. Without both, an open token ends after its 5 minutes.
 
-2. **Output checks (`output_checks.go`):**
-   - **Canaries (`GATEWAY_CANARY_FILE`, `GATEWAY_CANARY_EVERY=50`):** `crypto/rand` picks ~2% of public completions to follow with a private known-answer prompt (`temperature=0`, at most 2 concurrent background checks, 60 s cap).
-   - **Duplicates (`GATEWAY_DUPLICATE_SHARE`, `GATEWAY_DUPLICATE_MIN_SIMILARITY=0.5`):** re-runs a share of non-streamed `temperature=0` public answers (never files, tools, or workspaces) on a `trusted`/`private` node and checks Jaccard word overlap.
+## Accounts for helpers
 
-3. **Contributor credits (`credits.go`, non-monetary):**
-   - Approved nodes linked to a non-admin `contributor_key` and current `terms_version` accrue bounded token counts (`eval_count <= num_predict`, `prompt_eval_count <= 2 * est + 64`) into a **7-day holding ledger** (`GATEWAY_CREDITS_HOLD_DAYS`).
-   - Any canary/duplicate strike or quarantine **voids all pending credits** earned by that node. Matured credits automatically pay for overage past the contributor key's `monthly_token_cap` — with zero currency, pricing, or payout surface.
+Somebody who lends a computer to your network can tie it to an account. This needs a sign-in with a second factor or a passkey. A password alone is refused. The computer then signs a one-time question of the gateway, which shows that this person really has its key. An account can have 8 computers unless you change the limit.
+
+The gateway can count what a computer did well and badly. This is called **reputation** (`GATEWAY_REPUTATION=on`, off by default). A helper sees one number for all own computers.
+
+## Credits are not money
+
+With `GATEWAY_CREDITS=on` a helper earns credits for the words that the own computer answered, counted in tokens.
+
+- Credits wait for 7 days. If the computer fails a check in this time, the waiting credits are lost.
+- They do one thing only: when your key reaches its monthly limit on **this** gateway, credits pay for the rest.
+- They have no price. They can not be paid out, sold or taken to another gateway.
+- The operator must switch on approval of computers (`GATEWAY_NODE_REQUIRE_APPROVAL`) and reputation first.
+- Without a file (`GATEWAY_CREDITS_FILE`) or a Redis database they are gone when the gateway restarts.
+
+`GET /v1/usage` shows your own credits.
+
+:::secure How it is kept safe
+- Passwords are stored only as a slow fingerprint (PBKDF2, 600,000 rounds) (CWE-916).
+- After 5 wrong tries in 15 minutes the account is locked for 15 minutes (CWE-307).
+- Somebody who uses an old refresh token again ends the whole session.
+- The service refuses plain http, except on your own computer with a test switch.
+- Files with keys must be readable for their owner only, or the program does not start (CWE-732).
 :::
 
-## 4. Opt-In Master Gateway &amp; `P2P-AI-Stuns` (`ADR-032` / `ADR-037`)
-
-Originally designed in `ADR-032` (2026-11-21) and updated to **strict opt-in** by `ADR-037` (2026-11-30):
-
-- **Default off:** `GATEWAY_MASTER=off` on gateways and `serve_master=false` on all five node languages; public STUN (`--stun public`) works independently without contacting any master server.
-- **Opt-in benefits (`--master`):** registered gateways appear in the project directory, join the root open hub under the dedicated `master` origin (separate from `public_network`), and can pull the master's signed `GET /v1/stuns` list (up to 16 `P2P-AI-Stuns` servers running `p2preach stun-serve` on UDP 3478, live-probed by the master and signed for 1 h against the pinned release root key).
-
-:::secure Defense-in-depth across accounts, federation &amp; public nodes
-- **CWE-208 / CWE-307 / CWE-352**: constant-time SHA-256 admin key &amp; enrollment token checks, per-IP lockouts, strict double-submit CSRF cookies, and `Cache-Control: no-store` on every account response.
-- **CWE-807**: reputation scores, output checks, and contributor credit bounds rely strictly on the gateway's own measurements — never on node self-reports.
-- **CWE-362 / CWE-636**: contributor credits refuse to start alongside multi-replica Redis until shared ledgers exist; damaged reputation, canary, or credit state files abort startup rather than silently resetting balances.
+:::honest What this does not do
+- The operator of the account service can sign in as anybody at the gateways that trust it. Trust only a service of people you know.
+- There is no "password forgotten" mail. The operator deletes the account and makes a new one.
+- The signing key can not be changed by a command yet. The service runs as one single program.
+- An account says nothing about who may read your question. A volunteer who answers it can read it.
+- Archived runs: [the service, with mail check](repo:HistoryTest/runs/2026-12-12_135703Z_accounts_94afe16/RUN.md), [sign-in at a gateway](repo:HistoryTest/runs/2026-11-17_091705Z_accounts_babbfc1/RUN.md), [passkeys in a browser](repo:HistoryTest/runs/2026-11-17_194219Z_accounts_76ed3dd/RUN.md), [helper accounts](repo:HistoryTest/runs/2026-12-12_141343Z_contributor-e2e_aa93421/RUN.md) on Linux, and the [desktop app](repo:HistoryTest/runs/2026-11-23_042119Z_desktop_c662931/RUN.md) on Windows. There is none for a public server with many people.
 :::
 
-## Next steps
+:::code Where this lives in the code
+- [internal/accounts](repo:P2P-AI-Gateways/Go/internal/accounts): passwords, passkeys, tokens and pages.
+- [accounts_accept.go](repo:P2P-AI-Gateways/Go/internal/gateway/accounts_accept.go): how a gateway checks a token.
+- [contributor_accounts.go](repo:P2P-AI-Gateways/Go/internal/gateway/contributor_accounts.go) and [credits.go](repo:P2P-AI-Gateways/Go/internal/gateway/credits.go): helpers and credits.
+:::
 
-- Run the live loopback inspector app: [Accounts, Federation &amp; Hub Inspector](../examples/accounts-and-federation.html)
-- Follow the hands-on lab: [Federation Hub, Universal Accounts &amp; NEXUS Parity Gate](../tutorials/federation-accounts-and-nexus-parity.html)
-- Inspect the 3D simulation: [Ed25519 Federation Hub Mesh &amp; Universal Accounts](../lab/ed25519-federation-hub-mesh.html)
+The addresses of the account service:
+
+```gen routes service=accounts prefix=/v1/me
+```
+
+## Next
+
+- [One account, two gateways](../tutorials/federation-accounts-and-nexus-parity.html): try all of it on one computer.
+- [Web and desktop apps](web-and-desktop-apps.html): where people sign in.

@@ -1,9 +1,111 @@
 ---
-title: One model over several cards
-description: The ways this repository can split a model, what each needs and what was measured.
+title: One model over two graphics cards or computers
+description: The three ways this repository can run a model in two halves, what each needs, what was measured on which hardware, and when it is not worth it.
 group: Big models
 order: 510
+status: verified
+status_note: Splitting a model over the two graphics cards of one Windows computer passed archived runs; the two halves were never run on two separate computers.
+ref: docs/features/split-sessions.md, docs/commands/p2psplit.md, docs/commands/p2pshard.md, docs/configuration/gateway-sharded-pipelines.md, docs/features/gateway-plan-signing.md
+lab: distributed-tensor-pipeline, p2p-kv-activation-frame
+tutorial: distributed-cpp-and-benchmarks
 ---
-# One model over several cards
+# One model over two graphics cards or computers
 
-STUB
+:::plain Two people carry a sofa
+A sofa is too heavy for one person, but two can carry it. They have to walk in step, and at every corner one waits for the
+other. So two people are not twice as fast as one strong person. They can only carry something that one alone can not lift.
+A model over two graphics cards is the same: you do it because the model does not fit on one card, not because it gets faster.
+:::
+
+A model is a stack of **layers**. Each layer works on the numbers of the layer before it. The first half of the stack can be on
+one card and the second half on another. For each new piece of text, called a **token**, the first half sends its numbers to
+the second half, and the second half answers with the token.
+
+## Three ways
+
+| Way | For whom | What it needs |
+|---|---|---|
+| **Split helper** `p2psplit` | two cards in one computer that belongs to you | the volunteer setup, the C++ programs or a NEXUS Engine |
+| **Split session** of a gateway | an operator who wants to offer a split model to the users of a gateway | a list of split models, a key for plans, certificates for both halves |
+| **The C++ programs** by themselves | engineers | certificates, a signed plan, two commands |
+
+All three use the same two parts: a **head** with the first layers and a **tail** with the rest. The first two ways only start
+them for you. None of them is on by default, and the setup script calls the split helper experimental.
+
+### The split helper
+
+`p2psplit init` reads the number of layers in your model file, makes certificates and keys, and writes the settings. `p2psplit
+run` starts both halves and keeps them running. The desktop app has a checkbox for it, and the setup script has
+`--split-model`.
+
+```gen flags program=p2psplit names=setup,model,split,backend,head-gpu,tail-gpu,n-ctx,engine
+```
+
+Without `--split` the first card gets about 70 percent of the layers. If your cards are different, give a number
+yourself.
+
+### The split session
+
+The operator writes a file with the split models and names it in `GATEWAY_SHARDED_PIPELINES_FILE`. After that, people ask for
+such a model like for any other. For each question the gateway signs a **plan**: which half runs where, which model file, and until
+when the plan is valid. The program `p2pshard` receives it and runs the head. The gateway never sees the numbers that travel
+between the halves.
+
+A gateway can also start a head by itself (`GATEWAY_HEAD_DRIVER=on`). Then an administrator has to approve a plan in advance for
+every single question. That is for experiments, not for daily use.
+
+### The programs themselves
+
+The [page about the C++ runtime](distributed-cpp-runtime-and-math.html) explains them, and
+[the tutorial](../tutorials/distributed-cpp-and-benchmarks.html) runs both halves on one computer without a graphics card.
+
+## What was measured
+
+All rows are archived runs with the C++ programs on one Windows computer with two AMD cards, a Radeon RX 7900 XT and a Radeon RX 580,
+through Vulkan. The answers had 12 tokens or fewer, so take the numbers as a first impression.
+
+| Model | Layers per card | Result |
+|---|---|---|
+| Qwen2.5 32B | 46 and 18 | [4.92 tokens a second](repo:HistoryTest/runs/2026-11-23_035000Z_sharded_901474c/RUN.md), 13.8 GB and 6.0 GB of weights |
+| Qwen2.5 32B | 42 and 22 | [refused](repo:HistoryTest/runs/2026-11-23_034800Z_sharded_901474c/RUN.md): the smaller card did not have enough free memory |
+| Qwen3-Coder 30B | 36 and 12 | [3.80 tokens a second](repo:HistoryTest/runs/2026-11-23_035300Z_sharded_901474c/RUN.md), the same 12 tokens as in one piece |
+| Qwen2.5 32B through a gateway | 46 and 18 | [first answer after 62 seconds, second after 1.2](repo:HistoryTest/runs/2026-11-23_083000Z_split-sessions_0b11c66/RUN.md) |
+
+The long first answer is the time to load the model. After that the head stays in memory.
+
+On Linux the way through a gateway passed with processors only, [in one computer](repo:HistoryTest/runs/2026-11-23_044252Z_split-sessions_d6d61cd/RUN.md).
+A head of the C++ programs and a tail of the NEXUS Engine, and the other way round, also
+[worked together](repo:HistoryTest/runs/2026-12-07_082510Z_split-nexus-interop_6cf0685/RUN.md), again on processors.
+
+:::secure How it is kept safe
+- Both halves show each other certificates, and the connection is encrypted with TLS 1.3.
+- Each half checks the signature of the plan, the fingerprint of the model file and its own part before it starts. A plan works
+  once; the tail keeps a list of used plans.
+- A split model goes only to the head node that the operator named, or to a second one that the operator named as a
+  replacement. If both are away, the question fails and is not sent elsewhere.
+- `p2psplit` and `p2pshard` refuse to run as the administrator `root`.
+:::
+
+:::honest What this does not do
+- **Two halves, not more.** The gateway can sign plans with up to 64 parts, but the programs accept exactly two.
+- **It was never run between two computers.** Both halves were always in one machine. Over a home network each token has to make the
+  trip, and nobody has measured that here.
+- A split session answers one question at a time. A second one gets "busy". The answer arrives in one piece at the end, without
+  images, tools or a fixed JSON shape.
+- **Whoever runs a half can learn your text.** The head reads the question. The tail produces the answer, and it receives your
+  question as numbers, not as something secret. Nobody checks if the tail calculated honestly.
+- With the NEXUS Engine the helper uses processors only, not graphics cards.
+- If the model fits on one card, leave it there.
+:::
+
+:::code Where it lives
+- [The helper](repo:P2P-AI-Nodes/Go/internal/splitlocal) and [the head node](repo:P2P-AI-Nodes/Go/cmd/p2pshard)
+- [Split sessions in the gateway](repo:P2P-AI-Gateways/Go/internal/gateway/sharded_pipelines.go)
+- [The C++ programs](repo:P2P-AI-Distributed/CPP)
+:::
+
+## Next
+
+- [How the halves talk, and how much memory they need](distributed-cpp-runtime-and-math.html).
+- [Build it and run both halves on your computer](../tutorials/distributed-cpp-and-benchmarks.html).
+- [Which model fits on which computer](p2p-fit-and-federation.html).

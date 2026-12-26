@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXUS P2P Network: NEXUS P2P Network — Distributed AI Inference Network</title>
-<meta name="description" content="Pool GPU and CPU power across independent volunteer computers through one secure Go gateway speaking OpenAI and Ollama APIs, NEXUS Engine routing, outbound Ed25519-authenticated nodes, segmented Docker sandboxes, and a C++20 pipeline-parallel sharded runtime.">
+<title>NEXUS P2P Network: NEXUS P2P Network: share AI computers through one gateway</title>
+<meta name="description" content="Computers with a graphics card or a good processor lend their power to one gateway that speaks the OpenAI and Ollama APIs. How it works, how to try it, and what is tested and what is not.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="NEXUS P2P Network — Distributed AI Inference Network">
-<meta property="og:description" content="Pool GPU and CPU power across independent volunteer computers through one secure Go gateway speaking OpenAI and Ollama APIs, NEXUS Engine routing, outbound Ed25519-authenticated nodes, segmented Docker sandboxes, and a C++20 pipeline-parallel sharded runtime.">
+<meta property="og:title" content="NEXUS P2P Network: share AI computers through one gateway">
+<meta property="og:description" content="Computers with a graphics card or a good processor lend their power to one gateway that speaks the OpenAI and Ollama APIs. How it works, how to try it, and what is tested and what is not.">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -37,141 +37,107 @@
 
 <article class="content prose">
 <div class="hero">
-<h1 id="pool-volunteer-gpus-and-cpus-into-one-secure-nexus-p2p-network">Pool volunteer GPUs and CPUs into one secure NEXUS P2P network</h1>
-<p class="lead">NEXUS P2P Network connects independent compute nodes behind home and office NATs to a hardened Go control-plane gateway speaking the OpenAI and Ollama HTTP APIs. Nodes always dial out, verify Ed25519-signed commands, enforce local policy, and isolate provider NEXUS Engine / Ollama and code sandboxes on zero-egress container networks.</p>
+<h1 id="many-computers-one-address-for-ai">Many computers, one address for AI</h1>
+<p class="lead">People with spare computers run a small program, the node, beside their own AI engine. A gateway takes normal OpenAI and Ollama requests, picks a computer that has the model, and sends the answer back. The nodes call the gateway, so nobody has to open a port at home.</p>
 <div class="hero-actions">
-<p><a href="tutorials/run-segmented-stack.html">Run the segmented stack</a>
-<a href="examples/index.html">Copy a real web client</a>
-<a href="lab/index.html">Explore the 3D Visual Lab</a>
-<a href="gallery/index.html">Screenshots gallery</a>
+<p><a href="tutorials/run-without-containers.html">Try it on one computer</a>
+<a href="learn/full-stack-architecture.html">See how it works</a>
+<a href="lab/index.html">Open the Visual Lab</a>
 <a href="api/index.html">API reference</a></p>
 </div>
 </div>
-<div class="stats">
-<p><span class="stat"><b>299</b> HTTP routes across Gateway, Accounts &amp; Federation</span>
-<span class="stat"><b>65</b> interactive 3D architecture scenes</span>
-<span class="stat"><b>10</b> hands-on follow-along tutorials</span>
-<span class="stat"><b>4</b> zero-mock runnable web apps</span>
-<span class="stat"><b>2317</b> archived HistoryTest evidence runs</span>
-<span class="stat"><b>543</b> repository documents published</span></p>
-</div>
-<aside class="callout plain"><p class="callout-title">What NEXUS P2P Network is, in plain English</p><div class="callout-body">
-<p>Running large AI models usually requires buying one very expensive server or sending every prompt to a third-party cloud. NEXUS P2P Network lets a group of people — or a whole community — pool ordinary computers that already have GPUs or CPUs.</p>
-<p>Each volunteer runs a <strong>node</strong> next to their own NEXUS Engine or Ollama backend. A <strong>gateway</strong> accepts normal OpenAI and Ollama API requests, checks API keys, quotas, licences, and trust levels, signs each job with its Ed25519 key, and hands the job to an eligible node when that node checks in. Volunteer computers never open inbound firewall ports, and the gateway never reaches a volunteer's local engine directly. When a model is too large for any single GPU, the separate <strong>C++20 distributed runtime</strong> splits transformer layers across machines over direct mTLS worker-to-worker channels so tensors never touch the gateway.</p>
+<aside class="callout plain"><p class="callout-title">What this is, in plain English</p><div class="callout-body">
+<p>A large AI model needs a strong computer. Buying one is expensive, and sending everything to a big company is not for
+everybody. This software lets a family, a club or a company put the computers they already have behind one address.
+Programs that work with OpenAI or Ollama only need the new address and a key.</p>
 </div></aside>
-<h2 id="choose-your-path">Choose your path</h2>
+<h2 id="how-a-request-travels">How a request travels</h2>
+<figure class="diagram"><a class="only-dark" href="diagrams/a913ff0782a71745-dark.svg" title="Open the diagram at full size"><img src="diagrams/a913ff0782a71745-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="diagrams/a913ff0782a71745-light.svg" title="Open the diagram at full size"><img src="diagrams/a913ff0782a71745-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ol>
+<li>The gateway checks the key, its limits and how much trust the request asks for.</li>
+<li>It chooses a computer that has the model, is allowed to see the request and has room.</li>
+<li>It signs the job. The node checks the signature and its owner's own rules, asks its engine, and sends the words back
+as they appear.</li>
+</ol>
+<h2 id="start-here">Start here</h2>
 <div class="cards">
-<p><a class="card" href="learn/index.html"><span class="card-kicker">Architecture &amp; Math</span><span class="card-title">Learn how NEXUS P2P works (11 guides)</span><span class="card-text">Plain-English walkthroughs paired with protocol specs, NAT traversal ladders, pipeline-parallelism equations, KV-cache sizing math, and zero-trust isolation proofs.</span></a>
-<a class="card" href="tutorials/index.html"><span class="card-kicker">Hands-on</span><span class="card-title">Follow-along tutorials (10 guides)</span><span class="card-text">Start the segmented Docker stack, write a browser client, stream completions, dry-run scheduler scoring, build the C++20 runtime, and run sandboxed agent workspaces.</span></a>
-<a class="card" href="examples/index.html"><span class="card-kicker">Web developer</span><span class="card-title">Runnable web apps (4 apps)</span><span class="card-text">Copy-and-run vanilla HTML and JavaScript clients for streaming chat and live peer-mesh scheduler inspection against your local Go gateway on port 8080.</span></a>
-<a class="card" href="lab/index.html"><span class="card-kicker">Interactive 3D</span><span class="card-title">Visual Lab (65 Three.js scenes)</span><span class="card-text">Step visually through mandatory P2P inference routing, NEXUS Engine lanes, SyncFabric boards, licence routing, C++20 pipelines, STUN/ICE NAT punching, segmented sandboxes, and quorum scheduling.</span></a>
-<a class="card" href="gallery/index.html"><span class="card-kicker">Screenshots</span><span class="card-title">Desktop, Web &amp; IDE gallery (14 captures)</span><span class="card-text">Real captures from live runs of the NEXUS P2P Web Console, NEXUS P2P Desktop setup app, and NEXUS P2P IDE workspace.</span></a>
-<a class="card" href="api/index.html"><span class="card-kicker">Integrator</span><span class="card-title">HTTP API reference (299 routes)</span><span class="card-text">Every route served by the Go Gateway (235), Universal Accounts service (37), and Federation Hub (27), extracted from the source.</span></a>
-<a class="card" href="benchmarks/index.html"><span class="card-kicker">Measured</span><span class="card-title">Benchmarks (35 runs)</span><span class="card-text">Real CPU vs GPU decode speed (RX 7900 XT vs Ryzen 9 5900X), Vulkan multi-GPU layer splits, and load-test evidence from archived runs.</span></a>
-<a class="card" href="test-history/index.html"><span class="card-kicker">Audit trail</span><span class="card-title">TestHistory archive (2317 runs)</span><span class="card-text">Search and filter all 2317 SHA-256-chained test snapshots across 360 subsystems — including passes, failures, partial runs, and invalidations.</span></a>
-<a class="card" href="reference/index.html"><span class="card-kicker">Canonical docs</span><span class="card-title">Repository Reference (543 docs)</span><span class="card-text">Full rendered repository specifications, feature guides, CLI command manuals, Compose configurations, and the 1119-variable environment index.</span></a>
-<a class="card" href="roadmap/index.html"><span class="card-kicker">Honest status</span><span class="card-title">Roadmap</span><span class="card-text">Phase by phase: what passes in Docker today, what is partial, and what is still open before a public production release.</span></a></p>
+<p><a class="card" href="tutorials/run-without-containers.html"><span class="card-kicker">First steps</span><span class="card-title">Run a gateway and a node</span><span class="card-text">Two programs and an engine on one computer, without containers. The shortest way to a first answer.</span></a>
+<a class="card" href="learn/index.html"><span class="card-kicker">36 guides</span><span class="card-title">Learn</span><span class="card-text">Each guide begins in plain words, links to the source and says what was not tried.</span></a>
+<a class="card" href="tutorials/index.html"><span class="card-kicker">12 tutorials</span><span class="card-title">Tutorials</span><span class="card-text">Step by step, with commands that were run and the answers they gave.</span></a>
+<a class="card" href="examples/index.html"><span class="card-kicker">5 programs</span><span class="card-title">Examples</span><span class="card-text">Small programs to copy: a page server for the browser, a chat page, a view of the nodes.</span></a>
+<a class="card" href="lab/index.html"><span class="card-kicker">65 labs</span><span class="card-title">Visual Lab</span><span class="card-text">Move the sliders and watch how the network decides. Drawings of the logic, with links to the code.</span></a>
+<a class="card" href="api/index.html"><span class="card-kicker">299 routes</span><span class="card-title">API reference</span><span class="card-text">Every route of the gateway, the account service and the federation hub, read from the source.</span></a>
+<a class="card" href="gallery/index.html"><span class="card-kicker">14 pictures</span><span class="card-title">Screenshots</span><span class="card-text">The website, the desktop app and the editor, taken from running programs.</span></a>
+<a class="card" href="benchmarks/index.html"><span class="card-kicker">Measured</span><span class="card-title">Benchmarks</span><span class="card-text">Speed on a graphics card and without one, one model over two cards, and what happens when a part fails.</span></a>
+<a class="card" href="reference/index.html"><span class="card-kicker">549 documents</span><span class="card-title">Reference</span><span class="card-text">The documents of the repository: features, commands, configuration and 1124 environment variables.</span></a>
+<a class="card" href="test-history/index.html"><span class="card-kicker">2323 runs</span><span class="card-title">Test archive</span><span class="card-text">Every archived test run with its result, the failed and invalid ones too.</span></a>
+<a class="card" href="roadmap/index.html"><span class="card-kicker">Open work</span><span class="card-title">Roadmap</span><span class="card-text">What is done, what is half done and what is missing, read from the plan files.</span></a></p>
 </div>
-<h2 id="core-architectural-invariants">Core architectural invariants</h2>
+<h2 id="rules-the-code-keeps">Rules the code keeps</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Invariant</th>
-<th>What it guarantees</th>
-<th>Where to inspect it</th>
+<th>Rule</th>
+<th>What it means for you</th>
+<th>Read more</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Mandatory P2P routing</strong></td>
-<td>In P2P mode (<code>GATEWAY_P2P_ONLY=true</code>), the gateway has no <code>GATEWAY_OLLAMA_URL</code> and no network path to any Ollama container; offline nodes fail closed with <code>503</code></td>
-<td><a href="lab/mandatory-p2p-inference.html">Visual Lab: Mandatory P2P inference</a></td>
+<td>Nodes call out</td>
+<td>A computer that lends its power opens no port. The gateway cannot call it, it can only answer</td>
+<td><a href="learn/p2p-protocol-and-nat-traversal.html">The protocol</a></td>
 </tr>
 <tr>
-<td><strong>Outbound-only nodes</strong></td>
-<td>Volunteer nodes initiate every connection to gateway port <code>8090</code> (or traverse NAT via <code>p2preach</code> STUN/QUIC/relay); no open inbound port on volunteer machines</td>
-<td><a href="learn/p2p-protocol-and-nat-traversal.html">P2P Protocol &amp; NAT Traversal</a></td>
+<td>Jobs are signed</td>
+<td>A node runs only jobs with the gateway's signature, only models its owner listed, and no shell command from the network</td>
+<td><a href="learn/security-and-network-isolation.html">Safety</a></td>
 </tr>
 <tr>
-<td><strong>Ed25519-signed typed work</strong></td>
-<td>Every job, load, unload, and sandbox command is signed by the gateway's Ed25519 key with expiry and nonce; nodes independently enforce local policy</td>
-<td><a href="learn/security-and-network-isolation.html">Security &amp; Network Isolation</a></td>
+<td>Trust has three levels</td>
+<td><code>private</code>, <code>trusted</code> and <code>public</code>. A request can ask for a higher level, and a computer below it never sees the text</td>
+<td><a href="learn/scheduler-and-trust.html">How a gateway chooses a node</a></td>
 </tr>
 <tr>
-<td><strong>Zero tensor relay (ADR-001)</strong></td>
-<td>For multi-GPU sharded models, the gateway signs execution plans only; C++20 workers stream framed activation tensors directly worker-to-worker over mTLS</td>
-<td><a href="learn/distributed-cpp-runtime-and-math.html">C++20 Distributed Runtime &amp; Math</a></td>
+<td>No quiet way around</td>
+<td>With <code>GATEWAY_P2P_ONLY=true</code> the gateway has no engine of its own. Without a free node the answer is an error, not another path</td>
+<td><a href="lab/mandatory-p2p-inference.html">Lab: mandatory P2P inference</a></td>
 </tr>
 <tr>
-<td><strong>Per-device VRAM truth</strong></td>
-<td>Aggregate VRAM across GPUs or peers is never summed as one pool; the scheduler reserves per-device model and KV-cache memory atomically</td>
-<td><a href="lab/tandemforge-quorum-scheduler.html">Visual Lab: Quorum Scheduler</a></td>
-</tr>
-<tr>
-<td><strong>Trust-level isolation</strong></td>
-<td>Requests specify <code>private</code>, <code>trusted</code>, or <code>public</code> minimums via API keys and <code>X-P2P-Trust</code>; lower-trust nodes are filtered out across chat, embeddings, tools, and runs</td>
-<td><a href="learn/security-and-network-isolation.html">Security &amp; Network Isolation</a></td>
+<td>Memory is counted for each card</td>
+<td>Two cards with 8 GiB are not one card with 16. A model that fits on neither needs the split runtime</td>
+<td><a href="learn/split-models.html">One model over several cards</a></td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="quick-start-call-the-nexus-p2p-go-gateway-8080">Quick start: call the NEXUS P2P Go Gateway (<code>:8080</code>)</h2>
-<p>Start the isolated P2P stack (Go gateway, outbound node, provider-local engine, web app) with one command:</p>
-<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang go</code></pre></div>
-<p>Once a local Go gateway is listening on <code>http://127.0.0.1:8080</code>, call it using standard OpenAI or Ollama clients, <code>curl</code>, or browser <code>fetch()</code> from localhost:</p>
+<h2 id="a-first-request">A first request</h2>
+<p>With a gateway running on your computer and a user key in the shell variable <code>P2P_KEY</code>:</p>
 <div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="curl (OpenAI &amp; Ollama)"><div class="code-title">curl (OpenAI &amp; Ollama)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># 1. Public health probe (no key required)</span>
-curl -s http://127.0.0.1:8080/health
-
-<span class="hljs-comment"># 2. Mint a least-privilege user key using the operator admin key</span>
-P2P_KEY=$(curl -s -X POST http://127.0.0.1:8080/v1/admin/keys \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$GATEWAY_ADMIN_KEY</span>&quot;</span> \
-  -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
-  -d <span class="hljs-string">&#x27;{&quot;name&quot;:&quot;quickstart&quot;,&quot;models&quot;:[&quot;llama3.2*&quot;],&quot;monthly_token_cap&quot;:500000}&#x27;</span> | jq -r <span class="hljs-string">&#x27;.key&#x27;</span>)
-
-<span class="hljs-comment"># 3. OpenAI-compatible streaming chat routed through an attached P2P node</span>
-curl -sN http://127.0.0.1:8080/v1/chat/completions \
+<div class="code" data-lang="sh" data-title="OpenAI form"><div class="code-title">OpenAI form</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -sN http://127.0.0.1:8080/v1/chat/completions \
   -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
   -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
-  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;llama3.2:1b&quot;,&quot;stream&quot;:true,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello from NEXUS P2P&quot;}]}&#x27;</span>
-
-<span class="hljs-comment"># 4. Ollama-compatible chat on the same gateway</span>
-curl -s http://127.0.0.1:8080/api/chat \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;llama3.2:1b&quot;,&quot;stream&quot;:true,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Say hello.&quot;}]}&#x27;</span></code></pre></div>
+<div class="code" data-lang="sh" data-title="Ollama form"><div class="code-title">Ollama form</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/api/chat \
   -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
   -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
-  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;llama3.2:1b&quot;,&quot;stream&quot;:false,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello from Ollama API&quot;}]}&#x27;</span></code></pre></div>
-<div class="code" data-lang="js" data-title="Browser fetch() (localhost)"><div class="code-title">Browser fetch() (localhost)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment">// Run from a page served on http://127.0.0.1:&lt;port&gt; or http://localhost:&lt;port&gt;</span>
-<span class="hljs-keyword">const</span> gateway = <span class="hljs-string">&#x27;http://127.0.0.1:8080&#x27;</span>;
-<span class="hljs-keyword">const</span> apiKey = <span class="hljs-comment">/* user key held in memory only — never hardcode or store in localStorage */</span> <span class="hljs-string">&#x27;&#x27;</span>;
-
-<span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`<span class="hljs-subst">${gateway}</span>/v1/chat/completions`</span>, {
-  <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;POST&#x27;</span>,
-  <span class="hljs-attr">headers</span>: {
-    <span class="hljs-string">&#x27;Content-Type&#x27;</span>: <span class="hljs-string">&#x27;application/json&#x27;</span>,
-    <span class="hljs-title class_">Authorization</span>: <span class="hljs-string">`Bearer <span class="hljs-subst">${apiKey}</span>`</span>,
-    <span class="hljs-string">&#x27;X-P2P-Trust&#x27;</span>: <span class="hljs-string">&#x27;trusted&#x27;</span>,
-  },
-  <span class="hljs-attr">redirect</span>: <span class="hljs-string">&#x27;error&#x27;</span>,
-  <span class="hljs-attr">body</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({
-    <span class="hljs-attr">model</span>: <span class="hljs-string">&#x27;llama3.2:1b&#x27;</span>,
-    <span class="hljs-attr">stream</span>: <span class="hljs-literal">false</span>,
-    <span class="hljs-attr">max_tokens</span>: <span class="hljs-number">128</span>,
-    <span class="hljs-attr">messages</span>: [{ <span class="hljs-attr">role</span>: <span class="hljs-string">&#x27;user&#x27;</span>, <span class="hljs-attr">content</span>: <span class="hljs-string">&#x27;Hello from a browser!&#x27;</span> }],
-  }),
-});
-<span class="hljs-keyword">const</span> data = <span class="hljs-keyword">await</span> res.<span class="hljs-title function_">json</span>();
-<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(data.<span class="hljs-property">choices</span>[<span class="hljs-number">0</span>].<span class="hljs-property">message</span>.<span class="hljs-property">content</span>);</code></pre></div>
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;llama3.2:1b&quot;,&quot;stream&quot;:false,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Say hello.&quot;}]}&#x27;</span></code></pre></div>
+<div class="code" data-lang="sh" data-title="Which models are online"><div class="code-title">Which models are online</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> http://127.0.0.1:8080/v1/models</code></pre></div>
 </div>
-<aside class="callout honest"><p class="callout-title">Pre-release status and verification honesty</p><div class="callout-body">
-<p>P2P-AI is <strong>in active development and not production-ready</strong>. Built at commit <code>dc9b27c57</code> (2026-12-22):</p>
+<p>The <a href="tutorials/run-without-containers.html">first tutorial</a> shows how to start the gateway and make a key.</p>
+<aside class="callout honest"><p class="callout-title">Where the project stands</p><div class="callout-body">
+<p><strong>In development, not ready for the public.</strong> Built from commit <code>3ec47cada</code> of 2026-12-22.</p>
 <ul>
-<li><strong>Verified in Docker today</strong>: Go gateway (<code>:8080</code> API / <code>:8090</code> node port) + outbound P2P nodes in all five languages (<code>python</code>, <code>go</code>, <code>rust</code>, <code>typescript</code>, <code>cpp</code>) + provider-local Ollama + Next.js web app + segmented Docker network probes (<code>189 PASS / 0 FAIL</code> per node language on Windows 11 Docker Desktop), plus <code>p2preach</code> NAT hole punching, universal accounts (<code>p2p-accounts</code> with OAuth PKCE/TOTP/Passkeys), Federation Hub, Project Drafts, <code>p2p-winbox-codex</code> Windows WFP netblock sandbox, and Vulkan two-GPU sharding tests on a single PC (<code>Qwen2.5-32B</code> 46:18 split and <code>qwen2.5:3b</code> 2-slot tail worker).</li>
-<li><strong>Still open before public production</strong>: multi-host WAN sharded inference with a live gateway head driver, public master registry launch, full Windows/Linux multi-host TLS acceptance, and formal third-party security compliance assessment. See <a href="roadmap/index.html">Roadmap &amp; readiness</a> and <a href="test-history/index.html">TestHistory</a> (<code>1911</code> pass / <code>92</code> partial / <code>238</code> fail / <code>76</code> invalid archived runs).</li>
+<li><strong>Tested:</strong> the gateway with nodes in five languages and a real model, in Docker on one Windows PC; the parts one by one
+in Linux containers. The archive holds 1915 passed, 239 failed, 93 partial and
+76 invalid runs.</li>
+<li><strong>Not shown yet:</strong> two houses connected over the internet with a real model, one model split over two physical
+computers, a full day without a restart, and a Linux server as the host.</li>
+<li><strong>Downloads:</strong> early versions of the gateway are on the <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/releases" rel="noopener noreferrer" class="ext">releases page</a>,
+without a signature. There is no public network to join. See <a href="learn/releases-and-packages.html">Downloads and packages</a>.</li>
+<li>Following security standards in the code is not a certificate. Nobody outside the project has assessed it.</li>
 </ul>
 </div></aside>
-<h2 id="the-nexus-ecosystem">The NEXUS Ecosystem</h2>
-<p>NEXUS P2P Network connects local-first AI runtimes and agentic developer tools into a federated peer mesh. Each sister
-project has its own documentation site with its own visual lab, tutorials and roadmap, and its own public repository.
-The list below is built from one shared file, so all four sites show the same links.</p>
+<h2 id="the-other-nexus-projects">The other NEXUS projects</h2>
 <div class="cards">
 <a class="card" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/"><span class="card-kicker">Core runtime</span><span class="card-title">NEXUS Engine</span><span class="card-text">Local-first AI runtime in Rust: a native model runtime, an OpenAI- and Ollama-compatible proxy, the .nxm and .dbrt model formats, and a desktop app.</span></a>
 <a class="card" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/"><span class="card-kicker">Storage and knowledge</span><span class="card-title">NEXUS Database</span><span class="card-text">The nxdb database in Rust: hash-checked partitions for knowledge and model data, per-drive write-wear budgets, safety guards, and the embodied-memory faculties.</span></a>
@@ -184,7 +150,7 @@ The list below is built from one shared file, so all four sites show the same li
 <tr><td><strong>NEXUS P2P Network</strong></td><td><a href="index.html">p2p-ai-docs.vercel.app</a> (this site)</td><td><a href="lab/index.html">Visual lab</a></td><td><a href="tutorials/index.html">Tutorials</a></td><td><a href="roadmap/index.html">Roadmap</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">Shatoshinakamoto/nexus-p2p-network</a></td><td>Apache-2.0</td></tr>
 <tr><td><strong>NEXUS P2P IDE</strong></td><td><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">nexus-p2p-ide-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a></td><td><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/tutorials/">Tutorials</a></td><td><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/roadmap/">Roadmap</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Shatoshinakamoto/nexus-p2p-ide</a></td><td>Apache-2.0</td></tr>
 </tbody></table></div>
-<p>Third-party notices, research inspirations and attributions are on the <a href="learn/credits.html">credits page</a>.</p>
+<p>Who made the parts this project uses is on the <a href="learn/credits.html">credits page</a>.</p>
 
 </article>
 

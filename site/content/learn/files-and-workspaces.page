@@ -1,9 +1,138 @@
 ---
 title: Files and workspaces
-description: Uploads, project workspaces, drafts and snapshots, their limits and who may see them.
+description: Send files to a gateway in one piece or in parts, keep them together as a project, work in a draft, take a snapshot, and lend a copy to a volunteer computer.
 group: Work on the network
 order: 410
+status: tested
+status_note: Uploads, projects, drafts, snapshots, copying to a node and reading Office files have automated tests and were run for this page on one Linux computer; the virus scanner was not.
+ref: docs/features/upload-sessions.md, docs/features/projects-and-workspaces.md, docs/features/project-drafts.md, docs/features/workspace-snapshots.md, docs/features/text-extraction-and-search.md
+lab: p2p-cow-draft-branch, hermes-mcp-and-workspace-sync
+tutorial: workspaces-agents-and-sandbox
 ---
 # Files and workspaces
 
-STUB
+:::plain A folder at the copy shop
+You bring papers to a copy shop and get a folder with your name on it. You can hand in a thick book chapter by chapter.
+You can try changes on a second set and swap it in when you like it, or ask for a copy of today's state. If a helper has
+to work with your papers, the shop gives that helper a copy, and the helper can read it. The gateway is the shop, the
+folder is a **project**, and the helper is a volunteer's computer.
+:::
+
+## What you can do with it
+
+Uploads and projects work on a gateway that you start with no extra settings. The rest needs a switch:
+
+| Part | State | How to use it |
+|---|---|---|
+| Uploads, downloads, projects, drafts, snapshots, ZIP export | on | your key |
+| Copy of a project on a node | off | `GATEWAY_WORKSPACE_SYNC=true`, and a Go or Python node with a workspace folder |
+| Tools in that copy: read, search, write, read text from documents | off | `GATEWAY_WORKSPACE_TOOLS=true` as well, and Node.js on the node |
+| Virus scan before a file can be used | off | a ClamAV scanner named in `GATEWAY_SCAN_CLAMD_ADDR` |
+
+## Send a file
+
+Small files go in one request, up to 8 MiB:
+
+```sh
+curl -s http://127.0.0.1:8080/v1/files -H "Authorization: Bearer $P2P_KEY" \
+  -F purpose=user_data -F file=@prices.csv
+```
+
+```json title="answer, shortened"
+{"bytes":17,"filename":"prices.csv","id":"3ded393d...","mime_type":"text/csv; charset=utf-8",
+ "scan_status":"not_scanned","sha256":"1460269f...","state":"available"}
+```
+
+A larger file goes in parts. You open an *upload session* with the size and the fingerprint (SHA-256) of the file. The
+answer names the size of a part. Then you send the parts, in any order, and close the session. If the line drops, you
+send only the missing part again.
+
+```sh
+SUM=$(sha256sum big.txt | cut -d' ' -f1)
+curl -s http://127.0.0.1:8080/v1/uploads -H "Authorization: Bearer $P2P_KEY" \
+  -d "{\"filename\":\"big.txt\",\"purpose\":\"user_data\",\"bytes\":9000000,\"sha256\":\"$SUM\"}"
+```
+
+```json title="answer, shortened"
+{"bytes":9000000,"id":"24573d25...","part_count":2,"part_size":8388608,"status":"open"}
+```
+
+```gen routes service=gateway prefix=/v1/uploads
+```
+
+The gateway looks at the content, not only at the name. Text, common source code, CSV, JSON, YAML, PDF, PNG, JPEG, GIF,
+WebP, ZIP and Office files without macros are accepted. HTML, SVG and XML are refused, and so was a program that we
+renamed to `.txt`.
+
+## Keep files together
+
+A **project** has a name, members and a *workspace*: a list of paths and the content of each. Every change is one step
+from version to version. You say which version you started from. If somebody else was faster, the gateway answers
+`version_conflict` and changes nothing.
+
+- **Draft**: a second list next to the main one. You change files in it and then *promote* it. That works only while the
+  main list has not moved since. There is no merging. At most 16 drafts per project.
+- **Snapshot**: a saved state with a label that you can go back to. Going back makes a new version. At most 50.
+- **Export**: the whole project as a ZIP file, which the gateway keeps for 7 days. A project with more than 1,000 files is
+  refused, unless the operator raises that number.
+
+A project keeps its own content: we deleted an uploaded file and its copy in the project was still there.
+
+## Copies on a node
+
+With the switch on, `POST /v1/projects/{id}/workspace/sync` sends a copy to one node. Later copies send only what is new.
+The tools then work in the copy, not in your project. What they change comes back when you ask for it, as a new version. If
+the project has moved on in the meantime, that still works as long as nobody touched the same files. Otherwise you get a
+conflict and nothing is written. A full new copy replaces the old one. After a restart the gateway no longer knows about the
+copies and you send them again.
+
+The tool `extract_text` reads the text of Word, Excel, PowerPoint, OpenDocument and simple PDF files on the node. This
+answer comes from a small letter, shortened:
+
+```json title="answer, shortened"
+{"structured":{"format":"docx","text":"Dear neighbour,\nthe tea costs 2 euros.\n","total_chars":39,"truncated":false},
+ "tool":"extract_text","untrusted":true}
+```
+
+It can not read scanned pages, locked PDF files, PDF files with unusual fonts, or files over 16 MiB. `untrusted` reminds the
+program that asked: text in a file is information, not an order.
+
+## Limits
+
+| What | Default |
+|---|---|
+| File in one request, file in parts | 8 MiB, 1 GiB |
+| Open upload sessions per key, and how long one stays open | 8, 24 hours |
+| Uploaded files per key | 10 GiB |
+| Projects per key, members, files in a project | 100, 50, 10,000 |
+| Changes in one step | 1,000 |
+
+The person who runs the gateway can change most of these numbers.
+
+:::secure Who may see what
+- An uploaded file belongs to the key that sent it. Another key gets "not found", and so did the admin key when we tried.
+- In a project the owner invites others as *editor* or *viewer*. Everyone else gets "not found". Administrators see a list
+  of projects with their sizes, not the files. But they can make another key the owner of a project.
+- Every part and every whole file is compared with its fingerprint. Downloads are sent as attachments that a browser does
+  not open as a page.
+:::
+
+:::honest What this does not do
+- **Files are not encrypted on the gateway.** Whoever runs that computer can read them. The same is true for a volunteer
+  who holds a copy of your project.
+- Files stay until you delete them. An operator can set an age limit; the default is none.
+- Without a scanner every file says `not_scanned`. We did not run a scanner for this page.
+- Drafts do not merge. If the main list has moved, you make a new draft.
+- A node keeps up to four snapshots of its own copy. They are gone when the copy is replaced.
+:::
+
+:::code Where it lives
+- [Upload sessions and the check of file types](repo:P2P-AI-Gateways/Go/internal/uploads)
+- [Projects and snapshots](repo:P2P-AI-Gateways/Go/internal/gateway/projects.go) and [drafts](repo:P2P-AI-Gateways/Go/internal/gateway/drafts.go)
+- [Reading text from documents on the node](repo:P2P-AI-Nodes/Go/internal/node/toolkits/fs-workspace/extract.mjs)
+:::
+
+## Next
+
+- [Let a model work in a project](agent-runs.html), and [where its code runs](sandboxes.html).
+- [A project, a sandbox and an agent run, step by step](../tutorials/workspaces-agents-and-sandbox.html).

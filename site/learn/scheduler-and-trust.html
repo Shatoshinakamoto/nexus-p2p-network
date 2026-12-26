@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a gateway chooses a node · NEXUS P2P Network</title>
+<meta name="description" content="Which computers are left out, how the rest is scored, what trust levels do, what happens when a node fails, and how to see the reasons.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="How a gateway chooses a node">
+<meta property="og:description" content="Which computers are left out, how the rest is scored, what trust levels do, what happens when a node fails, and how to see the reasons.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group" open><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html" aria-current="page">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>How the network works</span><span class="sep">/</span><span>How a gateway chooses a node</span></p>
+<article class="content prose">
+<h1 id="how-a-gateway-chooses-a-node">How a gateway chooses a node</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-verified" title="An archived run of the real program stands behind this page.">run for real</span> <span class="meta-note">In an archived run with real gateway and node programs one node was killed under load and all 272 requests were still answered. The model behind the nodes was a stand-in for tests.</span></p><p class="meta-links"><a class="pill" href="../reference/features/gateway-scheduler.html">Reference: Gateway scheduler</a><a class="pill" href="../reference/features/gateway-trust-levels.html">Reference: Gateway trust levels (private, trusted, public)</a><a class="pill" href="../reference/features/node-reputation.html">Reference: Node reputation, slow start and quarantine (public nodes)</a><a class="pill" href="../reference/features/job-failover.html">Reference: Failover of a running job to another node (GATEWAYJOBFAILOVER)</a><a class="pill" href="../reference/features/sched-replay.html">Reference: Scheduler weight replay harness (EV-1, PRC-G-29)</a><a class="pill" href="../tutorials/peer-health-and-scheduler-explain.html">Tutorial: See your node, ask why it was chosen, and switch it off</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A taxi office</p><div class="callout-body">
+<p>A request comes in like a phone call to a taxi office. The office first crosses out every car that can not take the ride: off duty, already full, too small, or a driver the caller did not agree to. The cars that are left get points: already on the right street, few rides waiting, fast so far, few breakdowns. The car with the most points gets the ride. The office can show its list, so nobody has to guess.</p>
+</div></aside>
+<h2 id="what-you-can-do-with-it">What you can do with it</h2>
+<p>The <strong>gateway</strong> is the program that takes questions. A <strong>node</strong> is a program on a computer that lends its power to the gateway. When more than one node can answer, the gateway picks one for every request. This part, the scheduler, is always on. You can:</p>
+<ul>
+<li>ask the gateway why it would choose or refuse a node, without sending a question</li>
+<li>say for a key or for one request how much a node must be trusted</li>
+<li>take a node out of service and put it back</li>
+</ul>
+<h2 id="step-1-who-is-left-out">Step 1: who is left out</h2>
+<p>The gateway goes through its nodes and leaves out each one that:</p>
+<ul>
+<li>has a lower <strong>trust level</strong> than the request needs</li>
+<li>is offline, taken out of service (&quot;draining&quot;) or paused after failures (&quot;quarantined&quot;)</li>
+<li>already works on as many jobs as the node or the gateway allows, or has used up its own rate limit</li>
+<li>does not have the model, or has another build of it than the operator's catalog names</li>
+<li>does not have room for the model and the asked length of the conversation in the memory of <strong>one</strong> device</li>
+</ul>
+<p>Three failures in a row pause a node for 30 seconds (<code>GATEWAY_NODE_QUARANTINE_SEC</code>). An answer such as &quot;I am busy&quot; does not count for this pause, but it costs the node some points.</p>
+<p>The memory of several graphics cards or several computers is never added up in this step. A model that nobody uses at the moment may be unloaded to make room. A model in use may not. A model that was not used for 15 minutes is unloaded as well (<code>GATEWAY_MODEL_IDLE_TTL_SEC</code>), but a node keeps its last one.</p>
+<h2 id="step-2-points-for-the-rest">Step 2: points for the rest</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Points for</th>
+<th>Most points</th>
+<th>How they are given</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>model already loaded</td>
+<td>25</td>
+<td>all or nothing</td>
+</tr>
+<tr>
+<td>free memory after loading</td>
+<td>10</td>
+<td>by the free share</td>
+</tr>
+<tr>
+<td>short queue</td>
+<td>30</td>
+<td>divided by the running jobs plus one</td>
+</tr>
+<tr>
+<td>speed</td>
+<td>25</td>
+<td>compared with the fastest node, half when not measured yet</td>
+</tr>
+<tr>
+<td>few failures</td>
+<td>10</td>
+<td>less with each recent failure</td>
+</tr>
+<tr>
+<td>quick start of the answer</td>
+<td>20</td>
+<td>compared with the quickest node, half when not measured yet</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gateway takes these numbers from the jobs it sent itself. For the speed it uses the generation time that the node reports with a finished job, and refuses impossible values. Without a report it uses its own clock.</p>
+<p>Points are not the first rule. Nodes belong to groups by memory, normally <code>edge</code>, <code>mid</code> from 16 GB and <code>apex</code> from 64 GB. The smallest group that can do the work comes first, and points decide inside the group. So a large computer stays free for large models.</p>
+<h2 id="trust-levels">Trust levels</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Who runs the node</th>
+<th>Who may read the question there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>private</code></td>
+<td>the gateway's own engine, or a node the admin raised</td>
+<td>the operator</td>
+</tr>
+<tr>
+<td><code>trusted</code></td>
+<td>a person the operator knows. The default for nodes and for keys</td>
+<td>the operator and that person</td>
+</tr>
+<tr>
+<td><code>public</code></td>
+<td>anybody who joined an open network</td>
+<td>a stranger</td>
+</tr>
+</tbody>
+</table></div>
+<p>A node can not choose its own level. The operator sets it with <code>GATEWAY_NODE_TRUST</code> for all new nodes, or for one node at its approval. <code>POST /v1/admin/nodes/{id}/trust</code> changes it for now: when that node connects again, for example after a restart, it gets its first level back. The number for <code>{id}</code> stands in <code>GET /v1/status</code>.</p>
+<p>A key needs <code>trusted</code> nodes unless it was made with another <code>min_trust</code>. A client can ask for more in one request:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -H <span class="hljs-string">&quot;X-P2P-Trust: private&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen2.5:0.5b&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello&quot;}]}&#x27;</span></code></pre></div>
+<p>The header can only raise the level. When no node on that level is there, the client gets an error with status 503. The gateway does not fall back to a lower level.</p>
+<h2 id="see-the-reasons">See the reasons</h2>
+<p>The explain route answers &quot;who would get this request now, and why&quot;. It needs the admin key and changes nothing.</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/admin/scheduler/explain -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen2.5:0.5b&quot;}&#x27;</span></code></pre></div>
+<p>A real answer, shortened to the main fields:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;candidates&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;node&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;my-node-56490a&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;cluster&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;edge&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;state&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;ready&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;trust&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;trusted&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;score&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">108.97</span><span class="hljs-punctuation">,</span>
+   <span class="hljs-attr">&quot;components&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;affinity&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">25</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;headroom&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">8.97</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;health&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">10</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;latency&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">10</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;queue&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">30</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;speed&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">25</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+   <span class="hljs-attr">&quot;free_after_gb&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">11.27</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;inflight&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;tokens_per_s&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">6.05</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;resident&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;excluded&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>Asked with <code>&quot;trust&quot;:&quot;private&quot;</code> the same node moves to the other list:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-attr">&quot;excluded&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;node&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;my-node-56490a&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;cluster&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;edge&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;trust&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;trusted&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;reason&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;node trust trusted is below private&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span></code></pre></div>
+<p>You may add <code>context_tokens</code> to ask about a long conversation. The admin also sees the points of a finished job in <code>GET /v1/jobs/{id}</code>.</p>
+<h2 id="when-a-node-fails">When a node fails</h2>
+<ul>
+<li><strong>Before any text was sent</strong>, the gateway starts the question again on the next node of the list. This also holds for a node that was already working on an answer without streaming. When the others are only full, it waits up to 2 seconds for a free place.</li>
+<li><strong>After text was sent</strong>, the answer ends with an error. The gateway never glues the text of two nodes together. The client has to ask again.</li>
+<li><strong>Stricter rules</strong> come with <code>GATEWAY_JOB_FAILOVER=on</code>, which is off by default. Then a job that was already running moves at most once, or twice if you allow it, and only to a node with the same model file and at least the trust level of the lost node.</li>
+</ul>
+<p>In an archived run one of the two nodes was killed for a minute under a steady load of 1.5 requests per second. All 272 requests got an answer (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-14_191728Z_load_fdf2ab9/RUN.md" rel="noopener noreferrer" class="src-link">archived run</a>). The engine behind the real nodes was a small test program that answers at once.</p>
+<h2 id="reputation-for-strangers-nodes">Reputation for strangers' nodes</h2>
+<p>With <code>GATEWAY_REPUTATION=on</code> the gateway keeps a record for each <code>public</code> node: one good point for a finished request, three bad points for a failure. Old points lose half their weight every 7 days. A new node starts low, so it gets little work at first. A node with enough record and a score below 0.25 is taken out until the admin puts it back.</p>
+<p>The operator can also give the gateway test questions with known answers (<code>GATEWAY_CANARY_FILE</code>), which are sent to public nodes at random. This needs reputation to be on.</p>
+<h2 id="try-other-weights-without-risk">Try other weights without risk</h2>
+<p><code>sched-replay</code> is a separate program for engineers. It plays a recorded list of requests against the points of today and against your own numbers, and prints both. It reads files only and never changes a gateway. From <code>P2P-AI-Gateways/Go</code>:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">go run ./cmd/sched-replay --trace trace.jsonl --weights w.json --baseline</code></pre></div>
+<p>We ran it with 200 invented requests:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">baseline  n=200 latency p50/p95 5109/10472 ms  wait p50/p95 0/5392 ms  util 0.62  fairness 0.999  reloads 58
+candidate n=200 latency p50/p95 4791/11648 ms  wait p50/p95 0/2011 ms  util 0.72  fairness 1.000  reloads 54</code></pre></div>
+<p>The first file holds one request per line, the second one the six numbers of the table above. The <a href="../reference/commands/sched-replay.html">page of the command</a> shows both. It is a simple model of the scheduler. It knows nothing about trust, failures or streaming.</p>
+<h2 id="how-it-is-kept-safe">How it is kept safe</h2>
+<aside class="callout secure"><p class="callout-title">The trust rule comes first</p><div class="callout-body">
+<p>The trust level is a required input of every ranking in the code, so no way through the scheduler can skip it (NIST AC-4). A node record without a level counts as <code>public</code>, the lowest one. The final choice is checked again and reserved under one lock, so two requests can not take the same last place.</p>
+</div></aside>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<aside class="callout honest"><p class="callout-title">Limits of the choice</p><div class="callout-body">
+<ul>
+<li>The person who runs the chosen node can read the question and the answer. A trust level says whom you allow, it does not hide the text.</li>
+<li>The gateway does not prove that a node ran the model it names. Test questions and reputation make cheating harder to keep up, not impossible.</li>
+<li>Reputation is kept by each gateway for itself, in memory unless you set <code>GATEWAY_REPUTATION_FILE</code>.</li>
+<li>The weights were set by hand. No measured study shows that they are the best ones.</li>
+<li>The kill test ran on one Windows computer with containers, not over the internet between homes.</li>
+</ul>
+</div></aside>
+<h2 id="where-it-is-in-the-code">Where it is in the code</h2>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li>Filters, points, order: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/scheduler.go" rel="noopener noreferrer" class="src-link"><code>scheduler.go</code></a></li>
+<li>Trust levels: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/trust.go" rel="noopener noreferrer" class="src-link"><code>trust.go</code></a></li>
+<li>Waiting and moving after a failure: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/failover_wait.go" rel="noopener noreferrer" class="src-link"><code>failover_wait.go</code></a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/job_failover.go" rel="noopener noreferrer" class="src-link"><code>job_failover.go</code></a></li>
+<li>Reputation: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/reputation.go" rel="noopener noreferrer" class="src-link"><code>reputation.go</code></a></li>
+<li>Replay tool: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/cmd/sched-replay/main.go" rel="noopener noreferrer" class="src-link"><code>main.go</code></a></li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="../tutorials/peer-health-and-scheduler-explain.html">Stop a node and watch what happens</a></li>
+<li><a href="p2p-fit-and-federation.html">Will this model fit on that computer?</a></li>
+<li><a href="gateway-keys-and-limits.html">Keys and limits of a gateway</a></li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/p2p-protocol-and-nat-traversal.html"><span>Previous</span>How a node joins and takes work</a><a class="pager-next" href="../learn/p2p-fit-and-federation.html"><span>Next</span>Can this computer hold the model, and how fast is it?</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-it">What you can do with it</a></li><li class="toc-l2"><a href="#step-1-who-is-left-out">Step 1: who is left out</a></li><li class="toc-l2"><a href="#step-2-points-for-the-rest">Step 2: points for the rest</a></li><li class="toc-l2"><a href="#trust-levels">Trust levels</a></li><li class="toc-l2"><a href="#see-the-reasons">See the reasons</a></li><li class="toc-l2"><a href="#when-a-node-fails">When a node fails</a></li><li class="toc-l2"><a href="#reputation-for-strangers-nodes">Reputation for strangers' nodes</a></li><li class="toc-l2"><a href="#try-other-weights-without-risk">Try other weights without risk</a></li><li class="toc-l2"><a href="#how-it-is-kept-safe">How it is kept safe</a></li><li class="toc-l2"><a href="#what-it-does-not-do">What it does not do</a></li><li class="toc-l2"><a href="#where-it-is-in-the-code">Where it is in the code</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

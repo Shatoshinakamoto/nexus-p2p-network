@@ -1,9 +1,161 @@
 ---
 title: How a gateway chooses a node
-description: Which computers are left out, how the rest is scored, what trust levels do, and how to see the reasons.
+description: Which computers are left out, how the rest is scored, what trust levels do, what happens when a node fails, and how to see the reasons.
 group: How the network works
 order: 30
+status: verified
+status_note: In an archived run with real gateway and node programs one node was killed under load and all 272 requests were still answered. The model behind the nodes was a stand-in for tests.
+ref: docs/features/gateway-scheduler.md, docs/features/gateway-trust-levels.md, docs/features/node-reputation.md, docs/features/job-failover.md, docs/features/sched-replay.md
+tutorial: peer-health-and-scheduler-explain
 ---
 # How a gateway chooses a node
 
-STUB
+:::plain A taxi office
+A request comes in like a phone call to a taxi office. The office first crosses out every car that can not take the ride: off duty, already full, too small, or a driver the caller did not agree to. The cars that are left get points: already on the right street, few rides waiting, fast so far, few breakdowns. The car with the most points gets the ride. The office can show its list, so nobody has to guess.
+:::
+
+## What you can do with it
+
+The **gateway** is the program that takes questions. A **node** is a program on a computer that lends its power to the gateway. When more than one node can answer, the gateway picks one for every request. This part, the scheduler, is always on. You can:
+
+- ask the gateway why it would choose or refuse a node, without sending a question
+- say for a key or for one request how much a node must be trusted
+- take a node out of service and put it back
+
+## Step 1: who is left out
+
+The gateway goes through its nodes and leaves out each one that:
+
+- has a lower **trust level** than the request needs
+- is offline, taken out of service ("draining") or paused after failures ("quarantined")
+- already works on as many jobs as the node or the gateway allows, or has used up its own rate limit
+- does not have the model, or has another build of it than the operator's catalog names
+- does not have room for the model and the asked length of the conversation in the memory of **one** device
+
+Three failures in a row pause a node for 30 seconds (`GATEWAY_NODE_QUARANTINE_SEC`). An answer such as "I am busy" does not count for this pause, but it costs the node some points.
+
+The memory of several graphics cards or several computers is never added up in this step. A model that nobody uses at the moment may be unloaded to make room. A model in use may not. A model that was not used for 15 minutes is unloaded as well (`GATEWAY_MODEL_IDLE_TTL_SEC`), but a node keeps its last one.
+
+## Step 2: points for the rest
+
+| Points for | Most points | How they are given |
+|---|---|---|
+| model already loaded | 25 | all or nothing |
+| free memory after loading | 10 | by the free share |
+| short queue | 30 | divided by the running jobs plus one |
+| speed | 25 | compared with the fastest node, half when not measured yet |
+| few failures | 10 | less with each recent failure |
+| quick start of the answer | 20 | compared with the quickest node, half when not measured yet |
+
+The gateway takes these numbers from the jobs it sent itself. For the speed it uses the generation time that the node reports with a finished job, and refuses impossible values. Without a report it uses its own clock.
+
+Points are not the first rule. Nodes belong to groups by memory, normally `edge`, `mid` from 16 GB and `apex` from 64 GB. The smallest group that can do the work comes first, and points decide inside the group. So a large computer stays free for large models.
+
+## Trust levels
+
+| Level | Who runs the node | Who may read the question there |
+|---|---|---|
+| `private` | the gateway's own engine, or a node the admin raised | the operator |
+| `trusted` | a person the operator knows. The default for nodes and for keys | the operator and that person |
+| `public` | anybody who joined an open network | a stranger |
+
+A node can not choose its own level. The operator sets it with `GATEWAY_NODE_TRUST` for all new nodes, or for one node at its approval. `POST /v1/admin/nodes/{id}/trust` changes it for now: when that node connects again, for example after a restart, it gets its first level back. The number for `{id}` stands in `GET /v1/status`.
+
+A key needs `trusted` nodes unless it was made with another `min_trust`. A client can ask for more in one request:
+
+```bash
+curl -s $GW/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" -H "X-P2P-Trust: private" \
+  -d '{"model":"qwen2.5:0.5b","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+The header can only raise the level. When no node on that level is there, the client gets an error with status 503. The gateway does not fall back to a lower level.
+
+## See the reasons
+
+The explain route answers "who would get this request now, and why". It needs the admin key and changes nothing.
+
+```bash
+curl -s $GW/v1/admin/scheduler/explain -H "Authorization: Bearer $ADMIN_KEY" \
+  -d '{"model":"qwen2.5:0.5b"}'
+```
+
+A real answer, shortened to the main fields:
+
+```json
+{"candidates":[{"node":"my-node-56490a","cluster":"edge","state":"ready","trust":"trusted","score":108.97,
+   "components":{"affinity":25,"headroom":8.97,"health":10,"latency":10,"queue":30,"speed":25},
+   "free_after_gb":11.27,"inflight":0,"tokens_per_s":6.05,"resident":true}],
+ "excluded":[]}
+```
+
+Asked with `"trust":"private"` the same node moves to the other list:
+
+```json
+"excluded":[{"node":"my-node-56490a","cluster":"edge","trust":"trusted",
+  "reason":"node trust trusted is below private"}]
+```
+
+You may add `context_tokens` to ask about a long conversation. The admin also sees the points of a finished job in `GET /v1/jobs/{id}`.
+
+## When a node fails
+
+- **Before any text was sent**, the gateway starts the question again on the next node of the list. This also holds for a node that was already working on an answer without streaming. When the others are only full, it waits up to 2 seconds for a free place.
+- **After text was sent**, the answer ends with an error. The gateway never glues the text of two nodes together. The client has to ask again.
+- **Stricter rules** come with `GATEWAY_JOB_FAILOVER=on`, which is off by default. Then a job that was already running moves at most once, or twice if you allow it, and only to a node with the same model file and at least the trust level of the lost node.
+
+In an archived run one of the two nodes was killed for a minute under a steady load of 1.5 requests per second. All 272 requests got an answer ([archived run](repo:HistoryTest/runs/2026-11-14_191728Z_load_fdf2ab9/RUN.md)). The engine behind the real nodes was a small test program that answers at once.
+
+## Reputation for strangers' nodes
+
+With `GATEWAY_REPUTATION=on` the gateway keeps a record for each `public` node: one good point for a finished request, three bad points for a failure. Old points lose half their weight every 7 days. A new node starts low, so it gets little work at first. A node with enough record and a score below 0.25 is taken out until the admin puts it back.
+
+The operator can also give the gateway test questions with known answers (`GATEWAY_CANARY_FILE`), which are sent to public nodes at random. This needs reputation to be on.
+
+## Try other weights without risk
+
+`sched-replay` is a separate program for engineers. It plays a recorded list of requests against the points of today and against your own numbers, and prints both. It reads files only and never changes a gateway. From `P2P-AI-Gateways/Go`:
+
+```bash
+go run ./cmd/sched-replay --trace trace.jsonl --weights w.json --baseline
+```
+
+We ran it with 200 invented requests:
+
+```text
+baseline  n=200 latency p50/p95 5109/10472 ms  wait p50/p95 0/5392 ms  util 0.62  fairness 0.999  reloads 58
+candidate n=200 latency p50/p95 4791/11648 ms  wait p50/p95 0/2011 ms  util 0.72  fairness 1.000  reloads 54
+```
+
+The first file holds one request per line, the second one the six numbers of the table above. The [page of the command](doc:docs/commands/sched-replay.md) shows both. It is a simple model of the scheduler. It knows nothing about trust, failures or streaming.
+
+## How it is kept safe
+
+:::secure The trust rule comes first
+The trust level is a required input of every ranking in the code, so no way through the scheduler can skip it (NIST AC-4). A node record without a level counts as `public`, the lowest one. The final choice is checked again and reserved under one lock, so two requests can not take the same last place.
+:::
+
+## What it does not do
+
+:::honest Limits of the choice
+- The person who runs the chosen node can read the question and the answer. A trust level says whom you allow, it does not hide the text.
+- The gateway does not prove that a node ran the model it names. Test questions and reputation make cheating harder to keep up, not impossible.
+- Reputation is kept by each gateway for itself, in memory unless you set `GATEWAY_REPUTATION_FILE`.
+- The weights were set by hand. No measured study shows that they are the best ones.
+- The kill test ran on one Windows computer with containers, not over the internet between homes.
+:::
+
+## Where it is in the code
+
+:::code
+- Filters, points, order: [`scheduler.go`](repo:P2P-AI-Gateways/Go/internal/gateway/scheduler.go)
+- Trust levels: [`trust.go`](repo:P2P-AI-Gateways/Go/internal/gateway/trust.go)
+- Waiting and moving after a failure: [`failover_wait.go`](repo:P2P-AI-Gateways/Go/internal/gateway/failover_wait.go) and [`job_failover.go`](repo:P2P-AI-Gateways/Go/internal/gateway/job_failover.go)
+- Reputation: [`reputation.go`](repo:P2P-AI-Gateways/Go/internal/gateway/reputation.go)
+- Replay tool: [`main.go`](repo:P2P-AI-Gateways/Go/cmd/sched-replay/main.go)
+:::
+
+## Next steps
+
+- [Stop a node and watch what happens](../tutorials/peer-health-and-scheduler-explain.html)
+- [Will this model fit on that computer?](p2p-fit-and-federation.html)
+- [Keys and limits of a gateway](gateway-keys-and-limits.html)

@@ -1,9 +1,140 @@
 ---
-title: Agent runs
-description: A model that works in steps: tools, questions to a person, budgets, Autopilot and Auto Improve.
+title: A model that works in several steps
+description: Agent runs on a gateway: the tools a model may use, the question to a person before anything is changed, the limits of a run, and the experimental Autopilot and Auto Improve.
 group: Work on the network
 order: 420
+status: tested
+status_note: Runs, approvals, the tool guard and the MCP endpoint have automated tests and were run for this page with a very small model; Autopilot and Auto Improve are experimental and solved six of ten small tasks in one archived run on a Windows computer and fewer in another.
+ref: docs/features/agent-runs.md, docs/features/autopilot-and-auto-improve.md, docs/features/approval-window-run-trees.md, docs/features/agent-guardrail.md, docs/features/remote-mcp-endpoint.md, docs/features/chat-connectors.md, docs/features/coding-agents.md
+lab: hermes-mcp-and-workspace-sync
+tutorial: workspaces-agents-and-sandbox
 ---
-# Agent runs
+# A model that works in several steps
 
-STUB
+:::plain An apprentice who asks before touching anything
+A chat answers once. An **agent run** is more like an apprentice in your workshop: reads a page, thinks, picks a tool,
+looks at the result, goes on. The apprentice may read freely. Before writing in your book or switching on a machine, the
+apprentice shows you exactly what is about to happen and waits for your yes. And at some point the shift is over, finished
+or not.
+:::
+
+## What you can do with it
+
+Everything here is off until the person who runs the gateway switches it on.
+
+| Part | State | How to use it |
+|---|---|---|
+| Agent runs | works | `GATEWAY_AGENT_RUNS=true`, then `POST /v1/agents/runs` |
+| Tools in a project | works | also a [copy of the project on a node](files-and-workspaces.html); commands also need a [sandbox](sandboxes.html) |
+| Approval window | works | `GATEWAY_APPROVAL_WINDOW=true` |
+| Guard for tool calls | works | `GATEWAY_AGENT_GUARDRAIL=on` |
+| Helper runs | works | `GATEWAY_SPAWN_AGENT=true`, up to four helpers |
+| Task board | works | comes with `GATEWAY_CONTEXT_POOL=true` |
+| Project tools for other programs | works | `GATEWAY_MCP_ENDPOINT=true` |
+| Tools from outside servers | works | `GATEWAY_CONNECTORS`, a key file, a public address, and a list made by the operator |
+| Runs at set times | works | `GATEWAY_SCHEDULES` |
+| Autopilot, Auto Improve | **experimental** | `GATEWAY_AUTOPILOT`, `GATEWAY_AUTO_IMPROVE`, and a switch of the project owner |
+
+## How a run goes
+
+You name a model, the messages, and up to 16 tools. The gateway sends the question to a node. If the model asks for a
+tool, the gateway checks the call, runs the tool and gives the result back to the model. That repeats until the model
+answers or a limit is reached.
+
+```mermaid alt="A model proposes a tool call; reading runs at once, writing and commands wait for a person."
+flowchart LR
+  a["Question"] --> b["Model on a node"]
+  b --> c{"Which kind of tool?"}
+  c -->|"reads"| e["Tool runs"]
+  c -->|"writes or runs a command"| d["Person decides"]
+  d -->|"yes"| e
+  d -->|"no"| b
+  e --> b
+  b --> f["Answer"]
+```
+
+You can follow each step at `GET /v1/agents/runs/{id}/events`. These are the events of one of our runs, in which a model
+corrected a file:
+
+```text title="events, shortened"
+run.created, inference.started, inference.completed, tool.proposed, tool.approval_required,
+tool.started, tool.completed, artifact.created, inference.started, inference.completed, run.completed
+```
+
+## The question to a person
+
+A tool that only reads in the project runs at once. A tool that writes, starts a command, opens a new internet address or
+calls an outside server waits. The gateway shows the tool, all its arguments and their fingerprint. To say yes you send the
+fingerprint back, so you approve exactly what you saw. Only the key that started the run can decide.
+
+A question waits for up to 10 minutes, and the clock of the run goes on. With the default times the run therefore simply ends
+if nobody answers. Give the run more time (`timeout_s`), and an unanswered call counts as refused and the model goes on.
+
+If you do not want to click for every file, you can open an **approval window** of 15, 30 or 60 minutes for one project.
+In it, writes and the project's own check commands go through by themselves. Protected paths, the internet and outside servers
+still ask. Runs at set times can also write without a question, if the operator (`GATEWAY_SCHEDULE_AUTO`) and the
+project owner both allow it.
+
+## Limits of a run
+
+| What | Default | Most |
+|---|---|---|
+| Steps | 8 | 32 |
+| Time | 10 minutes | 1 hour |
+| Tool calls in one step, in one run | 8, 64 | |
+| Runs at the same time, per key | 2 | |
+| How long a finished run is kept | 7 days | |
+
+## Other programs and outside servers
+
+MCP is a common language between AI programs and tools. With the **MCP endpoint** another program can use the tools of a
+project: reading at first, writing only when it asks for that access and its key may change the project. Commands need one
+more switch of the operator. With **connectors** a run can use tools of outside servers that the operator has put on a list.
+
+The desktop app can also point Claude Code or the Codex command line at a gateway. These programs do the steps themselves
+and use the network only as the model.
+
+## Autopilot and Auto Improve
+
+**Autopilot** gets a goal and the project's checks. It runs the checks, starts agent runs to repair what fails, and checks
+again. Writes still wait for a person, unless the operator allows automatic approval and the person who starts the goal asks
+for it.
+**Auto Improve** only writes proposals for you to read. It has no tools. An administrator can stop both for the whole
+gateway.
+
+In an [archived test on a Windows computer](repo:HistoryTest/runs/2026-11-12_005200Z_autopilot_19f7c12/RUN.md) with a
+model of 7 billion parameters, Autopilot solved six of ten small programming tasks. Automatic approval was on. In
+[another round](repo:HistoryTest/runs/2026-11-14_184812Z_autopilot_13f8b01/RUN.md) only 3 of 11 tries passed.
+
+:::secure How it is kept safe
+- The model never runs anything itself. The gateway checks each call against the tools of the run and signs the order to
+  the node.
+- Results of tools are marked as untrusted before the model reads them.
+- With the **guard** on, a run also has a budget for tool calls that change something (20 by default). Each decision is an
+  event with a fingerprint chained to the one before. With no budget at all in our test, the call was refused with
+  `guard_side_effect_budget`, and no person was asked.
+- The gateway keeps prompts and tool results in memory, not on disk. It stores the events, the final answer and, unless you switch
+  that off, a copy of the files that the run wrote.
+:::
+
+:::honest What this does not do
+- There is no tool with which a model can ask you a free question. The question is always "may I do this call?".
+- A run does not survive a restart of the gateway. An Autopilot mission comes back paused.
+- **Do not believe the last sentence of a small model.** In our guard test the tool was refused, and the model still wrote
+  that the file "was successfully replaced". The events tell what happened.
+- The guard looks at tool calls in runs. It does not filter what people write in a chat, and its chain is not signed.
+- The volunteer whose computer answers can read the messages of the run.
+- For this page we used a model of 0.5 billion parameters, which needed very exact instructions.
+:::
+
+:::code Where it lives
+- [Runs](repo:P2P-AI-Gateways/Go/internal/gateway/agent_runs.go) and
+  [the guard](repo:P2P-AI-Gateways/Go/internal/gateway/agent_guardrail.go)
+- [Task board](repo:P2P-AI-Gateways/Go/internal/gateway/task_board_tools.go) and
+  [missions](repo:P2P-AI-Gateways/Go/internal/gateway/missions_api.go) (Autopilot, Auto Improve)
+:::
+
+## Next
+
+- [Try it: a project, a sandbox and a run with one question](../tutorials/workspaces-agents-and-sandbox.html).
+- [Where the commands run](sandboxes.html), and [tools for the internet](internet-tools.html).

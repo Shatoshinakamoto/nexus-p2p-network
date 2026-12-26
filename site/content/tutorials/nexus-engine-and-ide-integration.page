@@ -1,50 +1,191 @@
 ---
-title: Connecting NEXUS Engine, P2P Network & NEXUS P2P IDE
-description: End-to-end tutorial wiring a local NEXUS Engine runtime into a NEXUS P2P Network node and gateway, then coding with AI agents and sandboxed tests in NEXUS P2P IDE.
+title: NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway
+description: Check that your NEXUS Engine serves the network, then connect a Python program and the code editor NEXUS P2P IDE to the same gateway.
 group: Work on the network
 order: 210
+ref: docs/features/nexus-model-engine.md, docs/features/nexus-native-lane.md
 ---
-# Connecting NEXUS Engine, P2P Network & NEXUS P2P IDE
+# NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway
 
-This tutorial shows how the three public NEXUS repositories work together as one local-first stack:
-1. **[NEXUS Engine](https://nexus-engine-docs-sigma.vercel.app/)** runs your models locally (`.nexus`, `.nxm`, `.dbrt`, GGUF).
-2. **NEXUS P2P Network** (this site) exposes your node safely behind an authenticated Go gateway with trust tiers and rate limits.
-3. **[NEXUS P2P IDE](https://nexus-p2p-ide-docs.vercel.app/)** connects to your gateway so AI agents can read your project, propose diffs for review, and run tests in a sandbox.
+:::plain What you build here
+A power station makes electricity, the grid carries it, and any lamp with the right plug works. Here the
+**NEXUS Engine** is the power station: it runs the AI model. The **node** and the **gateway** are the grid. The plug is a
+way of asking that many programs know, because the company OpenAI made it popular. So a program that was written for
+OpenAI also works with your own network. At the end you connect a whole code editor in the same way.
+:::
 
-## 1. Start NEXUS Engine on loopback
+## What you need
 
+- The stack from [Run a gateway and a node on one computer](../tutorials/run-without-containers.html), with the NEXUS
+  Engine as its engine, running. Your key is in the variable `$P2P_KEY`.
+- Python 3.10 or newer for the second part.
+- For the editor: Windows or Linux with a desktop, Rust, Node.js 22 and about an hour, because it is built from source.
+  The window library Tauri also needs [a few system packages](https://v2.tauri.app/start/prerequisites/), on Linux for
+  example `libwebkit2gtk-4.1-dev` and `librsvg2-dev`.
+
+::::step Ask the engine itself
 ```sh
-NEXUS_DIRECT_LOAD=1 nexus-runtime serve --models-dir ~/models --port 11436
-# Listening on http://127.0.0.1:11436
+curl -s http://127.0.0.1:11436/health
 ```
 
-## 2. Connect a NEXUS P2P Go node to your local runtime
-
-```sh
-# Point the P2P node at NEXUS Engine's OpenAI/Ollama-compatible loopback API
-p2p-node \
-  --gateway http://127.0.0.1:8090 \
-  --backend nexus \
-  --nexus-url http://127.0.0.1:11436 \
-  --node-name workstation-nexus
+```json title="answer, shortened"
+{"service":"nexus-runtime","status":"ok","models_available":1,"models_loaded":1,"simd":"avx2","version":"0.1.0"}
 ```
 
-Verify the node is visible on the gateway:
+`models_loaded` must be at least 1. `simd` names the fast instructions of your processor that the engine uses. How to
+start the engine and prepare a model is described on
+[the site of the NEXUS Engine](https://nexus-engine-docs-sigma.vercel.app/tutorials/run-the-runtime.html).
+::::
 
+::::step See how the node is connected to it
+Two lines in `node/node.json` do it:
+
+```json
+"ollama_url": "http://127.0.0.1:11436",
+"allowed_models": ["qwen-small"],
+```
+
+The first one is called `ollama_url` because the node speaks the interface of Ollama. The NEXUS Engine speaks it too. The
+second one says which models of this engine the network may use. Keep it short: a model that is not on the list stays
+private.
+::::
+
+::::step Ask the gateway what it offers
 ```sh
 curl -s http://127.0.0.1:8080/v1/models -H "Authorization: Bearer $P2P_KEY"
 ```
 
-## 3. Add the gateway in NEXUS P2P IDE
+```json title="answer, shortened"
+{"data":[{"id":"qwen-small","object":"model","p2p":{"engine":"ollama","providers":1}}],"object":"list"}
+```
 
-1. Open **NEXUS P2P IDE** and select the **Gateways** view.
-2. Add `http://127.0.0.1:8080` and paste your gateway key once (stored in your OS keychain, never shown again).
-3. Open a repository folder, open **Agent Chat**, and ask the agent to inspect a file or propose a refactor.
-4. Review every proposed edit side-by-side in **Changes to review**, then click **Accept and save** or **Reject**.
-5. When the agent requests a test run, inspect the exact command and sandbox mode on the approval card before clicking **Allow run**.
+`"engine":"ollama"` is the name of the interface, not of the program behind it. This is the expected answer.
+::::
 
-:::secure End-to-end security boundaries
-- NEXUS Engine stays bound to `127.0.0.1:11436`; only the outbound P2P node bridges approved requests.
-- NEXUS P2P IDE never writes files or executes commands without your explicit per-change and per-run approval.
-- Gateway keys live in the OS keychain (`CWE-312`, `NIST SC-28`).
+::::step Connect a program that was written for OpenAI
+We take the official Python library of OpenAI. It goes into its own folder, so your system stays as it is:
+
+```sh
+python3 -m venv oai
+./oai/bin/pip install openai==3.74.1
+```
+
+The number is the version we tried. On Debian and Ubuntu the first command may ask you to install the package
+`python3-venv`.
+
+Save this as `ask.py`:
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key=os.environ["P2P_KEY"])
+
+print("models:", [m.id for m in client.models.list()])
+
+stream = client.chat.completions.create(
+    model="qwen-small",
+    max_tokens=60,
+    stream=True,
+    messages=[{"role": "user", "content": "Name three colours."}],
+)
+for piece in stream:
+    if piece.choices and piece.choices[0].delta.content:
+        print(piece.choices[0].delta.content, end="", flush=True)
+print()
+```
+
+```sh
+./oai/bin/python -u ask.py
+```
+
+```text title="what we got, shortened"
+models: ['qwen-small']
+Sure, here are three colors:
+
+1. Red
+2. Blue
+3. Yellow
+```
+
+Only one line is special: `base_url` points to your gateway instead of OpenAI. Nothing goes to OpenAI.
+::::
+
+::::step Connect other programs
+Most programs for OpenAI have three fields. Fill them like this:
+
+| Field in the program | What to enter |
+|---|---|
+| Base URL, API address, endpoint | `http://127.0.0.1:8080/v1` |
+| API key | your key from the gateway |
+| Model | `qwen-small`, or another name from step 3 |
+
+Programs that use the library of OpenAI often read two variables instead:
+
+```sh
+export OPENAI_BASE_URL=http://127.0.0.1:8080/v1
+export OPENAI_API_KEY=$P2P_KEY
+```
+
+With a wrong key our program stopped with `Error code: 401 - invalid or missing API key`, and with an unknown model name
+with `Error code: 503 - no capacity for this model`.
+::::
+
+::::step Connect the NEXUS P2P IDE
+The [NEXUS P2P IDE](https://nexus-p2p-ide-docs.vercel.app/) is a code editor whose assistant uses the models of your
+gateway. There are no ready packages for it yet. Build and start it from
+[its source](https://github.com/Shatoshinakamoto/nexus-p2p-ide):
+
+```sh
+git clone https://github.com/Shatoshinakamoto/nexus-p2p-ide
+cd nexus-p2p-ide/app
+npm ci --ignore-scripts
+npx tauri dev
+```
+
+Then, in the editor:
+
+1. Open the **Gateways** view and press **Add gateway**. Enter a name, the address `http://127.0.0.1:8080` and your key,
+   and press **Add by address**. The editor marks such an address as insecure, for tests only, because it is not encrypted.
+   Inside one computer that is fine.
+2. Press **Check**. It shows how fast the gateway answers and how many models it has.
+3. Open a folder with your code, then **Agent chat**. Choose the model, write a question and press Ctrl+Enter.
+4. When the assistant proposes a change, it waits under **Changes to review**. Nothing is written until you press
+   **Accept and save**.
+
+The [user guide](https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/user-guide.md) of the editor shows every
+screen.
+::::
+
+:::honest What we tried and what not
+- Steps 1 to 5 were run on Linux on 22 December 2026 with version 3.74.1 of the OpenAI library and other port numbers.
+- We did not build the editor for this page. We ran the part of its extension for VS Code that talks to a gateway against
+  our own gateway: it listed the model and received a streamed answer. The core of the editor has worked with a real
+  gateway and node, and a scripted test model, in
+  [an archived run](https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_085225Z_live-gateway_bfae51f/RUN.md).
+- The small model of this tutorial can chat. It is too weak to change code well. For that you need a larger model that can
+  call tools.
+- The gateway does not copy every call of OpenAI. [The chat interfaces](../learn/chat-apis.html) says which ones exist.
+- The person who runs the node can read your questions, and with them the code that the editor sends along.
 :::
+
+## Two other ways to use the NEXUS Engine
+
+| Way | When | State |
+|---|---|---|
+| **In front of Ollama.** The program `nexus-proxy` sits between node and Ollama. Settings `nexus_url` and `nexus_token_file`. | You keep your Ollama models and want the engine to shorten long prompts. | off until set; tested with [the real proxy and a pretend model](repo:HistoryTest/runs/2026-12-01_071148Z_nexus-live_3946d1b/RUN.md) |
+| **Native.** The node offers models of the engine under names such as `nexus/qwen-t`. Settings `nexus_runtime_url`, `nexus_runtime_token_file` and `nexus_parity_list`. | You want the network to know that a NEXUS Engine answers. | off until set; needs a list of checked models on the node and on the gateway; tested with [a real engine](repo:HistoryTest/runs/2026-12-07_085704Z_nexus-native-live_42967e2/RUN.md) |
+
+[Which engine answers](../learn/engines-and-nexus.html) explains both.
+
+## Stop and clean up
+
+Remove the Python folder with `rm -r oai ask.py`. In the editor, press **Remove** and then **Confirm** at the gateway in
+the **Gateways** view; this also deletes the key from your system's key store. Stop the gateway, the node and the engine
+as in the first tutorial.
+
+## Next
+
+- [Which engine answers](../learn/engines-and-nexus.html).
+- [Keys and limits](../learn/gateway-keys-and-limits.html): give each program its own key.
+- [One node with several engines](multi-upstream-node-and-slots.html).

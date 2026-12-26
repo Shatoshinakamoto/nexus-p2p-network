@@ -1,108 +1,239 @@
 ---
-title: Federation Hub, Universal Accounts & NEXUS Parity Gate
-description: Probe live Universal Accounts (p2p-accounts :8081) OIDC/JWKS discovery, inspect Federation Hub (:8082) identity and cluster status on loopback, enable public-node reputation and canary checks, and run the ADR-038 E3 NEXUS parity gate against Ollama.
+title: One account, two gateways
+description: Start an account service, a hub and a member gateway on one computer, sign in with a browser and ask a question that the other gateway answers.
 group: The network
 order: 140
+ref: docs/commands/p2p-accounts.md, docs/commands/federation-hub.md, docs/features/federation-member.md
+lab: p2p-hub-spoke-federation
 ---
-# Federation Hub, Universal Accounts &amp; NEXUS Parity Gate
+# One account, two gateways
 
-Walk through three production-track subsystems of P2P-AI on your local loopback interface: **Universal Accounts** (`p2p-accounts` `:8081`, ADR-030), **Federation Hub** (`:8082` + `:8080` monitor/admin APIs, ADR-024), and the **NEXUS Engine Parity Gate** (`scripts/nexus_parity_gate.py`, ADR-038 `E3`).
-
-:::plain In plain English
-You can inspect all three services without risking any production data:
-1. Hit `p2p-accounts` (`:8081`) for its RFC 8414 OAuth 2.0 metadata and Ed25519 JWKS public key.
-2. Query your local Go Gateway (`:8080`) or Federation Hub (`:8082`) for hub identity, cluster membership, and 24-hour reliability scores.
-3. Run `scripts/nexus_parity_gate.py` locally to see how P2P-AI proves greedy token and tool-call parity before allowing `nexus-runtime` to serve a model.
+:::plain What you build here
+Two sports clubs share their halls. Each club keeps its own keys and its own rules. A front desk takes the bookings and sends people to a free hall.
+Here the front desk is the **hub** and the club behind it is a **member** gateway. A separate office, the **account service**, gives Sam a membership card that the front desk accepts.
+You start all of it on one computer, and at the end Sam asks a question at the hub and the member answers it.
 :::
 
-::::step Verify `p2p-accounts` (:8081) health, OAuth metadata, and Ed25519 JWKS
-When `cmd/p2p-accounts` is running on loopback (`http://127.0.0.1:8081`), test its public unauthenticated discovery routes directly — notice accounts exposes `/healthz` (not `/health`), RFC 8414 metadata at `/.well-known/oauth-authorization-server`, and its EdDSA public signing key at `/v1/keys`:
+## What you need
 
-```live GET accounts /healthz
-```
+- Linux with a terminal and a browser, about 30 minutes, and a normal user account.
+- Go 1.27 or newer, Python 3, `openssl`, `curl` and `jq`.
+- A running engine with the Ollama interface and one small chat model. We used `nexus-runtime` on port 22436. With Ollama the address is `http://127.0.0.1:11434`.
 
-```live GET accounts /.well-known/oauth-authorization-server
-```
+Use **one** terminal window for all steps, because later steps need values from earlier ones. The sign `&` at the end of a command lets a program run in the background.
 
-```live GET accounts /v1/keys
-```
+::::step Build the three programs
+In the folder of the repository:
 
-:::tabs
-```sh title="curl (all three accounts discovery endpoints)"
-curl -s http://127.0.0.1:8081/healthz
-curl -s http://127.0.0.1:8081/.well-known/oauth-authorization-server | jq '{issuer, code_challenge_methods_supported, scopes_supported, access_token_lifetime}'
-curl -s http://127.0.0.1:8081/v1/keys | jq '.keys[] | {kty, crv, alg, kid}'
-```
-
-```sh title="Run Go accounts unit & OAuth PKCE/Passkey tests"
+```sh
+umask 077
+mkdir -p ~/two-gateways
 cd P2P-AI-Gateways/Go
-go test ./internal/accounts/... -race -v
+go build -o ~/two-gateways/ ./cmd/gateway ./cmd/federation-hub ./cmd/p2p-accounts
+cd ~/two-gateways
+mkdir accounts hub member web
 ```
-:::
+
+`umask 077` makes new files readable for you only. The programs check this and refuse files that others can read.
 ::::
 
-::::step Inspect Federation Hub (:8082) identity and `:8080` monitor/admin cluster routes
-On a gateway running with `GATEWAY_FEDERATION_HUB=on`, query the hub listener's public identity endpoint (note: production hubs enforce HTTPS on `:8082`), and use either `GATEWAY_ADMIN_KEY` or a least-privilege **`monitor`** key on `:8080` to inspect hub status, members, and clusters:
+::::step Make a certificate for the hub
+A member talks to its hub over https only. For this test you make a certificate yourself:
 
-```live GET federation /health
+```sh
+openssl req -x509 -newkey rsa:3072 -nodes -days 30 -subj /CN=localhost \
+  -addext "subjectAltName=DNS:localhost" -keyout hub/tls.key -out hub/tls.crt
 ```
 
-```live GET federation /v1/member/identity
-```
-
-```live GET gateway /v1/admin/federation/members token
-```
-
-```live GET gateway /v1/admin/federation/clusters token
-```
-
-:::tabs
-```sh title="Run segmented Docker federation smoke (52 checks)"
-python3 scripts/p2p.py docker-federation --node-lang go
-```
-
-```sh title="Enable public-node reputation, canaries & credits on a gateway"
-export GATEWAY_NODE_REQUIRE_APPROVAL=true
-export GATEWAY_NODE_TRUST=public
-export GATEWAY_REPUTATION=on
-export GATEWAY_CANARY_FILE=/data/canaries.json
-export GATEWAY_CANARY_EVERY=50
-export GATEWAY_CREDITS=on
-export GATEWAY_CREDITS_HOLD_DAYS=7
-```
-:::
-
-You can also open our standalone zero-mock [Accounts, Federation &amp; Hub Inspector](../examples/accounts-and-federation.html) web app on loopback to view Gateway, Accounts, and Federation side by side.
+Now there are two files in `hub`: the certificate `tls.crt` and its secret key `tls.key`.
 ::::
 
-::::step Verify the ADR-038 E3 NEXUS Parity Gate (`scripts/nexus_parity_gate.py`)
-`nexus-proxy` fronts Ollama for every model (`E1a`/`E1b`), whereas the native `nexus-runtime` only serves models that pass all 6 greedy prompts (`temperature=0`, `top_k=1`, `seed=42`, 32 tokens) plus the `get_weather` tool-call check and enter `deploy/nexus/parity-pass-list.json` via a reviewed PR. Run the gate's self-test suite and validate the current pass list:
+::::step Start the account service and make an account
+```sh
+openssl rand -hex 32 > accounts/admin.key
+export ACCOUNTS_ISSUER=http://127.0.0.1:22095 ACCOUNTS_LISTEN=127.0.0.1:22095
+export ACCOUNTS_DATA_DIR="$PWD/accounts/data" ACCOUNTS_ADMIN_KEY_FILE="$PWD/accounts/admin.key"
+export ACCOUNTS_ALLOW_INSECURE_HTTP=on ACCOUNTS_SIGNUP=open
+./p2p-accounts > accounts/log.txt 2>&1 &
+sleep 2
 
-:::tabs
-```sh title="Run parity gate unit tests & check pass list"
-python3 -I -m unittest scripts/test_nexus_parity_gate.py -v
-python3 -I scripts/nexus_parity_gate.py check deploy/nexus/parity-pass-list.json
+curl -s http://127.0.0.1:22095/v1/register -H 'Content-Type: application/json' \
+  -d '{"email":"sam@example.org","password":"river lamp orbit 42","name":"Sam"}'
 ```
 
-```sh title="Run live parity comparison against local Ollama & nexus-runtime"
-python3 -I scripts/nexus_parity_gate.py run \
-  --model qwen2.5:0.5b \
-  --runtime-model qwen2.5-0.5b-q8_0 \
-  --runtime-url http://127.0.0.1:11436 \
-  --out /tmp/parity-qwen.json
+```json title="answer, shortened"
+{"id":"acct_bljdcyjy...","email":"sam@example.org","name":"Sam","totp":false,"passkeys":0}
 ```
 
-```sh title="Run Go node & gateway parity-list verification tests"
-cd P2P-AI-Nodes/Go && go test ./internal/node -run Parity -race -v
-cd ../../P2P-AI-Gateways/Go && go test ./internal/gateway -run Parity -race -v
-```
-:::
+Two of these settings are for tests only: http without encryption, which the program allows only on your own computer, and sign-up for everybody, which is closed by default.
 ::::
 
-:::secure Always check gateway-side confirmation, never trust self-claims
-1. **Monitor keys (`NIST AC-6`):** Create a `monitor`-role key for dashboards so read-only UIs can only call the 4 federation `GET` routes and receive `403` on all write/admin endpoints.
-2. **Parity gate fail-closed (`CWE-636`, `CWE-807`):** A node advertising `nexus.parity_models` grants nothing unless the gateway's own `GATEWAY_NEXUS_PARITY_LIST_FILE` confirms the exact `(model, ollama_sha256, engine_version)` tuple and unexpired date (`<= 180 d`).
-3. **Master opt-in (`ADR-037`):** `GATEWAY_MASTER` defaults to `off` and node `serve_master` defaults to `false`; enabling master sharing is always an explicit operator choice.
+::::step Start the hub
+The hub gets its own keys, the certificate, and the public key of the account service. So it knows which accounts it may accept.
+
+```sh
+HOME_KEY=$(curl -s http://127.0.0.1:22095/v1/keys | jq -r '.keys[0].x')
+cat > hub/hub.env <<END
+GATEWAY_ID=hub-1
+GATEWAY_LISTEN=127.0.0.1:22080
+GATEWAY_ADMIN_KEY=$(openssl rand -hex 32)
+GATEWAY_SIGNING_KEY=$(openssl rand -hex 32)
+GATEWAY_STATE_FILE=$PWD/hub/state.json
+GATEWAY_ATTACHMENT_DIR=$PWD/hub/attachments
+GATEWAY_WORKSPACE_DIR=$PWD/hub/workspaces
+GATEWAY_TLS_CERT=$PWD/hub/tls.crt
+GATEWAY_TLS_KEY=$PWD/hub/tls.key
+GATEWAY_FEDERATION_HUB_LISTEN=127.0.0.1:22443
+GATEWAY_FEDERATION_HUB_KEY_FILE=$PWD/hub/hub.key
+GATEWAY_FEDERATION_HUB_PUBKEY_FILE=$PWD/hub/hub.pub
+GATEWAY_FEDERATION_HUB_MEMBERS_FILE=$PWD/hub/members.json
+GATEWAY_ACCOUNTS_ACCEPT=on
+GATEWAY_ACCOUNTS_HOMES="http://127.0.0.1:22095|$HOME_KEY"
+GATEWAY_ACCOUNTS_KEY=$(openssl rand -hex 32)
+END
+(set -a; . hub/hub.env; exec ./federation-hub) > hub/log.txt 2>&1 &
+sleep 2
+grep "hub listening" hub/log.txt
+```
+
+```text title="answer, shortened"
+federation hub listening on 127.0.0.1:22443 (hub_id=hub-1 hub_public_key_hex=754fdee1e813...)
+```
+
+Port 22080 is for people who ask, port 22443 is for member gateways.
+::::
+
+::::step Invite the member and start it
+The hub makes a token that works for one member. The member also gets the public key of the hub, so it takes orders from this hub only. If your engine has another address, change `GATEWAY_OLLAMA_URL`.
+
+```sh
+HUB=https://localhost:22080
+ADMIN=$(. hub/hub.env; echo "$GATEWAY_ADMIN_KEY")
+curl -s --cacert hub/tls.crt -H "Authorization: Bearer $ADMIN" \
+  -d '{"label":"second network"}' $HUB/v1/admin/federation/tokens | jq -jr .token > member/token
+
+cat > member/member.env <<END
+GATEWAY_ID=member-1
+GATEWAY_LISTEN=127.0.0.1:22081
+GATEWAY_ALLOW_INSECURE_HTTP=true
+GATEWAY_ADMIN_KEY=$(openssl rand -hex 32)
+GATEWAY_SIGNING_KEY=$(openssl rand -hex 32)
+GATEWAY_STATE_FILE=$PWD/member/state.json
+GATEWAY_ATTACHMENT_DIR=$PWD/member/attachments
+GATEWAY_WORKSPACE_DIR=$PWD/member/workspaces
+GATEWAY_OLLAMA_URL=http://127.0.0.1:22436
+GATEWAY_FEDERATION=on
+GATEWAY_FEDERATION_URL=https://localhost:22443
+GATEWAY_FEDERATION_CA_FILE=$PWD/hub/tls.crt
+GATEWAY_FEDERATION_HUB_KEYS=$(cat hub/hub.pub)
+GATEWAY_FEDERATION_TOKEN_FILE=$PWD/member/token
+GATEWAY_FEDERATION_KEY_FILE=$PWD/member/member.key
+END
+(set -a; . member/member.env; exec ./gateway) > member/log.txt 2>&1 &
+sleep 8
+grep "event=joined" member/log.txt
+```
+
+A line with `event=joined hub_id=hub-1` says that the member found its hub.
+::::
+
+::::step Say yes to the member
+A new member gets no work until an admin of the hub approves it:
+
+```sh
+curl -s --cacert hub/tls.crt -H "Authorization: Bearer $ADMIN" \
+  $HUB/v1/admin/federation/members > members.json
+jq '.members[] | {label, status, trust, entries}' members.json
+
+MEMBER_ID=$(jq -r '.members[0].member_id' members.json)
+curl -s --cacert hub/tls.crt -H "Authorization: Bearer $ADMIN" \
+  -d "{\"member_id\":\"$MEMBER_ID\",\"trust\":\"trusted\"}" $HUB/v1/admin/federation/members/approve
+```
+
+```json title="both answers, each on one line here, the id shortened"
+{"label": "second network", "status": "pending", "trust": "public", "entries": []}
+{"member_id":"4fe954a7e81a...","status":"approved","trust":"trusted"}
+```
+::::
+
+::::step Sign in with your browser
+Apps do not see your password. They open the page of the account service, and the browser brings back a short code. Here a tiny web server plays the app.
+
+```sh
+echo "<h1>Signed in. Go back to the terminal.</h1>" > web/done.html
+python3 -m http.server 22097 --bind 127.0.0.1 --directory web > callback.log 2>&1 &
+
+VERIFIER=$(openssl rand -hex 32)
+CHALLENGE=$(printf %s "$VERIFIER" | openssl dgst -sha256 -binary \
+  | openssl base64 -A | tr '+/' '-_' | tr -d '=')
+BACK=http://127.0.0.1:22097/done.html
+SIGNIN="http://127.0.0.1:22095/authorize?response_type=code&client_id=p2pai-cli"
+echo "$SIGNIN&redirect_uri=$BACK&state=x&code_challenge_method=S256&code_challenge=$CHALLENGE"
+```
+
+Open the printed address in your browser and sign in as `sam@example.org` with the password from step 3. You see "Signed in". The code is good for 60 seconds, so go on at once:
+
+```sh
+CODE=$(grep -o 'code=[^& ]*' callback.log | tail -1 | cut -d= -f2)
+curl -s http://127.0.0.1:22095/token -d grant_type=authorization_code -d client_id=p2pai-cli \
+  -d "redirect_uri=$BACK" -d "code=$CODE" -d "code_verifier=$VERIFIER" -d resource=hub-1 > session.json
+jq '{scope, audience, expires_in}' session.json
+```
+
+```json title="answer, on one line here"
+{"scope": "chat projects:read projects:write missions", "audience": "hub-1", "expires_in": 300}
+```
+
+This token opens only the gateway `hub-1`, and only for 5 minutes. If a later command answers that the token is not valid, do this step again.
+::::
+
+::::step Ask through the hub
+Use the name of your own model, as the first command prints it:
+
+```sh
+TOKEN=$(jq -r .access_token session.json)
+curl -s --cacert hub/tls.crt -H "Authorization: Bearer $TOKEN" $HUB/v1/models | jq '.data[].id'
+
+curl -s --cacert hub/tls.crt -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"model":"qwen2.5-0.5b-instruct-q4_k_m","max_tokens":30,
+       "messages":[{"role":"user","content":"Say hello in one short sentence."}]}' \
+  $HUB/v1/chat/completions | jq '{answer: .choices[0].message.content, usage}'
+```
+
+```json title="answer, shortened"
+{"answer": "Hello! It's a pleasure to meet you!", "usage": {"prompt_tokens": 36, "completion_tokens": 10}}
+```
+
+The hub has no engine of its own. Its log shows who did the work: `grep federated_request hub/log.txt`.
+::::
+
+::::step Send the member away
+```sh
+curl -s --cacert hub/tls.crt -H "Authorization: Bearer $ADMIN" \
+  -X DELETE $HUB/v1/admin/federation/members/$MEMBER_ID
+curl -s --cacert hub/tls.crt -H "Authorization: Bearer $TOKEN" $HUB/v1/models
+```
+
+The first answer ends with `"status":"revoked"`. The second one is an empty list, because the hub has no other member. The member logs `enrollment_refused` when it tries to come back.
+::::
+
+:::honest What this tutorial does not show
+- We ran every step on one Linux computer, with Chrome for the sign-in. With real computers the hub needs a public name, a proper certificate and an open port. The member needs no open port.
+- Never use `ACCOUNTS_ALLOW_INSECURE_HTTP=on` or open sign-up on a real server without thinking about it first.
+- The people who run the member can read Sam's question. The hub can read it too.
+- The answer arrives in one piece. A hub does not pass on single words from its members.
 :::
 
-Explore the interactive 3D scenes: [Ed25519 Federation Hub Mesh](../lab/ed25519-federation-hub-mesh.html) · [NEXUS Parity Gate &amp; Dual Router](../lab/nexus-parity-and-dual-router.html).
+## Stop and clean up
+
+```sh
+kill $(jobs -p)
+cd ~ && rm -r ~/two-gateways
+```
+
+This stops the four programs that you started in this window. Your engine keeps running if you started it elsewhere.
+
+## Next
+
+- [Gateways that work together](../learn/federation-hub.html): limits, trust and what a hub sees.
+- [Accounts for your network](../learn/accounts-federation-and-reputation.html): second factor, tokens and credits.

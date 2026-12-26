@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The interfaces for clients · NEXUS P2P Network</title>
+<meta name="description" content="The OpenAI, Ollama, Anthropic and Responses forms the gateway answers, with streaming, tool calls, embeddings, files, and what differs from the originals.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="The interfaces for clients">
+<meta property="og:description" content="The OpenAI, Ollama, Anthropic and Responses forms the gateway answers, with streaming, tool calls, embeddings, files, and what differs from the originals.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group" open><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html" aria-current="page">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>How the network works</span><span class="sep">/</span><span>The interfaces for clients</span></p>
+<article class="content prose">
+<h1 id="the-interfaces-for-clients">The interfaces for clients</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">The official Python libraries of Anthropic and OpenAI passed 25 checks in an archived run with a stand-in model, and the plain requests on this page were run with a real model.</span></p><p class="meta-links"><a class="pill" href="../reference/features/gateway-api-dialects.html">Reference: Gateway API dialects</a><a class="pill" href="../reference/features/chat-answer-options.html">Reference: Chat answer options</a><a class="pill" href="../reference/features/file-attachments-and-agentic-workspaces.html">Reference: File Input / Output and Agentic Workspace System (Go Gateway + …</a><a class="pill" href="../reference/features/media-jobs.html">Reference: Media jobs</a><a class="pill" href="../tutorials/streaming-chat-and-models.html">Tutorial: Ask your gateway, live and in two languages</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">One kitchen, several menus</p><div class="callout-body">
+<p>Programs that talk to AI models expect one of a few well-known request forms, like guests who only read the menu in their own language. The gateway prints the same menu in several languages. Whatever menu a guest orders from, the order goes to the same kitchen, with the same rules about who may order and how much.</p>
+</div></aside>
+<h2 id="what-you-can-do-with-it">What you can do with it</h2>
+<p>Most programs that let you type in a server address and a key can use the gateway. You need the address of the gateway, a <a href="gateway-keys-and-limits.html">gateway key</a>, and the name of a model from the model list. All forms in this table are on by default:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Routes</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAI chat</td>
+<td><code>POST /v1/chat/completions</code>, <code>POST /v1/completions</code></td>
+<td>most chat programs</td>
+</tr>
+<tr>
+<td>Ollama</td>
+<td><code>POST /api/chat</code>, <code>POST /api/generate</code></td>
+<td>programs written for Ollama</td>
+</tr>
+<tr>
+<td>Anthropic Messages</td>
+<td><code>POST /v1/messages</code>, <code>POST /v1/messages/count_tokens</code></td>
+<td>programs written for that interface</td>
+</tr>
+<tr>
+<td>OpenAI Responses</td>
+<td><code>POST /v1/responses</code></td>
+<td>newer OpenAI-style programs</td>
+</tr>
+<tr>
+<td>Embeddings</td>
+<td><code>POST /v1/embeddings</code>, <code>POST /api/embed</code></td>
+<td>search by meaning: a text becomes a list of numbers</td>
+</tr>
+<tr>
+<td>Model lists</td>
+<td><code>GET /v1/models</code>, <code>GET /api/tags</code>, <code>GET /api/ps</code></td>
+<td>the models your key may use now</td>
+</tr>
+</tbody>
+</table></div>
+<p>The operator can switch off the Messages and Responses forms with <code>GATEWAY_API_DIALECTS=none</code>.</p>
+<p>A question in the OpenAI form:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;max_tokens&quot;:30,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Name one fruit.&quot;}]}&#x27;</span></code></pre></div>
+<p>The same question in the Messages form, with its answer:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/messages -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;max_tokens&quot;:30,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Name one fruit.&quot;}]}&#x27;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;content&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;text&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;One fruit is an apple.&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;text&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;msg_a70db16a3f5cbe7a1fc529b7&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;model&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;qwen-small&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;assistant&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;served_model_engine&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;ollama&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;stop_reason&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;end_turn&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;stop_sequence&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;message&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;usage&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;input_tokens&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">33</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;output_tokens&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">6</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li>The gateway checks the key, the speed limit and the size of the request.</li>
+<li>It translates the request into one inner form. Every interface uses the same inner form from here on, so the same rules apply to all.</li>
+<li>It chooses a node, sends the job and translates the answer back.</li>
+</ol>
+<h3 id="streaming">Streaming</h3>
+<p>With <code>&quot;stream&quot;: true</code> the text comes in pieces while the model writes. The OpenAI form sends lines that begin with <code>data:</code> and ends with <code>data: [DONE]</code>. The Ollama form sends one JSON object per line, and there streaming is on unless you say <code>&quot;stream&quot;: false</code>. The first line of an OpenAI stream is a comment of the gateway with the job number and a time estimate:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">: p2p {"eta_basis":"tokens_per_s","eta_s":3.43,"job":"job-b7cab5169a924ffa","progress":0,"stage":"final",...}</code></pre></div>
+<p>When you close the connection, the gateway cancels the job on the node. How large each piece is depends on the engine.</p>
+<h3 id="tool-calls">Tool calls</h3>
+<p>A <strong>tool call</strong> is an answer in which the model asks your program to do something, for example to look up the weather. You send a list of up to 128 tool descriptions in <code>tools</code>. The model answers with the name and the arguments, your program does the work and sends the result back. The gateway passes on only calls to tools that you named. It does not run your tools.</p>
+<p>Tool calls arrive whole at the end, also in a stream. They work with nodes that use Ollama. The NEXUS Engine we tested accepts tools only without streaming, and a node always asks its engine with streaming. There, a gateway connected straight to the engine (<code>GATEWAY_OLLAMA_URL</code>) gave us tool calls.</p>
+<p>The gateway can also run its own reading tools for a chat, through an extra field <code>p2p</code> in the request. That belongs to <a href="agent-runs.html">agent runs</a>.</p>
+<h3 id="files">Files</h3>
+<p>Upload a file with <code>POST /v1/files</code>, then name it in the question:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/files -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -F purpose=assistants -F file=@rules.txt
+curl -s <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;max_tokens&quot;:30,
+  &quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;What is the password of the shed?&quot;},
+  {&quot;type&quot;:&quot;file&quot;,&quot;file_id&quot;:&quot;THE-ID-FROM-THE-FIRST-ANSWER&quot;}]}]}&#x27;</span></code></pre></div>
+<p>With a text file of 1,106 bytes the model found the right line. The node writes the text of the file under your question, so it counts against the length limits. At most 8 files fit in one request, and one file may have up to 8 MiB by default. More is on the page about <a href="files-and-workspaces.html">files and workspaces</a>.</p>
+<h3 id="shape-of-the-answer">Shape of the answer</h3>
+<p><code>temperature</code>, <code>top_p</code>, <code>seed</code>, <code>stop</code> and the output limit reach the model. <code>response_format</code> asks for JSON, and <code>think</code> or <code>reasoning_effort</code> asks a model that can reason to show or skip it. If a node or model can do that depends on its engine. Values out of range are refused with 400.</p>
+<h3 id="pictures-speech-and-music">Pictures, speech and music</h3>
+<p>The routes under <code>/v1/media/</code> make pictures and sound on nodes with a NEXUS Engine runtime that can do it. They are off by default. An operator needs <code>GATEWAY_MEDIA=true</code>, and a node owner has to list the kinds. We did not run this for this page.</p>
+<h2 id="headers">Headers</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Header you may send</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Authorization: Bearer</code> or <code>x-api-key</code></td>
+<td>your key</td>
+</tr>
+<tr>
+<td><code>X-P2P-Trust</code></td>
+<td>the lowest <a href="scheduler-and-trust.html">trust level</a> of a node for this request</td>
+</tr>
+<tr>
+<td><code>X-P2P-Project</code></td>
+<td>which <a href="gateway-keys-and-limits.html">project budget</a> to count</td>
+</tr>
+<tr>
+<td><code>X-P2P-Engine-Policy</code>, <code>X-P2P-Route</code></td>
+<td>which <a href="engines-and-nexus.html">engine and size group</a>. Only when the operator switched engine routing on</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Header you get</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>X-Request-Id</code></td>
+<td>number of this request in the log of the gateway, on every answer</td>
+</tr>
+<tr>
+<td><code>X-P2P-Job-Id</code></td>
+<td>the job. <code>GET /v1/jobs/{id}</code> shows its state</td>
+</tr>
+<tr>
+<td><code>X-P2P-Tools-Dropped</code></td>
+<td>how many tool descriptions the Messages or Responses form left out</td>
+</tr>
+<tr>
+<td><code>Retry-After</code></td>
+<td>how many seconds to wait after a refusal such as 429</td>
+</tr>
+</tbody>
+</table></div>
+<p>The body has one more field than the originals: <code>served_model_engine</code> names the kind of engine that the node reported, never the node. <a href="engines-and-nexus.html">Which engine answers</a> explains the values.</p>
+<h2 id="what-differs-from-the-originals">What differs from the originals</h2>
+<ul>
+<li><strong>Do not count on pictures in a question.</strong> The OpenAI form passes on only text and uploaded files, so a picture is left out without a message. The Messages and Responses forms refuse pictures, documents and sound with 400. The Ollama field <code>images</code> goes to the engine of the node as it is. With our text model such a request failed, and we did not try a model that can see pictures.</li>
+<li>The gateway gives one answer per request. The OpenAI field <code>n</code> has no effect.</li>
+<li>An answer from a node always says that it ended normally, also when the output limit cut it. The field is called <code>finish_reason</code>, <code>done_reason</code>, <code>stop_reason</code> or <code>status</code>, depending on the form. To notice a cut, compare the number of tokens in the answer with your limit.</li>
+<li>Responses are not stored. <code>previous_response_id</code> is refused, so send the whole conversation each time.</li>
+<li>Tools that the vendor would run on its own servers are left out. A tool can not be forced with <code>tool_choice</code>.</li>
+<li><code>count_tokens</code> is an estimate of about four characters per token.</li>
+<li>In the Ollama form the field <code>format</code> is not read. Use <code>response_format</code> in the OpenAI form.</li>
+</ul>
+<h2 id="how-it-is-kept-safe">How it is kept safe</h2>
+<aside class="callout secure"><p class="callout-title">One set of rules for all forms</p><div class="callout-body">
+<p>Every form goes through the same check of key, model list, rate limit and budget (NIST AC-3), and the size of a request is limited to 4 MiB by default. The gateway does not open a web address only because it appears in a question. Error texts are written by the gateway and do not show internal details.</p>
+</div></aside>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<aside class="callout honest"><p class="callout-title">Limits of the interfaces</p><div class="callout-body">
+<ul>
+<li>The person who runs the node that answers can read your question, your files and the answer, whichever form you use.</li>
+<li>The 25 checks with the official libraries used a stand-in model. The coding programs of the vendors themselves were not run against the gateway for this page.</li>
+<li>Error answers in the OpenAI and Ollama forms are close to the originals, not equal.</li>
+<li>A form may change in the original at any time. The gateway follows only when somebody updates it.</li>
+</ul>
+</div></aside>
+<h2 id="where-it-is-in-the-code">Where it is in the code</h2>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li>OpenAI and Ollama forms: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/server.go" rel="noopener noreferrer" class="src-link"><code>server.go</code></a>, functions <code>parseOpenAI</code> and <code>parseOllama</code></li>
+<li>Messages and Responses forms: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/api_dialects.go" rel="noopener noreferrer" class="src-link"><code>api_dialects.go</code></a></li>
+<li>Embeddings: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/api_embeddings.go" rel="noopener noreferrer" class="src-link"><code>api_embeddings.go</code></a></li>
+<li>JSON answers and thinking: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/response_format.go" rel="noopener noreferrer" class="src-link"><code>response_format.go</code></a></li>
+<li>Test with the official libraries: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_141707Z_gateway-dialects_8bb311c/RUN.md" rel="noopener noreferrer" class="src-link">archived run</a></li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="../tutorials/streaming-chat-and-models.html">Try all of this step by step</a></li>
+<li><a href="../api/gateway.html">All routes of the gateway</a></li>
+<li><a href="engines-and-nexus.html">Which engine answers</a></li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/engines-and-nexus.html"><span>Previous</span>Which engine answers</a><a class="pager-next" href="../learn/reach.html"><span>Next</span>Two computers behind routers</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-it">What you can do with it</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l3"><a href="#streaming">Streaming</a></li><li class="toc-l3"><a href="#tool-calls">Tool calls</a></li><li class="toc-l3"><a href="#files">Files</a></li><li class="toc-l3"><a href="#shape-of-the-answer">Shape of the answer</a></li><li class="toc-l3"><a href="#pictures-speech-and-music">Pictures, speech and music</a></li><li class="toc-l2"><a href="#headers">Headers</a></li><li class="toc-l2"><a href="#what-differs-from-the-originals">What differs from the originals</a></li><li class="toc-l2"><a href="#how-it-is-kept-safe">How it is kept safe</a></li><li class="toc-l2"><a href="#what-it-does-not-do">What it does not do</a></li><li class="toc-l2"><a href="#where-it-is-in-the-code">Where it is in the code</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

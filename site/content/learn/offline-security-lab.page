@@ -1,9 +1,112 @@
 ---
 title: The offline security lab
-description: Checks your own program for weak spots without any network.
+description: A lab that looks for weak spots in your own program while it has no network at all: what goes in, which tools run, what the report holds, and what it can not find.
 group: Work on the network
 order: 460
+status: tested
+status_note: Experimental and off by default. The scanner ran for this page and in archived runs without a network; no archived run shows the built-in engine on the whole way from the gateway to a lab container.
+ref: docs/features/offline-security-lab.md, docs/commands/p2plab.md, docs/files/pentest-tools-catalog.md, docs/files/offline-lab-target.md
+tutorial: offline-security-lab-and-guardrails
 ---
 # The offline security lab
 
-STUB
+:::plain A car inspection in a closed hall
+You drive your own car into a hall. The gate closes, and there is no telephone. Inside, somebody goes through a list: brakes,
+lights, tyres. You get a paper with what was found and where. The inspector does not repair anything, can miss
+something, and only looks at cars that belong to the person who brings them. The lab does that with your program.
+:::
+
+## What you can do with it
+
+You hand in the source files of a program of yours. The lab reads them and lists places that often lead to break-ins, each with
+the file, the line and a number from the CWE list, a public catalogue of kinds of mistakes.
+
+There are two ways:
+
+| Way | State | How to use it |
+|---|---|---|
+| On your own computer | works | the program `p2plab`, no gateway needed |
+| Through a gateway, on a node with a lab runner | **experimental**, off | `GATEWAY_OFFLINE_LAB=on` with `GATEWAY_EXEC`, and a lab runner |
+
+The [volunteer setup script](repo:deploy/volunteer/setup.sh) sets up both sides of the second way with `--offline-lab`, but only
+together with a gateway of your own. It can not add a lab to somebody else's gateway yet.
+
+Try the first way in the [tutorial](../tutorials/offline-security-lab-and-guardrails.html). It takes a few minutes.
+
+## Which tools run
+
+The lab has a catalogue of 30 tools. It looks at your files and picks the tools that fit, for example one for Python only if
+there is Python. No AI model takes part in this. The report says for every tool if it ran, and why or why not.
+
+- **Always**: the built-in rules. They look at each line for patterns, such as a command built from text, a password in the
+  source, or a check of certificates that was switched off. They read files with common endings for source code, up to 2 MiB
+  each, and pass over the rest without a word.
+- **When they are installed**: Semgrep, Bandit, Gosec, Gitleaks, Flawfinder, ShellCheck, Trivy, checksec, Hadolint, REA. The
+  repository has a recipe for an image with all of these but Trivy.
+- **With a recording of your website** (a HAR file from your browser): some checks of headers and cookies. Nothing is sent to
+  the website.
+- **Only when the operator allows it and you agree for this one run**: WhatWeb, against a copy of your site that is made from
+  the recording.
+- **Not yet**: more than half of the catalogue is a plan, for example `nmap`, `sqlmap` and ZAP. The report says "planned".
+
+A second engine, ARTEX, lets a model search. It is an experiment of its own and failed in many of its archived runs.
+
+## What happens through a gateway
+
+1. You name files that you have [uploaded](files-and-workspaces.html) or that are in one of your projects, and state that you
+   may test them. The gateway accepts
+   only a few fields and refuses all others, so nobody can enter an address to attack.
+2. The gateway signs the job. It goes only to a runner that is a Linux container without a network.
+3. Before and after the scan the runner tries to get out in several ways, for example with a connection and a name look-up. If
+   one attempt succeeds, there is no report.
+4. The runner signs what it saw. The gateway checks that and gives you the report.
+
+Defaults: 10 labs per key and day, at most 30 minutes each, not for the public network.
+
+## What the report holds
+
+Three files: `report.md` to read, `findings.json` for programs, and `findings.sarif`, a format that many code editors open.
+These lines are from a small practice program:
+
+```text title="report.md, shortened"
+5 findings: 3 error, 2 warning, 0 note.
+
+| error   | p2plab/py-subprocess-shell | CWE-78  | app.py:12 | Shell command built as a string (shell=True).
+| error   | p2plab/py-eval-exec        | CWE-95  | app.py:20 | Dynamic code execution from a string (eval/exec).
+| warning | p2plab/sql-concat          | CWE-89  | app.py:8  | SQL statement built by string concatenation.
+| warning | p2plab/weak-hash-md5       | CWE-328 | app.py:16 | MD5 is not safe for security use.
+```
+
+If a password is found, the report shows that there is one, but not the password. A lab runner can also be connected to a
+model on the same computer. The model gets the names and the numbers of the findings, never your source, and writes a short
+note for the report.
+
+:::secure How it is kept safe
+- The scan with the built-in engine only reads. It does not start your program.
+- Through a gateway the scan runs in a container without a network, and the runner tests that before and after the scan.
+- Tools run with a fixed command line from the catalogue. Nothing from your files becomes part of a command.
+:::
+
+:::honest What it can not do
+- **An empty report does not mean that a program is safe.** Our practice folder also had a script with a dangerous line,
+  `rm -rf $1/tmp`. The built-in rules did not report it; the tool for scripts was not installed.
+- One place can appear twice, when two rules match the same line.
+- **Only for your own programs**, or with the permission of the owner. There is no way to give it an address, and that is on
+  purpose.
+- If you start `p2plab` by hand, it has the network that your computer has. Only the lab runner shuts it off.
+- The volunteer who runs the lab can read the files that you hand in, and the report.
+- Not tried here: the way through a gateway and a container. Archived runs cover the scanner with
+  [six extra tools and no network](repo:HistoryTest/runs/2026-12-12_134830Z_offline-lab_25eb672/RUN.md) and
+  [the copy of a website](repo:HistoryTest/runs/2026-12-12_160220Z_labreplica-e2e_5ca5db5/RUN.md).
+:::
+
+:::code Where it lives
+- [The scanner](repo:P2P-AI-Nodes/Go/internal/lab) and [its command](repo:P2P-AI-Nodes/Go/cmd/p2plab)
+- [The catalogue of tools](repo:P2P-AI-Nodes/Go/internal/lab/catalog/pentest-tools.catalog.json)
+- [The lab runner](repo:P2P-AI-Nodes/Go/internal/sandbox/lab.go)
+:::
+
+## Next
+
+- [Scan a small program of your own](../tutorials/offline-security-lab-and-guardrails.html).
+- [Where other code runs](sandboxes.html).

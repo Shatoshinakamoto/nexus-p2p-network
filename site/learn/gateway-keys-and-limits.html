@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys and limits of a gateway · NEXUS P2P Network</title>
+<meta name="description" content="The admin key and user keys, narrower roles, allowed models, monthly budgets, rate limits, and which route needs which key.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Keys and limits of a gateway">
+<meta property="og:description" content="The admin key and user keys, narrower roles, allowed models, monthly budgets, rate limits, and which route needs which key.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group" open><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html" aria-current="page">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Run a gateway</span><span class="sep">/</span><span>Keys and limits of a gateway</span></p>
+<article class="content prose">
+<h1 id="keys-and-limits-of-a-gateway">Keys and limits of a gateway</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">The key, cap and rate limit tests of the Go gateway passed in an archived run, and every command on this page was run against one gateway on one computer.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/p2p-rate-limit-token-bucket.html">Interactive 3D Lab: Rate limit for one caller</a><a class="pill" href="../reference/features/request-and-project-caps.html">Reference: Monthly request caps, per-project caps and the pre-dispatch cap…</a><a class="pill" href="../reference/features/admin-scopes.html">Reference: Scoped admin keys: observe and propose (NR-13, RS-2a)</a><a class="pill" href="../reference/features/per-user-gateway-keys.html">Reference: Web app: per-user gateway keys</a><a class="pill" href="../reference/features/gateway-trust-levels.html">Reference: Gateway trust levels (private, trusted, public)</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">Badges for a workshop</p><div class="callout-body">
+<p>A gateway is like the front desk of a shared workshop. The owner holds one master badge. Every guest gets an own badge that opens only the room with the machines, and each badge has a monthly budget. A lost badge is switched off without changing the others. The desk does not keep the badges themselves, only a fingerprint of each one, so somebody who copies the desk's list can not make a badge from it.</p>
+</div></aside>
+<h2 id="what-you-can-do-with-it">What you can do with it</h2>
+<p>A <strong>key</strong> is a long secret text that a program sends with each request. The gateway reads it from the header <code>Authorization: Bearer YOUR-KEY</code> or from <code>x-api-key</code>. With keys you can:</p>
+<ul>
+<li>give each person or program an own key and see how much it used</li>
+<li>limit a key to some models, to a number of tokens or requests per month, and to a speed</li>
+<li>switch one key off at once</li>
+</ul>
+<p>The gateway does not start without an <strong>admin key</strong> of at least 16 characters. You set it in <code>GATEWAY_ADMIN_KEY</code> or, better, in a file named by <code>GATEWAY_ADMIN_KEY_FILE</code>. Everything below works without another switch, except where a switch is named.</p>
+<h2 id="make-a-key-change-it-remove-it">Make a key, change it, remove it</h2>
+<p><code>$GW</code> is the address of your gateway, for example <code>http://127.0.0.1:8080</code>. <code>$ADMIN_KEY</code> is the admin key.</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/admin/keys -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;name&quot;:&quot;reader&quot;,&quot;models&quot;:[&quot;llama3*&quot;],&quot;monthly_token_cap&quot;:50000,&quot;rps&quot;:1}&#x27;</span></code></pre></div>
+<p>The answer, with the secret replaced:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;k8cb0f4a4f0&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;key&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;YOUR-KEY&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;min_trust&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;trusted&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;models&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-string">&quot;llama3*&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;monthly_cap&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">50000</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;monthly_request_cap&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;reader&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;project_monthly_request_cap&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;project_monthly_token_cap&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;user&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;rps&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>The field <code>key</code> appears in this answer and never again. Copy it now. If it is lost, make a new key.</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -X PATCH <span class="hljs-variable">$GW</span>/v1/admin/keys/k8cb0f4a4f0 -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;monthly_token_cap&quot;:10000,&quot;monthly_request_cap&quot;:300}&#x27;</span>
+curl -s -X DELETE <span class="hljs-variable">$GW</span>/v1/admin/keys/k8cb0f4a4f0 -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span></code></pre></div>
+<p>After the delete the next request with that key gets 401. Files and projects that belonged to the key stay. The answer lists them under <code>data_kept</code>, and <code>DELETE /v1/admin/keys/{id}/data</code> removes them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>When you create</th>
+<th>Later with PATCH</th>
+<th>Without a value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>yes</td>
+<td>no</td>
+<td>required</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td>yes</td>
+<td>no</td>
+<td><code>user</code></td>
+</tr>
+<tr>
+<td><code>models</code></td>
+<td>yes, names or a beginning with <code>*</code></td>
+<td>no</td>
+<td>every model</td>
+</tr>
+<tr>
+<td><code>rps</code>, requests per second</td>
+<td>yes</td>
+<td>no</td>
+<td>the gateway's own limit</td>
+</tr>
+<tr>
+<td><code>monthly_token_cap</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>1,000,000 tokens, <code>GATEWAY_DEFAULT_MONTHLY_TOKENS</code></td>
+</tr>
+<tr>
+<td><code>min_trust</code></td>
+<td>yes</td>
+<td>yes</td>
+<td><code>GATEWAY_DEFAULT_MIN_TRUST</code>, normally <code>trusted</code></td>
+</tr>
+<tr>
+<td><code>monthly_request_cap</code></td>
+<td>no</td>
+<td>yes</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>project_monthly_token_cap</code>, <code>project_monthly_request_cap</code></td>
+<td>no</td>
+<td>yes</td>
+<td>off</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>min_trust</code> says which nodes may work for the key. See <a href="scheduler-and-trust.html">How a gateway chooses a node</a>.</p>
+<p>A key has <strong>no expiry date</strong>. It works until you delete it. A field that the gateway does not know, such as an expiry date, is ignored when you create a key, without an error.</p>
+<h2 id="roles">Roles</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>What the key may do</th>
+<th>Switch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin</code></td>
+<td>everything. No rate limit and no cap</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>user</code></td>
+<td>models, chats, files and its own usage</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>key_issuer</code></td>
+<td>create user keys and delete the ones it created, at most 5 requests per second</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>monitor</code></td>
+<td>read four status routes of a federation hub</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>admin_observe</code></td>
+<td>read a fixed list of admin routes, such as usage, audit and nodes. Never keys</td>
+<td><code>GATEWAY_ADMIN_SCOPES=on</code></td>
+</tr>
+<tr>
+<td><code>admin_propose</code></td>
+<td>the same, and two dry runs that change nothing</td>
+<td><code>GATEWAY_ADMIN_SCOPES=on</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>While the switch is off, a key with one of the last two roles gets 403 everywhere. The key from <code>GATEWAY_ADMIN_KEY</code> can not be deleted through the API: you change the setting and restart.</p>
+<h2 id="how-a-request-is-checked">How a request is checked</h2>
+<ol>
+<li><strong>Address.</strong> An address that sent 10 wrong keys within 60 seconds is locked out for 60 seconds. A correct key from the same address has to wait as well. Then 20 requests per second per address are allowed, with bursts of 40.</li>
+<li><strong>Key.</strong> An unknown key gets 401. A user key on an admin route gets 403.</li>
+<li><strong>Speed.</strong> 5 requests per second per key, with bursts of 10, or the key's own <code>rps</code>. A key may have 4 requests running at the same time, and the whole gateway 256.</li>
+<li><strong>Model.</strong> A model outside the list of the key gets 404 <code>model_not_found</code>, whether the network has it or not. The model list of that key does not show it either.</li>
+<li><strong>Budget.</strong> The gateway estimates the size of the question, adds the longest answer you asked for (<code>max_tokens</code>), and refuses the request with 429 <code>quota_exceeded</code> when the sum would pass the cap. After the answer it counts the real numbers.</li>
+</ol>
+<p>A key with a cap of 50 tokens that asks for up to 100 gets:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;code&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;quota_exceeded&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;monthly token quota would be exceeded by this request&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;quota_exceeded&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>The month starts new at midnight UTC on the first day. A <strong>project</strong> budget counts per value of the header <code>X-P2P-Project</code>, 32 characters from <code>0-9a-f</code>. Requests without the header share one budget of their own, so leaving it out does not pass the limit.</p>
+<p>These are the settings behind the numbers above:</p>
+<div class="table-wrap"><table class="fields"><thead><tr><th>Variable</th><th>Comment at first use</th><th>Read in</th></tr></thead><tbody><tr><td><code>GATEWAY_DEFAULT_MONTHLY_TOKENS</code></td><td>UpdateLimits changes a user key's monthly token cap and its lowest node trust level, keeping its id, secret, name and usage (PATCH /v1/admin/keys/{id}, desktop app redesign R2).</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/core.go#L403"><code>P2P-AI-Gateways/Go/internal/gateway/core.go:403</code></a></td></tr><tr><td><code>GATEWAY_IP_RATE_BURST</code></td><td>peerRateFactor sets an attached peer's own request rate and burst: this many times the per-IP</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_attach.go#L380"><code>P2P-AI-Gateways/Go/internal/gateway/node_attach.go:380</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/conformance/run.py#L500"><code>P2P-AI-Gateways/conformance/run.py:500</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/decentralized/web/scripts/phone-check.mjs#L37"><code>decentralized/web/scripts/phone-check.mjs:37</code></a></td></tr><tr><td><code>GATEWAY_IP_RATE_RPS</code></td><td>peerRateFactor sets an attached peer's own request rate and burst: this many times the per-IP</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/admin_ui_test.go#L463"><code>P2P-AI-Gateways/Go/internal/gateway/admin_ui_test.go:463</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_attach.go#L380"><code>P2P-AI-Gateways/Go/internal/gateway/node_attach.go:380</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/conformance/run.py#L500"><code>P2P-AI-Gateways/conformance/run.py:500</code></a></td></tr><tr><td><code>GATEWAY_KEY_RATE_BURST</code></td><td></td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/conformance/run.py#L501"><code>P2P-AI-Gateways/conformance/run.py:501</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/deploy/compose.load.yml#L33"><code>deploy/compose.load.yml:33</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/scripts/busy_heartbeat_e2e.py#L152"><code>scripts/busy_heartbeat_e2e.py:152</code></a></td></tr><tr><td><code>GATEWAY_KEY_RATE_RPS</code></td><td></td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/admin_ui_test.go#L184"><code>P2P-AI-Gateways/Go/internal/gateway/admin_ui_test.go:184</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/conformance/run.py#L501"><code>P2P-AI-Gateways/conformance/run.py:501</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/deploy/compose.load.yml#L32"><code>deploy/compose.load.yml:32</code></a></td></tr><tr><td><code>GATEWAY_MAX_CONCURRENT_PER_KEY</code></td><td>SECURITY: a sandbox call is a run: it takes the run and per-key concurrency slots</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/federation_member.go#L207"><code>P2P-AI-Gateways/Go/internal/gateway/federation_member.go:207</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_workspace_sandbox.go#L418"><code>P2P-AI-Gateways/Go/internal/gateway/node_workspace_sandbox.go:418</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/shared_leases.go#L3"><code>P2P-AI-Gateways/Go/internal/gateway/shared_leases.go:3</code></a></td></tr><tr><td><code>GATEWAY_STATE_FILE</code></td><td>API keys created with POST /v1/admin/keys (SHA-256 digests only, never the secrets) and usage counters survive restarts in this file, on the gateway_data volume. Without it every key was lost whenever the container restarted. SECURITY: the file is written owner-only (0600) and replaced atomically; the gateway refuses to start if it exists but cannot be re…</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docker-compose.yml#L325"><code>docker-compose.yml:325</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/caps.go#L20"><code>P2P-AI-Gateways/Go/internal/gateway/caps.go:20</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/core.go#L128"><code>P2P-AI-Gateways/Go/internal/gateway/core.go:128</code></a></td></tr></tbody></table></div>
+<p>A key can look at its own numbers with <code>GET /v1/usage</code>. The admin sees all keys with <code>GET /v1/admin/usage</code>.</p>
+<h2 id="which-route-needs-which-key">Which route needs which key</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /health</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>GET /metrics</code></td>
+<td>a separate token, <code>GATEWAY_METRICS_TOKEN</code>. While none is set, the route answers 404</td>
+</tr>
+<tr>
+<td><code>/v1/models</code>, <code>/v1/chat/completions</code>, <code>/api/chat</code>, <code>GET /v1/usage</code> and the other client routes</td>
+<td>a user key or an admin key</td>
+</tr>
+<tr>
+<td><code>/v1/status</code> and the routes under <code>/v1/admin/</code></td>
+<td>an admin key, or a narrower role from the table</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-it-is-kept-safe">How it is kept safe</h2>
+<aside class="callout secure"><p class="callout-title">What the gateway stores</p><div class="callout-body">
+<p>Keys come from the random generator of the operating system, 32 bytes each. The gateway keeps only the SHA-256 hash of a key, its limits and its counters. The access log holds the key id, not the key. Without <code>GATEWAY_STATE_FILE</code> or a Redis address everything is in memory only, and a restart forgets all user keys. The state file is written with access for its owner only. The roles follow least privilege (NIST AC-6), and the lock-out after wrong keys covers CWE-307.</p>
+</div></aside>
+<p>The web app can hold one gateway key per person, so that caps count per person and not for the whole web app. <a href="web-and-desktop-apps.html">Web and desktop apps</a> describes it.</p>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<aside class="callout honest"><p class="callout-title">Limits of keys and caps</p><div class="callout-body">
+<ul>
+<li>The estimate before a request can be wrong in both directions. A request close to the cap may be refused although it would have fitted.</li>
+<li>If a request names no longest answer, the gateway can not add it before. The last answer may then go over the cap. In our try a key with 50 tokens ended at 74, and the next request got 429.</li>
+<li>Requests that run at the same moment are counted when they end. A burst can pass a request cap by a few requests.</li>
+<li>With several copies of a gateway and Redis, the counters of keys are shared, but the counters of projects are kept by each copy alone.</li>
+<li>Whoever holds a key can use it. The gateway does not tie a key to a computer.</li>
+<li>A key limits what a client may ask. It does not hide the question from the node: the person who runs the node that answers can read the prompt.</li>
+<li>The checks were tested by automated tests and by hand on one computer, not under an attack from the internet.</li>
+</ul>
+</div></aside>
+<h2 id="where-it-is-in-the-code">Where it is in the code</h2>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li>Keys, hashes and usage: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/core.go" rel="noopener noreferrer" class="src-link"><code>core.go</code></a></li>
+<li>Request and project caps: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/caps.go" rel="noopener noreferrer" class="src-link"><code>caps.go</code></a></li>
+<li>Narrower admin roles: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/admin_scopes.go" rel="noopener noreferrer" class="src-link"><code>admin_scopes.go</code></a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/key_issuer.go" rel="noopener noreferrer" class="src-link"><code>key_issuer.go</code></a></li>
+<li>Rate limits and lock-out: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/api/ratelimit.go" rel="noopener noreferrer" class="src-link"><code>ratelimit.go</code></a></li>
+<li>Tests: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md" rel="noopener noreferrer" class="src-link">archived run</a></li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="../tutorials/streaming-chat-and-models.html">Try the client routes with your new key</a></li>
+<li><a href="gateway-operations.html">Run a gateway day by day</a></li>
+<li><a href="../api/gateway.html">All routes of the gateway</a></li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/benchmarks-on-the-network.html"><span>Previous</span>Measuring models together</a><a class="pager-next" href="../learn/configuration-and-deployment.html"><span>Next</span>Ways to run the network and its settings</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-it">What you can do with it</a></li><li class="toc-l2"><a href="#make-a-key-change-it-remove-it">Make a key, change it, remove it</a></li><li class="toc-l2"><a href="#roles">Roles</a></li><li class="toc-l2"><a href="#how-a-request-is-checked">How a request is checked</a></li><li class="toc-l2"><a href="#which-route-needs-which-key">Which route needs which key</a></li><li class="toc-l2"><a href="#how-it-is-kept-safe">How it is kept safe</a></li><li class="toc-l2"><a href="#what-it-does-not-do">What it does not do</a></li><li class="toc-l2"><a href="#where-it-is-in-the-code">Where it is in the code</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

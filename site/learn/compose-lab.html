@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small groups of containers for a test · NEXUS P2P Network</title>
+<meta name="description" content="How a volunteer computer can start a few containers from a Compose file for one test: what the file may contain, what is removed, who may talk to the container engine, and how everything is cleaned up.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Small groups of containers for a test">
+<meta property="og:description" content="How a volunteer computer can start a few containers from a Compose file for one test: what the file may contain, what is removed, who may talk to the container engine, and how everything is cleaned up.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html" aria-current="page">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Work on the network</span><span class="sep">/</span><span>Small groups of containers for a test</span></p>
+<article class="content prose">
+<h1 id="small-groups-of-containers-for-a-test">Small groups of containers for a test</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-verified" title="An archived run of the real program stands behind this page.">run for real</span> <span class="meta-note">Starting a group of containers passed archived runs on Linux and on a Windows computer with Docker Desktop; for this page only the check of a file was run, because there was no container engine here.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/p2p-cgroup-cpu-quota.html">Interactive 3D Lab: CPU and time limits for a container test</a><a class="pill pill-lab" href="../lab/p2p-docker-zero-egress.html">Interactive 3D Lab: Zero-Egress Segmented Docker Sandbox</a><a class="pill" href="../reference/features/compose-lab.html">Reference: The compose-lab toolkit</a><a class="pill" href="../reference/features/compose-broker.html">Reference: The compose broker</a><a class="pill" href="../reference/commands/p2pcompose.html">Reference: p2pcompose</a><a class="pill" href="../reference/files/compose-allowlist.html">Reference: The compose allow-list (composepolicy.go)</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A model railway in a glass case</p><div class="callout-body">
+<p>You want to see if the trains, the points and the signals of your model railway work together. You hand the plan to a
+helper, who has a glass case. The helper first strikes out what does not belong in it: no cable to the power station, no
+hole in the glass. Then the railway runs for ten minutes at most. You get a report, and the case is emptied.</p>
+</div></aside>
+<p>A <strong>container</strong> is a program packed with everything it needs. Many applications are several containers, such as a website and
+its database. A <strong>Compose file</strong> lists them. The compose lab starts such a list on a volunteer's computer, waits until all
+parts are ready, runs one check command, and throws everything away.</p>
+<h2 id="what-you-can-do-with-it">What you can do with it</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compose_check</code>: read a Compose file and say what would be removed</td>
+<td>on with the tools of a <a href="files-and-workspaces.html">project copy</a></td>
+<td><code>GATEWAY_WORKSPACE_TOOLS=true</code></td>
+</tr>
+<tr>
+<td><code>compose_up_test</code>: start it, test it, delete it</td>
+<td>off</td>
+<td>the three switches below</td>
+</tr>
+</tbody>
+</table></div>
+<p>For <code>compose_up_test</code> the operator sets <code>GATEWAY_COMPOSE_TESTS=true</code> together with <code>GATEWAY_EXEC</code> and the workspace tools.
+The volunteer runs the program <code>p2pcompose</code> next to the node, which must be the Go node. The volunteer setup script does that with
+<code>--dev-tools --docker-tests</code>. In an <a href="agent-runs.html">agent run</a> every single start waits for a person's approval.</p>
+<h2 id="what-a-file-may-contain">What a file may contain</h2>
+<p>The check does not search for bad things. It has a list of settings that are allowed, and drops all others. We gave it this file:</p>
+<div class="code" data-lang="yaml" data-title="compose.yml"><div class="code-title">compose.yml</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-attr">services:</span>
+  <span class="hljs-attr">web:</span>
+    <span class="hljs-attr">image:</span> <span class="hljs-string">busybox:1.37</span>
+    <span class="hljs-attr">command:</span> [<span class="hljs-string">&quot;httpd&quot;</span>, <span class="hljs-string">&quot;-f&quot;</span>, <span class="hljs-string">&quot;-p&quot;</span>, <span class="hljs-string">&quot;8080&quot;</span>]
+    <span class="hljs-attr">privileged:</span> <span class="hljs-literal">true</span>
+    <span class="hljs-attr">volumes:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">/:/host</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">data:/data</span>
+    <span class="hljs-attr">ports:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">&quot;8080:8080&quot;</span>
+<span class="hljs-attr">volumes:</span>
+  <span class="hljs-attr">data:</span> {}</code></pre></div>
+<p>These are its findings, with the words of the program:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What happened</th>
+<th>Reason given</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>privileged</code></td>
+<td>removed</td>
+<td>gives the container full control of the node</td>
+</tr>
+<tr>
+<td><code>/:/host</code></td>
+<td>removed</td>
+<td>a mount of a path of the node (a bind mount) is never allowed</td>
+</tr>
+<tr>
+<td><code>ports</code></td>
+<td>removed</td>
+<td>would publish a port on the node and its network</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>note</td>
+<td>not pinned by digest, so what runs can change between tests</td>
+</tr>
+<tr>
+<td><code>networks</code></td>
+<td>note</td>
+<td>every network is isolated: no internet, no node, not the node's network</td>
+</tr>
+</tbody>
+</table></div>
+<p>The answer also has the cleaned file. It shows what is added to every service: no special rights, no way to gain more, 512
+MiB of memory, one processor, 256 processes, and no automatic restart. The verdict is <code>safe</code>, <code>changed</code> or <code>refused</code>.</p>
+<p>Also removed are devices, the network of the host, building an image from source, files with environment variables, secrets, and
+references to other files. The full list with the reason for each entry is in the
+<a href="../reference/files/compose-allowlist.html">document about the allow-list</a>.</p>
+<h2 id="how-a-test-goes">How a test goes</h2>
+<ol>
+<li>The gateway reads the file from the project copy and cleans it.</li>
+<li>It signs the order. The node passes it to <code>p2pcompose</code>, called the <strong>broker</strong>.</li>
+<li>The broker checks the signature and cleans the file a second time, with its own copy of the rules.</li>
+<li>It fetches the images. By default only from Docker Hub, GitHub, Quay and the Red Hat registry, and without a password.</li>
+<li>It starts the services, waits until they are ready, and runs your check command in one of them.</li>
+<li>It saves the end of each service's log and deletes containers, networks, volumes and the images that it fetched. When it
+starts, it also removes what an earlier crash may have left.</li>
+</ol>
+<p>The result is <code>passed</code>, <code>failed</code>, <code>unhealthy</code>, <code>timeout</code>, <code>start_failed</code> or <code>disk_budget</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Limit of the broker</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests at the same time</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Services in one test</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>10 minutes; a request asks for 5 minutes if it says nothing</td>
+</tr>
+<tr>
+<td>Memory and processors of the whole group</td>
+<td>4 GiB, 4 processors</td>
+</tr>
+<tr>
+<td>New data on the drive, images</td>
+<td>2 GiB, 4 GiB</td>
+</tr>
+<tr>
+<td>Kept log for each service</td>
+<td>the last 16 KiB</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li><strong>Only the broker can talk to the container engine.</strong> The node, the sandbox and the containers of the test can not.</li>
+<li>The broker itself has no network, does not run as the administrator, and takes orders only with the signature of the
+gateway that the volunteer has chosen.</li>
+<li>The gateway and the broker both apply the rules, so an error on one side is not enough.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What you should know before you switch it on</p><div class="callout-body">
+<ul>
+<li><strong>Whoever can talk to a container engine can become the administrator of that computer.</strong> The broker has this power. If it
+had a serious mistake, the walls would be gone. The <a href="../reference/features/compose-broker.html">document about the
+broker</a> names this as an accepted risk and calls an engine without administrator rights
+the safer choice.</li>
+<li>Containers share the kernel of the computer. This is a place for tests, not for software that you believe to be harmful.</li>
+<li>The images come from the internet and are run. The broker does not look for weak spots in them.</li>
+<li>The services can not reach the internet, so a program that needs it fails its test here.</li>
+<li>Programs that connect through the <a href="agent-runs.html">MCP endpoint</a> do not get <code>compose_up_test</code>.</li>
+<li>We had no container engine for this page. Starting a group is described from the code and these runs:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_145444Z_compose-broker_4fbdeb6/RUN.md" rel="noopener noreferrer" class="src-link">on Linux with Docker</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_153239Z_compose-test_2e2d86c/RUN.md" rel="noopener noreferrer" class="src-link">through a gateway and a node</a>, and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_163622Z_compose-test_4fb9508/RUN.md" rel="noopener noreferrer" class="src-link">on a Windows computer</a>.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/compose_policy.go" rel="noopener noreferrer" class="src-link">The rules</a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/composebroker/policy.go" rel="noopener noreferrer" class="src-link">the broker's copy</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Nodes/Go/internal/composebroker" rel="noopener noreferrer" class="src-link">The broker</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/P2P-AI-Nodes/Go/cmd/p2pcompose" rel="noopener noreferrer" class="src-link">its command</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="sandboxes.html">Where single commands run</a>.</li>
+<li><a href="offline-security-lab.html">Check your own program for weak spots, without any network</a>.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/internet-tools.html"><span>Previous</span>Tools for the internet</a><a class="pager-next" href="../learn/offline-security-lab.html"><span>Next</span>The offline security lab</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-it">What you can do with it</a></li><li class="toc-l2"><a href="#what-a-file-may-contain">What a file may contain</a></li><li class="toc-l2"><a href="#how-a-test-goes">How a test goes</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

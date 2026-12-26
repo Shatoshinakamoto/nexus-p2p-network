@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which engine answers · NEXUS P2P Network</title>
+<meta name="description" content="Ollama or the NEXUS Engine beside a node, how a gateway may choose between them, rules for licences and scores, and how a client sees who answered.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Which engine answers">
+<meta property="og:description" content="Ollama or the NEXUS Engine beside a node, how a gateway may choose between them, rules for licences and scores, and how a client sees who answered.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group" open><summary>How the network works <span class="count">6</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html" aria-current="page">Which engine answers</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">5</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">8</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>How the network works</span><span class="sep">/</span><span>Which engine answers</span></p>
+<article class="content prose">
+<h1 id="which-engine-answers">Which engine answers</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="Automated tests pass. The note says what was not run for real.">tests pass</span> <span class="meta-note">Automated tests cover every part, and we ran the three paths on one Linux computer with one very small model; the automatic choice between engines was never measured with real traffic.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/nexus-parity-and-dual-router.html">Interactive 3D Lab: NEXUS Parity Gate &amp; Dual Ollama/NEXUS Router</a><a class="pill pill-lab" href="../lab/licence-routing-and-security-lab.html">Interactive 3D Lab: Licence Routing &amp; Security Lab</a><a class="pill" href="../reference/features/nexus-model-engine.html">Reference: Go node model engine</a><a class="pill" href="../reference/features/nexus-native-lane.html">Reference: Native NEXUS lane in the Go node (NR-8)</a><a class="pill" href="../reference/features/engine-routing-and-auto-clusters.html">Reference: Engine lanes, engine routing, routing modes and automatic clusters</a><a class="pill" href="../reference/features/engine-routing-shadow-and-replay.html">Reference: Engine routing shadow mode and offline replay (NR-14)</a><a class="pill" href="../reference/features/licence-routing.html">Reference: Licence selection, detection and routing</a><a class="pill" href="../reference/features/minimum-score-routing.html">Reference: Minimum-score routing and own-model scoring (NBS-45, NBS-46)</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">The car and the motor</p><div class="callout-body">
+<p>A taxi company sends you a car. Most of the time you do not care which motor it has. Sometimes you do: you want an electric one, or only a car that passed a test. A node is the car, and the engine is its motor.</p>
+</div></aside>
+<p>An <strong>engine</strong> is the program that runs an AI model. A <strong>node</strong> does not calculate answers itself. It passes the question to an engine on the same computer and sends the words back to the <strong>gateway</strong>, the server that you asked.</p>
+<h2 id="the-three-paths">The three paths</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>State</th>
+<th>How the owner of a node switches it on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ollama interface.</strong> The node talks to Ollama, or to another program that understands the same requests</td>
+<td>on by default</td>
+<td><code>ollama_url</code> in the settings</td>
+</tr>
+<tr>
+<td><strong>NEXUS proxy.</strong> A second program of the NEXUS Engine stands in front of Ollama and changes the prompt before it passes it on</td>
+<td>used when it answers, and only if a token is set</td>
+<td><code>nexus_token_file</code> and, if needed, <code>nexus_url</code></td>
+</tr>
+<tr>
+<td><strong>Direct NEXUS path.</strong> The NEXUS Engine runs its own model files. Their names begin with <code>nexus/</code></td>
+<td>off, needs a list of approved models on both sides</td>
+<td><code>nexus_runtime_url</code>, <code>nexus_runtime_token_file</code>, <code>nexus_parity_list</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The second and third path exist only in the node written in Go. The NEXUS Engine is a separate open source project, <a href="https://github.com/Shatoshinakamoto/nexus-engine" rel="noopener noreferrer" class="ext">nexus-engine</a>.</p>
+<p><strong>The proxy.</strong> Every 60 seconds the node asks the proxy who it is. If the answer is right, questions go through the proxy. If the proxy fails before the first word of an answer, the node asks Ollama instead. We stopped the proxy during a test, and the next question was answered by the other path. With <code>&quot;model_engine&quot;: &quot;nexus-proxy&quot;</code> there is no such way back, and with <code>&quot;model_engine&quot;: &quot;ollama&quot;</code> the proxy is never used. The proxy adds text of its own: a question of 30 tokens (pieces of words) counted as 306 with it.</p>
+<p><strong>The direct path.</strong> A model is offered only when its exact file is on a list of approved models, once at the node and once more at the gateway. The idea is that somebody first compares the model with the same model in Ollama. The list in this repository is still empty, so nothing is offered until an operator fills one. There is no way back to Ollama on this path.</p>
+<p>A model can also be spread over several computers: <a href="split-models.html">Models on several computers</a>.</p>
+<h2 id="can-the-gateway-choose-the-engine">Can the gateway choose the engine?</h2>
+<p>By default it does not. It chooses a node by <a href="scheduler-and-trust.html">memory, speed and trust</a>, and the node's engine comes with it. There are two exceptions. A question that brings tools is not sent to a proxy that says it cannot handle them. And an <a href="agent-runs.html">agent run</a> that uses tools prefers a node with the proxy when several nodes of the same memory class can do the work.</p>
+<p>The operator can change that with <code>GATEWAY_ENGINE_ROUTING</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>off</code> (default)</td>
+<td>As described above. The two request headers below are ignored</td>
+</tr>
+<tr>
+<td><code>shadow</code></td>
+<td>Same choice as <code>off</code>, but the gateway counts what <code>auto</code> would have done. Read it at <code>GET /v1/admin/engine/shadow</code> with the admin key</td>
+</tr>
+<tr>
+<td><code>auto</code></td>
+<td>Heavy questions prefer the NEXUS Engine, light ones prefer Ollama, inside the same memory class. The headers work</td>
+</tr>
+</tbody>
+</table></div>
+<p>A question gets points for its length, for many tools, for being part of an agent's work and for a large working memory. With enough points it counts as heavy; one of these alone is rarely enough. The limits are first guesses that nobody has tuned with real traffic. <code>auto</code> changes the order of the suitable nodes; it does not add nodes that would be refused for another reason.</p>
+<p>With <code>auto</code>, a client can send <code>X-P2P-Engine-Policy</code> with one of the words <code>auto</code>, <code>ollama</code>, <code>nexus</code>, <code>nexus-proxy</code>, <code>nexus-native</code>, <code>nexus-slice</code> or <code>mixed</code>. A wrong word gets status 400. The word chooses nodes that <em>have</em> that engine. For a certain model of the direct path, ask for its full name, for example <code>nexus/qwen-small</code>.</p>
+<h2 id="how-a-client-sees-who-answered">How a client sees who answered</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What it tells</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name of the model</td>
+<td><code>nexus/...</code> is always the direct path</td>
+</tr>
+<tr>
+<td><code>GET /v1/models</code>, field <code>p2p.engine</code></td>
+<td><code>nexus-native</code> for the direct path, otherwise <code>ollama</code></td>
+</tr>
+<tr>
+<td>Same place, field <code>p2p.engines</code></td>
+<td>All paths that nodes offer for this model now</td>
+</tr>
+<tr>
+<td><code>served_model_engine</code> in an answer</td>
+<td>What the node said about itself: <code>ollama</code> or <code>nexus-proxy</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The last field describes the node and not the single question. In our run it said <code>ollama</code> also for a <code>nexus/</code> model, and it still said <code>nexus-proxy</code> for the one answer right after the proxy had stopped. Trust the name of the model first.</p>
+<h2 id="rules-for-licences">Rules for licences</h2>
+<p>Every model comes with a licence that says what you may do with it. A request can name the ones it accepts:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hi&quot;}],
+       &quot;licence&quot;:{&quot;accepted&quot;:[&quot;apache-2.0&quot;]}}&#x27;</span></code></pre></div>
+<p>The gateway knows a licence only when the operator wrote it down, in the model catalogue or in a file named by <code>GATEWAY_MODEL_LICENCES_FILE</code>. Without that, our request got status 503, <code>licence_denied</code>, &quot;node's model licence is unknown&quot;. With the entry it got an answer and two extra headers:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">X-P2p-License-Obligations: attribution
+X-P2p-Model-License: Apache-2.0</code></pre></div>
+<p>If the operator's list says that a licence forbids offering the model to others, the gateway refuses it for everyone with status 403. This rule is on by default (<code>GATEWAY_LICENCE_SHARED_NETWORK</code>), but it can only work for models on the list. What a node says about a licence is shown and not used, unless the operator names that node as a trusted source.</p>
+<h2 id="rules-for-scores">Rules for scores</h2>
+<p>The same model can answer better on one computer than on another, for example because of a stronger compression. With <code>GATEWAY_BENCH_HOSTS=on</code> a request can ask for a minimum score in a known test:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-attr">&quot;requirements&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;min_score&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;benchmark&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gsm8k&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;min&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0.4</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>Only nodes whose owner measured the model and signed the result can then answer. If none is good enough the answer is status 503, <code>min_score_not_met</code>, with the reasons. The switch is <strong>off</strong> by default; then such a request gets status 400, <code>min_score_off</code>, instead of being answered without the check. The signature proves who made the measurement, not that it is true. For that a request can ask for <code>confirm</code>, a number of other signers who got the same answers.</p>
+<h2 id="what-was-measured">What was measured</h2>
+<ul>
+<li><strong>Direct path:</strong> the node sent short questions to a real NEXUS Engine with a model of half a billion parameters and got answers and embeddings back (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-07_095037Z_nexus-native-live_cf1debd/RUN.md" rel="noopener noreferrer" class="src-link">archived run</a>).</li>
+<li><strong>Proxy:</strong> the node worked with the real proxy, which had a stand-in for Ollama behind it (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-01_071148Z_nexus-live_3946d1b/RUN.md" rel="noopener noreferrer" class="src-link">archived run</a>).</li>
+<li><strong>Scores:</strong> a gateway, two nodes and a real model. Six questions gave a score of 0.50; requests with a lower minimum went only to the measured node, a higher minimum was refused (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_090414Z_bench_4a1bc9a/RUN.md" rel="noopener noreferrer" class="src-link">archived run</a>).</li>
+</ul>
+<p>No archived run compares the speed or the quality of the engines in this network.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The proxy and the direct path need a token from a file. A program that merely sits on the right port and does not know the exact answers is not used.</li>
+<li>A model in Ollama cannot call itself <code>nexus/...</code>; such names are dropped (CWE-436 in the code).</li>
+<li>The gateway checks the approved list itself and does not rely on the node.</li>
+<li>Unknown fields in the licence rule and unknown words in the headers are refused, not skipped (CWE-20).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>The gateway cannot see what really runs on a computer it does not own. Engine names and licences come from what a node or an operator says.</li>
+<li>The owner of the node can read your question, whichever engine is used.</li>
+<li>The licence rules are a help and not legal advice.</li>
+<li>A run with Ollama and the NEXUS Engine together on one graphics card is still missing.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/nexus_backend.go" rel="noopener noreferrer" class="src-link">Proxy: handshake and way back to Ollama</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/Go/internal/node/native_lane.go" rel="noopener noreferrer" class="src-link">Direct path in the node</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/native_lane.go" rel="noopener noreferrer" class="src-link">in the gateway</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/engine_routing.go" rel="noopener noreferrer" class="src-link">Engine routing</a> and its <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/engine_shadow.go" rel="noopener noreferrer" class="src-link">shadow mode</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/licence_request.go" rel="noopener noreferrer" class="src-link">Licence rule of a request</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/licence_facts.go" rel="noopener noreferrer" class="src-link">licence list of the operator</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/bench_hosts.go" rel="noopener noreferrer" class="src-link">Rule for the minimum score</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/deploy/nexus/parity-pass-list.json" rel="noopener noreferrer" class="src-link">List of approved models</a></li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="scheduler-and-trust.html">How a gateway chooses a node</a></li>
+<li><a href="p2p-fit-and-federation.html">Can this computer hold the model?</a></li>
+<li><a href="node-settings.html">Settings of a node</a></li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/p2p-fit-and-federation.html"><span>Previous</span>Can this computer hold the model, and how fast is it?</a><a class="pager-next" href="../learn/chat-apis.html"><span>Next</span>The interfaces for clients</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-three-paths">The three paths</a></li><li class="toc-l2"><a href="#can-the-gateway-choose-the-engine">Can the gateway choose the engine?</a></li><li class="toc-l2"><a href="#how-a-client-sees-who-answered">How a client sees who answered</a></li><li class="toc-l2"><a href="#rules-for-licences">Rules for licences</a></li><li class="toc-l2"><a href="#rules-for-scores">Rules for scores</a></li><li class="toc-l2"><a href="#what-was-measured">What was measured</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

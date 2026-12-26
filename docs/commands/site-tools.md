@@ -12,6 +12,7 @@ listens beyond the own computer, and none calls an API.
 | `build.mjs` | Builds every page into `site/` | none (a local headless browser draws new Mermaid diagrams) | `site/**.html`, `site/diagrams/`, `site/assets/search-index.json`, `site/assets/history-runs.json`, `site/sitemap.xml`, `site/.generated.json`, the generated lab scenes and lab pages |
 | `check.mjs` | Checks links, page policy, privacy patterns, page structure, headers, the links to the other NEXUS sites, the Visual Labs, and that every diagram was drawn | none | nothing |
 | `serve.mjs` | Serves `site/` on the own computer with the production headers | listens on `127.0.0.1` or `localhost` only | nothing |
+| [`browse.mjs`](site-browse.md) | Opens every page and every Visual Lab in Chromium, desktop and phone, and reports errors and things that do not fit | nothing but its own page server; with `--live` the public site | nothing; with `--shots` pictures in the folder you name |
 | `vendor.mjs` | Copies the pinned three.js build into `site/vendor/three/` with SHA-256 sums | none | `site/vendor/three/` |
 
 Requirements: Node.js 20 or newer. Install the pinned build dependencies once with `cd site/tools && npm ci`

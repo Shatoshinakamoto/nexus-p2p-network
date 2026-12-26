@@ -1,24 +1,48 @@
 <!doctype html>
+<!--
+  File:     site/examples/apps/p2p-fit-gateway-console/index.html
+  Purpose:  Compares the speed that a node claims with the speed that your gateway measured. app.js does the work.
+  Inputs:   a key of the operator.
+  Outputs:  a table with the answer of GET /v1/admin/fit.
+  Trust boundary: the page comes from site/examples/files/local-page-server.py (with --operator) on this computer.
+            Claims and names come from the nodes, so they are untrusted.
+  Security controls: no script and no style inside the page (CWE-79). The page only reads (NIST AC-6). The key field has
+            no name and no autofill (CWE-522).
+  Dependencies: none.
+-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>P2P Fit-Card &amp; Quorum Gateway Console · NEXUS P2P Example</title>
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claimed and measured speed</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="example-body">
-  <main class="example-main">
-    <h1>P2P Fit-Card &amp; Quorum Gateway Console</h1>
-    <p>Queries <code>GET /health</code> and <code>GET /v1/models</code> on your local P2P-AI gateway.</p>
-    <div class="example-row">
-      <label>Gateway URL <input id="base" value="http://127.0.0.1:11435"></label>
-      <label>Bearer Token <input id="tok" type="password" placeholder="gateway token"></label>
+<body>
+<main>
+  <h1>Claimed and measured speed</h1>
+  <section>
+    <div class="row">
+      <div>
+        <label for="key">Key of the operator (stays in this page)</label>
+        <input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="512">
+      </div>
+      <button id="load" type="button">Show speeds</button>
+      <button id="forget" type="button" class="quiet">Forget the key</button>
     </div>
-    <div class="example-row">
-      <button id="btn-health" type="button">GET /health</button>
-      <button id="btn-models" type="button">GET /v1/models</button>
+    <p id="state" class="state" role="status"></p>
+    <div class="wide">
+      <table>
+        <thead><tr>
+          <th>Node</th><th>Tier</th><th>Model</th><th>Claimed by the node</th><th>Measured by the gateway</th>
+          <th>Jobs measured</th><th>The gateway uses</th><th>Because</th>
+        </tr></thead>
+        <tbody id="speeds"></tbody>
+      </table>
     </div>
-    <pre id="out">Ready (serve from 127.0.0.1 / localhost).</pre>
-  </main>
-  <script src="./app.js"></script>
+    <p>Speeds are tokens per second. A token is a word or a part of a word.</p>
+  </section>
+</main>
+<script src="app.js"></script>
 </body>
 </html>

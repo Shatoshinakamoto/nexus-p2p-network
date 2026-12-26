@@ -1,9 +1,127 @@
 ---
 title: Which engine answers
-description: Ollama or NEXUS Engine beside a node, routing between them, licence and score rules, and how a client sees who answered.
+description: Ollama or the NEXUS Engine beside a node, how a gateway may choose between them, rules for licences and scores, and how a client sees who answered.
 group: How the network works
 order: 50
+status: tested
+status_note: Automated tests cover every part, and we ran the three paths on one Linux computer with one very small model; the automatic choice between engines was never measured with real traffic.
+ref: docs/features/nexus-model-engine.md, docs/features/nexus-native-lane.md, docs/features/engine-routing-and-auto-clusters.md, docs/features/engine-routing-shadow-and-replay.md, docs/features/licence-routing.md, docs/features/minimum-score-routing.md
+lab: nexus-parity-and-dual-router, licence-routing-and-security-lab
 ---
 # Which engine answers
 
-STUB
+:::plain The car and the motor
+A taxi company sends you a car. Most of the time you do not care which motor it has. Sometimes you do: you want an electric one, or only a car that passed a test. A node is the car, and the engine is its motor.
+:::
+
+An **engine** is the program that runs an AI model. A **node** does not calculate answers itself. It passes the question to an engine on the same computer and sends the words back to the **gateway**, the server that you asked.
+
+## The three paths
+
+| Path | State | How the owner of a node switches it on |
+|---|---|---|
+| **Ollama interface.** The node talks to Ollama, or to another program that understands the same requests | on by default | `ollama_url` in the settings |
+| **NEXUS proxy.** A second program of the NEXUS Engine stands in front of Ollama and changes the prompt before it passes it on | used when it answers, and only if a token is set | `nexus_token_file` and, if needed, `nexus_url` |
+| **Direct NEXUS path.** The NEXUS Engine runs its own model files. Their names begin with `nexus/` | off, needs a list of approved models on both sides | `nexus_runtime_url`, `nexus_runtime_token_file`, `nexus_parity_list` |
+
+The second and third path exist only in the node written in Go. The NEXUS Engine is a separate open source project, [nexus-engine](https://github.com/Shatoshinakamoto/nexus-engine).
+
+**The proxy.** Every 60 seconds the node asks the proxy who it is. If the answer is right, questions go through the proxy. If the proxy fails before the first word of an answer, the node asks Ollama instead. We stopped the proxy during a test, and the next question was answered by the other path. With `"model_engine": "nexus-proxy"` there is no such way back, and with `"model_engine": "ollama"` the proxy is never used. The proxy adds text of its own: a question of 30 tokens (pieces of words) counted as 306 with it.
+
+**The direct path.** A model is offered only when its exact file is on a list of approved models, once at the node and once more at the gateway. The idea is that somebody first compares the model with the same model in Ollama. The list in this repository is still empty, so nothing is offered until an operator fills one. There is no way back to Ollama on this path.
+
+A model can also be spread over several computers: [Models on several computers](split-models.html).
+
+## Can the gateway choose the engine?
+
+By default it does not. It chooses a node by [memory, speed and trust](scheduler-and-trust.html), and the node's engine comes with it. There are two exceptions. A question that brings tools is not sent to a proxy that says it cannot handle them. And an [agent run](agent-runs.html) that uses tools prefers a node with the proxy when several nodes of the same memory class can do the work.
+
+The operator can change that with `GATEWAY_ENGINE_ROUTING`:
+
+| Value | What happens |
+|---|---|
+| `off` (default) | As described above. The two request headers below are ignored |
+| `shadow` | Same choice as `off`, but the gateway counts what `auto` would have done. Read it at `GET /v1/admin/engine/shadow` with the admin key |
+| `auto` | Heavy questions prefer the NEXUS Engine, light ones prefer Ollama, inside the same memory class. The headers work |
+
+A question gets points for its length, for many tools, for being part of an agent's work and for a large working memory. With enough points it counts as heavy; one of these alone is rarely enough. The limits are first guesses that nobody has tuned with real traffic. `auto` changes the order of the suitable nodes; it does not add nodes that would be refused for another reason.
+
+With `auto`, a client can send `X-P2P-Engine-Policy` with one of the words `auto`, `ollama`, `nexus`, `nexus-proxy`, `nexus-native`, `nexus-slice` or `mixed`. A wrong word gets status 400. The word chooses nodes that *have* that engine. For a certain model of the direct path, ask for its full name, for example `nexus/qwen-small`.
+
+## How a client sees who answered
+
+| Where | What it tells |
+|---|---|
+| Name of the model | `nexus/...` is always the direct path |
+| `GET /v1/models`, field `p2p.engine` | `nexus-native` for the direct path, otherwise `ollama` |
+| Same place, field `p2p.engines` | All paths that nodes offer for this model now |
+| `served_model_engine` in an answer | What the node said about itself: `ollama` or `nexus-proxy` |
+
+The last field describes the node and not the single question. In our run it said `ollama` also for a `nexus/` model, and it still said `nexus-proxy` for the one answer right after the proxy had stopped. Trust the name of the model first.
+
+## Rules for licences
+
+Every model comes with a licence that says what you may do with it. A request can name the ones it accepts:
+
+```bash
+curl -s http://127.0.0.1:8080/v1/chat/completions -H "Authorization: Bearer $P2P_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen-small","messages":[{"role":"user","content":"Hi"}],
+       "licence":{"accepted":["apache-2.0"]}}'
+```
+
+The gateway knows a licence only when the operator wrote it down, in the model catalogue or in a file named by `GATEWAY_MODEL_LICENCES_FILE`. Without that, our request got status 503, `licence_denied`, "node's model licence is unknown". With the entry it got an answer and two extra headers:
+
+```text
+X-P2p-License-Obligations: attribution
+X-P2p-Model-License: Apache-2.0
+```
+
+If the operator's list says that a licence forbids offering the model to others, the gateway refuses it for everyone with status 403. This rule is on by default (`GATEWAY_LICENCE_SHARED_NETWORK`), but it can only work for models on the list. What a node says about a licence is shown and not used, unless the operator names that node as a trusted source.
+
+## Rules for scores
+
+The same model can answer better on one computer than on another, for example because of a stronger compression. With `GATEWAY_BENCH_HOSTS=on` a request can ask for a minimum score in a known test:
+
+```json
+"requirements": {"min_score": {"benchmark": "gsm8k", "min": 0.4}}
+```
+
+Only nodes whose owner measured the model and signed the result can then answer. If none is good enough the answer is status 503, `min_score_not_met`, with the reasons. The switch is **off** by default; then such a request gets status 400, `min_score_off`, instead of being answered without the check. The signature proves who made the measurement, not that it is true. For that a request can ask for `confirm`, a number of other signers who got the same answers.
+
+## What was measured
+
+- **Direct path:** the node sent short questions to a real NEXUS Engine with a model of half a billion parameters and got answers and embeddings back ([archived run](repo:HistoryTest/runs/2026-12-07_095037Z_nexus-native-live_cf1debd/RUN.md)).
+- **Proxy:** the node worked with the real proxy, which had a stand-in for Ollama behind it ([archived run](repo:HistoryTest/runs/2026-12-01_071148Z_nexus-live_3946d1b/RUN.md)).
+- **Scores:** a gateway, two nodes and a real model. Six questions gave a score of 0.50; requests with a lower minimum went only to the measured node, a higher minimum was refused ([archived run](repo:HistoryTest/runs/2026-12-22_090414Z_bench_4a1bc9a/RUN.md)).
+
+No archived run compares the speed or the quality of the engines in this network.
+
+:::secure How it is kept safe
+- The proxy and the direct path need a token from a file. A program that merely sits on the right port and does not know the exact answers is not used.
+- A model in Ollama cannot call itself `nexus/...`; such names are dropped (CWE-436 in the code).
+- The gateway checks the approved list itself and does not rely on the node.
+- Unknown fields in the licence rule and unknown words in the headers are refused, not skipped (CWE-20).
+:::
+
+:::honest What it does not do
+- The gateway cannot see what really runs on a computer it does not own. Engine names and licences come from what a node or an operator says.
+- The owner of the node can read your question, whichever engine is used.
+- The licence rules are a help and not legal advice.
+- A run with Ollama and the NEXUS Engine together on one graphics card is still missing.
+:::
+
+:::code Where this lives
+- [Proxy: handshake and way back to Ollama](repo:P2P-AI-Nodes/Go/internal/node/nexus_backend.go)
+- [Direct path in the node](repo:P2P-AI-Nodes/Go/internal/node/native_lane.go) and [in the gateway](repo:P2P-AI-Gateways/Go/internal/gateway/native_lane.go)
+- [Engine routing](repo:P2P-AI-Gateways/Go/internal/gateway/engine_routing.go) and its [shadow mode](repo:P2P-AI-Gateways/Go/internal/gateway/engine_shadow.go)
+- [Licence rule of a request](repo:P2P-AI-Gateways/Go/internal/gateway/licence_request.go) and [licence list of the operator](repo:P2P-AI-Gateways/Go/internal/gateway/licence_facts.go)
+- [Rule for the minimum score](repo:P2P-AI-Gateways/Go/internal/gateway/bench_hosts.go)
+- [List of approved models](repo:deploy/nexus/parity-pass-list.json)
+:::
+
+## Next steps
+
+- [How a gateway chooses a node](scheduler-and-trust.html)
+- [Can this computer hold the model?](p2p-fit-and-federation.html)
+- [Settings of a node](node-settings.html)

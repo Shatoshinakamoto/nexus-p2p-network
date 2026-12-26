@@ -1,73 +1,208 @@
 ---
-title: Offline Security Lab (ADR-063), Guardrails & Served-Engine Routing
-description: Run network-isolated security scans against your own code with signed attestations (ADR-063), enable NR-20 agent guardrails, inspect served_model_engine (HX-12), and drive p2pai missions.
+title: Look for weak spots in a program, and put a guard on a model
+description: Scan a small practice program with the security lab on your own computer, repair it and scan again. Then switch on the guard that limits what a model may change. About thirty minutes.
 group: Work on the network
 order: 230
+ref: docs/features/offline-security-lab.md, docs/commands/p2plab.md, docs/features/agent-guardrail.md
 ---
-# Offline Security Lab (ADR-063), Guardrails & Served-Engine Routing
+# Look for weak spots in a program, and put a guard on a model
 
-This tutorial covers the newest security and routing capabilities in **NEXUS P2P Network**:
-- **Offline Security Lab (`ADR-063`)**: sandbox-only security scans of your **own** code inside a runner with zero external network access.
-- **Opt-In Agent Guardrails (`NR-20`)**: policy checks and project licence views for agent runs and foreman loops.
-- **Served-Engine Attribution (`HX-12 / I8a`)**: every chat response reports `served_model_engine`, surfaced in both CLI and **[NEXUS P2P IDE](https://nexus-p2p-ide-docs.vercel.app/)**.
-- **Missions & N6/NR-21 Gateway Extensions**: `p2pai mission` (`G-19`), N6 tool shares, node state by `peer_id`, and `.nxm` auto plans.
+This tutorial has two parts that do not depend on each other. In steps 1 to 5 you check a small program for places that lead to
+break-ins. You need no gateway and no AI model for that. In steps 6 and 7 you switch on a guard that stops a model from changing
+anything, whatever it says.
 
-:::plain In plain English
-Testing your own repository for vulnerabilities should never risk touching someone else's server or leaking source code to the internet. The Offline Security Lab (`ADR-063`) accepts only code you upload or pin by project version, runs scanners in a sandbox whose only network interface is lab loopback, plants egress canaries to prove nothing escaped, and signs the resulting report.
+:::plain A smoke detector and a key cabinet
+The scanner is like a smoke detector: it beeps at certain signs, and a quiet detector does not prove that nothing burns. The guard is
+like a key cabinet with a counter. The model may ask for a key as nicely as it likes. When the counter is at zero, the cabinet
+stays shut.
 :::
 
-## 1. Explore the Visual Lab
+## What you need
 
-Inspect the trust boundaries and licence-routing flow interactively before running commands:
+- For steps 1 to 5: Linux, Git, Go 1.27 and Python 3.
+- For steps 6 and 7: everything from [Let a model repair a small program](workspaces-agents-and-sandbox.html), still in place.
 
-- [Licence Routing & Offline Security Lab](../lab/licence-routing-and-security-lab.html)
-- [NEXUS Engine Lanes & Fit Routing](../lab/nexus-engine-lanes-and-fit-routing.html)
-- [SyncFabric Boards & Foreman Loops](../lab/syncfabric-boards-and-foreman.html)
-
-## 2. Submit an Offline Security Lab job (`ADR-063`)
-
-The `lab` sandbox job kind is **off by default** and must be explicitly enabled by the node operator. Targets can only be an uploaded archive or a pinned local project version—arbitrary external URLs or IPs are rejected fail-closed.
+::::step Build the scanner
+If you have the folder `p2p-first` from the other tutorials, go into it and run only the last line.
 
 ```sh
-# 1. Start a gateway/node with the offline security lab explicitly enabled
-P2PAI_SECURITY_LAB=1 p2p-node --gateway http://127.0.0.1:8090
-
-# 2. Submit your own project snapshot for an offline lab scan
-curl -s http://127.0.0.1:8080/v1/sandbox/lab \
-  -H "Authorization: Bearer $P2P_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "project_version": "sha256:your-pinned-snapshot",
-    "profile": "offline-static-and-loopback",
-    "attest": true
-  }'
+mkdir -p p2p-first && cd p2p-first
+git clone --depth 1 https://github.com/Shatoshinakamoto/nexus-p2p-network src
+(cd src/P2P-AI-Nodes/Go && go build -o ../../../p2plab ./cmd/p2plab)
 ```
+::::
 
-Each completed lab run verifies that zero egress canary probes escaped and returns a signed attestation tying the report to your exact project snapshot hash.
-
-## 3. Inspect `served_model_engine` (`HX-12 / I8a`) & run a mission (`G-19`)
+::::step Write a program with mistakes
+This program is for practice only. Never use it for anything real.
 
 ```sh
-# Chat response now includes served_model_engine identifying the answering backend
-curl -s http://127.0.0.1:8080/v1/chat/completions \
-  -H "Authorization: Bearer $P2P_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "qwen2.5-0.5b",
-    "messages": [{"role": "user", "content": "Summarize our gateway trust tiers."}]
-  }' | jq '{engine: .served_model_engine, reply: .choices[0].message.content}'
+mkdir -p lab/shop && cd lab
+cat > shop/app.py <<'EOF'
+"""Practice program with weak spots on purpose. Do not use it for anything real."""
+import hashlib
+import sqlite3
+import subprocess
 
-# Run a multi-step goal with opt-in NR-20 guardrails via the CLI
-p2pai mission --gateway http://127.0.0.1:8080 --guardrail strict "Verify unit tests and report licence compliance"
+
+def find_user(db, name):
+    return db.execute("SELECT * FROM users WHERE name = '" + name + "'").fetchall()
+
+
+def ping(host):
+    return subprocess.run("ping -c 1 " + host, shell=True)
+
+
+def fingerprint(text):
+    return hashlib.md5(text.encode()).hexdigest()
+
+
+def calculate(text):
+    return eval(text)
+EOF
+printf '#!/bin/sh\nrm -rf $1/tmp\npython3 app.py\n' > shop/start.sh
 ```
 
-## 4. Pair with NEXUS Engine & NEXUS P2P IDE
+Do you see what is wrong? In `find_user`, `ping` and `calculate`, text from outside becomes part of a command. `fingerprint` uses
+MD5, an old method that is no longer safe.
+::::
 
-- **[NEXUS Engine](https://nexus-engine-docs-sigma.vercel.app/)**: Serves `.nxm` and `.dbrt` models locally behind your P2P node (`NR-21` `.nxm` auto plans).
-- **[NEXUS P2P IDE](https://nexus-p2p-ide-docs.vercel.app/)**: Displays the `served_model_engine` badge on every chat turn in both the Tauri desktop workbench and the VS Code companion extension.
+::::step Scan it
+```sh
+export P2P_LAB_TARGET=shop P2P_LAB_OUT="$PWD/report"
+../p2plab scan
+sed -n '/## Findings/,$p' report/report.md
+```
 
-:::secure Security invariants (ADR-063 & NR-20)
-- **Zero external egress**: Lab runners have no external network routes—only lab loopback, verified by egress canaries (`CWE-918`).
-- **Own-code targets only**: External hosts/URLs are rejected; targets must be uploaded or referenced by verified project version.
-- **Licence compliance**: Optional third-party scanners with copyleft licences (such as AGPL-3.0 upstream tools like ARTEX) remain isolated out-of-process with clear licence attribution—never linked into Apache-2.0 binaries.
+```text title="answer, shortened"
+p2plab: 5 findings over 2 files; report in .../lab/report
+
+| error   | p2plab/py-subprocess-shell | CWE-78  | app.py:12 | Shell command built as a string (shell=True).
+| error   | p2plab/py-eval-exec        | CWE-95  | app.py:20 | Dynamic code execution from a string (eval/exec).
+| error   | p2plab/js-eval             | CWE-95  | app.py:20 | eval() of a string.
+| warning | p2plab/sql-concat          | CWE-89  | app.py:8  | SQL statement built by string concatenation.
+| warning | p2plab/weak-hash-md5       | CWE-328 | app.py:16 | MD5 is not safe for security use.
+```
+
+`app.py:12` means line 12. The numbers after `CWE` name a kind of mistake; you find each one explained at
+[cwe.mitre.org](https://cwe.mitre.org). Two rules saw line 20, so it is there twice. If you read `0 findings over 0 files`, the
+scanner found nothing to read: check the name of the folder in `P2P_LAB_TARGET`.
+
+Now look at what is missing. In `start.sh` stands `rm -rf $1/tmp`. If somebody starts the script with an empty value, it deletes
+`/tmp`. The built-in rules did not see that.
+::::
+
+::::step Ask why
+The lab says for each tool of its catalogue if it ran:
+
+```sh
+../p2plab plan | python3 -c '
+import json,sys
+for t in json.load(sys.stdin)["items"]:
+    print("runs" if t["run"] else "no  ", t["id"], "-", t["reason"])'
+```
+
+```text title="answer, shortened to four of 30 lines"
+runs p2plab-rules - always runs (built-in line rules)
+no   bandit - not installed in this lab image (bandit); the toolbox image has it
+no   shellcheck - not installed in this lab image (shellcheck); the toolbox image has it
+no   zap-baseline - planned: would apply (speaks http/https when the app runs) but is not runnable in this engine yet
+```
+
+ShellCheck is a tool for scripts. If you install it, the lab can use it. "Planned" means that the lab can not run this tool
+at all today.
+::::
+
+::::step Repair and scan again, without a network
+```sh
+cat > shop/app.py <<'EOF'
+"""Practice program, repaired."""
+import hashlib
+import subprocess
+
+
+def find_user(db, name):
+    return db.execute("SELECT * FROM users WHERE name = ?", (name,)).fetchall()
+
+
+def ping(host):
+    return subprocess.run(["ping", "-c", "1", "--", host])
+
+
+def fingerprint(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def calculate(a, b):
+    return float(a) + float(b)
+EOF
+unshare --user --map-current-user --net ../p2plab scan
+```
+
+```text title="answer"
+p2plab: 0 findings over 2 files; report in .../lab/report
+```
+
+`unshare` starts a program with an empty network, so the scanner could not send your files anywhere even if it wanted to. Some systems do not
+allow this to ordinary users; then leave the first four words away. The result is the same.
+
+Zero findings, and `start.sh` is still dangerous. That is the most important lesson here.
+::::
+
+::::step Put the guard on
+This part needs the gateway, the sandbox and the node of the other tutorial. Stop only the gateway with Ctrl+C and start it again in
+the folder `p2p-first` with two more settings:
+
+```sh
+. ./gateway.env; . ./work.env
+export GATEWAY_AGENT_GUARDRAIL=on
+export GATEWAY_AGENT_GUARDRAIL_MAX_SIDE_EFFECTS=-1
+./gateway
+```
+
+The second number is the budget for tool calls that change something. It is 20 if you say nothing; `-1` means none at all.
+::::
+
+::::step Let the model try
+In the window with the folder `shop` of the other tutorial, send the copy to the node again and give the model the same job as before:
+
+```sh
+ask /v1/projects/$P/workspace/sync -d '{}'
+sleep 10
+R=$(ask /v1/agents/runs -d @run.json | id)
+sleep 20
+ask /v1/agents/runs/$R | python3 -m json.tool
+curl -s -m 2 -N $GW/v1/agents/runs/$R/events -H "Authorization: Bearer $P2P_KEY" | grep guard
+```
+
+```text title="the important parts of the answers"
+"guardrail": { "entries": 1, "refused": 1, "side_effects": 0, "turns": 1 }
+"result": "The file calc.py was successfully replaced with the content you provided."
+
+"type":"tool.guard"  ... "tool":"write_file","verdict":"side_effect_budget"
+"type":"tool.failed" ... "code":"guard_side_effect_budget"
+```
+
+The guard refused the call, and nobody was asked for an approval. Yet the model claims that it did the job. The events are the
+proof: a call that really ran has an event `tool.started`, and this run has none.
+::::
+
+:::honest What these tools do not do
+- The scanner reads line by line. It does not understand your program and does not start it. It finds common mistakes only. It
+  passes over files larger than 2 MiB and files with endings that it does not know.
+- Started by hand, `p2plab` is an ordinary program with your rights. Only the lab runner of a volunteer puts it into a container
+  without a network. We did not try that way, because there was no container engine here.
+- Scan only programs that belong to you, or for which you have the permission of the owner.
+- The guard counts and checks tool calls in agent runs. It does not read what people write in a chat, and it does not find lies.
+- We ran all steps on Linux on 22 December 2026, the last two with a model of 0.5 billion parameters in a NEXUS Engine and a small
+  adapter of ours that passes on the tools.
 :::
+
+## Stop and clean up
+
+The scanner leaves nothing running. Delete the folder `lab` when you do not need it. To take the guard off, stop the gateway and start it in a
+new window without the two settings.
+
+## Next
+
+- [What the lab can do through a gateway](../learn/offline-security-lab.html).
+- [Limits and approvals of agent runs](../learn/agent-runs.html).

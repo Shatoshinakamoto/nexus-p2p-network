@@ -1,9 +1,118 @@
 ---
 title: Two computers behind routers
-description: STUN, hole punching, port mapping, relays and the rendezvous: how p2preach connects computers.
+description: How p2preach connects two home computers: STUN, hole punching, port mapping, a relay and a rendezvous, and what must be switched on.
 group: Connections between computers
 order: 110
+status: tested
+status_note: Direct paths and the relay passed in simulated routers made of containers; no archived run connects two real homes over the internet.
+ref: docs/features/reach-mode.md, docs/features/native-reach.md, docs/features/reach-rendezvous.md, docs/features/reach-portmap.md, docs/features/turn-relay.md, docs/features/p2p-ai-stuns.md, docs/features/lan-discovery.md, docs/commands/p2preach.md
+lab: stun-nat-hole-punching
+tutorial: two-computers-one-tunnel
 ---
 # Two computers behind routers
 
-STUB
+:::plain Two people in houses without a doorbell
+Your home router lets calls out, but it turns away every call that nobody inside has asked for.
+So two computers at two homes are like two people in houses without a doorbell: both can go out, neither can be visited.
+Both can step outside at the same moment and meet. One of them can ask the router for a door.
+Or both go to a café that they know and talk there. The program `p2preach` tries these ways for you.
+:::
+
+## What you can do with it
+
+With `p2preach` a gateway or another program on a computer at home can be reached from outside, without opening a port by hand. It runs beside the gateway or the node. The Go gateway and the Go node have the same code built in.
+
+**Nothing of this is on by default.** You switch it on at each side, and you need at least one server that both sides can call. The project does not run one for you.
+
+| Part | State | How to use it |
+|---|---|---|
+| Find out what kind of router you have | works | `p2preach natcheck` with STUN servers that you name |
+| **Relay**: a computer with a public address that passes encrypted bytes | works, off | `p2preach relay` |
+| **Hole punching**: both sides send at the same moment, so each router thinks its own side asked first | works in the tests | on as soon as a relay or a rendezvous is set; off with a list of allowed callers or a signed list of relays |
+| **Port mapping**: a program asks the router to open one port for a while | works in the tests, off | `p2preach serve --portmap auto` on Linux, elsewhere the address of the router |
+| **Rendezvous**: a meeting point that passes on only addresses, never the traffic | works in the tests, off | `p2preach rendezvous`, or `GATEWAY_REACH_RENDEZVOUS=on` |
+| Search in the same home network | tested in one computer only, off | `GATEWAY_DISCOVERY_LAN` and `discovery_lan` |
+| TURN server (another kind of relay) that you already have | tested with a small test server only, off | the `--turn` options |
+
+## See what your router does
+
+A **STUN server** is a mirror: it answers a small packet with "I see you at this address and port". `natcheck` asks such servers and tells you if hole punching has a chance. This is a run with a STUN server on the same computer:
+
+```sh
+p2preach stun-serve --listen 127.0.0.1:22478 &
+p2preach natcheck --stun 127.0.0.1:22478 --allow-private-stun --bind 127.0.0.1 --ip 4
+```
+
+```text title="answer, last line left out"
+IPv4 NAT: open (no address translation; a firewall may still block unsolicited traffic, which hole punching handles)
+  Public address: 127.0.0.1:39474
+```
+
+At home you name **two** real STUN servers, with a comma between them. `--use-public-stun` asks servers of Google and Cloudflare, and their operators then see your address. The volunteer setup script does so unless you give it `--stun off`.
+
+| Result | Meaning |
+|---|---|
+| `open` | no address translation in the way |
+| `cone` | the router keeps one outside port, hole punching can work |
+| `symmetric` | the router picks a new port for every target, hole punching usually fails |
+| `unknown` | only one server answered, which is not enough to tell the last two apart |
+| `no_udp` | no answer: UDP, the packet type used here, may be blocked |
+
+## In which order it is tried
+
+1. **A direct path that is already open** is used first.
+2. **The relays, one after the other.** The caller can name up to four. The connection works at once.
+3. **Hole punching runs behind it.** Both sides learn their outside addresses and send test packets for 3 seconds. If a pair of addresses answers, new connections use the direct path. If not, the relay stays, and a new try comes after 2 minutes at the earliest.
+4. **With a rendezvous and no relay** there is only the direct path. Both sides then need a STUN server too.
+
+Port mapping helps step 3. It is renewed while the program runs and given back when it stops. The router must speak PCP or NAT-PMP; UPnP is not used.
+
+```mermaid alt="Both computers call a relay, the relay passes encrypted traffic, and a direct path replaces it when hole punching works."
+flowchart LR
+  a["Your laptop"] -->|"1. relayed, works at once"| r["Relay with a public address"]
+  r --> b["Computer at home"]
+  a -.->|"2. direct, when punching works"| b
+```
+
+When one router is symmetric, or UDP is blocked, count on the relay. In the tests, one mapped port on the other side was enough to get a direct path again. `serve --punch-tcp` also offers the direct path over TCP.
+
+## What each side must switch on
+
+- **The computer that is reached** runs `p2preach serve` with the address of the relay, or a Go gateway with `GATEWAY_REACH_SERVE=on`. It gets a name that exists only inside this system, for example `YOUR-GATEWAY-ID.reach.p2p-ai.invalid`.
+- **The computer that calls** runs `p2preach dial`, or a Go or Python node with a `reach` block in its settings file.
+- **Somebody** runs the relay or the rendezvous on a public address.
+- `GATEWAY_REACH_MODE` and, in a Go node, `reach_mode` switch things off, never on. `auto` changes nothing. `public` means "only at the gateway's own address": no relay, no hole punching. `off` also ends the search in the home network, and the relay or rendezvous that this gateway runs for others.
+
+```gen flags program=p2preach cmd="serve" names=portmap,forward,port-forward-ports,dial-allow
+```
+
+## In the same home network
+
+A Go gateway can announce itself in the local network, and a Go node can look for it, the way printers are found. The node joins on its own only a gateway that is open to everybody and whose signed notice and certificate match. It does not work through the usual Docker network.
+
+:::secure How it is kept safe
+- The computer in the middle never holds the key: a node and a gateway make their own encrypted session (TLS) inside the tunnel. [What a relay can see](what-a-relay-sees.html) also explains the case of a program that does not encrypt.
+- `p2preach` refuses to run as root.
+- The caller refuses a relay at a private or local address unless you allow it (CWE-918).
+- A STUN server answers one source network at most 10 times a second, so it is of little use for flooding others.
+:::
+
+:::honest What this does not do
+- There is no public relay, rendezvous or list of STUN servers of this project. You run one, or you know somebody who does.
+- A STUN server learns your public address. A relay and a rendezvous also learn your addresses in the home network, because both sides offer them for a direct path.
+- The tests used simulated home routers made of containers on one Windows PC: [66 of 66 checks](repo:HistoryTest/runs/2026-11-17_084400Z_reach_b73cc5f/RUN.md) for cone and symmetric routers, rendezvous and port mapping, and [131 checks](repo:HistoryTest/runs/2026-11-23_075205Z_reach-gateway_d22563d/RUN.md) of a later version (that run is marked partial because of another test).
+- On a real home network only [natcheck was run](repo:HistoryTest/runs/2026-11-16_160252Z_reach_9f4b823/RUN.md). We have no archived run that connects two real homes, none on macOS, and none of the search in a real local network.
+:::
+
+:::code Where this lives in the code
+- [dial.go](repo:P2P-AI-Nodes/Go/internal/reach/dial.go): the order of the paths.
+- [punch.go](repo:P2P-AI-Nodes/Go/internal/reach/punch.go) and [portmap.go](repo:P2P-AI-Nodes/Go/internal/reach/portmap.go): hole punching and the router.
+- [relayserver.go](repo:P2P-AI-Nodes/Go/internal/reach/relayserver.go) and [rendezvous.go](repo:P2P-AI-Nodes/Go/internal/reach/rendezvous.go): the servers in the middle.
+- [reach_serve.go](repo:P2P-AI-Gateways/Go/internal/gateway/reach_serve.go) and [reach_client.go](repo:P2P-AI-Nodes/Go/internal/node/reach_client.go): the same inside the gateway and the node.
+:::
+
+## Next
+
+- Try it on one computer: [A tunnel between two computers](../tutorials/two-computers-one-tunnel.html).
+- [Port forwards and signals](port-forwards-and-signals.html): use a port of another computer.
+- All options of the program: [the reference](../reference/index.html).

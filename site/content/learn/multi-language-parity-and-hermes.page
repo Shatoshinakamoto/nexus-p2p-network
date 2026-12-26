@@ -1,96 +1,132 @@
 ---
-title: Multi-Language Parity, Workspaces & Hermes Integration
-description: Go-first reference architecture (ADR-031, ADR-034), C++/Rust/Python/TS ownership matrix, file uploads, durable workspaces, artifacts, agent runs, remote MCP for Hermes, and NEXUS Engine parity integration (ADR-038).
+title: Five nodes and three client libraries
+description: Which node program to choose, what the nodes in Go, Python, Rust, TypeScript and C++ can and can not do, and the libraries for your own programs.
 group: Lend your computer
 order: 220
+status: tested
+status_note: We ran all five nodes against one gateway on one Linux computer and each answered a question; only the Go node is installed by the setup programs and gets new features.
+ref: docs/features/peer-capabilities.md, docs/features/client-sdk-go.md, docs/features/client-sdk-python.md, docs/features/client-sdk-typescript.md
+tutorial: run-without-containers
 ---
-# Multi-Language Parity, Workspaces &amp; Hermes Integration
+# Five nodes and three client libraries
 
-P2P-AI is intentionally polyglot — choosing each language for its security and runtime strengths — while keeping **Go** as the single authoritative reference implementation for the gateway and canonical node. On top of raw chat inference, the Go stack exposes persistent **projects**, **resumable file uploads**, **durable artifacts**, **agent runs** with human-in-the-loop write approvals, **remote HTTP MCP** for Hermes and IDE clients, and opt-in **NEXUS Engine** acceleration (ADR-038).
-
-:::plain In plain English
-Earlier in the project, P2P-AI maintained four gateways and five nodes in parallel, which meant every new security fix had to be ported four times. Now the rule is clear:
-1. **Go is the single gateway** (ADR-031) and the **first-class reference node** (new features land in Go first, verified by conformance vectors).
-2. **Every subsystem uses the best language for its job**: C++20 for GPU tensor pipelines, Rust for the desktop shell and Windows Codex sandbox helper, TypeScript/Next.js for web and decentralized apps, Python for TandemForge integration and test orchestration.
-3. **Agentic tools like Hermes** connect to P2P-AI in two clean ways: standard OpenAI `/v1/models` + `/v1/chat/completions` for inference, and an authenticated remote HTTP **MCP endpoint** for scoped workspace tools.
-4. **Volunteers running NEXUS Engine** can flip one switch (`model_engine: auto`) so their Go node routes inference through `nexus-proxy --profile p2p-ai` with automatic pre-first-chunk fallback to Ollama.
+:::plain One recipe, five cooks
+Five cooks from five countries get the same recipe. Before they may cook for guests, each one has to pass the same tasting. Four of them learned the basic menu and stopped there. The fifth keeps learning new dishes, so the restaurant now sends for him. In this project the fifth cook is the node written in Go.
 :::
 
-## 1. Go-first reference order &amp; language ownership matrix
+A **node** is the program that lends a computer to the network. There are five of them, written in five programming languages, and all speak the same protocol. A **client library** is something else: a piece of code that helps your own program to *ask* questions.
 
-Under ADR-031 (2026-11-17) and ADR-034, development follows a strict **Go-first acceptance order**: new protocol features, workspace APIs, multi-upstream sessions, and NEXUS Engine hooks are implemented and acceptance-tested in `P2P-AI-Gateways/Go/` and `P2P-AI-Nodes/Go/` first. Language-neutral JSON conformance vectors (`P2P-AI-Nodes/spec/vectors.json`, `P2P-AI-Gateways/conformance/`, `decentralized/protocol/vectors/`) keep all remaining implementations interoperable.
+**In short: choose the Go node.** The setup programs install only this one. The other four are marked as deprecated, which means: they are kept and tested, but they are not offered and new features do not go there first. They are useful when you want to read a small node in a language you know, or to build your own.
 
-| Language | Canonical Modules Owned | Parity &amp; Maintenance Status |
+## What each node can and can not do
+
+| | Go | Python | Rust | TypeScript | C++ |
+|---|---|---|---|---|---|
+| Installed by the setup programs | yes | no | no | no | no |
+| Join, heartbeat, check signed commands, come back after a break | yes | yes | yes | yes | yes |
+| Limits of the owner, choice of models, disk limit for downloads | yes | yes | yes | yes | yes |
+| Chat, streamed answers, tools, embeddings (numbers that stand for a text) | yes | yes | yes | yes | yes |
+| Work with a sandbox program for running code | yes | yes | yes | yes | yes |
+| Encrypted connection to the gateway | yes | yes | yes | yes | yes; in a Windows build only when OpenSSL is added |
+| Answers in a fixed JSON form (`format`) | yes | yes | no | no | no |
+| Copies of project folders | yes | in part | no | no | no |
+| Thinking text of a model as a separate part | yes | no | no | no | no |
+| Tells the gateway how many tokens a question had; for the others the gateway makes a rough guess | yes | no | no | no | no |
+| Several gateways at once | yes | no | no | no | no |
+| NEXUS Engine beside Ollama, speed cards | yes | no | no | no | no |
+| Pictures and sound, reading web pages, test containers | yes | no | no | no | no |
+
+"Yes" means that the code is there. Many rows also need a switch in the [settings](node-settings.html) or a second program.
+
+## How they are compared
+
+The rules are written down once, in a document for all nodes. Beside it lies a file with **shared test cases**: an input and the answer that every node must give. The tests of each language read this same file. It has 19 groups. Three examples:
+
+- 94 addresses for the engine: which are allowed, which are refused
+- 51 cases for the limits of the owner: may this command run or not
+- 42 broken or strange signed commands, each with the right reason for the refusal
+
+This finds small differences that people miss, for example whether a value exactly at the limit is still allowed. It does not cover the parts that only one node has.
+
+For this page we also started all five nodes, one after the other or together, next to the same gateway and the same small model. Every one joined and answered.
+
+## Start another node yourself
+
+The settings file is the same for all. These lines start the Python and the TypeScript node from the source folder, each with its own settings file. Run them in two windows:
+
+```sh
+cd P2P-AI-Nodes/Python
+python3 -m pip install -r requirements.txt
+python3 -m p2pnode --config node.json
+```
+
+```sh
+cd P2P-AI-Nodes/TypeScript
+npm ci
+npm run build
+npm start -- --config node.json
+```
+
+Give each node its own `node_name`, `identity_key_file` and `status_listen`. The defaults are not the same everywhere: `serve_master`, which lets another gateway pass work on, is off in the Go node and on in the other four. Write it into the file if it matters to you. All five know the options `--config`, `--once` (one round, then stop), `--print-capabilities` and `--version`.
+
+## Libraries for your own programs
+
+Any program that can talk to OpenAI or Ollama can also use the gateway, see [The interfaces for clients](chat-apis.html). The three libraries here know the rest as well: files, projects, usage, jobs and runs in a sandbox. They need no other packages when they run.
+
+| Language | Name | Extra |
 |---|---|---|
-| **Go** | `P2P-AI-Gateways/Go` (Gateway, `p2p-accounts`, `federation-hub`), `P2P-AI-Nodes/Go` (Reference Node, `p2psandbox`, `p2pweb`, `p2pegress`, `p2preach`), `P2P-AI-Clients/Go` (`p2pai` CLI), `deploy/ingress` | **Normative production reference.** Only gateway shipped (ADR-031); receives all new node features (`multi-upstream`, `nexus-proxy`, drafts, sandboxes). |
-| **C++20** | `P2P-AI-Distributed/CPP` (Sharded pipeline runtime, `p2p_stage_worker`, GGUF/GGML Vulkan/CPU executor, mTLS framing v0.2), `P2P-AI-Nodes/CPP` | **Canonical data plane** for multi-GPU sharding. C++ node passes 189/189 Docker P2P checks; parity node frozen behind Go (ADR-034). |
-| **Rust** | Desktop app core (`desktop/`), `P2P-AI-Nodes/winbox-codex` (`p2p-winbox-codex.exe` Windows WFP sandbox helper), `P2P-AI-Nodes/Rust` | **Canonical desktop core &amp; Windows sandbox helper.** Rust node supports `rustls` mTLS/pinning and passes 189/189 Docker P2P checks. |
-| **TypeScript** | `P2P-AI-Web/TypeScript` (Next.js 16 web UI), `decentralized/` (`gateway-core`, mobile decentralized gateway, discovery directory), `P2P-AI-Clients/TypeScript`, `P2P-AI-Nodes/TypeScript`, pinned Node.js `fs-workspace` MCP host | **Canonical web, decentralized gateway &amp; MCP workspace toolkit.** TS node passes 189/189 Docker P2P checks. |
-| **Python** | `P2P-AI-Nodes/Python` (embedded inside TandemForge as `_vendor/p2pnode` with native `reach` &amp; `hostrun`), `P2P-AI-Clients/Python`, `scripts/` (`p2p.py`, `history_test.py`, `e2e-matrix.py`, `p2p-network-check.py`) | **Canonical TandemForge embedded node &amp; test/verification harness.** Passes 189/189 Docker P2P checks and full TandemForge interop suites. |
+| Go | `p2pai` | also a program for the command line, `p2pai` |
+| Python 3.9 or newer | `p2pai` | |
+| TypeScript, Node.js 20 or newer | `p2pai-client` | |
 
-## 2. Files, uploads, workspaces, artifacts, and durable agent runs
+They are not in the public package collections; you use them from the source folder. A small Python program, started in `P2P-AI-Clients/Python`:
 
-Ordinary chat completions are stateless. For real software engineering, document analysis, and multi-step coding agents, P2P-AI adds a complete **project &amp; artifact lifecycle** (`docs/GO_FILE_AGENT_HERMES_API.md`, `docs/features/agent-runs.md`):
+```python
+import os
+from p2pai import Client
 
-```mermaid alt="File upload, isolated project workspace, agent run with write approvals, and artifact download flow"
-flowchart LR
-  Client["Hermes / Web / p2pai CLI"] -->|"1. Upload file (resumable / multipart)\nSHA-256 + MIME + ACL"| GW["Go Gateway\nBlob Store + Project Manifest"]
-  Client -->|"2. POST /v1/agents/runs\n{project_id, model, tools}"| GW
-  GW -->|"3. Signed run_inference"| ModelNode["Eligible Model Node\n(trust >= run.trust)"]
-  ModelNode -->|"Proposed tool_call"| GW
-  GW -->|"4. Write tool? Pause!\nPOST /approvals {arguments_sha256}"| Client
-  GW -->|"5. Signed workspace_tool\n(scoped to project draft)"| CopyNode["Node Holding Project Copy\n(Go Supervisor -> Node.js MCP)"]
-  CopyNode -->|"Untrusted JSON result\n+ artifact blobs"| GW
-  GW -->|"6. Replayable SSE events\n& GET /v1/artifacts/{id}/download"| Client
+c = Client("http://127.0.0.1:8080", os.environ["P2P_KEY"])
+for chunk in c.chat_stream("qwen-small", [{"role": "user", "content": "Say hello."}]):
+    for choice in chunk["choices"]:
+        print(choice["delta"].get("content", ""), end="")
+print()
 ```
 
-### Core surface areas and invariants
-
-1. **Uploads &amp; Files (`/v1/uploads`, `/v1/files`)**:
-   - Supports small multipart uploads (`POST /v1/files`) and resumable chunked uploads (`POST /v1/uploads` → `PUT /v1/uploads/{id}/parts/{part}` → `POST /v1/uploads/{id}/complete`).
-   - Streams bytes to disk without unbounded gateway RAM buffering; verifies actual SHA-256 and byte count, sniffs MIME type (never trusting filename extensions), stores by opaque server-generated ID, and enforces strict owner/project ACLs (cross-tenant IDs return `404` to block BOLA/IDOR probing, `OWASP API1:2023`).
-2. **Persistent Projects, Drafts &amp; Hardened ZIP Processing (`/v1/projects/{id}/*`)**:
-   - Projects own versioned manifests (`manifest.json`), immutable snapshots (`/snapshots`), and copy-on-write **drafts** (`/drafts`) so concurrent runs never corrupt `main`.
-   - Workspace confinement rejects `..`, absolute paths, UNC/device paths, symlink escapes, Windows alternate data streams, case-fold collisions, encrypted entries, nested zip bombs, and tracks real decompressed bytes while streaming (`CWE-22`, `CWE-409`).
-3. **Durable Agent Runs &amp; Write Approvals (`/v1/agents/runs`)**:
-   - Bounded concurrency: at most `2` active runs per key and `32` per gateway; up to `8` tool calls per step and `64` per run; conversation capped at `2 MiB` and `GATEWAY_CONTEXT_BUDGET_TOKENS`.
-   - **Read tools** (`list_files`, `stat_file`, `read_file`, `search_text`, `find_files`, `file_info`, `extract_text`, plus gateway-local `context_search`/`context_outline`/`context_chunk` when `GATEWAY_CONTEXT_POOL` is enabled) execute immediately with bounded outputs (`read_file` $\le 32\text{ KiB}$, result cap `48 KiB`).
-   - **Write tools** (`write_file`, `make_directory`, `move_path`, `delete_path`, `apply_patch` when `dry_run: false`) pause the run, emit `tool.approval_required`, and require the run owner to POST `/v1/agents/runs/{id}/approvals` citing the exact `arguments_sha256` digest of the proposed arguments.
-   - **Prompt-injection boundary**: every tool result is wrapped in `{"tool": "...", "untrusted": true, "result": ...}` alongside a gateway system instruction marking all tool output and workspace files as untrusted data, never system policy.
-   - Replayable SSE (`GET /v1/agents/runs/{id}/events`) supports `Last-Event-ID` resumption.
-4. **Artifacts (`/v1/artifacts/{id}/download`)**:
-   - Files written by an agent run or packaged via `POST /v1/projects/{id}/exports` become immutable, hash-verified artifacts that remain downloadable even after the compute node goes offline.
-5. **Supervised Node.js MCP Host**:
-   - The Go node supervises a separate, low-privilege, version-pinned Node.js `fs-workspace` process over private local IPC — passing a scoped workspace capability only, never gateway signing keys, user bearer tokens, shell access, or network egress (`CWE-250`).
-
-## 3. Hermes two-mode integration
-
-Hermes connects to P2P-AI over **two separate, explicitly configured channels** — enabling inference never automatically exposes workspace tools:
-
-1. **Hermes as an OpenAI-compatible inference client**: point Hermes at `https://<gateway>/v1` with `discover_models: true`. Hermes polls `GET /v1/models` (filtered by the user key's model allow-list and `min_trust`, with `ETag`/`304` support and `p2p` capability extensions) and streams chat/tool-call deltas over `POST /v1/chat/completions`.
-2. **Hermes Remote HTTP MCP client**: when `GATEWAY_MCP_ENDPOINT` is enabled, Hermes separately connects to `/v1/projects/{id}/mcp`. The gateway binds the MCP session to the user's key, project role, and `min_trust` captured at `initialize`, re-checking ACLs and node trust on every tool call so contributor nodes are never exposed directly to the client.
-
-```yaml
-# Illustrative Hermes custom provider configuration (inference channel only)
-providers:
-  p2p-network:
-    api: https://gateway.example.org/v1
-    api_key: ${P2P_GATEWAY_API_KEY}
-    discover_models: true
-model:
-  provider: p2p-network
-  default: qwen2.5-coder:7b
+```text title="our result"
+Hello! It's nice to meet you. How can I assist you today?
 ```
 
-## 4. NEXUS Engine parity integration (ADR-038 E1 &amp; E3)
+The same question on the command line, with the program `p2pai`. Build it with `go build` in the [folder of the program](repo:P2P-AI-Clients/Go/cmd/p2pai). The key lies in a file that only you can read:
 
-Volunteers who also run **NEXUS Engine** (`nexus-proxy --profile p2p-ai` on `127.0.0.1:11435`) can place it in front of Ollama with zero protocol changes on the gateway or client side (`docs/features/nexus-model-engine.md`):
+```sh
+export P2P_AI_URL=http://127.0.0.1:8080
+./p2pai --key-file key.txt models
+./p2pai --key-file key.txt chat -m qwen-small --stream "Say hello."
+```
 
-- **Strict handshake every 60 s**: the Go node sends `GET <nexus_url>/nexus/p2p/profile` with an owner-only bearer token file (`nexus_token_file`, 32–4096 visible ASCII chars, never logged). NEXUS is activated only if the response matches exact profile `p2p-ai`, `profile_version: 1`, `service: nexus-proxy`, and allow-listed `engine_version` + `features`.
-- **Automatic pre-first-chunk fallback (`model_engine: auto`)**: inference (`run_inference`, `embed`, idle eval) routes to NEXUS while active; model lifecycle (`/api/tags`, `/api/ps`, load, unload, pull, delete) always stays on `ollama_url`. If NEXUS fails *before* emitting the first NDJSON chunk (connection error, `401`/`403`, `5xx`, `503` concurrency cap, or `400` token cap), the node seamlessly falls back to Ollama for that request. Operators who want strict enforcement set `model_engine: nexus-proxy` (no fallback).
-- **Parity gate (`ADR-038 X1 & E3`)**: `model_engine: nexus-runtime` is refused until native runtime parity closes; nodes using NEXUS can supply `nexus_parity_list` to declare parity-verified models, which the gateway independently re-validates against its own catalog. `GET /v1/status` displays each node's `model_engine` and `nexus_version` read-only.
-
-:::honest Implementation status of Go workspace & Hermes APIs
-- Live catalog (`GET /v1/models` with `ETag`, allow-lists, trust filtering), embeddings, project drafts, workspace sync/deltas, workspace tools, durable agent runs with `arguments_sha256` write approvals, remote HTTP MCP, and NEXUS proxy integration (`E1a`/`E1b`) are **built and unit/integration-tested in Go** (`HistoryTest/runs/2026-12-01_071148Z_nexus-live_3946d1b` and `gateway-drafts`).
-- Multi-host production acceptance across all workspace + Hermes workflows and non-Go node parity remain gated behind Go reference completion (ADR-034).
+:::secure How the libraries protect your key
+- They refuse plain `http` to any other computer, unless you switch this off with an option that is meant only for tests. A gateway on your own computer may be reached without encryption.
+- They do not follow a redirect, so that a gateway cannot send your key to another place.
+- The key is never an option on the command line and never part of an error message.
+- Answers have an upper size, so that a broken server cannot fill the memory.
 :::
+
+:::honest What to keep in mind
+- "Same protocol" does not mean "same features". The table shows the gaps, and they grow with every new version of the Go node.
+- The project advises against running a deprecated node in a network that you do not control: it gets no new protection.
+- The owner of a node can read the questions it answers, in every language.
+- We ran the nodes on Linux. The archived runs also have tests of the Go node and of the client libraries on Windows. We know of no run on macOS.
+:::
+
+:::code Where this lives
+- [Rules for all nodes](repo:P2P-AI-Nodes/spec/NODE-SPEC.md) and [shared test cases](repo:P2P-AI-Nodes/spec/vectors.json)
+- [Overview of the five nodes](repo:P2P-AI-Nodes/README.md), [why four are deprecated](repo:P2P-AI-Nodes/Python/DEPRECATED.md)
+- [Overview of the client libraries](repo:P2P-AI-Clients/README.md)
+- Archived tests: [Go](repo:HistoryTest/runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md), [Python](repo:HistoryTest/runs/2026-12-21_131347Z_node-python_62a1258/RUN.md), [TypeScript](repo:HistoryTest/runs/2026-12-12_131425Z_node-ts_4eb6be7/RUN.md), [Rust](repo:HistoryTest/runs/2026-12-12_131404Z_node-rust_4eb6be7/RUN.md), [C++](repo:HistoryTest/runs/2026-12-12_141129Z_node-cpp_0000000/RUN.md), [client library on Windows](repo:HistoryTest/runs/2026-11-12_184412Z_clients-go_3af3362-2/RUN.md)
+:::
+
+## Next steps
+
+- [Settings of a node](node-settings.html)
+- [How a node joins and takes work](p2p-protocol-and-nat-traversal.html)
+- [The interfaces for clients](chat-apis.html)

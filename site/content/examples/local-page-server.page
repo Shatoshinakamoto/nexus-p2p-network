@@ -1,9 +1,120 @@
 ---
 title: A local page server
-description: A small Python program that serves a page and passes a short list of calls on to the gateway.
+description: A small Python program that serves a web page on your computer and passes a short, fixed list of calls on to the gateway.
 group: Example programs
 order: 10
+status: tested
+status_note: Run by hand on Linux with Python 3.11, 3.12 and 3.13 and with Chromium, against a real gateway, node and engine on 22 December 2026. Not run on Windows or macOS.
+ref: docs/api/gateway.md
 ---
 # A local page server
 
-STUB
+A web page can not talk to the gateway directly. This program stands between them. All other example pages use it.
+
+:::plain A porter who takes letters to one office only
+A browser lets a page read answers only from the house the page itself lives in. The gateway lives in another house, so
+the page gets nothing. This program is a porter: it gives you the page **and** carries the page's letters to the
+gateway. To the browser, both now live in one house. The porter has a short list of letters it carries. Everything else
+it refuses.
+:::
+
+## What you need
+
+- Python 3.9 or newer. The program uses only parts that come with Python.
+- A running gateway on the same computer, for example from
+  [Run a gateway and a node on one computer](../tutorials/run-without-containers.html). There the repository lies in the
+  folder `src`.
+- A folder with a web page. The other examples bring one each.
+
+## Run it
+
+```sh
+cd src
+python3 site/examples/files/local-page-server.py site/examples/apps/p2p-web-chat
+```
+
+```text title="what you see"
+page:    http://127.0.0.1:8099/
+gateway: port 8080 (4 calls are passed on)
+```
+
+Open the first address in your browser. The program writes one line for each request, without your key and without what
+you asked:
+
+```text title="after one question, shortened"
+22/Dec/2026 18:06:08 GET / 200
+22/Dec/2026 18:06:08 GET /v1/models 200
+22/Dec/2026 18:06:10 POST /v1/chat/completions 200
+```
+
+Stop it with Ctrl+C.
+
+| Option | Default | What it does |
+|---|---|---|
+| `--port` | 8099 | the port of the page |
+| `--gateway-port` | 8080 | the port of the gateway on this computer |
+| `--gateway-ca FILE` | not set | for a gateway that speaks https: the file with its certificate |
+| `--operator` | off | also carries six calls that show the state of the gateway |
+| `--accounts-port` | not set | also carries three calls to an account service |
+
+## The calls it carries
+
+| Call | When |
+|---|---|
+| `GET /health`, `GET /v1/models`, `GET /v1/usage`, `POST /v1/chat/completions` | always |
+| `GET /v1/status`, `GET /v1/admin/fit`, `POST /v1/admin/scheduler/explain` | with `--operator` |
+| `GET /v1/admin/federation/hub`, `GET /v1/admin/federation/members`, `GET /v1/admin/federation/clusters` | with `--operator` |
+| `/accounts/metadata`, `/accounts/keys`, `/accounts/config` | with `--accounts-port` |
+
+The list is a table in the program. To let a page do more, add a line there.
+
+## The program
+
+```gen source path=site/examples/files/local-page-server.py
+```
+
+## How it works
+
+1. **It looks at the sender.** The browser writes into each request which house it thinks it is talking to (`Host`) and
+   which page asks (`Origin`). Both must be the address of this program.
+2. **It compares the call with its table.** Method and path must match exactly. Otherwise it looks for a file.
+3. **It passes the call on** with four headers only: your key, the kind of content, what the page accepts, and the wish
+   for a trust level. Cookies and everything else stay behind.
+4. **It hands the answer back in pieces**, as they arrive. So a long answer appears while the model is still writing.
+   When you close the page, it closes the call at the next piece, and the gateway stops the node.
+
+## When something is wrong
+
+| What we did | What it says |
+|---|---|
+| Stopped the gateway | `the program 'gateway' on port 8080 does not answer` (status 502) |
+| Asked for a path that is not on the list | `no such file, and this path is not on the list of calls` (404) |
+| Called it under another name | `wrong host name; open the address that the program printed` (403) |
+| Called it from the page of another address | `this server answers its own pages only` (403) |
+| Sent more than 1 MiB | `the body is larger than 1 MiB` (413) |
+| Started it twice on one port | `cannot listen on port 8099: Address already in use`, exit code 1 |
+
+:::secure What protects you here
+- It listens on `127.0.0.1` only. Other computers can not reach it (NIST SC-7).
+- It has no option for another address, so nobody can use it as a bridge into your network (CWE-918).
+- A foreign website that is open in the same browser is refused by its name (CWE-350) and by its origin (CWE-346).
+- It serves only files with an expected name and ending from the one folder, no hidden files, and it does not follow a
+  link out of the folder (CWE-22, CWE-59).
+- Pages may load scripts only from this address, and scripts inside a page do not run (CWE-79).
+- Limits: 1 MiB for a question, 32 MiB for an answer, 16 requests at once, 5 minutes of silence (CWE-400).
+:::
+
+:::honest What it does not do
+- It is a tool for one person on one computer. It has no login. Another user of the same computer can open the page, but
+  needs a key of their own to ask something.
+- It sends your key to the gateway as it is, over plain HTTP inside the computer, unless you use `--gateway-ca`.
+- With `--gateway-ca` the certificate must be made for the name `localhost`.
+- It keeps nothing: no pages, no answers, no counters.
+- The gateway can send answers in bigger pieces than single words. How big they are depends on the engine.
+:::
+
+## Next
+
+- [Make a first page yourself](../tutorials/web-client-hello.html).
+- [The chat page](p2p-web-chat.html), [nodes and scheduler](peer-mesh-console.html),
+  [claimed and measured speed](p2p-fit-gateway-console.html), [accounts and hub](accounts-and-federation.html).

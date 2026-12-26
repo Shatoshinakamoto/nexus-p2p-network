@@ -1,118 +1,131 @@
 ---
-title: Multi-Upstream Nodes, Dev-Orchestrators & Dual Routing
-description: Complete deep dive into ADR-039 Parts A through H — one Go node serving multiple upstreams (M0/M1a/M1b built), main-first vs. parallel weighted round-robin math, Dev-Orchestrator capped slot pools (117 model + 12 tools across 4 OSes), IDE sidecar sandboxes, simultaneous 9router-style Ollama and NEXUS dual routing, and Codex Linux/macOS/Windows sandboxes.
+title: One node for several gateways
+description: How one computer serves several gateways at once, who gets its places, what each gateway sees, and what the development orchestrator is.
 group: Lend your computer
 order: 230
-lab: multi-upstream-dev-orchestrator, nexus-parity-and-dual-router
+status: tested
+status_note: Automated tests cover the rules, and we ran one Go node with two gateways on one Linux computer; gateways on separate computers and the full check of a development orchestrator were not run for this page.
+ref: docs/features/multi-upstream-nodes.md, docs/features/dev-orchestrator.md, docs/features/dual-engine-slot-split.md
+lab: multi-upstream-dev-orchestrator
 tutorial: multi-upstream-node-and-slots
 ---
-# Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing (ADR-039)
+# One node for several gateways
 
-**ADR-039** (accepted 2026-12-01; `M0`, `M1a`, and `M1b` built &amp; verified 2026-12-01–2026-12-02; `M1c`–`M12` planned) bridges two longstanding gaps in P2P-AI: letting **one volunteer Go node** safely serve multiple gateways or personal orchestrators without overloading local hardware, and giving individual developers a personal **Dev-Orchestrator** role with balanced model/sandbox slot pools, dual Ollama/NEXUS smart routing, and cross-OS Codex sandboxes.
-
-:::plain In plain English
-Before ADR-039, a P2P-AI node could only serve **one** gateway. If you wanted to contribute spare GPU cycles to a second community gateway or to a friend's developer hub, you had to choose one or risk running two competing processes that thrash VRAM.
-
-With ADR-039:
-- **Part A (Built in `M1a`/`M1b`)**: One Go node holds up to 8 independent outbound sessions behind **one** shared executor cap and bounded per-upstream queues. By default (`main-first`), your primary gateway always wins and secondary upstreams only run when your main gateway is quiet.
-- **Parts B–D &amp; F (Planned `M3`–`M8`)**: A developer flips one switch (`GATEWAY_ROLE=dev-orchestrator` or inside the P2P-AI IDE as a bundled Go sidecar) to recruit opted-in volunteer nodes into hard-capped model and 4-OS tool pools — serving **only** the owner.
-- **Part G (Planned `M9`–`M10`)**: The Dev-Orchestrator runs **two disjoint routing setups at once**: a built-in Go **9router-style** setup (ordered combos, fallback, local RTK compression) over Ollama nodes alongside **NEXUS routing** (ToolCards + signed mid-prompt injection relay) over NEXUS nodes, optionally steered by a local one-pass typed decision model (`pjev-2b`).
-- **Part H (Planned `M11`–`M12`)**: Extends P2P-AI's pinned Windows Codex sandbox (`p2p-winbox-codex`, ADR-036) with pinned Linux (`p2p-codexbox-linux`) and macOS (`p2p-codexbox-macos`) helpers — giving macOS its first native host-OS sandbox.
+:::plain A kitchen that cooks for two restaurants
+A small kitchen has two stoves. It cooks for the restaurant in the same house and also for one across the street. A second customer does not give it a third stove. So there is a rule on the wall: guests of the house first, or both in turn. And a cook never tells one restaurant what the other one ordered.
 :::
 
-## Part A: One Go node serving several upstreams (`M1a`/`M1b` built)
+A **gateway** receives questions and hands them to **nodes**, the programs on the computers that people lend. Normally a node serves one gateway. The node written in Go can serve several: up to four by default, and up to eight when you raise `max_upstreams`. In the settings, every gateway a node serves is called an *upstream*. The first one is the **main** gateway; the others are listed under `upstreams`.
 
-In `P2P-AI-Nodes/Go/internal/node/{scheduler.go,upstreams.go,executor.go}`:
+This is useful when you want to help a friend's gateway and still keep your own first, or when one gateway alone does not keep your computer busy.
 
-- **One session per upstream (`upstreams`, max `max_upstreams` = 4 default, 8 max):** each entry carries its own `gateway_url`, `gateway_id`, `gateway_public_key_hex`, `enroll_token_file`, TLS leaf pin (`tls.pin_sha256`), trust `mode`, and `weight`.
-- **Identity &amp; workspace isolation:** `separate_node_keys: true` (default) generates a separate Ed25519 key (`<identity_key_file>.<name>`) per extra upstream so two gateways cannot correlate one volunteer across networks (`CWE-359`). Extra upstreams' work copies live outside the main workspace root at `<workspace_root>.upstreams/<name>` (`CWE-22`, `NIST AC-4`), and sandbox/web/compose runners stay exclusive to the main upstream.
-- **Executor key namespacing:** main upstream job IDs stay bare; extra upstream jobs are keyed `<upstream>\x1f<job_id>` (control characters in incoming job IDs are refused), guaranteeing one upstream can never cancel, collide with, or read events from another upstream's jobs.
-- **Honest heartbeats:** each session reports per-upstream `available_slots`, `queued`, and `standby` fields (parsed by gateways in `M2`).
+| Part | State | How to use it |
+|---|---|---|
+| Several gateways for one Go node | off until you list them | `upstreams` in the settings of the node |
+| Main gateway first | on by default when there is a second gateway | `"upstream_mode": "main-first"` |
+| Taking turns | off | `"upstream_mode": "parallel"` |
+| Nodes in Python, Rust, TypeScript and C++ | one gateway only | nothing to set |
+| Helping a development orchestrator | off | `"help_dev_orchestrators": "ask"` and an entry in `upstreams` |
+| Running a development orchestrator | off | `GATEWAY_ROLE=dev-orchestrator` on a gateway |
 
-```mermaid alt="Multi-upstream Go node architecture with per-upstream sessions, bounded queues, and single shared executor"
-flowchart LR
-  M["Main Gateway\n(PRIVATE · key .main)"] --> S1["Session: main"]
-  G2["Gateway #2\n(TRUSTED · key .gw2)"] --> S2["Session: gw2"]
-  DO["Dev-Orchestrator\n(PUBLIC · key .orch)"] --> S3["Session: orch"]
-  S1 --> Q["Upstream Scheduler\nmain-first or parallel\nAllowLoad() guard"]
-  S2 --> Q
-  S3 --> Q
-  Q -->|"1 global cap\nmax_concurrent_jobs"| E["Shared Executor"]
-  E --> B["Ollama / NEXUS Backend"]
+## Switch it on
+
+Add this to the settings file of the node and restart it:
+
+```json
+"upstream_mode": "main-first",
+"upstreams": [
+  {
+    "name": "friend",
+    "gateway_url": "https://gw.example.org",
+    "gateway_id": "gw-2",
+    "gateway_public_key_hex": "THE-64-CHARACTERS-THAT-GATEWAY-PRINTS",
+    "enroll_token_file": "friend-token"
+  }
+]
 ```
 
-### Queue, weight &amp; standby reservation math
+The tutorial [One node for two gateways](../tutorials/multi-upstream-node-and-slots.html) does this with two gateways on your own computer.
 
-:::math Main-first reservation and parallel weighted round-robin formulas
-Let $C = \texttt{max\_concurrent\_jobs}$ be the node's global concurrency cap, $R = \min(\texttt{reserve\_for\_main}, C - 1)$ be the slots reserved for the main gateway, $D = \texttt{queue\_depth} \in [0, 16]$ (default 2), $T_{\text{wait}} = \texttt{queue\_wait\_s} \in [1, 300]$ (default 20 s), and $w_i \in [1, 100]$ be each upstream's weight with $W = \sum_j w_j$.
+## How the places are shared
 
-1. **Main-first mode (`upstream_mode: "main-first"`, default — decision `O3`):**
-   - Main jobs can take any free slot up to $C$ and always jump ahead of standby queues.
-   - A standby upstream may start a job **only if** main has 0 queued jobs, main has been quiet for at least `main_idle_s` (default 30 s) or is offline, **and** active standby jobs remain strictly bounded by:
+A **place** is one job at a time. `max_concurrent_jobs` (default 2) sets how many places the computer has. All gateways share them; a second gateway never adds one.
 
-$$
-S_{\text{standby}}^{\max} = \max(0, C - R)
-$$
+**Main first.** A job of the main gateway takes any free place. The other gateways get work only when two things are true: the main one has sent nothing for `main_idle_s` seconds (default 30) or is not connected, and `reserve_for_main` places (default 1) would still stay free. With only one place this reserve is counted as 0, so that the others get a chance at all.
 
-   - **Standby model-load guard (`AllowLoad(up)`):** a secondary upstream's `load_model` request fails immediately with `resource_exhausted` while main is running or waiting, preventing VRAM thrashing (`CWE-400`).
+**Parallel.** Every gateway has a share of the places by its weight (`weight`, and `main_weight` for the main one, 1 to 100). It may use more than its share as long as nobody else is waiting.
 
-2. **Parallel mode (`upstream_mode: "parallel"`):**
-   - Upstreams share slots via weighted round-robin. Whenever another upstream has work waiting, upstream $i$ is capped at:
+When no place is free, a job waits in a queue at the node: at most `queue_depth` jobs for each gateway (default 2) and at most `queue_wait_s` seconds (default 20). After that it is refused.
 
-$$
-S_i^{\max} = \left\lceil \frac{C \cdot w_i}{W} \right\rceil
-$$
+The node tells each gateway at every heartbeat (a short "I am here" message, about every five seconds) how many places are free for it. A Go gateway sends no new work to a node that is busy with its main gateway. In our run a client of the second gateway then got status 503, "no capacity", at once.
 
-   - Running jobs are **never preempted**. Any arrival exceeding queue depth $D$ or waiting longer than $T_{\text{wait}}$ fails fast with `resource_exhausted` so the remote gateway immediately reroutes to another peer.
+```mermaid alt="Two gateways send jobs to one node, whose places are shared by one rule"
+flowchart LR
+  A["Main gateway"] --> S["Rule: main first, or in turn"]
+  B["Second gateway"] --> S
+  S -->|"a place is free"| E["Engine on this computer"]
+  S -->|"no place is free"| Q["Short queue for each gateway"]
+  Q --> E
+```
+
+## What each gateway sees
+
+- **Another identity.** The node makes its own key pair for every extra gateway, so each gateway sees another number. The node name and the description of the hardware are the same everywhere. Choose a neutral name if two gateways should not notice that they share your computer.
+- **How busy you are.** Free places, its own waiting jobs, and whether the node is on standby. It does not see who the other gateway is.
+- **Only its own jobs.** Results go back to the gateway that sent the job, and a gateway can cancel only its own work.
+- **Its own work folder.** Copies of files for an extra gateway lie in a separate folder. Programs in a sandbox, web pages and test containers are offered to the main gateway only.
+
+## Two engines on one computer
+
+If a node offers models from Ollama and also from the NEXUS Engine by the [direct path](engines-and-nexus.html), both use the same memory. The Go node then calculates how many places each engine gets, so that together they stay within the free memory and within `max_concurrent_jobs`. This is automatic. It has passed the automated tests; a run with both engines on one graphics card is still missing.
+
+## The development orchestrator
+
+A **development orchestrator** is a gateway for one person: a developer who collects helpers for the own editor, scripts and agents. It is the same Go gateway program, started with `GATEWAY_ROLE=dev-orchestrator`. The developer runs it, not the network.
+
+- It is closed to the public. It refuses to start when federation, open enrolment of nodes or public client access is switched on. We tried it with federation on and got `GATEWAY_FEDERATION must stay off (a Dev-Orchestrator serves only its owner)`.
+- Helpers join without a token, but only into a limited number of places, sorted by the size of their model. The limits can only be lowered:
+
+| Pool | NEXUS Engine | Ollama |
+|---|---|---|
+| Big models, from 600 billion parameters | 10 | 5 |
+| Medium, from 30 billion | 20 | 10 |
+| Small, below 30 billion | 40 | 20 |
+
+- There are also 12 places for running programs, at most 3 for each operating system.
+- Before a place is used, the hub checks the helper: it asks for the size of the model and sends a short test question. A helper that claimed too much is blocked.
+- Helpers always get the lowest [trust level](scheduler-and-trust.html), `public`. The key that the developer uses must allow this (`"min_trust":"public"`), or no question reaches them.
+- The owner of a node must agree. Without `help_dev_orchestrators` in its settings the node does not start with such an entry. With the values `auto` here and in `discovery` the node may also choose such a hub by itself from the [public directory](public-directory.html).
+
+The list of places is at `GET /v1/admin/orchestrator/slots` and needs the admin key.
+
+:::secure How it is kept safe
+- Every gateway must sign its commands with its own key, and the node checks each command against the key of the gateway it came from.
+- One limit for all: several gateways together can not start more jobs than the owner allows (CWE-400, CWE-770 in the code).
+- In main-first mode another gateway cannot make the node load a different model while the main one is busy.
+- Wrong values in the settings stop the start.
 :::
 
-## Parts B–D &amp; F: Dev-Orchestrator slot caps &amp; IDE sidecar
+:::honest What it does not do
+- **The person who runs the node can read the questions of all gateways it serves**, and so can the program of the node.
+- Different keys do not make a node anonymous. Gateways can compare network addresses, names and hardware.
+- The news about free places is as old as the last heartbeat. A job can still arrive at a full node. Then it waits, and may be refused after 20 seconds. The other way round, a gateway may answer 503 for up to five seconds although the place has just become free. This holds for the main gateway too.
+- In our try with the NEXUS Engine beside the node, a development orchestrator accepted the helper, could not read the size of its model and refused it for ten minutes. With Ollama we could not try it here.
+- The check of a helper measures size and speed. It does not prove which model really answers.
+- The setup script for volunteers can add gateways too (`--also-join`). It needs containers, so we did not try it.
+:::
 
-Chosen by the maintainer (`O1`–`O7`, `O9`): the Dev-Orchestrator is a **mode of the Go gateway** (`GATEWAY_ROLE=dev-orchestrator`), bundled as a sidecar inside the P2P-AI IDE using the shared `p2p_desktop_core` allow-list and argument-array builder (no Rust re-implementation, honoring `ADR-031`).
-
-- **Owner-only access:** federation, master hub sharing, and public client keys cannot be switched on. Only the owner's keys / `ADR-030` account sign-in are accepted.
-- **Measured model classes (`O2`):** nodes are classified by the **total parameter count** of their largest offered model (including all MoE experts), **verified** via `model_info`, digest check, and a timed check prompt — false claims block that node key (`CWE-345`):
-
-| Slot Pool | Class Boundary | Default Cap (Hard Ceiling) | Swarm Entry Half-Cap (`O9`) | Env Setting |
-|---|---|---|---|---|
-| **Big NEXUS** | `600B+` or NEXUS stage/swarm slice | **10** | up to **5** swarm entry nodes | `ORCH_SLOTS_BIG_NEXUS` |
-| **Big Ollama** | `600B+` | **5** | — | `ORCH_SLOTS_BIG_OLLAMA` |
-| **Medium NEXUS** | `30B` to `< 600B` | **20** | up to **10** swarm entry nodes | `ORCH_SLOTS_MEDIUM_NEXUS` |
-| **Medium Ollama** | `30B` to `< 600B` | **10** | — | `ORCH_SLOTS_MEDIUM_OLLAMA` |
-| **Small NEXUS** | `< 30B` | **40** | up to **20** swarm entry nodes | `ORCH_SLOTS_SMALL_NEXUS` |
-| **Small Ollama** | `< 30B` | **20** | — | `ORCH_SLOTS_SMALL_OLLAMA` |
-| **Tools (4 OSes)** | `offers.sandbox` (`tools` or `both`) | **12** (`3` each: Linux, Windows, macOS, Universal) | — | `ORCH_SLOTS_TOOLS` / `_PER_OS` |
-
-- **Caps can only be lowered, never raised** (hard ceiling: `117` model slots + `12` tools places).
-- **Multi-OS tool nodes (`O4`) &amp; IDE own sandboxes (`O6`):** a volunteer node offering both Linux and Windows fills one place in each OS without doubling its `max_concurrent_jobs`. The IDE owner's own local sandboxes (`GATEWAY_SANDBOX=local`, `private` trust) are **extra** and never consume any of the 12 volunteer tools places.
-- **Leases &amp; Standby List (`O5`):** slots are leases released after 30 min idle while peers wait (or 2 min heartbeat loss). Main-first secondary nodes sit on a separate **standby list** and promote when active slots free.
-
-## Part G: Two routing setups running simultaneously (`M9`–`M10`)
-
-The Dev-Orchestrator runs two **strictly disjoint** routing configurations side by side in Go:
-
-1. **Setup 1 — `routing.ollama` (9router-style, built in Go):** ordered fallback combos (advance on refusal, timeout, or `no_capacity`, never after the first token), tiers (`own -> slot -> standby`), per-combo request/token budgets, and local **RTK** tool-output compression (`diff`, `grep`, `ls`) + skill-block deduplication before prompts leave the PC.
-2. **Setup 2 — `routing.nexus` (NEXUS routing):** passes NEXUS-only hints (`ToolCards`, NEXUS combos, `nexus_inject`) strictly to nodes advertising matching NEXUS capabilities, and relays signed mid-prompt injections (`POST /api/nexus/sessions/{id}/inject` -> `native` next-step injection on NEXUS runtime; Ollama nodes never receive `nexus_inject`, using explicitly labelled `restart` only if permitted).
-3. **Local one-pass decision model (`O8`):** optional locally running typed classifier (`pjev-2b` after license verification, plus opt-in removable size variants pinned by SHA-256). Reads option probabilities only (zero generated text, zero tool calls); confidence `< 0.90` falls back deterministically to plain combo rules.
-
-## Part H: Codex sandboxes across Windows, Linux &amp; macOS (`M11`–`M12`)
-
-Building on P2P-AI's existing Windows Codex sandbox (`p2p-winbox-codex.exe`, ADR-036), Part H (`O10`: **both** pinned helpers by default + opt-in installed Codex CLI by explicit absolute path) adds host-OS sandboxes across all three desktop OSes:
-
-| OS | Mechanism | Default Helper | Opt-In Installed CLI &amp; Guardrails |
-|---|---|---|---|
-| **Windows** | Restricted tokens + process isolation + top-sublayer WFP netblock (`ADR-036`) | `p2p-winbox-codex.exe` (built) | Pinned Rust crate lockfile; `.git` read-only |
-| **Linux** | Landlock + mount namespaces (or vendored bubblewrap) + seccomp + `--unshare-net` | `p2p-codexbox-linux` (planned `M11`) | `codex sandbox linux` (absolute path only, version-range check, startup self-test) |
-| **macOS** | Seatbelt via `/usr/bin/sandbox-exec` runtime profile (labelled experimental) | `p2p-codexbox-macos` (planned `M11`) | Startup self-test MUST prove outside-project write &amp; network connect are blocked |
-
-:::secure Key ADR-039 security invariants
-- **CWE-78 / CWE-88**: IDE launches the Go Dev-Orchestrator sidecar strictly via argument arrays from the shared `p2p_desktop_core` allow-list — never a shell string; secrets stay owner-only and excluded from `node_host::ENV_ALLOW`.
-- **CWE-639 / CWE-400**: Mid-prompt injection requires a 128-bit session capability bound to the owner key and serving node; per-combo budgets stop runaway agent loops (`NIST SC-5`).
-- **CWE-345**: Gateways probe advertised `offers.sandbox.backends` with a confined self-test before routing remote Codex jobs, and measure Dev-Orchestrator node classes rather than trusting self-reports.
+:::code Where this lives
+- [The rule that shares the places](repo:P2P-AI-Nodes/Go/internal/node/scheduler.go)
+- [Connections to several gateways](repo:P2P-AI-Nodes/Go/internal/node/upstreams.go)
+- [Places for two engines](repo:P2P-AI-Nodes/Go/internal/node/slot_split.go)
+- [How a gateway reads the free places](repo:P2P-AI-Gateways/Go/internal/gateway/upstream_load.go)
+- [Development orchestrator: start rules](repo:P2P-AI-Gateways/Go/internal/gateway/orchestrator.go) and [places and checks](repo:P2P-AI-Gateways/Go/internal/gateway/orchestrator_slots.go)
+- Archived tests: [several gateways](repo:HistoryTest/runs/2026-12-02_005232Z_node-go_75c3a9e/RUN.md), [development orchestrator](repo:HistoryTest/runs/2026-12-06_103954Z_gateway_37132f6/RUN.md), [two engines](repo:HistoryTest/runs/2026-12-07_091125Z_node-go_9fc70df/RUN.md)
 :::
 
 ## Next steps
 
-- Follow the hands-on walkthrough: [Multi-Upstream Node Configuration &amp; Slot Arbitration](../tutorials/multi-upstream-node-and-slots.html)
-- Explore the live 3D simulations: [Multi-Upstream Nodes &amp; Dev-Orchestrators](../lab/multi-upstream-dev-orchestrator.html) and [NEXUS Parity Gate &amp; Dual Router](../lab/nexus-parity-and-dual-router.html)
-- Track exact `M0`–`M12` status: [Milestones &amp; `M`-Variant Roadmaps](../roadmap/milestones-and-m-variants.html)
+- [Try it: one node for two gateways](../tutorials/multi-upstream-node-and-slots.html)
+- [All settings of a node](node-settings.html)
+- [How a gateway chooses a node](scheduler-and-trust.html)

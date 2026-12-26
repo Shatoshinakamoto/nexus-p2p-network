@@ -1,19 +1,115 @@
 ---
-title: P2P Fit-Card Routing, Quorum Scheduling & Federation
-description: Developer guide for signed fit-card routing, TandemForge quorum scheduling, SyncFabric boards, and Ed25519 federation in NEXUS P2P Network.
+title: Can this computer hold the model, and how fast is it?
+description: What a node says about its hardware, what the gateway measures itself, what a speed card is, and how both are used to choose a computer.
 group: How the network works
 order: 40
+status: tested
+status_note: Automated tests cover the rules, and we tried speed cards, a false hardware claim and an approval with limits on one Linux computer without a graphics card.
+ref: docs/features/fit-card-routing.md, docs/features/node-hardware-claims.md, docs/files/node-hardware-claims.md, docs/features/diagnostics-measured-benchmark.md
+lab: p2p-fit-card-preflight
 ---
-# P2P Fit-Card Routing, Quorum Scheduling & Federation
+# Can this computer hold the model, and how fast is it?
 
-## 1. Signed Fit-Card Routing
-Peers publish salted, Ed25519-signed fit cards describing available RAM, VRAM, and measured `tok/s` bandwidth. Gateways rank heavy 70B+ requests toward high-bandwidth peers while refusing untrusted or unsigned adverts (`CWE-345`).
+:::plain Moving house with other people's vans
+You ask friends for a van. Each one tells you how much fits in and how fast it drives. You believe them at first, because you cannot look into every garage. But you note how long each trip really took. After three trips you trust your notes more than the promises. And you never put half a piano into one van and half into the next.
+:::
 
-## 2. TandemForge & SyncFabric
-- **TandemForge** schedules interactive chat slots ahead of background coding missions.
-- **SyncFabric** coordinates multi-agent task leases over SQLite + QUIC with automatic orphan sweep on TTL expiry.
+An AI model must fit into the memory of the computer that runs it, and it should answer quickly. A **gateway** (the server that hands out questions) has to guess both for every **node** (a computer that somebody lends). This page tells you where the guesses come from and what they are worth.
 
-## 3. Security Controls
-- Mandatory CSPRNG bearer token on container startup (`CWE-306`).
-- Loopback/private-IP SSRF firewall on all outbound connectors (`CWE-918`).
-- Zero-egress sandbox (`--network=none` / Windows Job Object) for untrusted execution.
+## What is claimed, what is measured, what is checked
+
+| Fact | Where it comes from | Can it be false? |
+|---|---|---|
+| Memory, graphics cards, processor cores | **claimed** by the node. It asks the tools of the card maker and the operating system, or takes what the owner wrote in the settings | Yes. The gateway marks it `self-reported` |
+| Size of the model | number in the model's name, or a table of the operator. For a loaded model, the memory that the node reports | It is an estimate |
+| Speed in a **speed card** | **claimed** by the node, before the first job | Yes, but it is replaced after a few jobs |
+| Speed from finished jobs | **measured** for each node and model from real work | Partly: the time is the one that the node reports with the answer. Impossible values are refused, and without a report the gateway uses its own clock |
+| Load, temperature, free memory at the start of a job | **measured** by the node itself, which refuses work above the limits of its owner | The gateway hears only what the node reports, see [node settings](node-settings.html) |
+
+## Does the model fit?
+
+The gateway compares the size of the model, and the memory for the length of the conversation, with **one** memory at a time:
+
+- With graphics cards, one single card must hold the whole model. The memory of two cards, or of two computers, is not added up here.
+- Without a graphics card, the gateway counts 80 percent of the main memory.
+- A model that does not fit is not sent there. An operator sees the reason with the explain request in [How a gateway chooses a node](scheduler-and-trust.html).
+
+The size comes from the name when nothing better is known: for a model with "7b" in its name (7 billion parameters) the gateway counts 5.2 GB. Without a number in the name it counts 4 GB. An operator can write exact numbers into `GATEWAY_MODEL_VRAM_GB`.
+
+One model on several computers is a different thing with its own programs and limits: [Models on several computers](split-models.html).
+
+## A claim is only a claim
+
+We wrote a graphics card with 24 GB into the settings of a node that has no graphics card. The gateway believed it and put the node into the group for medium models. So far, nothing in the program can prove what is inside somebody else's computer.
+
+What an operator can do is approve each node with limits (`GATEWAY_NODE_REQUIRE_APPROVAL=true`):
+
+```bash
+curl -s http://127.0.0.1:8080/v1/admin/nodes/approve -H "Authorization: Bearer $(cat gw/admin-key)" \
+  -d '{"peer_id":"PEER-ID-OF-THE-NODE","max_vram_gb":8,"max_ram_gb":16,"max_cpu_cores":4}'
+```
+
+Name the limits yourself. Without them the approval takes over the numbers that the node claims. After the command above our gateway counted 8 GB and wrote `claims more hardware than approved; using the approved limits`. A false claim can win work for a node, but it gives no additional rights: whether a node may join and how much it is trusted is decided by other rules.
+
+## Speed cards
+
+A **speed card** (the settings call it `fit_card`) says how many tokens per second a node expects for each model. A token is a piece of a word. Cards are optional and **off by default** on both sides.
+
+1. The owner lets the program `nexus-fit` of the [NEXUS Engine](https://github.com/Shatoshinakamoto/nexus-engine) measure how fast the computer reads its memory. From that and the model file it calculates a speed. This is a prediction and not a test of the model.
+2. The node gets the report in its settings: `fit_report` names the file, and `fit_models` says which model in the report is which model of the node. Only the Go node can do this.
+3. The gateway needs `GATEWAY_FIT_ROUTING=on`. Then it puts the nodes of a group in the order in which they would probably finish this question. The groups by memory and the rules for trust stay as they are.
+
+From then on the gateway compares the card with real jobs. After three jobs its own numbers replace the card. If a card claims far more than the first jobs show (more than a quarter above), it is replaced at once. The admin key shows both numbers at `GET /v1/admin/fit`. This is our run with an honest card, a little shortened:
+
+```json title="before the first job, and after four"
+{"model":"qwen-small","claimed_decode_tps":7.38,"source":"card","used_decode_tps":7.38}
+{"model":"qwen-small","claimed_decode_tps":7.38,"measured_decode_tps":28.01,"samples":4,
+ "source":"measured","used_decode_tps":28.01}
+```
+
+And this is a card in which we wrote 200 by hand:
+
+```json title="after two jobs"
+{"model":"qwen-small","claimed_decode_tps":200,"measured_decode_tps":21.52,"samples":2,
+ "discounted":true,"source":"measured","used_decode_tps":21.52}
+```
+
+The prediction was almost four times too low here, because we used a careful setting for this unknown computer. That is why the measured number wins.
+
+| Part | State | How to use it |
+|---|---|---|
+| Check of memory before a job is sent | on by default | nothing to do |
+| Speed measured from finished jobs | on by default | nothing to do; it also gives points in the normal choice |
+| Speed cards at the gateway | off | `GATEWAY_FIT_ROUTING=on` |
+| Speed card of a node | off, Go node only | `fit_report` and `fit_models` |
+| Signed cards from a real speed test | off | `fit_signed_cards` at the node, and the keys of the signers you trust in `GATEWAY_FIT_CARD_KEYS` |
+| Several nodes on one computer share its speed | off | `"fit_host": "auto"` at each of these nodes |
+| Public page with the memory speed of the gateway's own computer | off | an administrator must open it |
+
+:::secure How it is kept safe
+- A card can only change the order inside a group. The rules for trust and licences run before it.
+- A card with a wrong form or with impossible values is thrown away as a whole (CWE-20, CWE-400 in the code).
+- A signed card counts only when the key of the signer is on the operator's list (CWE-347).
+- The admin view keeps claimed and measured numbers apart.
+:::
+
+:::honest What it does not do
+- It does not prove which hardware a computer has.
+- A signature shows who measured, not that the number is right for the computer that answers you.
+- The time of a finished job comes from the node, too. A node that lies about it can look faster, within the limits of what the gateway accepts.
+- We have no archived comparison that shows how much time speed cards save with many different computers. That is why the switch is off.
+- Our own tries used one computer without a graphics card and one small model.
+:::
+
+:::code Where this lives
+- [Order by speed and the admin view](repo:P2P-AI-Gateways/Go/internal/gateway/fit_routing.go), [signed cards](repo:P2P-AI-Gateways/Go/internal/gateway/fit_signed.go), [several nodes on one computer](repo:P2P-AI-Gateways/Go/internal/gateway/fit_host.go)
+- [Check of memory](repo:P2P-AI-Gateways/Go/internal/gateway/scheduler.go) and [approval with limits](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval.go)
+- [Speed card of the node](repo:P2P-AI-Nodes/Go/internal/node/fit_card.go)
+- Archived tests: [speed cards](repo:HistoryTest/runs/2026-12-07_035950Z_gateway_2c54223/RUN.md), [card from a real report](repo:HistoryTest/runs/2026-12-07_041341Z_node-go_4708935/RUN.md), [signed cards](repo:HistoryTest/runs/2026-12-07_225556Z_gateway_0016d9b/RUN.md)
+:::
+
+## Next steps
+
+- [How a gateway chooses a node, and what trust means](scheduler-and-trust.html)
+- [Which engine answers](engines-and-nexus.html)
+- [Measuring models on the network](benchmarks-on-the-network.html)

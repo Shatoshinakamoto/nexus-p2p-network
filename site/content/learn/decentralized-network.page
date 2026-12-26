@@ -1,9 +1,125 @@
 ---
-title: The network without a centre
-description: Directory, gateway and web parts that need no central server, and what of it works today.
+title: The part that needs no central server
+description: A second gateway with a web app, and a directory that anybody can run. What of it works today and what is still a design.
 group: Connections between computers
 order: 150
+status: partial
+status_note: The gateway, its web app and the directory were run on one computer and answered; the search without any directory is code that no program uses yet, and none of it was run on the open internet by us.
+ref: docs/features/decentralized-gateway.md, docs/features/decentralized-directory.md, docs/tutorials/decentralized-quickstart.md, docs/features/dht-transport.md
+lab: p2p-signed-directory-sync
 ---
-# The network without a centre
+# The part that needs no central server
 
-STUB
+:::plain Many small shops, no head office
+Think of small shops in a town that have no head office. Each shop has its own door, its own staff and its own books. There
+are lists of shops, but anybody may print one, and a shop can be on several lists. If one shop or one list closes, the others
+stay open. That is the idea of this part: many gateways, run by different people, with no one in the middle.
+:::
+
+The folder `decentralized/` holds a complete second gateway with its own web app, and a small directory. The project does not
+run a server for you. You start the programs yourself, and they work with the same nodes as the main gateway. "No central
+server" does not mean "no server": each gateway and each directory is still a computer that somebody keeps running.
+
+## What is in it
+
+| Part | State | How to use it |
+|---|---|---|
+| Gateway and web app: chat, projects, admin pages | Works on one computer | `run.mjs start` |
+| Nodes of the main project | They join without a change | `run.mjs node-config` |
+| Directory, a list of signed cards | Works | `run.mjs directory` |
+| Being listed in a directory | Off | `DGW_DISCOVERY_ADVERTISE=on` and a public https address |
+| Seeing other gateways in the admin pages | Off | `DGW_PEER_DIRECTORIES` |
+| Joining a [hub](federation-hub.html) as a member | Off | `DGW_FEDERATION=on` |
+| Directories that copy from each other | Design, not built | No switch |
+| Search without any directory (DHT) | Code with tests, no program uses it | No switch |
+
+## Try it on one computer
+
+You need Node.js 22.12 or newer (of version 20, at least 20.19: the build tool of the web app asks for it) and an engine that
+speaks the Ollama interface, such as Ollama itself. We ran these commands from the folder of the repository on Linux, with
+Node.js 22, the NEXUS engine and other port numbers.
+
+```bash
+node decentralized/run.mjs setup
+node decentralized/run.mjs start --ollama http://127.0.0.1:11434
+```
+
+`setup` downloads the packages and builds the parts. `start` prints where everything is. These are the first lines, shown with the usual port numbers:
+
+```text
+Decentralized gateway (development)
+  Web app and API : http://127.0.0.1:8180/
+  Sign in with    : the admin key in decentralized/.dev/admin.key ("API key"); people sign in with email
+                    accounts (sign-up closed: create them under Admin > Accounts)
+  Node attachment : http://127.0.0.1:8091  (original nodes: node decentralized/run.mjs node-config)
+```
+
+Open the address in a browser, choose "API key" and paste the key from the file. We did this with a real browser. The page
+showed our model, and the question "Say hello in one short sentence." got the answer "Hello! It's a pleasure to meet you!".
+The admin page showed one node online and the values that another node needs to join.
+
+To see that a node of the main project works with this gateway, there is a check. It starts a gateway, a real node and a
+stand-in for the engine. A node that is not built is skipped. We ran it for the two nodes we had ready. These are the last lines:
+
+```text
+$ node decentralized/run.mjs check-nodes go python
+original nodes attaching to the decentralized gateway:
+  go          PASS
+  python      PASS
+```
+
+On our first try both failed, because the computer was busy with other work. A node refuses requests when its computer is
+overloaded. When it was quiet again, both passed.
+
+## How the parts find each other
+
+```mermaid alt="Two gateways send signed cards to two directories. A node reads both directories, measures the gateways and joins one."
+flowchart LR
+  G1["Gateway A"] -->|"signed card"| D1["Directory 1"]
+  G1 -->|"signed card"| D2["Directory 2"]
+  G2["Gateway B"] -->|"signed card"| D2
+  N["Your node"] -->|"reads the lists"| D1
+  N -->|"reads the lists"| D2
+  N -->|"measures, then joins"| G2
+```
+
+Each gateway signs its own card, so a directory cannot change one. Readers check the signature again and use more than one
+directory. [Finding a gateway you do not know yet](public-directory.html) explains the cards and the choice.
+
+A **DHT** goes one step further: every computer keeps a small piece of the list, and they ask each other. File sharing
+programs work like this. The repository has this code, for IPv4, with 29 passing tests on one computer. No
+gateway or node of the project uses it today, so you cannot switch it on.
+
+:::secure How it is kept safe
+- **Closed at the start.** `start` listens on 127.0.0.1 only, and nobody can make an account until you allow it.
+- **Keys are made for you**, at random. On Linux and macOS only you can read the files (`decentralized/.dev/`). On Windows the
+  rights of the folder count.
+- **A node checks the gateway.** It holds the gateway's id and public key, and it needs a token to join.
+- **A directory gives no trust.** It takes only cards with a valid signature (CWE-345), refuses old ones (CWE-294), and
+  never calls an address from a card (CWE-918).
+- **Projects are for their members** and for the admin of the gateway. Everyone else gets "project not found".
+:::
+
+:::honest What it does not do
+- It does not hide your questions. The gateway you use and the node that answers can read them.
+- `start` is a setup for development on one computer. For other computers you need https and your own settings. We did not try that.
+- There is no common list of all gateways, and the project publishes no address of a directory.
+- What was run: [nodes in five languages with this gateway](repo:HistoryTest/runs/2026-11-12_083442Z_decentralized-interop_a99cabb/RUN.md)
+  and [this gateway as a member of a hub](repo:HistoryTest/runs/2026-11-12_142744Z_decentralized-interop_c180c95/RUN.md),
+  both in a Linux container, and [the containers of a hub with its site and a directory on one Windows PC](repo:HistoryTest/runs/2026-11-12_161345Z_hub-site_f7c62a2/RUN.md).
+  The DHT has [tests on one computer](repo:HistoryTest/runs/2026-12-21_104145Z_gateway_a4c1042/RUN.md) only.
+:::
+
+:::code Where it lives in the code
+- [The start program, with all its commands](repo:decentralized/run.mjs)
+- [The gateway](repo:decentralized/gateway/src/dgateway.ts) and [where nodes join](repo:decentralized/gateway/src/node_attach.ts)
+- [The web app](repo:decentralized/web/src/App.tsx)
+- [The directory](repo:decentralized/directory/src/server.ts)
+- [The DHT code that no program uses yet](repo:P2P-AI-Gateways/Go/internal/dht/server.go)
+:::
+
+## Next
+
+- [Finding a gateway you do not know yet](public-directory.html)
+- [Gateways that share work through a hub](federation-hub.html)
+- [Built, but not connected](built-not-connected.html): other code that is waiting for a program.

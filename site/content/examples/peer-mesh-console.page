@@ -1,34 +1,107 @@
 ---
-title: Peer Mesh & Scheduler Explain Console
-description: Live loopback operator dashboard inspecting GET /health, GET /v1/models, GET /v1/status per-device VRAM ledgers, and dry-run POST /v1/admin/scheduler/explain scoring tables against a real P2P-AI Go Gateway.
+title: Nodes and scheduler on one page
+description: A page for the operator of a gateway. It shows the nodes and explains which node would get a question, and why others would not.
 group: Example programs
 order: 30
+status: tested
+status_note: Tested in Chromium on Linux with a real gateway and two Go nodes on 22 December 2026. Other browsers were not tried.
+ref: docs/features/gateway-scheduler.md, docs/features/admin-scopes.md
 ---
-# Peer Mesh &amp; Scheduler Explain Console
+# Nodes and scheduler on one page
 
-A zero-dependency operator inspection console for your local P2P-AI Go Gateway (`http://127.0.0.1:8080`). Query `GET /health`, inspect the live catalog (`GET /v1/models`), audit every attached node's state, trust tier, `model_engine` (`ollama` or `nexus-proxy`), per-GPU `total / reserved / free` GiB ledger, and measured `tokens_per_s` via `GET /v1/status`, and run live dry-run placements through `POST /v1/admin/scheduler/explain` without reserving any VRAM.
+If you run a gateway, you want to know two things: which computers are there, and why a question went to this one and not
+to that one. This page answers both.
 
-[Open runnable app](apps/peer-mesh-console/index.html) · Walkthrough: [Peer Health, Trust Levels &amp; Scheduler Explain](../tutorials/peer-health-and-scheduler-explain.html)
-
-:::plain In plain English
-Want to know **why** your gateway routed a 32k-context request to Node B instead of Node A, or confirm that a `public` volunteer peer is excluded from a `trusted` request? Open this page locally, paste your loopback gateway's admin key into memory, pick a model, context length, and trust level, and click **Explain Placement** to inspect the exact 0–120 score breakdown and exclusion reasons live.
+:::plain The board of a taxi office
+A taxi office has a board with all cars: who is free, who is busy, who has gone home. When a call comes in, the office
+picks a car, and there are reasons for the choice: it is near, it is free, it has done well so far. This page is the
+board. It can also answer the question "who would you send, and why?" without sending anybody.
 :::
 
-:::secure Handle admin keys strictly on loopback
-`GET /v1/status` and `POST /v1/admin/scheduler/explain` require `GATEWAY_ADMIN_KEY`. This example enforces `/^http:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/` with `redirect: 'error'` so credentials can never leave your local loopback interface, never saves keys to browser storage, and provides a one-click **Clear Keys** button. Never host an admin console page with hardcoded keys (`CWE-798`, `CWE-522`).
-:::
+## What you need
 
-## Complete `index.html`
+- A running gateway with at least one node, for example from
+  [Run a gateway and a node on one computer](../tutorials/run-without-containers.html).
+- Python 3 for the [local page server](local-page-server.html).
+- A key of the operator. For the list of nodes, a key that can only read is enough. To make one, start the gateway with
+  `GATEWAY_ADMIN_SCOPES=on` and run this once:
 
-```gen source path=site/examples/apps/peer-mesh-console/index.html lang=html
+```sh
+curl -s http://127.0.0.1:8080/v1/admin/keys -H "Authorization: Bearer $(cat gw/admin-key)" \
+  -d '{"name":"console","role":"admin_observe"}'
 ```
 
-## Complete `app.js`
+The second part of the page, the explanation, needs the admin key itself.
+
+## Run it
+
+```sh
+cd src
+python3 site/examples/files/local-page-server.py site/examples/apps/peer-mesh-console --operator
+```
+
+Open `http://127.0.0.1:8099/`, paste the key and press **Show nodes**.
+
+```text title="the table of nodes in our test, shortened"
+Node                    State  Trust    Models      Memory free / total  Tokens per second
+my-first-node-0bce27    ready  trusted  qwen-small  8.6 / 12.6 GB        8.5
+second-node-6e0b0b      ready  public   qwen-small  8.6 / 12.6 GB        not measured yet
+```
+
+Then ask **Who would get this question?** Enter a model, press **Explain**, and you see the points of each node:
+
+```text title="the explanation in our test, for the trust level trusted"
+1  my-first-node-0bce27  114.8  affinity 25, headroom 6.82, health 7.94, latency 20, queue 30, reputation 0, speed 25
+
+Left out
+second-node-6e0b0b       node trust public is below trusted
+```
+
+| Word | Meaning |
+|---|---|
+| affinity | the model is already loaded there |
+| headroom | memory that would be left over |
+| health | how many jobs went well |
+| latency | how quickly the node answers |
+| queue | how much it has to do already |
+| speed | how fast it writes, compared with the others |
+| reputation | the record of a public node; stays 0 unless the gateway runs with `GATEWAY_REPUTATION=on` |
+
+## The script
 
 ```gen source path=site/examples/apps/peer-mesh-console/app.js lang=javascript
 ```
 
-## Complete `style.css`
+The other two files are [`index.html`](repo:site/examples/apps/peer-mesh-console/index.html) with the tables and
+[`style.css`](repo:site/examples/apps/peer-mesh-console/style.css) with the colours.
 
-```gen source path=site/examples/apps/peer-mesh-console/style.css lang=css
-```
+## How it works
+
+1. **Show nodes** asks `GET /v1/status`. The answer has far more than the page shows, for example the limits of the
+   gateway.
+2. **Explain** asks `POST /v1/admin/scheduler/explain` with a model, a context length and a trust level. The gateway does
+   the same calculation as for a real question, but reserves nothing and sends nothing to a node.
+3. A node that can not take the question is not in the first table. It is in the second one, with the reason.
+
+:::secure What protects you here
+- The page only reads. It has no button that changes something on the gateway, and the page server does not carry such a
+  call (NIST AC-6).
+- Names of nodes and models were chosen by other people. They are shown as text only (CWE-79).
+- The key stays in the input field: no storage, no address bar, no log (CWE-522, CWE-532).
+- Use the `admin_observe` key when you only want to look. It can not make keys or approve nodes.
+:::
+
+:::honest What it does not do
+- The numbers are from the moment of the click. The page does not refresh itself.
+- "Memory" is what the gateway has counted, not a measurement of the graphics card. How much a model needs is a guess
+  from its name, 4 GB when the name says nothing. The operator can give better numbers with `GATEWAY_MODEL_VRAM_GB`.
+- "Tokens per second" appears only after a node has finished jobs.
+- An explanation is a snapshot. A real question one second later can go elsewhere.
+- The page shows node names. Do not put it on a screen where they should not be read.
+:::
+
+## Next
+
+- [How the scheduler decides](../learn/scheduler-and-trust.html).
+- [The same questions with `curl`](../tutorials/peer-health-and-scheduler-explain.html).
+- [Compare claimed and measured speed](p2p-fit-gateway-console.html).

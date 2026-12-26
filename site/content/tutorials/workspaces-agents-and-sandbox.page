@@ -1,148 +1,293 @@
 ---
-title: Workspaces, Drafts, Agent Runs & Sandboxes
-description: Walk through P2P-AI's file-aware agent workflow — create a project, branch an atomic draft, sync to an isolated node copy, run an agent with human-approved write tools, verify Windows p2p-winbox-codex WFP isolation, and configure Hermes + NEXUS Engine.
+title: Let a model repair a small program
+description: Upload a tiny project, run its test in a sandbox without containers, let a model write the repair, approve it yourself, and bring the change back. About forty minutes.
 group: Work on the network
 order: 220
+ref: docs/features/agent-runs.md, docs/features/projects-and-workspaces.md, docs/features/native-sandbox.md, docs/commands/p2psandbox.md
 ---
-# Workspaces, Drafts, Agent Runs &amp; Sandboxes
+# Let a model repair a small program
 
-Beyond stateless chat, the Go Gateway supports persistent **projects**, copy-on-write **drafts** (ADR-035), supervised **Node.js MCP workspace tools**, durable **agent runs** with cryptographic write approvals (`arguments_sha256`), hardened **Linux/Windows sandboxes**, **Hermes** remote MCP, and optional **NEXUS Engine** acceleration (ADR-038).
+You have a program of two lines with a mistake in it. You put it on your gateway, a test shows the mistake, a model proposes the
+repair, and nothing is changed before you say yes. Everything runs on your own computer.
 
-:::plain In plain English
-When an AI agent edits code on your behalf, you want four safety guarantees:
-1. It works on an isolated **draft** copy — never directly on your `main` project files.
-2. Read tools (listing and searching files) run automatically, while **write tools pause and ask for your explicit approval** locked to the SHA-256 hash of the exact proposed change.
-3. Code execution runs inside a zero-network **Linux container** (`p2psandbox`) or **Windows WFP-blocked account** (`p2p-winbox-codex`).
-4. Every tool output comes back tagged `"untrusted": true` so a prompt hidden inside a file cannot hijack gateway permissions.
+:::plain A workshop with three rooms
+In the **store room** (the project on the gateway) lies the original. A copy goes to the **workbench** (the node). Machines are only
+started in the **closed room** (the sandbox), which has no window and no telephone. The apprentice (the model) may look at the
+copy, but asks you before changing it. At the end you decide if the changed copy goes back to the store room.
 :::
 
-::::step Create a project and branch a copy-on-write Draft
-Enable workspace and agent flags on your Go gateway (`GATEWAY_WORKSPACE_SYNC=true`, `GATEWAY_WORKSPACE_TOOLS=true`, `GATEWAY_AGENT_RUNS=true`), then create a project and open a draft:
+## What you need
 
-```live POST gateway /v1/projects token
-{
-  "name": "demo-service",
-  "description": "Isolated P2P-AI agent workspace tutorial"
-}
+- The network from [Run a gateway and a node on one computer](run-without-containers.html), with your key in `P2P_KEY`. Stop
+  the gateway and the node for now; the engine can stay on.
+- Linux with the kernel function Landlock, which current distributions have. Python 3 from your system, Node.js 22 and Rust with
+  `cargo`. We used Python 3.13, Node.js 22.24 and Rust 1.97.
+- For steps 6 and 7 an engine that passes on tools, such as [Ollama](https://ollama.com) with `qwen2.5:0.5b`. The version of the
+  NEXUS Engine that we had ignores tools when a node asks it. Steps 1 to 5 work with both.
+
+Work in the folder `p2p-first` again.
+
+::::step Build the sandbox
+The first program, `p2psandbox`, takes jobs. The second one, `p2p-nativebox`, locks a job in before it starts.
+
+```sh
+(cd src/P2P-AI-Nodes/Go && go build -o ../../../p2psandbox ./cmd/p2psandbox)
+(cd src/P2P-AI-Nodes/nativebox && cargo build --release --locked)
+cp src/P2P-AI-Nodes/nativebox/target/release/p2p-nativebox .
 ```
 
-:::tabs
-```sh title="Create draft & sync to node copy"
-# 1. Start a draft from main (base_version returned in response)
-DRAFT_ID=$(curl -s -X POST "http://127.0.0.1:8080/v1/projects/$PROJECT_ID/drafts" \
-  -H "Authorization: Bearer $P2P_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"label":"add unit tests"}' | jq -r '.id')
+Save its settings as `runner.env`:
 
-# 2. Materialize that draft onto an eligible node (respects key min_trust)
-curl -s -X POST "http://127.0.0.1:8080/v1/projects/$PROJECT_ID/workspace/sync" \
-  -H "Authorization: Bearer $P2P_KEY" \
-  -H 'Content-Type: application/json' \
-  -d "{\"draft_id\":\"$DRAFT_ID\"}"
+```sh title="runner.env"
+export P2P_SANDBOX_BACKEND=linux-native
+export P2P_SANDBOX_NATIVEBOX="$PWD/p2p-nativebox"
+export P2P_SANDBOX_GATEWAY_ID=gw-1
+export P2P_SANDBOX_GATEWAY_PUBKEY_FILE="$PWD/gw/node-key.pub"
+export P2P_SANDBOX_WORK_DIR="$PWD/runner/work"
+export P2P_SANDBOX_SOCKET="$PWD/runner/sandbox.sock"
 ```
 
-```sh title="Collect delta & atomic promote"
-# Bring node edits back into the draft (never touches main)
-curl -s -X POST "http://127.0.0.1:8080/v1/projects/$PROJECT_ID/workspace/sync/delta" \
-  -H "Authorization: Bearer $P2P_KEY" \
-  -H 'Content-Type: application/json' \
-  -d "{\"draft_id\":\"$DRAFT_ID\"}"
+Now let it test its own walls. Do this as an ordinary user; as `root` it refuses.
 
-# Promote draft atomically into main (fails 409 version_conflict if main moved)
-curl -s -X POST "http://127.0.0.1:8080/v1/projects/$PROJECT_ID/drafts/$DRAFT_ID/promote" \
-  -H "Authorization: Bearer $P2P_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"base_version":1}'
+```sh
+mkdir -p runner/work node/work
+. ./runner.env
+./p2psandbox --check
 ```
-:::
+
+```text title="answer, shortened"
+jobs confined by p2p-nativebox 0.1.0 (map[landlock:partial landlock_abi:7 netns:true private_tmp:true seccomp:true])
+{ "backend": "linux-native", "isolation": "host-os", "network": "none" }
+```
 ::::
 
-::::step Start a durable agent run and approve a proposed write
-Launch an agent run via `POST /v1/agents/runs` (returns `202 Accepted` with a durable `run_id`), stream replayable SSE progress via `GET /v1/agents/runs/{id}/events`, and approve any write call by matching its exact `arguments_sha256`:
+::::step Switch on what is off by default
+Save five more settings for the gateway as `work.env`:
 
-```live POST gateway /v1/agents/runs token
-{
-  "project_id": "proj-example-id",
-  "model": "qwen2.5-coder:7b",
-  "max_steps": 6,
-  "tools": ["list_files", "read_file", "search_text", "write_file"],
-  "messages": [
-    { "role": "user", "content": "Inspect the project layout and draft a concise README update." }
-  ]
-}
+```sh title="work.env"
+export GATEWAY_WORKSPACE_SYNC=true
+export GATEWAY_WORKSPACE_TOOLS=true
+export GATEWAY_EXEC=all
+export GATEWAY_ACCEPT_HOST_RUNNERS=true
+export GATEWAY_AGENT_RUNS=true
+```
+
+They allow copies on nodes, tools in these copies, code in sandboxes, sandboxes without containers, and agent runs.
+
+In `node/node.json` add three settings before the closing bracket, and a comma after the line that was the last one. Write the full
+paths of your folder and of `node` (`command -v node` prints it):
+
+```json title="node/node.json, the new lines"
+  "workspace_root": "/home/me/p2p-first/node/work",
+  "sandbox_socket": "/home/me/p2p-first/runner/sandbox.sock",
+  "mcp_host": { "enabled": true, "node_path": "/usr/bin/node" }
+```
+::::
+
+::::step Start three programs
+Use one window for each: the gateway, the sandbox, the node.
+
+```sh
+. ./gateway.env; . ./work.env; ./gateway
 ```
 
 ```sh
-# 1. Watch replayable SSE events (supports Last-Event-ID reconnect)
-curl -sN "http://127.0.0.1:8080/v1/agents/runs/$RUN_ID/events" \
-  -H "Authorization: Bearer $P2P_KEY"
+. ./runner.env; ./p2psandbox
+```
 
-# 2. When event tool.approval_required arrives, inspect proposed arguments + SHA-256
-curl -s "http://127.0.0.1:8080/v1/agents/runs/$RUN_ID/approvals" \
-  -H "Authorization: Bearer $P2P_KEY"
+```sh
+./p2pnode --config node/node.json
+```
 
-# 3. Approve explicitly bound to the exact arguments digest
-curl -s -X POST "http://127.0.0.1:8080/v1/agents/runs/$RUN_ID/approvals" \
-  -H "Authorization: Bearer $P2P_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"approval_id":"<id>","approve":true,"arguments_sha256":"<64-hex-sha256>"}'
+```text title="window of the node"
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.24.0, 16 tools, read-only false, network isolated true)
+```
 
-# 4. Download generated artifacts even after the compute node goes offline
-curl -s "http://127.0.0.1:8080/v1/agents/runs/$RUN_ID/artifacts" \
-  -H "Authorization: Bearer $P2P_KEY"
+The gateway sends a test job at once. Its window says `run probe: peer my-first-node-722f7b passed`.
+::::
+
+::::step Upload the project
+In a fourth window make a folder with two files. The first has a mistake: it subtracts.
+
+```sh
+mkdir shop && cd shop
+cat > calc.py <<'EOF'
+def add(a, b):
+    return a - b
+EOF
+cat > test_calc.py <<'EOF'
+import unittest
+from calc import add
+
+
+class TestAdd(unittest.TestCase):
+    def test_add(self):
+        self.assertEqual(add(2, 3), 5)
+EOF
+```
+
+Two small helpers keep the next commands short: `ask` calls the gateway with your key, `id` picks the `id` out of an answer.
+
+```sh
+export GW=http://127.0.0.1:8080
+ask() { curl -s "$GW$1" -H "Authorization: Bearer $P2P_KEY" -H "Content-Type: application/json" "${@:2}"; }
+id() { python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])'; }
+```
+
+Make a project, upload both files and put them into it:
+
+```sh
+P=$(ask /v1/projects -d '{"name":"Tiny calculator"}' | id)
+A=$(curl -s $GW/v1/files -H "Authorization: Bearer $P2P_KEY" -F purpose=user_data -F file=@calc.py | id)
+B=$(curl -s $GW/v1/files -H "Authorization: Bearer $P2P_KEY" -F purpose=user_data -F file=@test_calc.py | id)
+ask /v1/projects/$P/workspace/commit -d "{\"base_version\":0,\"changes\":[
+  {\"path\":\"calc.py\",\"file_id\":\"$A\"},{\"path\":\"test_calc.py\",\"file_id\":\"$B\"}]}"
+```
+
+```json title="answer"
+{"bytes":168,"file_count":2,"object":"workspace","project_id":"0ffd4a92...","version":1}
 ```
 ::::
 
-::::step Set up the Windows Codex WFP sandbox (optional, Windows hosts)
-On Windows, enable `codex-elevated` so model jobs run under the isolated `CodexSandboxOffline` account with P2P-AI's top-sublayer WFP filter blocking both internet egress **and** `127.0.0.1` loopback:
-
-```powershell
-# 1. Build the pinned Rust helper (once, normal user)
-cd P2P-AI-Nodes\winbox-codex
-cargo build --locked --release --bins
-
-# 2. Run one-time elevated setup (creates sandbox accounts + P2P-AI WFP loopback/outbound block)
-.\target\release\p2p-winbox-codex.exe --setup
-.\target\release\p2p-winbox-codex.exe --check
-
-# 3. Start p2psandbox.exe on loopback (auto-runs start-up loopback-block & ACL proof)
-$env:P2P_SANDBOX_GATEWAY_ID          = "p2p-gateway"
-$env:P2P_SANDBOX_GATEWAY_PUBKEY_FILE = "C:\Users\user\p2p\gateway_public_key_hex"
-$env:P2P_SANDBOX_BACKEND             = "codex-elevated"
-$env:P2P_SANDBOX_CODEX_HELPER        = "C:\Users\user\p2p\p2p-winbox-codex.exe"
-$env:P2P_SANDBOX_WORK_DIR            = "$env:LOCALAPPDATA\P2P-AI\codex-work"
-$env:P2P_SANDBOX_LISTEN              = "127.0.0.1:7400"
-p2psandbox.exe
+::::step Copy it to the node and run the test
+```sh
+ask /v1/projects/$P/workspace/sync -d '{}'
 ```
 
-If the start-up self-test detects that a probe can reach `127.0.0.1` or that `P2P_SANDBOX_WORK_DIR` is `Everyone`-writable, `p2psandbox.exe` refuses to start (fail closed).
+Wait some seconds, then ask with `ask /v1/projects/$P/workspace/sync` until it says `"state":"ready"`. Now start the test:
+
+```sh
+T=/v1/projects/$P/workspace/tools
+ask $T/run_tests -d '{"arguments":{"framework":"unittest"}}' | python3 -m json.tool
+```
+
+```text title="the important parts of the answer"
+"status": "failed"
+AssertionError: -1 != 5
+Ran 1 test in 0.001s
+```
+
+The last two stand in the middle of one long line that is called `stderr`. The test ran in the sandbox. Try to get out of it:
+
+```sh
+ask $T/run_command -d '{"arguments":{"argv":["python3","-c",
+  "import socket; socket.create_connection((\"192.0.2.10\", 443), 2)"]}}'
+```
+
+The last line of the error is `PermissionError: [Errno 1] Operation not permitted`. The program was not even allowed to open a
+connection.
 ::::
 
-::::step Optionally enable NEXUS Engine in front of Ollama (ADR-038)
-Volunteers running NEXUS Engine can place `nexus-proxy --profile p2p-ai` (`:11435`) ahead of Ollama with automatic fallback to Ollama on any pre-first-chunk failure:
+::::step Give the job to a model
+Our model is tiny, so the task is written out exactly. A larger model can be asked in ordinary words. Write the name of your model
+in the second line.
 
-:::tabs
-```sh title="Volunteer Stack (one command)"
-cd deploy/volunteer
-./setup.sh --models qwen2.5-coder:7b --nexus
+```sh
+cat > run.json <<EOF
+{
+  "model": "qwen2.5:0.5b",
+  "project_id": "$P",
+  "tools": ["read_file", "write_file"],
+  "max_steps": 4, "max_tokens": 60, "temperature": 0,
+  "messages": [{"role": "user", "content": "Replace the file calc.py. Call write_file with path calc.py, must_not_exist false and this text:\ndef add(a, b):\n    return a + b\n"}]
+}
+EOF
+R=$(ask /v1/agents/runs -d @run.json | id)
+ask /v1/agents/runs/$R/approvals | python3 -m json.tool
 ```
 
-```sh title="Native Go Node + nexus-proxy"
-# 1. Generate owner-only 32-byte profile bearer token
-umask 077
-head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /home/user/.p2p-ai/nexus_token
+If the list is empty, the model is still thinking. Repeat the last line.
 
-# 2. Start nexus-proxy in P2P-AI profile mode
-nexus-proxy --profile p2p-ai --p2p-token-file /home/user/.p2p-ai/nexus_token
-
-# 3. Add to Go node node.json:
-#    "model_engine": "auto",
-#    "nexus_url": "http://127.0.0.1:11435",
-#    "nexus_token_file": "/home/user/.p2p-ai/nexus_token"
+```json title="answer, shortened"
+{"data": [{
+  "id": "apr_56acc924...", "tool": "write_file", "access": "write", "state": "pending",
+  "arguments": {"path": "calc.py", "must_not_exist": false, "text": "def add(a, b):\n    return a + b"},
+  "arguments_sha256": "f99fb5b4..."
+}]}
 ```
+
+This is the question to you. Nothing has been written yet. You have 10 minutes.
+::::
+
+::::step Say yes
+Read the `text`. If it is right, send the `id` and the `arguments_sha256` from your answer back:
+
+```sh
+ask /v1/agents/runs/$R/approvals -d '{"approval_id":"YOUR-ID","decision":"approve","arguments_sha256":"YOUR-SHA"}'
+```
+
+To say no, write `reject`; then the last value is not needed. After some seconds look at the steps and run the test again:
+
+```sh
+curl -s -m 2 -N $GW/v1/agents/runs/$R/events -H "Authorization: Bearer $P2P_KEY" | grep '^event'
+ask $T/run_tests -d '{"arguments":{"framework":"unittest"}}' | python3 -m json.tool
+```
+
+```text title="the important lines of the answers"
+event: tool.approval_required
+event: tool.started
+event: tool.completed
+event: run.completed
+
+"status": "succeeded"
+Ran 1 test in 0.000s
+```
+
+If `run.completed` is missing, the model is still writing; ask again. `ask /v1/agents/runs/$R` shows what the model says about it. Ours wrote that the file had been replaced, and then that it was "marked
+as not existing", which is nonsense. Trust the test, not the sentence.
+::::
+
+::::step Bring the change back
+So far only the copy on the node was repaired. Ask the gateway to fetch the change:
+
+```sh
+ask /v1/projects/$P/workspace/sync/delta -d '{}'
+sleep 6
+ask "/v1/projects/$P/workspace/files/calc.py?download=1"
+```
+
+```text title="last answer"
+def add(a, b):
+    return a + b
+```
+
+Your project is now at version 2.
+::::
+
+## If something does not work
+
+| You see | Reason and remedy |
+|---|---|
+| `p2psandbox` stops at once | Read the line above it. Often a path in `runner.env` is wrong, or you are `root`. |
+| `no_copy` | The gateway was started again. Send the copy again with step 5. |
+| `resource_exhausted` | The sandbox does one job at a time. Wait a second and repeat the command. |
+| `rate_limit_exceeded` | Too many requests in a short time. Wait some seconds. |
+| The run ends without a question | The model answered with words and did not call the tool. Look at `ask /v1/agents/runs/$R`, and try a larger model. |
+| `401` in every answer | `P2P_KEY` is not set in this window. |
+
+:::honest What you should know
+- The sandbox of this tutorial runs on the kernel of your computer, under your user name. For code of strangers a container is the
+  stronger choice. See [where code runs](../learn/sandboxes.html).
+- On somebody else's node, that person could read the project, the task and the answers.
+- We ran all steps on Linux on 22 December 2026, with other port numbers. The model was Qwen2.5 with 0.5 billion parameters in a
+  NEXUS Engine, with a small adapter of ours that passes on the tools. We did not run steps 6 and 7 with Ollama. A run with
+  Ollama, a model of 14 billion parameters and an approval passed
+  [in an archived test on a Windows computer](repo:HistoryTest/runs/2026-11-10_083415Z_toolkits_96d8bf9/RUN.md).
+- These steps do not work on Windows or macOS.
 :::
-::::
 
-:::secure Flow-control file protection
-If an agent run attempts to edit `P2P-AI.md`, `AGENTS.md`, or anything inside `.p2p-ai/` on a draft, promotion is blocked with `403 flow_change_needs_owner` (for non-owners) or `409 flow_change_needs_confirmation` until the project owner explicitly confirms with `{"confirm_flow_change": true}`.
-:::
+## Stop and clean up
+
+Press Ctrl+C in the windows of the node, the sandbox and the gateway. To delete only the project, use the first line while the
+gateway is running. The second line removes the folders of this tutorial.
+
+```sh
+ask /v1/projects/$P -X DELETE
+cd .. && rm -r shop runner node/work
+```
+
+## Next
+
+- [How agent runs work, and their limits](../learn/agent-runs.html).
+- [Drafts, snapshots and larger files](../learn/files-and-workspaces.html).
+- [Look for weak spots in your own program](offline-security-lab-and-guardrails.html).

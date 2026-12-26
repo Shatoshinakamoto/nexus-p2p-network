@@ -32,20 +32,20 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (249)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (141)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (252)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (143)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (59)</a>
-<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
-<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/files/index.html">Files (60)</a>
+<a class="side-link" href="../../reference/api/index.html">API guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repository tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
-<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
-<details class="side-group" open><summary>Specs &amp; Distributed <span class="count">3</span></summary><ul><li><a href="../../reference/specs/index.html">Specs &amp; Distributed: overview</a></li><li><a href="../../reference/specs/gateway-spec.html">Gateway Specification</a></li><li><a href="../../reference/specs/node-spec.html" aria-current="page">NODE-SPEC Protocol Specification</a></li></ul></details>
-<details class="side-group" open><summary>Specs &amp; Distributed / distributed cpp <span class="count">7</span></summary><ul><li><a href="../../reference/specs/distributed-cpp/changelog.html">Changelog (Keep a Changelog)</a></li><li><a href="../../reference/specs/distributed-cpp/roadmap.html">P2P Network GPU — Roadmap</a></li><li><a href="../../reference/specs/distributed-cpp/project-memory.html">P2P-AI-Distributed/CPP (was distributed-ai-model-network) -- Me…</a></li><li><a href="../../reference/specs/distributed-cpp/todo.html">Project A -- TODO   ([ ] not started, [~] partial, [x] done)</a></li><li><a href="../../reference/specs/distributed-cpp/readme.html">Project A docs index</a></li><li><a href="../../reference/specs/distributed-cpp/test-results.html">SPIFFE peer identity (2026-11-08, Ubuntu 24.04 container, GCC 1…</a></li><li><a href="../../reference/specs/distributed-cpp/threat-model.html">Threat Model — P2P Network GPU</a></li></ul></details>
-<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<a class="side-link" href="../../reference/testing/index.html">Test plans (3)</a>
+<details class="side-group" open><summary>Specifications <span class="count">3</span></summary><ul><li><a href="../../reference/specs/index.html">Specifications: overview</a></li><li><a href="../../reference/specs/gateway-spec.html">Gateway Specification</a></li><li><a href="../../reference/specs/node-spec.html" aria-current="page">NODE-SPEC Protocol Specification</a></li></ul></details>
+<details class="side-group" open><summary>Specifications / distributed cpp <span class="count">7</span></summary><ul><li><a href="../../reference/specs/distributed-cpp/changelog.html">Changelog (Keep a Changelog)</a></li><li><a href="../../reference/specs/distributed-cpp/roadmap.html">P2P Network GPU — Roadmap</a></li><li><a href="../../reference/specs/distributed-cpp/project-memory.html">P2P-AI-Distributed/CPP (was distributed-ai-model-network) -- Me…</a></li><li><a href="../../reference/specs/distributed-cpp/todo.html">Project A -- TODO   ([ ] not started, [~] partial, [x] done)</a></li><li><a href="../../reference/specs/distributed-cpp/readme.html">Project A docs index</a></li><li><a href="../../reference/specs/distributed-cpp/test-results.html">SPIFFE peer identity (2026-11-08, Ubuntu 24.04 container, GCC 1…</a></li><li><a href="../../reference/specs/distributed-cpp/threat-model.html">Threat Model — P2P Network GPU</a></li></ul></details>
+<a class="side-link" href="../../reference/project/index.html">Project (28)</a></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/specs/index.html">Specs &amp; Distributed</a><span class="sep">/</span><span>P2P-AI-Nodes — Node Specification v0.1</span></p>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/specs/index.html">Specifications</a><span class="sep">/</span><span>P2P-AI-Nodes — Node Specification v0.1</span></p>
 <article class="content prose">
 <h1 id="p2p-ai-nodes--node-specification-v01">P2P-AI-Nodes — Node Specification v0.1</h1>
 <p>Normative spec implemented identically by <code>Python/</code>, <code>TypeScript/</code>, <code>Go/</code>, <code>Rust/</code>, <code>CPP/</code>.
@@ -799,7 +799,10 @@ node's host, so they say nothing useful about a remote Ollama (<code>ollama_allo
 <code>gpus</code>: a list of objects with at least <code>vendor</code>, <code>model</code>, <code>vram_gb</code>}, <code>counters</code>, <code>active_jobs</code>). Every language
 returns all of these keys. The Go node also returns (ADR-039 M4, 2026-12-07) <code>upstream_mode</code> (<code>main-first</code> or
 <code>parallel</code>) and <code>upstreams</code>: one object per upstream, main first, with <code>name</code>, <code>kind</code> (<code>gateway</code> or
-<code>dev-orchestrator</code>), <code>gateway_id</code>, <code>online</code>, <code>running</code>, <code>queued</code>, <code>available</code> and <code>standby</code> (no token, URL or pin). No mutation endpoints; never secrets (no key, token or config file contents).</p>
+<code>dev-orchestrator</code>), <code>gateway_id</code>, <code>online</code>, <code>running</code>, <code>queued</code>, <code>available</code> and <code>standby</code> (no token, URL or pin). Go node only (2026-12-22, SHP-N3,
+<code>docs/features/reach-post-quantum.md</code>): <code>gateway_key_exchange</code>, and <code>key_exchange</code> in every <code>upstreams</code> entry, name the key
+exchange of the newest TLS connection to that gateway: <code>post-quantum hybrid</code>, <code>classical</code>, <code>unknown</code>, <code>refused</code> (the
+connection was refused for it) or empty (none yet, or plain http). No mutation endpoints; never secrets (no key, token or config file contents).</p>
 <h3 id="91-activity-list-get-activity-added-2026-11-17-go-node-first">9.1 Activity list (<code>GET /activity</code>, added 2026-11-17; Go node first)</h3>
 <p><code>GET /activity?limit=N</code> (N 1 to 500; missing or out of range means 100) answers <code>{&quot;object&quot;:&quot;list&quot;,&quot;data&quot;:[...],&quot;total&quot;:T}</code>:
 the last commands the gateway sent this node, newest first, and <code>T</code> = commands recorded since the node started. Each
@@ -998,7 +1001,12 @@ need <code>secret_file</code>; an empty block, a bad URL or an unsafe secret fil
 SHP-N2/N4, <code>docs/features/relay-dial-allow-list.md</code> section 4.3): <code>dialer_key_file</code> (path to a 64-hex Ed25519 seed,
 owner-only; relative to the config file; may be <code>identity_key_file</code>) and <code>gateway_public_key</code> (canonical base64, must
 match the id in <code>gateway_url</code>): the node proves this key to relays in dial allow-list mode. Both or neither; they need
-<code>relays</code>, make <code>punch</code> default to <code>false</code>, and are a config error with <code>punch</code> true, <code>rendezvous</code>, <code>stun</code> or <code>turn</code>. With relays or rendezvous set, <code>gateway_url</code> must be
+<code>relays</code>, make <code>punch</code> default to <code>false</code>, and are a config error with <code>punch</code> true, <code>rendezvous</code>, <code>stun</code> or <code>turn</code>. Go only (2026-12-22, SHP-N3,
+<code>docs/features/reach-post-quantum.md</code>): <code>require_post_quantum</code> (bool, default <code>false</code>): refuse every connection to this
+gateway, on any path, whose TLS key exchange is not a post-quantum hybrid. It needs an <code>https</code> <code>gateway_url</code> or <code>discovery</code>
+<code>&quot;auto&quot;</code> (where it is allowed, applies to the probes and is kept for each picked gateway), and stays in force under
+<code>reach_mode</code> <code>public</code> and <code>off</code>. The Python node, which cannot tell a session's key exchange, refuses <code>true</code> (exit 2). With
+relays or rendezvous set, a Go node's connection to the gateway is TLS 1.3 only, and <code>gateway_url</code> must be
 <code>https://&lt;gateway id&gt;.reach.p2p-ai.invalid:PORT</code>; it is a config error together with <code>gateway_proxy</code>, in <code>discovery</code>
 <code>&quot;auto&quot;</code> (Go: filled from each picked advert there), with duplicates, more than 4 entries, a private relay without
 <code>allow_private_relay</code>, rendezvous with <code>punch</code> false, or no relay and no STUN server (exit 2). The node's TLS runs end

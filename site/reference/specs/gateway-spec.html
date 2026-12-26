@@ -32,20 +32,20 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (249)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (141)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (252)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (143)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (59)</a>
-<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
-<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/files/index.html">Files (60)</a>
+<a class="side-link" href="../../reference/api/index.html">API guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repository tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
-<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
-<details class="side-group" open><summary>Specs &amp; Distributed <span class="count">3</span></summary><ul><li><a href="../../reference/specs/index.html">Specs &amp; Distributed: overview</a></li><li><a href="../../reference/specs/gateway-spec.html" aria-current="page">Gateway Specification</a></li><li><a href="../../reference/specs/node-spec.html">NODE-SPEC Protocol Specification</a></li></ul></details>
-<details class="side-group" open><summary>Specs &amp; Distributed / distributed cpp <span class="count">7</span></summary><ul><li><a href="../../reference/specs/distributed-cpp/changelog.html">Changelog (Keep a Changelog)</a></li><li><a href="../../reference/specs/distributed-cpp/roadmap.html">P2P Network GPU — Roadmap</a></li><li><a href="../../reference/specs/distributed-cpp/project-memory.html">P2P-AI-Distributed/CPP (was distributed-ai-model-network) -- Me…</a></li><li><a href="../../reference/specs/distributed-cpp/todo.html">Project A -- TODO   ([ ] not started, [~] partial, [x] done)</a></li><li><a href="../../reference/specs/distributed-cpp/readme.html">Project A docs index</a></li><li><a href="../../reference/specs/distributed-cpp/test-results.html">SPIFFE peer identity (2026-11-08, Ubuntu 24.04 container, GCC 1…</a></li><li><a href="../../reference/specs/distributed-cpp/threat-model.html">Threat Model — P2P Network GPU</a></li></ul></details>
-<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<a class="side-link" href="../../reference/testing/index.html">Test plans (3)</a>
+<details class="side-group" open><summary>Specifications <span class="count">3</span></summary><ul><li><a href="../../reference/specs/index.html">Specifications: overview</a></li><li><a href="../../reference/specs/gateway-spec.html" aria-current="page">Gateway Specification</a></li><li><a href="../../reference/specs/node-spec.html">NODE-SPEC Protocol Specification</a></li></ul></details>
+<details class="side-group" open><summary>Specifications / distributed cpp <span class="count">7</span></summary><ul><li><a href="../../reference/specs/distributed-cpp/changelog.html">Changelog (Keep a Changelog)</a></li><li><a href="../../reference/specs/distributed-cpp/roadmap.html">P2P Network GPU — Roadmap</a></li><li><a href="../../reference/specs/distributed-cpp/project-memory.html">P2P-AI-Distributed/CPP (was distributed-ai-model-network) -- Me…</a></li><li><a href="../../reference/specs/distributed-cpp/todo.html">Project A -- TODO   ([ ] not started, [~] partial, [x] done)</a></li><li><a href="../../reference/specs/distributed-cpp/readme.html">Project A docs index</a></li><li><a href="../../reference/specs/distributed-cpp/test-results.html">SPIFFE peer identity (2026-11-08, Ubuntu 24.04 container, GCC 1…</a></li><li><a href="../../reference/specs/distributed-cpp/threat-model.html">Threat Model — P2P Network GPU</a></li></ul></details>
+<a class="side-link" href="../../reference/project/index.html">Project (28)</a></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/specs/index.html">Specs &amp; Distributed</a><span class="sep">/</span><span>Gateway Specification v1 (language-neutral)</span></p>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/specs/index.html">Specifications</a><span class="sep">/</span><span>Gateway Specification v1 (language-neutral)</span></p>
 <article class="content prose">
 <h1 id="gateway-specification-v1-language-neutral">Gateway Specification v1 (language-neutral)</h1>
 <p>The Go gateway (<code>P2P-AI-Gateways/Go</code>) implements this contract; it is the only gateway since
@@ -249,7 +249,12 @@ never calls them.</p>
 <tr>
 <td><code>ALLOW_PRIVATE_NODES</code></td>
 <td><code>true</code></td>
-<td>allow loopback/RFC1918 node endpoints (link-local/metadata always blocked)</td>
+<td>allow private and loopback addresses for every registered node. Link-local, cloud metadata, multicast and reserved addresses are always refused. The Go and TypeScript gateways judge the address of every connection, not only the text at registration (docs/features/node-endpoint-guard.md)</td>
+</tr>
+<tr>
+<td><code>NODE_PRIVATE_HOSTS</code></td>
+<td>empty</td>
+<td><strong>Go and TypeScript gateways</strong> (2026-12-22). Up to 32 <code>host:port</code> pairs, comma-separated, that may lead to a private address while <code>ALLOW_PRIVATE_NODES</code> is off. Never opens a metadata address; a malformed entry stops the start</td>
 </tr>
 <tr>
 <td><code>MODEL_VRAM_GB</code></td>
@@ -626,7 +631,7 @@ model; admin never limited). Listing and every inference route apply the same ch
 <tr>
 <td><code>POST /v1/nodes/register</code></td>
 <td>enroll token</td>
-<td>body <code>{name,kind(gpu|cpu|distributed),vram_gb,ram_gb,cpu_cores,endpoint,models[],accepts_gzip,accelerator?,stage_engines?}</code> (<code>accelerator</code> = optional informational <code>{vendor,backend,name,driver}</code>; tiering uses <code>vram_gb</code> only, never vendor; <code>stage_engines</code> = <code>distributed</code> nodes only, 1-2 of <code>cpp</code>/<code>nexus</code>, else 400; ADR-038 E5) → 201 <code>{node_id,node_token,cluster,heartbeat_interval_sec}</code></td>
+<td>body <code>{name,kind(gpu|cpu|distributed),vram_gb,ram_gb,cpu_cores,endpoint,models[],accepts_gzip,accelerator?,stage_engines?}</code> (<code>endpoint</code> = scheme, host and port only, <code>http://host:9000</code>; a path, query, fragment or user name is a 400 in the Go and TypeScript gateways; <code>accelerator</code> = optional informational <code>{vendor,backend,name,driver}</code>; tiering uses <code>vram_gb</code> only, never vendor; <code>stage_engines</code> = <code>distributed</code> nodes only, 1-2 of <code>cpp</code>/<code>nexus</code>, else 400; ADR-038 E5) → 201 <code>{node_id,node_token,cluster,heartbeat_interval_sec}</code></td>
 </tr>
 <tr>
 <td><code>POST /v1/nodes/heartbeat</code></td>
@@ -963,7 +968,7 @@ every node and <code>node_trust</code> and <code>default_min_trust</code> under 
 
 </article>
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/SPEC.md"><code>P2P-AI-Gateways/SPEC.md</code></a> in the NEXUS P2P Network repository.</p>
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/specs/index.html"><span>Previous</span>Specs &amp; Distributed: overview</a><a class="pager-next" href="../../reference/specs/node-spec.html"><span>Next</span>NODE-SPEC Protocol Specification</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/specs/index.html"><span>Previous</span>Specifications: overview</a><a class="pager-next" href="../../reference/specs/node-spec.html"><span>Next</span>NODE-SPEC Protocol Specification</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-configuration-environment-variables-all-prefixed-gateway_">1. Configuration (environment variables, all prefixed GATEWAY_)</a></li><li class="toc-l2"><a href="#2-auth">2. Auth</a></li><li class="toc-l2"><a href="#3-endpoints">3. Endpoints</a></li><li class="toc-l2"><a href="#4-tiered-routing">4. Tiered routing</a></li><li class="toc-l2"><a href="#5-compression">5. Compression</a></li><li class="toc-l2"><a href="#6-metering-and-limits">6. Metering and limits</a></li><li class="toc-l2"><a href="#7-agentic-safety">7. Agentic safety</a></li><li class="toc-l2"><a href="#8-streaming-status">8. Streaming status</a></li><li class="toc-l2"><a href="#9-trust-levels">9. Trust levels</a></li></ul></nav>
 </div>

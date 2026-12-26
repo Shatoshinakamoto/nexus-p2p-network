@@ -1,43 +1,93 @@
 ---
-title: P2P Streaming Web Chat
-description: Standalone vanilla HTML + ES2022 streaming chat client calling GET /v1/models and POST /v1/chat/completions on a local P2P-AI Go Gateway with memory-only API keys, X-P2P-Trust selection, Stop cancellation, and live SSE wire inspection.
+title: A chat page
+description: A small chat page without a framework. It lists the models of your gateway, shows the answer while it arrives and can stop it.
 group: Example programs
 order: 20
+status: tested
+status_note: Tested in Chromium on Linux with a real gateway, Go node and NEXUS Engine on 22 December 2026. Other browsers were not tried.
+ref: docs/api/gateway.md, docs/features/gateway-trust-levels.md
 ---
-# P2P Streaming Web Chat
+# A chat page
 
-A complete, copy-and-run browser chat client for the P2P-AI Go Gateway (`http://127.0.0.1:8080`). It loads the live entitlement-filtered catalog from `GET /v1/models`, streams multi-turn OpenAI Server-Sent Events from `POST /v1/chat/completions`, exposes optional `X-P2P-Trust` escalation, shows `X-Request-Id` and `X-P2P-Job-Id` correlation headers alongside `: p2p {...}` progress frames, and cancels mid-stream via `AbortController`.
+A page to talk with the models of your own gateway. Three files, no framework, nothing to install.
 
-[Open runnable app](apps/p2p-web-chat/index.html) · Walkthrough: [Build Your First P2P Web Client](../tutorials/web-client-hello.html)
-
-:::plain What it connects to
-When you click **Send**, your browser streams a `POST /v1/chat/completions` request to your local Go Gateway on `127.0.0.1:8080`. The gateway checks your key's model allow-list, quota, and `X-P2P-Trust`, reserves VRAM on the winning P2P node, queues an Ed25519-signed `run_inference` job over `:8090`, and streams tokens back as `text/event-stream`. Clicking **Stop** closes the HTTP stream so the gateway queues a signed `cancel_job` to the node immediately.
+:::plain Like a phone with a speaker
+You press a button, ask, and hear the answer while the other side is still talking. If you have heard enough, you hang
+up, and the other side stops talking. This page does the same with a model. At the bottom it also shows what really came
+over the line, for those who want to see how it works.
 :::
 
-## How the streaming pipeline works
+## What you need
 
-```mermaid alt="Browser Fetch ReadableStream parsing P2P-AI Gateway SSE deltas and p2p progress comments"
-flowchart LR
-  Send["fetch POST /v1/chat/completions\nstream: true, redirect: error"] --> Reader["res.body.getReader()"]
-  Reader --> Decode["TextDecoder({stream: true})"]
-  Decode --> Split["Split on blank line (\\n\\n)"]
-  Split -->|": p2p {...}"| Wire["Append to bounded wire log"]
-  Split -->|"data: [DONE]"| Done["Push reply to bounded history"]
-  Split -->|"data: {json}"| Text["choices[0].delta.content\n-> element.textContent (no innerHTML)"]
-  Stop["Stop button -> AbortController.abort()"] -.->|"Gateway sends signed cancel_job"| Reader
+- A running gateway with a node and a model, and a user key, for example from
+  [Run a gateway and a node on one computer](../tutorials/run-without-containers.html).
+- Python 3 for the [local page server](local-page-server.html). It gives the page and the gateway one address.
+
+## Run it
+
+```sh
+cd src
+python3 site/examples/files/local-page-server.py site/examples/apps/p2p-web-chat
 ```
 
-## Complete `index.html`
+Open `http://127.0.0.1:8099/`. Paste your key and press **Load models**. Then write a message and press **Send**.
 
-```gen source path=site/examples/apps/p2p-web-chat/index.html lang=html
+```text title="what the page shows, from our test"
+Models: 1.
+You     What is the capital of France? One word.
+Model   Paris.
+Finished. First words after 0.6 s, all after 0.6 s, job job-d5657906a180c781.
 ```
 
-## Complete `app.js`
+The page has three parts:
+
+- **Connect:** your key, the model, and which nodes may read your question. "As set in my key" is the normal choice. With
+  "only private nodes", the gateway refuses rather than ask a node with a lower trust level. In our test it had none and
+  said `no node at the required trust level is available (status 503)`.
+- **Talk:** your messages and the answers. **Stop** ends an answer early. **New talk** forgets everything said so far.
+- **What came over the line:** the raw lines, for the curious.
+
+## The page
+
+```gen source path=site/examples/apps/p2p-web-chat/index.html from=15 to=73 lang=html
+```
+
+## The script
 
 ```gen source path=site/examples/apps/p2p-web-chat/app.js lang=javascript
 ```
 
-## Complete `style.css`
+The third file, [`style.css`](repo:site/examples/apps/p2p-web-chat/style.css), only sets colours and distances.
 
-```gen source path=site/examples/apps/p2p-web-chat/style.css lang=css
-```
+## How it works
+
+1. **Load models** asks `GET /v1/models`. The gateway answers with the models that this key may use and that a node has
+   loaded right now.
+2. **Send** calls `POST /v1/chat/completions` with `stream: true`. The page sends up to 20 earlier messages along,
+   because a model has no memory of its own.
+3. The answer arrives as lines of text. Lines with `data:` carry pieces of the answer. Lines that begin with `: p2p`
+   carry remarks about the job, such as the expected time. Other programs may skip them.
+4. **Stop** closes the call. In our test the node then ended the job with the note `cancelled`.
+
+:::secure What protects you here
+- Everything a model writes is shown as text. We gave the page an answer with a piece of HTML that starts a script: the
+  page showed the letters, and nothing ran (CWE-79).
+- The key stays in the input field. It is not put into the storage of the browser, into the address or into a log
+  (CWE-522, CWE-532). Reload the page and it is gone.
+- The page has no field for an address. It can only talk to the local page server (CWE-918).
+- Limits for the length of an answer, for the talk and for the time (CWE-400).
+:::
+
+:::honest What it does not do
+- The person who runs the node that answers can read your question and the answer.
+- An answer has at most 512 tokens, and it ends there even in the middle of a sentence. The number is in `app.js`.
+- It keeps no history. Close the page and the talk is gone.
+- It has no accounts, no files and no tools. The [web app](../learn/web-and-desktop-apps.html) of this project has more.
+- How smoothly the words arrive depends on the engine. Ours sent about 30 tokens at a time.
+:::
+
+## Next
+
+- [Build a smaller page step by step](../tutorials/web-client-hello.html).
+- [All chat interfaces of the gateway](../learn/chat-apis.html).
+- [Who may read a question: trust levels](../learn/scheduler-and-trust.html).

@@ -1,15 +1,104 @@
 ---
-title: "P2P Fit-Card & Quorum Gateway Console"
-description: "Inspect /health and /v1/models on a local NEXUS P2P Network gateway."
+title: Claimed and measured speed
+description: A page for the operator. It compares the speed that a node claims for a model with the speed that the gateway measured.
 group: Example programs
 order: 50
+status: tested
+status_note: Tested in Chromium on Linux with a real gateway and two Go nodes on 22 December 2026. One claim came from the tool nexus-fit, the other was written by hand and wrong on purpose.
+ref: docs/features/fit-card-routing.md
 ---
-# P2P Fit-Card & Quorum Gateway Console
+# Claimed and measured speed
 
-Connects to a local `nexus-p2p-network` gateway (`127.0.0.1:11435`) with Bearer token auth.
+A node can tell the gateway how fast it runs a model. It could be wrong, or it could exaggerate. This page shows what
+the node said, what the gateway measured, and which of the two the gateway uses.
 
-[Open the page](../examples/apps/p2p-fit-gateway-console/) (serve locally from `127.0.0.1` or `localhost`).
+:::plain Trust, but use a stopwatch
+A new runner tells the coach: "I run 100 metres in ten seconds." The coach writes it down, because there is nothing
+better yet. Then the runner runs, and the coach holds a stopwatch. After one run the coach knows the claim was too high.
+After three runs only the stopwatch counts. The gateway is the coach.
+:::
 
-```js
-fetch(base + '/v1/models', { headers: { Authorization: 'Bearer ' + token } });
+## What you need
+
+- A running gateway with a node, for example from
+  [Run a gateway and a node on one computer](../tutorials/run-without-containers.html).
+- Python 3 for the [local page server](local-page-server.html).
+- A key of the operator: the admin key, or a read-only key as described in
+  [Nodes and scheduler on one page](peer-mesh-console.html).
+
+The measured column needs nothing else: the gateway measures each finished job. The claimed column stays empty until a
+node sends a claim. The Go node can do that. For it, two settings go into the settings file of the node:
+
+```json
+"fit_report": "fit.json",
+"fit_models": {"qwen2.5-0.5b-instruct-q4_k_m.gguf": "qwen-small"}
 ```
+
+`fit.json` is a report about the model files on that computer. `fit_models` says which file belongs to which model name.
+The report comes from `nexus-fit`, a program in the source code of the
+[NEXUS Engine](https://nexus-engine-docs-sigma.vercel.app/tutorials/run-the-runtime.html). It is not in the ready
+packages of the engine, so you build it yourself, in the folder of the engine:
+
+```sh
+cargo build --release -p nexus-runtime --bin nexus-fit
+./target/release/nexus-fit --eta 0.2 --json qwen2.5-0.5b-instruct-q4_k_m.gguf > fit.json
+```
+
+`--eta` says how much of its possible speed the computer really reaches. We guessed a fifth. Without this number the report
+holds no speed. Put `fit.json` beside the settings file of the node.
+
+## Run it
+
+```sh
+cd src
+python3 site/examples/files/local-page-server.py site/examples/apps/p2p-fit-gateway-console --operator
+```
+
+Open `http://127.0.0.1:8099/`, paste the key and press **Show speeds**. In our test the first node sent the report of
+`nexus-fit`. For the second one we wrote a report by hand and claimed far too much on purpose. Speeds are tokens per
+second; a token is a word or a part of a word.
+
+| Node | Jobs measured | Claimed by the node | Measured by the gateway | The gateway uses | Because |
+|---|---|---|---|---|---|
+| first | 0 | 4.1 | none | 4.1 | too few jobs measured, so the claim counts for now |
+| first | 1 | 4.1 | 15.6 | 4.1 | too few jobs measured, so the claim counts for now |
+| first | 3 | 4.1 | 16.0 | 16.0 | its own measurement counts |
+| second | 0 | 60.0 | none | 60.0 | too few jobs measured, so the claim counts for now |
+| second | 1 | 60.0 | 16.2 | 16.2 | the claim was too high |
+| second | 3 | 60.0 | 16.6 | 16.6 | its own measurement counts |
+
+## The script
+
+```gen source path=site/examples/apps/p2p-fit-gateway-console/app.js lang=javascript
+```
+
+The other two files are [`index.html`](repo:site/examples/apps/p2p-fit-gateway-console/index.html) and
+[`style.css`](repo:site/examples/apps/p2p-fit-gateway-console/style.css).
+
+## How it works
+
+1. The page asks `GET /v1/admin/fit`. The gateway answers with a list of nodes, and for each node with its models.
+2. The rules are in [`fit_routing.go`](repo:P2P-AI-Gateways/Go/internal/gateway/fit_routing.go). From three measured
+   jobs on, the measurement replaces the claim. Before that, the measurement counts only when it is below 80 percent of
+   the claim. A claim that is too low stays for the first two jobs.
+3. The gateway uses these speeds to order the nodes only when it runs with `GATEWAY_FIT_ROUTING=on`. The default is off.
+   The page tells you which of the two is the case.
+
+:::secure What protects you here
+- The page only reads, and a read-only key is enough (NIST AC-6).
+- Names and claims come from the nodes. They are shown as text only (CWE-79).
+- The key stays in the input field: no storage, no address bar, no log (CWE-522, CWE-532).
+:::
+
+:::honest What it does not do
+- A false claim can bring a node its first jobs. Only then can the gateway measure.
+- The measurement depends on the length of the answers and on what else the computer does. It is not a benchmark.
+- A report of `nexus-fit` is a forecast. Its result depends on your guess for `--eta`, as the first node shows.
+- The table is a snapshot of the moment of the click.
+:::
+
+## Next
+
+- [How claims and measurements work together](../learn/p2p-fit-and-federation.html).
+- [How the scheduler decides](../learn/scheduler-and-trust.html).
+- [Benchmarks on the network](../learn/benchmarks-on-the-network.html).

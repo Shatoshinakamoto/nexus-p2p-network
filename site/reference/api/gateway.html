@@ -32,19 +32,19 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (249)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (141)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (252)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (143)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (59)</a>
-<details class="side-group" open><summary>API Guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API Guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html" aria-current="page">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
-<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/files/index.html">Files (60)</a>
+<details class="side-group" open><summary>API guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html" aria-current="page">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
+<a class="side-link" href="../../reference/tutorials/index.html">Repository tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
-<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
-<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
-<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<a class="side-link" href="../../reference/testing/index.html">Test plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specifications (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project (28)</a></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/api/index.html">API Guides</a><span class="sep">/</span><span>Gateway API (Go reference gateway, plus the Python, TypeScript and Rust gateways)</span></p>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/api/index.html">API guides</a><span class="sep">/</span><span>Gateway API (Go reference gateway, plus the Python, TypeScript and Rust gateways)</span></p>
 <article class="content prose">
 <h1 id="gateway-api-go-reference-gateway-plus-the-python-typescript-and-rust-gateways">Gateway API (Go reference gateway, plus the Python, TypeScript and Rust gateways)</h1>
 <p>The gateway is the front door of the network. Apps, the web app and stock OpenAI or Ollama clients call it. It checks
@@ -374,8 +374,8 @@ repository use the node port instead (<a href="node-port.html">node-port.md</a>)
 <td><code>POST</code></td>
 <td><code>/v1/nodes/register</code></td>
 <td>enroll token</td>
-<td>Register a node <code>{name, kind, vram_gb, ram_gb, cpu_cores, endpoint, models}</code>; answers <code>{node_id, node_token, cluster}</code></td>
-<td>SPEC.md section 3</td>
+<td>Register a node <code>{name, kind, vram_gb, ram_gb, cpu_cores, endpoint, models}</code>; answers <code>{node_id, node_token, cluster}</code>. <code>endpoint</code> is scheme, host and port only (400 otherwise), and the gateway calls it only at an allowed address</td>
+<td>SPEC.md section 3; <a href="../features/node-endpoint-guard.html">node-endpoint-guard.md</a></td>
 </tr>
 <tr>
 <td><code>POST</code></td>
@@ -409,8 +409,8 @@ repository use the node port instead (<a href="node-port.html">node-port.md</a>)
 <td><code>POST</code></td>
 <td><code>/v1/files</code></td>
 <td>key</td>
-<td>Upload a small file in one request (OpenAI-style file object), scanned and hashed</td>
-<td><code>ATTACHMENT_DIR</code>; <a href="../features/file-attachments-and-agentic-workspaces.html">file-attachments-and-agentic-workspaces.md</a></td>
+<td>Upload a small file in one request (OpenAI-style file object), scanned and hashed. 413 over the size limit, 429 or 503 with <code>Retry-After</code> when too many arrive at once</td>
+<td><code>ATTACHMENT_DIR</code>; <a href="../features/upload-sessions.html#9-files-in-one-request">upload-sessions.md, section 9</a></td>
 </tr>
 <tr>
 <td><code>GET</code></td>

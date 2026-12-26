@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The address rule: netguard and addressrule.ts · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="The address rule: netguard and addressrule.ts">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (252)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (143)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
+<details class="side-group" open><summary>Files <span class="count">61</span></summary><ul><li><a href="../../reference/files/index.html">Files: overview</a></li><li><a href="../../reference/files/gitleaks-config.html">.gitleaks.toml (secret-scanner allowlist)</a></li><li><a href="../../reference/files/project-checks.html">.p2p/checks.json — a project's check commands</a></li><li><a href="../../reference/files/sast-baseline.html">.sast-baseline.json - reviewed SAST findings</a></li><li><a href="../../reference/files/account-service-data.html">Account service data folder (ACCOUNTSDATADIR)</a></li><li><a href="../../reference/files/autopilot-approve-guard.html">Auto-approve guard list (missionsapproveguard.go)</a></li><li><a href="../../reference/files/autopilot-evals.html">Autopilot eval suite (deploy/autopilotevals.py)</a></li><li><a href="../../reference/files/bench-host-bundle.html">Benchmark host bundle and registry copy (NBS-45)</a></li><li><a href="../../reference/files/branding-assets.html">Branding assets</a></li><li><a href="../../reference/files/connectors.html">Connector allow-list (GATEWAYCONNECTORSFILE)</a></li><li><a href="../../reference/files/context-pool-files.html">Context pool files (GATEWAYWORKSPACEDIR/context-pool/)</a></li><li><a href="../../reference/files/ollama-installer-lock.html">core/src/ollama.rs LOCK</a></li><li><a href="../../reference/files/dependency-licences.html">Dependency licences (generated)</a></li><li><a href="../../reference/files/desktop-commander-pin.html">deploy/desktop-commander/</a></li><li><a href="../../reference/files/nexus-parity-pass-list.html">deploy/nexus/parity-pass-list.json</a></li><li><a href="../../reference/files/nexus-profile-contract.html">deploy/nexus/profile-contract.json</a></li><li><a href="../../reference/files/ollama-models.html">deploy/ollama-models.json</a></li><li><a href="../../reference/files/deploy-requirements.html">deploy/requirements/ (hash-pinned Python locks for the images)</a></li><li><a href="../../reference/files/toolcall-tasks.html">deploy/toolcall-tasks.json</a></li><li><a href="../../reference/files/universal-tools-pin.html">deploy/universal-tools/</a></li><li><a href="../../reference/files/images-lock.html">deploy/volunteer/images.lock</a></li><li><a href="../../reference/files/volunteer-options.html">deploy/volunteer/options.json</a></li><li><a href="../../reference/files/windows-toolkits-lock.html">deploy/volunteer/windows/toolkits.lock</a></li><li><a href="../../reference/files/directory-image.html">Discovery directory image (deploy/Dockerfile.directory)</a></li><li><a href="../../reference/files/pay-price-exchanges.html">Exchange ticker hosts for paid-network prices (NSR-37)</a></li><li><a href="../../reference/files/experience-store.html">Experience store files (GATEWAYWORKSPACEDIR/experience/)</a></li><li><a href="../../reference/files/federation-hub-members.html">Federation hub members file (GATEWAYFEDERATIONHUBMEMBERSFILE)</a></li><li><a href="../../reference/files/site-image.html">Federation Hub site image (deploy/Dockerfile.site)</a></li><li><a href="../../reference/files/gpu-overrides.html">GPU and real-Ollama override files</a></li><li><a href="../../reference/files/node-hardware-claims.html">hardware config block and the node hardware wire fields</a></li><li><a href="../../reference/files/hf-provider-lists.html">Hugging Face lists of the benchmark provider</a></li><li><a href="../../reference/files/image-vulnerability-review.html">Image vulnerability review (unfixed and fixable HIGH/CRITICAL f…</a></li><li><a href="../../reference/files/lab-semgrep-rules.html">Lab semgrep rule pack (deploy/lab/semgrep-rules/)</a></li><li><a href="../../reference/files/pentest-tools-catalog.html">Lab tool catalogue (pentest-tools.catalog.json)</a></li><li><a href="../../reference/files/lab-toolbox-requirements.html">Lab toolbox pins (deploy/requirements/sandbox-lab-toolbox., dep…</a></li><li><a href="../../reference/files/licence-policy.html">Licence policy for third-party dependencies</a></li><li><a href="../../reference/files/licence-review.html">Licence review of shipped dependencies</a></li><li><a href="../../reference/files/mcp-toolkits.html">MCP toolkit registry (deploy/toolkits/.json)</a></li><li><a href="../../reference/files/model-catalog.html">Model catalog file (GATEWAYMODELCATALOGFILE)</a></li><li><a href="../../reference/files/nexus-bench-api-v1.html">nexus-bench-api-v1</a></li><li><a href="../../reference/files/os-package-pinning.html">OS package pinning (deploy/apt-install-pinned.sh, ARG APTSNAPSHOT)</a></li><li><a href="../../reference/files/setup-bundle-list.html">P2P-AI-Desktop/core/setup-bundle.list</a></li><li><a href="../../reference/files/gateway-conformance-cases.html">P2P-AI-Gateways/conformance/cases.json</a></li><li><a href="../../reference/files/requirements-gui.html">P2P-AI-Nodes/Python/requirements-gui.txt</a></li><li><a href="../../reference/files/web-dockerignore.html">P2P-AI-Web/TypeScript/.dockerignore (web image build context)</a></li><li><a href="../../reference/files/lab-rea-lockfile.html">REA lock for the lab toolbox image (deploy/lab/rea/)</a></li><li><a href="../../reference/files/relays-json.html">relays.json: the signed relay list (SHP-N4)</a></li><li><a href="../../reference/files/dco-exemptions.html">scripts/dco-exemptions.txt — DCO sign-off exemptions</a></li><li><a href="../../reference/files/offline-lab-target.html">scripts/testdata/offline-lab-target/app.py</a></li><li><a href="../../reference/files/site-lab-specs.html">site/assets/lab/specs/&lt;id&gt;.js: the Visual Lab spec files</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/stage-worker-files.html">Stage worker files: identity seed, trust file, plan ledger</a></li><li><a href="../../reference/files/address-rule.html" aria-current="page">The address rule: netguard and addressrule.ts</a></li><li><a href="../../reference/files/egress-docs-allowlist.html">The built-in allow-list of the egress proxy's docs mode</a></li><li><a href="../../reference/files/compose-allowlist.html">The compose allow-list (composepolicy.go)</a></li><li><a href="../../reference/files/flow-file.html">The flow file: P2P-AI.md and its other forms</a></li><li><a href="../../reference/files/port-forward-lists.html">The two allow-lists of port forwarding (SHP-N15)</a></li><li><a href="../../reference/files/toolchain-manifest.html">Toolchain manifest (toolchain-manifest.json) and its bundle</a></li><li><a href="../../reference/files/toolchain-packs-manifest.html">Toolchain packs manifest</a></li><li><a href="../../reference/files/windows-installer-files.html">Windows installer build files</a></li><li><a href="../../reference/files/windows-vm-oem.html">Windows VM image files (deploy/volunteer/windows/)</a></li></ul></details>
+<a class="side-link" href="../../reference/api/index.html">API guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repository tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Test plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specifications (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/files/index.html">Files</a><span class="sep">/</span><span>The address rule: netguard and addressrule.ts</span></p>
+<article class="content prose">
+<h1 id="the-address-rule-netguard-and-address_rulets">The address rule: <code>netguard</code> and <code>address_rule.ts</code></h1>
+<h2 id="what-it-is">What it is</h2>
+<p>One list of IP address ranges that answers one question: may this program connect to an address that <strong>somebody else
+supplied</strong>? Such addresses come from a node that registered itself, a relay or gateway advert, a webhook of an agent
+run, a public offer, or a page that a witness is asked to check. Before 2026-12-22 several features had their own,
+slightly different lists; now they share this one.</p>
+<p>The rule exists once per language. All copies are held together by one test file:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Read by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>P2P-AI-Nodes/Go/netguard/netguard.go</code></td>
+<td>the Go gateway (<code>P2P-AI-Gateways/Go</code>) and the Go node module (<code>P2P-AI-Nodes/Go</code>); Go code outside this repository can import it too</td>
+</tr>
+<tr>
+<td><code>decentralized/gateway-core/src/address_rule.ts</code></td>
+<td>the TypeScript gateway's connections to nodes (<code>node_dial.ts</code>)</td>
+</tr>
+<tr>
+<td><code>decentralized/protocol/src/address_rule.ts</code></td>
+<td>the same text again for the protocol library (adverts, peers); a gateway-core test fails when the two files differ</td>
+</tr>
+<tr>
+<td><code>P2P-AI-Nodes/Go/netguard/testdata/address-classes.json</code></td>
+<td>91 addresses with their expected class; the Go and the TypeScript tests both read it</td>
+</tr>
+</tbody>
+</table></div>
+<p>The lists are code, not a setting: no environment variable and no file at run time can change them.</p>
+<h2 id="the-four-classes">The four classes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Meaning</th>
+<th>May a program connect?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>never</code></td>
+<td>cloud metadata, link-local, multicast, reserved and unallocated space, addresses with a zone</td>
+<td>no, whatever the settings say</td>
+</tr>
+<tr>
+<td><code>private</code></td>
+<td>loopback, private networks, carrier NAT, unique local addresses, IPv6 tunnels</td>
+<td>only where the operator allowed private addresses for this use</td>
+</tr>
+<tr>
+<td><code>special</code></td>
+<td>set aside for documentation, benchmarks and protocol use</td>
+<td>treated like <code>private</code>; the reach code lets it pass because the NAT labs use these ranges as their &quot;internet&quot;</td>
+</tr>
+<tr>
+<td><code>public</code></td>
+<td>ordinary public addresses</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>An address that fits no entry is <code>never</code> for IPv6 outside <code>2000::/3</code>, and <code>public</code> for IPv4.</p>
+<h2 id="every-entry">Every entry</h2>
+<p>Added on 2026-12-22 by the &quot;Build embodied AI network in P2P-AI&quot; work stream after its review of the gateway's
+outgoing requests (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">SECURITY-LOG.md</a>). Sources were looked up the same day: the
+<a href="https://www.iana.org/assignments/iana-ipv4-special-registry/" rel="noopener noreferrer" class="ext">IANA IPv4</a> and
+<a href="https://www.iana.org/assignments/iana-ipv6-special-registry/" rel="noopener noreferrer" class="ext">IANA IPv6</a> special-purpose registries, and the cloud
+providers' own pages named below.</p>
+<h3 id="never">Never</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.0.0.0/8</code></td>
+<td>&quot;This network&quot;; <code>0.0.0.0</code> reaches the local machine on Linux</td>
+</tr>
+<tr>
+<td><code>169.254.0.0/16</code></td>
+<td>Link-local. The metadata services of AWS, Google Cloud, Azure, Oracle Cloud and most others answer at <code>169.254.169.254</code>, Scaleway's at <code>169.254.42.42</code></td>
+</tr>
+<tr>
+<td><code>224.0.0.0/4</code>, <code>240.0.0.0/4</code></td>
+<td>Multicast; reserved space and the broadcast address</td>
+</tr>
+<tr>
+<td><code>100.100.100.200</code></td>
+<td><a href="https://www.alibabacloud.com/help/en/ecs/overview-of-ecs-instance-metadata" rel="noopener noreferrer" class="ext">Alibaba Cloud metadata</a>, inside the carrier NAT range</td>
+</tr>
+<tr>
+<td><code>168.63.129.16</code></td>
+<td><a href="https://microsoft.github.io/AntiSSRF/ipaddressranges" rel="noopener noreferrer" class="ext">Azure's host-control address</a>; it looks public but answers only the virtual machine that asks</td>
+</tr>
+<tr>
+<td><code>192.0.0.192</code></td>
+<td><a href="https://docs.oracle.com/en/cloud/iaas/compute-iaas-cloud/stcsg/retrieving-instance-metadata.html" rel="noopener noreferrer" class="ext">Oracle Cloud classic metadata</a></td>
+</tr>
+<tr>
+<td><code>fd00:ec2::/32</code></td>
+<td><a href="https://docs.aws.amazon.com/whitepapers/latest/ipv6-on-aws/supporting-amazon-vpc-services.html" rel="noopener noreferrer" class="ext">AWS over IPv6</a>: metadata <code>::254</code>, DNS <code>::253</code>, time <code>::123</code></td>
+</tr>
+<tr>
+<td><code>fd20:ce::254</code></td>
+<td><a href="https://docs.cloud.google.com/compute/docs/metadata/querying-metadata" rel="noopener noreferrer" class="ext">Google Cloud metadata</a> on IPv6-only machines</td>
+</tr>
+<tr>
+<td><code>fd00:c1::a9fe:a9fe</code></td>
+<td><a href="https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/gettingmetadata.htm" rel="noopener noreferrer" class="ext">Oracle Cloud metadata</a> on IPv6-only networks</td>
+</tr>
+<tr>
+<td><code>fd00:42::42</code></td>
+<td><a href="https://docs.cloud-init.io/en/26.1/reference/datasources/scaleway.html" rel="noopener noreferrer" class="ext">Scaleway metadata</a></td>
+</tr>
+<tr>
+<td><code>64:ff9b:1::/48</code></td>
+<td>Local-use NAT64 (RFC 8215): each network chooses where the IPv4 part sits, so it cannot be judged</td>
+</tr>
+<tr>
+<td>every IPv6 address outside <code>2000::/3</code> that is not listed on this page</td>
+<td><code>::</code>, link-local <code>fe80::/10</code>, multicast <code>ff00::/8</code>, IPv4-compatible forms, unallocated space</td>
+</tr>
+<tr>
+<td>an address with a zone (<code>fe80::1%eth0</code>)</td>
+<td>It names a network card of this machine</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="private">Private</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>10.0.0.0/8</code>, <code>&lt;private-ip&gt;/12</code>, <code>192.168.0.0/16</code></td>
+<td>Private networks (RFC 1918), Docker's bridges, home routers</td>
+</tr>
+<tr>
+<td><code>100.64.0.0/10</code></td>
+<td>Carrier NAT (RFC 6598); VPN overlays use it too</td>
+</tr>
+<tr>
+<td><code>127.0.0.0/8</code>, <code>::1</code></td>
+<td>This machine</td>
+</tr>
+<tr>
+<td><code>fc00::/7</code>, <code>fec0::/10</code></td>
+<td>Unique local and the old site-local addresses</td>
+</tr>
+<tr>
+<td><code>2002::/16</code>, <code>2001::/32</code></td>
+<td>6to4 and Teredo tunnels: they reach wherever the far end sends them, so they are never <code>public</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="special">Special</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>192.0.0.0/24</code>, <code>2001::/23</code></td>
+<td>IETF protocol assignments</td>
+</tr>
+<tr>
+<td><code>192.0.2.0/24</code>, <code>198.51.100.0/24</code>, <code>203.0.113.0/24</code>, <code>2001:db8::/32</code>, <code>3fff::/20</code></td>
+<td>Documentation</td>
+</tr>
+<tr>
+<td><code>198.18.0.0/15</code></td>
+<td>Benchmarks</td>
+</tr>
+<tr>
+<td><code>192.88.99.0/24</code></td>
+<td>The former 6to4 relay address</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ipv4-addresses-written-inside-ipv6">IPv4 addresses written inside IPv6</h3>
+<p>They are judged as the IPv4 address that the connection would really reach:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Judged as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IPv4-mapped (<code>::ffff:a.b.c.d</code>) and the public NAT64 prefix (<code>64:ff9b::a.b.c.d</code>)</td>
+<td>the class of <code>a.b.c.d</code></td>
+</tr>
+<tr>
+<td>6to4 (<code>2002:aabb:ccdd::</code>)</td>
+<td>the class of the IPv4 part, at most <code>private</code></td>
+</tr>
+<tr>
+<td>Teredo (<code>2001:0:…</code>)</td>
+<td>the more closed one of its server and its client address, at most <code>private</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="who-uses-it-and-with-which-switch">Who uses it, and with which switch</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>Private addresses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go and TypeScript gateway to a node that registered itself (<a href="../features/node-endpoint-guard.html">node-endpoint-guard.md</a>)</td>
+<td><code>GATEWAY_ALLOW_PRIVATE_NODES</code> for all, <code>GATEWAY_NODE_PRIVATE_HOSTS</code> for single services</td>
+</tr>
+<tr>
+<td>Gateway to an agent run's webhook (<a href="../features/a2a-server.html">a2a-server.md</a>)</td>
+<td>never; port 443 only</td>
+</tr>
+<tr>
+<td>Gateway probing or joining public offers, and a federation member that found its hub in an offer (<a href="../features/public-offer.html">public-offer.md</a>, <a href="../features/federation-member.html">federation-member.md</a>)</td>
+<td>never</td>
+</tr>
+<tr>
+<td>Gateway to an MCP connector (<a href="connectors.html">connectors.md</a>)</td>
+<td>never</td>
+</tr>
+<tr>
+<td>Go node to a gateway it found by discovery (<a href="../features/node-discovery.html">node-discovery.md</a>)</td>
+<td>never, except a gateway found on the local network by the operator's own LAN search</td>
+</tr>
+<tr>
+<td>Go node to a relay or a rendezvous service, <code>p2preach</code>, <code>p2pegress</code> (<a href="../features/native-reach.html">native-reach.md</a>, <a href="../commands/p2pegress.html">p2pegress.md</a>)</td>
+<td><code>reach.allow_private_relay</code>, <code>--allow-private-relay</code>, <code>P2P_EGRESS_GATEWAY_ALLOW_PRIVATE</code></td>
+</tr>
+<tr>
+<td>Sandbox egress proxy (<a href="../features/egress-proxy.html">egress-proxy.md</a>)</td>
+<td>never</td>
+</tr>
+<tr>
+<td>Witness checking a page (<a href="../features/embodied-trust.html">embodied-trust.md</a>)</td>
+<td>only addresses the operator listed</td>
+</tr>
+<tr>
+<td>Decentralized gateway to directories and peers (<a href="../features/decentralized-gateway.html">decentralized-gateway.md</a>)</td>
+<td>never; <code>DGW_DISCOVERY_PRIVATE_ALLOW</code> opens listed ranges for the advert it sends (test stacks only)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Addresses that the operator typed into a setting (a model backend, a mail server, a hub address) are not claims of a
+stranger and do not go through this rule.</p>
+<p>The Python, TypeScript, Rust and C++ nodes are deprecated (<a href="../project/decisions.html">DECISIONS.md</a>, ADR-034) and get no new
+hardening, so they keep their older checks. Use the Go node.</p>
+<h2 id="how-to-change-it">How to change it</h2>
+<ol>
+<li>
+<p>Change <code>netguard.go</code> <strong>and</strong> both <code>address_rule.ts</code> files, and add addresses for the new entry to
+<code>address-classes.json</code> (one inside the range, one just outside).</p>
+</li>
+<li>
+<p>Run the tests of both languages:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">(<span class="hljs-built_in">cd</span> P2P-AI-Nodes/Go &amp;&amp; go <span class="hljs-built_in">test</span> ./netguard)
+(<span class="hljs-built_in">cd</span> decentralized/gateway-core &amp;&amp; npm <span class="hljs-built_in">test</span>)
+(<span class="hljs-built_in">cd</span> decentralized/protocol &amp;&amp; npm <span class="hljs-built_in">test</span>)</code></pre></div>
+</li>
+<li>
+<p>Add the entry to the tables above with its source and date, and an entry to <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">SECURITY-LOG.md</a>.</p>
+</li>
+</ol>
+<p>A new cloud metadata address belongs in <code>never</code>. Opening a range that is closed today needs the owner's approval.</p>
+<h2 id="what-goes-wrong-when-it-is-wrong">What goes wrong when it is wrong</h2>
+<ul>
+<li><strong>Too open:</strong> someone who registers a node or publishes an advert can make the gateway or a node call services that
+only the operator's network should reach (server-side request forgery, CWE-918), up to the cloud's metadata service
+with the machine's credentials.</li>
+<li><strong>Too closed:</strong> ordinary nodes are refused. The log line names the setting, the caller sees &quot;node unreachable&quot;.</li>
+<li><strong>Checked in the wrong place:</strong> a check on the text of a URL is not enough, because a name can resolve to any
+address, and to another one the next time (CWE-350, CWE-367). Use <code>netguard.Control</code> on the dialer, or <code>NodeRule.call</code>
+in TypeScript; both judge the address the connection is really made to.</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/files/address-rule.md"><code>docs/files/address-rule.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/files/stage-worker-files.html"><span>Previous</span>Stage worker files: identity seed, trust file, plan ledger</a><a class="pager-next" href="../../reference/files/egress-docs-allowlist.html"><span>Next</span>The built-in allow-list of the egress proxy's docs mode</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-it-is">What it is</a></li><li class="toc-l2"><a href="#the-four-classes">The four classes</a></li><li class="toc-l2"><a href="#every-entry">Every entry</a></li><li class="toc-l3"><a href="#never">Never</a></li><li class="toc-l3"><a href="#private">Private</a></li><li class="toc-l3"><a href="#special">Special</a></li><li class="toc-l3"><a href="#ipv4-addresses-written-inside-ipv6">IPv4 addresses written inside IPv6</a></li><li class="toc-l2"><a href="#who-uses-it-and-with-which-switch">Who uses it, and with which switch</a></li><li class="toc-l2"><a href="#how-to-change-it">How to change it</a></li><li class="toc-l2"><a href="#what-goes-wrong-when-it-is-wrong">What goes wrong when it is wrong</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

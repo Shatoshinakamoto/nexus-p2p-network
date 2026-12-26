@@ -1,9 +1,120 @@
 ---
 title: Remote hands
-description: A helper that may do a few named actions on another of your own computers.
+description: Let a helper do a few named actions on another of your own computers, inside limits that you set, with a receipt at the end.
 group: Work on the network
 order: 480
+status: tested
+status_note: The whole path passed on Linux with a practice executor and with a small file program; no run that clicks in a real desktop app is in the archive.
+ref: docs/features/embodied-hands.md, docs/features/embodied-remote-hands-scope.md, docs/features/embodied-trust.md, docs/commands/p2phands.md
+lab: p2p-capability-token-scope
 ---
 # Remote hands
 
-STUB
+:::plain A house sitter with a written note
+A house sitter comes while you are away. You leave a note: "You may water the plants and take in the post. Until Friday. Call me every evening. If I do not answer, stop."
+The sitter may do what is on the note and nothing else, and writes down what was done.
+Remote hands work like this between computers. One asks, another one does a few named actions, and a signed note sets the limits.
+:::
+
+## What you can do with it
+
+A program (for example an AI agent) on your laptop can ask your desktop computer to do a small task there, such as sorting files or filling in a form in one app. The program `p2phands` is used on both sides. It passes the task through your gateway.
+
+**It is off by default.** The gateway needs `GATEWAY_EMBODIED_HANDS=on`. And nothing happens on a computer whose owner has not started `p2phands serve`.
+
+| Part | State | How to use it |
+|---|---|---|
+| Offer a computer, ask for a task, stop it | tested, off | `p2phands serve` and `p2phands request` |
+| Practice mode | default of `serve` | `--executor dry` checks every step and does nothing |
+| Real actions | tested with a program that writes a file | `--executor exec` with a program that you choose |
+| Waiting while a person uses the computer | tested on Linux with a file as the sign | `--presence-file`, on Windows also `--yield-idle-s` |
+| Working in a real desktop app | code exists, no archived run | needs an executor for that app |
+| Moving a robot | code exists, needs the record of a rehearsal in a simulator | never tried with a real one |
+
+## How it works
+
+1. The owner of the desktop computer starts `serve` and says what it offers: which kind of task, which apps, and who may ask.
+2. The asker writes a **scope**: the note with the limits. It is signed with the asker's key.
+3. The gateway checks the scope against the offer and puts the task in a queue.
+4. The helper on the desktop computer checks it again. Then it asks before **every single step**: is this action in the scope?
+5. While the task runs, the asker sends a sign of life. If it stops, the task stops.
+6. At the end the helper reports a result and can add the fingerprint of a receipt.
+
+```sh
+p2phands keygen --out provider.seed        # on the desktop, prints its public key
+p2phands keygen --out requester.seed       # on the laptop, prints its public key
+
+p2phands serve --node-key provider.seed --apps notepad --os windows:11 \
+  --requesters "$REQUESTER_PUB" --executor dry --steps steps.json
+
+p2phands request --requester-key requester.seed --provider "$HP" --node "$PROVIDER_PUB" \
+  --capability desktop.app --apps notepad --intents navigate,click,read
+```
+
+`steps.json` holds the practice steps, for example `[{"intent":"read","app":"notepad","reversibility":"undoable","handles":[]}]`. `$PROVIDER_PUB` and `$REQUESTER_PUB` are the public keys that `keygen` printed. `$HP` is the id that `serve` prints, it starts with `hp_`. The gateway address and the file with your gateway key come from `P2P_HANDS_GATEWAY` and `P2P_HANDS_KEY_FILE`. For a gateway without https on your own computer add `--allow-http`.
+
+```text title="real answers of request with this one step, ids and time left out"
+task ht_… queued (scope sc_…)
+status=done steps=1 error=<nil>
+```
+
+## What a scope can say
+
+- **Kind of task**, one of nine, for example `desktop.app`, `browser.page`, `files.organise`, `device.print`.
+- **Actions**, from a fixed list of 14: `navigate`, `read`, `click`, `type_handle`, `select`, `scroll`, `edit_document`, `create_file`, `move_file`, `rename_file`, `print`, `capture`, `move_robot`, `wait`. There is no word for paying, sending, publishing, deleting or typing a password. A scope with such a word is not valid.
+- **Limits**: up to 8 apps, 1 to 200 steps, valid for 30 minutes at most.
+- **Lease**: 10 to 600 seconds without a sign of life and the task ends.
+- **Can it be undone?** `undoable`, or `compensable` (it can be put right again). Nothing beyond that is possible.
+
+These refusals are real ones:
+
+| What was tried | Answer |
+|---|---|
+| an app that the owner did not offer | `not_offered` |
+| a step that is not in the scope | `intent_not_in_scope`, task failed |
+| the action `pay` | `the scope is not valid: bad_scope` |
+| the owner sits at the computer | `person_present` or `owner_present` |
+| no more signs of life | `lease_lapsed`, task stopped |
+| a key that is not on the list of askers | `requester_not_allowed` |
+
+## Who says yes
+
+The owner says yes by starting `serve` with these limits. **There is no window that asks before each task.** Without `--requesters`, everybody with a key for your gateway can ask. So name the keys that you know there, offer as few apps as possible, and set a short time with `--offer-s` (from 60 seconds to 8 hours, 2 hours if you say nothing).
+
+With `--presence-file` the person comes first: while this file exists, new tasks are refused and a running one stops, or waits if you set `--yield-wait-s`.
+
+## Receipts and reputation
+
+A receipt is a record of what was done. The helper sends only its fingerprint (64 hex characters). The gateway counts a task as good for the reputation of a computer only when the receipt is proven to be in a signed log, the asker did not object, and no witness said no. Without such a log (`GATEWAY_EMBODIED_RECEIPT_LOG_KEYS`) no task counts as good.
+
+:::secure How it is kept safe
+- Every step is checked on the computer that does the work, not only in the gateway.
+- The scope is signed. The helper refuses one that was changed, is too old, or was made for another computer.
+- One receipt can stand for one task only.
+- An outside program is started with fixed arguments and without a shell.
+:::
+
+:::honest What this does not do
+- `p2phands` builds no sandbox. The words `vm`, `container` and so on say what the owner promises. Your executor program runs with your rights, so it must do the locking in.
+- The check works on what the executor says it will do next. A dishonest executor program can do something else. Use only one that you trust.
+- A receipt shows what the helper reported. It is no proof that the work is good.
+- The gateway sees the scopes, the results and who asked whom.
+- Checked on Linux with practice steps and test programs: [asking, doing, stopping](repo:HistoryTest/runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501/RUN.md), [long tasks and a restart](repo:HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md), [waiting for the person](repo:HistoryTest/runs/2026-12-22_111553Z_embodied-yield-resume_9e09de8/RUN.md). The archive has no run on Windows, on macOS or with two real computers.
+:::
+
+:::code Where this lives in the code
+- [embodiedscope](repo:P2P-AI-Nodes/Go/embodiedscope): the scope, the lists of words and the check of each step.
+- [embodiedhands](repo:P2P-AI-Nodes/Go/embodiedhands): the helper on the computer that does the work.
+- [embodied_hands.go](repo:P2P-AI-Gateways/Go/internal/gateway/embodied_hands.go) and [embodied_trust.go](repo:P2P-AI-Gateways/Go/internal/gateway/embodied_trust.go): queue, leases and reputation in the gateway.
+- [p2phands](repo:P2P-AI-Nodes/Go/cmd/p2phands): the program.
+:::
+
+All options of `serve`:
+
+```gen flags program=p2phands cmd="serve"
+```
+
+## Next
+
+- [Port forwards and signals](port-forwards-and-signals.html): tell another computer that something is finished.
+- [Agent runs](agent-runs.html): tasks that a model does on the gateway side.

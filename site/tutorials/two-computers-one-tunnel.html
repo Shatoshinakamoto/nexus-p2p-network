@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tunnel between two computers · NEXUS P2P Network</title>
+<meta name="description" content="Make keys, start a relay and open a port of one computer on another one with p2preach. Tried on one computer with two folders.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="A tunnel between two computers">
+<meta property="og:description" content="Make keys, start a relay and open a port of one computer on another one with p2preach. Tried on one computer with two folders.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="tutorials">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html">Learn</a><a href="../tutorials/index.html" aria-current="true">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Tutorials <span class="count">1</span></summary><ul><li><a href="../tutorials/index.html">Overview</a></li></ul></details>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Ask your gateway, live and in two languages</a></li><li><a href="../tutorials/web-client-hello.html">Your first web page that asks the network</a></li><li><a href="../tutorials/run-segmented-stack.html">Run the container stack with separate networks</a></li></ul></details>
+<details class="side-group" open><summary>The network <span class="count">4</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">See your node, ask why it was chosen, and switch it off</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">One node for two gateways</a></li><li><a href="../tutorials/two-computers-one-tunnel.html" aria-current="page">A tunnel between two computers</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">One account, two gateways</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">4</span></summary><ul><li><a href="../tutorials/nexus-engine-and-ide-integration.html">NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Let a model repair a small program</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Look for weak spots in a program, and put a guard on a model</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">Run a model in two halves and measure it</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>The network</span><span class="sep">/</span><span>A tunnel between two computers</span></p>
+<article class="content prose">
+<h1 id="a-tunnel-between-two-computers">A tunnel between two computers</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill pill-lab" href="../lab/p2p-relay-fallback-tunnel.html">Interactive 3D Lab: Loopback-Safe TURN/Relay Fallback</a><a class="pill" href="../reference/commands/p2preach.html">Reference: p2preach: the connectivity agent</a><a class="pill" href="../reference/features/reach-port-forward.html">Reference: Forward a port of a remote dev server to my machine (SHP-N15)</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">What you build here</p><div class="callout-body">
+<p>A small web page runs on a &quot;server&quot;. You want to read it on a &quot;laptop&quot;, but the laptop can not reach the server directly.
+So both call a third program, the relay, and it connects them, like a switchboard connects two phone calls.
+You do all of it on one computer. Two folders stand for the two computers, so nothing on your network changes and you can not break anything.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>Linux or macOS with a terminal. We ran every step on Linux. It has not been tried on macOS or Windows.</li>
+<li>Go 1.27 or newer to build the program, Python 3 for the test page, and <code>curl</code>.</li>
+<li>A normal user account. The program refuses to run as <code>root</code>.</li>
+<li>About 15 minutes and five terminal windows. The first build downloads a few packages.</li>
+</ul>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Build the program<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In the folder of the repository:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">mkdir</span> -p ~/tunnel-test
+<span class="hljs-built_in">cd</span> P2P-AI-Nodes/Go
+go build -o ~/tunnel-test/p2preach ./cmd/p2preach
+<span class="hljs-built_in">cd</span> ~/tunnel-test
+<span class="hljs-built_in">mkdir</span> -m 700 server laptop relay</code></pre></div>
+<p>You now have one program and three folders. In every new window, go there first with <code>cd ~/tunnel-test</code>.</p>
+</div></section>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Give each computer a key<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>A key pair is like a lock and its only key. The public part may be known by everybody. The secret part stays in the file.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">./p2preach keygen --public-key --out server/agent.key | <span class="hljs-built_in">tee</span> server/public.txt
+./p2preach keygen --public-key --out laptop/device.key | <span class="hljs-built_in">tee</span> laptop/public.txt</code></pre></div>
+<p>Each command says that it made a new key and prints three lines: a short id, a name made from it, and the public key.</p>
+<div class="code" data-lang="text" data-title="the three lines for the server"><div class="code-title">the three lines for the server</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">3f554a47b145c12275b59b5f9446870cc0cca6d6
+3f554a47b145c12275b59b5f9446870cc0cca6d6.reach.p2p-ai.invalid
+o6yVj9gNPUIE63h7gl68LJe7wtGV0bH3e3g4p8uuTVY=</code></pre></div>
+<p>Your lines are different. Never send the files <code>agent.key</code> and <code>device.key</code> to anybody.</p>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Start the relay (window 1)<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">./p2preach relay --name localhost --self-signed relay \
+  --listen 127.0.0.1:22443 2&gt;&amp;1 | <span class="hljs-built_in">tee</span> relay.log</code></pre></div>
+<p>The last line shows the address of the relay. The long number at the end is the fingerprint of its certificate. Whoever uses this address notices a false relay.</p>
+<div class="code" data-lang="text" data-title="answer, time and one line left out"><div class="code-title">answer, time and one line left out</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2preach 0.4.0: relay localhost on 127.0.0.1:22443 (STUN true, dial allow-list off)
+p2preach relay url=https://localhost:22443/pin/37e3fab2b4d6b1f2...</code></pre></div>
+<p>Leave this window open.</p>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Start the web page (window 2)<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">mkdir</span> server/page
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;&lt;h1&gt;Hello from the server&lt;/h1&gt;&#x27;</span> &gt; server/page/index.html
+python3 -m http.server 22300 --<span class="hljs-built_in">bind</span> 127.0.0.1 --directory server/page</code></pre></div>
+<p>This is the program that you want to reach. Leave it running.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Let the server offer its port (window 3)<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>The first lines read the relay address and put the public key of the laptop on the list of allowed keys.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">URL=$(grep -o <span class="hljs-string">&#x27;https://[^ ]*&#x27;</span> relay.log | <span class="hljs-built_in">head</span> -1)
+sed -n 3p laptop/public.txt &gt; server/forward-keys
+./p2preach serve --relay <span class="hljs-string">&quot;<span class="hljs-variable">$URL</span>&quot;</span> --allow-private-relay --key-file server/agent.key \
+  --port-forward-ports 22300 --port-forward-keys server/forward-keys \
+  --port-forward-admin <span class="hljs-string">&quot;<span class="hljs-variable">$PWD</span>/server/forwards.sock&quot;</span></code></pre></div>
+<p>You see that one port and one key are allowed, and that the relay accepted the server:</p>
+<div class="code" data-lang="text" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">port forwarding on: service port 4700, 1 allowed ports, 1 device keys, at most 8 forwards
+reach tunnel kind=register outcome=ok gateway=3f554a47b145...</code></pre></div>
+<p><code>--allow-private-relay</code> is needed here because the relay runs on your own computer. Without it the program refuses local addresses.</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Open the port on the laptop (window 4)<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">URL=$(grep -o <span class="hljs-string">&#x27;https://[^ ]*&#x27;</span> relay.log | <span class="hljs-built_in">head</span> -1)
+AGENT_ID=$(sed -n 1p server/public.txt)
+AGENT_KEY=$(sed -n 3p server/public.txt)
+./p2preach forward --relay <span class="hljs-string">&quot;<span class="hljs-variable">$URL</span>&quot;</span> --allow-private-relay \
+  --to <span class="hljs-string">&quot;<span class="hljs-variable">$AGENT_ID</span>.reach.p2p-ai.invalid:4700&quot;</span> --server-key <span class="hljs-string">&quot;<span class="hljs-variable">$AGENT_KEY</span>&quot;</span> \
+  --device-key-file laptop/device.key --remote-port 22300 --listen 127.0.0.1:22301</code></pre></div>
+<div class="code" data-lang="text" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">reach dial kind=punch outcome=failed err="reach: no UDP candidates (UDP blocked?)"
+forward f411d80d34b3... open: 127.0.0.1:22301 reaches port 22300 on gateway 3f554a47b145...,
+  key exchange: post-quantum hybrid</code></pre></div>
+<p>The line with <code>punch</code> is expected. The program also looks for a direct path without the relay, and on one computer there is none.</p>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>Read the page through the tunnel<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Open a fifth window and ask for the page. Your browser at <code>http://127.0.0.1:22301/</code> works too.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl http://127.0.0.1:22301/</code></pre></div>
+<div class="code" data-lang="text" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">&lt;h1&gt;Hello from the server&lt;/h1&gt;</code></pre></div>
+<p>You asked port 22301, but the answer came from port 22300, through the relay. Look at window 1: the relay wrote down how many bytes went through (<code>bytes_down</code>), and nothing of the page.</p>
+</div></section>
+<section class="step" id="step-8" data-step="8"><h3 class="step-title"><span class="step-num">8</span>See who is connected, and close it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">./p2preach forwards list --admin <span class="hljs-string">&quot;<span class="hljs-variable">$PWD</span>/server/forwards.sock&quot;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="answer, two columns left out"><div class="code-title">answer, two columns left out</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">FORWARD                           PORT   CONNS  KEY EXCHANGE
+f411d80d34b36de9e0654821b1e563a4  22300  0      post-quantum hybrid</code></pre></div>
+<p>Now close it. Put your own number from the first column here:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">./p2preach forwards close --admin <span class="hljs-string">&quot;<span class="hljs-variable">$PWD</span>/server/forwards.sock&quot;</span> f411d80d34b36de9e0654821b1e563a4</code></pre></div>
+<p>The answer is <code>closed</code>. The program in window 4 ends and says <code>the serving side closed the forward</code>. The <code>curl</code> command from before now fails with <code>Couldn't connect to server</code>.</p>
+</div></section>
+<section class="step" id="step-9" data-step="9"><h3 class="step-title"><span class="step-num">9</span>Try something that is not allowed<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In window 4, start the <code>./p2preach forward</code> command again with <code>--remote-port 22</code> instead of <code>22300</code>:</p>
+<div class="code" data-lang="text" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2preach: forward refused (port_not_allowed): the serving machine does not expose this port (its --port-forward-ports list)</code></pre></div>
+<p>With a key that is not on the list you get <code>unknown_key</code>.</p>
+</div></section>
+<aside class="callout honest"><p class="callout-title">What this tutorial does not show</p><div class="callout-body">
+<ul>
+<li><strong>Two real computers need a relay that both can reach.</strong> Start it on a computer with a public address or name, for example <code>--name relay.example.org</code>, let its port through the firewall (TCP, and UDP for the direct path), listen on more than <code>127.0.0.1</code>, and give the <code>url=</code> line to both sides. Then leave out <code>--allow-private-relay</code>. We did not try this over the internet for this page.</li>
+<li>You must bring the public keys to the other computer yourself, on a way that you trust.</li>
+<li>On one computer no direct path is found, so you do not see hole punching here.</li>
+<li>Everybody who can use your laptop can open the page while the forward runs.</li>
+<li>A relay can not read the page, but it knows who is connected, when and how much. See <a href="../learn/what-a-relay-sees.html">What a relay can see</a>.</li>
+</ul>
+</div></aside>
+<h2 id="stop-and-clean-up">Stop and clean up</h2>
+<p>Press Ctrl and C in windows 4 (if something still runs there), 3, 2 and 1, in this order. Then delete the folder with the keys:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">rm</span> -r ~/tunnel-test</code></pre></div>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a>: limits, key lists and how to take a device off.</li>
+<li><a href="../learn/reach.html">Two computers behind routers</a>: how a direct path is found, and when it can not work.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/multi-upstream-node-and-slots.html"><span>Previous</span>One node for two gateways</a><a class="pager-next" href="../tutorials/federation-accounts-and-nexus-parity.html"><span>Next</span>One account, two gateways</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l3"><a href="#step-1">1. Build the program</a></li><li class="toc-l3"><a href="#step-2">2. Give each computer a key</a></li><li class="toc-l3"><a href="#step-3">3. Start the relay (window 1)</a></li><li class="toc-l3"><a href="#step-4">4. Start the web page (window 2)</a></li><li class="toc-l3"><a href="#step-5">5. Let the server offer its port (window 3)</a></li><li class="toc-l3"><a href="#step-6">6. Open the port on the laptop (window 4)</a></li><li class="toc-l3"><a href="#step-7">7. Read the page through the tunnel</a></li><li class="toc-l3"><a href="#step-8">8. See who is connected, and close it</a></li><li class="toc-l3"><a href="#step-9">9. Try something that is not allowed</a></li><li class="toc-l2"><a href="#stop-and-clean-up">Stop and clean up</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>
