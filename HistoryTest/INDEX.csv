@@ -2352,3 +2352,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
 2026-12-26_142133Z_sandbox-windows_ad3b94a,2026-12-26T14:21:33Z,sandbox-windows,ad3b94a,,user PC (Windows),pass,80,0,3,"Windows job runner after the job-variable fix: Go and Rust halves, long paths, refusals (PC)"
 2026-12-26_142146Z_embodied-own-machines_6fb645c,2026-12-26T14:21:46Z,embodied-own-machines,6fb645c,,cloud container,pass,36,0,0,Remote hands only for the owner's own machines (ENW-37)
+2026-12-26_142324Z_ci-replay_ba30c5c,2026-12-26T14:23:24Z,ci-replay,ba30c5c,,cloud container,pass,,,,"CI steps for the Go node, the scripts and the code scan with ENW-37 merged in"
