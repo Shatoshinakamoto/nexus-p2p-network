@@ -86,7 +86,10 @@
   names only in part, so such a skill could be accepted. Affected: gateways with `GATEWAY_EMBODIED_COMMONS=on` (off by
   default) of `v0.1.0-alpha.1`, `.2`, `.3`, `.5` and of every image published from `main` between 2026-12-12 and this
   change. **Please update**; severity and advice are in the [SECURITY-LOG](SECURITY-LOG.md) entry of the same day.
-- `embodiedpack.IrreversibleSkills` follows the rule of nexus-database, and both pass the same list of 61 targets.
+- The same check now reads a pack's screen map (`atlas`) too, at publish and at each start. A pack whose map names such a step,
+  or cannot be read, is refused.
+- `embodiedpack.IrreversibleSkills` and the new `IrreversibleMapSteps` follow the rule of nexus-database, and pass the same list
+  of 61 targets.
 - Skills whose text repeats a field, or spells one with capital letters, are refused as not readable (`bad_pack`). No program
   of ours writes such text.
 
@@ -94,6 +97,10 @@
 - At each start the gateway checks its stored packs again. A pack that would be refused today is not offered any more; the
   log names it, and its file stays in `packs/`.
 - A refused pack leaves a log line with the key id, the pack id and the reason code.
+
+### Fixed
+- An app-update warning names the newest version on which a pack fails: 10.0 is newer than 9.0. The versions of a pack are
+  listed oldest first by the same rule.
 
 ## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
 

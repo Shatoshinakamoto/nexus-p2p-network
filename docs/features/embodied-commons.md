@@ -15,7 +15,7 @@ EMB-14). The commons lets a gateway hold those packs for the whole network:
   pack and app version; the score is the Wilson lower bound over the reporting keys, where each key is one voice: the
   share of the app versions it reported on where the pack worked.
 - **EMB-42 app-update early warning**: when at least *k* distinct reporters (default 5) see a pack fail on an app
-  version while it worked on another, the commons lists a warning so other nodes switch to a fallback first.
+  version while it worked on another, the commons lists a warning (for the newest such version) so other nodes switch to a fallback first.
 
 ## 2. How it works
 
@@ -89,15 +89,16 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 
 ## 6. Limitations & known risks
 
-- ENW-12 skill check: a pack whose skills segment has a step targeting an irreversible label (send, pay, purchase,
+- ENW-12 check: a pack whose skills or screen map (`atlas`) have a step targeting an irreversible label (send, pay, purchase,
   delete, publish, password, ...; list `embodiedpack.IrreversibleWords`) is refused with `irreversible_step`. It reads
   the name of the last element of a target, up to 32 words. Until 2026-12-26 it read some names only in part
   ([SECURITY-LOG](../SECURITY-LOG.md)). A stored pack that would be refused today is not offered any more: the start log names
   it, the index forgets it at its next change, and its file stays in `packs/` until you delete it.
 - That check reads English labels only; icon-only or translated buttons pass it, which is why executors still classify
-  every step from the saga journal and remote hands refuse irreversible steps whatever a skill says. A pack's screen map
-  (`atlas`) is not checked here; nexus-database leaves such steps out when it imports or exports a map.
-
+  every step from the saga journal and remote hands refuse irreversible steps whatever a skill says. nexus-database leaves
+  such steps out when it exports a map; a pack with a map from an older program may be refused, so export it again.
+- App versions are free text. They are ordered as people read them (9.0 before 10.0, 2.0-beta before 2.0), by the rule of
+  nexus-database; no rule is right for every label.
 - Federation (ENW-1, section 9) shares heads only; fetching a body from another gateway needs a key there.
 - `app_version` is the uploader's label, not signed in the pack; ENW-11 moves a version fingerprint into the head
   (format change agreed with the nexus thread first).
@@ -110,8 +111,8 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 | Answer | Meaning |
 |---|---|
 | 404 `not_found` on every route | `GATEWAY_EMBODIED_COMMONS` is off |
-| 400 `bad_pack` | not a valid `nexus-embodb-pack-v1` (signature, head, root, segment or size), or its skills are not readable: not the expected JSON, a field that is there twice, or one spelled with capital letters |
-| 400 `irreversible_step` | a skill has a step that sends, pays, publishes, deletes or touches credentials; remove the skill from the pack |
+| 400 `bad_pack` | not a valid `nexus-embodb-pack-v1` (signature, head, root, segment or size), or its skills or screen map are not readable: not the expected JSON, a map step that is not `kind\|target`, a field that is there twice, or one spelled with capital letters |
+| 400 `irreversible_step` | a skill or the screen map has a step that sends, pays, publishes, deletes or touches credentials; the message says which; remove it from the pack |
 | log line `stored pack=... is no longer offered` | an older gateway accepted this pack and today's check refuses it (section 6) |
 | 403 on replays | your key uploaded a pack of this publisher |
 | 400 `no_such_skill` on replays | the report names an app and intent for which this pack has no verified skill (see `intents` in its summary) |

@@ -6,7 +6,7 @@
 // rate and per-key caps (CWE-770); votes: uploader self-vote refused, one vote per key and version (replay cannot
 // inflate, CWE-294), Wilson score, warnings only at k distinct reporters (CWE-359); delete by uploader only (others
 // get 404, CWE-639); persistence across restart and a tampered pack file failing start-up (NIST SI-7, CWE-636); skills
-// that send, pay or delete are refused, and one that an older gateway stored is no longer offered (ENW-12).
+// and screen maps that send, pay or delete are refused, and one that an older gateway stored is no longer offered (ENW-12).
 package gateway
 
 import (
@@ -368,6 +368,18 @@ func skillsPack(t *testing.T, segment string) json.RawMessage {
 	return b
 }
 
+// mapPack is a signed pack whose screen map has one step, which clicks target.
+func mapPack(t *testing.T, target string) json.RawMessage {
+	t.Helper()
+	_, priv, _ := ed25519.GenerateKey(rand.Reader)
+	b, err := embodiedpack.Sign(priv, time.Now().Add(-time.Minute).UnixMilli(), []string{"mail"}, map[string]string{
+		"atlas": `{"states":[],"edges":[{"from":"a","action":"click|` + target + `","to":"b","ok":1,"fail":0}]}`})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
 // skillPack is a signed pack of one skill with one step that clicks target.
 func skillPack(t *testing.T, target string) json.RawMessage {
 	t.Helper()
@@ -397,6 +409,8 @@ func TestCommonsRefusesIrreversibleSkill(t *testing.T) {
 		{skillPack(t, "pane:Compose/button:Send"), "irreversible_step"},
 		{skillPack(t, "pane:Compose/button:Send/Receive"), "irreversible_step"},
 		{skillsPack(t, `{"skills":"Compose"}`), "bad_pack"},
+		{mapPack(t, "pane:Compose/button:Send"), "irreversible_step"}, // routes are planned from the screen map
+		{mapPack(t, "pane:Compose|button:Open"), "bad_pack"},
 		// A key that is there twice may mean one step here and another to the program that imports the skill (CWE-436).
 		{skillsPack(t, `{"skills":[{"skill":{"name":"s1","steps":[{"action":{"target":"button:Send","target":"button:Compose"}}]}}]}`), "bad_pack"},
 	} {
@@ -411,25 +425,34 @@ func TestCommonsRefusesIrreversibleSkill(t *testing.T) {
 			t.Fatalf("%s: the log says %q", c.code, logged)
 		}
 	}
-	if r := e.call("POST", "/v1/embodied/packs", k, Map{"pack": skillPack(t, "pane:Compose/button:Save draft"), "app_version": "1.0"}); r.status != 201 {
-		t.Fatalf("harmless step: %d %s", r.status, r.text)
+	for _, p := range []json.RawMessage{skillPack(t, "pane:Compose/button:Save draft"), mapPack(t, "pane:Compose/button:Save draft")} {
+		// Each with a key of its own: one key may publish once in 5 s.
+		if r := e.call("POST", "/v1/embodied/packs", e.userKey(-1), Map{"pack": p, "app_version": "1.0"}); r.status != 201 {
+			t.Fatalf("harmless step: %d %s", r.status, r.text)
+		}
 	}
 }
 
 // TestCommonsStopsOfferingAStoredIrreversibleSkill: a pack that an older gateway stored under a weaker check is not offered
 // after the update. The gateway starts, the other packs stay, and the index forgets the pack at its next change.
 func TestCommonsStopsOfferingAStoredIrreversibleSkill(t *testing.T) {
+	t.Run("skills", func(t *testing.T) { storedPackIsLeftOut(t, "skills", skillPack(t, "button:Send/Receive")) })
+	t.Run("atlas", func(t *testing.T) { storedPackIsLeftOut(t, "atlas", mapPack(t, "button:Send")) })
+}
+
+// storedPackIsLeftOut puts pack, which has the one segment named, into a store as an older gateway would have, and starts on it.
+func storedPackIsLeftOut(t *testing.T, segment string, pack json.RawMessage) {
 	dir := t.TempDir()
 	e := commonsEnv(t, dir)
 	good := e.call("POST", "/v1/embodied/packs", e.userKey(-1), Map{"pack": skillPack(t, "button:Save draft"), "app_version": "1.0"}).json["id"].(string)
 	vote(e, e.userKey(-1), good, "1.0", 1, 0)
 	// What an older gateway left behind: the pack's file, its entry and a vote in the index.
 	now := time.Now()
-	v, err := embodiedpack.Parse(skillPack(t, "button:Send/Receive"), commonsMaxPackBytes, now)
+	v, err := embodiedpack.Parse(pack, commonsMaxPackBytes, now)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := v.Subset("skills")
+	raw, err := v.Subset(segment)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -447,7 +470,7 @@ func TestCommonsStopsOfferingAStoredIrreversibleSkill(t *testing.T) {
 	}
 	ix := read()
 	ix.Packs = append(ix.Packs, &commonsPack{ID: bad, Publisher: v.Publisher, Apps: v.Head.Apps, AppVersion: "1.0", CreatedAt: v.Head.CreatedAt,
-		Bytes: len(raw), Segments: []string{"skills"}, Uploader: "key_older", AddedAt: now.UnixMilli()})
+		Bytes: len(raw), Segments: []string{segment}, Uploader: "key_older", AddedAt: now.UnixMilli()})
 	ix.Votes = append(ix.Votes, commonsVote{Pack: bad, Key: "key_voter", Version: "1.0", OK: true})
 	b, _ := json.Marshal(ix)
 	if err := os.WriteFile(index, b, 0o600); err != nil {

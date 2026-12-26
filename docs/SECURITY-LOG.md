@@ -81,7 +81,7 @@
   ([run](../HistoryTest/runs/2026-12-22_191030Z_release-workflow_8436541/RUN.md)). The images, their signatures and the real
   upload run on GitHub only and are checked with the next pre-release.
 
-## 2026-12-26 — Embodied commons: a skill that sends or pays could be accepted (please update)
+## 2026-12-26 — Embodied commons: a pack with a step that sends or pays could be accepted (please update)
 - **Type:** patch
 - **CVE / CWE / advisory:** none assigned. CWE-184, CWE-20, CWE-436; OWASP LLM06
 - **Severity:** 3.0 low, `CVSS:3.1/AV:N/AC:H/PR:L/UI:R/S:C/C:N/I:L/A:N`, our own assessment; no EPSS without a CVE; KEV no
@@ -90,13 +90,13 @@
   and this change.
 - **What was fixed:** the commons promises to refuse a skill with a step that sends, pays, publishes, deletes or touches
   credentials. It read some button names only in part, and the text of the skills less strictly than programs that import
-  them do, and could accept such a skill.
+  them do, and could accept such a skill. The same promise now holds for the pack's screen map, from which routes are planned.
 - **What to do:** update the gateway. Packs that it accepted before are checked again at the start, and one that would be
   refused today is not offered any more; the log names it. If you imported skills from a commons, update nexus-database as
   well: since 2026-12-22 it leaves such steps out, also when they were imported earlier.
 - **Why it is secure now:** a name is read whole, by the same rule as in nexus-database. One list of 61 targets is a test on
   both sides, and both gave the same answer for 400,000 random targets. Text that two programs could read in two ways is
-  refused (CWE-436). The time grows with the length of a target, not with its square (CWE-407, NIST SC-5). A refusal is on
+  refused (CWE-436). Skills and screen map are checked by the same function. The time grows with the length of a target, not with its square (CWE-407, NIST SC-5). A refusal is on
   record (NIST AU-2).
 - **Accepted risk:** as before, this is a check of English labels: an icon or a label in another language is not
   recognised. An agent that replays a skill still judges each step itself, imports only from publishers its owner listed,

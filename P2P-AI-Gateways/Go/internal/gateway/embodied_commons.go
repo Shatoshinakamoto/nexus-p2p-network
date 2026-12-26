@@ -218,7 +218,7 @@ func (c *embodiedCommons) load() error {
 		}
 		// SECURITY: an older gateway may have stored a pack under a weaker check, so what may be published decides again
 		// what is offered (OWASP LLM06, ENW-12).
-		if e := commonsSkillsRefusal(v); e != nil {
+		if e := commonsStepsRefusal(v); e != nil {
 			log.Printf("embodied commons: stored pack=%s is no longer offered (%s)", p.ID, e.code)
 			leftOut[p.ID] = true
 			continue
@@ -269,21 +269,30 @@ func (p *commonsPack) derive(v *embodiedpack.Verified) {
 	p.merkle = v.Head.MerkleRoot
 }
 
-// commonsSkillsRefusal says why the skills of the verified pack v may not be offered here, or nil when they may.
+// commonsStepsRefusal says why the skills or the screen map of the verified pack v may not be offered here, or nil when
+// they may.
 //
-// SECURITY: ENW-12, a commons skill is replayed automatically by others, so no step may target an irreversible action
-// (send, pay, delete, credentials). Unreadable skills fail closed (CWE-20, OWASP LLM06).
-func commonsSkillsRefusal(v *embodiedpack.Verified) *apiErr {
-	seg, has := v.Pack.Segments["skills"]
-	if !has {
-		return nil
+// SECURITY: ENW-12, a commons skill is replayed automatically by others and routes are planned from the map, so no step in
+// either may target an irreversible action (send, pay, delete, credentials). What cannot be read fails closed (CWE-20,
+// OWASP LLM06).
+func commonsStepsRefusal(v *embodiedpack.Verified) *apiErr {
+	if seg, has := v.Pack.Segments["skills"]; has {
+		bad, err := embodiedpack.IrreversibleSkills(seg)
+		if err != nil {
+			return newErr(400, "the skills segment is not readable", "bad_pack")
+		}
+		if len(bad) > 0 {
+			return newErr(400, "a skill has a step that targets an irreversible action (send, pay, delete, credentials); remove it from the pack", "irreversible_step")
+		}
 	}
-	bad, err := embodiedpack.IrreversibleSkills(seg)
-	if err != nil {
-		return newErr(400, "the skills segment is not readable", "bad_pack")
-	}
-	if len(bad) > 0 {
-		return newErr(400, "a skill has a step that targets an irreversible action (send, pay, delete, credentials); remove it from the pack", "irreversible_step")
+	if seg, has := v.Pack.Segments["atlas"]; has {
+		bad, err := embodiedpack.IrreversibleMapSteps(seg)
+		if err != nil {
+			return newErr(400, "the atlas segment is not readable", "bad_pack")
+		}
+		if bad > 0 {
+			return newErr(400, "the screen map has a step that targets an irreversible action (send, pay, delete, credentials); remove it from the pack", "irreversible_step")
+		}
 	}
 	return nil
 }
@@ -421,7 +430,7 @@ func (c *embodiedCommons) summaryLocked(p *commonsPack, k *APIKey) Map {
 	for n := range versions {
 		names = append(names, n)
 	}
-	sort.Strings(names)
+	sort.Slice(names, func(i, j int) bool { return compareAppVersions(names[i], names[j]) < 0 })
 	for _, n := range names {
 		vs = append(vs, Map{"app_version": n, "ok_votes": versions[n][0], "fail_votes": versions[n][1]})
 	}
@@ -485,11 +494,11 @@ func (c *embodiedCommons) warningLocked(p *commonsPack) Map {
 		if ver != p.AppVersion {
 			workedOn = append(workedOn, p.AppVersion)
 		}
-		sort.Strings(workedOn)
+		sort.Slice(workedOn, func(i, j int) bool { return compareAppVersions(workedOn[i], workedOn[j]) < 0 })
 		workedOn = slicesCompactStrings(workedOn)
 		w := Map{"pack": p.ID, "apps": p.Apps, "app_version": ver, "reporters": n,
 			"fail_share": math.Round(float64(t.fail)/float64(n)*1000) / 1000, "worked_on": workedOn}
-		if best == nil || ver > best["app_version"].(string) {
+		if best == nil || compareAppVersions(ver, best["app_version"].(string)) > 0 {
 			best = w
 		}
 	}
@@ -603,7 +612,7 @@ func (g *Gateway) commonsPublish(w http.ResponseWriter, r *http.Request, k *APIK
 		return newErr(400, "a published pack must carry at least one segment", "bad_pack")
 	}
 	id := "pk_" + v.ID
-	if e := commonsSkillsRefusal(v); e != nil {
+	if e := commonsStepsRefusal(v); e != nil {
 		// SECURITY: ids and a fixed word only (NIST AU-2, CWE-532).
 		log.Printf("embodied commons: refused key=%s pack=%s (%s)", k.ID, id, e.code)
 		return e

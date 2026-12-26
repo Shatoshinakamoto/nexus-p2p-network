@@ -414,6 +414,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_trust.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_trust_e2e_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_trust_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_versions.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_versions_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/engine_lanes.go
 644 P2P-AI-Gateways/Go/internal/gateway/engine_ledger.go
 644 P2P-AI-Gateways/Go/internal/gateway/engine_ledger_test.go
@@ -1166,6 +1168,8 @@
 644 P2P-AI-Nodes/Go/embodiedhands/watch_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/witness.go
 644 P2P-AI-Nodes/Go/embodiedhands/witness_test.go
+644 P2P-AI-Nodes/Go/embodiedpack/atlas.go
+644 P2P-AI-Nodes/Go/embodiedpack/atlas_test.go
 644 P2P-AI-Nodes/Go/embodiedpack/embodiedpack.go
 644 P2P-AI-Nodes/Go/embodiedpack/embodiedpack_test.go
 644 P2P-AI-Nodes/Go/embodiedpack/enw12_vectors_test.go
