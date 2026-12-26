@@ -36,7 +36,7 @@
 <details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
 <details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
 <details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
-<details class="side-group" open><summary>Work on the network <span class="count">10</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html" aria-current="page">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">11</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html" aria-current="page">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/training-board.html">Let another computer train for you</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
 <details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
 <details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
 <details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
@@ -86,7 +86,10 @@ there is Python. No AI model takes part in this. The report says for every tool 
 <ul>
 <li><strong>Always</strong>: the built-in rules. They look at each line for patterns, such as a command built from text, a password in the
 source, or a check of certificates that was switched off. They read files with common endings for source code, up to 2 MiB
-each, and pass over the rest without a word.</li>
+each. Since 26 December 2026 the report lists each such file that was not read, with the reason, under &quot;Not scanned&quot;. Three
+things are still passed over without a word: files with other endings, links, and the folders <code>.git</code>, <code>node_modules</code>, <code>vendor</code>,
+<code>venv</code>, <code>.venv</code>, <code>target</code>, <code>dist</code>, <code>build</code> and <code>__pycache__</code>. We put a copy of the bad program into <code>build</code>, and it was neither
+read nor counted.</li>
 <li><strong>When they are installed</strong>: Semgrep, Bandit, Gosec, Gitleaks, Flawfinder, ShellCheck, Trivy, checksec, Hadolint, REA. The
 repository has a recipe for an image with all of these but Trivy.</li>
 <li><strong>With a recording of your website</strong> (a HAR file from your browser): some checks of headers and cookies. Nothing is sent to
@@ -116,6 +119,16 @@ These lines are from a small practice program:</p>
 | error   | p2plab/py-eval-exec        | CWE-95  | app.py:20 | Dynamic code execution from a string (eval/exec).
 | warning | p2plab/sql-concat          | CWE-89  | app.py:8  | SQL statement built by string concatenation.
 | warning | p2plab/weak-hash-md5       | CWE-328 | app.py:16 | MD5 is not safe for security use.</code></pre></div>
+<p>The line that <code>p2plab</code> prints at the end counts the files that were not scanned. Here we added a file of 3 MB, and the report named it:</p>
+<div class="code" data-lang="text" data-title="last line of p2plab, and a part of report.md"><div class="code-title">last line of p2plab, and a part of report.md</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2plab: 5 findings over 1 files (1 not scanned); report in .../lab/report
+
+| data.js | larger than 2 MiB |</code></pre></div>
+<p>The report also says what the scanner saw of the network when it ran:</p>
+<div class="code" data-lang="text" data-title="two starts by hand, without and with an empty network"><div class="code-title">two starts by hand, without and with an empty network</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">This run was **not** isolated: the machine or container it ran in had a network interface.
+This lab ran with no network access: only the loopback interface was up.</code></pre></div>
+<p>In <code>findings.json</code> the same facts stand in <code>network</code> (<code>none</code>, <code>present</code> or <code>unknown</code>), <code>skipped_files</code> and <code>skipped_count</code>. A
+folder that does not exist, or a link instead of a folder, now ends with an error. It no longer gives a report with zero
+findings.</p>
 <p>If a password is found, the report shows that there is one, but not the password. A lab runner can also be connected to a
 model on the same computer. The model gets the names and the numbers of the findings, never your source, and writes a short
 note for the report.</p>
@@ -124,6 +137,7 @@ note for the report.</p>
 <li>The scan with the built-in engine only reads. It does not start your program.</li>
 <li>Through a gateway the scan runs in a container without a network, and the runner tests that before and after the scan.</li>
 <li>Tools run with a fixed command line from the catalogue. Nothing from your files becomes part of a command.</li>
+<li>What was not read is said in the report, and a missing target stops the scan (CWE-754).</li>
 </ul>
 </div></aside>
 <aside class="callout honest"><p class="callout-title">What it can not do</p><div class="callout-body">
@@ -133,7 +147,7 @@ note for the report.</p>
 <li>One place can appear twice, when two rules match the same line.</li>
 <li><strong>Only for your own programs</strong>, or with the permission of the owner. There is no way to give it an address, and that is on
 purpose.</li>
-<li>If you start <code>p2plab</code> by hand, it has the network that your computer has. Only the lab runner shuts it off.</li>
+<li>If you start <code>p2plab</code> by hand, it has the network that your computer has, and the report says so. Only the lab runner shuts it off.</li>
 <li>The volunteer who runs the lab can read the files that you hand in, and the report.</li>
 <li>Not tried here: the way through a gateway and a container. Archived runs cover the scanner with
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_134830Z_offline-lab_25eb672/RUN.md" rel="noopener noreferrer" class="src-link">six extra tools and no network</a> and

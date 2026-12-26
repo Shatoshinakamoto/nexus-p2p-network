@@ -36,7 +36,7 @@
 <details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
 <details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
 <details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
-<details class="side-group"><summary>Work on the network <span class="count">10</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">11</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/training-board.html">Let another computer train for you</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
 <details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
 <details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
 <details class="side-group" open><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html" aria-current="page">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
@@ -64,6 +64,11 @@ bottom: look up a word when you meet it. Words in <code>this type</code> are pro
 <td>Account service</td>
 <td>The program <code>p2p-accounts</code>. People sign in there once and use the same account at several gateways, the website and the desktop app</td>
 <td><a href="accounts-federation-and-reputation.html">Accounts</a></td>
+</tr>
+<tr>
+<td>Adapter</td>
+<td>A small extra file that teaches a model something new. The model file itself stays as it is. The usual method is called LoRA</td>
+<td><a href="training-board.html">Training board</a></td>
 </tr>
 <tr>
 <td>Admin key</td>
@@ -112,7 +117,7 @@ bottom: look up a word when you meet it. Words in <code>this type</code> are pro
 </tr>
 <tr>
 <td>Credits</td>
-<td>Points for people who lend their computer. They are not money</td>
+<td>Points for people who lend their computer or train an adapter for somebody. They are not money</td>
 <td><a href="accounts-federation-and-reputation.html">Accounts</a></td>
 </tr>
 <tr>
@@ -161,6 +166,11 @@ bottom: look up a word when you meet it. Words in <code>this type</code> are pro
 <td>Federation hub</td>
 <td>A gateway for gateways. Groups with their own gateways can share work through it</td>
 <td><a href="federation-hub.html">Federation hub</a></td>
+</tr>
+<tr>
+<td>Flow file</td>
+<td>A file of a project, such as <code>P2P-AI.md</code>, that tells agent runs how to work. Only the owner of the project can change it</td>
+<td><a href="files-and-workspaces.html">Files and projects</a></td>
 </tr>
 <tr>
 <td>Gateway</td>
@@ -357,6 +367,11 @@ bottom: look up a word when you meet it. Words in <code>this type</code> are pro
 <td>Tool call</td>
 <td>The model asks for a tool, for example a search. A program runs it and gives the result back to the model</td>
 <td><a href="agent-runs.html">Agent runs</a></td>
+</tr>
+<tr>
+<td>Training board</td>
+<td>A place at a gateway where one computer asks another to train an adapter. It carries signed notes and sealed data, and it is off by default</td>
+<td><a href="training-board.html">Training board</a></td>
 </tr>
 <tr>
 <td>Trust level</td>

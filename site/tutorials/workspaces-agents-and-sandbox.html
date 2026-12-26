@@ -207,6 +207,10 @@ ask <span class="hljs-string">&quot;/v1/projects/<span class="hljs-variable">$P<
 <td>The gateway was started again. Send the copy again with step 5.</td>
 </tr>
 <tr>
+<td><code>flow_change_needs_confirmation</code></td>
+<td>You changed <code>P2P-AI.md</code>, <code>AGENTS.md</code> or a file in <code>.p2p-ai/</code>. These files steer later runs. Look at the change, then send the same request with <code>&quot;confirm_flow_change&quot;: true</code>. An editor gets <code>flow_change_needs_owner</code> instead and has to ask the owner of the project.</td>
+</tr>
+<tr>
 <td><code>resource_exhausted</code></td>
 <td>The sandbox does one job at a time. Wait a second and repeat the command.</td>
 </tr>

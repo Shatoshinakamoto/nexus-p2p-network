@@ -114,6 +114,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/learn/security-and-network-isolation.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/service-marketplace.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/split-models.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/learn/training-board.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/web-and-desktop-apps.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/what-a-relay-sees.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/workflow-jobs.html</loc></url>
@@ -170,6 +171,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/client-sdk-go.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/client-sdk-python.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/client-sdk-typescript.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/client-selection.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/cluster-architecture.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/code-nav.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/codex-linux-sandbox.html</loc></url>
@@ -383,6 +385,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/toolchain-manifests.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/toolchain-packs.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/toolkit-orchestration.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/training-board.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/turn-relay.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/universal-accounts-design.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/universal-sandbox-and-flows-design.html</loc></url>
@@ -474,6 +477,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-stage-worker.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-test-report.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-winbox-codex.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pai-train.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pai.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pbench-nexus-hf-runner.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pbench.html</loc></url>
@@ -533,6 +537,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/tool-reducer-bench.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/toolcall-scorecard.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/tracing-e2e.html</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/train-board-e2e.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/universal-roadmap-inventory.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/volunteer-compare.html</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/volunteer-options.html</loc></url>

@@ -36,7 +36,7 @@
 <details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
 <details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
 <details class="side-group" open><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html" aria-current="page">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
-<details class="side-group"><summary>Work on the network <span class="count">10</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">11</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/training-board.html">Let another computer train for you</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
 <details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
 <details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
 <details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
@@ -147,18 +147,31 @@ Redis itself is then the part that must not stop: without it our second copy ref
 <p>A node that registers an address and waits for calls is known to all copies, with its limits for jobs at the same time and per
 minute. Each copy counts only the jobs that it sent itself. The node still refuses what goes over its own limits.</p>
 <h2 id="what-to-update">What to update</h2>
-<p>The newest published gateway is <code>v0.1.0-alpha.5</code> of 17 December 2026. After it, on 22 December, two things were fixed
-that every operator should have:</p>
+<p>The newest published gateway is <code>v0.1.0-alpha.5</code> of 17 December 2026. It does not have the fixes below.</p>
+<p><strong>On 26 December 2026 sixteen faults were fixed. Please update every gateway, node and web app.</strong> We found them in our own review
+and know of no use of any of them. The <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">security log</a> lists each one with its severity. After
+the update:</p>
+<ul>
+<li><strong>Servers that register an address</strong>, also the heads of <a href="split-models.html">split models</a>, now need your yes like all other nodes, if you
+use <code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code>. Approve them once on the admin page. Until then they get no work.</li>
+<li><strong>Projects with editors:</strong> ask the owners to read <code>P2P-AI.md</code>, <code>AGENTS.md</code> and <code>.p2p-ai/</code> once. Only the owner can
+<a href="files-and-workspaces.html">change these files</a> now, and a program that uploads them has to confirm it.</li>
+<li><strong>Agent runs</strong> now fail with <code>licence_unsatisfied</code> if their model does not fit a <a href="licence-rules.html">licence rule</a>.</li>
+<li><strong>Web app:</strong> its database is now readable by its own user only, so a backup must run as this user. If other people use that
+computer, change the passwords and provider keys that it stores.</li>
+<li><strong><a href="remote-hands.html">Remote hands</a>:</strong> start <code>p2phands serve</code> with <code>--revocations</code>.</li>
+</ul>
+<p>On 22 December two more things were fixed:</p>
 <ul>
 <li><strong>Addresses of nodes.</strong> The gateway now judges the address of a registered node at every connection, not only when the node
 registers. With <code>GATEWAY_ALLOW_PRIVATE_NODES=false</code> a name that leads into your own network is refused as well. Addresses
 that cloud providers use for machine passwords are never opened.</li>
 <li><strong>Copies of uploads.</strong> The gateway removes the temporary copy of an upload in every case, and old ones when it starts.</li>
 </ul>
-<p>So build the gateway from the source, or take an <a href="releases-and-packages.html">image of the main branch</a> from after that day,
+<p>So build the gateway from the source, or take an <a href="releases-and-packages.html">image of the main branch</a> from after 26 December,
 and use the compose files of the same day. If a node can then no longer register, or the log of the gateway
 says that it &quot;was not called&quot;, add its <code>host:port</code> to <a href="configuration-and-deployment.html"><code>GATEWAY_NODE_PRIVATE_HOSTS</code></a>.</p>
-<p>If you run a <a href="decentralized-network.html">decentralized gateway</a>, update it too: since the same day a broken request no longer
+<p>If you run a <a href="decentralized-network.html">decentralized gateway</a>, update it too: since 22 December a broken request no longer
 stops it. The <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">security log</a> says for each fix who is concerned and what to do. The gateway
 does not tell you about a new version, so look there now and then.</p>
 <h2 id="backup-and-restore">Backup and restore</h2>
@@ -186,6 +199,10 @@ does not tell you about a new version, so look there now and then.</p>
 <tr>
 <td>the folders for attachments and workspaces</td>
 <td>uploaded files and projects are gone</td>
+</tr>
+<tr>
+<td><code>GATEWAY_TRAIN_BOARD_DIR</code> and <code>GATEWAY_CREDITS_FILE</code>, if you run a <a href="training-board.html">training board</a></td>
+<td>jobs, adapters and credits are gone. Copy both at the same time</td>
 </tr>
 <tr>
 <td>other files that your settings name, for example <code>GATEWAY_NODE_APPROVALS_FILE</code></td>

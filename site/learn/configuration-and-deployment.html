@@ -36,7 +36,7 @@
 <details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
 <details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
 <details class="side-group" open><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html" aria-current="page">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
-<details class="side-group"><summary>Work on the network <span class="count">10</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">11</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/training-board.html">Let another computer train for you</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
 <details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
 <details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
 <details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
@@ -193,7 +193,12 @@ matter most:</p>
 <tr>
 <td><code>GATEWAY_NODE_REQUIRE_APPROVAL</code></td>
 <td><code>false</code></td>
-<td>whether a new node waits for your yes</td>
+<td>whether a new node, or a server that registers an address, waits for your yes</td>
+</tr>
+<tr>
+<td><code>GATEWAY_NODE_APPROVALS_FILE</code></td>
+<td>not set, nothing is kept</td>
+<td>file for your approvals</td>
 </tr>
 <tr>
 <td><code>GATEWAY_NODE_TRUST</code></td>
@@ -222,6 +227,15 @@ gateway judges the address again at every connection. With <code>GATEWAY_ALLOW_P
 or company network. <code>GATEWAY_NODE_PRIVATE_HOSTS</code> then opens single ones, for example <code>nas.example:11434</code>.</p>
 <p>A gateway that you start alone has <code>true</code>. The container stack and the volunteer setup set <code>false</code>; the older layout
 <code>docker-compose.direct.yml</code> sets <code>true</code>.</p>
+<p>With <code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code> such a server waits for your yes too, since 26 December 2026. Before, only the
+usual nodes did. The answer to its registration says so, and the gateway sends it no question:</p>
+<div class="code" data-lang="text" data-title="our try with a server named nas, shortened"><div class="code-title">our try with a server named nas, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">{"approval_id":"68bb27900e765d57f5c70d5b672aff9feef286ec","cluster":"edge","state":"awaiting_approval", ...}</code></pre></div>
+<p><code>GET /v1/admin/nodes/attached</code> lists it with its address and <code>&quot;transport&quot;:&quot;http&quot;</code>. Approve it like a node and give the
+<code>approval_id</code> as <code>peer_id</code>, see <a href="p2p-fit-and-federation.html">the command</a>. The yes still holds when the server registers again
+with the same name and address. It survives a restart of the gateway only with <code>GATEWAY_NODE_APPROVALS_FILE</code>; we tried it with and
+without. If the name comes from another address while the server is in service, the gateway answers <code>name_in_use</code>.</p>
+<p><strong>After an update:</strong> if your gateway already had approval on, approve your servers in the home network and the first computers
+of split models once. Until then they get no work. The engine in <code>GATEWAY_OLLAMA_URL</code> needs no approval.</p>
 <h3 id="newer-parts-that-are-off">Newer parts that are off</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -247,9 +261,14 @@ or company network. <code>GATEWAY_NODE_PRIVATE_HOSTS</code> then opens single on
 <td>not set</td>
 <td>a second key, meant to withstand quantum computers, for signing the permissions of a NEXUS swarm</td>
 </tr>
+<tr>
+<td><code>GATEWAY_TRAIN_BOARD</code>, with a folder in <code>GATEWAY_TRAIN_BOARD_DIR</code></td>
+<td><code>off</code></td>
+<td><code>on</code> opens a <a href="training-board.html">board for training jobs</a>: it carries signed requests, encrypted data and finished adapters between people. It does not train, and the computer that trains can read the data</td>
+</tr>
 </tbody>
 </table></div>
-<p>No compose file and no setup script of the repository sets one of these three.</p>
+<p>No compose file and no setup script of the repository sets one of these four.</p>
 <h3 id="test-a-setting-before-you-use-it">Test a setting before you use it</h3>
 <p>A running gateway checks new settings without taking them over:</p>
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/admin/config/validate -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-subst">$(cat gw/admin-key)</span>&quot;</span> \
@@ -257,8 +276,8 @@ or company network. <code>GATEWAY_NODE_PRIVATE_HOSTS</code> then opens single on
 <div class="code" data-lang="json" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;public non-loopback HTTP is disabled; configure TLS_CERT/TLS_KEY or explicitly
  set GATEWAY_ALLOW_INSECURE_HTTP=true for development&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;valid&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">}</span></code></pre></div>
 <p>Do this after every change. The check also finds a typing error in a name and answers <code>unknown setting ...</code>. The start of the
-gateway does not look for those. The check does not have every newer name, for example not <code>GATEWAY_WORKFLOW_DISPATCH</code>. So when it
-calls a name unknown, look it up in <a href="../reference/environment-index.html">the list</a> as well.</p>
+gateway does not look for those. The check does not have every newer name: <code>GATEWAY_WORKFLOW_DISPATCH</code> and <code>GATEWAY_TRAIN_BOARD</code>
+are missing. So when it calls a name unknown, look it up in <a href="../reference/environment-index.html">the list</a> as well.</p>
 <h3 id="secrets-as-files">Secrets as files</h3>
 <p>A secret in a variable can be seen by other programs of the same user. So put it into a file and give the gateway the
 name of the file: <code>GATEWAY_ADMIN_KEY_FILE</code> instead of <code>GATEWAY_ADMIN_KEY</code>. This works for nine secrets, among them the
@@ -319,6 +338,8 @@ memory and processes.</p>
 <li>This is test software. No outside expert has checked it.</li>
 <li>The container stack <code>docker-compose.yml</code> is made for development. Its two ports are open on your own computer only and
 speak plain HTTP.</li>
+<li>A server that registers an address has no key of its own. Its approval is bound to its name and address, so whoever takes over
+that address takes over the yes. Use https for it, or a network you trust.</li>
 <li>By default a node that shows the enrolment token gets the trust level <code>trusted</code> at once. For a gateway with nodes of
 other people, set <code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code>, or give a lower level.</li>
 <li>The gateway does not get a certificate for you, and it does not open ports in your router.</li>
@@ -330,6 +351,7 @@ other people, set <code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code>, or give a low
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/config.go" rel="noopener noreferrer" class="src-link"><code>config.go</code></a>: all settings and the checks at the start</li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go" rel="noopener noreferrer" class="src-link"><code>nexus_fabric_config.go</code></a>: settings for NEXUS and for workflow steps</li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/certreload.go" rel="noopener noreferrer" class="src-link"><code>certreload.go</code></a>: encryption</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_approval_http.go" rel="noopener noreferrer" class="src-link"><code>node_approval_http.go</code></a>: approval of servers that register an address</li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docker-compose.yml" rel="noopener noreferrer" class="src-link"><code>docker-compose.yml</code></a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/deploy/volunteer/compose.yml" rel="noopener noreferrer" class="src-link"><code>deploy/volunteer</code></a>: the stacks</li>
 </ul>
 <h2 id="next">Next</h2>

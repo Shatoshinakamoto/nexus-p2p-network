@@ -36,7 +36,7 @@
 <details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
 <details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
 <details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
-<details class="side-group"><summary>Work on the network <span class="count">10</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">11</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/training-board.html">Let another computer train for you</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
 <details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
 <details class="side-group" open><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html" aria-current="page">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
 <details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
@@ -122,6 +122,10 @@ npm start -- --hostname 127.0.0.1 --port 3000</code></pre></div>
 you write your own password into the file, it needs at least 12 characters. In our run the chat answered &quot;Paris&quot; and
 wrote below it: <code>qwen-small · 42 tokens · 0.4s · gateway</code>. <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD_FILE</code> matter only until the
 first administrator exists; take them out afterwards.</p>
+<p>At every start the app sets the database file and the files beside it (<code>-wal</code>, <code>-shm</code>, <code>-journal</code>) so that only its own user can open
+them, file mode 0600. That is new since 26 December 2026; an older version left them as open as the settings of the shell made them.
+So a backup has to run as the same user. A folder that is there already keeps its rights, and on Windows the rights of the folder
+decide.</p>
 <h3 id="sign-in-and-keys">Sign-in and keys</h3>
 <ul>
 <li>A person signs in with an e-mail address and a password. Nobody can open an account until you set
@@ -223,13 +227,14 @@ minutes an account has to wait.</li>
 <li>The session cookie can not be read by scripts of a page, and each change needs a second value that belongs to the
 session, so another website can not act in your name.</li>
 <li>When keys per person are on and one can not be made, the chat stops instead of using a shared key (CWE-636).</li>
+<li>On Linux only the user of the app can open the database file (CWE-732).</li>
 <li>The desktop app loads no page from the internet and only accepts fixed names for the secret files.</li>
 </ul>
 </div></aside>
 <aside class="callout honest"><p class="callout-title">What the apps do not do</p><div class="callout-body">
 <ul>
-<li>The web app keeps every question and answer in its database file as readable text. Whoever can read that file can read
-the talks. The node that answers can read the question too.</li>
+<li>The web app keeps every question and answer in its database file as readable text. The user of the app, the administrator of
+the computer and whoever gets a copy of the file can read the talks. The node that answers can read the question too.</li>
 <li>The web app itself speaks plain HTTP. For other computers you need something with TLS in front of it. Without TLS a
 browser on another computer does not keep the sign-in cookie.</li>
 <li>The page Decentralized network works only with a separate experimental gateway, not with the Go gateway of this site.</li>
@@ -249,7 +254,8 @@ browser on another computer does not keep the sign-in cookie.</li>
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Desktop/app/src/pages/Network.tsx" rel="noopener noreferrer" class="src-link">Network.tsx</a></li>
 <li>The five licence buttons: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Web/TypeScript/src/lib/licence-presets.ts" rel="noopener noreferrer" class="src-link">web</a> and
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Desktop/app/src/licencePresets.ts" rel="noopener noreferrer" class="src-link">desktop</a></li>
-<li>Runs: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_143842Z_web_a80eedd/RUN.md" rel="noopener noreferrer" class="src-link">web app, 187 tests</a>,
+<li>The rights of the database file: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Web/TypeScript/src/lib/private-file.ts" rel="noopener noreferrer" class="src-link">private-file.ts</a></li>
+<li>Runs: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_162649Z_gateway_4b7baed/RUN.md" rel="noopener noreferrer" class="src-link">both apps: tests and production build</a> of 26 December,
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_222404Z_local-ci_f9777bd/RUN.md" rel="noopener noreferrer" class="src-link">all desktop checks on Windows</a>,
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_085719Z_desktop_4a3de49-2/RUN.md" rel="noopener noreferrer" class="src-link">the Windows window with a real node</a>,
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_194142Z_installers_3017a96/RUN.md" rel="noopener noreferrer" class="src-link">Linux and Windows packages</a></li>

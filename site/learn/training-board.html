@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let another computer train for you · NEXUS P2P Network</title>
+<meta name="description" content="The training board of a gateway carries signed training jobs, sealed data and finished adapters between two computers, with credits as thanks. What each side does, who can read your data, and what was tried.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Let another computer train for you">
+<meta property="og:description" content="The training board of a gateway carries signed training jobs, sealed data and finished adapters between two computers, with credits as thanks. What each side does, who can read your data, and what was tried.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="learn">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html" aria-current="true">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Learn <span class="count">1</span></summary><ul><li><a href="../learn/index.html">Overview</a></li></ul></details>
+<details class="side-group"><summary>How the network works <span class="count">7</span></summary><ul><li><a href="../learn/full-stack-architecture.html">The parts of the network</a></li><li><a href="../learn/p2p-protocol-and-nat-traversal.html">How a node joins and takes work</a></li><li><a href="../learn/scheduler-and-trust.html">How a gateway chooses a node</a></li><li><a href="../learn/p2p-fit-and-federation.html">Can this computer hold the model, and how fast is it?</a></li><li><a href="../learn/engines-and-nexus.html">Which engine answers</a></li><li><a href="../learn/licence-rules.html">Only models whose licence fits</a></li><li><a href="../learn/chat-apis.html">The interfaces for clients</a></li></ul></details>
+<details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
+<details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
+<details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">11</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/training-board.html" aria-current="page">Let another computer train for you</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
+<details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
+<details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../learn/index.html">Learn</a><span class="sep">/</span><span>Work on the network</span><span class="sep">/</span><span>Let another computer train for you</span></p>
+<article class="content prose">
+<h1 id="let-another-computer-train-for-you">Let another computer train for you</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-verified" title="An archived run of the real program stands behind this page.">run for real</span> <span class="meta-note">Off by default. Whole jobs passed two archived runs with the real programs and a small real model on one Linux computer; two separate computers and Windows were not tried.</span></p><p class="meta-links"><a class="pill" href="../reference/features/training-board.html">Reference: Training board</a><a class="pill" href="../reference/commands/p2pai-train.html">Reference: p2pai train</a><a class="pill" href="../reference/features/distil-ledger-reader.html">Reference: Distillation ledger reader (DST-10a, LTS-6, LTS-7, DST-8)</a><a class="pill" href="../reference/features/contributor-credits.html">Reference: Contributor credits (no money) and the contributor terms version</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A notice board and a locked box</p><div class="callout-body">
+<p>On the board in the village hall you pin a card: &quot;Who can bind this book for me? I pay up to five tokens.&quot; Two people pin their
+offers beside it. You choose one, put your pages into a box that only this person can open, and leave it at the hall. Later the
+bound book lies there. You look at it at home, and only then the helper gets the tokens. The hall does not choose, does not judge
+the work and cannot look into the box. The helper <strong>can</strong> read your pages.</p>
+</div></aside>
+<p>A large AI model can learn something new through a small extra file, an <strong>adapter</strong> (the method is called LoRA). To make one, a
+computer trains for minutes or hours on questions with answers, the <strong>rows</strong>. If yours is too weak or busy, somebody else
+can do it. The <strong>training board</strong> is the place on a <a href="gateway-operations.html">gateway</a> where the two sides meet.</p>
+<h2 id="what-is-on-what-is-off">What is on, what is off</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The board, in the Go gateway</td>
+<td>works, <strong>off</strong></td>
+<td><code>GATEWAY_TRAIN_BOARD=on</code> and a folder in <code>GATEWAY_TRAIN_BOARD_DIR</code></td>
+</tr>
+<tr>
+<td>Moving records and files</td>
+<td>works</td>
+<td><code>p2pai train</code>, part of <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Clients/Go/README.md" rel="noopener noreferrer" class="src-link"><code>p2pai</code></a></td>
+</tr>
+<tr>
+<td>Signing, sealing, training, judging</td>
+<td>works</td>
+<td><code>nexus-distil</code>, <code>nexus-runtime</code> and <code>nexus-share</code> of the <a href="https://github.com/Shatoshinakamoto/nexus-engine" rel="noopener noreferrer" class="ext">NEXUS Engine</a></td>
+</tr>
+<tr>
+<td>Credits as a price</td>
+<td>works, off</td>
+<td><code>GATEWAY_CREDITS=on</code>, which also needs <code>GATEWAY_REPUTATION=on</code> and <code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code>. Without credits every price limit must be 0</td>
+</tr>
+<tr>
+<td>Carrying jobs of NEXUS Desktop</td>
+<td>works, we did not open the desktop app itself</td>
+<td><code>p2pai train carry</code></td>
+</tr>
+<tr>
+<td>All of this on Windows</td>
+<td>not tried</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The published gateway of 17 December 2026 does not have the board yet, so build the gateway, <code>p2pai</code> and the NEXUS Engine from their
+sources. While the board is off, every address of it answers 404:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pai: gateway answered 404 (not_found): the training board is not enabled on this gateway</code></pre></div>
+<h2 id="one-job-from-both-sides">One job, from both sides</h2>
+<p>We followed jobs on 26 December 2026 with 64 made-up rows (&quot;Shelf code for 2 cups?&quot;, &quot;C2-amber&quot;) and a model of half a billion
+parameters. The answers below are real, with long names cut. <strong>You</strong> want the adapter, the <strong>helper</strong> trains.
+<code>$JOB</code>, <code>$CLAIM</code> and <code>$VERDICT</code> stand for the long names that the programs print as <code>job_cid</code>, <code>claim_cid</code> and <code>verdict_cid</code>.</p>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Both: look at the board<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p><code>P2P_AI_URL</code> is the address of the gateway, <code>P2P_AI_KEY_FILE</code> a file with your <a href="gateway-keys-and-limits.html">key</a>.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pai train status</code></pre></div>
+<div class="code" data-lang="text" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">board dfb3a554b686...
+account kdd6df88343
+records 0, largest file 256 MiB, credits true</code></pre></div>
+</div></section>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Helper: make an offer<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>The file <code>provider.json</code> names the models, the hours, a price and the two names from <code>status</code>: board and account
+(<a href="https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/configuration/lora-provider-json.md" rel="noopener noreferrer" class="ext">all fields</a>). Two programs
+run side by side: the first trains and never opens a connection, the second carries files.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">nexus-runtime lora-provider --config provider.json --every-minutes 1
+p2pai train provide --inbox inbox --outbox outbox</code></pre></div>
+<div class="code" data-lang="text" data-title="p2pai train list --kind offer, shortened"><div class="code-title">p2pai train list --kind offer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">bafkrei... nexus-lora-offer-v1 price 200, up to 2 h, open true</code></pre></div>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>You: post the job<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p><code>nexus-distil job</code> signs what you want: the model, the number of rows, the settings, and the most credits you would pay
+(<a href="https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/files/distil-record-formats.md" rel="noopener noreferrer" class="ext">all fields</a>). The field for the
+model wants the name that <code>nexus-share cid model.gguf</code> prints. Helpers refuse a job without <code>heldout_rows</code>. The rows stay at home.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">nexus-distil job job.json --ledger ledger --key-dir keys
+p2pai train post ledger/<span class="hljs-variable">$JOB</span>.json</code></pre></div>
+<div class="code" data-lang="text" data-title="p2pai train list --kind job, shortened"><div class="code-title">p2pai train list --kind job, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">bafkrei... nexus-lora-job-v1 open, up to 500 credits, until 2026-12-27T19:03:53Z</code></pre></div>
+<p>These 500 credits are now held. Our balance went from 1000 to 500. Fitting helpers claim the job by themselves, at most 64.</p>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>You: choose one, seal the rows, send them<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pai train fetch <span class="hljs-variable">$JOB</span> --out offers
+nexus-distil claims ledger/<span class="hljs-variable">$JOB</span>.json offers/* --ledger ledger --key-dir keys
+nexus-distil release ledger/<span class="hljs-variable">$JOB</span>.json offers/* --data train.jsonl --out data.nxl \
+  --ledger ledger --key-dir keys --release-yes
+p2pai train send <span class="hljs-variable">$CLAIM</span> data.nxl</code></pre></div>
+<p><code>claims</code> names a fitting helper under <code>pick</code>. Without <code>--release-yes</code> nothing is sealed. With it the program still warns:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">"warning": "the provider that opens this package can read the data; deletion there is a promise"</code></pre></div>
+<p><code>send</code> takes only sealed packages.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Helper: train<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Both programs go on alone. The result, the adapter and a receipt go back to the board, and the sealed rows are deleted there.</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>You: check it on rows that the helper never saw, then decide<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pai train fetch <span class="hljs-variable">$JOB</span> --out offers
+nexus-runtime lora-accept --job ledger/<span class="hljs-variable">$JOB</span>.json --from offers/<span class="hljs-variable">$CLAIM</span> --model base.gguf \
+  --data train.jsonl --heldout my-own-rows.jsonl --ledger ledger --key-dir keys --out accepted.nxu
+p2pai train post ledger/<span class="hljs-variable">$VERDICT</span>.json</code></pre></div>
+<p>The verdict <code>accepted</code> ends the job. In our try the helper had 200 credits waiting and we had 800. A helper cannot
+post a verdict about its own work: <code>403 (forbidden)</code>.</p>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>You: ask with the adapter<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Nothing switches the adapter on. It is a file that you name when you start the model:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">nexus-runtime run base.gguf --adapter accepted.nxu --chat --prompt <span class="hljs-string">&quot;Shelf code for 2 cups?&quot;</span></code></pre></div>
+<p>Without it our model said &quot;The shelf code for 2 cups is 2C.&quot;, with it &quot;C2-green&quot;. It had learned the form, not the answer.</p>
+</div></section>
+<h2 id="who-can-read-what">Who can read what</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Who</th>
+<th>Can read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The helper you chose</td>
+<td><strong>all rows</strong>, in full, and may keep a copy</td>
+</tr>
+<tr>
+<td>Everybody with a key of this gateway</td>
+<td>the signed cards, with the number of rows. Not the rows</td>
+</tr>
+<tr>
+<td>The operator of the gateway</td>
+<td>the cards and the finished <strong>adapter</strong>, which lies on the disk without a seal for up to 30 days. Of the rows only unreadable bytes</td>
+</tr>
+<tr>
+<td>Another helper, or an admin key</td>
+<td>for the box and the adapter: 404</td>
+</tr>
+</tbody>
+</table></div>
+<p>Taught text can sometimes be read back out of an adapter. A job can name the machines that may do it (<code>trusted</code>). Then only these
+machines, you and the admin of the gateway see it. Data that you mark <code>private</code> never goes out: <code>nexus-distil</code> refused to sign such
+a job with <code>data_may_not_leave</code>, and the board refuses it too.</p>
+<h2 id="what-the-credits-do">What the credits do</h2>
+<p><a href="accounts-federation-and-reputation.html">Credits</a> are points on one gateway, not money. The board only moves them.</p>
+<ul>
+<li><strong>Accepted:</strong> the helper gets the price of the offer, after the usual 7 days of waiting. The rest comes back to you.</li>
+<li><strong>Rejected, failed, or nothing came:</strong> you get everything back, but only at the end date of the job. Until then another helper
+may try, and <code>withdraw</code> is refused once data was sent.</li>
+<li><strong>Fetched, and no word from you for 7 days:</strong> the helper is paid. So do not fetch what you will not judge.</li>
+</ul>
+<h2 id="two-machines-the-same-job">Two machines, the same job</h2>
+<p>Does a helper really do the work? <code>nexus-distil repeat</code> draws whether a second helper does a job again. Then
+<code>nexus-runtime lora-compare</code> measures how far the two adapters are apart, and you post the signed answer:</p>
+<div class="code" data-lang="text" data-title="p2pai train list --kind repeat, shortened"><div class="code-title">p2pai train list --kind repeat, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">bafkrei... nexus-lora-replay-v1 agrees true, 0.00 % apart</code></pre></div>
+<p>&quot;Agrees&quot; means at most 2 % apart. Zero was expected here, because both ran on the same processor. A &quot;no&quot; does not say
+<strong>which</strong> machine did something else. Only you can post this record. It cannot be taken back, and it moves no credits.</p>
+<h2 id="the-shared-list-and-what-fails-most">The shared list, and what fails most</h2>
+<p>NEXUS programs keep a signed list of who taught which model what, the <strong>ledger</strong>. <code>push</code> and <code>pull</code> pass it on. One kind of record
+compares benchmark answers <strong>without and with</strong> the adapter. <code>improved</code> is only true when the taught skill became clearly better and
+no other measured skill became worse. Update the NEXUS Engine before you <code>pull</code>: older versions refuse such records.</p>
+<p><code>p2pai train demand</code> shows which kinds of questions fail most often on this gateway. A kind appears after 50 checked
+results. It starts nothing.</p>
+<h2 id="all-commands">All commands</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>p2pai train ...</code></th>
+<th>Who</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code>, <code>list</code>, <code>get</code></td>
+<td>both</td>
+<td>show the board, its cards, or one signed card</td>
+</tr>
+<tr>
+<td><code>post</code></td>
+<td>both</td>
+<td>puts signed cards on the board</td>
+</tr>
+<tr>
+<td><code>fetch</code></td>
+<td>you</td>
+<td>brings the claims, and later the adapter</td>
+</tr>
+<tr>
+<td><code>send</code></td>
+<td>you</td>
+<td>puts the sealed box there for one helper</td>
+</tr>
+<tr>
+<td><code>withdraw</code></td>
+<td>both</td>
+<td>takes back an offer, a ledger record, or a job or claim before the data was sent</td>
+</tr>
+<tr>
+<td><code>provide</code></td>
+<td>helper</td>
+<td>moves all files of the helper, every 30 seconds</td>
+</tr>
+<tr>
+<td><code>carry</code></td>
+<td>you</td>
+<td>moves your files for jobs made in NEXUS Desktop</td>
+</tr>
+<tr>
+<td><code>push</code>, <code>pull</code></td>
+<td>anybody</td>
+<td>shares the ledger</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>With NEXUS Desktop</strong> you make, release and judge the job in the window. The app shows a folder, and
+<code>p2pai train carry --folder FOLDER</code> moves the files. It fetches every finished adapter, so answer within 7 days.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>Every card is checked before it is stored and at every start. With one changed file the gateway refused to start (CWE-345, NIST SI-7).</li>
+<li>The rows are locked for one helper with AES-256-GCM, and the key exchange also uses ML-KEM-768 (NIST SC-8).</li>
+<li>Files are given to two keys only (CWE-639). An offer names one board and one account, so a copy is useless (CWE-294).</li>
+<li>There are limits for sizes, posts per hour, open jobs and the whole folder (CWE-770).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li><strong>It does not make a good adapter.</strong> In <a href="https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/features/lora-training-service.md" rel="noopener noreferrer" class="ext">a measurement of the same service</a>
+the loss, a number for the error, fell by 29 %. But 13 of 24 answers were right afterwards, and 15 before.</li>
+<li><strong><code>accepted</code> says little.</strong> It means that the loss on your rows fell by at least 1 %. Use 100 rows or more, and compare answers with
+<a href="https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/commands/lora-accept.md" rel="noopener noreferrer" class="ext"><code>--check-answers</code></a>.</li>
+<li><strong>An adapter works for 30 days.</strong> After that the NEXUS Engine refuses it.</li>
+<li><strong>A helper's second job needs a detour for now.</strong> We found a fault: the claim for it arrives without the helper's key, and
+<code>claims</code> says <code>no_data_key</code>. <code>p2pai --json train list --job JOB --kind claim</code> shows the id under <code>data_key</code>, and
+<code>p2pai train get ID -o offers/CLAIM/data-key.json</code> brought it in our test. It also happens to <code>carry</code> and to a repeated training.</li>
+<li>You can reject a good adapter without paying. A helper that you did not choose, or whose job you took back, takes no other job of
+yours until its claim ends, 24 hours by default.</li>
+<li>A hidden trick in an adapter can pass your check. Give a stranger's adapter no tools and no secrets.</li>
+<li>It trains on the processor only, with at most 16 MiB of rows. The small model of the measurement needed 10.7 GiB of memory. With
+less than 16 GiB free on the helper's drive the program stops (<code>disk-floor</code>), and the job counts as failed.</li>
+<li>One gateway process owns the folder. With several <a href="gateway-operations.html">copies of a gateway</a>, send <code>/v1/training</code> to one of them.</li>
+<li>Archived runs on one Linux computer: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb/RUN.md" rel="noopener noreferrer" class="src-link">with the commands</a>, 5.8 minutes of
+training, and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md" rel="noopener noreferrer" class="src-link">the way of the desktop app with <code>carry</code></a>.</li>
+</ul>
+</div></aside>
+<h2 id="settings-and-addresses">Settings and addresses</h2>
+<div class="table-wrap"><table class="fields"><thead><tr><th>Variable</th><th>Comment at first use</th><th>Read in</th></tr></thead><tbody><tr><td><code>GATEWAY_TRAIN_BOARD</code></td><td>train_board.go -- the training board (rows DST-10b and LTS-6 of docs/roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md; feature page docs/features/training-board.md). Opt-in:</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go#L97"><code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go:97</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/server.go#L114"><code>P2P-AI-Gateways/Go/internal/gateway/server.go:114</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/train_board.go#L5"><code>P2P-AI-Gateways/Go/internal/gateway/train_board.go:5</code></a></td></tr><tr><td><code>GATEWAY_TRAIN_BOARD_DIR</code></td><td>TrainBoard (off|on, default off; GATEWAY_TRAIN_BOARD): the training board of rows DST-10b and LTS-6,</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go#L98"><code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go:98</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/server.go#L766"><code>P2P-AI-Gateways/Go/internal/gateway/server.go:766</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/train_board.go#L5"><code>P2P-AI-Gateways/Go/internal/gateway/train_board.go:5</code></a></td></tr><tr><td><code>GATEWAY_TRAIN_BOARD_FILE_MB</code></td><td>TrainBoard (off|on, default off; GATEWAY_TRAIN_BOARD): the training board of rows DST-10b and LTS-6, /v1/training/* (train_board.go). Off: the routes answer 404. TrainBoardDir (GATEWAY_TRAIN_BOARD_DIR, required</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go#L99"><code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go:99</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/train_board.go#L113"><code>P2P-AI-Gateways/Go/internal/gateway/train_board.go:113</code></a></td></tr><tr><td><code>GATEWAY_TRAIN_BOARD_QUOTA_MB</code></td><td>TrainBoard (off|on, default off; GATEWAY_TRAIN_BOARD): the training board of rows DST-10b and LTS-6, /v1/training/* (train_board.go). Off: the routes answer 404. TrainBoardDir (GATEWAY_TRAIN_BOARD_DIR, required when on) keeps records, sealed data and adapters, owner-only. TrainBoardFileMB (GATEWAY_TRAIN_BOARD_FILE_MB,</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go#L100"><code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go:100</code></a><br><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/train_board.go#L116"><code>P2P-AI-Gateways/Go/internal/gateway/train_board.go:116</code></a></td></tr></tbody></table></div>
+<div class="table-wrap"><table class="fields routes-table"><thead><tr><th>Method</th><th>Path on Gateway</th><th>Access</th><th>Purpose</th></tr></thead><tbody><tr><td><span class="verb verb-get">GET</span></td><td><a href="../api/gateway.html#get-v1-training"><code>/v1/training</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-get">GET</span></td><td><a href="../api/gateway.html#get-v1-training-demand"><code>/v1/training/demand</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-get">GET</span></td><td><a href="../api/gateway.html#get-v1-training-records"><code>/v1/training/records</code></a></td><td><span class="chip">see page</span></td><td></td></tr><tr><td><span class="verb verb-post">POST</span></td><td><a href="../api/gateway.html#post-v1-training-records"><code>/v1/training/records</code></a></td><td><span class="chip">see page</span></td><td></td></tr></tbody></table></div>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/train_board.go" rel="noopener noreferrer" class="src-link">The board</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/train_files.go" rel="noopener noreferrer" class="src-link">files</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/train_credits.go" rel="noopener noreferrer" class="src-link">credits</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/train_demand.go" rel="noopener noreferrer" class="src-link">demand</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Clients/Go/cmd/p2pai/train.go" rel="noopener noreferrer" class="src-link"><code>p2pai train</code></a>, and <a href="../reference/commands/p2pai-train.html">all its options</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="community-sharing.html">Share a finished adapter as a package</a>.</li>
+<li><a href="benchmarks-on-the-network.html">Measuring models together</a>.</li>
+</ul>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/community-sharing.html"><span>Previous</span>Sharing packages</a><a class="pager-next" href="../learn/remote-hands.html"><span>Next</span>Remote hands</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-is-on-what-is-off">What is on, what is off</a></li><li class="toc-l2"><a href="#one-job-from-both-sides">One job, from both sides</a></li><li class="toc-l3"><a href="#step-1">1. Both: look at the board</a></li><li class="toc-l3"><a href="#step-2">2. Helper: make an offer</a></li><li class="toc-l3"><a href="#step-3">3. You: post the job</a></li><li class="toc-l3"><a href="#step-4">4. You: choose one, seal the rows, send them</a></li><li class="toc-l3"><a href="#step-5">5. Helper: train</a></li><li class="toc-l3"><a href="#step-6">6. You: check it on rows that the helper never saw, then decide</a></li><li class="toc-l3"><a href="#step-7">7. You: ask with the adapter</a></li><li class="toc-l2"><a href="#who-can-read-what">Who can read what</a></li><li class="toc-l2"><a href="#what-the-credits-do">What the credits do</a></li><li class="toc-l2"><a href="#two-machines-the-same-job">Two machines, the same job</a></li><li class="toc-l2"><a href="#the-shared-list-and-what-fails-most">The shared list, and what fails most</a></li><li class="toc-l2"><a href="#all-commands">All commands</a></li><li class="toc-l2"><a href="#settings-and-addresses">Settings and addresses</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

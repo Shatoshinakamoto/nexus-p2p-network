@@ -36,7 +36,7 @@
 <details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
 <details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
 <details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
-<details class="side-group" open><summary>Work on the network <span class="count">10</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html" aria-current="page">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">11</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html" aria-current="page">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/training-board.html">Let another computer train for you</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
 <details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
 <details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
 <details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
@@ -126,7 +126,8 @@ END</span></code></pre></div>
 <p><strong>4. Send it, and ask how it went.</strong></p>
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/workflows/dispatch -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -d @step.json</code></pre></div>
 <p>The answer has an <code>id</code> that begins with <code>wd_</code> and the status <code>dispatched</code>. <code>no_capacity</code> means that no node with the switch on
-is connected. Put your id at the end of the next line. A <code>POST</code> to the same address with <code>/cancel</code> behind it stops the step.</p>
+is ready for you: none is connected, it still <a href="configuration-and-deployment.html">waits for approval</a>, or its trust level is too
+low for your key. Put your id at the end of the next line. A <code>POST</code> to the same address with <code>/cancel</code> behind it stops the step.</p>
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
   http://127.0.0.1:8080/v1/workflows/dispatch/wd_78d48707992d0425926a1166</code></pre></div>
 <div class="code" data-lang="json" data-title="real answer, shortened"><div class="code-title">real answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;dispatch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
@@ -144,6 +145,30 @@ is connected. Put your id at the end of the next line. A <code>POST</code> to th
 With <code>&quot;kind&quot;: &quot;shell&quot;</code> the gateway does not even pass the step on. Any other word in <code>kind</code> changes nothing.</p>
 <div class="code" data-lang="json" data-title="two real answers, shortened"><div class="code-title">two real answers, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;dispatch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;failed&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;error_code&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;resource_exhausted&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span>
 <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;code&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;permission_denied&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;shell or destructive workflow tasks are forbidden&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<h2 id="the-rules-of-your-key-hold-here-too">The rules of your key hold here too</h2>
+<p>Since 26 December 2026 a step follows the same three rules of the key as a chat does. We tried each of them:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule of the key</th>
+<th>What happens to a step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lowest <a href="scheduler-and-trust.html">trust level</a>, <code>trusted</code> if you set none</td>
+<td>it goes only to nodes of that level or higher. The header <code>X-P2P-Trust</code> can ask for more, never for less. With <code>private</code> and no such node: <code>no_capacity</code></td>
+</tr>
+<tr>
+<td>List of models</td>
+<td>a model that is not on it: status 404, <code>model_not_found</code></td>
+</tr>
+<tr>
+<td><a href="licence-rules.html">Licence rule</a></td>
+<td>a node where the model of the step does not fit, or has no known licence: status 503, <code>licence_denied</code></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="what-is-checked-before-a-step-runs">What is checked before a step runs</h2>
 <p>The gateway takes the node that you name in <code>worker_id</code>, or the one with the least work. It sends a signed order with a
 <strong>lease</strong>: a permission for one step, for one node, until a fixed time (<code>ttl_s</code>, 5 seconds to 1 hour). The node checks the
@@ -193,6 +218,11 @@ signature first, then the rest.</p>
 <td>must also be on its own list</td>
 </tr>
 <tr>
+<td>Trust level, list of models and licence rule of the key</td>
+<td>yes</td>
+<td>the models against its own list</td>
+</tr>
+<tr>
 <td>Steps called <code>shell</code> or marked <code>destructive</code></td>
 <td>refused</td>
 <td>refused</td>
@@ -224,6 +254,7 @@ the engine directly too: same fingerprint.</p>
 <li>Both switches are off by default. Without the first, the address answers 404.</li>
 <li>A step can not start a program on the node: there is no code for it (CWE-284).</li>
 <li>Only the key that sent a step, or an administrator, can look at it or cancel it (CWE-639).</li>
+<li>A step can not go around the limits of its key (CWE-863).</li>
 <li>The gateway keeps at most 512 steps in memory, the node at most 1,024 used leases (CWE-770).</li>
 </ul>
 </div></aside>
@@ -271,7 +302,7 @@ may use.</li>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/agent-runs.html"><span>Previous</span>A model that works in several steps</a><a class="pager-next" href="../learn/sandboxes.html"><span>Next</span>Where code runs that a model wrote</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-exists-today">What exists today</a></li><li class="toc-l2"><a href="#try-it-with-one-gateway-and-one-node">Try it with one gateway and one node</a></li><li class="toc-l2"><a href="#what-is-checked-before-a-step-runs">What is checked before a step runs</a></li><li class="toc-l2"><a href="#what-the-receipt-proves">What the receipt proves</a></li><li class="toc-l2"><a href="#code-that-nothing-calls-yet">Code that nothing calls yet</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-exists-today">What exists today</a></li><li class="toc-l2"><a href="#try-it-with-one-gateway-and-one-node">Try it with one gateway and one node</a></li><li class="toc-l2"><a href="#the-rules-of-your-key-hold-here-too">The rules of your key hold here too</a></li><li class="toc-l2"><a href="#what-is-checked-before-a-step-runs">What is checked before a step runs</a></li><li class="toc-l2"><a href="#what-the-receipt-proves">What the receipt proves</a></li><li class="toc-l2"><a href="#code-that-nothing-calls-yet">Code that nothing calls yet</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

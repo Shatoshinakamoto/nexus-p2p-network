@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3195527d3acde36d19d9a91cdbe2fda240f6ce396e0aae2175480ded17eb6869",
+   "size": 1762
+  },
+  "command.txt": {
+   "sha256": "470cc13bcc40ac4e07907783e8c7448cd34109b98af8f758eebe98a47b748386",
+   "size": 144
+  },
+  "environment.md": {
+   "sha256": "99eb5280234b6e069b7e49d55dc738e189bafd8b6662a814019290a77c707eb8",
+   "size": 126
+  },
+  "logs/net3-go.log": {
+   "sha256": "38d012469f3cb2249c0bfb9ab974e67f15c8329ae1300611d1995d15479aace0",
+   "size": 2453
+  },
+  "logs/net3-sast.log": {
+   "sha256": "28c3e001f01bf2c8278945e62e7623fc203bf35836458eb048e2a059faa1b979",
+   "size": 2489
+  },
+  "logs/net3-selection.log": {
+   "sha256": "bdc5361c1f70e0528fc625f398d04da09eaff99eb6991f0d7880afdd7e0d67d3",
+   "size": 788
+  },
+  "results/summary.txt": {
+   "sha256": "4274a5ff82c67a66c568a3ac4864e43c7de305fac0e62d6122da81cd77d69aaa",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f0302a24738cf0a067c4521b74312599234c77926b96168b1ea1b44f5e53486a",
+  "run_id": "2026-12-26_150205Z_gateway_1bfe773"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T15:30:31Z",
+  "commit": "b03f8c8aad6aaed846f072f3243e6a5c95fa5f2e",
+  "count_unit": "",
+  "date_utc": "2026-12-26T15:30:31Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_153031Z_gateway_b03f8c8",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 28,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Client selection: tiers, combos, peers, auto and the served record",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

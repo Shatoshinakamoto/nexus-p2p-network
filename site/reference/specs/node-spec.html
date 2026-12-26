@@ -32,8 +32,8 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (257)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (144)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (259)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (146)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
 <a class="side-link" href="../../reference/files/index.html">Files (60)</a>
 <a class="side-link" href="../../reference/api/index.html">API guides (6)</a>
@@ -272,7 +272,9 @@ so a node SHOULD NOT run them on its heartbeat loop, or it stops heartbeating an
 until the command ends. The node queues each verified model command for one background model worker and goes on with
 the loop. The worker runs them one at a time, <strong>in the order received</strong>, and the policy check (section 4, the
 allow-list, the model cap, memory and the disk quota of section 4.1) runs when a command's turn comes, so an
-<code>unload_model</code> ahead of a <code>load_model</code> frees its slot as before. At most 8 commands wait behind the running one; one
+<code>unload_model</code> ahead of a <code>load_model</code> frees its slot as before. A Go node with several upstreams in <code>main-first</code> mode
+refuses <code>unload_model</code> from a standby upstream with <code>resource_exhausted</code> / <code>main upstream busy</code> while the main one has work
+(since 2026-12-26; checked on receipt and again when the command runs). At most 8 commands wait behind the running one; one
 more is refused with <code>resource_exhausted</code> / <code>model queue full</code> (CWE-770). After shutdown began no queued command starts
 (<code>unavailable</code> / <code>shutting down</code>), and a running pull stops at its next progress line with the same answer; the node
 waits for the worker as long as for running jobs (section 11). Work on the heartbeat loop never waits for the worker:
@@ -959,7 +961,10 @@ tried after the relays. <code>stun</code> (0 to 4 <code>host:port</code>, public
 servers too. With no relay, <code>punch</code> and at least one <code>stun</code> server are required and every connection waits for the
 direct path. Guide: <code>docs/features/python-node-reach.md</code>.</p>
 <p><code>max_ram_util_pct</code> (number 1-100, default 95; all five nodes): RAM use above this refuses <code>load_model</code> and
-<code>run_inference</code> with <code>overloaded</code> (section 4). 100 turns the RAM check off. Anything else is a config error.</p>
+<code>run_inference</code> with <code>overloaded</code> (section 4). 100 turns the RAM check off. Anything else is a config error.
+<code>max_cpu_util_pct</code>, <code>max_gpu_util_pct</code> (at most 100) and <code>max_temp_c</code> (at most 110), all five nodes since 2026-12-26: a larger value
+is set to the bound with a line on stderr, because it would switch the check off unnoticed; a negative value or one that is
+not a number is a config error.</p>
 <p><code>enroll_token_file</code> (string, default empty; all five nodes): path of a file holding the gateway enrollment token
 (16-512 visible ASCII characters, surrounding whitespace ignored; relative paths resolve next to the config). When set,
 the node sends <code>Authorization: Bearer &lt;token&gt;</code> on <code>hello</code> only. The Go gateway's node listener requires it; NodeBridge

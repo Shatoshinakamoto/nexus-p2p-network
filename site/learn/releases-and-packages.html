@@ -36,7 +36,7 @@
 <details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
 <details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
 <details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
-<details class="side-group"><summary>Work on the network <span class="count">10</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">11</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/training-board.html">Let another computer train for you</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
 <details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
 <details class="side-group" open><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html" aria-current="page">What you can download and how to check it</a></li></ul></details>
 <details class="side-group"><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
@@ -97,9 +97,11 @@ can still change.</p>
 </tbody>
 </table></div>
 <aside class="callout warn"><p class="callout-title">The versions with a number are older than important fixes</p><div class="callout-body">
-<p>The newest version, <code>v0.1.0-alpha.5</code>, is from 17 December 2026. Several weak points were closed on 22 December, see
-<a href="security-and-network-isolation.html">what was fixed</a>. For a gateway that other people can reach, build the programs from
-the source or take a newer image of the main branch.</p>
+<p>The newest version, <code>v0.1.0-alpha.5</code>, is from 17 December 2026. Weak points were closed on 22 December and on 26 December, see
+<a href="security-and-network-isolation.html">what was fixed</a>. Every version and image from before 26 December should be updated. Build the
+programs from the source. An image has all these fixes only when its commit is
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/commit/d1981e10a7b3bd0116d4fb0e33192e10683ded1e" rel="noopener noreferrer" class="ext"><code>d1981e10a</code></a> or a later one. When
+we looked, on 26 December at 19:20 UTC, there was no such image yet.</p>
 </div></aside>
 <p>So the shortest way to a complete network is still the
 <a href="../tutorials/run-without-containers.html">first tutorial</a>: it builds the gateway and the node in about a minute.</p>
@@ -144,12 +146,11 @@ systems to warn you.</p>
 <p><code>egress</code> is the guard that lets a sandbox reach public web pages only. <code>ingress</code> is the small door in front of the
 container stack. All names begin with <code>ghcr.io/shatoshinakamoto/</code>. The images of the gateway and the web app with a version
 as the tag need a sign-in and are not public.</p>
-<p>The images of the main branch are the freshest. The newest ones were made on 26 December. There is no tag <code>latest</code>: the
-tag is the full number of a commit, 40 characters, which you can copy from the
-<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/commits/main" rel="noopener noreferrer" class="ext">list of commits</a>. Many commits have no image, because an
-image is published only after the checks passed. If one is missing, try the commit before it. The images are made for Intel and
-AMD processors only. The
-<a href="configuration-and-deployment.html">container stack</a> reads their names from the variables <code>P2P_GATEWAY_IMAGE</code>,
+<p>The images of the main branch are the freshest. The newest one that we saw belongs to a commit of 26 December, 14:19 UTC, two hours
+older than the fixes of that day. There is no tag <code>latest</code>: the tag is the full number of a commit, 40 characters, which you can copy from the
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/commits/main" rel="noopener noreferrer" class="ext">list of commits</a>. Many commits have no image: the checks start
+after a change on the main branch, not by the clock, and an image is published only when they passed. If one is missing, try the commit before it, but none older than <code>d1981e10a</code>. The
+images are made for Intel and AMD processors only. The <a href="configuration-and-deployment.html">container stack</a> reads their names from the variables <code>P2P_GATEWAY_IMAGE</code>,
 <code>P2P_WEB_IMAGE</code> and <code>P2P_INGRESS_IMAGE</code>; start it with <code>--no-build</code>, or it may build its own. We read the list of tags,
 but we could not start an image here. The Go node has no image of this kind, so a newer node must be built.</p>
 <p>The images with a version carry a signed note that says from which source and by which workflow they were built. The tool
@@ -219,7 +220,7 @@ complete. It does not show that the page itself was not changed.</li>
 <li>Nothing updates itself. Look at the release page from time to time.</li>
 <li>The published program has no command that shows its version. With the admin key, <code>GET /v1/status</code> shows the number of the
 source commit it was built from, not the name of the release. Keep that name with the file.</li>
-<li>The published version is from 17 December 2026. These pages describe the newest source code, so a setting on them can be
+<li>The published version is from 17 December 2026 and does not have the fixes of 22 and 26 December. These pages describe the newest source code, so a setting on them can be
 missing in the published program. Build it yourself if you need it.</li>
 <li>We started only the program for Linux on an Intel processor. No container could be started here; we asked the registry for
 the image and checked its signature.</li>

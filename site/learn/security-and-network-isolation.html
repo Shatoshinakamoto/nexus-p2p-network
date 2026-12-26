@@ -36,7 +36,7 @@
 <details class="side-group"><summary>Connections between computers <span class="count">6</span></summary><ul><li><a href="../learn/reach.html">Two computers behind routers</a></li><li><a href="../learn/what-a-relay-sees.html">What a relay can see</a></li><li><a href="../learn/port-forwards-and-signals.html">Port forwards and signals</a></li><li><a href="../learn/move-a-workspace.html">Moving your work to another computer</a></li><li><a href="../learn/public-directory.html">Finding a gateway you do not know yet</a></li><li><a href="../learn/decentralized-network.html">The part that needs no central server</a></li></ul></details>
 <details class="side-group"><summary>Lend your computer <span class="count">4</span></summary><ul><li><a href="../learn/node-settings.html">Settings of a node</a></li><li><a href="../learn/multi-language-parity-and-hermes.html">Five nodes and three client libraries</a></li><li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a></li><li><a href="../learn/benchmarks-on-the-network.html">Measuring models together</a></li></ul></details>
 <details class="side-group"><summary>Run a gateway <span class="count">5</span></summary><ul><li><a href="../learn/gateway-keys-and-limits.html">Keys and limits of a gateway</a></li><li><a href="../learn/configuration-and-deployment.html">Ways to run the network and its settings</a></li><li><a href="../learn/gateway-operations.html">Running a gateway for other people</a></li><li><a href="../learn/accounts-federation-and-reputation.html">Accounts for your network</a></li><li><a href="../learn/federation-hub.html">Gateways that work together</a></li></ul></details>
-<details class="side-group"><summary>Work on the network <span class="count">10</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
+<details class="side-group"><summary>Work on the network <span class="count">11</span></summary><ul><li><a href="../learn/files-and-workspaces.html">Files and workspaces</a></li><li><a href="../learn/agent-runs.html">A model that works in several steps</a></li><li><a href="../learn/workflow-jobs.html">Jobs from a NEXUS workflow</a></li><li><a href="../learn/sandboxes.html">Where code runs that a model wrote</a></li><li><a href="../learn/internet-tools.html">Tools for the internet</a></li><li><a href="../learn/compose-lab.html">Small groups of containers for a test</a></li><li><a href="../learn/offline-security-lab.html">The offline security lab</a></li><li><a href="../learn/community-sharing.html">Sharing packages</a></li><li><a href="../learn/training-board.html">Let another computer train for you</a></li><li><a href="../learn/remote-hands.html">Remote hands</a></li><li><a href="../learn/service-marketplace.html">Services, capacity and receipts</a></li></ul></details>
 <details class="side-group"><summary>Big models <span class="count">2</span></summary><ul><li><a href="../learn/split-models.html">One model over two graphics cards or computers</a></li><li><a href="../learn/distributed-cpp-runtime-and-math.html">The C++ runtime that splits a model, with the arithmetic</a></li></ul></details>
 <details class="side-group"><summary>Apps and packages <span class="count">2</span></summary><ul><li><a href="../learn/web-and-desktop-apps.html">The web app and the desktop app</a></li><li><a href="../learn/releases-and-packages.html">What you can download and how to check it</a></li></ul></details>
 <details class="side-group" open><summary>Safety and status <span class="count">4</span></summary><ul><li><a href="../learn/security-and-network-isolation.html" aria-current="page">Protections, separate networks and gaps</a></li><li><a href="../learn/built-not-connected.html">Built, but not connected</a></li><li><a href="../learn/glossary.html">Glossary</a></li><li><a href="../learn/credits.html">Credits, Licences &amp; Notices</a></li></ul></details></nav>
@@ -59,7 +59,7 @@ answers your question can read your question. No setting changes that.</p>
 question on. Send private things only to nodes you trust.</li>
 <li>Most protections of the gateway and the node are on from the start. Encryption between computers needs a certificate
 from you.</li>
-<li>To let strangers join, turn on two more things: approval of nodes and the level <code>public</code> for them.</li>
+<li>To let strangers join, also turn on approval of nodes and the level <code>public</code> for them.</li>
 </ul>
 <h2 id="all-protections-in-one-table">All protections in one table</h2>
 <div class="table-wrap"><table>
@@ -77,7 +77,7 @@ from you.</li>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/core.go" rel="noopener noreferrer" class="src-link">core.go</a></td>
 </tr>
 <tr>
-<td>10 wrong keys in a minute: that address waits 60 seconds</td>
+<td>10 wrong keys in a minute: that address waits 60 seconds. Wrong tokens of nodes are counted apart, with the same limit</td>
 <td>Yes</td>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/api/ratelimit.go" rel="noopener noreferrer" class="src-link">ratelimit.go</a></td>
 </tr>
@@ -137,9 +137,24 @@ from you.</li>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/trust.go" rel="noopener noreferrer" class="src-link">trust.go</a></td>
 </tr>
 <tr>
-<td>A new node waits for your yes</td>
+<td>A new node waits for your yes, and so does a <a href="configuration-and-deployment.html">server that registers an address</a> over HTTP</td>
 <td>No, <code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code></td>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_approval.go" rel="noopener noreferrer" class="src-link">node_approval.go</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_approval.go" rel="noopener noreferrer" class="src-link">node_approval.go</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/node_approval_http.go" rel="noopener noreferrer" class="src-link">node_approval_http.go</a></td>
+</tr>
+<tr>
+<td>Files that give a model its instructions (<code>P2P-AI.md</code>, <code>AGENTS.md</code>, the folder <code>.p2p-ai</code>) are changed in a project only by its owner, who confirms it</td>
+<td>Yes</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/flow_guard.go" rel="noopener noreferrer" class="src-link">flow_guard.go</a></td>
+</tr>
+<tr>
+<td>The sign-in of the <a href="accounts-federation-and-reputation.html">account service</a> answers the same for an address with and without an account</td>
+<td>Yes. Open sign-up, off by default, still says that an address is taken</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/accounts/service.go" rel="noopener noreferrer" class="src-link">service.go</a></td>
+</tr>
+<tr>
+<td>Only the user of the <a href="web-and-desktop-apps.html">web app</a> can open its database file</td>
+<td>Yes, not on Windows</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Web/TypeScript/src/lib/private-file.ts" rel="noopener noreferrer" class="src-link">private-file.ts</a></td>
 </tr>
 <tr>
 <td>A record for each public node; bad ones are stopped</td>
@@ -171,7 +186,7 @@ from you.</li>
 <p><strong>About trust levels.</strong> There are three: <code>private</code>, <code>trusted</code> and <code>public</code>. With the defaults every node that knows the
 enrolment token counts as <code>trusted</code>, because you gave it the token. When you hand the token to people you do not know,
 set <code>GATEWAY_NODE_TRUST=public</code>. A question then reaches them only when its key allows <code>public</code>.</p>
-<p>We tried several of these on a fresh gateway. The real answers, shortened to the code and the message:</p>
+<p>Real answers of a fresh gateway, shortened to the code and the message:</p>
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">no key                        401 unauthenticated   invalid or missing API key
 a body of 5 MB                413 too_large         request too large
 running code (/v1/runs)       404 not_found         not found
@@ -187,10 +202,21 @@ run code of others: that needs a sandbox which the volunteer sets up.</p>
 prompts and no answers. You choose with the key, or per question with the header <code>X-P2P-Trust</code>, which kind of node may
 answer.</p>
 <p><strong>What nobody is protected from.</strong> A volunteer can read a question, keep it, or answer with something wrong. The checks
-for public nodes make a dishonest node easier to notice. They do not prove that an answer is right.</p>
-<h2 id="what-was-fixed-on-22-december-2026">What was fixed on 22 December 2026</h2>
-<p>The project writes down each fault that it fixes in the <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">security log</a>, with the versions that have it.
-These are the newest entries that ask you to do something:</p>
+for public nodes make a dishonest node easier to notice, but do not prove an answer right.</p>
+<h2 id="what-was-fixed-lately">What was fixed lately</h2>
+<p>The project writes down each fault that it fixes, with its versions, in the <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">security log</a>.</p>
+<p><strong>Update every gateway, node and web app from before 26 December 2026</strong>, also <code>v0.1.0-alpha.5</code>; the
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">entry of that day</a> says why. The project found the faults itself and knows of no use of them. After the
+update:</p>
+<ul>
+<li>If your gateway asks for approval, <a href="configuration-and-deployment.html">approve your servers in the home network once</a>.</li>
+<li>If others can edit your projects, look at the history of the instruction files named in the table above.</li>
+<li>If others use the computer of your web app, change the passwords and the keys of outside services that it keeps.</li>
+</ul>
+<p>The tests after these fixes: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_133440Z_gateway_23597fd/RUN.md" rel="noopener noreferrer" class="src-link">gateway</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_133441Z_nodes_b5771a7/RUN.md" rel="noopener noreferrer" class="src-link">nodes</a>, and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_162649Z_gateway_4b7baed/RUN.md" rel="noopener noreferrer" class="src-link">all parts together</a>, on Linux.</p>
+<p>Entries of 22 December that ask you to do something:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -203,7 +229,7 @@ These are the newest entries that ask you to do something:</p>
 <tr>
 <td>a gateway from before that day, also <code>v0.1.0-alpha.5</code></td>
 <td>calls to nodes that registered an address; temporary copies of uploads that stayed on the disk</td>
-<td>build it from the source, or take a newer <a href="releases-and-packages.html">image of the main branch</a></td>
+<td>build it from the source; which images have the fixes stands on <a href="releases-and-packages.html">the page about downloads</a></td>
 </tr>
 <tr>
 <td>a <a href="decentralized-network.html">decentralized gateway</a> from before that day</td>
@@ -276,8 +302,7 @@ These are the newest entries that ask you to do something:</p>
 </table></div>
 <p>So the web app can not reach Ollama past the gateway. All parts also give up special rights of the system
 (<code>cap_drop: ALL</code>), and all but a test container have a read-only file system. Inside these networks the parts talk over
-plain HTTP, so the stack is for one computer. The stack could not be started where this
-page was written. The checks of these networks passed in
+plain HTTP, so the stack is for one computer. We could not start it for this page. The checks of these networks passed in
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-19_190000Z_ci-local-compose_664cbe5/RUN.md" rel="noopener noreferrer" class="src-link">an archived run on Linux</a>.</p>
 <h2 id="what-is-kept-and-how-to-delete-it">What is kept, and how to delete it</h2>
 <div class="table-wrap"><table>
@@ -326,7 +351,7 @@ page was written. The checks of these networks passed in
 </tr>
 <tr>
 <td>Talks in the <a href="web-and-desktop-apps.html">web app</a></td>
-<td>Its database, readable text</td>
+<td>Its database, readable text, open to its own user only</td>
 <td>Until deleted there</td>
 </tr>
 </tbody>
@@ -335,11 +360,11 @@ page was written. The checks of these networks passed in
 of keys:</p>
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -X DELETE http://127.0.0.1:8080/v1/admin/keys/KEY_ID -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span>
 curl -X DELETE http://127.0.0.1:8080/v1/admin/keys/KEY_ID/data -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$ADMIN_KEY</span>&quot;</span></code></pre></div>
-<p>The first answer lists under <code>data_kept</code> what is left. The second one deletes it. In our test, with one file and one
-project (shortened):</p>
+<p>The first answer lists under <code>data_kept</code> what is left. The second one deletes it. Our test with one file and one
+project, shortened:</p>
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">{"bytes_freed":13,"complete":true,"files_deleted":1,"projects_deleted":1,"records_not_removed":0, ...}</code></pre></div>
-<p>With several copies of a gateway, do it on each copy. Backups that you made keep the data. Some optional parts, such as
-agent runs and scheduled questions, store text of their own. They are off by default.</p>
+<p>With several copies of a gateway, do it on each copy. Backups keep the data. Some optional parts, such as agent runs and
+scheduled questions, store text of their own. They are off by default.</p>
 <aside class="callout secure"><p class="callout-title">What the design leans on</p><div class="callout-body">
 <ul>
 <li>The node refuses unsigned, foreign, old and repeated commands (CWE-294), and commands outside its fixed list.</li>
@@ -353,8 +378,8 @@ agent runs and scheduled questions, store text of their own. They are off by def
 <li>The node that answers, the gateway and a hub on the way can read questions and answers.</li>
 <li>There is no proof that an answer comes from the model you asked for or is correct.</li>
 <li>With the defaults, nodes need no approval, and nobody checks their answers.</li>
-<li>With a stolen enrolment token somebody can attach a node that gets questions, until you change the token. Approval of
-nodes prevents this.</li>
+<li>With a stolen enrolment token somebody can attach a node that gets questions, until you change the token. Approval
+prevents this. A server over HTTP has no key of its own: its approval counts for its name and address.</li>
 <li>Without a certificate everything between two computers is readable on the way. Use an <code>https</code> address in the
 settings of a node when the gateway is on another computer.</li>
 <li>Files on the disk of the gateway are not encrypted by the gateway. Use an encrypted disk.</li>
@@ -367,8 +392,9 @@ settings of a node when the gateway is on another computer.</li>
 <p>The table above links the file of each protection. The networks are at the end of
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docker-compose.yml" rel="noopener noreferrer" class="src-link">docker-compose.yml</a>, the check that tries the forbidden ways is
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/scripts/p2p-network-check.py" rel="noopener noreferrer" class="src-link">p2p-network-check.py</a>, and deleting data is
-<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/admin_data_api.go" rel="noopener noreferrer" class="src-link">admin_data_api.go</a>. Archived results of automatic checks:
-<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md" rel="noopener noreferrer" class="src-link">a scan of the Go code</a>, also of the files for Windows and macOS, and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/admin_data_api.go" rel="noopener noreferrer" class="src-link">admin_data_api.go</a>. Archived:
+scans of the source code <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_162649Z_gateway_4b7baed/RUN.md" rel="noopener noreferrer" class="src-link">after the last fixes</a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-26_155718Z_sast_1ae939f/RUN.md" rel="noopener noreferrer" class="src-link">before them, with the Go files for Windows and macOS</a>, and
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_143942Z_security-scan_a80eedd/RUN.md" rel="noopener noreferrer" class="src-link">a scan of the libraries for known faults</a>.</p>
 </div></aside>
 <h2 id="next-steps">Next steps</h2>
@@ -383,7 +409,7 @@ settings of a node when the gateway is on another computer.</li>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../learn/releases-and-packages.html"><span>Previous</span>What you can download and how to check it</a><a class="pager-next" href="../learn/built-not-connected.html"><span>Next</span>Built, but not connected</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-to-remember">What to remember</a></li><li class="toc-l2"><a href="#all-protections-in-one-table">All protections in one table</a></li><li class="toc-l2"><a href="#who-is-protected-from-what">Who is protected from what</a></li><li class="toc-l2"><a href="#what-was-fixed-on-22-december-2026">What was fixed on 22 December 2026</a></li><li class="toc-l2"><a href="#the-networks-of-the-container-stack">The networks of the container stack</a></li><li class="toc-l2"><a href="#what-is-kept-and-how-to-delete-it">What is kept, and how to delete it</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-to-remember">What to remember</a></li><li class="toc-l2"><a href="#all-protections-in-one-table">All protections in one table</a></li><li class="toc-l2"><a href="#who-is-protected-from-what">Who is protected from what</a></li><li class="toc-l2"><a href="#what-was-fixed-lately">What was fixed lately</a></li><li class="toc-l2"><a href="#the-networks-of-the-container-stack">The networks of the container stack</a></li><li class="toc-l2"><a href="#what-is-kept-and-how-to-delete-it">What is kept, and how to delete it</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

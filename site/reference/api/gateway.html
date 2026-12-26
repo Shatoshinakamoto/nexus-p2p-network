@@ -32,8 +32,8 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (257)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (144)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (259)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (146)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
 <a class="side-link" href="../../reference/files/index.html">Files (60)</a>
 <details class="side-group" open><summary>API guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html" aria-current="page">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
@@ -251,9 +251,23 @@ setting off, the route answers 404 or 503.</p>
 </tr>
 <tr>
 <td><code>GET</code></td>
+<td><code>/v1/tiers</code></td>
+<td>key</td>
+<td>VRAM tiers in order with their smallest VRAM and the number of peers in service, then the split-model cluster. Counts only</td>
+<td><a href="../features/client-selection.html">client-selection.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/combos</code></td>
+<td>key</td>
+<td>The owner's combos this key can use, with the number of models</td>
+<td><a href="../features/client-selection.html">client-selection.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
 <td><code>/v1/peers/capabilities</code></td>
 <td>key</td>
-<td>Online routable peers with their self-reported platform record (languages, tools, OS) and sandbox probe state. No peer ids or hardware</td>
+<td>Online routable peers with their self-reported platform record (languages, tools, OS) and sandbox probe state. No network ids or hardware; with <code>GATEWAY_PEER_PICK</code> on, a <code>peer_id</code> for <code>X-P2P-Peer</code></td>
 <td><a href="../features/peer-capabilities.html">peer-capabilities.md</a>, <a href="../features/probe-jobs.html">probe-jobs.md</a></td>
 </tr>
 </tbody>
@@ -374,14 +388,14 @@ repository use the node port instead (<a href="node-port.html">node-port.md</a>)
 <td><code>POST</code></td>
 <td><code>/v1/nodes/register</code></td>
 <td>enroll token</td>
-<td>Register a node <code>{name, kind, vram_gb, ram_gb, cpu_cores, endpoint, models}</code>; answers <code>{node_id, node_token, cluster}</code>. <code>endpoint</code> is scheme, host and port only (400 otherwise), and the gateway calls it only at an allowed address</td>
+<td>Register a node <code>{name, kind, vram_gb, ram_gb, cpu_cores, endpoint, models}</code>; answers <code>{node_id, node_token, cluster}</code>, plus <code>state: &quot;awaiting_approval&quot;</code> and <code>approval_id</code> while <code>NODE_REQUIRE_APPROVAL</code> holds the server back (<a href="../features/node-approval.html">node-approval.md</a>); 409 <code>name_in_use</code> when another address would replace a working node. <code>endpoint</code> is scheme, host and port only (400 otherwise), and the gateway calls it only at an allowed address</td>
 <td>SPEC.md section 3; <a href="../features/node-endpoint-guard.html">node-endpoint-guard.md</a></td>
 </tr>
 <tr>
 <td><code>POST</code></td>
 <td><code>/v1/nodes/heartbeat</code></td>
 <td>node token</td>
-<td>Keep the registration alive, update the model list</td>
+<td>Keep the registration alive, update the model list; answers <code>state</code> and <code>approval_id</code> while the server waits for approval</td>
 <td></td>
 </tr>
 <tr>
@@ -715,6 +729,62 @@ repository use the node port instead (<a href="node-port.html">node-port.md</a>)
 </tr>
 <tr>
 <td><code>GET</code></td>
+<td><code>/v1/training</code></td>
+<td>key</td>
+<td>LTS-6: the board's id, your account id, limits, and your open jobs, claims and held credits. The two ids belong in a provider's signed offer</td>
+<td><code>GATEWAY_TRAIN_BOARD=on</code> (<a href="../features/training-board.html">training board</a>)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/training/records</code></td>
+<td>key</td>
+<td>One signed record as the body, byte for byte, 256 KiB at most: an offer, a LoRA job, claim, result, verdict or comparison of two results (from the one who posted both jobs), a data key or benchmark proof (with <code>?claim=CID</code>), or a record of the distillation ledger -&gt; its summary (201 new, 200 same record again). 400 <code>bad_record</code> names the check that failed</td>
+<td><code>GATEWAY_TRAIN_BOARD=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/training/records</code></td>
+<td>key</td>
+<td>Summaries in order of arrival, filters <code>?kind=</code>, <code>?job=</code>, <code>?signer=</code>, <code>?after=CID</code>, <code>?limit=</code>. Jobs for named machines and what belongs to them are listed for the parties only</td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/training/records/{cid}</code></td>
+<td>key that may see it</td>
+<td>The exact signed bytes; an offer's bytes for its own key only</td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/training/records/{cid}</code></td>
+<td>poster or admin</td>
+<td>Takes back an offer, a ledger record, or a job or claim whose data was not sent; held credits return</td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/v1/training/files/{cid}</code></td>
+<td>the party that owes the file</td>
+<td>Upload: <code>{cid}</code> is the claim for sealed data, the content id for an adapter or receipt. The body is checked against the signed records while it arrives</td>
+<td>as above, <code>GATEWAY_TRAIN_BOARD_FILE_MB</code>, <code>GATEWAY_TRAIN_BOARD_QUOTA_MB</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/training/files/{cid}</code></td>
+<td>requester and chosen provider only</td>
+<td>Download. An adapter fetched by the requester starts the seven days for its verdict</td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/training/demand</code></td>
+<td>key</td>
+<td>DST-10c: task classes with 50 checked results or more, their share and the pass rate per tier, rounded</td>
+<td>as above; numbers come from <code>climb_best.go</code> (ADR-052)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
 <td><code>/v1/artifacts</code></td>
 <td>key</td>
 <td>The key's artifacts (run outputs, exports), <code>?job_id=</code> filter</td>
@@ -873,7 +943,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/projects/{id}/workspace/commit</code></td>
 <td>editor</td>
-<td>Commit changes <code>{base_version, changes[]}</code>; each change adds a file id, copies a path or deletes</td>
+<td>Commit changes <code>{base_version, changes[], confirm_flow_change?}</code>; each change adds a file id, copies a path or deletes. Flow and instruction files: owner only, with <code>confirm_flow_change: true</code> (403 <code>flow_change_needs_owner</code>, 409 <code>flow_change_needs_confirmation</code>)</td>
 <td></td>
 </tr>
 <tr>
@@ -901,7 +971,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/projects/{id}/workspace/sync/delta</code></td>
 <td>editor</td>
-<td>Bring the node copy's changes back as the next version, when nothing conflicts; optional <code>{&quot;os&quot;: &quot;windows&quot;}</code>; a copy made from a draft commits into that draft (<code>draft_id</code> may name it)</td>
+<td>Bring the node copy's changes back as the next version, when nothing conflicts; optional <code>{&quot;os&quot;: &quot;windows&quot;}</code>; a copy made from a draft commits into that draft (<code>draft_id</code> may name it); <code>confirm_flow_change: true</code> lets the owner bring changed flow and instruction files into main</td>
 <td><code>WORKSPACE_SYNC</code></td>
 </tr>
 <tr>
@@ -1097,7 +1167,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/projects/{id}/restore</code></td>
 <td>editor</td>
-<td>Restore <code>{snapshot_id, base_version}</code> as the next version</td>
+<td>Restore <code>{snapshot_id, base_version, confirm_flow_change?}</code> as the next version; flow and instruction files as for a commit</td>
 <td></td>
 </tr>
 <tr>
@@ -1629,7 +1699,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/workflows/dispatch</code></td>
 <td>user or admin key</td>
-<td>WFR-8: validate a workflow-v1 task/lease strictly, bind caller tenant identity, and dispatch a signed <code>run_workflow_task</code> command to an approved <code>workflow_v1</code> worker node (<code>202</code> dispatch record)</td>
+<td>WFR-8: validate a workflow-v1 task/lease strictly, bind caller tenant identity, and dispatch a signed <code>run_workflow_task</code> command to an approved <code>workflow_v1</code> worker node (<code>202</code> dispatch record). The key's lowest trust level, model list and licence rule hold for the step; <code>X-P2P-Trust</code> can only ask for more. 404 <code>model_not_found</code> for a model outside the key's list</td>
 <td><code>WORKFLOW_DISPATCH=on</code>; <a href="../features/nexus-agent-workflow-integration.html">nexus-agent-workflow-integration.md</a></td>
 </tr>
 <tr>
@@ -2816,14 +2886,14 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td><code>GET</code></td>
 <td><code>/v1/admin/nodes/attached</code></td>
 <td>admin</td>
-<td>Nodes on the node port: peer id, name, claimed hardware, approval</td>
+<td>Nodes on the node port and, with approval on, servers registered over HTTP (<code>transport: &quot;http&quot;</code>, <code>node_id</code>, <code>endpoint</code>): peer or approval id, name, claimed hardware, approval</td>
 <td><code>NODE_LISTEN</code>; <a href="../features/node-approval.html">node-approval.md</a></td>
 </tr>
 <tr>
 <td><code>POST</code></td>
 <td><code>/v1/admin/nodes/approve</code></td>
 <td>admin</td>
-<td>Approve a node with hardware limits <code>{peer_id, max_vram_gb?, max_ram_gb?, max_cpu_cores?}</code></td>
+<td>Approve a node with hardware limits <code>{peer_id, max_vram_gb?, max_ram_gb?, max_cpu_cores?}</code> (<code>peer_id</code> = the <code>approval_id</code> of an HTTP server); the answer's <code>effective_trust</code> is the level the node really gets</td>
 <td><code>NODE_REQUIRE_APPROVAL</code></td>
 </tr>
 <tr>

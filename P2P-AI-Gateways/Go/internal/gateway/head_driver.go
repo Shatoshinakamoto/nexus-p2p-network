@@ -702,7 +702,9 @@ func (g *Gateway) serveChat(w http.ResponseWriter, r *http.Request, key *APIKey,
 	if !ans.HitEOS {
 		res["done_reason"] = "length"
 	}
-	g.formatFull(w, c, ans.Text, nil, res, ans.PromptTokens, ans.Tokens, "distributed")
+	sv := servedInfo{Model: c.Model, Tier: splitCluster, Engine: splitCluster, Paid: c.paidMicro > 0, CostMicroUSD: c.paidMicro}
+	sv.setHeaders(w.Header())
+	g.formatFull(w, c, ans.Text, nil, res, ans.PromptTokens, ans.Tokens, sv)
 	return true, nil
 }
 
