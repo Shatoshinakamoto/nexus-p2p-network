@@ -1,0 +1,11 @@
+id: 2026-12-26_163020Z_fleet-signals-windows_ad3b94a
+verdict: partial
+verdict_reason: Signals work; the file rights needed the repair.
+passed: 4
+failed: 1
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: ad3b94ace
+machine: pc
