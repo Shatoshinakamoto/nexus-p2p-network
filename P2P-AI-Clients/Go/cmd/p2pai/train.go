@@ -41,13 +41,14 @@ import (
 const trainUsage = `train: status, demand, list, post, get, withdraw, fetch, send, push, pull, provide
   train status                              board id, your account id, limits (both ids go into the provider file)
   train demand                              which kinds of tasks fail most on this gateway
-  train list [--kind K] [--job CID] [--signer HEX]    K: offer job claim result verdict plan lesson check
-  train post FILE...                        post signed records (a job, a verdict, an offer)
+  train list [--kind K] [--job CID] [--signer HEX]    K: offer job claim result verdict repeat plan
+                                            lesson check effect
+  train post FILE...                        post signed records (a job, a verdict, a repeat, an offer)
   train get CID -o FILE                     the exact bytes of one record
   train withdraw CID                        take back an offer, or a job or claim whose data was not sent
   train fetch JOB --out DIR                 claims of a job, and results with their adapters: one folder per claim
   train send CLAIM PACKAGE                  send the sealed data (nexus-distil release) to the chosen provider
-  train push --ledger DIR                   post the plans, results and checks of a distillation ledger
+  train push --ledger DIR                   post plans, results, checks and effects of a distillation ledger
   train pull --out DIR                      fetch those of everybody, for nexus-distil import
   train provide --inbox DIR --outbox DIR [--every 30s] [--once]
                                             work for the board with nexus-runtime lora-provider`
@@ -56,11 +57,12 @@ const trainUsage = `train: status, demand, list, post, get, withdraw, fetch, sen
 var trainKinds = map[string]string{
 	"offer": "nexus-lora-offer-v1", "job": "nexus-lora-job-v1", "claim": "nexus-lora-claim-v1",
 	"result": "nexus-lora-result-v1", "verdict": "nexus-lora-verdict-v1", "plan": "nexus-distil-plan-v1",
-	"lesson": "nexus-distil-result-v1", "check": "nexus-distil-check-v1",
+	"lesson": "nexus-distil-result-v1", "check": "nexus-distil-check-v1", "effect": "nexus-distil-effect-v1",
+	"repeat": "nexus-lora-replay-v1",
 }
 
 // trainLedgerKinds are the kinds of the public distillation ledger.
-var trainLedgerKinds = []string{"plan", "lesson", "check"}
+var trainLedgerKinds = []string{"plan", "lesson", "check", "effect"}
 
 // sealedMagic starts every sealed data package (nexus-engine, handover.rs).
 const sealedMagic = "NXLORADATA1\n"
@@ -206,6 +208,10 @@ func (c *cli) trainList(ctx context.Context, args []string) error {
 			note = fmt.Sprintf("kept %t %s", r.Kept, r.Reason)
 		case trainKinds["verdict"]:
 			note = fmt.Sprintf("accepted %t %s", r.Accepted, r.Reason)
+		case trainKinds["repeat"]:
+			note = fmt.Sprintf("agrees %t, %.2f %% apart, second result %s", r.Agrees, float64(r.DistanceMicro)/10_000, r.Second)
+		case trainKinds["effect"]:
+			note = fmt.Sprintf("improved %t on %s", r.Improved, r.Axis)
 		}
 		fmt.Fprintln(c.out, sanitize(fmt.Sprintf("%s\t%s\t%.16s\t%s", r.CID, r.Kind, r.Signer, note)))
 	}

@@ -24,6 +24,7 @@ only data its owner marked public may go to strangers.
 | DST-10b | Gateway as an optional carrier of records between peers, off by default, caps per key; never a trust anchor ([training board](../features/training-board.md)) | DST-10a | **Done 2026-12-26** |
 | DST-10c | Demand per task class and tier (ADR-052 counters of `climb_best.go`) at `GET /v1/training/demand`, so the engine can train the skill that fails most. Reading it in `distil-auto` is the engine's part | `climb_best.go` | **Done 2026-12-26** |
 | LTS-6 | Provider offers with their own switch and caps, LoRA jobs, claims, sealed data and adapters over the board, credits when the requester accepts; [`p2pai train`](../commands/p2pai-train.md) for both sides. A click-through in the web and desktop apps is row LTS-8 | nexus-engine LTS-3, `credits.go` | **Done 2026-12-26** |
+| LTS-7, DST-8 (Go half) | The reader, the training board and `p2pai train` carry two more record kinds: whether two machines that did the same training agree, and benchmarks without and with an adapter | nexus-engine LTS-7 and DST-8 | **Done 2026-12-26** |
 
 ## What this changes in ADR-023 (network self-training)
 

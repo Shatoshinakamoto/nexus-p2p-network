@@ -1,3 +1,16 @@
+## 2026-12-26 - Training board: do two machines agree, and does an adapter help (LTS-7, DST-8)
+
+### Added
+- The training board, `p2pai train` and the Go ledger reader know two more signed records of nexus-engine.
+  `nexus-lora-replay-v1`: the requester had two machines do the same LoRA training and says how far the adapters are apart.
+  `nexus-distil-effect-v1`: benchmark answers without and with an adapter, on the taught skill and on others.
+- Only the one who posted both jobs can post a comparison, once per pair of results, and it cannot be taken back.
+- `p2pai train list --kind repeat` and `--kind effect`; `push` and `pull` include effects.
+
+### Changed
+- Update nexus-engine to the version of the same day before you `pull` a ledger with effects: older versions refuse the
+  new kind.
+
 ## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
 
 ### Security

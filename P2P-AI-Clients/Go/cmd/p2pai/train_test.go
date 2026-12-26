@@ -279,25 +279,31 @@ func TestTrainLedgerPushAndPull(t *testing.T) {
 	put(doc("plan", map[string]any{"n": 1}))
 	put(doc("lesson", map[string]any{"n": 2}))
 	put(doc("job", map[string]any{"n": 3})) // concerns two people: stays here
+	put(doc("repeat", map[string]any{"n": 5}))
+	put(doc("effect", map[string]any{"n": 6}))
 	write(t, filepath.Join(dir, "ledger [1]", "notes.json"), []byte(`{}`))
 	b.put(doc("check", map[string]any{"n": 4}), nil)
-	if out := b.ok("push", "--ledger", filepath.Join(dir, "ledger [1]")); !strings.HasPrefix(out, "posted 2, refused 0") {
+	if out := b.ok("push", "--ledger", filepath.Join(dir, "ledger [1]")); !strings.HasPrefix(out, "posted 3, refused 0") {
 		t.Fatalf("push: %s", out)
 	}
-	if len(b.recs) != 3 {
+	if len(b.recs) != 4 {
 		t.Fatalf("the board holds %d records", len(b.recs))
 	}
 	if out := b.ok("push", "--ledger", filepath.Join(dir, "ledger [1]")); !strings.HasPrefix(out, "posted 0") {
 		t.Fatalf("second push: %s", out)
 	}
-	for _, want := range []string{"fetched 3 of 3\n", "fetched 0 of 3\n"} {
+	for _, want := range []string{"fetched 4 of 4\n", "fetched 0 of 4\n"} {
 		if out := b.ok("pull", "--out", dir+"/all"); out != want {
 			t.Fatalf("pull: %q", out)
 		}
 	}
 	files, _ := filepath.Glob(dir + "/all/*.json")
-	if len(files) != 3 {
+	if len(files) != 4 {
 		t.Fatalf("pulled %v", files)
+	}
+	b.put(doc("repeat", nil), map[string]any{"agrees": true, "distance_micro": 3_100, "second": "x\x1b[2J"})
+	if out := b.ok("list", "--kind", "repeat"); !strings.Contains(out, "agrees true, 0.31 % apart") || strings.Contains(out, "\x1b") {
+		t.Fatalf("list: %q", out)
 	}
 }
 

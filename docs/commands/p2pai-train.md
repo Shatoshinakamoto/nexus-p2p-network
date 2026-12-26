@@ -15,13 +15,13 @@ p2pai [global flags] train SUBCOMMAND ...
 |---|---|
 | `status` | Board id, your account id, limits, your open jobs, claims and held credits. The two ids go into the provider file of nexus-engine |
 | `demand` | Which kinds of tasks fail most on this gateway (JSON) |
-| `list [--kind K] [--job CID] [--signer HEX]` | Summaries in order of arrival. `K`: `offer`, `job`, `claim`, `result`, `verdict`, `plan`, `lesson` (what a distillation did), `check`. With the global `--json` all fields |
+| `list [--kind K] [--job CID] [--signer HEX]` | Summaries in order of arrival. `K`: `offer`, `job`, `claim`, `result`, `verdict`, `repeat` (two machines did the same training: do they agree), `plan`, `lesson` (what a distillation did), `check`, `effect` (benchmarks without and with an adapter). With the global `--json` all fields |
 | `post FILE...` | Posts signed records byte for byte and prints their ids. Posting again is harmless |
 | `get CID -o FILE` | The exact bytes of one record, into a new file |
 | `withdraw CID` | Takes back your offer, a ledger record, or a job or claim whose data was not sent. Held credits come back |
 | `fetch JOB --out DIR` | Everything about a job for its requester: one folder per claim with `claim.json`, `data-key.json` and the benchmark proof, and after the training `result.json`, `adapter.nxu`, `adapter.nxr`. Prints the folders. Files that are there stay, so call it again later |
 | `send CLAIM PACKAGE` | Sends the sealed data of `nexus-distil release` for the chosen claim |
-| `push --ledger DIR` | Posts the plans, results and checks of your distillation ledger that the board does not have. LoRA records in the same folder are left alone |
+| `push --ledger DIR` | Posts the plans, results, checks and effects of your distillation ledger that the board does not have. LoRA records in the same folder are left alone |
 | `pull --out DIR` | Fetches those of everybody, for `nexus-distil import` |
 | `provide --inbox DIR --outbox DIR [--every DUR] [--once]` | Works for the board together with `nexus-runtime lora-provider`, see below |
 
@@ -77,6 +77,15 @@ p2pai train fetch <job_cid> --out offers                               # again u
 nexus-runtime lora-accept --job ledger/<job_cid>.json --from offers/<claim_cid> --model base.gguf \
   --data train.jsonl --heldout my-own-rows.jsonl --ledger ledger --key-dir keys --out accepted.nxu
 p2pai train post ledger/<verdict_cid>.json                             # the provider is paid, or not
+```
+
+**The same training on a second machine**, to find a provider that cheats:
+
+```bash
+nexus-distil repeat --help                                             # draws whether, and signs the second job
+p2pai train post ledger/<second_job_cid>.json                          # then as above, with another provider
+nexus-runtime lora-compare --help                                      # measures the distance and signs it
+p2pai train post ledger/<replay_cid>.json                              # both providers and the job's readers see it
 ```
 
 **Shared ledger**:

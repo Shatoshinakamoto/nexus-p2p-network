@@ -55,6 +55,11 @@ sequenceDiagram
 **States of a job.** `open`, `claimed`, `sent` (data is here or with the provider), `trained`, `done` (accepted) or `expired`.
 An accepted adapter ends the job and every claim that got no data. A failed training or a rejected adapter puts the job back to `open`, so another provider can still take it.
 
+**Two machines, one training.** A requester can let another provider do the same training again (`nexus-distil repeat`) and
+sign whether the two adapters agree (`nexus-runtime lora-compare`). The board takes that record only from the one who posted
+both jobs, only when it holds both results and both were kept, and once per pair. Everybody who may see the job sees the
+record, and it stays like a verdict. No credits depend on it.
+
 **Who chooses.** The requester's own program, by accepted earlier work and, when the job asks for one, a benchmark score proven
 on that machine. Up to 64 providers may claim one job.
 
@@ -89,6 +94,7 @@ often each tier passes, rounded to a hundredth. It is a hint for the order of le
 | An old, cheap or dear offer is brought back | Only a newer offer replaces an offer | CWE-294 |
 | Jobs for named machines become known | Shown to the machines they name and their poster only; a wrong key gets the answer for a job that does not exist | NIST AC-3; CWE-204 |
 | Other bytes under a name | Adapter and receipt must have the content id in the signed result; a package's signed header must fit the claim, and its length must be exact | CWE-345 |
+| A provider is called dishonest by a stranger | Only the one who asked for both trainings may post a comparison, and `agrees` must follow from the signed distance | CWE-863, CWE-345 |
 | Credits from nothing, or paid twice | Transfers only; each claim is settled once under one lock | CWE-362 |
 | Flooding | 256 KiB per record, 600 posts an hour, 1,024 records and 16 open jobs per key, 16 open claims per key, 8,192 records in all, 4 uploads at once, a cap per file and a quota for all files, counted before the bytes arrive | NIST SC-5; CWE-400, CWE-770 |
 | File names from outside | Content ids only, in an owner-only folder; new files get their name when complete | CWE-22, CWE-732, CWE-367 |
@@ -122,6 +128,8 @@ Go standard library and this repository's own packages, so there was no CVE look
 | A provider whose claim was not chosen waits until its claim runs out (24 hours unless set) | Lower `claim_hours` in the provider file |
 | Jobs and claims are visible to every key when the placement is `open` | Name the machines (`trusted`) |
 | Benchmark proof is checked by the requester's program, not by the board | `nexus-distil claims` |
+| The board does not check that two compared jobs asked for the same training | `nexus-distil` does, before it counts the record |
+| A requester could sign a false distance to harm a provider | Its signature stands under it, and whoever holds the data can replay the training from the provider's receipt |
 
 ## 7. Troubleshooting
 
