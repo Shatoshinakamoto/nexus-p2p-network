@@ -340,8 +340,19 @@ type VocalSegment struct {
 	Gestures []VocalItem `json:"gestures"`
 }
 
-// strictKeys refuses JSON whose objects repeat a key or use a key with an upper-case letter (encoding/json matches
-// keys case-insensitively and keeps the last duplicate; serde does neither) (CWE-20, CWE-436).
+// plainKey reports whether k is ASCII without an upper-case letter, as every field name of the pack formats is. Upper case
+// alone is not enough to look for: encoding/json folds a few letters outside ASCII into ASCII ones as well.
+func plainKey(k string) bool {
+	for i := 0; i < len(k); i++ {
+		if c := k[i]; c >= utf8.RuneSelf || 'A' <= c && c <= 'Z' {
+			return false
+		}
+	}
+	return true
+}
+
+// strictKeys refuses JSON whose objects repeat a key or use one that is not a plainKey (encoding/json matches keys without
+// regard to case and keeps the last duplicate; serde does neither) (CWE-20, CWE-436).
 func strictKeys(text string) error {
 	dec := json.NewDecoder(strings.NewReader(text))
 	dec.UseNumber()
@@ -372,7 +383,7 @@ func strictKeys(text string) error {
 				continue
 			}
 			k, isStr := tok.(string)
-			if !isStr || top.keys[k] || strings.ToLower(k) != k {
+			if !isStr || top.keys[k] || !plainKey(k) {
 				return ErrBad
 			}
 			top.keys[k] = true

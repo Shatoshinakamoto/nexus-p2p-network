@@ -54,7 +54,7 @@ app and intent the number of skills and what testers say (section 14).
 | Threat (STRIDE) | Control | Standard |
 |---|---|---|
 | Forged or altered pack (S, T) | Ed25519 over the exact head before parsing; canonical head (same bytes Rust writes); Merkle root and every segment's length + SHA-256; re-verified when loaded from disk; served copy re-encoded from verified values | CWE-345, CWE-347, CWE-436, NIST SI-7 |
-| A skill that sends, pays, publishes, deletes or touches credentials when somebody's agent replays it (T, E) | refused at publish, and checked again for every stored pack at each start: the whole visible name of a step's last element against a list of words (`embodiedpack.IrreversibleSkills`, same rule and shared test list as nexus-database). A second line of defence, see section 6 | OWASP LLM06, CWE-184, ENW-12 |
+| A skill that sends, pays, publishes, deletes or touches credentials when somebody's agent replays it (T, E) | refused at publish, and checked again for every stored pack at each start: the whole visible name of a step's last element against a list of words (`embodiedpack.IrreversibleSkills`, same rule and shared test list as nexus-database). Text that two programs could read in two ways is refused. A second line of defence, see section 6 | OWASP LLM06, CWE-184, CWE-436, ENW-12 |
 | Consumer trusts the commons blindly (E) | the commons never decides trust: `pack-import` still needs the owner's trusted key list and checks every step on the live screen; peer counts capped in NEXUS | OWASP LLM06, plan rule ENW-R4 |
 | Privacy (I) | packs have no screen or typed text; votes are counts; reporter key ids never shown; uploader id only to that key/admin; warnings need k ≥ 3 reporters (default 5) | CWE-200, CWE-359 |
 | Vote stuffing / Sybil (T) | one vote per key per pack+version, latest replaces; one key is one voice in the score however many versions it named (ENW-36); uploaders of a publisher's packs cannot vote on them; Wilson lower bound; key issuance is the cost | CWE-294 |
@@ -91,7 +91,7 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 
 - ENW-12 skill check: a pack whose skills segment has a step targeting an irreversible label (send, pay, purchase,
   delete, publish, password, ...; list `embodiedpack.IrreversibleWords`) is refused with `irreversible_step`. It reads
-  the name of the last element of a target, up to 32 words. Until 2026-12-22 it read some names only in part
+  the name of the last element of a target, up to 32 words. Until 2026-12-26 it read some names only in part
   ([SECURITY-LOG](../SECURITY-LOG.md)). A stored pack that would be refused today is not offered any more: the start log names
   it, the index forgets it at its next change, and its file stays in `packs/` until you delete it.
 - That check reads English labels only; icon-only or translated buttons pass it, which is why executors still classify
@@ -110,7 +110,7 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 | Answer | Meaning |
 |---|---|
 | 404 `not_found` on every route | `GATEWAY_EMBODIED_COMMONS` is off |
-| 400 `bad_pack` | not a valid `nexus-embodb-pack-v1` (signature, head, root, segment or size) |
+| 400 `bad_pack` | not a valid `nexus-embodb-pack-v1` (signature, head, root, segment or size), or its skills are not readable: not the expected JSON, a field that is there twice, or one spelled with capital letters |
 | 400 `irreversible_step` | a skill has a step that sends, pays, publishes, deletes or touches credentials; remove the skill from the pack |
 | log line `stored pack=... is no longer offered` | an older gateway accepted this pack and today's check refuses it (section 6) |
 | 403 on replays | your key uploaded a pack of this publisher |

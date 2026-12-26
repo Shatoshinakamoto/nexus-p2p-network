@@ -13,8 +13,9 @@
 // is not the expected JSON shape.
 //
 // Security: deny list of irreversible verbs in English (OWASP LLM06, ENW-12); fail closed on an unreadable segment
-// (CWE-20, CWE-636); bounded work (segment already capped by Parse, at most 4,096 skills and 512 steps each read, and
-// a target is read once however it is built, CWE-407).
+// (CWE-20, CWE-636) and on one that another program could read differently (strictKeys, CWE-436); bounded work (segment
+// already capped by Parse, at most 4,096 skills and 512 steps each read, and a target is read once however it is built,
+// CWE-407).
 // Known limit: labels in other languages or icon-only buttons are not caught here; nexus importers still classify
 // every step's reversibility from the saga journal before an executor runs it, and remote hands refuse
 // irreversible steps whatever a skill says (embodiedscope).
@@ -46,7 +47,8 @@ var labelWord = regexp.MustCompile(`[a-z0-9]+`)
 var ErrSkills = errors.New("bad_skills_segment")
 
 // IrreversibleSkills returns the names of skills in a skills segment that have a step whose target names an
-// irreversible action. An empty result means none was found by this check.
+// irreversible action. An empty result means none was found by this check. ErrSkills: the segment is not the expected JSON,
+// or repeats a key or spells one with other letters than the plain lower-case ones of the format.
 func IrreversibleSkills(segment string) ([]string, error) {
 	var seg struct {
 		Skills []struct {
@@ -60,6 +62,11 @@ func IrreversibleSkills(segment string) ([]string, error) {
 				} `json:"steps"`
 			} `json:"skill"`
 		} `json:"skills"`
+	}
+	// SECURITY: the segment is passed on as it is, so this check and whoever imports the skills must read the same steps in
+	// it. A key that they could take in different ways makes the segment unreadable (CWE-436).
+	if strictKeys(segment) != nil {
+		return nil, ErrSkills
 	}
 	if err := json.Unmarshal([]byte(segment), &seg); err != nil || len(seg.Skills) > 4096 {
 		return nil, ErrSkills

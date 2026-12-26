@@ -1,10 +1,11 @@
 // irreversible_test.go — tests of the ENW-12 skills check (irreversible.go): send/pay/delete/credential targets are
 // found as whole words in the last selector element, also when its name holds a "/"; look-alike words are not; an
-// unreadable segment fails closed; a very long target takes no long time (CWE-407). The shared list of targets is
-// checked in enw12_vectors_test.go.
+// unreadable segment, and one that two programs could read differently, fails closed (CWE-436); a very long target takes
+// no long time (CWE-407). The shared list of targets is checked in enw12_vectors_test.go.
 package embodiedpack
 
 import (
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -93,5 +94,46 @@ func TestLongTargetTakesNoLongTime(t *testing.T) {
 	}
 	if d := time.Since(start); d > 20*time.Second {
 		t.Fatalf("took %v", d)
+	}
+}
+
+// TestIrreversibleRefusesAmbiguousKeys: the segment travels on unchanged, so a key that is there twice, or that only Go
+// takes for a field name, makes it unreadable, wherever it is and in whichever order.
+func TestIrreversibleRefusesAmbiguousKeys(t *testing.T) {
+	const send, ok = `"target":"button:Send"`, `"target":"button:OK"`
+	step := func(action string) string {
+		return `{"skills":[{"skill":{"name":"x","steps":[{"action":{"kind":"click",` + action + `}}]}}]}`
+	}
+	if got, err := IrreversibleSkills(step(ok)); err != nil || len(got) != 0 {
+		t.Fatalf("the plain form: %v %v", got, err)
+	}
+	if got, err := IrreversibleSkills(step(send)); err != nil || len(got) != 1 {
+		t.Fatalf("the plain form with a send step: %v %v", got, err)
+	}
+	// The same key written with an escape is the same key.
+	if got, err := IrreversibleSkills(step(`"\u0074arget":"button:Send"`)); err != nil || len(got) != 1 {
+		t.Fatalf("an escaped key: %v %v", got, err)
+	}
+	skill := `"skill":{"name":"x","steps":[{"action":{"kind":"click",` + send + `}}]}`
+	for name, seg := range map[string]string{
+		"repeated target":           step(send + "," + ok),
+		"repeated target, reversed": step(ok + "," + send),
+		"escaped repeat":            step(send + `,"\u0074arget":"button:OK"`),
+		"target in other case":      step(send + `,"Target":"button:OK"`),
+		"other case first":          step(`"TARGET":"button:OK",` + send),
+		"only other case":           step(`"Target":"button:Send"`),
+		"repeated steps":            `{"skills":[{"skill":{"name":"x","steps":[{"action":{"kind":"click",` + send + `}}],"steps":[]}}]}`,
+		"steps in other case":       `{"skills":[{"skill":{"name":"x","steps":[{"action":{"kind":"click",` + send + `}}],"Steps":[]}}]}`,
+		"steps with a long s":       `{"skills":[{"skill":{"name":"x","steps":[{"action":{"kind":"click",` + send + `}}],"\u017fteps":[]}}]}`,
+		"action in other case":      `{"skills":[{"skill":{"name":"x","steps":[{"action":{` + send + `},"Action":{` + ok + `}}]}}]}`,
+		"skill in other case":       `{"skills":[{` + skill + `,"SKILL":{"steps":[]}}]}`,
+		"skill with a Kelvin sign":  `{"skills":[{` + skill + `,"s\u212aill":{"steps":[]}}]}`,
+		"skills in other case":      `{"skills":[{` + skill + `}],"Skills":[]}`,
+		"repeated skills":           `{"skills":[{` + skill + `}],"skills":[]}`,
+		"trailing document":         `{"skills":[]}{"skills":[{` + skill + `}]}`,
+	} {
+		if got, err := IrreversibleSkills(seg); !errors.Is(err, ErrSkills) {
+			t.Errorf("%s: got %v, %v; want ErrSkills", name, got, err)
+		}
 	}
 }

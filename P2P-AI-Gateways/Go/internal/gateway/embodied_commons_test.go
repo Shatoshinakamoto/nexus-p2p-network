@@ -397,6 +397,8 @@ func TestCommonsRefusesIrreversibleSkill(t *testing.T) {
 		{skillPack(t, "pane:Compose/button:Send"), "irreversible_step"},
 		{skillPack(t, "pane:Compose/button:Send/Receive"), "irreversible_step"},
 		{skillsPack(t, `{"skills":"Compose"}`), "bad_pack"},
+		// A key that is there twice may mean one step here and another to the program that imports the skill (CWE-436).
+		{skillsPack(t, `{"skills":[{"skill":{"name":"s1","steps":[{"action":{"target":"button:Send","target":"button:Compose"}}]}}]}`), "bad_pack"},
 	} {
 		logged := captureLog(func() {
 			r := e.call("POST", "/v1/embodied/packs", k, Map{"pack": c.pack, "app_version": "1.0"})
