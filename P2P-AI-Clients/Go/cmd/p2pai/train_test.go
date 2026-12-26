@@ -93,7 +93,9 @@ func (b *fakeBoard) serve(w http.ResponseWriter, r *http.Request) {
 			w.Write(rec.raw)
 		}
 	case strings.HasPrefix(r.URL.Path, "/v1/training/files/"):
-		if r.Method == "PUT" {
+		if r.Method == "PUT" && b.recs[id] != nil && b.files[id] != nil {
+			fail(409, "conflict") // the data of a claim is sent once
+		} else if r.Method == "PUT" {
 			b.files[id], _ = io.ReadAll(r.Body)
 			w.Write([]byte(`{}`))
 		} else if f := b.files[id]; f != nil {
@@ -520,6 +522,9 @@ func TestTrainCarryServesTheExchangeFolder(t *testing.T) {
 	if string(b.files[claims[0]]) != "kept" {
 		t.Fatal("the data was sent twice")
 	}
+	// Without its notes the loop asks again, and what the board has already is no error.
+	os.Remove(dir + "/carry-state.json")
+	b.ok(carry...)
 
 	// The first machine stays silent: the person releases the data to the next one.
 	write(t, data, []byte(sealedMagic+"two"))

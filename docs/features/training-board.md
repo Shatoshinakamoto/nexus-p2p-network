@@ -113,7 +113,9 @@ GATEWAY_TRAIN_BOARD=on
 GATEWAY_TRAIN_BOARD_DIR=/var/lib/p2p-ai/training
 ```
 
-**Provider and requester**: step by step on the page of [`p2pai train`](../commands/p2pai-train.md#examples).
+**Requester with NEXUS Desktop**: make the job in the window and let `p2pai train carry` move the files.
+
+**Provider and requester** on the command line: step by step on the page of [`p2pai train`](../commands/p2pai-train.md#examples).
 
 ## 5. Dependencies
 

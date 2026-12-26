@@ -1,6 +1,8 @@
-## 2026-12-26 - Training board: do two machines agree, and does an adapter help (LTS-7, DST-8)
+## 2026-12-26 - Training board: do two machines agree, does an adapter help, and jobs from NEXUS Desktop (LTS-7, LTS-8, DST-8)
 
 ### Added
+- `p2pai train carry --folder DIR` moves the LoRA jobs that you make in NEXUS Desktop over a gateway: it posts jobs and
+  verdicts, fetches offers and adapters, and sends the encrypted data to the machine you confirmed.
 - The training board, `p2pai train` and the Go ledger reader know two more signed records of nexus-engine.
   `nexus-lora-replay-v1`: the requester had two machines do the same LoRA training and says how far the adapters are apart.
   `nexus-distil-effect-v1`: benchmark answers without and with an adapter, on the taught skill and on others.

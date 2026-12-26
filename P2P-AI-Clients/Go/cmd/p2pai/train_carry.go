@@ -210,7 +210,11 @@ func (p *carrier) sendData(ctx context.Context, id string, j *carryJob, folders 
 		return errors.New("the chosen claim is not on this board")
 	}
 	if err := p.c.trainSend(ctx, claim, p.out(id+".nxl")); err != nil {
-		return err
+		// "conflict": it is there already, sent in a round whose end was not written down.
+		var api *p2pai.APIError
+		if !errors.As(err, &api) || api.Code != "conflict" {
+			return err
+		}
 	}
 	j.Sent = claim
 	p.c.say("data sent %s", id)
