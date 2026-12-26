@@ -110,6 +110,9 @@ Both machines need: `p2pnode`, git 2.32 or newer, their identity key in the same
 
 `native` has no network, so a check cannot download modules or packages: vendor them.
 
+With a signed relay list the way opens by itself: add `--relays-file relays.json --relays-key PUBLISHER_KEY` on both machines and leave out
+`--ci-listen` and `--ci-peer` ([fleet way](fleet-way.md)). By hand:
+
 ```bash
 chmod 600 checks.json
 p2pnode --ci-op offer --ci-accept on --ci-checks checks.json --ci-listen 127.0.0.1:7950 --fleet-key identity.key --fleet-log fleet.json

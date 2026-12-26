@@ -50,6 +50,7 @@ FLEET:  (--fleet-key FILE | --config node.json) --fleet-log FILE [--fleet-id ID]
 | `--ci-check` | text | none | `a-z 0-9 . _ -`, 48 at most | a name from the other machine's file |
 | `--ci-to` | text | none | device key (64 hex), device id (40 hex), `best` | labels are not accepted, because any member can set them |
 | `--ci-peer` | address | none | loopback address; `DEVICE=ADDRESS`, repeated, with `best` | the `--listen` address of a `p2preach forward`. The device key is checked, so a wrong forward is noticed |
+| `--relays-file`, `--relays-key`, `--allow-private-relay` | | none | | The way over the relays of a signed list instead of `--ci-listen` and `--ci-peer`: [features/fleet-way.md](../features/fleet-way.md) |
 | `--ci-job` | text | none | 8 to 32 hex | the beginning of the id is enough |
 | `--ci-result` | file | none | `run`, `fetch`: a new file (0600); `verify`: the file to check | an existing file is never replaced |
 | `--ci-name-ok` | path | none | repeatable | a file whose **name** looks like a secret but is none. What is in the files is scanned all the same |
