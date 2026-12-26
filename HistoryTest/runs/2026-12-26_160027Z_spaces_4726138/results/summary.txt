@@ -1,0 +1,11 @@
+id: 2026-12-26_160027Z_spaces_4726138
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 29
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 25.0
+commit: 4726138ceb4b7866c93bdc245e9a03af921ffb0f
+machine: cloud

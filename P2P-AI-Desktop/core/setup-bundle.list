@@ -1082,6 +1082,7 @@
 644 P2P-AI-Nodes/Go/cmd/p2pbench/swarm_test.go
 644 P2P-AI-Nodes/Go/cmd/p2pcompose/main.go
 644 P2P-AI-Nodes/Go/cmd/p2pcompose/relay.go
+644 P2P-AI-Nodes/Go/cmd/p2pcompose/relay_test.go
 644 P2P-AI-Nodes/Go/cmd/p2pcompose/spaces.go
 644 P2P-AI-Nodes/Go/cmd/p2pegress-probe/main.go
 644 P2P-AI-Nodes/Go/cmd/p2pegress/main.go
@@ -1219,6 +1220,7 @@
 644 P2P-AI-Nodes/Go/internal/composebroker/server_test.go
 644 P2P-AI-Nodes/Go/internal/composebroker/space.go
 644 P2P-AI-Nodes/Go/internal/composebroker/space_integration_test.go
+644 P2P-AI-Nodes/Go/internal/composebroker/space_names.go
 644 P2P-AI-Nodes/Go/internal/composebroker/space_ops.go
 644 P2P-AI-Nodes/Go/internal/composebroker/space_test.go
 644 P2P-AI-Nodes/Go/internal/composebroker/space_vm.go

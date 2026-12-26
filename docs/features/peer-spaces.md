@@ -190,6 +190,10 @@ package was added to the website.
 | [2026-12-26_135607Z_gateway_34ba26e](../../HistoryTest/runs/2026-12-26_135607Z_gateway_34ba26e/RUN.md) | Cloud: the gateway's full test suite |
 | [2026-12-26_135431Z_spaces_34ba26e](../../HistoryTest/runs/2026-12-26_135431Z_spaces_34ba26e/RUN.md) | Cloud: the website's unit tests |
 | [2026-12-26_140918Z_spaces_34ba26e](../../HistoryTest/runs/2026-12-26_140918Z_spaces_34ba26e/RUN.md) | Cloud: static analysis and Dockerfile pins |
+| [2026-12-26_160027Z_spaces_4726138](../../HistoryTest/runs/2026-12-26_160027Z_spaces_4726138/RUN.md) | Cloud: 29 of 29 end-to-end checks with every workspace under gVisor |
+| [2026-12-26_160102Z_spaces_4726138](../../HistoryTest/runs/2026-12-26_160102Z_spaces_4726138/RUN.md) | Cloud: the engine tests of workspaces under gVisor |
+| [2026-12-26_160238Z_spaces_4726138](../../HistoryTest/runs/2026-12-26_160238Z_spaces_4726138/RUN.md) | Cloud: broker, node and `p2pcompose` tests after the gVisor change, plain containers |
+| [2026-12-26_160645Z_gateway_4726138](../../HistoryTest/runs/2026-12-26_160645Z_gateway_4726138/RUN.md) | Cloud: the gateway's full test suite after the gVisor change |
 
 By hand on 2026-12-26, not archived: `setup.sh --node-role tools --linux off --spaces 2 --spaces-vm` as a whole stack over TLS, a
 workspace with a preview, and a command in a virtual machine.

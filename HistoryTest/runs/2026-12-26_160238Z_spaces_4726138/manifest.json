@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b6ab03f5beb8d8f7e51fafed84650d6a30db2fcafdc7792915070be5e02c21f8",
+   "size": 1452
+  },
+  "command.txt": {
+   "sha256": "1453baae2c7a45f930bd0d331536fad37c5d9fec2eea6e3c1cc70b0d0cb673b1",
+   "size": 158
+  },
+  "environment.md": {
+   "sha256": "f92cd8da488b6bff5f82703bc3f51aac37391295a378a0149bea5af4c715c810",
+   "size": 196
+  },
+  "logs/output.log": {
+   "sha256": "7b342c14437f2ed0c4b49fa6071054014145ab0f97a797b29ff8054c45d5e1e0",
+   "size": 73770
+  },
+  "results/summary.txt": {
+   "sha256": "8dc46fef955167ec20b88ee29753e6ba4a46f560135c4108daf408e118a3205c",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4e28709d3e2b4ce3490cd45a72905a9615528b67c7ccf0393464265d4a533bbc",
+  "run_id": "2026-12-26_160102Z_spaces_4726138"
+ },
+ "run": {
+  "area": "spaces",
+  "branch_or_pr": "822",
+  "collected_utc": "",
+  "commit": "4726138ceb4b7866c93bdc245e9a03af921ffb0f",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T16:02:38Z",
+  "dirty": false,
+  "duration_s": 60.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_160238Z_spaces_4726138",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 539,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build peer sandboxes and tool controls",
+  "shortened_logs": [],
+  "skipped": 4,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Compose broker and node: unit tests and workspaces on a real engine",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
