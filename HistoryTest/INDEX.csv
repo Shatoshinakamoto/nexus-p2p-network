@@ -2355,3 +2355,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_142324Z_ci-replay_ba30c5c,2026-12-26T14:23:24Z,ci-replay,ba30c5c,,cloud container,pass,,,,"CI steps for the Go node, the scripts and the code scan with ENW-37 merged in"
 2026-12-26_143622Z_fleet-file_112b6c5,2026-12-26T14:36:22Z,fleet-file,112b6c5,,cloud container,pass,72,0,1,"Device list file: owner-only on Windows, older copies refused"
 2026-12-26_143732Z_embodied-signals-windows_ad3b94a,2026-12-26T14:37:32Z,embodied-signals-windows,ad3b94a,,user PC (Windows),fail,6,1,0,ENW-PC-7: signals between own machines on Windows; rights of the device list file
+2026-12-26_143748Z_ci-replay_a71dfdb,2026-12-26T14:37:48Z,ci-replay,a71dfdb,,cloud container,pass,,,,Code scan and its gate with the owner-only device list file

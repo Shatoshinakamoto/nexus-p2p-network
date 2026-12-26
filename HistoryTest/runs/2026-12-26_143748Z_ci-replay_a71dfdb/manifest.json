@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f624f6ba14069393aec5c20a61490f689ff6480a6aab8c12f630ec8b12ce6ddd",
+   "size": 1796
+  },
+  "artifacts/replay.sh": {
+   "sha256": "d592bf005f4aaad250e4255b65691597ab59db39327f520eceeae3be0ef57a76",
+   "size": 1349
+  },
+  "artifacts/replay_ci.py": {
+   "sha256": "7495d726a987473ddda4ca5f60d1034f7faad185068f3b5a32bad865294a8c40",
+   "size": 3477
+  },
+  "command.txt": {
+   "sha256": "35ca534ac8b281312ee9bf8afee8c85423a992abe13adb52a9fbd7a0d0744d2f",
+   "size": 95
+  },
+  "environment.md": {
+   "sha256": "7c8814d616c3a53dcdd9d2895433ed61ea011b7080caedb5465aa4c7840573f1",
+   "size": 279
+  },
+  "logs/output.log": {
+   "sha256": "22dc01a20682c10caa83add5bd519bf3aa3292cf8a0427ca9c6f5d9cd186fc62",
+   "size": 494
+  },
+  "results/summary.txt": {
+   "sha256": "691b12ac301e15adc5102b7cf7ac96b477ea265a2db9396275559d0615279ffc",
+   "size": 291
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c607bddf9e749961427c2c03c10463a3d5aee6741f1d6dbb3e6d47229a7132f2",
+  "run_id": "2026-12-26_143732Z_embodied-signals-windows_ad3b94a"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "a71dfdbfa4c0143b0944411967f2af3bd19496c8",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:37:48Z",
+  "dirty": false,
+  "duration_s": 277.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_143748Z_ci-replay_a71dfdb",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Code scan and its gate with the owner-only device list file",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
