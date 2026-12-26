@@ -25,6 +25,9 @@ import * as ipc from "../ipc.ts";
 import { useApp } from "../state.tsx";
 import { compact, localTime } from "../view.ts";
 import { Badge, Button, Field, Panel, Select, TextInput } from "../components/ui/index.tsx";
+import { modelChoices, putSettings, settingChoices, settingValues, suggestFileName } from "../easy.ts";
+import { useModels } from "../useModels.ts";
+import { ComboInput, PathInput } from "../components/ui/pickers.tsx";
 import { useConfirm } from "../components/ui/confirm.tsx";
 import { Controls, jobTone, NO_DIR, Stat, useRead } from "./Gateway.tsx";
 
@@ -65,6 +68,7 @@ export function ExplainPage() {
   const [trust, setTrust] = useState("");
   const [busy, setBusy] = useState(false);
   const [e, setE] = useState<ipc.Explain | null>(null);
+  const { sources, load: loadModels } = useModels(dir, true);
   if (!dir) return <Panel title="No setup folder open" note={NO_DIR} />;
 
   async function ask() {
@@ -80,7 +84,7 @@ export function ExplainPage() {
       <Panel title="Ask the scheduler" note="A dry run: the gateway works out where a request for this model would go right now, and reserves nothing.">
         <form className="flex flex-wrap items-end gap-2" onSubmit={(ev) => { ev.preventDefault(); void ask(); }}>
           <Field label="Model" hint="The model name as a request would send it, for example qwen2.5:7b." className="min-w-[240px] flex-1">
-            <TextInput value={model} maxLength={200} placeholder="qwen2.5:7b" onChange={(x) => setModel(x.target.value)} />
+            <ComboInput value={model} maxLength={200} placeholder="qwen2.5:7b" choices={modelChoices(sources)} onOpen={loadModels} onChange={setModel} />
           </Field>
           <Field label="Request needs" hint="Explain for a request that needs this trust level; nodes below it are listed with the reason." className="w-[200px]">
             <Select value={trust} onChange={(x) => setTrust(x.target.value)}>
@@ -481,7 +485,7 @@ export function FederationPage() {
               <TextInput value={tLabel} maxLength={64} placeholder="lab gateway" onChange={(e) => setTLabel(e.target.value)} />
             </Field>
             <Field label="Save as" hint="Full path of a new file, for example C:\Users\you\Documents\lab.p2pfedtoken. It must not exist yet." className="min-w-[260px] flex-1">
-              <TextInput className="font-mono" value={tPath} onChange={(e) => setTPath(e.target.value)} placeholder="full path of the new token file" />
+              <PathInput kind="fedtoken" title="Save the new token as" save={suggestFileName(tLabel, "p2pfedtoken", "gateway")} onProblem={app.fail} value={tPath} onChange={setTPath} placeholder="full path of the new token file" />
             </Field>
             <Button variant="primary" onClick={() => void makeToken()}>Write token file</Button>
           </div>
@@ -533,6 +537,9 @@ export function GatewaySettingsPage() {
   const { dir, value: st, load } = useRead(ipc.gatewaySettings);
   const [q, setQ] = useState("");
   const [group, setGroup] = useState("");
+  /** The "Change a setting" row: the name picked and its new value. */
+  const [pick, setPick] = useState("");
+  const [pickValue, setPickValue] = useState("");
   const [text, setText] = useState("");
   const [check, setCheck] = useState<ipc.Check | null>(null);
   const [savedMsg, setSavedMsg] = useState("");
@@ -580,9 +587,21 @@ export function GatewaySettingsPage() {
     }
   }
 
+  const picked = st?.settings.find((s) => s.key === pick.trim() && s.kind !== "secret");
+
   return (
     <>
-      <Panel title="Check a change" note="Type settings as NAME=value, one per line, and the gateway runs its own start-up rules on them. Check saves nothing. Save to this setup keeps them in this setup's gateway-settings.env when they pass; an empty value (NAME=) removes a saved one. Secrets are set in Setup and cannot be typed here.">
+      <Panel title="Check a change" note="Pick what to change, or type settings as NAME=value, one per line; the gateway runs its own start-up rules on them. Check saves nothing. Save to this setup keeps them in this setup's gateway-settings.env when they pass; an empty value (NAME=) removes a saved one. Secrets are set in Setup and cannot be typed here.">
+        <div className="flex flex-wrap items-end gap-2">
+          <Field label="Change" hint="Pick a setting by name or by what it does. Secrets are set in Setup." className="min-w-[240px] flex-[2]">
+            <ComboInput value={pick} placeholder="pick a setting" choices={settingChoices(st?.settings ?? [])} onChange={(k) => { setPick(k); setPickValue(""); }} />
+          </Field>
+          <Field label="To" hint="Its choices, or numbers around its default. Other values can be typed." className="min-w-[160px] flex-1">
+            <ComboInput value={pickValue} placeholder={picked?.default || "new value"} choices={picked ? settingValues(picked) : []} onChange={setPickValue} />
+          </Field>
+          <Button disabled={!picked || !pickValue.trim()} onClick={() => { if (picked) { setText((t) => putSettings(t, [[picked.key, pickValue.trim()]])); setCheck(null); setPick(""); setPickValue(""); } }}>Add</Button>
+        </div>
+        {picked && <p className="m-0 text-xs text-muted" aria-live="polite">{picked.help}{rangeText(picked) ? ` Allowed: ${rangeText(picked)}.` : ""}</p>}
         <textarea
           aria-label="Settings to check" rows={4} maxLength={20000} spellCheck={false} value={text}
           placeholder={"IP_RATE_RPS=30\nMAX_CONCURRENT_PER_KEY=4"}
@@ -665,6 +684,7 @@ export function GatewaySettingsPage() {
                 <summary className="cursor-pointer font-semibold">{p.name}</summary>
                 <p className="mb-2 mt-1 text-[13px] text-muted">{p.help}</p>
                 <pre className="m-0 overflow-x-auto rounded-lg bg-well p-2 font-mono text-xs">{p.values.map(([k, v]) => `${k}=${v}`).join("\n")}</pre>
+                <Button className="mt-2" aria-label={`Use the ${p.name} preset`} onClick={() => { setText((t) => putSettings(t, p.values)); setCheck(null); app.say(`The ${p.name} values are in Check a change above. Nothing is saved until you press Save to this setup.`); }}>Use these values</Button>
               </details>
             ))}
           </div>

@@ -80,6 +80,8 @@ for (const scheme of ["light", "dark"]) {
   const page = await ctx.newPage();
   await page.addInitScript(`(${mockSource})(${JSON.stringify(options)});`);
   await page.addInitScript(tidy);
+  // The pictures walk every page, so the sidebar shows all of them (the app opens with the everyday pages, UIX-30).
+  await page.addInitScript(() => localStorage.setItem("p2p-ai.level", "all"));
   await page.goto(base);
   await page.getByRole("heading", { level: 1, name: "Setup" }).waitFor();
   await page.getByPlaceholder("the deploy/volunteer folder of a release").fill("D:\\P2P-AI\\deploy\\volunteer");

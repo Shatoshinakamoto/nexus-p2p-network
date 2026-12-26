@@ -8,9 +8,9 @@
  * reaches the network or the file system directly (Tauri capabilities allow only the app's own commands).
  * Dependencies: react 19.3.1, lucide-react 1.66.0 (icons as inline SVG, no remote assets), the app's ui components.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  Activity, Bot, Boxes, Cable, ChartColumn, ClipboardList, FlaskConical, Network, Route, Settings2, Target, GitBranch, Globe, House, KeyRound, LayoutDashboard, ListChecks, Moon, Server, Settings,
+  Activity, Bot, Boxes, Cable, ChartColumn, ClipboardList, FlaskConical, Network, Route, Settings2, Target, GitBranch, Globe, House, KeyRound, LayoutDashboard, ListChecks, Moon, Search, Server, Settings,
   ShieldCheck, SlidersHorizontal, SquareCode, SquareTerminal, Sun, UserRound, Wrench, Library, type LucideIcon,
 } from "lucide-react";
 import * as ipc from "./ipc.ts";
@@ -18,6 +18,8 @@ import { useApp } from "./state.tsx";
 import { useTheme } from "./theme.tsx";
 import { pageDef, pagesFor, resolvePage, ROLES, type PageId, type Role } from "./view.ts";
 import { liveCompose } from "./live.ts";
+import { hiddenCount, LEVEL_KEY, readLevel, sidebarGroups, type Level } from "./easy.ts";
+import { SearchBox } from "./components/SearchBox.tsx";
 import { Button, HintProvider, Notice, cx } from "./components/ui/index.tsx";
 import { ConfirmProvider } from "./components/ui/confirm.tsx";
 import { SetupPage } from "./pages/Setup.tsx";
@@ -53,6 +55,11 @@ function Logo() {
   return <img src="/logo.png" width={28} height={28} alt="" className="shrink-0" />;
 }
 
+/** The stored view level; storage can be unavailable, which means the simple view. */
+function storedLevel(): Level {
+  try { return readLevel(localStorage.getItem(LEVEL_KEY)); } catch { return "simple"; }
+}
+
 function Shell() {
   const app = useApp();
   const { pref, theme, setPref } = useTheme();
@@ -60,6 +67,22 @@ function Shell() {
   const shown = resolvePage(app.role, page);
   const go = (p: PageId) => { setPage(p); app.clearNotice(); };
   const def = pageDef(shown);
+  const [level, setLevelState] = useState<Level>(storedLevel);
+  const setLevel = useCallback((l: Level) => {
+    setLevelState(l);
+    try { localStorage.setItem(LEVEL_KEY, l); } catch { /* not stored: the choice lasts until the window closes */ }
+  }, []);
+  const [searching, setSearching] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "k") return;
+      e.preventDefault();
+      // SECURITY: never opens over a confirmation, so a question that guards an action stays in front (NIST AC-3).
+      if (!document.querySelector("dialog[open]")) setSearching(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // The Docker and Ollama check runs once when the window opens (and again on every Open, in Setup).
   useEffect(() => {
@@ -79,6 +102,7 @@ function Shell() {
   };
 
   const pages = pagesFor(app.role);
+  const hidden = hiddenCount(app.role, level, shown);
   const navButton = (p: (typeof pages)[number]) => {
     const Icon = ICONS[p.id];
     const on = p.id === shown;
@@ -136,7 +160,23 @@ function Shell() {
           <span className="min-w-0 truncate">{app.list ? "Setup folder open" : "No setup folder open"}</span>
         </div>
 
-        <nav aria-label="Pages" className="flex flex-col gap-0.5">{pages.filter((p) => !p.bottom).map(navButton)}</nav>
+        <button type="button" onClick={() => setSearching(true)} title="Find a page or a task (Ctrl+K)" className="flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-panel px-2.5 text-left text-[13px] text-muted hover:bg-hover">
+          <Search size={16} aria-hidden="true" /><span className="flex-1">Search</span><kbd className="font-sans text-xs">Ctrl K</kbd>
+        </button>
+
+        <nav aria-label="Pages" className="flex flex-col gap-3">
+          {sidebarGroups(app.role, level, shown).map((g) => (
+            <div key={g.label} role="group" aria-label={g.label} className="flex flex-col gap-0.5">
+              <span aria-hidden="true" className="px-2.5 pb-0.5 text-xs font-medium text-muted">{g.label}</span>
+              {g.pages.map(navButton)}
+            </div>
+          ))}
+          {(level === "all" || hidden > 0) && (
+            <button type="button" onClick={() => setLevel(level === "all" ? "simple" : "all")} className="min-h-8 cursor-pointer rounded-lg border-0 bg-transparent px-2.5 text-left text-xs text-muted underline hover:text-fg">
+              {level === "all" ? "Fewer pages" : `${hidden} more page${hidden === 1 ? "" : "s"}`}
+            </button>
+          )}
+        </nav>
         <div className="mt-auto flex flex-col gap-0.5 border-t border-line pt-3">{pages.filter((p) => p.bottom).map(navButton)}</div>
       </aside>
 
@@ -162,7 +202,7 @@ function Shell() {
         {shown === "nodes" && <NodesPage />}
         {shown === "keys" && <KeysPage />}
         {shown === "home" && <HomePage key={composeRuns} go={go} />}
-        {shown === "settings" && <SettingsPage pref={pref} setPref={setPref} />}
+        {shown === "settings" && <SettingsPage pref={pref} setPref={setPref} level={level} setLevel={setLevel} />}
         {shown === "account" && <AccountPage go={go} />}
         {shown === "containers" && <ContainersPage />}
         {shown === "connectivity" && <ConnectivityPage />}
@@ -186,6 +226,7 @@ function Shell() {
         {shown === "gwsettings" && <GatewaySettingsPage />}
         {!def.built && <PlannedPage id={shown} go={go} />}
       </main>
+      {searching && <SearchBox role={app.role} onGo={go} onClose={() => setSearching(false)} />}
     </div>
   );
 }

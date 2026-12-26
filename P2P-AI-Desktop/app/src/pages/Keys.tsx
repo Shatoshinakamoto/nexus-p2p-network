@@ -15,6 +15,8 @@ import * as ipc from "../ipc.ts";
 import { capFromText, usageText } from "../model.ts";
 import { useApp } from "../state.tsx";
 import { Button, Field, Panel, Select, TextInput } from "../components/ui/index.tsx";
+import { MONTHLY_TOKENS, suggestFileName } from "../easy.ts";
+import { NumberInput, PathInput } from "../components/ui/pickers.tsx";
 import { useConfirm } from "../components/ui/confirm.tsx";
 import { TrustOptions } from "./Nodes.tsx";
 
@@ -84,13 +86,13 @@ export function KeysPage() {
             <TextInput maxLength={64} value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           <Field label="Monthly tokens" hint="Most tokens (prompt plus answer) the key may use per calendar month. Empty uses the gateway's default.">
-            <TextInput type="number" min={0} step={1} placeholder="default" value={cap} onChange={(e) => setCap(e.target.value)} />
+            <NumberInput min={0} step={100000} choices={MONTHLY_TOKENS} placeholder="default" value={cap} onChange={setCap} />
           </Field>
           <Field label="Nodes allowed" hint="The least trusted nodes this person's prompts may go to. private: your own machines; trusted: people you know; public: anyone. Empty uses the gateway's default.">
             <Select value={trust} onChange={(e) => setTrust(e.target.value)}><TrustOptions /></Select>
           </Field>
           <Field label="Save as" hint="Where to save the new key file, for example C:\Users\you\Documents\alice.key. It must not exist yet.">
-            <TextInput className="font-mono" placeholder="full path of the new key file" value={path} onChange={(e) => setPath(e.target.value)} />
+            <PathInput kind="key" title="Save the new key as" save={suggestFileName(name, "key", "p2p-ai")} onProblem={app.fail} placeholder="full path of the new key file" value={path} onChange={setPath} />
           </Field>
         </div>
         <div className="flex gap-2">
@@ -132,7 +134,7 @@ export function KeysPage() {
                       <td colSpan={5} className="px-4 py-3">
                         <div className="flex flex-wrap items-end gap-3">
                           <Field label="Monthly tokens" hint="Most tokens (prompt plus answer) per calendar month. Empty uses the gateway's default." className="w-[200px]">
-                            <TextInput type="number" min={0} step={1} placeholder="default" value={editing.cap} onChange={(e) => setEditing({ ...editing, cap: e.target.value })} />
+                            <NumberInput min={0} step={100000} choices={MONTHLY_TOKENS} placeholder="default" value={editing.cap} onChange={(cap) => setEditing({ ...editing, cap })} />
                           </Field>
                           <Field label="Nodes allowed" hint="The least trusted nodes this person's prompts may go to. Empty uses the gateway's default." className="w-[220px]">
                             <Select value={editing.trust} onChange={(e) => setEditing({ ...editing, trust: e.target.value })}><TrustOptions /></Select>

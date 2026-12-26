@@ -990,6 +990,96 @@ async fn pick_folder(app: tauri::AppHandle, title: String) -> Result<Option<Stri
     Ok(picked.map(|p| plain_path(&p.to_string_lossy())))
 }
 
+/// The file kinds a page may ask the system's file window for: the name shown and the endings it lists. None: any file.
+///
+/// SECURITY: an allow-list, so a page can neither name an ending itself nor open a window for anything else (CWE-20).
+fn file_filter(kind: &str) -> Result<Option<(&'static str, &'static [&'static str])>, String> {
+    Ok(match kind {
+        "join" => Some(("Join file", &["p2pjoin"])),
+        "key" => Some(("Key file", &["key"])),
+        "fedtoken" => Some(("Federation token", &["p2pfedtoken"])),
+        "gguf" => Some(("GGUF model", &["gguf"])),
+        "cert" => Some(("Certificate", &["pem", "crt", "cer"])),
+        "any" => None,
+        _ => return Err("unknown kind of file".to_string()),
+    })
+}
+
+/// A file name to suggest in the Save window, or an empty one when the page's text is not a plain name.
+///
+/// SECURITY: letters, digits, dot, dash and underscore only and no leading dot, so it holds no folder (CWE-22).
+fn plain_file_name(name: &str) -> &str {
+    let ok = name.len() <= 100
+        && !name.starts_with('.')
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "._-".contains(c));
+    if ok {
+        name
+    } else {
+        ""
+    }
+}
+
+/// Opens the system's file window: for an existing file, or for a new file's name when `save_as` is given. Returns
+/// only the path (None when the person cancelled); no file is read or written here.
+///
+/// SECURITY: as pick_folder: the system's own dialog, run by this command, so the page gets no file access (NIST AC-6).
+async fn file_window(
+    app: tauri::AppHandle,
+    kind: String,
+    title: String,
+    save_as: Option<String>,
+) -> Result<Option<String>, String> {
+    let filter = file_filter(&kind)?;
+    // SECURITY: shown in the dialog only; cut and stripped of control characters (CWE-20, CWE-117).
+    let title: String = title.chars().filter(|c| !c.is_control()).take(80).collect();
+    let (tx, rx) = std::sync::mpsc::channel();
+    // GTK on Linux needs its dialogs on the main thread; Windows and macOS accept that too.
+    app.run_on_main_thread(move || {
+        let mut dialog = rfd::FileDialog::new().set_title(&title);
+        if let Some((label, endings)) = filter {
+            dialog = dialog.add_filter(label, endings);
+            // An existing file may have been renamed on its way here, so every file can still be shown.
+            if save_as.is_none() {
+                dialog = dialog.add_filter("All files", &["*"]);
+            }
+        }
+        let picked = match save_as {
+            Some(name) => dialog.set_file_name(plain_file_name(&name)).save_file(),
+            None => dialog.pick_file(),
+        };
+        let _ = tx.send(picked);
+    })
+    .map_err(|_| "the file window could not open".to_string())?;
+    let picked = tauri::async_runtime::spawn_blocking(move || rx.recv().ok().flatten())
+        .await
+        .map_err(|_| "the file window stopped unexpectedly".to_string())?;
+    Ok(picked.map(|p| plain_path(&p.to_string_lossy())))
+}
+
+/// The system's window for an existing file of an allow-listed kind (UIX-30). See file_window.
+#[tauri::command]
+async fn pick_file(
+    app: tauri::AppHandle,
+    kind: String,
+    title: String,
+) -> Result<Option<String>, String> {
+    file_window(app, kind, title, None).await
+}
+
+/// The system's window for a new file's name (UIX-30). Nothing is written; the command that writes still refuses a
+/// file that exists (CWE-59, CWE-367). See file_window.
+#[tauri::command]
+async fn pick_save_file(
+    app: tauri::AppHandle,
+    kind: String,
+    title: String,
+    name: String,
+) -> Result<Option<String>, String> {
+    file_window(app, kind, title, Some(name)).await
+}
+
 /// "Turn on virtualization": the steps for this computer's OS, each with what is done and an optional action.
 #[tauri::command]
 async fn virt_check() -> Result<virt::VirtReport, String> {
@@ -2723,6 +2813,8 @@ fn main() {
             setup_folder_info,
             prepare_setup,
             pick_folder,
+            pick_file,
+            pick_save_file,
             virt_check,
             virt_fix,
             ollama_status,
@@ -2838,6 +2930,28 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_file_window_takes_only_listed_kinds_and_plain_names() {
+        assert!(matches!(file_filter("join"), Ok(Some((_, ["p2pjoin"])))));
+        assert!(matches!(file_filter("any"), Ok(None)));
+        for bad in ["", "exe", "../join", "JOIN"] {
+            assert!(file_filter(bad).is_err(), "{bad:?}");
+        }
+        assert_eq!(plain_file_name("alice-01.key"), "alice-01.key");
+        // SECURITY: nothing that names a folder, a drive or a hidden file is suggested (CWE-22).
+        for bad in [
+            "../a.key",
+            "a/b.key",
+            "C:\\a.key",
+            "a:b",
+            ".bashrc",
+            "a\nb.key",
+            &"x".repeat(101),
+        ] {
+            assert_eq!(plain_file_name(bad), "", "{bad:?}");
+        }
+    }
 
     #[test]
     fn output_masks_secret_shapes_and_is_bounded() {

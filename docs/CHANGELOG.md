@@ -1,3 +1,22 @@
+## 2026-12-26 - Desktop app: pick instead of type, a short page list, and search (UIX-30)
+
+### Added
+- Fields for models, digests, hours, tokens, context windows, Windows VM sizes and shared capacity offer known answers and still
+  take typing. **Browse** opens the system's file window for join files, keys, tokens, certificates and GGUF files.
+- Gateway settings: pick a setting and one of its values, or put a preset into the draft.
+- **Search** (Ctrl+K) opens any page or task; Home starts with what people come to do
+  ([features/desktop-easy-use.md](features/desktop-easy-use.md)).
+- Shell commands `pick_file` and `pick_save_file`. They return a path and read or write nothing.
+- `tests/ui-smoke.mjs`: `SMOKE_SCHEME=light` or `dark` runs one theme, so the two can run side by side.
+
+### Changed
+- The sidebar is in groups and opens with the everyday pages. The line under the list, or Settings, shows every page.
+- A field's label points at its control by id, so a screen reader names a field without the buttons beside it.
+- Provider capacity: clearing a number field no longer turns it into 0.
+
+### Removed
+- Home's "Coming next" note: the Activity, Models and Usage pages show what it announced.
+
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security

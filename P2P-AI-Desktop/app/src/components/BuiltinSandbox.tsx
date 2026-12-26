@@ -16,7 +16,9 @@
  */
 import { useEffect, useState } from "react";
 import * as ipc from "../ipc.ts";
-import { appendModelName, formatLocalModelOption, removeModelName } from "../builtinModels.ts";
+import { removeModelName } from "../builtinModels.ts";
+import { modelChoices } from "../easy.ts";
+import { ComboInput, PathInput } from "./ui/pickers.tsx";
 import { Badge, Button, Panel } from "./ui/index.tsx";
 
 const BACKEND_TEXT: Record<string, string> = {
@@ -87,8 +89,8 @@ export function BuiltinSandbox({ dir }: { dir: string }) {
       )}
       {st.backend && (
         <div className="grid grid-cols-[auto_1fr] items-center gap-2 text-[13px]">
-          <label htmlFor="nb-join">Join file</label>
-          <input id="nb-join" className={field} value={path} placeholder="full path of the join file" onChange={(e) => setPath(e.target.value)} />
+          <span>Join file</span>
+          <PathInput aria-label="Join file" kind="join" title="Choose the join file" onProblem={setNote} value={path} placeholder="full path of the join file" onChange={setPath} />
           <label htmlFor="nb-name">Node name</label>
           <input id="nb-name" className={field} value={name} placeholder="letters, digits, . _ -" onChange={(e) => setName(e.target.value)} />
           <label htmlFor="nb-role">Work</label>
@@ -98,23 +100,7 @@ export function BuiltinSandbox({ dir }: { dir: string }) {
           </select>
           <label htmlFor="nb-models">Models</label>
           <div className="flex flex-col gap-1.5">
-            {detectedModels.length > 0 && (
-              <select
-                aria-label="Add detected Ollama model"
-                className={field}
-                disabled={role === "tools"}
-                value=""
-                onChange={(e) => {
-                  if (e.target.value) setModels((cur) => appendModelName(cur, e.target.value));
-                }}
-              >
-                <option value="">Add detected Ollama model...</option>
-                {detectedModels.map((m) => (
-                  <option key={m.name} value={m.name}>{formatLocalModelOption(m)}</option>
-                ))}
-              </select>
-            )}
-            <input id="nb-models" className={field} value={models} disabled={role === "tools"} placeholder="qwen2.5:0.5b, llama3.2:1b" onChange={(e) => setModels(e.target.value)} />
+            <ComboInput id="nb-models" multi choices={modelChoices({ local: detectedModels })} value={models} disabled={role === "tools"} placeholder="qwen2.5:0.5b, llama3.2:1b" onChange={setModels} />
             {role !== "tools" && models.split(",").map((s) => s.trim()).filter(Boolean).length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {models.split(",").map((s) => s.trim()).filter(Boolean).map((m) => (
@@ -132,7 +118,7 @@ export function BuiltinSandbox({ dir }: { dir: string }) {
             )}
           </div>
           <label htmlFor="nb-ollama">Ollama</label>
-          <input id="nb-ollama" className={field} value={ollama} disabled={role === "tools"} onChange={(e) => setOllama(e.target.value)} />
+          <ComboInput id="nb-ollama" choices={[{ value: "http://127.0.0.1:11434", note: "Ollama on this computer, its usual address" }]} value={ollama} disabled={role === "tools"} onChange={setOllama} />
           <label htmlFor="nb-web">Web tools</label>
           <select
             id="nb-web"

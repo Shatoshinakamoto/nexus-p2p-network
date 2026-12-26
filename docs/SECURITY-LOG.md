@@ -1,3 +1,18 @@
+## 2026-12-26 — Desktop app: file windows and pickers (UIX-30)
+- **Type:** hardening by design of a new feature; no fault was fixed
+- **CVE / CWE / advisory:** none; CWE-20, CWE-22, CWE-79, CWE-93, CWE-400; NIST AC-3, AC-6, SI-10
+- **Severity:** not scored; new surface: two shell commands that open the system's file window
+- **Affected:** `P2P-AI-Desktop/app` (`src/easy.ts`, `src/components/ui/pickers.tsx`, `src-tauri/src/main.rs`)
+- **What changed:** `pick_file` and `pick_save_file` take a kind from an allow-list and a plain file name, and return one path the
+  person chose. The page still has no file or dialog permission. Lists show names from gateways, nodes and Ollama as text,
+  at most 300. Secrets are not offered in the settings picker.
+- **Why it is secure now:** least privilege (NIST AC-6): the person's own choice in the system's window is the only way a path
+  comes back, and every command that uses the path or value checks it again.
+- **Dependencies:** none added.
+- **Residual risk:** the windows have not been opened on a real desktop yet.
+- **Verification:** hostile names, kinds and values in `tests/easy.test.ts` and the shell's tests; the browser test under the
+  app's Content-Security-Policy. RUNLINKS
+
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

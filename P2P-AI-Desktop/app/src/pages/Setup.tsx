@@ -22,6 +22,9 @@ import { liveCompose } from "../live.ts";
 import { useApp } from "../state.tsx";
 import { ROLES, runText, type Role } from "../view.ts";
 import { Badge, Button, Checkbox, Field, Panel, Select, TextInput, cx } from "../components/ui/index.tsx";
+import { modelChoices, optionChoices, optionFileKind } from "../easy.ts";
+import { useModels } from "../useModels.ts";
+import { ComboInput, NumberInput, PathInput } from "../components/ui/pickers.tsx";
 import { useConfirm } from "../components/ui/confirm.tsx";
 import { SetupDetails } from "../components/SetupDetails.tsx";
 import { skippedReason, VirtHelp } from "../components/VirtHelp.tsx";
@@ -46,18 +49,28 @@ function OptionText({ o, value, disabled, onCommit }: { o: OptionDef; value: str
   // A local draft, so trimming (fromInput) never eats a space while the person is still typing.
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
-  return (
-    <TextInput
-      type={o.type === "number" ? "number" : "text"}
-      min={o.range?.min}
-      max={o.range?.max}
-      value={draft}
-      disabled={disabled}
-      placeholder={o.type === "secret" || o.type === "file" ? "full path of the file" : undefined}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={() => { if (draft !== value) onCommit(draft); }}
-    />
-  );
+  const app = useApp();
+  const { sources, load } = useModels(app.dir.trim(), app.role !== "node");
+  const commit = () => { if (draft !== value) onCommit(draft); };
+  // A pick or a step is finished at once; typed text is committed when the person leaves the field.
+  const isPick = (t: string, list: readonly { value: string }[]) => list.some((c) => c.value === t);
+  if (o.type === "secret" || o.type === "file") {
+    // SECURITY: only the path is held here; Rust reads the file, and a secret's contents never reach the page (CWE-522).
+    return <PathInput kind={optionFileKind(o.id)} title={o.label} onProblem={app.fail} value={draft} disabled={disabled} placeholder="full path of the file"
+      onChange={setDraft} onPick={onCommit} onBlur={commit} />;
+  }
+  const choices = optionChoices(o, { cpus: app.hw?.cpus ?? null });
+  if (o.type === "number") {
+    return <NumberInput min={o.range?.min} max={o.range?.max} choices={choices} value={draft} disabled={disabled} onBlur={commit}
+      onChange={(t) => { setDraft(t); if (isPick(t, choices) || Math.abs(Number(t) - Number(draft)) === 1) onCommit(t); }} />;
+  }
+  if (o.id === "models") {
+    return <ComboInput multi choices={modelChoices(sources)} onOpen={load} value={draft} disabled={disabled} placeholder="empty: picked for this computer" onChange={setDraft} onBlur={commit} />;
+  }
+  if (choices.length > 0) {
+    return <ComboInput choices={choices} value={draft} disabled={disabled} onBlur={commit} onChange={(t) => { setDraft(t); if (isPick(t, choices)) onCommit(t); }} />;
+  }
+  return <TextInput type="text" value={draft} disabled={disabled} onChange={(e) => setDraft(e.target.value)} onBlur={commit} />;
 }
 
 /**
@@ -457,7 +470,7 @@ export function SetupPage() {
         <Panel title="Join a gateway" note="Import the join file your gateway operator sent you. It fills in the gateway's address, key and pin; the token stays in the app's private folder.">
           <div className="flex flex-wrap items-end gap-2">
             <Field label="Join file" className="min-w-[260px] flex-1">
-              <TextInput className="font-mono" value={joinPath} onChange={(e) => setJoinPath(e.target.value)} placeholder="full path of the join file from your gateway" />
+              <PathInput kind="join" title="Choose the join file" onProblem={app.fail} value={joinPath} onChange={setJoinPath} placeholder="full path of the join file from your gateway" />
             </Field>
             <Button onClick={() => void importJoin()}>Import</Button>
           </div>
