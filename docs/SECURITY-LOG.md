@@ -26,7 +26,7 @@
   limits, signed AI or edit mark on every picture and sound, a broken AI mark never counts as an edit.
 - **Why it is secure now:** a flow is data and cannot name a program, path or address. **Accepted risk:** the node that
   runs a job reads its files; `trust: "own"` keeps them on the owner's computers.
-- **Verification:** MEDIA_GO_RUN, MEDIA_E2E_RUN
+- **Verification:** [2026-12-26_221515Z_media-flow_69e264e](../HistoryTest/runs/2026-12-26_221515Z_media-flow_69e264e/RUN.md), [2026-12-26_214504Z_media-flow_029e9b3](../HistoryTest/runs/2026-12-26_214504Z_media-flow_029e9b3/RUN.md)
 
 ## 2026-12-26 — Shared tables, sealed forms, inboxes at a provider, shared canvas
 - **Type:** hardening of new features (DSV-16, 31, 32, 35, 38)

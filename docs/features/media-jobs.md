@@ -208,7 +208,7 @@ are installed by the node owner (nexus-engine `docs/features/real-media-producti
 ## 8. Test evidence
 
 * Real gateway, node and NEXUS runtime together: [`scripts/media_flow_e2e.py`](../commands/media-flow-e2e.md), run
-  MEDIA_E2E_RUN.
-* Unit tests of tool jobs: run MEDIA_GO_RUN (`media_flow_test.go`, `media_flow_job_test.go`).
+  [2026-12-26_214504Z_media-flow_029e9b3](../../HistoryTest/runs/2026-12-26_214504Z_media-flow_029e9b3/RUN.md).
+* Unit tests of tool jobs: run [2026-12-26_221515Z_media-flow_69e264e](../../HistoryTest/runs/2026-12-26_221515Z_media-flow_69e264e/RUN.md) (`media_flow_test.go`, `media_flow_job_test.go`).
 * Go gateway: go vet + 8/8 packages, [2026-12-07_130720Z_gateway_e71e673](../../HistoryTest/runs/2026-12-07_130720Z_gateway_e71e673/RUN.md) (TestMedia* in `media_jobs_test.go`).
 * Go node: go vet + 16/16 packages, [2026-12-07_131014Z_node_e71e673](../../HistoryTest/runs/2026-12-07_131014Z_node_e71e673/RUN.md) (`media_job_test.go`).

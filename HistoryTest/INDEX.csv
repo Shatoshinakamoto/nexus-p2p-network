@@ -2437,3 +2437,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_214110Z_media-flow_029e9b3,2026-12-26T21:41:10Z,media-flow,029e9b3,claude/project-thread-teq3go,cloud container,fail,0,1,0,Gateway and node tests with media tool jobs
 2026-12-26_214504Z_media-flow_029e9b3,2026-12-26T21:45:04Z,media-flow,029e9b3,claude/project-thread-teq3go,cloud container,pass,,,,"Media tool jobs through a real gateway, node and runtime"
 2026-12-26_214530Z_media-flow_332bd20,2026-12-26T21:45:30Z,media-flow,332bd20,claude/project-thread-teq3go,cloud container,fail,0,1,0,Gateway and node tests after the snapshot list fix
+2026-12-26_221515Z_media-flow_69e264e,2026-12-26T22:15:15Z,media-flow,69e264e,claude/project-thread-teq3go,cloud container,pass,79,0,16,Gateway and node tests after the reader test repair
