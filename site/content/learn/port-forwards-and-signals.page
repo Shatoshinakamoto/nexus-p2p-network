@@ -72,12 +72,19 @@ To take a device off, delete its line in the key list and send the agent the rel
 
 | Limit | Value |
 |---|---|
-| Open forwards | 8, can be raised to 64 |
+| Open forwards of all devices together | 8, can be raised to 64 (`--port-forward-max`) |
+| Open forwards of one device | all of them while the key list has one key, else half of them |
 | Connections in one forward | 16, can be raised to 256 |
 | Closed when not used | after 10 minutes, can be set from 1 minute to 24 hours |
 | Closed when the laptop is gone | after 60 seconds without a sign of life |
 
-The number of open forwards counts for all devices together, not for each one.
+So one laptop cannot take all places while others may call too. This rule is new since 26 December 2026. We put two keys on the list and opened five forwards with the first. Four worked, and the fifth got this answer. The second laptop could still open one:
+
+```text
+p2preach: forward refused (too_many_forwards): the serving machine has reached its cap on open forwards
+```
+
+Two laptops together can still use all places. For another share, start the agent with `--port-forward-max-per-device` and a number. `0` is the rule above.
 
 ## Signals
 
@@ -102,6 +109,7 @@ The word has up to 48 small letters, digits and `_.-`, and starts with a letter.
 - The two ends of a forward make their own TLS 1.3 session, so the relay passes bytes that it can not read. It sees port 4700, not the port that you use.
 - The laptop opens its door on itself only (127.0.0.1). `--listen` with an address that others can reach is refused.
 - The control socket has the rights of its owner only (file mode 0600).
+- Each device has a share of the open forwards, so one key cannot use up the service (CWE-770).
 - A signal is signed by the device that sends it, and the receiver checks the signer against your own device list.
 - `p2phands listen` prints a line. It starts no program. What happens next is up to your own script.
 :::
@@ -111,7 +119,7 @@ The word has up to 48 small letters, digits and `_.-`, and starts with a letter.
 - Everybody who can use the laptop can use the opened port while the forward runs. A web page without a password stays without a password.
 - The sender of a signal gets no notice that it arrived. A computer that was off for more than 10 minutes misses it.
 - The gateway can read the words of the signals and sees which device signals whom.
-- The checks ran on Linux: [the port forward](repo:HistoryTest/runs/2026-12-22_101544Z_reach_164e880/RUN.md) and [the signals](repo:HistoryTest/runs/2026-12-22_152502Z_embodied-signals-smoke_64f0ae1/RUN.md) with three folders that stood for three computers. Windows, macOS and two real computers are not in the archive.
+- The checks ran on Linux: [the port forward](repo:HistoryTest/runs/2026-12-22_101544Z_reach_164e880/RUN.md), [the share of each device](repo:HistoryTest/runs/2026-12-26_133441Z_nodes_b5771a7/RUN.md) and [the signals](repo:HistoryTest/runs/2026-12-22_152502Z_embodied-signals-smoke_64f0ae1/RUN.md) with three folders that stood for three computers. Windows, macOS and two real computers are not in the archive.
 :::
 
 :::code Where this lives in the code
@@ -123,6 +131,11 @@ The word has up to 48 small letters, digits and `_.-`, and starts with a letter.
 The main options of the forward command (the rest is in [the reference](../reference/index.html)):
 
 ```gen flags program=p2preach cmd="shared" names=to,server-key,device-key-file,remote-port,listen,require-post-quantum
+```
+
+The options of the agent for port forwards:
+
+```gen flags program=p2preach cmd="shared" names=port-forward-ports,port-forward-keys,port-forward-admin,port-forward-max,port-forward-max-per-device,port-forward-idle
 ```
 
 ## Next

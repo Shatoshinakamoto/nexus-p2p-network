@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "33433bb1e34d6aa4fcfce3de480117d528ce69b1548d805a2d7383338cfb1439",
+   "size": 1526
+  },
+  "command.txt": {
+   "sha256": "d97ec440040ba90045b7c145fae731ac73ac346cdaf1daf1cbba9aba5b97a76a",
+   "size": 96
+  },
+  "environment.md": {
+   "sha256": "fb3f00681da7ba26cefc3c55081e859043735d064ec68bf28758bffe75cbc14e",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "02ca2db99e03463371f274dca2777066b005c370da3817c4110c8b11ab414c52",
+   "size": 239
+  },
+  "results/summary.txt": {
+   "sha256": "d21a160e6671c1e166494b4ffdbe93867a5fe87d8ddfa4090c0977f185f1f60f",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2d2b3371d17f0437d1c2832dce621e222492b517b20a69a7786088eb47a64b59",
+  "run_id": "2026-12-26_153031Z_gateway_b03f8c8"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/network-9router-sign-in-1798300428",
+  "collected_utc": "",
+  "commit": "dd9ccf15e8b7e99674b4eadd6588a17c2ae5583d",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:21:55Z",
+  "dirty": false,
+  "duration_s": 58.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_162155Z_gateway_dd9ccf1",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "All gateway tests with the sign-in route",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

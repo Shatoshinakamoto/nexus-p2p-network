@@ -127,6 +127,7 @@ type foremanGrant struct {
 	Expires                    time.Time
 	// MaxTestRuns > 0 lets the loop offer run_tests (grant-scoped test runs); testRuns counts the calls sent.
 	MaxTestRuns, testRuns int
+	tokensIn, tokensOut   int64 // what the gateway says the model calls used (fleet_usage.go)
 }
 
 func parseForemanGrant(body map[string]any, now time.Time) (*foremanGrant, string) {
@@ -210,7 +211,9 @@ func (n *Node) handleForeman(cid, typ string, body map[string]any) {
 			case <-ctx.Done():
 			}
 		}()
+		ended := n.foremanUse(g) // SHP-N11 fleet_usage.go
 		status, steps, summary := n.foremanLoop(ctx, g)
+		ended(status, steps)
 		log.Printf("foreman: grant %s ended: %s after %d steps", g.ID, status, steps)
 		_ = n.send("/v1/node/foreman_report", map[string]any{"grant_id": g.ID, "status": status, "steps": steps,
 			"summary": clip(summary, foremanMaxSummary)}, true)
@@ -248,6 +251,7 @@ func (n *Node) foremanLoop(ctx context.Context, g *foremanGrant) (string, int, s
 			}
 			return "failed", step - 1, last
 		}
+		g.countTokens(res)
 		msg, _ := res["message"].(map[string]any)
 		if msg == nil {
 			return "failed", step, last

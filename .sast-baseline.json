@@ -2192,6 +2192,36 @@
       "date": "2026-12-22"
     },
     {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-cmd.dangerous-exec-cmd",
+      "file": "P2P-AI-Nodes/Go/internal/fleetci/exec.go",
+      "line_sha256": "008060ea257b9d87",
+      "line_at_review": 215,
+      "reason": "The CI runner starts its own program again as the supervisor of one check: the path is os.Executable (the operating system's answer), the only argument is a fixed word, there is no shell and no PATH search. The order goes over a pipe and is checked again by the supervisor (CWE-78, CWE-426).",
+      "reviewed_by": "Brainstorm Sheprd ideas thread (approved by the project owner on 2026-12-26)",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G702",
+      "file": "P2P-AI-Nodes/Go/internal/hostapi/pty_linux.go",
+      "line_sha256": "0664036fb52050e4",
+      "line_at_review": 72,
+      "reason": "The terminal of host access starts the shell that the machine's owner wrote in their own access file, never text from the other machine. There is no shell string to inject into, and the terminal is off by default (CWE-78).",
+      "reviewed_by": "Brainstorm Sheprd ideas thread (approved by the project owner on 2026-12-26)",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/hostapi/pty_linux.go",
+      "line_sha256": "0664036fb52050e4",
+      "line_at_review": 72,
+      "reason": "The terminal of host access starts the shell that the machine's owner wrote in their own access file, never text from the other machine. There is no shell string to inject into, and the terminal is off by default (CWE-78).",
+      "reviewed_by": "Brainstorm Sheprd ideas thread (approved by the project owner on 2026-12-26)",
+      "date": "2026-12-26"
+    },
+    {
       "tool": "gosec",
       "rule": "G703",
       "file": "P2P-AI-Nodes/Go/cmd/p2phost/main.go",

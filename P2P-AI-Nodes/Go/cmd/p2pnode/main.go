@@ -14,7 +14,7 @@
 //	                        {ok, ...} or {ok:false, status, code, message}; never prints the token or the key.
 //	                        Exit 0 done, 1 refused or unreachable, 2 bad arguments, config or token.
 //
-//	p2pnode --fleet-op key|show|devices|sync|keep|serve|genesis|add|remove|label [--config F] [--fleet-...]
+//	p2pnode --fleet-op key|show|devices|sync|keep|serve|dispatch|genesis|add|remove|label [--config F] [--fleet-...]
 //	                        SHP-N1 fleet membership log (fleet.go, docs/commands/p2pnode-fleet.md): show and sign one
 //	                        membership op with the EXISTING identity key, offline (--fleet-key, --fleet-log) or against
 //	                        the config's gateway. The API key comes from P2P_FLEET_API_KEY or an owner-only file.
@@ -25,6 +25,31 @@
 //	                        machine of the same fleet (teleport.go, docs/commands/p2pnode-teleport.md), over a reach
 //	                        port forward or as a file. Never deletes the old copy, never writes over a folder.
 //	                        Exit 0 done, 1 refused, unreachable or not confirmed, 2 bad arguments, key or log.
+//
+//	p2pnode --view-op layout-show|layout-set|layout-remove|layout-put|layout-watch|usage-show|usage-sync|serve [--view-...]
+//	                        SHP-N11, SHP-N12 what the machines of one fleet show each other (view.go,
+//	                        docs/commands/p2pnode-view.md): the workspaces and agent tabs of a machine, and an index of
+//	                        agent sessions and token use. Nothing is shared before `serve` names it.
+//	                        Exit 0 done, 1 refused, unreachable or changed meanwhile, 2 bad arguments, key or log.
+//
+//	p2pnode --ci-op offer|run|list|fetch|cancel|verify [--fleet-key F] [--fleet-log F] [--ci-...]
+//	                        SHP-N14 my fleet as local CI runners (ci.go, docs/commands/p2pnode-ci.md): a machine whose
+//	                        owner switched it on runs a check from its own allow-list for a commit of another device
+//	                        and signs the result. Exit 0 passed or done, 1 refused, 2 bad arguments, 3 not passed.
+//
+//	p2pnode --host-op serve|sessions|end|can|ls|get|put|chats|chat|terminal [--host-...]
+//	                        SHP-N10 chats, files and a terminal of a machine of the fleet without SSH; off by default, each
+//	                        ability by itself from an access file (host.go, docs/commands/p2pnode-host.md). Exit 0 done,
+//	                        1 refused or unreachable, 2 bad arguments; terminal: the exit code of the shell.
+//
+//	--relays-file FILE --relays-key KEY [--allow-private-relay]
+//	                        with --view-op, --ci-op, --teleport-op and --host-op: open the way to the other machine over the
+//	                        relays of a signed list (way.go, docs/features/fleet-way.md) instead of a listen or peer address.
+//
+//	p2pnode --share-op prepare|start|list|revoke|view|guest-key [--share-...]
+//	                        SHP-N13 show a conversation with an agent to a guest, read-only and end-to-end encrypted, over a
+//	                        gateway's settings-share relay (share.go, docs/commands/p2pnode-share.md). Needs no fleet and no
+//	                        config. Exit 0 done, 1 refused, unreachable or not confirmed, 2 bad arguments.
 //
 //	p2pnode --keygen FILE   create the node identity key in FILE once (owner-only, keyfile*.go) or read the
 //	                        existing one, print the node's peer id and exit. The volunteer setup uses it to name
@@ -67,11 +92,18 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
 )
 
-func main() { os.Exit(run()) }
+func main() {
+	// The supervisor of a --ci-op step and its sandbox helper are this program under another name.
+	if code, handled := fleetci.HelperMain(); handled {
+		os.Exit(code)
+	}
+	os.Exit(run())
+}
 
 // noStrayWords returns an error when the command line holds a word that belongs to no argument.
 //
@@ -106,6 +138,16 @@ func run() int {
 	fleetArgs.register(fs)
 	var teleArgs teleportFlags
 	teleArgs.register(fs)
+	var viewing viewFlags
+	viewing.register(fs)
+	var ciArgs ciFlags
+	ciArgs.register(fs)
+	var sharing shareFlags
+	sharing.register(fs)
+	var hosting hostFlags
+	hosting.register(fs)
+	var way wayFlags
+	way.register(fs)
 	logJSON := fs.Bool("log-json", false, "write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -122,11 +164,44 @@ func run() int {
 		return contributorProof(*contribProof, *contribGW, *contribCh)
 	}
 	teleportGiven := teleArgs.given(fs)
-	if teleportGiven || fleetArgs != (fleetFlags{}) {
+	viewGiven := viewing.given(fs)
+	ciGiven := ciArgs.given(fs)
+	shareGiven := sharing.given(fs)
+	hostGiven := hosting.given(fs)
+	if teleportGiven || viewGiven || ciGiven || shareGiven || hostGiven || way != (wayFlags{}) || fleetArgs != (fleetFlags{}) {
 		if err := noStrayWords(fs); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			return 2
 		}
+	}
+	// SECURITY: each command knows only its own arguments. One that was given for another command would be ignored without
+	// a word, so two at a time are refused (NIST SI-10).
+	commands := 0
+	for _, given := range []bool{teleportGiven, viewGiven, ciGiven, shareGiven, hostGiven} {
+		if given {
+			commands++
+		}
+	}
+	if commands > 1 || (shareGiven && (fleetArgs != (fleetFlags{}) || *cfgPath != "")) {
+		fmt.Fprintln(os.Stderr, "p2pnode: --teleport-*, --view-*, --ci-*, --share-* and --host-* arguments are different commands: use one at a time (--share-* also without --config and --fleet-*)")
+		return 2
+	}
+	if way != (wayFlags{}) && (commands == 0 || shareGiven) {
+		fmt.Fprintln(os.Stderr, "p2pnode: --relays-file and --relays-key go with --view-op, --ci-op, --teleport-op or --host-op")
+		return 2
+	}
+	viewing.way, ciArgs.way, teleArgs.way, hosting.way = way, way, way, way
+	if hostGiven {
+		return hostRun(hosting, fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
+	}
+	if shareGiven {
+		return shareRun(sharing, os.Stdin, os.Stdout, os.Stderr)
+	}
+	if viewGiven {
+		return viewRun(viewing, fleetArgs, *cfgPath, os.Stdout, os.Stderr)
+	}
+	if ciGiven {
+		return ciRun(ciArgs, fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if teleportGiven {
 		// Checked as a whole there: an unknown action, a missing one, and any --fleet-op beside it are errors.
@@ -136,7 +211,7 @@ func run() int {
 		return fleetRun(fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if fleetArgs != (fleetFlags{}) {
-		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op or --teleport-op")
+		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op, --teleport-op, --view-op, --ci-op or --host-op")
 		return 2
 	}
 	if *keygen != "" {
@@ -261,6 +336,7 @@ func run() int {
 		code := n.Run(*once)
 		close(runDone)
 		n.Shutdown() // stops the workspace toolkit and removes its folder; idempotent
+		n.Exec.FlushUse()
 		select {
 		case <-switched:
 			var ok bool // the watcher already applied the hysteresis rule

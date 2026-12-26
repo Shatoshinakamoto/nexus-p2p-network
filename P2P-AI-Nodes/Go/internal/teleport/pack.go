@@ -50,7 +50,10 @@ type Options struct {
 	NamesOK  []string // files whose name looks like a secret but is harmless
 	Outside  []string // files the caller is going to write (the pack, the log): they must not lie in the checkout
 	MaxBytes int64    // limit for the bundle and the files together
-	Now      time.Time
+	// CommitOnly packs the commit alone: uncommitted changes are not looked at and stay behind (internal/fleetci, where a
+	// job is about a commit). Everything else is as for a workspace, also the secret scan of commits no remote has.
+	CommitOnly bool
+	Now        time.Time
 }
 
 // Pack is a workspace ready to travel. Close removes its temporary files.
@@ -106,7 +109,7 @@ func (p *Pack) fill(ctx context.Context, o Options) error {
 	defer spool.Close()
 	var found []Finding
 	total := int64(0)
-	l, err := look(ctx, g, lookOptions{leaveOut: o.LeaveOut, outside: o.Outside, person: true, each: func(f File, content []byte) error {
+	l, err := look(ctx, g, lookOptions{commitOnly: o.CommitOnly, leaveOut: o.LeaveOut, outside: o.Outside, person: true, each: func(f File, content []byte) error {
 		if total += f.Size; total > o.MaxBytes {
 			return refuse(RefusedTooLarge, "the uncommitted files are larger than %d MiB", o.MaxBytes>>20)
 		}

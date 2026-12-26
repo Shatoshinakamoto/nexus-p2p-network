@@ -49,7 +49,7 @@ sequenceDiagram
 
 | Client id | Kind | Redirect allowed |
 |---|---|---|
-| `p2p-ai-ide`, `tandemforge`, `p2p-desktop`, `p2pai-cli` | built in, native | `http://127.0.0.1:<port>/<path>` or `http://[::1]:<port>/<path>` only (RFC 8252 7.3) |
+| `p2p-ai-ide`, `tandemforge`, `p2p-desktop`, `p2pai-cli`, `9router` (since 2026-12-26) | built in, native | `http://127.0.0.1:<port>/<path>` or `http://[::1]:<port>/<path>` only (RFC 8252 7.3) |
 | set in `ACCOUNTS_WEB_CLIENTS` | web app (e.g. the website, [web-account-sign-in.md](web-account-sign-in.md)) | one exact `https://` URL each; `http://127.0.0.1:<port>` / `http://[::1]:<port>` for local tests only (INSECURE — DEV ONLY) |
 
 ### Routes

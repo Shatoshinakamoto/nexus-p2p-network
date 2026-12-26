@@ -12,6 +12,8 @@ is far too short to hold the settings, so NEXUS encrypts them end to end and sto
 id derived one-way from the code. This relay lets a P2P-AI gateway be that store, so a code made on one computer
 opens on any computer that uses the same gateway. The gateway never sees the code, the key or the settings.
 
+`p2pnode --share-op` uses the same store for the sealed parts of a shared conversation ([session sharing](session-sharing.md)).
+
 ## 2. How it works
 
 | Request | Headers | Answers |

@@ -1,0 +1,59 @@
+# .github/workflows/fuzz.yml -- looks for inputs that break the parsers, once a week (roadmap row PRC-B-06).
+#
+# Why: every push runs the Go fuzz tests with their saved examples only. This job lets Go make up new inputs, two
+# minutes for each test. It is not part of CI, so it never slows down a pull request.
+#
+# Inputs and trust boundary: the commit on the default branch. No input of the person who starts it and no secrets.
+# Output: the names of the tests and whether each passed.
+#
+# SECURITY: the token can only read (least privilege, NIST AC-6), and both actions are pinned to a commit (CWE-829).
+# SECURITY: logs and artifacts of this repository are public. --private-findings keeps an input that breaks a parser
+#   and its stack trace out of the log, and nothing is uploaded, so a weakness is not published before its fix
+#   (CWE-200, NIST SP 800-218 RV.1). A maintainer repeats the named test on their own computer.
+# Docs: docs/configuration/fuzz-workflow.md. Test: python3 -I scripts/test_fuzz_all.py
+name: Fuzz
+
+on:
+  # Sundays at 03:41 UTC, when few people wait for runners. GitHub may start it later.
+  schedule:
+    - cron: "41 3 * * 0"
+  # By hand from the Actions tab, for example after a change to a parser.
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# One run at a time; a second one waits instead of stopping the first.
+concurrency:
+  group: fuzz
+  cancel-in-progress: false
+
+env:
+  # No test may look for the runner's real GPU (same setting as in ci-cd.yml).
+  P2P_NODE_GPU_PROBE: "0"
+
+jobs:
+  fuzz:
+    name: Fuzz (${{ matrix.module }})
+    runs-on: ubuntu-24.04
+    # SECURITY/cost: about 45 minutes of work; a stuck run ends here (NIST SC-5, CWE-400).
+    timeout-minutes: 75
+    strategy:
+      # A finding in one module must not hide a finding in the other.
+      fail-fast: false
+      matrix:
+        module:
+          - P2P-AI-Gateways/Go
+          - P2P-AI-Nodes/Go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # the token does not stay in the checkout (CWE-522)
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.x"
+          cache: false # a weekly job gains little from a cache, and a cache is shared state between runs
+      - name: Fuzz every test for two minutes
+        env:
+          MODULE: ${{ matrix.module }} # one of the two fixed texts above; through env, never pasted into the script (CWE-78)
+        run: python3 -I scripts/fuzz_all.py --module "$MODULE" --seconds 120 --private-findings

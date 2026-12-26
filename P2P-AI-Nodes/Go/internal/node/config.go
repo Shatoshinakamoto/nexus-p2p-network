@@ -336,6 +336,10 @@ type Config struct {
 	WorkflowWorker *WorkflowWorkerConfig `json:"workflow_worker,omitempty"`
 	// Lend is the computer's own limits file (lend.go, DSV-72). Never read from this config; the program that starts sets it.
 	Lend *lendlimits.Guard `json:"-"`
+	// FleetUsageFile (SHP-N11, fleet_usage.go, default "" = off): the file in which this node counts its model jobs,
+	// tokens and agent loops per day and model, for the owner's own machines (`p2pnode --view-op usage-show`).
+	// SECURITY: numbers and model names only, never a prompt, answer, goal or file name (CWE-532).
+	FleetUsageFile string `json:"fleet_usage_file"`
 }
 
 var ErrConfig = errors.New("config error")
@@ -769,6 +773,9 @@ func LoadConfig(file string) (Config, error) {
 	}
 	if c.NexusRuntimeTokenFile != "" && !filepath.IsAbs(c.NexusRuntimeTokenFile) {
 		c.NexusRuntimeTokenFile = filepath.Join(baseDir, c.NexusRuntimeTokenFile) // NR-8 native_lane.go
+	}
+	if c.FleetUsageFile != "" && !filepath.IsAbs(c.FleetUsageFile) {
+		c.FleetUsageFile = filepath.Join(baseDir, c.FleetUsageFile) // SHP-N11 fleet_usage.go
 	}
 	if c.NexusParityList != "" && !filepath.IsAbs(c.NexusParityList) {
 		c.NexusParityList = filepath.Join(baseDir, c.NexusParityList)

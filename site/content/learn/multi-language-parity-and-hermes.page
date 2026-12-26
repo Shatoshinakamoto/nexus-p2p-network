@@ -113,7 +113,7 @@ export P2P_AI_URL=http://127.0.0.1:8080
 
 :::honest What to keep in mind
 - "Same protocol" does not mean "same features". The table shows the gaps, and they grow with every new version of the Go node.
-- The project advises against running a deprecated node in a network that you do not control: it gets no new protection.
+- The project advises against running a deprecated node in a network that you do not control: it gets new protections late or not at all. One came to all five on 26 December 2026: [limits that no reading can reach](node-settings.html) are corrected at the start.
 - The owner of a node can read the questions it answers, in every language.
 - We ran the nodes on Linux. The archived runs also have tests of the Go node and of the client libraries on Windows. We know of no run on macOS.
 :::
@@ -122,7 +122,7 @@ export P2P_AI_URL=http://127.0.0.1:8080
 - [Rules for all nodes](repo:P2P-AI-Nodes/spec/NODE-SPEC.md) and [shared test cases](repo:P2P-AI-Nodes/spec/vectors.json)
 - [Overview of the five nodes](repo:P2P-AI-Nodes/README.md), [why four are deprecated](repo:P2P-AI-Nodes/Python/DEPRECATED.md)
 - [Overview of the client libraries](repo:P2P-AI-Clients/README.md)
-- Archived tests: [Go](repo:HistoryTest/runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md), [Python](repo:HistoryTest/runs/2026-12-21_131347Z_node-python_62a1258/RUN.md), [TypeScript](repo:HistoryTest/runs/2026-12-12_131425Z_node-ts_4eb6be7/RUN.md), [Rust](repo:HistoryTest/runs/2026-12-12_131404Z_node-rust_4eb6be7/RUN.md), [C++](repo:HistoryTest/runs/2026-12-12_141129Z_node-cpp_0000000/RUN.md), [client library on Windows](repo:HistoryTest/runs/2026-11-12_184412Z_clients-go_3af3362-2/RUN.md)
+- Archived tests: [all five nodes and the three client libraries](repo:HistoryTest/runs/2026-12-26_133441Z_nodes_b5771a7/RUN.md) on Linux, with 3,620 checks passed, 29 left out and none failed; [client library on Windows](repo:HistoryTest/runs/2026-11-12_184412Z_clients-go_3af3362-2/RUN.md)
 :::
 
 ## Next steps

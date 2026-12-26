@@ -246,3 +246,23 @@ func expiredToken(t *testing.T, k *accounts.Keys) string {
 	tok, _ := k.Sign(accounts.Claims{Iss: acctHomeURL, Sub: "u_x", Aud: acctGW, Iat: now.Unix(), Exp: now.Unix() + 300, Jti: "j", Scope: "chat", ClientID: "p2p-ai-ide"})
 	return tok
 }
+
+// NSR-8: an app finds the account service and the gateway id without a credential; a gateway that takes no sign-ins says
+// nothing, and no secret is in the answer.
+func TestSignInInfo(t *testing.T) {
+	f := setupAccounts(t, nil)
+	r := f.call("GET", "/v1/sign-in", "", nil)
+	eq(t, r.status, 200, "status")
+	eq(t, r.json["gateway_id"], any(acctGW), "gateway id")
+	list, _ := r.json["account_services"].([]any)
+	if len(list) != 1 || list[0] != any(acctHomeURL) {
+		t.Fatalf("account services: %v", r.json["account_services"])
+	}
+	if len(r.json) != 4 { // object, gateway_id, account_services, scopes: a new field needs a look at what it reveals
+		t.Fatalf("unexpected fields: %v", r.json)
+	}
+	eq(t, f.call("POST", "/v1/sign-in", "", Map{}).status == 200, false, "read only")
+
+	off := setup(t, nil)
+	eq(t, off.call("GET", "/v1/sign-in", "", nil).status, 404, "accounts off")
+}

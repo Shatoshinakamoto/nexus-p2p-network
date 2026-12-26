@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6a04ea7b83822b41c068c5842cd3909b5bfcb790e3327662a0e51fde5c32661b",
+   "size": 2346
+  },
+  "artifacts/check.sh": {
+   "sha256": "e7174fe6c1adfa1e157c0d30f98906c10a387727e79c45b5ea8b01887fe587b9",
+   "size": 2049
+  },
+  "command.txt": {
+   "sha256": "e2ec81f4a48af4881d4cf94303fb96c5aeebf34665d23c20343846f5a889ca1a",
+   "size": 172
+  },
+  "environment.md": {
+   "sha256": "3672b9424a80359ba33dc75091a8bb778202a356c38abd1a864d543110e91e99",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "13668dccaeda1e0b7fed2885e9fb2cfbd6e51f2504b45810e3c2299d1f53e48b",
+   "size": 2767
+  },
+  "results/summary.txt": {
+   "sha256": "6758cacf28e4c6f377bd6bb04fe601a168cd99346edd34e521d389646ee42786",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "dbd251e9ab92803aaee1980679f44f91f014157e910e5324cfa89d1e106d1b92",
+  "run_id": "2026-12-26_162543Z_fleet-ci_bfef2ce"
+ },
+ "run": {
+  "area": "fleet-ci",
+  "branch_or_pr": "claude/shp-net-ci",
+  "collected_utc": "",
+  "commit": "e2d27f8ee002921688cdbb316e74d6472ac3b68e",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T16:38:44Z",
+  "dirty": true,
+  "duration_s": 347.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_163844Z_fleet-ci_e2d27f8",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 42,
+  "record": "captured",
+  "redactions": {
+   "artifacts/check.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "SHP-N14 worker",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "My fleet as local CI runners (SHP-N14) and the dispatch client (SHP-N6), final code",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
