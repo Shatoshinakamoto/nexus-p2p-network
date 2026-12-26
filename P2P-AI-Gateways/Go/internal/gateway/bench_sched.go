@@ -102,6 +102,7 @@ type benchProv struct {
 	caps   benchCapSet
 	seen   time.Time
 	advert *BenchAdvert
+	tests  map[string]string // benchmark -> how its last record was measured (learnTest in bench_verify.go)
 }
 
 func (p *benchProv) liveAdvert(now time.Time) *BenchAdvert {
@@ -185,7 +186,7 @@ func (b *benchBook) offeredTo(j *benchJob, s *benchShard, key string, held map[s
 			held[id] >= p.caps.Slots || held[id] >= benchMaxProvLeases ||
 			// SECURITY: NBS-18 re-runs and tie-breaks are never offered to a key that already ran that item slice
 			// (it could not claim it anyway; offering would only stall the check for an offer window). CWE-345.
-			(s.Role != "" && j.ranBy(s.Of, id)) {
+			(s.Role != "" && j.ranBy(s.Of, id)) || b.otherTest(j, s, p, now) {
 			continue
 		}
 		cands = append(cands, id)

@@ -6,14 +6,19 @@ package gateway
 //   - Redundancy sampling: with GATEWAY_BENCH_VERIFY_PERMILLE > 0, each submitted primary shard is picked with that
 //     probability (crypto/rand) for a re-run by a second provider. The re-run is an ordinary-looking shard (same
 //     suite, same item slice, not told it is a re-run) that never goes to a provider who already ran that shard.
-//   - Tolerance check: the two result records are compared item by item (`item_scores_micro`); they agree when the
-//     benchmark, model CID and item count match and at least GATEWAY_BENCH_VERIFY_TOLERANCE permille of the item
-//     scores are equal (plan: greedy text must give the same answer on at least 95 % of items).
-//   - Tie-break: when the two disagree, a third provider runs it. The side the third agrees with stands; the other
-//     provider gets a reputation strike. If nobody agrees, the shard is `needs_attention` (kept, never dropped).
+//   - Tolerance check: two runs of the same test are compared item by item (`item_scores_micro`); they agree when at
+//     least GATEWAY_BENCH_VERIFY_TOLERANCE permille of the item scores are equal (plan: greedy text must give the same
+//     answer on at least 95 % of items).
+//   - Same test: model, benchmark and its version, item data, settings and number of items are equal
+//     (sharepkg.BenchSameTest, the rule the peer network uses too). A run with another seed or another version of the
+//     runner may honestly get other answers, so it is no evidence for or against the first one. Checks therefore go to
+//     providers with the settings of the first run, as far as they are known (otherTest).
+//   - Third run: when the check does not agree, a third provider runs the shard. The two runs of the three that agree
+//     decide which record stands and are credited; the odd one out gets a reputation strike if it ran the same test.
+//     If no two agree, the shard is `needs_attention` (kept, never dropped).
 //   - Calibration jobs: a full admin queues a job with a reference record of known results (POST
-//     /v1/bench/calibrations). Providers cannot tell it apart; a result that does not agree with the reference is a
-//     strike.
+//     /v1/bench/calibrations). Providers cannot tell it apart; a run of the same test that does not agree with the
+//     reference is a strike.
 //   - Strikes and credits: GATEWAY_BENCH_MAX_STRIKES strikes quarantine a provider key (claims answer 403) until a
 //     full admin reinstates it; each provider earns one verified-shard credit per shard whose result was confirmed by
 //     another provider or by a calibration reference. Every decision is a signed line in the queue log, so strikes
@@ -22,16 +27,16 @@ package gateway
 // Routes: GET /v1/bench/providers/me (own standing), GET /v1/bench/providers (full admin), POST
 // /v1/bench/providers/{key}/reinstate (full admin), POST /v1/bench/calibrations (full admin).
 //
-// Trust boundaries and controls: records are read only from the content-addressed results folder by the digest in
-// the signed log, re-hashed before use (CWE-345, CWE-22) and parsed for four fields with a size cap (CWE-400,
-// CWE-20); draws use crypto/rand (CWE-330); admin routes need a full admin key (CWE-285); logs carry key ids, job ids
-// and counts only (CWE-532).
+// Trust boundaries and controls: a job that is checked takes only records that verify and name its model and benchmark
+// (storeResult in bench_queue.go; CWE-347, CWE-345). They are read back only from the content-addressed results folder
+// by the digest in the signed log and re-hashed and verified before use (CWE-345, CWE-22), with a size cap (CWE-400);
+// draws use crypto/rand (CWE-330); admin routes need a full admin key (CWE-285); logs carry key ids, job ids and counts
+// only (CWE-532).
 //
-// Dependencies: Go standard library only.
+// Dependencies: Go standard library and this repository's sharepkg (record verifier and the shared comparison rules).
 
 import (
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
@@ -39,6 +44,14 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
+)
+
+const (
+	// benchOtherTestWait is how long a shard waits for a provider whose settings fit before anyone may run it.
+	benchOtherTestWait = 24 * time.Hour
+	benchMaxTests      = 64 // benchmarks per provider key whose last settings are remembered (CWE-770)
 )
 
 var benchVerdicts = map[string]bool{"unsampled": true, "pending": true, "verified": true, "disputed": true,
@@ -106,40 +119,69 @@ func (b *benchBook) applyVerify(j *benchJob, e *benchLogEntry) error {
 	return errors.New("unknown op")
 }
 
-// benchRec is the part of a nexus-bench-result-v1 record verification reads.
-type benchRec struct {
-	Benchmark string  `json:"benchmark"`
-	ModelCID  string  `json:"model_cid"`
-	Items     []int64 `json:"item_scores_micro"`
-}
-
-// readRecord loads the stored record of shard s (by the digest in the signed log) and re-hashes it.
-func (b *benchBook) readRecord(digest string) *benchRec {
+// readRecord returns the verified record with SHA-256 digest (from the signed log), or nil when it is gone or does not
+// verify, as records may that were stored before the gateway checked them on arrival.
+func (b *benchBook) readRecord(digest string) *sharepkg.BenchResult {
 	raw := b.recordBytes(digest) // local copy, else the shared one (bench_queue.go); re-hashed there
 	if raw == nil {
 		return nil
 	}
-	var r benchRec
-	if json.Unmarshal(raw, &r) != nil {
+	r, err := sharepkg.VerifyBenchResult(raw, sharepkg.Policy{}) // a stricter NEXUS_REQUIRE_PQ applied on arrival
+	if err != nil {
 		return nil
 	}
-	return &r
+	return r
 }
 
-// benchAgree compares two records item by item: same benchmark, model and item count, and at least tol permille
-// of the item scores equal.
-func benchAgree(a, c *benchRec, tol int) bool {
-	if a == nil || c == nil || a.Benchmark != c.Benchmark || a.ModelCID != c.ModelCID || len(a.Items) == 0 ||
-		len(a.Items) != len(c.Items) {
+// benchComparable says whether two records are runs of the same test with a score for every item, so that comparing
+// them says something about either of them.
+//
+// Security: a difference that settings can explain is never held against a provider (CWE-345).
+func benchComparable(a, c *sharepkg.BenchResult) bool {
+	return a != nil && c != nil && len(a.ItemScoresMicro) > 0 && sharepkg.BenchSameTest(a, c)
+}
+
+// agree says whether two runs of the same test gave the same score on enough items (tolerance).
+func (b *benchBook) agree(a, c *sharepkg.BenchResult) bool {
+	return benchComparable(a, c) && sharepkg.BenchAgree(a.ItemScoresMicro, c.ItemScoresMicro, int64(b.tolerance))
+}
+
+// learnTest remembers how the record that finished shard s was measured. Memory only: it decides who is asked first,
+// never what a result is worth. Caller holds b.mu.
+func (b *benchBook) learnTest(j *benchJob, s *benchShard, test string, now time.Time) {
+	s.test, s.done = test, now
+	p := b.provs[s.Provider]
+	if p == nil {
+		return
+	}
+	if p.tests == nil {
+		p.tests = map[string]string{}
+	}
+	if _, has := p.tests[j.Suite]; has || len(p.tests) < benchMaxTests {
+		p.tests[j.Suite] = test
+	}
+}
+
+// otherTest says whether a run of shard s by p would probably not fit the run it has to fit to, because p last used
+// other settings for this benchmark: for a re-run that is the run it checks, for the other shards of a job the newest
+// one, since only shards with equal settings make up one score. After benchOtherTestWait anyone may run it. Settings
+// that are not known (nothing submitted since the last start) fit. Caller holds b.mu.
+func (b *benchBook) otherTest(j *benchJob, s *benchShard, p *benchProv, now time.Time) bool {
+	mine := p.tests[j.Suite]
+	if mine == "" {
 		return false
 	}
-	eq := 0
-	for i := range a.Items {
-		if a.Items[i] == c.Items[i] {
-			eq++
+	var fit *benchShard
+	if s.Role != "" {
+		fit = j.Shards[s.Of]
+	} else {
+		for _, o := range j.Shards[:j.Primary] {
+			if o.State == "submitted" && o.test != "" && (fit == nil || o.done.After(fit.done)) {
+				fit = o
+			}
 		}
 	}
-	return eq*1000 >= tol*len(a.Items)
+	return fit != nil && fit.test != "" && fit.test != mine && now.Sub(fit.done) < benchOtherTestWait
 }
 
 // afterResult takes the verification step after shard idx of j was submitted. Caller holds b.mu.
@@ -174,9 +216,14 @@ func (b *benchBook) afterResult(j *benchJob, idx int) {
 		switch {
 		case j.Reference != "":
 			// Calibration: the provider's record must agree with the reference record.
-			if benchAgree(b.readRecord(s.Result), b.readRecord(j.Reference), b.tolerance) {
+			ref, rec := b.readRecord(j.Reference), b.readRecord(s.Result)
+			switch {
+			case !benchComparable(ref, rec):
+				log.Printf("bench: calibration job %s ran with other settings or items than its reference", j.ID)
+				verdict(idx, "needs_attention", idx, "")
+			case b.agree(ref, rec):
 				verdict(idx, "calibration_ok", idx, "", s.Provider)
-			} else {
+			default:
 				verdict(idx, "calibration_failed", idx, s.Provider)
 			}
 		case j.Verify && b.verifyPermille > 0 && b.randIntn(1000) < b.verifyPermille:
@@ -188,38 +235,45 @@ func (b *benchBook) afterResult(j *benchJob, idx int) {
 		}
 		return
 	}
-	p := s.Of
+	// A check of primary shard p. prev is the check before this one (-1: this is the first); there is never a third.
+	p, prev := s.Of, -1
+	for i := j.Primary; i < len(j.Shards); i++ {
+		if o := j.Shards[i]; i != idx && o.Of == p && o.State == "submitted" {
+			prev = i
+		}
+	}
 	prim := j.Shards[p]
-	recP, recS := b.readRecord(prim.Result), b.readRecord(s.Result)
-	if s.Role == "verify" {
-		if benchAgree(recP, recS, b.tolerance) {
+	first, rec := b.readRecord(prim.Result), b.readRecord(s.Result)
+	if prev < 0 {
+		switch {
+		case b.agree(first, rec):
 			verdict(p, "verified", p, "", prim.Provider, s.Provider)
-		} else if rerun(p, "tiebreak") {
+		case !benchComparable(first, rec):
+			log.Printf("bench: job %s shard %d was checked with other settings or items; asking for one more run", j.ID, p)
+			rerun(p, "verify") // the verdict stays "pending"
+		case rerun(p, "tiebreak"):
 			verdict(p, "disputed", p, "")
 		}
 		return
 	}
-	// Tie-break: find the verify re-run of the same primary.
-	vi := -1
-	for i := j.Primary; i < len(j.Shards); i++ {
-		if j.Shards[i].Of == p && j.Shards[i].Role == "verify" && j.Shards[i].State == "submitted" {
-			vi = i
+	other := j.Shards[prev]
+	second := b.readRecord(other.Result)
+	// SECURITY: a strike needs a run of the same test that two others contradict. A provider that ran another test, or
+	// whose record this gateway has lost, did nothing wrong (CWE-345).
+	strike := func(o *benchShard, r *sharepkg.BenchResult) string {
+		if benchComparable(r, rec) {
+			return o.Provider
 		}
+		return ""
 	}
-	if vi < 0 {
-		verdict(p, "needs_attention", p, "")
-		return
-	}
-	v := j.Shards[vi]
-	aP, aV := benchAgree(recP, recS, b.tolerance), benchAgree(b.readRecord(v.Result), recS, b.tolerance)
-	switch {
-	case aP && aV:
-		verdict(p, "verified", p, "", prim.Provider, v.Provider, s.Provider)
-	case aP:
-		verdict(p, "verified", p, v.Provider, prim.Provider, s.Provider)
-	case aV:
-		// The primary's result was wrong: the agreeing re-run's record stands for the shard.
-		verdict(p, "corrected", vi, prim.Provider, v.Provider, s.Provider)
+	switch withFirst, withSecond := b.agree(first, rec), b.agree(second, rec); {
+	case withFirst && withSecond:
+		verdict(p, "verified", p, "", prim.Provider, other.Provider, s.Provider)
+	case withFirst:
+		verdict(p, "verified", p, strike(other, second), prim.Provider, s.Provider)
+	case withSecond:
+		// The two checks confirm each other but not the first run: the first check's record stands for the shard.
+		verdict(p, "corrected", prev, strike(prim, first), other.Provider, s.Provider)
 	default:
 		verdict(p, "needs_attention", p, "")
 	}
@@ -321,10 +375,12 @@ func (g *Gateway) benchCalibration(w http.ResponseWriter, r *http.Request, b *be
 		return newErr(400, "need model_cid, suite, needs and reference_b64 (a result record, at most 1 MiB)", "invalid_request")
 	}
 	raw, err := base64.StdEncoding.DecodeString(ref)
-	var rec benchRec
-	if err != nil || json.Unmarshal(raw, &rec) != nil || rec.ModelCID != model || rec.Benchmark != suite ||
-		len(rec.Items) == 0 {
-		return newErr(400, "reference_b64 must be a result record for this model and suite with item scores", "invalid_request")
+	if err != nil {
+		return newErr(400, "reference_b64 is not base64", "invalid_request")
+	}
+	// SECURITY: a reference decides about strikes, so it must be a record like the ones it is compared with (CWE-347).
+	if _, why := benchReadResult(raw, model, suite, true); why != "" {
+		return newErr(400, "reference_b64 must be a signed result record for this model and suite with item scores ("+why+")", "invalid_request")
 	}
 	digest := sha256Hex(raw)
 	if err := writeFileAtomic(filepath.Join(b.resultsDir, digest+".json"), raw); err != nil {

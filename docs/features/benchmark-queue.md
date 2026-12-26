@@ -73,7 +73,7 @@ sequenceDiagram
 | `POST /v1/bench/claim` | any key except the job's submitter | Body `caps` {`disk_mb`, `ram_mb`, `vram_mb`, `modalities`[]}. 200 lease or 204 nothing fits |
 | `POST /v1/bench/leases/heartbeat` | lease holder | Extends the lease |
 | `POST /v1/bench/leases/release` | lease holder | Gives the shard back at its original place. Optional `refused: true`: this provider will never run the job, so it is not offered the job again (until the gateway restarts) |
-| `POST /v1/bench/leases/submit` | lease holder | `result_sha256` (64 hex) + `result_bytes` (1 B..1 TiB); optional `result_b64` (the record itself, ≤ 1 MiB, needs `GATEWAY_BENCH_RESULTS_DIR`; bytes must match the digest) |
+| `POST /v1/bench/leases/submit` | lease holder | `result_sha256` (64 hex) + `result_bytes` (1 B..1 TiB); optional `result_b64` (the record itself, ≤ 1 MiB, needs `GATEWAY_BENCH_RESULTS_DIR`; bytes must match the digest). With `upload_required` the record is needed and must verify and name the job's model and suite; 400 otherwise, and the lease goes on |
 | `GET /v1/bench/jobs/{id}/shards/{n}/result` | owner or full admin | The stored result record of a submitted shard |
 | `GET /v1/bench/log` | full admin | NBS-19: signed queue log pages for an off-site replica (below) |
 | `GET /v1/bench/queue` | any key | Counts by state, queued shards, mean shard time (no key ids) |
@@ -140,12 +140,12 @@ every lease of such a job carries `upload_required: true`.
 
 ```mermaid
 flowchart LR
-  P[primary shard submitted] -->|crypto/rand < permille| R[re-run by a second provider]
+  P[primary shard submitted] -->|crypto/rand < permille| R[check by a second provider]
   P -->|otherwise| U[unsampled]
-  R -->|items agree| V[verified: both credited]
-  R -->|disagree| T[tie-break by a third provider]
-  T -->|agrees with primary| V2[verified: re-run provider struck]
-  T -->|agrees with re-run| C[corrected: primary provider struck, re-run record stands]
+  R -->|same test, items agree| V[verified: both credited]
+  R -->|disagree, or another test| T[run by a third provider]
+  T -->|agrees with the first run| V2[verified: these two credited]
+  T -->|agrees with the check| C[corrected: these two credited, the check's record stands]
   T -->|agrees with neither| N[needs_attention]
 ```
 
@@ -153,13 +153,26 @@ flowchart LR
   lease names `item_shard` / `item_shards`; `p2pbench` passes them to the runner as `NEXUS_BENCH_SHARD` /
   `NEXUS_BENCH_SHARDS`). The lease does not say it is a check. It never goes to the submitter or to any key that
   already ran that slice.
-- **Tolerance.** Two records agree when benchmark, model CID and item count match and at least
-  `GATEWAY_BENCH_VERIFY_TOLERANCE` permille (default 950, the plan's 95 %) of `item_scores_micro` values are equal.
-- **States.** A job is `verifying` while a re-run or tie-break is open, then `done`, or `needs_attention` when some
-  slice has no two agreeing records. Nothing is dropped: every record stays under its digest.
+- **Only runs of the same test are compared.** That is: same model, benchmark, benchmark version, item data
+  (`data_sha256`), settings (`config`) and number of items, the rule of the network without a server too
+  ([benchmark-swarm-work.md](benchmark-swarm-work.md)). A run with another seed asks partly other questions, and
+  another version of the runner may count answers differently, so neither says anything about the first run.
+- **Tolerance.** Two such records agree when at least `GATEWAY_BENCH_VERIFY_TOLERANCE` permille (default 950, the
+  plan's 95 %) of their `item_scores_micro` values are equal.
+- **Two of three decide.** The two runs that agree are credited and one of their records stands. The third provider
+  gets a strike only if it ran the same test and got other answers. Another test, or a record that this gateway has
+  lost, is no fault. There is never a fourth run.
+- **States.** A job is `verifying` while a check is open, then `done`, or `needs_attention` when some slice has no two
+  agreeing records. Nothing is dropped: every record stays under its digest.
+- **Who is asked first.** The gateway remembers with which settings each provider last ran a benchmark (in memory, at
+  most 64 benchmarks per key). A check goes to a provider with the settings of the first run, and the other shards of a
+  job to one with the settings of its newest shard, because only shards with equal settings make up one score. A
+  provider that is not known yet counts as fitting. After 24 hours anyone may take the shard.
 - **Calibration jobs.** A full admin posts a reference record (`POST /v1/bench/calibrations` with `model_cid`,
-  `suite`, `needs`, `reference_b64`); it becomes a one-shard job that looks like any other. A result that agrees earns
-  a credit, one that does not earns a strike. The same reference is queued once (request id `calib-<digest>`).
+  `suite`, `needs`, `reference_b64`); it becomes a one-shard job that looks like any other. The reference must be a
+  signed record that verifies and has item scores. A run of the same test that agrees earns a credit, one that does not
+  earns a strike; a run with other settings ends in `needs_attention` without either, so make the reference with the
+  settings your providers use. The same reference is queued once (request id `calib-<digest>`).
 - **Strikes, quarantine, credits.** `GATEWAY_BENCH_MAX_STRIKES` (default 3) strikes quarantine a key: its claims get
   403 `quarantined` until a full admin calls `POST /v1/bench/providers/{key_id}/reinstate`. Each provider earns one
   credit per shard confirmed by another provider or a reference. `GET /v1/bench/providers/me` shows your own
@@ -348,7 +361,9 @@ left-over workspaces at start).
 | Publisher steers its job to a friendly provider | Random assignment with crypto/rand among active capable providers; the submitter is never drawn; a lapsed offer is redrawn without that provider | CWE-330, plan 8.4 |
 | A provider hands in a record made elsewhere | A lease bound to an advert accepts only a record for the job's model signed with the advertised node key | CWE-345 |
 | Replayed or stale adverts | The advert names the posting key; issued within 5 minutes; at most 24 hours of life | CWE-294, CWE-613 |
-| A provider makes up results | Sampled re-runs by another key, item-by-item comparison, tie-break, strikes and quarantine; calibration jobs with known answers; providers cannot tell checks from normal shards | CWE-345, plan 8.4 |
+| A provider makes up results | Sampled re-runs by another key, item-by-item comparison, two of three runs decide, strikes and quarantine; calibration jobs with known answers; providers cannot tell checks from normal shards | CWE-345, plan 8.4 |
+| An honest provider is struck because its check asked other questions or used another runner version | Only runs of the same test are compared; checks go to providers with fitting settings first | CWE-345 |
+| A provider sends a record nobody can compare, to escape the check | A checked job takes only records that verify, name its model and suite and have item scores; a run with odd settings earns nothing and is replaced when two others agree | CWE-347, CWE-345 |
 | A provider checks its own work | A re-run or tie-break never goes to the submitter or to a key that already ran that slice | CWE-345 |
 | Forged standing | Strikes and credits only come from signed log lines the gateway writes; reinstatement needs a full admin key | NIST AU-10, CWE-285 |
 | Tampered stored records | Records are read only by the digest in the signed log, re-hashed before comparison, size-capped | CWE-345, CWE-22, CWE-400 |
@@ -441,7 +456,8 @@ module; `go.mod` unchanged (checked 2026-12-21).
 | 400 on submit with a record | The lease is bound to your advert key: sign the record with that key and for the job's model |
 | 403 `quarantined` on claim | Your key reached `GATEWAY_BENCH_MAX_STRIKES`; ask the operator to check and reinstate it |
 | 400 on a digest-only submit | The job is verified or a calibration: upload the record (`p2pbench` does this by itself) |
-| Job stays `verifying` | A re-run or tie-break waits for a provider that has not run that slice |
+| Job stays `verifying` | A check waits for a provider that has not run that slice, for the first 24 hours for one with the same settings (runner version, seed) as the first run |
+| Jobs end in `needs_attention` though the answers look alike | The providers use different settings or runner versions, so their runs can't be compared: compare `benchmark_version` and `config` in the records and update the runners |
 | Gateway refuses to start with a verify share | Set `GATEWAY_BENCH_RESULTS_DIR` |
 | `GET /v1/bench/federated` answers 404 | `GATEWAY_BENCH_FEDERATION` is not `accept` or `both` |
 | Nothing arrives from other members | The hub needs `GATEWAY_BENCH_FEDERATION_HUB=on`, both members trust level `trusted`, the sender `share`/`both` with `GATEWAY_BENCH_RESULTS_DIR`; look for `bench_records_*` audit events |
@@ -449,7 +465,7 @@ module; `go.mod` unchanged (checked 2026-12-21).
 | 403 `gated` / 422 `pickle_only` from `/v1/bench/hf` | The repo is gated, or has only pickle weights; neither is benchmarked by design |
 | 422 `licence` from `/v1/bench/hf` | The model card names no licence, or one that is not on the accepted list |
 | Start-up says `GATEWAY_BENCH_HF=on needs GATEWAY_BENCH_RESULTS_DIR` | Set that folder: model details and result records are kept there |
-| 400 `the result record is not usable for this job` on submit | The record's signature, model CID or benchmark does not fit the lease; the word in brackets says which |
+| 400 `the result record is not usable for this job` on submit | The word in brackets says why: `invalid_record` (signature or form), `other_model`, `other_benchmark`, or `no_item_scores` on a checked job |
 | 502 / 504 from `/v1/bench/hf` | The gateway cannot reach `huggingface.co:443` (egress policy, proxy) or the answer was too large or unexpected; see the error message |
 | Claims return 204 while shards are queued | With random assignment those shards are offered to other providers for 90 s each |
 
@@ -486,10 +502,16 @@ learned records are not re-shared, unsafe paths and filters refused; public memb
 checks and the one-a-minute gate; receiver body checks, duplicate handling and the per-origin cap) and
 `go test ./sharepkg -run Bench` (Rust vectors, tamper cases, require-PQ): [2026-12-22_060403Z_gateway_15563c1](../../HistoryTest/runs/2026-12-22_060403Z_gateway_15563c1/RUN.md) (pass).
 
-NBS-18: `go test ./internal/gateway -run 'TestBenchVerify|TestBenchCalibration'` (4 tests): an agreeing re-run credits
-both and the first provider never gets its own re-run; a lying re-run is struck and quarantined; a lying primary is
-corrected to the agreeing record; a three-way split ends in `needs_attention`; admin-only reinstatement and
-calibration; unsampled shards earn nothing; config checks; strikes, credits and verdicts survive a restart.
+NBS-18, comparing only runs of the same test (2026-12-26): `go test ./internal/gateway -run
+'TestBenchVerify|TestBenchCalibration|TestBenchShards'` (13 tests): checks with another seed, version, data or number of
+items cost nobody a strike; two checks that agree with each other replace the first record; no two alike end in
+`needs_attention` without a fourth run; a lost record is no strike; unsigned, changed, foreign and item-less records are
+refused; fitting providers are asked first, anyone after a day: @@SAMETEST@@.
+
+NBS-18 (first version, 4 of these tests): an agreeing re-run credits both and the first provider never gets its own
+re-run; a lying re-run is struck and quarantined; a lying primary is corrected to the agreeing record; a three-way split
+ends in `needs_attention`; admin-only reinstatement and calibration; unsampled shards earn nothing; config checks;
+strikes, credits and verdicts survive a restart.
 `internal/benchprov` adds 1 (item slice passed to the runner, required upload with `--upload` off). Real end to end with
 two providers and every shard sampled (records agreed item by item, job `done`, both credited):
 [`HistoryTest/runs/2026-12-22_040206Z_bench_1b2945e`](../../HistoryTest/runs/2026-12-22_040206Z_bench_1b2945e/RUN.md) (pass);

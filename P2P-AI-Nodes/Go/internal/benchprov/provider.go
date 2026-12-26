@@ -54,6 +54,7 @@ const (
 	maxUploadBytes  = 1 << 20
 	maxRunnerLog    = 1 << 20
 	mib             = int64(1) << 20
+	submitTries     = 5 // how often a finished result is sent before the shard is given back
 )
 
 var (
@@ -92,10 +93,11 @@ type Config struct {
 	// NoHF refuses Hugging Face jobs (NBS-41, hf.go): nothing is ever downloaded from huggingface.co.
 	NoHF bool
 
-	hf                    *hfClient // nil = the real huggingface.co; tests swap in a local server
-	keyID                 string    // this provider's API key id, from the gateway (for adverts)
-	advertAt              time.Time // last advert posted
-	advertDisk, advertRAM int64     // caps in the last advert
+	hf                    *hfClient     // nil = the real huggingface.co; tests swap in a local server
+	submitPause           time.Duration // wait after the first failed submit, doubled each time (0 = 5 s)
+	keyID                 string        // this provider's API key id, from the gateway (for adverts)
+	advertAt              time.Time     // last advert posted
+	advertDisk, advertRAM int64         // caps in the last advert
 }
 
 // Lease is the gateway's answer to a claim, after validation.
@@ -399,9 +401,7 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 	if (c.Upload || l.UploadRequired) && raw != nil {
 		sub["result_b64"] = base64.StdEncoding.EncodeToString(raw)
 	}
-	code, _, err = c.post(ctx, "/v1/bench/leases/submit", sub)
-	if err != nil || code != http.StatusOK {
-		out.Err = fmt.Errorf("submit refused (HTTP %d)", code)
+	if out.Err = c.submit(ctx, sub, ref); out.Err != nil {
 		return out
 	}
 	if c.KeepDir != "" && raw != nil {
@@ -411,6 +411,34 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 	out.Submitted, out.Digest = true, digest
 	c.logf("bench: job %s shard %d submitted (%d bytes)", l.Job, l.Shard, size)
 	return out
+}
+
+// submit sends a finished result and returns nil once the gateway has it. The run may have taken hours, so a network
+// failure or a busy gateway (429, 5xx) is tried again while the heartbeats keep the lease. A shard whose result can't
+// be handed in is given back at once instead of waiting for the lease to end; when the gateway refused the record
+// itself, the same runner would only make it again, so this provider asks not to get the job any more.
+func (c *Config) submit(ctx context.Context, sub, ref map[string]any) error {
+	wait := c.submitPause
+	if wait <= 0 {
+		wait = 5 * time.Second
+	}
+	for try := 1; ; try++ {
+		code, _, err := c.post(ctx, "/v1/bench/leases/submit", sub)
+		switch {
+		case err == nil && code == http.StatusOK:
+			return nil
+		case err == nil && code == http.StatusConflict:
+			// Expired or cancelled; or an earlier try did arrive and only its answer was lost.
+			return errors.New("the gateway has closed this lease; the result was late, cancelled or already there")
+		case err == nil && code < 500 && code != http.StatusTooManyRequests:
+			c.refuse(ref)
+			return fmt.Errorf("result refused (HTTP %d); shard released", code)
+		case try == submitTries || !pause(ctx, wait):
+			c.release(ref)
+			return fmt.Errorf("result not delivered after %d tries (last answer: HTTP %d); shard released", try, code)
+		}
+		wait *= 2
+	}
 }
 
 // release gives a shard back (at its original place in the queue). It uses its own short deadline so it still goes

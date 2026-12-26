@@ -177,20 +177,31 @@ type benchHFTodo struct {
 	digest, model, suite, verdict string
 }
 
-// benchHFReadScore verifies record bytes for a job on model and suite. why is "" or a fixed refusal word.
+// benchReadResult verifies record bytes for a job on model and suite. items: the record must have a score for every
+// item, because it will be compared item by item. why is "" or a fixed refusal word.
 //
 // Security: full signature and canonical-form check (sharepkg.VerifyBenchResult, NEXUS_REQUIRE_PQ honoured), then the
-// record must name this job's model and benchmark, so a real record of another model cannot stand in (CWE-345).
-func benchHFReadScore(raw []byte, model, suite string) (*benchHFScore, string) {
+// record must name this job's model and benchmark, so a real record of another model cannot stand in (CWE-347, CWE-345).
+func benchReadResult(raw []byte, model, suite string, items bool) (*sharepkg.BenchResult, string) {
 	r, err := sharepkg.VerifyBenchResult(raw, sharepkg.PolicyFromEnv())
-	if err != nil {
+	switch {
+	case err != nil:
 		return nil, "invalid_record"
-	}
-	if r.ModelCID != model {
+	case r.ModelCID != model:
 		return nil, "other_model"
-	}
-	if r.Benchmark != suite {
+	case r.Benchmark != suite:
 		return nil, "other_benchmark"
+	case items && len(r.ItemScoresMicro) == 0:
+		return nil, "no_item_scores"
+	}
+	return r, ""
+}
+
+// benchHFReadScore reads the score of a record for a job on model and suite. why is as in benchReadResult.
+func benchHFReadScore(raw []byte, model, suite string) (*benchHFScore, string) {
+	r, why := benchReadResult(raw, model, suite, false)
+	if why != "" {
+		return nil, why
 	}
 	s := &benchHFScore{sum: *r, hasItems: len(r.ItemScoresMicro) > 0}
 	s.sum.ItemScoresMicro = nil
@@ -250,8 +261,9 @@ func (c *benchHFScores) score(b *benchBook, t benchHFTodo) (*benchHFScore, strin
 // hfFillScores adds score / score_status to every result entry of out, and the combined score to out["score"].
 //
 // The combined score is the mean over all items of all shards. It is given only when every primary shard is finished,
-// no shard's verdict puts its record in doubt, and all records used the same benchmark version and item set; otherwise
-// it stays null. No interval is stated for it, because the records do not say how to combine theirs.
+// no shard's verdict puts its record in doubt, and all records used the same benchmark version, item set and settings
+// (another seed picks other items); otherwise it stays null. No interval is stated for it, because the records do not
+// say how to combine theirs.
 func (b *benchBook) hfFillScores(c *benchHFScores, out Map, todo []benchHFTodo) {
 	total, _ := out["shards"].(Map)["total"].(int)
 	combine := len(todo) == total && total > 0
@@ -273,7 +285,7 @@ func (b *benchBook) hfFillScores(c *benchHFScores, out Map, todo []benchHFTodo) 
 		if first == nil {
 			first = s
 		}
-		if !s.hasItems || s.sum.BenchmarkVersion != first.sum.BenchmarkVersion || s.sum.DataSHA256 != first.sum.DataSHA256 {
+		if !s.hasItems || s.sum.Settings() != first.sum.Settings() {
 			combine = false
 		}
 		sum, n = sum+s.itemSum, n+s.sum.NItems // at most 256 shards of 10^7 items of 10^6: fits int64 (CWE-190)

@@ -125,6 +125,10 @@ type benchShard struct {
 	Verdict string
 	Use     int
 
+	// How and when the submitted record was measured (learnTest in bench_verify.go). Memory only; "" when not known.
+	test string
+	done time.Time
+
 	// NBS-16 random assignment (memory only; a restart simply draws again).
 	offerTo    string          // key id the shard is offered to
 	offerUntil time.Time       // the offer ends here; then the shard is drawn again without that key
@@ -1142,6 +1146,9 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 			if s.State != "queued" || (i >= j.Primary && j.ranBy(s.Of, k.ID)) {
 				continue
 			}
+			if b.otherTest(j, s, p, now) {
+				continue // its run could not be compared with, or added to, the runs that are there (bench_verify.go)
+			}
 			// SECURITY: NBS-16 random assignment; the submitter cannot steer its job to a friendly provider by
 			// polling right after posting (plan 8.4). The queue order itself is unchanged: each shard is offered
 			// in (order time, sequence, shard) order; only WHO runs it is drawn.
@@ -1264,7 +1271,7 @@ func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBoo
 		return newErr(400, "this job needs the result record itself: send it in result_b64", "invalid_request")
 	}
 	if has {
-		if e := b.storeResult(v, digest, size, j, s); e != nil {
+		if e := b.storeResult(v, digest, size, j, s, now); e != nil {
 			return e
 		}
 	}
@@ -1278,13 +1285,13 @@ func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBoo
 
 // storeResult keeps an uploaded result record under its SHA-256 (content-addressed, so a name can never be chosen by
 // the uploader: no path traversal, CWE-22). The bytes must match the stated digest and size (CWE-345) and stay under
-// benchMaxResult (CWE-400). The gateway never parses or trusts the content: scores are recomputed from signed records
-// by anyone (nexus-bench verify / score).
+// benchMaxResult (CWE-400). The gateway never trusts a score: anyone recomputes it from signed records (nexus-bench
+// verify / score).
 //
-// NBS-16: when the lease is bound to a signed advert, the record must name the job's model and be signed with the
-// advertised node key (sig.public_key), so a provider cannot hand in a record made by someone else (CWE-345). The
-// signature itself is checked by nexus-bench verify (and by NBS-18 verification), not here.
-func (b *benchBook) storeResult(v any, digest string, size int64, j *benchJob, sh *benchShard) *apiErr {
+// A job that needs the record itself (checked jobs, calibrations, the developer API) takes only one that verifies and
+// names the job's model and benchmark. NBS-16: when the lease is bound to a signed advert, the record must be signed
+// with the advertised node key (sig.public_key), so a provider cannot hand in a record made by someone else (CWE-345).
+func (b *benchBook) storeResult(v any, digest string, size int64, j *benchJob, sh *benchShard, now time.Time) *apiErr {
 	if b.resultsDir == "" {
 		return newErr(400, "this gateway keeps no result records (GATEWAY_BENCH_RESULTS_DIR is not set); send the digest only", "invalid_request")
 	}
@@ -1299,12 +1306,16 @@ func (b *benchBook) storeResult(v any, digest string, size int64, j *benchJob, s
 	if sh.Node != "" && !benchRecordMatches(raw, j.ModelCID, sh.Node) {
 		return newErr(400, "the result record must name this job's model and be signed with the advertised node key", "invalid_request")
 	}
-	if j.isHF() {
-		// SECURITY: NBS-39 a developer reads this score from the JSON answer, so the record must verify and name this
-		// model and benchmark before it can finish the shard (CWE-347, CWE-345). The code is a fixed word.
-		if _, why := benchHFReadScore(raw, j.ModelCID, j.Suite); why != "" {
+	test := ""
+	if j.uploadRequired() {
+		// SECURITY: other runs are compared with this record (NBS-18), or a developer reads its score from the JSON
+		// answer (NBS-39), so it must verify and name this model and benchmark before it can finish the shard
+		// (CWE-347, CWE-345). The code is a fixed word.
+		rec, why := benchReadResult(raw, j.ModelCID, j.Suite, j.Verify || j.Reference != "")
+		if why != "" {
 			return newErr(400, "the result record is not usable for this job ("+why+")", "invalid_request")
 		}
+		test = sha256Hex([]byte(rec.Settings()))
 	}
 	if err := writeFileAtomic(filepath.Join(b.resultsDir, digest+".json"), raw); err != nil {
 		log.Printf("bench: could not store a result record (%v)", err)
@@ -1312,6 +1323,9 @@ func (b *benchBook) storeResult(v any, digest string, size int64, j *benchJob, s
 	}
 	if b.sh != nil {
 		b.sharedPutRecord(digest, raw) // any replica can verify or serve it (bench_shared.go)
+	}
+	if test != "" {
+		b.learnTest(j, sh, test, now)
 	}
 	return nil
 }

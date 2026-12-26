@@ -35,6 +35,8 @@ type fakeGW struct {
 	old       bool // a gateway from before the refused field: it answers 400 to it
 	lostAfter int  // heartbeats before answering 409 (0 = never)
 	beats     int
+	answers   []int // answers to the first submits (0 = drop the connection); then 200
+	submits   int
 	claims    []map[string]any // claim bodies (NBS-16 tests read caps.slots)
 	adverts   []map[string]any // posted adverts
 }
@@ -79,6 +81,13 @@ func (f *fakeGW) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.released++
 		w.Write([]byte(`{}`))
 	case "/v1/bench/leases/submit":
+		if f.submits++; f.submits <= len(f.answers) {
+			if code := f.answers[f.submits-1]; code != 0 {
+				w.WriteHeader(code)
+				return
+			}
+			panic(http.ErrAbortHandler)
+		}
 		f.submitted = body
 		w.Write([]byte(`{}`))
 	}
@@ -190,6 +199,52 @@ func TestRunnerFailureAndLostLeaseKeepNothing(t *testing.T) {
 	}
 	if l := leftovers(t, scratch2); len(l) != 0 {
 		t.Fatalf("workspace kept after a lost lease: %v", l)
+	}
+}
+
+// A finished run is not thrown away because of a short failure, and a shard whose result can't be handed in goes back to
+// the queue at once. A refused record would be refused again, so the provider asks not to get that job any more.
+func TestSubmitTriesAgainAndGivesTheShardBack(t *testing.T) {
+	for name, c := range map[string]struct {
+		answers                    []int
+		submits, released, refused int
+		ok                         bool
+	}{
+		"network failure, then busy": {[]int{0, 503, 429}, 4, 0, 0, true},
+		"record refused":             {[]int{400}, 1, 1, 1, false},
+		"key withdrawn":              {[]int{403}, 1, 1, 1, false},
+		"lease closed":               {[]int{409}, 1, 0, 0, false},
+		"arrived, answer lost":       {[]int{0, 409}, 2, 0, 0, false},
+		"gateway stays down":         {[]int{503, 0, 503, 502, 503}, submitTries, 1, 0, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := &fakeGW{lease: lease(1, 1), answers: c.answers}
+			srv := httptest.NewServer(f)
+			defer srv.Close()
+			cfg, scratch := newCfg(t, srv.URL, script(t, "echo '{}' > result.json"))
+			cfg.submitPause = time.Millisecond
+			out := cfg.RunOnce(context.Background())
+			if out.Submitted != c.ok || (out.Err == nil) != c.ok || (f.submitted != nil) != c.ok {
+				t.Fatalf("outcome %+v", out)
+			}
+			if f.submits != c.submits || f.released != c.released || f.refused != c.refused {
+				t.Fatalf("submits %d, released %d, refused %d", f.submits, f.released, f.refused)
+			}
+			if l := leftovers(t, scratch); len(l) != 0 {
+				t.Fatalf("workspace kept: %v", l)
+			}
+		})
+	}
+	// A stop of the program ends the waiting; the shard still goes back.
+	f := &fakeGW{lease: lease(1, 1), answers: []int{503}}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	cfg, _ := newCfg(t, srv.URL, script(t, "echo '{}' > result.json"))
+	cfg.submitPause = time.Hour
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if out := cfg.RunOnce(ctx); out.Err == nil || f.released != 1 {
+		t.Fatalf("stopped while waiting: %+v, released %d", out, f.released)
 	}
 }
 

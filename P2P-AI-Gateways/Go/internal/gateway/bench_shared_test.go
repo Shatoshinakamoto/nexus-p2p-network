@@ -92,7 +92,7 @@ func benchSharedFlow(t *testing.T, a, b *env, fa, fb string) {
 		}
 	}
 	// The result record B stored can be fetched through A.
-	if r := a.call("GET", "/v1/bench/jobs/"+id+"/shards/0/result", sub, nil); r.status != 200 || !bytes.Equal([]byte(r.text), honest) {
+	if r := a.call("GET", "/v1/bench/jobs/"+id+"/shards/0/result", sub, nil); r.status != 200 || !bytes.Equal([]byte(r.text), mkRec(t, "gsm8k", honest)) {
 		t.Fatalf("record through the other replica: %d", r.status)
 	}
 	// Both local files are the same verified copy.
