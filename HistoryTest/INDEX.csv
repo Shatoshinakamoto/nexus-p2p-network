@@ -2365,6 +2365,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_155349Z_go_53d5fe2,2026-12-26T15:53:49Z,go,53d5fe2,,cloud container,pass,70,0,13,"Go modules with the race detector: gateway, node, client, with the training board"
 2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
 2026-12-26_155718Z_sast_1ae939f,2026-12-26T15:57:18Z,sast,1ae939f,,cloud container,pass,,,,"SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0"
+2026-12-26_162155Z_gateway_dd9ccf1,2026-12-26T16:21:55Z,gateway,dd9ccf1,claude/network-9router-sign-in-1798300428,cloud container,pass,,,,All gateway tests with the sign-in route
+2026-12-26_162254Z_fuzz_dd9ccf1,2026-12-26T16:22:54Z,fuzz,dd9ccf1,claude/network-9router-sign-in-1798300428,cloud container,pass,36,0,0,"All 36 Go fuzz tests, ten seconds each"
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
 2026-12-26_164205Z_gateway_afd3dca,2026-12-26T16:42:05Z,gateway,afd3dca,claude/project-thread-asvsel,cloud container,pass,5785,0,45,All local checks of the second fault branch on main d1981e10a
 2026-12-26_165518Z_gateway_74c250e,2026-12-26T16:55:18Z,gateway,74c250e,PR 829,cloud container,pass,2132,0,18,"Context pool vectors after a passing read error, and the lab's gosec test"
@@ -2373,4 +2375,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
 2026-12-26_184828Z_gateway_ae1b7ea,2026-12-26T18:48:28Z,gateway,ae1b7ea,PR 829,cloud container,fail,2133,1,18,"GitHub's Windows job on PR 829, and the gateway suite with the fix"
 2026-12-26_185709Z_gateway_68a9b5d,2026-12-26T18:57:09Z,gateway,68a9b5d,PR 829,cloud container,pass,4285,0,35,The second fault branch with main 543e46957
+2026-12-26_194742Z_desktop_7b7dfcc,2026-12-26T19:47:42Z,desktop,7b7dfcc,,cloud container,pass,401,0,13,"Desktop file tool for AI apps: core, page, real program"
+2026-12-26_195758Z_go_7b7dfcc,2026-12-26T19:57:58Z,go,7b7dfcc,,cloud container,pass,30,0,,Both Go modules of the 9router sign-in branch after merging main
+2026-12-26_195759Z_ci-checks_7b7dfcc,2026-12-26T19:57:59Z,ci-checks,7b7dfcc,,cloud container,pass,4,0,,SAST gate replay and script checks of the 9router sign-in branch
 2026-12-26_200737Z_gateway_2eb600f,2026-12-26T20:07:37Z,gateway,2eb600f,PR 829,cloud container,pass,2630,0,20,The second fault branch with main 6b7836c25

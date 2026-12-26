@@ -1829,6 +1829,9 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	case m == "GET" && p == "/health":
 		n, _ := g.Reg.NodeCounts()
 		return ok(w, Map{"status": "ok", "nodes_online": n})
+	case m == "GET" && p == "/v1/sign-in":
+		// Unauthenticated by design: an app asks before it has any credential (accounts_accept.go signInInfo).
+		return g.signInInfo(w)
 	case m == "GET" && p == "/v1/probe":
 		// Unauthenticated by design (a node probes before it has any credential); the pre-auth IP
 		// limit above applies. 404 when discovery is off so a gateway that did not opt in reveals nothing.

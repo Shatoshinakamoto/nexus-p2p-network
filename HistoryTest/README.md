@@ -153,6 +153,9 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-26 20:07:37 | gateway | `2eb600f` | pass | [The second fault branch with main 6b7836c25](runs/2026-12-26_200737Z_gateway_2eb600f/RUN.md) |
+| 2026-12-26 19:57:59 | ci-checks | `7b7dfcc` | pass | [SAST gate replay and script checks of the 9router sign-in branch](runs/2026-12-26_195759Z_ci-checks_7b7dfcc/RUN.md) |
+| 2026-12-26 19:57:58 | go | `7b7dfcc` | pass | [Both Go modules of the 9router sign-in branch after merging main](runs/2026-12-26_195758Z_go_7b7dfcc/RUN.md) |
+| 2026-12-26 19:47:42 | desktop | `7b7dfcc` | pass | [Desktop file tool for AI apps: core, page, real program](runs/2026-12-26_194742Z_desktop_7b7dfcc/RUN.md) |
 | 2026-12-26 18:57:09 | gateway | `68a9b5d` | pass | [The second fault branch with main 543e46957](runs/2026-12-26_185709Z_gateway_68a9b5d/RUN.md) |
 | 2026-12-26 18:48:28 | gateway | `ae1b7ea` | fail | [GitHub's Windows job on PR 829, and the gateway suite with the fix](runs/2026-12-26_184828Z_gateway_ae1b7ea/RUN.md) |
 | 2026-12-26 18:39:43 | ci-checks | `62900df` | pass | [Script checks and secret scan of the training board batch](runs/2026-12-26_183943Z_ci-checks_62900df/RUN.md) |
@@ -161,6 +164,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 16:55:18 | gateway | `74c250e` | pass | [Context pool vectors after a passing read error, and the lab's gosec test](runs/2026-12-26_165518Z_gateway_74c250e/RUN.md) |
 | 2026-12-26 16:42:05 | gateway | `afd3dca` | pass | [All local checks of the second fault branch on main d1981e10a](runs/2026-12-26_164205Z_gateway_afd3dca/RUN.md) |
 | 2026-12-26 16:26:49 | gateway | `4b7baed` | pass | [All local checks after merging main ec2e4480b (training board)](runs/2026-12-26_162649Z_gateway_4b7baed/RUN.md) |
+| 2026-12-26 16:22:54 | fuzz | `dd9ccf1` | pass | [All 36 Go fuzz tests, ten seconds each](runs/2026-12-26_162254Z_fuzz_dd9ccf1/RUN.md) |
+| 2026-12-26 16:21:55 | gateway | `dd9ccf1` | pass | [All gateway tests with the sign-in route](runs/2026-12-26_162155Z_gateway_dd9ccf1/RUN.md) |
 | 2026-12-26 15:57:18 | sast | `1ae939f` | pass | [SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0](runs/2026-12-26_155718Z_sast_1ae939f/RUN.md) |
 | 2026-12-26 15:54:03 | web | `53d5fe2` | pass | [Web app and desktop view: lint, types, tests, production build](runs/2026-12-26_155403Z_web_53d5fe2/RUN.md) |
 | 2026-12-26 15:53:49 | go | `53d5fe2` | pass | [Go modules with the race detector: gateway, node, client, with the training board](runs/2026-12-26_155349Z_go_53d5fe2/RUN.md) |

@@ -63,6 +63,7 @@ check. With `GATEWAY_ACCOUNTS_ACCEPT=off` (the default) nothing changes at all.
 | Token guessing | Failed tokens count toward the per-IP lockout like failed keys | CWE-307, NIST AC-7 |
 | Shared state down (replicas) | No key can be found or made: answer 503, never let the request through | CWE-636 |
 | Plain-text tokens on the wire | Homes must be `https`, except a loopback home for development | CWE-319 |
+| `GET /v1/sign-in` tells too much (Information disclosure) | Only public values: the gateway id, the addresses of the homes and the scopes. 404 while accounts are off; the per-IP limit applies | CWE-200, CWE-770 |
 
 These are implemented controls, not a compliance assessment.
 
@@ -92,6 +93,17 @@ These are implemented controls, not a compliance assessment.
 
    See [configuration/volunteer-compose.md](../configuration/volunteer-compose.md) "Account sign-in overlay".
 
+5. An app finds out how to sign in from the gateway's address alone (added 2026-12-26, NSR-8). The route needs no key and
+   answers 404 when this gateway takes no accounts:
+
+   ```sh
+   curl -s https://gateway.example.org/v1/sign-in
+   # {"object":"sign_in","gateway_id":"gw-berlin-01","account_services":["https://accounts.example.org"],"scopes":[...]}
+   ```
+
+   The app then signs the person in at one of the `account_services` and asks for a token with
+   `resource=<gateway_id>`. 9Router does this with its built-in client id `9router`.
+
 ## 5. Dependencies
 
 No new module. The gateway imports the project's own `internal/accounts` package (Go standard library only). The Go
@@ -113,6 +125,9 @@ no vulnerabilities (2026-11-17).
 * **Changing `GATEWAY_ACCOUNTS_KEY`** gives every account a new key. Usage and projects stay with the old keys, which
   the operator can delete.
 * **One signing key per home** in this phase; when a home rotates its key, update `GATEWAY_ACCOUNTS_HOMES`.
+* **`GET /v1/sign-in` is what the gateway says about itself, not a proof.** A dishonest gateway could give the id of another
+  gateway and so receive a token that works there for up to 5 minutes (CWE-441). An app has to show the gateway id and the
+  account service to the person before it opens the sign-in, and should send its token only to the address it asked.
 * Only the Go gateway accepts account tokens; it is the one supported gateway.
 
 ## 7. Troubleshooting
@@ -121,6 +136,7 @@ no vulnerabilities (2026-11-17).
 |---|---|
 | Start-up: `needs a unique GATEWAY_ID (not the default)` | Set `GATEWAY_ID` to a name only this gateway uses, and ask for tokens with that `resource` |
 | Start-up: `the key for ... must be 32 bytes, base64url` | Copy the `x` value from the home's `/v1/keys` exactly |
+| 404 `this gateway does not take account sign-ins` from `/v1/sign-in` | `GATEWAY_ACCOUNTS_ACCEPT` is off, or no home is known yet (none pinned and the hub has not answered). Use an API key, or set up section 4 |
 | 401 `invalid or missing API key` with a token | The token expired, is for another `GATEWAY_ID`, or comes from a home that is not listed; get a new token for the right `resource` |
 | 403 `the sign-in was not granted chat` | The app asked for fewer scopes; sign in again with the needed scope |
 | 403 `this route needs an API key` | Account sign-ins cannot use admin, node or federation routes by design |

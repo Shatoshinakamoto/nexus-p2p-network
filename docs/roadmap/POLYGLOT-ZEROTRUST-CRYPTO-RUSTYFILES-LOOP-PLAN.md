@@ -45,10 +45,10 @@ This roadmap captures four major architectural expansions for `nexus-p2p-network
 
 | ID | Milestone | Target | Status |
 |---|---|---|---|
-| `P2P-NEXT-FS-01` | Fork `gelenmedya/rustyfiles` (MIT), add headless/IPC MCP server entrypoint (`stdio` + loopback HTTP) | `rustyfiles` fork | Planned |
-| `P2P-NEXT-FS-02` | Implement recursive folder capability policy engine (`read-only`, `write-only`, `read-write`, `exec-allowed`, `denied`) with CWE-22/CWE-367 guards (`P2P-AI-Desktop/core/src/rustyfiles.rs`) | `P2P-AI-Desktop/core` | Done |
+| `P2P-NEXT-FS-01` | Fork `gelenmedya/rustyfiles` (MIT), add headless/IPC MCP server entrypoint (`stdio` + loopback HTTP) | `P2P-AI-Desktop/core/src/files_mcp.rs` | Done (2026-12-26, built differently: an own server inside P2P-AI Desktop, no fork, so no second program to install and update. `stdio` only: the AI apps on the same computer can start it that way, and a loopback HTTP port would be one more thing to protect. [Page](../features/desktop-file-tool.md)) |
+| `P2P-NEXT-FS-02` | Implement recursive folder capability policy engine (`read-only`, `write-only`, `read-write`, `exec-allowed`, `denied`) with CWE-22/CWE-367 guards (`P2P-AI-Desktop/core/src/rustyfiles.rs`) | `P2P-AI-Desktop/core` | Done (2026-12-18; used since 2026-12-26: until then nothing in the app called it) |
 | `P2P-NEXT-FS-03` | Build native cross-platform `exec` tool (Windows/macOS/Linux) (`P2P-AI-Desktop/core/src/rustyfiles.rs`; `p2p-nativebox` hook pending) | `P2P-AI-Desktop/core` + `P2P-AI-Nodes` | Partial |
-| `P2P-NEXT-FS-04` | Add MCP Policy Explorer UI in RustyFiles + optional `filesystem` replacement & display panel in `P2P-AI-Desktop` | `P2P-AI-Desktop/app` | Planned |
+| `P2P-NEXT-FS-04` | Add MCP Policy Explorer UI in RustyFiles + optional `filesystem` replacement & display panel in `P2P-AI-Desktop` | `P2P-AI-Desktop/app` | Done (2026-12-26: panel **Folders for AI apps** on the page Files and history, with the text that replaces the app's `filesystem` server and the last calls. The Windows window is still to be looked at on a PC) |
 
 ---
 
