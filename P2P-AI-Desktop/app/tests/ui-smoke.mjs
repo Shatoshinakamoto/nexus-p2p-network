@@ -72,6 +72,9 @@ function mock(optionsText) {
       last_heartbeat_at: "2026-11-17T01:00:00Z", monthly_tokens: 1000000, max_concurrent: 4, prompt_tokens: 10, completion_tokens: 20, requests: 2 },
     // Saved gateway settings (gateway-settings.env); the value is hostile text that must stay text.
     saved: [["GATEWAY_ROUTING_MODE", "<b>fast</b>"]],
+    // Benchmark provider: the programs are there, no key yet, and this setup has a gateway of its own.
+    bench: { kit: { questions: { gsm8k: 1319, "mmlu-pro": 12032 }, test_build: false }, kit_error: "", key_saved: false, state: "stopped", signer: "",
+      settings: { gateway_url: "", floor_gb: 20, work_dir: "" }, local_gateway: "https://127.0.0.1:8080", log: [] },
     // Coding agents (B4): no key yet; Claude Code on PATH and not set up; Codex CLI set up earlier, with a hostile file
     // name that must stay text.
     agentKey: false,
@@ -208,6 +211,15 @@ function mock(optionsText) {
           link: { has_node: true, gateway_id: "volunteer-gw", address: "https://gw.example.org:8090", path: "remote", tls: "pin",
             pin_short: "abcdef0123456789", node_name: "<i>alice</i>", node_scale: 2, notes: ["P2P_NODE_TLS_PIN_SHA256 in .env is not 64 hex characters, so it is not shown"] },
           node: { peer_id: "p-9f21c0", mode: "inference", registered: false, version: "0.9.0", cpu_cores: 16, ram_gb: 8, gpus: [], loaded: [], counters: [], active_jobs: 0 } };
+        // The benchmark provider's card: every answer is a new object, as over the real IPC; the log has a hostile name.
+        case "bench_status": return structuredClone(state.bench);
+        case "bench_save": state.bench.settings = args.settings; state.bench.key_saved ||= args.key !== null; return null;
+        case "bench_forget_key": state.bench.key_saved = false; return null;
+        case "bench_start":
+          if (!state.bench.key_saved) throw "save an API key of the gateway first";
+          Object.assign(state.bench, { state: "running", signer: "a1".repeat(32), log: ["bench: connected", "bench: running job <b>j1</b>"] });
+          return null;
+        case "bench_stop": state.bench.state = "stopped"; return null;
         // Files and history (R4 V5): two copies; one copy's changes with every kind and a hostile path.
         case "file_history": {
           const A = "prj-0123456789abcdef0123456789abcdef", B = "prj-fedcba9876543210fedcba9876543210";
@@ -681,6 +693,36 @@ for (const scheme of ["light", "dark"]) {
     if (scheme === "light") await page.screenshot({ path: join(shots, "network-node-light.png"), fullPage: true });
     await page.getByRole("main").getByRole("button", { name: "Connectivity" }).click();
     await page.getByRole("heading", { name: "Connectivity" }).first().waitFor();
+  });
+  await check(`${scheme}: Node: Network: the benchmark provider starts, shows its log as text and stops`, async () => {
+    await page.getByRole("button", { name: "Network", exact: true }).click();
+    const card = page.locator("section", { has: page.getByRole("heading", { name: "Benchmark provider" }) });
+    await card.getByText("gsm8k (1,319), mmlu-pro (12,032)", { exact: false }).waitFor();
+    await card.getByText("Stopped", { exact: true }).waitFor();
+    assert.equal(await card.getByLabel("Gateway address").inputValue(), "https://127.0.0.1:8080", "this setup's own gateway is filled in");
+    if (scheme === "light") await card.screenshot({ path: join(shots, "bench-stopped-light.png") });
+    await card.getByRole("button", { name: "Start" }).click();
+    await page.getByRole("alert").getByText("save an API key of the gateway first").waitFor();
+    await card.getByLabel("Gateway address").fill("https://gw.example.org:8080");
+    assert.equal(await card.getByRole("button", { name: "Make a key on my gateway" }).count(), 0, "another gateway makes its own keys");
+    await card.getByLabel("Free space to keep (GB)").fill("50");
+    await card.getByLabel("API key").fill("p2p-smoke-key");
+    await card.getByRole("button", { name: "Start" }).click();
+    await card.getByText("Running", { exact: true }).waitFor();
+    await card.getByText("bench: running job <b>j1</b>", { exact: false }).waitFor();
+    assert.equal(await page.locator("main b").count(), 0); // SECURITY: names in the log are text, never markup (CWE-79)
+    await card.getByText("a1".repeat(32), { exact: false }).waitFor();
+    assert.equal(await card.getByLabel("API key").inputValue(), "", "the typed key is cleared");
+    assert.ok(await card.getByLabel("Gateway address").isDisabled(), "changes count from the next start");
+    if (scheme === "light") await card.screenshot({ path: join(shots, "bench-running-light.png") });
+    await card.getByRole("button", { name: "Stop", exact: true }).click();
+    await card.getByText("Stopped", { exact: true }).waitFor();
+    await card.getByRole("button", { name: "Forget the key" }).click();
+    await card.getByRole("button", { name: "Forget the key" }).waitFor({ state: "hidden" });
+    const sent = (await calls()).filter((c) => c.cmd.startsWith("bench_") && c.cmd !== "bench_status");
+    assert.deepEqual(sent.map((c) => c.cmd), ["bench_save", "bench_start", "bench_save", "bench_start", "bench_stop", "bench_forget_key"]);
+    assert.deepEqual(sent[2].args.settings, { gateway_url: "https://gw.example.org:8080", floor_gb: 50, work_dir: "" });
+    assert.deepEqual([sent[0].args.key, sent[2].args.key], [null, "p2p-smoke-key"]);
   });
   await check(`${scheme}: Node: Files and history lists copies and a day-grouped timeline; filter; hostile paths stay text (R4)`, async () => {
     await page.getByRole("button", { name: "Files and history" }).click();

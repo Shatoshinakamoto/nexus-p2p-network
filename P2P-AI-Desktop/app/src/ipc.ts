@@ -653,3 +653,28 @@ export const builtinStart = (dir: string) => call<null>("builtin_start", { dir }
 export const builtinInstallPacks = (dir: string) => call<string[]>("builtin_install_packs", { dir });
 /** Stops the built-in node and runner. */
 export const builtinStop = () => call<null>("builtin_stop", {});
+
+/** The benchmark provider of the Network page (bench_cmds.rs and the core's bench_kit.rs). */
+export interface BenchSettings { gateway_url: string; floor_gb: number; work_dir: string }
+export interface BenchStatus {
+  /** null when this app has no benchmark programs, or none that can be used (`kit_error` says why). */
+  kit: { questions: Record<string, number>; test_build: boolean } | null;
+  kit_error: string;
+  settings: BenchSettings;
+  key_saved: boolean;
+  /** This setup's own gateway, or "". */
+  local_gateway: string;
+  state: "stopped" | "running" | "busy";
+  /** Public key that the provider of the last start signs with, or "". */
+  signer: string;
+  log: string[];
+}
+export const benchStatus = (dir: string) => call<BenchStatus>("bench_status", { dir });
+/** Saves the settings; `key` null keeps the saved key. The key goes to Rust only and never comes back. */
+export const benchSave = (dir: string, settings: BenchSettings, key: string | null) => call<null>("bench_save", { dir, settings, key });
+export const benchForgetKey = (dir: string) => call<null>("bench_forget_key", { dir });
+/** Makes a key on this setup's own gateway and saves it with that gateway's address. */
+export const benchMakeKey = (dir: string) => call<null>("bench_make_key", { dir });
+export const benchStart = (dir: string) => call<null>("bench_start", { dir });
+/** Returns when the provider has cleaned up, which can take some seconds. */
+export const benchStop = () => call<null>("bench_stop", {});

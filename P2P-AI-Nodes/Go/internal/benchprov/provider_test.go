@@ -7,6 +7,7 @@ package benchprov
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -183,6 +184,24 @@ dd if=/dev/zero of=model.gguf bs=1024 count=64 2>/dev/null`)
 	}
 	if o := c.RunOnce(context.Background()); !o.Idle {
 		t.Fatalf("second run: %+v", o)
+	}
+}
+
+// A gateway that says no: the message names the reason where the person can change it, with and without an advert key.
+func TestRefusalsSayWhatIsWrong(t *testing.T) {
+	code := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(code) }))
+	defer srv.Close()
+	c, _ := newCfg(t, srv.URL, "/bin/true")
+	_, key, _ := ed25519.GenerateKey(nil)
+	for _, k := range []ed25519.PrivateKey{nil, key} {
+		c.AdvertKey = k
+		for status, words := range map[int]string{401: "does not know this API key", 403: "may not take part", 404: "no benchmark queue", 503: "(HTTP 503)"} {
+			code = status
+			if out := c.RunOnce(context.Background()); out.Err == nil || !strings.Contains(out.Err.Error(), words) {
+				t.Errorf("HTTP %d with advert key %t: %v", status, k != nil, out.Err)
+			}
+		}
 	}
 }
 

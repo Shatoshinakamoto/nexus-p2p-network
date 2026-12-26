@@ -135,6 +135,11 @@ class Verify(Case):
         with self.assertRaises(K.KitError):
             K.verify(self.dir / "nothing", "linux")
 
+    def test_the_app_has_the_same_rules(self):
+        app = (K.ROOT / "P2P-AI-Desktop" / "core" / "src" / "bench_kit.rs").read_text(encoding="utf-8")
+        for text in (K.NAME.pattern, K.FORMAT, K.KIT, K.SUMS, *(f"adapters/{a}" for a in (*K.ADAPTERS, K.RUNNER))):
+            self.assertIn(f'"{text}"', app)
+
     def test_command_line(self):
         kit = make(self.dir / "kit", "windows")
         with mock.patch("sys.stdout", new=io.StringIO()) as out, mock.patch("sys.stderr", new=io.StringIO()) as err:

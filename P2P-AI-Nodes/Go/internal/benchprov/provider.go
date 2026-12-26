@@ -195,6 +195,16 @@ func (c *Config) Check() error {
 	return nil
 }
 
+// refused is the error for a gateway that says no to `what`, with words where the person can do something about it.
+func refused(what string, code int) error {
+	hint := map[int]string{
+		http.StatusUnauthorized: ": the gateway does not know this API key",
+		http.StatusForbidden:    ": this API key may not take part",
+		http.StatusNotFound:     ": this gateway has no benchmark queue (GATEWAY_BENCH=on)",
+	}[code]
+	return fmt.Errorf("%s refused (HTTP %d)%s", what, code, hint)
+}
+
 func (c *Config) logf(f string, a ...any) {
 	if c.Log != nil {
 		c.Log(f, a...)
@@ -290,7 +300,7 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 		return Outcome{Idle: true}
 	}
 	if code != http.StatusOK {
-		return Outcome{Err: fmt.Errorf("claim refused (HTTP %d)", code)}
+		return Outcome{Err: refused("claim", code)}
 	}
 	var l Lease
 	if json.Unmarshal(body, &l) != nil || !validLease(&l) {

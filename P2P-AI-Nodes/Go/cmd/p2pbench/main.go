@@ -250,18 +250,27 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		return 0
 	}
-	// Idle backoff 15 s .. 5 min: a provider must ask for work, but asks less often while the queue is empty.
-	wait := 15 * time.Second
+	work(ctx, c.RunOnce, logger.Printf)
+	return 0
+}
+
+// work runs shard after shard until ctx ends. The pauses grow from 15 s to 5 min: a provider must ask for work, but asks
+// less often while there is none.
+func work(ctx context.Context, once func(context.Context) benchprov.Outcome, logf func(string, ...any)) {
+	wait, waiting := 15*time.Second, false
 	for ctx.Err() == nil {
-		out := c.RunOnce(ctx)
+		out := once(ctx)
 		switch {
 		case out.Err != nil:
-			logger.Printf("bench: %v", out.Err)
-			wait = min(wait*2, 5*time.Minute)
+			logf("bench: %v", out.Err)
+			wait, waiting = min(wait*2, 5*time.Minute), false
 		case out.Idle:
-			wait = min(wait*2, 5*time.Minute)
+			if !waiting { // said once, so that a person sees that the gateway answers
+				logf("bench: connected; the gateway has no work for this computer now")
+			}
+			wait, waiting = min(wait*2, 5*time.Minute), true
 		default:
-			wait = 15 * time.Second
+			wait, waiting = 15*time.Second, false
 			continue
 		}
 		select {
@@ -269,7 +278,6 @@ func run(args []string, stdout, stderr io.Writer) int {
 		case <-time.After(wait):
 		}
 	}
-	return 0
 }
 
 // vaultCmd runs vault-key and vault-open (NBS-19). Errors are fixed words; item text and keys are never printed

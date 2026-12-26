@@ -81,7 +81,7 @@ func (c *Config) advertise(ctx context.Context, disk, ram int64, now time.Time) 
 			KeyID string `json:"key_id"`
 		}
 		if code != http.StatusOK || json.Unmarshal(body, &v) != nil || !keyIDRe.MatchString(v.KeyID) {
-			return fmt.Errorf("advert key lookup refused (HTTP %d)", code)
+			return refused("advert key lookup", code)
 		}
 		c.keyID = v.KeyID
 	}
@@ -94,7 +94,7 @@ func (c *Config) advertise(ctx context.Context, disk, ram int64, now time.Time) 
 		return err
 	}
 	if code != http.StatusOK {
-		return fmt.Errorf("advert refused (HTTP %d)", code)
+		return refused("advert", code)
 	}
 	c.advertAt, c.advertDisk, c.advertRAM = now, disk, ram
 	return nil

@@ -474,7 +474,7 @@ pub fn render_launcher(agent: &str, settings: &Path, ca: Option<&Path>, windows:
 }
 
 /// Creates `dir` (and parents) with mode 0700 on Unix when missing.
-fn ensure_dir(dir: &Path) -> Result<(), AgentError> {
+pub(crate) fn ensure_dir(dir: &Path) -> Result<(), AgentError> {
     let mut b = std::fs::DirBuilder::new();
     b.recursive(true);
     #[cfg(unix)]
@@ -488,7 +488,7 @@ fn ensure_dir(dir: &Path) -> Result<(), AgentError> {
 
 /// Replaces `path` with `text` atomically: a new temporary file next to it (`create_new`, `mode`), flushed, then
 /// renamed over the target. SECURITY: rename replaces a link at `path` instead of following it (CWE-59, CWE-367).
-fn replace_file(path: &Path, text: &str, mode: u32) -> Result<(), AgentError> {
+pub(crate) fn replace_file(path: &Path, text: &str, mode: u32) -> Result<(), AgentError> {
     use std::io::Write;
     let dir = path
         .parent()

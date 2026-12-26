@@ -653,7 +653,7 @@ pub fn parse_sums(text: &str) -> Result<BTreeMap<String, String>, String> {
 }
 
 /// SHA-256 of a file as lowercase hex, reading at most [`MAX_PROGRAM_BYTES`].
-fn file_sha256(path: &Path) -> Result<String, String> {
+pub(crate) fn file_sha256(path: &Path) -> Result<String, String> {
     use sha2::{Digest, Sha256};
     use std::io::Read;
     let f = std::fs::File::open(path).map_err(|_| "cannot read a program".to_string())?;
