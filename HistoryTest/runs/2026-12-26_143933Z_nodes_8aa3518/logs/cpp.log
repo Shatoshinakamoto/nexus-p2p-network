@@ -1,0 +1,25 @@
+CMakeCache.txt
+CMakeFiles
+CTestTestfile.cmake
+Makefile
+Testing
+_deps
+cmake_install.cmake
+libmonocypher.a
+libp2pnode_lib.a
+p2pnode
+p2pnode_tests
+[  4%] Built target monocypher
+[ 26%] Built target zlibstatic
+[ 48%] Built target zlib
+[ 81%] Built target p2pnode_lib
+[ 84%] Built target p2pnode
+[100%] Built target p2pnode_tests
+Internal ctest changing into directory: /tmp/build-b
+Test project /tmp/build-b
+    Start 1: p2pnode_tests
+1/1 Test #1: p2pnode_tests ....................   Passed   51.29 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =  51.29 sec

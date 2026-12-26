@@ -1,0 +1,11 @@
+id: 2026-12-26_143933Z_nodes_8aa3518
+verdict: pass
+verdict_reason: All passed after the repair of the copied file.
+passed: 1860
+failed: 0
+skipped: 17
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 8aa351832b78115879f41c089905052c3a33faf0
+machine: cloud

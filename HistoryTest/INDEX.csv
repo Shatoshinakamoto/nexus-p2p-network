@@ -2352,3 +2352,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
 2026-12-26_143637Z_node-go_728d9d0,2026-12-26T14:36:37Z,node-go,728d9d0,PR 817,cloud container,pass,1,0,,Lab tests after the repair of the Windows file name
 2026-12-26_143637Z_nodes-windows_ccabe37,2026-12-26T14:36:37Z,nodes-windows,ccabe37,PR 817,CI runner,fail,2731,1,,Windows job of pull request 817: a test used a file name that Windows does not allow
+2026-12-26_143933Z_gateway_9e07525,2026-12-26T14:39:33Z,gateway,9e07525,claude/project-thread-asvsel,cloud container,pass,2628,0,20,Gateway and Go client race tests: sections B to E of the fault list
+2026-12-26_143933Z_nodes_8aa3518,2026-12-26T14:39:33Z,nodes,8aa3518,claude/project-thread-asvsel,cloud container,pass,1860,0,17,"Node, client, desktop and web suites: sections B to E of the fault list"
+2026-12-26_143934Z_ci-checks_8aa3518,2026-12-26T14:39:34Z,ci-checks,8aa3518,claude/project-thread-asvsel,cloud container,pass,56,0,0,"Code scan, script checks and container stack: sections B to E of the fault list"

@@ -1,0 +1,46 @@
+ Container p2p-ai-integration-mock-ollama-1 Running 
+ Container p2p-ai-integration-node-1 Running 
+ Container p2p-ai-integration-gateway-1 Running 
+ Container p2p-ai-integration-mock-ollama-1 Waiting 
+ Container p2p-ai-integration-gateway-1 Waiting 
+ Container p2p-ai-integration-gateway-1 Healthy 
+ Container p2p-ai-integration-mock-ollama-1 Healthy 
+ Container p2p-ai-integration-smoke-run-88042b68d049 Creating 
+ Container p2p-ai-integration-smoke-run-88042b68d049 Created 
+PASS gateway health
+PASS attached node reports its CPU cores and RAM
+PASS approval is off unless configured
+PASS exactly one online P2P node attached to the gateway (no static Ollama node)
+PASS provider node advertises selected model
+PASS request without key rejected (401)
+PASS wrong admin key rejected
+PASS admin creates user key
+PASS non-empty completion routed gateway->node->ollama
+PASS peer capability listing shows the node's platform record
+PASS request with met requirements is routed (200)
+PASS request with unmet requirements is refused (503)
+PASS request with an unknown requirements key is refused (400)
+PASS chat answer names its job (X-P2P-Job-Id)
+PASS admin job record attributes the run to the attached node
+PASS the job owner's view names no node (CWE-200)
+PASS unknown model is refused with a stable code (404 model_not_found, or 503 no_capacity without a catalog)
+PASS live /v1/models lists the routed model
+PASS /api/ps lists the routed model
+PASS /api/show answers without the modelfile
+PASS /v1/completions returns text through the node
+PASS /v1/embeddings refuses a model without the embedding capability (an error, no vectors)
+PASS user key cannot pull (403)
+PASS key limited to another model neither lists nor calls it (404)
+PASS /v1/chat/completions streams SSE text, a finish_reason, usage, then [DONE]
+PASS /v1/completions streams SSE text, then [DONE]
+PASS /api/chat streams NDJSON text ending in done: true
+PASS /api/generate answers without streaming
+PASS /api/generate streams NDJSON text ending in done: true
+PASS status reports the per-key concurrency limit
+PASS 6 abandoned streams each got a slot within 8 s (per-key limit 4)
+PASS node in-flight count is back to 0 after the clients went away
+PASS a normal request completes right after the abandoned streams
+PASS the node closed its Ollama request for every abandoned stream
+PASS smoke API key revoked
+PASS revoked smoke key rejected
+36/36 checks passed

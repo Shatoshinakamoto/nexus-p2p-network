@@ -78,7 +78,9 @@
   one lock; until two gateways have exchanged their boards, each still sees only its own claim.
 - **Dependencies:** none added or changed.
 - **Found by:** our own review. We know of no use of any of these faults.
-- **Verification:** RUNLINKS
+- **Verification:** [gateway](../HistoryTest/runs/2026-12-26_143933Z_gateway_9e07525/RUN.md) (2,628 passed);
+  [nodes, clients and apps](../HistoryTest/runs/2026-12-26_143933Z_nodes_8aa3518/RUN.md);
+  [code scan, scripts and container stack](../HistoryTest/runs/2026-12-26_143934Z_ci-checks_8aa3518/RUN.md).
 
 ## 2026-12-26 — Safer defaults and answers that say what happened
 - **Type:** hardening
@@ -92,7 +94,9 @@
 - **Why it is secure now:** deny by default (NIST CM-7, AC-3). In (3) the request is refused as before (NIST SC-24), and a wrong key
   still counts when the store answers (NIST AC-7).
 - **Dependencies:** none added or changed.
-- **Verification:** RUNLINKS
+- **Verification:** [gateway](../HistoryTest/runs/2026-12-26_143933Z_gateway_9e07525/RUN.md) (2,628 passed);
+  [nodes, clients and apps](../HistoryTest/runs/2026-12-26_143933Z_nodes_8aa3518/RUN.md);
+  [code scan, scripts and container stack](../HistoryTest/runs/2026-12-26_143934Z_ci-checks_8aa3518/RUN.md).
 
 ## 2026-12-26 — CI: the secret scan decides on the change under test and warns about the other branches
 - **Type:** hardening of a gate, with one accepted change of what it blocks

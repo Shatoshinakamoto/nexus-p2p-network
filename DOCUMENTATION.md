@@ -54477,7 +54477,10 @@ None beyond the Go standard library.
 
 ### 8. Test evidence
 
-Tests: `provider_capacity_test.go`, `a10_http_test.go`, `e_faults_test.go`. Runs: RUNLINKS
+Tests: `provider_capacity_test.go`, `a10_http_test.go`, `e_faults_test.go`. Runs:
+[gateway](HistoryTest/runs/2026-12-26_143933Z_gateway_9e07525/RUN.md) (2,628 passed);
+[nodes, clients and apps](HistoryTest/runs/2026-12-26_143933Z_nodes_8aa3518/RUN.md);
+[code scan, scripts and container stack](HistoryTest/runs/2026-12-26_143934Z_ci-checks_8aa3518/RUN.md).
 
 
 <!-- source: docs/features/settings-shares-relay.md -->
