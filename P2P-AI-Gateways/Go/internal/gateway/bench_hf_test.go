@@ -6,7 +6,9 @@ package gateway
 // deterministic model CID and idempotent job (same commit by branch or by SHA gives the same job); derived needs;
 // pickle files kept out of the manifest; the nexus-bench-api-v1 view shape before and after a provider submits;
 // other keys get 404 (CWE-639); refusals for gated, private, pickle-only, no-weights, digest-less, oversized,
-// mismatched and redirected answers; strict body and repo-name validation (CWE-20, CWE-22, CWE-918).
+// mismatched and redirected answers; a renamed model's new name is told but never followed (CWE-601); a lookup that
+// Hugging Face refuses for now stops all lookups until then (CWE-770); which file of a repo is run; strict body and
+// repo-name validation (CWE-20, CWE-22, CWE-918). Reuse and published scores have their own files.
 
 import (
 	"encoding/json"
@@ -14,9 +16,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 const hfCommit = "12fd25f77366fa6b3b4b768ec3050bf629380bac"
@@ -33,10 +38,18 @@ func hfLFS(name string, size int64, digestByte string) Map {
 		"lfs": Map{"sha256": strings.Repeat(digestByte, 64), "size": size, "pointerSize": 134}}
 }
 
-// fakeHF serves fixed answers per repo path; hits counts calls.
+// fakeHF serves fixed answers per repo path; hits counts calls. A test adds its own repos with put (at the revision
+// "main") and, with answer, whole answers of another kind.
 type fakeHF struct {
-	srv  *httptest.Server
-	hits atomic.Int64
+	srv   *httptest.Server
+	hits  atomic.Int64
+	extra sync.Map // "owner/name" -> http.HandlerFunc
+}
+
+func (f *fakeHF) answer(repo string, h http.HandlerFunc) { f.extra.Store(repo, h) }
+
+func (f *fakeHF) put(model Map) {
+	f.answer(model["id"].(string), func(w http.ResponseWriter, _ *http.Request) { _ = json.NewEncoder(w).Encode(model) })
 }
 
 func newFakeHF(t *testing.T) *fakeHF {
@@ -46,8 +59,14 @@ func newFakeHF(t *testing.T) *fakeHF {
 		hfLFS("pytorch_model.bin", 8<<20, "c"))
 	f.srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		f.hits.Add(1)
-		if r.URL.Query().Get("blobs") != "true" || r.Header.Get("Authorization") != "" {
+		q := r.URL.Query()
+		if q.Get("blobs") != "true" || r.Header.Get("Authorization") != "" || !slices.Contains(q["expand[]"], "siblings") ||
+			!slices.Contains(q["expand[]"], "evalResults") {
 			http.Error(w, "bad", 400)
+			return
+		}
+		if h, has := f.extra.Load(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/api/models/"), "/revision/main")); has {
+			h.(http.HandlerFunc)(w, r)
 			return
 		}
 		var body any
@@ -272,6 +291,177 @@ func TestBenchHFRefusals(t *testing.T) {
 	}
 }
 
+// TestBenchHFMoved: Hugging Face answers a renamed model, and a name in other letter case, with a redirect to the right
+// name. The developer is told that name; nothing is followed.
+func TestBenchHFMoved(t *testing.T) {
+	e, f := setupHF(t)
+	dev := e.userKey(-1)
+	for i, c := range []struct {
+		to, told string
+		status   int
+	}{
+		{"/api/models/New-Org/New_Name.v2/revision/main?blobs=true", "New-Org/New_Name.v2", 404},
+		{"https://huggingface.co/api/models/org/Other/revision/main", "org/Other", 404},
+		{"https://evil.example/api/models/org/evil/revision/main", "", 502},
+		{"//evil.example/api/models/org/evil/revision/main", "", 502},
+		{"/api/models/org/..%2f..%2fevil/revision/main", "", 502},
+		{"/api/models/org/ev..il/revision/main", "", 502},
+		{"/api/models/org/evil", "", 502},
+		{"", "", 502},
+	} {
+		repo := fmt.Sprintf("org/moved%d", i)
+		f.answer(repo, func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Location", c.to)
+			w.WriteHeader(http.StatusTemporaryRedirect)
+		})
+		hits := f.hits.Load()
+		r := e.call("POST", "/v1/bench/hf", dev, Map{"repo": repo, "suite": "gsm8k"})
+		if r.status != c.status || (c.told != "") != strings.Contains(r.text, "lists this model as "+c.told+";") ||
+			strings.Contains(r.text, "evil") || strings.Contains(r.text, "ev..il") || f.hits.Load() != hits+1 {
+			t.Errorf("%q: %d %s (%d lookups)", c.to, r.status, r.text, f.hits.Load()-hits)
+		}
+	}
+}
+
+// TestBenchHFLimited: when Hugging Face refuses a lookup because there were too many, the answer says how long to wait and
+// nobody's request goes there before that.
+func TestBenchHFLimited(t *testing.T) {
+	e, f := setupHF(t)
+	dev, h := e.userKey(-1), e.gw.benchHFState()
+	head := http.Header{}
+	f.answer("org/busy", func(w http.ResponseWriter, _ *http.Request) {
+		for k, v := range head {
+			w.Header()[k] = v
+		}
+		w.WriteHeader(http.StatusTooManyRequests)
+	})
+	for _, c := range []struct{ name, value, want string }{
+		{"Retry-After", "17", "17"},
+		{"Ratelimit", `"api";r=0;t=133`, "133"}, // what the live API sends (2026-12-26)
+		{"Ratelimit", `"api";r=0`, "60"},
+		{"Retry-After", "86400", "300"},
+		{"Retry-After", "-5", "60"},
+		{"Retry-After", "0", "1"},
+	} {
+		head = http.Header{c.name: {c.value}}
+		h.pause.Store(0)
+		r := e.call("POST", "/v1/bench/hf", dev, Map{"repo": "org/busy", "suite": "gsm8k"})
+		if r.status != 503 || r.h.Get("Retry-After") != c.want {
+			t.Errorf("%s: %s: %d, wait %q, want %s", c.name, c.value, r.status, r.h.Get("Retry-After"), c.want)
+		}
+	}
+	h.pause.Store(time.Now().Add(90 * time.Second).UnixMilli())
+	hits := f.hits.Load()
+	if r := e.call("POST", "/v1/bench/hf", e.userKey(-1), Map{"repo": "org/good", "suite": "gsm8k"}); r.status != 503 ||
+		r.h.Get("Retry-After") != "90" || f.hits.Load() != hits {
+		t.Fatalf("while it waits: %d %q, %d lookups", r.status, r.h.Get("Retry-After"), f.hits.Load()-hits)
+	}
+	h.pause.Store(time.Now().Add(-time.Second).UnixMilli())
+	hfPost(t, e, dev, "gsm8k", "quick")
+}
+
+// TestBenchHFPick: which weight files make up the model that is run.
+func TestBenchHFPick(t *testing.T) {
+	split := func(name string, have ...int) (out []string) {
+		for _, n := range have {
+			out = append(out, fmt.Sprintf("%s-%05d-of-00003.gguf", name, n))
+		}
+		return out
+	}
+	whole := split("big/m-Q4_K_M", 1, 2, 3)
+	for name, c := range map[string]struct {
+		files []string
+		file  string
+		want  []string
+		code  string
+	}{
+		"safetensors: all":          {files: []string{"a.safetensors", "b.safetensors"}, want: []string{"a.safetensors", "b.safetensors"}},
+		"both kinds: all":           {files: []string{"a.safetensors", "m-Q8_0.gguf"}, want: []string{"a.safetensors", "m-Q8_0.gguf"}},
+		"both kinds: named":         {files: []string{"a.safetensors", "m-Q8_0.gguf"}, file: "m-Q8_0.gguf", want: []string{"m-Q8_0.gguf"}},
+		"only one":                  {files: []string{"odd.gguf"}, want: []string{"odd.gguf"}},
+		"beside a picture reader":   {files: []string{"m.gguf", "mmproj-m-f16.gguf"}, want: []string{"m.gguf"}},
+		"beside statistics":         {files: []string{"m.imatrix.gguf", "m.gguf"}, want: []string{"m.gguf"}},
+		"the best of several":       {files: []string{"m-F16.gguf", "m-Q4_K_M.gguf", "m-Q8_0.gguf", "m-UD-IQ1_S.gguf"}, want: []string{"m-Q8_0.gguf"}},
+		"small letters and dots":    {files: []string{"m.q2_k.gguf", "m.q4_0.gguf", "m.q5_k_m.gguf"}, want: []string{"m.q5_k_m.gguf"}},
+		"a kind with a prefix":      {files: []string{"m-UD-Q4_K_XL.gguf", "m-UD-Q4_K_M.gguf"}, want: []string{"m-UD-Q4_K_M.gguf"}},
+		"not part of another word":  {files: []string{"m-IQ4_0.gguf", "m-XQ8_0.gguf"}, code: "file_needed"},
+		"nothing says which":        {files: []string{"a.gguf", "b.gguf"}, code: "file_needed"},
+		"named":                     {files: []string{"m-Q8_0.gguf", "m-Q2_K.gguf"}, file: "m-Q2_K.gguf", want: []string{"m-Q2_K.gguf"}},
+		"named, but missing":        {files: []string{"m-Q8_0.gguf"}, file: "m-Q2_K.gguf", code: "not_found"},
+		"named: safetensors":        {files: []string{"a.safetensors"}, file: "a.safetensors", code: "unsupported_model"},
+		"named: picture reader":     {files: []string{"m.gguf", "mmproj-m.gguf"}, file: "mmproj-m.gguf", code: "unsupported_model"},
+		"split model":               {files: whole, want: whole},
+		"split model, named":        {files: append([]string{"a-Q8_0.gguf"}, whole...), file: whole[1], want: whole},
+		"split, one missing":        {files: split("m-Q8_0", 1, 3), code: "unsupported_model"},
+		"split, one missing, named": {files: split("m-Q8_0", 2, 3), file: split("m-Q8_0", 3)[0], code: "unsupported_model"},
+		"split, last one missing":   {files: split("m-Q8_0", 1, 2), code: "unsupported_model"},
+		"a whole one beside half":   {files: append(split("a-Q8_0", 1, 2), "b-Q4_0.gguf"), want: []string{"b-Q4_0.gguf"}},
+		"two split models":          {files: append(split("m-Q4_0", 1, 2, 3), split("m-Q6_K", 1, 2, 3)...), want: split("m-Q6_K", 1, 2, 3)},
+		"part 0":                    {files: split("m-Q8_0", 0, 1, 2), code: "unsupported_model"},
+		"only picture readers":      {files: []string{"mmproj-m.gguf"}, code: "unsupported_model"},
+	} {
+		var in []benchHFFile
+		for _, p := range c.files {
+			in = append(in, benchHFFile{Path: p, Size: 1})
+		}
+		slices.SortFunc(in, func(a, b benchHFFile) int { return strings.Compare(a.Path, b.Path) })
+		slices.Sort(c.want)
+		out, e := benchHFPick(in, c.file)
+		var got []string
+		for _, f := range out {
+			got = append(got, f.Path)
+		}
+		if code := ""; e != nil {
+			if code = e.code; code != c.code {
+				t.Errorf("%s: %s", name, code)
+			}
+		} else if c.code != "" || !slices.Equal(got, c.want) {
+			t.Errorf("%s: %q", name, got)
+		}
+	}
+}
+
+// TestBenchHFFile: another file of a repo is another model, with its own job.
+func TestBenchHFFile(t *testing.T) {
+	e, f := setupHF(t)
+	f.put(hfModel("org/quants", false, hfLFS("m-Q4_K_M.gguf", 2<<20, "a"), hfLFS("m-Q8_0.gguf", 4<<20, "b"),
+		hfLFS("m-Q2_K.gguf", 1<<20, "c")))
+	dev := e.userKey(-1)
+	post := func(more Map) Map {
+		t.Helper()
+		body := Map{"repo": "org/quants", "suite": "gsm8k"}
+		for k, v := range more {
+			body[k] = v
+		}
+		r := e.call("POST", "/v1/bench/hf", dev, body)
+		if r.status != 201 && r.status != 200 {
+			t.Fatalf("%v: %d %s", more, r.status, r.text)
+		}
+		return r.json
+	}
+	path := func(v Map) string {
+		t.Helper()
+		files := v["files"].([]any)
+		if len(files) != 1 {
+			t.Fatalf("files: %v", files)
+		}
+		return files[0].(map[string]any)["path"].(string)
+	}
+	best, small := post(nil), post(Map{"file": "m-Q2_K.gguf"})
+	if path(best) != "m-Q8_0.gguf" || path(small) != "m-Q2_K.gguf" || best["model_cid"] == small["model_cid"] ||
+		best["job"] == small["job"] || post(Map{"file": "m-Q8_0.gguf"})["job"] != best["job"] {
+		t.Fatalf("best %v, small %v", best, small)
+	}
+	if r := e.call("POST", "/v1/bench/hf", dev, Map{"repo": "org/quants", "suite": "gsm8k", "file": "m-Q3_K.gguf"}); r.status != 404 {
+		t.Fatalf("missing file: %d %s", r.status, r.text)
+	}
+	f.put(hfModel("org/unclear", false, hfLFS("a.gguf", 10, "a"), hfLFS("b.gguf", 10, "b")))
+	if r := e.call("POST", "/v1/bench/hf", dev, Map{"repo": "org/unclear", "suite": "gsm8k"}); r.status != 422 ||
+		!strings.Contains(r.text, "file_needed") || !strings.Contains(r.text, "a.gguf b.gguf") {
+		t.Fatalf("unclear: %d %s", r.status, r.text)
+	}
+}
+
 func TestBenchHFBadBodies(t *testing.T) {
 	e, f := setupHF(t)
 	dev := e.userKey(-1)
@@ -293,6 +483,13 @@ func TestBenchHFBadBodies(t *testing.T) {
 		{"repo": "org/good", "suite": "gsm8k", "revision": "refs/pr/1"},
 		{"repo": "org/good", "suite": "gsm8k", "revision": ".."},
 		{"repo": "org/good", "suite": "gsm8k", "revision": 1},
+		{"repo": "org/good", "suite": "gsm8k", "file": "../m.gguf"},
+		{"repo": "org/good", "suite": "gsm8k", "file": "/m.gguf"},
+		{"repo": "org/good", "suite": "gsm8k", "file": "a b.gguf"},
+		{"repo": "org/good", "suite": "gsm8k", "file": ""},
+		{"repo": "org/good", "suite": "gsm8k", "file": 1},
+		{"repo": "org/good", "suite": "gsm8k", "fresh": "true"},
+		{"repo": "org/good", "suite": "gsm8k", "fresh": nil},
 		{"repo": "org/good", "suite": "gsm8k", "url": "http://127.0.0.1/"},
 		{"repo": "org/good", "suite": "gsm8k", "model_cid": benchCID},
 	}

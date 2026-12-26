@@ -650,7 +650,8 @@ func (b *benchBook) apply(e *benchLogEntry) error {
 			return errors.New("bad result entry")
 		}
 		s.State, s.Result, s.Bytes, s.TokenHash = "submitted", e.Result, e.Bytes, ""
-		if !strings.HasPrefix(s.Provider, benchPeerPrefix) { // when a peer started its run is not known here
+		// When a peer started its run is not known here, and a reused result took no time.
+		if !strings.HasPrefix(s.Provider, benchPeerPrefix) && !s.reused() {
 			b.durations = append(b.durations, at.Sub(s.Leased).Seconds())
 		}
 		if len(b.durations) > benchETASamples {
@@ -1155,6 +1156,8 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 		return newErr(429, "this key already holds the most leases it may hold", "rate_limited")
 	}
 	node := p.nodeKey(now)
+	var twins map[benchHFTest]*benchHFTwins // NBS-39: equal jobs of the developer API, looked up only when one waits
+	fills := 0
 	for _, j := range b.order {
 		// SECURITY: a key never benchmarks its own submission (CWE-345); a shard only goes to a provider whose free
 		// resources cover it (owner rule: only peers with enough storage and memory run a job).
@@ -1167,6 +1170,27 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 			// SECURITY: NBS-18 a re-run never goes to a provider that already ran that shard (CWE-345).
 			if s.State != "queued" || (i >= j.Primary && j.ranBy(s.Of, k.ID)) || now.Before(s.peerUntil) {
 				continue
+			}
+			if j.isHF() && i < j.Primary {
+				// One run answers every equal request (bench_hf_reuse.go).
+				if twins == nil {
+					twins = b.hfTwins(nil)
+				}
+				t, scores := twins[j.hfTest()], &g.benchHFState().scores
+				if fills < benchHFFillClaim {
+					did, e := b.hfFill(j, t, scores, now)
+					if e != nil {
+						return e
+					}
+					if did {
+						fills++
+					}
+				} else if run, _, _ := b.hfSource(j, i, t, scores); run != nil {
+					continue // a later call finishes it
+				}
+				if s.State != "queued" || j.hfHeld(i, t, k.ID, now) {
+					continue
+				}
 			}
 			if b.otherTest(j, s, p, now) {
 				continue // its run could not be compared with, or added to, the runs that are there (bench_verify.go)
