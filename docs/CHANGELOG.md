@@ -1,3 +1,12 @@
+## 2026-12-26 - Shared folders keep away from what the machine runs
+
+### Security
+- `p2pnode --host-op serve` refuses a folder that holds the checks file or the jobs of a CI runner on the same machine, also through a link or a
+  parent folder, and a folder for writing that holds a program the runner or the terminal starts. It never replaces a file with the content of a
+  checks file, a node's config or an access file, and writes nothing into a bare git repository
+  ([features/fleet-host-access.md](features/fleet-host-access.md)). `p2pnode --ci-op offer` notes what it uses in `<fleet log>.control`.
+  **What you may have to do:** when `serve` now names a folder, share one beside it, or move the runner's files.
+
 ## 2026-12-26 - The way between my machines opens by itself
 
 ### Added

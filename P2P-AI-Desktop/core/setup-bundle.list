@@ -1296,6 +1296,8 @@
 644 P2P-AI-Nodes/Go/internal/guardrail/guardrail_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/access.go
 644 P2P-AI-Nodes/Go/internal/hostapi/client.go
+644 P2P-AI-Nodes/Go/internal/hostapi/control.go
+644 P2P-AI-Nodes/Go/internal/hostapi/control_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/fake_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/files.go
 644 P2P-AI-Nodes/Go/internal/hostapi/helpers_test.go

@@ -2385,3 +2385,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_203013Z_gateway_8388b18,2026-12-26T20:30:13Z,gateway,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,2219,0,,Gateway tests with the long text mode
 2026-12-26_203014Z_desktop_8388b18,2026-12-26T20:30:14Z,desktop,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,7,0,,File tool tests with the plain path form
 2026-12-26_203015Z_sast_8388b18,2026-12-26T20:30:15Z,sast,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,4,0,,Static scan of the long text branch
+2026-12-26_205858Z_fleet_709f06d,2026-12-26T20:58:58Z,fleet,709f06d,,cloud container,pass,3,0,0,"Shared folders keep away from what the machine runs: changed packages, three systems, bundle, DCO, secrets, SAST gate"

@@ -1,3 +1,16 @@
+## 2026-12-26 — A shared folder could hold what the CI runner runs
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-94, CWE-426, CWE-552, CWE-59; NIST SP 800-53 AC-3, AC-6, CM-5
+- **Severity:** no CVSS score was made. It needs a device that the owner gave `files_write`, a folder with `"write": true` that holds the
+  runner's checks file, and a later start of the runner. Then that device could decide what the runner runs. No use of it is known. The code was on
+  main for less than a day and in no release. EPSS and KEV: do not apply (no CVE).
+- **Affected:** `P2P-AI-Nodes/Go`: `internal/hostapi` (`p2pnode --host-op serve`) since pull request 836.
+- **What changed:** the server refuses folders with the runner's checks file or jobs, and folders for writing with its programs, with and without
+  links and under second names. The runner notes these places next to the fleet log and does not start when it cannot. A file whose content is
+  a checks file, a node's config or an access file is never replaced. Bare git repositories take nothing. No new dependency.
+- **Why it is secure now:** the list is read again with the access file, for every session and while one is open; a damaged list closes everything (CWE-636).
+- **Verification:** `HistoryTest/runs/2026-12-26_205858Z_fleet_709f06d` (changed packages with the race detector, DCO, secret scan, SAST gate: pass)
+
 ## 2026-12-26 — The way between two machines over the relays of a signed list
 - **Type:** hardening (security design of a new feature)
 - **CVE / CWE / advisory:** none; CWE-441, CWE-294, CWE-613, CWE-668, CWE-863, CWE-1188; NIST SP 800-53 AC-2(3), AC-3, CM-7, SC-8

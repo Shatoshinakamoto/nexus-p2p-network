@@ -115,6 +115,9 @@ func (m *machine) allow(change func(*Access), devices ...Device) {
 	must(m.t, os.Rename(tmp, m.accessFile()))
 }
 
+// log is the name of m's copy of the fleet log.
+func (m *machine) log() string { return filepath.Join(m.dir, "fleet.json") }
+
 func (m *machine) accessFile() string { return filepath.Join(m.dir, "access.json") }
 
 // serve starts m's server; it ends with the test.
@@ -123,7 +126,7 @@ func (m *machine) serve(terminal bool) (stop func()) {
 	ln, err := reach.ListenLoopback("127.0.0.1:0")
 	must(m.t, err)
 	m.addr = ln.Addr().String()
-	s := &Server{Key: m.key, Fleet: m.keeper, Access: AccessFile{File: m.accessFile()}, Terminal: terminal, Sessions: m.list, Now: time.Now,
+	s := &Server{Key: m.key, Fleet: m.keeper, Access: AccessFile{File: m.accessFile(), Log: m.log()}, Terminal: terminal, Sessions: m.list, Now: time.Now,
 		Audit: func(line string) {
 			m.mu.Lock()
 			defer m.mu.Unlock()

@@ -15,7 +15,7 @@ package hostapi
 // Inputs / trust boundaries: the file is this account's own; it must not be readable or writable by others. Outputs: Access.
 //
 // Security controls: CWE-1188 (a missing file or line is a no), CWE-732 (owner-only), CWE-22 / CWE-552 (folders by full path;
-// none that holds this program's own key, log or access file; the root and the home folder never for writing, because the
+// none that holds this program's own key, log or access file or decides what this machine runs, control.go; the root and the home folder never for writing, because the
 // files that a login runs lie there), CWE-20 (strict JSON; an unknown word is an error, so a mistyped "write" is no silent
 // yes), CWE-636, NIST AC-3, AC-6.
 //
@@ -74,10 +74,13 @@ var (
 	deviceForm = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
 )
 
-// AccessFile is an access file at its place. Protected are the files of this program that no folder may hold.
+// AccessFile is an access file at its place, with what its folders are held against (control.go).
 type AccessFile struct {
 	File      string
-	Protected []string
+	Protected []string // files of this program that no folder may hold
+	Own       []string // folders of this program: no folder may hold one or lie in one
+	Programs  []string // programs that this machine runs: out of reach of folders for writing
+	Log       string   // the fleet log, next to which the runners of this account note what they use
 }
 
 // Load reads and judges the file.
@@ -95,7 +98,11 @@ func (f AccessFile) Load() (*Access, error) {
 	if !ok {
 		return nil, errors.New("there is no access file")
 	}
-	return a, a.check(append(slices.Clone(f.Protected), file.Path()))
+	g, err := f.guard(file.Path())
+	if err != nil {
+		return nil, err
+	}
+	return a, a.check(g)
 }
 
 func within(limit *int, def, most int) bool {
@@ -105,7 +112,7 @@ func within(limit *int, def, most int) bool {
 	return *limit >= 1 && *limit <= most
 }
 
-func (a *Access) check(protected []string) error {
+func (a *Access) check(g guarded) error {
 	if a.V != 1 {
 		return errors.New(`the access file needs "v": 1`)
 	}
@@ -130,8 +137,8 @@ func (a *Access) check(protected []string) error {
 		}
 		seen[id] = true
 	}
-	for i := range protected {
-		protected[i] = realPath(protected[i])
+	if len(a.Terminal.Shell) > 0 && a.Terminal.Shell[0] != "" {
+		g.programs = append(g.programs, a.Terminal.Shell[0])
 	}
 	home, _ := os.UserHomeDir()
 	for _, list := range [][]Folder{a.Folders, a.Chats} {
@@ -153,13 +160,11 @@ func (a *Access) check(protected []string) error {
 			if f.Path == filepath.Dir(f.Path) {
 				return errors.New("folder " + f.Name + " is the whole disk: name a folder in it")
 			}
-			for _, p := range protected {
-				if holds(f.Path, p) {
-					return errors.New("folder " + f.Name + " holds this program's own key, fleet log or access file: name a folder that does not")
-				}
+			if why := g.judge(*f); why != "" { // SECURITY: CWE-552, CWE-94
+				return errors.New("folder " + f.Name + " " + why)
 			}
 			// SECURITY: a file such as .bashrc or .ssh/authorized_keys would turn "write files" into "run anything".
-			if f.Write && home != "" && holds(f.Path, realPath(home)) {
+			if f.Write && keeps(f.Path, home) {
 				return errors.New("folder " + f.Name + " holds your home folder and cannot be written to: name a folder in it")
 			}
 		}

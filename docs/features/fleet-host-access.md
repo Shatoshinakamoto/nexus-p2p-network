@@ -51,7 +51,8 @@ can do until then what its line allows.
 | Somebody is in and nobody knows | List of open sessions, `end` closes them at once; a session that cannot be listed does not start | CWE-778, NIST AC-12, AU-2 |
 | Paths out of the folder | Names are judged, then every step goes through the operating system's own confinement (`os.Root`); no link is followed | CWE-22, CWE-59 |
 | Keys and passwords | Files whose name by custom holds a secret are neither given nor taken; folders with this program's key, log or access file are refused | CWE-200, CWE-552 |
-| Writing turns into running | The home folder and the disk cannot be written to as a whole; nothing goes into a `.git` folder | CWE-94 |
+| A device decides what this machine runs | No folder that holds, or lies in, what the [CI runner](fleet-ci-runners.md) uses (checks file, jobs folder): `offer` writes both down next to the fleet log, and the server reads that with the access file. Not found through links or second names of a folder either. Programs that the runner, the terminal or this program start lie in no folder for writing. A file with the content of a checks file, a node's config or an access file is never replaced | CWE-94, CWE-426, CWE-59, NIST CM-5 |
+| Writing turns into running | The home folder and the disk cannot be written to as a whole; nothing goes into a `.git` folder or a bare repository (`name.git`) | CWE-94 |
 | Two writers | New files never replace; replacing needs the hash of the old content; both under one lock | CWE-362, CWE-367 |
 | A shell that stays | The shell and all programs of its session end when the caller leaves, is removed, or is ended | CWE-404, NIST AC-12 |
 | Keys in the program's environment | The shell gets ten named variables, not the environment | CWE-526 |
@@ -100,6 +101,10 @@ vulnerabilities.
 
 * **A terminal opens on Linux only.** On Windows and macOS `serve` gives files and chats and answers `no_terminal_here` for a shell.
 * **Messages cannot be sent to an agent** this way; conversations are read. With `terminal` you can use the agent's own program.
+* The list of runners belongs to one copy of the fleet log. Start `offer` and `serve` with the same `--fleet-log`; with two copies only the look at the
+  content of a file protects the checks file.
+* Other programs that start what lies in a folder (cron, a service manager, your own scripts) are not known here. Give `"write": true` only to
+  folders from which nothing is started by itself.
 * There is no delete, rename or new folder. Use the terminal.
 * A program that is started with `setsid` goes on after the session, as after an SSH login. Look for `P2P_HOST_SESSION` in its environment.
 * "At once" is within about one second.
@@ -116,7 +121,8 @@ vulnerabilities.
 | `not_allowed` | No line for this device, the ability is off, the folder is read-only, or `--host-terminal` is off |
 | `not_member`, `this_device_not_member` | Run `p2pnode --fleet-op sync` on the machine whose copy of the log is old |
 | `removed_device` | That device was removed from the fleet |
-| `protected` | A link, a special file, a name for secrets, or `.git` |
+| `protected` | A link, a special file, a name for secrets, `.git`, or a file that decides what runs there |
+| `folder NAME holds ...` (at `serve`) | The folder holds the runner's files or a program that runs there. Move these, or share a folder beside them |
 | `exists_already`, `changed_meanwhile` | Get the file again and give its `sha256` as `--host-expect` |
 | `busy` | Four sessions of this device are open |
 | `ended`, `idle` | Ended there, or over `idle_minutes` or `max_minutes` |
