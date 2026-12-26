@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "412e4677e8e088dc381340ff49246cfb3d6eb3d9b0bac8afef0f6438522a070a",
+   "size": 1951
+  },
+  "command.txt": {
+   "sha256": "fc856fc04604e691f2b68e1132eae4fff34a5c00851ccb355a82519d8e709180",
+   "size": 64
+  },
+  "environment.md": {
+   "sha256": "ae96b95e2623153e44f6b3127df2e5bbfd561032083b461de58e32313ab9fb3b",
+   "size": 126
+  },
+  "logs/windows-job.log": {
+   "sha256": "1c31a1a9980e50550face30f2cfd2f85ef3a6db35ce933e98cb58227461104a1",
+   "size": 5596
+  },
+  "results/sum.txt": {
+   "sha256": "44e54c94496440b912163cce0129e0c31a3e76394dd577677f7e7d2f08cecacd",
+   "size": 442
+  },
+  "results/summary.txt": {
+   "sha256": "d95b757898d6bc71ac9703b0a91c243921921eb31b8f8e8ef2e25a5e8f60433c",
+   "size": 314
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8affe5330344f5bf5113bd4ffbc41a7b08a3fc074879f9a3b68aad23cf72bc05",
+  "run_id": "2026-12-26_165518Z_gateway_74c250e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "PR 829",
+  "collected_utc": "2026-12-26T18:48:28Z",
+  "commit": "ae1b7ea54",
+  "count_unit": "",
+  "date_utc": "2026-12-26T18:48:28Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_184828Z_gateway_ae1b7ea",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2133,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 18,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "GitHub's Windows job on PR 829, and the gateway suite with the fix",
+  "verdict": "fail",
+  "verdict_reason": "The Windows job was red. Whether the change cures it on Windows is shown only by the next Windows job."
+ },
+ "schema": 1
+}

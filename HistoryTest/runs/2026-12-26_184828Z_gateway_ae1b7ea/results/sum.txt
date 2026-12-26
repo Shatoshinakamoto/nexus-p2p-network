@@ -1,0 +1,5 @@
+GitHub, commit ae1b7ea54, scripts/test-all (windows-latest), job 160709888713: FAIL
+  TestRunsEndToEnd runs_test.go:617: got 499 "client closed the request", want 200; the test had sent refused requests just before.
+  Every other gateway test on Windows had passed. The steps after the gateway did not run.
+Local, with the fix: gateway main package, go test -race: 945 + 605 + 583 = 2133 pass, 18 skip, 0 fail
+SAST gate: pass, 0 new findings
