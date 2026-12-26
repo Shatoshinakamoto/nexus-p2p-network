@@ -18,7 +18,8 @@
 - **Verification:** both scans run with gitleaks 8.30.1 on this repository with every branch fetched: the history of this
   change 782 MB in 91 s, no leaks; the other branches 115 MB in 20 s, the 21 findings of the red job. The second step ends
   with exit 0 and prints the warning. `scripts/test_ci_concurrency.py`: 18 tests OK, among them six changed workflows
-  that must be refused.
+  that must be refused. Run
+  [`2026-12-26_135543Z_ci-secret-scan_bced16d`](../HistoryTest/runs/2026-12-26_135543Z_ci-secret-scan_bced16d/RUN.md).
 
 ## 2026-12-26 — The gateway accounts for its last requests, slow clients cannot block the queue, and nobody is charged without a record (NBS-15, NSR-33)
 - **Type:** patch and hardening
