@@ -179,6 +179,34 @@ class RunReportTests(unittest.TestCase):
             self.assertIn(key, d)
 
 
+class WindowsAclTests(unittest.TestCase):
+    """CWE-732: an entry set on an existing file or folder must not survive the owner-only step (no Windows needed)."""
+
+    def acl_calls(self, returncode: int) -> list:
+        done = mock.Mock(returncode=returncode, stdout="", stderr="denied")
+        # Path is built first: with os.name patched, pathlib would pick the Windows class on Linux.
+        path = Path("secret.env")
+        with mock.patch.object(P2P.os, "name", "nt"), mock.patch.object(P2P.shutil, "which", return_value="icacls"), \
+                mock.patch.object(P2P.getpass, "getuser", return_value="me"), \
+                mock.patch.object(P2P.subprocess, "run", return_value=done) as run:
+            P2P.secure_temp_file(path)
+        return [c.args[0][2:] for c in run.call_args_list]
+
+    def test_reset_runs_before_the_grant(self):
+        self.assertEqual(self.acl_calls(0), [["/reset"], ["/inheritance:r", "/grant:r", "me:(F)"]])
+
+    def test_a_failed_reset_stops_before_any_write(self):
+        with self.assertRaises(RuntimeError):
+            self.acl_calls(1332)
+
+    def test_release_key_folder_is_reset_and_locked_before_keygen(self):
+        text = (Path(__file__).resolve().parent / "release-pc.ps1").read_text(encoding="utf-8-sig")
+        block = text[text.index("'rotate-key' {"):text.index("'delete-test-images' {")]
+        order = [block.index(part) for part in ("icacls $kd /reset /t", "icacls $kd /inheritance:r", "'keygen'",
+                                                "icacls $bk /inheritance:r", "Copy-Item (Join-Path $kd 'cosign.key')")]
+        self.assertEqual(order, sorted(order))
+
+
 class ParserTests(unittest.TestCase):
     def engine(self, line, cmd="docker"):
         calls = []

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5e93bb7ba13e3d64c464344c62e924988bdcaa129589c168c0c6589069855cde",
+   "size": 1348
+  },
+  "command.txt": {
+   "sha256": "dc11a41e7c27804b23a96c81f936f03d22c4d475ced94dc50a1b233dee8f3444",
+   "size": 26
+  },
+  "environment.md": {
+   "sha256": "ebe574c0c7717236514d59c4349adc5113ba463ad776ae367e6cf3e620699eb7",
+   "size": 123
+  },
+  "results/sum.txt": {
+   "sha256": "b2a53cb8eb5fad39e0cf27fa14eb364095ef75d8820cb4bb1371b0ac7c24e7e5",
+   "size": 261
+  },
+  "results/summary.txt": {
+   "sha256": "ac5cf91c757a3d04c2e6eae9315b203ff00f9facb505374e278fd95dc97a729e",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9a27f8885eec7d923dc1ce33e6b77e456f92782651a7fc4045ceedb550dae1f3",
+  "run_id": "2026-12-26_221923Z_train-board_593fe71"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "PR 838",
+  "collected_utc": "2026-12-26T22:30:22Z",
+  "commit": "243805f34",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:30:22Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_223022Z_site_243805f",
+  "kind": "manual",
+  "machine": "cloud",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Page checks after the media jobs correction, main merged",
+  "verdict": "pass",
+  "verdict_reason": "All pass."
+ },
+ "schema": 1
+}

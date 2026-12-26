@@ -1,6 +1,8 @@
 # Media jobs: pictures, speech and music made on NEXUS nodes (ADR-062 MJ1 + MJ2)
 
-Status: **built** 2026-12-07 (gateway and Go node). Off by default. The chat app part (MJ3, Create mode) lives in
+Status: **built** 2026-12-07 (gateway and Go node). Off by default. **Not usable with the current NEXUS Engine runtime
+(found 2026-12-26):** its P2P-AI profile, which a node needs, has no media routes. The repair is in NEXUS Engine pull
+request 615 and is not merged. The chat app part (MJ3, Create mode) lives in
 the private master repository. Design and the maintainer's answers D1-D4: [chat-media-jobs-design.md](chat-media-jobs-design.md).
 
 ## 1. Overview

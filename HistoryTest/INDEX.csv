@@ -2364,6 +2364,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_153031Z_gateway_b03f8c8,2026-12-26T15:30:31Z,gateway,b03f8c8,,cloud container,pass,28,0,0,"Client selection: tiers, combos, peers, auto and the served record"
 2026-12-26_153818Z_ci-checks_92b79ee,2026-12-26T15:38:18Z,ci-checks,92b79ee,PR 817,cloud container,pass,20,0,0,Script checks and secret scan after merging main ee32cb1c5
 2026-12-26_154544Z_train-board_9b5c8eb,2026-12-26T15:45:44Z,train-board,9b5c8eb,,cloud container,pass,,,,"Training board end to end with a real model: job, choice, sealed data, training, own check, credits, ledger exchange"
+2026-12-26_154729Z_gateway-embodied_4092e21,2026-12-26T15:47:29Z,gateway-embodied,4092e21,,cloud container,pass,1803,0,,"NXDB-68: the gap board and NXDB's own server agree, from a vector nexus-database writes"
 2026-12-26_155349Z_go_53d5fe2,2026-12-26T15:53:49Z,go,53d5fe2,,cloud container,pass,70,0,13,"Go modules with the race detector: gateway, node, client, with the training board"
 2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
 2026-12-26_155718Z_sast_1ae939f,2026-12-26T15:57:18Z,sast,1ae939f,,cloud container,pass,,,,"SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0"
@@ -2412,7 +2413,11 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_215737Z_test-all_43f552a,2026-12-26T21:57:37Z,test-all,43f552a,PR 837,user PC (Windows),partial,,,,Windows job of PR 837 on the owner's PC (report)
 2026-12-26_220140Z_go_593fe71,2026-12-26T22:01:40Z,go,593fe71,,cloud container,pass,76,0,14,All Go tests with the race detector after merging main 9eac6e7c
 2026-12-26_220248Z_fleet_058f6f4,2026-12-26T22:02:48Z,fleet,058f6f4,,cloud container,fail,4,0,0,"Node: Windows repairs and shared folders on main with 837; changed packages, three systems, bundle, DCO, secrets, SAST g"
+2026-12-26_220314Z_node-go_ee29e62,2026-12-26T22:03:14Z,node-go,ee29e62,windows command fix,cloud container,partial,,,,Shard package and syntax checks after the command text change
+2026-12-26_220653Z_node-go_0fe2211,2026-12-26T22:06:53Z,node-go,0fe2211,PR 838,cloud container,partial,,,,Shard package and the PC report after the two-shell commands
+2026-12-26_220910Z_scripts_34b5258,2026-12-26T22:09:10Z,scripts,34b5258,PR 838,cloud container,partial,,,,Script tests after the access-list repair
 2026-12-26_221025Z_ci-checks_593fe71,2026-12-26T22:10:25Z,ci-checks,593fe71,,cloud container,pass,69,0,1,"Script checks, API docs, licence mirrors and secret scan for the training board repair"
 2026-12-26_221036Z_sast_593fe71,2026-12-26T22:10:36Z,sast,593fe71,,cloud container,pass,,,,Code scan and its gate after merging main 9eac6e7c
 2026-12-26_221923Z_train-board_593fe71,2026-12-26T22:19:23Z,train-board,593fe71,,cloud container,pass,,,,"Training board up to the training, after merging main 9eac6e7c"
 2026-12-26_222408Z_ci_9003c61,2026-12-26T22:24:08Z,ci,9003c61,,cloud container,pass,76,0,14,Workflow replay: node folder repair merged with main
+2026-12-26_223022Z_site_243805f,2026-12-26T22:30:22Z,site,243805f,PR 838,cloud container,pass,,,,"Page checks after the media jobs correction, main merged"

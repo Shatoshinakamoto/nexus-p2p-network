@@ -176,7 +176,21 @@ refusals, caps, relay-off handling); run folder in the plan's evidence section.
 own number (CWE-359). One entry per key per row (a newer report replaces), 200 reports per key per day, 20,000
 entries per gateway, 90 days, memory only. No text fields and no reporter ids anywhere (CWE-20, CWE-359, CWE-294,
 CWE-770). Code: `embodied_gaps.go`, tests `embodied_gaps_test.go`. An agent body in nexus-database prints ready
-bodies for both kinds (`nxdb body gap reports`); sending them stays the node's decision. Which `cannot_do` rows a pack has answered is on
+bodies for both kinds (`nxdb body gap reports`); sending them stays the node's decision.
+
+**The same answers as NXDB's own server (NXDB-68, 2026-12-26).** `nxdb serve --embodied` in nexus-database runs a gap
+board of its own, so a node may report to either. `embodied_nxdb_gaps_test.go` checks that both give the same answer,
+from the vector `P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-gaps-vector.json`, which nexus-database writes
+(`crates/nxdb/tests/embodied_network.rs`, test keys only). It holds 58 single report bodies with whether a board takes
+them (the whole intent menu, the limits, `null`, fractions, text, repeated keys, text after the object), 360 reports of
+14 reporters with the exact lists they lead to (k-anonymity for a row and, on its own, for the reachability median,
+one entry per reporter, the medians, the rounding and the order), and one signed report. The difference is the
+reporter: this gateway knows one by their API key and takes the bare body, while `nxdb serve` gives one token to many
+machines, so there a report carries an Ed25519 signature over `NXDB-GAP-REPORT-V1` (CWE-347). Regenerate the vector in
+nexus-database and tell this side when the board's rules change. Test evidence:
+[`2026-12-26_154729Z_gateway-embodied_4092e21`](../../HistoryTest/runs/2026-12-26_154729Z_gateway-embodied_4092e21/RUN.md).
+
+Which `cannot_do` rows a pack has answered is on
 the gap board (section 14).
 
 ## 11. Pack v2: app fingerprints, recipes, sounds and vocal gestures (ENW-11, EMB-45, ENW-14)

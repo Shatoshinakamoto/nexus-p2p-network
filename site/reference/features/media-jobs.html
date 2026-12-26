@@ -47,8 +47,10 @@
 <p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>Media jobs: pictures, speech and music made on NEXUS nodes (ADR-062 MJ1 + MJ2)</span></p>
 <article class="content prose">
 <h1 id="media-jobs-pictures-speech-and-music-made-on-nexus-nodes-adr-062-mj1--mj2">Media jobs: pictures, speech and music made on NEXUS nodes (ADR-062 MJ1 + MJ2)</h1>
-<p>Status: <strong>built</strong> 2026-12-07 (gateway and Go node). Off by default. The chat app part (MJ3, Create mode) lives in
-master-service. Design and the maintainer's answers D1-D4: <a href="chat-media-jobs-design.html">chat-media-jobs-design.md</a>.</p>
+<p>Status: <strong>built</strong> 2026-12-07 (gateway and Go node). Off by default. <strong>Not usable with the current NEXUS Engine runtime
+(found 2026-12-26):</strong> its P2P-AI profile, which a node needs, has no media routes. The repair is in NEXUS Engine pull
+request 615 and is not merged. The chat app part (MJ3, Create mode) lives in
+the private master repository. Design and the maintainer's answers D1-D4: <a href="chat-media-jobs-design.html">chat-media-jobs-design.md</a>.</p>
 <h2 id="1-overview">1. Overview</h2>
 <p>A person with an API key asks the gateway for a picture, a short speech clip or a short piece of music. The gateway
 checks the prompt, sends a signed <code>media_job</code> command to an attached node whose local NEXUS Engine runtime can make
