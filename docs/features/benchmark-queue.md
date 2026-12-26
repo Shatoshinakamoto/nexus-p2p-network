@@ -87,11 +87,11 @@ sequenceDiagram
 **Random assignment** (`GATEWAY_BENCH_ASSIGN=random`, the default). The queue order does not change: shards are
 still handed out in (order time, sequence, shard) order. What is random is *who* runs each one. When a provider claims
 and the oldest shard it fits has no live offer, the gateway draws one provider with `crypto/rand` from: the caller,
-plus every other provider that asked for work in the last 6 minutes, fits the shard, is not the submitter, did not list or sign the model in this hub, has a free
-slot and has not already let an offer for this shard lapse. If the draw names someone else, that provider holds an
-offer for 90 seconds and the caller moves on to the next shard. An offer that lapses is drawn again without that
-provider. Offers live in memory only; after a restart shards are simply drawn again. `fifo` keeps the NBS-15
-behaviour (whoever asks first), for single-provider set-ups and tests.
+plus every other provider that asked for work in the last 6 minutes, fits the shard, is not the submitter, did not list
+the model in this gateway's hub or sign its listing, has a free slot and has not already let an offer for this shard
+lapse. If the draw names someone else, that provider holds an offer for 90 seconds and the caller moves on to the next
+shard. An offer that lapses is drawn again without that provider. Offers live in memory only; after a restart shards are
+simply drawn again. `fifo` keeps the NBS-15 behaviour (whoever asks first), for single-provider set-ups and tests.
 
 **Signed capability adverts.** A provider signs what it can run with its result-signing Ed25519 key (the key
 `nexus-bench sign-result` uses, `bench-ed25519.pk8`):
