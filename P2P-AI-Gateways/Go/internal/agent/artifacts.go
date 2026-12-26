@@ -7,7 +7,11 @@ package agent
 // SHA-256 against the node reply before keeping an artifact (NIST SI-7, CWE-345, CWE-436).
 // Dependencies: standard library only.
 
-import "encoding/base64"
+import (
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+)
 
 // Artifact is one kept file in a run record: the artifact id and where the run wrote it.
 // Content lives in the artifact store, never in the record.
@@ -31,4 +35,18 @@ func WrittenContent(args map[string]any) ([]byte, bool) {
 		return b, err == nil
 	}
 	return nil, false
+}
+
+// VerifyArtifactMatch checks that the node's structured reply matches the path, length, and
+// SHA-256 of the bytes the gateway sent (NIST SI-7, CWE-345).
+func VerifyArtifactMatch(wpath string, data []byte, got map[string]any) (string, bool) {
+	sum := sha256.Sum256(data)
+	digest := hex.EncodeToString(sum[:])
+	gotPath, _ := got["path"].(string)
+	gotBytes, isNum := got["bytes"].(float64)
+	gotSum, _ := got["sha256"].(string)
+	if wpath == "" || gotPath != wpath || !isNum || gotBytes != float64(len(data)) || gotSum != digest {
+		return "", false
+	}
+	return digest, true
 }
