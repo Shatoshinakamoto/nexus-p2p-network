@@ -2415,3 +2415,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_221025Z_ci-checks_593fe71,2026-12-26T22:10:25Z,ci-checks,593fe71,,cloud container,pass,69,0,1,"Script checks, API docs, licence mirrors and secret scan for the training board repair"
 2026-12-26_221036Z_sast_593fe71,2026-12-26T22:10:36Z,sast,593fe71,,cloud container,pass,,,,Code scan and its gate after merging main 9eac6e7c
 2026-12-26_221923Z_train-board_593fe71,2026-12-26T22:19:23Z,train-board,593fe71,,cloud container,pass,,,,"Training board up to the training, after merging main 9eac6e7c"
+2026-12-26_222408Z_ci_9003c61,2026-12-26T22:24:08Z,ci,9003c61,,cloud container,pass,76,0,14,Workflow replay: node folder repair merged with main
