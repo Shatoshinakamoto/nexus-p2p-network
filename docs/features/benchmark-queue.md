@@ -304,6 +304,9 @@ gateway is trust in its providers and in its clock.
 | `hub_busy`, `hub_unreachable`, `out_of_time`, `sync_unfinished` | Tried again in the next round |
 | `hub_refused`, `bad_hub_answer`, `hub_answer_too_large` | The hub's answer is not what this gateway expects; compare the versions |
 
+Check: [nbs-fed-queue-e2e](../commands/nbs-fed-queue-e2e.md) runs a hub, two gateways and a real model:
+@@FEDREAL@@.
+
 `jobs_waiting` counts accepted jobs that are not queued yet, because the model is not listed here or the other gateway
 has too many unfinished jobs.
 
