@@ -74,6 +74,8 @@ func (t *swarmTask) query(trusted []string, now time.Time) sharepkg.BenchClaimQu
 type swarmNet struct {
 	model    string // content id of the model file; the view belongs to it, and another file starts a new one
 	packages map[string]*swarmPackage
+	askedHub time.Time // when the runtime was last told to look at its hub (swarmpkg.go)
+	listedBy time.Time // when what it finds there should be in its catalog
 	benchnet.View
 }
 

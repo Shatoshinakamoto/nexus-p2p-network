@@ -63,6 +63,7 @@ type Own struct {
 	NodeStatus string             // http://127.0.0.1:port of the node (its status_listen)
 	Runner     []string
 	PassEnv    []string
+	RunnerOut  bool // also log what the runner prints (Config.RunnerOutput)
 	Scratch    string
 	FloorMB    int64
 	RunTimeout time.Duration
@@ -389,11 +390,12 @@ func (o *Own) score(ctx context.Context, suite, cid, setup string) (stopped bool
 	if free(o.Scratch)/mib < o.FloorMB {
 		return false, errors.New("not enough free disk")
 	}
-	ws, err := makeWorkspace(o.Scratch)
+	place, err := makeWorkspace(o.Scratch)
 	if err != nil {
 		return false, err
 	}
-	defer os.RemoveAll(ws) // SECURITY: on every path (CWE-459)
+	defer place.remove() // SECURITY: on every path (CWE-459)
+	ws := place.dir
 	id := make([]byte, 16)
 	if _, err := rand.Read(id); err != nil {
 		return false, errors.New("random source failed")
@@ -419,7 +421,7 @@ func (o *Own) score(ctx context.Context, suite, cid, setup string) (stopped bool
 			}
 		}
 	}()
-	c := &Config{Runner: o.Runner, PassEnv: o.PassEnv}
+	c := &Config{Runner: o.Runner, PassEnv: o.PassEnv, RunnerOutput: o.RunnerOut, Log: o.Log}
 	runErr := c.runRunner(run, ws, &Lease{Job: "bj_" + hex.EncodeToString(id), Shards: 1, ModelCID: cid, Suite: suite, Tier: o.Tier})
 	stop()
 	<-done

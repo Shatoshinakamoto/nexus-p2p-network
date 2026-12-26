@@ -46,6 +46,8 @@ const (
 	RecordsPath  = "/v1/nexus/swarm/bench/records"
 	RecordPath   = "/v1/nexus/swarm/bench/record"
 	ManifestPath = "/v1/nexus/swarm/share/manifest"
+	// SyncPath makes the runtime fetch new listings from the community hub that its owner chose.
+	SyncPath = "/v1/nexus/swarm/share/hub/sync"
 
 	callTime = 20 * time.Second
 	pageSize = 1000 // the runtime's largest page
@@ -112,6 +114,9 @@ func (c *Client) call(ctx context.Context, method, pathAndQuery string, body []b
 		return nil, 0, errors.New("cannot build the request")
 	}
 	req.Header.Set("Authorization", "Bearer "+c.tok)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	res, err := c.c.Do(req)
 	if err != nil {
 		return nil, 0, ErrUnreachable // SECURITY: no URL or token in the text (CWE-209)
@@ -222,6 +227,20 @@ func (c *Client) Manifest(ctx context.Context, cid string) ([]byte, error) {
 		return nil, refusal(code)
 	}
 	return []byte(a.Manifest), nil
+}
+
+// SyncHub asks the runtime to fetch new listings from the community hub, and does not wait for them. It is false when the
+// runtime does no such thing now: it has no hub, Offline Mode is on, or it is older than hubs.
+//
+// Security: whom the runtime contacts, and whether at all, was decided by its owner; no address is passed on here, and
+// the runtime verifies every listing (CWE-918, CWE-345).
+func (c *Client) SyncHub(ctx context.Context) (bool, error) {
+	_, code, err := c.call(ctx, http.MethodPost, SyncPath, []byte("{}"), 4096)
+	if err != nil {
+		return false, err
+	}
+	// "Too many requests" means that a look at the hub is going on already.
+	return code == http.StatusAccepted || code == http.StatusTooManyRequests, nil
 }
 
 // Record returns the bytes of one record, or ErrGone when the runtime does not have it.

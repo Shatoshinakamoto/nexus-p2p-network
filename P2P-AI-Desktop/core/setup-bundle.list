@@ -1200,6 +1200,8 @@
 644 P2P-AI-Nodes/Go/internal/benchprov/own_test.go
 644 P2P-AI-Nodes/Go/internal/benchprov/provider.go
 644 P2P-AI-Nodes/Go/internal/benchprov/provider_test.go
+644 P2P-AI-Nodes/Go/internal/benchprov/runnerout.go
+644 P2P-AI-Nodes/Go/internal/benchprov/runnerout_test.go
 644 P2P-AI-Nodes/Go/internal/benchprov/stop_unix.go
 644 P2P-AI-Nodes/Go/internal/benchprov/stop_windows.go
 644 P2P-AI-Nodes/Go/internal/benchprov/swarm.go
@@ -1215,6 +1217,10 @@
 644 P2P-AI-Nodes/Go/internal/benchprov/testdata/bench-vault-envelope.json
 644 P2P-AI-Nodes/Go/internal/benchprov/vault.go
 644 P2P-AI-Nodes/Go/internal/benchprov/vault_test.go
+644 P2P-AI-Nodes/Go/internal/benchprov/workspace.go
+644 P2P-AI-Nodes/Go/internal/benchprov/workspace_test.go
+644 P2P-AI-Nodes/Go/internal/benchprov/workspace_unix.go
+644 P2P-AI-Nodes/Go/internal/benchprov/workspace_windows.go
 644 P2P-AI-Nodes/Go/internal/composebroker/compat.go
 644 P2P-AI-Nodes/Go/internal/composebroker/container_integration_test.go
 644 P2P-AI-Nodes/Go/internal/composebroker/engine.go

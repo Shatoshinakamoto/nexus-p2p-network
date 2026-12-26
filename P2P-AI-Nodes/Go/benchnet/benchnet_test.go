@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -124,6 +125,30 @@ func TestManifest(t *testing.T) {
 	code = 401
 	if _, err := c.Manifest(ctx, cid); !errors.Is(err, ErrToken) {
 		t.Fatalf("a refused token: %v", err)
+	}
+}
+
+func TestSyncHub(t *testing.T) {
+	code := 0
+	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		if r.Method != http.MethodPost || r.URL.Path != SyncPath || string(body) != "{}" ||
+			r.Header.Get("Content-Type") != "application/json" || r.Header.Get("Authorization") != "Bearer "+testToken {
+			w.WriteHeader(400)
+			return
+		}
+		w.WriteHeader(code)
+	})
+	for status, want := range map[int]bool{202: true, 429: true, 409: false, 404: false, 401: false, 500: false} {
+		code = status
+		if on, err := c.SyncHub(context.Background()); on != want || err != nil {
+			t.Errorf("HTTP %d: %v, %v", status, on, err)
+		}
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	stop()
+	if on, err := c.SyncHub(ctx); on || !errors.Is(err, ErrUnreachable) {
+		t.Errorf("no answer: %v, %v", on, err)
 	}
 }
 

@@ -10,6 +10,7 @@ package benchprov
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"slices"
 	"strconv"
 	"strings"
@@ -104,6 +105,68 @@ func TestSwarmWorkFindsAPackageLater(t *testing.T) {
 	now = now.Add(swarmLookAgain)
 	if a.pass(); rt.gets[pack] != 2 {
 		t.Errorf("a known manifest was asked for again")
+	}
+}
+
+// The runtime has not heard of a package yet, so it is told to look at its hub, and the job is found soon afterwards.
+func TestSwarmWorkAsksTheHub(t *testing.T) {
+	rt := newFakeRuntime(t)
+	a := newSwarmProv(t, rt, "A")
+	now := time.Now()
+	a.Now = func() time.Time { return now }
+	raw := swarmPackageOf(swarmTestKey("P"), "p")
+	pack := sharepkg.CIDOf(raw)
+	looks, answer := 0, http.StatusConflict // no hub, or Offline Mode
+	rt.hub = func() int { looks++; return answer }
+	file := swarmJobRec(swarmTestKey("S"), "gsm8k", 1, now.Add(-time.Hour), nil)
+	rt.add(file)
+	if rep := a.pass(); len(rep.Ran) != 1 || looks != 0 {
+		t.Fatalf("no package is missing, but the hub was asked %d times: %+v", looks, rep)
+	}
+
+	job := swarmJobRec(swarmTestKey("S"), "gsm8k", 1, now.Add(-time.Minute), func(o map[string]any) { o["model_cid"] = pack })
+	rt.add(job)
+	step := func(d time.Duration, wantLooks, wantGets int) SwarmWorkReport {
+		t.Helper()
+		now = now.Add(d)
+		rep := a.pass()
+		if looks != wantLooks || rt.gets[pack] != wantGets {
+			t.Fatalf("the hub was asked %d times, the runtime %d times; want %d and %d", looks, rt.gets[pack], wantLooks, wantGets)
+		}
+		return rep
+	}
+	step(0, 1, 1) // refused: nothing new can come, so the runtime is not asked again and again
+	step(time.Minute, 1, 1)
+	answer = http.StatusAccepted
+	step(swarmHubEvery, 2, 1) // the look has begun
+	step(time.Second, 2, 2)   // and is not over yet
+	rt.list(raw)
+	a.answerFor(pack, "gsm8k", 0, 1, 1, 0)
+	if rep := step(time.Second, 2, 3); !slices.Equal(rep.Ran, []string{sharepkg.CIDOf(job)}) {
+		t.Errorf("with the listing: %+v", rep)
+	}
+	step(swarmLookAgain, 2, 3) // nothing is unknown any more
+}
+
+// Made-up packages never appear. They cost the hub one question in ten minutes, however many they are.
+func TestSwarmWorkMadeUpPackagesAndTheHub(t *testing.T) {
+	rt := newFakeRuntime(t)
+	a := newSwarmProv(t, rt, "A")
+	now := time.Now()
+	a.Now = func() time.Time { return now }
+	looks := 0
+	rt.hub = func() int { looks++; return http.StatusAccepted }
+	for i := range 3 {
+		rt.add(swarmJobRec(swarmTestKey("S"), "gsm8k", 1, now.Add(-time.Minute), func(o map[string]any) {
+			o["model_cid"] = swarmCID("made up " + strconv.Itoa(i))
+		}))
+	}
+	for range 60 { // an hour with a pass every minute
+		a.pass()
+		now = now.Add(time.Minute)
+	}
+	if n := rt.gets[swarmCID("made up 0")]; looks != 6 || n != 7 {
+		t.Errorf("the hub was asked %d times, the runtime %d times for one package; want 6 and 7", looks, n)
 	}
 }
 

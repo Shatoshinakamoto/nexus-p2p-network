@@ -590,7 +590,7 @@ func TestHFSigtermMidDownload(t *testing.T) {
 	for sc := bufio.NewScanner(pipe); sc.Scan(); {
 		switch {
 		case strings.Contains(sc.Text(), "CHILD-DOWNLOADING"):
-			if len(leftovers(t, scratch)) != 1 {
+			if len(leftovers(t, scratch)) != 2 { // the folder and its lock file
 				t.Fatal("no workspace while downloading")
 			}
 			sent = cmd.Process.Signal(syscall.SIGTERM) == nil

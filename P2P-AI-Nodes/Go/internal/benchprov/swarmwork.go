@@ -81,6 +81,7 @@ type SwarmWork struct {
 	Reuse      time.Duration      // a score of the same test made at most this long before a job was posted answers it
 	Runner     []string
 	PassEnv    []string
+	RunnerOut  bool // also log what the runner prints (Config.RunnerOutput)
 	Scratch    string
 	FloorMB    int64
 	RAMMB      int64         // memory offered; jobs that need more are skipped
@@ -661,17 +662,18 @@ func (w *SwarmWork) work(ctx context.Context, c *benchnet.Client, p *swarmPlanne
 //
 // The runner is not told that its run is a check.
 func (w *SwarmWork) run(ctx context.Context, p *swarmPlanner, t *swarmTask) (*swarmDone, error) {
-	ws, err := makeWorkspace(w.Scratch)
+	place, err := makeWorkspace(w.Scratch)
 	if err != nil {
 		return nil, err
 	}
-	defer os.RemoveAll(ws) // SECURITY: on every path (CWE-459)
+	defer place.remove() // SECURITY: on every path (CWE-459)
+	ws := place.dir
 	j := t.job
 	id := sha256.Sum256([]byte(j.CID))
 	run, stop := context.WithTimeout(ctx, w.RunTimeout)
 	defer stop()
 	w.logf("swarm-work: running %s for job %s, shard %d of %d (%s)", j.Benchmark, j.CID, t.shard, j.Shards, t.role)
-	c := &Config{Runner: w.Runner, PassEnv: w.PassEnv}
+	c := &Config{Runner: w.Runner, PassEnv: w.PassEnv, RunnerOutput: w.RunnerOut, Log: w.Log}
 	lease := &Lease{Job: "bj_" + hex.EncodeToString(id[:16]), Shard: int(t.shard), Shards: int(j.Shards),
 		ModelCID: j.ModelCID, Suite: j.Benchmark, Tier: j.Tier, packCID: j.PackCID}
 	if err := c.runRunner(run, ws, lease); err != nil {

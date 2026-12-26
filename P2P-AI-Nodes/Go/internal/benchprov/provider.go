@@ -14,9 +14,9 @@
 // set to the workspace, a run timeout and its output capped (CWE-400).
 //
 // Security controls: API key read from an owner-only file and sent only over https (or http to loopback) (CWE-319,
-// CWE-522, CWE-532); workspaces are 0700 folders with random names under the operator's scratch root, removed with
-// RemoveAll on every path and swept at start (CWE-377, CWE-459); the result file must be a regular file inside the
-// workspace (no links, CWE-59); a lost lease (409) stops the runner at once.
+// CWE-522, CWE-532); workspaces are 0700 folders with random names under the operator's scratch root, removed on every
+// path and swept at start (workspace.go; CWE-377, CWE-459); the result file must be a regular file inside the workspace
+// (no links, CWE-59); a lost lease (409) stops the runner at once.
 //
 // Dependencies: Go standard library and golang.org/x/sys (free disk space on each OS).
 package benchprov
@@ -25,7 +25,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/ed25519"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -47,24 +46,22 @@ import (
 )
 
 const (
-	workspacePrefix = "nexus-bench-"
-	maxAnswerBytes  = 64 << 10
-	maxLeaseBytes   = 4 << 20 // a claim answer: a Hugging Face lease lists up to 10,000 weight files (NBS-41)
-	claimPath       = "/v1/bench/claim"
-	maxUploadBytes  = 1 << 20
-	maxRunnerLog    = 1 << 20
-	mib             = int64(1) << 20
-	submitTries     = 5 // how often a finished result is sent before the shard is given back
+	maxAnswerBytes = 64 << 10
+	maxLeaseBytes  = 4 << 20 // a claim answer: a Hugging Face lease lists up to 10,000 weight files (NBS-41)
+	claimPath      = "/v1/bench/claim"
+	maxUploadBytes = 1 << 20
+	maxRunnerLog   = 1 << 20
+	mib            = int64(1) << 20
+	submitTries    = 5 // how often a finished result is sent before the shard is given back
 )
 
 var (
-	jobIDRe     = regexp.MustCompile(`^bj_[0-9a-f]{32}$`)
-	cidRe       = regexp.MustCompile(`^(b[a-z2-7]{20,120}|Qm[1-9A-HJ-NP-Za-km-z]{44})$`)
-	suiteRe     = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
-	tokenRe     = regexp.MustCompile(`^[0-9a-f]{64}$`)
-	workspaceRe = regexp.MustCompile(`^` + workspacePrefix + `[0-9a-f]{16}$`)
-	tiers       = map[string]bool{"quick": true, "standard": true, "full": true}
-	modalities  = map[string]bool{"text": true, "vision": true, "image": true, "video": true, "audio": true,
+	jobIDRe    = regexp.MustCompile(`^bj_[0-9a-f]{32}$`)
+	cidRe      = regexp.MustCompile(`^(b[a-z2-7]{20,120}|Qm[1-9A-HJ-NP-Za-km-z]{44})$`)
+	suiteRe    = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
+	tokenRe    = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	tiers      = map[string]bool{"quick": true, "standard": true, "full": true}
+	modalities = map[string]bool{"text": true, "vision": true, "image": true, "video": true, "audio": true,
 		"retrieval": true, "omni": true}
 )
 
@@ -83,10 +80,12 @@ type Config struct {
 	Heartbeat   time.Duration // between heartbeats (below the gateway's lease period)
 	Upload      bool          // also send result.json (at most 1 MiB) for the job's owner to download
 	KeepDir     string        // opt-in: copy result.json here as <sha256>.json (empty = keep nothing)
-	HTTP        *http.Client
-	FreeDisk    func(string) int64 // injectable for tests; nil = the OS reading
-	FreeRAM     func() int64       // bytes; nil = unknown unless RAMMB is set
-	Log         func(string, ...any)
+	// RunnerOutput also sends what the runner prints to Log (runnerout.go). Off: it can contain test questions.
+	RunnerOutput bool
+	HTTP         *http.Client
+	FreeDisk     func(string) int64 // injectable for tests; nil = the OS reading
+	FreeRAM      func() int64       // bytes; nil = unknown unless RAMMB is set
+	Log          func(string, ...any)
 	// AdvertKey (optional, NBS-16): the provider's result-signing Ed25519 key. When set, a signed capability advert
 	// is posted before claiming and the lease must be bound to this key.
 	AdvertKey ed25519.PrivateKey
@@ -206,25 +205,6 @@ func SignalContext() (context.Context, context.CancelFunc) {
 	return signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 }
 
-// SweepStale removes workspaces a crashed earlier run left behind. Only folders whose names this package makes are
-// touched, and links are never followed (CWE-59).
-func (c *Config) SweepStale() int {
-	ents, err := os.ReadDir(c.ScratchRoot)
-	if err != nil {
-		return 0
-	}
-	n := 0
-	for _, e := range ents {
-		if !workspaceRe.MatchString(e.Name()) || e.Type()&os.ModeSymlink != 0 || !e.IsDir() {
-			continue
-		}
-		if os.RemoveAll(filepath.Join(c.ScratchRoot, e.Name())) == nil {
-			n++
-		}
-	}
-	return n
-}
-
 // caps measures what this host can offer right now (MiB).
 func (c *Config) caps() (disk, ram int64) {
 	fd := c.FreeDisk
@@ -342,15 +322,16 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 			return out
 		}
 	}
-	ws, err := makeWorkspace(c.ScratchRoot)
+	place, err := makeWorkspace(c.ScratchRoot)
 	if err != nil {
 		c.release(ref)
 		out.Err = err
 		return out
 	}
+	ws := place.dir
 	// SECURITY: the workspace is deleted on every path out of this function (owner rule: keep nothing; CWE-459).
 	defer func() {
-		if err := os.RemoveAll(ws); err != nil {
+		if err := place.remove(); err != nil {
 			c.logf("bench: could not remove the workspace of job %s; it is removed at the next start", l.Job)
 		}
 	}()
@@ -503,18 +484,6 @@ func (c *Config) heartbeats(ctx context.Context, ref map[string]any, swarm *netR
 	}
 }
 
-func makeWorkspace(root string) (string, error) {
-	b := make([]byte, 8)
-	if _, err := rand.Read(b); err != nil { // SECURITY: unpredictable name (CWE-377)
-		return "", errors.New("random source failed")
-	}
-	p := filepath.Join(root, workspacePrefix+hex.EncodeToString(b))
-	if err := os.Mkdir(p, 0o700); err != nil { // fails if the name exists: never reuses a folder
-		return "", errors.New("cannot create a workspace in the scratch folder")
-	}
-	return p, nil
-}
-
 // runRunner starts the operator's runner without a shell, in the workspace, with a minimal environment.
 func (c *Config) runRunner(ctx context.Context, ws string, l *Lease) error {
 	cmd := exec.CommandContext(ctx, c.Runner[0], c.Runner[1:]...)
@@ -549,12 +518,21 @@ func (c *Config) runRunner(ctx context.Context, ws string, l *Lease) error {
 		return err
 	}
 	defer logf.Close()
-	w := &capped{w: logf, left: maxRunnerLog}
-	cmd.Stdout, cmd.Stderr = w, w
+	var w io.Writer = &capped{w: logf, left: maxRunnerLog}
+	if c.RunnerOutput && c.Log != nil {
+		out := &runnerOut{log: c.Log}
+		defer out.end() // the last line may have no line break
+		w = io.MultiWriter(w, out)
+	}
+	cmd.Stdout, cmd.Stderr = w, w // one writer for both: exec then never calls it twice at the same time
 	cmd.WaitDelay = 5 * time.Second
 	ownGroup(cmd) // a stopped job also ends the runner's own children (stop_unix.go, stop_windows.go)
 	defer endGroup(cmd)
-	return cmd.Run()
+	err = cmd.Run()
+	if err != nil && !c.RunnerOutput {
+		return fmt.Errorf("%w (--runner-output shows what it printed)", err)
+	}
+	return err
 }
 
 // readResult reads <workspace>/result.json: a regular file (no link), hashed in full; its bytes are returned only

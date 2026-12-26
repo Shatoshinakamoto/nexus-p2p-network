@@ -17,7 +17,8 @@
 //   - CWE-636: fail closed. A package with a second model, an adapter, a large file of unknown kind or a format whose
 //     tokenizer and settings are in other files is not "the same model", and an unknown id is another model.
 //   - CWE-400 / CWE-770: look-ups per pass are capped and go in random order, and an id that the runtime does not know
-//     is asked for again only after an hour, so made-up ids neither hold up a pass nor hide real packages for good.
+//     is asked for again only after an hour or after a new look at the hub, which happens at most every ten minutes. So
+//     made-up ids neither hold up a pass nor hide real packages for good, and cost the hub next to nothing.
 //   - Nothing of a package is downloaded, opened or run here.
 //
 // Dependencies: benchnet (the runtime's manifest route), sharepkg (manifest rules); standard library otherwise.
@@ -36,9 +37,11 @@ import (
 )
 
 const (
-	swarmLookUps   = 500       // packages looked up per pass
-	swarmLookAgain = time.Hour // before the runtime is asked again for a package it did not have
-	swarmSmallFile = 64 << 20  // a file with an unknown ending may be a readme, a template or a picture, but no weights
+	swarmLookUps   = 500              // packages looked up per pass
+	swarmLookAgain = time.Hour        // before the runtime is asked again for a package it did not have
+	swarmHubEvery  = 10 * time.Minute // between two looks of the runtime at its hub
+	swarmHubTime   = time.Minute      // what such a look may take: until then the runtime is asked in every pass
+	swarmSmallFile = 64 << 20         // a file with an unknown ending may be a readme, a template or a picture, but no weights
 )
 
 // swarmWhole are the endings of files that hold a whole model: weights, tokenizer and settings. A .safetensors file
@@ -97,7 +100,8 @@ func (n *swarmNet) publisher(id string) string {
 }
 
 // lookUp asks the runtime for the packages that jobs for these benchmarks name. found means that at least one of them
-// turned out to be this provider's model, so records about it were left out until now.
+// turned out to be this provider's model, so records about it were left out until now. When the runtime does not know a
+// package, it is told to look for new listings at its hub, and one of the next passes finds the package.
 //
 // Security: at most swarmLookUps calls. Go walks a map in random order, so nobody can put their ids in front (CWE-400).
 func (n *swarmNet) lookUp(ctx context.Context, r benchnet.Reader, suites []string, now time.Time) (found bool, err error) {
@@ -108,25 +112,34 @@ func (n *swarmNet) lookUp(ctx context.Context, r benchnet.Reader, suites []strin
 		}
 	}
 	maps.DeleteFunc(n.packages, func(id string, _ *swarmPackage) bool { return !wanted[id] })
-	left := swarmLookUps
+	left, unknown := swarmLookUps, false
 	for id := range wanted {
+		k := n.packages[id]
 		// A signed manifest never changes: another one has another id.
-		if k := n.packages[id]; k != nil && (k.publisher != "" || now.Sub(k.asked) < swarmLookAgain) {
-			continue
+		if k == nil || (k.publisher == "" && (now.Sub(k.asked) >= swarmLookAgain || k.asked.Before(n.listedBy))) {
+			if left == 0 {
+				continue
+			}
+			left--
+			raw, err := r.Client.Manifest(ctx, id)
+			if err != nil {
+				return found, err
+			}
+			if n.packages == nil {
+				n.packages = map[string]*swarmPackage{}
+			}
+			k = packageOf(raw, n.model, r.Policy, now)
+			n.packages[id] = k
+			found = found || k.ours
 		}
-		if left == 0 {
-			break
+		unknown = unknown || k.publisher == ""
+	}
+	if unknown && now.Sub(n.askedHub) >= swarmHubEvery {
+		n.askedHub = now
+		// A runtime without a hub is no error: then listings come to it in another way.
+		if on, _ := r.Client.SyncHub(ctx); on {
+			n.listedBy = now.Add(swarmHubTime)
 		}
-		left--
-		raw, err := r.Client.Manifest(ctx, id)
-		if err != nil {
-			return found, err
-		}
-		if n.packages == nil {
-			n.packages = map[string]*swarmPackage{}
-		}
-		n.packages[id] = packageOf(raw, n.model, r.Policy, now)
-		found = found || n.packages[id].ours
 	}
 	return found, nil
 }

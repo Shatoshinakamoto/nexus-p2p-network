@@ -46,6 +46,7 @@ type fakeRuntime struct {
 	packs map[string]string     // the catalog: signed manifests by content id
 	noCat bool                  // the runtime has no catalog
 	onAsk func()                // called when a manifest is asked for
+	hub   func() int            // a look at the hub was asked for; returns the status. nil: no hub
 	gets  map[string]int        // how often each record or manifest was asked for
 	older bool                  // a runtime from before part records
 	post  func(kind string) int // status for a posted record, 0: take it
@@ -160,6 +161,8 @@ func newFakeRuntime(t *testing.T) *fakeRuntime {
 			default:
 				_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "manifest": m, "preview": nil})
 			}
+		case r.URL.Path == benchnet.SyncPath && r.Method == http.MethodPost && f.hub != nil:
+			w.WriteHeader(f.hub())
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}

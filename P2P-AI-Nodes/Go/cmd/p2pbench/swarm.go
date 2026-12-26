@@ -80,6 +80,7 @@ func swarmWorkCmd(args []string, stdout, stderr io.Writer) int {
 	runner := fs.String("runner", "", "absolute path of the benchmark runner program")
 	fs.Var(&runnerArgs, "runner-arg", "argument for the runner (repeatable, no shell)")
 	fs.Var(&pass, "pass-env", "environment variable passed through to the runner (repeatable)")
+	fs.BoolVar(&w.RunnerOut, "runner-output", false, runnerOutHelp)
 	fs.StringVar(&w.Scratch, "scratch", "", "absolute folder for workspaces (deleted after each run)")
 	fs.Int64Var(&w.FloorMB, "floor-mb", 20480, "free disk (MiB) that must stay for the system")
 	fs.Int64Var(&w.RAMMB, "ram-mb", 0, "memory (MiB) offered to a job; jobs that need more are skipped (0: no limit)")

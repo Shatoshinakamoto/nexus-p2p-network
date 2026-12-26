@@ -44,6 +44,8 @@ import (
 
 const version = "0.4.0"
 
+const runnerOutHelp = "also log what the runner prints, to find out why a run fails (it can contain test questions and answers)"
+
 type multi []string
 
 func (m *multi) String() string     { return strings.Join(*m, ",") }
@@ -156,6 +158,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs.Var(&runnerArgs, "runner-arg", "argument for the runner (repeatable, no shell)")
 	fs.Var(&mods, "modality", "modality this host benchmarks: text|vision|image|video|audio|retrieval|omni (repeatable)")
 	fs.Var(&pass, "pass-env", "environment variable passed through to the runner (repeatable)")
+	runnerOut := fs.Bool("runner-output", false, runnerOutHelp)
 	timeout := fs.Duration("run-timeout", 2*time.Hour, "longest time one shard may run")
 	beat := fs.Duration("heartbeat", time.Minute, "time between lease heartbeats (keep below the gateway's lease)")
 	upload := fs.Bool("upload", false, "also upload result.json (at most 1 MiB) for the job's owner")
@@ -184,7 +187,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	c := &benchprov.Config{Gateway: *gw, APIKey: key, ScratchRoot: *scratch, FloorMB: *floor, RAMMB: *ram,
 		VRAMMB: *vram, Modalities: mods, Runner: append([]string{*runner}, runnerArgs...), PassEnv: pass,
 		RunTimeout: *timeout, Heartbeat: *beat, Upload: *upload, KeepDir: *keep, NoHF: !*hf, FreeRAM: node.AvailableRAM,
-		Log: logger.Printf}
+		RunnerOutput: *runnerOut, Log: logger.Printf}
 	if *advKey != "" {
 		ak, err := readAdvertKey(*advKey)
 		if err != nil {

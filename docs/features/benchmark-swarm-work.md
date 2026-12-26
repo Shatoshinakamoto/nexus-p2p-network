@@ -15,6 +15,10 @@ There is no server that hands out work, collects answers or could fail: every pr
 same public records and comes to the same answer. This follows the owner's rule of 2026-12-22 that benchmarking is
 decentralized like the community sharing hub.
 
+A job names what it wants measured by content id: a weights file, or a package of the community catalog that holds it. So
+the same provider serves jobs that people sign themselves and jobs that a gateway offers for models listed in its hub
+([gateway side](benchmark-swarm-relay.md)).
+
 It is opt-in twice: the runtime's owner turns on "Share benchmark results" (`share_bench`), and the provider starts
 this command with the model file, the benchmarks and the provider keys it accepts.
 
@@ -39,12 +43,13 @@ sequenceDiagram
 
 ### One pass
 
-The code is in `P2P-AI-Nodes/Go`: package `benchnet` (reading), and in `internal/benchprov` `swarmplan.go` (deciding) and
-`swarmwork.go` (doing). A pass has these steps:
+The code is in `P2P-AI-Nodes/Go`: package `benchnet` (reading), and in `internal/benchprov` `swarmplan.go` (deciding),
+`swarmpkg.go` (catalog packages) and `swarmwork.go` (doing). A pass has these steps:
 
 1. **Read and verify.** The lists of jobs, witnesses, claims, results and part records are read from the runtime on
    this machine. Every record is fetched once and verified here (content id, signature, fields, sizes). Apart from jobs,
-   a record is fetched only when an admitted provider signed it.
+   a record is fetched only when an admitted provider signed it. For jobs that name a package the runtime is asked for
+   its signed listing.
 2. **Witness.** For each new job the provider signs one witness with its own key. Witnesses give a job its place in
    the queue: its order time is the time of its k-th earliest witness (`--witnesses`; only admitted providers count, the
    submitter never does), so nobody can move a job forward by writing an early time into it.
@@ -61,9 +66,10 @@ The code is in `P2P-AI-Nodes/Go`: package `benchnet` (reading), and in `internal
 
 ### What a provider finds open
 
-A job is considered when it is for the content id of `--model-file` (the same content id as `nexus-share cid FILE`),
-names an offered `--suite`, needs no GPU and only text, fits the offered memory and the free disk above `--floor-mb`, is
-at most 30 days old, was not posted by this provider and has enough witnesses. Then:
+A job is considered when it is for the content id of `--model-file` (the same content id as `nexus-share cid FILE`) or
+for a catalog package around this file (see below), names an offered `--suite` and, when `--pack` is set for it, that test
+pack, needs no GPU and only text, fits the offered memory and the free disk above `--floor-mb`, is at most 30 days old, was
+not posted by this provider and has enough witnesses. Then:
 
 | Run | When it is open | Who may do it |
 |---|---|---|
@@ -86,6 +92,34 @@ at most 30 days old, was not posted by this provider and has enough witnesses. T
 - A provider signs a claim only when it can still change the outcome: not when a better-ranked one holds a live claim, not
   when another one is running already, and not when its own live claim still covers a whole run.
 - A job that failed here three times within a day is left to others.
+
+### Jobs that name a catalog package
+
+A community hub lists models as packages. The id of a package is the content id of its signed listing (the manifest), which
+names every file with its content id and size. The provider asks the runtime on its own machine for that listing, checks its
+hash and signature, and takes the package for its own model only when all of this is true:
+
+- the package is of the kind `model`;
+- it holds exactly one file with a whole model (`.gguf`, `.nxm`, `.dbrt` or `.nexus`), and the content id of this file is that
+  of `--model-file`;
+- it holds no other weights (for example `.safetensors`, `.bin` or `.onnx`) and no other file above 64 MiB.
+
+Then a run of the file is a run of the package, and the result names the package. Anything else is `other_model`: a package
+with a second GGUF (such as a vision part, `mmproj`), a model split over several files, or a `.safetensors` model, whose
+tokenizer and settings are in other files.
+
+- **The listing must be known here.** The runtime gets listings from the hub that its owner chose. When a job names a
+  package that the runtime does not know, the provider tells it to look at the hub again, at most once in ten minutes, and
+  finds the package in one of the next passes. Without a hub, or in Offline Mode, only listings that were added by hand
+  are known.
+- **The publisher stays out.** Who published a package never runs or checks jobs for it (`own_package`), and such runs by
+  others do not count.
+- **Many packages around one file.** Anyone can wrap the same file again and again, each time with a new id. When three ids of
+  this file (its own or packages) have a score of the same test within `--reuse-days`, further jobs count as answered
+  (`already_scored`). Before that, a score of one id does not answer a job for another one.
+- **The test pack.** A job can name the pack of questions by content id. The standard runner uses the pack this provider has
+  for the benchmark. With `--pack gsm8k=CID` only jobs that name this pack are taken (`other_pack`), so the score is about
+  the questions that were asked for. Use the same ids as the gateway's `GATEWAY_BENCH_SWARM_PACKS`.
 
 ### Which run counts
 
@@ -114,6 +148,11 @@ writes. Record fields: [benchmark records](../files/bench-record-formats.md) in 
 | Copies of one job keep a provider busy | One score answers all jobs for the same test | CWE-770 |
 | A flood of jobs uses up the room of a provider's key in the runtimes (5,000 records) | At most 2,000 of its own witnesses for other models and 1,000 more for its own model, 500 new ones per pass | CWE-770 |
 | A flood of records fills memory, or pushes honest ones out of sight | Records of strangers are not fetched; page, record and size limits; all 50,000 records that a runtime can hold are listed | CWE-770, CWE-400 |
+| A package passes for another model: same name with other weights, an extra adapter or a second model | Weights are compared by content id in a listing whose hash and signature were checked here; any doubt means another model | CWE-345, CWE-347, CWE-636 |
+| A publisher scores its own package, or votes for such a score | Its key never gets a run for it, and its runs for it do not count | CWE-345 |
+| Copies of one file in many packages keep a provider busy | Three scores for one file answer the rest | CWE-400 |
+| Made-up package ids slow a pass down or flood the hub | At most 500 look-ups per pass, all on this machine, in random order; an unknown id is asked for again after an hour or a new look at the hub; one look in ten minutes | CWE-400, CWE-770 |
+| Two of these programs share a work folder, and one deletes the other's running job when it starts | Each workspace has a lock that its program holds; only workspaces without a live lock are removed ([p2pbench](../commands/p2pbench.md)) | CWE-362 |
 | A result for another model, or a model swapped during the run | Result checked for key, model content id and benchmark; the model file is hashed after every run | CWE-367, CWE-345 |
 | The runner reads provider secrets, or data stays after a job | Clean environment, no shell, fresh workspace that is always deleted (owner rule: providers keep nothing) | CWE-78, CWE-459, CWE-526 |
 | The token leaks, or the command is pointed at another host | Token from an owner-only file, never printed; the runtime address must be literal loopback, no proxy, no redirects | CWE-522, CWE-532, CWE-918 |
@@ -144,6 +183,10 @@ p2pbench swarm-work --token-file ~/.config/nexus/runtime-token \
   same winners, and the same runner settings, or they can't work on the same job.
 - Checks need at least two admitted providers, a decision about a disagreement at least three.
 - **Update a group together.** Programs from before 2026-12-26 write no part records and run every job alone.
+- **Models from a hub.** Set the hub in the runtime (NEXUS Desktop: Swarm page, Community card, "Community hub"; routes in
+  nexus-engine's community sharing hub page) and turn Offline Mode off. After that new listings are found without your help.
+  A runtime starts with Offline Mode on every time, unless its owner's app switches it off:
+  `POST /v1/nexus/offline` with `{"offline_mode": false}`.
 - To post a job, sign it with `nexus-bench queue sign-job` and hand it to the network with
   [`p2pbench swarm-publish`](../commands/p2pbench.md). `verify_permille` in the job says how many results are checked
   (200 means about one check in five for each other provider).
@@ -160,9 +203,13 @@ one shard; jobs with more are skipped (`runtime_without_parts`), and nothing is 
 
 ## 6. Limitations and known risks
 
-- The provider must already have the model file; fetching it from the community share is not built.
-- The job's `pack_cid` is not fetched: the runner uses the pack the provider has for that benchmark. It is told the id
-  (`NEXUS_BENCH_PACK_CID`) and can refuse.
+- The provider must already have the model file; fetching it from the community share is not built. One program serves one
+  file; start it once per file. The programs may share one `--scratch` folder.
+- Packages with more than one model file, split models and `.safetensors` models are never recognized. Their jobs stay with
+  a gateway's own providers.
+- The job's `pack_cid` is not fetched: the runner uses the pack the provider has for that benchmark. Set `--pack` so that
+  only jobs for this pack are taken; a runner of your own can also compare `NEXUS_BENCH_PACK_CID`.
+- With `--reuse-days 0` only scores from after a job was posted answer it, so copies of a job cost more.
 - Jobs that need a GPU or anything but text are never taken.
 - Admitted providers who work together can outvote honest ones. The admitted list is the operator's decision.
 - A provider could copy another one's answers and sign them as its own check. Nothing in the records shows that.
@@ -180,14 +227,17 @@ one shard; jobs with more are skipped (`runtime_without_parts`), and nothing is 
 |---|---|
 | `the runtime refused the token` | The token file is not the management token of the runtime on this machine |
 | `other admitted providers contradicted at least N runs of this provider` | Two others measured something else, N times. Compare the model file, the quantization, the runner and its settings with theirs. When you are sure, raise `--max-strikes` |
-| every job `other_model` | The job's model content id is not the content id of `--model-file`; compare with `nexus-share cid FILE` |
+| every job `other_model` | The job's model is neither the content id of `--model-file` (compare with `nexus-share cid FILE`) nor a package around this file, or the runtime does not know the package yet: set the hub, turn Offline Mode off and wait for the next look (ten minutes at most) |
+| `own_package` | This provider published the package; others score it |
+| `other_pack` | The job names other questions than `--pack` allows |
+| `packages can't be looked up` | The runtime has no community catalog (too old, or without a settings folder). Jobs that name the file itself are not affected |
 | `waiting_for_witnesses` | Fewer admitted providers than `--witnesses` have seen the job; wait, or lower the number for a small group |
 | `other_settings`, `not_comparable` | Your runner uses another version, data set, seed or number of examples than the others. Use the same runner settings in the group |
 | `same_test_queued`, `already_scored` | Another job asks for the same score; it is run once |
 | `nothing_left_for_us` | You ran the open shards already, with other settings than the rest of the job |
 | `runtime_without_parts` | The runtime is older than part records; update nexus-engine |
 | always `lost` | Another admitted provider ranks ahead for these jobs; that is the rule working. It changes per job and shard |
-| `run_failed` | The runner failed, or its result was signed with another key, was for another model, or is one that is published already; see the log line |
+| `run_failed` | The runner failed, or its result was signed with another key, was for another model, or is one that is published already; see the log line. `--runner-output` shows what the runner printed |
 | `failed_before` | Three failures within a day; the job is tried again later, or by others |
 | `not_published_yet` | The run is done, but the runtime did not take its records (HTTP 507: its store is full). They are sent again in the next pass |
 | `the admitted list must contain this provider's own key` | Do not remove your own key; the command adds it itself |
