@@ -22,7 +22,7 @@
 - `p2preach`: the message for `too_many_forwards` says that the share of this device can be used up, not only the cap for all.
 - `p2plab`: empty lists in `findings.json` are `[]`. `tools` and `findings` were `null`.
 - Documents: where `effective_trust` stands in the answer to an approval, and who serves the revocation list of `p2phands`.
-- Three tests that depended on the speed of the computer.
+- Tests that depended on the speed of the computer.
 
 ## 2026-12-26 - A question about a text longer than one model can hold
 
