@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5e95561866cc333e32f184588ca9a85e0945e7786c87058838e41e4df9557a4c",
+   "size": 1319
+  },
+  "command.txt": {
+   "sha256": "42683d9e887a4b756bb3703730e890395248787bd68cb64d0fdc879d499b16b9",
+   "size": 91
+  },
+  "environment.md": {
+   "sha256": "5b8a894dbd3238a2bac551448fab6b57501b421b8152c5307dd3db922d6b5594",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "72c2ab96647f33b2548823a8b3552d1069b000679bcc66ded193f3f2f0251d4d",
+   "size": 5508
+  },
+  "results/summary.txt": {
+   "sha256": "6fcfddb46bf5a074cef5c27708748a99a988985a6b35689c4ac38dd743777506",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a0d0f2999f097c7489f4da4968555555ffe330f995dd20482f6a6efaf3b2ecc8",
+  "run_id": "2026-12-26_183943Z_ci-checks_62900df"
+ },
+ "run": {
+  "area": "ci-checks",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "c187cde00c3a54ed76b21b28cc5d8facc8ce4148",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T19:17:00Z",
+  "dirty": false,
+  "duration_s": 19.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_191700Z_ci-checks_c187cde",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 73,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Docs, DCO, contract and script checks after the merge with main",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

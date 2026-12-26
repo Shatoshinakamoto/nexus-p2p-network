@@ -2373,3 +2373,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_181341Z_go_8d1ee0c,2026-12-26T18:13:41Z,go,8d1ee0c,,cloud container,pass,70,0,13,"All three Go modules with the race detector: carry command, repeat and effect records"
 2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
+2026-12-26_191658Z_gateway-go_c187cde,2026-12-26T19:16:58Z,gateway-go,c187cde,claude/project-thread-1v2ag8,cloud container,pass,28,0,5,"Gateway: vet, build, all tests with race detection after the merge with main"
+2026-12-26_191659Z_node-go_c187cde,2026-12-26T19:16:59Z,node-go,c187cde,claude/project-thread-1v2ag8,cloud container,fail,0,2,0,"Node: vet, build, all tests with race detection after the merge with main"
+2026-12-26_191700Z_ci-checks_c187cde,2026-12-26T19:17:00Z,ci-checks,c187cde,claude/project-thread-1v2ag8,cloud container,pass,73,0,0,"Docs, DCO, contract and script checks after the merge with main"
+2026-12-26_192429Z_node-go_c187cde,2026-12-26T19:24:29Z,node-go,c187cde,claude/project-thread-1v2ag8,cloud container,pass,1,0,0,"Node: the reach package again, three times, alone"
