@@ -1,0 +1,164 @@
+---
+title: Only models whose licence fits
+description: Say which licences you accept, and the gateway answers only with a model that fits. How the rules work, what a refusal looks like, and what the filter cannot know.
+group: How the network works
+order: 55
+status: tested
+status_note: Automated tests cover the rules, and we ran the examples on one Linux computer; the request headers, the rule on a key and the ready-made sets have no archived run yet.
+ref: docs/features/licence-routing.md, docs/configuration/model-licenses.md
+lab: licence-routing-and-security-lab
+---
+# Only models whose licence fits
+
+:::plain A waiter who reads the ingredients
+You tell the waiter once: no nuts. From then on he serves only dishes whose ingredients he knows and that fit. A dish without a list stays in the kitchen. If you say nothing, he serves everything. He can only be as right as the lists that the kitchen gave him.
+:::
+
+Every AI model has a **licence**: the text that says what you may do with it. Some allow nearly everything, some forbid paid work, and a few forbid offering the model to other people at all.
+
+You can tell the **gateway**, the server that passes your question on, which licences you accept. If the model you ask for does not fit, you get a refusal and no answer. This is a filter and **not legal advice**. Read the licence itself before you build something on a model.
+
+## Set a rule
+
+**With a header**, an extra line that travels with a request:
+
+```bash
+curl -i http://127.0.0.1:8080/v1/chat/completions \
+  -H "Authorization: Bearer $P2P_KEY" -H "Content-Type: application/json" \
+  -H "X-P2P-Accept-Licenses: permissive" \
+  -d '{"model":"qwen-small","messages":[{"role":"user","content":"Capital of France?"}]}'
+```
+
+```text
+HTTP/1.1 200 OK
+X-P2p-License-Obligations: attribution
+X-P2p-Model-License: Apache-2.0
+```
+
+The last two lines (we left out the rest) name the licence and what it asks of you, here to name the author. This worked because our model stands on the operator's list, see below.
+
+| Header | What you write | Example |
+|---|---|---|
+| `X-P2P-Accept-Licenses` | Licences you accept, or ready-made sets | `apache-2.0, gemma` |
+| `X-P2P-License-Use` | What you want to do | `commercial` |
+| `X-P2P-Project-License` | The licence of your own work | `MIT` or `proprietary` |
+
+The ready-made sets are:
+
+- `permissive`: Apache-2.0, MIT, BSD-3-Clause, CC0 and CC-BY-4.0.
+- `copyleft`: the GPL family. Changes that you pass on must stay open.
+- `open-weights-policy`: Llama, Gemma, Qwen, DeepSeek and others with terms of their own.
+- `non-commercial`: models that forbid paid work.
+
+The word `commercial` drops models that forbid paid work. Llama or Gemma still pass, so read their terms. A project licence such as `MIT` has the same effect and no other. With any other word, or if your own licence forbids paid work, also name the licences you accept.
+
+**With a field in the request.** Name each licence, the sets do not work here:
+
+```json
+"licence": {"accepted": ["apache-2.0", "mit"], "unknown": "stop"}
+```
+
+**On a key.** The operator can attach the rule to a [key](gateway-keys-and-limits.html). It then holds for every chat with this key and for [agent runs](agent-runs.html). For agent runs, use this way:
+
+```bash
+curl http://127.0.0.1:8080/v1/admin/keys -H "Authorization: Bearer $ADMIN_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"shop","licence":{"accepted":["apache-2.0","mit"],"unknown":"stop"}}'
+```
+
+**On the command line.** [`p2pai`](repo:P2P-AI-Clients/Go/README.md), with `P2P_AI_URL` and `P2P_AI_KEY` set, can read the licence file in a folder and choose fitting model licences. If it finds none, or two that disagree, it stops.
+
+```bash
+p2pai chat -m qwen-small --licence-from-project . "Hi"
+```
+
+```text
+licence evidence: LICENSE: licence text -> mit
+project licence: mit; accepting model licences: apache-2.0, mit, bsd-3-clause, cc0-1.0, cc-by-4.0
+```
+
+:::warn Mind the spelling
+The headers are written with **s** (`License`), the field with **c** (`licence`). A header or field with another name is skipped, and then no rule applies. The answer to the key command above repeats the rule, so you can check it.
+:::
+
+## How the gateway knows a licence
+
+It looks in this order and takes the first answer:
+
+1. The operator's model catalogue.
+2. A file named by `GATEWAY_MODEL_LICENCES_FILE`. The repository has one with 20 models. Seven of them count only if the operator allows it, because only their model family was judged. A name must match exactly.
+3. The licence text that the gateway's **own** Ollama reports. Unclear text counts as unknown.
+4. Nodes that the operator named as trusted for this. We did not try this one.
+
+What any other volunteer's computer says can only make the choice smaller. If nothing is found, the licence is **unknown**. The file of our test:
+
+```json
+{"version": 1, "models": {"qwen-small": {"licence": "apache-2.0", "verified": true,
+  "source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"}}}
+```
+
+`GET /v1/models` shows a known licence in the field `p2p.licence`.
+
+## What happens with each model
+
+A plain chat on `/v1/chat/completions`:
+
+| Your rule | Licence of the model | Result |
+|---|---|---|
+| none | known or unknown | Answered |
+| none or any | forbids offering it to others | 403 `licence_conflict` |
+| any | fits | Answered |
+| any | not on your list, or unknown | 503 `licence_denied` |
+| the word `commercial` | research only | 403 `licence_conflict` |
+| a word or licence that does not exist | any | 400, no model is asked |
+
+The second row is on by default (`GATEWAY_LICENCE_SHARED_NETWORK`) and works only if the gateway knows the licence. A refusal looks like this (we broke the line):
+
+```json
+{"error":{"code":"licence_denied","message":"no model in this request's licence set can run
+on this network: node's model licence is not in the request's accepted set","type":"licence_denied"}}
+```
+
+To let one request use a model with an unknown licence, put `"unknown": "allow-this-request"` into the field. It has no effect together with one of the headers, or with a key whose rule does not allow it too.
+
+**Several rules at once.** Key, header and field can all hold a rule. Only what every one of them accepts is left, so the strictest wins. If nothing is left, the answer is 403.
+
+## In the apps
+
+| Part | State | How to use it |
+|---|---|---|
+| Web app, page Projects | Sends the rule with every chat of the project. The built-in demo engine does not apply it, a gateway does | Tick "Apply a licence block to every chat in this project" |
+| Desktop app, pages Models and Gateway | Makes the rule as text and sends nothing itself | "Copy JSON", then use it as the value of `licence` |
+
+Both offer five starting points, for example "Simple & permissive", and can suggest a rule from your project's licence file. That file stays on your computer. We ran only the automated tests of these parts.
+
+:::secure How it stays on the safe side
+- With a rule, an unknown licence is a refusal and not a guess (CWE-863).
+- Words and licences that do not exist, and wrong names inside a rule, get status 400 (CWE-20).
+- One rule can only narrow what another one accepts (NIST AC-6).
+- The gateway does not start with a licence file that has a mistake. Except on Windows, it also refuses a file that other users of the computer may change.
+:::
+
+:::honest What the filter does not do
+- It knows only what somebody wrote down. It cannot see what really runs on a computer it does not own.
+- It knows 25 licences. Every other one counts as unknown.
+- It covers chats, text completions, embeddings and agent runs, not the separate jobs for pictures and sound.
+- It does not check what you do with the answer. "Name the author" is a duty that you must follow yourself.
+- It says nothing about privacy. A volunteer whose computer answers a question can read it.
+- The licence file is read only when the gateway starts.
+- We tried most cases with a small stand-in for Ollama and one real model, not on Windows or macOS and not between computers on the internet.
+:::
+
+:::code Where it lives
+- [The known licences and the decision](repo:P2P-AI-Gateways/Go/internal/licence/licence.go)
+- [Headers and sets](repo:P2P-AI-Gateways/Go/internal/gateway/licence_headers.go) and [the field in the request](repo:P2P-AI-Gateways/Go/internal/gateway/licence_request.go)
+- [Where the gateway looks up a licence](repo:P2P-AI-Gateways/Go/internal/gateway/licence_facts.go) and [the list of 20 models](repo:deploy/model-licenses.json)
+- [The panel of the web app](repo:P2P-AI-Web/TypeScript/src/components/licence-panel.tsx) and [of the desktop app](repo:P2P-AI-Desktop/app/src/components/LicencePanel.tsx)
+- [Archived test run](repo:HistoryTest/runs/2026-12-08_042346Z_gateway_64d7fc1/RUN.md) of the licence list and the rule for models that may not be shared
+:::
+
+## Next steps
+
+- [Which engine answers](engines-and-nexus.html)
+- [Keys and limits of a gateway](gateway-keys-and-limits.html)
+- [All routes of the gateway](../api/gateway.html)

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c node --test site/tools/*.test.mjs && node site/tools/check.mjs && node site/tools/check-pages.mjs && node site/tools/check-labs.mjs && node site/tools/check-ecosystem.mjs --site p2p && node site/tools/browse.mjs

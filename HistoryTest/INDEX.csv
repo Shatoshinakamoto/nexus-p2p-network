@@ -2327,5 +2327,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_175108Z_teleport_cd28461,2026-12-22T17:51:08Z,teleport,cd28461,,cloud container,pass,68,0,14,"Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks"
 2026-12-22_184220Z_sandbox-job-env_be37089,2026-12-22T18:42:20Z,sandbox-job-env,be37089,,cloud container,pass,150,0,9,"Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)"
 2026-12-22_184731Z_sast_be37089,2026-12-22T18:47:31Z,sast,be37089,,cloud container,pass,4,0,0,"SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps"
+2026-12-26_132147Z_site_5ab818c,2026-12-26T13:21:47Z,site,5ab818c,,cloud container,fail,64,0,0,"Documentation site: every page opened in a real browser, page checks, site tools"
+2026-12-26_132538Z_ci-replay_5ab818c,2026-12-26T13:25:38Z,ci-replay,5ab818c,,cloud container,pass,248,0,1,GitHub job 'Script and Compose validation' run on a cloud machine
+2026-12-26_132601Z_site_5ab818c,2026-12-26T13:26:01Z,site,5ab818c,,cloud container,pass,64,0,0,"Documentation site: guides, tutorials, examples and API pages in a real browser"
 2026-12-26_133357Z_desktop_df00e5e,2026-12-26T13:33:57Z,desktop,df00e5e,claude/project-thread-nt08zq,cloud container,pass,88,0,0,Desktop app CI job replayed: view and Tauri shell
 2026-12-26_133403Z_desktop_df00e5e,2026-12-26T13:34:03Z,desktop,df00e5e,claude/project-thread-nt08zq,cloud container,pass,,,,"Desktop app in Chromium: every page, pickers, search, simple view, light and dark"

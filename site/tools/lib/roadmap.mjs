@@ -39,12 +39,13 @@ import { scrubText } from './scrub.mjs';
 
 /** Status keys in display order matching `assets/site.css` `.status-*` & `.bar-*` classes. */
 export const STATUS = [
-  { key: 'verified', label: 'done / verified', help: 'Checked [x] in the canonical plan with recorded test evidence.' },
-  { key: 'tested', label: 'implemented, tests pass', help: 'Implemented with passing component/local tests; higher acceptance gate open.' },
-  { key: 'partial', label: 'partial [~]', help: 'Partially built or tested; remaining acceptance criteria listed in the item.' },
-  { key: 'planned', label: 'open / planned [ ]', help: 'Open item not yet completed or verified.' },
-  { key: 'blocked', label: 'blocked', help: 'Waiting on dedicated hardware, multi-host runner, or maintainer decision.' },
-  { key: 'untested', label: 'not yet run', help: 'Code or documentation written; runtime test evidence still pending.' },
+  // `label` and `help` are for rows of a plan, `page` and `pageHelp` for the mark at the top of a guide.
+  { key: 'verified', label: 'done', help: 'Marked done in the plan, with a recorded test.', page: 'run for real', pageHelp: 'An archived run of the real program stands behind this page.' },
+  { key: 'tested', label: 'built, tests pass', help: 'Built, and its own tests pass. A larger check is still open.', page: 'tests pass', pageHelp: 'Automated tests pass. The note says what was not run for real.' },
+  { key: 'partial', label: 'partly done', help: 'Some of it works. The row says what is missing.', page: 'partly tested', pageHelp: 'Some of it was tested. The note says what was not.' },
+  { key: 'planned', label: 'open', help: 'Not finished.', page: 'planned', pageHelp: 'Not built yet.' },
+  { key: 'blocked', label: 'waiting', help: 'Waits for other hardware, a second computer or a decision.', page: 'waiting', pageHelp: 'Waits for other hardware, a second computer or a decision.' },
+  { key: 'untested', label: 'not run yet', help: 'Written, but nobody has run it.', page: 'not tested', pageHelp: 'Written, but nobody has run it.' },
 ];
 
 /** Read a fixed repo-relative file with LF normalization and scrubbing, or '' if missing. */
@@ -437,12 +438,12 @@ export function roadmapGenerators(ctx) {
       const m = rm.masterTotals;
       const p = rm.totals;
       let html = `<div class="stats">` +
-        `<span class="stat"><b>${rm.phases.length}</b> engineering phases (P0–P4) in <code>NEXT_TODO.md</code></span>` +
-        `<span class="stat"><b>${m.verified}</b> done <code>[x]</code> in <code>docs/MASTER-TODO.md</code></span>` +
-        `<span class="stat"><b>${m.partial}</b> partial <code>[~]</code> in <code>docs/MASTER-TODO.md</code></span>` +
-        `<span class="stat"><b>${rm.adr039Totals.verified}/${rm.adr039Totals.total}</b> ADR-039 multi-upstream phases built</span>` +
-        `<span class="stat"><b>${rm.adr038Totals.verified}/${rm.adr038Totals.total}</b> ADR-038 NEXUS runtime phases built</span>` +
-        `<span class="stat"><b>${rm.cppTodoTotals.verified}/${rm.cppTodoTotals.total}</b> C++20 distributed TODO items verified</span>` +
+        `<span class="stat"><b>${rm.phases.length}</b> phases in <code>NEXT_TODO.md</code></span>` +
+        `<span class="stat"><b>${m.verified}</b> goals done in <code>docs/MASTER-TODO.md</code></span>` +
+        `<span class="stat"><b>${m.partial}</b> partly done there</span>` +
+        `<span class="stat"><b>${rm.adr039Totals.verified}/${rm.adr039Totals.total}</b> steps of the multi-gateway node plan built</span>` +
+        `<span class="stat"><b>${rm.adr038Totals.verified}/${rm.adr038Totals.total}</b> steps of the NEXUS runtime plan built</span>` +
+        `<span class="stat"><b>${rm.cppTodoTotals.verified}/${rm.cppTodoTotals.total}</b> items of the split-model runtime done</span>` +
         `</div>\n`;
 
       html += phaseBar(m, `Master TODO progress across ${m.total} tracked goals`);
@@ -456,9 +457,9 @@ export function roadmapGenerators(ctx) {
         `<td class="num${ph.counts.planned ? '' : ' zero'}">${ph.counts.planned}</td></tr>`
       )).join('');
       html += `<div class="table-wrap"><table class="fields status-table"><thead><tr>` +
-        `<th>Phase</th><th>Engineering Goal (<code>NEXT_TODO.md</code>)</th><th>Items</th><th>Done <code>[x]</code></th><th>Partial <code>[~]</code></th><th>Open <code>[ ]</code></th>` +
+        `<th>Phase</th><th>Goal</th><th>Items</th><th>Done</th><th>Partly</th><th>Open</th>` +
         `</tr></thead><tbody>${phaseRows}` +
-        `<tr class="total"><td colspan="2"><strong>All P0–P4 checklist items</strong></td><td class="num">${p.total}</td><td class="num">${p.verified}</td><td class="num">${p.partial}</td><td class="num">${p.planned}</td></tr>` +
+        `<tr class="total"><td colspan="2"><strong>All phases</strong></td><td class="num">${p.total}</td><td class="num">${p.verified}</td><td class="num">${p.partial}</td><td class="num">${p.planned}</td></tr>` +
         `</tbody></table></div>\n`;
 
       if (rm.masterSections.length) {
@@ -468,18 +469,18 @@ export function roadmapGenerators(ctx) {
           `<td class="num${s.partial ? '' : ' zero'}">${s.partial}</td>` +
           `<td class="num${s.planned ? '' : ' zero'}">${s.planned}</td></tr>`
         )).join('');
-        html += `<h3>Repository Master-TODO Census (<code>docs/MASTER-TODO.md</code>)</h3>\n` +
+        html += `<h3>Goals by subject (<code>docs/MASTER-TODO.md</code>)</h3>\n` +
           `<div class="table-wrap"><table class="fields status-table"><thead><tr>` +
-          `<th>Workstream Section</th><th>Goals</th><th>Done <code>[x]</code></th><th>Partial <code>[~]</code></th><th>Open <code>[ ]</code></th>` +
+          `<th>Subject</th><th>Goals</th><th>Done</th><th>Partly</th><th>Open</th>` +
           `</tr></thead><tbody>${msRows}` +
-          `<tr class="total"><td><strong>Total across ${rm.masterSections.length} workstreams</strong></td><td class="num">${m.total}</td><td class="num">${m.verified}</td><td class="num">${m.partial}</td><td class="num">${m.planned}</td></tr>` +
+          `<tr class="total"><td><strong>All ${rm.masterSections.length} subjects</strong></td><td class="num">${m.total}</td><td class="num">${m.verified}</td><td class="num">${m.partial}</td><td class="num">${m.planned}</td></tr>` +
           `</tbody></table></div>\n`;
       }
 
       if (rm.statusUpdates.length) {
         const sRows = rm.statusUpdates.map((u) => `<tr><td><code>${esc(u.date)}</code></td><td>${esc(u.title)}</td></tr>`).join('');
-        html += `<h3>Recent Status Milestones (<code>STATUS.md</code>)</h3>\n` +
-          `<div class="table-wrap"><table class="fields"><thead><tr><th>Date</th><th>Recorded Handoff Milestone</th></tr></thead><tbody>${sRows}</tbody></table></div>\n`;
+        html += `<h3>Status notes (<code>STATUS.md</code>)</h3>\n` +
+          `<div class="table-wrap"><table class="fields"><thead><tr><th>Date</th><th>What changed</th></tr></thead><tbody>${sRows}</tbody></table></div>\n`;
       }
 
       // The very long generated lists. The page says what they are and shows no total: an audit of 2026-12-19 (written
@@ -500,9 +501,9 @@ export function roadmapGenerators(ctx) {
     'roadmap-phases': () => {
       let html = `<div class="filter-bar" data-filter-table>` +
         `<button class="btn is-on" type="button" data-filter="all">All (${rm.totals.total})</button>` +
-        `<button class="btn" type="button" data-filter="verified">Done [x] (${rm.totals.verified})</button>` +
-        `<button class="btn" type="button" data-filter="partial">Partial [~] (${rm.totals.partial})</button>` +
-        `<button class="btn" type="button" data-filter="planned">Open [ ] (${rm.totals.planned})</button>` +
+        `<button class="btn" type="button" data-filter="verified">Done (${rm.totals.verified})</button>` +
+        `<button class="btn" type="button" data-filter="partial">Partly done (${rm.totals.partial})</button>` +
+        `<button class="btn" type="button" data-filter="planned">Open (${rm.totals.planned})</button>` +
         `<span class="muted" data-filter-count></span></div>\n`;
 
       for (const ph of rm.phases) {
@@ -515,7 +516,7 @@ export function roadmapGenerators(ctx) {
           `<td>${esc(it.text)}</td></tr>`
         )).join('');
         html += `<div class="table-wrap"><table class="fields tasks"><thead><tr>` +
-          `<th>Status</th><th>Track</th><th>Checklist Item (from <code>NEXT_TODO.md</code>)</th>` +
+          `<th>Status</th><th>Part</th><th>Item in <code>NEXT_TODO.md</code></th>` +
           `</tr></thead><tbody>${rows}</tbody></table></div>\n`;
       }
 
@@ -523,9 +524,9 @@ export function roadmapGenerators(ctx) {
         const gRows = rm.gates.map((g) => (
           `<tr><td><code>${esc(g.id)}</code></td><td>${esc(g.level)}</td><td>${esc(g.proof)}</td><td>${esc(g.blocks)}</td></tr>`
         )).join('');
-        html += `<h2 id="release-gates">Ordered Test Ladder &amp; Release Gates (G0–G9)</h2>\n` +
+        html += `<h2 id="release-gates">Test steps before a release (G0 to G9)</h2>\n` +
           `<div class="table-wrap"><table class="fields"><thead><tr>` +
-          `<th>Gate</th><th>Test Level</th><th>Required Proof</th><th>Blocks Next Gate?</th>` +
+          `<th>Gate</th><th>Test</th><th>What has to be shown</th><th>Stops the next gate?</th>` +
           `</tr></thead><tbody>${gRows}</tbody></table></div>\n`;
       }
 
@@ -534,9 +535,9 @@ export function roadmapGenerators(ctx) {
           `<tr><td><code>${esc(m.id)}</code></td><td><strong>${esc(m.title)}</strong></td>` +
           `<td>${esc(m.goal)}</td><td>${esc(m.deliverables.join(' · '))}</td></tr>`
         )).join('');
-        html += `<h2 id="distributed-cpp-milestones">C++20 Distributed Runtime Milestones (M0–M8)</h2>\n` +
+        html += `<h2 id="distributed-cpp-milestones">Split-model runtime, milestones M0 to M8</h2>\n` +
           `<div class="table-wrap"><table class="fields"><thead><tr>` +
-          `<th>Milestone</th><th>Title</th><th>Goal</th><th>Deliverables (<code>P2P-AI-Distributed/CPP/docs/ROADMAP.md</code>)</th>` +
+          `<th>Milestone</th><th>Title</th><th>Goal</th><th>Parts (<code>P2P-AI-Distributed/CPP/docs/ROADMAP.md</code>)</th>` +
           `</tr></thead><tbody>${cRows}</tbody></table></div>\n`;
       }
 
@@ -550,22 +551,22 @@ export function roadmapGenerators(ctx) {
       const plannedRows = totalRows - doneRows - blockedRows;
 
       let html = `<div class="stats">` +
-        `<span class="stat"><b>${rm.adr039Totals.verified} / ${rm.adr039Totals.total}</b> ADR-039 Multi-Upstream &amp; Dev-Orchestrator phases (<code>M0</code>–<code>M12</code>)</span>` +
-        `<span class="stat"><b>${rm.adr038Totals.verified} / ${rm.adr038Totals.total}</b> ADR-038 NEXUS Runtime phases (<code>E0a</code>–<code>E11</code>)</span>` +
-        `<span class="stat"><b>${rm.masterPhaseTotals.verified} / ${rm.masterPhaseTotals.total}</b> ADR-032/037 Master Gateway &amp; Stuns phases (Phases 1–6)</span>` +
-        `<span class="stat"><b>${rm.cppMilestones.length}</b> C++20 distributed milestones (<code>M0</code>–<code>M8</code>)</span>` +
-        `<span class="stat"><b>${rm.cppTodoTotals.verified} / ${rm.cppTodoTotals.total}</b> C++20 <code>TODO.md</code> items verified <code>[x]</code></span>` +
+        `<span class="stat"><b>${rm.adr039Totals.verified} / ${rm.adr039Totals.total}</b> steps: nodes for several gateways (ADR-039)</span>` +
+        `<span class="stat"><b>${rm.adr038Totals.verified} / ${rm.adr038Totals.total}</b> steps: NEXUS runtime on the network (ADR-038)</span>` +
+        `<span class="stat"><b>${rm.masterPhaseTotals.verified} / ${rm.masterPhaseTotals.total}</b> steps: public directory and address servers (ADR-032, ADR-037)</span>` +
+        `<span class="stat"><b>${rm.cppMilestones.length}</b> milestones: split-model runtime</span>` +
+        `<span class="stat"><b>${rm.cppTodoTotals.verified} / ${rm.cppTodoTotals.total}</b> items of its list done</span>` +
         `</div>\n`;
 
       html += `<div class="filter-bar" data-filter-table>` +
-        `<button class="btn is-on" type="button" data-filter="all">All ADR phases (${totalRows})</button>` +
-        `<button class="btn" type="button" data-filter="verified">Built / verified (${doneRows})</button>` +
-        `<button class="btn" type="button" data-filter="blocked">Blocked (${blockedRows})</button>` +
+        `<button class="btn is-on" type="button" data-filter="all">All steps (${totalRows})</button>` +
+        `<button class="btn" type="button" data-filter="verified">Built (${doneRows})</button>` +
+        `<button class="btn" type="button" data-filter="blocked">Waiting (${blockedRows})</button>` +
         `<button class="btn" type="button" data-filter="planned">Planned (${plannedRows})</button>` +
         `<span class="muted" data-filter-count></span></div>\n`;
 
       // 1. ADR-039 Multi-Upstream & Dev-Orchestrator (M0, M1a..M1c, M2..M12)
-      html += `<h2 id="adr-039-multi-upstream">ADR-039: Multi-Upstream Nodes &amp; Dev-Orchestrators (<code>M0</code>, <code>M1a</code>–<code>M1c</code>, <code>M2</code>–<code>M12</code>) <span class="count">${rm.adr039Phases.length}</span></h2>\n`;
+      html += `<h2 id="adr-039-multi-upstream">ADR-039: one node for several gateways, and personal slots <span class="count">${rm.adr039Phases.length}</span></h2>\n`;
       html += phaseBar(rm.adr039Totals, 'ADR-039 milestone progress');
       const a39Rows = rm.adr039Phases.map((p) => (
         `<tr data-status="${escAttr(p.status)}">` +
@@ -576,14 +577,14 @@ export function roadmapGenerators(ctx) {
         `<td>${esc(p.needs)}</td></tr>`
       )).join('');
       html += `<div class="table-wrap"><table class="fields tasks"><thead><tr>` +
-        `<th>Phase</th><th>Status</th><th>Deliverable (<code>docs/features/multi-upstream-dev-orchestrators-plan.md</code>)</th><th>Repos</th><th>Depends On</th>` +
+        `<th>Phase</th><th>Status</th><th>What (<code>docs/features/multi-upstream-dev-orchestrators-plan.md</code>)</th><th>Repository</th><th>Needs</th>` +
         `</tr></thead><tbody>${a39Rows}</tbody></table></div>\n`;
 
       // 2. ADR-038 NEXUS Engine Integration (E0a..E11)
-      html += `<h2 id="adr-038-nexus-runtime">ADR-038: NEXUS Engine Network Runtime &amp; Parity Gate (<code>E0a</code>–<code>E11</code>) <span class="count">${rm.adr038Phases.length}</span></h2>\n`;
+      html += `<h2 id="adr-038-nexus-runtime">ADR-038: the NEXUS runtime on the network <span class="count">${rm.adr038Phases.length}</span></h2>\n`;
       html += phaseBar(rm.adr038Totals, 'ADR-038 milestone progress');
       if (rm.parityNote) {
-        html += `<p class="muted"><strong>Parity Gate Status (<code>docs/features/nexus-parity-gate.md</code>):</strong> ${esc(rm.parityNote)}</p>\n`;
+        html += `<p class="muted"><strong>The gate that compares NEXUS with a reference engine (<code>docs/features/nexus-parity-gate.md</code>):</strong> ${esc(rm.parityNote)}</p>\n`;
       }
       const a38Rows = rm.adr038Phases.map((p) => (
         `<tr data-status="${escAttr(p.status)}">` +
@@ -594,11 +595,11 @@ export function roadmapGenerators(ctx) {
         `<td>${esc(p.needs)}</td></tr>`
       )).join('');
       html += `<div class="table-wrap"><table class="fields tasks"><thead><tr>` +
-        `<th>Phase</th><th>Status</th><th>Deliverable (<code>docs/features/nexus-network-runtime-plan.md</code>)</th><th>Repos</th><th>Depends On</th>` +
+        `<th>Phase</th><th>Status</th><th>What (<code>docs/features/nexus-network-runtime-plan.md</code>)</th><th>Repository</th><th>Needs</th>` +
         `</tr></thead><tbody>${a38Rows}</tbody></table></div>\n`;
 
       // 3. ADR-032 / ADR-037 Master Gateway & P2P-AI-Stuns (Phases 1-6 + M1-M7)
-      html += `<h2 id="adr-032-master-gateway">ADR-032 &amp; ADR-037: Master Gateway &amp; P2P-AI-Stuns (Phases 1–6 &amp; <code>M1</code>–<code>M7</code>) <span class="count">${rm.masterPhases.length}</span></h2>\n`;
+      html += `<h2 id="adr-032-master-gateway">ADR-032 and ADR-037: public directory and address servers <span class="count">${rm.masterPhases.length}</span></h2>\n`;
       html += phaseBar(rm.masterPhaseTotals, 'ADR-032 Master Gateway & Stuns progress');
       const mpRows = rm.masterPhases.map((p) => (
         `<tr data-status="${escAttr(p.status)}">` +
@@ -609,21 +610,21 @@ export function roadmapGenerators(ctx) {
         `<td>${esc(p.note)}</td></tr>`
       )).join('');
       html += `<div class="table-wrap"><table class="fields tasks"><thead><tr>` +
-        `<th>Phase</th><th>Status</th><th>Deliverable (<code>docs/features/master-gateway-design.md</code>)</th><th>Repo</th><th>Recorded State</th>` +
+        `<th>Phase</th><th>Status</th><th>What (<code>docs/features/master-gateway-design.md</code>)</th><th>Repo</th><th>State</th>` +
         `</tr></thead><tbody>${mpRows}</tbody></table></div>\n`;
 
       if (rm.masterDecisions.length) {
         const mdRows = rm.masterDecisions.map((d) => (
           `<tr><td><code>${esc(d.id)}</code></td><td>${esc(d.question)}</td><td>${esc(d.chosen)}</td><td>${esc(d.alternative)}</td></tr>`
         )).join('');
-        html += `<h3 id="adr-032-m1-m7-decisions">Maintainer Design Decisions (<code>M1</code>–<code>M7</code>, updated by ADR-037 opt-in rule)</h3>\n` +
+        html += `<h3 id="adr-032-m1-m7-decisions">Decisions M1 to M7</h3>\n` +
           `<div class="table-wrap"><table class="fields"><thead><tr>` +
-          `<th>ID</th><th>Design Question</th><th>Adopted Rule</th><th>Alternative Considered</th>` +
+          `<th>No.</th><th>Question</th><th>Decision</th><th>Other choice</th>` +
           `</tr></thead><tbody>${mdRows}</tbody></table></div>\n`;
       }
 
       // 4. C++20 Distributed Runtime (M0-M8 + live TODO.md census)
-      html += `<h2 id="cpp-distributed-roadmap">C++20 Distributed Runtime (<code>M0</code>–<code>M8</code> &amp; Live <code>TODO.md</code> Census)</h2>\n`;
+      html += `<h2 id="cpp-distributed-roadmap">The runtime for split models</h2>\n`;
       html += phaseBar(rm.cppTodoTotals, `C++20 distributed TODO progress (${rm.cppTodoTotals.total} items)`);
       const cppSecRows = rm.cppTodoSections.map((s) => (
         `<tr><td><strong>${esc(s.title)}</strong></td><td class="num">${s.total}</td>` +
@@ -632,9 +633,9 @@ export function roadmapGenerators(ctx) {
         `<td class="num${s.planned ? '' : ' zero'}">${s.planned}</td></tr>`
       )).join('');
       html += `<div class="table-wrap"><table class="fields status-table"><thead><tr>` +
-        `<th>C++20 Runtime Track (<code>P2P-AI-Distributed/CPP/docs/TODO.md</code>)</th><th>Items</th><th>Done <code>[x]</code></th><th>Partial <code>[~]</code></th><th>Open <code>[ ]</code></th>` +
+        `<th>Part (<code>P2P-AI-Distributed/CPP/docs/TODO.md</code>)</th><th>Items</th><th>Done</th><th>Partly</th><th>Open</th>` +
         `</tr></thead><tbody>${cppSecRows}` +
-        `<tr class="total"><td><strong>Total C++20 distributed checklist items</strong></td><td class="num">${rm.cppTodoTotals.total}</td>` +
+        `<tr class="total"><td><strong>All items</strong></td><td class="num">${rm.cppTodoTotals.total}</td>` +
         `<td class="num">${rm.cppTodoTotals.verified}</td><td class="num">${rm.cppTodoTotals.partial}</td><td class="num">${rm.cppTodoTotals.planned}</td></tr>` +
         `</tbody></table></div>\n`;
 
@@ -645,7 +646,7 @@ export function roadmapGenerators(ctx) {
         )).join('');
         html += `<h3 id="cpp-m0-m8-milestones">C++20 Architectural Milestones (<code>M0</code>–<code>M8</code>)</h3>\n` +
           `<div class="table-wrap"><table class="fields"><thead><tr>` +
-          `<th>Milestone</th><th>Title</th><th>Goal</th><th>Deliverables (<code>P2P-AI-Distributed/CPP/docs/ROADMAP.md</code>)</th>` +
+          `<th>Milestone</th><th>Title</th><th>Goal</th><th>Parts (<code>P2P-AI-Distributed/CPP/docs/ROADMAP.md</code>)</th>` +
           `</tr></thead><tbody>${cmRows}</tbody></table></div>\n`;
       }
 
