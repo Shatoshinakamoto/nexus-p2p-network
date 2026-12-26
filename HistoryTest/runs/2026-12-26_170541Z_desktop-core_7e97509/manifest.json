@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ea8a72834500b125c49b3a81159ead0c26b7b63abd620c2e3a122dc93548c2ee",
+   "size": 1471
+  },
+  "command.txt": {
+   "sha256": "c8d01e6f99d885080c88c3cc4775a94da026bf0d0679c7ba27690515f06d88d8",
+   "size": 152
+  },
+  "environment.md": {
+   "sha256": "5e69d44a435708fe91656f8768d6ad47673bd66e2855f75835caf635c96dd81c",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "e12ae73b1d7059c8626302ab62e8151220af43df71646b8aa15b446661da50ac",
+   "size": 21956
+  },
+  "results/summary.txt": {
+   "sha256": "9f625f3b9e1b7e5bcd554b7e68e22f8a8bd7d31dc3b3951a75dcd9e606a20e8d",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "fc7333a7d8f8bc6ddb2c1afc11cbe304839e36805994baf36ee0aedba0643f47",
+  "run_id": "2026-12-26_170333Z_desktop_ab7755b"
+ },
+ "run": {
+  "area": "desktop-core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7e97509605d6292062771583ea587efd71cbae0a",
+  "count_unit": "",
+  "date_utc": "2026-12-26T17:05:41Z",
+  "dirty": false,
+  "duration_s": 18.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_170541Z_desktop-core_7e97509",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "easy-use-ui",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop core with the refreshed setup file list",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
