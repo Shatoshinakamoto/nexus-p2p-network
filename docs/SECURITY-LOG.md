@@ -62,6 +62,24 @@
 - **Accepted risk:** a page on the list is in the bundle only as a link, so a pattern that is too broad would leave pages out without an error. `--list` marks every such page, the bundle says how many it links, and the command page gives the steps for a new entry. `--check` does not see a change of a linked page that keeps its size. The listed size is the size on disk: `.gitattributes` now keeps the 13 pages on LF line endings, but a Windows clone made earlier with CRLF line endings lists other sizes until those files are checked out again.
 - **Verification:** `python3 -I scripts/test_build_docs_bundle.py`: 25 passed on Python 3.11, 3.12 and 3.13. The tests cover a page over the real cap on the list (linked, not read), the same bytes off the list (exit code 2), a symbolic link out of the root, a name with markup in it, and a missing page. `python3 scripts/build_docs_bundle.py`, then `--check`: exit 0, 771 pages copied in and 13 linked. The changed tool and the tool from `main` write the same bytes when no page is on the list. Bandit 1.9.4 and Semgrep 1.184.0 (`p/default`) on the script: no finding. `git status --short docs/roadmap`: empty, so the 13 pages are unchanged.
 
+## 2026-12-26 — Training board: two more signed records, and files carried between NEXUS Desktop and a gateway (LTS-7, LTS-8, DST-8)
+- **Type:** hardening (new features with their controls)
+- **CVE / CWE / advisory:** none; CWE-22, CWE-345, CWE-400, CWE-459, CWE-862; NIST SP 800-53 AC-3, AC-4, SI-7
+- **Severity:** not scored; no released weakness is fixed
+- **Affected:** `P2P-AI-Clients/Go/cmd/p2pai/{train,train_carry,train_provide}.go`, `P2P-AI-Clients/Go/p2pai/training.go`,
+  `P2P-AI-Gateways/Go/internal/gateway/train_board.go`, `P2P-AI-Nodes/Go/sharepkg/distilrecord.go`
+- **What changed:** `p2pai train carry` moves the files of one exchange folder over a gateway. The board and the Go reader know the
+  record of a repeated training and the record of benchmarks before and after a lesson.
+- **Why it is secure now:** the carrier decides nothing. Data leaves only as the sealed package that the person released, for the
+  claim named beside it; anything not sealed is refused. Only names that are content ids count, and a job's name has to be the
+  id of its bytes. A job the person removed is taken back from the board while its data is still here. Only the one who ordered
+  both jobs can post their comparison, once, and `agrees` and `improved` have to follow from the numbers in the record.
+- **Accepted risks:** the machine that trains can read the rows; its deletion is its own word.
+- **Dependencies:** none added or raised.
+- **Verification:** [`2026-12-26_181341Z_go_8d1ee0c`](../HistoryTest/runs/2026-12-26_181341Z_go_8d1ee0c/RUN.md) (all Go tests with the
+  race detector), [`2026-12-26_182305Z_train-board_8d1ee0c`](../HistoryTest/runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md) (real
+  programs and a real model): passed.
+
 ## 2026-12-26 — Public test keys in the secret scan's exception list
 - **Type:** accepted risk (false positives)
 - **CVE / CWE / advisory:** none

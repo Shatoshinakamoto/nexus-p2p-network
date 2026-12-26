@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "73de412109f9e011751a18915b7074ad92377b8e259b2ae3df56f373725f33b9",
+   "size": 1644
+  },
+  "command.txt": {
+   "sha256": "c5d2d3aaf858f644623edab39e4506d5cde5219c75854a76b32c4e1313086fd6",
+   "size": 86
+  },
+  "environment.md": {
+   "sha256": "760914f564dd9dd1effecb29f7523c1d182c62bbd184073328cc1972863f3177",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "1699164ee5042a8b8b7b2efde3d8a878fbd5eac6fe7cd8dd663394be20df72fe",
+   "size": 6095
+  },
+  "results/summary.txt": {
+   "sha256": "ff85143f91dfc1dcc64e1c88e23fea9f2550548275d02ffd0f5c2205399dea1b",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea2c2bd138473838508048851e1e828c4feb02d71922bed9228b33f46da75aa7",
+  "run_id": "2026-12-26_162649Z_gateway_4b7baed"
+ },
+ "run": {
+  "area": "go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8d1ee0cbe62ef730449177034a5213fe67e91aa2",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T18:13:41Z",
+  "dirty": false,
+  "duration_s": 550.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_181341Z_go_8d1ee0c",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 70,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": 13,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "All three Go modules with the race detector: carry command, repeat and effect records",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
