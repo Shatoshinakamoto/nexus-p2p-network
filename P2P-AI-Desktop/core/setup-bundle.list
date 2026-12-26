@@ -1334,6 +1334,9 @@
 644 P2P-AI-Nodes/Go/internal/guardrail/guardrail_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/access.go
 644 P2P-AI-Nodes/Go/internal/hostapi/client.go
+644 P2P-AI-Nodes/Go/internal/hostapi/control.go
+644 P2P-AI-Nodes/Go/internal/hostapi/control_test.go
+644 P2P-AI-Nodes/Go/internal/hostapi/control_windows_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/fake_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/files.go
 644 P2P-AI-Nodes/Go/internal/hostapi/helpers_test.go
@@ -1341,6 +1344,8 @@
 644 P2P-AI-Nodes/Go/internal/hostapi/hostapi_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/pty_linux.go
 644 P2P-AI-Nodes/Go/internal/hostapi/pty_other.go
+644 P2P-AI-Nodes/Go/internal/hostapi/realpath_other.go
+644 P2P-AI-Nodes/Go/internal/hostapi/realpath_windows.go
 644 P2P-AI-Nodes/Go/internal/hostapi/server.go
 644 P2P-AI-Nodes/Go/internal/hostapi/sessions.go
 644 P2P-AI-Nodes/Go/internal/hostapi/terminal_test.go
