@@ -26,6 +26,12 @@
 //	                        port forward or as a file. Never deletes the old copy, never writes over a folder.
 //	                        Exit 0 done, 1 refused, unreachable or not confirmed, 2 bad arguments, key or log.
 //
+//	p2pnode --view-op layout-show|layout-set|layout-remove|layout-put|layout-watch|usage-show|usage-sync|serve [--view-...]
+//	                        SHP-N11, SHP-N12 what the machines of one fleet show each other (view.go,
+//	                        docs/commands/p2pnode-view.md): the workspaces and agent tabs of a machine, and an index of
+//	                        agent sessions and token use. Nothing is shared before `serve` names it.
+//	                        Exit 0 done, 1 refused, unreachable or changed meanwhile, 2 bad arguments, key or log.
+//
 //	p2pnode --keygen FILE   create the node identity key in FILE once (owner-only, keyfile*.go) or read the
 //	                        existing one, print the node's peer id and exit. The volunteer setup uses it to name
 //	                        the gateway's own tools node (GATEWAY_LOCAL_TOOL_PEERS, ADR-037 P3) before it starts.
@@ -105,6 +111,8 @@ func run() int {
 	fleetArgs.register(fs)
 	var teleArgs teleportFlags
 	teleArgs.register(fs)
+	var viewArgs viewFlags
+	viewArgs.register(fs)
 	logJSON := fs.Bool("log-json", false, "write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -121,11 +129,19 @@ func run() int {
 		return contributorProof(*contribProof, *contribGW, *contribCh)
 	}
 	teleportGiven := teleArgs.given(fs)
-	if teleportGiven || fleetArgs != (fleetFlags{}) {
+	viewGiven := viewArgs.given(fs)
+	if teleportGiven || viewGiven || fleetArgs != (fleetFlags{}) {
 		if err := noStrayWords(fs); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			return 2
 		}
+	}
+	if teleportGiven && viewGiven {
+		fmt.Fprintln(os.Stderr, "p2pnode: --teleport-* and --view-* arguments are two commands: use one at a time")
+		return 2
+	}
+	if viewGiven {
+		return viewRun(viewArgs, fleetArgs, *cfgPath, os.Stdout, os.Stderr)
 	}
 	if teleportGiven {
 		// Checked as a whole there: an unknown action, a missing one, and any --fleet-op beside it are errors.
@@ -135,7 +151,7 @@ func run() int {
 		return fleetRun(fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if fleetArgs != (fleetFlags{}) {
-		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op or --teleport-op")
+		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op, --teleport-op or --view-op")
 		return 2
 	}
 	if *keygen != "" {
@@ -252,6 +268,7 @@ func run() int {
 		code := n.Run(*once)
 		close(runDone)
 		n.Shutdown() // stops the workspace toolkit and removes its folder; idempotent
+		n.Exec.FlushUse()
 		select {
 		case <-switched:
 			var ok bool // the watcher already applied the hysteresis rule
