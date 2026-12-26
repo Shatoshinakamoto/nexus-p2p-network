@@ -261,20 +261,37 @@ func (s *Store) prune() {
 }
 
 // removeTree removes dir and everything in it. Folders without the right to write (a Go module cache has them) get it back
-// first; links are removed, never followed. A program that still has a file open blocks this on Windows for a moment.
+// first. A program that still has a file open blocks this on Windows for a moment.
 func removeTree(dir string) error {
 	var err error
 	for try := 0; try < 40; try++ {
 		if err = os.RemoveAll(dir); err == nil {
 			return nil
 		}
-		_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, werr error) error {
-			if d != nil && d.IsDir() { // #nosec G302 -- a folder needs the x bit; it is this account's own and is removed next
-				_ = os.Chmod(p, 0o700)
-			}
-			return nil
-		})
+		openFolders(dir)
 		time.Sleep(50 * time.Millisecond)
 	}
 	return err
+}
+
+// openFolders gives this account the right to every folder in dir.
+//
+// Security: CWE-59 / CWE-367; the names were chosen by a job. They are used below an os.Root, so a link, also one that is put
+// there between the look and the change, never leads out of dir.
+func openFolders(dir string) {
+	if st, err := os.Lstat(dir); err != nil || !st.IsDir() {
+		return
+	}
+	_ = os.Chmod(dir, 0o700) // #nosec G302 -- a folder needs the x bit; it is this account's own and is removed next
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return
+	}
+	defer root.Close()
+	_ = fs.WalkDir(root.FS(), ".", func(p string, d fs.DirEntry, _ error) error {
+		if d != nil && d.IsDir() {
+			_ = root.Chmod(p, 0o700)
+		}
+		return nil
+	})
 }

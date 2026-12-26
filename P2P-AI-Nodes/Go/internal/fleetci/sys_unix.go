@@ -48,7 +48,8 @@ func endMarked(id string) {
 			if err != nil || pid <= 1 || pid == os.Getpid() {
 				continue
 			}
-			env, err := os.ReadFile(filepath.Join(d, "environ")) // empty for a process that has ended
+			// #nosec G304 -- /proc/<number>/environ; empty for a process that has ended
+			env, err := os.ReadFile(filepath.Join(d, "environ"))
 			if err == nil && bytes.Contains(append(env, 0), mark) {
 				found = syscall.Kill(pid, syscall.SIGKILL) == nil || found
 			}
