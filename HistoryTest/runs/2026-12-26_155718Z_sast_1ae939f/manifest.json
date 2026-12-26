@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "085fa0409e6d8e087a29790682a2766d211eb0e8034434efdada55c03dc04e48",
+   "size": 1602
+  },
+  "command.txt": {
+   "sha256": "f0b04ff3e6b7334ec6873db990881f757884aad25523de5da2d40bb5189b317a",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "7c1698edf12f79fa47ac8ad0ef181525418e7b07604769ba3d2ec93ad4821b00",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "15e63324c5a4485ba3d5195074150fdeddd249b5e55e96a72e1318533cd4ebc3",
+   "size": 302
+  },
+  "results/summary.txt": {
+   "sha256": "ef7396c2a35b676538cc0219a63dd4c081abc32c9857c14266c1c1ffa53a3077",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23dded23a170801231bc4709e2a68ca0237c0b0d10a6b5fdfd3193dd6919c4b0",
+  "run_id": "2026-12-26_155403Z_web_53d5fe2"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1ae939f41a98f9e13d69ac603738f74fd8dc737f",
+  "count_unit": "",
+  "date_utc": "2026-12-26T15:57:18Z",
+  "dirty": false,
+  "duration_s": 319.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_155718Z_sast_1ae939f",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
