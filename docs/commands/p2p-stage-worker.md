@@ -1,7 +1,7 @@
 # `p2p_stage_worker`
 
 ## Purpose
-Serves the **tail stage** of a two-node layer-sharded model over mutually authenticated TLS 1.3. It loads only its own layer range of a pinned GGUF file once, listens with `MtlsListener`, and serves head node sessions until it is stopped: one at a time by default, or up to `--sessions` (1-16) at the same time, each on its own KV cache next to the one loaded copy of the weights (added 2026-11-23, rank 10). Each session must carry an `ExecutionPlan` signed by a trusted gateway (the Go gateway signs them with `POST /v1/admin/plans`, see [features/gateway-plan-signing.md](../features/gateway-plan-signing.md)). The head side is [`p2p_stage_head`](p2p-stage-head.md). The protocol is described in [`P2P-AI-Distributed/CPP/docs/features/sharded-inference.md`](../../P2P-AI-Distributed/CPP/docs/features/sharded-inference.md), and the transport in [`mtls-transport.md`](../../P2P-AI-Distributed/CPP/docs/features/mtls-transport.md).
+Serves the **tail stage** of a layer-sharded model, or since 2026-12-26 a **middle stage** of a chain ([pipeline-chains.md](../features/pipeline-chains.md)), over mutually authenticated TLS 1.3. It loads only its own layer range of a pinned GGUF file once, listens with `MtlsListener`, and serves head node sessions until it is stopped: one at a time by default, or up to `--sessions` (1-16) at the same time, each on its own KV cache next to the one loaded copy of the weights (added 2026-11-23, rank 10). Each session must carry an `ExecutionPlan` signed by a trusted gateway (the Go gateway signs them with `POST /v1/admin/plans`, see [features/gateway-plan-signing.md](../features/gateway-plan-signing.md)). The head side is [`p2p_stage_head`](p2p-stage-head.md). The protocol is described in [`P2P-AI-Distributed/CPP/docs/features/sharded-inference.md`](../../P2P-AI-Distributed/CPP/docs/features/sharded-inference.md), and the transport in [`mtls-transport.md`](../../P2P-AI-Distributed/CPP/docs/features/mtls-transport.md).
 
 Source: `P2P-AI-Distributed/CPP/runtime/src/stage_worker_main.cpp` (binary), `runtime/src/stage_worker.cpp` and `runtime/include/p2pgpu/stage_worker.hpp` (library code, unit-tested by `test_mtls` cases 15-20 and 32).
 
@@ -14,6 +14,8 @@ p2p_stage_worker --listen IPV4:PORT --ca CA.pem --cert NODE.pem --key NODE.key [
                  --model MODEL.gguf --model-sha256 HEX --layers BEGIN:END --ledger PATH
                  [--allow-digest HEX] [--n-ctx N] [--threads N] [--backend NAME] [--gpu-device N] [--sessions N] [--max-sessions N]
                  [--recv-timeout-ms N] [--send-timeout-ms N] [--accept-timeout-ms N] [--protocol-range MIN:MAX]
+                 [--next PEER_ID=IPV4:PORT ...] [--next-codec NAME] [--connect-timeout-ms N] [--accept-compressed on|off]
+                 [--queue N] [--queue-timeout-ms N] [--sessions-per-peer N]
 p2p_stage_worker --help
 ```
 
@@ -62,6 +64,13 @@ Every flag takes exactly one value (`--flag value`). Flags marked "repeatable" c
 | `--send-timeout-ms` | integer | 10000 | 100-600000 | no | Deadline for each frame sent to the head. A head that stops reading is dropped (CWE-400). |
 | `--accept-timeout-ms` | integer | 1000 | 100-60000 | no | Poll interval for new connections, and the TLS handshake deadline (slowloris defence). Also how quickly the worker notices SIGINT or SIGTERM. |
 | `--protocol-range` | `MIN:MAX` | `1:1` | decimal, `1 <= MIN <= MAX <= 1000` | no | PRC-F-09 (built 2026-12-12). Stage-protocol versions this tail speaks. Used only when a head announces its own range in the signed Open; the tail answers the highest common version in its signed Ack, or refuses with a signed `UnsupportedVersion` before the plan is consumed. A head that sends the legacy Open is served as before (version 1). See [protocol-v0.2.md](../../P2P-AI-Distributed/CPP/protocol/protocol-v0.2.md) section 8. |
+| `--next` | `PEER_ID=IPV4:PORT`, repeatable | none | each peer once, at most 64, not this node | for a middle stage | Address book of the stages this worker may connect to (2026-12-26). The signed plan names the next peer, this list its address. A peer that is not listed is refused, so a plan cannot send this node anywhere else (CWE-918). |
+| `--next-codec` | `none`, `lz4`, `zstd`, `adaptive`, `f16` | `none` | | no | How a middle stage sends activations on. Same meaning as the head's `--activation-codec`; `f16` needs `--protocol-range` with a maximum of 2 or more. |
+| `--connect-timeout-ms` | integer | 5000 | 100-60000 | no | A middle stage's limit for connecting to the next stage. |
+| `--accept-compressed` | `on` or `off` | `off` | | no | Accept lz4 and zstd activations from the stage before. The unpacked size is checked against the tensor size before anything is unpacked (CWE-409). |
+| `--queue` | integer | 0 | 0-256 | no | Authenticated connections that may wait for a free slot. 0 keeps the old behaviour: nothing waits in the worker. The next free slot goes to the peer with the fewest running sessions, then to the one served longest ago (CWE-400). |
+| `--queue-timeout-ms` | integer | 10000 | 100-600000 | no | Longest wait in the queue; then the connection is closed. |
+| `--sessions-per-peer` | integer | 0 (no cap) | 0-16 | no | Most sessions one peer may run at the same time (CWE-770). Needs `--queue`. |
 | `--help`, `-h` | | | | | Print usage and exit 0. Must be the only argument. |
 | `--print-public-key` | path | | seed file | | Separate mode: print the node's Ed25519 **public** key (64 hex characters) for a seed file and exit 0, without starting the worker. The seed goes through the same checks as `--identity-seed`. Must be the first argument, followed only by the seed path. Use it to add this node to its peers' trust files. The seed itself is never printed. |
 
@@ -81,7 +90,7 @@ None are read. All configuration comes from flags, so it is visible in the servi
 |---|---|
 | 0 | Clean stop (signal or `--max-sessions` reached), `--help`, or `--print-public-key` succeeded. |
 | 1 | Runtime error: the model failed to load (wrong file, SHA-256 mismatch, built without llama.cpp) or the listener could not start (bad TLS files, port in use). |
-| 2 | Usage or configuration error: a bad or missing flag, an unusable identity seed, a bad trust file, a trusted gateway without a key, or `--layers` that is not the model's tail. |
+| 2 | Usage or configuration error: a bad or missing flag, an unusable identity seed, a bad trust file, a trusted gateway without a key, or `--layers` that do not end at the model's last layer on a worker without `--next`. |
 
 ## Output
 After the model loads, one line says where the stage runs, for example `stage layers 12:24 on Vulkan0 (backend vulkan): weights 234 MiB (0 MiB of them in host memory), kv cache 6 MiB for 1 session(s)`. The KV figure is the total of all `--sessions` slots. The device name comes from the driver and is cut to printable ASCII (CWE-117).
@@ -103,6 +112,7 @@ stage worker stopped: sessions_ok=1 sessions_rejected=1 handshakes_failed=1 step
 | `listening` | The listener is up on `port`; `slots` is `--sessions`. Every connection line also names the `slot` (KV cache) the session used. |
 | `handshake_failed` | A TCP client did not complete mTLS: wrong CA, revoked or missing certificate, or too slow. The connection never reached the protocol. The code is `InvalidArgument` for every TLS verification failure; the OpenSSL reason is not logged. |
 | `connection_accepted` | mTLS succeeded. `peer` is the peer id from the verified certificate's SPIFFE ID. The client is not authorized yet. |
+| `queue_refused`, `queue_expired` | A waiting connection was closed: the queue, or the share of this peer in it, was full; or it waited longer than `--queue-timeout-ms`. |
 | `session_ok` | The plan verified and the session ended normally. `steps` is the number of tail compute steps. |
 | `session_rejected` | The session was refused or failed. Common codes: `PlanReplay` (plan already used), `NotAssigned` (the certificate does not match the plan's head, or the plan does not give this node its layers), `UntrustedSigner`, `BadSignature`, `PlanExpired`, `ModelNotAllowed`, `ResourceExhausted` (ledger full or unwritable). |
 
@@ -139,6 +149,12 @@ p2p_stage_worker --listen 0.0.0.0:7443 \
 Advanced, long prompts on slow CPUs and a fixed number of sessions (for a batch job or a test):
 ```
 p2p_stage_worker ... --n-ctx 4096 --recv-timeout-ms 60000 --send-timeout-ms 20000 --max-sessions 100
+```
+
+A middle stage (layers 8 to 16) that passes on to node-c, with a fair queue:
+```
+p2p_stage_worker ... --layers 8:16 --next node-c=10.0.0.13:7443 --protocol-range 1:2 --next-codec f16 \
+  --accept-compressed on --sessions 4 --queue 16 --sessions-per-peer 2
 ```
 
 A systemd unit should add the usual sandboxing: `User=p2p-worker`, `NoNewPrivileges=yes`, `ProtectSystem=strict`, `ReadWritePaths=/var/lib/p2p-worker`, `PrivateTmp=yes`, `CapabilityBoundingSet=` (empty), and `UMask=0077`.

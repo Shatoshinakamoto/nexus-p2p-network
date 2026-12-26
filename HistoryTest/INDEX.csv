@@ -2330,3 +2330,18 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_132147Z_site_5ab818c,2026-12-26T13:21:47Z,site,5ab818c,,cloud container,fail,64,0,0,"Documentation site: every page opened in a real browser, page checks, site tools"
 2026-12-26_132538Z_ci-replay_5ab818c,2026-12-26T13:25:38Z,ci-replay,5ab818c,,cloud container,pass,248,0,1,GitHub job 'Script and Compose validation' run on a cloud machine
 2026-12-26_132601Z_site_5ab818c,2026-12-26T13:26:01Z,site,5ab818c,,cloud container,pass,64,0,0,"Documentation site: guides, tutorials, examples and API pages in a real browser"
+2026-12-26_134557Z_gateway_bec0678,2026-12-26T13:45:57Z,gateway,bec0678,,cloud container,fail,0,2,0,"Gateway: full Go suite with the race detector (shard checks, tool executor, home-less embeddings)"
+2026-12-26_135059Z_node-go_bec0678,2026-12-26T13:50:59Z,node-go,bec0678,,cloud container,pass,40,0,8,"Go node: full suite with the race detector (p2pshard address book, codec, waiting line)"
+2026-12-26_135338Z_desktop_bec0678,2026-12-26T13:53:38Z,desktop,bec0678,,cloud container,pass,79,0,0,"Desktop pages: type check, unit tests, both builds and the page package smoke test"
+2026-12-26_135343Z_cpp-distributed_bec0678,2026-12-26T13:53:43Z,cpp-distributed,bec0678,,cloud container,pass,24,0,,C++ runtime: ctest 24 of 24 with a real model
+2026-12-26_135343Z_split-sessions_bec0678,2026-12-26T13:53:43Z,split-sessions,bec0678,,cloud container,pass,18,0,,"Split session end to end, three stages plus a spare, f16 activations: 18 of 18"
+2026-12-26_135344Z_compression_bec0678,2026-12-26T13:53:44Z,compression,bec0678,,cloud container,pass,1,0,,Go lz4 against zstd and gzip for node answers
+2026-12-26_135344Z_desktop-ui-smoke_bec0678,2026-12-26T13:53:44Z,desktop-ui-smoke,bec0678,,cloud container,pass,84,0,,Desktop UI smoke after the host split: 84 of 84
+2026-12-26_135344Z_split-sessions_bec0678,2026-12-26T13:53:44Z,split-sessions,bec0678,,cloud container,pass,11,0,,"Split session end to end, two stages: 11 of 11"
+2026-12-26_135344Z_stage-bench_bec0678,2026-12-26T13:53:44Z,stage-bench,bec0678,,cloud container,pass,2,0,,Split pipeline and collectives benchmarks on one machine
+2026-12-26_135700Z_cpp-distributed-sanitizers_23ab998,2026-12-26T13:57:00Z,cpp-distributed-sanitizers,23ab998,,cloud container,fail,,,,C++ runtime under AddressSanitizer and UndefinedBehaviorSanitizer
+2026-12-26_135807Z_cpp-distributed-sanitizers_2b10267,2026-12-26T13:58:07Z,cpp-distributed-sanitizers,2b10267,,cloud container,fail,,,,"C++ runtime under AddressSanitizer and UndefinedBehaviorSanitizer, after the lz4 empty-input fix"
+2026-12-26_135844Z_gateway_2b10267,2026-12-26T13:58:44Z,gateway,2b10267,,cloud container,pass,128,0,0,"Gateway: the packages that failed in the full run, after the fixes"
+2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e,2026-12-26T14:00:49Z,cpp-distributed-sanitizers,c57ba5e,,cloud container,pass,,,,"C++ runtime under the sanitizers, after both lz4 empty-size fixes"
+2026-12-26_140126Z_cpp-distributed_c57ba5e,2026-12-26T14:01:26Z,cpp-distributed,c57ba5e,,cloud container,pass,,,,"C++ runtime: ctest as in CI (no llama.cpp), final sources"
+2026-12-26_140422Z_stage-bench_c57ba5e,2026-12-26T14:04:22Z,stage-bench,c57ba5e,,cloud container,pass,1,0,,Ring all-reduce and the tensor-parallel estimate

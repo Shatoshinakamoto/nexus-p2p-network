@@ -14,10 +14,17 @@ It then starts the gateway, the tail worker and p2pshard, and checks:
 6. a correctly signed request with a forged plan is refused by the head (502, and the head's exit code 2 is logged);
 7. the prompt text appears in no log.
 
+With `--second-split` (2026-12-26) it starts a middle stage and a spare machine as well and also checks:
+
+8. a redundant sample ran on the spare (`GATEWAY_SHARD_SAMPLE_SHARE`), and both pipelines gave the same text;
+9. a direct three-stage run answers; the head is killed in the middle of an answer, the checkpoint file does not show the prompt, and the resumed answer equals the whole one;
+10. with the tail gone, the answer moves to the spare and is the same.
+
 ## Synopsis
 ```
 python3 scripts/split_session_e2e.py --gateway BIN --p2pshard BIN --head BIN --worker BIN --model FILE.gguf
     --layers N --split K [--backend cpu|vulkan|rocm|hip|cuda|metal] [--head-gpu I] [--tail-gpu J]
+    [--second-split M] [--activation-codec none|lz4|zstd|adaptive|f16]
     [--model-sha256 HEX] [--tokens N] [--n-ctx N] [--out DIR] [--keep]
 ```
 
@@ -27,6 +34,8 @@ python3 scripts/split_session_e2e.py --gateway BIN --p2pshard BIN --head BIN --w
 | `--model` | path | required | The GGUF file |
 | `--layers` | int | required | The model's layer count |
 | `--split` | int | required | First tail layer. The head runs `[0, split)` and the tail `[split, layers)` |
+| `--second-split` | int | none | First layer of the third stage, between `--split` and `--layers`. The middle stage runs `[split, second-split)`. Adds the checks 8 to 10 |
+| `--activation-codec` | choice | `none` | Codec of every hop: `none`, `lz4`, `zstd`, `adaptive` or `f16` |
 | `--backend` | choice | `cpu` | Backend of both stages |
 | `--head-gpu`, `--tail-gpu` | int | 0 | Local GPU index of each stage (for example 0 and 1 for two cards) |
 | `--model-sha256` | hex | computed | Skips hashing a large file when you already know its digest |
@@ -55,6 +64,10 @@ Output: one `PASS` or `FAIL` line per check, the answer text, and the summary `s
 # Linux CPU, Qwen2.5-0.5B (24 layers) split in half
 python3 scripts/split_session_e2e.py --gateway gateway --p2pshard p2pshard --head build/p2p_stage_head \
   --worker build/p2p_stage_worker --model qwen2.5-0.5b-instruct-q4_0.gguf --layers 24 --split 12 --out out/
+# Three stages and a spare, half-precision activations
+python3 scripts/split_session_e2e.py --gateway gateway --p2pshard p2pshard --head build/p2p_stage_head \
+  --worker build/p2p_stage_worker --model qwen2.5-0.5b-instruct-q8_0.gguf --layers 24 --n-ctx 512 \
+  --split 8 --second-split 16 --activation-codec f16 --out out/
 # Windows, two GPUs through Vulkan
 python scripts\split_session_e2e.py --gateway gateway.exe --p2pshard p2pshard.exe --head p2p_stage_head.exe ^
   --worker p2p_stage_worker.exe --model qwen2.5-32b.gguf --layers 64 --split 46 --backend vulkan --head-gpu 0 --tail-gpu 1

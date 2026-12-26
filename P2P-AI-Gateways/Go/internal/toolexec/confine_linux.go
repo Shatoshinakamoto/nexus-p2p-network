@@ -22,7 +22,7 @@ import (
 )
 
 // allowed are the calls the Go runtime needs while it computes and reads and writes pipes.
-var allowed = append([]uintptr{
+var allowed = append([]uint32{
 	unix.SYS_READ, unix.SYS_WRITE, unix.SYS_CLOSE, unix.SYS_FSTAT, unix.SYS_FCNTL,
 	unix.SYS_MUNMAP, unix.SYS_MADVISE, unix.SYS_MINCORE, unix.SYS_BRK,
 	unix.SYS_RT_SIGACTION, unix.SYS_RT_SIGPROCMASK, unix.SYS_RT_SIGRETURN, unix.SYS_SIGALTSTACK,
@@ -70,14 +70,15 @@ func filter(pid int) []unix.SockFilter {
 	p = append(p, jump(jeq, uint32(unix.SYS_CLONE3), 0, 1), stmt(ret, retErrno|uint32(unix.ENOSYS)))
 	// A signal only to this process itself (the runtime preempts its threads with tgkill).
 	p = append(p, jump(jeq, uint32(unix.SYS_TGKILL), 0, 4),
+		// #nosec G115 -- a Linux process number is positive and at most 2^22
 		stmt(ld, offA0), jump(jeq, uint32(pid), 0, 1), stmt(ret, retAllow), eperm)
 	// Memory, but never executable memory (no injected code).
-	for _, nr := range []uintptr{unix.SYS_MMAP, unix.SYS_MPROTECT} {
-		p = append(p, jump(jeq, uint32(nr), 0, 4),
+	for _, nr := range []uint32{unix.SYS_MMAP, unix.SYS_MPROTECT} {
+		p = append(p, jump(jeq, nr, 0, 4),
 			stmt(ld, offA0+16), jump(jset, unix.PROT_EXEC, 1, 0), stmt(ret, retAllow), eperm)
 	}
 	for _, nr := range allowed {
-		p = append(p, jump(jeq, uint32(nr), 0, 1), stmt(ret, retAllow))
+		p = append(p, jump(jeq, nr, 0, 1), stmt(ret, retAllow))
 	}
 	return append(p, eperm)
 }
@@ -103,6 +104,7 @@ func confine() error {
 		return err
 	}
 	prog := filter(os.Getpid())
+	// #nosec G115 -- the program has about 100 fixed instructions; the kernel refuses more than 4096
 	fprog := unix.SockFprog{Len: uint16(len(prog)), Filter: &prog[0]}
 	// TSYNC puts the filter and no_new_privs on all threads or fails; a positive result is a thread that could not follow.
 	r, _, e := unix.RawSyscall(unix.SYS_SECCOMP, seccompSetModeFilter, seccompFlagTSync, uintptr(unsafe.Pointer(&fprog)))

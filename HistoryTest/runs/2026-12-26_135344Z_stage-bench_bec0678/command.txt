@@ -1,0 +1,1 @@
+p2p_stage_bench --mode pipeline / --mode collectives

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "29350455933ea2ef1ca654129e7d42bec2f0e2e13dc90bf3517fc5b44ce09e8d",
+   "size": 1583
+  },
+  "command.txt": {
+   "sha256": "941aaab677793f98e0cbde1496508175ef59d2bd3464819ec88850f5b684e4bd",
+   "size": 29
+  },
+  "environment.md": {
+   "sha256": "abb60d1f1171d8f7747b3e389d3a8453bdb6aefe8696575ee4c2bba08af4380a",
+   "size": 162
+  },
+  "logs/ctest-llama.txt": {
+   "sha256": "7459a1dedd6cd7643bfd9b536bef80b9a0ce50f554ba92d2ad4491671af1f9a8",
+   "size": 2261
+  },
+  "results/summary.txt": {
+   "sha256": "bb51273ba7ca1510a30441ccf4056103878f0609c662820654ba725aa75b256d",
+   "size": 267
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b05a36008e57acdcf6c04e1e233c288321e7b945039368eeb13472e24c887adf",
+  "run_id": "2026-12-26_135338Z_desktop_bec0678"
+ },
+ "run": {
+  "area": "cpp-distributed",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T13:53:43Z",
+  "commit": "bec06785ce6f7147600491f4a11ee993aa1c4d7b",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:53:43Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135343Z_cpp-distributed_bec0678",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 24,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "finish-distributed-runtime-rows",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "C++ runtime: ctest 24 of 24 with a real model",
+  "verdict": "pass",
+  "verdict_reason": "24 of 24"
+ },
+ "schema": 1
+}

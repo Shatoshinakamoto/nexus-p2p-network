@@ -112,6 +112,8 @@ func (g *Gateway) afterShardAnswer(ctx context.Context, n *Node, body Map, answe
 			sc.skipped.Add(1) // SECURITY: bounded (CWE-770); a skipped sample is only a sample less
 			return
 		}
+		// The sample must outlive the request that it copies; checkTimeout ends it.
+		// #nosec G118 -- a context of its own on purpose, with a time limit
 		go func() {
 			defer func() { <-sc.slot }()
 			ctx, cancel := context.WithTimeout(context.WithValue(context.Background(), noChecksKey{}, true), checkTimeout)

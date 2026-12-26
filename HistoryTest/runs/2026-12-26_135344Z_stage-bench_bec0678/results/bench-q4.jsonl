@@ -1,0 +1,114 @@
+llama_model_loader: loaded meta data with 26 key-value pairs and 291 tensors from /tmp/models/qwen2.5-0.5b-instruct-q4_k_m.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = qwen2
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                               general.name str              = qwen2.5-0.5b-instruct
+llama_model_loader: - kv   3:                            general.version str              = v0.1
+llama_model_loader: - kv   4:                           general.finetune str              = qwen2.5-0.5b-instruct
+llama_model_loader: - kv   5:                         general.size_label str              = 630M
+llama_model_loader: - kv   6:                          qwen2.block_count u32              = 24
+llama_model_loader: - kv   7:                       qwen2.context_length u32              = 32768
+llama_model_loader: - kv   8:                     qwen2.embedding_length u32              = 896
+llama_model_loader: - kv   9:                  qwen2.feed_forward_length u32              = 4864
+llama_model_loader: - kv  10:                 qwen2.attention.head_count u32              = 14
+llama_model_loader: - kv  11:              qwen2.attention.head_count_kv u32              = 2
+llama_model_loader: - kv  12:                       qwen2.rope.freq_base f32              = 1000000.000000
+llama_model_loader: - kv  13:     qwen2.attention.layer_norm_rms_epsilon f32              = 0.000001
+llama_model_loader: - kv  14:                          general.file_type u32              = 15
+llama_model_loader: - kv  15:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  16:                         tokenizer.ggml.pre str              = qwen2
+llama_model_loader: - kv  17:                      tokenizer.ggml.tokens arr[str,151936]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+llama_model_loader: - kv  18:                  tokenizer.ggml.token_type arr[i32,151936]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  19:                      tokenizer.ggml.merges arr[str,151387]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+llama_model_loader: - kv  20:                tokenizer.ggml.eos_token_id u32              = 151645
+llama_model_loader: - kv  21:            tokenizer.ggml.padding_token_id u32              = 151643
+llama_model_loader: - kv  22:                tokenizer.ggml.bos_token_id u32              = 151643
+llama_model_loader: - kv  23:               tokenizer.ggml.add_bos_token bool             = false
+llama_model_loader: - kv  24:                    tokenizer.chat_template str              = {%- if tools %}\n    {{- '<|im_start|>...
+llama_model_loader: - kv  25:               general.quantization_version u32              = 2
+llama_model_loader: - type  f32:  121 tensors
+llama_model_loader: - type q5_0:  133 tensors
+llama_model_loader: - type q8_0:   13 tensors
+llama_model_loader: - type q4_K:   12 tensors
+llama_model_loader: - type q6_K:   12 tensors
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = Q4_K - Medium
+print_info: file size   = 462.96 MiB (6.16 BPW) 
+init_tokenizer: [REDACTED:secret] tokenizer for type 2
+load: 0 unused tokens
+load: control token: 151660 '<|fim_middle|>' is not marked as EOG
+load: control token: 151656 '<|video_pad|>' is not marked as EOG
+load: control token: 151653 '<|vision_end|>' is not marked as EOG
+load: control token: 151649 '<|box_end|>' is not marked as EOG
+load: control token: 151647 '<|object_ref_end|>' is not marked as EOG
+load: control token: 151644 '<|im_start|>' is not marked as EOG
+load: control token: 151648 '<|box_start|>' is not marked as EOG
+load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: control token: 151655 '<|image_pad|>' is not marked as EOG
+load: control token: 151654 '<|vision_pad|>' is not marked as EOG
+load: control token: 151659 '<|fim_prefix|>' is not marked as EOG
+load: control token: 151661 '<|fim_suffix|>' is not marked as EOG
+load: control token: 151651 '<|quad_end|>' is not marked as EOG
+load: control token: 151646 '<|object_ref_start|>' is not marked as EOG
+load: control token: 151652 '<|vision_start|>' is not marked as EOG
+load: control token: 151650 '<|quad_start|>' is not marked as EOG
+load: printing all EOG tokens:
+load:   - 128247 ('</s>')
+load:   - 151643 ('<|endoftext|>')
+load:   - 151645 ('<|im_end|>')
+load:   - 151662 ('<|fim_pad|>')
+load:   - 151663 ('<|repo_name|>')
+load:   - 151664 ('<|file_sep|>')
+load: special tokens cache size = 23
+load: token to piece cache size = 0.9310 MB
+print_info: arch                  = qwen2
+print_info: vocab_only            = 1
+print_info: no_alloc              = 0
+print_info: vocab type            = BPE
+print_info: n_vocab               = 151936
+print_info: n_merges              = 151387
+print_info: BOS token             = 151643 '<|endoftext|>'
+print_info: EOS token             = 151645 '<|im_end|>'
+print_info: EOT token             = 151645 '<|im_end|>'
+print_info: PAD token             = 151643 '<|endoftext|>'
+print_info: LF token              = 198 'Ċ'
+print_info: FIM PRE token         = 151659 '<|fim_prefix|>'
+print_info: FIM SUF token         = 151661 '<|fim_suffix|>'
+print_info: FIM MID token         = 151660 '<|fim_middle|>'
+print_info: FIM PAD token         = 151662 '<|fim_pad|>'
+print_info: FIM REP token         = 151663 '<|repo_name|>'
+print_info: FIM SEP token         = 151664 '<|file_sep|>'
+print_info: EOG token             = 128247 '</s>'
+print_info: EOG token             = 151643 '<|endoftext|>'
+print_info: EOG token             = 151645 '<|im_end|>'
+print_info: EOG token             = 151662 '<|fim_pad|>'
+print_info: EOG token             = 151663 '<|repo_name|>'
+print_info: EOG token             = 151664 '<|file_sep|>'
+print_info: max token length      = 256
+llama_model_load: vocab only - skipping tensors
+{"kind":"model","layers":24,"split":12,"n_embd":896,"weight_bytes":485452288,"prompt_tokens":128,"new_tokens":16}
+{"kind":"run","link":"loopback","codec":"none","chunk":128,"prefill_ms":761.8,"decode_ms_per_token":28.98,"bytes_sent":512704,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":1188861,"probe_rtt_us":140}
+{"kind":"run","link":"loopback","codec":"lz4","chunk":128,"prefill_ms":618.3,"decode_ms_per_token":29.74,"bytes_sent":512704,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":1194958,"probe_rtt_us":142}
+{"kind":"run","link":"loopback","codec":"zstd","chunk":128,"prefill_ms":794.1,"decode_ms_per_token":29.15,"bytes_sent":476797,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":1153548,"probe_rtt_us":179}
+{"kind":"run","link":"loopback","codec":"adaptive","chunk":128,"prefill_ms":774.7,"decode_ms_per_token":27.18,"bytes_sent":512500,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":1125081,"probe_rtt_us":151}
+{"kind":"run","link":"loopback","codec":"f16","chunk":128,"prefill_ms":659.1,"decode_ms_per_token":27.01,"bytes_sent":256464,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":1247562,"probe_rtt_us":157}
+{"kind":"run","link":"lan-1g","codec":"none","chunk":128,"prefill_ms":769.1,"decode_ms_per_token":29.02,"bytes_sent":512704,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":517559,"probe_rtt_us":623}
+{"kind":"run","link":"lan-1g","codec":"lz4","chunk":128,"prefill_ms":787.4,"decode_ms_per_token":29.49,"bytes_sent":512704,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":507170,"probe_rtt_us":604}
+{"kind":"run","link":"lan-1g","codec":"zstd","chunk":128,"prefill_ms":791.5,"decode_ms_per_token":28.11,"bytes_sent":476797,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":511625,"probe_rtt_us":598}
+{"kind":"run","link":"lan-1g","codec":"adaptive","chunk":128,"prefill_ms":550.9,"decode_ms_per_token":29.71,"bytes_sent":512500,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":510255,"probe_rtt_us":604}
+{"kind":"run","link":"lan-1g","codec":"f16","chunk":128,"prefill_ms":793.8,"decode_ms_per_token":27.15,"bytes_sent":256464,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":522199,"probe_rtt_us":624}
+{"kind":"run","link":"wifi","codec":"none","chunk":128,"prefill_ms":819.9,"decode_ms_per_token":33.78,"bytes_sent":512704,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":166295,"probe_rtt_us":4346}
+{"kind":"run","link":"wifi","codec":"lz4","chunk":128,"prefill_ms":827.0,"decode_ms_per_token":32.42,"bytes_sent":512704,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":165743,"probe_rtt_us":4402}
+{"kind":"run","link":"wifi","codec":"zstd","chunk":128,"prefill_ms":721.4,"decode_ms_per_token":36.00,"bytes_sent":476797,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":168513,"probe_rtt_us":4481}
+{"kind":"run","link":"wifi","codec":"adaptive","chunk":128,"prefill_ms":820.8,"decode_ms_per_token":30.08,"bytes_sent":512500,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":168662,"probe_rtt_us":4379}
+{"kind":"run","link":"wifi","codec":"f16","chunk":128,"prefill_ms":669.9,"decode_ms_per_token":28.05,"bytes_sent":256464,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":168229,"probe_rtt_us":4366}
+{"kind":"run","link":"wan-50m","codec":"none","chunk":128,"prefill_ms":903.0,"decode_ms_per_token":69.03,"bytes_sent":512704,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":47871,"probe_rtt_us":40694}
+{"kind":"run","link":"wan-50m","codec":"lz4","chunk":128,"prefill_ms":748.9,"decode_ms_per_token":68.81,"bytes_sent":512704,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":47989,"probe_rtt_us":40701}
+{"kind":"run","link":"wan-50m","codec":"zstd","chunk":128,"prefill_ms":829.6,"decode_ms_per_token":72.45,"bytes_sent":476797,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":47975,"probe_rtt_us":40698}
+{"kind":"run","link":"wan-50m","codec":"adaptive","chunk":128,"prefill_ms":881.7,"decode_ms_per_token":68.20,"bytes_sent":512500,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":47823,"probe_rtt_us":40658}
+{"kind":"run","link":"wan-50m","codec":"f16","chunk":128,"prefill_ms":862.2,"decode_ms_per_token":70.34,"bytes_sent":256464,"bytes_f32":512704,"same_tokens":16,"of":16,"probe_kbps":47840,"probe_rtt_us":40627}
+{"kind":"run","link":"loopback","codec":"none","chunk":8,"prefill_ms":1235.7,"decode_ms_per_token":33.89,"bytes_sent":512884,"bytes_f32":512884,"same_tokens":16,"of":16,"probe_kbps":1135436,"probe_rtt_us":157}
+{"kind":"run","link":"loopback","codec":"none","chunk":32,"prefill_ms":678.5,"decode_ms_per_token":26.05,"bytes_sent":512740,"bytes_f32":512740,"same_tokens":16,"of":16,"probe_kbps":1151016,"probe_rtt_us":157}
+{"kind":"run","link":"wan-50m","codec":"none","chunk":8,"prefill_ms":1943.4,"decode_ms_per_token":70.63,"bytes_sent":512884,"bytes_f32":512884,"same_tokens":16,"of":16,"probe_kbps":47928,"probe_rtt_us":40693}
+{"kind":"run","link":"wan-50m","codec":"none","chunk":32,"prefill_ms":1123.9,"decode_ms_per_token":73.22,"bytes_sent":512740,"bytes_f32":512740,"same_tokens":16,"of":16,"probe_kbps":47457,"probe_rtt_us":40703}
+{"kind":"kv_cache","context":128,"token_ms_with_cache":29.64,"token_ms_recomputed":799.75,"cache_bytes":3735552}

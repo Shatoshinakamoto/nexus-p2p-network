@@ -1,0 +1,11 @@
+id: 2026-12-26_135700Z_cpp-distributed-sanitizers_23ab998
+verdict: fail
+verdict_reason: The command ended with exit code 8.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 8
+duration_s: 37.3
+commit: 23ab998a4af9d4ef9525650b0b4c5acc05fe4c9b
+machine: cloud

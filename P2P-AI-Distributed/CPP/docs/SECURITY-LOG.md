@@ -1,5 +1,13 @@
 # Security Log
 
+## 2026-12-26 -- lz4 null pointer arithmetic; controls of chains, checkpoints and queues
+- **Type:** patch + hardening
+- **CVE / CWE / advisory:** none. CWE-476, CWE-918, CWE-311, CWE-770.
+- **Severity:** not scored. Undefined behaviour without a wrong read or write seen.
+- **Affected:** `runtime/src/compression.cpp`; new stage options.
+- **What changed:** an empty input and a declared output size of 0 use the end of a small array instead of a null pointer. A middle stage connects only to peers on the operator's `--next` list. Checkpoints are encrypted and authenticated. Waiting connections, sessions per peer and probe frames have limits.
+- **Why it is secure now:** no undefined arithmetic on peer-supplied sizes (NIST SI-10); addresses never come from a plan (NIST AC-3); data at rest is protected (NIST SC-28; the cipher is not FIPS-approved).
+- **Verification:** 24 of 24 under ASan and UBSan, `HistoryTest/runs/2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e`.
 ## 2026-12-12 -- UBSan finding: signed overflow in plan lifetime check; sanitizer build added (PRC-F-39)
 - **Type:** patch + hardening
 - **CVE / CWE / advisory:** none assigned. CWE-190 (integer overflow), CWE-754.

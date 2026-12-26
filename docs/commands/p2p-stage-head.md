@@ -1,7 +1,7 @@
 # `p2p_stage_head`
 
 ## Purpose
-Runs the **head stage** of a two-node layer-sharded model: the first layers of a pinned GGUF file on this machine, the rest on a [`p2p_stage_worker`](p2p-stage-worker.md) tail. It takes an execution plan signed by a gateway (the `plan_b64` value from the Go gateway's `POST /v1/admin/plans`, see [features/gateway-plan-signing.md](../features/gateway-plan-signing.md)), checks the plan itself, loads only its own layers and the tokenizer, connects to the tail over mutually authenticated TLS 1.3, generates greedily, and prints the text. This is the head-side driver of distributed inference (REQUIREMENTS R-007). The protocol is described in [`sharded-inference.md`](../../P2P-AI-Distributed/CPP/docs/features/sharded-inference.md).
+Runs the **head stage** of a layer-sharded model: the first layers of a pinned GGUF file on this machine, the rest on one or more [`p2p_stage_worker`](p2p-stage-worker.md) stages (two stages, or since 2026-12-26 a chain of 3 to 64, see [pipeline-chains.md](../features/pipeline-chains.md)). It takes an execution plan signed by a gateway (the `plan_b64` value from the Go gateway's `POST /v1/admin/plans`, see [features/gateway-plan-signing.md](../features/gateway-plan-signing.md)), checks the plan itself, loads only its own layers and the tokenizer, connects to the tail over mutually authenticated TLS 1.3, generates greedily, and prints the text. This is the head-side driver of distributed inference (REQUIREMENTS R-007). The protocol is described in [`sharded-inference.md`](../../P2P-AI-Distributed/CPP/docs/features/sharded-inference.md).
 
 It has two modes:
 - **One request** (the default, `--mode once`): one run serves one prompt with one plan, then exits.
@@ -11,7 +11,7 @@ Plans are single-use in both modes: the tail refuses a plan it has already serve
 
 ## Synopsis
 ```
-p2p_stage_head --connect IPV4:PORT --ca CA.pem --cert NODE.pem --key NODE.key [--crl CRL.pem]
+p2p_stage_head --connect IPV4:PORT | --next PEER_ID=IPV4:PORT ... --ca CA.pem --cert NODE.pem --key NODE.key [--crl CRL.pem]
                [--trust-domain DOMAIN]
                --peer-id ID --identity-seed SEED.hex --trust TRUST.txt --trusted-gateway ID...
                --model MODEL.gguf --model-sha256 HEX [--prompt-format raw|chatml]
@@ -20,6 +20,9 @@ p2p_stage_head --connect IPV4:PORT --ca CA.pem --cert NODE.pem --key NODE.key [-
                [--max-new-tokens N] [--n-ctx N] [--threads N] [--backend NAME] [--gpu-device N]
                [--connect-timeout-ms N] [--recv-timeout-ms N] [--send-timeout-ms N]
                [--stream on|off] [--protocol-range MIN:MAX]
+               [--activation-codec none|lz4|zstd|adaptive|f16] [--probe on|off]
+               [--failover-plan PLAN.b64 ...] [--checkpoint PATH --checkpoint-key KEY.hex]
+               [--checkpoint-every N] [--resume on|off] [--replay fast|exact]          (one request only)
 p2p_stage_head --help
 ```
 
@@ -38,7 +41,8 @@ Every flag takes exactly one value. `--trusted-gateway` is repeatable. Unknown f
 
 | Flag | Type | Default | Allowed values | Required | Description and security impact |
 |---|---|---|---|---|---|
-| `--connect` | `IPV4:PORT` | none | IPv4 literal, port 1-65535 | yes | The tail worker's address. Hostnames are not supported; the tail's certificate must have a SAN for this IP. |
+| `--connect` | `IPV4:PORT` | none | IPv4 literal, port 1-65535 | yes, unless `--next` is given | The stage 1 worker's address. Hostnames are not supported; the tail's certificate must have a SAN for this IP. |
+| `--next` | `PEER_ID=IPV4:PORT`, repeatable | none | each peer once, at most 64 | instead of `--connect` | Address book (2026-12-26). The signed plan names the peer that runs stage 1, this list says where it is. A plan that names a peer that is not listed is refused, so a plan can never make the head connect to an address of its own choice (CWE-918). Needed when plans name different machines, for example with `--failover-plan` or with the gateway's `check_stages`. |
 | `--ca` | path | none | PEM file | yes | Cluster CA. Only a tail with a certificate from this CA is accepted (CWE-295). |
 | `--cert` | path | none | PEM file | yes | This node's certificate. Its one URI SAN must be `spiffe://<trust-domain>/peer/<--peer-id>`, because the tail checks that peer id against the plan's stage 0 (CWE-290). The CN is ignored. |
 | `--key` | path | none | PEM private key | yes | Private key for `--cert`. Secret: keep it 0600. |
@@ -66,14 +70,22 @@ Every flag takes exactly one value. `--trusted-gateway` is repeatable. Unknown f
 | `--recv-timeout-ms` | integer | 30000 | 100-600000 | no | Deadline for each frame from the tail. Raise it for long prompts on slow tails. |
 | `--send-timeout-ms` | integer | 10000 | 100-600000 | no | Deadline for each frame sent to the tail. |
 | `--stream` | `on` or `off` | `off` | | no, `once` only | PRC-F-10 (built 2026-12-12). `on` prints each generated token's text to stdout as it arrives (control characters removed per piece, CWE-150) instead of all at the end. Refused with `--mode serve`, which streams per request (`RUNS`). |
-| `--protocol-range` | `MIN:MAX` | off (legacy Open) | decimal, `1 <= MIN <= MAX <= 1000` | no | PRC-F-09 (built 2026-12-12). Announces this range of stage-protocol versions in the signed Open and uses the version the tail selects ([protocol-v0.2.md](../../P2P-AI-Distributed/CPP/protocol/protocol-v0.2.md) section 8). Off by default because a tail built before PRC-F-09 refuses a negotiating Open. This build speaks version 1 only, so `1:1` is the only range that can succeed against it unless the tail also lists a higher one. |
+| `--protocol-range` | `MIN:MAX` | off (legacy Open) | decimal, `1 <= MIN <= MAX <= 1000` | no | PRC-F-09 (built 2026-12-12). Announces this range of stage-protocol versions in the signed Open and uses the version the tail selects ([protocol-v0.2.md](../../P2P-AI-Distributed/CPP/protocol/protocol-v0.2.md) section 8). Off by default because a tail built before PRC-F-09 refuses a negotiating Open. Versions of this build: 1, and since 2026-12-26 also 2 (link probe and f16 activations). |
+| `--activation-codec` | `none`, `lz4`, `zstd`, `adaptive`, `f16` | `none` | | no | How activations go to the next stage (2026-12-26). `adaptive` measures and picks none, lz4 or zstd per frame. `f16` halves the bytes and is slightly lossy; it needs `--protocol-range` with a maximum of 2 or more. The next stage must accept compressed frames (`--accept-compressed on`), else the head sends them plain. Figures: [split-pipeline-benchmarks.md](../features/split-pipeline-benchmarks.md). |
+| `--probe` | `on` or `off` | `off` | | no | Measures the link to stage 1 right after the Open (at most 64 frames and 256 KiB, both sides enforce it) and prints one status line. Needs `--protocol-range` with a maximum of 2 or more. The measurement also starts `adaptive` with the real speed. |
+| `--failover-plan` | path, repeatable | none | at most 7 | no, `once` only | Further plans, used in this order when a session is lost. The new pipeline gets the prompt and the tokens so far and goes on. Every plan is checked like the first, must name the same model and is used once (CWE-294). |
+| `--checkpoint` | path | none | writable directory | no, `once` only | Keeps the running answer in this file, encrypted with `--checkpoint-key` (XChaCha20-Poly1305, new random nonce per write, mode 0600, atomic replace; CWE-311, CWE-732). Removed when the answer is complete. **Not FIPS-approved**: do not use it where FIPS is required. |
+| `--checkpoint-key` | path | none | 64 hex characters, mode 0600 | with `--checkpoint` | Key of the checkpoint file. Secret. Create it with `openssl rand -hex 32`. |
+| `--checkpoint-every` | integer | 16 | 1-4096 | no | New tokens between two saves. A crash repeats at most this many tokens. |
+| `--resume` | `on` or `off` | `off` | | no | Goes on from `--checkpoint` instead of `--prompt-file`. Needs a new plan for the same model. A changed, truncated or foreign file is refused (`BadSignature`, CWE-354). |
+| `--replay` | `fast` or `exact` | `fast` | | no | How a new pipeline is fed the tokens it already produced. `fast` sends them as one prompt. `exact` sends them one by one as in the first run: slower, but the numbers round the same way, so the rest of the answer is the same token for token on the same hardware. |
 | `--help`, `-h` | | | | | Print usage and exit 0. |
 
 ## What is checked, in order
 1. Flags (exit 2 on any problem).
 2. The identity seed and the trust file; every `--trusted-gateway` must have a key.
 3. The plan: strict base64, then the bounded, canonical-only plan decoder.
-4. The head's own authorization of the plan, before the model is loaded or the network is touched: a trusted gateway signed it (pinned key), its lifetime is at most 3600 s and it has not expired (30 s clock skew), its model digest equals `--model-sha256`, it has exactly two stages, this node is stage 0 on device 0, the tail is a different peer, and the trust file has the tail's key.
+4. The head's own authorization of the plan, before the model is loaded or the network is touched: a trusted gateway signed it (pinned key), its lifetime is at most 3600 s and it has not expired (30 s clock skew), its model digest equals `--model-sha256`, it has 2 to 64 stages, this node is stage 0 on device 0, every stage is a different peer, and the trust file has the key of stage 1.
 5. The prompt (size bounds).
 6. The model: hashed against `--model-sha256`, validated, and only stage 0's layers loaded; then the tokenizer; the model's layer count must equal the plan's.
 7. The connection: mTLS, and the peer id in the tail's certificate (its SPIFFE ID, in `--trust-domain` when set) must equal the plan's stage-1 peer id. Every frame from the tail must be signed by that peer's key.
@@ -109,7 +121,7 @@ None are read.
 ## Output
 stdout carries only the generated text and a final newline. Model output is untrusted data, so control characters other than newline and tab are removed before it reaches a terminal (CWE-150). stderr carries status lines, with peer ids sanitized (CWE-117) and never the prompt or the output:
 ```
-stage head: plan_id=11052569314641901747 session_id=11287785560969723344 layers=0:12 tail=node-b prompt_tokens=9
+stage head: plan_id=11052569314641901747 session_id=11287785560969723344 layers=0:12 next=node-b prompt_tokens=9
 stage head: done tokens=42 hit_eos=true remote_steps=51
 ```
 Errors are one line, for example `error: plan refused [PlanExpired]: ...` or `error: session failed [...]: ...`. When the tail refuses a session after it has verified the head's signed Open, it sends a signed Error frame, and the head prints the tail's reason: `error: session failed [PlanReplay]: tail refused: PlanReplay`. A refusal before that point (a bad head signature, or a certificate that is not the plan's stage 0) is unsigned on purpose, so the head prints `session failed [InvalidTransition]: tail rejected session`, and the reason is only in the tail's log (`event=session_rejected ... code=...`). See [protocol-v0.2.md](../../P2P-AI-Distributed/CPP/protocol/protocol-v0.2.md) section 7.
@@ -141,6 +153,16 @@ cat question.txt | p2p_stage_head ... --crl /etc/p2p/ca.crl --prompt-file - \
   --n-ctx 4096 --max-new-tokens 512 --recv-timeout-ms 120000
 ```
 
+Three stages, half-precision activations, an answer that survives a crash of the head or of a stage:
+```bash
+p2p_stage_head --next node-b=10.0.0.12:7443 --next node-d=10.0.0.14:7443 --protocol-range 1:2 \
+  --activation-codec f16 --probe on --plan plan1.b64 --failover-plan plan2.b64 \
+  --checkpoint /var/lib/p2p/answer.ckpt --checkpoint-key /etc/p2p/ckpt.key --replay exact ...
+# after a crash of the head, with a freshly signed plan:
+p2p_stage_head --next node-b=10.0.0.12:7443 --plan plan3.b64 --resume on \
+  --checkpoint /var/lib/p2p/answer.ckpt --checkpoint-key /etc/p2p/ckpt.key ...
+```
+
 The trust file of the head names the gateway and the tail (the worker's own trust file names the gateway and this head):
 ```
 # gw-1: production gateway plan key (GET /v1/admin/plans/key), added 2026-11-08
@@ -160,13 +182,13 @@ node-b  8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c
 * **Not a compliance claim.** Formal compliance needs an assessment.
 
 ## Limitations
-* POSIX and Windows, IPv4 only, two stages, Qwen2, Qwen3 or Qwen3 MoE (`qwen3moe`) GGUF, greedy decoding, one device per stage (`--backend`, `--gpu-device`).
+* POSIX and Windows (the options of 2026-12-26 have run on Linux only), IPv4 only, 2 to 64 stages, Qwen2, Qwen3 or Qwen3 MoE (`qwen3moe`) GGUF, greedy decoding, one device per stage (`--backend`, `--gpu-device`).
 * Token streaming is per token frame on the local serve protocol and with `--stream on`; the HTTP/SSE leg from the gateway to the caller is the gateway's (not built for sharded sessions).
 * A tail that is slow to answer delays a cancel by at most one step (`--recv-timeout-ms`): cancel is checked between steps, never inside one.
 * The stdin cancel watcher and the SIGINT/SIGTERM cancel need a real model to run (`p2p_stage_head` needs llama.cpp); they are covered by the mock-compute tests of `StageHead` (loopback and mTLS) and by the serve-line unit tests, not by a run of the binary.
 * The tail's output is trusted: a malicious tail can return wrong tokens.
 * The model path is opened twice (layers, then tokenizer); keep the model directory writable only by its owner.
-* Not yet called by the gateway: today an operator signs a plan and runs the head. Wiring it into routing for the "distributed" tier is the next step (MASTER-TODO section 10).
+* The gateway reaches the head through [p2pshard](p2pshard.md). Checkpoints and failover plans are for direct runs; through the gateway a lost session is an error and the caller asks again.
 * Has not run between two machines yet. The unit test runs head and worker in one process over loopback mTLS; [`scripts/p2p.py docker-sharded`](p2p-docker-sharded.md) runs them in two containers with a gateway-signed plan and the real model, but has not been run yet.
 
 ## Troubleshooting
@@ -178,7 +200,7 @@ node-b  8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c
 | `error: plan refused [BadSignature]` | The trust file has another key for that gateway id. Compare with `GET /v1/admin/plans/key`. |
 | `error: plan refused [PlanExpired]` or `[PlanTtlTooLong]` | Sign a new plan; keep `ttl_s` at most 3600. |
 | `error: plan refused [ModelNotAllowed]` | The plan's model digest is not `--model-sha256`. |
-| `error: plan refused [NotAssigned]` | The plan does not make `--peer-id` stage 0, or it is not a two-stage plan. |
+| `error: plan refused [NotAssigned]` | The plan does not make `--peer-id` stage 0, or it names a stage 1 that has no `--next` address. |
 | `error: plan refused [DeviceInvalid]` | The plan gives this node a device index other than 0. |
 | `error: session failed [PlanReplay]` (or `PlanExpired`, `BadSignature`, `UntrustedSigner`, `ModelNotAllowed`, `NotAssigned`, `ResourceExhausted`) | The tail refused the session and signed its reason. `PlanReplay`: the plan was already used, so sign a new one. `PlanExpired`: sign a new plan, or check both clocks. `BadSignature` or `UntrustedSigner`: the tail pins another gateway key or does not trust this gateway id. `ModelNotAllowed`: the tail's `--model-sha256` differs. `NotAssigned`: the plan's layer split does not match the tail's `--layers`. `ResourceExhausted`: the prompt plus output is over the tail's context. |
 | `error: session failed [InvalidTransition]: tail rejected session` | The tail refused before it trusted this head: this head's certificate has no SPIFFE ID or its peer id is not the plan's stage 0, or the head's identity seed is not the key the tail pins for it. The tail's log names the reason. |

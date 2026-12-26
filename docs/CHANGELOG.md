@@ -1,3 +1,28 @@
+## 2026-12-26 - Distributed runtime: longer chains, recovery, checked answers, confined parser
+
+### Added
+- **C++ runtime:** chains of 3 to 64 stages, sealed checkpoints with resume and failover, a fair queue per worker, link
+  probe, link-aware planner, adaptive and half-precision activations, `p2p_stage_bench`. Pages:
+  [features/pipeline-chains.md](features/pipeline-chains.md),
+  [features/split-pipeline-benchmarks.md](features/split-pipeline-benchmarks.md). Tensor parallelism between machines was
+  measured and not built: [features/tensor-parallel-evaluation.md](features/tensor-parallel-evaluation.md).
+- **Gateway:** every split-model answer is checked for broken text (`GATEWAY_SHARD_DRIFT`), and a share can be computed again
+  on other machines (`GATEWAY_SHARD_SAMPLE_SHARE`, pipeline key `check_stages`). Compose files can be read in a confined
+  process (`GATEWAY_EXEC_GATEWAY=readonly`, ADR-064). With `GATEWAY_NODE_SESSIONS=failover`, embeddings run on nodes of other
+  replicas and survive the crash of the replica that holds the node.
+- **p2pshard:** `head.next`, `head.activation_codec`, `queue_wait_s`.
+- **Desktop app:** the pages can be built as a package for another program
+  ([features/desktop-page-package.md](features/desktop-page-package.md)).
+- Checked example bytes for the control messages: `P2P-AI-Distributed/CPP/protocol/message-schemas.md`.
+
+### Changed
+- p2pshard lets up to 8 requests wait 30 s for a busy head; before, it answered 429 at once (`queue_wait_s` 0 restores that).
+- `p2p_stage_head` prints `next=` instead of `tail=` in its status line.
+- Update all gateway replicas in one go when `GATEWAY_REPLICA_RELAY` is on: an older replica refuses the new node adverts.
+
+### Fixed
+- lz4 frames of size 0 no longer lead to arithmetic on a null pointer in the C++ runtime.
+
 ## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
 
 ### Added

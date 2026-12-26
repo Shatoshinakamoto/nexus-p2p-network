@@ -774,6 +774,16 @@
     {
       "tool": "semgrep",
       "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Gateways/Go/internal/toolexec/toolexec.go",
+      "line_sha256": "288e04a4a4fbded4",
+      "line_at_review": 173,
+      "reason": "The program is the gateway itself (/proc/self/exe) with one constant argument; New's argv parameter is set only by tests. No request, setting or file content reaches the command line, the job goes through a pipe, and there is no shell.",
+      "reviewed_by": "Finish network distributed runtime rows thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
       "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
       "line_sha256": "a30295d066429d00",
       "line_at_review": 277,

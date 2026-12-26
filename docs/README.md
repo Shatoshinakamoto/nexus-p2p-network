@@ -63,6 +63,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/toolchain-packs.md](features/toolchain-packs.md) | Toolchain packs for the built-in native sandbox (ADR-057 NB5): pinned Node.js/Python downloaded with SHA-256 checks and put read-only on job PATH (added 2026-12-07) |
 | [features/native-web-tools.md](features/native-web-tools.md) | Web tools on native nodes (ADR-057 NB7): brokered `p2pweb` inside `p2p-nativebox` with a host-side egress proxy, Off, or an INSECURE unsandboxed opt-in (added 2026-12-07) |
 | [features/gateway-tool-executor-design.md](features/gateway-tool-executor-design.md) | Design (2026-12-15, PRC-H-12): a later gateway-side tool executor that would run a separately sandboxed copy of a job (fixed argv from a pinned manifest, no network, non-root, read-only root) with its own `GATEWAY_EXEC_GATEWAY` gate — R-023 stays 📄, nothing built |
+| [features/gateway-tool-executor.md](features/gateway-tool-executor.md) | Gateway tool executor (ADR-064, built 2026-12-26, off by default): compose files are read in a confined process without files, network or programs |
 | [files/toolchain-packs-manifest.md](files/toolchain-packs-manifest.md) | The embedded toolchain pack pins (`internal/packs/manifest.json`): every entry, why, and how to change it (added 2026-12-07) |
 | [commands/p2p-codexbox-linux.md](commands/p2p-codexbox-linux.md) | `p2p-codexbox-linux`: `exec`, `probe`, `version`; every flag, the bubblewrap rules, exit codes (ADR-039 M11) |
 | [commands/p2p-nativebox.md](commands/p2p-nativebox.md) | `p2p-nativebox`: `exec`, `probe`, `run`, `check`, `version`; every flag, the JSON contract, exit codes |
@@ -96,6 +97,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [files/images-lock.md](files/images-lock.md) | `deploy/volunteer/images.lock`: digest-pinned images setup pulls instead of building |
 | [commands/setup-bundle.md](commands/setup-bundle.md) | `scripts/setup_bundle.py update` and `check`: keep the embedded file list current |
 | [features/desktop-app.md](features/desktop-app.md) | The desktop app's Node view (phase 1): one window to set up, start and watch the volunteer Docker setup; Gateway, Node and Connectivity pages (NAT check, relays, punch state) |
+| [features/desktop-page-package.md](features/desktop-page-package.md) | The desktop pages as a package for another program, with a host of its own (PRC-F-16a) |
 | [commands/desktop-app.md](commands/desktop-app.md) | npm scripts of the desktop app |
 | [configuration/desktop-app.md](configuration/desktop-app.md) | The desktop app's Tauri settings and capability, key by key |
 | [features/desktop-app-core.md](features/desktop-app-core.md) | The desktop app's Rust core: reads the options list, checks every choice and builds the setup argument list |
@@ -263,6 +265,9 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/gateway-plan-signing.md](features/gateway-plan-signing.md) | Go gateway: signed execution plans for the distributed runtime, the plan key, and the shared Go/C++ test vector |
 | [features/gateway-head-driver.md](features/gateway-head-driver.md) | Go gateway starts and supervises the C++ head driver and routes models with approved signed plans to it (opt-in) |
 | [features/split-sessions.md](features/split-sessions.md) | Split (sharded) model sessions started by the gateway: pipelines file, signed per-request plans, the p2pshard head node, native Windows stages, and the desktop app's split helper |
+| [features/pipeline-chains.md](features/pipeline-chains.md) | Chains of 3 to 64 stages, checkpoints and failover, fair queueing, link probe and planner (2026-12-26) |
+| [features/split-pipeline-benchmarks.md](features/split-pipeline-benchmarks.md) | Measured: activation codecs and data types, prompt chunk size, key-value cache, weight quantization of split inference |
+| [features/tensor-parallel-evaluation.md](features/tensor-parallel-evaluation.md) | Tensor parallelism between machines: measured collectives and why the split by layers stays |
 | [features/gateway-structured-logs.md](features/gateway-structured-logs.md) | Go gateway: per-request access log, request ids (`X-Request-Id`) and JSON log format |
 | [features/node-hardware-claims.md](features/node-hardware-claims.md) | How a node reports its hardware today (`hardware` in `/status`, `devices[]` in capabilities): self-reported and labelled, the gateway's clamping/approval limits, and what real TPM/GPU attestation would need (PRC-B-54 HW) |
 | [files/node-hardware-claims.md](files/node-hardware-claims.md) | The `hardware` config block (`0`/empty means probe) and the exact `/status` and capabilities field names for CPU cores, RAM and each GPU |
@@ -382,6 +387,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/build-node-windows.md](commands/build-node-windows.md) | `packaging/windows/build.ps1`: build, test, sign and package the node installer; every parameter and output |
 | [commands/make-tiny-qwen3moe.md](commands/make-tiny-qwen3moe.md) | `make_tiny_qwen3moe.py`: write a tiny random Qwen3 MoE GGUF test fixture for the sharded runtime |
 | [commands/p2p-stage-worker.md](commands/p2p-stage-worker.md) | `p2p_stage_worker`: serve the tail stage of a sharded model over mTLS; every flag, exit code and log event |
+| [commands/p2p-stage-bench.md](commands/p2p-stage-bench.md) | `p2p_stage_bench`: measures split inference options and ring collectives |
 | [configuration/docker-compose.md](configuration/docker-compose.md) | Root `docker-compose.yml`: every service, variable and security setting |
 | [configuration/volunteer-compose.md](configuration/volunteer-compose.md) | `deploy/volunteer/compose.yml`, overlays and `.env`: profiles, networks, every setting and secret |
 | [configuration/nexus-fabric.md](configuration/nexus-fabric.md) | `GATEWAY_ENGINE_ROUTING`, `GATEWAY_AUTO_CLUSTERS`, `GATEWAY_CLUSTER_*` and the `X-P2P-Engine-Policy` / `X-P2P-Route` headers |

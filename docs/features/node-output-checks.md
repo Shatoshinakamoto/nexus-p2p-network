@@ -46,6 +46,18 @@ sequenceDiagram
 * Canary prompts look like ordinary short questions. Use a pool the nodes cannot see, and rotate it.
 * Checks are not billed to any key.
 
+### Split models (2026-12-26, PRC-F-37)
+
+The answer of a split model comes from several machines. Code: `shard_checks.go`, `shard_drift.go`.
+
+* **Drift check.** Every answer, streamed or not, is scanned once: empty, control characters, a word or character that
+  repeats without end. A bad answer is logged and counted. A public head node also gets a strike.
+* **Redundant sample.** For `GATEWAY_SHARD_SAMPLE_SHARE` of the answers the gateway runs the request a second time with a
+  new plan on the pipeline's `check_stages` and compares the words of both texts. One sample runs at a time, after the
+  user has the answer. A mismatch shows that one of two pipelines is wrong, not which one, so nobody gets a strike: the
+  log names both, and the operator looks at the machines. Requests with files, a workspace, tools or a response format
+  are never sampled.
+
 ### Canary pool file (`GATEWAY_CANARY_FILE`)
 
 ```json
@@ -100,10 +112,13 @@ export GATEWAY_DUPLICATE_MIN_SIMILARITY=0.5
 | `GATEWAY_CANARY_FILE` | path | empty (off) | a readable file | The pool of known-answer prompts. Needs `GATEWAY_REPUTATION=on`. |
 | `GATEWAY_CANARY_EVERY` | integer | `50` | 2 to 10000 | Chance 1 in N that a completed public request is followed by a canary. Lower checks more and costs the node more work. |
 | `GATEWAY_DUPLICATE_SHARE` | number | `0` (off) | 0 to 0.5 | Share of eligible answers re-run on a trusted or private node. Uses that node's capacity. Needs reputation. |
+| `GATEWAY_SHARD_DRIFT` | boolean | `true` | `true`, `false` | Drift check of split-model answers. Costs one linear scan. |
+| `GATEWAY_SHARD_SAMPLE_SHARE` | number | `0` (off) | 0 to 0.5 | Share of split-model answers computed a second time. Needs `check_stages` in the [pipelines file](../configuration/gateway-sharded-pipelines.md). The sampled prompt is seen by those machines too. |
 | `GATEWAY_DUPLICATE_MIN_SIMILARITY` | number | `0.5` | 0.05 to 1 | Word overlap (Jaccard) below which two answers are a mismatch. Higher is stricter and gives more false strikes. |
 
 Metrics: `p2p_gateway_output_checks_total{kind="canary|duplicate",result="sent|mismatch"}`. A node's strikes and last
-reason are in its `reputation` entry in `GET /v1/status`.
+reason are in its `reputation` entry in `GET /v1/status`. Split models:
+`p2p_gateway_shard_checks_total{kind="drift|sample",result="checked|bad|done|identical|mismatch|skipped"}`.
 
 ## 5. Dependencies
 
@@ -114,6 +129,8 @@ None new: Go standard library only.
 * Streamed requests are not duplicated (the whole answer is not kept); canaries follow streamed requests too.
 * The word overlap is a rough measure. Tune `GATEWAY_DUPLICATE_MIN_SIMILARITY` per model before relying on it, and
   keep the duplicate share small.
+* Two honest machines with different GPUs may pick another word where two are almost equally likely. A single sample
+  mismatch is a hint, repeated ones are a reason to look.
 * Without any trusted or private node for the model, duplicates are skipped (no reference).
 
 ## 7. Troubleshooting
@@ -127,6 +144,7 @@ None new: Go standard library only.
 
 ## 8. Test evidence
 
+* Split models: `shard_checks_test.go`, `shard_drift_test.go`, and with real programs [run](../../HistoryTest/runs/2026-12-26_135343Z_split-sessions_bec0678/RUN.md) (a sample on a spare machine gave the same text).
 * Cloud sanity: `go test ./internal/gateway/` (`output_checks_test.go`).
 * PC, Windows: [HistoryTest/runs/2026-11-23_075205Z_reach-gateway_d22563d](../../HistoryTest/runs/2026-11-23_075205Z_reach-gateway_d22563d/RUN.md): the whole gateway package passed, output checks included (partial only because of an
   unrelated reach unit test).

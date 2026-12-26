@@ -1,0 +1,111 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6586ac87ae3cf2dceb59bc452046e458371dd04f24e9a4f0535364c15468cf46",
+   "size": 2115
+  },
+  "command.txt": {
+   "sha256": "58d511571c37c25345a87d5f929cf05f6025e2229bc94d9261cb7bfeabd86fcd",
+   "size": 112
+  },
+  "environment.md": {
+   "sha256": "9544647a0c5b1fc1f348705927cda60a8379b1fb132a6804f3fd364354091c32",
+   "size": 161
+  },
+  "logs/e2e3b/gateway.log": {
+   "sha256": "88ed93752be6cf6c91e0d9ee2343159bf85855e4ef089b641da6317d7bcc852a",
+   "size": 7594
+  },
+  "logs/e2e3b/head-killed.log": {
+   "sha256": "74a4508e041d95d2312cbbcda8e1c3dad8814ac8198f963afca916d524cf5c8d",
+   "size": 6203
+  },
+  "logs/e2e3b/head-moved.log": {
+   "sha256": "e72548236b40b541f97d32ec0cf7deba016d89f60126e6ea12aad000ca7d9656",
+   "size": 6335
+  },
+  "logs/e2e3b/head-resumed.log": {
+   "sha256": "e576717788e85cd3eaf7c5af933f5b4a7e5599218ea22184fe2e242d1bc61729",
+   "size": 6260
+  },
+  "logs/e2e3b/head-whole.log": {
+   "sha256": "31492fb7ee920e45910dce6a1d3b69c8e08da97d1fda9abb474625eaace578fe",
+   "size": 6260
+  },
+  "logs/e2e3b/middle.log": {
+   "sha256": "db151c2c9b24ebbad5b6ddc2b3b6d9dd05f7e9e0f13cd4a767ffe989eb24d4fb",
+   "size": 1968
+  },
+  "logs/e2e3b/p2pshard.log": {
+   "sha256": "ff056a2b4e45ffc6aaac69dfa60cda64b1f24e1e260189a65fac9fee695ddf40",
+   "size": 1692
+  },
+  "logs/e2e3b/results.json": {
+   "sha256": "9c82e43e087878c353877d58b9fb53ea318e4687d5a99b3197e0d25c0c22946e",
+   "size": 1294
+  },
+  "logs/e2e3b/spare.log": {
+   "sha256": "156a850c087df8102508c2ddfb5ddc37a6fa48ec64bc5e3ede14542fb594fcdd",
+   "size": 787
+  },
+  "logs/e2e3b/tail.log": {
+   "sha256": "50626204676810bd40c76df91265aa81de5f451be17bc678688ab0442e86e33c",
+   "size": 1313
+  },
+  "results/results.json": {
+   "sha256": "9c82e43e087878c353877d58b9fb53ea318e4687d5a99b3197e0d25c0c22946e",
+   "size": 1294
+  },
+  "results/summary.txt": {
+   "sha256": "f4ab1a5f75c41854e34bd173ccd038eb50337c63121cf609340f73bb68ec4a18",
+   "size": 266
+  }
+ },
+ "previous": {
+  "manifest_sha256": "72270b3402978d66350035fa41b5ddf7c4ca53b902e220eda0c46b681a702ac5",
+  "run_id": "2026-12-26_135343Z_cpp-distributed_bec0678"
+ },
+ "run": {
+  "area": "split-sessions",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T13:53:43Z",
+  "commit": "bec06785ce6f7147600491f4a11ee993aa1c4d7b",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:53:43Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135343Z_split-sessions_bec0678",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 18,
+  "record": "imported",
+  "redactions": {
+   "logs/e2e3b/head-killed.log": {
+    "secret": 1
+   },
+   "logs/e2e3b/head-moved.log": {
+    "secret": 1
+   },
+   "logs/e2e3b/head-resumed.log": {
+    "secret": 1
+   },
+   "logs/e2e3b/head-whole.log": {
+    "secret": 1
+   }
+  },
+  "requested_by": "finish-distributed-runtime-rows",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Split session end to end, three stages plus a spare, f16 activations: 18 of 18",
+  "verdict": "pass",
+  "verdict_reason": "18 of 18"
+ },
+ "schema": 1
+}

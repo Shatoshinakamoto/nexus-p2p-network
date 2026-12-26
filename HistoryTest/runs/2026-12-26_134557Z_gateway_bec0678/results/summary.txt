@@ -1,0 +1,11 @@
+id: 2026-12-26_134557Z_gateway_bec0678
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 2
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 301.6
+commit: bec06785ce6f7147600491f4a11ee993aa1c4d7b
+machine: cloud

@@ -1,0 +1,23 @@
+stage layers 8:16 on CPU (backend cpu): weights 120 MiB (0 MiB of them in host memory), kv cache 4 MiB for 1 session(s)
+2026-12-26T13:39:26Z event=listening port=34935 slots=1
+2026-12-26T13:39:29Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:39:30Z event=session_ok peer=split-head session=14109258162538325402 steps=2 slot=0
+2026-12-26T13:39:30Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:39:30Z event=session_ok peer=split-head session=12507703248998087342 steps=2 slot=0
+2026-12-26T13:39:30Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:39:30Z event=session_ok peer=split-head session=3134965040911277975 steps=2 slot=0
+2026-12-26T13:39:30Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:39:30Z event=session_ok peer=split-head session=17876901515861838137 steps=2 slot=0
+2026-12-26T13:39:30Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:39:30Z event=session_ok peer=split-head session=14453477055487663389 steps=2 slot=0
+2026-12-26T13:39:33Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:39:34Z event=session_ok peer=split-head session=13593573870835784085 steps=48 slot=0
+2026-12-26T13:39:37Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:39:37Z event=session_rejected peer=split-head code=InvalidArgument steps=2 slot=0
+2026-12-26T13:39:39Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:39:41Z event=session_ok peer=split-head session=8657986394496608897 steps=48 slot=0
+2026-12-26T13:39:44Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:39:44Z event=session_rejected peer=split-head code=InvalidArgument steps=0 slot=0
+2026-12-26T13:39:44Z event=connection_accepted peer=split-head waiting=1
+2026-12-26T13:39:46Z event=session_ok peer=split-head session=7964459997862280335 steps=48 slot=0
+stage worker stopped: sessions_ok=8 sessions_rejected=2 handshakes_failed=0 steps=156
