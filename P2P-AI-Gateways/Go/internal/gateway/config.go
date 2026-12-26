@@ -60,11 +60,18 @@ type Config struct {
 	// NodeListen (GATEWAY_NODE_LISTEN, e.g. 0.0.0.0:8090) turns on the node attachment
 	// listener (node_attach.go): NODE-SPEC nodes connect to it directly. Empty = off.
 	// NodeKeyFile (GATEWAY_NODE_KEY_FILE) holds the private Ed25519 seed that signs node
-	// commands (created 0600 if missing). NodePubKeyFile (GATEWAY_NODE_PUBKEY_FILE, optional)
-	// receives the public key for nodes. NodeAllowedPeers (GATEWAY_NODE_ALLOWED_PEERS,
-	// optional, comma-separated 40-hex peer ids) restricts which node identities may attach.
+	// commands (created 0600 if missing). NodePQKeyFile (GATEWAY_NODE_PQ_KEY_FILE, optional)
+	// holds the private ML-DSA-65 seed (64 hex chars, created 0600 if missing) so NEXUS swarm
+	// grants are signed as v2 hybrid Ed25519 + ML-DSA-65 envelopes (PRC-F-20, NTI-106).
+	// NodePubKeyFile (GATEWAY_NODE_PUBKEY_FILE, optional) receives the public key for nodes.
+	// NodeAllowedPeers (GATEWAY_NODE_ALLOWED_PEERS, optional, comma-separated 40-hex peer ids)
+	// restricts which node identities may attach.
 	NodeListen, NodeKeyFile, NodePubKeyFile string
-	NodeAllowedPeers                        []string
+	// NodePQKeyFile (GATEWAY_NODE_PQ_KEY_FILE, optional) holds a 32-byte ML-DSA-65 seed
+	// (64 lowercase hex chars, created 0600 if missing) so gateway-issued NEXUS swarm grants
+	// use v2 hybrid Ed25519 + ML-DSA-65 envelopes (PRC-F-20, FIPS 204). Empty = v1 Ed25519 only.
+	NodePQKeyFile    string
+	NodeAllowedPeers []string
 	// AdminAllowCIDRs (GATEWAY_ADMIN_ALLOW_CIDRS, optional, comma-separated CIDR blocks or addresses) limits
 	// the admin API paths to those client addresses (admin_observe.go). The address is the TCP peer.
 	AdminAllowCIDRs []string
@@ -1192,6 +1199,7 @@ func parseEnv(get func(string) string) (Config, error) {
 		c.P2POnly = true
 	}
 	c.NodeListen, c.NodeKeyFile, c.NodePubKeyFile = g("NODE_LISTEN", ""), g("NODE_KEY_FILE", ""), g("NODE_PUBKEY_FILE", "")
+	c.NodePQKeyFile = strings.TrimSpace(g("NODE_PQ_KEY_FILE", ""))
 	switch strings.ToLower(g("NODE_REQUIRE_APPROVAL", "false")) {
 	case "1", "true", "yes", "on":
 		c.NodeRequireApproval = true
@@ -1941,6 +1949,9 @@ func (c *Config) validateRules() error {
 		return errors.New("GATEWAY_NODE_LISTEN requires GATEWAY_NODE_KEY_FILE")
 	case c.NodeListen != "" && c.TLSCert == "" && !c.AllowInsecureHTTP && !isLoopbackListen(c.NodeListen):
 		return errors.New("a non-loopback GATEWAY_NODE_LISTEN needs TLS_CERT/TLS_KEY or GATEWAY_ALLOW_INSECURE_HTTP=true for development")
+	}
+	if c.NodePQKeyFile != "" && c.NodeKeyFile != "" && filepath.Clean(c.NodePQKeyFile) == filepath.Clean(c.NodeKeyFile) {
+		return errors.New("GATEWAY_NODE_PQ_KEY_FILE must differ from GATEWAY_NODE_KEY_FILE")
 	}
 	if c.NodeListen != "" {
 		if _, _, err := net.SplitHostPort(c.NodeListen); err != nil {

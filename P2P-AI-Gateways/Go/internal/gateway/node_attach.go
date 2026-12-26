@@ -43,6 +43,7 @@ import (
 	"compress/gzip"
 	"context"
 	"crypto/ed25519"
+	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
@@ -108,15 +109,59 @@ func taggedEnvelopeBytes(tag []byte, gid string, issued, expires int64, nonce, p
 	return attach.TaggedEnvelopeBytes(tag, gid, issued, expires, nonce, payload)
 }
 
-// NodeIdentity is the gateway's Ed25519 key for signing node commands.
+// NodeIdentity is the gateway's Ed25519 key for signing node commands, plus an optional
+// ML-DSA-65 key (GATEWAY_NODE_PQ_KEY_FILE) for v2 hybrid PQ NEXUS swarm grants (PRC-F-20).
 type NodeIdentity struct {
 	priv ed25519.PrivateKey
 	// Pub is the public key nodes are configured with (gateway_public_key_hex).
-	Pub ed25519.PublicKey
+	Pub    ed25519.PublicKey
+	pqPriv *mldsa.PrivateKey
+	PQPub  *mldsa.PublicKey
 }
 
 // PublicHex returns the public key as 64 lowercase hex characters.
 func (id *NodeIdentity) PublicHex() string { return hex.EncodeToString(id.Pub) }
+
+// SetPQKey attaches an optional ML-DSA-65 signing key for v2 hybrid PQ swarm grants.
+func (id *NodeIdentity) SetPQKey(priv *mldsa.PrivateKey) {
+	id.pqPriv = priv
+	if priv != nil {
+		id.PQPub = priv.PublicKey()
+	} else {
+		id.PQPub = nil
+	}
+}
+
+// PQPublicHex returns the ML-DSA-65 public key as 3,904 lowercase hex characters ("" when unset).
+func (id *NodeIdentity) PQPublicHex() string {
+	if id == nil || id.PQPub == nil {
+		return ""
+	}
+	return hex.EncodeToString(id.PQPub.Bytes())
+}
+
+// PQKeyIDHex returns the first 16 lowercase hex chars of SHA-256(raw ML-DSA-65 public key),
+// matching nexus-pq-sign::mldsa::key_id_hex ("" when unset).
+func (id *NodeIdentity) PQKeyIDHex() string {
+	if id == nil || id.PQPub == nil {
+		return ""
+	}
+	sum := sha256.Sum256(id.PQPub.Bytes())
+	return hex.EncodeToString(sum[:])[:16]
+}
+
+// LoadOrCreateNodePQKey reads a 32-byte ML-DSA-65 seed (64 hex chars) from path or creates one
+// with the same owner-only permissions and TOCTOU-safe handle checks as loadOrCreateSeedKey.
+func LoadOrCreateNodePQKey(path string) (*mldsa.PrivateKey, error) {
+	if path == "" {
+		return nil, errors.New("GATEWAY_NODE_PQ_KEY_FILE is empty")
+	}
+	seed, err := loadOrCreateSeedBytes(path, "node PQ key file", mldsa.PrivateKeySize)
+	if err != nil {
+		return nil, err
+	}
+	return mldsa.NewPrivateKey(mldsa.MLDSA65(), seed)
+}
 
 // LoadOrCreateNodeIdentity reads the 32-byte seed (64 hex characters, the NodeBridge format)
 // from path, or creates a new random one there. See loadOrCreateSeedKey for the checks.
@@ -147,6 +192,14 @@ const maxSeedFileBytes = 256
 //   - a new seed comes from crypto/rand and is written with O_EXCL and mode 0600, so an
 //     existing file or symlink is never followed or overwritten (CWE-59, CWE-362).
 func loadOrCreateSeedKey(path, label string) (ed25519.PrivateKey, error) {
+	seed, err := loadOrCreateSeedBytes(path, label, ed25519.SeedSize)
+	if err != nil {
+		return nil, err
+	}
+	return ed25519.NewKeyFromSeed(seed), nil
+}
+
+func loadOrCreateSeedBytes(path, label string, size int) ([]byte, error) {
 	if f, err := os.Open(path); err == nil {
 		defer f.Close()
 		st, err := f.Stat()
@@ -165,14 +218,14 @@ func loadOrCreateSeedKey(path, label string) (ed25519.PrivateKey, error) {
 			return nil, errors.New(label + " must hold a 32-byte seed as 64 hex characters")
 		}
 		seed, err := hex.DecodeString(strings.TrimSpace(string(data)))
-		if err != nil || len(seed) != ed25519.SeedSize {
+		if err != nil || len(seed) != size {
 			return nil, errors.New(label + " must hold a 32-byte seed as 64 hex characters")
 		}
-		return ed25519.NewKeyFromSeed(seed), nil
+		return seed, nil
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return nil, errors.New("cannot read " + label)
 	}
-	seed := make([]byte, ed25519.SeedSize)
+	seed := make([]byte, size)
 	// SECURITY: CSPRNG seed (NIST SP 800-90A via the Go runtime; CWE-338).
 	if _, err := rand.Read(seed); err != nil {
 		return nil, errors.New("random source failed")
@@ -190,7 +243,7 @@ func loadOrCreateSeedKey(path, label string) (ed25519.PrivateKey, error) {
 		_ = os.Remove(path)
 		return nil, errors.New("cannot write " + label)
 	}
-	return ed25519.NewKeyFromSeed(seed), nil
+	return seed, nil
 }
 
 // writePublicKeyFile publishes the public key for nodes (for example on a shared volume).
@@ -398,6 +451,14 @@ func (g *Gateway) NodePublicKeyHex() string {
 		return ""
 	}
 	return g.attach.ident.PublicHex()
+}
+
+// NodePQPublicKeyHex returns the ML-DSA-65 public key hex when GATEWAY_NODE_PQ_KEY_FILE is set ("" otherwise).
+func (g *Gateway) NodePQPublicKeyHex() string {
+	if g.attach == nil {
+		return ""
+	}
+	return g.attach.ident.PQPublicHex()
 }
 
 // ServeHTTP routes the attachment protocol. Pre-auth controls match the main API listener:
@@ -786,24 +847,7 @@ func loadedList(p *attachedPeer) []LoadedModel {
 
 // devicesOf returns the per-GPU memory sizes (GB) in a capabilities message, each capped at
 // capGB when capGB > 0 (the operator-approved maximum, CWE-345), at most 16 devices (CWE-770).
-func devicesOf(caps Map, capGB float64) []float64 {
-	devs, _ := caps["devices"].([]any)
-	out := []float64{}
-	for _, d := range devs {
-		if len(out) >= 16 {
-			break
-		}
-		dm, _ := d.(Map)
-		gb := math.Round(clampNum(dm["vram_total_bytes"], 1<<50)/(1<<30)*100) / 100
-		if capGB > 0 && gb > capGB {
-			gb = capGB
-		}
-		if gb > 0 {
-			out = append(out, gb)
-		}
-	}
-	return out
-}
+func devicesOf(caps Map, capGB float64) []float64 { return attach.DevicesOf(caps, capGB) }
 
 // unloadModel sends a signed unload_model command (NODE-SPEC 3.2) for the model the scheduler
 // released on an attached node. Best effort: a full queue or unknown peer just skips it; the
@@ -827,16 +871,7 @@ func (a *nodeAttach) unloadModel(peerID, name, digest string) {
 }
 
 // safeModelName strips anything but tag characters before a node-reported name is logged (CWE-117).
-func safeModelName(s string) string {
-	b := []byte{}
-	for i := 0; i < len(s) && len(b) < 100; i++ {
-		c := s[i]
-		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.IndexByte("._:/@+-", c) >= 0 {
-			b = append(b, c)
-		}
-	}
-	return string(b)
-}
+func safeModelName(s string) string { return attach.SafeModelName(s) }
 
 func (a *nodeAttach) capabilities(w http.ResponseWriter, r *http.Request, ip string) *apiErr {
 	p, e := a.session(r, ip)
@@ -1404,19 +1439,12 @@ func wakePeer(p *attachedPeer) {
 // maxHoldMs caps how long the gateway holds one heartbeat open for a node that asked to wait
 // (wait_ms). The effective hold is also at most a third of the heartbeat timeout, so a held
 // node is never counted as offline, and far below the node listener's 60 s write timeout.
-const maxHoldMs = 10000
+const maxHoldMs = attach.MaxHoldMs
 
 // holdFor returns how long to hold a heartbeat: the node's wait_ms, bounded by maxHoldMs and a
 // third of offline. Anything that is not a positive whole number of milliseconds means no hold
 // (CWE-20): an old node, or a node in single-cycle mode, sends none and gets the old behaviour.
-func holdFor(v any, offline time.Duration) time.Duration {
-	ms, ok := v.(float64)
-	if !ok || ms < 1 || ms != math.Trunc(ms) {
-		return 0
-	}
-	d := time.Duration(min(ms, maxHoldMs)) * time.Millisecond
-	return min(d, offline/3)
-}
+func holdFor(v any, offline time.Duration) time.Duration { return attach.HoldFor(v, offline) }
 
 // digestFor resolves a requested model to the digest of a model the node has loaded.
 func digestFor(p *attachedPeer, model string) string {
@@ -1756,23 +1784,7 @@ func (a *nodeAttach) answer(ctx context.Context, job *attachJob, model string, s
 // nodePromptTokens reads a positive whole prompt_eval_count reported by a node's completed
 // event (ADR-038 E2). SECURITY: untrusted node input is range-checked to [1, 1e9]; malformed
 // or out-of-range values fall back to the gateway's byte estimate (CWE-20).
-func nodePromptTokens(v any) (int, bool) {
-	switch x := v.(type) {
-	case float64:
-		if x >= 1 && x <= 1e9 && x == math.Trunc(x) {
-			return int(x), true
-		}
-	case int64:
-		if x >= 1 && x <= 1e9 {
-			return int(x), true
-		}
-	case int:
-		if x >= 1 && x <= 1e9 {
-			return x, true
-		}
-	}
-	return 0, false
-}
+func nodePromptTokens(v any) (int, bool) { return attach.NodePromptTokens(v) }
 
 // nexusTokensField is the completed-event record with a NEXUS Engine proxy's token ledger (NODE-SPEC 3.3,
 // ADR-054 C2): {original, packed, saved} prompt tokens for the call.
@@ -1780,20 +1792,7 @@ const nexusTokensField = "nexus_tokens"
 
 // nexusTokensOf validates a node-reported token ledger: three whole numbers in [0, 1e9] with saved <= original.
 // Anything else gives nil. SECURITY: untrusted node input, numbers only, used for metrics only (CWE-20).
-func nexusTokensOf(v any) Map {
-	m, _ := v.(Map)
-	whole := func(k string) (float64, bool) {
-		f, ok := m[k].(float64)
-		return f, ok && f >= 0 && f <= 1e9 && f == math.Trunc(f)
-	}
-	o, ok1 := whole("original")
-	p, ok2 := whole("packed")
-	s, ok3 := whole("saved")
-	if !ok1 || !ok2 || !ok3 || s > o {
-		return nil
-	}
-	return Map{"original": o, "packed": p, "saved": s}
-}
+func nexusTokensOf(v any) Map { return attach.NexusTokensOf(v) }
 
 // chatChunk is one Ollama /api/chat response object. The final chunk (done) carries the token
 // counts and, when the node sent them in its completed event, the backend prompt_eval_count and

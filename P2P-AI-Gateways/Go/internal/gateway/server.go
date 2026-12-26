@@ -476,6 +476,14 @@ func New(cfg Config) *Gateway {
 		// SECURITY: the private key stays in GATEWAY_NODE_KEY_FILE (owner-only); only the
 		// public key is published for nodes (CWE-321).
 		ident, err := LoadOrCreateNodeIdentity(cfg.NodeKeyFile)
+		if err == nil && cfg.NodePQKeyFile != "" {
+			pqPriv, pqErr := LoadOrCreateNodePQKey(cfg.NodePQKeyFile)
+			if pqErr != nil {
+				err = pqErr
+			} else {
+				ident.SetPQKey(pqPriv)
+			}
+		}
 		if err != nil {
 			if g.initErr == nil {
 				g.initErr = fmt.Errorf("node attachment key: %w", err)
@@ -858,6 +866,16 @@ func (g *Gateway) UseSharedState(s *SharedState) error {
 			id, err := LoadOrCreateNodeIdentity(g.Cfg.NodeKeyFile)
 			if err != nil {
 				return fmt.Errorf("GATEWAY_REPLICA_RELAY: node key: %w", err)
+			}
+			if g.Cfg.NodePQKeyFile != "" {
+				if _, err := os.Stat(g.Cfg.NodePQKeyFile); err != nil {
+					return errors.New("GATEWAY_REPLICA_RELAY: GATEWAY_NODE_PQ_KEY_FILE must be the deployment's existing PQ node key file")
+				}
+				pqPriv, pqErr := LoadOrCreateNodePQKey(g.Cfg.NodePQKeyFile)
+				if pqErr != nil {
+					return fmt.Errorf("GATEWAY_REPLICA_RELAY: node PQ key: %w", pqErr)
+				}
+				id.SetPQKey(pqPriv)
 			}
 			if err := s.ClaimNodeKey(id.PublicHex()); err != nil {
 				if errors.Is(err, errNodeKeyMismatch) {

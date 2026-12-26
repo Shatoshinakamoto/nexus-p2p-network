@@ -365,6 +365,7 @@ var configSchema = []configSetting{
 	{"TIER_PROMPT_CHECK", "routing", "bool", "true", nil, nil, nil, "Tiered mode: drop a lower-tier note that drifts from the original prompt and stop the climb."},
 	{"NODE_LISTEN", "nodes", "string", "", nil, nil, nil, "Node attachment listener host:port, e.g. 0.0.0.0:8090."},
 	{"NODE_KEY_FILE", "nodes", "string", "", nil, nil, nil, "Private Ed25519 seed file for node commands (0600)."},
+	{"NODE_PQ_KEY_FILE", "nodes", "string", "", nil, nil, nil, "Optional private ML-DSA-65 seed file (64 hex chars, 0600) for v2 hybrid PQ NEXUS swarm grants (PRC-F-20, FIPS 204). Must differ from NODE_KEY_FILE."},
 	{"NODE_PUBKEY_FILE", "nodes", "string", "", nil, nil, nil, "Where to publish the public key for nodes."},
 	{"NODE_ALLOWED_PEERS", "trust", "list", "", nil, nil, nil, "Comma-separated 40-hex peer ids allowed to attach."},
 	{"NODE_REQUIRE_APPROVAL", "trust", "bool", "false", nil, nil, nil, "New nodes wait for admin approval before routing."},
