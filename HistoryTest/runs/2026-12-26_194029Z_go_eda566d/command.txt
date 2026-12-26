@@ -1,0 +1,1 @@
+go vet ./...; go test -race ./...   (in P2P-AI-Gateways/Go, P2P-AI-Nodes/Go and P2P-AI-Clients/Go)
