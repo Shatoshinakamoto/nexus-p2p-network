@@ -584,6 +584,13 @@ jobs:
         run: |
           python3 -I -m unittest discover -s scripts -p test_nexus_profile_contract.py
           python3 -I scripts/nexus_profile_contract.py check
+      # What the desktop app starts as a benchmark provider (docs/commands/bench-kit.md, p2pbench-nexus-hf-runner.md): the
+      # runner with stand-in programs, and the rules for the folder that an installer ships. No download and no build.
+      # Added 2026-12-26.
+      - name: Test the benchmark runner and the benchmark kit
+        run: |
+          python3 -I scripts/test_p2pbench_hf_runner.py
+          python3 -I scripts/test_bench_kit.py
       - name: Check Python script syntax
         # Parses only (no import, no execution), so scripts/compose-smoke.py and the others fail
         # here on a syntax error instead of minutes later in an integration job.

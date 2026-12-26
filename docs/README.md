@@ -67,6 +67,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/p2p-codexbox-linux.md](commands/p2p-codexbox-linux.md) | `p2p-codexbox-linux`: `exec`, `probe`, `version`; every flag, the bubblewrap rules, exit codes (ADR-039 M11) |
 | [commands/p2p-nativebox.md](commands/p2p-nativebox.md) | `p2p-nativebox`: `exec`, `probe`, `run`, `check`, `version`; every flag, the JSON contract, exit codes |
 | [commands/native-bin.md](commands/native-bin.md) | `scripts/native_bin.py`: build and check the built-in sandbox programs the desktop installers ship |
+| [commands/bench-kit.md](commands/bench-kit.md) | `scripts/bench_kit.py`: make the signed test packs and build and check the benchmark kit that the desktop installers can ship |
 | [commands/p2plab.md](commands/p2plab.md) | `p2plab`: the native offline-security-lab engine (ADR-063) — runs as a lab job's single step with no network, scans your own code, writes a SARIF + Markdown report |
 | [commands/p2plab-artex.md](commands/p2plab-artex.md) | `p2plab-artex`: the ARTEX offline-security-lab engine driver (ADR-063) — brings up ARTEX + PostgreSQL + the broker bridge on loopback inside the no-network lab and drives one task |
 | [commands/offline-lab-artex-e2e.md](commands/offline-lab-artex-e2e.md) | `scripts/offline_lab_artex_e2e.py`: full gateway→node→lab-runner container e2e of the ARTEX engine (uploads a target, runs a lab, checks canaries + signed report) |

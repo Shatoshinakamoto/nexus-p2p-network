@@ -19,7 +19,8 @@ Builds, signs, verifies and uploads the installers of the P2P-AI desktop app (`-
 ```
 python3 -I scripts/release_app.py build  --app desktop|ide --version V --platform windows|linux
                                          [--repo DIR] [--sign-thumbprint HEX --timestamp-url URL]
-                                         [--cache-dir DIR] [--native-bin DIR] [--allow-dirty]
+                                         [--cache-dir DIR] [--native-bin DIR] [--bench-kit DIR]
+                                         [--allow-dirty]
 python3 -I scripts/release_app.py sign   --app desktop|ide --version V [--key-dir DIR]
 python3 -I scripts/release_app.py verify --app desktop|ide --version V [--public-key FILE]
 python3 -I scripts/release_app.py upload --app desktop|ide --version V [--public-key FILE]
@@ -45,6 +46,7 @@ write access to the repository's releases.
 | `--timestamp-url` | build | https URL | none | the CA's RFC 3161 server | Required with `--sign-thumbprint`, so signatures stay valid after the certificate expires |
 | `--cache-dir` | build | path | none: the Docker volume `p2p-ai-tauri-cargo` | a writable folder | Host folder for the Linux builder's crate cache (public crate sources only). Leave it unset on Windows: a Windows folder is bind-mounted across the WSL 2 file boundary and makes cargo very slow. Before 2026-11-21 the default was the host folder `~/.cache/p2p-ai-tauri-cargo`, which can be deleted |
 | `--native-bin` | build | path | none (the installer carries no native programs) | a folder from `scripts/native_bin.py build` on the target OS | Desktop only. Ships `p2pnode`, `p2psandbox`, `p2p-nativebox` and their `SHA256SUMS` as the resource `native-bin/` for the Built-in sandbox engine. The folder must hold exactly those files with matching hashes or the build stops. On Windows it is staged in `P2P-AI-Desktop/app/src-tauri/native-bin/` (git-ignored); on Linux it goes into the builder container through its I/O folder. The hashes are recorded under `native_bin` in BUILD-INFO |
+| `--bench-kit` | build | path | none (the app says that the benchmark provider is not included) | a folder from [`scripts/bench_kit.py build`](bench-kit.md) on the target OS | Desktop only, added 2026-12-26. Ships the benchmark provider as the resource folder `bench-kit/`; it adds about 150 MB before compression. The folder is checked like `bench_kit.py verify` does. A kit that is a test build needs `--allow-dirty`. It is staged like `--native-bin`; both can be given. BUILD-INFO gets its `KIT.json` and the digest of its `SHA256SUMS` under `bench_kit` |
 | `--allow-dirty` | build | none | off | | **TEST BUILDS ONLY.** Allows uncommitted changes and a missing tag, with a warning. Never upload such a build |
 | `--key-dir` | sign | path | `~/.p2p-ai-release` | outside the repository | Holds `cosign.key` |
 | `--public-key` | verify, upload | path | `docs/files/release-signing-key.pub` | a cosign public key | The key the signature is checked against |
@@ -70,7 +72,7 @@ files of a published release; make a new version instead.
 | `<slug>-<version>-windows-x64-setup.exe`, `<slug>-<version>-windows-x64.msi` | Windows installers |
 | `<slug>-<version>-linux-amd64.deb`, `<slug>-<version>-linux-x86_64.rpm` | Linux packages |
 | `<slug>-<version>.cdx.json` | CycloneDX SBOM of the locked dependencies (syft over the lockfiles) |
-| `BUILD-INFO-<platform>.json` | Commit, tag, installers, toolchain, builder image id, whether Authenticode was used and whether it was a test build |
+| `BUILD-INFO-<platform>.json` | Commit, tag, installers, toolchain, builder image id, whether Authenticode was used, whether it was a test build, the built-in sandbox programs (`native_bin`) and the benchmark kit (`bench_kit`) |
 | `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.txt` | Licence texts |
 | `SHA256SUMS`, `SHA256SUMS.sigstore.json`, `cosign.pub` | After `sign` |
 

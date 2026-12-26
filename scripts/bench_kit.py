@@ -20,8 +20,8 @@ Purpose
 
 Inputs and trust boundaries
     * Arguments (release operator, trusted). The out folder must be new or empty (CWE-73).
-    * This repository and a nexus-engine checkout: reviewed commits, both written into KIT.json. Go modules and crates are
-      verified by go.sum and Cargo.lock (CWE-494).
+    * This repository, a nexus-engine checkout and the nexus-database checkout beside it: reviewed commits, all written into
+      KIT.json. Go modules and crates are verified by go.sum and Cargo.lock (CWE-494).
     * Test packs: `nexus-bench pack verify` checks signature, licence and digests of each. python.org: accepted only with
       the SHA-256 pinned in P2P-AI-Nodes/Go/internal/packs/manifest.json (CWE-494).
 
@@ -36,8 +36,7 @@ Security controls
       release_app.py refuses it for a release (NIST CM-2).
 
 Dependencies
-    Python 3.11+ standard library (the adapters need the same); git; Go; for a release build also Rust stable (on Windows
-    the MSVC toolchain).
+    Python 3.11+ standard library (the adapters need the same); git; Go; cargo (also with --prebuilt, for the licences).
 """
 from __future__ import annotations
 
@@ -117,24 +116,30 @@ def commit_of(repo: Path) -> tuple[str, bool]:
 def engine_env(engine: Path) -> dict[str, str]:
     """The environment for building the engine's programs: stripped, and without this computer's folder names.
 
-    SECURITY: Rust writes the paths of the sources into panic messages, so a user name would be public (CWE-200). Of several
-    matching prefixes rustc uses the last. The encoded form allows spaces in a path.
+    SECURITY: Rust writes the paths of the sources into panic messages, so a user name would be public (CWE-200). The
+    encoded form allows spaces in a path, and it replaces RUSTFLAGS and Cargo's own setting, so no flag of this computer
+    (`target-cpu=native`) reaches a program that others run. The compiler is the one that nexus-engine pins.
     """
     home = Path.home()
-    cargo = Path(os.environ.get("CARGO_HOME") or home / ".cargo")
-    flags = [f"--remap-path-prefix={path}={name}" for path, name in ((home, "home"), (engine.parent, "src"), (cargo, "cargo"))]
-    env = {**os.environ, "CARGO_ENCODED_RUSTFLAGS": "\x1f".join(flags), "CARGO_PROFILE_RELEASE_STRIP": "symbols"}
-    if sys.platform == "win32":
-        env.setdefault("RUSTUP_TOOLCHAIN", "stable-x86_64-pc-windows-msvc")
-    return env
+    # Where sources can be; nexus-engine builds with nexus-database beside it. rustc uses the last prefix that fits.
+    names = {home: "home", engine: "nexus-engine", engine.parent / "nexus-database": "nexus-database",
+             Path(os.environ.get("CARGO_HOME") or home / ".cargo"): "cargo"}
+    flags = [f"--remap-path-prefix={path}={name}" for path, name in names.items()]
+    return {**os.environ, "CARGO_ENCODED_RUSTFLAGS": "\x1f".join(flags), "CARGO_PROFILE_RELEASE_STRIP": "symbols",
+            "CARGO_TARGET_DIR": str(engine / "target")}
 
 
-def refuse_build_paths(program: Path) -> None:
-    """Fails when `program` names the home folder of the person who builds it (CWE-200)."""
-    data, home = program.read_bytes(), str(Path.home()) + os.sep
-    for form in (home, home.replace("\\", "/"), home.replace("\\", "\\\\")):
+def refuse_home_path(program: Path) -> None:
+    """Fails when `program` contains the path of the home folder, and with it the name of whoever builds it (CWE-200)."""
+    home = Path.home()
+    if home == Path("/root"):
+        return  # nobody's name, and nexus-runtime has it on its own list of folders to stay out of
+    data, text = program.read_bytes(), str(home) + os.sep
+    for form in {text, text.replace("\\", "/"), text.replace("\\", "\\\\")}:
         if form.encode() in data:
-            raise KitError(f"{program.name} contains the path of your home folder")
+            # Microsoft's C compiler has no documented option that maps paths, so there the sources must lie elsewhere.
+            raise KitError(f"{program.name} contains the path of your home folder; set CARGO_HOME to a folder outside it, "
+                           "and keep the checkouts outside it too")
 
 
 def engine_program(engine: Path, name: str) -> Path:
@@ -232,7 +237,8 @@ def build(engine: Path, packs: Path, out: Path, prebuilt: bool = False, python_z
     target_os, engine, out = host_os(), engine.expanduser().resolve(), new_folder(out)
     if platform.machine().lower() not in ("x86_64", "amd64"):
         raise KitError("the benchmark kit is built for x86_64 only so far")
-    (network, changed), (engine_commit, engine_changed) = commit_of(ROOT), commit_of(engine)
+    sources = {"network": ROOT, "engine": engine, "database": engine.parent / "nexus-database"}
+    commits = {name: commit_of(repo) for name, repo in sources.items()}
     (out / "bin").mkdir()
     env = {**os.environ, "CGO_ENABLED": "0", "GOFLAGS": "-mod=readonly"}
     native_bin.run([native_bin.tool("go"), "build", "-trimpath", "-ldflags=-s -w", "-o",
@@ -245,7 +251,7 @@ def build(engine: Path, packs: Path, out: Path, prebuilt: bool = False, python_z
         shutil.copyfile(engine / "target" / "release" / name, out / "bin" / name)
     if not prebuilt:
         for program in (out / "bin").iterdir():
-            refuse_build_paths(program)
+            refuse_home_path(program)
     (out / "adapters").mkdir()
     for source in (*(engine / "scripts" / "bench" / a for a in ADAPTERS), ROOT / "scripts" / "bench" / RUNNER):
         shutil.copyfile(source, out / "adapters" / source.name)
@@ -254,8 +260,8 @@ def build(engine: Path, packs: Path, out: Path, prebuilt: bool = False, python_z
     kit = {"format": FORMAT, "os": target_os, "arch": "x86_64",
            "questions": add_packs(out / "bin" / exe("nexus-bench", target_os), packs.expanduser().resolve(), out / "packs"),
            "python": add_python(python_zip, out / "python") if target_os == "windows" else "",
-           "network_commit": network, "engine_commit": engine_commit,
-           "test_build": prebuilt or changed or engine_changed}
+           "commits": {name: commit for name, (commit, _) in commits.items()},
+           "test_build": prebuilt or any(changed for _, changed in commits.values())}
     add_licences(engine, target_os, out / "licences")
     (out / KIT).write_text(json.dumps(kit, indent=1) + "\n", encoding="utf-8", newline="\n")
     names = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
