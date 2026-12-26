@@ -28,7 +28,7 @@ and then Start asks for an address. Unknown keys are ignored.
 
 | Key | Security effect |
 |---|---|
-| `gateway_url` | The API key goes to this address. Only https leaves this computer (CWE-319, NIST SC-8). The address of a gateway that can be reached through relays only is refused |
+| `gateway_url` | The API key goes to this address. Only https leaves this computer (CWE-319, NIST SC-8). The app refuses another address without another key, so a mistyped one does not get yours (CWE-522). Editing this file by hand goes around that. The address of a gateway that can be reached through relays only is refused |
 | `floor_gb` | Keeps a job from filling the disk of the system (CWE-400). Keep at least 20 on the system drive |
 | `work_dir` | Use a folder that only you can write to. Jobs get their own sub folder with a random name, which is deleted afterwards |
 

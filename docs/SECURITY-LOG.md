@@ -1,3 +1,24 @@
+## 2026-12-26 — Desktop app: a benchmark provider with its own programs and an API key (NBS-40, NBS-42)
+- **Type:** hardening (controls of a new feature)
+- **CVE / CWE / advisory:** none. CWE-494, CWE-426, CWE-78, CWE-526, CWE-522, CWE-295, CWE-404.
+- **Severity:** not scored; new code that was never in a release.
+- **Affected:** the desktop app, when its installer or the setup folder has a benchmark kit.
+- **What changed:** the app can start `p2pbench` with the programs of the kit. It downloads public models from Hugging Face,
+  runs them with `nexus-runtime` and sends signed scores to a gateway that the person names.
+- **Why it is secure:**
+  - Nothing runs before the person presses Start (NIST AC-3), and nothing here can start a program on the graphics card.
+  - Each start compares every file of the kit with its list (NIST SI-7). Programs start by absolute path, without a shell, with
+    a fixed argument list and a short list of environment variables.
+  - The API key is in an owner-only file and never goes back to the page. It is sent to the gateway that it was saved for and to
+    no other. A gateway's own CA is trusted for that gateway alone.
+  - The programs end with the app, also when the app crashes.
+- **Accepted risk:** the kit's digests show damage and mix-ups, not who made it. Whoever can write into the app's or the setup
+  folder could change the app as well; the signature of the installer covers the origin. The runner is not in a sandbox, and
+  the kit's Python on Windows gets fixes only with a new kit.
+- **Dependencies:** none added to the app. The kit's own are in
+  [commands/bench-kit.md](commands/bench-kit.md#dependencies) with the result of the last check.
+- **Verification:** @@VERIFYKIT@@ Not run in the packaged Windows app yet.
+
 ## 2026-12-26 — Benchmarks of Hugging Face models: shared results, published scores, more download servers (NBS-39, NBS-41)
 - **Type:** hardening (security review of opt-in functions)
 - **CVE / CWE / advisory:** none. Weaknesses addressed: CWE-345 and CWE-347 (whose result answers whom), CWE-20, CWE-150 and CWE-1007

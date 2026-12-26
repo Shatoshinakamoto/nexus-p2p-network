@@ -76,8 +76,9 @@ set -eu
 my-benchmark --model "$NEXUS_BENCH_MODEL_DIR" --suite "$NEXUS_BENCH_SUITE" --out "$NEXUS_BENCH_WORKSPACE/result.json"
 ```
 
-Ready-made: [`scripts/bench/p2pbench-nexus-hf-runner.sh`](../commands/p2pbench-nexus-hf-runner.md) serves the downloaded
-folder with nexus-engine's native runtime, runs the shard and signs the record. The other example,
+Ready-made: [`scripts/bench/p2pbench_nexus_hf_runner.py`](../commands/p2pbench-nexus-hf-runner.md) serves the downloaded
+folder with nexus-engine's native runtime, runs the shard and signs the record. The desktop app's
+[Benchmark provider](benchmark-desktop-kit.md) uses it, so there you only press Start. The other example,
 `scripts/bench/p2pbench-nexus-runner.sh`, benchmarks a model that is already being served, so it refuses these jobs
 instead of signing a result for the wrong model.
 

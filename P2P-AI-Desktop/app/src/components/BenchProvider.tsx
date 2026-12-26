@@ -68,6 +68,7 @@ export function BenchProvider() {
   const patch = (next: Partial<ipc.BenchSettings>) => setDraft({ ...form, ...next });
   const state = busy ? "busy" : status.state;
   const fixed = state !== "stopped"; // changes count from the next start
+  const hasKey = status.key_saved && form.gateway_url === status.settings.gateway_url; // Rust keeps a key to its gateway
 
   /** Runs one change after the other until one fails, then reads the state again. */
   const run = async (steps: (() => Promise<ipc.Outcome<unknown>>)[], done: string) => {
@@ -105,7 +106,7 @@ export function BenchProvider() {
           <TextInput value={form.gateway_url} maxLength={200} disabled={fixed} placeholder="https://gateway.example:8443" onChange={(e) => patch({ gateway_url: e.target.value })} />
         </Field>
         <Field label="API key" hint="A key of that gateway, from its operator. Only the benchmark provider reads it, and it is never shown again.">
-          <TextInput type="password" autoComplete="off" value={key} maxLength={128} disabled={fixed} placeholder={status.key_saved ? "Saved. Type another one to replace it." : "p2p-…"} onChange={(e) => setKey(e.target.value)} />
+          <TextInput type="password" autoComplete="off" value={key} maxLength={128} disabled={fixed} placeholder={hasKey ? "Saved. Type another one to replace it." : "p2p-…"} onChange={(e) => setKey(e.target.value)} />
         </Field>
         <Field label="Free space to keep (GB)" hint="Jobs that would leave less free space than this on the drive are not taken.">
           <TextInput type="number" min={5} max={100000} value={String(form.floor_gb)} disabled={fixed} onChange={(e) => patch({ floor_gb: Math.trunc(Number(e.target.value)) })} />
@@ -118,7 +119,7 @@ export function BenchProvider() {
         {status.state === "running"
           ? <Button variant="danger" disabled={busy} onClick={() => void run([ipc.benchStop], "The benchmark provider has stopped.")}>Stop</Button>
           : <Button variant="primary" disabled={fixed} onClick={() => void start()}>Start</Button>}
-        {!status.key_saved && status.local_gateway !== "" && form.gateway_url === status.local_gateway && (
+        {!hasKey && status.local_gateway !== "" && form.gateway_url === status.local_gateway && (
           <Button disabled={fixed} onClick={() => void run([() => ipc.benchMakeKey(dir)], "Your gateway made a key for the benchmark provider.")}>Make a key on my gateway</Button>
         )}
         {status.key_saved && (

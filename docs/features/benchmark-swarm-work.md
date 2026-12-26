@@ -127,7 +127,7 @@ The rules are the ones of `nexus-bench` (nexus-engine, `parts.rs`, `tally.rs`, `
 trusted providers come first, then the one with the best claim rank. A run that at least two others contradict is replaced
 by one of these. `nexus-bench score` puts the shards of a job together into one score with one interval. The same rules
 exist here in Go (`sharepkg/benchqueue.go`, `sharepkg/benchpart.go`); both read the same test cases, which the Rust code
-writes. Record fields: [benchmark records](../files/bench-record-formats.md) in nexus-engine.
+writes. Record fields: [benchmark records](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/files/bench-record-formats.md) in nexus-engine.
 
 ## 3. How it is secure
 

@@ -50,7 +50,7 @@ The other files of the setup are not touched, and no container is needed.
 | A changed, damaged or mixed-up program | Every file is checked before each start against an exact list; missing, extra and oddly named files and links stop it (NIST SI-7, CWE-494, CWE-59) |
 | Another program is started instead | Absolute paths inside the kit. On Linux Python comes from `/usr/bin` or `/usr/local/bin` only, never from a search in `PATH` (CWE-426) |
 | Values from the page become commands | The page sends an address, a number, a folder and a key; Rust checks each and builds a fixed argument list without a shell (CWE-20, CWE-78, CWE-88) |
-| The API key leaks | Owner-only file, given to `p2pbench` by path; never returned to the page, in no log, argument or environment variable (CWE-214, CWE-522, CWE-532). It is sent over https only, or to this computer (CWE-319), and never along with a redirect |
+| The API key leaks | Owner-only file, given to `p2pbench` by path; never returned to the page, in no log, argument or environment variable (CWE-214, CWE-522, CWE-532). It is sent over https only, or to this computer (CWE-319), never along with a redirect, and only to the gateway that it was saved for: another address needs its own key |
 | A false gateway | TLS is always checked. A gateway's own CA is trusted for that gateway alone (CWE-295) |
 | Secrets of the app's environment reach the programs | They get a short list of variables: the search path, proxy and certificate settings, and the kit's two (CWE-526) |
 | The screen freezes | No option for a graphics card exists here, and nothing in the kit is started with one (owner's display rule) |
@@ -106,6 +106,7 @@ No new package in the app. The kit's programs, their versions and the last check
 | nexus-bench could not make the signing keys: … `GLIBC_2.39' not found | The kit was built on a newer Linux than this one. Use a kit from an older system |
 | the benchmark programs need Python 3.11 or newer in /usr/bin or /usr/local/bin | Install it with the system's package manager |
 | the gateway does not know this API key | Ask its operator for a new key |
+| the saved key belongs to another gateway; enter a key of this one | The address was changed. Enter the new gateway's key, or go back to the old address |
 | this gateway has no benchmark queue (GATEWAY_BENCH=on) | Its operator has to switch the queue on |
 | connected; the gateway has no work for this computer now | Nothing is wrong. Jobs that need more memory or disk than this computer has free are not offered |
 

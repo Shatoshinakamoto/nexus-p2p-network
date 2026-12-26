@@ -110,6 +110,10 @@ and whether the gateway has approved your node yet.
 
 ![Network: the gateway this node works for](images/desktop/node-network.png)
 
+Some installers also carry a **Benchmark provider**. With it your computer measures how good public Hugging Face models are,
+for a gateway that asks for it. It is off until you press **Start**, works on the processor only, and deletes each model
+afterwards ([how it works](features/benchmark-desktop-kit.md)).
+
 #### Connectivity
 
 *Can others reach this computer without opening a port on my router?* **Check now** asks a STUN server which public

@@ -717,6 +717,9 @@ for (const scheme of ["light", "dark"]) {
     if (scheme === "light") await card.screenshot({ path: join(shots, "bench-running-light.png") });
     await card.getByRole("button", { name: "Stop", exact: true }).click();
     await card.getByText("Stopped", { exact: true }).waitFor();
+    assert.match(await card.getByLabel("API key").getAttribute("placeholder"), /^Saved/);
+    await card.getByLabel("Gateway address").fill("https://other.example.org");
+    assert.equal(await card.getByLabel("API key").getAttribute("placeholder"), "p2p-…", "a saved key belongs to its gateway");
     await card.getByRole("button", { name: "Forget the key" }).click();
     await card.getByRole("button", { name: "Forget the key" }).waitFor({ state: "hidden" });
     const sent = (await calls()).filter((c) => c.cmd.startsWith("bench_") && c.cmd !== "bench_status");

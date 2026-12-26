@@ -67,6 +67,8 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/p2p-codexbox-linux.md](commands/p2p-codexbox-linux.md) | `p2p-codexbox-linux`: `exec`, `probe`, `version`; every flag, the bubblewrap rules, exit codes (ADR-039 M11) |
 | [commands/p2p-nativebox.md](commands/p2p-nativebox.md) | `p2p-nativebox`: `exec`, `probe`, `run`, `check`, `version`; every flag, the JSON contract, exit codes |
 | [commands/native-bin.md](commands/native-bin.md) | `scripts/native_bin.py`: build and check the built-in sandbox programs the desktop installers ship |
+| [features/benchmark-desktop-kit.md](features/benchmark-desktop-kit.md) | The desktop app's Benchmark provider: this computer scores public Hugging Face models for a gateway with programs from the installer (NBS-40, NBS-42) |
+| [configuration/desktop-benchmark-provider.md](configuration/desktop-benchmark-provider.md) | The Benchmark provider's settings, key files and work folder in the setup folder |
 | [commands/bench-kit.md](commands/bench-kit.md) | `scripts/bench_kit.py`: make the signed test packs and build and check the benchmark kit that the desktop installers can ship |
 | [commands/p2plab.md](commands/p2plab.md) | `p2plab`: the native offline-security-lab engine (ADR-063) — runs as a lab job's single step with no network, scans your own code, writes a SARIF + Markdown report |
 | [commands/p2plab-artex.md](commands/p2plab-artex.md) | `p2plab-artex`: the ARTEX offline-security-lab engine driver (ADR-063) — brings up ARTEX + PostgreSQL + the broker bridge on loopback inside the no-network lab and drives one task |
@@ -360,6 +362,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/p2pbench-nexus-hf-runner.md](commands/p2pbench-nexus-hf-runner.md) | Runner for `p2pbench` that serves a downloaded Hugging Face model with the native runtime and signs its benchmark result (NBS-41), and its real end-to-end check |
 | [commands/nbs-swarm-work-e2e.md](commands/nbs-swarm-work-e2e.md) | `scripts/real/nbs_swarm_work_e2e.sh`: `p2pbench swarm-work` against a real nexus-runtime and a real model, checked by the real `nexus-bench` |
 | [commands/nbs-swarm-offer-e2e.md](commands/nbs-swarm-offer-e2e.md) | `scripts/real/nbs_swarm_offer_e2e.sh`: a model listed in the gateway's hub, offered to peers without a gateway, run in two shards by an own provider and a peer, and scored once by the real `nexus-bench` |
+| [commands/nbs-bench-kit-e2e.md](commands/nbs-bench-kit-e2e.md) | `scripts/real/nbs_bench_kit_e2e.sh`: the desktop app's Benchmark provider with a real kit, gateway and model, stopped and killed in the middle of a job |
 | [commands/nbs-swarm-relay-e2e.md](commands/nbs-swarm-relay-e2e.md) | `scripts/real/nbs_swarm_relay_e2e.sh`: the benchmark swarm relay and `p2pbench swarm-publish` against a real nexus-runtime |
 | [commands/nbs-own-score-e2e.md](commands/nbs-own-score-e2e.md) | `scripts/real/nbs_own_score_e2e.sh`: real gateway, two nodes and a real model for own-model scoring and minimum-score routing |
 | [commands/nbs-min-score-tests.md](commands/nbs-min-score-tests.md) | `scripts/real/nbs_min_score_tests.sh`: full Go suites, race and fuzz checks for minimum-score routing |

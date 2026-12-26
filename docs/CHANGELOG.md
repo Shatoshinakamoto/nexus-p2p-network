@@ -1,3 +1,24 @@
+## 2026-12-26 - Desktop app: this computer as a benchmark provider (NBS-40, NBS-42)
+
+### Added
+- **Benchmark provider** on the Network page. Enter a gateway and an API key, press Start, and this computer scores public
+  Hugging Face models for that gateway. It is off by default, uses the processor only, runs behind other programs and deletes
+  each model afterwards ([features/benchmark-desktop-kit.md](features/benchmark-desktop-kit.md)).
+- **Benchmark kit.** `scripts/bench_kit.py` puts `p2pbench`, nexus-engine's runtime and scorer, the signed test packs and, on
+  Windows, Python into one folder and checks it. `release_app.py --bench-kit` ships it in an installer. Without it the app says
+  that the programs are missing ([commands/bench-kit.md](commands/bench-kit.md)).
+- One runner program for Linux, macOS and Windows, `scripts/bench/p2pbench_nexus_hf_runner.py` (so far only run on Linux).
+  `p2pbench-nexus-hf-runner.sh` now starts it, with the same settings as before.
+- `p2pbench run`: `--ca-file` and `--pin-sha256` for a gateway with its own CA, `--low-priority`, and `--stop-with-stdin` for
+  programs that start it ([commands/p2pbench.md](commands/p2pbench.md#flags)).
+- `p2pbench` says when it is connected and there is no work, and why a gateway refuses it.
+
+### Fixed
+- `p2pbench` does not follow redirects any more, so an API key can't cross the network in clear text. On Windows a runner's
+  programs end with it ([SECURITY-LOG](SECURITY-LOG.md)).
+
+Runs: @@RUNSKIT@@
+
 ## 2026-12-26 - Benchmarks of Hugging Face models: one run answers everybody, published scores, one file of a repo (NBS-39, NBS-41)
 
 ### Added

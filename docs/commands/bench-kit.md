@@ -131,7 +131,7 @@ The same packs serve both systems, so every provider answers the same questions.
 
 ## Tests
 
-`python3 -I scripts/test_bench_kit.py` (14 tests, under a second, no compiler and no network): good kits for both systems, every
+`python3 -I scripts/test_bench_kit.py` (15 tests, under a second, no compiler and no network): good kits for both systems, every
 refusal named above, packs in the wrong folder, the pinned download, the compiler options and the copy into the installer's
 folder. `python3 -I scripts/test_release_app.py` covers `--bench-kit`. The workflow runs the first one. A kit with the real
 programs is built and used by [`nbs_bench_kit_e2e.sh`](nbs-bench-kit-e2e.md).

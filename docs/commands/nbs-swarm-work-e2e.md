@@ -33,7 +33,8 @@ the same second are ordered by their content id, and one pass takes one job.
 Privileges: an ordinary user; the script stops when run as root, because `p2pbench` refuses root (CWE-250).
 Network: loopback only. Keys and the token are random, live in an owner-only temporary folder that is removed on
 exit, and are never printed (CWE-532). The runtime gets its own `HOME` and settings file. No flags. Exit code 0:
-pass; otherwise the last line names what failed. About two minutes on CPU with the 0.5B model.
+pass; otherwise the last line names what failed. About five minutes on CPU with the 0.5B model. `nexus-bench` must be one that
+knows `queue parts` (nexus-engine from 2026-12-26).
 
 The script stops the runtime it started when it ends, also after a failure (CWE-404). Until 2026-12-22 it did not:
 it remembered the process id of a subshell, so each run left one runtime running. To find runtimes left by older

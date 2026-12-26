@@ -113,6 +113,8 @@ container (`docker compose -p p2p-volunteer exec -T p2p-node wget ...`) with fix
   in `.env` with the wrong shape is not shown and a note says which. With a gateway, **Network map**: the hub this
   gateway is a member of, this gateway (version, routing, uptime, discovery), the member gateways it is the hub for,
   and its nodes grouped by cluster, online or not; Open Federation and Open Nodes hold the controls.
+  **Benchmark provider** (added 2026-12-26) lets this computer score public Hugging Face models for a gateway, when the
+  installer or the setup folder has the programs for it ([page](benchmark-desktop-kit.md)).
 * **Security** (every role, added 2026-11-17): **Run the isolation check** runs this setup's isolation probes again
   (the same `probe-*` services setup runs after every start, chosen from `.env` as setup.sh chooses them) and shows,
   per internal network, each address tried, what it must be and whether that held. A probe without its summary line
@@ -222,7 +224,7 @@ masks each line and sends it over a Tauri channel that belongs to that one call;
 
 | Threat | Control | Reference |
 |---|---|---|
-| The webview runs programs or reads files | No Tauri plugin is enabled; the capability grants only `core:default`; only fifty typed commands exist | CWE-78, NIST AC-6 |
+| The webview runs programs or reads files | No Tauri plugin is enabled; the capability grants only `core:default`; only the 107 typed commands listed in `main.rs` exist | CWE-78, NIST AC-6 |
 | Injected script in the page | CSP `default-src 'self'`, no remote content, `freezePrototype`; React renders every value as text, and the app never uses `dangerouslySetInnerHTML` (checked by the UI smoke test with a node named `<img src=x onerror=...>`) | CWE-79, ASVS V14.4, V5.3.3 |
 | A UI library breaks the CSP or loads remote content | Styles are one built file (Tailwind), fonts are the system's, icons are inline SVG (lucide); confirmations use the native `<dialog>` because Radix's dialog scroll lock injects a `<style>` element that `style-src 'self'` refuses; the UI smoke test fails on any CSP violation or request outside the app | ASVS V14.4, NIST SC-18 |
 | A click approves or deletes by accident | The confirmation dialog's default is Cancel: Escape, closing or a second question answer no | NIST AC-3, AC-2 |

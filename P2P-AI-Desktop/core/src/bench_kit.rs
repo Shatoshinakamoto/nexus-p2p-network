@@ -308,20 +308,28 @@ fn check_settings(s: &Settings) -> Result<(), String> {
     Ok(())
 }
 
-/// Saves the settings, and the key when one is given. They count from the next start.
+/// Saves the settings, and the key when one is given. They count from the next start. Another gateway needs its own key.
 pub fn save(setup: &Path, mut s: Settings, key: Option<&str>) -> Result<(), String> {
     s.gateway_url = s.gateway_url.trim().trim_end_matches('/').to_string();
     s.work_dir = s.work_dir.trim().to_string();
     check_settings(&s)?;
-    if let Some(k) = key.map(str::trim) {
-        // SECURITY: the same shape check as for the coding agents; the message never repeats the text (CWE-532).
-        if !keys::secret_ok(k) {
-            return Err("that is not a P2P-AI API key (they start with p2p-)".into());
+    let key = key.map(str::trim);
+    // SECURITY: the same shape check as for the coding agents; the message never repeats the text (CWE-532).
+    if key.is_some_and(|k| !keys::secret_ok(k)) {
+        return Err("that is not a P2P-AI API key (they start with p2p-)".into());
+    }
+    if key_file(setup).is_file() && settings(setup).gateway_url != s.gateway_url {
+        // SECURITY: a saved key goes only to the gateway that it was saved for. Without this, a mistyped address, or a
+        // page that was taken over, would send it to somebody else's server (CWE-522).
+        if key.is_none() {
+            return Err("the saved key belongs to another gateway; enter a key of this one".into());
         }
-        write(&key_file(setup), k)?;
+        // Deleted first, so that the old key is never beside the new address, also when a write below fails.
+        forget_key(setup)?;
     }
     let text = serde_json::to_string_pretty(&s).map_err(|_| "the settings cannot be written")?;
-    write(&dir(setup).join("settings.json"), &text)
+    write(&dir(setup).join("settings.json"), &text)?;
+    key.map_or(Ok(()), |k| write(&key_file(setup), k))
 }
 
 /// Deletes the saved key. A running provider goes on with it until it is stopped.
@@ -754,6 +762,16 @@ mod tests {
             "p2p-abc_123",
             "nothing was changed"
         );
+
+        // The key goes to the gateway that it was saved for, and to no other.
+        let mut other = good.clone();
+        other.gateway_url = "https://other.example:8443".into();
+        let e = save(&d, other.clone(), None).unwrap_err();
+        assert!(e.contains("another gateway"), "{e}");
+        assert_eq!(settings(&d).gateway_url, "https://gw.example:8443");
+        save(&d, other, Some("p2p-other")).unwrap();
+        assert_eq!(std::fs::read_to_string(key_file(&d)).unwrap(), "p2p-other");
+        save(&d, good.clone(), Some("p2p-abc_123")).unwrap();
 
         save(&d, good, None).unwrap();
         assert!(info(&d, None).key_saved);

@@ -318,6 +318,10 @@ standard input with `--stop-with-stdin`. After every job the runner's leftover c
 0 success (or idle for `once`); 1 a job failed (`once`); 2 bad arguments, bad config or running as root. Log lines go
 to stderr and name only job ids, shard numbers and byte counts.
 
+`run` says `connected; the gateway has no work for this computer now` once, and again after a finished shard or an error. A
+refusal names the usual cause: an unknown API key (HTTP 401), a key that may not take part (403), or a gateway without a
+benchmark queue (404).
+
 ## Examples
 
 ```sh
