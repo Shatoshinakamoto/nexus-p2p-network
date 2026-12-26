@@ -314,7 +314,8 @@ func TestWayOverTheRelays(t *testing.T) {
 		t.Fatal("the recorder is blind")
 	}
 	// The name of the service ("nexus-host") is in the first message of TLS and can be read; docs/features/fleet-way.md says so.
-	for _, s := range []string{marker, "files_read", "entries", `"t":"`} { // SECURITY: CWE-319, NIST SC-8
+	// The relay's own messages have a key "t", like those of host access, so that key proves nothing here.
+	for _, s := range []string{marker, "files_read", `"entries":`, `"word":`} { // SECURITY: CWE-319, NIST SC-8
 		if bytes.Contains(seen, []byte(s)) {
 			t.Errorf("the relay can read %q", s)
 		}

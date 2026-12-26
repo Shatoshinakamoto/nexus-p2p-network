@@ -292,13 +292,26 @@ func (s *Sender) state(m *Made) (string, error) {
 // a revocation, to a reader who still waits.
 func (s *Sender) finish(ctx context.Context, m *Made, why string) {
 	n := m.Share.Parts
-	if why == EndStopped {
-		var err error
-		if n, err = s.List.reserve(s.Now(), m.Share.ID, 0); err != nil {
-			return
-		}
+	if why != EndStopped && m.again {
+		// SECURITY: CWE-459; a part whose answer was lost gave its place back, so List.End did not know it. It goes here.
+		id, token := m.Share.place(n)
+		_ = s.Carrier.remove(ctx, id, token)
 	}
-	_ = s.send(ctx, m, Part{N: n, End: why})
+	for {
+		if why == EndStopped {
+			var err error
+			if n, err = s.List.reserve(s.Now(), m.Share.ID, 0); err != nil {
+				return
+			}
+		}
+		err := s.send(ctx, m, Part{N: n, End: why})
+		if why != EndStopped || !m.again || !errors.Is(err, errTaken) {
+			break
+		}
+		// The last messages did arrive and only the answer was lost (the program was stopped in that moment), so they
+		// hold this place. The word goes behind them, or the guest would wait until the share expires.
+		m.again = false
+	}
 	if why == EndStopped {
 		_, _ = s.List.edit(s.Now(), m.Share.ID, func(x *Share) error {
 			if x.State == StateOpen {

@@ -155,6 +155,38 @@ func look(t *testing.T, link, private string) (string, string, error) {
 	return text.String(), end, err
 }
 
+// TestLastAnswerLost: a part arrives, its answer does not, and then the share stops or is ended.
+func TestLastAnswerLost(t *testing.T) {
+	r := newRelay(t)
+	s := sender(t, r)
+	s.Live = true
+	start := func(name string) *Made {
+		m, err := s.Start(context.Background(), draft("one"), Guest{Name: name})
+		must(t, err)
+		r.set(func() { r.drop = true })
+		if err := s.grow(context.Background(), m, draft("two").Messages); err == nil {
+			t.Fatal("the answer was not lost")
+		}
+		return m
+	}
+	m := start("ben")
+	s.finish(context.Background(), m, EndStopped)
+	if text, end, err := look(t, m.Link.String(), ""); err != nil || end != EndStopped || strings.Count(text, "two") != 1 {
+		t.Errorf("stopped: %q %q %v", text, end, err)
+	}
+	// SECURITY: nothing of an ended share may stay at the carrier (CWE-459).
+	before := r.count()
+	m = start("anna")
+	must(t, s.List.End(context.Background(), s.Carrier, m.Share.ID, time.Now))
+	s.finish(context.Background(), m, EndRevoked)
+	id, _ := m.Share.place(1)
+	env, err := s.Carrier.get(context.Background(), id)
+	must(t, err)
+	if p, err := m.keys.open(env, 1); err != nil || p.End != EndRevoked || len(p.Messages) != 0 || r.count() != before+1 {
+		t.Errorf("only the word of the end may be left: %+v %v, %d parts", p, err, r.count()-before)
+	}
+}
+
 func TestFixedCopy(t *testing.T) {
 	r := newRelay(t)
 	s := sender(t, r)
@@ -418,20 +450,25 @@ func TestLive(t *testing.T) {
 		}
 		return -1
 	}
-	wait := func(id string, n int) {
+	// The list counts a part before it is sent, so this looks at the carrier too: a part still on its way when the
+	// program stops may never arrive.
+	wait := func(m *Made, n int) {
 		t.Helper()
-		for i := 0; parts(id) < n; i++ {
+		id, _ := m.Share.place(n - 1)
+		there := false
+		for i := 0; !there || parts(m.Share.ID) < n; i++ {
 			if i > 1000 {
 				t.Fatalf("part %d never came", n)
 			}
 			time.Sleep(10 * time.Millisecond)
+			r.set(func() { there = r.items[id] != nil })
 		}
 	}
 	r.set(func() { r.drop = true }) // the first answer is lost: the part must not come twice, and nothing may be missing
 	lines(t, src, "two")
 	time.Sleep(50 * time.Millisecond)
 	r.set(func() { r.status = 0 })
-	wait(ben.Share.ID, 2)
+	wait(ben, 2)
 	lines(t, src, "private thing")
 	time.Sleep(100 * time.Millisecond)
 	// Anna's share is ended from another window, while the program runs.
@@ -440,7 +477,7 @@ func TestLive(t *testing.T) {
 		t.Errorf("anna: %+v", v)
 	}
 	lines(t, src, "three")
-	wait(ben.Share.ID, 3)
+	wait(ben, 3)
 	cancel()
 	if err := <-done; err != nil {
 		t.Fatal(err)

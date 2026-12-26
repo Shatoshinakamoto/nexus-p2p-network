@@ -206,7 +206,7 @@ func (k *keys) open(env []byte, n int) (*Part, error) {
 		return nil, ErrSealed
 	}
 	size := binary.BigEndian.Uint32(plain)
-	if uint64(size) > uint64(len(plain)-4) {
+	if int64(size) > int64(len(plain)-4) { // both fit: size has 32 bits, plain holds at least 4 bytes
 		return nil, ErrSealed
 	}
 	var p Part
