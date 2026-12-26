@@ -53,83 +53,34 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
 )
 
 const (
 	// maxKeyModels caps a key's model allow-list (CWE-770).
-	maxKeyModels = 64
+	maxKeyModels = api.MaxKeyModels
 	// showTimeout and maxShowBytes bound the /api/show call to the local Ollama (CWE-400).
 	showTimeout  = 10 * time.Second
 	maxShowBytes = 4 << 20
 )
 
-// modelNameRe is the accepted model name: Ollama names (llama3.2:1b, hf.co/org/x:Q4_K_M,
-// library/qwen2.5@sha256...) without spaces, quotes or control characters.
-var modelNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$`)
+var (
+	modelNameRe = api.ModelNameRe
+	modelPathRe = api.ModelPathRe
+)
 
-// modelPathRe is GET /v1/models/{id}; the id is checked against modelNameRe separately.
-var modelPathRe = regexp.MustCompile(`^/v1/models/(.+)$`)
+func validModelScope(models []string) error { return api.ValidModelScope(models) }
 
-// validModelScope checks a key's model allow-list. Each entry is a model name, or a prefix
-// ending in "*" ("llama3*" allows every llama3 tag; "*" alone allows everything).
-//
-// Security: entries are validated with the model-name pattern so a stored list cannot carry
-// control characters into logs or JSON (CWE-20, CWE-117); the list is capped (CWE-770).
-func validModelScope(models []string) error {
-	if len(models) > maxKeyModels {
-		return errors.New("too many models (at most 64)")
-	}
-	for _, m := range models {
-		base := strings.TrimSuffix(m, "*")
-		if m == "*" {
-			continue
-		}
-		if !modelNameRe.MatchString(base) {
-			return errors.New("invalid model in models")
-		}
-	}
-	return nil
-}
+func modelBase(m string) string { return api.ModelBase(m) }
 
-// modelBase drops a ":latest" tag, which Ollama treats as the same model.
-func modelBase(m string) string { return strings.TrimSuffix(m, ":latest") }
-
-// MayUse reports whether key k may list and use model.
-//
-// Admin keys and keys without an allow-list may use every model. Otherwise the model must
-// equal an entry (":latest" ignored on both sides) or start with an entry's prefix ("x*").
-//
-// Security: the single entitlement check for the catalog, inference, embeddings and
-// /api/show (OWASP API5, CWE-639). Deny by default once a list is set.
-func (k *APIKey) MayUse(model string) bool {
-	if k == nil {
-		return false
-	}
-	if k.Role == "admin" || len(k.Models) == 0 {
-		return true
-	}
-	b := modelBase(model)
-	for _, e := range k.Models {
-		if strings.HasSuffix(e, "*") {
-			if strings.HasPrefix(model, strings.TrimSuffix(e, "*")) {
-				return true
-			}
-			continue
-		}
-		if modelBase(e) == b {
-			return true
-		}
-	}
-	return false
-}
+// MayUse lives on api.APIKey (internal/api/keys.go, ADR-051 R-3, PRC-F-28c).
 
 // errModelNotFound is the answer for a model that is unknown, not served, or not allowed
 // for the key. One answer for all three, so allow-lists cannot be probed (CWE-204).
@@ -287,9 +238,12 @@ func (g *Gateway) catalogEntry(k *APIKey, model string) (catalogModel, bool) {
 
 // openAIModel is one OpenAI model object with the namespaced p2p extension.
 func (g *Gateway) openAIModel(c catalogModel) Map {
-	return Map{"id": c.ID, "object": "model", "created": g.started.Unix(), "owned_by": "p2p-network",
-		"p2p": Map{"providers": c.Providers, "clusters": c.Clusters, "digests": c.Digests, "embeddings": c.EmbedNodes > 0,
-			"engine": c.Engine, "engines": c.Engines}}
+	p2p := Map{"providers": c.Providers, "clusters": c.Clusters, "digests": c.Digests, "embeddings": c.EmbedNodes > 0,
+		"engine": c.Engine, "engines": c.Engines}
+	if lic := g.declaredLicence(c.ID); lic != "" {
+		p2p["licence"] = lic
+	}
+	return Map{"id": c.ID, "object": "model", "created": g.started.Unix(), "owned_by": "p2p-network", "p2p": p2p}
 }
 
 // sendCacheable sends a JSON body with an ETag and answers 304 when the client already has it.

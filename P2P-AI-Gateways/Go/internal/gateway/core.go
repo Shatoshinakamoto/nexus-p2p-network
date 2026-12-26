@@ -30,6 +30,7 @@ import (
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow"
 )
 
 // Clock returns seconds (monotonic-ish); injectable for tests.
@@ -88,33 +89,11 @@ const maxAuthFailKeys = api.MaxAuthFailKeys
 
 // ---- keys & metering
 
-type APIKey struct {
-	ID, Name, Role, Hash string
-	MonthlyCap           *int64
-	RPS                  *float64
-	// Models, when not empty, is the allow-list of models this key may list and use
-	// (model_scope.go). Empty means every model. Admin keys are never limited.
-	Models []string `json:"Models,omitempty"`
-	// MinTrust is the lowest node level this key's requests may use ("private", "trusted" or
-	// "public"; trust.go). Empty means GATEWAY_DEFAULT_MIN_TRUST. It is stored in the state
-	// file and in Redis with the rest of the record; read it through KeyStore.TrustOf, which
-	// also maps an unknown stored value to the default (never to public, CWE-1188).
-	MinTrust string `json:"MinTrust,omitempty"`
-	// Issuer is the id of the key_issuer key that created this user key, or empty (created by an
-	// admin). A key_issuer key may delete only keys whose Issuer is its own id (key_issuer.go).
-	Issuer string `json:"Issuer,omitempty"`
-	// MonthlyRequests, ProjectTokens and ProjectRequests are opt-in caps (nil = off; caps.go, PRC-F-35): requests per
-	// UTC month for the key, and tokens / requests per UTC month for each X-P2P-Project of the key.
-	MonthlyRequests *int64 `json:"MonthlyRequests,omitempty"`
-	ProjectTokens   *int64 `json:"ProjectTokens,omitempty"`
-	ProjectRequests *int64 `json:"ProjectRequests,omitempty"`
-}
-
-type Usage struct {
-	Prompt   int64 `json:"prompt_tokens"`
-	Compl    int64 `json:"completion_tokens"`
-	Requests int64 `json:"requests"`
-}
+// APIKey and Usage are aliased from internal/api/keys.go (ADR-051 R-3, PRC-F-28c).
+type (
+	APIKey = api.APIKey
+	Usage  = api.Usage
+)
 
 // KeyStore keeps only SHA-256 key hashes (CWE-256) and monthly usage.
 type KeyStore struct {
@@ -241,6 +220,37 @@ func (k *KeyStore) Create(name, role string, cap *int64, rps *float64, models ..
 // public-network.md 2.3: the web app warns the user before it asks for one).
 func (k *KeyStore) CreateWithTrust(name, role string, cap *int64, rps *float64, minTrust string, models ...string) (*APIKey, string, error) {
 	return k.create("", name, role, cap, rps, minTrust, models...)
+}
+
+// SetKeyLicence updates a user key's licence policy ceiling in place (nil clears it).
+func (k *KeyStore) SetKeyLicence(id string, ls *flow.LicenceSettings) (*APIKey, error) {
+	if id == "admin-root" {
+		return nil, errKeyNotUser
+	}
+	cur := k.lookup(id)
+	if cur == nil {
+		return nil, errKeyNotFound
+	}
+	if cur.Role != "user" {
+		return nil, errKeyNotUser
+	}
+	next := *cur
+	next.Licence = ls.CloneLicenceSettings()
+	k.mu.Lock()
+	s := k.shared
+	k.mu.Unlock()
+	if s != nil {
+		if err := s.PutKey(&next, false); err != nil {
+			return nil, errors.New("could not store key in shared state")
+		}
+	}
+	k.mu.Lock()
+	if _, here := k.keys[id]; here || s == nil {
+		k.keys[id] = &next
+		k.dirty = true
+	}
+	k.mu.Unlock()
+	return &next, nil
 }
 
 // CreateIssued creates a role "user" key on behalf of a key_issuer key and records issuer as
@@ -574,6 +584,9 @@ func (k *KeyStore) Public(key *APIKey) Map {
 	if key.Issuer != "" {
 		m["issuer"] = key.Issuer // the key_issuer key that created it
 	}
+	if key.Licence != nil {
+		m["licence"] = key.Licence
+	}
 	return m
 }
 
@@ -742,6 +755,11 @@ func (k *KeyStore) load() error {
 			// SECURITY: a malformed allow-list must not turn into "every model" (fail
 			// closed, CWE-636): the record is refused, so the key does not authenticate.
 			log.Printf("gateway: skipping key %s in GATEWAY_STATE_FILE: invalid model allow-list", key.ID)
+			continue
+		}
+		if !validateStoredKeyLicence(key.Licence) {
+			// SECURITY: malformed stored licence ceiling fails closed (CWE-636).
+			log.Printf("gateway: skipping key %s in GATEWAY_STATE_FILE: invalid licence ceiling", key.ID)
 			continue
 		}
 		if _, ok := ParseTrust(key.MinTrust); key.MinTrust != "" && !ok {
@@ -992,6 +1010,10 @@ type Node struct {
 	// the node's authenticated capabilities report; the key decides which marks media_mark.go accepts (CWE-347).
 	MediaKinds []string
 	MediaKey   []byte
+	// ADR-056 P4: per-model licence declarations advertised by the node (modelKey -> registry id or
+	// expression). Validate at enrollment/attach; routing uses this narrow-only (may add
+	// restrictions or refuse this node, never widen a declared or unknown model licence).
+	ModelLicences map[string]string
 	// Attached marks a node connected to this replica's node attachment listener
 	// (node_attach.go). Such nodes are replica-local (never written to Redis) and are called
 	// in-process through attachPeer instead of over HTTP at Endpoint.
@@ -1218,14 +1240,29 @@ func (r *Registry) mergeShared(sn *sharedNode, now float64) *Node {
 		rec := sn.rec
 		n = &Node{ID: rec.ID, Name: rec.Name, Kind: rec.Kind, Endpoint: rec.Endpoint, TokenHash: rec.TokenHash,
 			VRAMGB: rec.VRAMGB, RAMGB: rec.RAMGB, CPUCores: rec.CPUCores, AcceptsGzip: rec.AcceptsGzip,
+			JobLimit: rec.JobLimit, RatePerMin: rec.RatePerMin,
 			StageEngines: rec.StageEngines, Cluster: r.assign(rec.Kind, rec.VRAMGB), LastSeen: lastSeen, seenAt: sn.seen}
 		r.Nodes[n.ID] = n
+	} else {
+		if sn.rec.JobLimit > 0 {
+			n.JobLimit = sn.rec.JobLimit
+		}
+		if sn.rec.RatePerMin > 0 {
+			n.RatePerMin = sn.rec.RatePerMin
+		}
 	}
 	if sn.seen > n.seenAt {
 		n.seenAt, n.Failures = sn.seen, 0
 	}
 	if lastSeen > n.LastSeen {
 		n.LastSeen = lastSeen
+	}
+	if sn.rec.ModelLicences != nil {
+		cp := make(map[string]string, len(sn.rec.ModelLicences))
+		for k, v := range sn.rec.ModelLicences {
+			cp[k] = v
+		}
+		n.ModelLicences = cp
 	}
 	n.Models = sn.models
 	// The level is refreshed on every sync, so an admin change made through another replica
@@ -1377,12 +1414,13 @@ func (r *Registry) Remove(id string) error {
 func (r *Registry) Heartbeat(n *Node, models []string) error {
 	r.mu.Lock()
 	s := r.shared
+	jobLimit, ratePerMin := n.JobLimit, n.RatePerMin
 	r.mu.Unlock()
 	seen := 0.0
 	if s != nil && !n.IsStatic && !n.Attached {
 		var alive bool
 		var err error
-		if seen, alive, err = s.HeartbeatNode(n.ID, models); err != nil {
+		if seen, alive, err = s.HeartbeatNodeLimits(n.ID, models, jobLimit, ratePerMin); err != nil {
 			return err
 		}
 		if !alive {

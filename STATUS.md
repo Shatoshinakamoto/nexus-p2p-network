@@ -160,3 +160,8 @@ Branch `shatoshinakamoto-integration-validation`. Toolchains: Go 1.27, Rust 1.99
 
 ### GitHub CI status on PR #13 (2026-11-01, run 41321839297 on ac386e3)
 - Workflow now parses; first real GitHub runs. Passing at last check: Go (3 modules), Python (3), TypeScript (2), web build, script validation. **C++20 runtime FAILS**: `distributed-ai-model-network/runtime/src/mtls_transport.cpp` never compiled against OpenSSL (missing `X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS`, undeclared `ssl_err`, `-Werror` unused parameter) - real R-051 mTLS defect, unfixed here. Rust job, ubuntu/windows test-all and security-scans were still running; no green claim.
+
+
+## 2026-12-23 NEXUS workflow integration plan
+
+Added [Nexus Agent Workflow Integration](docs/features/nexus-agent-workflow-integration.md) and linked it from the canonical [NEXT_TODO.md](NEXT_TODO.md). This is a contract/adoption plan only. Existing Go gateway/node behavior remains governed by ADRs and recorded test evidence; no new remote-execution capability is claimed. Next work is schema mapping, negative contract tests, then end-to-end Docker relay validation.

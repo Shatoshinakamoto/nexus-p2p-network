@@ -332,13 +332,13 @@ func (d *diskWriter) Write(p []byte) (int, error) {
 	return n, err
 }
 
-// broken turns a git error about objects of the pack into the refusal bad_bundle; anything else stays what it is.
+// broken classifies resource-limit refusals separately from malformed packs.
 func broken(err error) error {
 	var g *gitError
 	switch {
 	case !errors.As(err, &g):
 		return err
-	case g.memory:
+	case g.memory || strings.Contains(strings.ToLower(g.Detail), "object size too large for this platform"):
 		return refuse(RefusedTooLarge, "the history in the pack holds more objects, or a larger one, than this machine takes in")
 	}
 	return refuse(RefusedBundle, "the history in the pack is damaged or not complete: %s", g.Detail)

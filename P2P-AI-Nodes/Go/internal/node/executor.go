@@ -4,7 +4,6 @@ package node
 
 import (
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -509,24 +508,19 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 		e.fail(id, "invalid_argument", err.Error())
 		return
 	}
-	// ADR-048 A9: the backend request ends as soon as the job is cancelled or the node shuts down, even during prefill.
-	ctx, stopBackend := context.WithCancel(context.Background())
-	defer stopBackend()
+	// ADR-051 R-4 / PRC-F-29: jobStream owns per-job cancellation (A9), coalesced sender (A1),
+	// result_sha256/token_events integrity, and optional compressed result copy (A6).
+	js := newJobStream(func(ev map[string]any) { e.send(id, ev) })
+	defer js.close()
 	e.mu.Lock()
 	if j := e.active[id]; j != nil {
-		j.stop = stopBackend
+		j.stop = js.cancel
 		if j.cancelled {
-			stopBackend() // stopped between the check above and now
+			js.cancel() // stopped between the check above and now
 		}
 	}
 	e.mu.Unlock()
-	var text strings.Builder
-	tokens := 0
-	// ADR-048 A1: token events go out from one sender per job (executor_sender.go), so the stream callback never
-	// waits for the gateway round trip. Every path below ends the sender (finish or abort) before the terminal event.
-	snd := newJobSender(func(ev map[string]any) { e.send(id, ev) })
 	stopped := ""
-	var final map[string]any // Ollama's done chunk, for the backend timings (NODE-SPEC 3.3)
 	// ADR-039 M9: an injectable stream's first proxy line opens its relay session (nexus_inject.go).
 	inject := wantsInject(body) && e.ol.Engine() == "nexus-proxy" && !IsNativeModel(model) // NR-8: proxy only
 	if inject {
@@ -537,7 +531,7 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 	if e.cfg.CtxBuckets && !IsNativeModel(model) {
 		applyCtxBucket(body, model, e.ol, e.cfg.MaxContextTokens)
 	}
-	err = e.ol.StreamCtx(ctx, model, body, limit, func(ch map[string]any) bool {
+	err = e.ol.StreamCtx(js.ctx, model, body, limit, func(ch map[string]any) bool {
 		if c := e.stopCode(id); c != "" {
 			stopped = c
 			return false
@@ -554,64 +548,43 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 			tok = str(msg, "content")
 		}
 		if tc, ok := msg["tool_calls"].([]any); ok && len(tc) > 0 {
-			snd.toolCalls(tc)
+			js.toolCalls(tc)
 		}
 		// PRV-23b Think: the backend's "thinking" text goes out as reasoning, never into the answer or its hash. It is
 		// bounded like the answer: it counts toward the token cap below (CWE-770).
 		if th := str(msg, "thinking"); th != "" {
-			snd.reasoningText(th)
-			tokens++
+			js.reasoning(th)
 		}
 		if tok != "" {
-			text.WriteString(tok)
-			snd.token(tok)
-			tokens++
+			js.token(tok)
 		}
 		done, _ := ch["done"].(bool)
 		if done {
-			if n := num(ch, "eval_count"); n > 0 {
-				tokens = int(n)
-			}
-			final = ch
+			js.setDone(ch)
 			return false
 		}
 		// SECURITY: the backend ignored num_predict; stop reading (Stream closes the body) so the cap holds (CWE-770).
-		return tokens < limit
+		return js.tokens < limit
 	})
 	if stopped == "" && err != nil {
 		stopped = e.stopCode(id) // the stop ended the backend request before any chunk arrived (A9)
 	}
 	if stopped != "" {
-		snd.abort()
+		js.abort()
 		e.fail(id, stopped, stopMessages[stopped])
 		return
 	}
 	if err != nil {
-		snd.abort()
+		js.abort()
 		e.fail(id, "internal", "inference backend error") // SECURITY: no internals leaked
 		return
 	}
-	// token_events in the completed event (NODE-SPEC 3.3): every token event sent, tool-call events included.
-	sent := snd.finish()
-	raw := []byte(text.String())
-	// SECURITY: result_sha256 and token_events let the gateway prove the answer it received is the
-	// whole answer; a token event lost on the way then fails the job instead of cutting the text
-	// (CWE-354, NIST SI-7).
-	ev := map[string]any{"type": "completed", "tokens": tokens, "result_sha256": SHA256Hex(raw), "token_events": sent}
-	addBackendTimings(ev, final)
-	// ADR-048 A6: with result_copy "on_request" the copy goes only to a gateway that asked for it (non-streamed jobs);
-	// a streamed answer is already out, so its copy was wasted upload.
-	if e.cfg.CompressResults && len(raw) >= e.cfg.CompressMinBytes && wantsResultCopy(e.cfg.ResultCopy, body) {
-		if zcodec.Has(body["accept_compression"], zcodec.Zstd) && e.cfg.CompressZstd {
-			// PRC-G-12: zstd only when this node opted in AND the gateway's signed command listed it (per-peer negotiation).
-			if z, err := zcodec.Compress(zcodec.Zstd, raw); err == nil {
-				ev["result_zstd_b64"] = base64.StdEncoding.EncodeToString(z)
-			}
-		}
-		if _, done := ev["result_zstd_b64"]; !done {
-			ev["result_gzip_b64"] = CompressB64(raw)
-		}
-	}
+	ev := js.finish(jobStreamConfig{
+		CompressResults:  e.cfg.CompressResults,
+		CompressMinBytes: e.cfg.CompressMinBytes,
+		CompressZstd:     e.cfg.CompressZstd,
+		ResultCopy:       e.cfg.ResultCopy,
+	}, body)
 	// NSR-33b: a paid job's command carries attest_nonce; the node co-signs what it produced (job_attest.go).
 	addJobAttestation(ev, e.Attest, body)
 	e.send(id, ev)

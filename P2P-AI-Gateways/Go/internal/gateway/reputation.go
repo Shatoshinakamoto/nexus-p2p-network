@@ -52,64 +52,29 @@ import (
 	"log"
 	"math"
 	"os"
-	"regexp"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry"
 )
 
 const (
-	// repPriorGood and repPriorBad are the record every node starts from: score 1/5 = 0.2 (slow start).
-	repPriorGood = 1.0
-	repPriorBad  = 4.0
-	// repFault is the weight of one failed request; a completed request weighs 1.
-	repFault = 3.0
-	// repMinEvidence is how much record (good + bad, after decay) a node needs before it can be quarantined, so a
-	// new node is not quarantined for its first failure.
-	repMinEvidence = 10.0
-	// maxRepEntries bounds the records (CWE-770); several times maxAttachedPeers.
-	maxRepEntries = 4096
-	// maxRepFileBytes bounds the state file read at start (CWE-400).
-	maxRepFileBytes = 4 << 20
-	// maxStrikeWeight bounds one Strike (CWE-20).
-	maxStrikeWeight = 100.0
-	// wReputation is the weight of the reputation component in scoreLocked (public nodes, reputation on).
-	wReputation = 30.0
+	repPriorGood    = registry.RepPriorGood
+	repPriorBad     = registry.RepPriorBad
+	repFault        = registry.RepFault
+	repMinEvidence  = registry.RepMinEvidence
+	maxRepEntries   = registry.MaxRepEntries
+	maxRepFileBytes = registry.MaxRepFileBytes
+	maxStrikeWeight = registry.MaxStrikeWeight
+	wReputation     = registry.WReputation
 )
 
-// repWhyRe is the allow-list for a Strike reason: a short fixed word from the gateway's own code (CWE-117).
-var repWhyRe = regexp.MustCompile(`^[a-z][a-z0-9_]{0,39}$`)
+var repWhyRe = registry.RepWhyRe
 
-// ReputationConfig holds the reputation knobs (GATEWAY_REPUTATION*, config.go).
-type ReputationConfig struct {
-	On          bool    // GATEWAY_REPUTATION: score, slow-start and quarantine public nodes
-	HalfLifeSec float64 // GATEWAY_REPUTATION_HALF_LIFE_DAYS in seconds: good and bad halve this often
-	Threshold   float64 // GATEWAY_REPUTATION_QUARANTINE: quarantine below this score (with enough record)
-	File        string  // GATEWAY_REPUTATION_FILE: where records are kept across restarts; empty = memory only
-}
+// ReputationConfig holds the reputation knobs (GATEWAY_REPUTATION*, config.go), aliased from internal/registry (ADR-051 R-3).
+type ReputationConfig = registry.ReputationConfig
 
-// repEntry is one node's record. Good and Bad are decayed to At (registry clock).
-type repEntry struct {
-	Good, Bad float64
-	At        float64
-	Strikes   int    // strikes from the gateway's checks (canary, duplicate, digest), never decayed
-	LastWhy   string // reason of the newest strike or quarantine
-	// QuarantinedAt is when reputation quarantined the node (registry clock); 0 = not by reputation.
-	QuarantinedAt float64
-	dirty         bool
-}
-
-// score is the record's score in (0, 1).
-func (e *repEntry) score() float64 {
-	return (e.Good + repPriorGood) / (e.Good + e.Bad + repPriorGood + repPriorBad)
-}
-
-// decay brings Good and Bad to now with the half-life hl.
-func (e *repEntry) decay(now, hl float64) {
-	if hl > 0 && now > e.At {
-		f := math.Exp2(-(now - e.At) / hl)
-		e.Good, e.Bad = e.Good*f, e.Bad*f
-	}
-	e.At = now
-}
+// repEntry is one node's record, aliased from internal/registry (ADR-051 R-3).
+type repEntry = registry.RepEntry
 
 // repLocked returns name's record, adding one when there is none (evicting the oldest record that is not
 // quarantined when full). nil only when every record is a quarantine. Caller holds r.mu.
@@ -118,7 +83,7 @@ func (r *Registry) repLocked(name string, now float64) *repEntry {
 		r.rep = map[string]*repEntry{}
 	}
 	if e := r.rep[name]; e != nil {
-		e.decay(now, r.repCfg.HalfLifeSec)
+		e.Decay(now, r.repCfg.HalfLifeSec)
 		return e
 	}
 	if len(r.rep) >= maxRepEntries {
@@ -152,8 +117,8 @@ func (r *Registry) repScoreLocked(n *Node, now float64) float64 {
 		return repPriorGood / (repPriorGood + repPriorBad)
 	}
 	c := *e
-	c.decay(now, r.repCfg.HalfLifeSec)
-	return c.score()
+	c.Decay(now, r.repCfg.HalfLifeSec)
+	return c.Score()
 }
 
 // repEventLocked adds good and bad weight to n's record and quarantines n when the record falls below the
@@ -168,14 +133,14 @@ func (r *Registry) repEventLocked(n *Node, good, bad float64, why string, immedi
 	}
 	e.Good += good
 	e.Bad += bad
-	e.dirty = true
+	e.Dirty = true
 	if why != "" {
 		e.LastWhy = why
 	}
 	if e.QuarantinedAt > 0 || r.admin[n.Name] == StateQuarantined {
 		return // already out of service
 	}
-	low := e.Good+e.Bad >= repMinEvidence && e.score() < r.repCfg.Threshold
+	low := e.Good+e.Bad >= repMinEvidence && e.Score() < r.repCfg.Threshold
 	if !immediate && !low {
 		return
 	}
@@ -191,7 +156,7 @@ func (r *Registry) repEventLocked(n *Node, good, bad float64, why string, immedi
 	// NIST AU-2: an automatic quarantine is a security-relevant event. The name passed registration's checks; the
 	// reason is a fixed word.
 	log.Printf("gateway: reputation quarantined node %s (score %.2f, reason %s); clear with POST /v1/admin/nodes/state",
-		n.Name, e.score(), reason)
+		n.Name, e.Score(), reason)
 	// SECURITY: the same override an admin sets (NIST SI-17). Single replica: applied here under the lock. Shared:
 	// written to Redis first (network I/O, so not under the lock), and every replica applies it on its refresh.
 	if r.shared == nil {
@@ -249,7 +214,7 @@ func (r *Registry) Strike(name string, weight float64, why string, immediate boo
 // shared mode, on another one). Caller holds r.mu.
 func (r *Registry) repClearLocked(name string) {
 	if e := r.rep[name]; e != nil {
-		*e = repEntry{At: r.clock(), dirty: true}
+		*e = repEntry{At: r.clock(), Dirty: true}
 	}
 }
 
@@ -262,7 +227,7 @@ func (r *Registry) repStatusLocked(n *Node, now float64) Map {
 	out := Map{"score": round2(r.repScoreLocked(n, now)), "good": 0.0, "bad": 0.0, "strikes": 0, "new": true}
 	if e := r.rep[n.Name]; e != nil {
 		c := *e
-		c.decay(now, r.repCfg.HalfLifeSec)
+		c.Decay(now, r.repCfg.HalfLifeSec)
 		out["good"], out["bad"], out["strikes"], out["new"] = round2(c.Good), round2(c.Bad), c.Strikes, c.Good+c.Bad < repMinEvidence
 		if c.LastWhy != "" {
 			out["last_reason"] = c.LastWhy
@@ -274,21 +239,8 @@ func (r *Registry) repStatusLocked(n *Node, now float64) Map {
 	return out
 }
 
-// repFileRecord is one record in GATEWAY_REPUTATION_FILE. Good and Bad are decayed to SavedUnix (wall clock),
-// because the registry clock is monotonic and does not survive a restart.
-type repFileRecord struct {
-	Good        float64 `json:"good"`
-	Bad         float64 `json:"bad"`
-	Strikes     int     `json:"strikes"`
-	LastWhy     string  `json:"last_reason,omitempty"`
-	Quarantined bool    `json:"quarantined,omitempty"`
-}
-
-type repFile struct {
-	Version   int                      `json:"version"`
-	SavedUnix int64                    `json:"saved_unix"`
-	Nodes     map[string]repFileRecord `json:"nodes"`
-}
+type repFileRecord = registry.RepFileRecord
+type repFile = registry.RepFile
 
 // LoadReputation reads GATEWAY_REPUTATION_FILE (when set). A missing file is an empty record; anything else that
 // cannot be read is an error, so start-up stops (CWE-636).
@@ -353,9 +305,9 @@ func (r *Registry) SaveReputation() {
 	now := r.clock()
 	rf := repFile{Version: 1, SavedUnix: time.Now().Unix(), Nodes: make(map[string]repFileRecord, len(r.rep))}
 	for name, e := range r.rep {
-		changed = changed || e.dirty
+		changed = changed || e.Dirty
 		c := *e
-		c.decay(now, r.repCfg.HalfLifeSec)
+		c.Decay(now, r.repCfg.HalfLifeSec)
 		rf.Nodes[name] = repFileRecord{Good: c.Good, Bad: c.Bad, Strikes: c.Strikes, LastWhy: c.LastWhy, Quarantined: c.QuarantinedAt > 0}
 	}
 	if !changed {
@@ -363,7 +315,7 @@ func (r *Registry) SaveReputation() {
 		return
 	}
 	for _, e := range r.rep {
-		e.dirty = false
+		e.Dirty = false
 	}
 	r.mu.Unlock()
 	b, err := json.Marshal(rf)

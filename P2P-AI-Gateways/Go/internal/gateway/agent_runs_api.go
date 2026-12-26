@@ -34,7 +34,6 @@ package gateway
 
 import (
 	"bufio"
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -45,6 +44,8 @@ import (
 	"regexp"
 	"strconv"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
 )
 
 // Stream timing. Variables so tests can shorten them.
@@ -394,14 +395,18 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 	// flags, ids, uses or oversized lists are a 400 -- CWE-20, CWE-400, CWE-863), so the
 	// stored value is canonical and the constraint cannot be widened after start. An absent or
 	// empty object is a no-op and is not stored.
+	mergedPol, le := resolveRequestLicence(r, k, body, parsedLicencePolicy{})
+	if le != nil {
+		return nil, le
+	}
 	var runLicence any
-	if v, present := body["licence"]; present {
-		_, _, licE := parseLicenceConstraint(v)
-		if licE != nil {
-			return nil, licE
-		}
-		if m, isMap := v.(Map); isMap && len(m) > 0 {
-			runLicence = v
+	if m := policyToMap(mergedPol); len(m) > 0 {
+		runLicence = m
+	} else if mergedPol.Active {
+		// Conflict / strict empty intersection still needs a non-empty fail-closed block.
+		runLicence = Map{"unknown": "stop", "accepted": []any{}}
+		if mergedPol.ForbidNonCommercial {
+			runLicence.(Map)["required"] = []any{"commercial-allowed"}
 		}
 	}
 	switch {
@@ -490,54 +495,11 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 
 // wholeIn reads an optional whole-number field in [lo, hi]; def when absent.
 func wholeIn(body Map, key string, lo, hi, def int) (int, bool) {
-	v, present := body[key]
-	if !present {
-		return def, true
-	}
-	f, isNum := v.(float64)
-	if !isNum || f != math.Trunc(f) || f < float64(lo) || f > float64(hi) {
-		return 0, false
-	}
-	return int(f), true
+	return agent.WholeIn(body, key, lo, hi, def)
 }
 
-// agentMessages checks a run's starting conversation and returns a copy of it.
-//
-// SECURITY: only the roles system, user and assistant with string content and no other
-// fields (tool messages and tool calls are made by the gateway, never by the client), at
-// least one user message, bounded count and size (CWE-20, CWE-400).
 func agentMessages(v any) ([]Map, string) {
-	l, isList := v.([]any)
-	if !isList || len(l) == 0 || len(l) > agentMaxInputMessages {
-		return nil, fmt.Sprintf("messages must be a list of 1 to %d messages", agentMaxInputMessages)
-	}
-	if b, err := json.Marshal(l); err != nil || len(b) > agentMaxInputBytes {
-		return nil, fmt.Sprintf("messages must be at most %d bytes", agentMaxInputBytes)
-	}
-	out := make([]Map, 0, len(l))
-	user := false
-	for _, x := range l {
-		m, isObj := x.(Map)
-		if !isObj {
-			return nil, "each message must be an object"
-		}
-		for key := range m {
-			if key != "role" && key != "content" {
-				return nil, "messages may only have role and content"
-			}
-		}
-		role, _ := m["role"].(string)
-		content, isStr := m["content"].(string)
-		if (role != "system" && role != "user" && role != "assistant") || !isStr {
-			return nil, "each message needs a role (system, user or assistant) and string content"
-		}
-		user = user || role == "user"
-		out = append(out, Map{"role": role, "content": content})
-	}
-	if !user {
-		return nil, "messages need at least one user message"
-	}
-	return out, ""
+	return agent.ValidateMessages(v, agentMaxInputMessages, agentMaxInputBytes)
 }
 
 // parseRunTools checks the tools field: unique names from the gateway's tool table, tools of
@@ -583,13 +545,9 @@ func (g *Gateway) parseRunTools(v any) ([]workspaceTool, []string, *apiErr) {
 // listAgentRuns serves GET /v1/agents/runs: the key's own runs (admins too see only theirs
 // here), newest first, without the answers.
 func (g *Gateway) listAgentRuns(w http.ResponseWriter, r *http.Request, k *APIKey) *apiErr {
-	limit := 50
-	if q := r.URL.Query().Get("limit"); q != "" {
-		n, err := strconv.Atoi(q)
-		if err != nil || n < 1 || n > agentMaxStoredPerKey {
-			return newErr(400, fmt.Sprintf("limit must be a whole number from 1 to %d", agentMaxStoredPerKey), "invalid_request")
-		}
-		limit = n
+	limit, err := agent.ParseBoundedInt(r.URL.Query().Get("limit"), 1, agentMaxStoredPerKey, 50)
+	if err != nil {
+		return newErr(400, fmt.Sprintf("limit must be a whole number from 1 to %d", agentMaxStoredPerKey), "invalid_request")
 	}
 	runs := g.agents.list(k, limit)
 	// ?parent=<run or mission id>: only the key's runs under that parent (run trees, ADR-060 BW2).
@@ -612,30 +570,9 @@ func (g *Gateway) listAgentRuns(w http.ResponseWriter, r *http.Request, k *APIKe
 	return ok(w, Map{"object": "list", "data": data})
 }
 
-// readAgentEvents reads up to n whole lines of a run's event log.
-//
-// SECURITY: lines are read with a fixed buffer, so a damaged log cannot make the gateway
-// buffer without bound (CWE-400).
+// readAgentEvents reads up to n whole lines of a run's event log (forwarded to internal/agent).
 func readAgentEvents(br *bufio.Reader, n int, fn func(line []byte, seq int, typ string) error) (int, error) {
-	read := 0
-	for read < n {
-		line, err := br.ReadSlice('\n')
-		if err != nil {
-			return read, err
-		}
-		read++
-		var ev struct {
-			Sequence int    `json:"sequence"`
-			Type     string `json:"type"`
-		}
-		if json.Unmarshal(line, &ev) != nil || !agentEventTypes[ev.Type] {
-			continue
-		}
-		if err := fn(bytes.TrimRight(line, "\n"), ev.Sequence, ev.Type); err != nil {
-			return read, err
-		}
-	}
-	return read, nil
+	return agent.ReadAgentEvents(br, n, agentEventTypes, fn)
 }
 
 // streamAgentEvents serves GET /v1/agents/runs/{id}/events: the events after Last-Event-ID
@@ -820,10 +757,4 @@ func runOSFromBody(body Map, onWindows bool) (string, *apiErr) {
 // runOSBaseline is what a run's view says about the system a run was tested on when that is not the system it asked
 // for: today only "macos", which runs on Linux. nil for every other run, which runs on the system it names. Fixed
 // values only: the view never names a node or a peer (CWE-200).
-func runOSBaseline(os string) Map {
-	if os != runOSMacOS {
-		return nil
-	}
-	return Map{"tested_on": runOSLinux, "requested": runOSMacOS, "requested_os_tested": false,
-		"reason": "no_macos_environment"}
-}
+func runOSBaseline(os string) Map { return agent.OSBaseline(os, runOSMacOS, runOSLinux) }

@@ -65,6 +65,7 @@ import (
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope"
 )
@@ -95,11 +96,8 @@ var (
 // embodiedCommonsOn reports whether the commons is switched on.
 func (f FabricConfig) embodiedCommonsOn() bool { return f.EmbodiedCommons == "on" }
 
-// isEmbodiedRoute reports whether p is a commons route.
-func isEmbodiedRoute(p string) bool {
-	return p == "/v1/embodied/packs" || p == "/v1/embodied/warnings" || p == "/v1/embodied/gaps" || p == "/v1/embodied/consensus" ||
-		p == "/v1/embodied/hub" || p == "/v1/embodied/gaps/board" || strings.HasPrefix(p, "/v1/embodied/packs/")
-}
+// isEmbodiedRoute delegates to internal/api.IsEmbodiedRoute (PRC-F-28c).
+func isEmbodiedRoute(p string) bool { return api.IsEmbodiedRoute(p) }
 
 // commonsPack is one stored pack. Uploader is a key id: shown only to that key and to admins.
 type commonsPack struct {

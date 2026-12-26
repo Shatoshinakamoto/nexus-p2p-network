@@ -36,7 +36,7 @@ func (r *Registry) measuredTPS(model string) float64 {
 	var v []float64
 	for _, n := range r.Nodes {
 		if r.online(n) && n.hasModel(model) {
-			if t := n.sched.tps; t > 0 && t <= maxTokenRate && !math.IsNaN(t) {
+			if t := n.sched.TPS; t > 0 && t <= maxTokenRate && !math.IsNaN(t) {
 				v = append(v, t)
 			}
 		}
