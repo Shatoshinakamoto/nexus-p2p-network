@@ -5,7 +5,7 @@ package main
 //
 // Purpose: moves signed files between a gateway and the folders of the nexus-engine programs that make and check them:
 // `nexus-distil` (jobs, choice of a provider, sealed data, ledger) and `nexus-runtime lora-provider` / `lora-accept`.
-// Nothing is signed, decrypted or judged here. The provider's loop is in train_provide.go.
+// Nothing is signed, decrypted or judged here. The loops are in train_provide.go (provider) and train_carry.go (requester).
 //
 // Inputs / trust boundaries: folders and files the person names; answers and files from the gateway (UNTRUSTED). The
 // engine programs verify every signature before they use a file.
@@ -38,7 +38,7 @@ import (
 	"github.com/shatoshinakamoto/p2p-ai-clients/go/p2pai"
 )
 
-const trainUsage = `train: status, demand, list, post, get, withdraw, fetch, send, push, pull, provide
+const trainUsage = `train: status, demand, list, post, get, withdraw, fetch, send, push, pull, provide, carry
   train status                              board id, your account id, limits (both ids go into the provider file)
   train demand                              which kinds of tasks fail most on this gateway
   train list [--kind K] [--job CID] [--signer HEX]    K: offer job claim result verdict repeat plan
@@ -51,7 +51,9 @@ const trainUsage = `train: status, demand, list, post, get, withdraw, fetch, sen
   train push --ledger DIR                   post plans, results, checks and effects of a distillation ledger
   train pull --out DIR                      fetch those of everybody, for nexus-distil import
   train provide --inbox DIR --outbox DIR [--every 30s] [--once]
-                                            work for the board with nexus-runtime lora-provider`
+                                            work for the board with nexus-runtime lora-provider
+  train carry --folder DIR [--every 30s] [--once]
+                                            carry the jobs of NEXUS Desktop: post, fetch, send released data`
 
 // The kinds of records a person names on the command line.
 var trainKinds = map[string]string{
@@ -164,6 +166,8 @@ func (c *cli) train(ctx context.Context, args []string) error {
 		return c.trainPull(ctx, *dir)
 	case "provide":
 		return c.trainProvide(ctx, rest)
+	case "carry":
+		return c.trainCarry(ctx, rest)
 	}
 	return usagef("train: unknown subcommand %q\n%s", sanitize(sub), trainUsage)
 }
@@ -218,12 +222,30 @@ func (c *cli) trainList(ctx context.Context, args []string) error {
 	return nil
 }
 
-// trainFetch writes what the board has about a job into dir/<claim cid>/, in the layout `nexus-distil claims` and
-// `nexus-runtime lora-accept --from` read. Files that are already there stay, so it can be called again.
 func (c *cli) trainFetch(ctx context.Context, job, dir string) error {
-	list, err := c.client.TrainingRecords(ctx, p2pai.TrainingFilter{Job: job})
+	out, err := c.fetchJob(ctx, job, dir)
 	if err != nil {
 		return err
+	}
+	if c.json {
+		return c.printJSON(out)
+	}
+	if len(out) == 0 {
+		fmt.Fprintln(c.errw, "nobody has claimed this job yet")
+	}
+	for _, f := range out {
+		fmt.Fprintln(c.out, f)
+	}
+	return nil
+}
+
+// fetchJob writes what the board has about a job into dir/<claim cid>/, in the layout `nexus-distil claims` and
+// `nexus-runtime lora-accept --from` read, and returns these folders, sorted. Files that are already there stay, so it can
+// be called again.
+func (c *cli) fetchJob(ctx context.Context, job, dir string) ([]string, error) {
+	list, err := c.client.TrainingRecords(ctx, p2pai.TrainingFilter{Job: job})
+	if err != nil {
+		return nil, err
 	}
 	folders := map[string]bool{}
 	for _, r := range list {
@@ -240,17 +262,17 @@ func (c *cli) trainFetch(ctx context.Context, job, dir string) error {
 		}
 		// SECURITY: only a content id becomes a folder or file name (CWE-22).
 		if !p2pai.ValidContentID(claim) || !p2pai.ValidContentID(r.CID) {
-			return errors.New("the gateway sent a record with a bad id")
+			return nil, errors.New("the gateway sent a record with a bad id")
 		}
 		to := filepath.Join(dir, claim)
 		folders[to] = true
 		if err := c.fetchRecord(ctx, r.CID, filepath.Join(to, name)); err != nil {
-			return err
+			return nil, err
 		}
 		if r.Kind == trainKinds["result"] && r.Kept {
 			for file, cid := range map[string]string{fileAdapter: r.Adapter, fileReceipt: r.Receipt} {
 				if err := c.fetchFile(ctx, cid, filepath.Join(to, file), true); err != nil {
-					return fmt.Errorf("%s of claim %s: %w", file, claim, err)
+					return nil, fmt.Errorf("%s of claim %s: %w", file, claim, err)
 				}
 			}
 		}
@@ -260,16 +282,7 @@ func (c *cli) trainFetch(ctx context.Context, job, dir string) error {
 		out = append(out, f)
 	}
 	sort.Strings(out)
-	if c.json {
-		return c.printJSON(out)
-	}
-	if len(out) == 0 {
-		fmt.Fprintln(c.errw, "nobody has claimed this job yet")
-	}
-	for _, f := range out {
-		fmt.Fprintln(c.out, f)
-	}
-	return nil
+	return out, nil
 }
 
 // resultClaim reads the claim that a result belongs to out of the signed result.
