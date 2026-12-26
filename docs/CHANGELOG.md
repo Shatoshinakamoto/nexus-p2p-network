@@ -17,6 +17,17 @@
 - The space of an upload that was removed while it was being sent is free at once.
 - [features/shared-pages.md](features/shared-pages.md) says exactly what readers and removed members can still do.
 
+## 2026-12-26 - Media tool jobs on provider computers (DSV-50, 51, 53 to 57)
+
+### Added
+- Media job kind `flow`: edit your uploaded recordings and pictures with NEXUS media tools on a node
+  ([features/media-jobs.md](features/media-jobs.md)). WAV and MP3 (with an ID3 header) can be uploaded.
+- `scripts/media_flow_e2e.py`: a whole run with real programs ([commands/media-flow-e2e.md](commands/media-flow-e2e.md)).
+
+### Fixed
+- Picture, speech and music jobs could not work with a real NEXUS runtime, which hid their routes from nodes. Start the
+  runtime with `--p2p-media` (NEXUS Engine change of the same day).
+
 ## 2026-12-26 - Shared tables, forms and a canvas (DSV batch 5)
 
 ### Added

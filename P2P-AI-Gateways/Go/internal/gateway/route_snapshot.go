@@ -134,6 +134,7 @@ func cloneNodeLocked(n *Node) *Node {
 		Role:        n.Role, Shard: n.Shard,
 		NexusFeatures: append([]string(nil), n.NexusFeatures...),
 		MediaKinds:    append([]string(nil), n.MediaKinds...),
+		MediaTools:    append([]string(nil), n.MediaTools...),
 		Attached:      n.Attached, attachPeer: n.attachPeer, relayHome: n.relayHome, fedMember: n.fedMember,
 		held: n.held, claimed: n.claimed,
 		Platform: n.Platform, // replaced as a whole on each report, never changed in place

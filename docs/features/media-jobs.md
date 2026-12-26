@@ -17,6 +17,8 @@ and gateway) before anyone can download it.
 | `speech` | WAV, at most 16 MiB | speed 0.5-2 | `POST /v1/audio/speech` (`response_format: wav`) |
 | `music` | WAV, at most 16 MiB | 1-30 s (default 10) | `POST /v1/nexus/audio/generate` (task `text-to-audio`) |
 
+Since 2026-12-26 a fourth kind, `flow`, runs [media tools](#tool-jobs-kind-flow) on files you upload.
+
 Video is not offered: NEXUS has no video backend or mark yet, so no video file could pass the mark check
 (`GATEWAY_MEDIA_KINDS=video` is a start error).
 
@@ -79,6 +81,37 @@ sequenceDiagram
 Another key's job id answers 404 (no existence leak). The finished file is downloaded with the existing
 `GET /v1/artifacts/{id}/download` (attachment, `nosniff`, sandbox CSP).
 
+### Tool jobs (kind `flow`)
+
+A flow job edits your own files with the media tools of the NEXUS Engine runtime (cut by editing the text, captions,
+dubbing, cleaning, enlarging, removing a background and more). A flow is data: a list of at most 32 steps, each naming
+one tool of a fixed list.
+
+```sh
+curl -sS -H "Authorization: Bearer $P2P_API_KEY" -F purpose=user_upload -F file=@talk.wav https://gateway.example/v1/files
+curl -sS -H "Authorization: Bearer $P2P_API_KEY" -H 'content-type: application/json' -d '{
+  "kind": "flow",
+  "inputs": {"a": "FILE_ID"},
+  "flow": {"format": "nexus-media-flow-v1", "inputs": {"a": "sound"}, "outputs": ["cap"], "steps": [
+    {"id": "w", "tool": "speech.words", "in": {"sound": "input.a"}},
+    {"id": "cap", "tool": "speech.captions", "in": {"words": "w"}}]}
+}' https://gateway.example/v1/media/jobs
+```
+
+- `GET /v1/media/kinds` lists the tools that nodes can run now (`limits.tools` of the `flow` kind).
+- `inputs` names up to 8 files of your own key, 16 MiB together. A job takes no other fields than `kind`, `flow`,
+  `inputs` and `trust`.
+- A finished job has `results`: one entry for each output with `name`, `format` (`png`, `wav`, `txt` or `json`),
+  `bytes`, `artifact_id`, `download_url` and `mark`. A picture or sound carries either the AI mark or the mark
+  `nexus-edit-mark/1` (edited, not AI-made), signed by the node's runtime.
+- The files travel inside the signed command to the node. The node's runtime keeps no result (`keep: false`).
+- A job may run 15 minutes. Operator: add `flow` to `GATEWAY_MEDIA_KINDS`. Node owner: add `"flow"` to `media_kinds`
+  and start the runtime with `--profile p2p-ai --p2p-media`, without `NEXUS_MANAGEMENT_TOKEN`.
+- The node offers only tools whose models the runtime has, and picture tools only when its picture check is installed.
+
+**The node reads your files.** Choose `trust: "own"` for private recordings; the default `trusted` also allows nodes the
+operator trusts.
+
 ## 3. How it is secure
 
 | Threat | Control | Reference |
@@ -91,6 +124,8 @@ Another key's job id answers 404 (no existence leak). The finished file is downl
 | Voice or face likeness misuse | `consent_id` only with `GATEWAY_MEDIA_LIKENESS=own` and own private nodes; no reference uploads | CWE-359, UNX-SEC-18 |
 | Public volunteers seeing prompts | Default trust `trusted`; `any` needs the operator switch and the app warns | NIST AC-4 |
 | Load and cost | Off by default; per-key daily count (`GATEWAY_MEDIA_PER_DAY`), one running job per key, 5-minute wall time, 3 node tries, executor slot and rate limit on the node, 24 MiB answer caps, at most 5000 job records | CWE-400, CWE-770 |
+| A flow that runs a program or reads another file | Fixed list of tools checked on gateway and node; files are only the key's own uploads (another key's id is 404) | CWE-94, CWE-639 |
+| Large files exhaust memory | 16 MiB in and out per job, 128 MiB held across jobs, 512 KiB request, one flow per node at a time | CWE-400, CWE-770 |
 | Leaks through errors and logs | Fixed error codes and reason words (runtime text never passed on); logs carry rule names and job ids, never prompts | CWE-209, CWE-532, CWE-117 |
 | Runtime token exposure | Read from `nexus_runtime_token_file` only, sent only to `nexus_runtime_url`, never in capabilities or results | CWE-798, CWE-200 |
 
@@ -141,6 +176,10 @@ are installed by the node owner (nexus-engine `docs/features/real-media-producti
 
 ## 6. Limitations and known risks
 
+* **Picture, speech and music jobs need `--p2p-media` on the runtime.** Without it the runtime's P2P-AI profile answers
+  404 to them. Before 2026-12-26 no runtime had the flag, so these jobs could not work with a real runtime.
+* A node's operator can read the files of a tool job and can run changed software. The mark check proves which runtime
+  key signed a result, not that the tool did what was asked.
 * NEXUS has no route that says which media backends are installed, so the node owner lists them in `media_kinds`; a
   wrong list makes jobs fail with `media_backend_missing` and the gateway tries another node.
 * The signing key is pinned through the node's authenticated capabilities report (not a separately signed advert).
@@ -165,5 +204,8 @@ are installed by the node owner (nexus-engine `docs/features/real-media-producti
 
 ## 8. Test evidence
 
+* Real gateway, node and NEXUS runtime together: [`scripts/media_flow_e2e.py`](../commands/media-flow-e2e.md), run
+  MEDIA_E2E_RUN.
+* Unit tests of tool jobs: run MEDIA_GO_RUN (`media_flow_test.go`, `media_flow_job_test.go`).
 * Go gateway: go vet + 8/8 packages, [2026-12-07_130720Z_gateway_e71e673](../../HistoryTest/runs/2026-12-07_130720Z_gateway_e71e673/RUN.md) (TestMedia* in `media_jobs_test.go`).
 * Go node: go vet + 16/16 packages, [2026-12-07_131014Z_node_e71e673](../../HistoryTest/runs/2026-12-07_131014Z_node_e71e673/RUN.md) (`media_job_test.go`).

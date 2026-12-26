@@ -132,6 +132,9 @@ type mediaRuntime struct {
 	keyOf  ed25519.PublicKey  // the key the signing-key route reports
 	mode   string             // "" good, "unsigned", "foreign", "status:<n>", "wrong_size", "refused", "hang"
 	bodies []map[string]any
+
+	flowState   string
+	flowResults []any
 }
 
 func newMediaRuntime(t *testing.T) *mediaRuntime {
@@ -152,6 +155,17 @@ func newMediaRuntime(t *testing.T) *mediaRuntime {
 			return
 		case "/api/tags":
 			writeJSON(w, map[string]any{"models": []any{}})
+			return
+		case "/v1/nexus/media/tools":
+			writeJSON(w, map[string]any{"pictures_ready": false, "tools": []any{map[string]any{"id": "sound.speed", "ready": true},
+				map[string]any{"id": "speech.say", "ready": true}, map[string]any{"id": "speech.dub", "ready": false},
+				map[string]any{"id": "picture.erase", "ready": true}, map[string]any{"id": "shell.run", "ready": true}}})
+			return
+		case "/v1/nexus/media/flow/jobs/flow_00000000000000000000000000000000":
+			f.mu.Lock()
+			state, results := f.flowState, f.flowResults
+			f.mu.Unlock()
+			writeJSON(w, map[string]any{"ok": true, "state": state, "results": results, "error": "step s: secret path /x"})
 			return
 		case "/v1/nexus/production/signing-key":
 			writeJSON(w, map[string]any{"ok": true, "alg": "ed25519", "key_id": mediaKeyID(pub), "public_key": hex.EncodeToString(pub)})
@@ -186,6 +200,11 @@ func newMediaRuntime(t *testing.T) *mediaRuntime {
 			_, signer, _ = ed25519.GenerateKey(rand.Reader)
 		}
 		switch r.URL.Path {
+		case "/v1/nexus/media/flow/run":
+			w.WriteHeader(202)
+			writeJSON(w, map[string]any{"ok": true, "job": "flow_00000000000000000000000000000000"})
+		case "/v1/nexus/media/flow/cancel":
+			writeJSON(w, map[string]any{"ok": true})
 		case "/v1/nexus/image/generate":
 			wd, ht := int(num(b, "width")), int(num(b, "height"))
 			if mode == "wrong_size" {

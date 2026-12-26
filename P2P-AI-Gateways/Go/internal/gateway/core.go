@@ -1011,6 +1011,7 @@ type Node struct {
 	// the node's authenticated capabilities report; the key decides which marks media_mark.go accepts (CWE-347).
 	MediaKinds []string
 	MediaKey   []byte
+	MediaTools []string // flow tools the node's runtime has ready (media_flow.go)
 	// ADR-056 P4: per-model licence declarations advertised by the node (modelKey -> registry id or
 	// expression). Validate at enrollment/attach; routing uses this narrow-only (may add
 	// restrictions or refuse this node, never widen a declared or unknown model licence).

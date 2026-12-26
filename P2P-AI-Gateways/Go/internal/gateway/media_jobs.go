@@ -52,6 +52,7 @@ import (
 	"math"
 	"net/http"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -73,8 +74,8 @@ const (
 
 // mediaKnownKinds are the kinds this gateway knows; mediaFormat is the file each one produces.
 var (
-	mediaKnownKinds = []string{"image", "speech", "music", "video"}
-	mediaFormat     = map[string]string{"image": "png", "speech": "wav", "music": "wav"}
+	mediaKnownKinds = []string{"image", "speech", "music", "video", "flow"}
+	mediaFormat     = map[string]string{"image": "png", "speech": "wav", "music": "wav", "flow": "files"}
 	mediaJobIDRe    = regexp.MustCompile(`^mj_[0-9a-f]{16}$`)
 	mediaConsentRe  = regexp.MustCompile(`^consent-[0-9a-f]{32}$`)
 	mediaReasonRe   = regexp.MustCompile(`^[a-z0-9_:.-]{1,64}$`)
@@ -94,7 +95,7 @@ func validMediaConfig(c *Config) error {
 	seen := map[string]bool{}
 	for _, k := range c.MediaKinds {
 		if !contains(mediaKnownKinds, k) || seen[k] {
-			return fmt.Errorf("GATEWAY_MEDIA_KINDS: unknown or repeated kind %q (image, speech, music)", k)
+			return fmt.Errorf("GATEWAY_MEDIA_KINDS: unknown or repeated kind %q (image, speech, music, flow)", k)
 		}
 		if k == "video" {
 			// SECURITY: no output could pass the mark check, so the kind is refused rather than half-offered.
@@ -115,6 +116,36 @@ type mediaReq struct {
 	Speed                          float64
 	Seed                           int64
 	HasSeed                        bool
+	Flow                           *mediaFlowReq // kind "flow" only (media_flow.go)
+}
+
+// mediaTimeout is the wall time of one job of a kind.
+func mediaTimeout(kind string) time.Duration {
+	if kind == "flow" {
+		return mediaFlowTimeout
+	}
+	return mediaJobTimeout
+}
+
+// withMediaTools keeps the nodes that report every tool.
+func withMediaTools(nodes []*Node, tools []string) []*Node {
+	return slices.DeleteFunc(nodes, func(n *Node) bool {
+		return slices.ContainsFunc(tools, func(t string) bool { return !slices.Contains(n.MediaTools, t) })
+	})
+}
+
+// mediaTools lists the tools that usable nodes offer now.
+func (r *Registry) mediaTools(minTrust Trust) []string {
+	var out []string
+	for _, n := range r.mediaNodes("flow", minTrust) {
+		for _, t := range n.MediaTools {
+			if !slices.Contains(out, t) {
+				out = append(out, t)
+			}
+		}
+	}
+	slices.Sort(out)
+	return out
 }
 
 // mediaInt reads an optional whole number in [lo, hi]; d when absent.
@@ -135,7 +166,7 @@ func parseMediaReq(b Map, c *Config) (*mediaReq, *apiErr) {
 	bad := func(msg string) (*mediaReq, *apiErr) { return nil, newErr(400, msg, "invalid_request") }
 	for k := range b {
 		switch k {
-		case "kind", "prompt", "width", "height", "steps", "seed", "speed", "duration_s", "trust", "consent_id":
+		case "kind", "prompt", "width", "height", "steps", "seed", "speed", "duration_s", "trust", "consent_id", "flow", "inputs":
 		default:
 			return bad("unknown field " + strings.ToValidUTF8(clipRunes(k, 40), ""))
 		}
@@ -148,7 +179,20 @@ func parseMediaReq(b Map, c *Config) (*mediaReq, *apiErr) {
 	q.Prompt, _ = b["prompt"].(string)
 	q.Prompt = strings.TrimSpace(q.Prompt)
 	n := utf8.RuneCountInString(q.Prompt)
-	if n == 0 || n > mediaMaxPrompt || !utf8.ValidString(q.Prompt) {
+	if q.Kind == "flow" {
+		// A tool job has a flow and files instead of a prompt and picture settings.
+		for k := range b {
+			if k != "kind" && k != "flow" && k != "inputs" && k != "trust" {
+				return bad("a flow job takes kind, flow, inputs and trust")
+			}
+		}
+		var why string
+		if q.Flow, why = parseMediaFlow(b["flow"], b["inputs"]); why != "" {
+			return bad(why)
+		}
+	} else if b["flow"] != nil || b["inputs"] != nil {
+		return bad(`flow and inputs need kind "flow"`)
+	} else if n == 0 || n > mediaMaxPrompt || !utf8.ValidString(q.Prompt) {
 		return bad("prompt must be 1-4096 characters")
 	}
 	// SECURITY: control characters other than newline and tab are refused (CWE-20, log and header safety).
@@ -212,6 +256,8 @@ type mediaJob struct {
 	Created, Updated                                                       int64
 	Width, Height, Bytes                                                   int
 	Mark                                                                   Map
+	Results                                                                []Map // kind "flow"
+	held                                                                   int   // input bytes counted in mediaJobs.held
 	cancel                                                                 context.CancelFunc
 }
 
@@ -229,6 +275,9 @@ func (j *mediaJob) view() Map {
 	if j.Mark != nil {
 		m["mark"] = j.Mark
 	}
+	if j.Results != nil {
+		m["results"] = j.Results
+	}
 	if j.Error != "" {
 		e := Map{"code": j.Error}
 		if j.Reason != "" {
@@ -245,6 +294,7 @@ type mediaJobs struct {
 	jobs    map[string]*mediaJob
 	day     map[string]mediaDay
 	running map[string]string
+	held    int // bytes of tool job inputs of running jobs
 }
 
 type mediaDay struct {
@@ -344,6 +394,9 @@ func (g *Gateway) mediaKinds(k *APIKey) Map {
 			lim = Map{"speed": Map{"min": 0.5, "max": 2, "default": 1}}
 		case "music":
 			lim = Map{"duration_s": Map{"min": 1, "max": 30, "default": 10}}
+		case "flow":
+			lim = Map{"format": mediaFlowFormat, "max_steps": mediaFlowMaxSteps, "max_inputs": mediaFlowMaxInputs,
+				"max_input_bytes": mediaFlowMaxBytes, "tools": g.Reg.mediaTools(floor)}
 		}
 		item := Map{"kind": kind, "format": mediaFormat[kind], "limits": lim, "max_prompt_chars": mediaMaxPrompt,
 			"available": Map{"trusted": len(g.Reg.mediaNodes(kind, stricterTrust(TrustTrusted, floor))) > 0,
@@ -397,7 +450,7 @@ func (g *Gateway) mediaList(owner string) Map {
 
 // startMediaJob checks a request, runs the prompt gate, takes the key's daily and running slot and starts the job.
 func (g *Gateway) startMediaJob(w http.ResponseWriter, r *http.Request, k *APIKey) *apiErr {
-	b, e := g.readBodyLimit(w, r, 64<<10)
+	b, e := g.readBodyLimit(w, r, mediaFlowBodyMax)
 	if e != nil {
 		return e
 	}
@@ -410,12 +463,23 @@ func (g *Gateway) startMediaJob(w http.ResponseWriter, r *http.Request, k *APIKe
 	need = stricterTrust(need, g.Keys.TrustOf(k))
 	// SECURITY: D3: the gateway check is skipped only by the operator, and only when no public node can be used.
 	if g.Cfg.MediaGate != "node" || need < TrustTrusted {
-		if rule := mediaGateCheck(q.Prompt, q.Kind, g.Cfg.MediaIntimateRule); rule != "" {
+		text := q.Prompt
+		if q.Flow != nil {
+			text = q.Flow.Text
+		}
+		if rule := mediaGateCheck(text, q.Kind, g.Cfg.MediaIntimateRule); rule != "" {
 			log.Printf("media: key %s: prompt refused by %s", k.ID, rule) // CWE-532: the rule, never the prompt
 			return newErr(422, "the prompt was refused by a safety rule ("+rule+"); change the prompt", "content_blocked")
 		}
 	}
 	nodes := g.Reg.mediaNodes(q.Kind, need)
+	held := 0
+	if q.Flow != nil {
+		nodes = withMediaTools(nodes, q.Flow.Tools)
+		if held, e = g.mediaFlowSizes(k.ID, q.Flow); e != nil {
+			return e
+		}
+	}
 	if len(nodes) == 0 {
 		return newErr(503, "no computer offers "+q.Kind+" generation right now", "no_media_node")
 	}
@@ -435,13 +499,14 @@ func (g *Gateway) startMediaJob(w http.ResponseWriter, r *http.Request, k *APIKe
 		g.media.mu.Unlock()
 		return newErr(429, "one media job at a time: wait for "+id+" or cancel it", "media_busy")
 	}
-	if len(g.media.jobs) >= mediaMaxJobs {
+	if len(g.media.jobs) >= mediaMaxJobs || g.media.held+held > mediaFlowHeldBytes {
 		g.media.mu.Unlock()
 		return newErr(503, "the gateway is busy with media jobs; try later", "media_full")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), mediaJobTimeout)
+	ctx, cancel := context.WithTimeout(context.Background(), mediaTimeout(q.Kind))
+	g.media.held += held
 	j := &mediaJob{ID: "mj_" + randHex(8), Owner: k.ID, Kind: q.Kind, Trust: q.Trust, State: "running",
-		Created: now.Unix(), Updated: now.Unix(), Width: q.Width, Height: q.Height, cancel: cancel}
+		Created: now.Unix(), Updated: now.Unix(), Width: q.Width, Height: q.Height, held: held, cancel: cancel}
 	g.media.jobs[j.ID] = j
 	g.media.running[k.ID] = j.ID
 	d.n++
@@ -461,6 +526,8 @@ func (g *Gateway) finishMedia(j *mediaJob, state, code, reason string, set func(
 		j.cancel()
 		j.cancel = nil
 	}
+	g.media.held -= j.held
+	j.held = 0
 	if g.media.running[j.Owner] == j.ID {
 		delete(g.media.running, j.Owner)
 	}
@@ -491,6 +558,14 @@ func (g *Gateway) runMediaJob(ctx context.Context, j *mediaJob, q *mediaReq, nod
 	if q.ConsentID != "" {
 		cmd["consent_id"] = q.ConsentID
 	}
+	if q.Flow != nil {
+		flow, read := g.mediaFlowCommand(j.Owner, q.Flow)
+		if !read {
+			g.finishMedia(j, "failed", "input_unreadable", "", nil)
+			return
+		}
+		cmd = Map{"job_id": j.ID, "kind": q.Kind, "flow": flow["flow"], "inputs": flow["inputs"], "origin": "public"}
+	}
 	code, reason := "no_media_node", ""
 	for i, n := range nodes {
 		if i >= mediaMaxTries || ctx.Err() != nil {
@@ -516,6 +591,23 @@ func (g *Gateway) runMediaJob(ctx context.Context, j *mediaJob, q *mediaReq, nod
 				g.Reg.AddFailure(n)
 			}
 			continue
+		}
+		if q.Flow != nil {
+			results, why := checkMediaFlowResult(res, n)
+			if why != "" {
+				log.Printf("media: job %s: node output refused: %s", j.ID, why)
+				g.Reg.AddFailure(n)
+				code, reason = "output_refused", why
+				continue
+			}
+			views, err := g.storeMediaFlow(j, results)
+			if err != nil {
+				log.Printf("media: job %s: store failed: %v", j.ID, err)
+				g.finishMedia(j, "failed", "store_failed", "", nil)
+				return
+			}
+			g.finishMedia(j, "done", "", "", func(j *mediaJob) { j.Results = views })
+			return
 		}
 		data, format, mark, why := g.checkMediaResult(res, q, n)
 		if why != "" {
@@ -642,6 +734,12 @@ func (a *nodeAttach) mediaOnAttached(ctx context.Context, n *Node, cmd Map) (Map
 		a.mu.Unlock()
 		return nil, 404, errors.New("node offline")
 	}
+	kind, _ := cmd["kind"].(string)
+	if kind == "flow" && p.medias > 0 {
+		// SECURITY: a command with files is large; a node gets one at a time (CWE-400).
+		a.mu.Unlock()
+		return nil, 429, errors.New("node busy")
+	}
 	cid, ch, queued := a.enqueueLocked(p, "media_job", cmd, true)
 	if !queued {
 		a.mu.Unlock()
@@ -657,7 +755,7 @@ func (a *nodeAttach) mediaOnAttached(ctx context.Context, n *Node, cmd Map) (Map
 		}
 		a.mu.Unlock()
 	}()
-	res, reason := a.waitResultUntil(ctx, ch, peerID, sess, cid, offline, mediaJobTimeout+offline)
+	res, reason := a.waitResultUntil(ctx, ch, peerID, sess, cid, offline, mediaTimeout(kind)+offline)
 	switch reason {
 	case "":
 	case "client_gone":

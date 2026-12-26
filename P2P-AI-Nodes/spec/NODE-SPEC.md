@@ -257,6 +257,14 @@ Runtime answers map to fixed words: 400/413/422 or `ok:false` -> `invalid_argume
 `command_result{ok:true, media:{format: "png"|"wav", data_b64, sha256}}`. Role: a model command (a tools node refuses
 it). Guide: `docs/features/media-jobs.md`.
 
+Tool jobs (`media_job` with `kind: "flow"`; Go node only, added 2026-12-26): `{job_id, kind, flow, inputs?: {name:
+base64}, origin?}`. The node reports the ready tools as `media.tools[]` (the wire `kinds` never holds `flow`; a gateway
+derives it from `tools`). The flow has format `nexus-media-flow-v1`, at most 32 steps of offered tools and 8 inputs of
+16 MiB together. The node applies the child-safety text rule to the flow's texts, runs it through the runtime with
+`keep: false`, waits at most 15 minutes and cancels the runtime job on `cancel_job`. Answer:
+`command_result{ok:true, media:{results:[{name, format: "png"|"wav"|"txt"|"json", data_b64, sha256}]}}`; every picture
+and sound carries a signed AI mark or edit mark (`nexus-edit-mark/1`).
+
 Model metadata (`model_info`; all five nodes, listed as `model_info_v1` in capabilities `features`): a small record of
 a loaded model's metadata for the gateway's `POST /api/show`, so clients can read the family, size, quantization,
 capabilities and context length of a model that lives only on contributor nodes. The node applies the **same policy as
@@ -873,7 +881,7 @@ Ollama model named `nexus/...` must not be advertised or served. A gateway route
 pass list confirms it. Guide: `docs/features/nexus-native-lane.md`.
 All nodes, optional (NR-15, added 2026-12-07): capabilities may carry `fit_card` = `{models: [{model, decode_tps, prefill_tps?}]}`, at most 64 models, model names up to 200 bytes, decode_tps in (0, 100000], prefill_tps in (0, 10000000]; no other keys. A malformed card is ignored as a whole. It is a claim: the gateway measures every (node, model) pair itself and discounts a claim its measurements undercut by more than 20 %. Guide: `docs/features/fit-card-routing.md`.
 All nodes, optional (NR-15 signed cards, added 2026-12-07): capabilities may carry `fit_signed` = `[{model, card}]`, at most 8, where `card` is the text of a signed `nexus-fit-card-v1` measured card (at most 64 KiB) and `model` a tag the node reports in `models`. The gateway uses a card only when its signer is pinned in `GATEWAY_FIT_CARD_KEYS`; anything else is ignored entry by entry.
-Go node only (ADR-062 MJ1, added 2026-12-07): media_kinds (list of `image`, `speech`, `music`, no repeats; default
+Go node only (ADR-062 MJ1, added 2026-12-07): media_kinds (list of `image`, `speech`, `music`, `flow`, no repeats; default
 empty = media off; needs nexus_runtime_url) and media_voice (NEXUS voice for speech, `^[A-Za-z0-9._-]{1,64}$`, default
 `default`). Anything else is a start error. See `media_job` in section 3.2.
 Go node only (NR-15, added 2026-12-07): fit_report (path, default empty = no card): a `nexus-fit --eta X --json` report,

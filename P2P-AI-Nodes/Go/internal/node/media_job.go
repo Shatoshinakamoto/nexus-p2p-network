@@ -43,6 +43,7 @@ import (
 	"io"
 	"math"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -68,7 +69,7 @@ const (
 var (
 	// mediaNodeKinds are the kinds a node may offer, and the file each makes. Video is not offered: NEXUS has no
 	// video backend or mark yet (ADR-062 D1).
-	mediaNodeKinds = map[string]string{"image": "png", "speech": "wav", "music": "wav"}
+	mediaNodeKinds = map[string]string{"image": "png", "speech": "wav", "music": "wav", "flow": "files"}
 	mediaJobIDRe   = regexp.MustCompile(`^mj_[0-9a-f]{16}$`)
 	mediaConsentRe = regexp.MustCompile(`^consent-[0-9a-f]{32}$`)
 	mediaVoiceRe   = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
@@ -84,7 +85,7 @@ func validateMediaConfig(c *Config) error {
 	seen := map[string]bool{}
 	for _, k := range c.MediaKinds {
 		if _, ok := mediaNodeKinds[k]; !ok || seen[k] {
-			return cfgErr("media_kinds: unknown or repeated kind %q (image, speech, music)", k)
+			return cfgErr("media_kinds: unknown or repeated kind %q (image, speech, music, flow)", k)
 		}
 		seen[k] = true
 	}
@@ -141,7 +142,25 @@ func (o *Ollama) NativeMedia() ([]string, ed25519.PublicKey) {
 	if k == nil {
 		return nil, nil
 	}
-	return append([]string(nil), o.nv.mediaKinds...), k.pub
+	kinds := append([]string(nil), o.nv.mediaKinds...)
+	if len(o.nativeMediaTools()) == 0 {
+		kinds = slices.DeleteFunc(kinds, func(s string) bool { return s == "flow" })
+	}
+	if len(kinds) == 0 {
+		return nil, nil
+	}
+	return kinds, k.pub
+}
+
+// nativeMediaTools are the flow tools the runtime has ready; none unless media_kinds has "flow".
+func (o *Ollama) nativeMediaTools() []string {
+	if o.nv == nil {
+		return nil
+	}
+	if t := o.nv.mediaTools.Load(); t != nil {
+		return *t
+	}
+	return nil
 }
 
 // mediaWire is the capabilities `media` entry (or nil while media is off).
@@ -150,8 +169,13 @@ func (o *Ollama) mediaWire() map[string]any {
 	if kinds == nil {
 		return nil
 	}
-	return map[string]any{"v": 1, "kinds": kinds, "signing_key": map[string]any{"alg": "ed25519",
-		"key_id": mediaKeyID(pub), "public_key": hex.EncodeToString(pub)}}
+	// "flow" goes out as the list of ready tools, so that an older gateway still takes the other kinds.
+	wire := map[string]any{"v": 1, "kinds": slices.DeleteFunc(slices.Clone(kinds), func(s string) bool { return s == "flow" }),
+		"signing_key": map[string]any{"alg": "ed25519", "key_id": mediaKeyID(pub), "public_key": hex.EncodeToString(pub)}}
+	if contains(kinds, "flow") {
+		wire["tools"] = o.nativeMediaTools()
+	}
+	return wire
 }
 
 // mediaJobReq is a checked media_job command.
@@ -240,6 +264,10 @@ func (n *Node) handleMediaJob(cid string, body map[string]any) {
 		n.result(cid, false, "failed_precondition", errMediaOff.Error(), nil)
 		return
 	}
+	if str(body, "kind") == "flow" && contains(kinds, "flow") {
+		n.handleMediaFlow(cid, body, pub) // media_flow_job.go
+		return
+	}
 	q, why := parseMediaJob(body, kinds)
 	if why != "" {
 		code := "invalid_argument"
@@ -255,7 +283,33 @@ func (n *Node) handleMediaJob(cid string, body map[string]any) {
 		n.result(cid, false, "invalid_argument", rule, nil)
 		return
 	}
-	key, ok := execKey(n.Upstream(), mediaJobPrefix+q.JobID)
+	n.runMediaExec(cid, q.JobID, MediaJobTimeout, func(ctx context.Context) (map[string]any, string, string) {
+		data, code, reason := n.Ol.nativeMediaMake(ctx, q, n.Cfg.MediaVoice)
+		if code != "" {
+			return nil, code, reason
+		}
+		format := mediaNodeKinds[q.Kind]
+		// SECURITY: the node's own output check: kind, size, signed mark by its runtime's key (CWE-345, CWE-347).
+		if _, err := checkMediaOutput(data, format, pub); err != nil {
+			return nil, "internal", "output_refused"
+		}
+		if format == "png" {
+			if w, h := pngSize(data); w != q.Width || h != q.Height {
+				return nil, "internal", "output_refused"
+			}
+		}
+		sum := sha256.Sum256(data)
+		return map[string]any{"media": map[string]any{"format": format,
+			"data_b64": base64.StdEncoding.EncodeToString(data), "sha256": hex.EncodeToString(sum[:])}}, "", ""
+	})
+}
+
+// runMediaExec takes an executor slot for a media job, runs work in a goroutine with a wall time and sends the
+// command result.
+//
+// Security: cancel_job and shutdown end the work (Executor.SetStop; CWE-400, CWE-770).
+func (n *Node) runMediaExec(cid, jobID string, wall time.Duration, work func(context.Context) (map[string]any, string, string)) {
+	key, ok := execKey(n.Upstream(), mediaJobPrefix+jobID)
 	if !ok {
 		n.result(cid, false, "invalid_argument", "bad_job_id", nil)
 		return
@@ -272,14 +326,14 @@ func (n *Node) handleMediaJob(cid string, body map[string]any) {
 	go func() {
 		defer n.wg.Done()
 		defer n.Exec.Release(key)
-		ctx, cancel := context.WithTimeout(context.Background(), MediaJobTimeout)
+		ctx, cancel := context.WithTimeout(context.Background(), wall)
 		defer cancel()
 		// SECURITY: cancel_job (keyed by the gateway's job id) and shutdown end the runtime request (CWE-400).
 		if !n.Exec.SetStop(key, cancel) {
 			n.result(cid, false, "cancelled", stopMessages["cancelled"], nil)
 			return
 		}
-		data, code, reason := n.Ol.nativeMediaMake(ctx, q, n.Cfg.MediaVoice)
+		answer, code, reason := work(ctx)
 		if code != "" {
 			if c := n.Exec.stopCode(key); c != "" {
 				code, reason = c, stopMessages[c]
@@ -287,21 +341,7 @@ func (n *Node) handleMediaJob(cid string, body map[string]any) {
 			n.result(cid, false, code, reason, nil)
 			return
 		}
-		format := mediaNodeKinds[q.Kind]
-		// SECURITY: the node's own output check: kind, size, signed mark by its runtime's key (CWE-345, CWE-347).
-		if _, err := checkMediaOutput(data, format, pub); err != nil {
-			n.result(cid, false, "internal", "output_refused", nil)
-			return
-		}
-		if format == "png" {
-			if w, h := pngSize(data); w != q.Width || h != q.Height {
-				n.result(cid, false, "internal", "output_refused", nil)
-				return
-			}
-		}
-		sum := sha256.Sum256(data)
-		n.result(cid, true, "", "", map[string]any{"media": map[string]any{"format": format,
-			"data_b64": base64.StdEncoding.EncodeToString(data), "sha256": hex.EncodeToString(sum[:])}})
+		n.result(cid, true, "", "", answer)
 	}()
 }
 

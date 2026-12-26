@@ -1321,9 +1321,9 @@ func (a *nodeAttach) syncNode(p *attachedPeer, full bool) error {
 	// NX-1 engine lanes and the ADR-037 role: bounded node claims used only to order/narrow eligible nodes and to
 	// pick the automatic-cluster pool (engine_lanes.go; NIST AC-6: they grant nothing).
 	n.Lanes, n.Role = engineLanesOf(caps, n.ModelEngine), nodeRole(caps)
-	n.NexusFeatures = nexusFeaturesOf(caps)               // ADR-054 C3: allow-listed; narrows tool routing only
-	n.MediaKinds, n.MediaKey = mediaCapsOf(caps["media"]) // ADR-062 MJ1: allow-listed kinds + checked signing key
-	n.Fit = parseFitCard(caps["fit_card"])                // NR-15: bounded claim; reorders inside a tier only (fit_routing.go)
+	n.NexusFeatures = nexusFeaturesOf(caps)                             // ADR-054 C3: allow-listed; narrows tool routing only
+	n.MediaKinds, n.MediaTools, n.MediaKey = mediaCapsOf(caps["media"]) // ADR-062 MJ1: allow-listed kinds + checked signing key
+	n.Fit = parseFitCard(caps["fit_card"])                              // NR-15: bounded claim; reorders inside a tier only (fit_routing.go)
 	// NR-15 / RTM-19: signed measured cards from pinned keys replace the node's own claim (fit_signed.go).
 	if keys, _ := parseFitCardKeys(a.g.Cfg.Fabric.FitCardKeys); keys != nil { // validated at start
 		digests := make(map[string]string, len(loaded))

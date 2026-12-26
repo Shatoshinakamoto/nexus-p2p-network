@@ -293,14 +293,14 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-41 | Sign-in for an app's own users | 40 | network | Open |
 | DSV-42 | Live changes and presence | 40 | network | Open |
 | DSV-43 | Encrypted database backups on other providers, with a restore test | 05, 40 | network, database | Open |
-| DSV-50 | Transcription with word times | | engine, network | Open |
-| DSV-51 | Edit media by editing its text; captions; clips | 50 | engine | Open |
+| DSV-50 | Transcription with word times | | engine, network | Done |
+| DSV-51 | Edit media by editing its text; captions; clips | 50 | engine | Done |
 | DSV-52 | Video generation job | | engine, network | Open |
-| DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable | | engine, network | Open |
-| DSV-54 | Dubbing into another language | 50, 53 | engine | Open |
-| DSV-55 | Upscale, remove background, erase, clean sound | | engine | Open |
-| DSV-56 | Flows of media steps, checked before running | 52, 55 | engine | Open |
-| DSV-57 | Mark and signed record on generated media | | engine | Open |
+| DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable | | engine, network | Partial |
+| DSV-54 | Dubbing into another language | 50, 53 | engine | Done |
+| DSV-55 | Upscale, remove background, erase, clean sound | | engine | Done |
+| DSV-56 | Flows of media steps, checked before running | 52, 55 | engine | Done |
+| DSV-57 | Mark and signed record on generated media | | engine | Done |
 | DSV-58 | Optional worker for an unmodified ComfyUI | 56, sandbox | network | Open |
 | DSV-59 | Meetings between members | reach | private, engine | Open |
 | DSV-60 | Scheduled copy from a source to a table or file | | network, engine | Open |

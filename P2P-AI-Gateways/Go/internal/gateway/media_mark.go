@@ -149,7 +149,10 @@ func checkMediaOutput(b []byte, want string, pub ed25519.PublicKey) (*mediaMark,
 
 // pngMark finds the NexusProvenance text and rebuilds the PNG without the two mark chunks.
 // SECURITY: chunk lengths are checked against the remaining bytes before use (CWE-125, CWE-190).
-func pngMark(b []byte) ([]byte, [][]byte, error) {
+func pngMark(b []byte) ([]byte, [][]byte, error) { return pngMarkNamed(b, mediaPNGKeyword) }
+
+// pngMarkNamed does the same for the tEXt chunk with the given keyword.
+func pngMarkNamed(b []byte, keyword string) ([]byte, [][]byte, error) {
 	var mark []byte
 	out := make([]byte, 0, len(b))
 	out = append(out, b[:8]...)
@@ -166,7 +169,7 @@ func pngMark(b []byte) ([]byte, [][]byte, error) {
 			body := b[pos+8 : pos+8+n]
 			if i := bytes.IndexByte(body, 0); i > 0 {
 				switch string(body[:i]) {
-				case mediaPNGKeyword:
+				case keyword:
 					if mark != nil {
 						return nil, nil, errMediaBadMark // two marks: refuse rather than pick one
 					}
@@ -192,14 +195,17 @@ func pngMark(b []byte) ([]byte, [][]byte, error) {
 
 // wavMark finds the nxPV chunk; the payload before it (RIFF size restored) is the unmarked file. NEXUS pads an odd
 // file with one zero byte before the mark, so the unpadded form is a second candidate.
-func wavMark(b []byte) ([]byte, [][]byte, error) {
+func wavMark(b []byte) ([]byte, [][]byte, error) { return wavMarkNamed(b, mediaWAVChunk) }
+
+// wavMarkNamed does the same for the chunk with the given id.
+func wavMarkNamed(b []byte, id string) ([]byte, [][]byte, error) {
 	pos := 12
 	for pos+8 <= len(b) {
 		n := int(binary.LittleEndian.Uint32(b[pos+4 : pos+8]))
 		if n < 0 || n > len(b)-pos-8 {
 			return nil, nil, errMediaFormat
 		}
-		if string(b[pos:pos+4]) == mediaWAVChunk {
+		if string(b[pos:pos+4]) == id {
 			mark := b[pos+8 : pos+8+n]
 			cands := [][]byte{riffWithSize(b[:pos])}
 			if pos > 12 && b[pos-1] == 0 {
@@ -239,7 +245,11 @@ func parseMediaMark(raw []byte) (*mediaMark, error) {
 
 // verifyMediaMark checks the mark's Ed25519 signature and that it was made with pub.
 func verifyMediaMark(m *mediaMark, pub ed25519.PublicKey) error {
-	s := m.Signature
+	return verifyMarkSignature(m.Signature, canonicalMark(m), pub)
+}
+
+// verifyMarkSignature checks signature s over signed with the pinned key pub.
+func verifyMarkSignature(s *mediaMarkSig, signed []byte, pub ed25519.PublicKey) error {
 	if s == nil {
 		return errMediaUnsigned
 	}
@@ -255,7 +265,7 @@ func verifyMediaMark(m *mediaMark, pub ed25519.PublicKey) error {
 	if len(pub) != ed25519.PublicKeySize || !bytes.Equal(pk, pub) {
 		return errMediaWrongKey
 	}
-	if !ed25519.Verify(pk, canonicalMark(m), sig) {
+	if !ed25519.Verify(pk, signed, sig) {
 		return errMediaBadSig
 	}
 	return nil

@@ -209,7 +209,7 @@ func TestMediaConfigAndCaps(t *testing.T) {
 	}
 	pub, _, _ := ed25519.GenerateKey(rand.Reader)
 	ok := Map{"v": 1.0, "kinds": []any{"image", "speech"}, "signing_key": Map{"alg": "ed25519", "key_id": mediaKeyID(pub), "public_key": hex.EncodeToString(pub)}}
-	kinds, key := mediaCapsOf(ok)
+	kinds, _, key := mediaCapsOf(ok)
 	if len(kinds) != 2 || !bytes.Equal(key, pub) {
 		t.Fatal("valid caps refused")
 	}
@@ -220,7 +220,7 @@ func TestMediaConfigAndCaps(t *testing.T) {
 		{"v": 1.0, "kinds": ok["kinds"], "signing_key": Map{"alg": "ed25519", "key_id": "0000000000000000", "public_key": hex.EncodeToString(pub)}},
 		{"v": 1.0, "kinds": ok["kinds"], "signing_key": Map{"alg": "rsa", "key_id": mediaKeyID(pub), "public_key": hex.EncodeToString(pub)}},
 	} {
-		if k, _ := mediaCapsOf(bad); k != nil {
+		if k, _, _ := mediaCapsOf(bad); k != nil {
 			t.Fatalf("accepted %v", bad)
 		}
 	}

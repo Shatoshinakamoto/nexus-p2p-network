@@ -891,14 +891,14 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:293 (table) DSV-41 | Sign-in for an app's own users | 40
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:294 (table) DSV-42 | Live changes and presence | 40
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:295 (table) DSV-43 | Encrypted database backups on other providers, with a restore test | 05, 40
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:296 (table) DSV-50 | Transcription with word times |
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:297 (table) DSV-51 | Edit media by editing its text; captions; clips | 50
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:296 (table) DSV-50 | Transcription with word times |
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:297 (table) DSV-51 | Edit media by editing its text; captions; clips | 50
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:298 (table) DSV-52 | Video generation job |
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:299 (table) DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable |
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:300 (table) DSV-54 | Dubbing into another language | 50, 53
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:301 (table) DSV-55 | Upscale, remove background, erase, clean sound |
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:302 (table) DSV-56 | Flows of media steps, checked before running | 52, 55
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:303 (table) DSV-57 | Mark and signed record on generated media |
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:299 (table) DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable |
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:300 (table) DSV-54 | Dubbing into another language | 50, 53
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:301 (table) DSV-55 | Upscale, remove background, erase, clean sound |
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:302 (table) DSV-56 | Flows of media steps, checked before running | 52, 55
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:303 (table) DSV-57 | Mark and signed record on generated media |
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:304 (table) DSV-58 | Optional worker for an unmodified ComfyUI | 56, sandbox
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:305 (table) DSV-59 | Meetings between members | reach
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:306 (table) DSV-60 | Scheduled copy from a source to a table or file |
