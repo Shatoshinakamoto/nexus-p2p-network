@@ -7,6 +7,7 @@
 - The offline lab applies 63 more line rules, so contracts, drivers, firmware, mobile, hardware and infrastructure files get a
   result too. `report.md` lists the open review questions and the checks that need your own computer.
 - 54 more source and patch file types can be uploaded (for example `.patch`, `.sol`, `.tf`, `.v`, `.dts`), as plain text only.
+- Windows checkouts keep the exact bytes of the audit catalogue (`.gitattributes`), so its digest check passes there too.
 - Pages: [features/any-project-audit.md](features/any-project-audit.md),
   [files/audit-playbooks-catalog.md](files/audit-playbooks-catalog.md).
 
