@@ -17,6 +17,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -351,8 +352,9 @@ func TestSpacesSurviveRestartAndExpire(t *testing.T) {
 	if err := g2.initSpaces(); err != nil || g2.spaces.Recs[id] == nil || g2.spaces.Recs[id].Owner == "" || g2.spaces.Recs[id].sem == nil {
 		t.Fatalf("after a restart: %v %v", err, g2.spaces)
 	}
-	if fi, _ := os.Stat(file); fi.Mode().Perm()&0o077 != 0 {
-		t.Fatalf("the spaces file is open to others: %v", fi.Mode())
+	// Windows has no permission bits (Go reports 0666 there); the state folder's access list protects the file.
+	if fi, err := os.Stat(file); err != nil || (runtime.GOOS != "windows" && fi.Mode().Perm()&0o077 != 0) {
+		t.Fatalf("the spaces file is missing or open to others: %v %v", fi, err)
 	}
 	_ = os.WriteFile(file, []byte("{"), 0o600)
 	if err := (&Gateway{Cfg: ae.gw.Cfg}).initSpaces(); err == nil {
