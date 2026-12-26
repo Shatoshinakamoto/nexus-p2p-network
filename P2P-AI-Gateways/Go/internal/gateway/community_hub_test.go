@@ -297,12 +297,17 @@ func TestHubNeedsKeepers(t *testing.T) {
 	healthy, ends := list("healthy", nil), list("ends", nil)
 	two, none, newest := list("two", nil), list("none", nil), list("newest", nil)
 	learned := list("learned", nil)
-	list("adult", func(m map[string]any) { m["labels"] = map[string]any{"contains_scripts": false, "mature": true} })
+	adult := list("adult", func(m map[string]any) { m["labels"] = map[string]any{"contains_scripts": false, "mature": true} })
 	keep(healthy, 3, 14)
 	keep(ends, 3, 1)
 	keep(two, 2, 14)
 	e.gw.share.mu.Lock()
 	e.gw.share.listings[learned].Origin = "m-0123456789ab"
+	// Listings of the same second are ordered by their address, which is random here. One second apart, the order is known.
+	for i, cid := range []string{healthy, ends, two, none, newest, learned, adult} {
+		l := e.gw.share.listings[cid]
+		l.AddedAt, e.gw.share.order[i] = now+int64(i), l
+	}
 	e.gw.share.mu.Unlock()
 
 	got := func(query string) (cids []string) {
