@@ -1,7 +1,7 @@
 ## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
 
 ### Security
-- **Please update every gateway, node and web app.** 14 faults that we found in our own review are fixed. What each one meant,
+- **Please update every gateway, node and web app.** 16 faults that we found in our own review are fixed. What each one meant,
   which versions have it and how severe it is: [SECURITY-LOG](SECURITY-LOG.md), entry of the same day.
 - Gateway: only the project owner can change the files that steer later runs, whichever way main is written.
 - Gateway: servers that register over HTTP wait for the operator's approval like attached nodes.
@@ -11,6 +11,10 @@
 - Web app: the database file can be read by the app's own user only.
 - Nodes: a second gateway cannot unload the main gateway's model while that one is busy (Go), and load limits that could never
   trigger are corrected with a message (all five).
+- Gateway: licence rules hold in agent runs, helpers, foreman calls, context-pool summaries and chats with gateway tools. The
+  project's `licence` block, the request's `licence` field and the licence headers each hold by themselves and together.
+- Gateway, `GATEWAY_WORKFLOW_DISPATCH` (off by default): a workflow step keeps the key's lowest trust level, its model list and
+  its licence rule. `X-P2P-Trust` can only ask for more, as in a chat.
 - `p2phands serve`: `--revocations` fetches the master's signed list of withdrawn keys and scopes. `p2preach serve`: one device
   can no longer take every port forward.
 - Offline security lab: a missing target is an error, files that were not scanned are listed, and the report says what was
@@ -25,6 +29,10 @@
 - With `GATEWAY_NODE_REQUIRE_APPROVAL=true`: approve LAN servers and split-model heads once after the update; until then they get
   no work. `GET /v1/admin/nodes/attached` lists them with their id ([features/node-approval.md](features/node-approval.md)).
   Without that setting nothing changes.
+- Agent runs whose model does not meet a licence rule now fail with `licence_unsatisfied`; they used to run. A run whose
+  stored rule or project flow cannot be read stops with `licence_unresolved`. A model without a known licence does not meet a
+  rule: name it in the catalogue or in the licence facts file, or set `"unknown": "allow-this-request"`
+  ([features/licence-routing.md](features/licence-routing.md)).
 - Web app: the database, `-wal`, `-shm` and `-journal` files are set to 0600 at start. A backup that runs as another user or
   through a group must run as the app's user. The mode of an existing folder is not changed.
 - `p2preach serve`: with more than one allowed device, one device may open half of `--port-forward-max`. Set
@@ -35,10 +43,52 @@
 - `GATEWAY_CONTRIBUTOR_ACCOUNTS=require` refuses the approval of an open-enrolled node without an account, also when a higher
   trust level is named.
 
+### Fixed
+- A chat with gateway tools (`p2p.tools`) and a licence rule no longer answers 400 "accepted must be a list".
+
+### Removed
+- CI: the schedule that started the whole workflow every 5 minutes. Pushes, pull requests and a start by hand are as before.
+
 ### Added
 - `p2phands serve`: `--revocations`, `--revocations-key`, `--revocations-max-age-s`. `p2preach serve`: `--port-forward-max-per-device`.
 - Approval answers have `effective_trust`; lab reports have `network`, `skipped_files` and `skipped_count`.
 
+## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
+
+### Added
+- `site/tools/check-pages.mjs` refuses a page that names a command, an option, a route, a script or an environment variable
+  that does not exist, a guide without a box that says what does not work, and wording that promises too much. It runs in
+  `check.mjs` too. The first run found 95 problems in 40 pages. Page:
+  [commands/site-check-pages.md](commands/site-check-pages.md).
+- `gen flags` puts the options of a Go program on a page, read from its source. `build.mjs --page` renders one page as a
+  trial. Page: [features/site-pages.md](features/site-pages.md).
+- The home page and the first page of every section are new and in plain words. The marks of the guides ("run for real",
+  "tests pass", "not tested") have an explanation beside them.
+- Every route of the API pages has a `curl` command for the reader's own server, or says why there is none.
+- 55 guides, tutorials and example pages are written new from the code: 38 guides, 12 tutorials and 5 examples. Four of the
+  guides are about parts that had no page: moving a workspace, workflow jobs, licence rules and the service list. Each says
+  what is on, what is off until somebody switches it on, and what was never tried. A second reader compared every page
+  with the source and ran its commands. The page server of the examples is a file you can download, `site/examples/files/local-page-server.py`.
+- `gen flags` and the page check also read options whose name is put together from a constant and a word, such as the 19
+  `--teleport-*` options of `p2pnode`.
+- `site/tools/browse.mjs` opens every page and every Visual Lab in a real browser, at desktop and at phone size, and
+  reports what does not work or does not fit. Command page: [commands/site-browse.md](commands/site-browse.md).
+
+### Fixed
+- The buttons "Run against local service" and the calls of four example web apps could never work: the gateway and the
+  account service send no permission for pages of other addresses, so a browser hides their answers. The buttons are gone.
+- The API pages gave wrong ports for the account service (8081 and 8443; it is 8095) and for the federation hub (8082; it
+  has no default and speaks HTTPS), and a wrong limit for request bodies.
+- The benchmark page listed a run that the archive marks as invalid beside a valid one. Invalid runs are now named below
+  the table with the reason to ignore them.
+- The old address `/architecture` led to a page that does not exist. `check.mjs` now tests where redirects lead.
+- Long titles in the links to the previous and next page made some pages scroll sideways on a phone.
+- 14 guides follow the changes of 23 to 26 December: files and messages of a project, licence rules on a key, sandboxes on
+  Windows, limits shared by several gateways, and the settings check.
+
+### Security
+- The pages of the site can no longer open connections to the reader's own computer (`connect-src 'self'`). See
+  [SECURITY-LOG.md](SECURITY-LOG.md).
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security

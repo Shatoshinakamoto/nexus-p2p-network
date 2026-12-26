@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Multi-Upstream Go Node &amp; Slot Arbitration · NEXUS P2P Network</title>
-<meta name="description" content="Configure one Go node to serve multiple gateways under ADR-039 M1a/M1b (main-first vs. parallel weighted round-robin, reserve_for_main, per-upstream keys/pins, AllowLoad model guard), run the Go race test suite, and inspect live node capacity on loopback.">
+<title>One node for two gateways · NEXUS P2P Network</title>
+<meta name="description" content="Start a second gateway on your computer, let one node serve both, and watch who gets the place when both ask at once.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Multi-Upstream Go Node &amp; Slot Arbitration">
-<meta property="og:description" content="Configure one Go node to serve multiple gateways under ADR-039 M1a/M1b (main-first vs. parallel weighted round-robin, reserve_for_main, per-upstream keys/pins, AllowLoad model guard), run the Go race test suite, and inspect live node capacity on loopback.">
+<meta property="og:title" content="One node for two gateways">
+<meta property="og:description" content="Start a second gateway on your computer, let one node serve both, and watch who gets the place when both ask at once.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,117 +32,155 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Tutorials <span class="count">1</span></summary><ul><li><a href="../tutorials/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Getting Started <span class="count">1</span></summary><ul><li><a href="../tutorials/run-segmented-stack.html">Run the Segmented P2P Stack</a></li></ul></details>
-<details class="side-group" open><summary>Web &amp; API Development <span class="count">2</span></summary><ul><li><a href="../tutorials/web-client-hello.html">Build Your First P2P Web Client</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Streaming Chat, Models &amp; Ollama Parity</a></li></ul></details>
-<details class="side-group" open><summary>Operations, C++ &amp; Agents <span class="count">7</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">Peer Health, Trust Levels &amp; Scheduler Explain</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">C++20 Distributed Runtime &amp; Benchmarks</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Workspaces, Drafts, Agent Runs &amp; Sandboxes</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html" aria-current="page">Multi-Upstream Go Node &amp; Slot Arbitration</a></li><li><a href="../tutorials/nexus-engine-and-ide-integration.html">Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></li></ul></details></nav>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Ask your gateway, live and in two languages</a></li><li><a href="../tutorials/web-client-hello.html">Your first web page that asks the network</a></li><li><a href="../tutorials/run-segmented-stack.html">Run the container stack with separate networks</a></li></ul></details>
+<details class="side-group" open><summary>The network <span class="count">4</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">See your node, ask why it was chosen, and switch it off</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html" aria-current="page">One node for two gateways</a></li><li><a href="../tutorials/two-computers-one-tunnel.html">A tunnel between two computers</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">One account, two gateways</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">4</span></summary><ul><li><a href="../tutorials/nexus-engine-and-ide-integration.html">NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Let a model repair a small program</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Look for weak spots in a program, and put a guard on a model</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">Run a model in two halves and measure it</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Operations, C++ &amp; Agents</span><span class="sep">/</span><span>Multi-Upstream Go Node &amp; Slot Arbitration</span></p>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>The network</span><span class="sep">/</span><span>One node for two gateways</span></p>
 <article class="content prose">
-<h1 id="multi-upstream-go-node--slot-arbitration">Multi-Upstream Go Node &amp; Slot Arbitration</h1>
-<p>Learn how to configure a single P2P-AI Go node (<code>P2P-AI-Nodes/Go</code>) to serve multiple independent gateways safely under <strong>ADR-039 <code>M1a</code>/<code>M1b</code></strong> — enforcing one global <code>max_concurrent_jobs</code> ceiling, isolated per-upstream Ed25519 keys and work folders, <code>main-first</code> vs. <code>parallel</code> slot arbitration, and standby model-load protection.</p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>Instead of running two separate node binaries that fight over your GPU and evict each other's Ollama models, ADR-039 <code>M1a</code>/<code>M1b</code> lets <strong>one Go node process</strong> dial a main gateway plus up to 7 additional gateways or Dev-Orchestrators. Your main gateway always gets priority (and reserved slots), while secondary upstreams safely share idle capacity from bounded queues.</p>
+<h1 id="one-node-for-two-gateways">One node for two gateways</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill" href="../reference/features/multi-upstream-nodes.html">Reference: Go node serving several gateways or Dev-Orchestrators</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">One taxi, two companies</p><div class="callout-body">
+<p>A taxi driver takes calls from two companies. The car is still one car. So the driver needs a rule: either the first company always comes first and the second one gets the quiet hours, or both take turns. A node that serves two gateways has exactly these two rules. You will try both.</p>
 </div></aside>
-<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Configure `node.json` with `main-first` and an isolated secondary upstream<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Create or update your Go node configuration file (<code>node.json</code>, owner-only <code>0600</code>) with a secondary entry in <code>upstreams[]</code>. Keep <code>separate_node_keys: true</code> (default) so each upstream sees a distinct Ed25519 node identity and pin each gateway's TLS leaf certificate:</p>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="json" data-title="node.json (main-first default)"><div class="code-title">node.json (main-first default)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
-  <span class="hljs-attr">&quot;gateway_url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://main-gateway.example:8443&quot;</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;gateway_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gw-main&quot;</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;gateway_public_key_hex&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;64-hex main gateway command pubkey&gt;&quot;</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;enroll_token_file&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/run/secrets/main-enroll.token&quot;</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;max_concurrent_jobs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;upstream_mode&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;main-first&quot;</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;max_upstreams&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;queue_depth&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;queue_wait_s&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">20</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;main_idle_s&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">30</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;reserve_for_main&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;help_dev_orchestrators&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;off&quot;</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;separate_node_keys&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;upstreams&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
-    <span class="hljs-punctuation">{</span>
-      <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gw2&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gateway&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;gateway_url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://gateway-2.example:8443&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;gateway_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gw-2&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;gateway_public_key_hex&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;64-hex second gateway command pubkey&gt;&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;enroll_token_file&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/run/secrets/gw2-enroll.token&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;tls&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;pin_sha256&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;sha256 leaf pin of gateway-2&gt;&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;weight&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;mode&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;PUBLIC&quot;</span>
-    <span class="hljs-punctuation">}</span>
-  <span class="hljs-punctuation">]</span>
-<span class="hljs-punctuation">}</span></code></pre></div>
-<div class="code" data-lang="json" data-title="node.json (parallel weighted round-robin)"><div class="code-title">node.json (parallel weighted round-robin)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
-  <span class="hljs-attr">&quot;max_concurrent_jobs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;upstream_mode&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;parallel&quot;</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;main_weight&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;queue_depth&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;queue_wait_s&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">20</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;upstreams&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
-    <span class="hljs-punctuation">{</span>
-      <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gw2&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gateway&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;gateway_url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://gateway-2.example:8443&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;gateway_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gw-2&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;gateway_public_key_hex&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;64-hex pubkey&gt;&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;enroll_token_file&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/run/secrets/gw2-enroll.token&quot;</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;tls&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;pin_sha256&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;sha256 leaf pin&gt;&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;weight&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;mode&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;TRUSTED&quot;</span>
-    <span class="hljs-punctuation">}</span>
-  <span class="hljs-punctuation">]</span>
-<span class="hljs-punctuation">}</span></code></pre></div>
-</div>
-<p>Notice the hard safety defaults checked by <code>validateUpstreamPolicy</code>:</p>
+<p>A <strong>gateway</strong> receives questions and hands them to nodes. A <strong>node</strong> is the program that lends a computer. The node of this project written in Go can hold connections to several gateways at the same time; the nodes in the other languages can not.</p>
+<h2 id="what-you-need">What you need</h2>
 <ul>
-<li>Listing the same <code>gateway_id</code> or <code>gateway_url</code> twice aborts startup (<code>CWE-770</code>).</li>
-<li>Adding an entry with <code>&quot;kind&quot;: &quot;dev-orchestrator&quot;</code> fails closed unless <code>&quot;help_dev_orchestrators&quot;</code> is explicitly <code>&quot;ask&quot;</code> or <code>&quot;auto&quot;</code> (<code>NIST AC-6</code>).</li>
-<li>Extra upstream work copies live outside the main root at <code>&lt;workspace_root&gt;.upstreams/&lt;name&gt;</code> (<code>CWE-22</code>).</li>
+<li>The network from <a href="run-without-containers.html">Run a gateway and a node on one computer</a>, running, with your key in <code>P2P_KEY</code>. Work in the same folder <code>p2p-first</code>.</li>
+<li>Two more windows (terminals) and about 15 minutes.</li>
 </ul>
+<p>We ran every step with other port numbers than the ones shown here, on one Linux computer with the NEXUS Engine and the small model <code>qwen-small</code>.</p>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Start a second gateway<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Make a folder with its own secrets, and copy the settings with other ports:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">umask</span> 077
+<span class="hljs-built_in">mkdir</span> -p gw2
+openssl rand -hex 32 &gt; gw2/admin-key
+openssl rand -hex 32 &gt; gw2/enroll-token
+<span class="hljs-built_in">cp</span> gw2/enroll-token node/enroll-token-2
+sed -e <span class="hljs-string">&#x27;s#=gw/#=gw2/#; s#8080#8180#; s#8090#8190#&#x27;</span> gateway.env &gt; gateway2.env
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;export GATEWAY_ID=gw-2&#x27;</span> &gt;&gt; gateway2.env</code></pre></div>
+<p>Then start it in a new window:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">. ./gateway2.<span class="hljs-built_in">env</span>
+./gateway</code></pre></div>
+<div class="code" data-lang="text" data-title="what you see, shortened"><div class="code-title">what you see, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2p-gateway listening on 127.0.0.1:8180
+node attachment listening on 127.0.0.1:8190 (gateway_id=gw-2 gateway_public_key_hex=6adefad8...)</code></pre></div>
+<p>You now have two gateways that know nothing of each other.</p>
 </div></section>
-<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Run the real Go multi-upstream scheduler &amp;amp; isolation race tests<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Verify <code>main-first</code> reservation, <code>parallel</code> weighted round-robin (<code>ceil(cap * w / sum(w))</code>), <code>AllowLoad</code> standby model-load refusal, executor key separation (<code>&lt;name&gt;\x1f&lt;job_id&gt;</code>), and two live mock gateways simultaneously with Go's race detector:</p>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="Bash / Linux / macOS"><div class="code-title">Bash / Linux / macOS</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> P2P-AI-Nodes/Go
-go <span class="hljs-built_in">test</span> ./internal/node \
-  -run <span class="hljs-string">&#x27;Sched|ValidateUpstream|Upstream|ExecKeys|ExecutorKeeps|TwoUpstreams|RunServes|MainFirstStandby&#x27;</span> \
-  -race -count=3 -v
-go vet ./...</code></pre></div>
-<div class="code" data-lang="ps1" data-title="PowerShell (Windows)"><div class="code-title">PowerShell (Windows)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">Set-Location</span> P2P<span class="hljs-literal">-AI-Nodes</span>/Go
-go test ./internal/node `
-  <span class="hljs-literal">-run</span> <span class="hljs-string">&#x27;Sched|ValidateUpstream|Upstream|ExecKeys|ExecutorKeeps|TwoUpstreams|RunServes|MainFirstStandby&#x27;</span> `
-  <span class="hljs-literal">-race</span> <span class="hljs-literal">-count</span>=<span class="hljs-number">3</span> <span class="hljs-literal">-v</span>
-go vet ./...</code></pre></div>
-</div>
-<p>Expected outcome: <strong>63/63 tests pass</strong> with zero race warnings (matching archived cloud run <code>2026-12-02_005232Z_node-go_75c3a9e</code>).</p>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Tell the node about the second gateway<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Stop the node with Ctrl+C. Write a second settings file. The first half is the one you know. New are the lines from <code>max_concurrent_jobs</code> on:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cat</span> &gt; node/two.json &lt;&lt;<span class="hljs-string">EOF
+{
+  &quot;node_name&quot;: &quot;my-first-node&quot;,
+  &quot;gateway_url&quot;: &quot;http://127.0.0.1:8090&quot;,
+  &quot;gateway_id&quot;: &quot;gw-1&quot;,
+  &quot;gateway_public_key_hex&quot;: &quot;$(cat gw/node-key.pub)&quot;,
+  &quot;enroll_token_file&quot;: &quot;enroll-token&quot;,
+  &quot;identity_key_file&quot;: &quot;node.key&quot;,
+  &quot;ollama_url&quot;: &quot;http://127.0.0.1:11436&quot;,
+  &quot;allowed_models&quot;: [&quot;qwen-small&quot;],
+  &quot;auto_load&quot;: true,
+  &quot;max_concurrent_jobs&quot;: 1,
+  &quot;upstream_mode&quot;: &quot;main-first&quot;,
+  &quot;upstreams&quot;: [
+    {
+      &quot;name&quot;: &quot;second&quot;,
+      &quot;gateway_url&quot;: &quot;http://127.0.0.1:8190&quot;,
+      &quot;gateway_id&quot;: &quot;gw-2&quot;,
+      &quot;gateway_public_key_hex&quot;: &quot;$(cat gw2/node-key.pub)&quot;,
+      &quot;enroll_token_file&quot;: &quot;enroll-token-2&quot;
+    }
+  ]
+}
+EOF</span>
+./p2pnode --config node/two.json</code></pre></div>
+<p>With Ollama, change <code>ollama_url</code> and <code>allowed_models</code> as in the first tutorial. <code>max_concurrent_jobs</code> is set to 1, so there is only one place. That makes it easy to see who gets it.</p>
 </div></section>
-<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Inspect attached node capacity and scheduler placement on loopback<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Once your local Go gateway (<code>http://127.0.0.1:8080</code>) has attached nodes, inspect live node state via <code>GET /v1/status</code> and dry-run placement scoring via <code>POST /v1/admin/scheduler/explain</code>:</p>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/v1/status&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:true,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/v1/status" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"><span class="chip chip-warn">admin / bearer key</span></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="live" data-live="{&quot;method&quot;:&quot;POST&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/v1/admin/scheduler/explain&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:true,&quot;body&quot;:&quot;{\n  \&quot;model\&quot;: \&quot;llama3.2:1b\&quot;,\n  \&quot;context_tokens\&quot;: 8192,\n  \&quot;trust\&quot;: \&quot;public\&quot;\n}&quot;}"><div class="live-head"><span class="verb verb-post">POST</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/v1/admin/scheduler/explain" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"><span class="chip chip-warn">admin / bearer key</span></span></div><label class="live-label">Request body (edit it, then run)</label><textarea class="live-body" spellcheck="false" rows="6">{
-  "model": "llama3.2:1b",
-  "context_tokens": 8192,
-  "trust": "public"
-}</textarea><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Look at the node from three sides<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>The status page of the node lists both gateways:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8081/status</code></pre></div>
+<div class="code" data-lang="json" data-title="the end of the answer, shortened"><div class="code-title">the end of the answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-attr">&quot;upstream_mode&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;main-first&quot;</span><span class="hljs-punctuation">,</span>
+<span class="hljs-attr">&quot;upstreams&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;main&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;online&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;running&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;queued&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;available&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;standby&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;gateway_id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;gw-1&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;second&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;online&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;running&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;queued&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;available&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;standby&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;gateway_id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;gw-2&quot;</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span></code></pre></div>
+<p>Now look at the windows of the gateways:</p>
+<div class="code" data-lang="text" data-title="the same node, seen by gateway 1 and by gateway 2"><div class="code-title">the same node, seen by gateway 1 and by gateway 2</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">node attach: peer 82cc0464... routed as my-first-node-82cc04 (cluster edge)
+node attach: peer c5dcaa79... routed as my-first-node-c5dcaa (cluster edge)</code></pre></div>
+<p>The numbers differ because the node made a second key pair, <code>node/node.key.second</code>. Each gateway sees another identity. The name <code>my-first-node</code> and the description of the computer are the same for both.</p>
 </div></section>
-<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Verify ADR-039 M0 signed advert vectors (`role`, `open_slots`, `offers.sandbox_os`)<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Verify that the decentralized protocol reference verifier and Go gateway accept the ADR-039 <code>M0</code> advert fields (<code>role: &quot;dev-orchestrator&quot;</code>, <code>open_slots</code>, <code>offers.sandbox_os</code>) and reject malformed shapes:</p>
-<div class="code" data-lang="sh" data-title="Run ADR-039 M0 protocol &amp; gateway advert checks"><div class="code-title">Run ADR-039 M0 protocol &amp; gateway advert checks</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> decentralized/protocol &amp;&amp; npm <span class="hljs-built_in">test</span>
-<span class="hljs-built_in">cd</span> ../../P2P-AI-Gateways/Go &amp;&amp; go <span class="hljs-built_in">test</span> ./internal/gateway -run <span class="hljs-string">&#x27;Advert|Discovery&#x27;</span> -v</code></pre></div>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Make a key at the second gateway and ask it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8180/v1/admin/keys -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-subst">$(cat gw2/admin-key)</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;name&quot;:&quot;me&quot;,&quot;monthly_token_cap&quot;:100000}&#x27;</span>
+SECOND_KEY=YOUR-KEY</code></pre></div>
+<p>Put the value after <code>&quot;key&quot;</code> in place of <code>YOUR-KEY</code>. For the next steps we need questions that take a while. Paste this small helper into the same window. It asks one gateway for a long answer and prints the status and the time:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-function"><span class="hljs-title">ask</span></span>() {  <span class="hljs-comment"># ask NAME PORT KEY</span>
+  start=$(<span class="hljs-built_in">date</span> +%s)
+  code=$(curl -s -o <span class="hljs-string">&quot;answer-<span class="hljs-variable">$1</span>.json&quot;</span> -w <span class="hljs-string">&#x27;%{http_code}&#x27;</span> <span class="hljs-string">&quot;http://127.0.0.1:<span class="hljs-variable">$2</span>/v1/chat/completions&quot;</span> \
+    -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$3</span>&quot;</span> -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
+    -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;max_tokens&quot;:150,
+         &quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Tell a long story about a lighthouse.&quot;}]}&#x27;</span>)
+  <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$1</span>: status <span class="hljs-variable">$code</span> after <span class="hljs-subst">$(( $(date +%s)</span> - start )) seconds&quot;</span>
+}</code></pre></div>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">ask second 8180 <span class="hljs-string">&quot;<span class="hljs-variable">$SECOND_KEY</span>&quot;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="our result"><div class="code-title">our result</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">second: status 200 after 8 seconds</code></pre></div>
+<p>The second gateway has no computer of its own, but it gets an answer from your node. The text is in <code>answer-second.json</code>.</p>
 </div></section>
-<aside class="callout secure"><p class="callout-title">Never share enrollment tokens or node keys across upstreams</p><div class="callout-body">
-<p>Each upstream entry in <code>upstreams[]</code> must point to its own <code>0600</code> <code>enroll_token_file</code> and pin that gateway's TLS leaf (<code>tls.pin_sha256</code>). Keeping <code>separate_node_keys: true</code> prevents independent gateway operators from correlating your compute activity (<code>CWE-359</code>, <code>NIST AC-21</code>).</p>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>The first rule: main gateway first<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Wait about six seconds after the last answer. The main gateway hears only with the next message of the node that the place is free again, and a question before that gets status 503. Then ask the main gateway, and six seconds later the other one:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">ask first 8080 <span class="hljs-string">&quot;<span class="hljs-variable">$P2P_KEY</span>&quot;</span> &amp;
+<span class="hljs-built_in">sleep</span> 6; ask second 8180 <span class="hljs-string">&quot;<span class="hljs-variable">$SECOND_KEY</span>&quot;</span>; <span class="hljs-built_in">wait</span></code></pre></div>
+<div class="code" data-lang="text" data-title="our result"><div class="code-title">our result</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">second: status 503 after 0 seconds
+first: status 200 after 12 seconds</code></pre></div>
+<p>Status 503 means &quot;no room now, try again&quot;. The node is on <strong>standby</strong> for the second gateway, and the status page shows it as <code>&quot;standby&quot;:true</code>. A gateway hears this with the next heartbeat, a short message that the node sends about every five seconds. That is why you waited six seconds. When we asked after one second, the question still reached the node, waited there for 20 seconds and ended with status 502.</p>
+<p>The second gateway gets work again when the main one has sent nothing for 30 seconds. Wait that long and ask again:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">sleep</span> 30; ask second 8180 <span class="hljs-string">&quot;<span class="hljs-variable">$SECOND_KEY</span>&quot;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="our result"><div class="code-title">our result</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">second: status 200 after 8 seconds</code></pre></div>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>The second rule: both take turns<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Stop the node, change one word and start it again:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">sed <span class="hljs-string">&#x27;s/main-first/parallel/&#x27;</span> node/two.json &gt; node/parallel.json
+./p2pnode --config node/parallel.json</code></pre></div>
+<p>Now ask both at the same moment. In another window, look at the status page while they work.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">ask first 8080 <span class="hljs-string">&quot;<span class="hljs-variable">$P2P_KEY</span>&quot;</span> &amp; ask second 8180 <span class="hljs-string">&quot;<span class="hljs-variable">$SECOND_KEY</span>&quot;</span> &amp; <span class="hljs-built_in">wait</span></code></pre></div>
+<div class="code" data-lang="text" data-title="our result"><div class="code-title">our result</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">first: status 200 after 10 seconds
+second: status 200 after 22 seconds</code></pre></div>
+<div class="code" data-lang="json" data-title="status page after two seconds, shortened"><div class="code-title">status page after two seconds, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;main&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;running&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;queued&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;available&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;standby&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;second&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;running&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;queued&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;available&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;standby&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>Nobody was refused. The second question waited in a queue until the only place was free. The longest wait is 20 seconds, so on a slower computer the second question can end with an error. Which of the two comes first depends on which one arrives first. With <code>&quot;max_concurrent_jobs&quot;: 2</code> both ran together, and we had the answers after 12 and 13 seconds.</p>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>Switch the main gateway off<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Go back to the first rule: stop the node and start it with <code>node/two.json</code>. Then stop the <strong>first</strong> gateway with Ctrl+C and ask the second one:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">ask second 8180 <span class="hljs-string">&quot;<span class="hljs-variable">$SECOND_KEY</span>&quot;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="our result"><div class="code-title">our result</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">second: status 200 after 7 seconds</code></pre></div>
+<p>A main gateway that is gone does not block the others, and there is no wait of 30 seconds. Start the first gateway again. The node comes back to it by itself. The pauses between its tries grow to a minute at most; in our run it took about half a minute.</p>
+</div></section>
+<aside class="callout honest"><p class="callout-title">What this showed, and what not</p><div class="callout-body">
+<ul>
+<li>Both gateways, the node and the engine ran on one computer. We did not try it with gateways on two real computers for this page.</li>
+<li>The computer did not become faster. Two gateways share the places that the owner allows.</li>
+<li>The person who runs the node can read the questions from both gateways.</li>
+<li>A second gateway gets chat and embeddings (lists of numbers that stand for a text). Work that runs programs in a sandbox stays with the main gateway.</li>
+</ul>
 </div></aside>
-<p>Next: <a href="federation-accounts-and-nexus-parity.html">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a> · Deep dive: <a href="../learn/multi-upstream-and-dev-orchestrators.html">Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing</a>.</p>
+<h2 id="stop-and-clean-up">Stop and clean up</h2>
+<p>Press Ctrl+C in the windows of the node and of the second gateway. Then remove what this tutorial made:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">rm</span> -r gw2 gateway2.env answer-first.json answer-second.json
+<span class="hljs-built_in">rm</span> node/two.json node/parallel.json node/enroll-token-2 node/node.key.second</code></pre></div>
+<p>Start the node with <code>node/node.json</code> to have the simple network back.</p>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="../learn/multi-upstream-and-dev-orchestrators.html">One node for several gateways</a>, the guide with all settings and the development orchestrator</li>
+<li><a href="../learn/node-settings.html">Settings of a node</a></li>
+<li><a href="peer-health-and-scheduler-explain.html">Which computer gets the question, and why</a></li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/workspaces-agents-and-sandbox.html"><span>Previous</span>Workspaces, Drafts, Agent Runs &amp; Sandboxes</a><a class="pager-next" href="../tutorials/nexus-engine-and-ide-integration.html"><span>Next</span>Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/peer-health-and-scheduler-explain.html"><span>Previous</span>See your node, ask why it was chosen, and switch it off</a><a class="pager-next" href="../tutorials/two-computers-one-tunnel.html"><span>Next</span>A tunnel between two computers</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l3"><a href="#step-1">1. Configure `node.json` with `main-first` and an isolated secondary upstream</a></li><li class="toc-l3"><a href="#step-2">2. Run the real Go multi-upstream scheduler &amp;amp; isolation race tests</a></li><li class="toc-l3"><a href="#step-3">3. Inspect attached node capacity and scheduler placement on loopback</a></li><li class="toc-l3"><a href="#step-4">4. Verify ADR-039 M0 signed advert vectors (`role`, `open_slots`, `offers.sandbox_os`)</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l3"><a href="#step-1">1. Start a second gateway</a></li><li class="toc-l3"><a href="#step-2">2. Tell the node about the second gateway</a></li><li class="toc-l3"><a href="#step-3">3. Look at the node from three sides</a></li><li class="toc-l3"><a href="#step-4">4. Make a key at the second gateway and ask it</a></li><li class="toc-l3"><a href="#step-5">5. The first rule: main gateway first</a></li><li class="toc-l3"><a href="#step-6">6. The second rule: both take turns</a></li><li class="toc-l3"><a href="#step-7">7. Switch the main gateway off</a></li><li class="toc-l2"><a href="#stop-and-clean-up">Stop and clean up</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
@@ -161,6 +199,5 @@ go vet ./...</code></pre></div>
   <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
 </dialog>
 <script type="module" src="../assets/site.js"></script>
-<script type="module" src="../assets/live.js"></script>
 </body>
 </html>

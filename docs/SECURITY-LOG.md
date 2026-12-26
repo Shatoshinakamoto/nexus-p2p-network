@@ -3,7 +3,7 @@
 - **CVE / CWE / advisory:** none assigned; the CWE ids are in the table.
 - **Severity:** our own assessment with CVSS 3.1; no EPSS without a CVE; KEV no.
 - **Affected versions:** the pre-releases v0.1.0-alpha.1, .2, .3 and .5 and builds from `main` before this change, as far as they
-  contain the part named; (13) only builds from `main`.
+  contain the part named; (13) and (16) only builds from `main`.
 
 | No. | Part | What was wrong | Severity | CWE |
 |---|---|---|---|---|
@@ -18,6 +18,8 @@
 | 9-12 | Offline security lab (`p2plab`) | A missing target, unread files, files with very long lines and an unchecked network looked like a clean, offline result (four faults) | not scored | 636, 754 |
 | 13 | `p2preach serve` | One allowed device could hold every port forward | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L` | 770 |
 | 14 | `p2phands serve` | It had no way to learn that the master withdrew a key or a scope | 5.4 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N` | 299, 613 |
+| 15 | Gateway, agent runs | A licence rule of the project, the request or a header did not hold in agent runs; only a rule on the key did | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N` | 863 |
+| 16 | Gateway, `GATEWAY_WORKFLOW_DISPATCH` (off by default) | A workflow step was not held to the key's lowest trust level, model list and licence rule | 6.5 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` | 863, 639 |
 
 - **What to do:** update. If you run with approval on, approve your LAN servers once ([features/node-approval.md](features/node-approval.md)).
   Look at the history of `P2P-AI.md`, `AGENTS.md` and `.p2p-ai/` in projects that have editors. Start `p2phands serve` with
@@ -28,15 +30,35 @@
   be read (NIST AC-3, AC-6, CM-5). (2) Unknown addresses pass the same counter, lock and password hash. (3) A server starts
   held, and ranking, reservation and dispatch all refuse a held one (deny by default, NIST AC-3, IA-3). (4) Owner-only mode
   at every start (NIST SC-28). (5) Separate counters with the same limit (NIST AC-7, SC-5). (6) One function gives the level for
-  every use. (14) Lists are verified with the pinned master keys, must be fresh and cannot go backwards (CWE-294, CWE-347).
+  every use. (15, 16) Runs and workflow steps use the same merge and the same trust check as chats, and a rule that cannot be read stops the
+  step (NIST AC-3, AC-4, SC-24). (14) Lists are verified with the pinned master keys, must be fresh and cannot go backwards (CWE-294, CWE-347).
 - **Accepted risk:** with open sign-up (off by default) the account service still says that an address is taken. An HTTP server
   has no key of its own, so its approval is bound to its name and address; use HTTPS or a trusted network for it. Without
   `--revocations` a withdrawn scope stays valid until it expires, and `p2phands` says so at start.
 - **Dependencies:** none added or changed.
 - **Found by:** our own review. We know of no use of any of these faults.
 - **Verification:** tests for every fix and the checks of the GitHub workflow, run locally:
-RUNLINKS
+  [gateway, 2,489 tests with the race detector](../HistoryTest/runs/2026-12-26_133440Z_gateway_23597fd/RUN.md);
+  [nodes and clients in five languages, 3,620 tests](../HistoryTest/runs/2026-12-26_133441Z_nodes_b5771a7/RUN.md);
+  [code scan, first stopped by one finding](../HistoryTest/runs/2026-12-26_133441Z_sast_b5771a7/RUN.md);
+  [code scan after its review](../HistoryTest/runs/2026-12-26_133441Z_sast_23597fd/RUN.md);
+  [scripts, web app, component stack, protocol, secret scan](../HistoryTest/runs/2026-12-26_133442Z_ci-checks_23597fd/RUN.md).
 
+## 2026-12-22 — Documentation site: pages may connect to the site only
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-693, CWE-200, CWE-1021, CWE-798
+- **Severity:** not scored, no known way to use it. No new dependency; `npm audit` in `site/tools` on 2026-12-22: no known
+  vulnerability.
+- **Affected:** `site/vercel.json`, `site/tools/check.mjs`, `site/tools/lib/md.mjs`, `lib/apipages.mjs`, `lib/api.mjs`;
+  `site/assets/live.js` removed.
+- **What changed:** the policy of the public site allowed every page to connect to any port of the reader's own computer,
+  and `/examples/apps/` could be framed by the site. Both served buttons that could never show an answer. The policy is now
+  `connect-src 'self'` everywhere, the exception for the example apps is gone, and so is the script that sent the requests.
+- **Why it is secure now:** if a mistake ever let foreign script text onto a page, it could not look for programs on a
+  reader's computer (CWE-200, OWASP ASVS V14.4). Readers no longer type an admin key into a web page; the commands name a
+  shell variable (CWE-798). `check.mjs` fails when `connect-src` is loosened or a sub-folder gets a looser rule.
+- **Verification:** `HistoryTest/runs/2026-12-26_132601Z_site_5ab818c`; `site/tools/api-pages.test.mjs` tests the policy, the addresses against the
+  Go source and the quoting of the commands. The header on the live site is checked after the next publication.
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

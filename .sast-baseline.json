@@ -2140,6 +2140,16 @@
       "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool. Read again on 2026-12-22, when the environment on this line or above it changed (jobenv.go).",
       "reviewed_by": "Build embodied AI network in P2P-AI thread",
       "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/lab.go",
+      "line_sha256": "1190c60a702db445",
+      "line_at_review": 269,
+      "reason": "os.Lstat only asks whether the scan target exists and what kind of entry it is; nothing is read or written by this line. The path is P2P_LAB_TARGET, set by the lab job's own command inside its confined container, where the job can already read the same workspace (CWE-22 gives it nothing new). A link or device is refused, and the error text holds no path.",
+      "reviewed_by": "Fix P2P-AI network safety and trust faults thread",
+      "date": "2026-12-26"
     }
   ]
 }
