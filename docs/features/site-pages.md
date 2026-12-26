@@ -113,4 +113,4 @@ change. They run only while building; a reader's browser loads none of them exce
 
 ## 8. Test evidence
 
-`HistoryTest/runs/SITE-RUN` (all tests of the site tools, the build check and the links between the sites).
+`HistoryTest/runs/2026-12-26_132601Z_site_5ab818c` (all tests of the site tools, the build check and the links between the sites).

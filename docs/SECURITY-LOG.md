@@ -11,7 +11,7 @@
 - **Why it is secure now:** if a mistake ever let foreign script text onto a page, it could not look for programs on a
   reader's computer (CWE-200, OWASP ASVS V14.4). Readers no longer type an admin key into a web page; the commands name a
   shell variable (CWE-798). `check.mjs` fails when `connect-src` is loosened or a sub-folder gets a looser rule.
-- **Verification:** `HistoryTest/runs/SITE-RUN`; `site/tools/api-pages.test.mjs` tests the policy, the addresses against the
+- **Verification:** `HistoryTest/runs/2026-12-26_132601Z_site_5ab818c`; `site/tools/api-pages.test.mjs` tests the policy, the addresses against the
   Go source and the quoting of the commands. The header on the live site is checked after the next publication.
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
