@@ -161,12 +161,26 @@ jobs:
           sudo apt-get install -y build-essential make cmake ninja-build libssl-dev libsodium-dev libzstd-dev liblz4-dev
       - name: Runtime via CMake + CTest (verified locally on Windows/MinGW)
         run: |
-          cmake -S P2P-AI-Distributed/CPP -B build-rt -G Ninja
+          # The first step downloads the pinned sources, and a server that answers "503" for a moment must not fail the whole
+          # run (seen on 2026-12-26). Three attempts; the last one decides. SECURITY: CMakeLists.txt checks the SHA-256 of
+          # every file on each attempt, so another attempt cannot bring other content in (CWE-494, NIST SI-7).
+          for wait in 20 60 0; do
+            cmake -S P2P-AI-Distributed/CPP -B build-rt -G Ninja && break
+            [ "$wait" -gt 0 ] || exit 1
+            sleep "$wait"
+          done
           cmake --build build-rt
           ctest --test-dir build-rt --output-on-failure
       - name: C++ node via CMake + CTest
         run: |
-          cmake -S P2P-AI-Nodes/CPP -B build-node -G Ninja
+          # The first step downloads the pinned sources, and a server that answers "503" for a moment must not fail the whole
+          # run (seen on 2026-12-26). Three attempts; the last one decides. SECURITY: CMakeLists.txt checks the SHA-256 of
+          # every file on each attempt, so another attempt cannot bring other content in (CWE-494, NIST SI-7).
+          for wait in 20 60 0; do
+            cmake -S P2P-AI-Nodes/CPP -B build-node -G Ninja && break
+            [ "$wait" -gt 0 ] || exit 1
+            sleep "$wait"
+          done
           cmake --build build-node
           ctest --test-dir build-node --output-on-failure
 

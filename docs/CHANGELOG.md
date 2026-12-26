@@ -1,3 +1,9 @@
+## 2026-12-26 - CI: a short outage of a download server no longer fails the C++ job
+
+### Fixed
+- `.github/workflows/ci-cd.yml`: the C++ job tries the step that downloads its pinned sources up to three times. A single
+  "503" had failed a whole run. The SHA-256 of every file is checked on each attempt, as before.
+
 ## 2026-12-26 - Gap reports: one order in every gateway
 
 ### Fixed
