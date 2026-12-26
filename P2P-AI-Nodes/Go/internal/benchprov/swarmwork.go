@@ -7,7 +7,8 @@
 //	out what is open and for us (swarmplan.go): shards nobody ran, results a draw picked for a second run, and
 //	runs that contradict each other; publish a short claim; wait; and only if the claim rule every peer computes
 //	names us the winner, run the operator's runner and publish the signed result with a signed statement which
-//	shard it is, or which result it checks. The model is a weights file this provider already holds.
+//	shard it is, or which result it checks. The model is a weights file this provider already holds; a job may name
+//	the file itself or a catalog package around it (swarmpkg.go).
 //
 // Inputs / trust boundaries: records from the runtime came from OTHER PEERS and are untrusted until verified here;
 //
@@ -72,6 +73,7 @@ type SwarmWork struct {
 	TokenFile  string             // its management token, owner-only
 	ModelFile  string             // the weights file this provider offers to benchmark
 	Suites     []string           // benchmarks it is willing to run
+	Packs      map[string]string  // benchmark -> content id of the only test pack it runs jobs for; none: any pack
 	Key        ed25519.PrivateKey // signs witnesses, claims, part records and (through the runner) results
 	Admitted   []string           // provider keys whose records count and that may win a claim; must contain our own key
 	Witnesses  int                // admitted witnesses a job needs before it is in the queue (1..64)
@@ -91,6 +93,7 @@ type SwarmWork struct {
 	FreeDisk   func(string) int64 // injectable for tests
 
 	net     *swarmNet
+	noIndex bool                   // packages could not be looked up in the last pass
 	learned map[string]string      // test -> settings of our last run (swarmplan.go)
 	fails   map[string][]time.Time // job -> failed runs
 	pending []*swarmDone
@@ -180,6 +183,11 @@ func (w *SwarmWork) Check() error {
 			return fmt.Errorf("unknown or repeated suite %q", s)
 		}
 		seen[s] = true
+	}
+	for s, cid := range w.Packs {
+		if !seen[s] || !sharepkg.ValidCID(cid) {
+			return fmt.Errorf("the test pack for %q must be a content id, for a suite that is offered", s)
+		}
 	}
 	if err := checkPassEnv(w.PassEnv); err != nil {
 		return err
@@ -282,11 +290,27 @@ func (w *SwarmWork) look(ctx context.Context, net benchnet.Reader) (*swarmPlanne
 	if err := w.net.Update(ctx, net, true); err != nil {
 		return nil, err
 	}
+	found, err := w.net.lookUp(ctx, net, w.Suites, w.now())
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	// Jobs that name the model file itself need no look-up, so this is no reason to stop. One line per change, so a
+	// runtime without a catalog doesn't fill the log (CWE-779).
+	if err != nil && !w.noIndex {
+		w.logf("swarm-work: packages can't be looked up (%v); jobs that name one are left out", err)
+	}
+	w.noIndex = err != nil
+	if found { // results for these packages were of no use before
+		w.net.Results.Again()
+		if err := w.net.Update(ctx, net, true); err != nil {
+			return nil, err
+		}
+	}
 	free := w.FreeDisk
 	if free == nil {
 		free = freeDiskBytes
 	}
-	p := &swarmPlanner{own: w.own(), key: w.Key, suites: w.Suites, admitted: w.Admitted, witnesses: w.Witnesses,
+	p := &swarmPlanner{own: w.own(), key: w.Key, suites: w.Suites, packs: w.Packs, admitted: w.Admitted, witnesses: w.Witnesses,
 		ramMB: w.RAMMB, diskMB: free(w.Scratch)/mib - w.FloorMB, reuse: w.Reuse, maxStrikes: w.MaxStrikes,
 		settle: w.Settle, now: w.now(), net: w.net, learned: w.learned, failed: w.failed}
 	p.prepare()
@@ -331,7 +355,7 @@ func (w *SwarmWork) Pass(ctx context.Context) (SwarmWorkReport, error) {
 	net := benchnet.Reader{Client: c, Policy: sharepkg.PolicyFromEnv(), Admits: func(k string) bool { return set[k] },
 		// Own results of any model show which settings our runner uses.
 		Results: func(r *sharepkg.BenchResult) bool {
-			return containsStr(w.Suites, r.Benchmark) && (r.ModelCID == model || r.ProducerKey == w.own())
+			return containsStr(w.Suites, r.Benchmark) && (w.net.runs(r.ModelCID) || r.ProducerKey == w.own())
 		}}
 
 	why, lost := map[string]string{}, map[string]bool{}
@@ -449,7 +473,7 @@ func (w *SwarmWork) witness(ctx context.Context, c *benchnet.Client, p *swarmPla
 		if j == nil || saw[j.CID] || j.Key == p.own {
 			continue
 		}
-		ours := j.ModelCID == w.net.model && containsStr(w.Suites, j.Benchmark)
+		ours := p.mine(j)
 		if ours && !p.state(j).Complete && p.answered(j) {
 			continue // it needs no place in the queue
 		}

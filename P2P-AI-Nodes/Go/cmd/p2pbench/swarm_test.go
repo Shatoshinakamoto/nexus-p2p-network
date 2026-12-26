@@ -67,6 +67,10 @@ func TestSwarmWorkCmd(t *testing.T) {
 	if strings.Contains(out.String()+errb.String(), token) {
 		t.Fatal("the token was printed")
 	}
+	const pack = "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku"
+	if code := swarmWorkCmd(append(base(srv.URL, runner, good), "--pack", "gsm8k="+pack), &bytes.Buffer{}, &errb); code != 0 {
+		t.Errorf("with a test pack: exit %d: %s", code, errb.String())
+	}
 	bad := map[string][]string{
 		"remote runtime":   base("http://192.0.2.7:11436", runner, good),
 		"relative runner":  base(srv.URL, "run.sh", good),
@@ -75,6 +79,10 @@ func TestSwarmWorkCmd(t *testing.T) {
 		"short pause":      append(base(srv.URL, runner, good), "--every", "1s"),
 		"claim too long":   append(base(srv.URL, runner, good), "--claim-for", "2h"),
 		"stray argument":   append(base(srv.URL, runner, good), "extra"),
+		"pack without id":  append(base(srv.URL, runner, good), "--pack", "gsm8k"),
+		"pack of no suite": append(base(srv.URL, runner, good), "--pack", "bbh="+pack),
+		"damaged pack id":  append(base(srv.URL, runner, good), "--pack", "gsm8k="+pack[1:]),
+		"two packs":        append(base(srv.URL, runner, good), "--pack", "gsm8k="+pack, "--pack", "gsm8k="+pack),
 		"upper-case key":   append(base(srv.URL, runner, good), "--admitted", strings.ToUpper(other)),
 		"negative strikes": append(base(srv.URL, runner, good), "--max-strikes", "-1"),
 		"too many strikes": append(base(srv.URL, runner, good), "--max-strikes", "1001"),

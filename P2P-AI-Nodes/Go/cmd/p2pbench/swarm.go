@@ -64,12 +64,13 @@ func swarmPublishCmd(args []string, stdout, stderr io.Writer) int {
 func swarmWorkCmd(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("p2pbench swarm-work", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	var suites, runnerArgs, pass, admitted multi
-	w := &benchprov.SwarmWork{}
+	var suites, packs, runnerArgs, pass, admitted multi
+	w := &benchprov.SwarmWork{Packs: map[string]string{}}
 	fs.StringVar(&w.Runtime, "runtime", "http://127.0.0.1:11436", "address of the nexus-runtime on this machine (loopback only)")
 	fs.StringVar(&w.TokenFile, "token-file", "", "owner-only file with the runtime's management token")
 	fs.StringVar(&w.ModelFile, "model-file", "", "absolute path of the weights file this provider benchmarks")
 	fs.Var(&suites, "suite", "benchmark this provider runs, for example gsm8k (repeatable, at most 32)")
+	fs.Var(&packs, "pack", "suite=CID: run jobs for this suite only when they name this test pack (repeatable; default: any pack)")
 	keyFile := fs.String("key", "", "owner-only Ed25519 PKCS#8 file (bench-ed25519.pk8); the runner must sign results with the same key")
 	fs.Var(&admitted, "admitted", "public key (64 lowercase hex) of a provider whose runs, checks and claims count (repeatable); this provider's own key is added")
 	admittedFile := fs.String("admitted-file", "", "file with one admitted public key per line (# starts a comment)")
@@ -104,6 +105,13 @@ func swarmWorkCmd(args []string, stdout, stderr io.Writer) int {
 	}
 	if *reuse < 0 || *reuse > 90 { // before the multiplication, which a huge number would overflow (CWE-190)
 		return fail(errors.New("--reuse-days must be 0 to 90"))
+	}
+	for _, v := range packs {
+		suite, cid, ok := strings.Cut(v, "=")
+		if _, twice := w.Packs[suite]; !ok || twice {
+			return fail(errors.New("--pack must be suite=CID, once for each suite")) // Check() looks at both parts
+		}
+		w.Packs[suite] = cid
 	}
 	w.Reuse = time.Duration(*reuse) * 24 * time.Hour
 	w.Key = key

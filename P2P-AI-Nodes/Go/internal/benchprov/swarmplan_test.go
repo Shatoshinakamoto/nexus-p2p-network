@@ -61,13 +61,17 @@ func swarmJob(key ed25519.PrivateKey, content, suite string, shards int64, at ti
 
 // swarmResult is a signed result with one point for every item that is 1. seed is a setting of the run.
 func swarmResult(key ed25519.PrivateKey, suite string, items []int64, seed int64, at time.Time) []byte {
+	return swarmResultOf(key, swarmCID(swarmModel), suite, items, seed, at)
+}
+
+func swarmResultOf(key ed25519.PrivateKey, model, suite string, items []int64, seed int64, at time.Time) []byte {
 	scores, sum := make([]any, len(items)), int64(0)
 	for i, x := range items {
 		scores[i] = x * 1_000_000
 		sum += x * 1_000_000
 	}
 	n := int64(len(items))
-	return swarmSign(key, map[string]any{"format": sharepkg.BenchResultFormat, "model_cid": swarmCID(swarmModel), "model_name": "m",
+	return swarmSign(key, map[string]any{"format": sharepkg.BenchResultFormat, "model_cid": model, "model_name": "m",
 		"benchmark": suite, "benchmark_version": "1", "data_sha256": strings.Repeat("d", 64), "config": map[string]any{"seed": seed},
 		"value_micro": (2*sum + n) / (2 * n), "n_items": n, "item_scores_micro": scores, "hardware": "cpu-test", "created_at": benchnet.Stamp(at)})
 }
@@ -110,6 +114,8 @@ func swarmKind(raw []byte) string {
 		return "result"
 	case sharepkg.BenchPartFormat:
 		return "part"
+	case sharepkg.Format:
+		return "package"
 	}
 	return ""
 }
@@ -117,7 +123,7 @@ func swarmKind(raw []byte) string {
 // swarmFill verifies records into a view, as reading them from a runtime does.
 func swarmFill(t *testing.T, recs ...[]byte) *swarmNet {
 	t.Helper()
-	n := &swarmNet{model: swarmCID(swarmModel)}
+	n := &swarmNet{model: swarmCID(swarmModel), packages: map[string]*swarmPackage{}}
 	n.Jobs.Recs, n.Witnesses.Recs = map[string]*sharepkg.BenchJob{}, map[string]*sharepkg.BenchWitness{}
 	n.Claims.Recs, n.Results.Recs = map[string]*sharepkg.BenchClaim{}, map[string]*sharepkg.BenchResult{}
 	n.Parts.Recs = map[string]*sharepkg.BenchPart{}
@@ -135,6 +141,8 @@ func swarmFill(t *testing.T, recs ...[]byte) *swarmNet {
 			n.Results.Recs[cid], err = sharepkg.VerifyBenchResult(raw, pol)
 		case "part":
 			n.Parts.Recs[cid], err = sharepkg.VerifyBenchPart(raw, pol)
+		case "package":
+			n.packages[cid] = packageOf(raw, n.model, pol, swarmDay)
 		default:
 			t.Fatalf("a record of no known kind: %.80s", raw)
 		}

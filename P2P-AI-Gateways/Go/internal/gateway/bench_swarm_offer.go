@@ -315,11 +315,11 @@ func (st *benchOffers) want(offers []*benchOffer) {
 		}
 	}
 	st.tests, st.asked = tests, asked
+	if more {
+		st.view.Results.Again()
+	}
 	for cid, r := range st.view.Results.Recs {
-		switch {
-		case r == nil && more:
-			delete(st.view.Results.Recs, cid) // it was of no use so far; read it again
-		case r != nil && !tests[[2]string{r.ModelCID, r.Benchmark}]:
+		if r != nil && !tests[[2]string{r.ModelCID, r.Benchmark}] {
 			st.view.Results.Recs[cid] = nil
 		}
 	}

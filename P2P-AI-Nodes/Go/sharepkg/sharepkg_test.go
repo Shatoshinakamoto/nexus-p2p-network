@@ -111,6 +111,15 @@ func TestGoSignedRecordsAndFieldRules(t *testing.T) {
 	if l, err := VerifyManifest(b, Policy{}); err != nil || l.Name != "go-made" {
 		t.Fatalf("%v %+v", err, l)
 	}
+	want := PackageFile{"a.md", "bafkreiadymqrq26nyqbryrn7iw3fhqj35uzqeiksdhwpr454ohrbxpocye", 3}
+	if l, files, err := VerifyManifestFiles(b, Policy{}); err != nil || l.Name != "go-made" || len(files) != 1 || files[0] != want {
+		t.Fatalf("%v %+v %+v", err, l, files)
+	}
+	// SECURITY: no files without a valid signature (CWE-347).
+	forged := []byte(strings.Replace(string(b), `"path":"a.md"`, `"path":"b.md"`, 1))
+	if l, files, err := VerifyManifestFiles(forged, Policy{}); err == nil || l != nil || files != nil {
+		t.Fatalf("a changed file list: %v %+v %+v", err, l, files)
+	}
 	for _, c := range []struct {
 		field string
 		value any

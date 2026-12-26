@@ -189,6 +189,11 @@ func TestKept(t *testing.T) {
 	if gets["good"] != 2 || gets["bad"] != 1 || gets["unused"] != 1 || gets["strange"] != 0 {
 		t.Fatalf("fetched %v", gets)
 	}
+	k.Again() // only what was of no use is looked at once more
+	read()
+	if gets["good"] != 2 || gets["bad"] != 1 || gets["unused"] != 2 || len(k.Recs) != 2 {
+		t.Fatalf("after Again: fetched %v, kept %v", gets, k.Recs)
+	}
 	recs = recs[1:]
 	read()
 	if len(k.Recs) != 1 {

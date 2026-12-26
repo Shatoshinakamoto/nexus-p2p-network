@@ -10,11 +10,13 @@
 // Outputs: the runs this provider may claim now, best first, and a reason for every job without one.
 // Security controls:
 //   - CWE-345 (Sybil): only runs, checks and claims of providers on the operator's admitted list count, and a provider
-//     whose runs others contradicted too often is left out. The submitter never runs or checks its own job.
+//     whose runs others contradicted too often is left out. The submitter never runs or checks its own job, and the
+//     publisher of a package never scores it.
 //   - CWE-362: who runs what follows from public records (sharepkg.BenchClaimWinner), not from a lock.
 //   - CWE-400 / CWE-770: a test that was scored a short time ago is not run again, equal jobs wait for the first one,
 //     and a job that failed here several times is left alone, so strangers can't keep this machine busy with
-//     copies of one job. The number of re-runs of one result is capped.
+//     copies of one job. Packages around the same weights file are copies too, beyond a few of them. The number of
+//     re-runs of one result is capped.
 //   - CWE-636: fail closed: a job with a need this provider can't meet, or with any doubt, is not run.
 //
 // Dependencies: benchnet (the records), sharepkg (the rules shared with nexus-bench); standard library otherwise.
@@ -40,6 +42,9 @@ const (
 	swarmStall = 24 * time.Hour
 	// swarmMaxReruns is how many runs of one result are compared before it stays disputed.
 	swarmMaxReruns = 7
+	// swarmCopies is how many ids of one weights file (its own, and packages around it) get a score of the same test
+	// within the time that a score is reused.
+	swarmCopies = 3
 )
 
 var swarmTiers = map[string]int{"quick": 1, "standard": 2, "full": 3}
@@ -67,18 +72,30 @@ func (t *swarmTask) query(trusted []string, now time.Time) sharepkg.BenchClaimQu
 
 // swarmNet is this provider's view of the network, kept between passes.
 type swarmNet struct {
-	model string // the view belongs to this model; another model starts a new one
+	model    string // content id of the model file; the view belongs to it, and another file starts a new one
+	packages map[string]*swarmPackage
 	benchnet.View
 }
 
-// swarmTest names what a job measures on a given model. Settings of a runner may depend on it.
+// swarmTest names the benchmark that a job asks for. Settings of a runner may depend on it.
 func swarmTest(j *sharepkg.BenchJob) string { return j.Benchmark + "\n" + j.Tier }
+
+// swarmGoal is what a job leads to: a score of one model id in a benchmark at a tier.
+type swarmGoal struct{ model, benchmark, tier string }
+
+func goalOf(j *sharepkg.BenchJob) swarmGoal { return swarmGoal{j.ModelCID, j.Benchmark, j.Tier} }
+
+// covers says whether g is a score in the benchmark of j, at its tier or a larger one.
+func (g swarmGoal) covers(j *sharepkg.BenchJob) bool {
+	return g.benchmark == j.Benchmark && swarmTiers[g.tier] >= swarmTiers[j.Tier]
+}
 
 // swarmPlanner holds what the plan is made from. The first group is set by the caller.
 type swarmPlanner struct {
 	own        string
 	key        ed25519.PrivateKey // signs draws
 	suites     []string
+	packs      map[string]string // benchmark -> the only test pack this provider has for it
 	admitted   []string
 	witnesses  int
 	ramMB      int64         // memory offered; 0 = no limit
@@ -93,22 +110,22 @@ type swarmPlanner struct {
 
 	trusted  []string // admitted keys that are not struck
 	struck   []string
-	jobs     []*sharepkg.BenchJob // for this model and these benchmarks
+	jobs     []*sharepkg.BenchJob // for this model, under any of its ids, and these benchmarks
 	index    *sharepkg.BenchIndex
 	wits     map[string][]*sharepkg.BenchWitness
 	claims   map[string][]*sharepkg.BenchClaim
 	settings map[string]string // test -> settings of our own newest run
 	states   map[string]*sharepkg.BenchState
-	scored   map[string]int64 // test -> time of the newest complete score
+	scored   map[swarmGoal]int64 // time of the newest complete score
 }
 
 // prepare links the records. Call it once, before every other method.
 func (p *swarmPlanner) prepare() {
 	p.states = map[string]*sharepkg.BenchState{}
-	p.settings, p.scored = map[string]string{}, map[string]int64{}
+	p.settings, p.scored = map[string]string{}, map[swarmGoal]int64{}
 	p.wits, p.jobs = map[string][]*sharepkg.BenchWitness{}, nil
 	for _, j := range p.net.Jobs.Recs {
-		if j != nil && j.ModelCID == p.net.model && containsStr(p.suites, j.Benchmark) {
+		if j != nil && p.net.runs(j.ModelCID) && containsStr(p.suites, j.Benchmark) {
 			p.jobs = append(p.jobs, j)
 		}
 	}
@@ -121,7 +138,8 @@ func (p *swarmPlanner) prepare() {
 	p.setClaims()
 	results := map[string]*sharepkg.BenchResult{}
 	for cid, r := range p.net.Results.Recs {
-		if r != nil && r.ModelCID == p.net.model {
+		// SECURITY: what a publisher says about its own package is no score of it (CWE-345).
+		if r != nil && p.net.runs(r.ModelCID) && r.ProducerKey != p.net.publisher(r.ModelCID) {
 			results[cid] = r
 		}
 	}
@@ -148,8 +166,8 @@ func (p *swarmPlanner) prepare() {
 	p.index.NoParts = p.net.NoParts
 	p.trusted, p.struck = p.index.Strikes(p.admitted, p.maxStrikes, sharepkg.BenchTolerance)
 	for _, j := range p.jobs {
-		if s := p.state(j); s.Complete {
-			p.scored[swarmTest(j)] = max(p.scored[swarmTest(j)], s.Latest)
+		if s := p.state(j); s.Complete && p.rightPack(j) {
+			p.scored[goalOf(j)] = max(p.scored[goalOf(j)], s.Latest)
 		}
 	}
 }
@@ -175,15 +193,52 @@ func (p *swarmPlanner) state(j *sharepkg.BenchJob) *sharepkg.BenchState {
 	return s
 }
 
-// answered says whether another job already led to a score of the same test, or of a larger one, that is new enough.
-func (p *swarmPlanner) answered(j *sharepkg.BenchJob) bool {
-	from := j.PostedAt - int64(max(p.reuse, swarmSkew)/time.Second)
-	for tier, size := range swarmTiers {
-		if at, has := p.scored[j.Benchmark+"\n"+tier]; has && size >= swarmTiers[j.Tier] && at >= from {
-			return true
+// rightPack says whether j asks for the test pack that this provider has. Without a setting for the benchmark any pack
+// is right: then the runner decides which items it uses, and the result says which ones they were.
+func (p *swarmPlanner) rightPack(j *sharepkg.BenchJob) bool {
+	want := p.packs[j.Benchmark]
+	return want == "" || want == j.PackCID
+}
+
+// mine says whether j asks for something that this provider could measure.
+func (p *swarmPlanner) mine(j *sharepkg.BenchJob) bool {
+	return p.net.runs(j.ModelCID) && p.net.publisher(j.ModelCID) != p.own && containsStr(p.suites, j.Benchmark) && p.rightPack(j)
+}
+
+// scores returns the ids of this model that have a score of the same test as j, or of a larger one, that is new enough.
+func (p *swarmPlanner) scores(j *sharepkg.BenchJob) map[string]bool {
+	from, ids := j.PostedAt-int64(max(p.reuse, swarmSkew)/time.Second), map[string]bool{}
+	for g, at := range p.scored {
+		if g.covers(j) && at >= from {
+			ids[g.model] = true
 		}
 	}
-	return false
+	return ids
+}
+
+// answered says whether there is a score already that answers j.
+//
+// Security: anyone can put one weights file in any number of packages, each with an id of its own. When swarmCopies ids
+// of this provider's file have a score, jobs for more of them count as answered, so nobody can keep this machine busy
+// that way (CWE-400).
+func (p *swarmPlanner) answered(j *sharepkg.BenchJob) bool {
+	ids := p.scores(j)
+	return ids[j.ModelCID] || len(ids) >= swarmCopies
+}
+
+// waits says whether j has to wait for jobs ahead of it in the queue, which will answer it as well (answered).
+func (p *swarmPlanner) waits(j *sharepkg.BenchJob, ahead map[swarmGoal]bool) bool {
+	if ahead[goalOf(j)] {
+		return true
+	}
+	ids := p.scores(j)
+	for g := range ahead {
+		if g.covers(j) {
+			ids[g.model] = true
+		}
+	}
+	delete(ids, j.ModelCID)
+	return len(ids) >= swarmCopies
 }
 
 // swarmOrderTime is the time a job takes its place in the queue: the k-th earliest sighting among witnesses from
@@ -229,10 +284,14 @@ func (p *swarmPlanner) queue(skipped map[string]string) []swarmQueued {
 		switch {
 		case j.Key == p.own:
 			why = "own_job" // SECURITY: the submitter never runs its own job (CWE-345)
-		case j.ModelCID != p.net.model:
+		case !p.net.runs(j.ModelCID):
 			why = "other_model"
+		case p.net.publisher(j.ModelCID) == p.own:
+			why = "own_package" // SECURITY: nor does anyone score what they published (CWE-345)
 		case !containsStr(p.suites, j.Benchmark):
 			why = "suite_not_offered"
+		case !p.rightPack(j):
+			why = "other_pack"
 		case j.PostedAt > p.now.Add(swarmSkew).Unix() || p.now.Unix()-j.PostedAt > int64(swarmJobMaxAge/time.Second):
 			why = "bad_age"
 		case j.VRAMMB > 0 || j.Modality != "text":
@@ -272,20 +331,20 @@ type swarmPlan struct {
 // out.
 func (p *swarmPlanner) plan(limit int, tried map[string]bool) swarmPlan {
 	out := swarmPlan{skipped: map[string]string{}}
-	ahead := map[string]bool{} // tests that an earlier job in the queue is being run for
+	ahead := map[swarmGoal]bool{} // what earlier jobs in the queue are being run for
 	for _, q := range p.queue(out.skipped) {
 		j, st := q.job, p.state(q.job)
 		switch {
 		case p.failed(j.CID):
 			out.skipped[j.CID] = "failed_before"
 			continue
-		case !st.Complete && ahead[swarmTest(j)]:
+		case !st.Complete && p.waits(j, ahead):
 			out.skipped[j.CID] = "same_test_queued"
 			continue
 		}
 		// Equal jobs wait for this one while it moves: its score answers them too.
 		if !st.Complete && p.now.Unix()-max(q.at, st.Latest) < int64(swarmStall/time.Second) {
-			ahead[swarmTest(j)] = true
+			ahead[goalOf(j)] = true
 		}
 		open, why := p.open(j, st)
 		free, taken := 0, 0
@@ -346,7 +405,7 @@ func (p *swarmPlanner) open(j *sharepkg.BenchJob, st *sharepkg.BenchState) ([]sw
 		case foreign:
 			why = "other_settings"
 		default:
-			t := swarmTask{job: j, shard: s, role: "primary", exclude: append([]string{j.Key}, ran[s]...)}
+			t := swarmTask{job: j, shard: s, role: "primary", exclude: append(p.barred(j), ran[s]...)}
 			before, rank := p.place(&t)
 			first = append(first, placed{t, before, rank})
 		}
@@ -371,7 +430,7 @@ func (p *swarmPlanner) open(j *sharepkg.BenchJob, st *sharepkg.BenchState) ([]sw
 			continue
 		}
 		t := swarmTask{job: j, shard: r.Shard, target: r.CID,
-			exclude: append([]string{j.Key, r.Result.ProducerKey}, ran[r.Shard]...)}
+			exclude: append(append(p.barred(j), r.Result.ProducerKey), ran[r.Shard]...)}
 		f := p.index.Finding(j.CID, r.CID, p.trusted, sharepkg.BenchTolerance)
 		switch {
 		case f.Verdict == "disputed" && len(f.For)+len(f.Against) < swarmMaxReruns:
@@ -386,6 +445,14 @@ func (p *swarmPlanner) open(j *sharepkg.BenchJob, st *sharepkg.BenchState) ([]sw
 		}
 	}
 	return append(out, checks...), why
+}
+
+// barred lists the keys that never run or check j: who posted it, and who published the package it names.
+func (p *swarmPlanner) barred(j *sharepkg.BenchJob) []string {
+	if k := p.net.publisher(j.ModelCID); k != "" {
+		return []string{j.Key, k}
+	}
+	return []string{j.Key}
 }
 
 // place says how many trusted providers come before this one for t, and our own rank.

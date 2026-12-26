@@ -280,6 +280,10 @@
 644 P2P-AI-Gateways/Go/internal/gateway/bench_shared.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_shared_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_jobs.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_offer.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_offer_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_parts.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_parts_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_relay.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_relay_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_unix.go
@@ -1066,10 +1070,14 @@
 644 P2P-AI-Gateways/Go/internal/uploads/policy.go
 644 P2P-AI-Nodes/Go/.gitignore
 644 P2P-AI-Nodes/Go/README.md
+644 P2P-AI-Nodes/Go/benchnet/benchnet.go
+644 P2P-AI-Nodes/Go/benchnet/benchnet_test.go
 644 P2P-AI-Nodes/Go/builtin/builtin.go
 644 P2P-AI-Nodes/Go/builtin/builtin_test.go
 644 P2P-AI-Nodes/Go/cmd/p2pbench/host.go
 644 P2P-AI-Nodes/Go/cmd/p2pbench/host_test.go
+644 P2P-AI-Nodes/Go/cmd/p2pbench/hosts.go
+644 P2P-AI-Nodes/Go/cmd/p2pbench/hosts_test.go
 644 P2P-AI-Nodes/Go/cmd/p2pbench/main.go
 644 P2P-AI-Nodes/Go/cmd/p2pbench/main_test.go
 644 P2P-AI-Nodes/Go/cmd/p2pbench/own.go
@@ -1184,6 +1192,10 @@
 644 P2P-AI-Nodes/Go/internal/benchprov/disk_windows.go
 644 P2P-AI-Nodes/Go/internal/benchprov/hf.go
 644 P2P-AI-Nodes/Go/internal/benchprov/hf_test.go
+644 P2P-AI-Nodes/Go/internal/benchprov/hosts.go
+644 P2P-AI-Nodes/Go/internal/benchprov/hosts_test.go
+644 P2P-AI-Nodes/Go/internal/benchprov/netjob.go
+644 P2P-AI-Nodes/Go/internal/benchprov/netjob_test.go
 644 P2P-AI-Nodes/Go/internal/benchprov/own.go
 644 P2P-AI-Nodes/Go/internal/benchprov/own_test.go
 644 P2P-AI-Nodes/Go/internal/benchprov/provider.go
@@ -1192,6 +1204,8 @@
 644 P2P-AI-Nodes/Go/internal/benchprov/stop_windows.go
 644 P2P-AI-Nodes/Go/internal/benchprov/swarm.go
 644 P2P-AI-Nodes/Go/internal/benchprov/swarm_test.go
+644 P2P-AI-Nodes/Go/internal/benchprov/swarmplan.go
+644 P2P-AI-Nodes/Go/internal/benchprov/swarmplan_test.go
 644 P2P-AI-Nodes/Go/internal/benchprov/swarmwork.go
 644 P2P-AI-Nodes/Go/internal/benchprov/swarmwork_test.go
 644 P2P-AI-Nodes/Go/internal/benchprov/testdata/bench-advert-vector.json
@@ -1646,6 +1660,8 @@
 644 P2P-AI-Nodes/Go/receiptlog/testdata/receipt-log-vector.json
 644 P2P-AI-Nodes/Go/sharepkg/benchhost.go
 644 P2P-AI-Nodes/Go/sharepkg/benchhost_test.go
+644 P2P-AI-Nodes/Go/sharepkg/benchpart.go
+644 P2P-AI-Nodes/Go/sharepkg/benchpart_test.go
 644 P2P-AI-Nodes/Go/sharepkg/benchqueue.go
 644 P2P-AI-Nodes/Go/sharepkg/benchqueue_test.go
 644 P2P-AI-Nodes/Go/sharepkg/benchrecord.go
@@ -1659,6 +1675,7 @@
 644 P2P-AI-Nodes/Go/sharepkg/sharepkg_test.go
 644 P2P-AI-Nodes/Go/sharepkg/testdata/bench-claim-vectors.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/bench-host-vectors.json
+644 P2P-AI-Nodes/Go/sharepkg/testdata/bench-part-vectors.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/bench-queue-vectors.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/bench-result-ed25519.json
 644 P2P-AI-Nodes/Go/sharepkg/testdata/bench-result-hybrid.json

@@ -109,6 +109,13 @@ type Listing struct {
 	Tags            []string `json:"tags"`
 }
 
+// PackageFile is one file of a package, as the signed manifest names it.
+type PackageFile struct {
+	Path  string `json:"path"` // relative, with forward slashes
+	CID   string `json:"cid"`  // content id of the file's bytes
+	Bytes int64  `json:"bytes"`
+}
+
 // Lease is a verified provider lease.
 type Lease struct {
 	ManifestCID string  `json:"manifest_cid"`
@@ -267,6 +274,24 @@ func VerifyManifest(b []byte, pol Policy) (*Listing, error) {
 	}
 	l.Publisher, l.PQ, l.CID = pub, pq, CIDOf(b)
 	return l, nil
+}
+
+// VerifyManifestFiles is VerifyManifest for a caller that also needs to know which files the package holds. They are no
+// part of Listing, because a hub keeps thousands of listings in memory (CWE-770).
+func VerifyManifestFiles(b []byte, pol Policy) (*Listing, []PackageFile, error) {
+	l, err := VerifyManifest(b, pol)
+	if err != nil {
+		return nil, nil, err
+	}
+	// SECURITY: the bytes that were just checked: canonical JSON with known keys only, so this second reading can't see
+	// other files than the first one did (CWE-436).
+	var m struct {
+		Files []PackageFile `json:"files"`
+	}
+	if json.Unmarshal(b, &m) != nil {
+		return nil, nil, errors.New("bad_files")
+	}
+	return l, m.Files, nil
 }
 
 // VerifyLease checks lease bytes at Unix time now (seconds) and returns the lease and its provider key. Expired

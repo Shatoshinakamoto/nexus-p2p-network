@@ -43,10 +43,22 @@ type fakeRecord struct {
 type fakeRuntime struct {
 	mu    sync.Mutex
 	recs  []fakeRecord
-	gets  map[string]int        // how often each record was fetched
+	packs map[string]string     // the catalog: signed manifests by content id
+	noCat bool                  // the runtime has no catalog
+	onAsk func()                // called when a manifest is asked for
+	gets  map[string]int        // how often each record or manifest was asked for
 	older bool                  // a runtime from before part records
 	post  func(kind string) int // status for a posted record, 0: take it
 	url   string
+}
+
+// list puts a package into the runtime's catalog, as following a hub does, and returns its content id.
+func (f *fakeRuntime) list(manifest []byte) string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	cid := sharepkg.CIDOf(manifest)
+	f.packs[cid] = string(manifest)
+	return cid
 }
 
 func (f *fakeRuntime) add(recs ...[]byte) {
@@ -80,7 +92,7 @@ func (f *fakeRuntime) of(kind string) (out [][]byte) {
 func (f *fakeRuntime) count(kind string) int { return len(f.of(kind)) }
 
 func newFakeRuntime(t *testing.T) *fakeRuntime {
-	f := &fakeRuntime{gets: map[string]int{}}
+	f := &fakeRuntime{gets: map[string]int{}, packs: map[string]string{}}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer "+swarmTestToken {
 			w.WriteHeader(http.StatusUnauthorized)
@@ -132,6 +144,22 @@ func newFakeRuntime(t *testing.T) *fakeRuntime {
 				}
 			}
 			w.WriteHeader(http.StatusNotFound)
+		case r.URL.Path == benchnet.ManifestPath:
+			f.mu.Lock()
+			defer f.mu.Unlock()
+			f.gets[q.Get("cid")]++
+			if f.onAsk != nil {
+				f.onAsk()
+			}
+			m, has := f.packs[q.Get("cid")]
+			switch {
+			case f.noCat:
+				w.WriteHeader(http.StatusConflict)
+			case !has:
+				w.WriteHeader(http.StatusNotFound)
+			default:
+				_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "manifest": m, "preview": nil})
+			}
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -161,7 +189,8 @@ func newSwarmProv(t *testing.T, rt *fakeRuntime, seed string, admitted ...ed2551
 	p.put("token", swarmTestToken+"\n", 0o600)
 	p.put("model.gguf", swarmModel, 0o600)
 	p.put("run.sh", "#!/bin/sh\nset -eu\necho \"$NEXUS_BENCH_SUITE $NEXUS_BENCH_SHARD/$NEXUS_BENCH_SHARDS $NEXUS_BENCH_TIER $NEXUS_BENCH_PACK_CID\" >> \""+
-		p.dir+"/runs\"\ncp \""+p.dir+"/answers/$NEXUS_BENCH_SUITE-$NEXUS_BENCH_SHARD\" result.json\n", 0o700)
+		p.dir+"/runs\"\ncd \""+p.dir+"/answers\"\nf=\"$NEXUS_BENCH_SUITE-$NEXUS_BENCH_SHARD\"\n"+
+		"[ ! -e \"$NEXUS_BENCH_MODEL_CID-$f\" ] || f=\"$NEXUS_BENCH_MODEL_CID-$f\"\ncp \"$f\" \"$NEXUS_BENCH_WORKSPACE/result.json\"\n", 0o700)
 	keys := []string{pubHex(key)}
 	for _, k := range admitted {
 		keys = append(keys, pubHex(k))
@@ -188,6 +217,11 @@ func (p *swarmProv) put(name, content string, mode os.FileMode) {
 // answer lays out what the runner measures from now on; items are 1 (right) or 0.
 func (p *swarmProv) answer(suite string, shard int, seed int64, items ...int64) {
 	p.put(fmt.Sprintf("answers/%s-%d", suite, shard), string(swarmResult(p.Key, suite, items, seed, time.Now())), 0o600)
+}
+
+// answerFor does the same for a job that names a package.
+func (p *swarmProv) answerFor(model, suite string, shard int, items ...int64) {
+	p.put(fmt.Sprintf("answers/%s-%s-%d", model, suite, shard), string(swarmResultOf(p.Key, model, suite, items, 1, time.Now())), 0o600)
 }
 
 // runs lists what the runner was started for.
@@ -850,6 +884,8 @@ func TestSwarmWorkRefusesBadResultsAndSettings(t *testing.T) {
 		"remote runtime":     func(w *SwarmWork) { w.Runtime = "http://192.0.2.1:11436" },
 		"relative runner":    func(w *SwarmWork) { w.Runner = []string{"run.sh"} },
 		"unknown suite":      func(w *SwarmWork) { w.Suites = []string{"no-such-suite"} },
+		"pack of no suite":   func(w *SwarmWork) { w.Packs = map[string]string{"bbh": swarmCID("a pack")} },
+		"pack without id":    func(w *SwarmWork) { w.Packs = map[string]string{"gsm8k": "bafk"} },
 		"no admitted list":   func(w *SwarmWork) { w.Admitted = nil },
 		"own key missing":    func(w *SwarmWork) { w.Admitted = []string{pubHex(swarmTestKey("Q"))} },
 		"upper-case key":     func(w *SwarmWork) { w.Admitted = []string{strings.ToUpper(pubHex(w.Key))} },

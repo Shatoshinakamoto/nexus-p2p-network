@@ -251,6 +251,10 @@ type Kept[T any] struct {
 // Refused is the number of listed records that did not verify.
 func (k *Kept[T]) Refused() int { return len(k.refused) }
 
+// Again forgets which records were not needed, so that the next Read looks at them once more. For a reader that learned
+// what else it needs.
+func (k *Kept[T]) Again() { maps.DeleteFunc(k.Recs, func(_ string, r *T) bool { return r == nil }) }
+
 // Read brings the kept records up to date with the runtime's list.
 //
 // Parameters: want says whether a listed record is of interest now (nil: every record); parse verifies the bytes and
