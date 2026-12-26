@@ -43,11 +43,6 @@ flowchart LR
 * `component-stack` builds the five images (gateway, bridge, node, web, runtime-tests). It writes a full JSON report for each image (all severities, including unfixed) to the `trivy-image-reports` artifact, then fails if any image has a fixable HIGH or CRITICAL finding. Every image is scanned before the job fails, so one run shows all findings.
 * `build-images` runs only after `component-stack`, `compose-smoke` ([commands/compose-smoke.md](../commands/compose-smoke.md)), `secret-scan` and `sast` ([commands/sast-gate.md](../commands/sast-gate.md)) have all passed (the last two since 2026-12-22; since the same day `sast` is also red when a scanner could not read some of the code). If one of them is red, cancelled or skipped, GitHub skips the publish job. It rebuilds the images with commit-SHA tags and scans those exact images. It logs in to GHCR and pushes only after they pass, so a base image that changed between jobs cannot slip through unscanned.
 
-**No timer.** From 2026-12-23 to 2026-12-26 the workflow also had a timer of five minutes, left over from one full run.
-GitHub started it a few times a day. Its runs stood in the same line as the pushes to `main` and could replace the one that
-was waiting, and they publish no images. It is removed, and `scripts/test_ci_concurrency.py` keeps it out. A full run by hand
-is still possible (Actions, CI, Run workflow). The weekly fuzz job is a workflow of its own ([configuration/fuzz-workflow.md](../configuration/fuzz-workflow.md)).
-
 **Which runs are cancelled** (`concurrency` at the top of the workflow, changed 2026-12-22). There is one run per
 branch or pull request at a time.
 

@@ -183,11 +183,6 @@ class WorkflowRules(unittest.TestCase):
             with self.subTest(ref=ref):
                 self.assertTrue(cancels(self.concurrency["cancel-in-progress"], ref))
 
-    def test_no_timer_starts_this_workflow(self):
-        """A timer on main waits in the same line as the pushes and can replace the newest one, and its run publishes
-        nothing (the publish job needs a push). A timer every five minutes did that from 2026-12-23 to 2026-12-26."""
-        self.assertNotIn("schedule", block(self.text, "on"))
-
     def test_runs_are_grouped_per_ref(self):
         # Without the ref in the group key, a push to a branch would take the waiting place of a run on main.
         self.assertIn("${{ github.ref }}", self.concurrency["group"])

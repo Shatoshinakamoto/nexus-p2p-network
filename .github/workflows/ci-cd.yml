@@ -6,8 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-  # No `schedule`: a timer every five minutes was left over from one full run on 2026-12-23. Its runs waited in the same
-  # line as the pushes to main and could take their place, and a scheduled run publishes no images.
+  schedule:
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: read

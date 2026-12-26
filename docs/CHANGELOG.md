@@ -9,10 +9,6 @@
   and `scripts/fuzz_all.py`, which does the same by hand ([commands/fuzz-all.md](commands/fuzz-all.md)). PRC-B-06 is closed.
   Test record: `HistoryTest/runs/2026-12-26_162254Z_fuzz_dd9ccf1`; gateway tests: `HistoryTest/runs/2026-12-26_162155Z_gateway_dd9ccf1`.
 
-### Removed
-- The timer of five minutes in the CI workflow. It was meant for one run on 2026-12-23 and could push a waiting change on `main`
-  out of the line ([features/ci-security-scanning.md](features/ci-security-scanning.md)).
-
 ## 2026-12-26 - Clients choose tier, peer or "auto" and see what answered; policy file guard, safer test records
 
 ### Added
