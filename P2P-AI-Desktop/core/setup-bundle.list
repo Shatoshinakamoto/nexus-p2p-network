@@ -302,6 +302,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/chat_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/client_ip.go
 644 P2P-AI-Gateways/Go/internal/gateway/client_ip_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/client_selection.go
+644 P2P-AI-Gateways/Go/internal/gateway/client_selection_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/climb_best.go
 644 P2P-AI-Gateways/Go/internal/gateway/climb_best_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/cluster_autoscaler.go

@@ -708,31 +708,31 @@ Format: [state] source:line (kind) text
 [x] docs/features/master-gateway-design.md:172 (table) 4 | P2P-AI-Stuns image and binaries, `stuns-register` heartbeat | P2P-AI
 [x] docs/features/master-gateway-design.md:173 (table) 5 | Desktop reads and verifies the signed Stuns list, shows it beside the TandemForge preset | P2P-AI
 [?] docs/features/master-gateway-design.md:174 (table) 6 | Cloudflare domain, first live master + 2 Stuns servers | P2P-AI-Private, Pheonix
-[x] docs/features/network-selection-and-9router-plan.md:107 (table) NSR-1 | `nexus-p2p` provider: gateway URL + key per connection, `#selector` → X-P2P-* headers, allow-listed client X-P2P-* passthrough, live catalogue with tie…
-[x] docs/features/network-selection-and-9router-plan.md:108 (table) NSR-2 | Edit routing defaults on an existing connection (today only on add)
-[x] docs/features/network-selection-and-9router-plan.md:109 (table) NSR-3 | "Served by" for network answers: keep `served_model_engine`, `X-P2P-Job-Id`, `X-P2P-Combo-Model` through translation; show in 9Router's request log
-[ ] docs/features/network-selection-and-9router-plan.md:110 (table) NSR-4 | Combos from the gateway listed as models (needs NSR-10 gateway route)
-[x] docs/features/network-selection-and-9router-plan.md:111 (table) NSR-5 | Network tiers as 9Router "virtual models" (e.g. `nexus-p2p/auto#route=climb-up`) offered in the model picker so clients that only pick from a list can …
-[ ] docs/features/network-selection-and-9router-plan.md:112 (table) NSR-6 | 9Router combos can mix network + other providers (fallback to network when a paid cloud key is out of quota) — works today with NSR-1 model ids; add a …
-[ ] docs/features/network-selection-and-9router-plan.md:113 (table) NSR-7 | Dev orchestration through 9Router: an "Agent run" mode that forwards to `/v1/agents/runs` with the same selector; streamed run events into the 9Router …
-[ ] docs/features/network-selection-and-9router-plan.md:114 (table) NSR-8 | Gateway sign-in with the universal identity (OAuth AS already in the gateway: `/authorize`, `/token`) instead of pasting a key
-[x] docs/features/network-selection-and-9router-plan.md:120 (table) NSR-40 | `nexus-p2p` provider entry in `registry/router9-providers.json` (Rust `nexus-router9`), same selector grammar, own code (no import from the fork)
-[x] docs/features/network-selection-and-9router-plan.md:121 (table) NSR-41 | Router9 tab: network section with gateway URL, defaults, live catalogue; uses the tab's existing styles
-[x] docs/features/network-selection-and-9router-plan.md:122 (table) NSR-42 | Warm-pool planner skips network models (nothing to load locally) and the benchmark can include them
-[ ] docs/features/network-selection-and-9router-plan.md:128 (table) NSR-9 | `model: "auto"` — gateway picks a model for the task (from fit cards / experience store)
-[ ] docs/features/network-selection-and-9router-plan.md:129 (table) NSR-10 | `GET /v1/tiers` for any key: tier names, order, min VRAM, how many peers now (counts only)
-[ ] docs/features/network-selection-and-9router-plan.md:130 (table) NSR-11 | `GET /v1/combos` for any key: combo names + member count (not members' nodes)
-[ ] docs/features/network-selection-and-9router-plan.md:131 (table) NSR-12 | Opt-in peer choice: `X-P2P-Peer: <peer public id>` from `/v1/peers/capabilities`; gateway setting `GATEWAY_PEER_PICK` = `off`, `trusted` or `all` (def…
-[~] docs/features/network-selection-and-9router-plan.md:132 (table) NSR-13 | Answers carry `served` = {model, tier, engine, paid, cost} in the last chunk and headers (`X-P2P-Served-Model`, `X-P2P-Served-Tier`); never node names
-[ ] docs/features/network-selection-and-9router-plan.md:133 (table) NSR-14 | `X-P2P-Cluster: <tier>` accepted as a single-step custom route (clients already send it)
-[ ] docs/features/network-selection-and-9router-plan.md:249 (table) NSR-20 | **Pool group** record: members, model, layer split, summed VRAM, measured tokens/s, health; created by the gateway from `nxm_slices` (reuse `nxm_plans…
-[ ] docs/features/network-selection-and-9router-plan.md:250 (table) NSR-21 | **Tier placement**: a group joins the tier its summed VRAM *and* measured speed qualify for (speed gate so a slow pool never claims apex); shows in `/…
-[ ] docs/features/network-selection-and-9router-plan.md:251 (table) NSR-22 | **Routing**: normal chat requests can land on a group like a node (route ladder, engine lane `nexus-slice`); the head member runs the request through …
-[ ] docs/features/network-selection-and-9router-plan.md:252 (table) NSR-23 | **Failure**: a member leaving fails the group fast; request replans to another node/group (`failover_wait.go`)
-[ ] docs/features/network-selection-and-9router-plan.md:253 (table) NSR-24 | **Rate limits**: per-group concurrency = min of members; per-key limits unchanged
-[ ] docs/features/network-selection-and-9router-plan.md:254 (table) NSR-25 | **Credits/payments split**: tokens credited to members in proportion to layers × time; paid jobs split the same way (NSR-33 receipts per member)
-[ ] docs/features/network-selection-and-9router-plan.md:255 (table) NSR-26 | **Trust**: a group's trust = lowest member trust; private requests never go to mixed-trust groups
-[ ] docs/features/network-selection-and-9router-plan.md:256 (table) NSR-27 | **Measure first** (owner rule: build only on measured gain): bench a 3×8 GB pool vs one 24 GB node on the same model before turning it on by default
+[x] docs/features/network-selection-and-9router-plan.md:110 (table) NSR-1 | `nexus-p2p` provider: gateway URL + key per connection, `#selector` → X-P2P-* headers, allow-listed client X-P2P-* passthrough, live catalogue with tie…
+[x] docs/features/network-selection-and-9router-plan.md:111 (table) NSR-2 | Edit routing defaults on an existing connection (today only on add)
+[x] docs/features/network-selection-and-9router-plan.md:112 (table) NSR-3 | "Served by" for network answers: keep `served_model_engine`, `X-P2P-Job-Id`, `X-P2P-Combo-Model` through translation; show in 9Router's request log
+[ ] docs/features/network-selection-and-9router-plan.md:113 (table) NSR-4 | Combos from the gateway listed as models (the gateway route `GET /v1/combos` exists since 2026-12-26, NSR-11)
+[x] docs/features/network-selection-and-9router-plan.md:114 (table) NSR-5 | Network tiers as 9Router "virtual models" (e.g. `nexus-p2p/auto#route=climb-up`) offered in the model picker so clients that only pick from a list can …
+[ ] docs/features/network-selection-and-9router-plan.md:115 (table) NSR-6 | 9Router combos can mix network + other providers (fallback to network when a paid cloud key is out of quota) — works today with NSR-1 model ids; add a …
+[ ] docs/features/network-selection-and-9router-plan.md:116 (table) NSR-7 | Dev orchestration through 9Router: an "Agent run" mode that forwards to `/v1/agents/runs` with the same selector; streamed run events into the 9Router …
+[ ] docs/features/network-selection-and-9router-plan.md:117 (table) NSR-8 | Gateway sign-in with the universal identity (OAuth AS already in the gateway: `/authorize`, `/token`) instead of pasting a key
+[x] docs/features/network-selection-and-9router-plan.md:123 (table) NSR-40 | `nexus-p2p` provider entry in `registry/router9-providers.json` (Rust `nexus-router9`), same selector grammar, own code (no import from the fork)
+[x] docs/features/network-selection-and-9router-plan.md:124 (table) NSR-41 | Router9 tab: network section with gateway URL, defaults, live catalogue; uses the tab's existing styles
+[x] docs/features/network-selection-and-9router-plan.md:125 (table) NSR-42 | Warm-pool planner skips network models (nothing to load locally) and the benchmark can include them
+[x] docs/features/network-selection-and-9router-plan.md:131 (table) NSR-9 | `model: "auto"` — gateway picks a model for the task (from fit cards / experience store)
+[x] docs/features/network-selection-and-9router-plan.md:132 (table) NSR-10 | `GET /v1/tiers` for any key: tier names, order, min VRAM, how many peers now (counts only)
+[x] docs/features/network-selection-and-9router-plan.md:133 (table) NSR-11 | `GET /v1/combos` for any key: combo names + member count (not members' nodes)
+[x] docs/features/network-selection-and-9router-plan.md:134 (table) NSR-12 | Opt-in peer choice: `X-P2P-Peer: <peer public id>` from `/v1/peers/capabilities`; gateway setting `GATEWAY_PEER_PICK` = `off`, `trusted` or `all` (def…
+[x] docs/features/network-selection-and-9router-plan.md:135 (table) NSR-13 | Answers carry `served` = {model, tier, engine, paid, cost} in the last chunk and headers (`X-P2P-Served-Model`, `X-P2P-Served-Tier`); never node names
+[x] docs/features/network-selection-and-9router-plan.md:136 (table) NSR-14 | `X-P2P-Cluster: <tier>` accepted as a single-step custom route (clients already send it)
+[ ] docs/features/network-selection-and-9router-plan.md:252 (table) NSR-20 | **Pool group** record: members, model, layer split, summed VRAM, measured tokens/s, health; created by the gateway from `nxm_slices` (reuse `nxm_plans…
+[ ] docs/features/network-selection-and-9router-plan.md:253 (table) NSR-21 | **Tier placement**: a group joins the tier its summed VRAM *and* measured speed qualify for (speed gate so a slow pool never claims apex); shows in `/…
+[ ] docs/features/network-selection-and-9router-plan.md:254 (table) NSR-22 | **Routing**: normal chat requests can land on a group like a node (route ladder, engine lane `nexus-slice`); the head member runs the request through …
+[ ] docs/features/network-selection-and-9router-plan.md:255 (table) NSR-23 | **Failure**: a member leaving fails the group fast; request replans to another node/group (`failover_wait.go`)
+[ ] docs/features/network-selection-and-9router-plan.md:256 (table) NSR-24 | **Rate limits**: per-group concurrency = min of members; per-key limits unchanged
+[ ] docs/features/network-selection-and-9router-plan.md:257 (table) NSR-25 | **Credits/payments split**: tokens credited to members in proportion to layers × time; paid jobs split the same way (NSR-33 receipts per member)
+[ ] docs/features/network-selection-and-9router-plan.md:258 (table) NSR-26 | **Trust**: a group's trust = lowest member trust; private requests never go to mixed-trust groups
+[ ] docs/features/network-selection-and-9router-plan.md:259 (table) NSR-27 | **Measure first** (owner rule: build only on measured gain): bench a 3×8 GB pool vs one 24 GB node on the same model before turning it on by default
 [x] docs/features/node-net-compose-desktop-design.md:108 (table) Run a command, tests, a Python program | `run_command`, `run_tests`, `run_python`
 [x] docs/features/node-net-compose-desktop-design.md:109 (table) Read, search, write, edit, patch files | `fs-workspace`, `edit` (`replace_in_file`, `apply_patch`)
 [x] docs/features/node-net-compose-desktop-design.md:110 (table) Inspect the system | `os-linux` built, with Windows builds of its five tools since 0.2.0 (2026-11-12, Windows VM part 3d); `os-windows` (services, event log) b…

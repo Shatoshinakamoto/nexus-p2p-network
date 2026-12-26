@@ -100,4 +100,4 @@ None added. Go standard library only.
 
 ## 8. Test evidence
 
-`client_selection_test.go` in the gateway package. Recorded run: RUNLINK
+`client_selection_test.go` in the gateway package. Recorded run: [`HistoryTest/runs/2026-12-26_153031Z_gateway_b03f8c8`](../../HistoryTest/runs/2026-12-26_153031Z_gateway_b03f8c8/RUN.md).

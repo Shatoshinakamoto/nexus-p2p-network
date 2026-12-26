@@ -3,13 +3,13 @@ Index: docs/roadmap/UNIVERSAL-ROADMAP.md; generator: scripts/universal_roadmap_i
 Source documents: 41; problems: 0
 
 ENTRIES_TOTAL = 1251
-DONE = 910
-PARTIAL = 23
-OPEN = 266
+DONE = 916
+PARTIAL = 22
+OPEN = 261
 DEFERRED = 11
 UNMARKED = 41
-NOT_DONE = 341
-DONE_PERCENT_OF_ENTRIES = 72.7
+NOT_DONE = 335
+DONE_PERCENT_OF_ENTRIES = 73.2
 CHECKBOX_ENTRIES = 821
 TABLE_STATUS_ROWS = 430
 
@@ -24,7 +24,7 @@ Contributor template: total=15; done=15; partial=0; open=0; deferred=0; unmarked
 Design status: total=25; done=21; partial=0; open=1; deferred=1; unmarked=2
 Distributed (sharded) runtime: total=43; done=37; partial=0; open=6; deferred=0; unmarked=0
 Embodied network: total=48; done=37; partial=1; open=1; deferred=5; unmarked=4
-Feature designs: total=112; done=72; partial=8; open=21; deferred=0; unmarked=11
+Feature designs: total=112; done=78; partial=7; open=16; deferred=0; unmarked=11
 Master to-do: total=228; done=190; partial=1; open=36; deferred=1; unmarked=0
 Owner goals 2026-12-05: total=30; done=22; partial=3; open=4; deferred=1; unmarked=0
 Partial-row closure: total=256; done=128; partial=0; open=127; deferred=1; unmarked=0
@@ -52,7 +52,7 @@ docs/features/egress-proxy.md: total=2; done=0; partial=0; open=0; deferred=0; u
 docs/features/files-workspaces-agents-mcp-design.md: total=15; done=15; partial=0; open=0; deferred=0; unmarked=0
 docs/features/git-commit-tool.md: total=3; done=2; partial=0; open=1; deferred=0; unmarked=0
 docs/features/master-gateway-design.md: total=6; done=4; partial=0; open=0; deferred=0; unmarked=2
-docs/features/network-selection-and-9router-plan.md: total=25; done=7; partial=1; open=17; deferred=0; unmarked=0
+docs/features/network-selection-and-9router-plan.md: total=25; done=13; partial=0; open=12; deferred=0; unmarked=0
 docs/features/node-net-compose-desktop-design.md: total=6; done=5; partial=0; open=0; deferred=0; unmarked=1
 docs/features/tool-capability-plan.md: total=16; done=14; partial=0; open=0; deferred=0; unmarked=2
 docs/features/universal-accounts-design.md: total=3; done=0; partial=0; open=0; deferred=0; unmarked=3

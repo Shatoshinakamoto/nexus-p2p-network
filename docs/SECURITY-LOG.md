@@ -10,7 +10,7 @@
   nodes, and refuses unknown and private peers with the same text. Lists hold counts only. `auto` never picks a cloud model.
 - **Accepted risk:** `peer_id` is a plain hash, so someone who already knows a peer's internal id can recognise it. Peer names
   are in the same list anyway.
-- **Verification:** `client_selection_test.go`; all gateway packages pass and the SAST gate names nothing new: `RUNLINK`.
+- **Verification:** `client_selection_test.go`; all gateway packages pass and the SAST gate names nothing new: `HistoryTest/runs/2026-12-26_153031Z_gateway_b03f8c8`.
 
 ## 2026-12-26 — The policy file setting cannot replace another file
 - **Type:** patch
