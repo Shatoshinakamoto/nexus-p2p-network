@@ -2371,6 +2371,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_194742Z_desktop_7b7dfcc,2026-12-26T19:47:42Z,desktop,7b7dfcc,,cloud container,pass,401,0,13,"Desktop file tool for AI apps: core, page, real program"
 2026-12-26_195758Z_go_7b7dfcc,2026-12-26T19:57:58Z,go,7b7dfcc,,cloud container,pass,30,0,,Both Go modules of the 9router sign-in branch after merging main
 2026-12-26_195759Z_ci-checks_7b7dfcc,2026-12-26T19:57:59Z,ci-checks,7b7dfcc,,cloud container,pass,4,0,,SAST gate replay and script checks of the 9router sign-in branch
+2026-12-26_200720Z_site_0e4da15,2026-12-26T20:07:20Z,site,0e4da15,,cloud container,pass,40,0,0,"Whole P2P site after the comparison with main of 26 December, 20:00 UTC"
+2026-12-26_202329Z_site_6cfcd0e,2026-12-26T20:23:29Z,site,6cfcd0e,,cloud container,pass,40,0,0,"Whole P2P site after the comparison with main of 26 December, 20:30 UTC"
 2026-12-26_203013Z_gateway_8388b18,2026-12-26T20:30:13Z,gateway,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,2219,0,,Gateway tests with the long text mode
 2026-12-26_203014Z_desktop_8388b18,2026-12-26T20:30:14Z,desktop,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,7,0,,File tool tests with the plain path form
 2026-12-26_203015Z_sast_8388b18,2026-12-26T20:30:15Z,sast,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,4,0,,Static scan of the long text branch

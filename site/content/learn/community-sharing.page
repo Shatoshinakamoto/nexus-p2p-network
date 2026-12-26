@@ -141,5 +141,6 @@ The addresses of the hub:
 
 ## Next
 
+- [The training board](training-board.html): let another computer train an adapter. `nexus-distil share` then prepares a folder that you can pack and list on the hub.
 - [Agent runs](agent-runs.html): where skills and lent tools are used.
 - [Accounts for your network](accounts-federation-and-reputation.html): what stands behind `verified`.

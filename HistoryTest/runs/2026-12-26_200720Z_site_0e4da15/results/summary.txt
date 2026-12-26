@@ -1,0 +1,11 @@
+id: 2026-12-26_200720Z_site_0e4da15
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 40
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 201.4
+commit: 0e4da15896b3732990fc0e4d56766004f9a29f87
+machine: cloud
