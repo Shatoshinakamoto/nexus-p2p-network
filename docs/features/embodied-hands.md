@@ -335,3 +335,5 @@ In a program: `embodiedhands.Provider.Requesters`, a function that returns the k
   real programs `scripts/embodied_hands_long_smoke.sh`. Evidence:
   [2026-12-22_133139Z_embodied-long-tasks_0ab6358](../../HistoryTest/runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md) (tests) and
   [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md) (real programs).
+- Only your own machines (ENW-37), 2026-12-26: [2026-12-26_142146Z_embodied-own-machines_6fb645c](../../HistoryTest/runs/2026-12-26_142146Z_embodied-own-machines_6fb645c/RUN.md), tests with the race detector and the
+  real programs: a listed laptop is served, a stranger and the laptop after its removal are refused. Dry executor, one computer.

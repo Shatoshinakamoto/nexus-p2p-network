@@ -201,6 +201,7 @@ against all three readers and archive the results before closing NXDB-100/101.
 - [HistoryTest/runs/2026-12-12_184416Z_embodied-network_71f013d](../../HistoryTest/runs/2026-12-12_184416Z_embodied-network_71f013d/RUN.md): final clean run, full gateway suite + embodied tests (ENW-1/2/6/7/8/12, EMB-43/47) + node packages (pass).
 - [HistoryTest/runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501](../../HistoryTest/runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501/RUN.md): real processes on one box: gateway + `p2phands` dry run to done; exec executor stopped by the dead-man lease after 4 steps (pass).
 - P2P-AI-Private HistoryTest/runs/2026-12-12_184055Z_web-embodied_edae2aa: ENW-16 page, tsc ok, vitest 322/322, default build carries no Embodied code (pass).
+- [2026-12-26_142146Z_embodied-own-machines_6fb645c](../../HistoryTest/runs/2026-12-26_142146Z_embodied-own-machines_6fb645c/RUN.md): ENW-37, remote hands only for the machines on the device list (pass).
 - P2P-AI-Private `HistoryTest/runs/2026-12-12_120615Z_registry_dd6c67b`: registry 91/91 incl. the receipt log (pass).
 
 Feature pages: [embodied-commons](../features/embodied-commons.md), [remote-hands scope](../features/embodied-remote-hands-scope.md),
