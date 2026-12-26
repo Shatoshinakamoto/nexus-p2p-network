@@ -94,6 +94,60 @@
   function bar(p) { const d = el("div", undefined, "bar"); const i = el("i"); i.style.width = Math.max(0, Math.min(100, p)) + "%"; d.appendChild(i); return d; }
   const cap = (v) => (v === null || v === undefined ? "unlimited" : v);
 
+  // ---- pick instead of typing ------------------------------------------------------------
+
+  /** The value, or the value and its words when it has some: "1000000 (1 million)". */
+  const choiceText = (c) => (c.label ? c.value + " (" + c.label + ")" : c.value);
+  const MAX_CHOICES = 300; // SECURITY: a long answer cannot flood the page (CWE-400)
+  /**
+   * Puts a list of usual values beside a field. The field stays an ordinary input: typing anything else always works, and
+   * the gateway checks the value as before (CWE-20, CWE-602). Calling it again replaces the list, and only when it changed,
+   * so a refresh does not close a list that is open. An empty list shows nothing.
+   * The list follows the field: it shows the matching entry, so arrow keys walk through the values.
+   * @param {HTMLInputElement} input the field, already in the page
+   * @param {{value: string, label?: string}[]} items what to offer; written with textContent only (CWE-79)
+   */
+  function picker(input, items) {
+    items = items.slice(0, MAX_CHOICES);
+    let sel = input.nextElementSibling;
+    if (!sel || sel.dataset.picker === undefined) {
+      sel = el("select"); sel.dataset.picker = "";
+      sel.setAttribute("aria-label", "Choose: " + (input.getAttribute("aria-label") || input.id));
+      sel.onchange = () => { if (sel.value !== "") { input.value = sel.value; input.dispatchEvent(new Event("input", { bubbles: true })); } };
+      input.addEventListener("input", () => { sel.value = input.value; if (sel.selectedIndex < 0) sel.value = ""; });
+      input.after(sel);
+    }
+    const now = JSON.stringify(items);
+    if (sel.dataset.picker !== now) {
+      sel.dataset.picker = now; sel.textContent = "";
+      const first = el("option", "Choose\u2026"); first.value = ""; sel.appendChild(first);
+      items.forEach((c) => { const op = el("option", choiceText(c)); op.value = c.value; sel.appendChild(op); });
+    }
+    sel.hidden = items.length === 0;
+    sel.value = input.value; if (sel.selectedIndex < 0) sel.value = "";
+  }
+  const plain = (list) => list.filter((v, i) => v && list.indexOf(v) === i).map((value) => ({ value }));
+  const TOKEN_CAPS = [["100000", "100 thousand: trying it out"], ["1000000", "1 million: light use"], ["10000000", "10 million: daily use"],
+    ["100000000", "100 million: a team"]].map(([value, label]) => ({ value, label }));
+  const KEY_NAMES = plain(["laptop", "phone", "code-editor", "home-server", "website", "team", "family"]);
+
+  const KEY_LABELS = plain(["second-office", "partner", "friend", "test-gateway"]);
+  const CONTEXTS = [["4096", "4K"], ["8192", "8K"], ["16384", "16K"], ["32768", "32K"], ["65536", "64K"], ["131072", "128K"]].map(([value, label]) => ({ value, label }));
+  /**
+   * What this gateway has right now, for the lists: models, attached node keys, projects. Read-only admin routes; one that
+   * is off or fails gives an empty list and the field is typed as before.
+   */
+  async function liveNames(kinds) {
+    const read = async (path, pick) => { try { return pick(await apiOptional(path) || {}); } catch (e) { return []; } };
+    const out = { models: [], peers: [], projects: [] };
+    await Promise.all([
+      kinds.includes("models") && read("/v1/models", (r) => (r.data || []).map((m) => m.id)).then((l) => { out.models = plain(l); }),
+      kinds.includes("peers") && read("/v1/admin/nodes/attached", (r) => (r.nodes || []).map((n) => ({ value: n.peer_id, label: n.node_name }))).then((l) => { out.peers = l; }),
+      kinds.includes("projects") && read("/v1/admin/projects?limit=200", (r) => (r.data || []).map((x) => ({ value: x.id, label: x.name }))).then((l) => { out.projects = l; }),
+    ]);
+    return out;
+  }
+
   // ---- tabs ------------------------------------------------------------------------------
 
   document.querySelectorAll("nav [data-tab]").forEach((b) => { b.onclick = () => { tab = b.dataset.tab; showTab(); refresh(); }; });
@@ -223,6 +277,8 @@
       return [x.id, x.name, x.role, cap(x.monthly_cap), b];
     }));
   }
+  picker($("kname"), KEY_NAMES);
+  picker($("kcap"), TOKEN_CAPS);
   $("kcreate").onclick = async () => {
     const c = $("kcap").value;
     try {
@@ -255,6 +311,8 @@
           (n.resident_models || []).map((m) => m.model).join(", "), n.devices ? Math.round(free * 100) / 100 : "", n.tokens_per_s, n.failure_rate, n.served, st, tc];
       }));
     const c = await apiOptional("/v1/admin/models/catalog");
+    // Models a node offers now, and the catalog's, which a node may still have to fetch.
+    picker($("exmodel"), plain((await liveNames(["models"])).models.map((m) => m.value).concat(((c && c.models) || []).map((m) => m.name))));
     if (!c || !c.enabled) {
       $("catstate").textContent = "No model catalog (GATEWAY_MODEL_CATALOG_FILE is empty): any model name a node offers is routable.";
       fill("catalog", ["Model"], []); fill("catprov", ["Peer", "Model"], []);
@@ -264,6 +322,7 @@
       fill("catprov", ["Provisioning on peer", "Model"], (c.provisioning || []).map((p) => [p.peer_id, p.model]));
     }
   }
+  picker($("exctx"), CONTEXTS);
   $("explain").onclick = async () => {
     const body = { model: $("exmodel").value.trim(), trust: $("extrust").value };
     if ($("exctx").value !== "") body.context_tokens = Number($("exctx").value);
@@ -307,11 +366,16 @@
   async function loadData() {
     const q = $("orphaned").checked ? "?orphaned=1&limit=200" : "?limit=200";
     const r = await api("GET", "/v1/admin/projects" + q);
+    const keys = (await api("GET", "/v1/admin/keys")).keys.map((k) => ({ value: k.id, label: k.name, role: k.role }));
+    // A deleted key can still own data, so owners without a key are offered here too.
+    const gone = plain(r.data.filter((x) => !x.owner_exists).map((x) => x.owner_key_id)).map((c) => ({ value: c.value, label: "deleted key" }));
+    picker($("dkey"), keys.concat(gone).map((k) => ({ value: k.value, label: k.label })));
     $("projsummary").textContent = "Showing " + r.data.length + " of " + r.total + " projects (this replica).";
     fill("projects", ["Project", "Name", "Owner key", "Owner exists", "Members", "Files", "Bytes", "Updated", "Give to key"],
       r.data.map((x) => {
         const to = textInput("user key id", "new owner key id of " + x.name, 32), box = el("div", undefined, "row");
         box.appendChild(to);
+        picker(to, keys.filter((k) => k.role === "user" && k.value !== x.owner_key_id).map((k) => ({ value: k.value, label: k.label })));
         box.appendChild(button("Transfer", async () => {
           if (!KEY_ID.test(to.value.trim())) { setMsg("enter an existing user key id", "bad"); return; }
           if (!window.confirm("Give project " + x.name + " to key " + to.value.trim() + "?")) return;
@@ -432,6 +496,7 @@
         return [x.token_id, x.label, when(x.created_at), x.created_by, shortId(x.member_id), x.revoked ? "yes" : "no", b];
       }));
   }
+  picker($("ftlabel"), KEY_LABELS);
   $("ftcreate").onclick = async () => {
     try {
       const label = $("ftlabel").value.trim();
@@ -467,9 +532,59 @@
   /** 32 random bytes as hex from the browser CSPRNG. */
   function randomSecret() { const b = new Uint8Array(32); crypto.getRandomValues(b); return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join(""); }
 
+  let names = { models: [], peers: [], projects: [] };
+  const changed = (s) => (wizard[s.key] || "") !== s.default;
+  /** Whether the wizard shows a setting now. A search looks through all of them, whatever the view. */
+  function shown(s) {
+    const words = $("cfgfind").value.toLowerCase().split(/[\s_-]+/).filter((w) => w);
+    if (words.length) { const text = ("gateway " + s.key + " " + s.group + " " + s.help).toLowerCase(); return words.every((w) => text.includes(w)); }
+    return $("cfgshow").value === "all" || ($("cfgshow").value === "changed" ? changed(s) : schema.common.includes(s.key));
+  }
+  $("cfgfind").oninput = $("cfgshow").onchange = () => { if (schema) renderSettings(); };
+  const UPPER = ["tls", "id", "ip", "vram", "gb", "url", "api", "cidrs", "pq", "ttl", "kv", "ca", "sha256", "stun", "turn", "lan", "a2a", "tcp", "os"];
+  /** A readable name made from the setting's key: MAX_OUTPUT_TOKENS becomes "Max output tokens". */
+  const settingName = (key) => key.toLowerCase().split("_").map((w, i) => (w === "sec" ? "(seconds)" : w === "rps" ? "per second" : UPPER.includes(w) ? w.toUpperCase() : i ? w : w[0].toUpperCase() + w.slice(1))).join(" ");
+  /** The words of a comma-separated setting, in the order they were added (some lists are in order of preference). */
+  const wordsOf = (v) => v.split(",").map((w) => w.trim()).filter((w) => w);
+  /**
+   * Tick boxes for a setting that knows a fixed set of words. They write into the text field, which stays editable.
+   * @param {HTMLInputElement} input the setting's field
+   * @param {{value: string, label?: string}[]} words every word the gateway knows
+   */
+  function tickBoxes(input, words) {
+    const set = el("fieldset", undefined, "words"); set.setAttribute("aria-label", input.getAttribute("aria-label"));
+    const boxes = words.map((w) => {
+      const l = el("label"), b = el("input"); b.type = "checkbox"; b.value = w.value;
+      b.onchange = () => {
+        const rest = wordsOf(input.value).filter((x) => x !== w.value);
+        input.value = (b.checked ? rest.concat(w.value) : rest).join(",");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      l.appendChild(b); l.appendChild(el("span", choiceText(w))); set.appendChild(l);
+      return b;
+    });
+    const sync = () => { const on = wordsOf(input.value); boxes.forEach((b) => { b.checked = on.includes(b.value); }); };
+    input.addEventListener("input", sync); sync();
+    return set;
+  }
+  /** A list and an Add button for a field that takes several names (models, node keys), separated by commas. */
+  function adder(input, items) {
+    const sel = el("select"); sel.dataset.picker = ""; sel.setAttribute("aria-label", "Choose one to add: " + input.getAttribute("aria-label"));
+    items.slice(0, MAX_CHOICES).forEach((c) => { const op = el("option", choiceText(c)); op.value = c.value; sel.appendChild(op); });
+    return [sel, button("Add", () => {
+      const have = wordsOf(input.value);
+      if (!have.includes(sel.value)) { input.value = have.concat(sel.value).join(","); input.dispatchEvent(new Event("input", { bubbles: true })); }
+    }, "secondary")];
+  }
+
   async function loadWizard() {
     if (schema) return;
     schema = await api("GET", "/v1/admin/config/schema");
+    // An older gateway sends no lists: the wizard then works as plain fields.
+    ["choices", "words", "live"].forEach((k) => { schema[k] = schema[k] || {}; });
+    schema.common = schema.common || [];
+    if (!schema.common.length) $("cfgshow").value = "all";
+    names = await liveNames(Object.values(schema.live));
     schema.settings.forEach((s) => { wizard[s.key] = s.default; });
     const pbox = $("presets"); pbox.textContent = "";
     schema.presets.forEach((p) => {
@@ -487,15 +602,18 @@
     let group = "";
     let grid = null;
     const rank = (g) => { const i = GROUP_ORDER.indexOf(g); return i < 0 ? GROUP_ORDER.length : i; };
-    schema.settings.map((s, i) => [s, i]).sort((a, b) => rank(a[0].group) - rank(b[0].group) || a[1] - b[1]).map((x) => x[0]).forEach((s) => {
+    const visible = schema.settings.filter(shown);
+    $("cfgcount").textContent = visible.length + " of " + schema.settings.length + " settings";
+    visible.map((s, i) => [s, i]).sort((a, b) => rank(a[0].group) - rank(b[0].group) || a[1] - b[1]).map((x) => x[0]).forEach((s) => {
       if (s.group !== group) { group = s.group; box.appendChild(el("h3", group)); grid = el("div", undefined, "grid"); box.appendChild(grid); }
       const id = "cfg-" + s.key;
-      const label = el("label", "GATEWAY_" + s.key); label.htmlFor = id;
+      const label = el("label"); label.htmlFor = id;
+      label.appendChild(el("b", settingName(s.key))); label.appendChild(el("span", "GATEWAY_" + s.key, "muted"));
       let input;
       if (s.type === "bool" || s.type === "enum") {
         input = el("select");
         const opts = s.type === "bool" ? ["true", "false"] : s.options;
-        opts.forEach((o) => { const op = el("option", o); op.value = o; input.appendChild(op); });
+        opts.forEach((o) => { const op = el("option", o === s.default ? o + " (default)" : o); op.value = o; input.appendChild(op); });
       } else {
         input = el("input");
         input.type = s.type === "secret" ? "password" : (s.type === "number" || s.type === "integer") ? "number" : "text";
@@ -505,13 +623,23 @@
         input.autocomplete = "off"; input.spellcheck = false; input.maxLength = 4096;
         input.placeholder = s.default === "" ? "(empty)" : s.default;
       }
-      input.id = id;
+      input.id = id; input.setAttribute("aria-label", "GATEWAY_" + s.key);
       input.value = wizard[s.key] || "";
       input.oninput = input.onchange = () => { wizard[s.key] = input.value; renderEnv(); };
       let help = s.help;
       if (s.type !== "secret" && (s.min !== undefined || s.max !== undefined)) help += " Range " + (s.min !== undefined ? s.min : "") + ".." + (s.max !== undefined ? s.max : "") + ".";
-      grid.appendChild(label); grid.appendChild(input); grid.appendChild(el("span", help, "muted"));
+      const cell = el("div", undefined, "pick"); cell.appendChild(input);
+      // SECURITY: a secret gets no list, whatever the answer says (CWE-522).
+      if (input.tagName === "INPUT" && s.type !== "secret") {
+        const live = names[schema.live[s.key]] || [];
+        const many = s.type === "list" || s.key === "AUTOPILOT_ASSIST_MODELS"; // that one is a comma list too
+        if (schema.words[s.key]) cell.appendChild(tickBoxes(input, schema.words[s.key]));
+        else if (live.length && many) adder(input, live).forEach((x) => cell.appendChild(x));
+        else picker(input, live.concat(schema.choices[s.key] || []));
+      }
+      grid.appendChild(label); grid.appendChild(cell); grid.appendChild(el("span", help, "muted"));
     });
+    if (!visible.length) box.appendChild(el("p", "No setting matches.", "muted"));
     renderEnv();
   }
   function renderEnv() {
@@ -524,7 +652,9 @@
   }
   $("genSecrets").onclick = () => {
     schema && schema.settings.forEach((s) => {
-      if (s.type !== "secret" || (wizard[s.key] || "") !== "" || s.key === "REDIS_URL") return;
+      // Only these are this gateway's own random values. Every other secret is an address, has a form of its own or must
+      // match another service, so a random one would be refused or would switch a feature on.
+      if (!["ADMIN_KEY", "ENROLL_TOKEN", "SIGNING_KEY", "METRICS_TOKEN"].includes(s.key) || (wizard[s.key] || "") !== "") return;
       if (s.key === "ENROLL_TOKEN" && !wizard.NODE_LISTEN) return; // only needed for node attachment
       if (s.key === "METRICS_TOKEN" && wizard.ALLOW_PRIVATE_NODES !== "false") return; // public preset turns metrics on
       wizard[s.key] = randomSecret();
@@ -540,7 +670,8 @@
     const env = {}, seen = new Map();
     schema.settings.forEach((s) => {
       let v = (wizard[s.key] || "").trim();
-      if (v === "") return;
+      // Defaults are left out: the gateway fills them in itself, and it takes a limited number of settings per check.
+      if (v === "" || (v === s.default && s.type !== "secret")) return;
       if (s.key === "REDIS_URL") {
         try { const u = new URL(v); u.username = ""; u.password = ""; v = u.toString(); } catch (e) { /* invalid URL: the server reports it */ }
       } else if (s.type === "secret") {
@@ -553,13 +684,19 @@
     });
     return env;
   }
+  let wrong = ""; // the setting the last check complained about
+  $("vshow").onclick = () => { $("cfgfind").value = wrong; renderSettings(); const f = $("cfg-" + wrong); if (f) f.focus(); };
   $("validate").onclick = async () => {
     const out = $("vresult");
     try {
       const r = await api("POST", "/v1/admin/config/validate", { env: proposedEnv() });
       out.textContent = r.valid ? "Settings pass the gateway's rules." + (r.note ? " " + r.note + "." : "") : r.error;
       out.className = r.valid ? "ok" : "bad";
-    } catch (e) { out.textContent = e.message; out.className = "bad"; }
+      // The first setting the message names, so one press leads to it. SECURITY: never the one that turns TLS off (CWE-319).
+      const named = r.valid ? [] : ((r.key || "") + " " + r.error).match(/[A-Z0-9]+(_[A-Z0-9]+)+/g) || [];
+      wrong = named.map((w) => w.replace(/^GATEWAY_/, "")).find((k) => k !== "ALLOW_INSECURE_HTTP" && schema.settings.some((s) => s.key === k)) || "";
+      $("vshow").hidden = !wrong;
+    } catch (e) { $("vshow").hidden = true; out.textContent = e.message; out.className = "bad"; }
   };
   $("copyEnv").onclick = async () => { try { await navigator.clipboard.writeText($("envout").value); setMsg("copied", "ok"); } catch (e) { $("envout").select(); } };
   $("downloadEnv").onclick = () => {

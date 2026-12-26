@@ -1,3 +1,18 @@
+## 2026-12-26 — Gateway admin page: lists of usual values (UIX-30)
+- **Type:** hardening by design of a new feature, and two faults in the config wizard that were not security faults
+- **CVE / CWE / advisory:** none; CWE-20, CWE-79, CWE-319, CWE-400, CWE-522, CWE-602; NIST SI-10
+- **Severity:** not scored
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway` (`config_choices.go`, `admin_ui.go`, `assets/`), `decentralized/gateway-core/assets`
+- **What changed:** the admin-only schema route also sends usual values. The page writes them with `textContent`, at most 300 a list.
+  A secret never gets a list, and a test refuses one. Values that open the gateway to other computers say so. After a refused check
+  the page leads to the setting to fix and never to the one that turns TLS off. The limit of settings per check went from 128 to 512;
+  each value is still at most 4096 characters and the body limit is unchanged.
+- **Why it is secure now:** a list only suggests. The gateway checks every value as before (NIST SI-10, CWE-602), and the page still
+  runs under `default-src 'none'` with no inline code.
+- **Dependencies:** none added.
+- **Verification:** `TestConfigChoicesPass`, `TestConfigChoicesCover`, `TestProposedSettingsLimit`, `TestAdminPagePickers`, and the
+  browser check. Runs: @RUNS@
+
 ## 2026-12-26 — Desktop app: file windows and pickers (UIX-30)
 - **Type:** hardening by design of a new feature; no fault was fixed
 - **CVE / CWE / advisory:** none; CWE-20, CWE-22, CWE-79, CWE-93, CWE-400; NIST AC-3, AC-6, SI-10

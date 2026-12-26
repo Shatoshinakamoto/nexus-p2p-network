@@ -1,3 +1,21 @@
+## 2026-12-26 - Gateway admin page: pick instead of type, and a config wizard that can be searched (UIX-30)
+
+### Added
+- Admin page of the Go and TypeScript gateways: key names and token caps come from a list. The Go page also lists models, context
+  sizes, keys (by name), project owners and token labels. Typing something else always works.
+- Config wizard: every number, file and folder has a list of usual values; word lists have tick boxes; model, node key and project
+  settings list what this gateway has. It opens with 23 common settings, and a search looks through all 372
+  ([features/gateway-admin-gui.md](features/gateway-admin-gui.md), section 17).
+- `GET /v1/admin/config/schema` also answers `choices`, `words`, `live` and `common`.
+- `scripts/admin_pickers_check.mjs`: browser check of both pages on real gateways
+  ([commands/admin-pickers-check.md](commands/admin-pickers-check.md)).
+
+### Fixed
+- **Check settings** always answered "too many settings": the page sent every default (244) and the gateway takes 128. The page now
+  sends only what differs from a default, and the gateway takes 512.
+- **Generate missing secrets** also filled in secrets that have a form of their own or belong to another service (tracing headers,
+  account keys), so the settings were refused. It now makes only the gateway's own four.
+
 ## 2026-12-26 - Desktop app and web page: pick instead of type, a short page list, and search (UIX-30)
 
 ### Added
