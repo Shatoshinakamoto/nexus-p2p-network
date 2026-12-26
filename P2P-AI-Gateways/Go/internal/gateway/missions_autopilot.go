@@ -46,7 +46,8 @@ import (
 	"strings"
 	"time"
 	"unicode"
-	"unicode/utf8"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
 )
 
 const (
@@ -62,9 +63,9 @@ const (
 	maxAttempts       = 6        // earlier run reports kept and shown to the planner and the next run
 	autopilotRunStep  = 16       // model calls per agent run at escalation level 0 (was 12)
 	autopilotRunSecs  = 900
-	autopilotRunCalls = 24 // soft tool-call budget per agent run at level 0
-	stallBase         = 3  // failed attempts tolerated at level 0 (stallBase)
-	maxEscalations    = 3  // fail-safe retry: the allowance doubles up to this many times (3 -> 6 -> 12 -> 24 attempts)
+	autopilotRunCalls = 24                   // soft tool-call budget per agent run at level 0
+	stallBase         = 3                    // failed attempts tolerated at level 0 (stallBase)
+	maxEscalations    = agent.MaxEscalations // fail-safe retry: the allowance doubles up to this many times (3 -> 6 -> 12 -> 24 attempts)
 )
 
 // autopilotPace is how long a mission waits after a plan (gap) and between looks at its running agent run (poll), in
@@ -79,31 +80,13 @@ func autopilotPace(m *mission) (gap, poll int64) {
 	return autopilotGapS, autopilotPollS
 }
 
-// escalationFactor is 2^level, the multiplier of every per-mission allowance at an escalation level (0..maxEscalations).
-func escalationFactor(level int) int {
-	if level < 0 {
-		level = 0
-	}
-	if level > maxEscalations {
-		level = maxEscalations
-	}
-	return 1 << level
-}
+// escalationFactor delegates to internal/agent.EscalationFactor (PRC-F-28d).
+func escalationFactor(level int) int { return agent.EscalationFactor(level) }
 
 var modelSizeRe = regexp.MustCompile(`(?i)(?:^|[^a-z0-9.])(\d{1,3}(?:\.\d)?)b(?:[^a-z]|$)`)
 
-// parseModelSizes reads "name=billions,name=billions" (the operator override); bad entries are skipped.
-func parseModelSizes(v string) map[string]float64 {
-	out := map[string]float64{}
-	for _, part := range strings.Split(v, ",") {
-		name, num, ok := strings.Cut(strings.TrimSpace(part), "=")
-		var f float64
-		if _, err := fmt.Sscanf(strings.TrimSpace(num), "%g", &f); ok && err == nil && f > 0 && f <= 10000 && strings.TrimSpace(name) != "" {
-			out[strings.TrimSpace(name)] = f
-		}
-	}
-	return out
-}
+// parseModelSizes delegates to internal/agent.ParseModelSizes (PRC-F-28d).
+func parseModelSizes(v string) map[string]float64 { return agent.ParseModelSizes(v) }
 
 // modelSizeB is the model's size in billions of parameters: the operator override first, then the number before "b"
 // in the name (qwen2.5:14b, llama3.2:3b; "30b-a3b" reads 30). 0 = unknown, which counts as large.
@@ -193,9 +176,8 @@ var strategyHints = []string{
 	"STRATEGY: make the first task a diagnosis: read the failing test and the code it calls, then write the exact cause and the exact change into a file NOTES.md. The next tasks apply that change.",
 }
 
-// stallLimit is how many verifications with the same failures end a mission at a level: one to see the failure
-// plus stallBase*2^level attempts that changed nothing (4, 7, 13, 25).
-func stallLimit(base, level int) int { return 1 + base*escalationFactor(level) }
+// stallLimit delegates to internal/agent.StallLimit (PRC-F-28d).
+func stallLimit(base, level int) int { return agent.StallLimit(base, level) }
 
 // cycleLimit is the cycle cap at a level. SECURITY: bounded (CWE-770) by 8x the owner's cap and an absolute 1000.
 func cycleLimit(m *mission) int { return min(m.MaxCycles*escalationFactor(m.Escalations), 1000) }
@@ -382,28 +364,9 @@ func checkCall(c acceptCheck) (workspaceTool, Map) {
 	return workspaceTools["run_command"], args
 }
 
-func toInt(v any) int {
-	switch n := v.(type) {
-	case int:
-		return n
-	case int64:
-		return int(n)
-	case float64:
-		return int(n)
-	}
-	return -1
-}
+func toInt(v any) int { return agent.ToInt(v) }
 
-func tailUTF8(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	s = s[len(s)-n:]
-	for len(s) > 0 && !utf8.RuneStart(s[0]) { // do not start in the middle of a character
-		s = s[1:]
-	}
-	return "[...]" + s
-}
+func tailUTF8(s string, n int) string { return agent.TailUTF8(s, n) }
 
 // retryableCheckErrors are infrastructure answers that say "not now" rather than "cannot".
 var retryableCheckErrors = map[string]bool{"busy": true, "sync_in_progress": true, "tool_in_progress": true, "delta_in_progress": true,
