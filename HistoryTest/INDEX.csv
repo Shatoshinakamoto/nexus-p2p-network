@@ -2443,3 +2443,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_223550Z_gateway-go_8ee7290,2026-12-26T22:35:50Z,gateway-go,8ee7290,claude/project-thread-1v2ag8,cloud container,pass,28,0,5,"Gateway: vet, build, all tests with race detection after the merge with #838"
 2026-12-26_223551Z_node-go_8ee7290,2026-12-26T22:35:51Z,node-go,8ee7290,claude/project-thread-1v2ag8,cloud container,pass,46,0,9,"Node: vet, build, all tests with race detection after the merge with #838"
 2026-12-26_223552Z_ci-checks_8ee7290,2026-12-26T22:35:52Z,ci-checks,8ee7290,claude/project-thread-1v2ag8,cloud container,pass,73,0,0,"Docs, DCO, contract and script checks after the merge with #838"
+2026-12-26_230349Z_gateway-go_6e7192b,2026-12-26T23:03:49Z,gateway-go,6e7192b,claude/project-thread-1v2ag8,cloud container,pass,28,0,5,"Gateway: vet, build, all tests with race detection after the merge with #840"
+2026-12-26_230350Z_node-go_6e7192b,2026-12-26T23:03:50Z,node-go,6e7192b,claude/project-thread-1v2ag8,cloud container,pass,46,0,9,"Node: vet, build, all tests with race detection after the merge with #840"
+2026-12-26_230351Z_ci-checks_6e7192b,2026-12-26T23:03:51Z,ci-checks,6e7192b,claude/project-thread-1v2ag8,cloud container,pass,73,0,0,"Docs, DCO, contract and script checks after the merge with #840"

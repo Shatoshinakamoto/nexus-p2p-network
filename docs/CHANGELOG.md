@@ -39,6 +39,10 @@ After the merge with #828 and #838:
 [gateway](../HistoryTest/runs/2026-12-26_223550Z_gateway-go_8ee7290/RUN.md),
 [node](../HistoryTest/runs/2026-12-26_223551Z_node-go_8ee7290/RUN.md),
 [docs and script checks](../HistoryTest/runs/2026-12-26_223552Z_ci-checks_8ee7290/RUN.md).
+After the merge with #840:
+[gateway](../HistoryTest/runs/2026-12-26_230349Z_gateway-go_6e7192b/RUN.md),
+[node](../HistoryTest/runs/2026-12-26_230350Z_node-go_6e7192b/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_230351Z_ci-checks_6e7192b/RUN.md).
 
 ## 2026-12-26 - Shared folders keep away from what the machine runs
 
