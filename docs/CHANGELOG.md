@@ -1,3 +1,25 @@
+## 2026-12-26 - Exact money, numbers with units, scores with their uncertainty, a calculated status report (OMS-N1 to N4)
+
+### Added
+- Payment options priced from exchanges say when their rate was read: `extra.ratesAsOf`. Page:
+  [features/pay-quotes.md](features/pay-quotes.md).
+- A node can send its memory, line speed and latency with their units (`quantities`); the gateway refuses a wrong unit.
+  New node settings `link_bandwidth` and `link_latency`. Page: [features/node-quantities.md](features/node-quantities.md).
+- The benchmark API shows how sure a score is: `se_micro`, `text` such as `0.510(50)`, and `repeats` when a second provider
+  ran the same shard. Page: [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md).
+- `scripts/network_status.py` makes the [network status report](features/network-status-report.md) from a sheet. Page:
+  [commands/network-status.md](commands/network-status.md).
+
+### Changed
+- All options of one quote use the same dated copy of the exchange rates.
+- Credits are counted in whole numbers from the first step on.
+
+### Fixed
+- The bonus for a solved run could pay out a few tokens less than its pool, because each share was rounded down. The
+  shares now always add up to the pool.
+
+Tests: [`2026-12-26_143459Z_gateway_1251931`](../HistoryTest/runs/2026-12-26_143459Z_gateway_1251931/RUN.md).
+
 ## 2026-12-26 - Documentation site: the site map names addresses that answer
 
 ### Fixed

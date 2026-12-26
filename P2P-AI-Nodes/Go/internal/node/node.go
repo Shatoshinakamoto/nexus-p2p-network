@@ -495,7 +495,9 @@ func (n *Node) Capabilities() map[string]any {
 		// ADR-037 P3: which work this node takes (role.go); the gateway routes by it and the node enforces it.
 		"role": n.Cfg.Role,
 		// PRC-H-06: attestation level of the hardware claims.
-		"attestation_status": attestationStatus}
+		"attestation_status": attestationStatus,
+		// OMS-N2: the same sizes with their units, plus the optional line speed and latency (quantities.go).
+		"quantities": n.quantitiesWire()}
 	if n.servesModels() {
 		// ADR-038 E1: the engine inference goes to now, and the NEXUS Engine handshake record while Nexus is in use.
 		// Informational for the gateway; it never widens what the node may do.

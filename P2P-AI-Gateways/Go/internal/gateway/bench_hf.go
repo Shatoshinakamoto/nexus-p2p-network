@@ -428,6 +428,31 @@ func (b *benchBook) locked(fn func(now time.Time) *apiErr) *apiErr {
 	return fn(now)
 }
 
+// benchRepeatsOf lists the records of the re-runs that agreed about primary shard i (bench_verify.go, OMS-N3). A run
+// that the tie-break refuted is left out: it would be reported as spread although it was found wrong. That choice
+// makes the shown error a lower bound, which docs/files/nexus-bench-api-v1.md says. Caller holds b.mu.
+func benchRepeatsOf(j *benchJob, i int) []string {
+	var verify, tie []string
+	for _, x := range j.Shards {
+		if x.Of != i || x.State != "submitted" {
+			continue
+		}
+		switch x.Role {
+		case "verify":
+			verify = append(verify, x.Result)
+		case "tiebreak":
+			tie = append(tie, x.Result)
+		}
+	}
+	if j.Shards[i].Verdict == "corrected" {
+		return append(verify, tie...) // both re-runs agreed against the first run
+	}
+	if len(tie) > 0 {
+		return tie // the first run was right, the re-run "verify" was not
+	}
+	return verify
+}
+
 // hfView builds the nexus-bench-api-v1 answer for job j, without scores, plus the list of records whose scores
 // hfFillScores adds after the lock is released. m is nil when the stored manifest is gone (repo and revision are then
 // null until the same POST is made again). Caller holds b.mu.
@@ -462,7 +487,7 @@ func (b *benchBook) hfView(j *benchJob, m *benchHFManifest, now time.Time) (Map,
 			res["signer_key"] = use.Node
 		}
 		results = append(results, res)
-		todo = append(todo, benchHFTodo{res: res, digest: use.Result, model: j.ModelCID, suite: j.Suite, verdict: s.Verdict})
+		todo = append(todo, benchHFTodo{res: res, digest: use.Result, model: j.ModelCID, suite: j.Suite, verdict: s.Verdict, repeats: benchRepeatsOf(j, i)})
 	}
 	out := Map{"format": benchHFFormat, "repo": nil, "revision": nil, "files": nil, "model_cid": j.ModelCID,
 		"job": j.ID, "suite": j.Suite, "tier": j.Tier, "status": jv["state"], "queue": queue, "results": results,

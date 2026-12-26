@@ -443,10 +443,11 @@ func claimsOf(caps Map) claimedHardware {
 			vram = math.Max(vram, clampNum(dm["vram_total_bytes"], 1<<50)/(1<<30))
 		}
 	}
+	q, _ := parseNodeQuantities(caps["quantities"]) // applyCaps refused a bad one; OMS-N2: it can only lower a claim
 	return claimedHardware{
-		VRAMGB:            math.Round(vram*100) / 100,
+		VRAMGB:            narrowGB(math.Round(vram*100)/100, q, "vram"),
 		AttestationStatus: attestationStatusOf(caps),
-		RAMGB:             math.Round(clampNum(caps["system_ram_bytes"], 1<<50)/(1<<30)*100) / 100,
+		RAMGB:             narrowGB(math.Round(clampNum(caps["system_ram_bytes"], 1<<50)/(1<<30)*100)/100, q, "ram"),
 		CPUCores:          int(clampNum(caps["cpu_cores"], maxApprovedCores)),
 	}
 }
@@ -504,6 +505,9 @@ func (a *nodeAttach) adminNodes() Map {
 				"attestation_status": h.AttestationStatus,
 			},
 			"models": models, "last_seen_s": math.Round(now.Sub(p.lastSeen).Seconds()),
+		}
+		if q, _ := parseNodeQuantities(p.caps["quantities"]); len(q) > 0 { // OMS-N2: with their units, as the node wrote them
+			e["claimed"].(Map)["quantities"] = quantitiesView(q)
 		}
 		nodes = append(nodes, e)
 	}

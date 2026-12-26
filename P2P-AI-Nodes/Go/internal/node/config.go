@@ -220,6 +220,11 @@ type Config struct {
 	MediaVoice   string         `json:"media_voice"`
 	StatusListen string         `json:"status_listen"`
 	Hardware     HardwareConfig `json:"hardware"`
+	// LinkBandwidth and LinkLatency (OMS-N2, optional, default empty = not stated): this node's line speed and its round
+	// trip to the gateway, as numbers with a unit ("12.5MB/s", "20ms"). Sent as capabilities `quantities`; the gateway
+	// shows them to its operator and never uses them to give a node more work.
+	LinkBandwidth string `json:"link_bandwidth"`
+	LinkLatency   string `json:"link_latency"`
 	// MCPHost configures the workspace tool host (toolhost.go). Go node extension.
 	MCPHost MCPHostConfig `json:"mcp_host"`
 	// ServePublicNetwork (default false) lets this node run requests that came from the public network
@@ -415,6 +420,9 @@ func ParseConfig(data []byte) (Config, error) {
 	c := Defaults()
 	if err := json.Unmarshal(data, &c); err != nil {
 		return c, cfgErr("invalid json")
+	}
+	if err := validateLink(&c); err != nil { // OMS-N2: numbers with units, fail closed (CWE-1284)
+		return c, err
 	}
 	c.GatewayPublicKeyHex = strings.ToLower(c.GatewayPublicKeyHex)
 	// SECURITY: reach mode first, so every later check sees only the reach settings it allows (reach_mode.go, CM-7).

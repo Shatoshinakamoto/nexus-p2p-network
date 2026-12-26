@@ -57,6 +57,11 @@ sequenceDiagram
 * **Which nodes.** Any approved node with a contributor earns, whatever its trust level. Only public-level nodes have
   reputation records and checks, so only their credits can be voided by a strike. A trusted node is trusted by the
   admin who set its level.
+* **Exact amounts (OMS-N1).** Credits are whole tokens. A node's JSON count is read once, checked and cut to a whole
+  number (`countOf`); after that no floating-point number takes part. The bonus percent is read as the decimal you typed.
+  Tokens lost to rounding in a split go to the largest remainders, so the grants always add up to the pool. Tests:
+  `exact_money_test.go` (20,000 random splits, a million ledger movements, and a check that no float enters the money
+  files). Before 2026-12-26 a split could pay out a few tokens less than its pool.
 * **Solved-run bonus (P11-8, opt-in, `GATEWAY_CREDITS_SOLVED_BONUS_PCT`, default 0 = off, 0..50).** Plain credits
   pay only for model tokens, so a tools-only node (sandbox, tests, files) earns nothing. With the bonus on, an agent
   run that ends `completed` with its **last** `run_tests` / `test_matrix` result passing adds a pool of that percent

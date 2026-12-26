@@ -337,25 +337,25 @@ func creditTokens(body, res Map) int64 {
 	if res == nil {
 		return 0
 	}
-	outCap := float64(defaultCreditOutput)
+	outCap := int64(defaultCreditOutput)
 	if o, ok := body["options"].(Map); ok {
-		if np, ok := o["num_predict"].(float64); ok && np > 0 {
-			outCap = math.Min(np, maxCreditOutput)
+		if np := countOf(o["num_predict"]); np > 0 {
+			outCap = min(np, maxCreditOutput)
 		}
 	}
-	out := math.Min(countOf(res["eval_count"]), outCap)
-	in := math.Min(countOf(res["prompt_eval_count"]), creditPromptCap(body))
-	return int64(out + in)
+	out := min(countOf(res["eval_count"]), outCap)
+	in := min(countOf(res["prompt_eval_count"]), creditPromptCap(body))
+	return out + in
 }
 
 // creditPromptEstimate is the gateway's own token estimate of the request's messages (never a node's number).
-func creditPromptEstimate(body Map) float64 {
+func creditPromptEstimate(body Map) int64 {
 	msgs, _ := body["messages"].([]Map)
-	return float64(EstimateTokens(msgText(msgs)))
+	return int64(EstimateTokens(msgText(msgs)))
 }
 
 // creditPromptCap is the most prompt-side tokens one request may credit: twice the gateway's own estimate plus 64.
-func creditPromptCap(body Map) float64 { return 2*creditPromptEstimate(body) + 64 }
+func creditPromptCap(body Map) int64 { return 2*creditPromptEstimate(body) + 64 }
 
 // nexusSavedCredit is how many tokens a NEXUS node's prompt packing adds to one answer's credits when
 // GATEWAY_CREDITS_NEXUS_SAVED is on (owner decision 2026-12-12). n served body; res is its final answer.
@@ -380,31 +380,35 @@ func nexusSavedCredit(n *Node, body, res Map) int64 {
 		return 0
 	}
 	promptCap := creditPromptCap(body)
-	in := math.Min(countOf(res["prompt_eval_count"]), promptCap)
-	saved := math.Min(t["saved"].(float64), creditPromptEstimate(body)+64) // SECURITY: no more than the request held
-	saved = math.Min(saved, promptCap-in)                                  // SECURITY: the per-request ceiling stays
-	if !(saved > 0) {
-		return 0
-	}
-	return int64(saved)
+	in := min(countOf(res["prompt_eval_count"]), promptCap)
+	saved := min(countOf(t["saved"]), creditPromptEstimate(body)+64) // SECURITY: no more than the request held
+	return max(0, min(saved, promptCap-in))                          // SECURITY: the per-request ceiling stays
 }
 
-// countOf reads a token count: a JSON number (float64, from an HTTP node) or an int (attached nodes' answers are
-// built in-process, node_attach.go chatChunk). Anything else, negative, NaN or infinite is 0 (CWE-20).
-func countOf(v any) float64 {
-	var f float64
+// maxCountedTokens is the largest token count read from an answer: every whole number up to it is exact in a JSON
+// float64, so nothing is rounded on the way into the ledger (CWE-681).
+const maxCountedTokens = int64(1) << 53
+
+// countOf reads a token count as whole tokens: a JSON number (float64, from an HTTP node) or an int (attached nodes'
+// answers are built in-process, node_attach.go chatChunk). A fraction is cut off, a count above maxCountedTokens is
+// taken as that, and anything else, negative, NaN or infinite is 0 (CWE-20). This is the one place where a float
+// becomes a credit amount; after it the ledger works on int64 only (OMS-N1).
+func countOf(v any) int64 {
 	switch x := v.(type) {
 	case float64:
-		f = x
+		switch {
+		case !(x > 0) || math.IsInf(x, 0):
+			return 0
+		case x >= float64(maxCountedTokens):
+			return maxCountedTokens
+		}
+		return int64(x)
 	case int:
-		f = float64(x)
+		return min(max(0, int64(x)), maxCountedTokens)
 	case int64:
-		f = float64(x)
+		return min(max(0, x), maxCountedTokens)
 	}
-	if math.IsNaN(f) || math.IsInf(f, 0) || f < 0 {
-		return 0
-	}
-	return f
+	return 0
 }
 
 // creditServed books the answer res that node n gave for body to n's contributor, when credits are on and n's

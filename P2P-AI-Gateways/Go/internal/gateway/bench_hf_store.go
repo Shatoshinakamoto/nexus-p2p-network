@@ -26,6 +26,7 @@ import (
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
+	"math/big"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -163,6 +164,7 @@ type benchHFScore struct {
 	sum      sharepkg.BenchResult // ItemScoresMicro is dropped after summing
 	hasItems bool
 	itemSum  int64
+	squares  *big.Int // sum of the squared item scores, for the standard error (OMS-N3); big: 10^7 items of 10^12
 }
 
 // benchHFScores caches scores by record digest. Only good records are cached: a missing one may arrive later.
@@ -175,6 +177,7 @@ type benchHFScores struct {
 type benchHFTodo struct {
 	res                           Map
 	digest, model, suite, verdict string
+	repeats                       []string // records of independent re-runs of the same shard (OMS-N3)
 }
 
 // benchHFReadScore verifies record bytes for a job on model and suite. why is "" or a fixed refusal word.
@@ -192,8 +195,9 @@ func benchHFReadScore(raw []byte, model, suite string) (*benchHFScore, string) {
 	if r.Benchmark != suite {
 		return nil, "other_benchmark"
 	}
-	s := &benchHFScore{sum: *r, hasItems: len(r.ItemScoresMicro) > 0}
+	s := &benchHFScore{sum: *r, hasItems: len(r.ItemScoresMicro) > 0, squares: new(big.Int)}
 	s.sum.ItemScoresMicro = nil
+	sq := new(big.Int)
 	for _, v := range r.ItemScoresMicro {
 		// SECURITY: item scores are fractions of one; anything else is not combined (no overflow either, CWE-190).
 		if v < 0 || v > 1_000_000 {
@@ -201,6 +205,7 @@ func benchHFReadScore(raw []byte, model, suite string) (*benchHFScore, string) {
 			break
 		}
 		s.itemSum += v
+		s.squares.Add(s.squares, sq.SetInt64(v*v)) // v <= 10^6, so v*v fits
 	}
 	// Combining shards by item is only right when the record's value is the mean of its items.
 	if d := s.itemSum/r.NItems - r.ValueMicro; d > 1 || d < -1 {
@@ -251,12 +256,17 @@ func (c *benchHFScores) score(b *benchBook, t benchHFTodo) (*benchHFScore, strin
 //
 // The combined score is the mean over all items of all shards. It is given only when every primary shard is finished,
 // no shard's verdict puts its record in doubt, and all records used the same benchmark version and item set; otherwise
-// it stays null. No interval is stated for it, because the records do not say how to combine theirs.
+// it stays null. No interval is stated for it, because the records do not say how to combine theirs; its standard
+// error is computed here from the items themselves (OMS-N3).
+//
+// A result entry gets `repeats` when at least one re-run of its shard verified and scored the same items: the mean and
+// the standard error over the runs. A shard in doubt gets none.
 func (b *benchBook) hfFillScores(c *benchHFScores, out Map, todo []benchHFTodo) {
 	total, _ := out["shards"].(Map)["total"].(int)
 	combine := len(todo) == total && total > 0
 	var first *benchHFScore
 	var sum, n int64
+	squares := new(big.Int)
 	for _, t := range todo {
 		s, why := c.score(b, t)
 		if why != "" {
@@ -269,6 +279,10 @@ func (b *benchBook) hfFillScores(c *benchHFScores, out Map, todo []benchHFTodo) 
 		switch t.verdict {
 		case "pending", "disputed", "needs_attention", "calibration_failed": // the same set bench_federation.go holds back
 			combine = false
+		default:
+			if v := c.repeats(b, t, s); v != nil {
+				t.res["repeats"] = v
+			}
 		}
 		if first == nil {
 			first = s
@@ -277,17 +291,43 @@ func (b *benchBook) hfFillScores(c *benchHFScores, out Map, todo []benchHFTodo) 
 			combine = false
 		}
 		sum, n = sum+s.itemSum, n+s.sum.NItems // at most 256 shards of 10^7 items of 10^6: fits int64 (CWE-190)
+		squares.Add(squares, s.squares)
 	}
 	if combine {
-		out["score"] = Map{"value_micro": sum / n, "n_items": n, "benchmark": first.sum.Benchmark,
+		se, okSE := seMicro(n, big.NewInt(sum), squares)
+		out["score"] = Map{"value_micro": sum / n, "se_micro": seOrNil(se, okSE), "text": valueSE(sum/n, se, okSE), "n_items": n, "benchmark": first.sum.Benchmark,
 			"benchmark_version": first.sum.BenchmarkVersion, "data_sha256": first.sum.DataSHA256, "method": "item_mean"}
 	}
+}
+
+// repeats is the spread over t's record and the verified re-runs of the same shard, or nil when there is none.
+//
+// Security: each re-run passes the same checks as the record itself, and only runs of the same benchmark version, item
+// set and item count count as repeats (CWE-345), so an unrelated record cannot shift the mean.
+func (c *benchHFScores) repeats(b *benchBook, t benchHFTodo, s *benchHFScore) Map {
+	values := []int64{s.sum.ValueMicro}
+	for _, d := range t.repeats {
+		if d == t.digest {
+			continue
+		}
+		o, why := c.score(b, benchHFTodo{digest: d, model: t.model, suite: t.suite})
+		if why != "" || o.sum.BenchmarkVersion != s.sum.BenchmarkVersion || o.sum.DataSHA256 != s.sum.DataSHA256 ||
+			o.sum.NItems != s.sum.NItems {
+			continue
+		}
+		values = append(values, o.sum.ValueMicro)
+	}
+	return repeatsView(values)
 }
 
 // view is the `score` object of one result entry (docs/files/nexus-bench-api-v1.md).
 func (s *benchHFScore) view() Map {
 	r := &s.sum
-	m := Map{"value_micro": r.ValueMicro, "ci_low_micro": nil, "ci_high_micro": nil, "n_items": r.NItems,
+	se, okSE := int64(0), false
+	if s.hasItems {
+		se, okSE = seMicro(r.NItems, big.NewInt(s.itemSum), s.squares)
+	}
+	m := Map{"value_micro": r.ValueMicro, "se_micro": seOrNil(se, okSE), "text": valueSE(r.ValueMicro, se, okSE), "ci_low_micro": nil, "ci_high_micro": nil, "n_items": r.NItems,
 		"benchmark_version": benchHFText(r.BenchmarkVersion), "data_sha256": r.DataSHA256,
 		"hardware": benchHFText(r.Hardware), "created_at": r.CreatedAt, "post_quantum": r.Hybrid}
 	if r.CILowMicro != nil && r.CIHighMicro != nil {

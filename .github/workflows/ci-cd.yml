@@ -565,6 +565,10 @@ jobs:
           python3 -I scripts/check_api_docs.py
       # The generator of DOCUMENTATION.md (docs/commands/build-docs-bundle.md). Only its unit tests run here: the
       # generated file is rebuilt by docs work, not required to be current on every pull request.
+      # The status report program (docs/commands/network-status.md, OMS-N4): hostile cells, counts, refused arguments.
+      # A stand-in plays nexus-sheet, so no other repository is needed.
+      - name: Test the network status report
+        run: python3 -I scripts/test_network_status.py
       - name: Test the documentation bundle generator
         run: python3 -I scripts/test_build_docs_bundle.py
       # The 17-id licence registry has three consumer mirrors (desktop TS, web TS, CLI Go).

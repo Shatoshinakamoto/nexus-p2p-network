@@ -902,6 +902,11 @@ func (a *nodeAttach) applyCaps(p *attachedPeer, b Map) *apiErr {
 	if b["peer_id"] != p.peerID {
 		return newErr(400, "invalid capabilities", "invalid_request")
 	}
+	// OMS-N2: SECURITY: a number with the wrong or no unit refuses the message (CWE-1284, node_quantities.go).
+	if _, why := parseNodeQuantities(b["quantities"]); why != "" {
+		log.Printf("node attach: peer %s: capabilities refused: %s", p.peerID, why)
+		return newErr(400, "invalid capabilities: "+why, "invalid_request")
+	}
 	// SECURITY: the platform record is validated whole (CWE-20). An invalid record is dropped,
 	// not refused: the node still serves plain chat, it just matches no requirements.
 	plat, perr := ParsePlatform(b["platform"])
