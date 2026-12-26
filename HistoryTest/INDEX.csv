@@ -2442,3 +2442,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_223141Z_desktop_f7b2a61,2026-12-26T22:31:41Z,desktop,f7b2a61,claude/project-thread-teq3go,cloud container,pass,103,0,0,Desktop with the payment receipts page
 2026-12-26_224514Z_media-video_13cee75,2026-12-26T22:45:14Z,media-video,13cee75,claude/project-thread-teq3go,cloud container,pass,,,,"A video job through a real gateway, node and NEXUS Engine"
 2026-12-26_225349Z_media-video_3c1b40f,2026-12-26T22:53:49Z,media-video,3c1b40f,claude/project-thread-teq3go,cloud container,pass,79,0,16,All gateway and node Go tests with video jobs
+2026-12-26_230547Z_web-trim_7c6d08d,2026-12-26T23:05:47Z,web-trim,7c6d08d,claude/project-thread-teq3go,cloud container,pass,2,0,0,Web research trim and the gateway's web and bucket tests

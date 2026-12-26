@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "228c0c825ee5fe864524a8891e0cff2310650de275a3090771bc4d8c53edc85a",
+   "size": 1458
+  },
+  "command.txt": {
+   "sha256": "98a16b99a7e7b7d7378fde671c677ab5616836532e47d022de3b87dc5a5c2908",
+   "size": 188
+  },
+  "environment.md": {
+   "sha256": "891d29c519031018da19d6de338e1dcdec6999ad3888f6415001b04510b6bcff",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "adcb6cc4ab60078a0187818e591c24668068f1a5c02f1fac680de683eb3e84c4",
+   "size": 144
+  },
+  "results/summary.txt": {
+   "sha256": "e395c28451f064c61c2d5b319470ab40ab22ccf168b7c5cf030c103ac23d93b6",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3e4b169abbb8548016cec7517a8e9ece7e4039989778345c583c49fd4e7ce9d7",
+  "run_id": "2026-12-26_225349Z_media-video_3c1b40f"
+ },
+ "run": {
+  "area": "web-trim",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "7c6d08dc3c7e98f519467b05f2a6fe6475dbc456",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T23:05:47Z",
+  "dirty": false,
+  "duration_s": 214.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_230547Z_web-trim_7c6d08d",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Web research trim and the gateway's web and bucket tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
