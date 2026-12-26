@@ -1,6 +1,6 @@
 # Chat answer options: sampling pass-through, Think, structured output, engine on the job
 
-Status: **built** (2026-12-07, for the P2P-AI-Private chat frontend phase PRV-23b). Go gateway and Go node.
+Status: **built** (2026-12-07, for the private master's chat frontend phase PRV-23b). Go gateway and Go node.
 
 ## 1. Overview
 

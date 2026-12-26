@@ -3,7 +3,7 @@
 // forwarding.
 //
 // Phase 0 (2026-11-16) added natcheck and stun-serve; phase 1 (0.2.0, the same day) added relay, serve and dial
-// (relaycmds.go). Rendezvous and hole punching follow in phase 2.
+// (relaycmds.go). Phase 2 added rendezvous and hole punching (the `rendezvous` command below).
 //
 //	p2preach natcheck [--stun host:port,...] [--use-public-stun] [--ip both|4|6] [--port 0] [--timeout 5s]
 //	                  [--allow-private-stun] [--json]

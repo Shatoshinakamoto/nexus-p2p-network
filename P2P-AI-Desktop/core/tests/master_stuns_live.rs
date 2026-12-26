@@ -10,7 +10,7 @@
 //! ```
 //!
 //! The registry is a local test one (plain http on loopback is accepted only there: INSECURE — DEV ONLY). Start it as
-//! P2P-AI-Private docs/local-test-run.md does. Security: only TEST keys; nothing leaves this computer.
+//! the private master repository, docs/local-test-run.md does. Security: only TEST keys; nothing leaves this computer.
 
 use p2p_desktop_core::master_list::fetch_master_stuns;
 use std::time::{SystemTime, UNIX_EPOCH};

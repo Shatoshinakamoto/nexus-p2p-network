@@ -3,7 +3,7 @@
 <!--
   Purpose: Pass 6 "potential restructure", grounded in measured facts about the gateway code. It proposes the
   smallest set of structural changes that (a) removes the scheduler's serial section (09 A5), (b) makes the
-  scheduler swappable for the auto-clustering and NEXUS routing of 04/05, and (c) gives the P2P-AI / P2P-AI-Private
+  scheduler swappable for the auto-clustering and NEXUS routing of 04/05, and (c) gives the P2P-AI / private master repository
   split (06) real package boundaries instead of a file-by-file cut.
   Part of the Brainstormed.md notebook.
   Trust boundaries touched (when built): the node registry (all routing decisions), admin/metrics read paths,
@@ -97,11 +97,11 @@ Proposed sub-packages, moved in this order so each step compiles alone:
 | `internal/api` | OpenAI-compatible endpoints (`api_*`), auth, rate limits | Public | `sched`, `attach` |
 | `internal/agent` | `agent_runs*`, tools, missions | Public | `api` |
 | `internal/federation` | `federation_*`, shared relay and leases | **Private-capable**: interfaces public, master-side hub private | `registry` |
-| `internal/master` | `master`, admin observe/data APIs, admin UI | **Private** (P2P-AI-Private) | everything above, through interfaces |
+| `internal/master` | `master`, admin observe/data APIs, admin UI | **Private** (the private master repository) | everything above, through interfaces |
 
 **How the split then works.**
 * The public repo builds a gateway binary with `federation/member` and **without** `master`. A build tag or a
-  registration hook (`gateway.RegisterExtension(...)`) lets P2P-AI-Private import the public module as a Go
+  registration hook (`gateway.RegisterExtension(...)`) lets the private master repository import the public module as a Go
   dependency and add its extensions.
 * That replaces "copy files and keep two forks in sync" with "**the private repo depends on a tagged public
   version**". The public release stays the single source of truth for the hot path that volunteers run.
@@ -134,7 +134,7 @@ for free.
 | R-1 registry facade | — | No behaviour change; grep guard in CI |
 | R-2 snapshot | R-1 | `BenchmarkRank1024` + golden explain + `-race` |
 | R-3 packages | R-1 (R-2 optional) | Pure moves; one package per PR |
-| 06 split by module dependency | R-3 | Public tag consumed by P2P-AI-Private |
+| 06 split by module dependency | R-3 | Public tag consumed by the private master repository |
 
 None of this puts the gateway in the tensor hot path (ADR-001). Each step is measured before it merges, following
 the repo rule.

@@ -1,0 +1,11 @@
+id: 2026-12-26_200737Z_gateway_2eb600f
+verdict: pass
+verdict_reason: All local checks pass. The Go node's tests were not run on Windows for this tree.
+passed: 2630
+failed: 0
+skipped: 20
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 2eb600fe5
+machine: cloud

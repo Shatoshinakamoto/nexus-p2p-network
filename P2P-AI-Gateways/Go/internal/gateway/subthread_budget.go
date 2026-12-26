@@ -1,4 +1,5 @@
 // subthread_budget.go - P2P-ORCH-07: Foreground & host-budget isolation on provider nodes (CCR-1, CCR-5, CCR-6).
+// Status (read 2026-12-26): a figure checked by sandbox_ecosphere.go; it does not measure or limit a running node.
 package gateway
 
 import "errors"

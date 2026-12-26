@@ -1,4 +1,4 @@
-// File: client_ip.ts (identical in P2P-AI decentralized/directory/src and P2P-AI-Private master/registry/src)
+// File: client_ip.ts (identical in P2P-AI decentralized/directory/src and the private master repository, master/registry/src)
 // Purpose: the client address the directory / master registry uses for per-source rate limits, per-source record caps
 //   and the reach rendezvous' "own address" candidate check, also behind a reverse proxy or a Cloudflare Tunnel.
 //   It is a port of the Go gateway's client_ip.go (P2P-AI-Gateways/Go/internal/gateway/client_ip.go), so the hub and

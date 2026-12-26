@@ -19,5 +19,10 @@ describe("desktop ChooseALicense presets and usable share (ADR-056 P3)", () => {
 
     const res = LICENCE_PRESET_DOORS.find((d) => d.id === "research-nc")!;
     assert.deepEqual(computeUsableShare(models, res), { usable: 3, total: 4, pct: 75, usableIds: ["qwen2.5:7b", "llama3.2:3b", "qwen2.5:3b"] });
+
+    // Copyleft models count for the share-alike door; an empty accepted list takes no known licence.
+    const open = LICENCE_PRESET_DOORS.find((d) => d.id === "copyleft-strict")!;
+    assert.deepEqual(computeUsableShare([...models, { id: "gpl:1b", licence: "gpl-3.0" }], open).usableIds, ["qwen2.5:7b", "gpl:1b"]);
+    assert.equal(computeUsableShare(models, { ...open, accepted: [] }).usable, 0);
   });
 });

@@ -6,7 +6,8 @@ Source: `P2P-AI-Nodes/Go/cmd/p2pbench` and `P2P-AI-Nodes/Go/internal/benchprov`.
 ## Purpose
 
 Lets a machine owner donate benchmark runs. `p2pbench` measures what the host can offer (free disk above a floor,
-available RAM, optional VRAM, modalities), claims the oldest benchmark shard that fits from a gateway's queue, runs the
+available RAM, optional VRAM, modalities), claims a benchmark shard that fits from a gateway's queue (by default the gateway draws the provider of each shard at
+random, `GATEWAY_BENCH_ASSIGN=random`; with `fifo` whoever asks first gets the oldest one), runs the
 operator's runner program in a fresh workspace, submits the result digest (optionally the small result record) and
 deletes the workspace. Nothing is kept after a job unless the operator opts in with `--keep-dir` (owner rule
 2026-12-21). Workspaces left by a crash are removed at the next start.
@@ -195,7 +196,7 @@ p2pbench swarm-work --token-file ~/.config/nexus/runtime-token --model-file /mod
 `p2pbench vault-key --out FILE` writes a new X25519 vault key (64 hex, created new, mode 0600) and prints
 `{"vault_public_key": "<64 hex>"}`; give the public key to the master admin who releases a sealed pack to your job.
 `p2pbench vault-open --key FILE --envelope FILE --pack ID --job ID --out FILE` opens the envelope from the master's
-release (`POST /v1/master/admin/bench/vault/release` in nexus-p2p-private) and writes the sealed items (created new,
+release (`POST /v1/master/admin/bench/vault/release` in the private master repository) and writes the sealed items (created new,
 mode 0600). Put `--out` inside the job's workspace so it is deleted with it.
 
 | Flag | Type | Default | Allowed | What it does | Security |

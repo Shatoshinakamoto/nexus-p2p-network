@@ -458,7 +458,7 @@ TEST(register_and_capabilities) {
   CHECK_EQ(st(g.caps[0], "peer_id"), n.ident->peer_id);
   CHECK(g.caps[0]["max_loaded_models"] == 2);
   CHECK(g.caps[0]["serve_public_network"] == false);
-  CHECK(g.caps[0]["serve_master"] == true);  // ADR-032: master work is opt-out
+  CHECK(g.caps[0]["serve_master"] == false);  // ADR-037: master work is opt-in
   CHECK(g.caps[0]["recommended_models"] == json::array({"llama3.1:8b", "llama3.2:3b"}));
   CHECK_EQ(g.heartbeats.load(), 1);
 }
@@ -592,10 +592,16 @@ TEST(completed_event_carries_backend_timings) {
     CHECK(done.is_object());
     json picked = json::object();
     for (auto& [k, v] : good.items()) if (done.is_object() && done.contains(k)) picked[k] = done[k];
+    for (const char* k : {"prompt_eval_count", "done_reason"}) if (done.is_object() && done.contains(k)) picked[k] = done[k];
     return picked;
   };
   { std::lock_guard<std::mutex> l(o.mu); o.timings = good; }
   CHECK(run("jtime", json::object()) == good);
+  // The prompt token count and the reason "length" travel with it; any other reason does not.
+  { std::lock_guard<std::mutex> l(o.mu); o.timings = {{"prompt_eval_count", 7}, {"done_reason", "length"}}; }
+  CHECK(run("jlength", json::object()) == json({{"prompt_eval_count", 7}, {"done_reason", "length"}}));
+  { std::lock_guard<std::mutex> l(o.mu); o.timings = {{"prompt_eval_count", 1000000001}, {"done_reason", "<b>x</b>"}}; }
+  CHECK(run("jodd", json::object()) == json::object());
   // Hostile or broken backend numbers are left out; the job itself still completes.
   { std::lock_guard<std::mutex> l(o.mu); o.timings = {{"load_duration", -5}, {"prompt_eval_duration", "soon"}, {"eval_duration", 0.5}}; }
   CHECK(run("jbad", json::object()) == json::object());
@@ -603,7 +609,7 @@ TEST(completed_event_carries_backend_timings) {
   { std::lock_guard<std::mutex> l(o.mu); o.timings = good; }
   std::string long_prompt;
   for (int i = 0; i < 40; i++) long_prompt += (i ? " w" : "w") + std::to_string(i);
-  CHECK(run("jcap", {{"prompt", long_prompt}, {"options", {{"max_tokens", 3}}}}) == json::object());
+  CHECK(run("jcap", {{"prompt", long_prompt}, {"options", {{"max_tokens", 3}}}}) == json({{"done_reason", "length"}}));  // the node itself cut the answer
 }
 
 // NODE-SPEC 7: num_predict is always sent (the node's limit when none is given), a bad max_tokens never reaches
@@ -730,11 +736,11 @@ TEST(public_network_origin_served_when_opted_in) {
   CHECK(wait_until([&] { return has_type(g.job_events("jpn2"), "completed"); }));
 }
 
-// ADR-032 phase 2: serve_master (default true) gates origin "master"; a public opt-in is not a master opt-in.
+// ADR-032 phase 2: serve_master (default false) gates origin "master"; a public opt-in is not a master opt-in.
 TEST(master_origin_refused_when_opted_out) {
   MockGateway g; MockOllama o;
   Config c = make_cfg(g, o);
-  c.serve_master = false;
+  CHECK(!c.serve_master);  // the default refuses
   c.serve_public_network = true;
   Node n(c);
   g.push(load_cmd("l", "llama3.2:1b", D1));

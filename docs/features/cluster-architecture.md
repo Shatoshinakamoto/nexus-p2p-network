@@ -1,5 +1,11 @@
 # Cluster Architecture — 3-Way Tiers + 4th Apex Cluster
 
+> **Early design, kept for its reasoning.** Today the gateway has the tiers that `GATEWAY_CLUSTERS` names (default
+> `edge:0,mid:16,apex:64`, by GPU memory) and two modes (`GATEWAY_ROUTING_MODE`): `climb`, where one node answers and a
+> higher tier takes over when it fails, and `tiered`, where one node of each lower tier writes notes for the top tier.
+> The prompt is not cut into shards, and the JSON settings below are not read by any program. See
+> [universal-architecture.md](../universal-architecture.md) and [SPEC.md](../../P2P-AI-Gateways/SPEC.md).
+
 ## Overview
 
 The P2P Network GPU uses a **3-way cluster design with a 4th apex cluster** for

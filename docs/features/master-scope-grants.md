@@ -7,7 +7,7 @@
 
 ## 1. Overview
 
-The maintainer wants the master gateway to administer opted-in gateways. The P2P-AI-Private threat model
+The maintainer wants the master gateway to administer opted-in gateways. The private master's threat model
 (`docs/features/admin-scopes-threat-model.md`) left one residual risk open: the opt-in must come from each **gateway
 owner**, not from the master's own configuration. RS-2b is that opt-in, on the gateway:
 
@@ -49,7 +49,7 @@ sequenceDiagram
 
 ### 2.1 Owner opt-in signer (RS-6, `master_owner.go`)
 
-The master only issues grants for a gateway whose **owner** signed an opt-in (P2P-AI-Private
+The master only issues grants for a gateway whose **owner** signed an opt-in (the private master repository
 `master/registry/src/optin.ts`). RS-6 lets the owner make that signature on the gateway itself, so the discovery key
 never leaves it:
 
@@ -114,7 +114,7 @@ Go standard library only (`crypto/ed25519`, `crypto/sha256`).
 
 ## 6. Limitations and next steps
 
-* The master side (issuing grants, opt-in store, MFA for operators, two-person apply) lives in P2P-AI-Private
+* The master side (issuing grants, opt-in store, MFA for operators, two-person apply) lives in the private master repository
   (`master/registry/src/admin_route.ts`, built 2026-12-07). Its key ceremony belongs with the master's other keys.
 * The verifier only checks a released document. Applying it is still a manual owner step.
 * There is no `apply` through grants by design. Changes stay with the gateway owner (RS-2d presets plus a restart).
@@ -147,12 +147,12 @@ Go standard library only (`crypto/ed25519`, `crypto/sha256`).
 
 Run: `HistoryTest/runs/2026-12-07_045127Z_gateway_4067a45` (the new tests and the full gateway suite pass).
 
-Cross-check with the master side: P2P-AI-Private `master/registry/src/master_grants.ts` (Private `fe672eb`)
+Cross-check with the master side: the private master repository, `master/registry/src/master_grants.ts` (Private `fe672eb`)
 wrote `testdata/master-grants/vector.json` (fixed test seeds, no real keys). `TestMasterGrantVectorFromTheMasterSide`
 accepts that grant and request as `admin_propose`, and refuses a replay, a changed body and an expired time.
 Run: `HistoryTest/runs/2026-12-07_050011Z_gateway_4d7b434` (go vet, the 4 master grant tests and the full gateway suite pass).
 
-RS-6 (`master_owner_test.go`): the owner opt-in and a released profile from P2P-AI-Private
+RS-6 (`master_owner_test.go`): the owner opt-in and a released profile from the private master repository
 `master_owner_vector.test.ts` (`testdata/master-owner/vector.json`, fixed test seeds) verify on the gateway; one
 person as approver and applier is refused; the opt-in route signs only for a pinned key and a full admin key; both
 routes are off without master grants and discovery. Run: `HistoryTest/runs/2026-12-07_073211Z_gateway_23033c6`

@@ -89,7 +89,7 @@
 - **Severity:** not scored. No vulnerability and no known exploit. Python standard library only and no new dependency, so no CVE lookup was needed.
 - **Affected:** `scripts/build_docs_bundle.py`, `scripts/test_build_docs_bundle.py`, `.gitattributes`, `DOCUMENTATION.md` (rebuilt). Docs: `docs/commands/build-docs-bundle.md`.
 - **What changed:** thirteen generated goal lists (`docs/roadmap/universal-100k/D01.md` to `D12.md` and `docs/roadmap/UNIVERSAL-10K-P2P-EXPANSION-MATRIX.md`, about 2.3 MB each) are over the tool's 2 MiB page cap. The tool stopped on them, as it is meant to, so the bundle could not be rebuilt after they were added on 2026-12-17 (its last rebuild was on 2026-12-14). The cap was not raised, and the pages were not split or changed. A fixed list in the script, `LINK_ONLY`, now names the pages that the bundle links to instead of including, with two patterns for these 13 pages. A page on the list is never opened: the bundle gets one line for it, with a link and the size that `stat` reports. Every other page over the cap still stops the tool with exit code 2, when it writes and with `--check`.
-- **Why it is secure now:** the 2 MiB page limit that the tool has had since it was added on 2026-11-12 stays in force, and no page gets past it by being read (input validation and resource limits, NIST SI-10, CWE-400): a listed page costs one `stat` call whatever its size, and the bundle is 10.1 MB instead of about 40 MB. The size is taken only after the root check that included pages get, in one shared function, so a symbolic link out of the repository gets no line and no size (CWE-22, CWE-59). A file name reaches the bundle and the warnings only percent-encoded, so it cannot end the link, start other markup or add a line (CWE-116, CWE-117). The list is applied to the pages the bundle would hold anyway, so it cannot name a page under `HistoryTest/` or `P2P-AI-Private/` (CWE-200). The list is in the script, not an option and not a file read at run time, and a unit test pins its two entries, so widening it is a reviewed change. This follows the project's standards; it is not a compliance claim.
+- **Why it is secure now:** the 2 MiB page limit that the tool has had since it was added on 2026-11-12 stays in force, and no page gets past it by being read (input validation and resource limits, NIST SI-10, CWE-400): a listed page costs one `stat` call whatever its size, and the bundle is 10.1 MB instead of about 40 MB. The size is taken only after the root check that included pages get, in one shared function, so a symbolic link out of the repository gets no line and no size (CWE-22, CWE-59). A file name reaches the bundle and the warnings only percent-encoded, so it cannot end the link, start other markup or add a line (CWE-116, CWE-117). The list is applied to the pages the bundle would hold anyway, so it cannot name a page under `HistoryTest/` or the mirror of the private repository (CWE-200). The list is in the script, not an option and not a file read at run time, and a unit test pins its two entries, so widening it is a reviewed change. This follows the project's standards; it is not a compliance claim.
 - **Accepted risk:** a page on the list is in the bundle only as a link, so a pattern that is too broad would leave pages out without an error. `--list` marks every such page, the bundle says how many it links, and the command page gives the steps for a new entry. `--check` does not see a change of a linked page that keeps its size. The listed size is the size on disk: `.gitattributes` now keeps the 13 pages on LF line endings, but a Windows clone made earlier with CRLF line endings lists other sizes until those files are checked out again.
 - **Verification:** `python3 -I scripts/test_build_docs_bundle.py`: 25 passed on Python 3.11, 3.12 and 3.13. The tests cover a page over the real cap on the list (linked, not read), the same bytes off the list (exit code 2), a symbolic link out of the root, a name with markup in it, and a missing page. `python3 scripts/build_docs_bundle.py`, then `--check`: exit 0, 771 pages copied in and 13 linked. The changed tool and the tool from `main` write the same bytes when no page is on the list. Bandit 1.9.4 and Semgrep 1.184.0 (`p/default`) on the script: no finding. `git status --short docs/roadmap`: empty, so the 13 pages are unchanged.
 
@@ -167,6 +167,49 @@
   [code scan, first stopped by one finding](../HistoryTest/runs/2026-12-26_133441Z_sast_b5771a7/RUN.md);
   [code scan after its review](../HistoryTest/runs/2026-12-26_133441Z_sast_23597fd/RUN.md);
   [scripts, web app, component stack, protocol, secret scan](../HistoryTest/runs/2026-12-26_133442Z_ci-checks_23597fd/RUN.md).
+
+## 2026-12-26 — Owner limits and licence rules in the remaining places
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned; the CWE ids are in the table.
+- **Severity:** our own assessment with CVSS 3.1; no EPSS without a CVE; KEV no.
+
+| No. | Part | What was wrong | Severity | CWE | Affected |
+|---|---|---|---|---|---|
+| 1 | Go node, workflow steps (`workflow_worker`, off by default) | A step did not pass the owner's mode, allowed models, load limits and number of jobs | 5.4 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:L` | 863, 770 | builds from `main` |
+| 2 | Gateway, media jobs and missions | The licence rule of a key (media) or of a project (planning calls) did not hold | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N` | 863 | the pre-releases v0.1.0-alpha.1, .2, .3 and .5 and builds from `main` |
+| 3 | Gateway, workflow steps (off by default) | Their tokens did not count toward the key's monthly cap | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L` | 770 | builds from `main` |
+| 4 | Gateway, capacity offers (off by default) | Some private addresses passed the address check, and the list of one-time numbers had no limit | 4.3 medium `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L` | 918, 770 | builds from `main` |
+| 5 | Gateway, MoE plan (off by default) | The plan believed the trust level in the request; nothing runs by this plan | not scored | 807 | builds from `main` |
+| 6 | Gateway | A misspelled `license` field was ignored, so a caller believed in a rule that did not hold | not scored | 636 | all pre-releases |
+| 7 | Gateway, foreman grants on a shared task board (off by default) | A grant whose claim had been replaced by another gateway's could still finish or release the task | 4.2 medium `AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:L` | 863, 367 | the pre-releases v0.1.0-alpha.1, .2, .3 and .5 and builds from `main` |
+
+- **What to do:** update the gateway and the nodes. Where a licence rule and media jobs are used together, see the changelog.
+- **Why it is secure now:** (1) the step passes the same check as an ordinary run and holds a slot until it ends (NIST AC-3, SC-5).
+  (2) The rule is applied before a node is chosen, and a project rule that cannot be read stops the call (NIST SC-24). (3) The
+  node's number is bounded by what the step was allowed. (4) Allowed is only an address or name that is public by its form; a program
+  that opens it must still check the resolved address. (5) An unknown node counts as public. (7) Holder check and write happen under
+  one lock; until two gateways have exchanged their boards, each still sees only its own claim.
+- **Dependencies:** none added or changed.
+- **Found by:** our own review. We know of no use of any of these faults.
+- **Verification:** [gateway](../HistoryTest/runs/2026-12-26_143933Z_gateway_9e07525/RUN.md) (2,628 passed);
+  [nodes, clients and apps](../HistoryTest/runs/2026-12-26_143933Z_nodes_8aa3518/RUN.md);
+  [code scan, scripts and container stack](../HistoryTest/runs/2026-12-26_143934Z_ci-checks_8aa3518/RUN.md).
+
+## 2026-12-26 — Safer defaults and answers that say what happened
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-1188 (default of `serve_master`), CWE-20 (ignored key fields), CWE-645 and CWE-703 (stopped Redis)
+- **Severity:** no fault that others can use; not scored.
+- **Affected:** the Python, Rust, TypeScript and C++ nodes; the Go gateway and node; all versions before this change.
+- **What changed:** (1) four nodes took work of the master gateway unless told otherwise; now all five need a yes. (2) Creating a
+  key with a field the gateway cannot set is refused. (3) When the shared key store does not answer, the gateway says 503 and does
+  not count a wrong key, so an outage locks nobody out. (4) A set but unread `GATEWAY_*` variable is named at start; only its
+  name is logged, never its value (CWE-532). (5) The role `key_issuer` may read the model list, and nothing else that is new.
+- **Why it is secure now:** deny by default (NIST CM-7, AC-3). In (3) the request is refused as before (NIST SC-24), and a wrong key
+  still counts when the store answers (NIST AC-7).
+- **Dependencies:** none added or changed.
+- **Verification:** [gateway](../HistoryTest/runs/2026-12-26_143933Z_gateway_9e07525/RUN.md) (2,628 passed);
+  [nodes, clients and apps](../HistoryTest/runs/2026-12-26_143933Z_nodes_8aa3518/RUN.md);
+  [code scan, scripts and container stack](../HistoryTest/runs/2026-12-26_143934Z_ci-checks_8aa3518/RUN.md).
 
 ## 2026-12-26 — Training board on the gateway: sealed data, files for the two parties only, credits that are moved and never made
 - **Type:** hardening (controls of a new feature that is off by default)
@@ -3359,7 +3402,7 @@
 - **Severity:** no CVSS (closes the ADR-039 M5 `TODO(security)`: the `operator_verified` list was the directory's
   unsigned word, so a hostile directory or an intercepting middlebox could name an unverified hub)
 - **Affected:** `P2P-AI-Nodes/Go/internal/node/{master_list.go,discovery.go,config.go,upstreams.go}`,
-  `deploy/volunteer/{setup.sh,options.json}`; registry side in P2P-AI-Private `master/registry/src/{signed.ts,server.ts}`
+  `deploy/volunteer/{setup.sh,options.json}`; registry side in the private master repository, `master/registry/src/{signed.ts,server.ts}`
 - **What changed:** the master registry signs the verified ids (`GET /v1/adverts/verified`, kind
   `verified_adverts_list`); a Go node with `master_root_keys` trusts only that signed list.
 - **Why it is secure now:** two Ed25519 signatures with domain prefixes over canonical JSON (root key → online key
@@ -3369,7 +3412,7 @@
   stops the node at start. A shared test vector made by the registry's TypeScript signer is checked by the Go verifier.
 - **Remaining risk:** nodes without `master_root_keys` (no release ships a root key until the master is live) keep
   the M5 behaviour; a verified mark can outlive its operator record by up to the list's one hour.
-- **Verification:** `HistoryTest/runs/2026-12-07_094550Z_node-go_4c4af4f` (Go node vet + all packages pass, `master_list_test.go`), `HistoryTest/runs/2026-12-07_094654Z_volunteer_4c4af4f` and `HistoryTest/runs/2026-12-07_094714Z_volunteer_4096583` (fail: only the options catalogue rule, the root-keys regex was inline instead of `root_keys_re`), `HistoryTest/runs/2026-12-07_094735Z_volunteer_1ea7925` (setup upstreams 9/9, options 20/20 and the catalogue check pass), `HistoryTest/runs/2026-12-07_095024Z_api-docs_4e1c03c` (API docs 0 missing; `2026-12-07_094936Z_api-docs_1ea7925` is marked invalid, it ran before the checker change was committed); master registry in P2P-AI-Private `HistoryTest/runs/2026-12-07_095002Z_registry_7d585a4` (85/85).
+- **Verification:** `HistoryTest/runs/2026-12-07_094550Z_node-go_4c4af4f` (Go node vet + all packages pass, `master_list_test.go`), `HistoryTest/runs/2026-12-07_094654Z_volunteer_4c4af4f` and `HistoryTest/runs/2026-12-07_094714Z_volunteer_4096583` (fail: only the options catalogue rule, the root-keys regex was inline instead of `root_keys_re`), `HistoryTest/runs/2026-12-07_094735Z_volunteer_1ea7925` (setup upstreams 9/9, options 20/20 and the catalogue check pass), `HistoryTest/runs/2026-12-07_095024Z_api-docs_4e1c03c` (API docs 0 missing; `2026-12-07_094936Z_api-docs_1ea7925` is marked invalid, it ran before the checker change was committed); master registry in the private master repository, `HistoryTest/runs/2026-12-07_095002Z_registry_7d585a4` (85/85).
 
 ## 2026-12-07 — Sweep jobs only accept grounded answers (ADR-038 E9a)
 - **Type:** hardening
@@ -3780,7 +3823,7 @@
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-770, CWE-359, CWE-522, CWE-20, CWE-345
 - **Severity:** no CVSS (no vulnerability; new listing rules)
-- **Affected:** `decentralized/directory/src/{store.ts,server.ts,main.ts}`, `P2P-AI-Nodes/Go/internal/node/{discovery.go,config.go,upstreams.go}`, `P2P-AI-Nodes/Go/cmd/p2pnode/main.go`, `deploy/volunteer/setup.sh`; P2P-AI-Private `master/registry/src/*`
+- **Affected:** `decentralized/directory/src/{store.ts,server.ts,main.ts}`, `P2P-AI-Nodes/Go/internal/node/{discovery.go,config.go,upstreams.go}`, `P2P-AI-Nodes/Go/cmd/p2pnode/main.go`, `deploy/volunteer/setup.sh`; the private master repository, `master/registry/src/*`
 - **What changed:** directories and the master list a Dev-Orchestrator only when a signed-in person published it, and
   name those advert ids in `operator_verified`; a node can look for such a hub only when its owner chose `auto`.
 - **Why it is secure now:** anonymous hubs cannot be listed, so the one-per-person cap (NR-17) always applies
@@ -3789,7 +3832,7 @@
   no token to a picked hub and joins as a public-trust slot node (CWE-522, NIST AC-6); setup accepts the pick's role
   line only for `auto-orch` and only the one value. Accepted risk: `operator_verified` is the directory's own
   statement and is not signed (`TODO(security):` master-signed list); `allow` is labelled INSECURE, DEV ONLY.
-- **Verification:** `HistoryTest/runs/2026-12-07_071403Z_directory_ddb6f13` (34/34), `HistoryTest/runs/2026-12-07_071415Z_node-go_ddb6f13` (pass), `HistoryTest/runs/2026-12-07_071503Z_volunteer_ddb6f13` (117/117); after 669 merged in `HistoryTest/runs/2026-12-07_073551Z_directory_88ff6f9`, `HistoryTest/runs/2026-12-07_073556Z_node-go_88ff6f9`, `HistoryTest/runs/2026-12-07_073651Z_volunteer_88ff6f9` (all pass); registry in P2P-AI-Private `HistoryTest/runs/2026-12-07_071535Z_registry_192f9d3` (65/65) and, after its main was merged in, `HistoryTest/runs/2026-12-07_071627Z_registry_2f57b0e` (79/79).
+- **Verification:** `HistoryTest/runs/2026-12-07_071403Z_directory_ddb6f13` (34/34), `HistoryTest/runs/2026-12-07_071415Z_node-go_ddb6f13` (pass), `HistoryTest/runs/2026-12-07_071503Z_volunteer_ddb6f13` (117/117); after 669 merged in `HistoryTest/runs/2026-12-07_073551Z_directory_88ff6f9`, `HistoryTest/runs/2026-12-07_073556Z_node-go_88ff6f9`, `HistoryTest/runs/2026-12-07_073651Z_volunteer_88ff6f9` (all pass); registry in the private master repository, `HistoryTest/runs/2026-12-07_071535Z_registry_192f9d3` (65/65) and, after its main was merged in, `HistoryTest/runs/2026-12-07_071627Z_registry_2f57b0e` (79/79).
 
 ## 2026-12-07 — Phase routing hints are allow-listed and rank-only (P11-5, P11-7)
 - **Type:** hardening
@@ -3822,7 +3865,7 @@
 ## 2026-12-07 — Licence routing: "unknown" never accepted, OR-expression accepted entries match
 - **Type:** patch
 - **CVE / CWE / advisory:** none; CWE-863, CWE-20
-- **Severity:** no CVSS (internal finding by the P2P-AI-Private studio licence-parity run); KEV no
+- **Severity:** no CVSS (internal finding by the private master's studio licence-parity run); KEV no
 - **Affected:** `P2P-AI-Gateways/Go/internal/licence/licence.go` (`Evaluate`, `matchAccepted`, new `ValidAcceptedEntry`), `internal/gateway/licence_request.go`, `internal/flow/schema.go`
 - **What changed:** (1) a model declaring `unknown`/`NOASSERTION` (alone or inside an expression) now always takes the unknown path (`licence_unknown`, routed only with the per-request `allow-this-request`), even when an accepted list names `unknown`; before, such a list routed every unidentified model. (2) The request and flow validators refuse `unknown`/`NOASSERTION` as an accepted or required entry, as their comments already said. (3) An accepted entry that is an expression (the CLI's `--licence-any "A OR B"`) now accepts each id it names; before it matched nothing (failed closed, a usability bug, not a widening).
 - **Why it is secure now:** "not identified" can only be routed by the explicit per-request allow (NIST AC-3, CWE-863); untrusted list entries are validated against the registry at the trust boundary (CWE-20, ASVS V5.1.3). Expression entries add only ids they name, and a malformed entry adds nothing.
@@ -4218,10 +4261,10 @@
 - **Type:** hardening (accepted risk for history)
 - **CVE / CWE / advisory:** CWE-200, CWE-540 (none assigned)
 - **Severity:** High for confidentiality of private code; no secrets inside. No CVSS. KEV no
-- **Affected:** `P2P-AI-Private-main.zip` (added bcbec64c)
+- **Affected:** the uploaded zip of the private master repository (added bcbec64c)
 - **What changed:** file deleted from `main` by the maintainer's choice; history kept (rewrite declined), so earlier clones still hold it.
 - **Why it is secure now:** new checkouts and releases no longer ship private code (NIST AC-21, SC-28); residual exposure accepted.
-- **Verification:** `git ls-files P2P-AI-Private-main.zip` prints nothing on `main`.
+- **Verification:** `git ls-files` for that file prints nothing on `main`.
 
 ## 2026-12-05 — RS-5 full-history secret scan of the public repositories
 - **Type:** accepted risk (HS-01 rotated earlier) + open item (HS-02)
@@ -4307,7 +4350,7 @@
 - **Affected:** `P2P-AI-Clients/Go/go.mod`; `deploy/desktop-commander/package.json` + lockfile; `P2P-AI-Gateways/Go/internal/gateway/missions_autopilot.go`; `P2P-AI-Web/TypeScript/src/lib/proposals-md.ts`; 7 test files (escaped characters).
 - **What changed:** the Go client pins `toolchain go1.27.4` like the gateway and node; Desktop Commander overrides add `cross-spawn` 7.1.2 and `ws` 8.23.1 and raise `glob`/`minimatch` to 14.0.6/11.0.10 (server version unchanged); `cleanLog` and the proposals Markdown cleaner drop every bidi and zero-width format character, not only U+202E; literal invisible characters in tests are written as escapes.
 - **Why it is secure now:** known-vulnerable standard library and npm versions are no longer built or installed (NIST SI-2, SSDF PW.4); untrusted text cannot be visually reordered in the UI, logs or exports (CWE-1007, CWE-117).
-- **Accepted / open:** zod 3 (GHSA-mrhx-c7xc-m3w5) stays as before; hickory 0.25.2 in the Windows sandbox helper (17 RustSec advisories) waits for a Codex release; `P2P-AI-Private-main.zip` in this public repository needs a maintainer decision (AUD-P2P-06). Full list in the audit page.
+- **Accepted / open:** zod 3 (GHSA-mrhx-c7xc-m3w5) stays as before; hickory 0.25.2 in the Windows sandbox helper (17 RustSec advisories) waits for a Codex release; the uploaded zip of the private master repository in this public repository needs a maintainer decision (AUD-P2P-06). Full list in the audit page.
 - **Verification:** scans `HistoryTest/runs/2026-12-05_143130Z_security-scan_7521cce` (partial: open items), fix tests `HistoryTest/runs/2026-12-05_143049Z_security-audit_7521cce` (pass); after the fix `govulncheck -mode binary` on the client is clean and `npm audit` on desktop-commander shows only the accepted zod and the archive-chain glob.
 
 ## 2026-12-05 — Sync fabric building blocks (signed, replay-checked CRDT exchange)
@@ -4458,7 +4501,7 @@
 - **Type:** security fix
 - **CVE / CWE / advisory:** none (found in review). CWE-348 (use of less trusted source), CWE-290, CWE-406, CWE-770
 - **Severity:** medium when `DIRECTORY_TRUST_PROXY=1` (default 0, so default installs were not affected); KEV no
-- **Affected:** `decentralized/directory/src/server.ts`, `src/main.ts`; the same code in P2P-AI-Private's master registry (copied from here)
+- **Affected:** `decentralized/directory/src/server.ts`, `src/main.ts`; the same code in the private master repository's master registry (copied from here)
 - **What changed:**
   - With `DIRECTORY_TRUST_PROXY=1` the directory took the **leftmost** `X-Forwarded-For` entry from **any** peer. Cloudflare and most proxies append to a header the client already sent, so that entry is chosen by the client.
   - A client could then:
@@ -5174,7 +5217,7 @@
 - **Affected:** `P2P-AI-Nodes/Go/cmd/p2preach/stunscmds.go`, `main.go`; `deploy/Dockerfile.stuns`; `deploy/stuns/compose.yml`; `scripts/release.py`
 - **What changed:** a STUN server can now sign its own registration and send it to the master registry. The seed stays in a 0600 file (created with a CSPRNG and never logged). The registry URL must be https with verified TLS 1.2+, and redirects are not followed. Plain http is allowed only with `--allow-http` (INSECURE, DEV ONLY), which is logged. Only the status and a `[a-z_]` code from the registry's answer are printed. Every setting is allow-list checked, and the register loop stops when the responder stops. The container runs from `scratch` as UID 10008 with a read-only root, no capabilities, no-new-privileges and limits, and publishes only 3478/udp.
 - **Why it is secure now:** signed, short-lived, replay-checked sign-ups (NIST SC-8, SC-12); encrypted, verified transport (NIST SC-8, SP 800-52r2); least functionality (NIST CM-7, CIS Docker 4.1, 4.3, 5.3, 5.12, 5.25); fail closed on bad input (NIST CM-6, SI-10).
-- **Verification:** `stunscmds_test.go` (format and signature, refusals, unverified TLS refused, redirect not followed, injected answer reduced to `unknown`, retry loop), the Compose hardening check (14/14), and the P2P-AI-Private master runs against the real registry: [run](../HistoryTest/runs/2026-11-21_182017Z_stuns_e365c82/RUN.md).
+- **Verification:** `stunscmds_test.go` (format and signature, refusals, unverified TLS refused, redirect not followed, injected answer reduced to `unknown`, retry loop), the Compose hardening check (14/14), and the private master runs against the real registry: [run](../HistoryTest/runs/2026-11-21_182017Z_stuns_e365c82/RUN.md).
 
 ## 2026-11-21 — Bounded backend status reads in the TypeScript, Rust and C++ nodes
 - **Type:** hardening
@@ -5264,7 +5307,7 @@
 - **Affected:** `P2P-AI-Gateways/Go/internal/gateway/client_ip.go`, `config.go`, `server.go`, `federation_hub.go`, `node_attach.go`, `logging.go`, `admin_ui.go`
 - **What changed:** before, every request behind a tunnel shared the tunnel's address, so one client could use up the per-IP limit for everyone (and logs showed no client). Now the operator can list the proxies (`GATEWAY_TRUSTED_PROXIES`); only a connection from one of them may name the client, X-Forwarded-For is read right to left past trusted hops, and malformed, oversized or multi-valued headers fall back to the proxy address. `/0` is refused. The admin allow-list still checks the TCP peer.
 - **Why it is secure now:** deny by default (CWE-636), forwarded data believed only from named sources (OWASP ASVS V14, NIST SC-5 per-client limits), bounded parsing (CWE-400).
-- **Verification:** `client_ip_test.go` (spoofing from untrusted peers, rightmost-untrusted, ports, zones, too many entries, two values, strict settings); [run](../HistoryTest/runs/2026-11-21_161120Z_gateway_119c002/RUN.md), plus the live check behind the Compose master in P2P-AI-Private (spoofed CF-Connecting-IP from a non-tunnel address ignored).
+- **Verification:** `client_ip_test.go` (spoofing from untrusted peers, rightmost-untrusted, ports, zones, too many entries, two values, strict settings); [run](../HistoryTest/runs/2026-11-21_161120Z_gateway_119c002/RUN.md), plus the live check behind the Compose master in the private master repository (spoofed CF-Connecting-IP from a non-tunnel address ignored).
 
 ## 2026-11-21 — Master gateway opt-out and the `master` origin (ADR-032 phase 2)
 - **Type:** hardening

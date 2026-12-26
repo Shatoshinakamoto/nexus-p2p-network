@@ -48,8 +48,8 @@ async function gatewayChecks(): Promise<Record<string, Verdict>> {
   } catch {
     // SECURITY: the error text (it can include the internal URL) is deliberately not returned (CWE-209).
   }
-  // The model list uses the service key, or the admin key when per-user keys replaced the service key.
-  if (checks.gateway === "ok" && (config.gatewayKey || config.gatewayAdminKey)) {
+  // The model list uses the service key, or the admin or key_issuer key when per-user keys replaced the service key.
+  if (checks.gateway === "ok" && (config.gatewayKey || config.gatewayAdminKey || config.gatewayKeyIssuerKey)) {
     try {
       checks.models = (await gatewayModels()).length > 0 ? "ok" : "fail";
     } catch {

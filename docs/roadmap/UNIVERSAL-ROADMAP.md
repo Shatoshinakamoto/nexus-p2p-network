@@ -94,4 +94,4 @@ three pages below describe a feature and have no status rows. Their open work is
 
 - nexus-engine: `docs/roadmap/MASTER-UNIFIED-ROADMAP.md` (engine, formats, runtime, desktop).
 - P2P-AI-IDE: `docs/roadmap/UNIVERSAL-ROADMAP.md` (the agentic IDE).
-- P2P-AI-Private (private): `docs/roadmap/UNIVERSAL-ROADMAP.md` (master gateway, private frontend, routing studio).
+- The private master repository (private): `docs/roadmap/UNIVERSAL-ROADMAP.md` (master gateway, private frontend, routing studio).

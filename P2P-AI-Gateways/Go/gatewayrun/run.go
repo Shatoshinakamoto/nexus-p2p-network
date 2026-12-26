@@ -1,6 +1,6 @@
 // Package gatewayrun starts the P2P-AI gateway: configuration from the environment, logging, the listeners, and a
 // clean shutdown on SIGINT/SIGTERM. It is the body of cmd/gateway, made importable so a private build (ADR-051 RS-1,
-// P2P-AI-Private cmd/master-gateway) can register its extensions in package ext and then run the same gateway,
+// the private master repository, cmd/master-gateway) can register its extensions in package ext and then run the same gateway,
 // without copying it.
 //
 // Trust boundaries: reads GATEWAY_* environment variables (validated by the gateway's own config code; a bad value

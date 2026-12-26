@@ -191,6 +191,8 @@ type relayAdvert struct {
 	Master     bool          `json:"serves_master"`
 	JobLimit   int           `json:"job_limit"`
 	RatePerMin float64       `json:"rate_per_min"`
+	// ModeRefuses: the node's mode takes no model work (core.go modeRefuses). An older replica leaves it out.
+	ModeRefuses bool `json:"mode_refuses,omitempty"`
 	// NSR-33e: the node's Ed25519 identity key (hex) when it co-signs paid jobs (job_attest_v1), so a replica that
 	// sends the job itself (shared_node_failover.go) can ask for and check the co-signature. Bound to Peer: the peer
 	// id is the first 40 hex of sha256(key), checked in validAdvert (CWE-345).
@@ -434,7 +436,7 @@ func (rl *replicaRelay) localAdverts() map[string]*relayAdvert {
 			ad = &relayAdvert{V: 1, Replica: rl.id, Peer: it.peer, ID: n.ID, Name: n.Name, Kind: n.Kind, VRAMGB: n.VRAMGB,
 				RAMGB: n.RAMGB, CPUCores: n.CPUCores, Devices: append([]float64{}, n.Devices...), MaxLoaded: n.MaxLoaded,
 				Trust: n.Trust().String(), Public: n.ServesPublic, Master: n.ServesMaster, JobLimit: n.JobLimit,
-				RatePerMin: n.RatePerMin, AttestKey: it.attest}
+				RatePerMin: n.RatePerMin, AttestKey: it.attest, ModeRefuses: n.modeRefuses}
 			for _, m := range n.Models {
 				if relayModelOK(m) && len(ad.Models) < maxResidents {
 					ad.Models = append(ad.Models, m)
@@ -719,7 +721,7 @@ func (rl *replicaRelay) apply(ads map[string]*relayAdvert) {
 		n := &Node{Name: ad.Name, Kind: ad.Kind, VRAMGB: ad.VRAMGB, RAMGB: ad.RAMGB, CPUCores: ad.CPUCores,
 			Endpoint: "node-relay:" + peer, Models: append([]string{}, ad.Models...), Attached: true, attachPeer: peer,
 			relayHome: ad.Replica, Devices: append([]float64{}, ad.Devices...), MaxLoaded: ad.MaxLoaded,
-			ServesPublic: ad.Public, ServesMaster: ad.Master, JobLimit: ad.JobLimit, RatePerMin: ad.RatePerMin}
+			ServesPublic: ad.Public, ServesMaster: ad.Master, JobLimit: ad.JobLimit, RatePerMin: ad.RatePerMin, modeRefuses: ad.ModeRefuses}
 		n.SetTrust(t)
 		if _, err := rl.g.Reg.Register(n); err != nil {
 			continue

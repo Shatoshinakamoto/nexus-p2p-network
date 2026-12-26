@@ -756,9 +756,9 @@ func (g *Gateway) completeOnce(ctx context.Context, key *APIKey, need Trust, mod
 // completeOnceFormat is completeOnce with an optional JSON Schema for the answer (format; nil = none). Only the
 // repair step of agent runs passes one (agent_repair.go).
 func (g *Gateway) completeOnceFormat(ctx context.Context, key *APIKey, need Trust, model string, msgs, tools []Map, opts, format Map, wait bool) (Map, string, int, int, *apiErr) {
-	// SECURITY: this entry point (missions, agent repair) carries no licence constraint, so the
-	// filter stays nil; agent steps add theirs through loggedAgentComplete/completeOnceEngine.
-	res, jid, _, pt, ct, e := g.completeOnceEngine(ctx, key, need, model, "", msgs, tools, opts, format, wait, parsedLicencePolicy{})
+	// SECURITY: missions and schedules put their project's licence rule into ctx (withLicence); the zero value is "no
+	// rule". The key's own rule is added inside. Agent steps pass theirs through loggedAgentComplete (CWE-863).
+	res, jid, _, pt, ct, e := g.completeOnceEngine(ctx, key, need, model, "", msgs, tools, opts, format, wait, licenceFrom(ctx))
 	return res, jid, pt, ct, e
 }
 

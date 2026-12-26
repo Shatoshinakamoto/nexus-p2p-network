@@ -317,7 +317,7 @@ export function LicencePanel({ profile = "default", models, onBlockChange }: Lic
             ))}
           </div>
           <p className="m-0 mt-2 text-xs text-muted">
-            No selection means "no accepted-id filter" (the required properties still apply). The gateway still refuses an unknown licence unless you allow it explicitly below.
+            Choose at least one: with none, the gateway refuses every model with a known licence. Unknown licences are refused unless you allow them below.
           </p>
         </div>
         <div className="flex flex-col gap-3">

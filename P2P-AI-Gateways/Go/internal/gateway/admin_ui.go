@@ -330,7 +330,7 @@ var configSchema = []configSetting{
 	{"METRICS_TOKEN", "secrets", "secret", "", fp(16), nil, nil, "Bearer token for /metrics. Empty = /metrics is off."},
 	{"CLUSTERS", "routing", "string", "edge:0,mid:16,apex:64", nil, nil, nil, "Tiers name:min_vram_gb, strictly ascending."},
 	{"APEX_MIN_VRAM_GB", "routing", "number", "", fp(0), fp(4096), nil, "Overrides the last tier's minimum VRAM."},
-	{"ROUTING_MODE", "routing", "enum", "climb", nil, nil, []string{"climb", "tiered"}, "climb = lower tiers add notes; tiered = one tier."},
+	{"ROUTING_MODE", "routing", "enum", "climb", nil, nil, []string{"climb", "tiered"}, "climb = one node answers, a higher tier takes over when it fails; tiered = lower tiers write notes for the top tier."},
 	{"LICENCE_ATTESTERS", "routing", "list", "", nil, nil, nil, "LIC-7b: comma-separated 40-hex peer ids of your own nodes whose licence report (bound to the catalogue's pinned digest) may fill a model's missing catalogue licence for routing. Empty: reports never route."},
 	{"LICENCE_POOLS", "routing", "bool", "false", nil, nil, nil, "LIC-10: leave a model's optional licence-manifest units out instead of refusing it, only on nodes listing licence_pool_v1."},
 	{"DISTRIBUTED_MODELS", "routing", "list", "", nil, nil, nil, "Comma-separated models served by the distributed cluster."},
@@ -761,7 +761,7 @@ var (
 )
 
 const (
-	maxProposedSettings = 128  // more keys than the schema has is never legitimate
+	maxProposedSettings = 1024 // more keys than the gateway reads is never legitimate
 	maxProposedValue    = 4096 // longest accepted value (cluster specs and JSON included)
 )
 
@@ -791,20 +791,33 @@ func validateProposedConfig(b Map, base func(string) string) (Map, *apiErr) {
 		if !envKeyRe.MatchString(k) || !isStr || len(s) > maxProposedValue {
 			return nil, newErr(400, "settings must be known GATEWAY_* keys with string values", "invalid_request")
 		}
-		if _, known := configSchemaByKey[strings.TrimPrefix(k, "GATEWAY_")]; !known {
-			return nil, newErr(400, "unknown setting "+k, "invalid_request")
-		}
 		env[k] = strings.TrimSpace(s)
 		keys = append(keys, k)
 	}
 	sort.Strings(keys) // deterministic: the first failing key is always the same one
+	// A key is known when the page describes it or when the gateway's own parser asks for it, with this proposal or
+	// with nothing set. The parser is the only complete list; the page's list covers the common settings.
+	// SECURITY: still an allow-list (CWE-20); parseEnv reads no files and opens no connection.
+	read := map[string]bool{}
+	for _, from := range []map[string]string{{}, env} {
+		_, _ = parseEnv(func(k string) string { read[k] = true; return from[k] })
+	}
+	for _, k := range keys {
+		if _, described := configSchemaByKey[strings.TrimPrefix(k, "GATEWAY_")]; !described && !read[k] {
+			return nil, newErr(400, "unknown setting "+k, "invalid_request")
+		}
+	}
 	// Schema checks first: types and wizard ranges, which are at least as strict as start-up.
 	for _, k := range keys {
 		v := env[k]
 		if v == "" {
 			continue
 		}
-		if msg := checkSetting(configSchemaByKey[strings.TrimPrefix(k, "GATEWAY_")], v); msg != "" {
+		s, described := configSchemaByKey[strings.TrimPrefix(k, "GATEWAY_")]
+		if !described {
+			continue // the gateway's own parse and rules below judge it
+		}
+		if msg := checkSetting(s, v); msg != "" {
 			return Map{"valid": false, "key": k, "error": k + " " + msg}, nil
 		}
 	}

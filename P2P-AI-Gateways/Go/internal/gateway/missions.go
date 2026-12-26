@@ -622,7 +622,20 @@ func (s *missionStore) runCycle(m *mission) {
 		s.mu.Unlock()
 		return
 	}
-	text, tokens, fell, e := s.askShaped(ctx, key, need, m.Model, msgs, improveFormat, g.Cfg.AutoImproveFormat)
+	// SECURITY: the prompt holds the project's text, so the project's licence rule holds for this call (CWE-863).
+	var text, fell string
+	var tokens int
+	pr, _, perr := g.projects.Get(m.KeyID, m.ProjectID)
+	if perr != nil { // lost since improvePrompt read it
+		s.mu.Lock()
+		s.endLocked(m, missionStopped, "access_lost")
+		s.mu.Unlock()
+		return
+	}
+	lctx, e := g.withProjectLicence(ctx, pr)
+	if e == nil {
+		text, tokens, fell, e = s.askShaped(lctx, key, need, m.Model, msgs, improveFormat, g.Cfg.AutoImproveFormat)
+	}
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -644,10 +657,10 @@ func (s *missionStore) runCycle(m *mission) {
 		}
 		return
 	}
-	props, perr := parseProposals(text)
-	if perr != "" {
+	props, badReply := parseProposals(text)
+	if badReply != "" {
 		m.Failures++
-		s.eventLocked(m, "cycle_failed", perr)
+		s.eventLocked(m, "cycle_failed", badReply)
 		if m.Failures >= missionMaxFailures {
 			s.endLocked(m, missionPaused, "model_errors")
 		}

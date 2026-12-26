@@ -17,8 +17,9 @@ import type { RunInput } from "./engine";
 export const gatewayEnabled = () => config.gatewayUrl !== "";
 
 // Read-only service calls (model list, job stats, service usage) use the shared service key, or the admin key
-// when per-user keys replaced the service key. Both stay server-side (CWE-522).
-const serviceKey = () => config.gatewayKey || config.gatewayAdminKey;
+// when per-user keys replaced the service key, or the key_issuer key, which a gateway lets read the model list
+// (key_issuer.go; an older gateway answers 403, so the admin key comes first). All stay server-side (CWE-522).
+const serviceKey = () => config.gatewayKey || config.gatewayAdminKey || config.gatewayKeyIssuerKey;
 const auth = (admin: boolean) => ({ Authorization: `Bearer ${admin ? config.gatewayAdminKey : serviceKey()}` });
 
 /**

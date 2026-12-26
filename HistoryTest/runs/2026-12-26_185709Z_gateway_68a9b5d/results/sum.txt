@@ -1,0 +1,7 @@
+gateway main package -race: 945 + 605 + 584 = 2134 pass, 18 skip, 0 fail
+Go node -race: 1892 pass, 17 skip
+Go client -race: 31 pass
+desktop core: 228 pass
+script job: 19 of 19 steps
+SAST gate: 0 new findings
+go vet for Windows: node and client clean

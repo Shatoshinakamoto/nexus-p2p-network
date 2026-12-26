@@ -19,7 +19,7 @@ DEFAULTS = {
     # Project copies (workspace.py): off unless workspace_root is set; workspace_max_bytes caps all copies together.
     "workspace_root": "", "workspace_max_bytes": 2 << 30, "ollama_url": "http://127.0.0.1:11434",
     "ollama_allow_remote": False, "mode": "PUBLIC",
-    "max_loaded_models": 2, "allowed_models": [], "allow_pull": False, "max_model_disk_gb": 0, "auto_load": False, "serve_public_network": False, "serve_master": True, "max_context_tokens": 8192,
+    "max_loaded_models": 2, "allowed_models": [], "allow_pull": False, "max_model_disk_gb": 0, "auto_load": False, "serve_public_network": False, "serve_master": False, "max_context_tokens": 8192,
     "discovery": "off", "discovery_directories": [], "discovery_denylist": [], "discovery_allow_regions": [], "discovery_require_terms": False, "discovery_probes": 5,
     "max_gpu_util_pct": 95.0, "max_cpu_util_pct": 95.0, "max_temp_c": 85.0, "max_ram_util_pct": 95.0,
     "heartbeat_interval_s": 5.0,

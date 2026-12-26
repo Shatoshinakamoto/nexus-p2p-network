@@ -373,6 +373,7 @@ func tunnelOnce(ctx context.Context, cfg TunnelConfig, sem chan struct{}, ps *pu
 	if ch.DialAllow && cfg.DialAllow == nil {
 		// The relay enforces allow-lists and this agent sends none: nobody can dial it there (deny by default).
 		cfg.Logf("reach tunnel kind=register note=relay_dial_allow_list_empty")
+		cfg.Logf("WARNING: nobody can reach this computer through this relay: it only lets listed devices dial, and no list was given (p2preach serve --dial-allow or --dial-allow-fleet)")
 	}
 	if cfg.DialAllow != nil {
 		// SHP-N2: send the list now, then every change at once (a removal closes that device's sessions).

@@ -15,6 +15,8 @@ from . import compression, job_attest
 BACKEND_TIMING_FIELDS = ("load_duration", "prompt_eval_duration", "eval_duration")
 # 2^53-1: the largest whole number every node and gateway language holds exactly.
 MAX_TIMING_NS = 2**53 - 1
+# Largest prompt token count passed on (NODE-SPEC 3.3; CWE-20).
+MAX_PROMPT_EVAL_COUNT = 10**9
 
 
 def backend_timings(final):
@@ -39,6 +41,13 @@ def backend_timings(final):
             continue
         if 0 <= v <= MAX_TIMING_NS:
             out[field] = int(v)
+    # The prompt token count, checked like the timings but with its own bound (the Go gateway bills with it).
+    n = final.get("prompt_eval_count")
+    if not isinstance(n, bool) and isinstance(n, (int, float)) and 0 <= n <= MAX_PROMPT_EVAL_COUNT and n == int(n):
+        out["prompt_eval_count"] = int(n)
+    # SECURITY: of the backend's stop reasons only the allow-listed word "length" is passed on (CWE-20).
+    if final.get("done_reason") == "length":
+        out["done_reason"] = "length"
     return out
 
 
@@ -221,6 +230,7 @@ class Executor:
             text, tokens, pending, last = [], 0, [], time.monotonic()
             tool_calls = []
             chunks = None
+            cut = False  # the node itself stopped reading at the output token limit
             final = None  # Ollama's done chunk, for the backend timings (NODE-SPEC 3.3)
             try:
                 chunks = self.ollama.stream(model_name, body, limit)
@@ -249,6 +259,7 @@ class Executor:
                         if pending:
                             self.emit(job_id, {"type": "token", "token": "".join(pending)})
                             pending = []
+                        cut = True
                         break
                 # A backend stream that ends without a done chunk still leaves its last tokens here; they
                 # are sent, so the text the gateway receives matches result_sha256 (NODE-SPEC 3.3; the
@@ -266,6 +277,8 @@ class Executor:
             result = "".join(text)
             ev = {"type": "completed", "tokens": tokens, "result_sha256": compression.sha256_hex(result.encode())}
             ev.update(backend_timings(final))
+            if cut:  # the node itself ended the answer at the token limit
+                ev["done_reason"] = "length"
             raw = result.encode()
             if self.cfg["compress_results"] and len(raw) >= self.cfg["compress_min_bytes"]:
                 ev["result_gzip_b64"] = compression.compress_b64(raw)

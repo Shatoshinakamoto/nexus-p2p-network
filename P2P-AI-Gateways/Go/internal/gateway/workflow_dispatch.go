@@ -213,6 +213,10 @@ func (g *Gateway) createWorkflowDispatch(w http.ResponseWriter, r *http.Request,
 	if err := nexusworkflow.ValidateBudget(req.Task.Budget); err != nil {
 		return newErr(400, "invalid task budget", "invalid_request")
 	}
+	// A step names a model and a prompt, or neither. One without the other would run nothing and still be paid for.
+	if (req.Model == "") != (req.Prompt == "") {
+		return newErr(400, "model and prompt must be given together", "invalid_request")
+	}
 	ttl := req.TTLSec
 	if ttl == 0 {
 		ttl = 60
@@ -346,6 +350,7 @@ func (g *Gateway) createWorkflowDispatch(w http.ResponseWriter, r *http.Request,
 	cmdPayload := Map{
 		"tenant_id":        req.TenantID,
 		"requested_egress": req.RequestedEgress,
+		"origin":           "public", // as for a chat: a node whose owner takes no public work refuses the step
 		"model":            req.Model,
 		"prompt":           req.Prompt,
 		"artifact_name":    req.ArtifactName,
@@ -384,13 +389,13 @@ func (g *Gateway) createWorkflowDispatch(w http.ResponseWriter, r *http.Request,
 	snap := *rec
 	wfDispatches.mu.Unlock()
 
-	go g.awaitWorkflowResult(ctx, cancel, rec.ID, peerID, cid, resCh, workerPolicy, wfLease, req.ArtifactName)
+	go g.awaitWorkflowResult(ctx, cancel, k.ID, req.Model, rec.ID, peerID, cid, resCh, workerPolicy, wfLease, req.ArtifactName)
 
 	send(w, http.StatusAccepted, Map{"dispatch": snap}, nil)
 	return nil
 }
 
-func (g *Gateway) awaitWorkflowResult(ctx context.Context, cancel context.CancelFunc, dispatchID, peerID, cid string, resCh chan Map, policy WorkflowWorkerPolicy, lease WorkflowTaskLease, artName string) {
+func (g *Gateway) awaitWorkflowResult(ctx context.Context, cancel context.CancelFunc, keyID, model, dispatchID, peerID, cid string, resCh chan Map, policy WorkflowWorkerPolicy, lease WorkflowTaskLease, artName string) {
 	defer cancel()
 	defer g.attach.finish(peerID, "", cid, true)
 
@@ -446,6 +451,11 @@ func (g *Gateway) awaitWorkflowResult(ctx context.Context, cancel context.Cancel
 		if err != nil {
 			finish("failed", "receipt_verification_failed", nil)
 			return
+		}
+		if model != "" {
+			// SECURITY: the output tokens count toward the key's monthly cap like those of a chat (CWE-770, OWASP API4).
+			// The node's number is bounded: SealWorkflowReceipt refused more than the step was allowed (CWE-345).
+			g.Keys.RecordModel(keyID, model, 0, rcpt.TokensUsed)
 		}
 		finish("completed", "", &rcpt)
 	}

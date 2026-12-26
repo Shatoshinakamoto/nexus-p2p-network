@@ -57,7 +57,7 @@ func TestMoEPlanEndpointGatedAndAuthScoped(t *testing.T) {
 	eq(t, off.call("POST", "/v1/nexus/swarm/moe-plan", off.userKey(-1), Map{}).status, 404, "swarm off")
 
 	ae := setupAttach(t, func(c *Config) { c.Fabric.NexusSwarm = "on" })
-	user := ae.userKey(-1)
+	user := ae.call("POST", "/v1/admin/keys", adminKey, Map{"name": "u", "min_trust": "public"}).json["key"].(string) // the nodes below are unknown here, so public
 	body := Map{
 		"request": Map{
 			"model":         "mixtral:8x7b",
@@ -76,6 +76,9 @@ func TestMoEPlanEndpointGatedAndAuthScoped(t *testing.T) {
 	if r.status != 200 || r.json["object"] != "nexus.swarm.moe_plan" {
 		t.Fatalf("moe-plan 200 expected, got %d %s", r.status, r.text)
 	}
+	// SECURITY: the caller's word on a node's trust counts for nothing: unknown nodes are public (CWE-807).
+	body["request"].(Map)["min_trust"] = 1
+	eq(t, ae.call("POST", "/v1/nexus/swarm/moe-plan", user, body).status, 422, "claimed trust of unknown nodes")
 	// Missing expert coverage fails closed with 422.
 	bad := Map{
 		"request": Map{"model": "mixtral:8x7b", "total_experts": 4, "top_k": 2, "min_trust": 1, "replication": 1},

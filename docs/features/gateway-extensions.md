@@ -9,7 +9,7 @@ Three ADR-051 steps, built 2026-12-08 (owner choice that day: "Registry restruct
   `TestRegistryMutexRatchet` is now the hard grep guard of brainstorm 17: any new direct site fails (41 sites -> 0).
 - **R-2 copy-on-write routing snapshot (opt-in, `GATEWAY_ROUTE_SNAPSHOT=on`):** requests rank a frozen copy of the
   routing state without the registry lock, so they rank in parallel (`route_snapshot.go`).
-- **RS-1 extension package (public `ext` + `gatewayrun`):** a private build (P2P-AI-Private `cmd/master-gateway`,
+- **RS-1 extension package (public `ext` + `gatewayrun`):** a private build (the private master repository, `cmd/master-gateway`,
   RS-2) imports the public gateway module at a pinned commit, registers extra routes and read-only hooks, and runs the
   same gateway. The public binary registers nothing.
 

@@ -29,10 +29,10 @@ allowed by default, and irreversible actions cannot be expressed at all.
    session for good (dead-man stop).
 5. **Check each step**: intent and app in scope, executor-classified reversibility within the limit (unknown or
    irreversible is always refused), vault handles named in the scope, step budget left.
-6. **Revocation list** (`SignRevocations` / `ParseRevocations`): the P2P-AI-Private master signs lists of revoked
+6. **Revocation list** (`SignRevocations` / `ParseRevocations`): the private master signs lists of revoked
    scope ids and requester keys (`P2P-EMBODIED-REVOCATIONS-V1\n`); a node pins the master keys. `Session.Revoke`
    stops a live session. On the wire the list is `{"list": "<canonical text>", "sig": "<hex>"}`; the list text has sorted keys
-   (`issued_at, keys, scopes, v`) so it equals the master's `canonicalize()` (P2P-AI-Private
+   (`issued_at, keys, scopes, v`) so it equals the master's `canonicalize()` (the private master repository
    `GET /v1/embodied/revocations`, `MASTER_EMBODIED_REVOCATIONS=on`); `TestMasterVector` checks the master's vector.
 
 ## 3. How it is secure

@@ -1,6 +1,6 @@
 package gateway
 
-// master_grants.go — NR-13 / RS-2b (P2P-AI docs/brainstorm/18 section 5; P2P-AI-Private
+// master_grants.go — NR-13 / RS-2b (P2P-AI docs/brainstorm/18 section 5; the private master repository
 // docs/features/admin-scopes-threat-model.md, residual risk "the opted-in set must come from the gateway owners'
 // signed opt-in"): the master may read (observe) or dry-run (propose) on an opted-in gateway's admin API, never
 // change it.

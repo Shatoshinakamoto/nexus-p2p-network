@@ -71,7 +71,7 @@ func TestAgentRunApprovalFlow(t *testing.T) {
 	want, _ := json.Marshal(args)
 	if a["tool"] != "write_file" || a["access"] != "write" || a["state"] != "pending" || a["step"] != float64(1) ||
 		a["call"] != float64(1) || a["arguments_sha256"] != argsDigest(args) || a["run_id"] != id ||
-		a["expires_at"].(float64)-a["created_at"].(float64) != 600 {
+		a["expires_at"].(float64)-a["created_at"].(float64) != 300 {
 		t.Fatalf("approval: %v", a)
 	}
 	if got, _ := json.Marshal(a["arguments"]); string(got) != string(want) {
@@ -83,7 +83,7 @@ func TestAgentRunApprovalFlow(t *testing.T) {
 	}
 	run := mustStatus(t, ae.call("GET", "/v1/agents/runs/"+id, owner, nil), 200, "run").json
 	p, _ := run["pending_approval"].(map[string]any)
-	if run["state"] != agentRunning || p["id"] != a["id"] || p["tool"] != "write_file" || run["approval_timeout_s"] != float64(600) {
+	if run["state"] != agentRunning || p["id"] != a["id"] || p["tool"] != "write_file" || run["approval_timeout_s"] != float64(300) {
 		t.Fatalf("run while waiting: %v", run)
 	}
 	// The model was told that writes need approval.

@@ -532,8 +532,17 @@ func (p *poolState) index(pid string) (*poolCached, *apiErr) {
 	}
 	ix, missing := contextpool.LoadSearchIndex(p.st, pid, ixf)
 	c := &poolCached{ixf: ixf, ix: ix, missing: missing}
-	if vf, verr := p.st.LoadVectors(pid); verr == nil {
-		c.dense = ix.BuildDense(vf) // a damaged or missing vector file means lexical search only
+	switch vf, verr := p.st.LoadVectors(pid); {
+	case verr == nil:
+		c.dense = ix.BuildDense(vf)
+	case errors.Is(verr, contextpool.ErrNotFound), errors.Is(verr, contextpool.ErrCorrupt):
+		// No vectors, or a damaged file: lexical search only, until the next build writes a new one.
+	default:
+		// The file is there but could not be read just now (on Windows another program may hold it). This search is
+		// lexical and the next one tries again: a kept answer would switch meaning-based search off until a new build.
+		// SECURITY: the log has the project id only, no path and no content (CWE-532).
+		log.Printf("context pool: the vectors of project %s could not be read now; this search uses words only", pid)
+		return c, nil
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()

@@ -415,6 +415,17 @@ func (g *Gateway) startMediaJob(w http.ResponseWriter, r *http.Request, k *APIKe
 			return newErr(422, "the prompt was refused by a safety rule ("+rule+"); change the prompt", "content_blocked")
 		}
 	}
+	// SECURITY: a licence rule of the key or the request holds here too (CWE-863, NIST AC-3). A media node does not say
+	// which model it uses, so the licence is unknown: refused, unless the rule accepts models with an unknown licence.
+	lc := &Canon{Model: "media/" + q.Kind}
+	if e := g.applyRequestLicence(r, k, nil, parsedLicencePolicy{}, lc); e != nil {
+		return e
+	}
+	if lc.Licence != nil {
+		if e := g.checkModelLicence(lc, lc.Model); e != nil {
+			return e
+		}
+	}
 	nodes := g.Reg.mediaNodes(q.Kind, need)
 	if len(nodes) == 0 {
 		return newErr(503, "no computer offers "+q.Kind+" generation right now", "no_media_node")

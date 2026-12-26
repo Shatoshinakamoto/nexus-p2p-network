@@ -1,6 +1,6 @@
 package benchprov
 
-// vault.go -- NBS-19 sealed item vault, provider side. The master (nexus-p2p-private master/registry bench_vault.ts)
+// vault.go -- NBS-19 sealed item vault, provider side. The master (the private master repository, master/registry bench_vault.ts)
 // releases a pack's held-out items once, to one job, encrypted to this provider's X25519 vault key. This file makes
 // that key and opens the envelope.
 //

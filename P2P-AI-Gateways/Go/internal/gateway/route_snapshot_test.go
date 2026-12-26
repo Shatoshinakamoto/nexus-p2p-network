@@ -179,7 +179,7 @@ func TestCloneNodeCoversEveryField(t *testing.T) {
 		Lanes Role Shard NexusFeatures MediaKinds MediaKey ModelLicences Attached attachPeer relayHome fedMember Platform LastSeen
 		Inflight Failures seenAt Devices MaxLoaded JobLimit RatePerMin upKnown upStandby upQueued upSlotLimit orchHold
 		orchOverflow openEnrolled InjectRelay Digests sched trust Fit FitHost PowerEco Draftless fitSeen BenchHosts
-		held claimed`) {
+		held claimed modeRefuses`) {
 		known[f] = true
 	}
 	var got []string

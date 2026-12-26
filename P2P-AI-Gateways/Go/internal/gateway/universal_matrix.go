@@ -19,6 +19,8 @@ type UniversalMatrixReceipt struct {
 	ReceiptSHA256 string
 }
 
+// RunFullP2PUniversalMatrixVerification runs three helper checks and counts the 622,200 combinations. It is called by its
+// own test only. SECURITY-WARNING: the number is a count, not that many tests; never quote it as test evidence.
 func RunFullP2PUniversalMatrixVerification() UniversalMatrixReceipt {
 	const (
 		domains    = 12

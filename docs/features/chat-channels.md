@@ -1,6 +1,6 @@
 # Chat channels: Telegram, Slack and Discord (PRV-23m H3)
 
-Status: **built 2026-12-07, off by default.** Design: P2P-AI-Private `docs/features/chat-phase-m-design.md` section 2.3
+Status: **built 2026-12-07, off by default.** Design: the private master repository, `docs/features/chat-phase-m-design.md` section 2.3
 (Pheonix chose "All three as designed" on 2026-12-07). Code: `P2P-AI-Gateways/Go/internal/gateway/channels.go`,
 `channels_platforms.go`.
 

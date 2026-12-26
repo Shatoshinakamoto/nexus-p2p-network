@@ -1,0 +1,1 @@
+go test -race ./...; pytest; cargo test; npm test; sast gate; script job; gitleaks git

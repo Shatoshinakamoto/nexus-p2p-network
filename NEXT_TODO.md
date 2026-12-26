@@ -520,7 +520,7 @@ Mirrors [docs/MASTER-TODO.md](docs/MASTER-TODO.md) section 16. Design: [docs/bra
 - [ ] Maintainer decision on proposed ADR-040 to ADR-045 ([docs/DECISIONS.md](docs/DECISIONS.md)).
 - [ ] Experiment queue priorities 1-3 first: exact KV accounting (D2), slot sweep (D1), `eta` probe (D6).
 - [~] Remaining queue items: D9, D14, D17, D22, D19, EV-1 offline evals/simulations done (PR #781 + `pass5_eval_test.go`, 2026-12-25); D4 and live PC traces remain.
-- [x] P2P-AI-Private exists (ADR-032 phase 3 merged there 2026-11-21; confirmed 2026-12-03).
+- [x] The private master repository exists (ADR-032 phase 3 merged there 2026-11-21; confirmed 2026-12-03).
 - [ ] RS-1 (public) then RS-2 (private: `cmd/master-gateway` + admin frontend skeleton); history and secrets scan (RS-5) before the public switch.
 
 ### 9.1.1 Pass 6 follow-ups (2026-12-03, all proposed)
@@ -540,7 +540,7 @@ Mirrors MASTER-TODO section 16.2. Audit: [docs/brainstorm/18-private-master-audi
 - [ ] Maintainer decision on proposed ADR-052 and ADR-053.
 - [x] Go audit for map-clear resets (ADR-053 step 4, needs Go). Done 2026-12-07 (P2P-AI PR 710: limiters, lockouts, rendezvous and licence pacing evict, never clear).
 - [x] Queue row 21 (overhead and class-signal measurement) — offline sweep (`batch3_eval_test.go`, 2026-12-25).
-- [ ] RS-5: remove the `P2P-AI-Private/` mirror and the zip before going public.
+- [ ] RS-5: remove the mirror of the private repository and the zip before going public.
 
 ### 9.1.3 Pass 9 follow-ups (2026-12-04)
 

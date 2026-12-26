@@ -2,7 +2,7 @@ package gateway
 
 // master_owner.go -- NR-13 RS-6, the gateway OWNER's side of master administration (public half).
 //
-// The master admin console lives in P2P-AI-Private (master/registry/src/admin_route.ts, Private 5e3d6ca). Two of
+// The master admin console lives in the private master repository (master/registry/src/admin_route.ts, Private 5e3d6ca). Two of
 // its steps need the gateway owner, and this file gives the owner both from their own gateway, with the full admin
 // key only:
 //
@@ -15,7 +15,7 @@ package gateway
 // The master can never use these routes: a master grant maps to admin_observe / admin_propose, which the
 // admin_scopes.go allow-lists do not let through, and the handler checks Role == "admin" again.
 //
-// Formats (they must match P2P-AI-Private master/registry/src/optin.ts and admin_route.ts byte for byte; the shared
+// Formats (they must match the private master repository, master/registry/src/optin.ts and admin_route.ts byte for byte; the shared
 // vector in testdata/master-owner/vector.json is checked on both sides):
 //   - opt-in: signed bytes = "P2P-AI-MASTER-OPTIN-V1\n" + canonical JSON (keys sorted, no whitespace, integers only)
 //     of {v:1, kind:"master_optin", discovery_id, public_key (base64), gateway, api_url, master_grant_key, scopes,

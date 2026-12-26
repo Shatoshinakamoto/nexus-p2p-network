@@ -375,7 +375,8 @@ risk as the IDE. `chrono` (RUSTSEC-2026-0543, unmaintained) was already in the l
 * The live setup log shows the newest 400 lines while setup runs; Start (`up -d --wait`) still shows its output only at the end. The masking also hides long Compose container names (for example a setup probe's), which are shaped like keys.
 * The pin and key in a join file are not yet checked against the live gateway before saving (plan section 7).
 * The Tauri shell is not compiled in the cloud (no webkit2gtk); it builds on Windows (below). The R1 and R2 pages were checked in the real window on the PC (see Test evidence); the three R2 fixes were checked in the cloud only.
-* No installer yet: `npm run tauri build` makes one, unsigned until step 8.
+* Installers are built with `npm run tauri build` (archived run
+  [installers](../../HistoryTest/runs/2026-11-17_194142Z_installers_3017a96/RUN.md)); they are unsigned until step 8.
 
 * **Activity: what "ok" means for a job.** For `run_inference` the node answers when it accepts the job, so "ok" and
   the time are for accepting it; how the job itself ended is on the gateway's Live jobs page. A job's model is not

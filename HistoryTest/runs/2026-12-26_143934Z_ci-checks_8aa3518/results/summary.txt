@@ -1,0 +1,11 @@
+id: 2026-12-26_143934Z_ci-checks_8aa3518
+verdict: pass
+verdict_reason: Everything that ran passed.
+passed: 56
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 8aa351832b78115879f41c089905052c3a33faf0
+machine: cloud

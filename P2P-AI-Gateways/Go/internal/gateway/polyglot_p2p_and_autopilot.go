@@ -61,7 +61,8 @@ type AutopilotNodeOptIn struct {
 	Uacl                     *UACLPolicy
 }
 
-// ValidateAutopilotNodeExecution enforces opt-in consent and defaults to sandboxed
+// ValidateAutopilotNodeExecution is a library check that no route calls yet (only its tests do): do not count on it as a
+// protection of a running gateway. Autopilot itself is guarded in missions_autopilot.go. The check enforces opt-in consent and defaults to sandboxed
 // container execution; out-of-sandbox requires explicit UACL OutOfSandboxProcessExec.
 func ValidateAutopilotNodeExecution(cfg AutopilotNodeOptIn) (string, error) {
 	if cfg.Uacl == nil {

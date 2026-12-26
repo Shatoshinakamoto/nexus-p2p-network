@@ -90,7 +90,11 @@ type extraCaps struct {
 
 func (e extraCaps) any() bool { return e.SetReq || e.SetPTok || e.SetPReq }
 
-// capFieldNames are the PATCH fields handled here.
+// keyCreateFields are the fields of POST /v1/admin/keys besides capFieldNames.
+var keyCreateFields = map[string]bool{"name": true, "role": true, "monthly_token_cap": true, "rps": true, "models": true,
+	"min_trust": true, "licence": true}
+
+// capFieldNames are the cap fields of POST and PATCH handled here.
 var capFieldNames = map[string]bool{"monthly_request_cap": true, "project_monthly_token_cap": true, "project_monthly_request_cap": true}
 
 // parseCap reads one cap: absent -> not set; null -> set to off; a whole number 0..1e15 -> set.

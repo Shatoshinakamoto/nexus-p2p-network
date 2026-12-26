@@ -1,0 +1,7 @@
+gateway main package -race: 948 + 608 + 588 pass, 18 skip, 1 fail (TestSharedNodeSessionsForwardedCallsAreChecked, repaired, then 100 of 100 passes)
+other gateway packages: 486 pass, 2 skip
+desktop core: 235 pass; script steps 19 of 19; sast gate rc 0; fuzz script tests OK
+one1.json {'pass': 25} []
+one2.json {'pass': 25} []
+one3.json {'pass': 25} []
+one4.json {'pass': 25} []

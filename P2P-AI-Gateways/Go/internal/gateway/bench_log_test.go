@@ -52,7 +52,7 @@ func TestBenchLogPagesForReplica(t *testing.T) {
 			got = append(got, l.(string))
 		}
 	}
-	// Writes a cross-language vector for the master's replica tests (nexus-p2p-private bench_replica.test.ts) when asked.
+	// Writes a cross-language vector for the master's replica tests (the private master repository, bench_replica.test.ts) when asked.
 	if out := os.Getenv("NBS_BENCH_LOG_VECTOR"); out != "" {
 		v, _ := json.MarshalIndent(Map{"public_key": hex.EncodeToString(pub), "lines": got}, "", " ")
 		if err := os.WriteFile(out, v, 0o600); err != nil {

@@ -386,7 +386,7 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 	timeout, okTimeout := wholeIn(body, "timeout_s", int(agentMinTimeout.Seconds()), int(agentMaxTimeout.Seconds()), int(agentDefaultTimeout.Seconds()))
 	maxTok, okTok := wholeIn(body, "max_tokens", 1, max(1, g.Cfg.MaxOutputTokens), 0)
 	minA, maxA := int(agentMinApprovalTimeout.Seconds()), int(agentMaxApprovalTimeout.Seconds())
-	approval, okApproval := wholeIn(body, "approval_timeout_s", minA, maxA, int(agentDefaultApprovalTimeout.Seconds()))
+	approval, okApproval := wholeIn(body, "approval_timeout_s", minA, maxA, min(maxA, defaultApprovalS(timeout)))
 	// SECURITY: the optional "licence" block is the caller's request-level constraint on model
 	// routing (page 12 / ADR-047). It is parsed and range-checked here, once, and stored on the
 	// run record: each step then intersects it with the project's flow constraint and enforces

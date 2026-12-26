@@ -1398,13 +1398,43 @@ const (
 	rejectDrainMaxWait = 10 * time.Second
 )
 
-// drainCapKey carries the listener's body cap (GATEWAY_MAX_BODY_BYTES) to drainRejected. Set by g.handle and the
-// node listener.
+// drainCapKey carries the listener's body cap (GATEWAY_MAX_BODY_BYTES) to drainRejected, as a drainState. Set by
+// g.handle and the node listener.
 type drainCapKey struct{}
 
-// withDrainCap returns r with the drain bound n set.
+// drainState is what drainRejected must know about a request: the drain bound, and the body as the listener gave it
+// (nil when there is none). It is kept in the context because handlers put their own reader into r.Body.
+type drainState struct {
+	limit int64
+	body  *endBody
+}
+
+// endBody is a request body that remembers that it was read to its end. A handler may read on another goroutine.
+type endBody struct {
+	io.ReadCloser
+	end atomic.Bool
+}
+
+// Read passes the bytes on unchanged and notes the end (io.EOF).
+func (b *endBody) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	if err == io.EOF {
+		b.end.Store(true)
+	}
+	return n, err
+}
+
+// withDrainCap returns r with the drain bound n set, and with a body whose end drainRejected can see.
 func withDrainCap(r *http.Request, n int64) *http.Request {
-	return r.WithContext(context.WithValue(r.Context(), drainCapKey{}, n))
+	st := drainState{limit: n}
+	if r.Body != nil && r.Body != http.NoBody {
+		st.body = &endBody{ReadCloser: r.Body}
+	}
+	r = r.WithContext(context.WithValue(r.Context(), drainCapKey{}, st)) // a copy: the server's own request keeps its body
+	if st.body != nil {
+		r.Body = st.body
+	}
+	return r
 }
 
 // drainRejected reads what is left of the request body before an error answer is written. A request refused before
@@ -1420,13 +1450,22 @@ func withDrainCap(r *http.Request, n int64) *http.Request {
 // or large body cannot hold the handler (CWE-400, CWE-770, NIST SC-5); the per-IP limits and the lockout still count
 // every rejected request. A body declared larger than the cap is not read: the answer says "Connection: close" and
 // net/http closes, as for any oversized body. A 413 is never drained. Nothing read is kept or logged (CWE-532).
+//
+// A body the handler already read to its end is left alone, its deadline too. From that moment net/http itself reads
+// on the connection to notice a client that leaves, and a deadline set now belongs to that read. On Windows runners the
+// NEXT request on the connection then came a second late and was cancelled at its start: a well-formed call after a
+// refused one failed with "the call was abandoned" or a 502 (CI 2026-12-26, CWE-362).
 func drainRejected(w http.ResponseWriter, r *http.Request, status int) {
 	if r == nil || r.Body == nil || r.Body == http.NoBody || status == http.StatusRequestEntityTooLarge || r.ContentLength == 0 {
 		return
 	}
+	st, _ := r.Context().Value(drainCapKey{}).(drainState)
+	if st.body != nil && st.body.end.Load() {
+		return // nothing is left, and the connection's read now belongs to net/http
+	}
 	limit := int64(rejectDrainBytes)
-	if v, ok := r.Context().Value(drainCapKey{}).(int64); ok && v > limit {
-		limit = min(v, rejectDrainMax)
+	if st.limit > limit {
+		limit = min(st.limit, rejectDrainMax)
 	}
 	if r.ContentLength > limit {
 		w.Header().Set("Connection", "close") // not read: tell the client the connection ends with this answer
@@ -1565,7 +1604,7 @@ func (g *Gateway) auth(ip string, r *http.Request, admin bool) (*APIKey, *apiErr
 		return gk, nil
 	}
 	tok := bearer(r)
-	k := g.Keys.Authenticate(tok)
+	k, storeErr := g.Keys.authenticate(tok)
 	if k == nil {
 		// Universal account tokens (accounts_accept.go), only when GATEWAY_ACCOUNTS_ACCEPT=on.
 		// SECURITY: an account never passes an admin check: its key is role user (CWE-269).
@@ -1578,6 +1617,13 @@ func (g *Gateway) auth(ip string, r *http.Request, admin bool) (*APIKey, *apiErr
 			}
 			return nil, ae
 		}
+	}
+	if k == nil && storeErr != nil {
+		// The shared key store did not answer: nobody knows whether this key is good. SECURITY: still refused (fail
+		// closed), but not counted as a guess, or a short outage would lock out every address with a good key (CWE-645).
+		e := newErr(503, "the shared state of this gateway is not reachable; retry shortly", "unavailable")
+		e.retry = 2
+		return nil, e
 	}
 	if k == nil {
 		g.fails.Failure(ip)
@@ -1599,7 +1645,7 @@ func (g *Gateway) auth(ip string, r *http.Request, admin bool) (*APIKey, *apiErr
 	// route is refused here, before any handler (key_issuer.go; NIST AC-6, CWE-269).
 	if k.Role == roleKeyIssuer {
 		if !keyIssuerRoute(r.Method, r.URL.Path) {
-			return nil, newErr(403, "a key_issuer key may only create user keys and delete the keys it created", "forbidden")
+			return nil, newErr(403, "a key_issuer key may only create user keys, delete the keys it created and read the model list", "forbidden")
 		}
 		return k, nil
 	}
@@ -2125,6 +2171,17 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		if e != nil {
 			return e
 		}
+		for f := range b {
+			// SECURITY: a field that this route does not know is refused, as PATCH does. Ignoring it would leave the
+			// operator with a key that is wider than they asked for (CWE-636, CWE-915).
+			if !keyCreateFields[f] && !capFieldNames[f] {
+				return newErr(400, "unknown field "+safeField(f), "invalid_request")
+			}
+		}
+		extra, xe := parseExtraCaps(b) // the request and project caps PATCH takes (caps.go)
+		if xe != nil {
+			return newErr(400, xe.Error(), "invalid_request")
+		}
 		var cap *int64
 		var rps *float64
 		if v, has := b["monthly_token_cap"]; has && v != nil {
@@ -2185,6 +2242,14 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		}
 		if err != nil {
 			return newErr(400, err.Error(), "invalid_request")
+		}
+		if extra.any() {
+			updated, cerr := g.Keys.SetExtraCaps(key.ID, extra)
+			if cerr != nil {
+				g.Keys.Delete(key.ID) // SECURITY: never leave a key behind without the caps it was asked with (CWE-636)
+				return newErr(400, cerr.Error(), "invalid_request")
+			}
+			key = updated
 		}
 		if licSet && keyLic != nil {
 			updated, lerr := g.Keys.SetKeyLicence(key.ID, keyLic)
@@ -3625,6 +3690,18 @@ func errAllBusy() *apiErr {
 	return e
 }
 
+// engineRefused reports whether a node's HTTP status means its engine will not take this request as it is written:
+// 400 and 422. The answer to the caller is then a 400 and not a 502, so nobody retries a request that cannot work.
+func engineRefused(status int) bool {
+	return status == http.StatusBadRequest || status == http.StatusUnprocessableEntity
+}
+
+// errEngineRefused is the answer when every node that had room refused the request itself.
+// SECURITY: fixed words; the engine's own text stays on the node (CWE-209).
+func errEngineRefused() *apiErr {
+	return newErr(400, "the engine of this model refused the request; the model may not support the pictures, tools or options in it", "unsupported_request")
+}
+
 func failErr(nodes []*Node, last string) *apiErr {
 	if len(nodes) > 0 {
 		return newErr(502, last, "upstream_error")
@@ -3665,6 +3742,11 @@ func (g *Gateway) served(j *job, l *NodeLease) {
 	g.mu.Lock()
 	j.Tier = l.n.Cluster
 	j.ModelEngine = l.n.ModelEngine
+	if isNativeModel(j.Model) {
+		// A `nexus/` name is only ever answered by the node's native runtime (native_lane.go), whatever engine the node
+		// uses for its other models.
+		j.ModelEngine = laneNexusNative
+	}
 	j.Schedule = l.Why
 	j.node = l.n.Name
 	g.mu.Unlock()
@@ -3739,7 +3821,7 @@ func (g *Gateway) observeNodeStats(n *Node, m Map) {
 
 // replan (may be nil) lets a request that met a node fault wait briefly for a full node (failover_wait.go).
 func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j *job, replan replanFunc) (Map, *apiErr) {
-	last, tried, busy := "no capacity", 0, 0
+	last, tried, busy, refused := "no capacity", 0, 0, 0
 	w := g.walkPlan(ctx, nodes, body, replan)
 	model, _ := body["model"].(string)
 	mv := g.newJobMover(j, model) // job_failover.go: bounded, trust- and digest-checked moves of a running job
@@ -3792,6 +3874,10 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 			io.Copy(io.Discard, resp.Body)
 			resp.Body.Close()
 			g.Reg.Release(l, Outcome{})
+			if engineRefused(resp.StatusCode) { // another node may run an engine that takes this request
+				refused++
+				continue
+			}
 			return nil, newErr(502, fmt.Sprintf("upstream rejected request (%d)", resp.StatusCode), "upstream_error")
 		}
 		var out Map
@@ -3821,6 +3907,9 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 	if tried == 0 {
 		return nil, failErr(nil, last)
 	}
+	if refused > 0 && refused+busy == tried {
+		return nil, errEngineRefused()
+	}
 	if busy == tried {
 		return nil, errAllBusy()
 	}
@@ -3832,7 +3921,7 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 
 // callStream fails over only until the first chunk has been emitted. replan: see callNonStream.
 func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *job, emit func(Map) error, replan replanFunc) *apiErr {
-	last, tried, busy := "no capacity", 0, 0
+	last, tried, busy, refused := "no capacity", 0, 0, 0
 	w := g.walkPlan(ctx, nodes, body, replan)
 	model, _ := body["model"].(string)
 	mv := g.newJobMover(j, model) // job_failover.go
@@ -3881,6 +3970,10 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 				continue
 			}
 			g.Reg.Release(l, Outcome{})
+			if engineRefused(resp.StatusCode) { // see callNonStream
+				refused++
+				continue
+			}
 			return newErr(502, fmt.Sprintf("upstream rejected request (%d)", resp.StatusCode), "upstream_error")
 		}
 		g.served(j, l)
@@ -3965,6 +4058,9 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 	}
 	if tried == 0 {
 		return failErr(nil, last)
+	}
+	if refused > 0 && refused+busy == tried {
+		return errEngineRefused()
 	}
 	if busy == tried {
 		return errAllBusy()
@@ -4257,9 +4353,11 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 	}
 	// Engine policy and routing mode (engine_routing.go, route_ladder.go; GATEWAY_ENGINE_ROUTING=auto only). They only
 	// reorder or narrow the planned nodes, after every trust and licence filter (NIST AC-4).
+	policyLeftNone := false // the client's own engine or route header removed the last node
 	if routed, ee := g.engineRoute(r, c, finals); ee != nil {
 		return ee
 	} else {
+		policyLeftNone = len(finals) > 0 && len(routed) == 0
 		finals = routed
 	}
 	finals = g.fitRoute(c, finals)   // NR-15 fit-card order inside each tier, GATEWAY_FIT_ROUTING=on only (fit_routing.go)
@@ -4273,6 +4371,13 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 			e.retry = 2
 			return e
 		}
+	}
+	if policyLeftNone {
+		// Nodes at the required trust level exist, so the trust text below would name the wrong reason. Fixed text, no
+		// node names or counts (CWE-200).
+		e := newErr(503, "no available node fits X-P2P-Engine-Policy and X-P2P-Route", "no_eligible_node")
+		e.retry = 2
+		return e
 	}
 	if pick != nil && len(finals) > 0 {
 		// SECURITY: the client's tier or peer narrows the final nodes and the draft nodes alike (NIST AC-4). An
@@ -4427,7 +4532,7 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 			if len(data) > int(g.Cfg.MaxAttachmentBytes) {
 				return fail(newErr(413, "attachment too large", "too_large"))
 			}
-			gz, _ := GzipBody(data, g.Cfg.CompressMinBytes)
+			gz := gzipAlways(data) // the node always unpacks this field, so a small file must be packed as well
 			nodeFiles = append(nodeFiles, Map{
 				"name":         rec.Filename,
 				"gzip_b64":     base64.StdEncoding.EncodeToString(gz),
@@ -4438,7 +4543,9 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		c.Files = nodeFiles
 	}
 	body := c.nodeBody(msgs, c.Stream, c.Tools, c.Options)
-	w.Header().Set("X-P2P-Workspace-Id", c.WorkspaceID)
+	if c.WorkspaceID != "" { // only a request with a workspace has one; an empty header says nothing
+		w.Header().Set("X-P2P-Workspace-Id", c.WorkspaceID)
+	}
 	w.Header().Set("X-P2P-Job-Id", j.ID)
 	g.setLicenceReceipt(w.Header(), c.Model) // ADR-056 D59 receipts (licence_facts.go)
 	g.metrics.observeLatency(latDispatch, "", time.Since(accepted).Seconds())

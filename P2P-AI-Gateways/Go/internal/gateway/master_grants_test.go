@@ -200,7 +200,7 @@ func TestMasterGrantsOffAndSettings(t *testing.T) {
 	}
 }
 
-// TestMasterGrantVectorFromTheMasterSide verifies a grant and request made by the master's own code (P2P-AI-Private
+// TestMasterGrantVectorFromTheMasterSide verifies a grant and request made by the master's own code (the private master repository
 // master/registry/src/master_grants.ts, vector pinned there by tests/master_grants.test.ts), so both sides agree on
 // every byte. The vector holds test keys only.
 func TestMasterGrantVectorFromTheMasterSide(t *testing.T) {

@@ -54,7 +54,7 @@ const (
 
 // DefaultMasterURL and DefaultMasterHubKeys are the master gateway's address and command keys built into releases
 // (ADR-032 M7). Both are empty until the master is live: GATEWAY_MASTER=on is then dormant and sends nothing.
-// TODO(security): set both in the release that ships the live master, from the key ceremony in P2P-AI-Private.
+// TODO(security): set both in the release that ships the live master, from the key ceremony in the private master repository.
 var (
 	DefaultMasterURL     = ""
 	DefaultMasterHubKeys []string

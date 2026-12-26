@@ -9,6 +9,15 @@ cd "$root"
 
 step() { echo "==> $1"; }
 
+# Three required tests draw the tray and app icons and are skipped without Pillow; the gate at the end then refuses the
+# whole run. Say so now, not after an hour (an outdated machine lost whole runs to this until 2026-12-26).
+# SECURITY: nothing is installed here; the command names the hash-pinned file (CWE-494).
+if ! python3 -c 'import PIL.Image' >/dev/null 2>&1; then
+  echo "test-all needs Pillow in the Python it uses ($(command -v python3 || echo 'python3 not found')). Install it with:" >&2
+  echo "  python3 -m pip install --require-hashes -r P2P-AI-Nodes/Python/requirements-gui.txt" >&2
+  exit 1
+fi
+
 # PRC-H-01: skip-gate (PRC-E-09). A run that "passes" because a required test was skipped or never ran is a
 # false green. Each suite that can emit a machine-readable report writes one from the SAME test invocation
 # (not a second run), and after every suite passes this script runs scripts/check_required_tests.py over those

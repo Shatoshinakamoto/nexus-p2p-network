@@ -78,6 +78,9 @@ type Scheduler struct {
 	rr       int       // parallel round-robin cursor
 	now      func() time.Time
 	closed   bool
+	// OnFree, when set before the first job, is called (never under s.mu) with an upstream that had no slot until a
+	// job of another upstream ended, so its gateway can be told at once and not at the next heartbeat (slot_update.go).
+	OnFree func(up string)
 }
 
 // NewScheduler builds a scheduler for the given upstreams (at least one; the first is main). weights may be nil
@@ -259,12 +262,25 @@ func (s *Scheduler) Cancel(up, job string) bool {
 // Done releases the slot of a job that Submit answered "run" for, or that a start callback started.
 func (s *Scheduler) Done(up string) {
 	s.mu.Lock()
+	full := []string{} // the other upstreams that can start nothing right now
+	if s.OnFree != nil {
+		for _, u := range s.order {
+			if u != up && s.online[u] && s.loadLocked(u).Available == 0 {
+				full = append(full, u)
+			}
+		}
+	}
 	if s.running[up] > 0 {
 		s.running[up]--
 		s.total--
 	}
 	s.mu.Unlock()
 	s.Kick()
+	for _, u := range full {
+		if s.Load(u).Available > 0 {
+			s.OnFree(u)
+		}
+	}
 }
 
 // Kick starts every queued job that may start now: main first (main-first mode) or round robin (parallel).
@@ -346,6 +362,11 @@ type UpstreamLoad struct {
 func (s *Scheduler) Load(up string) UpstreamLoad {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.loadLocked(up)
+}
+
+// loadLocked is Load for a caller that holds s.mu.
+func (s *Scheduler) loadLocked(up string) UpstreamLoad {
 	if !s.known(up) {
 		return UpstreamLoad{}
 	}

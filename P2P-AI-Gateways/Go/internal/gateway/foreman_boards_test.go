@@ -104,3 +104,68 @@ func TestForemanBoardTaskClaimReportRelease(t *testing.T) {
 		t.Fatalf("a person's claim was taken over: %d", r.status)
 	}
 }
+
+// TestForemanBoardLostClaimStaysWithTheWinner: two gateways claimed the same task of a shared board and the other one won
+// at the exchange. Whatever this gateway's grant does afterwards, the winner keeps the task (NIST AC-4, CWE-863, CWE-367).
+func TestForemanBoardLostClaimStaysWithTheWinner(t *testing.T) {
+	ae, _, tools, grants := foremanEnv(t, true)
+	ae.gw.Cfg.Fabric.Boards = "local"
+	const winner = "fg_0123456789abcdef01234567@w-other"
+	for i, end := range []string{"failed", "done", "revoked"} {
+		task := "t-" + end
+		if r := ae.call("POST", boardsPath+"/roadmap", adminKey, Map{"op": "add", "task": task}); r.status != 200 {
+			t.Fatalf("add: %d %s", r.status, r.text)
+		}
+		r := ae.call("POST", "/v1/foreman/grants", adminKey, Map{"model": "m", "goal": "do it",
+			"board_task": Map{"board": "roadmap", "task": task}})
+		if r.status != 201 {
+			t.Fatalf("grant: %d %s", r.status, r.text)
+		}
+		gid := r.json["id"].(string)
+		waitFor(t, func() bool { return grants.len() >= i+1 }, "run_grant delivered")
+		// What the merge of the other gateway's later claim leaves on this board.
+		if r := ae.call("POST", boardsPath+"/roadmap", adminKey, Map{"op": "claim", "task": task, "who": winner}); r.status != 200 {
+			t.Fatalf("claim: %d %s", r.status, r.text)
+		}
+		if end == "revoked" {
+			if v := ae.call("DELETE", "/v1/foreman/grants/"+gid, adminKey, nil); v.status != 200 {
+				t.Fatalf("revoke: %d", v.status)
+			}
+		} else if st, _ := tools.post("/v1/node/foreman_report", tools.token, Map{"grant_id": gid, "status": end, "steps": 1,
+			"summary": ""}); st != 200 {
+			t.Fatalf("report %s: %d", end, st)
+		}
+		if got := boardRows(t, ae.env, "roadmap")[task]; got["assignee"] != winner || got["status"] != "doing" || got["last_result"] != nil {
+			t.Errorf("%s by the grant that lost changed the winner's task: %v", end, got)
+		}
+	}
+}
+
+// TestForemanBoardClaimIsRefusedWhenTheHolderChanged: a claim that comes between the check and the write wins; the later
+// one writes nothing (CWE-367).
+func TestForemanBoardClaimIsRefusedWhenTheHolderChanged(t *testing.T) {
+	ae, _, _, _ := foremanEnv(t, true)
+	ae.gw.Cfg.Fabric.Boards = "local"
+	if r := ae.call("POST", boardsPath+"/roadmap", adminKey, Map{"op": "add", "task": "one"}); r.status != 200 {
+		t.Fatalf("add: %d", r.status)
+	}
+	body := Map{"board_task": map[string]any{"board": "roadmap", "task": "one"}}
+	admin := &APIKey{Role: "admin"}
+	first, e1 := ae.gw.foremanBoardTask(body, admin)
+	second, e2 := ae.gw.foremanBoardTask(body, admin)
+	if e1 != nil || e2 != nil {
+		t.Fatalf("both requests see a free task: %v %v", e1, e2)
+	}
+	a, b := &foremanGrant{ID: "fg_aaaaaaaaaaaaaaaaaaaaaaaa", BoardTask: first}, &foremanGrant{ID: "fg_bbbbbbbbbbbbbbbbbbbbbbbb", BoardTask: second}
+	if !ae.gw.foremanBoardClaim(a) || ae.gw.foremanBoardClaim(b) {
+		t.Fatal("exactly the first claim must succeed")
+	}
+	ae.gw.foremanBoardUnclaim(b) // the loser cannot give the winner's task back either
+	if got := boardRows(t, ae.env, "roadmap")["one"]; got["assignee"] != ae.gw.boardClaimID(a) || got["status"] != "doing" {
+		t.Fatalf("the task must stay with the first grant: %v", got)
+	}
+	ae.gw.foremanBoardUnclaim(a)
+	if got := boardRows(t, ae.env, "roadmap")["one"]; got["assignee"] != "" || got["status"] != "open" {
+		t.Fatalf("an unstarted grant gives its task back: %v", got)
+	}
+}

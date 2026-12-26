@@ -1,0 +1,11 @@
+id: 2026-12-26_164205Z_gateway_afd3dca
+verdict: pass
+verdict_reason: Everything that can run here passes.
+passed: 5785
+failed: 0
+skipped: 45
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: afd3dcac4
+machine: cloud

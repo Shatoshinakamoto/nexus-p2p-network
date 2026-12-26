@@ -191,7 +191,7 @@ export function LicencePanel({ profile = "default", onBlockChange, initial }: { 
           <div className="max-h-72 overflow-y-auto rounded border border-white/10 p-2">
             {selectable.map((l) => <CheckRow key={l.id} checked={accepted.includes(l.id)} onChange={() => setAccepted((v) => toggle(v, l.id))} label={`${l.id} (${l.spdx})`} hint={l.plain} />)}
           </div>
-          <p className="mt-2 text-xs text-slate-500">No selection means no accepted-id filter (required properties still apply). Unknown licences are still refused unless you allow them explicitly below.</p>
+          <p className="mt-2 text-xs text-slate-500">Choose at least one: with none, the gateway refuses every model with a known licence. Unknown licences are refused unless you allow them below.</p>
         </div>
         <div className="space-y-3">
           <div>

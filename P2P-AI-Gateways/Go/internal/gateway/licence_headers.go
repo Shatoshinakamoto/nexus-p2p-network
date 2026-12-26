@@ -600,6 +600,11 @@ func resolveRequestLicence(r *http.Request, key *APIKey, b Map, p2pPol parsedLic
 	}
 	var bodyPol parsedLicencePolicy
 	if b != nil {
+		// SECURITY: "license" at the top level was ignored, so a caller believed in a rule that did not hold
+		// (CWE-863). Both spellings stay valid inside "p2p".
+		if _, wrong := b["license"]; wrong {
+			return parsedLicencePolicy{}, newErr(400, "the field is spelled \"licence\"", "invalid_request")
+		}
 		if req, acc, e := parseLicenceConstraint(b["licence"]); e != nil {
 			return parsedLicencePolicy{}, e
 		} else {

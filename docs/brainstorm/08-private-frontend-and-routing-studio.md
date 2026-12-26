@@ -1,4 +1,4 @@
-# 08 · The P2P-AI-Private web frontend and the routing studio
+# 08 · The private master's web frontend and the routing studio
 
 <!--
   Purpose: design the master's web frontend (private repository, ADR-043 proposal) as one workspace that takes the
@@ -17,7 +17,7 @@
 The table names feature *patterns* these products are known for, as inspiration. Nothing is copied, and no product
 endorses P2P-AI. Product names are trademarks of their owners.
 
-| Pattern | Seen in (examples) | P2P-AI-Private version |
+| Pattern | Seen in (examples) | The private master repository version |
 |---|---|---|
 | Projects with their own files, instructions and memory | ChatGPT Projects, Claude Projects | Project = gateway project (workspace, context pool, experience store); per-project routing profile |
 | Side-by-side artifact or canvas next to the chat | Claude artifacts, ChatGPT canvas | Right pane shows the artifact: diff, file, plan graph, test report, rendered page |

@@ -254,6 +254,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/audit_playbooks_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/autocluster.go
 644 P2P-AI-Gateways/Go/internal/gateway/autocluster_sim_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/b_faults_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker.go
 644 P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/batch3_eval_test.go
@@ -388,6 +389,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/dual_ledger.go
 644 P2P-AI-Gateways/Go/internal/gateway/dual_ledger_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/dual_ledger_verify_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/e_faults_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/edit_lint.go
 644 P2P-AI-Gateways/Go/internal/gateway/edit_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/edit_tools_test.go
@@ -1299,6 +1301,7 @@
 644 P2P-AI-Nodes/Go/internal/node/assign_pull.go
 644 P2P-AI-Nodes/Go/internal/node/assign_pull_test.go
 644 P2P-AI-Nodes/Go/internal/node/autoload_test.go
+644 P2P-AI-Nodes/Go/internal/node/b_faults_test.go
 644 P2P-AI-Nodes/Go/internal/node/backend_breaker.go
 644 P2P-AI-Nodes/Go/internal/node/backend_breaker_test.go
 644 P2P-AI-Nodes/Go/internal/node/backend_dial_test.go
@@ -1328,6 +1331,7 @@
 644 P2P-AI-Nodes/Go/internal/node/embed_test.go
 644 P2P-AI-Nodes/Go/internal/node/engine_lanes.go
 644 P2P-AI-Nodes/Go/internal/node/engine_lanes_test.go
+644 P2P-AI-Nodes/Go/internal/node/engine_refusal.go
 644 P2P-AI-Nodes/Go/internal/node/event_seq_test.go
 644 P2P-AI-Nodes/Go/internal/node/executor.go
 644 P2P-AI-Nodes/Go/internal/node/executor_limits_test.go
@@ -1456,6 +1460,7 @@
 644 P2P-AI-Nodes/Go/internal/node/shared_backend_test.go
 644 P2P-AI-Nodes/Go/internal/node/slot_split.go
 644 P2P-AI-Nodes/Go/internal/node/slot_split_test.go
+644 P2P-AI-Nodes/Go/internal/node/slot_update.go
 644 P2P-AI-Nodes/Go/internal/node/sys_other.go
 644 P2P-AI-Nodes/Go/internal/node/sys_windows.go
 644 P2P-AI-Nodes/Go/internal/node/testdata/fit/nexus-fit-qwen2.5-0.5b.json

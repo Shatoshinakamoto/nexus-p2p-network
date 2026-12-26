@@ -57,7 +57,7 @@ small pull requests and ticks its items here when they merge.
 | Topic | Work stream |
 |---|---|
 | Sections 2, 5 and 13 (status refresh, node parity, end-to-end tests) | Roadmap thread ("Finish the P2P-AI roadmap") |
-| Master gateway and P2P-AI-Stuns (ADR-032, PR #604, P2P-AI-Private) | Master gateway thread |
+| Master gateway and P2P-AI-Stuns (ADR-032, PR #604, the private master repository) | Master gateway thread |
 | Busy-node heartbeat with real models (PR #605) | Heartbeat thread |
 | Release builds (PR #603), 24 h soak (PR #602) | Release and soak threads (releases paused) |
 
@@ -312,7 +312,7 @@ All Proposed. Nothing is built. Detail and experiments: [brainstorm/Brainstormed
 
 ## 16b. Pass 6 cross-repo runtime/UX/ops plan (2026-12-04)
 
-Planning record only (no runtime code change in this pass): [brainstorm/14-runtime-restructure-and-cross-repo-plan.md](brainstorm/14-runtime-restructure-and-cross-repo-plan.md). It maps the 2026-12-04 request into testable, software-only work (no hardware/model-weight changes) across P2P-AI, nexus-engine, P2P-AI-IDE, P2P-AI-Private.
+Planning record only (no runtime code change in this pass): [brainstorm/14-runtime-restructure-and-cross-repo-plan.md](brainstorm/14-runtime-restructure-and-cross-repo-plan.md). It maps the 2026-12-04 request into testable, software-only work (no hardware/model-weight changes) across P2P-AI, nexus-engine, P2P-AI-IDE, the private master repository.
 
 | Ask (concrete) | Primary repo | Existing anchor | Next proof / gate |
 |---|---|---|---|
@@ -324,9 +324,9 @@ Planning record only (no runtime code change in this pass): [brainstorm/14-runti
 | Engine-aware mixed routing (ollama/nexus-proxy/native) | P2P-AI | E1-E3, D14/ADR-041 | parity + licence + capacity refusal order tests |
 | Tool-only sandbox nodes + sync | P2P-AI | D18/D19/M1b | advert+pairing contract; CRDT/Merkle tests |
 | Auto clustering (N ollama / N nexus / N total) | P2P-AI | D17/ADR-042 | 500-event simulation; Erlang C sizing; feature flag |
-| Multi-OS docker dev env / sandboxed barebone node | P2P-AI + P2P-AI-Private | M10, page 13, ADR-033/039 | Codex sandbox contract port (`rust-v0.172.0`, Apache-2.0) + no-egress tests |
-| Licence checkbox UI + per-project profile store | P2P-AI + P2P-AI-Private | D29/D30 landed core | profile store producer + desktop/web checkbox UI |
-| Private master/frontend routing studio | P2P-AI-Private | ADR-032/043/045, master-gateway docs | consume public schema; admin-scope audit; no secrets |
+| Multi-OS docker dev env / sandboxed barebone node | P2P-AI + the private master repository | M10, page 13, ADR-033/039 | Codex sandbox contract port (`rust-v0.172.0`, Apache-2.0) + no-egress tests |
+| Licence checkbox UI + per-project profile store | P2P-AI + the private master repository | D29/D30 landed core | profile store producer + desktop/web checkbox UI |
+| Private master/frontend routing studio | The private master repository | ADR-032/043/045, master-gateway docs | consume public schema; admin-scope audit; no secrets |
 | IDE/CLI/develop-tab parity | P2P-AI-IDE + nexus-engine | IDE I3-I7/X; nexus desktop roadmap | shared run id/artifact contract; read-only first |
 
 - [ ] Maintainer review: accept, change or reject ADR-040 (Auto/UMD), ADR-041 (NEXUS engine classes and routing), ADR-042 (auto-clustering), ADR-043 (repo split, admin scopes), ADR-044 (tool-only orchestrators, sync fabric), ADR-045 (routing profiles), ADR-046 (licence selection and detection) and ADR-047 (licence-based routing).
@@ -345,8 +345,8 @@ Planning record only (no runtime code change in this pass): [brainstorm/14-runti
 - [x] D22 / ADR-045: compare `ladder_updown`, `climb` and apex-only on the project eval set. Deterministic 30-task eval done 2026-12-25 (`pass5_eval_test.go`, `TestPass5EvalD22RoutingModesComparison`: `climb(until-solved)` cost 421/2 climbs, `ladder_bounce` 172/28 climbs, `climb_best` 160/24 climbs, `apex_only` 480/0 climbs; `orderByRung` keeps failover rungs).
 - [x] D19 / ADR-044: CRDT board property fuzz. Done 2026-12-25 (`internal/syncfabric/board_fuzz_test.go`: `TestBoardCRDTAlgebraicProperties` 60 seeded 3-replica schedules + `FuzzBoardCRDTConvergence` 127,408 execs / 0 failures verifying idempotence, commutativity, associativity, merge-order convergence, `MaxFieldsPerTask`, and hostile ID rejection).
 - [x] EV-1: offline evolved scheduler weights against a held-out replay (proposal only). Guardrail + 120-request JSONL replay eval done 2026-12-25 (`pass5_eval_test.go`, `TestPass5EvalEV1ReplayGuardrailsAndHeldOut`: off p95 59,634 ms, auto p95 71,563 ms, fit p95 69,950 ms, tuned proposal ha=0.30/la=0.10 rejected on held-out tail by 5% rule; live thresholds unchanged; hostile fleet/trace inputs refused).
-- [x] P2P-AI-Private repository exists (holds ADR-032 phase 3, P2P-AI-Private #1, 2026-11-21; confirmed by the maintainer 2026-12-03).
-- [x] RS-1 done 2026-12-08 (public `ext` + `gatewayrun`). RS-2 done 2026-12-08 in P2P-AI-Private PR 32: `master/gateway` (`cmd/master-gateway`) runs this gateway at a pinned commit through `ext` + `gatewayrun`, with an admin observe summary route; the admin frontend already lives in Private `master/web`.
+- [x] The private master repository exists (holds ADR-032 phase 3, the private master repository, #1, 2026-11-21; confirmed by the maintainer 2026-12-03).
+- [x] RS-1 done 2026-12-08 (public `ext` + `gatewayrun`). RS-2 done 2026-12-08 in the private master repository, PR 32: `master/gateway` (`cmd/master-gateway`) runs this gateway at a pinned commit through `ext` + `gatewayrun`, with an admin observe summary route; the admin frontend already lives in Private `master/web`.
 - [x] RS-5: history and secrets scan before P2P-AI goes public. **Done 2026-12-05** (HS-02 confirmed throwaway by the maintainer; private zip removed from main, ab8b4063). **Scanned 2026-12-05** (full history of P2P-AI and P2P-AI-IDE, [security/history-scan-2026-12-05.md](security/history-scan-2026-12-05.md)): the 2026-11-03 dev `.env` (rotated 2026-11-17), one throwaway federation hub key in a 2026-11-11 test log (HS-02, maintainer to confirm) and the private zip (HS-03) remain; everything else is test fixtures.
 
 ### 16.1 Pass 6 (proposed ADR-048 to ADR-051, 2026-12-03)
@@ -365,7 +365,7 @@ Source audit and designs: [brainstorm/09](brainstorm/15-source-audit-hot-path.md
 - [x] D38 / ADR-051: `BenchmarkRank1024`, R-1 (facade + grep guard) **done 2026-12-08** (41 sites -> 0, `Reg.View`), R-2 (snapshot) **built opt-in 2026-12-08** (`GATEWAY_ROUTE_SNAPSHOT=on`; 2.6x ranking throughput with parallel requests on 4 cores), RS-1 extension package **done** ([features/gateway-extensions.md](features/gateway-extensions.md)); R-3 package seams and R-4 left. Closed 2026-12-12; remaining work: PRC-F-28, PRC-F-29 ([roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md)).
 - [ ] EV-5, EV-6: offline mutation-only EP for routing FSMs; opt-in merge-recipe evaluation (research targets, proposals only).
 
-### 16.2 Pass 7 (P2P-AI-Private mirror, proposed ADR-052 and ADR-053, 2026-12-03)
+### 16.2 Pass 7 (mirror of the private master repository, proposed ADR-052 and ADR-053, 2026-12-03)
 
 Audit and designs: [brainstorm/12](brainstorm/18-private-master-audit-and-routing-studio.md). Built: directory/registry fixes P7-S1 to P7-S3, the protocol pin bump (P7-F2), the routing studio (private web), `capacity_model.py` section 17 (40 tests).
 
@@ -374,9 +374,9 @@ Audit and designs: [brainstorm/12](brainstorm/18-private-master-audit-and-routin
 - [ ] Maintainer review of ADR-052 (climb from per-class best start) and ADR-053 (evict or refuse, never clear).
 - [x] ADR-053 step 4: audit the Go gateway's limiters and caches for `clear()` resets and per-address IPv6 keys (needs Go). *(Built 2026-12-07, [features/bounded-security-state.md](features/bounded-security-state.md), [2026-12-07_191536Z_gateway_739524a](../HistoryTest/runs/2026-12-07_191536Z_gateway_739524a/RUN.md).)*
 - [x] Queue row 21: measure per-attempt overhead V and "previous task's class" accuracy from `route` records; replay through section 17. Offline deterministic sweep done 2026-12-25 (`batch3_eval_test.go`, `TestBatch3EvalQueueRow21OverheadAndClassSignal`: `V=0->0/43.56`, `V=2->1/49.35`, `V=4->1/53.90`, `V=8->2/60.00`; 20-task `V=4`: blind 621.15, 80%-accurate class 609.10, oracle 598.10). Live `route` record replay remains PC/prod-gated.
-- [x] Port the Pass 7 private changes from branch `arena/ba6119b1-p2p-ai` (folder `P2P-AI-Private/`) into the real (re-checked 2026-12-08, universal roadmap pass): the Pass 7 changes are in P2P-AI-Private (`master/web/src/studio/routing.ts` and the studio; Private PRV-08 found no drift on 2026-12-07).
-  P2P-AI-Private repository; the mirror was not merged into public main (2026-12-05).
-- [ ] RS-5 hard gate: remove `P2P-AI-Private/` and `P2P-AI-Private-main.zip` and rewrite history before P2P-AI goes public.
+- [x] Port the Pass 7 private changes from branch `arena/ba6119b1-p2p-ai` (the folder with the mirror of the private repository) into the real (re-checked 2026-12-08, universal roadmap pass): the Pass 7 changes are in the private master repository (`master/web/src/studio/routing.ts` and the studio; Private PRV-08 found no drift on 2026-12-07).
+  The private master repository; the mirror was not merged into public main (2026-12-05).
+- [ ] RS-5 hard gate: remove the folder with the mirror of the private repository and the uploaded zip of the private master repository and rewrite history before P2P-AI goes public.
 
 ### 16.3 Pass 9 (ADR-055 built; page 19 rows D43–D52 proposed, 2026-12-04)
 

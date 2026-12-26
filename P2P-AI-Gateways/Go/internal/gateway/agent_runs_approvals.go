@@ -52,6 +52,13 @@ var (
 	agentMaxApprovalTimeout     = time.Hour
 )
 
+// defaultApprovalS is how long a write call of a run with this time limit waits when the caller named no
+// approval_timeout_s: at most half of the run's time. With equal limits (both were 10 minutes) an unanswered question
+// always ended the whole run, and the model never got the documented approval_timeout refusal to go on with.
+func defaultApprovalS(runTimeoutS int) int {
+	return max(int(agentMinApprovalTimeout.Seconds()), min(int(agentDefaultApprovalTimeout.Seconds()), runTimeoutS/2))
+}
+
 // Decisions of an approval. Pending approvals have none yet (internal/agent/approval_types.go).
 const (
 	approvalApproved  = agent.ApprovalApproved

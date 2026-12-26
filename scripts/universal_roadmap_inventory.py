@@ -12,7 +12,7 @@ Purpose
     `--check` regenerates in memory and exits 1 if the committed files differ,
     so a stale count is caught by a test or a CI step.
 
-    The same file is used unchanged in P2P-AI, P2P-AI-IDE and P2P-AI-Private:
+    The same file is used unchanged in P2P-AI, P2P-AI-IDE and the private master repository:
     everything repository-specific lives in the index page, not in this code.
 
 What counts as an entry

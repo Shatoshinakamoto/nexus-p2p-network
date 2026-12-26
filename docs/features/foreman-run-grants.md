@@ -56,6 +56,10 @@ sequenceDiagram
     release the task: `assignee` is cleared, `status` becomes `open` and `last_result` is set.
   * A task someone else holds is refused with 409 `task_claimed`. The exception is a claim held by one of this
     gateway's own grants that ended without a report, which can be taken over.
+  * Only the grant that the board names as the holder can finish or release the task. After an exchange in which another
+    gateway's claim won, the report or the revoke of the grant that lost changes nothing on the board (since 2026-12-26).
+    Its run is not stopped by that. Until the first exchange each gateway sees only its own claim, so a run that ends
+    before it can still release the task.
   * On a shared board, the claim reaches the other Dev-Orchestrators through the hub
     ([sync fabric](sync-fabric.md)).
 

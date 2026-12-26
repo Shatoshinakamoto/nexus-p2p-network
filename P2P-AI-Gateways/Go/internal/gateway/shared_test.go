@@ -124,7 +124,7 @@ func TestSharedOutageFailsSafe(t *testing.T) {
 	mr.Close() // Redis goes away
 
 	// Created keys live in Redis, so they cannot be verified: fail closed.
-	eq(t, a.call("POST", "/v1/chat/completions", k, chat("a", nil)).status, 401, "unverifiable key denied")
+	eq(t, a.call("POST", "/v1/chat/completions", k, chat("a", nil)).status, 503, "unverifiable key denied, and the answer says why")
 	// admin-root is local (from GATEWAY_ADMIN_KEY) and keeps working for recovery.
 	eq(t, a.call("GET", "/v1/admin/keys", adminKey, nil).status, 200, "admin still works")
 	// Rate limiting degrades to the local limiter, it is never switched off.

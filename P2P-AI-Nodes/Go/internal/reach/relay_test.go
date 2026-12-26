@@ -375,6 +375,7 @@ func TestParseRelayURLAndNames(t *testing.T) {
 	}
 	for _, in := range []string{"http://relay.example.org/", "https://u:p@relay.example.org/", "https://relay.example.org/x",
 		"https://relay.example.org/?a=1", "https://127.0.0.1/", "https://10.0.0.1/", "https://[::1]/",
+		"https://localhost/", "https://LOCALHOST.:8443/", "https://relay.localhost/",
 		"https://" + strings.Repeat("ab", 20) + ReachSuffix + "/", "https://relay.example.org:0/", "https:///"} {
 		if _, err := ParseRelayURL(in, false); err == nil {
 			t.Errorf("accepted %s", in)
@@ -382,6 +383,9 @@ func TestParseRelayURLAndNames(t *testing.T) {
 	}
 	if _, err := ParseRelayURL("https://127.0.0.1:9/", true); err != nil {
 		t.Errorf("private allowed: %v", err)
+	}
+	if _, err := ParseRelayURL("https://localhost:9/", true); err != nil {
+		t.Errorf("localhost allowed: %v", err)
 	}
 	id := strings.Repeat("0a", 20)
 	if got, ok := ParseRelayName(strings.ToUpper(RelayName(id)) + "."); !ok || got != id {

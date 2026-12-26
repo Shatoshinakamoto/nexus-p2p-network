@@ -91,8 +91,8 @@ curl -sS -H "Authorization: Bearer $K" https://accounts.example.org/v1/admin/acc
 curl -sS -X POST -H "Authorization: Bearer $K" https://accounts.example.org/v1/admin/accounts/acct_.../disable
 ```
 
-The desktop app and the volunteer setup do not offer this service yet. When they do (A2/A3), every setting above must
-be shown there with a hover hint.
+The desktop app has an Account page to sign in. Neither the app nor the volunteer setup starts this service; when one
+does, every setting above must be shown there with a hover hint.
 
 Beside a federation hub (ADR-030 A2b), with the hub API on and tokens only for the hub's gateways:
 
