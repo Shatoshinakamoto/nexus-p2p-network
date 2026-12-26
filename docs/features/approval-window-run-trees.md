@@ -41,7 +41,9 @@ sequenceDiagram
   project; `writes_only`; `any_command` approves any sandbox command and is offered only with
   `GATEWAY_APPROVAL_WINDOW_ANY_COMMAND=on`.
 * Check commands are every `run` list of the project's flow file stages ([flow-file.md](../files/flow-file.md)) plus
-  [`.p2p/checks.json`](../files/project-checks.md), read from the project's main version, at most 32.
+  [`.p2p/checks.json`](../files/project-checks.md), read from the project's main version, at most 32. Only
+  the project's owner can change them. A window keeps to the list it was opened with: when the list changes, check commands wait for
+  a person (`checks_changed`) until a new window is opened.
 * Who (B3): owner and editors; `PUT …/approval-window/settings {"owner_only": true}` limits it to the owner.
 * At every approval the gateway looks the key up again and checks its role; a key that was deleted or lost its role
   (or a project switched to owner-only) closes the window and the call goes to the person.
@@ -69,7 +71,7 @@ sequenceDiagram
 |---|---|---|
 | Unreviewed changes for too long | Off by default; 60 minutes at most (4 h only behind an operator switch); one key, one project; memory only | NIST CM-7, AC-12; OWASP LLM06 |
 | Writes to sensitive files | Autopilot guard: CI files, VCS internals, `.env`, credential-looking content always go to a person; restoring or dropping versions too | CWE-732, CWE-798 |
-| Arbitrary commands | Only argv lists equal to a project check, compared element by element; any-command mode only behind an operator switch | CWE-78, CWE-88 |
+| Arbitrary commands | Only argv lists equal to a project check, compared element by element; any-command mode only behind an operator switch. The list is the owner's, and a list that changes during a window is not used by it | CWE-78, CWE-88, CWE-269, CWE-367 |
 | Data leaving or prompt injection | Internet and connector calls, and every call of a run that holds web or connector content, always ask | NIST AC-4; OWASP LLM01 |
 | Role changes during a window | Key and role checked at every approval; loss closes the window | NIST AC-3, CWE-613, CWE-639 |
 | Not knowing what was approved | Audit line (key, run, tool, digest; never arguments) and run event per call; the window counts them | NIST AU-2, AU-3, AU-12; CWE-532 |
@@ -126,7 +128,7 @@ Go standard library and the repository's own `internal/flow` package. No new thi
 * `window_too_long` / `mode_not_allowed`: the operator has not set `GATEWAY_APPROVAL_WINDOW_LONG` /
   `GATEWAY_APPROVAL_WINDOW_ANY_COMMAND`.
 * A write still asks during a window: the run's events show `tool.window_held` with the reason (`guard`, `command`,
-  `net`, `connector`, `web_content`, `versions`, ...).
+  `checks_changed`, `net`, `connector`, `web_content`, `versions`, ...).
 * `spawn_off` (403): `GATEWAY_SPAWN_AGENT` is off. `budget_exhausted` in a tool result: the parent has no steps, calls
   or time left for a helper. `child_limit`: 4 helpers already ran.
 * A helper seems stuck: it is waiting for an approval. The parent's events show `run.child_waiting`; decide the card
