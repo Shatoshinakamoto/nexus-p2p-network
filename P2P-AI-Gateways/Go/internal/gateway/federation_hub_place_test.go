@@ -83,8 +83,8 @@ func TestPlacementVectors(t *testing.T) {
 			order := placeOrder(p.Project, placeEligible(ms, c.Pin))
 			eq(t, len(order), len(p.Order), c.Name+": order length")
 			for i, o := range p.Order {
-				if order[i].m.ID != o.MemberID || !placeNear(order[i].score, o.Score) {
-					t.Fatalf("%s %s #%d: got %s %v, want %s %v", c.Name, p.Project, i, order[i].m.ID, order[i].score, o.MemberID, o.Score)
+				if order[i].Member().ID != o.MemberID || !placeNear(order[i].Score(), o.Score) {
+					t.Fatalf("%s %s #%d: got %s %v, want %s %v", c.Name, p.Project, i, order[i].Member().ID, order[i].Score(), o.MemberID, o.Score)
 				}
 			}
 			got := place(p.Project, c.Pin, ms, c.Projects)
@@ -108,7 +108,7 @@ func TestPlacementWorkedExample(t *testing.T) {
 		eq(t, strings.Join(place(fmt.Sprintf("proj-%d", i+1), "", ms, 4), ","), w, "4 projects")
 	}
 	// proj-1's first score is 0.1036 as the doc's table says.
-	eq(t, math.Round(placeOrder("proj-1", placeEligible(ms, ""))[0].score*1e4)/1e4, 0.1036, "doc score")
+	eq(t, math.Round(placeOrder("proj-1", placeEligible(ms, ""))[0].Score()*1e4)/1e4, 0.1036, "doc score")
 	counts := map[string]int{}
 	for i := 1; i <= 12; i++ {
 		got := place(fmt.Sprintf("proj-%d", i), "", ms, 12)

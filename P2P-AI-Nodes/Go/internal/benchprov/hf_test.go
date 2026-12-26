@@ -510,8 +510,9 @@ func TestHFRefuseOrRelease(t *testing.T) {
 // The licence list is nexus-engine's own file, and the rule is the one of nexus-share licence.rs.
 func TestHFLicenceList(t *testing.T) {
 	// nexus-engine registry/unx-license-flags.json at 1410f7e9. When it changes there: copy it, update this digest and
-	// docs/files/hf-provider-lists.md in the same reviewed change.
-	if hexSum(string(hfLicences)) != "c9ffbdd4acfa235fc74903999e0372756c575cb61cf29e9147507e72081501a7" {
+	// docs/files/hf-provider-lists.md in the same reviewed change. Normalize CRLF for Windows checkouts.
+	normLicences := strings.ReplaceAll(string(hfLicences), "\r\n", "\n")
+	if hexSum(normLicences) != "c9ffbdd4acfa235fc74903999e0372756c575cb61cf29e9147507e72081501a7" {
 		t.Fatal("data/unx-license-flags.json is not the reviewed copy")
 	}
 	for id, want := range map[string]bool{"apache-2.0": true, "Apache-2.0": true, "MIT": true, "cc0-1.0": true,

@@ -247,6 +247,8 @@ func safeReason(s string) string {
 }
 
 // payLedger appends signed receipts to an owner-only JSONL file and keeps the latest in memory.
+var errPayLedgerClosed = errors.New("payment ledger is closed")
+
 type payLedger struct {
 	mu   sync.Mutex
 	path string
@@ -353,6 +355,9 @@ func (l *payLedger) append(r PayReceipt) error {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.f == nil {
+		return errPayLedgerClosed
+	}
 	if _, err := l.f.Write(append(line, '\n')); err != nil {
 		return err
 	}
@@ -371,6 +376,9 @@ func (l *payLedger) appendServed(s PayServed) error {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.f == nil {
+		return errPayLedgerClosed
+	}
 	if _, err := l.f.Write(append(line, '\n')); err != nil {
 		return err
 	}
@@ -379,6 +387,18 @@ func (l *payLedger) appendServed(s PayServed) error {
 	}
 	l.addPayout(s)
 	return nil
+}
+
+// close releases the durable ledger handle after the gateway has drained its listeners.
+func (l *payLedger) close() error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.f == nil {
+		return nil
+	}
+	err := l.f.Close()
+	l.f = nil
+	return err
 }
 
 // list returns up to limit newest receipts, only keyID's unless all is set.

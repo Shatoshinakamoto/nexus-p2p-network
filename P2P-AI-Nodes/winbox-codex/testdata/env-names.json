@@ -1,0 +1,34 @@
+{
+  "about": "Shared test list for one rule in two languages: which environment names of a job are left out of a Windows helper's request because the sandbox library behind the helper could read them as its own settings. Read by P2P-AI-Nodes/Go/internal/sandbox/jobenv_test.go (sandboxSetting) and P2P-AI-Nodes/winbox-codex/src/contract.rs (is_library_setting). Described in docs/commands/p2p-winbox-codex.md.",
+  "left_out": [
+    "CODEX_ANYTHING",
+    "codex_anything",
+    "Codex_",
+    "SBX_ANYTHING",
+    "sbx_anything",
+    "HTTP_PROXY",
+    "http_proxy",
+    "HTTPS_PROXY",
+    "Https_Proxy",
+    "ALL_PROXY",
+    "NO_PROXY",
+    "ANY_OTHER_PROXY",
+    "npm_config_https_proxy",
+    "_PROXY"
+  ],
+  "passed_on": [
+    "PATH",
+    "TEMP",
+    "GOFLAGS",
+    "GOPROXY",
+    "PROXY",
+    "HTTP_PROXY_PORT",
+    "CODEX",
+    "CODEXHOME",
+    "MY_CODEX_DIR",
+    "SBX",
+    "SBXDEBUG",
+    "MY_SETTING",
+    "ProgramFiles(x86)"
+  ]
+}

@@ -1,0 +1,38 @@
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 2.494s
+
+OK
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.002s
+
+OK
+===== scan step: exit 0, 248 s
+  [gosec] 2026/12/22 18:49:45 Checking file: /tmp/wt-sast/P2P-AI-Clients/Go/p2pai/resources.go
+  [gosec] 2026/12/22 18:49:45 Checking package: main
+  [gosec] 2026/12/22 18:49:45 Checking file: /tmp/wt-sast/P2P-AI-Clients/Go/cmd/p2pai/main.go
+  [gosec] 2026/12/22 18:49:45 Checking file: /tmp/wt-sast/P2P-AI-Clients/Go/cmd/p2pai/mission.go
+  [gosec] 2026/12/22 18:49:45 Checking file: /tmp/wt-sast/P2P-AI-Clients/Go/cmd/p2pai/project_licence.go
+  bandit.json: 148 files, 379 findings of every severity
+  gosec-P2P-AI-Clients-darwin.json: 6 files, 7 findings of every severity, 0 packages with errors
+  gosec-P2P-AI-Clients-linux.json: 6 files, 7 findings of every severity, 0 packages with errors
+  gosec-P2P-AI-Clients-windows.json: 6 files, 7 findings of every severity, 0 packages with errors
+  gosec-P2P-AI-Gateways-darwin.json: 405 files, 422 findings of every severity, 0 packages with errors
+  gosec-P2P-AI-Gateways-linux.json: 405 files, 422 findings of every severity, 0 packages with errors
+  gosec-P2P-AI-Gateways-windows.json: 405 files, 420 findings of every severity, 0 packages with errors
+  gosec-P2P-AI-Nodes-darwin.json: 264 files, 223 findings of every severity, 0 packages with errors
+  gosec-P2P-AI-Nodes-linux.json: 275 files, 271 findings of every severity, 0 packages with errors
+  gosec-P2P-AI-Nodes-windows.json: 268 files, 310 findings of every severity, 0 packages with errors
+  semgrep.json: 4267 files, 214 findings of every severity
+===== gate step: exit 0, 0 s
+  high-severity findings: 222  in baseline: 222  new: 0  baseline entries no longer found: 0
+  note: Semgrep could not parse a part of 3 file(s) and read the rest: P2P-AI-Clients/TypeScript/src/index.ts, deploy/volunteer/setup.sh, scripts/volunteer_stack_e2e.sh
+  SAST gate: PASS
+===== gate step, one report missing (must stop): exit 2, 0 s
+  error: sast-reports/gosec-P2P-AI-Nodes-windows.json: FileNotFoundError
+===== gate step, empty list of systems (must stop): exit 1, 0 s
+  bash: line 1: GOSEC_SYSTEMS: parameter null or not set
+===== gate step, a report that says some code was not read (must stop): exit 2, 0 s
+  error: sast-reports/gosec-P2P-AI-Nodes-windows.json: gosec could not read all of the code, so its result is incomplete: x. The report has the details
+RESULT: 4 of 4 as expected

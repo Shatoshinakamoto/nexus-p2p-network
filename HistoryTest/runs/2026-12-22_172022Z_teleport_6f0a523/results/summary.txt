@@ -1,0 +1,11 @@
+id: 2026-12-22_172022Z_teleport_6f0a523
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 1
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 1643.6
+commit: 6f0a523e18cb552c9003bda6d8b5be1ff8189fc8
+machine: cloud

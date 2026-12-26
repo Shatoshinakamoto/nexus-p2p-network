@@ -38,10 +38,7 @@ func benchFileCfg(dir string) func(*Config) {
 }
 
 func restartBench(e *env) {
-	if b, has := benchBooks.Load(e.gw); has && b.(*benchBook).file != nil {
-		b.(*benchBook).file.Close()
-	}
-	benchBooks.Delete(e.gw)
+	_ = e.gw.closeBenchBook()
 }
 
 var benchCaps = Map{"caps": Map{"disk_mb": 100000, "ram_mb": 32000, "vram_mb": 0, "modalities": []string{"text"}}}

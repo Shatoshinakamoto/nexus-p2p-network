@@ -17,8 +17,11 @@ package sandbox
 //   - Writable roots: the job's workspace only (CWE-732).
 //   - Read roots: the job's fixed PATH folders only (the program's own folder and Windows' folders
 //     are added by the helper), at most 15 so the helper's limit of 16 is never hit (CWE-770).
-//   - Environment: names the helper refuses (they change how Windows finds code, CWE-426, CWE-427)
-//     and names outside its allow-list are dropped, never forwarded.
+//   - Environment: names the helper refuses (they change how Windows finds code, CWE-426, CWE-427), names
+//     outside its allow-list and names the sandbox library would read as its own settings (CWE-15, CWE-454,
+//     jobenv.go sandboxSetting) are dropped, never forwarded.
+//   - What a helper program says about a failed step stays on this computer, and the step's command is cut out of
+//     it (logHelperDetail, CWE-209, CWE-532).
 //   - origin is always "model": the helper then refuses codex-restricted, whatever the caller asks.
 //   - network is always false (NIST SC-7).
 //
@@ -29,7 +32,10 @@ package sandbox
 // Dependencies: Go standard library only.
 
 import (
+	"bytes"
 	"encoding/json"
+	"log"
+	"os"
 	"strings"
 )
 
@@ -129,7 +135,57 @@ func codexEnvName(k string) bool {
 			return false
 		}
 	}
-	return !codexDeniedEnv[strings.ToUpper(k)]
+	return !codexDeniedEnv[strings.ToUpper(k)] && !sandboxSetting(k)
+}
+
+// helperDetailMax is how much of a helper program's own messages one step keeps for the runner's log (CWE-400).
+const helperDetailMax = 2 << 10
+
+// logHelperDetail appends what the program helper wrote on its stderr for one step to the runner's log file at path
+// (Runner.HelperLog), as one line. bin and argv are the step's program and arguments. It writes nothing for an empty path
+// or an empty detail, and a log file that cannot be opened is not an error for the step.
+//
+// SECURITY: this text can name local folders and the account, so it goes to the operator's own log and never into the
+// step's output, which leaves this computer (CWE-209, CWE-532). The step's command is cut out of it (withoutCommand). It
+// is quoted, so nothing in it can look like a line of its own (CWE-117), and the caller bounds it. The file is not
+// created here: the runner opened it at start-up.
+func logHelperDetail(path, helper, bin string, argv []string, detail []byte) {
+	detail = bytes.TrimSpace(detail)
+	if path == "" || len(detail) == 0 {
+		return
+	}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	kept, note := withoutCommand(detail, bin, argv), ""
+	if len(kept) < len(detail) {
+		note = " (cut before the step's command)"
+	}
+	log.New(f, "", log.LstdFlags).Printf("sandbox: %s: %q%s", baseName(helper), kept, note)
+}
+
+// withoutCommand is detail up to the first place that names the step's program or one of its arguments.
+//
+// SECURITY: a job's command line never goes into the runner's log (CWE-532), but the libraries behind the helpers quote
+// it when a program cannot be started. It begins with the program, and the program's file name looks the same however the
+// text is quoted or escaped, so cutting there drops all of it. The arguments are looked for as well, in case a message
+// names one alone; words of up to three characters are not, because they are found in any text.
+func withoutCommand(detail []byte, bin string, argv []string) []byte {
+	words := []string{baseName(bin)}
+	if len(argv) > 1 {
+		words = append(words, argv[1:]...) // argv[0] is the program's own name for itself
+	}
+	for _, w := range words {
+		if len(w) < 4 {
+			continue
+		}
+		if i := bytes.Index(detail, []byte(w)); i >= 0 {
+			detail = detail[:i]
+		}
+	}
+	return detail
 }
 
 // buildCodexRequest turns one step into a helper request.

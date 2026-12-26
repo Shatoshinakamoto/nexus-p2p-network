@@ -34,8 +34,9 @@ package sandbox
 //     access to medium processes (the runner, the helper); window messages to medium windows are blocked (UIPI).
 //   - Fail closed: if any step of the setup fails the command is not started (exit 126); fixed messages that echo no
 //     argument (CWE-209, CWE-117).
-//   - The job's environment is the runner's: the command gets the helper's own environment explicitly, never the
-//     token's default user environment (CWE-526, CWE-427; fixed 2026-11-12).
+//   - The job's environment is the runner's: the command gets the environment the runner built explicitly, never the
+//     token's default user environment (CWE-526, CWE-427; fixed 2026-11-12). The helper itself gets the job's own
+//     variables under a prefix, so none of them is a setting of the helper (CWE-15; jobenv.go, 2026-12-22).
 //
 // Dependencies: Go standard library only (kernel32.dll and advapi32.dll through syscall.NewLazyDLL).
 
@@ -161,7 +162,7 @@ func (r *Runner) confineArgv(ws, bin string, argv []string) []string {
 		// low-integrity job helper; the step's wall limit is the runner's per-step limit, so the helper
 		// ends the command even if runStep's own kill only reaches this helper process (CWE-400).
 		return append([]string{CodexArgv0, r.CodexHelper, strconv.Itoa(r.Limits.MaxOutputBytes),
-			strconv.Itoa(r.Limits.MaxStepS), r.CodexHome, r.CodexProfile, ws, bin}, argv...)
+			strconv.Itoa(r.Limits.MaxStepS), r.CodexHome, r.CodexProfile, r.HelperLog, ws, bin}, argv...)
 	}
 	return append([]string{ConfineArgv0, strconv.Itoa(r.JobProcs), strconv.Itoa(r.JobMemoryMB), bin}, argv...)
 }
@@ -345,12 +346,13 @@ func ConfineExec(args []string) int {
 	}
 	cmd := exec.Command(args[2])
 	cmd.Args = args[3:]
-	// SECURITY: pass on the helper's own environment, which is exactly the one the runner built for the job
-	// (runner.go environ: the fixed PATH, TEMP and profile folders in the workspace, plus the job's env). Left nil,
-	// os/exec would build the child's environment from the token (CreateEnvironmentBlock), i.e. the account's own
-	// registry variables and PATH, dropping the fixed entries and the job's env and showing the job whatever the
-	// account keeps in its environment (CWE-526, CWE-427). Found by the PC test of part 3d (rd39, 2026-11-12).
-	cmd.Env = os.Environ()
+	// SECURITY: pass on exactly the environment the runner built for the job (runner.go environ: the fixed PATH, TEMP
+	// and profile folders in the workspace, plus the job's env, which reached this helper under a prefix, jobenv.go).
+	// Left nil, os/exec would build the child's environment from the token (CreateEnvironmentBlock), i.e. the
+	// account's own registry variables and PATH, dropping the fixed entries and the job's env and showing the job
+	// whatever the account keeps in its environment (CWE-526, CWE-427). Found by the PC test of part 3d (rd39,
+	// 2026-11-12).
+	cmd.Env = unpackJobEnv(os.Environ())
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: createNoWindow, Token: low}
 	err = cmd.Start()
@@ -386,7 +388,7 @@ func ConfineCheck(exe, ws string) error {
 	}
 	cmd := exec.Command(exe)
 	cmd.Args = []string{ConfineArgv0, "4", "0", exe, ConfineCheckArgv0}
-	cmd.Env = []string{"SystemRoot=" + os.Getenv("SystemRoot")}
+	cmd.Env = []string{"SystemRoot=" + systemRoot()}
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: createNoWindow}
 	out, err := cmd.CombinedOutput()
 	if err != nil {

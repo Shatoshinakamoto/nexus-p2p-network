@@ -219,21 +219,21 @@ func TestHubMemberFacts(t *testing.T) {
 func TestHubReliabilityWindow(t *testing.T) {
 	var r hubRel
 	now := time.Unix(1_800_000_000, 0)
-	eq(t, r.value(now), 0.5, "empty")
+	eq(t, r.Value(now), 0.5, "empty")
 	for i := 0; i < 8; i++ {
-		r.add(now, true)
+		r.Add(now, true)
 	}
-	r.add(now, false)
-	r.add(now.Add(-2*time.Hour), false) // two hours ago: still in the window
-	eq(t, r.value(now), 9.0/12.0, "(8+1)/(8+2+2)")
+	r.Add(now, false)
+	r.Add(now.Add(-2*time.Hour), false) // two hours ago: still in the window
+	eq(t, r.Value(now), 9.0/12.0, "(8+1)/(8+2+2)")
 	// 21 hours later every outcome is still counted; at 23 hours the one from two hours before has
 	// left the window; 25 hours later none is counted.
-	eq(t, r.value(now.Add(21*time.Hour)), 9.0/12.0, "inside 24 h")
-	eq(t, r.value(now.Add(23*time.Hour)), 9.0/11.0, "the oldest hour left")
-	eq(t, r.value(now.Add(25*time.Hour)), 0.5, "outside 24 h")
+	eq(t, r.Value(now.Add(21*time.Hour)), 9.0/12.0, "inside 24 h")
+	eq(t, r.Value(now.Add(23*time.Hour)), 9.0/11.0, "the oldest hour left")
+	eq(t, r.Value(now.Add(25*time.Hour)), 0.5, "outside 24 h")
 	// A new outcome in a reused hour slot replaces the old counts of that slot.
-	r.add(now.Add(24*time.Hour), true)
-	eq(t, r.value(now.Add(24*time.Hour)), (1.0+1)/(1.0+0+2), "slot reused after a day")
+	r.Add(now.Add(24*time.Hour), true)
+	eq(t, r.Value(now.Add(24*time.Hour)), (1.0+1)/(1.0+0+2), "slot reused after a day")
 	// A member's outcomes count through dispatch: an ok answer raises it.
 	he := newHubEnv(t, nil)
 	rm := he.joinedRaw(t, "public", Map{"public": 1})

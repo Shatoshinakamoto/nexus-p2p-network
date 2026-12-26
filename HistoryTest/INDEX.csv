@@ -2321,3 +2321,9 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_170548Z_node-address-guard_6726078,2026-12-22T17:05:48Z,node-address-guard,6726078,,cloud container,pass,60,0,14,Gateways and nodes judge the address of every connection; uploads leave no copies
 2026-12-22_170847Z_sast_6726078,2026-12-22T17:08:47Z,sast,6726078,,cloud container,pass,30,0,0,"SAST gate with gosec v2.31.0: complete scans of all three Go modules, no finding without a review"
 2026-12-22_170912Z_gateway-conformance_6726078,2026-12-22T17:09:12Z,gateway-conformance,6726078,,cloud container,partial,0,2,0,Shared API test cases on both gateways after the node address change
+2026-12-22_172022Z_teleport_6f0a523,2026-12-22T17:20:22Z,teleport,6f0a523,,cloud container,fail,0,1,0,"Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks"
+2026-12-22_174813Z_gateway_c167669,2026-12-22T17:48:13Z,gateway,c167669,,cloud container,pass,164,0,0,TypeScript gateways: broken requests and all other tests
+2026-12-22_174852Z_gateway_c167669,2026-12-22T17:48:52Z,gateway,c167669,,cloud container,pass,4,0,0,Decentralized gateway: the started program before and after the fix for broken requests
+2026-12-22_175108Z_teleport_cd28461,2026-12-22T17:51:08Z,teleport,cd28461,,cloud container,pass,68,0,14,"Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks"
+2026-12-22_184220Z_sandbox-job-env_be37089,2026-12-22T18:42:20Z,sandbox-job-env,be37089,,cloud container,pass,150,0,9,"Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)"
+2026-12-22_184731Z_sast_be37089,2026-12-22T18:47:31Z,sast,be37089,,cloud container,pass,4,0,0,"SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps"

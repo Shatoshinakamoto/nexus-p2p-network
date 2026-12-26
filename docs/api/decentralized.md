@@ -17,6 +17,9 @@ The gateway **is** the former TypeScript reference gateway (now `decentralized/g
 on top. Every base route works unchanged: health, metrics, the OpenAI and Ollama APIs, keys, usage and admin. They are
 listed on [gateway.md](gateway.md#other-gateway-languages) under "TypeScript". This page lists only what is added.
 
+A request path must begin with exactly one slash; anything else answers 400 `invalid_request` before a key is read. A base
+address that ends with a slash is the usual cause (`http://127.0.0.1:8180/` + `/v1/models`).
+
 ### Chat with a project
 
 | Method | Path | Auth | What it does |

@@ -32,6 +32,8 @@ import (
 	"sort"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
 )
 
 const orchestrationToolkitVersion = "0.3.0"
@@ -129,23 +131,8 @@ func orchestrationEnvironments(g *Gateway, c *toolCall) (Map, bool, *apiErr) {
 	return res, false, nil
 }
 
-var suggestStop = map[string]bool{"the": true, "and": true, "for": true, "with": true, "that": true, "this": true, "from": true, "into": true,
-	"you": true, "use": true, "all": true, "any": true, "are": true, "can": true, "not": true, "one": true, "its": true, "has": true}
-
-// suggestWords splits text into lower-case words of 3 or more letters or digits, without common
-// filler words, at most 64 of them.
-func suggestWords(s string) []string {
-	var out []string
-	for _, w := range strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9') }) {
-		if len(w) >= 3 && !suggestStop[w] {
-			out = append(out, w)
-			if len(out) == 64 {
-				break
-			}
-		}
-	}
-	return out
-}
+// suggestWords forwards to agent.SuggestWords (internal/agent/shortlist.go).
+func suggestWords(s string) []string { return agent.SuggestWords(s) }
 
 // orchestrationSuggestTools ranks the tools this call could use by word overlap with the task.
 //

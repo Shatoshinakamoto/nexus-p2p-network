@@ -41,7 +41,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -126,20 +125,30 @@ func (f FabricConfig) validateBenchSwarm() error {
 	return f.validateBenchSwarmJobs()
 }
 
-// benchSwarmToken reads the runtime's management token from the operator's file.
+// benchSwarmToken reads the runtime's management token from an operator-owned file.
 //
-// SECURITY: the file must not be readable by group or others on Unix (CWE-522, CWE-732); the value must be 16 to 512
-// printable ASCII characters so it cannot break out of the header (CWE-113).
+// SECURITY: refuse symlinks and path replacement (CWE-59/CWE-367), check permissions on the opened file rather than
+// a separate path lookup (CWE-732), bound the read even if the file grows, and accept only printable header-safe
+// ASCII (CWE-113). Unix uses owner-only mode bits; Windows checks the file owner and every effective allow ACE.
 func benchSwarmToken(path string) (string, error) {
-	st, err := os.Stat(path)
-	if err != nil || !st.Mode().IsRegular() || st.Size() > 4096 {
+	before, err := os.Lstat(path)
+	if err != nil || !before.Mode().IsRegular() {
 		return "", errors.New("token_file")
 	}
-	if runtime.GOOS != "windows" && st.Mode().Perm()&0o077 != 0 {
+	file, err := os.Open(path)
+	if err != nil {
+		return "", errors.New("token_file")
+	}
+	defer file.Close()
+	st, err := file.Stat()
+	if err != nil || !st.Mode().IsRegular() || st.Size() > 4096 || !os.SameFile(before, st) {
+		return "", errors.New("token_file")
+	}
+	if err := checkBenchSwarmTokenPermissions(file, st); err != nil {
 		return "", errors.New("token_file_mode")
 	}
-	raw, err := os.ReadFile(path)
-	if err != nil {
+	raw, err := io.ReadAll(io.LimitReader(file, 4097))
+	if err != nil || len(raw) > 4096 {
 		return "", errors.New("token_file")
 	}
 	tok := strings.TrimSpace(string(raw))

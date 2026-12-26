@@ -386,6 +386,9 @@ func setup(checkOnly bool) (*sandbox.Server, net.Listener, int) {
 		if !filepath.IsAbs(runner.CodexHome) || !filepath.IsAbs(runner.CodexProfile) {
 			return die(2, errors.New(backend+" needs LOCALAPPDATA and USERPROFILE (the helper's home and the protected profile)"))
 		}
+		// What the helper says about a failed step goes to the same log file, never into the job's result
+		// (validated by openLogFile; empty: the runner logs to stderr and that text is dropped).
+		runner.HelperLog = os.Getenv("P2P_SANDBOX_LOG_FILE")
 	} else if err := sandbox.ConfineCheck(exe, work); err != nil {
 		return die(2, err)
 	}

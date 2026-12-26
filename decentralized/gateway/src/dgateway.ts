@@ -15,7 +15,7 @@
 //   CWE-307), probe input is validated before signing (CWE-20) and rate limited by the base gateway's per-IP limiter.
 import type http from "node:http";
 import { Readable } from "node:stream";
-import { Gateway, ApiError, parseOpenAI, refuseRequirements, type Ctx } from "p2p-gateway";
+import { Gateway, ApiError, parseOpenAI, refuseRequirements, requestUrl, type Ctx } from "p2p-gateway";
 import { mayUse } from "p2p-gateway/core";
 import { capOutput } from "p2p-gateway/options";
 import { randomBytes } from "node:crypto";
@@ -131,7 +131,9 @@ export class DecentralizedGateway extends Gateway {
   }
 
   override async handle(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
-    const url = new URL(req.url ?? "/", "http://x");
+    const url = requestUrl(req.url);
+    // SECURITY: a target that is not a path goes to the base gateway, which counts, refuses (400) and logs it (CWE-248).
+    if (!url) return super.handle(req, res);
     if (this.totp && url.pathname.startsWith("/v1/admin/") && !(await this.secondFactor(req, res, url))) return;
     if (this.web && (req.method === "GET" || req.method === "HEAD") && this.web.owns(url.pathname)) return this.web.serve(req, res, url.pathname);
     if (isAccountPath(url.pathname)) {

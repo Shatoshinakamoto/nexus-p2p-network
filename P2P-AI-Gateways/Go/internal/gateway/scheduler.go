@@ -68,17 +68,14 @@ import (
 	"fmt"
 	"log"
 	"math"
-	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched"
 )
 
-// explainModelRe is the allow-list for model names on the admin explain route: Ollama tags such
-// as "llama3.2:1b", "org/model:tag" or "model@sha256:<hex>" (CWE-20). Kept separate from any
-// other model-name pattern so this file does not depend on the API-route files.
-var explainModelRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$`)
+var explainModelRe = sched.ExplainModelRe
 
 // Node states. Strings are part of the admin API (status, explain, state route).
 const (
@@ -130,66 +127,18 @@ const (
 	ewmaAlpha = 0.2
 )
 
-// resident is one model held in a device's memory, as far as the gateway knows.
-type resident struct {
-	Name     string  // display name (a tag); identity is Digest when known
-	Digest   string  // sha256 hex reported by the node, "" for HTTP nodes
-	GB       float64 // memory it holds on its device
-	Device   int     // index into Node.Devices (always valid: set by placement)
-	Refs     int     // requests using it right now
-	KVGB     float64 // extra context memory (KV cache) its running long-context requests hold
-	LastUsed float64 // registry clock; idle time is measured from here
-	Reported bool    // the node itself reports it loaded (attached nodes)
-	// Ctx is the context the node loaded it with and KVBPT its KV-cache bytes per token, as the node reports them
-	// (0 = not reported). Used only by the opt-in runtime routing (runtime_routing.go, ADR-048 D2 / D32).
-	Ctx   int
-	KVBPT int64
-	// unloadingUntil is set when the gateway asked the node to unload the model; until then
-	// it is neither routable nor re-added from a stale heartbeat report.
-	unloadingUntil float64
-}
+// resident is aliased from internal/registry/resident.go (ADR-051 R-3, PRC-F-28a).
+type resident = registry.Resident
 
-// nodeSched is the scheduler's per-node state. It lives in Node and is guarded by Registry.mu.
-type nodeSched struct {
-	residents        []*resident
-	quarantinedUntil float64
-	provisioning     int     // model loads in progress (set by provisioning code)
-	tps              float64 // EWMA of generated tokens per second; 0 = not measured yet
-	beff             float64 // EWMA of tokens/s x model GB (ADR-049 B_eff, GB/s); 0 = not measured yet
-	startS           float64 // EWMA of seconds from sending a job to its first answer; 0 = not measured yet
-	startAt          float64 // registry clock of the newest start sample (startHalfLife)
-	// jobTokens mirrors the node's own token bucket for jobs (Node.RatePerMin; refilled at RatePerMin/60 a second
-	// up to RatePerMin, as NODE-SPEC 7 defines it). jobTokensAt is when it was last refilled; 0 = full, not used yet.
-	jobTokens, jobTokensAt float64
-	failRate               float64 // EWMA of request outcomes, 1 = failure
-	jobS                   float64 // EWMA of a completed job's wall time in seconds (tier spill, runtime_routing.go)
-	served                 int     // requests completed (for the explain output)
-	// laneInflight counts requests in flight per engine bucket (NR-7, engine_ledger.go).
-	laneInflight map[string]int
-}
+// nodeSched is aliased from internal/registry/resident.go (ADR-051 R-3, PRC-F-28a).
+type nodeSched = registry.NodeSched
 
-// SchedulerConfig holds the scheduling knobs (GATEWAY_* env, see config.go).
-type SchedulerConfig struct {
-	IdleTTLSec    float64 // GATEWAY_MODEL_IDLE_TTL_SEC: unload a model idle this long; 0 = never
-	QuarantineSec float64 // GATEWAY_NODE_QUARANTINE_SEC: how long a failing node is skipped
-	MaxInflight   int     // GATEWAY_NODE_MAX_INFLIGHT: per-node cap on concurrent requests; 0 = none
-	KVRatio       float64 // GATEWAY_KV_CACHE_RATIO: GB per 1,000 extra context tokens per GB of model; 0 = off
-	DefaultCtx    int     // GATEWAY_DEFAULT_CONTEXT_TOKENS: context the model estimates already cover
-}
+// SchedulerConfig holds the scheduling knobs (GATEWAY_* env, see config.go), aliased from internal/registry (ADR-051 R-3).
+type SchedulerConfig = registry.SchedulerConfig
 
-// KVExtraGB is the context memory (KV cache) a request for ctx tokens of context needs on top
-// of a model estimate of need GB: KVRatio GB per 1,000 tokens above DefaultCtx, per GB of
-// model. 0 when ctx is unset (0) or within the default, or when the ratio is 0 (off).
-//
-// The ratio is a conservative rule of thumb, not a model-specific figure: with the default
-// 0.025, an 8B model (estimate 5.8 GB) gets about 0.15 GB per 1,000 extra tokens, a little
-// above its real fp16 KV cache. ctx is bounded by checkOptions (1..131072, options.go) before
-// it gets here, so the result is bounded too (CWE-190 not reachable).
+// KVExtraGB forwards to SchedulerConfig.KVExtraGB (internal/registry).
 func (r *Registry) KVExtraGB(need float64, ctx int) float64 {
-	if r.sched.KVRatio <= 0 || need <= 0 || ctx <= r.sched.DefaultCtx {
-		return 0
-	}
-	return r.sched.KVRatio * need * float64(ctx-r.sched.DefaultCtx) / 1000
+	return r.sched.KVExtraGB(need, ctx)
 }
 
 // NodeLease is one request's hold on a node. Release it exactly once.
@@ -209,21 +158,7 @@ type NodeLease struct {
 }
 
 // Outcome is what happened to a leased request.
-type Outcome struct {
-	Fault bool // the node failed (unreachable, 5xx, broken stream): counts toward quarantine
-	// Busy: the node refused the job for capacity (its job queue, concurrency or rate limit was
-	// full) and did no work. It is not a fault, so a full but healthy node is never quarantined
-	// (load test 2026-11-12: two nodes at their rate limit were both quarantined and the model
-	// answered 503 for 30 s at a time). It still lowers the node's health score a little, so the
-	// planner prefers nodes with room, and a node that always says busy sinks to the end of the
-	// order instead of being asked first every time (NIST SC-5).
-	Busy       bool
-	Tokens     int     // generated tokens (eval_count); 0 = unknown
-	GenSeconds float64 // generation time (eval_duration); 0 = use wall-clock time
-	// StartSeconds is how long the node took to start answering: a stream's time to its first chunk, measured by
-	// the gateway. 0 = derive it for a whole answer as the lease's wall time minus GenSeconds (when known).
-	StartSeconds float64
-}
+type Outcome = sched.Outcome
 
 // devices returns the per-device memory sizes routing uses for n.
 func (n *Node) devices() []float64 {
@@ -306,24 +241,12 @@ func (n *Node) hasModel(model string) bool {
 
 // findResident returns the routable resident copy of model on n. Caller holds r.mu.
 func (n *Node) findResident(model string, now float64) *resident {
-	k := modelKey(model)
-	for _, x := range n.sched.residents {
-		if modelKey(x.Name) == k && x.unloadingUntil <= now {
-			return x
-		}
-	}
-	return nil
+	return n.sched.FindResident(model, now)
 }
 
 // unloading reports whether the gateway is unloading model from n. Caller holds r.mu.
 func (n *Node) unloading(model string, now float64) bool {
-	k := modelKey(model)
-	for _, x := range n.sched.residents {
-		if modelKey(x.Name) == k && x.unloadingUntil > now {
-			return true
-		}
-	}
-	return false
+	return n.sched.IsUnloading(model, now)
 }
 
 // stateLocked derives n's state. Caller holds r.mu.
@@ -331,11 +254,11 @@ func (r *Registry) stateLocked(n *Node, now float64) string {
 	switch {
 	case !r.online(n):
 		return StateOffline
-	case r.admin[n.Name] == StateQuarantined || n.sched.quarantinedUntil > now || r.repQuarantinedLocked(n):
+	case r.admin[n.Name] == StateQuarantined || n.sched.QuarantinedUntil > now || r.repQuarantinedLocked(n):
 		return StateQuarantined
 	case r.admin[n.Name] == StateDraining:
 		return StateDraining
-	case n.sched.provisioning > 0:
+	case n.sched.Provisioning > 0:
 		return StateProvisioning
 	case n.Inflight > 0:
 		return StateBusy
@@ -408,7 +331,7 @@ func (r *Registry) fitLocked(n *Node, model string, need, kv float64, now float6
 	}
 	// Idle residents, least recently used first: the eviction order.
 	idle := []*resident{}
-	for _, x := range n.sched.residents {
+	for _, x := range n.sched.Residents {
 		if x.Refs == 0 {
 			idle = append(idle, x)
 		}
@@ -416,8 +339,8 @@ func (r *Registry) fitLocked(n *Node, model string, need, kv float64, now float6
 	sort.SliceStable(idle, func(i, j int) bool { return idle[i].LastUsed < idle[j].LastUsed })
 	// Respect the node's own cap on loaded models (NODE-SPEC max_loaded_models).
 	var forced []*resident
-	if n.MaxLoaded > 0 && len(n.sched.residents) >= n.MaxLoaded {
-		over := len(n.sched.residents) - n.MaxLoaded + 1
+	if n.MaxLoaded > 0 && len(n.sched.Residents) >= n.MaxLoaded {
+		over := len(n.sched.Residents) - n.MaxLoaded + 1
 		if over > len(idle) {
 			return fit{reason: "node is at its loaded-model limit and every model is in use"}
 		}
@@ -461,7 +384,7 @@ func (r *Registry) fitLocked(n *Node, model string, need, kv float64, now float6
 // their running requests. Caller holds r.mu.
 func (r *Registry) usedOn(n *Node, d int) float64 {
 	used := 0.0
-	for _, x := range n.sched.residents {
+	for _, x := range n.sched.Residents {
 		if x.Device == d {
 			used += x.GB + x.KVGB
 		}
@@ -533,9 +456,9 @@ func (r *Registry) scoreLocked(n *Node, f fit, maxTPS, minStart float64, now flo
 	if sp := r.speedOfLocked(n); sp > 0 && maxTPS > 0 {
 		speed = wSpeed * sp / maxTPS
 	}
-	health := wHealth * (1 - math.Min(1, n.sched.failRate))
+	health := wHealth * (1 - math.Min(1, n.sched.FailRate))
 	latency := wLatency / 2 // not measured yet: neutral
-	start := effectiveStart(n.sched.startS, n.sched.startAt, minStart, now)
+	start := effectiveStart(n.sched.StartS, n.sched.StartAt, minStart, now)
 	if start > 0 && minStart > 0 {
 		latency = wLatency * math.Max(minStart, startFloor) / math.Max(start, startFloor)
 	}
@@ -555,11 +478,11 @@ func (r *Registry) scoreLocked(n *Node, f fit, maxTPS, minStart float64, now flo
 		"components": Map{"affinity": round2(affinity), "headroom": round2(headroom), "queue": round2(queue),
 			"speed": round2(speed), "health": round2(health), "latency": round2(latency), "reputation": round2(reputation)},
 		"resident": f.resident != nil, "device": f.device, "device_gb": round2(f.total), "free_after_gb": round2(f.free),
-		"inflight": n.Inflight, "tokens_per_s": round2(n.sched.tps), "failure_rate": round2(n.sched.failRate),
-		"start_s": round3(n.sched.startS), "start_s_effective": round3(start),
+		"inflight": n.Inflight, "tokens_per_s": round2(n.sched.TPS), "failure_rate": round2(n.sched.FailRate),
+		"start_s": round3(n.sched.StartS), "start_s_effective": round3(start),
 	}
 	if r.rt.SpeedBandwidth {
-		why["bandwidth_gb_s"] = round2(n.sched.beff)
+		why["bandwidth_gb_s"] = round2(n.sched.Beff)
 	}
 	if len(f.evict) > 0 {
 		names := make([]string, 0, len(f.evict))
@@ -571,9 +494,9 @@ func (r *Registry) scoreLocked(n *Node, f fit, maxTPS, minStart float64, now flo
 	return total, why
 }
 
-func round2(f float64) float64 { return math.Round(f*100) / 100 }
+func round2(f float64) float64 { return sched.Round2(f) }
 
-func round3(f float64) float64 { return math.Round(f*1000) / 1000 }
+func round3(f float64) float64 { return sched.Round3(f) }
 
 // minStartLocked is the shortest measured start latency of any online node: the reference the latency
 // score is relative to, the same for planning and for the explanation stored with a job. 0 = none measured.
@@ -581,8 +504,8 @@ func round3(f float64) float64 { return math.Round(f*1000) / 1000 }
 func (r *Registry) minStartLocked() float64 {
 	m := 0.0
 	for _, n := range r.Nodes {
-		if r.online(n) && n.sched.startS > 0 && (m == 0 || n.sched.startS < m) {
-			m = n.sched.startS
+		if r.online(n) && n.sched.StartS > 0 && (m == 0 || n.sched.StartS < m) {
+			m = n.sched.StartS
 		}
 	}
 	return m
@@ -878,8 +801,8 @@ func (r *Registry) AcquireKV(n *Node, model string, need, kv float64) (*NodeLeas
 	res := f.resident
 	if res == nil {
 		res = &resident{Name: model, GB: need, Device: f.device}
-		if len(n.sched.residents) < maxResidents {
-			n.sched.residents = append(n.sched.residents, res)
+		if len(n.sched.Residents) < maxResidents {
+			n.sched.Residents = append(n.sched.Residents, res)
 		}
 	}
 	res.Refs++
@@ -933,24 +856,24 @@ func (r *Registry) Release(l *NodeLease, o Outcome) {
 	}
 	if o.Busy {
 		// Not a failure in a row (n.Failures is left alone) and not a success either.
-		n.sched.failRate = (1-ewmaAlpha)*n.sched.failRate + ewmaAlpha
+		n.sched.FailRate = (1-ewmaAlpha)*n.sched.FailRate + ewmaAlpha
 		r.busyRefusals++
 		// The node's own bucket is empty even if this replica's mirror is not (another client of the node, or a
 		// restart): start the mirror from empty, so no further job is sent until it would refill.
 		if n.RatePerMin > 0 {
 			r.jobTokensLocked(n, now)
-			n.sched.jobTokens = 0
+			n.sched.JobTokens = 0
 		}
 		return
 	}
-	n.sched.failRate *= 1 - ewmaAlpha
-	n.sched.served++
+	n.sched.FailRate *= 1 - ewmaAlpha
+	n.sched.Served++
 	// Tier spill (runtime_routing.go): average wall time of a completed job, bounded like start latency (CWE-20).
 	if d := now - l.start; d > 0 && d <= maxStartSeconds*10 {
-		if n.sched.jobS == 0 {
-			n.sched.jobS = d
+		if n.sched.JobS == 0 {
+			n.sched.JobS = d
 		} else {
-			n.sched.jobS = (1-ewmaAlpha)*n.sched.jobS + ewmaAlpha*d
+			n.sched.JobS = (1-ewmaAlpha)*n.sched.JobS + ewmaAlpha*d
 		}
 	}
 	n.Failures = 0 // quarantine counts failures in a row
@@ -962,10 +885,10 @@ func (r *Registry) Release(l *NodeLease, o Outcome) {
 	}
 	if o.Tokens > 0 && secs > 0.01 {
 		tps := float64(o.Tokens) / secs
-		if n.sched.tps == 0 {
-			n.sched.tps = tps
+		if n.sched.TPS == 0 {
+			n.sched.TPS = tps
 		} else {
-			n.sched.tps = (1-ewmaAlpha)*n.sched.tps + ewmaAlpha*tps
+			n.sched.TPS = (1-ewmaAlpha)*n.sched.TPS + ewmaAlpha*tps
 		}
 		if l.res != nil {
 			fitObserveLocked(n, l.res.Name, tps) // NR-15: per-model measurement (fit_routing.go)
@@ -981,14 +904,14 @@ func (r *Registry) Release(l *NodeLease, o Outcome) {
 	// cannot buy itself a better place with impossible timings (CWE-20). The gateway's own measurement of a
 	// stream's first chunk is used as it is.
 	if start > 0 && start <= maxStartSeconds {
-		if n.sched.startS == 0 {
-			n.sched.startS = start
+		if n.sched.StartS == 0 {
+			n.sched.StartS = start
 		} else {
 			// The average builds on the faded value, so a node probed again after a slow spell starts from
 			// where the score already put it.
-			n.sched.startS = (1-ewmaAlpha)*effectiveStart(n.sched.startS, n.sched.startAt, r.minStartLocked(), now) + ewmaAlpha*start
+			n.sched.StartS = (1-ewmaAlpha)*effectiveStart(n.sched.StartS, n.sched.StartAt, r.minStartLocked(), now) + ewmaAlpha*start
 		}
-		n.sched.startAt = now
+		n.sched.StartAt = now
 	}
 }
 
@@ -996,10 +919,7 @@ func (r *Registry) Release(l *NodeLease, o Outcome) {
 // node's (minStart) faded by the time since the newest sample (at), with half-life startHalfLife. s itself is
 // returned when nothing is measured, when the node is already the quickest, or when no time has passed.
 func effectiveStart(s, at, minStart, now float64) float64 {
-	if s <= 0 || minStart <= 0 || s <= minStart || at <= 0 || now <= at {
-		return s
-	}
-	return minStart + (s-minStart)*math.Exp2(-(now-at)/startHalfLife)
+	return sched.EffectiveStart(s, at, minStart, now, startHalfLife)
 }
 
 // jobTokensLocked refills and returns the mirror of n's job bucket (n.RatePerMin > 0). Caller holds r.mu.
@@ -1007,7 +927,7 @@ func (r *Registry) jobTokensLocked(n *Node, now float64) float64 {
 	s := &n.sched
 	if r.frozen {
 		// ADR-051 R-2: a snapshot is shared by concurrent rankers, so it computes the refill without storing it.
-		t, at := s.jobTokens, s.jobTokensAt
+		t, at := s.JobTokens, s.JobTokensAt
 		if at == 0 {
 			t, at = n.RatePerMin, now
 		}
@@ -1016,20 +936,20 @@ func (r *Registry) jobTokensLocked(n *Node, now float64) float64 {
 		}
 		return t
 	}
-	if s.jobTokensAt == 0 {
-		s.jobTokens, s.jobTokensAt = n.RatePerMin, now // a new node starts full, as the node's own bucket does
+	if s.JobTokensAt == 0 {
+		s.JobTokens, s.JobTokensAt = n.RatePerMin, now // a new node starts full, as the node's own bucket does
 	}
-	if dt := now - s.jobTokensAt; dt > 0 {
-		s.jobTokens = math.Min(n.RatePerMin, s.jobTokens+dt*n.RatePerMin/60)
+	if dt := now - s.JobTokensAt; dt > 0 {
+		s.JobTokens = math.Min(n.RatePerMin, s.JobTokens+dt*n.RatePerMin/60)
 	}
-	s.jobTokensAt = now
-	return s.jobTokens
+	s.JobTokensAt = now
+	return s.JobTokens
 }
 
 // takeJobTokenLocked uses one token of n's job bucket mirror for a job just sent. Caller holds r.mu.
 func (r *Registry) takeJobTokenLocked(n *Node, now float64) {
 	if n.RatePerMin > 0 && r.jobTokensLocked(n, now) >= 1 {
-		n.sched.jobTokens--
+		n.sched.JobTokens--
 	}
 }
 
@@ -1040,11 +960,11 @@ const maxStartSeconds = 600.0
 func (r *Registry) faultLocked(n *Node, now float64) {
 	r.repEventLocked(n, 0, repFault, "", false, now) // reputation (rank 9a): a failed request
 	n.Failures++
-	n.sched.failRate = (1-ewmaAlpha)*n.sched.failRate + ewmaAlpha
+	n.sched.FailRate = (1-ewmaAlpha)*n.sched.FailRate + ewmaAlpha
 	if n.Failures >= failureThreshold {
 		// SECURITY: fail-safe isolation of a misbehaving node (NIST SI-17). A heartbeat does not
 		// lift it early: a node that answers heartbeats but fails requests stays out.
-		n.sched.quarantinedUntil = now + math.Max(r.sched.QuarantineSec, 1)
+		n.sched.QuarantinedUntil = now + math.Max(r.sched.QuarantineSec, 1)
 		n.Failures = 0
 		r.quarantines++
 	}
@@ -1055,13 +975,13 @@ func (r *Registry) AddFailure(n *Node) { r.mu.Lock(); r.faultLocked(n, r.clock()
 
 // dropResidentLocked removes x from n's residents. Caller holds r.mu.
 func (r *Registry) dropResidentLocked(n *Node, x *resident) {
-	out := n.sched.residents[:0]
-	for _, y := range n.sched.residents {
+	out := n.sched.Residents[:0]
+	for _, y := range n.sched.Residents {
 		if y != x {
 			out = append(out, y)
 		}
 	}
-	n.sched.residents = out
+	n.sched.Residents = out
 }
 
 // LoadedModel is one model a node reports as loaded (NODE-SPEC capabilities loaded[]).
@@ -1086,9 +1006,9 @@ func (r *Registry) SetLoaded(n *Node, loaded []LoadedModel, est func(string) flo
 			reported[modelKey(m.Name)] = m
 		}
 	}
-	keep := n.sched.residents[:0]
+	keep := n.sched.Residents[:0]
 	seen := map[string]bool{}
-	for _, x := range n.sched.residents {
+	for _, x := range n.sched.Residents {
 		k := modelKey(x.Name)
 		m, still := reported[k]
 		switch {
@@ -1098,9 +1018,9 @@ func (r *Registry) SetLoaded(n *Node, loaded []LoadedModel, est func(string) flo
 			if m.GB > 0 {
 				x.GB = m.GB
 			}
-			if x.unloadingUntil > 0 && x.unloadingUntil <= now {
+			if x.UnloadingUntil > 0 && x.UnloadingUntil <= now {
 				// The unload did not happen (refused by node policy, or lost): normal resident again.
-				x.unloadingUntil, x.LastUsed = 0, now
+				x.UnloadingUntil, x.LastUsed = 0, now
 			}
 		case x.Refs > 0:
 			// In use right now: the report is older than our reservation; keep it.
@@ -1110,14 +1030,14 @@ func (r *Registry) SetLoaded(n *Node, loaded []LoadedModel, est func(string) flo
 		seen[k] = true
 		keep = append(keep, x)
 	}
-	n.sched.residents = keep
+	n.sched.Residents = keep
 	names := make([]string, 0, len(reported))
 	for k := range reported {
 		names = append(names, k)
 	}
 	sort.Strings(names) // deterministic device placement
 	for _, k := range names {
-		if seen[k] || len(n.sched.residents) >= maxResidents {
+		if seen[k] || len(n.sched.Residents) >= maxResidents {
 			continue
 		}
 		m := reported[k]
@@ -1132,7 +1052,7 @@ func (r *Registry) SetLoaded(n *Node, loaded []LoadedModel, est func(string) flo
 				dev, bestFree = d, free
 			}
 		}
-		n.sched.residents = append(n.sched.residents, &resident{Name: m.Name, Digest: m.Digest, GB: gb, Device: dev, LastUsed: now, Reported: true,
+		n.sched.Residents = append(n.sched.Residents, &resident{Name: m.Name, Digest: m.Digest, GB: gb, Device: dev, LastUsed: now, Reported: true,
 			Ctx: m.Ctx, KVBPT: m.KVBPT})
 	}
 }
@@ -1159,23 +1079,23 @@ func (r *Registry) SweepIdle() int {
 			continue // a relayed node's residents are its home replica's to unload (shared_relay.go)
 		}
 		// Oldest first, so on a node that keeps its last model, the most recently used one stays.
-		idle := append([]*resident{}, n.sched.residents...)
+		idle := append([]*resident{}, n.sched.Residents...)
 		sort.SliceStable(idle, func(i, j int) bool { return idle[i].LastUsed < idle[j].LastUsed })
 		for _, x := range idle {
-			if x.Refs > 0 || x.unloadingUntil > 0 || now-x.LastUsed <= r.sched.IdleTTLSec {
+			if x.Refs > 0 || x.UnloadingUntil > 0 || now-x.LastUsed <= r.sched.IdleTTLSec {
 				continue
 			}
 			if x.Reported && n.Attached {
 				live := 0
-				for _, y := range n.sched.residents {
-					if y.unloadingUntil == 0 {
+				for _, y := range n.sched.Residents {
+					if y.UnloadingUntil == 0 {
 						live++
 					}
 				}
 				if live <= 1 {
 					continue // keep the node's last model warm
 				}
-				x.unloadingUntil = now + grace
+				x.UnloadingUntil = now + grace
 				todo = append(todo, unload{n, *x})
 				continue
 			}
@@ -1251,7 +1171,7 @@ func (r *Registry) setAdminLocked(name, state string, at int64) bool {
 	case StateReady:
 		for _, n := range r.Nodes {
 			if n.Name == name {
-				n.sched.quarantinedUntil, n.Failures = 0, 0
+				n.sched.QuarantinedUntil, n.Failures = 0, 0
 			}
 		}
 		r.repClearLocked(name) // reputation (rank 9a): the node starts again from the prior
@@ -1281,7 +1201,7 @@ func (r *Registry) AdminStateOf(name string) string {
 // with +1 before sending load_model and -1 when the node answers).
 func (r *Registry) SetProvisioning(n *Node, d int) {
 	r.mu.Lock()
-	n.sched.provisioning = max(0, n.sched.provisioning+d)
+	n.sched.Provisioning = max(0, n.sched.Provisioning+d)
 	r.mu.Unlock()
 }
 
@@ -1294,8 +1214,8 @@ func (r *Registry) schedStatusLocked(n *Node) Map {
 		dl = append(dl, Map{"index": d, "total_gb": round2(size), "reserved_gb": round2(r.usedOn(n, d)),
 			"free_gb": round2(math.Max(0, size-r.usedOn(n, d)))})
 	}
-	rl := make([]Map, 0, len(n.sched.residents))
-	for _, x := range n.sched.residents {
+	rl := make([]Map, 0, len(n.sched.Residents))
+	for _, x := range n.sched.Residents {
 		e := Map{"model": x.Name, "gb": round2(x.GB), "device": x.Device, "in_use": x.Refs,
 			"idle_s": round2(math.Max(0, now-x.LastUsed))}
 		if x.Digest != "" {
@@ -1304,13 +1224,13 @@ func (r *Registry) schedStatusLocked(n *Node) Map {
 		if x.KVGB > 0 {
 			e["context_gb"] = round2(x.KVGB) // extra KV cache held by running long-context requests
 		}
-		if x.unloadingUntil > now {
+		if x.UnloadingUntil > now {
 			e["unloading"] = true
 		}
 		rl = append(rl, e)
 	}
 	out := Map{"state": r.stateLocked(n, now), "devices": dl, "resident_models": rl,
-		"tokens_per_s": round2(n.sched.tps), "failure_rate": round2(n.sched.failRate), "served": n.sched.served}
+		"tokens_per_s": round2(n.sched.TPS), "failure_rate": round2(n.sched.FailRate), "served": n.sched.Served}
 	if a := r.admin[n.Name]; a != "" {
 		out["admin_state"] = a
 	}
@@ -1324,8 +1244,8 @@ func (r *Registry) schedStatusLocked(n *Node) Map {
 	if up := upstreamStatusLocked(n); up != nil {
 		out["upstream"] = up // ADR-039 M2: what the node reports it can take from this gateway
 	}
-	if n.sched.quarantinedUntil > now {
-		out["quarantined_for_s"] = math.Ceil(n.sched.quarantinedUntil - now)
+	if n.sched.QuarantinedUntil > now {
+		out["quarantined_for_s"] = math.Ceil(n.sched.QuarantinedUntil - now)
 	}
 	return out
 }

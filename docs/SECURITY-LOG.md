@@ -13,6 +13,131 @@
   shell variable (CWE-798). `check.mjs` fails when `connect-src` is loosened or a sub-folder gets a looser rule.
 - **Verification:** `HistoryTest/runs/SITE-RUN`; `site/tools/api-pages.test.mjs` tests the policy, the addresses against the
   Go source and the quoting of the commands. The header on the live site is checked after the next publication.
+## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
+- **Type:** hardening of the CI gate; review of 20 findings
+- **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2
+- **Severity:** not scored; the gap was in our own checks.
+- **Affected:** `.github/workflows/ci-cd.yml` (job `sast`), `scripts/sast_gate.py`, `.sast-baseline.json`
+- **What was wrong:** gosec loads the files of one target system per run, and CI ran it for Linux only. 21 Go files that
+  are built only for Windows and 3 only for macOS were read by Semgrep alone.
+- **What changed:** one run per module and system (Linux, Windows, macOS), each with its own report. The gate gets every report
+  by name, so a run that wrote none stops it, and so does an empty list of modules or systems. The same rule at the same
+  line counts once.
+- **Review:** Windows: 20 high findings, all false alarms; the baseline has 18 entries with the reason for each. macOS:
+  none. Reading the code around them led to the faults of the next entry, which no scanner had reported.
+- **Dependencies:** none added; gosec v2.31.0 as before.
+- **Residual risk:** gosec reads for the processor type of the CI machine only; the code has no file for another one or for
+  another system (checked 2026-12-22). Test files are not read.
+- **Verification:** the scan step and the gate step of the workflow, run unchanged in a clean checkout: nine gosec reports
+  without a package it could not read, 222 high findings, all in the baseline, PASS; the gate stopped on a missing report, on
+  an empty list of systems and on a report with unread code
+  ([run](../HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md)). The first run on GitHub is still to come.
+
+## 2026-12-22 — Windows job runner with a helper program: a job's variables stay with its command (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned. (1) CWE-15, CWE-454. (2) CWE-15, CWE-400, CWE-770. (3) CWE-209, CWE-532
+- **Severity:** our own assessment; no EPSS without a CVE; KEV no.
+  (1) 5.4 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:N/I:L/A:L`.
+  (2) 6.5 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H`.
+  (3) 4.3 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N`
+- **Affected versions:** `p2psandbox.exe` and `p2p-winbox-codex.exe` built from `main` before this change, and only on a
+  Windows computer that somebody set up to run jobs with a helper program (both choices are opt-in, the default is `vm`):
+  `P2P_SANDBOX_BACKEND=codex-elevated` since 2026-11-30, all three; `windows-mxc` since 2026-12-07, (2) and (3). No
+  release, pre-release or published image contains these programs. The Windows VM and the Linux runner had a weaker form of
+  (2), which stays inside the limits of the job or of the container; it is fixed as well.
+- **What was fixed:** (1) A job could change settings of the sandbox library. The worst result known to us is an
+  administrator prompt on the screen of the computer that runs the job. We found no way to reach the network, to read other
+  files or to leave the sandbox with it. (2) A job could change settings of the runner's own helper process, which then used
+  more memory than the job may. (3) The helper's own error text, which can name folders and the account of the computer,
+  was part of the job's result.
+- **What to do:** build both programs again from this source and replace them together. Each of the two closes (1) by itself, so
+  the order does not matter. Until then use `vm`, or take jobs only from people you trust, and decline an administrator
+  prompt that you did not start.
+- **Why it is secure now:** a job's variables reach its command and nothing else
+  ([features/sandbox-runner.md](features/sandbox-runner.md#job-environment)). The runner's helper process gets them under a
+  prefix; a helper program gets an allow-list of the runner's own variables and the job's only as data in the request
+  (NIST CM-7, AC-6). The sandbox's settings are fixed in the program, and the library is asked before every run whether it
+  would read anything else; if so, nothing is started (fail closed, CWE-636, NIST CM-6). A run starts only when everything
+  that could make the library set itself up again is as the set-up left it (CWE-250). The helper's error text goes to the
+  runner's own log, without the job's command.
+- **Accepted risk:** a prompt can still appear when another program, such as an installed Codex CLI, changed the password of
+  the sandbox accounts; a job cannot bring that about ([features/codex-windows-sandbox.md](features/codex-windows-sandbox.md), section 6).
+- **Found by:** our own review of the scanner findings in files that are built for Windows only. No sign that anybody used
+  this is known.
+- **Dependencies:** none added or updated; one more feature of `windows-sys` 0.61 (names of account flags).
+- **Verification:** 150 tests, 0 failed: Go and Rust, on Linux and as Windows programs under Wine, and both real Windows
+  programs together; 36 deliberate changes in copies of the code, each noticed by a test; the whole Go node module with the
+  race detector, 39 packages ([run](../HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md)). Wine is not Windows: nine
+  tests were left out, and nothing ran with administrator rights. The check on a Windows computer is still to come.
+
+## 2026-12-22 — Teleport a workspace between my machines (SHP-N7)
+- **Type:** hardening (security review of a new opt-in feature)
+- **CVE / CWE / advisory:** none of our own; CWE-22, CWE-59, CWE-178, CWE-829, CWE-345, CWE-347, CWE-294, CWE-367, CWE-863,
+  CWE-409, CWE-770, CWE-312, CWE-532; NIST AC-3, IA-3, SC-8, SI-7, AU-3
+- **Severity:** not scored, no vulnerability. No new Go module. The feature runs the git program that is installed, so git was
+  looked up on 2026-12-22 (OSV, CISA KEV): CVE-2024-32002 (CVSS 3.1 AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H) and CVE-2025-48384
+  (AV:N/AC:H/PR:L/UI:R/S:C/C:H/I:H/A:H, listed in KEV since 2025-08-25) run code when a repository with a crafted submodule is
+  checked out. Teleport refuses submodules and links before git writes a file, and never clones.
+- **Affected:** new `P2P-AI-Nodes/Go/internal/teleport`, `cmd/p2pnode/teleport.go`, `internal/reach/devicetls.go` (TLS between two
+  devices that prove their own keys; the port forward now takes its settings from there, unchanged),
+  `internal/fleet/filestore.go`.
+- **What changed:** a git checkout can be handed from one machine of a fleet to another. That is a new way for files to leave a
+  machine and a new way for foreign files to get onto one, so both ends are closed by default.
+- **Why it is secure now:**
+  - Leaving: a person sees the list and says yes; a pack is made for one device key; keys and passwords that the scan knows stop
+    it, with no way around (CWE-312, CWE-522).
+  - Arriving: only from a member of this machine's own verified fleet log, asked again right before the folder appears
+    (CWE-863, CWE-367); signature before parsing (CWE-347); each pack once (CWE-294).
+  - Files: one rule for names on both ends, no links, no submodules, sizes known before anything is written, all writes confined to
+    one new private folder, and the finished checkout compared with the signed list (CWE-22, CWE-59, CWE-409, SI-7). git's memory
+    is bounded while it reads a pack: without that, 1.5 MB on the wire made it take 1.5 GiB (CWE-789).
+  - git: no hooks, no filters, no settings of a repository or a person that name a program, no refs taken from a bundle
+    (CWE-829, CWE-78).
+  - On the wire: TLS 1.3 with both device keys and always the post-quantum key exchange, inside the port forward (SC-8).
+- **Accepted risk:** a pack in a file is signed but not encrypted, and the program says so before it writes one. The scan knows
+  known shapes only. A stolen machine is a member until it is removed, so it can fill the target folder of a running inbox, and
+  a workspace may hold bad code that a person runs later. A relay learns who talks to whom, when and how much.
+- **Verification:** full local replay of the workflow with this row's tests in `HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461`
+  (pass): hostile manifests, bundles and trees, replays, two processes on one log, cut and changed lines, fuzzing, and the real
+  programs through a relay whose operator writes down every byte. What each test shows is in
+  [the feature page](features/teleport-workspace.md#8-test-evidence). The tests also found a race before the first release: the cleaning up after killed runs
+  could remove the private folder of a run in the moment it started (CWE-362; that run failed, nothing was lost). Fixed, with a
+  test that failed before. Not run on Windows or macOS.
+
+## 2026-12-22 — `--fleet-yes no` signed a fleet operation (SHP-N1, found with SHP-N7)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-20 (improper input validation), CWE-636 (not failing securely)
+- **Severity:** not scored. No CVE; a fault of our own command since it was built earlier the same day. Only the person at the
+  machine could trigger it, by writing a value behind a switch that takes none.
+- **Affected:** `p2pnode --fleet-op genesis|add|remove|label` (`P2P-AI-Nodes/Go/cmd/p2pnode`).
+- **What was wrong:** Go's `flag` package stops at the first word that belongs to no argument and ignores the rest of the line. So
+  `--fleet-yes no` counted as yes, the operation was signed without a question, and arguments behind the `no` had no effect.
+- **What changed:** both `--fleet-op` and the new `--teleport-op` refuse a line with such a word (exit code 2) before a key is read.
+- **Why it is secure now:** the command does what the whole line says, or nothing (fail closed, CWE-636).
+- **Verification:** `TestStrayWords` with both commands' arguments; the real program with `--fleet-yes no` ends with 2 and signs
+  nothing. Run: `HistoryTest/runs/2026-12-22_175108Z_teleport_cd28461` (pass).
+
+## 2026-12-22 — Decentralized gateway: one broken request no longer stops it (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned. CWE-248, CWE-400; CWE-436 for the second slash
+- **Severity:** our own assessment: 7.5 high, `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H`; no EPSS without a CVE; KEV no
+- **Affected versions:** the TypeScript gateways `decentralized/gateway` and `decentralized/gateway-core` in the pre-releases
+  `v0.1.0-alpha.1`, `v0.1.0-alpha.2`, `v0.1.0-alpha.3` and `v0.1.0-alpha.5`, and in everything built from `main` before this
+  change. The Go gateway is not concerned (checked: it answers such a request and goes on).
+- **What was fixed:** two ways in which one request, without any key, ended the whole gateway process. (1) A request line
+  whose path is not one, on the client API and on the loopback proxy of attached nodes. (2) With projects on
+  (`DGW_PROJECTS_DIR`, which `decentralized/run.mjs start` and `deploy/Dockerfile.site` set), a client that broke off in the
+  middle of a chat request; a phone that lost its connection could do that by accident.
+- **What to do:** update the gateway. No setting prevents it in an older one; a supervisor that starts the gateway again only
+  shortens the outage.
+- **Why it is secure now:** the request target is read in one place without a throw
+  (`decentralized/gateway-core/src/request_target.ts`) and refused with 400 after the lockout and the per-address limit;
+  every listener answers for a handler that throws, so an error in one request stays in that request (NIST SC-5, SI-10,
+  SI-11). A path that begins with two slashes is refused as well: a proxy in front of the gateway that filters by path sees
+  another path than the gateway did.
+- **Verification:** `gateway-core/tests/request_target.test.ts`, `gateway/tests/broken_requests.test.ts`; the started
+  programs were stopped by either request before the change and go on serving after it. Runs: `HistoryTest/runs/2026-12-22_174813Z_gateway_c167669` (both suites, 164 passed) and `HistoryTest/runs/2026-12-22_174852Z_gateway_c167669` (started programs).
+
 ## 2026-12-22 — Gateways: calls to registered nodes and temporary copies of uploads (please update)
 - **Type:** patch
 - **CVE / CWE / advisory:** none assigned. (1) CWE-918, CWE-367, CWE-601. (2) CWE-459, CWE-400, CWE-770
@@ -71,8 +196,9 @@
   first fault of the entry above. Reading a finding of lower severity led to the second one.
 - **Dependencies:** gosec v2.31.0 (released 2026-12-21), built with Go 1.27.5: the difference to v2.30.0 was read, and OSV
   has no entry for it or the 49 modules in the program (checked 2026-12-22). Its hash is checked against sum.golang.org.
-- **Residual risk:** gosec scans what is built for Linux; files only for Windows or macOS are read by Semgrep alone. A
-  scanner that skips code without saying so in its report is still not noticed.
+- **Residual risk:** gosec scans what is built for Linux; files only for Windows or macOS are read by Semgrep alone
+  (closed later the same day, see the entry about Windows and macOS above). A scanner that skips code without saying so in
+  its report is still not noticed.
 - **Verification:** `python3 -I scripts/test_sast_gate.py` (14 tests); the report of v2.30.0 now stops the gate; the new
   reports of all three scanners pass: 212 high-severity findings, all with a review.
   Run: [`2026-12-22_170847Z_sast_6726078`](../HistoryTest/runs/2026-12-22_170847Z_sast_6726078/RUN.md). The

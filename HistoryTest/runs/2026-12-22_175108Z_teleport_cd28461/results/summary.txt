@@ -1,0 +1,11 @@
+id: 2026-12-22_175108Z_teleport_cd28461
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 68
+failed: 0
+skipped: 14
+count_unit: packages
+exit_code: 0
+duration_s: 1565.3
+commit: cd284612601e55c224296e48e20a76c74937472a
+machine: cloud

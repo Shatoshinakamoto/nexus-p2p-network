@@ -49,14 +49,14 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"net/url"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
 )
 
 const (
@@ -90,7 +90,7 @@ const (
 )
 
 // a2aIDRe allows message and context ids a client chooses: printable, no spaces, at most 128 bytes.
-var a2aIDRe = regexp.MustCompile(`^[A-Za-z0-9._:@/+=-]{1,128}$`)
+var a2aIDRe = api.A2AIDRe
 
 // a2aErr is an A2A error, rendered by each binding in its own form.
 type a2aErr struct {
@@ -103,28 +103,8 @@ func (e *a2aErr) Error() string { return e.msg }
 
 func newA2AErr(code int, msg string) *a2aErr { return &a2aErr{code: code, msg: msg} }
 
-// a2aHTTP is the HTTP status, gRPC status name and ErrorInfo reason of a code (spec sections 5.4 and 11.6).
-func a2aHTTP(code int) (int, string, string) {
-	switch code {
-	case a2aErrTaskNotFound:
-		return 404, "NOT_FOUND", "TASK_NOT_FOUND"
-	case a2aErrTaskNotCancelable:
-		return 409, "FAILED_PRECONDITION", "TASK_NOT_CANCELABLE"
-	case a2aErrPushNotSupported:
-		return 400, "UNIMPLEMENTED", "PUSH_NOTIFICATION_NOT_SUPPORTED"
-	case a2aErrUnsupportedOp:
-		return 400, "UNIMPLEMENTED", "UNSUPPORTED_OPERATION"
-	case a2aErrContentType:
-		return 415, "INVALID_ARGUMENT", "CONTENT_TYPE_NOT_SUPPORTED"
-	case a2aErrExtendedCard:
-		return 400, "FAILED_PRECONDITION", "EXTENDED_AGENT_CARD_NOT_CONFIGURED"
-	case a2aErrVersion:
-		return 400, "UNIMPLEMENTED", "VERSION_NOT_SUPPORTED"
-	case a2aErrInternal:
-		return 500, "INTERNAL", ""
-	}
-	return 400, "INVALID_ARGUMENT", ""
-}
+// a2aHTTP delegates to internal/api.A2AHTTP (PRC-F-28c).
+func a2aHTTP(code int) (int, string, string) { return api.A2AHTTP(code) }
 
 // fromAPIErr maps an agent-run error to an A2A error: client faults are invalid params with the run API's fixed
 // text; anything else is internal.
@@ -177,27 +157,11 @@ func validA2AConfig(c *Config) error {
 	return nil
 }
 
-// printableText reports whether s has no control or invisible format characters (hidden text in a card is a
-// known poisoning trick, CWE-74).
-func printableText(s string) bool {
-	for _, r := range s {
-		if r < 0x20 || r == 0x7f || (r >= 0x200b && r <= 0x200f) || (r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069) || r == 0xfeff {
-			return false
-		}
-	}
-	return true
-}
+// printableText delegates to internal/api.PrintableText (PRC-F-28c).
+func printableText(s string) bool { return api.PrintableText(s) }
 
-// a2aBaseURL checks GATEWAY_A2A_PUBLIC_URL: https, a host, no user info, query or fragment; the path is kept
-// without a trailing slash.
-func a2aBaseURL(raw string) (string, error) {
-	u, err := url.Parse(raw)
-	// SECURITY: the card tells clients where to send prompts and credentials; https only (CWE-319).
-	if raw == "" || err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Opaque != "" {
-		return "", errors.New("GATEWAY_A2A_PUBLIC_URL must be an https URL with a host and no user info, query or fragment")
-	}
-	return strings.TrimRight(u.Scheme+"://"+u.Host+u.EscapedPath(), "/"), nil
-}
+// a2aBaseURL delegates to internal/api.A2ABaseURL (PRC-F-28c).
+func a2aBaseURL(raw string) (string, error) { return api.A2ABaseURL(raw) }
 
 // a2aServer holds the signed card. It is built once at start-up and never changes while the gateway runs.
 type a2aServer struct {

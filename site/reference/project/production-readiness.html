@@ -32,8 +32,8 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (252)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (143)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (257)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (144)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
 <a class="side-link" href="../../reference/files/index.html">Files (60)</a>
 <a class="side-link" href="../../reference/api/index.html">API guides (6)</a>
@@ -113,12 +113,12 @@
 <tr>
 <td>Limits</td>
 <td>Fail-closed rate limits, caps, per-IP flood control, graceful overload</td>
-<td>✅ per-key and per-IP rate limits, lockout, monthly and concurrency caps in every gateway; the Go gateway shares them across replicas through Redis. Since 2026-11-12 a full node is failed over, not quarantined, and an overloaded model answers 503 with <code>Retry-After</code>. Since 2026-12-12 the gateway also learns a node's own job limits (register, heartbeat and attach; NODE-SPEC 7.1); not yet carried across Redis replicas for HTTP-registered nodes. Closed 2026-12-12; remaining work: PRC-F-30 (BUILD).</td>
+<td>✅ per-key and per-IP rate limits, lockout, monthly and concurrency caps in every gateway; the Go gateway shares them across replicas through Redis. Since 2026-11-12 a full node is failed over, not quarantined, and an overloaded model answers 503 with <code>Retry-After</code>. Since 2026-12-12 the gateway also learns a node's own job limits (register, heartbeat and attach; NODE-SPEC 7.1), and since 2026-12-25 carries them across Redis replicas for HTTP-registered nodes (<code>PRC-F-30</code>).</td>
 </tr>
 <tr>
 <td>Transport</td>
 <td>TLS on gateway, mTLS control plane, TLS pin</td>
-<td>🟡 native TLS (1.2 minimum) in all 4 gateways; CA files and pins in the nodes, and mTLS and a pin in the Rust node (2026-11-08). The C++ node uses plain HTTP on Windows (use a TLS sidecar). No run with real certificates over a WAN.</td>
+<td>🟡 native TLS (1.2 minimum) in all 4 gateways; CA files and pins in the nodes, mTLS and a pin in the Rust node (2026-11-08), and static OpenSSL TLS in the C++ node on Windows (2026-11-23, <code>PRC-F-33</code>, 158/158 tests incl. 8 TLS tests). No run with real certificates over a WAN.</td>
 </tr>
 <tr>
 <td>Enrolment</td>
@@ -138,7 +138,7 @@
 <tr>
 <td>Ops</td>
 <td>Metrics, tracing, structured logs, health, backups</td>
-<td>✅ health everywhere; Prometheus metrics in all 4 gateways; structured logs with request ids in all 4 gateways (Go 2026-11-08, Python 2026-11-10, TypeScript and Rust 2026-11-11); scripted, checksummed backups. Opt-in OpenTelemetry tracing in the Go gateway with a Jaeger viewer (PR #563). Since 2026-12-12: JSON logs in the five nodes and the web app, AES-256-GCM encrypted backups and a tested backup/restore runbook (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/runbooks/backup-restore.md" rel="noopener noreferrer" class="src-link">runbooks/backup-restore.md</a>). Missing: tracing from the website and federation members. Closed 2026-12-12; remaining work: PRC-F-31 (BUILD), PRC-H-02.</td>
+<td>✅ health everywhere; Prometheus metrics in all 4 gateways; structured logs with request ids in all 4 gateways (Go 2026-11-08, Python 2026-11-10, TypeScript and Rust 2026-11-11); scripted, checksummed backups. Opt-in OpenTelemetry tracing in the Go gateway with a Jaeger viewer (PR #563), federation member span-linking and website W3C <code>traceparent</code> propagation (2026-11-23, <code>PRC-F-31</code>; web app has no in-process OTLP exporter). Since 2026-12-12: JSON logs in the five nodes and the web app, AES-256-GCM encrypted backups and a tested backup/restore runbook (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/runbooks/backup-restore.md" rel="noopener noreferrer" class="src-link">runbooks/backup-restore.md</a>). Closed 2026-12-12; remaining work: PRC-H-02.</td>
 </tr>
 <tr>
 <td>Supply chain</td>

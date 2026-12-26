@@ -130,7 +130,7 @@ func TestConfinedSessionProcess(t *testing.T) {
 	r := newRunner(t)
 	confineRunner(t, r)
 	outside := t.TempDir()
-	job, err := ParseSession(map[string]any{"session_id": "ses-confine"}, r.Limits)
+	job, err := ParseSession(map[string]any{"session_id": "ses-confine", "env": map[string]any{"MY_SETTING": "a b"}}, r.Limits)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -148,6 +148,8 @@ func TestConfinedSessionProcess(t *testing.T) {
 	}{
 		{[]any{"sh", "-c", "echo in > f && cat f"}, true},
 		{[]any{"sh", "-c", "echo pwn > " + outside + "/x"}, false},
+		// The session's own variable arrives under its own name, not under the prefix it travels with (jobenv.go).
+		{[]any{"sh", "-c", `[ "$MY_SETTING" = "a b" ] && [ -z "$P2PJOB_MY_SETTING" ]`}, true},
 	} {
 		res, oerr := s.start(map[string]any{"argv": c.argv})
 		if oerr != nil {
@@ -172,6 +174,41 @@ func TestConfinedSessionProcess(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(outside, "x")); err == nil {
 		t.Fatal("a session process wrote outside its workspace")
+	}
+}
+
+// TestConfinedCommandGetsTheRunnersEnvironment: the helper is started with the job's variables under a prefix
+// (jobenv.go). The command must see exactly the environment it gets without a helper (a session: TestConfinedSessionProcess).
+//
+// Security: names that a Go program takes settings from are among them. They are the command's, never the helper's
+// (CWE-15); a job's name that looks like a carried one stays as the job wrote it (CWE-454).
+func TestConfinedCommandGetsTheRunnersEnvironment(t *testing.T) {
+	env := map[string]any{"MY_SETTING": "a=b c", "EMPTY": "", "P2PJOB_NESTED": "n", "LANG": "C", "GODEBUG": "x=1",
+		"GOGC": "1", "GOMAXPROCS": "2"}
+	// The folders are named after the job, so they differ from run to run.
+	argv := []string{"sh", "-c", "env | grep -v -e ^HOME= -e ^TMPDIR= -e ^PWD= | sort"}
+	seen := map[string]string{}
+	for _, mode := range []string{"direct", "confined"} {
+		r := newRunner(t)
+		if mode == "confined" {
+			confineRunner(t, r)
+		}
+		ev, err := r.Run(context.Background(), mustJob(t, map[string]any{"job_id": "run-env", "env": env, "steps": steps(argv)}, r.Limits))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ev.Steps[0].ExitCode != 0 {
+			t.Fatalf("%s: %+v", mode, ev.Steps[0])
+		}
+		seen[mode] = ev.Steps[0].Stdout
+	}
+	if seen["direct"] != seen["confined"] {
+		t.Fatalf("direct:\n%s\nconfined:\n%s", seen["direct"], seen["confined"])
+	}
+	for _, line := range []string{"MY_SETTING=a=b c", "EMPTY=", "P2PJOB_NESTED=n", "LANG=C", "GOMAXPROCS=2", "P2P_SANDBOX=1"} {
+		if !strings.Contains("\n"+seen["confined"], "\n"+line+"\n") {
+			t.Errorf("%q is missing in:\n%s", line, seen["confined"])
+		}
 	}
 }
 

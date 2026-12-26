@@ -1,0 +1,457 @@
+===== go_linux (exit 0)
+gofmt ok
+vet linux, windows ok
+=== RUN   TestCodexLinuxProbePasses
+    codex_linux_run_test.go:31: needs P2P_SANDBOX_TEST_CODEXBOX and a non-root user
+--- SKIP: TestCodexLinuxProbePasses (0.00s)
+=== RUN   TestCodexLinuxProbeRefusesOldBwrapWithoutOptIn
+    codex_linux_run_test.go:43: needs P2P_SANDBOX_TEST_CODEXBOX and a non-root user
+--- SKIP: TestCodexLinuxProbeRefusesOldBwrapWithoutOptIn (0.00s)
+=== RUN   TestCodexLinuxJobIsConfined
+    codex_linux_run_test.go:56: needs P2P_SANDBOX_TEST_CODEXBOX and a non-root user
+--- SKIP: TestCodexLinuxJobIsConfined (0.00s)
+=== RUN   TestCodexLinuxArgv
+--- PASS: TestCodexLinuxArgv (0.00s)
+=== RUN   TestCheckHelperPath
+--- PASS: TestCheckHelperPath (0.00s)
+=== RUN   TestBuildCodexRequestNarrowsToTheJob
+--- PASS: TestBuildCodexRequestNarrowsToTheJob (0.00s)
+=== RUN   TestBuildCodexRequestCapsReadRoots
+--- PASS: TestBuildCodexRequestCapsReadRoots (0.00s)
+=== RUN   TestInfoReportsBackendOnlyWhenSet
+--- PASS: TestInfoReportsBackendOnlyWhenSet (0.00s)
+=== RUN   TestHelperBackendByFileName
+--- PASS: TestHelperBackendByFileName (0.00s)
+=== RUN   TestConfinementNamesTheHelperBackend
+--- PASS: TestConfinementNamesTheHelperBackend (0.00s)
+=== RUN   TestConfinedJobWritesOnlyItsWorkspace
+--- PASS: TestConfinedJobWritesOnlyItsWorkspace (1.37s)
+=== RUN   TestConfinedJobCannotTouchTheWorkRoot
+--- PASS: TestConfinedJobCannotTouchTheWorkRoot (1.19s)
+=== RUN   TestConfinedSessionProcess
+2026/12/22 18:42:25 sandbox: session ses-confine opened (wall 600 s, idle 300 s)
+2026/12/22 18:42:25 sandbox: session ses-confine started p1
+2026/12/22 18:42:25 sandbox: session ses-confine started p2
+2026/12/22 18:42:25 sandbox: session ses-confine started p3
+2026/12/22 18:42:25 sandbox: session ses-confine closed (closed, 3 processes)
+--- PASS: TestConfinedSessionProcess (1.22s)
+=== RUN   TestConfinedCommandGetsTheRunnersEnvironment
+--- PASS: TestConfinedCommandGetsTheRunnersEnvironment (1.14s)
+=== RUN   TestConfineHelperFailsClosed
+p2psandbox: confinement helper: bad arguments
+p2psandbox: confinement helper: bad arguments
+p2psandbox: confinement helper: bad arguments
+p2psandbox: confinement helper: bad arguments
+--- PASS: TestConfineHelperFailsClosed (1.10s)
+=== RUN   TestShmIsEmptiedAfterEachJob
+--- PASS: TestShmIsEmptiedAfterEachJob (1.22s)
+=== RUN   TestHelperModesNeverSeeAJobsNames
+--- PASS: TestHelperModesNeverSeeAJobsNames (0.00s)
+=== RUN   TestUnpackDropsWhatTheRunnerNeverSends
+--- PASS: TestUnpackDropsWhatTheRunnerNeverSends (0.00s)
+=== RUN   TestRunnerNamesAreTheOnesTheRunnerSets
+--- PASS: TestRunnerNamesAreTheOnesTheRunnerSets (0.00s)
+=== RUN   TestHelperEnvIsAnAllowList
+--- PASS: TestHelperEnvIsAnAllowList (0.00s)
+=== RUN   TestNativeEnvLeavesOutLibcTuning
+--- PASS: TestNativeEnvLeavesOutLibcTuning (0.00s)
+=== RUN   TestSandboxSettingFollowsTheSharedList
+--- PASS: TestSandboxSettingFollowsTheSharedList (0.00s)
+=== RUN   TestHelperDetailGoesToTheLogFileOnly
+--- PASS: TestHelperDetailGoesToTheLogFileOnly (0.00s)
+=== RUN   TestHelperDetailLeavesOutTheCommand
+--- PASS: TestHelperDetailLeavesOutTheCommand (0.00s)
+=== RUN   TestParseLabSpecApprovals
+--- PASS: TestParseLabSpecApprovals (0.00s)
+=== RUN   TestRunLabApprovalsAttested
+--- PASS: TestRunLabApprovalsAttested (0.01s)
+=== RUN   TestParseLabSpecRequireApproval
+--- PASS: TestParseLabSpecRequireApproval (0.00s)
+=== RUN   TestRunLabRequireApprovalAttested
+--- PASS: TestRunLabRequireApprovalAttested (0.00s)
+=== RUN   TestRunCanariesDetectsListener
+--- PASS: TestRunCanariesDetectsListener (0.04s)
+=== RUN   TestParseLabSpec
+--- PASS: TestParseLabSpec (0.00s)
+=== RUN   TestCheckLabJob
+--- PASS: TestCheckLabJob (0.00s)
+=== RUN   TestRunLabAttestation
+--- PASS: TestRunLabAttestation (0.00s)
+=== RUN   TestRunLabCanaryFailure
+--- PASS: TestRunLabCanaryFailure (0.00s)
+=== RUN   TestLabInfoArtexMode
+--- PASS: TestLabInfoArtexMode (0.00s)
+=== RUN   TestRunLabSetsArtexModeFromRunner
+--- PASS: TestRunLabSetsArtexModeFromRunner (0.00s)
+=== RUN   TestParseCanaryPorts
+--- PASS: TestParseCanaryPorts (0.00s)
+=== RUN   TestNativeProbePasses
+    native_linux_test.go:46: needs P2P_SANDBOX_TEST_NATIVEBOX and a non-root user
+--- SKIP: TestNativeProbePasses (0.00s)
+=== RUN   TestNativeJobIsConfinedAndReaped
+    native_linux_test.go:63: P2P_SANDBOX_TEST_NATIVEBOX not set
+--- SKIP: TestNativeJobIsConfinedAndReaped (0.00s)
+=== RUN   TestParseReadRoots
+--- PASS: TestParseReadRoots (0.00s)
+=== RUN   TestNativeArgvKeepsJobAfterDoubleDash
+--- PASS: TestNativeArgvKeepsJobAfterDoubleDash (0.00s)
+=== RUN   TestParseJobArgumentSizeLimit
+--- PASS: TestParseJobArgumentSizeLimit (0.00s)
+=== RUN   TestParseJobRefusesHostileSpecs
+--- PASS: TestParseJobRefusesHostileSpecs (0.11s)
+=== RUN   TestRunnerEvidenceAndArtifact
+--- PASS: TestRunnerEvidenceAndArtifact (0.02s)
+=== RUN   TestRunnerFailureStopsAndEnvironmentIsClean
+--- PASS: TestRunnerFailureStopsAndEnvironmentIsClean (0.01s)
+=== RUN   TestRunnerTimeoutKillsProcessGroupAndCapsOutput
+--- PASS: TestRunnerTimeoutKillsProcessGroupAndCapsOutput (5.01s)
+=== RUN   TestCollectNeverFollowsSymlinks
+--- PASS: TestCollectNeverFollowsSymlinks (0.01s)
+=== RUN   TestArtifactLimits
+--- PASS: TestArtifactLimits (0.01s)
+=== RUN   TestServerVerifiesEnvelopes
+2026/12/22 18:42:34 sandbox: job run-api succeeded in 4 ms (1 steps)
+--- PASS: TestServerVerifiesEnvelopes (0.02s)
+=== RUN   TestCopyKind
+--- PASS: TestCopyKind (0.00s)
+=== RUN   TestServerAfterJobTamperStops
+2026/12/22 18:42:34 sandbox: job run-t succeeded in 1 ms (1 steps)
+--- PASS: TestServerAfterJobTamperStops (0.01s)
+=== RUN   TestServerCancel
+2026/12/22 18:42:34 sandbox: job run-long cancelled by the gateway
+2026/12/22 18:42:34 sandbox: job run-long cancelled in 21 ms (1 steps)
+2026/12/22 18:42:34 sandbox: job run-early cancelled in 0 ms (0 steps)
+2026/12/22 18:42:34 sandbox: job run-after succeeded in 1 ms (1 steps)
+--- PASS: TestServerCancel (0.04s)
+=== RUN   TestEarlyCancelBounds
+--- PASS: TestEarlyCancelBounds (0.00s)
+=== RUN   TestCheckNoNetworkSeesInterfaces
+--- PASS: TestCheckNoNetworkSeesInterfaces (0.00s)
+=== RUN   TestInputsByReference
+--- PASS: TestInputsByReference (0.07s)
+=== RUN   TestServerSuppliesInputs
+2026/12/22 18:42:34 sandbox: job run-s1 succeeded in 2 ms (1 steps)
+--- PASS: TestServerSuppliesInputs (0.01s)
+=== RUN   TestWorkspaceSnapshot
+--- PASS: TestWorkspaceSnapshot (0.03s)
+=== RUN   TestServerWorkspaceSnapshot
+2026/12/22 18:42:34 sandbox: job run-w1 succeeded in 1 ms (1 steps)
+2026/12/22 18:42:34 sandbox: job run-w4 failed in 1 ms (1 steps)
+--- PASS: TestServerWorkspaceSnapshot (0.01s)
+=== RUN   TestParseSession
+--- PASS: TestParseSession (0.01s)
+=== RUN   TestRingKeepsNewestOutput
+--- PASS: TestRingKeepsNewestOutput (0.00s)
+=== RUN   TestServerSession
+2026/12/22 18:42:34 sandbox: session ses-api opened (wall 600 s, idle 300 s)
+2026/12/22 18:42:34 sandbox: session ses-api started p1
+2026/12/22 18:42:34 sandbox: session ses-api started p2
+2026/12/22 18:42:34 sandbox: session ses-api started p3
+2026/12/22 18:42:34 sandbox: session ses-api started p4
+2026/12/22 18:42:36 sandbox: session ses-api started p5
+2026/12/22 18:42:36 sandbox: session ses-api started p6
+2026/12/22 18:42:36 sandbox: session ses-api started p7
+2026/12/22 18:42:38 sandbox: session ses-api closed (closed, 7 processes)
+2026/12/22 18:42:38 sandbox: job run-y succeeded in 1 ms (1 steps)
+--- PASS: TestServerSession (4.16s)
+=== RUN   TestSessionTimersAndCancel
+2026/12/22 18:42:38 sandbox: session ses-idle opened (wall 60 s, idle 1 s)
+2026/12/22 18:42:38 sandbox: session ses-idle started p1
+2026/12/22 18:42:39 sandbox: session ses-idle closed (idle, 1 processes)
+2026/12/22 18:42:39 sandbox: session ses-wall opened (wall 1 s, idle 60 s)
+2026/12/22 18:42:40 sandbox: session ses-wall closed (wall, 0 processes)
+2026/12/22 18:42:40 sandbox: session ses-cancel opened (wall 60 s, idle 60 s)
+2026/12/22 18:42:40 sandbox: session ses-cancel closed (cancelled, 0 processes)
+2026/12/22 18:42:40 sandbox: session ses-timeout opened (wall 60 s, idle 60 s)
+2026/12/22 18:42:40 sandbox: session ses-timeout started p1
+2026/12/22 18:42:41 sandbox: session ses-timeout closed (closed, 1 processes)
+--- PASS: TestSessionTimersAndCancel (3.02s)
+=== RUN   TestServerSessionAfterCheckStops
+2026/12/22 18:42:41 sandbox: session ses-t opened (wall 600 s, idle 300 s)
+2026/12/22 18:42:41 sandbox: session ses-t closed (closed, 0 processes)
+--- PASS: TestServerSessionAfterCheckStops (0.01s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	20.934s
+=== RUN   TestReadEnvFile
+--- PASS: TestReadEnvFile (0.00s)
+=== RUN   TestReadEnvFileRefuses
+--- PASS: TestReadEnvFileRefuses (0.01s)
+=== RUN   TestApplyEnvFile
+--- PASS: TestApplyEnvFile (0.00s)
+=== RUN   TestNativePlatformNamesLinux
+--- PASS: TestNativePlatformNamesLinux (0.00s)
+=== RUN   TestReadBackendCodexLinux
+--- PASS: TestReadBackendCodexLinux (0.00s)
+=== RUN   TestCodexBwrapOption
+2026/12/22 18:42:22 p2psandbox: WARNING: P2P_SANDBOX_CODEX_BWRAP_UNFIXED=accept: a bubblewrap older than 0.12.0 is used; make sure your distribution patched CVE-2026-87766
+--- PASS: TestCodexBwrapOption (0.00s)
+=== RUN   TestCodexCLIOption
+2026/12/22 18:42:22 p2psandbox: P2P_SANDBOX_CODEX_CLI set: Codex's sandbox stage comes from your Codex install (not pinned) when it passes the helper's checks
+--- PASS: TestCodexCLIOption (0.00s)
+=== RUN   TestUID0RemappedFrom
+--- PASS: TestUID0RemappedFrom (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.082s
+===== go_windows (exit 0)
+left out under Wine: TestConfineCheckPasses|TestConfinedStepRunsAtLowIntegrityAndWritesOnlyItsWorkspace|TestConfinedStepCannotOpenTheRunnerOrTheHelper|TestHelperEndsWhatTheStepLeftBehind|TestJobLimitsHold|TestJunctionsAreNeverFollowed|TestGatewayProbeOSCommand|TestGatewayOSToolScripts|TestJobEnvironmentIsTheRunners
+=== RUN   TestBuildCodexRequestNarrowsToTheJob
+--- PASS: TestBuildCodexRequestNarrowsToTheJob (0.00s)
+=== RUN   TestBuildCodexRequestCapsReadRoots
+--- PASS: TestBuildCodexRequestCapsReadRoots (0.00s)
+=== RUN   TestInfoReportsBackendOnlyWhenSet
+--- PASS: TestInfoReportsBackendOnlyWhenSet (0.01s)
+=== RUN   TestHelperBackendByFileName
+--- PASS: TestHelperBackendByFileName (0.00s)
+=== RUN   TestConfinementNamesTheHelperBackend
+--- PASS: TestConfinementNamesTheHelperBackend (0.00s)
+=== RUN   TestStepGivesTheHelperNothingOfTheJob
+--- PASS: TestStepGivesTheHelperNothingOfTheJob (0.22s)
+=== RUN   TestFailedHelperLeavesOnlyItsCodeInTheStep
+--- PASS: TestFailedHelperLeavesOnlyItsCodeInTheStep (0.38s)
+=== RUN   TestConfineArgvCarriesHomeAndArgvOnce
+--- PASS: TestConfineArgvCarriesHomeAndArgvOnce (0.00s)
+=== RUN   TestHelperModesNeverSeeAJobsNames
+--- PASS: TestHelperModesNeverSeeAJobsNames (0.00s)
+=== RUN   TestUnpackDropsWhatTheRunnerNeverSends
+--- PASS: TestUnpackDropsWhatTheRunnerNeverSends (0.00s)
+=== RUN   TestRunnerNamesAreTheOnesTheRunnerSets
+--- PASS: TestRunnerNamesAreTheOnesTheRunnerSets (0.00s)
+=== RUN   TestHelperEnvIsAnAllowList
+--- PASS: TestHelperEnvIsAnAllowList (0.00s)
+=== RUN   TestNativeEnvLeavesOutLibcTuning
+--- PASS: TestNativeEnvLeavesOutLibcTuning (0.00s)
+=== RUN   TestSandboxSettingFollowsTheSharedList
+--- PASS: TestSandboxSettingFollowsTheSharedList (0.00s)
+=== RUN   TestHelperDetailGoesToTheLogFileOnly
+--- PASS: TestHelperDetailGoesToTheLogFileOnly (0.01s)
+=== RUN   TestHelperDetailLeavesOutTheCommand
+--- PASS: TestHelperDetailLeavesOutTheCommand (0.00s)
+=== RUN   TestParseLabSpecApprovals
+--- PASS: TestParseLabSpecApprovals (0.00s)
+=== RUN   TestRunLabApprovalsAttested
+--- PASS: TestRunLabApprovalsAttested (0.00s)
+=== RUN   TestParseLabSpecRequireApproval
+--- PASS: TestParseLabSpecRequireApproval (0.00s)
+=== RUN   TestRunLabRequireApprovalAttested
+--- PASS: TestRunLabRequireApprovalAttested (0.00s)
+=== RUN   TestParseLabSpec
+--- PASS: TestParseLabSpec (0.00s)
+=== RUN   TestCheckLabJob
+--- PASS: TestCheckLabJob (0.00s)
+=== RUN   TestRunLabAttestation
+--- PASS: TestRunLabAttestation (0.00s)
+=== RUN   TestRunLabCanaryFailure
+--- PASS: TestRunLabCanaryFailure (0.00s)
+=== RUN   TestLabInfoArtexMode
+--- PASS: TestLabInfoArtexMode (0.00s)
+=== RUN   TestRunLabSetsArtexModeFromRunner
+--- PASS: TestRunLabSetsArtexModeFromRunner (0.00s)
+=== RUN   TestParseCanaryPorts
+--- PASS: TestParseCanaryPorts (0.00s)
+=== RUN   TestParseReadRoots
+--- PASS: TestParseReadRoots (0.00s)
+=== RUN   TestNativeArgvKeepsJobAfterDoubleDash
+--- PASS: TestNativeArgvKeepsJobAfterDoubleDash (0.00s)
+=== RUN   TestMXCStepIsConfined
+    native_windows_test.go:50: P2P_SANDBOX_TEST_NATIVEBOX_EXE not set (needs a built p2p-nativebox.exe and Windows 11)
+--- SKIP: TestMXCStepIsConfined (0.00s)
+=== RUN   TestMXCExitCodeAndOutputPassThrough
+    native_windows_test.go:97: P2P_SANDBOX_TEST_NATIVEBOX_EXE not set (needs a built p2p-nativebox.exe and Windows 11)
+--- SKIP: TestMXCExitCodeAndOutputPassThrough (0.00s)
+=== RUN   TestJobStructSizes
+--- PASS: TestJobStructSizes (0.00s)
+=== RUN   TestHelperFailsClosedOnBadArguments
+--- PASS: TestHelperFailsClosedOnBadArguments (0.39s)
+=== RUN   TestJobCannotEndAProtectedRunner
+    sys_windows_test.go:427: run as a standard, non-elevated account: refusing to run elevated; run as a dedicated standard (non-administrator) account
+--- SKIP: TestJobCannotEndAProtectedRunner (0.00s)
+=== RUN   TestCleanStartRemovesLeftoverWorkspaces
+--- PASS: TestCleanStartRemovesLeftoverWorkspaces (0.02s)
+=== RUN   TestLookPathOnWindows
+--- PASS: TestLookPathOnWindows (0.01s)
+=== RUN   TestFixedEnvironmentIgnoresCase
+--- PASS: TestFixedEnvironmentIgnoresCase (0.00s)
+=== RUN   TestSystemRootFallsBack
+--- PASS: TestSystemRootFallsBack (0.00s)
+=== RUN   TestCheckFirewall
+--- PASS: TestCheckFirewall (0.00s)
+=== RUN   TestKillAllReapsAndClearsLowStores
+    sys_windows_test.go:650: set P2P_SANDBOX_TEST_KILLALL=1 on a dedicated account only (this ends every process of the account, so run the compiled test binary itself, not through go test, whose go.exe it would end too)
+--- SKIP: TestKillAllReapsAndClearsLowStores (0.00s)
+PASS
+===== rust_linux (exit 0)
+rustfmt ok
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/main.rs (target/debug/deps/p2p_winbox_codex-fc2eba1f6d5aea0d)
+
+running 22 tests
+test contract::tests::accepts_a_normal_request ... ok
+test contract::tests::finished_cuts_streams_and_marks_them ... ok
+test contract::tests::a_normal_request_leaves_nothing_out ... ok
+test contract::tests::is_within_is_case_insensitive_and_component_aware ... ok
+test contract::tests::output_limited_marks_both_streams_and_its_own_exit_code ... ok
+test contract::tests::own_settings_names_what_main_removes ... ok
+test contract::tests::leaves_out_what_the_library_could_read_as_a_setting ... ok
+test contract::tests::error_messages_do_not_echo_values ... ok
+test contract::tests::refuses_bad_env ... ok
+test contract::tests::cwd_must_be_inside_a_writable_root ... ok
+test contract::tests::refuses_drive_root_and_traversal_in_roots ... ok
+test contract::tests::refuses_bad_programs ... ok
+test contract::tests::refuses_network ... ok
+test contract::tests::refuses_out_of_range_limits ... ok
+test contract::tests::refuses_oversized_request_before_parsing ... ok
+test contract::tests::refuses_restricted_for_model_but_allows_for_user ... ok
+test contract::tests::refuses_unknown_fields_and_versions ... ok
+test memguard::tests::budget_covers_four_caps_plus_headroom_and_saturates ... ok
+test memguard::tests::guard_trips_once_past_budget_and_stays_tripped ... ok
+test memguard::tests::over_counts_growth_only ... ok
+test memguard::tests::unreadable_counter_never_cancels ... ok
+test contract::tests::system_env_copies_checked_values_and_derives_comspec ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+===== rust_windows (exit 0)
+    Finished `test` profile [unoptimized] target(s) in 3.90s
+  Executable unittests src/main.rs (/tmp/winchk/target/x86_64-pc-windows-gnu/debug/deps/p2p_winbox_codex-19513c9ceaeeb0cc.exe)
+
+running 27 tests
+test contract::tests::accepts_a_normal_request ... ok
+test contract::tests::a_normal_request_leaves_nothing_out ... ok
+test contract::tests::cwd_must_be_inside_a_writable_root ... ok
+test contract::tests::error_messages_do_not_echo_values ... ok
+test contract::tests::finished_cuts_streams_and_marks_them ... ok
+test contract::tests::is_within_is_case_insensitive_and_component_aware ... ok
+test contract::tests::leaves_out_what_the_library_could_read_as_a_setting ... ok
+test contract::tests::output_limited_marks_both_streams_and_its_own_exit_code ... ok
+test contract::tests::own_settings_names_what_main_removes ... ok
+test contract::tests::refuses_bad_env ... ok
+test contract::tests::refuses_bad_programs ... ok
+test contract::tests::refuses_network ... ok
+test contract::tests::refuses_drive_root_and_traversal_in_roots ... ok
+test contract::tests::refuses_out_of_range_limits ... ok
+test contract::tests::refuses_oversized_request_before_parsing ... ok
+test contract::tests::refuses_restricted_for_model_but_allows_for_user ... ok
+test contract::tests::refuses_unknown_fields_and_versions ... ok
+test contract::tests::system_env_copies_checked_values_and_derives_comspec ... ok
+test memguard::tests::budget_covers_four_caps_plus_headroom_and_saturates ... ok
+test memguard::tests::guard_trips_once_past_budget_and_stays_tripped ... ok
+test memguard::tests::over_counts_growth_only ... ok
+test memguard::tests::unreadable_counter_never_cancels ... ok
+test netblock::tests::filter_keys_and_names_are_unique ... ok
+test run_windows::tests::a_home_without_records_is_not_ready ... ok
+test run_windows::tests::a_setting_that_got_through_stops_the_run ... ok
+test run_windows::tests::an_account_that_needs_repair_is_not_usable ... ok
+test run_windows::tests::no_name_in_a_request_becomes_a_setting ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+===== both_programs (exit 0)
+    Finished `dev` profile [unoptimized] target(s) in 1.10s
+--check: exit 0: {"backends":["codex-restricted"],"codex":"rust-v0.172.0","os":"windows","setup_complete":false,"version":1}
+a step through the runner: exit 126: p2psandbox: codex helper refused or failed: setup_required
+runner's own log: 
+a request straight to the helper: exit 2: p2p-winbox-codex: 2 variables of the request are names of sandbox settings and were left out
+{"version":1,"ok":false,"error":"setup_required","message":"codex-elevated is not set up on this machine, or its setup changed; run p2p-winbox-codex --setup"}
+===== faults_go (exit 0)
+helper mode gets the job names           caught: TestHelperModesNeverSeeAJobsNames
+prefix not taken off (linux)             caught: TestConfinedSessionProcess; TestConfinedCommandGetsTheRunnersEnvironment
+helper gets everything                   caught: TestHelperEnvIsAnAllowList
+unknown lines pass                       caught: TestUnpackDropsWhatTheRunnerNeverSends
+library names pass                       caught: TestSandboxSettingFollowsTheSharedList
+names with case                          caught: TestSandboxSettingFollowsTheSharedList
+request keeps library names              caught: TestSandboxSettingFollowsTheSharedList
+log line not quoted                      caught: TestHelperDetailGoesToTheLogFileOnly; TestHelperDetailLeavesOutTheCommand
+log file created                         caught: TestHelperDetailGoesToTheLogFileOnly
+command stays in the log                 caught: TestHelperDetailLeavesOutTheCommand
+arguments stay in the log                caught: TestHelperDetailLeavesOutTheCommand
+full path instead of file name           caught: TestHelperDetailLeavesOutTheCommand
+glibc names pass                         caught: TestNativeEnvLeavesOutLibcTuning
+win: helper env not limited              caught: TestStepGivesTheHelperNothingOfTheJob
+win: helper in the job folder            caught: TestStepGivesTheHelperNothingOfTheJob
+win: helper words in the step            caught: TestStepGivesTheHelperNothingOfTheJob; TestFailedHelperLeavesOnlyItsCodeInTheStep
+win: command not handed on               caught: TestFailedHelperLeavesOnlyItsCodeInTheStep
+win: prefix not taken off                caught: TestStepGivesTheHelperNothingOfTheJob
+win: helper mode gets the job names      caught: TestStepGivesTheHelperNothingOfTheJob; TestHelperModesNeverSeeAJobsNames
+win: system folder not checked           caught: TestSystemRootFallsBack
+Go: 20 deliberate changes, not caught: 0
+===== faults_rust_linux (exit 0)
+unchanged: pass 
+caught: case is not ignored: contract::tests::leaves_out_what_the_library_could_read_as_a_setting contract::tests::own_settings_names_what_main_removes
+caught: proxy names pass: contract::tests::leaves_out_what_the_library_could_read_as_a_setting contract::tests::own_settings_names_what_main_removes
+caught: first family passes: contract::tests::leaves_out_what_the_library_could_read_as_a_setting contract::tests::own_settings_names_what_main_removes
+caught: second family passes: contract::tests::leaves_out_what_the_library_could_read_as_a_setting contract::tests::own_settings_names_what_main_removes
+caught: nothing is left out: contract::tests::leaves_out_what_the_library_could_read_as_a_setting
+caught: too much is left out: contract::tests::leaves_out_what_the_library_could_read_as_a_setting contract::tests::own_settings_names_what_main_removes
+caught: sign-in names stay: contract::tests::own_settings_names_what_main_removes
+caught: sign-in names with case: contract::tests::own_settings_names_what_main_removes
+caught: count is wrong: contract::tests::leaves_out_what_the_library_could_read_as_a_setting
+Rust (linux): 9 deliberate changes, not caught: 0
+===== faults_rust_windows (exit 0)
+unchanged: pass 
+caught: nothing is left out: contract::tests::leaves_out_what_the_library_could_read_as_a_setting run_windows::tests::no_name_in_a_request_becomes_a_setting
+caught: the last check is gone: run_windows::tests::a_setting_that_got_through_stops_the_run
+caught: local connections open: run_windows::tests::a_setting_that_got_through_stops_the_run run_windows::tests::no_name_in_a_request_becomes_a_setting
+caught: expired password counts as usable: run_windows::tests::an_account_that_needs_repair_is_not_usable
+caught: disabled account counts as usable: run_windows::tests::an_account_that_needs_repair_is_not_usable
+caught: missing account counts as usable: run_windows::tests::an_account_that_needs_repair_is_not_usable
+caught: always ready: run_windows::tests::a_home_without_records_is_not_ready
+Rust (windows): 7 deliberate changes, not caught: 0
+===== node_module (exit 0)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.064s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.094s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.260s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	2.712s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.036s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	25.355s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	14.093s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.059s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	1.036s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.059s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	1.230s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	5.609s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.290s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.045s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	1.020s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	5.103s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	1.092s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	1.791s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	4.338s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	1.020s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	5.625s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab/testhelpers	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	2.459s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	1.062s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	68.147s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	1.082s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	45.547s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	20.907s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	17.476s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	1.137s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport	109.406s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	1.033s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	6.299s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	1.015s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	1.916s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard	1.026s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	1.016s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	5.279s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	2.408s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	4.838s
+===== summary
+go_linux: passed 65, failed 0, skipped 5
+go_windows: passed 36, failed 0, skipped 4
+rust_linux: passed 22, failed 0, skipped 0
+rust_windows: passed 27, failed 0, skipped 0
+Go: 20 deliberate changes, not caught: 0
+Rust (linux): 9 deliberate changes, not caught: 0
+Rust (windows): 7 deliberate changes, not caught: 0
+node module: 39 packages ok, 0 failed
+RESULT: pass

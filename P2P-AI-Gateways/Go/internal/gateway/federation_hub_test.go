@@ -747,7 +747,7 @@ func TestFederationHubHostileResults(t *testing.T) {
 		// The scheduler quarantines a member that keeps failing; lift it between cases.
 		he.gw.Reg.mu.Lock()
 		for _, node := range he.gw.Reg.Nodes {
-			node.sched.quarantinedUntil, node.Failures = 0, 0
+			node.sched.QuarantinedUntil, node.Failures = 0, 0
 		}
 		he.gw.Reg.mu.Unlock()
 	}
@@ -843,7 +843,7 @@ func TestFederationHubCancelBusyAndQuarantine(t *testing.T) {
 	he.gw.Reg.mu.Lock()
 	for _, n := range he.gw.Reg.Nodes {
 		if n.fedMember != "" {
-			n.sched.quarantinedUntil = he.gw.Reg.clock() + 60
+			n.sched.QuarantinedUntil = he.gw.Reg.clock() + 60
 		}
 	}
 	he.gw.Reg.mu.Unlock()

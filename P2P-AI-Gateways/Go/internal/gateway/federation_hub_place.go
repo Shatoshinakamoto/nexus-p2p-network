@@ -31,133 +31,49 @@ package gateway
 
 import (
 	"container/list"
-	"crypto/sha256"
-	"encoding/binary"
 	"math"
 	"net/http"
-	"regexp"
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
 
 const (
 	// placeTag is the domain-separation tag of the placement hash (federation-design.md 9.4).
-	placeTag = "p2p-place-v1"
+	placeTag = federation.PlaceTag
 	// placeMinRel is the reliability floor of an eligible member.
-	placeMinRel = 0.2
+	placeMinRel = federation.PlaceMinRel
 	// placeKMin and placeKMax bound the members placed for one project.
-	placeKMin, placeKMax = 2, 8
+	placeKMin, placeKMax = federation.PlaceKMin, federation.PlaceKMax
 	// hubMaxProjects bounds the active-project set (CWE-770).
-	hubMaxProjects = 100000
+	hubMaxProjects = federation.HubMaxProjects
 	// hubProjectTTL is how long a project counts as active after its last request.
-	hubProjectTTL = 30 * 24 * time.Hour
+	hubProjectTTL = federation.HubProjectTTL
 	// placeViewBudget caps the score evaluations of one placement view (CWE-400).
-	placeViewBudget = 2000000
+	placeViewBudget = federation.PlaceViewBudget
 	// placeViewCacheWork is the work above which a view is cached for placeViewCacheFor.
-	placeViewCacheWork = 50000
-	placeViewCacheFor  = 30 * time.Second
+	placeViewCacheWork = federation.PlaceViewCacheWork
+	placeViewCacheFor  = federation.PlaceViewCacheFor
 )
 
 // hubProjectRe is a project pseudonym as the site makes it: 32 lowercase hex characters.
-var hubProjectRe = regexp.MustCompile(`^[0-9a-f]{32}$`)
+var hubProjectRe = federation.HubProjectRe
 
 // placeMember is one member as placement sees it.
-type placeMember struct {
-	ID       string
-	Slots    int     // reported max_concurrent, 0-64
-	Rel      float64 // measured reliability, 0-1
-	Online   bool
-	Approved bool
-	Cluster  string
-	Gateways int // leaf gateways behind the member (1 for a plain gateway; a child hub reports its own)
-}
+type placeMember = federation.PlaceMember
 
 // placeScored is an eligible member with its power and score for one project.
-type placeScored struct {
-	m     placeMember
-	power float64
-	score float64
-}
+type placeScored = federation.PlaceScored
 
-// placeU is the member's uniform draw for a project: (first 8 bytes of SHA-256(tag 0 project 0
-// member), big-endian, + 0.5) / 2^64, always strictly between 0 and 1.
-func placeU(project, member string) float64 {
-	h := sha256.New()
-	h.Write([]byte(placeTag))
-	h.Write([]byte{0})
-	h.Write([]byte(project))
-	h.Write([]byte{0})
-	h.Write([]byte(member))
-	v := binary.BigEndian.Uint64(h.Sum(nil)[:8])
-	return (float64(v) + 0.5) / math.Exp2(64)
-}
-
-// placeEligible returns the members placement may use: online, approved, reliability at least
-// placeMinRel, at least one slot and, when pin is set, in that cluster.
-//
-// Precondition: the caller has already left out members below the trust level the project's
-// requests need (effective trust is the hub's decision, never the member's).
-func placeEligible(members []placeMember, pin string) []placeMember {
-	out := make([]placeMember, 0, len(members))
-	for _, m := range members {
-		if m.Online && m.Approved && m.Rel >= placeMinRel && m.Slots >= 1 && (pin == "" || m.Cluster == pin) {
-			out = append(out, m)
-		}
-	}
-	return out
-}
-
-// placeOrder orders eligible members for a project by score = -ln(u) / power, smallest first,
-// ties by member id (weighted rendezvous hashing).
-func placeOrder(project string, eligible []placeMember) []placeScored {
-	out := make([]placeScored, 0, len(eligible))
-	for _, m := range eligible {
-		p := float64(m.Slots) * m.Rel
-		out = append(out, placeScored{m: m, power: p, score: -math.Log(placeU(project, m.ID)) / p})
-	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].score != out[j].score {
-			return out[i].score < out[j].score
-		}
-		return out[i].m.ID < out[j].m.ID
-	})
-	return out
-}
-
-// placeTake takes members from an ordered list until there are at least k_min and their power
-// reaches share, or there are k_max.
-func placeTake(order []placeScored, share float64) []placeScored {
-	kmin, kmax := min(placeKMin, len(order)), min(placeKMax, len(order))
-	got, power := 0, 0.0
-	for got < kmax && (got < kmin || power < share) {
-		power += order[got].power
-		got++
-	}
-	return order[:got]
-}
-
-// place is the placement of one project: the ids of its members in preference order, or none.
-//
-// Parameters: project is the pseudonym (any string for the pure function; the hub only passes
-// validated ones), pin a cluster name or "", members every candidate member, n the number of
-// active projects (values below 1 count as 1).
-func place(project, pin string, members []placeMember, n int) []string {
-	e := placeEligible(members, pin)
-	if len(e) == 0 {
-		return nil
-	}
-	total := 0.0
-	for _, m := range e {
-		total += float64(m.Slots) * m.Rel
-	}
-	taken := placeTake(placeOrder(project, e), total/float64(max(1, n)))
-	out := make([]string, len(taken))
-	for i, s := range taken {
-		out[i] = s.m.ID
-	}
-	return out
-}
+var (
+	placeU        = federation.PlaceU
+	placeEligible = federation.PlaceEligible
+	placeOrder    = federation.PlaceOrder
+	placeTake     = federation.PlaceTake
+	place         = federation.Place
+)
 
 // hubProjects is the bounded set of active project pseudonyms, the most recently seen first.
 // The zero value is ready to use. SECURITY: memory only, bounded and expiring (NIST AC-4, CWE-770).
@@ -258,7 +174,7 @@ func (h *fedHub) placeMembersLocked(now time.Time, need Trust) []placeMember {
 	for _, m := range h.members {
 		pm := placeMember{ID: m.MemberID, Approved: m.Status == "approved", Cluster: m.Cluster, Gateways: 1, Rel: 0.5}
 		if s := h.stats[m.MemberID]; s != nil {
-			pm.Rel = s.rel.value(now)
+			pm.Rel = s.rel.Value(now)
 		}
 		if l := h.links[m.MemberID]; l != nil {
 			level := false
@@ -384,8 +300,8 @@ func (h *fedHub) placementView() Map {
 			break
 		}
 		for _, s := range placeTake(placeOrder(p, e), share) {
-			counts[s.m.ID]++
-			placedGateways += gw[s.m.ID]
+			counts[s.Member().ID]++
+			placedGateways += gw[s.Member().ID]
 		}
 	}
 	scale := 1.0

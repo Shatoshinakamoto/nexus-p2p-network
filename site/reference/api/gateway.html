@@ -32,8 +32,8 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (252)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (143)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (257)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (144)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
 <a class="side-link" href="../../reference/files/index.html">Files (60)</a>
 <details class="side-group" open><summary>API guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html" aria-current="page">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
@@ -134,7 +134,7 @@ setting off, the route answers 404 or 503.</p>
 <td><code>GET</code></td>
 <td><code>/v1/models</code></td>
 <td>key</td>
-<td>OpenAI model list: the live catalog of models some node can serve now, filtered by the key's allow-list, with <code>ETag</code>. <code>?requirements=</code> filters by node capabilities</td>
+<td>OpenAI model list: the live catalog of models some node can serve now, filtered by the key's allow-list, with <code>ETag</code> and effective <code>p2p.licence</code> metadata (ADR-056 P4). <code>?requirements=</code> filters by node capabilities</td>
 <td><a href="../features/gateway-api-routes.html">gateway-api-routes.md</a></td>
 </tr>
 <tr>
@@ -260,7 +260,7 @@ setting off, the route answers 404 or 503.</p>
 </table></div>
 <p>Since 2026-12-08 every chat answer (<code>/v1/chat/completions</code>, <code>/v1/completions</code>, <code>/api/chat</code>, <code>/api/generate</code>; since 2026-12-12 also <code>/v1/messages</code> in the body or the <code>message_delta</code> event and <code>/v1/responses</code> in the response object) carries <code>served_model_engine</code> (<code>ollama</code> or <code>nexus-proxy</code>, the engine kind only, never a node): in the non-stream body, and in the last stream chunk (the one with <code>finish_reason</code>; the last JSON line for Ollama-style streams). Headers cannot carry it because they leave before a node is picked (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/served_engine.go" rel="noopener noreferrer" class="src-link">served_engine.go</a>).</p>
 <p>Every inference route takes the optional header <code>X-P2P-Trust: private|trusted|public</code>, the lowest node trust level the
-request may use (<a href="../features/gateway-trust-levels.html">gateway-trust-levels.md</a>). Extension routes of a private build (ADR-051 RS-1) live only under <code>/v1/ext/</code> (any valid key) and <code>/v1/admin/ext/</code> (admin key); the public build answers 404 there (<a href="../features/gateway-extensions.html">features/gateway-extensions.md</a>). Answers carry <code>X-P2P-Job-Id</code>, and, when the model's licence is known and <code>GATEWAY_LICENCE_RECEIPTS</code> is on (default), <code>X-P2P-Model-License</code> (SPDX) and <code>X-P2P-License-Obligations</code> (comma list) (ADR-056 D59). With <code>GATEWAY_LICENCE_SHARED_NETWORK</code> on (default) a model whose licence forbids hosting is refused with 403 <code>licence_conflict</code> (<a href="../configuration/model-licenses.html">configuration/model-licenses.md</a>).
+request may use (<a href="../features/gateway-trust-levels.html">gateway-trust-levels.md</a>). Extension routes of a private build (ADR-051 RS-1) live only under <code>/v1/ext/</code> (any valid key) and <code>/v1/admin/ext/</code> (admin key); the public build answers 404 there (<a href="../features/gateway-extensions.html">features/gateway-extensions.md</a>). Answers carry <code>X-P2P-Job-Id</code>, and, when the model's licence is known and <code>GATEWAY_LICENCE_RECEIPTS</code> is on (default), <code>X-P2P-Model-License</code> (SPDX) and <code>X-P2P-License-Obligations</code> (comma list) (ADR-056 D59). With <code>GATEWAY_LICENCE_SHARED_NETWORK</code> on (default) a model whose licence forbids hosting is refused with 403 <code>licence_conflict</code> (<a href="../configuration/model-licenses.html">configuration/model-licenses.md</a>). Request policy narrowing (ADR-056 P2) also accepts optional headers <code>X-P2P-Project-License</code>, <code>X-P2P-Accept-Licenses</code> and <code>X-P2P-License-Use</code>, the OpenAI <code>p2p.license</code> / <code>licence</code> object (and Anthropic/Responses <code>licence</code> block), and any per-key <code>licence</code> ceiling; conflicts or unmatched requirements answer 403 <code>licence_conflict</code>.
 On a Federation Hub the chat routes also take <code>X-P2P-Project</code>: the site's project pseudonym (32 lowercase hex, else
 400), which makes the hub try that project's placed members first, and optionally <code>X-P2P-Project-Cluster</code> (a cluster
 pin, empty or a cluster name) (<a href="../features/federation-hub.html">federation-hub.md</a> section 2.7). Other gateways ignore
@@ -1151,6 +1151,20 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 </tr>
 <tr>
 <td><code>POST</code></td>
+<td><code>/v1/sessions/{id}/messages</code></td>
+<td>editor of its project</td>
+<td>Append a persisted message <code>{role, content, model?, job_id?}</code> to the session history (bounded: 200 messages, 32 KiB/message, 1 MiB/session)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/sessions/{id}/messages</code></td>
+<td>viewer of its project</td>
+<td>List session history messages in sequence order (<code>?after=&lt;seq&gt;&amp;limit=&lt;1..200&gt;</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
 <td><code>/v1/projects/{id}/mcp</code></td>
 <td>viewer; <code>?access=write</code> needs editor; <code>?access=exec</code> needs editor, <code>MCP_EXEC</code> and the exec policy</td>
 <td>Remote MCP endpoint (Streamable HTTP, JSON-RPC 2.0): <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code> on the project's workspace tools. Requests with an <code>Origin</code> header are refused</td>
@@ -1543,6 +1557,13 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 </tr>
 <tr>
 <td><code>POST</code></td>
+<td><code>/v1/nexus/swarm/moe-plan</code></td>
+<td>key (model allowed for the key)</td>
+<td>Deterministic MoE expert slice planner: validates <code>{request, adverts}</code> (bounded <code>64 KiB</code>, enforces <code>min_trust &gt;=</code> required trust) and returns <code>{object: &quot;nexus.swarm.moe_plan&quot;, plan}</code> with balanced expert assignments and SHA-256 <code>plan_id</code>; 422 <code>no_capacity</code> when coverage is incomplete</td>
+<td><code>GATEWAY_NEXUS_SWARM=on</code> (404 otherwise)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
 <td><code>/v1/foreman/grants</code></td>
 <td>user or admin key</td>
 <td>Give a tools node a scoped run grant <code>{model, max_calls, max_tokens, width, ttl_s, ...}</code> so it can run an agent loop and make its model calls through this gateway (201); the gateway picks an approved tools node at the key's trust level</td>
@@ -1603,6 +1624,27 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td>the grant's key or admin</td>
 <td>Revoke the grant at once</td>
 <td><code>FOREMAN=on</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/workflows/dispatch</code></td>
+<td>user or admin key</td>
+<td>WFR-8: validate a workflow-v1 task/lease strictly, bind caller tenant identity, and dispatch a signed <code>run_workflow_task</code> command to an approved <code>workflow_v1</code> worker node (<code>202</code> dispatch record)</td>
+<td><code>WORKFLOW_DISPATCH=on</code>; <a href="../features/nexus-agent-workflow-integration.html">nexus-agent-workflow-integration.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/workflows/dispatch/{id}</code></td>
+<td>owner key or admin</td>
+<td>Dispatch state, error code, and verified SHA-256 <code>WorkflowArtifactReceipt</code>; another key answers 404</td>
+<td><code>WORKFLOW_DISPATCH=on</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/workflows/dispatch/{id}/cancel</code></td>
+<td>owner key or admin</td>
+<td>Mark a pending/running workflow dispatch cancelled and queue <code>cancel_workflow_task</code> to the assigned node</td>
+<td><code>WORKFLOW_DISPATCH=on</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -2445,14 +2487,14 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td><code>POST</code></td>
 <td><code>/v1/admin/keys</code></td>
 <td>admin or <code>key_issuer</code></td>
-<td>Create a key <code>{name, role?, monthly_token_cap?, rps?, models?, min_trust?}</code>; <code>role</code> is <code>user</code> (default), <code>admin</code>, <code>monitor</code> (read-only federation hub routes, <a href="../features/federation-hub.html">federation-hub.md</a> 2.6), <code>admin_observe</code> / <code>admin_propose</code> (Go gateway with <code>GATEWAY_ADMIN_SCOPES=on</code>: read-only admin views, plus dry runs for propose; <a href="../features/admin-scopes.html">admin-scopes.md</a>) or <code>key_issuer</code> (Go gateway: may only create <code>user</code> keys and delete the ones it created; its keys carry <code>issuer</code>); a <code>key_issuer</code> key may ask only for <code>user</code> (403 otherwise, 429 above 5 per second); the secret is shown once</td>
+<td>Create a key <code>{name, role?, monthly_token_cap?, rps?, models?, min_trust?, licence?}</code>; <code>role</code> is <code>user</code> (default), <code>admin</code>, <code>monitor</code> (read-only federation hub routes, <a href="../features/federation-hub.html">federation-hub.md</a> 2.6), <code>admin_observe</code> / <code>admin_propose</code> (Go gateway with <code>GATEWAY_ADMIN_SCOPES=on</code>: read-only admin views, plus dry runs for propose; <a href="../features/admin-scopes.html">admin-scopes.md</a>) or <code>key_issuer</code> (Go gateway: may only create <code>user</code> keys and delete the ones it created; its keys carry <code>issuer</code>); <code>licence</code> binds a narrow-only per-key licence policy ceiling (<code>{accepted?, required?, forbid_uses?, unknown?, on_unresolved?}</code>, ADR-056 P2); a <code>key_issuer</code> key may ask only for <code>user</code> (403 otherwise, 429 above 5 per second); the secret is shown once</td>
 <td><a href="../features/per-user-gateway-keys.html">per-user-gateway-keys.md</a></td>
 </tr>
 <tr>
 <td><code>PATCH</code></td>
 <td><code>/v1/admin/keys/{id}</code></td>
 <td>admin</td>
-<td><strong>Go gateway only.</strong> Change a user key's limits in place: <code>{monthly_token_cap?, min_trust?}</code> (a whole number from 0 up or <code>null</code> for the default cap; <code>private</code>, <code>trusted</code>, <code>public</code> or <code>&quot;&quot;</code> for the default level). Any other field is refused with 400; admin and monitor keys and <code>admin-root</code> are refused; the id, secret and usage stay. Answers the key's public record (desktop app redesign R2)</td>
+<td><strong>Go gateway only.</strong> Change a user key's limits in place: <code>{monthly_token_cap?, min_trust?, licence?}</code> (a whole number from 0 up or <code>null</code> for the default cap; <code>private</code>, <code>trusted</code>, <code>public</code> or <code>&quot;&quot;</code> for the default level; validated narrow-only <code>licence</code> policy block or empty object to clear, ADR-056 P2). Any other field is refused with 400; admin and monitor keys and <code>admin-root</code> are refused; the id, secret and usage stay. Answers the key's public record (desktop app redesign R2)</td>
 <td><a href="../features/per-user-gateway-keys.html">per-user-gateway-keys.md</a></td>
 </tr>
 <tr>
@@ -3063,6 +3105,55 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td>user</td>
 <td>NSR-33, off unless <code>GATEWAY_PAY_FACILITATOR_URL</code> is set (404 <code>pay_off</code>): the newest 200 gateway-signed payment receipts (<code>NEXUS-PAY-RECEIPT-v1</code>, status <code>settled</code> or <code>refund_due</code>) of the asking key; admin keys see every key's</td>
 <td><code>pay_settle.go</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/p2p/marketplace/catalog</code></td>
+<td>user</td>
+<td>A-10, off unless <code>GATEWAY_A10_MARKETPLACE=on</code> (404 <code>a10_marketplace_off</code>): returns the 20 verified decentralized service primitives with license classes, copyleft isolation flags, and consent requirements</td>
+<td><code>a10_http.go</code>, <code>service_marketplace.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/capacity/offers</code></td>
+<td>user</td>
+<td>A-10, off unless <code>GATEWAY_A10_MARKETPLACE=on</code>: verifies and registers an Ed25519-signed <code>nexus-provider-capacity/v1</code> offer with replay-nonce protection and key-takeover refusal</td>
+<td><code>a10_http.go</code>, <code>provider_capacity.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/capacity/reserve</code></td>
+<td>user</td>
+<td>A-10, off unless <code>GATEWAY_A10_MARKETPLACE=on</code>: reserves capacity inside an active offer's declared idle budget and returns the <code>direct</code>/<code>rendezvous</code>/<code>relay</code> path</td>
+<td><code>a10_http.go</code>, <code>provider_capacity.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/capacity/release</code></td>
+<td>user</td>
+<td>A-10, off unless <code>GATEWAY_A10_MARKETPLACE=on</code>: releases a capacity reservation and restores idle budget</td>
+<td><code>a10_http.go</code>, <code>provider_capacity.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/deploy-previews</code></td>
+<td>user</td>
+<td>A-10, off unless <code>GATEWAY_A10_MARKETPLACE=on</code>: publishes an immutable artifact preview through a public HTTPS relay after secret-scan and license-gate checks</td>
+<td><code>a10_http.go</code>, <code>deploy_preview.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/deploy-previews/rollback</code></td>
+<td>user</td>
+<td>A-10, off unless <code>GATEWAY_A10_MARKETPLACE=on</code>: rolls back a tenant's project to a prior immutable deployment; refuses cross-tenant requests</td>
+<td><code>a10_http.go</code>, <code>deploy_preview.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/usage-receipts</code></td>
+<td>user</td>
+<td>A-10, off unless <code>GATEWAY_A10_MARKETPLACE=on</code>: records an Ed25519-signed <code>nexus-usage-receipt/v1</code> meter snapshot with idempotency deduplication and SHA-256 dispute chaining</td>
+<td><code>a10_http.go</code>, <code>usage_receipt.go</code></td>
 </tr>
 </tbody>
 </table></div>

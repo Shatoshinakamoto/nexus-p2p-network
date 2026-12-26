@@ -129,7 +129,7 @@ func TestShardAdvertsAggregatesOnly(t *testing.T) {
 	}
 	views := []any{}
 	for _, s := range list {
-		views = append(views, s.view())
+		views = append(views, s.View())
 	}
 	if strings.Contains(fmt.Sprint(views), "secret-host") {
 		t.Fatal("node names leaked into the advert (CWE-200)")

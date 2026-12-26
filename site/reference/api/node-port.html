@@ -32,8 +32,8 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (252)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (143)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (257)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (144)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
 <a class="side-link" href="../../reference/files/index.html">Files (60)</a>
 <details class="side-group" open><summary>API guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html" aria-current="page">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
@@ -171,7 +171,7 @@ there with this endpoint and a random 128-bit secret in the path (CWE-306); the 
 (any other method or path also answers 404; <code>decentralized/gateway/src/node_attach.ts</code>). The removed NodeBridge had the same shape at <code>/n/{peer}/api/chat</code>.</p>
 <p>What the gateway sends back on the heartbeat is a closed set of typed commands, each one an Ed25519-signed envelope with
 expiry and a one-time number: <code>load_model</code>, <code>unload_model</code>, <code>run_inference</code>, <code>cancel_job</code>, <code>health_check</code>, <code>run_job</code>,
-<code>cancel_run</code>, <code>eval_job</code>, on all five nodes <code>embed</code> (a node that answers it lists <code>embed_v1</code> in its capabilities <code>features</code>), on all five nodes <code>model_info</code> (listed as <code>model_info_v1</code>), and on the Go node also <code>web_fetch</code>, <code>session_open</code> and <code>session_op</code> (NODE-SPEC section 3.2). A
+<code>cancel_run</code>, <code>eval_job</code>, on all five nodes <code>embed</code> (a node that answers it lists <code>embed_v1</code> in its capabilities <code>features</code>), on all five nodes <code>model_info</code> (listed as <code>model_info_v1</code>), and on the Go node also <code>web_fetch</code>, <code>session_open</code>, <code>session_op</code>, <code>run_workflow_task</code>, and <code>cancel_workflow_task</code> (<code>workflow_v1</code>, opt-in via <code>workflow_worker.enabled</code>) (NODE-SPEC section 3.2). A
 node never runs a shell or a program for a command itself; <code>run_job</code> and sessions go to its sandbox runner. A node refuses
 any envelope whose signature, gateway id, expiry or nonce is wrong.</p>
 <h3 id="how-it-is-secure">How it is secure</h3>

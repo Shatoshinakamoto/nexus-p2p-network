@@ -27,6 +27,9 @@
 //!   - All validation before any sandbox call; refusal codes are stable (fail closed, NIST SI-10).
 //!   - Jobs never trigger an elevation prompt: codex-elevated needs `--setup` done beforehand,
 //!     otherwise the job answers `setup_required` (NIST AC-6, CWE-250).
+//!   - The sandbox is configured by this program only: names that the library or its programs could
+//!     read as settings are removed from this process at the very start and left out of a request's
+//!     environment (CWE-15, CWE-454, NIST CM-7).
 //!   - Library error text, which can name local paths, goes to stderr (the runner's local log)
 //!     and never into the JSON result (CWE-209, CWE-532).
 //!
@@ -48,7 +51,24 @@ use std::process::ExitCode;
 /// The Codex release this build wraps, reported by `--version` and `--check`.
 pub const CODEX_TAG: &str = "rust-v0.172.0";
 
+/// Removes the names from this process's environment that the library, or a program it starts,
+/// could read as settings (contract.rs `own_settings`), in every mode, so that `--check` answers for
+/// exactly what a request will meet.
+///
+/// Must be the first thing `main` does.
+///
+/// Security: a caller cannot configure the sandbox through the environment, neither on purpose nor
+/// by accident (CWE-15, CWE-454, NIST CM-7).
+fn drop_own_settings() {
+    for name in contract::own_settings(std::env::vars_os().map(|(k, _)| k)) {
+        // SAFETY: called first in `main`, before this program starts any thread, so nothing can
+        // read the environment at the same time.
+        unsafe { std::env::remove_var(name) };
+    }
+}
+
 fn main() -> ExitCode {
+    drop_own_settings();
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args
         .iter()
@@ -107,6 +127,13 @@ fn serve_one() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if checked.env_left_out > 0 {
+        // SECURITY: a count only; the names come from the job (CWE-117, CWE-532).
+        eprintln!(
+            "p2p-winbox-codex: {} variables of the request are names of sandbox settings and were left out",
+            checked.env_left_out
+        );
+    }
     run_checked(checked)
 }
 

@@ -433,16 +433,6 @@
     },
     {
       "tool": "gosec",
-      "rule": "G702",
-      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
-      "line_sha256": "f1b7b1871c3e3e59",
-      "line_at_review": 203,
-      "reason": "Fixed binary/argv invocation in local lab or Linux confinement helper; no shell expansion.",
-      "reviewed_by": "CI SAST audit 2026-12-18",
-      "date": "2026-12-18"
-    },
-    {
-      "tool": "gosec",
       "rule": "G703",
       "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
       "line_sha256": "356fb4a2ea2c1268",
@@ -1027,16 +1017,6 @@
       "file": "P2P-AI-Nodes/Go/internal/webrunner/browse.go",
       "line_sha256": "2f96b95c0818da66",
       "line_at_review": 217,
-      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
-      "reviewed_by": "CI SAST audit 2026-12-18",
-      "date": "2026-12-18"
-    },
-    {
-      "tool": "semgrep",
-      "rule": "go.lang.security.audit.dangerous-syscall-exec.dangerous-syscall-exec",
-      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
-      "line_sha256": "f1b7b1871c3e3e59",
-      "line_at_review": 203,
       "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
       "reviewed_by": "CI SAST audit 2026-12-18",
       "date": "2026-12-18"
@@ -1693,16 +1673,6 @@
     },
     {
       "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
-      "line_sha256": "9ce19fbb797ac992",
-      "line_at_review": 356,
-      "reason": "Intended: the check to its left makes sure that expires is greater than issued, and for two's complement numbers the unsigned difference is then exact even where the signed one would overflow. That is why it is written this way (CWE-190). Two findings on one line.",
-      "reviewed_by": "Build embodied AI network in P2P-AI thread",
-      "date": "2026-12-22"
-    },
-    {
-      "tool": "gosec",
       "rule": "G123",
       "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
       "line_sha256": "67efe542b0460488",
@@ -1764,9 +1734,9 @@
     {
       "tool": "gosec",
       "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
+      "file": "P2P-AI-Gateways/Go/internal/attach/wire.go",
       "line_sha256": "3b2194f2fe96d99d",
-      "line_at_review": 123,
+      "line_at_review": 47,
       "reason": "gid is this gateway's own id from GATEWAY_ID, or the pinned hub's id (checked by fedIDRe); it is no request text, and an id of 64 KiB is not a usable setting.",
       "reviewed_by": "Build embodied AI network in P2P-AI thread",
       "date": "2026-12-22"
@@ -1774,9 +1744,9 @@
     {
       "tool": "gosec",
       "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
+      "file": "P2P-AI-Gateways/Go/internal/attach/wire.go",
       "line_sha256": "2fead2d34b88233d",
-      "line_at_review": 127,
+      "line_at_review": 51,
       "reason": "The nonce is 16 random bytes made here, or 16 to 64 bytes checked before the call (federation_member.go).",
       "reviewed_by": "Build embodied AI network in P2P-AI thread",
       "date": "2026-12-22"
@@ -1968,6 +1938,206 @@
       "line_sha256": "e3b0c44298fc1c14",
       "line_at_review": 0,
       "reason": "Fault inside Semgrep 1.184.0: this rule fails on the workflow file. Read by hand on 2026-12-22: no step runs curl or eval, the word curl stands only in comments. Read the workflow again when a step with curl or eval is added, or when Semgrep is raised (CWE-494, CWE-95).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phands/idle_windows.go",
+      "line_sha256": "3daa45db6a9701e6",
+      "line_at_review": 48,
+      "reason": "GetTickCount and GetLastInputInfo are both 32-bit millisecond counters that wrap together; Windows returns the first one in a 64-bit register. The unsigned subtraction stays right across a wrap.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go",
+      "line_sha256": "0b908e5d5ae9a94e",
+      "line_at_review": 418,
+      "reason": "Two values on one line, both read with envInt, which refuses anything outside 16-65536 (processes) and 0-1048576 (MiB of memory).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/idle_windows.go",
+      "line_sha256": "273b10aee010428c",
+      "line_at_review": 49,
+      "reason": "GetLastInputInfo counts milliseconds in 32 bits, so the lower half of the 64-bit tick count is the value to compare with. The unsigned subtraction stays right when the counter wraps after 49 days.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/keyfile_windows.go",
+      "line_sha256": "1370fd5296ec3f9a",
+      "line_at_review": 247,
+      "reason": "The length of the seed text that newSeedText has just made, 64 hex characters and a line break; compared with the number of bytes written.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/toolhost_windows.go",
+      "line_sha256": "2651917febc5ba3b",
+      "line_at_review": 104,
+      "reason": "The value is an HRESULT, which is 32 bits wide. A Windows call leaves the upper half of the return register undefined, so cutting it off is required, and the result is only compared or printed.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/toolhost_windows.go",
+      "line_sha256": "02e563faf306efb0",
+      "line_at_review": 107,
+      "reason": "The value is an HRESULT, which is 32 bits wide. A Windows call leaves the upper half of the return register undefined, so cutting it off is required, and the result is only compared or printed.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/toolhost_windows.go",
+      "line_sha256": "34be926eedde8e04",
+      "line_at_review": 108,
+      "reason": "The value is an HRESULT, which is 32 bits wide. A Windows call leaves the upper half of the return register undefined, so cutting it off is required, and the result is only compared or printed.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go",
+      "line_sha256": "584d0e10f84e70b7",
+      "line_at_review": 180,
+      "reason": "procs is checked to be 1 to 65536 (maxJobProcs) in ConfineExec, the only caller of newJob; one more fits.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go",
+      "line_sha256": "4ca841171e807f43",
+      "line_at_review": 224,
+      "reason": "The length of the fixed low-integrity SID. A SID is at most 68 bytes long.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/sys_windows.go",
+      "line_sha256": "07485ec729cd0c80",
+      "line_at_review": 96,
+      "reason": "The runner's own process id; Windows process ids are 32 bits wide.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/splitlocal/proc_windows.go",
+      "line_sha256": "105068b8177542fb",
+      "line_at_review": 63,
+      "reason": "A Windows process id is 32 bits wide and never negative; Go hands it over as int. The child was started by this program and is still held by it.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G702",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/codex_windows.go",
+      "line_sha256": "f07b21fc670426e7",
+      "line_at_review": 141,
+      "reason": "The operator's helper program (full path and exact file name checked by cmd/p2psandbox at start) with the fixed arguments of helperArgs; no shell. The job is only in the JSON request on stdin.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G702",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
+      "line_sha256": "ff6eed6b6f737429",
+      "line_at_review": 204,
+      "reason": "Running the job's command is the purpose of this helper, and it is confined first (Landlock), otherwise nothing is started. Argument list, no shell; the program was found by the runner's lookPath. Read again on 2026-12-22, when the environment on this line changed (jobenv.go).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G702",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go",
+      "line_sha256": "c277a12565c81578",
+      "line_at_review": 347,
+      "reason": "Running the job's command is the purpose of this helper, and it is confined first: the process is in the job object and the command gets a token of low integrity, otherwise nothing is started. Argument list, no shell; the program was found by the runner's lookPath.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go",
+      "line_sha256": "47bfae6ad8684007",
+      "line_at_review": 163,
+      "reason": "The runner's log file, named by the operator in P2P_SANDBOX_LOG_FILE. It must match winPathRe (a plain drive path) and end in .log, and an existing one must be a regular file. No job or request can reach it (CWE-22 checked).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go",
+      "line_sha256": "86a3566f99172d87",
+      "line_at_review": 168,
+      "reason": "The runner's log file, named by the operator in P2P_SANDBOX_LOG_FILE. It must match winPathRe (a plain drive path) and end in .log, and an existing one must be a regular file. No job or request can reach it (CWE-22 checked).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go",
+      "line_sha256": "b1797c89daaf4061",
+      "line_at_review": 171,
+      "reason": "The runner's log file, named by the operator in P2P_SANDBOX_LOG_FILE. It must match winPathRe (a plain drive path) and end in .log, and an existing one must be a regular file. No job or request can reach it (CWE-22 checked).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go",
+      "line_sha256": "e5dda62be6cd8488",
+      "line_at_review": 196,
+      "reason": "Lines 196 and 206 have the same text: the operator's own helper program, which must match winPathRe and have exactly the expected file name. The call only asks whether it is a regular file. No job or request can reach it.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/codex.go",
+      "line_sha256": "543e90d0892d0d80",
+      "line_at_review": 157,
+      "reason": "The runner's own log file: the path comes from the runner's start arguments (Runner.HelperLog, checked by openLogFile in cmd/p2psandbox), not from the job, whose program and arguments stand behind it. Opened to append only and never created here.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-syscall-exec.dangerous-syscall-exec",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
+      "line_sha256": "ff6eed6b6f737429",
+      "line_at_review": 204,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool. Read again on 2026-12-22, when the environment on this line or above it changed (jobenv.go).",
       "reviewed_by": "Build embodied AI network in P2P-AI thread",
       "date": "2026-12-22"
     }

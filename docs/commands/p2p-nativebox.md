@@ -62,7 +62,9 @@ Probes whether MXC can serve here and prints `{"version":1,"setup_complete":bool
 
 ## Environment variables
 
-None are read for policy. On Windows the job's environment is built from scratch: system variables, then the
+None are read for policy. On Linux `exec` hands the environment it was started with to PROGRAM; the runner builds it and
+leaves out names that start with `GLIBC_`, because they would tune this program before it is confined
+([Job environment](../features/sandbox-runner.md#job-environment)). On Windows the job's environment is built from scratch: system variables, then the
 request's (a request may not override a system variable), then `LOCALAPPDATA`, `TEMP`, `TMP` pointing into the
 first writable root when missing. Build-time: `MXC_TELEMETRY_COMPONENT_PATH=""` (set in `.cargo/config.toml`) keeps
 Microsoft's telemetry component out of release builds.

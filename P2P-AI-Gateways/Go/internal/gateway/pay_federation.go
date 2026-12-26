@@ -37,18 +37,19 @@ package gateway
 
 import (
 	"crypto/ed25519"
-	"encoding/hex"
 	"errors"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
 
 const (
-	payFedAttestFeature = "pay_attest_v1" // hub hello feature: the hub sends attest_nonce to members that take it
-	payFedCapacityField = "pay_attest"    // member capacity field: this member signs paid answers
-	payFedNonceField    = "attest_nonce"  // fed_infer field: the paid job's nonce
-	payFedResultField   = "member_attest" // fed_infer result field: the member's signature (hex)
-	payFedPayoutOn      = "member"
-	payFedPayoutOff     = "operator"
-	payFedPayoutPrefix  = "fed-" // payout key of a member operator: "fed-" + 40-hex member id
+	payFedAttestFeature = federation.PayAttestFeature // hub hello feature: the hub sends attest_nonce to members that take it
+	payFedCapacityField = federation.PayCapacityField // member capacity field: this member signs paid answers
+	payFedNonceField    = federation.PayNonceField    // fed_infer field: the paid job's nonce
+	payFedResultField   = federation.PayResultField   // fed_infer result field: the member's signature (hex)
+	payFedPayoutOn      = federation.PayPayoutOn
+	payFedPayoutOff     = federation.PayPayoutOff
+	payFedPayoutPrefix  = federation.PayPayoutPrefix // payout key of a member operator: "fed-" + 40-hex member id
 )
 
 // validPayFederationConfig checks GATEWAY_PAY_FEDERATION_PAYOUT (config.go chain).
@@ -70,36 +71,15 @@ func (g *Gateway) payFedMemberMode() bool {
 	return g.pay != nil && g.payQuotes != nil && g.Cfg.PayFederationPayout == payFedPayoutOn
 }
 
-// payFedModelDigest is the model field of a member attestation: a member has no node model digest to give, so both
-// sides use the SHA-256 of the requested model name (always matches payAttestDigestRe).
-func payFedModelDigest(model string) string {
-	return "sha256:" + sha256Hex([]byte(model))
-}
+// payFedModelDigest is the model field of a member attestation (forwarded to internal/federation).
+var payFedModelDigest = federation.PayModelDigest
 
 // payFedSign is the member's signature on one paid federated answer (member side).
 func payFedSign(priv ed25519.PrivateKey, requestID, nonce, model string, completion int, content string) string {
-	msg := jobAttestCanonical(requestID, nonce, payFedModelDigest(model), completion, sha256Hex([]byte(content)))
-	return hex.EncodeToString(ed25519.Sign(priv, msg))
+	return federation.PaySign(priv, jobAttestCanonical, requestID, nonce, model, completion, content)
 }
 
-// payFedVerify checks a member's signature on the answer the hub received and, when it verifies, returns the
-// attestation map pay_served.go reads (the same shape checkNodeAttest builds for an attached node). memberID is the
-// member the job ran on, pubHex its registered key. Any mismatch returns nil: the job is then not co-signed.
+// payFedVerify checks a member's signature on the answer the hub received (forwarded to internal/federation).
 func payFedVerify(memberID, pubHex, requestID, nonce, model string, completion int, content, sigHex string) Map {
-	pub, err1 := hex.DecodeString(pubHex)
-	sig, err2 := hex.DecodeString(sigHex)
-	if err1 != nil || err2 != nil || len(pub) != ed25519.PublicKeySize || len(sig) != ed25519.SignatureSize ||
-		!payAttestNonceRe.MatchString(nonce) || !payAttestJobIDRe.MatchString(requestID) || completion < 0 {
-		return nil
-	}
-	// SECURITY: the key must be the one whose hash is the member id (as at approval, CWE-345).
-	if sha256Hex(pub)[:40] != memberID {
-		return nil
-	}
-	digest, sum := payFedModelDigest(model), sha256Hex([]byte(content))
-	if !ed25519.Verify(ed25519.PublicKey(pub), jobAttestCanonical(requestID, nonce, digest, completion, sum), sig) {
-		return nil
-	}
-	return Map{"peer_id": memberID, "public_key": hex.EncodeToString(pub), "job_id": requestID, "nonce": nonce,
-		"model_digest": digest, "tokens": completion, "result_sha256": sum, "signature": sigHex}
+	return federation.PayVerify(jobAttestCanonical, payAttestNonceRe, payAttestJobIDRe, memberID, pubHex, requestID, nonce, model, completion, content, sigHex)
 }

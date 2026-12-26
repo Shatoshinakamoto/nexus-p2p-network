@@ -61,7 +61,7 @@ there with this endpoint and a random 128-bit secret in the path (CWE-306); the 
 
 What the gateway sends back on the heartbeat is a closed set of typed commands, each one an Ed25519-signed envelope with
 expiry and a one-time number: `load_model`, `unload_model`, `run_inference`, `cancel_job`, `health_check`, `run_job`,
-`cancel_run`, `eval_job`, on all five nodes `embed` (a node that answers it lists `embed_v1` in its capabilities `features`), on all five nodes `model_info` (listed as `model_info_v1`), and on the Go node also `web_fetch`, `session_open` and `session_op` (NODE-SPEC section 3.2). A
+`cancel_run`, `eval_job`, on all five nodes `embed` (a node that answers it lists `embed_v1` in its capabilities `features`), on all five nodes `model_info` (listed as `model_info_v1`), and on the Go node also `web_fetch`, `session_open`, `session_op`, `run_workflow_task`, and `cancel_workflow_task` (`workflow_v1`, opt-in via `workflow_worker.enabled`) (NODE-SPEC section 3.2). A
 node never runs a shell or a program for a command itself; `run_job` and sessions go to its sandbox runner. A node refuses
 any envelope whose signature, gateway id, expiry or nonce is wrong.
 

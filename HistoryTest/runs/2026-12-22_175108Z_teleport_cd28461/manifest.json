@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a5638bb9de1c78bd8d8d7e8c9f0e87c96cb8d288609de4727bee110671706537",
+   "size": 2928
+  },
+  "artifacts/own-n7.sh": {
+   "sha256": "a9958698a4eb698c9b7139eb1071206cf6a90b300a1d2606e9189dfc39eb0ddc",
+   "size": 2335
+  },
+  "artifacts/replay.sh": {
+   "sha256": "13b730e65becdda621809866059b5862a349133e1817759bace2e8e30e2c4984",
+   "size": 6323
+  },
+  "command.txt": {
+   "sha256": "d6a36780b17c1a101b7a2c814a6d9c0080b93beee32711584b820a7db65bfcb4",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "b94af60a889c2401dcb075b4d83c5881a90161f4a000b4ca9f8050474c1e4e9a",
+   "size": 620
+  },
+  "logs/output.log": {
+   "sha256": "decc93ad2d0230eed7ec5c4861435465b34e01ac9e7ec487c34a3f39664f5c69",
+   "size": 10066
+  },
+  "results/summary.txt": {
+   "sha256": "bdcdb8ef4c77685e4e4accd9e2935a36fad1cb6be4acfaeb1a683b8da52a6110",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1ba1f2c758dacc27813981056bee331462a6c68f254f68859c76c73e7edd0d7e",
+  "run_id": "2026-12-22_172022Z_teleport_6f0a523"
+ },
+ "run": {
+  "area": "teleport",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "cd284612601e55c224296e48e20a76c74937472a",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T17:51:08Z",
+  "dirty": false,
+  "duration_s": 1565.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_175108Z_teleport_cd28461",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 68,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Sheprd concepts thread (cloud), SHP-N7",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

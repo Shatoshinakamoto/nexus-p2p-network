@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: read
@@ -62,8 +64,17 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
-      - run: test -z "$(gofmt -l .)"
+      - name: Check Go formatting
         working-directory: ${{ matrix.module }}
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted Go files:"
+            printf '%s\n' "$unformatted"
+            echo "gofmt diff:"
+            gofmt -d $unformatted
+            exit 1
+          fi
       - run: go vet ./...
         working-directory: ${{ matrix.module }}
       - run: go test -race ./...
@@ -440,11 +451,19 @@ jobs:
     # High-severity findings fail the job unless a reviewed entry in .sast-baseline.json accepts
     # them with its reason (scripts/sast_gate.py, docs/commands/sast-gate.md); every finding of
     # every severity is kept in the uploaded reports. Added 2026-11-12. Since 2026-12-22 the job also
-    # fails when a report is missing or says that a scanner could not read some of the code.
+    # fails when a report is missing or says that a scanner could not read some of the code, and gosec
+    # reads the files for Windows and macOS as well.
     name: SAST (Bandit, gosec, Semgrep)
     runs-on: ubuntu-latest
     # SECURITY/cost: stop a hung job well before GitHub's 360-minute default (NIST SC-5, CWE-400).
     timeout-minutes: 30
+    env:
+      # What gosec reads: every Go module, once per target system. It loads the files of one system per run, so
+      # *_windows.go and files for "not Linux and not Windows" are read only when that system is in the list. The
+      # scanner step writes one report for each pair and the gate step names each of them, so a pair that wrote none
+      # stops the gate (CWE-636, CWE-754).
+      GOSEC_MODULES: P2P-AI-Gateways P2P-AI-Nodes P2P-AI-Clients
+      GOSEC_SYSTEMS: linux windows darwin
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -474,14 +493,24 @@ jobs:
         run: |
           mkdir -p sast-reports
           bandit -r P2P-AI-Nodes/Python P2P-AI-Clients/Python P2P-AI-Gateways/conformance scripts deploy             -x '*/tests/*,*/test_*.py,*/node_modules/*' -f json -o sast-reports/bandit.json -q || true
-          for m in P2P-AI-Gateways/Go P2P-AI-Nodes/Go P2P-AI-Clients/Go; do
-            n="${m%%/*}"
-            (cd "$m" && "$(go env GOPATH)/bin/gosec" -fmt json -out "$GITHUB_WORKSPACE/sast-reports/gosec-$n.json" -exclude-generated ./...) || true
+          gosec="$(go env GOPATH)/bin/gosec"
+          for m in $GOSEC_MODULES; do
+            for system in $GOSEC_SYSTEMS; do
+              (cd "$m/Go" && GOOS="$system" "$gosec" -fmt json -out "$GITHUB_WORKSPACE/sast-reports/gosec-$m-$system.json" -exclude-generated ./...) || true
+            done
           done
           semgrep scan --config p/default --metrics off --json -o sast-reports/semgrep.json             --exclude HistoryTest --exclude node_modules --exclude '*_test.go' --exclude 'test_*.py' --exclude tests --timeout 30 --quiet || true
       - name: SAST gate (new high-severity findings fail)
         run: |
-          python3 -I scripts/sast_gate.py check --bandit sast-reports/bandit.json             --gosec sast-reports/gosec-P2P-AI-Gateways.json --gosec sast-reports/gosec-P2P-AI-Nodes.json --gosec sast-reports/gosec-P2P-AI-Clients.json             --semgrep sast-reports/semgrep.json --out sast-reports/gate.json
+          : "${GOSEC_MODULES:?}" "${GOSEC_SYSTEMS:?}"  # an empty list would leave gosec out without a word
+          reports=()
+          for m in $GOSEC_MODULES; do
+            for system in $GOSEC_SYSTEMS; do
+              reports+=(--gosec "sast-reports/gosec-$m-$system.json")
+            done
+          done
+          python3 -I scripts/sast_gate.py check --bandit sast-reports/bandit.json "${reports[@]}" \
+            --semgrep sast-reports/semgrep.json --out sast-reports/gate.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

@@ -68,7 +68,8 @@ sequenceDiagram
 2. **Files.** Each input file is base64-decoded and gunzipped with a size bound (a gzip bomb stops at the limit), its
    SHA-256 must match the signed value, and it is written with `O_EXCL|O_NOFOLLOW` under a clean relative path.
 3. **Steps.** `argv[0]` is looked up on a fixed `PATH` and started directly (no shell). The environment is built from
-   scratch: `PATH`, `HOME` and `TMPDIR` set by the runner, plus the job's `env` (no `LD_*`, no reserved names). Each
+   scratch: `PATH`, `HOME` and `TMPDIR` set by the runner, plus the job's `env` (no `LD_*`, no reserved names; see
+   [Job environment](#job-environment)). Each
    step has its own timeout and its own process group; at the timeout the whole group is killed. Output is kept up to
    128 KiB per stream (`truncated` says when it was cut). With `stop_on_failure` (default true) the first failing step
    ends the job.
@@ -79,6 +80,37 @@ sequenceDiagram
 6. **Evidence.** `{job_id, runner_version, status: succeeded|failed|timed_out|cancelled, started_at, duration_ms, steps[...],
    artifact?}`; each step has `argv, cwd, exit_code, signal, timed_out, start_error, duration_ms, stdout, stderr,
    stdout_bytes, stderr_bytes, truncated`.
+
+### Job environment
+
+A job chooses its own variables, and they are meant for its command only. Between the runner and the command stand one or
+two programs of ours, which are not confined yet when they start: the runner's own helper mode (it sets up the confinement)
+and, for the backends with a helper program, `p2p-winbox-codex` or `p2p-nativebox`. Since 2026-12-22 no variable of a job
+can act as a setting of these programs, their language runtimes or their libraries (CWE-15, CWE-454):
+
+```mermaid
+flowchart LR
+  J[job env<br/>signed, untrusted] --> R[runner]
+  R -- "job's names under the prefix P2PJOB_" --> M[runner's helper mode]
+  M -- "names restored" --> C[command]
+  M -- "allow-list of the runner's own names" --> H[helper program<br/>Windows backends]
+  M -- "job's names as data in the request" --> H
+  H --> C
+```
+
+| Where | What it gets |
+|---|---|
+| The runner's helper mode (Linux with Landlock, all Windows backends) | The names that the runner itself sets for every job, and every other name with `P2PJOB_` in front. The helper mode takes the prefix off again only to start the command. A line that has neither form is dropped |
+| `p2p-winbox-codex`, `p2p-nativebox` on Windows | An allow-list: `PATH`, `SystemRoot`, `windir`, `ComSpec`, `PATHEXT` from the runner, `TEMP`, `TMP`, `LOCALAPPDATA` and `USERPROFILE` of the runner's account. Nothing of the job, and no folder that a job can write. The working folder is the program's own |
+| The request to these two | The job's variables as data, without the names that Windows uses to find programs and without the families `CODEX_...`, `SBX_...` and `..._PROXY` ([commands/p2p-winbox-codex.md](../commands/p2p-winbox-codex.md)) |
+| `p2p-nativebox` and `p2p-codexbox-linux` on Linux | The command's environment, because they turn into the command and hand it on. Names that start with `GLIBC_` are left out: they tune the C library of a program that is not confined yet. A command that needs one can be started through `env` |
+| The command | Exactly what the runner built: the fixed names and the job's own. With a helper program: what is in the rows above, and on Windows also the system's own variables |
+
+What a helper program says on stderr goes to the runner's log file (`P2P_SANDBOX_LOG_FILE`), not into the job's result,
+because it can name folders and the account of the computer (CWE-209). The step's command is cut out of it first (CWE-532).
+Without a log file the text is dropped; the result always has the stable reason code.
+
+Code: `internal/sandbox/jobenv.go`, tests in `jobenv_test.go`, `confine_test.go` and `codex_windows_test.go`.
 
 ### Cancel
 
@@ -269,7 +301,8 @@ How a step runs on Windows:
    restriction, no breakaway), puts itself in it, makes a copy of its own token with the low integrity level
    (S-1-16-4096) and only then starts the command with that token. The command and everything it starts are in the
    job and at low integrity from their first instruction. If any of this fails, the helper exits 126 and the command
-   does not run. The command gets the helper's own environment, which is the one the runner built for the job (fixed
+   does not run. The command gets the environment that the runner built for the job
+   ([Job environment](#job-environment)), never the account's own (fixed
    2026-11-12: before, Go's `os/exec` built a token-started command's environment from the account's defaults, so a
    confined job lost the fixed `PATH` and its own `env` and saw the account's variables; found by the PC run of
    `TestGatewayOSToolScripts`, now checked by `TestJobEnvironmentIsTheRunners`).
@@ -316,6 +349,7 @@ persist, and a dishonest peer that fakes results.
 | Path traversal through file names, `cwd` or `collect` | Allow-listed path components, no `..`, no absolute paths or backslashes, `O_NOFOLLOW` writes, collection never follows symlinks and checks every component | CWE-22, CWE-59 |
 | Gzip bombs, fork bombs, disk or output floods | Decompression bound; `RLIMIT_NPROC`, `RLIMIT_NOFILE`, `RLIMIT_FSIZE`, `RLIMIT_CORE=0`; Compose `pids_limit`, `mem_limit`, `cpus`, tmpfs sizes; step and job timeouts; output caps; bounded request (12 MiB), signed command, runner answer (96 MiB at the node) and result (24 MiB at the gateway); one job per runner; `GATEWAY_RUN_MAX_CONCURRENT` | CWE-400, CWE-409, CWE-770 |
 | Loader tricks through the environment | Environment built from scratch; `LD_*` and the runner's own names refused | CWE-427 |
+| A job's variables act as settings of the programs that start its command | They reach the runner's helper mode only under a prefix, the helper programs only as data in the request, and the command under their own names ([Job environment](#job-environment)) | CWE-15, CWE-454, NIST CM-7 |
 | A dishonest peer fakes or replays results | The evidence must name this run's job id; it is rebuilt from allow-listed fields (unknown fields dropped); strings are bounded and must be UTF-8; the archive's size and SHA-256 are recomputed; the answer is labelled `self_reported` | CWE-345, CWE-354, ASVS V5.1 |
 | Hostile text from a peer reaches logs or the client's error | Peer error text passes only for `invalid_argument` and only when it matches a short allow-list; logs carry ids and codes, never argv, env, files or output | CWE-117, CWE-209, CWE-532 |
 | Anyone with a key uses volunteer machines to run code | Off by default (`GATEWAY_EXEC=off` answers 404); `admin` allows only the admin key; the node and runner are both opt-in; the peer's `mode` decides which origins it serves; with approval on, only approved peers get runs | NIST CM-7, AC-3, AC-6 |
@@ -557,6 +591,10 @@ docker build -f deploy/Dockerfile.sandbox -t p2p-ai/sandbox:dev . && trivy image
   Windows and Linux tests, no DefaultGODEBUG overrides left in `p2psandbox.exe`:
   [2026-11-12_183033Z_sandbox-windows_310b9f0](../../HistoryTest/runs/2026-11-12_183033Z_sandbox-windows_310b9f0/RUN.md)
   (pass, 14 checks).
+- A job's variables stay with its command (2026-12-22): Go tests on Linux with the race detector and as a Windows program
+  under Wine, both Windows programs together, and 20 deliberate changes in the Go code that a test noticed:
+  [2026-12-22_184220Z_sandbox-job-env_be37089](../../HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md)
+  (pass; Wine is not Windows, nine tests are left for a Windows computer).
 - Earlier runs of the Linux runner are in [HistoryTest/README.md](../../HistoryTest/README.md) (areas `sandbox`,
   `sandbox-confine` and `sandbox-sessions`).
 
