@@ -206,6 +206,9 @@ func ciRunCtx(ctx context.Context, a ciFlags, f fleetFlags, configPath string, s
 	if c.dir == "" {
 		c.dir = filepath.Join(filepath.Dir(f.log), "ci")
 	}
+	if c.dir, err = filepath.Abs(c.dir); err != nil {
+		return bad(errors.New("--ci-dir cannot be used"))
+	}
 	var r *fleetci.Result
 	switch a.op {
 	case "offer":

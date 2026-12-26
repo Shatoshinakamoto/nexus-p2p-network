@@ -212,7 +212,8 @@ func TestSandboxNative(t *testing.T) {
 	}
 	ms := newFleet(t, 2)
 	put(t, ms[0].dir, "outside.txt", "of the runner")
-	g := serve(t, ms[0], config(t, map[string]Check{
+	t.Chdir(ms[0].dir)
+	g := serveIn(t, ms[0], "runner", config(t, map[string]Check{ // a relative folder, as in p2pnode --fleet-log fleet.json
 		"box":    sh("cat hello.txt && echo in > here && ! cat " + ms[0].dir + "/outside.txt && echo boxed"),
 		"escape": sh("(setsid sleep 20 &); sleep 0.3; echo over")},
 		func(c *Config) { c.Sandbox, c.SandboxHelper = SandboxNative, helper }))

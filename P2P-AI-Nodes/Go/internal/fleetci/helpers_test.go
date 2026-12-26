@@ -158,8 +158,13 @@ func listen(t *testing.T) net.Listener {
 
 func serve(t *testing.T, m *machine, c *Config) *rig {
 	t.Helper()
+	return serveIn(t, m, filepath.Join(m.dir, "runner"), c)
+}
+
+func serveIn(t *testing.T, m *machine, dir string, c *Config) *rig {
+	t.Helper()
 	g := &rig{t: t, m: m}
-	g.r = &Runner{Key: m.key, Fleet: m.keeper, Config: c, Dir: filepath.Join(m.dir, "runner"), Now: time.Now, Audit: func(l string) {
+	g.r = &Runner{Key: m.key, Fleet: m.keeper, Config: c, Dir: dir, Now: time.Now, Audit: func(l string) {
 		g.mu.Lock()
 		defer g.mu.Unlock()
 		g.lines = append(g.lines, l)

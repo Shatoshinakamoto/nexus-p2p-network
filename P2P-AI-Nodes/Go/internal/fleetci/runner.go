@@ -80,6 +80,7 @@ func (r *Runner) Prepare() error {
 	if r.store, err = OpenStore(filepath.Join(r.Dir, "jobs")); err != nil {
 		return err
 	}
+	r.Dir = filepath.Dir(r.store.dir) // the full path, links resolved: the sandbox takes no other
 	if r.packs, err = teleport.NewLog(filepath.Join(r.Dir, "packs.json")); err != nil {
 		return err
 	}
