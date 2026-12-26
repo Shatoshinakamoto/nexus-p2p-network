@@ -110,6 +110,14 @@ services:
       # GATEWAY_WORKSPACE_TOOLS and GATEWAY_EXEC. SECURITY: off by default (NIST CM-7); an exec tool, so every call
       # in an agent run waits for the run's owner and Auto-approve never approves it.
       GATEWAY_COMPOSE_TESTS: ${GATEWAY_COMPOSE_TESTS:-false}
+      # Workspaces for people on attached nodes (docs/features/peer-spaces.md): off (default), admin or all.
+      # SECURITY: opt-in (NIST CM-7). Web previews also need a listener and a domain of their own, a published port
+      # and TLS before it: docs/configuration/gateway-compose.md.
+      GATEWAY_SPACES: ${GATEWAY_SPACES:-off}
+      GATEWAY_SPACES_PER_KEY: ${GATEWAY_SPACES_PER_KEY:-2}
+      GATEWAY_SPACES_FILE: ${GATEWAY_SPACES_FILE:-}
+      GATEWAY_SPACES_PREVIEW_LISTEN: ${GATEWAY_SPACES_PREVIEW_LISTEN:-}
+      GATEWAY_SPACES_PREVIEW_ORIGIN: ${GATEWAY_SPACES_PREVIEW_ORIGIN:-}
       # Experience store (ADR-023): records of what worked in Autopilot runs, without project text. Off by default.
       GATEWAY_EXPERIENCE: ${GATEWAY_EXPERIENCE:-false}
       GATEWAY_EXPERIENCE_MAX_RECORDS: ${GATEWAY_EXPERIENCE_MAX_RECORDS:-5000}

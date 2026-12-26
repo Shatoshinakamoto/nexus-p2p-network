@@ -284,6 +284,7 @@ func (g *Gateway) listToolkits(w http.ResponseWriter) *apiErr {
 				params = Map{"type": "object"}
 			}
 			list = append(list, Map{"name": t.Name, "access": toolAccessClass(t), "approval": toolApproval(t),
+				"runs_on":    toolPlace(t), // the place a person can switch on or off for a run (tool_route.go)
 				"agent_runs": runToolKindOK(t.Kind) && (t.Kind != toolKindSandbox || g.Cfg.Exec == "all" || g.Cfg.Exec == "admin"),
 				// MCP sessions: host and gateway tools; sandbox tools only in exec sessions (GATEWAY_MCP_EXEC).
 				"mcp_sessions": g.mcp != nil && (modelToolKindOK(t.Kind) || (t.Kind == toolKindSandbox && g.Cfg.MCPExec)), "description": t.Desc, "parameters": params})

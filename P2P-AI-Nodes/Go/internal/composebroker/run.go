@@ -144,6 +144,12 @@ type test struct {
 	tty      map[string]bool
 	diskOver chan struct{}
 	mu       sync.Mutex // guards ids (the disk watchdog reads it while services start)
+	// prefix starts every engine name of this test's objects ("p2pct-"; "p2psp-" for a space, space.go), so the two
+	// kinds never take each other's objects.
+	prefix string
+	// adjust, when set, changes a container's HostConfig after containerBody filled it (space.go: the runtime of a
+	// stronger isolation and the provider's read-only data volumes). SECURITY: only the broker's own code sets it.
+	adjust func(s *ServicePlan, host map[string]any)
 }
 
 // Run runs req and returns its result. An *Error means the test did not start (refused or the engine failed
@@ -176,7 +182,8 @@ func (r *Runner) Run(ctx context.Context, req Request) (*Result, *Error) {
 	defer cancel()
 	t := &test{r: r, req: req, plan: plan, label: LabelKey + "=" + req.ID,
 		labels: map[string]string{LabelKey: req.ID}, nets: map[string]string{}, vols: map[string]string{},
-		ids: map[string]string{}, images: map[string]*ImageInfo{}, tty: map[string]bool{}, diskOver: make(chan struct{})}
+		ids: map[string]string{}, images: map[string]*ImageInfo{}, tty: map[string]bool{}, diskOver: make(chan struct{}),
+		prefix: "p2pct-"}
 	res := &Result{RequestID: "ct_" + req.ID, Skipped: plan.Skipped, Findings: plan.Findings, Engine: r.Eng.Server}
 	// SECURITY: clean-up runs whatever happens, in its own context, so a timeout or a cancelled request cannot
 	// leave the test's containers running on the volunteer's machine (CWE-404, CWE-459).
@@ -272,9 +279,9 @@ func repoDigestMatches(digests []string, ref ImageRef) bool {
 	return false
 }
 
-// objName is the engine name of a test object: p2pct-<first 12 of id>-<logical name>.
+// objName is the engine name of a test object: <prefix><first 12 of id>-<logical name>.
 func (t *test) objName(logical string) string {
-	return "p2pct-" + t.req.ID[:12] + "-" + logical
+	return t.prefix + t.req.ID[:12] + "-" + logical
 }
 
 // makeNetworks creates the test's networks and checks each has no host address.
@@ -373,11 +380,22 @@ func (t *test) containerBody(s *ServicePlan, img *ImageInfo) map[string]any {
 		host["NetworkMode"] = t.objName(first)
 		net[t.objName(first)] = map[string]any{"Aliases": []string{s.Name}}
 	}
+	if t.adjust != nil {
+		t.adjust(s, host)
+	}
+	// Every label key of this broker is set here, so a label that a stranger's image brings along cannot stand in
+	// for one of ours.
+	labels := map[string]string{}
+	for k, v := range t.labels {
+		labels[k] = v
+	}
+	key, _, _ := strings.Cut(t.label, "=")
+	labels[key+".service"] = s.Name
 	cfg := map[string]any{
 		"Image": img.ID, "Env": s.Env, "WorkingDir": s.WorkingDir, "User": s.User,
 		"Tty": s.Tty, "OpenStdin": false, "AttachStdin": false, "AttachStdout": false, "AttachStderr": false,
 		"StopTimeout": s.StopTimeout, "HostConfig": host,
-		"Labels":           map[string]string{LabelKey: t.req.ID, LabelKey + ".service": s.Name},
+		"Labels":           labels,
 		"NetworkingConfig": map[string]any{"EndpointsConfig": net},
 	}
 	if s.Hostname != "" && s.NetworkMode == "" {
@@ -403,17 +421,17 @@ func (t *test) containerBody(s *ServicePlan, img *ImageInfo) map[string]any {
 	return cfg
 }
 
-// runChecks starts the services in order and runs the check. It returns the outcome, a reason and the check's
-// report.
-func (t *test) runChecks(ctx context.Context) (string, string, *CheckResult) {
+// startAll creates and starts every service in dependency order. It returns "" when all started, else an outcome and
+// a reason.
+func (t *test) startAll(ctx context.Context) (string, string) {
 	for _, s := range t.plan.Services {
 		if outcome, reason := t.waitDeps(ctx, s); outcome != "" {
-			return outcome, reason, nil
+			return outcome, reason
 		}
 		img := t.images[s.Ref.String()+"|"+s.Platform]
 		id, err := t.r.Eng.CreateContainer(ctx, t.objName(s.Name), s.Platform, t.containerBody(s, img))
 		if err != nil {
-			return t.ended(ctx, "start_failed"), "the engine could not create " + s.Name + " (check its settings)", nil
+			return t.ended(ctx, "start_failed"), "the engine could not create " + s.Name + " (check its settings)"
 		}
 		t.mu.Lock()
 		t.ids[s.Name] = id
@@ -422,13 +440,22 @@ func (t *test) runChecks(ctx context.Context) (string, string, *CheckResult) {
 		if s.NetworkMode == "" {
 			for _, n := range s.Networks[1:] {
 				if err := t.r.Eng.ConnectNetwork(ctx, t.objName(n), id, []string{s.Name}); err != nil {
-					return t.ended(ctx, "start_failed"), "the engine could not attach " + s.Name + " to its network", nil
+					return t.ended(ctx, "start_failed"), "the engine could not attach " + s.Name + " to its network"
 				}
 			}
 		}
 		if err := t.r.Eng.StartContainer(ctx, id); err != nil {
-			return t.ended(ctx, "start_failed"), s.Name + " did not start (a missing command or a wrong user, for example)", nil
+			return t.ended(ctx, "start_failed"), s.Name + " did not start (a missing command or a wrong user, for example)"
 		}
+	}
+	return "", ""
+}
+
+// runChecks starts the services in order and runs the check. It returns the outcome, a reason and the check's
+// report.
+func (t *test) runChecks(ctx context.Context) (string, string, *CheckResult) {
+	if outcome, reason := t.startAll(ctx); outcome != "" {
+		return outcome, reason, nil
 	}
 	c := t.req.Check
 	if c != nil && len(c.Command) == 0 {

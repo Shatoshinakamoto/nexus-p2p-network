@@ -1,0 +1,79 @@
+# Where tools run: choose it, see it, change it during a run
+
+Status: **built 2026-12-26**. Requested by Pheonix on 2026-12-26 (section A-3: people should choose "whether the mcp tools
+services are handled by the peer/provider or by the end user or both"). Rows TRC-1..TRC-3 of
+[roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md](../roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md).
+
+Code: `P2P-AI-Gateways/Go/internal/gateway/tool_route.go`, `tool_share.go`;
+`P2P-AI-Web/TypeScript/src/lib/places.ts`, `src/app/app/runs/page.tsx`.
+
+## 1. Overview
+
+A model in an agent run calls tools. Each tool runs in one place:
+
+| Place | What it means |
+|---|---|
+| `provider` | the machine of the provider that holds the project's copy: commands, tests, files, the web runner |
+| `mine` | your own computer, through a tool share you opened (NEXUS Desktop) |
+| `member` | the computer of another member of the project, through their share |
+| `gateway` | the gateway itself: task board, project memory |
+| `service` | a remote service behind a connector you signed in to |
+
+You choose the places before the run, change them while it works, and see the place of every call.
+
+## 2. How it works
+
+`tools_run_on` in `POST /v1/agents/runs` lists the places a run may use. Without it every place may be used, as before.
+The model is not told about tools of other places, and the gateway refuses a call of one. `POST
+/v1/agents/runs/{id}/places` changes the list; it counts from the next call. `GET /v1/toolkits` says `runs_on` for every
+tool, and the events of a call say `runs_on` too.
+
+Tools on your own computer run through NEXUS Desktop. There each MCP server can be kept in a container, in Bubblewrap or
+in a virtual machine (nexus-engine, `docs/features/contained-mcp-servers.md`). A share says which of its tools run
+behind such a wall, and the website shows it.
+
+## 3. How it is secure
+
+- The gateway decides, not the model and not the page (NIST AC-3, OWASP LLM06).
+- Checked at every call, and again after an approval, on the stored list (CWE-367).
+- An unknown kind of tool counts as `provider`, so a new one cannot slip past a choice (CWE-636).
+- A helper run can use only places that the run which started it may use (NIST AC-6).
+- Only the key that started a run changes its places; another key gets 404 (CWE-639).
+- What a share says about its walls is a claim of the computer that opened it. For your own computer that is you. For
+  another member the website says "says it runs in a container" and does not call it checked.
+
+## 4. How to use it
+
+Website: **Agent runs**. Choose "On a provider's machine", "On my computer" or both. During a run the same switches change
+it, and each call shows where it ran.
+
+```bash
+curl … https://gateway.example/v1/agents/runs -d '{"project_id":"…","model":"…","messages":[…],"tools_run_on":["mine","gateway"]}'
+curl … https://gateway.example/v1/agents/runs/$RUN/places -d '{"tools_run_on":["mine","provider"]}'
+curl … https://gateway.example/v1/agents/runs/$RUN/places -d '{"tools_run_on":null}'      # every place again
+```
+
+An empty list means that no tool may run.
+
+## 5. Dependencies
+
+None added.
+
+## 6. Limitations and known risks
+
+- A call that already started is not stopped by a change; cancel the run for that.
+- The chat page of the website does not have the switches yet, only the runs page (TRC-6).
+- `mine` needs NEXUS Desktop. A small program without the desktop is row TRC-7.
+- A project's files on a provider's machine stay there. `mine` changes where tools run, not where the copy is.
+
+## 7. Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| The model says it has no tool for something | Look at the switches; the tool's place is probably off. |
+| `tool_place_off` in a call | The place was off at that moment. Turn it on, or let the model go on without. |
+| "On my computer" shows no tools | Open a tool share for this project in NEXUS Desktop. |
+
+## 8. Test evidence
+
+@@EVIDENCE@@

@@ -45,6 +45,7 @@ is left out on purpose, because it repeats every page.
 | [PARTIAL-ROW-CLOSURE-2026-12-12-G.md](PARTIAL-ROW-CLOSURE-2026-12-12-G.md) | Partial-row closure | Residual items (PRC-G-nn) from the second closure pass 2026-12-12 |
 | [PARTIAL-ROW-CLOSURE-2026-12-12-H.md](PARTIAL-ROW-CLOSURE-2026-12-12-H.md) | Partial-row closure | Residual items (PRC-H-nn) from the third closure pass 2026-12-12 |
 | [EMBODIED-NETWORK-PLAN.md](EMBODIED-NETWORK-PLAN.md) | Embodied network | EMB-40..47 and ENW-1..16: commons, remote hands, receipt log, decentralised embodied agents |
+| [PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md](PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md) | Peer sandboxes | PSB-1..19 workspaces on providers' machines, TRC-1..9 where tools run (added 2026-12-26) |
 | [brainstorm/Brainstormed.md](../brainstorm/Brainstormed.md) | Brainstorm and experiments | D1-D31 ideas and the experiment queue |
 | [brainstorm/01-runtime-math-and-throughput.md](../brainstorm/01-runtime-math-and-throughput.md) | Brainstorm and experiments | Runtime maths and throughput |
 | [brainstorm/04-nexus-integration-and-engine-routing.md](../brainstorm/04-nexus-integration-and-engine-routing.md) | Brainstorm and experiments | NEXUS lanes and engine routing |

@@ -6,7 +6,12 @@
 // by the node, on a Unix socket: it checks the compose document again, runs it on isolated networks, runs one
 // check, reports, and removes everything the test made.
 //
-// Usage: p2pcompose [--check] [--healthcheck] [--socket-gid] [--version]
+// Usage: p2pcompose [--check] [--healthcheck] [--socket-gid] [--remove-spaces] [--version]
+//
+// --remove-spaces removes every space and snapshot from the engine and exits (stop the broker first).
+//
+// The broker also starts its own image as the helper that carries a space's web preview, with the arguments
+// relay-idle and relay-dial HOST PORT (relay.go); they are not for people.
 //
 // --socket-gid prints the group id of P2P_COMPOSE_DOCKER_SOCKET and exits; setup runs it in a throw-away container
 // to learn the group the broker needs (on Docker Desktop the socket's group exists only inside its VM).
@@ -29,6 +34,19 @@
 //	P2P_COMPOSE_VOLUME_MB            size of each volume and in-memory mount (tmpfs), 8-1024 (default 64)
 //	P2P_COMPOSE_MAX_CONCURRENT       tests at the same time, 1-2 (default 1)
 //	P2P_COMPOSE_KEEP_IMAGES          0 (default: remove the images a test pulled) | 1 (keep them as a cache)
+//	P2P_COMPOSE_SPACES               spaces (workspaces that stay) at the same time, 0-32 (default 0: not offered)
+//	P2P_COMPOSE_SPACES_MEMORY_MB     memory of all spaces together, 256-1048576 (default 4096)
+//	P2P_COMPOSE_SPACES_CPUS          CPUs of all spaces together, 1-256 (default 4)
+//	P2P_COMPOSE_SPACES_DISK_MB       what all spaces together may write to disk, 256-10485760 (default 10240)
+//	P2P_COMPOSE_SPACES_MAX_TTL_S     longest life of a space, 300-2592000 seconds (default 86400)
+//	P2P_COMPOSE_SPACES_MAX_IDLE_S    longest time an unused space keeps running before it is frozen, 60-86400 (default 3600)
+//	P2P_COMPOSE_SPACES_SNAPSHOTS     snapshots kept, 0-64 (default 4)
+//	P2P_COMPOSE_SPACES_SNAPSHOT_DAYS days a snapshot is kept, 1-90 (default 7)
+//	P2P_COMPOSE_SPACES_ISOLATION     weakest isolation accepted: container (default) | gvisor | vm; the last two need
+//	                                 the runtime runsc or Kata Containers in the engine
+//	P2P_COMPOSE_SPACES_VM_IMAGE      local image for virtual machines (deploy/vm/Dockerfile); empty: not offered
+//	P2P_COMPOSE_SPACES_DATA          NAME=VOLUME pairs, comma-separated, at most 8: volumes a space may mount read-only
+//	P2P_COMPOSE_SPACES_RELAY_IMAGE   image that carries web previews (default: the image this broker runs from)
 //	P2P_COMPOSE_ALLOW_NETWORK        0 (default) | 1 -- 1 is INSECURE, DEV ONLY: start although the container has
 //	                                 a network interface besides loopback (nodes then do not use the broker)
 //
@@ -200,13 +218,20 @@ func limits() (composebroker.Limits, error) {
 	return lim, nil
 }
 
-func main() { os.Exit(run()) }
+func main() {
+	// SECURITY: the helper modes come first and touch neither the engine nor any setting (relay.go).
+	if len(os.Args) > 1 && (os.Args[1] == "relay-idle" || os.Args[1] == "relay-dial") {
+		os.Exit(relay(os.Args[1:]))
+	}
+	os.Exit(run())
+}
 
 func run() int {
 	fs := flag.NewFlagSet("p2pcompose", flag.ContinueOnError)
 	check := fs.Bool("check", false, "validate the configuration and environment, print the info record, exit")
 	health := fs.Bool("healthcheck", false, "ask the running broker for its info record and exit 0 or 1")
 	ver := fs.Bool("version", false, "print the version and exit")
+	removeSpaces := fs.Bool("remove-spaces", false, "remove every space and snapshot from the engine and exit")
 	gidOf := fs.Bool("socket-gid", false, "print the group id of the engine socket and exit")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -288,9 +313,25 @@ func run() int {
 	if err != nil {
 		return die(2, err)
 	}
+	spaces, err := spaceConfig()
+	if err != nil {
+		return die(2, err)
+	}
 	eng := composebroker.NewEngine(dsock)
 	runner := composebroker.NewRunner(eng, lim)
 	srv := composebroker.NewServer(runner, node.NewEnvelopeVerifier(gid, pub), network, int(conc))
+	srv.Spaces = composebroker.NewSpaces(runner, spaces)
+	if *removeSpaces {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+		defer cancel()
+		if err := eng.Negotiate(ctx); err != nil {
+			return die(1, errors.New("the Docker engine is not reachable"))
+		}
+		if err := srv.Spaces.RemoveAll(ctx); err != nil {
+			return die(1, errors.New("some spaces or snapshots could not be removed"))
+		}
+		return 0
+	}
 	if *check {
 		out, _ := json.MarshalIndent(srv.Info(), "", "  ")
 		fmt.Println(string(out))
@@ -321,10 +362,15 @@ func run() int {
 		// SECURITY: bounded request headers and slow-client timeouts (CWE-400). No write timeout: a test may take
 		// the volunteer's whole time limit, and its own context bounds it.
 		ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}
+	// Spaces are watched as long as the broker runs, and frozen when it stops.
+	wctx, wstop := context.WithCancel(context.Background())
+	watched := make(chan struct{})
+	go func() { defer close(watched); srv.Spaces.Start(wctx) }()
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, syscall.SIGTERM, syscall.SIGINT)
 	go func() {
 		<-sig
+		wstop()
 		// Running tests clean up in their own contexts; Shutdown waits for their answers up to 100 s.
 		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Second)
 		defer cancel()
@@ -334,8 +380,11 @@ func run() int {
 		sock, orDash(eng.Server), orDash(eng.APIVersion()), network, strings.Join(lim.Registries, ","))
 	if err := hs.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Printf("p2pcompose: %v", err)
+		wstop()
+		<-watched
 		return 1
 	}
+	<-watched
 	return 0
 }
 

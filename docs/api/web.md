@@ -103,6 +103,18 @@ gateway instead ([node-port.md](node-port.md)).
 | `GET` | `/api/clusters` | admin | The web app's cluster list |
 | `PATCH` | `/api/clusters/{id}` | admin | Change one cluster |
 
+## Workspaces
+
+The website's own key for the signed-in person is added on the server; the browser never sees it. Only the routes below are
+passed on, and downloads are always attachments ([features/peer-spaces.md](../features/peer-spaces.md)).
+
+| Method | Path | Auth | What it does |
+|---|---|---|---|
+| `GET` | `/api/workspaces/{path}` | session | Offers, workspaces, files, folders, archives and logs of `/v1/spaces/…` |
+| `POST` | `/api/workspaces/{path}` | session, same origin | Open, exec, pause, resume, renew, snapshot, preview, make a folder |
+| `PUT` | `/api/workspaces/{path}` | session, same origin | Upload a file or an archive (streamed) |
+| `DELETE` | `/api/workspaces/{path}` | session, same origin | Close a workspace, remove a file or a saved copy |
+
 ## Administration and health
 
 | Method | Path | Auth | What it does |

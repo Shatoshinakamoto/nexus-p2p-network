@@ -227,6 +227,7 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 | `GET` | `/v1/agents/runs/{id}` | the run's key or admin | State, counters, final answer; `reduced_tool_bytes` when `GATEWAY_TOOL_OUTPUT_REDUCERS` shortened tool output ([tool-output-reducers.md](../features/tool-output-reducers.md)) | |
 | `GET` | `/v1/agents/runs/{id}/events` | the run's key or admin | Event log as SSE, replay with `Last-Event-ID` or `?after=` | |
 | `POST` | `/v1/agents/runs/{id}/cancel` | the run's key or admin | Stop the run and the node job it waits on; `?tree=1` (the run's key only) also stops its child runs | |
+| `POST` | `/v1/agents/runs/{id}/places` | the run's key | Choose where the run's tools may run from the next call on: `{"tools_run_on": ["provider","mine","member","gateway","service"]}`, `[]` for no tool, `null` for every place ([tool-places.md](../features/tool-places.md)) | `AGENT_RUNS` |
 | `GET` | `/v1/agents/runs/{id}/tools` | the run's key or admin | Tool policy and every call's outcome | |
 | `GET` | `/v1/agents/runs/{id}/approvals` | the run's key | The write call waiting for a decision | |
 | `POST` | `/v1/agents/runs/{id}/approvals` | the run's key | Approve or reject it `{approval_id, decision, arguments_sha256}` | |
@@ -279,6 +280,32 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 | `POST` | `/v1/workflows/dispatch` | user or admin key | WFR-8: validate a workflow-v1 task/lease strictly, bind caller tenant identity, and dispatch a signed `run_workflow_task` command to an approved `workflow_v1` worker node (`202` dispatch record) | `WORKFLOW_DISPATCH=on`; [nexus-agent-workflow-integration.md](../features/nexus-agent-workflow-integration.md) |
 | `GET` | `/v1/workflows/dispatch/{id}` | owner key or admin | Dispatch state, error code, and verified SHA-256 `WorkflowArtifactReceipt`; another key answers 404 | `WORKFLOW_DISPATCH=on` |
 | `POST` | `/v1/workflows/dispatch/{id}/cancel` | owner key or admin | Mark a pending/running workflow dispatch cancelled and queue `cancel_workflow_task` to the assigned node | `WORKFLOW_DISPATCH=on` |
+
+## Workspaces on providers' machines (PSB-3, Go gateway only)
+
+[features/peer-spaces.md](../features/peer-spaces.md). Off unless `GATEWAY_SPACES` is `admin` or `all`. Every route needs
+an API key or account token that the switch allows, and every workspace belongs to the key that opened it: to all others it
+does not exist (404). JSON unless noted.
+
+| Method | Path | Auth | What it does | Switch |
+|---|---|---|---|---|
+| `GET` | `/v1/spaces/offers` | key | What providers offer this key now: `kinds`, `isolations`, `free`, `memory_mb`, `disk_mb`, `cpus`, `max_ttl_s`, `snapshots`, `preview`, `data` | `SPACES` |
+| `POST` | `/v1/spaces` | key | Open one, answers 202 with state `starting`. Fields: `kind` (`container`, `compose`, `vm`), `image` or `snapshot`, `compose` and `main`, `title`, `provider`, `isolation` (`container`, `gvisor`, `vm`), `private`, `join`, `name`, `memory_mb`, `disk_mb`, `cpus`, `ttl_s`, `idle_s`, `env`, `data`. An unknown field is refused | |
+| `GET` | `/v1/spaces` | key | The key's workspaces and saved copies; `?all=true` (admin) lists who, where and since when, without content | |
+| `GET` | `/v1/spaces/{id}` | the workspace's key | State, limits, services, end time, asked from the provider | |
+| `DELETE` | `/v1/spaces/{id}` | the workspace's key or admin | Close it and remove everything in it | |
+| `POST` | `/v1/spaces/{id}/exec` | the workspace's key | Run `command` (a shell line) or `argv`; `cwd`, `env`, `timeout_s` (1-1800), `service`, `background` (a job name), `vm` `{kernel, params, memory_mb}`. Output is marked `untrusted` | |
+| `POST` | `/v1/spaces/{id}/pause`, `/resume`, `/renew` | the workspace's key | Freeze, wake, move the end time `{ttl_s}` | |
+| `POST` | `/v1/spaces/{id}/snapshot` | the workspace's key | Save a copy on its provider `{title}` | |
+| `POST` | `/v1/spaces/{id}/preview` | the workspace's key | Address of a page it serves `{port, service}`; the address works once, for a minute | `SPACES_PREVIEW_*` |
+| `GET`, `PUT`, `DELETE` | `/v1/spaces/{id}/file?path=` | the workspace's key | One file; `PUT` takes the bytes, `?executable=true` | |
+| `GET`, `POST` | `/v1/spaces/{id}/files?path=` | the workspace's key | List a folder, make a folder | |
+| `GET`, `PUT` | `/v1/spaces/{id}/archive?path=` | the workspace's key | A folder as `.tar.gz`; `PUT` takes `format=tar.gz`, `tar` or `zip` | |
+| `GET` | `/v1/spaces/{id}/logs?service=` | the workspace's key | The end of a service's log | |
+| `DELETE` | `/v1/spaces/snapshots/{id}` | the copy's key | Remove a saved copy | |
+
+The table's `/v1/spaces/{id}/{action}` routes answer 404 `not_found`, 409 `space_starting` or `space_unavailable`, 410
+`space_ended`, 429 `space_limit`, 503 `provider_offline` and 504 `timeout` in the usual error shape.
 
 ## A2A protocol 1.0 (Go gateway only, `GATEWAY_A2A`)
 

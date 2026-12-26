@@ -325,10 +325,12 @@ func (g *Gateway) execAgentRun(ctx context.Context, run *agentRun, in *agentInpu
 			g.agentStop(ctx, id, e.code)
 			return
 		}
+		// The model sees only tools whose place is on now (tool_route.go); a call of another one is refused all the same.
+		defs = agentToolDefsFor(g.toolsOn(id, in.tools), small)
 		if shortlist != nil {
 			// SECURITY: only what is advertised changes; `allowed` (the run's policy) stays the full set of the run.
 			picked := shortlist.pick()
-			defs = agentToolDefsFor(picked, small)
+			defs = agentToolDefsFor(g.toolsOn(id, picked), small)
 			if shortlist.changed(picked) {
 				g.agents.emit(id, "tools.shortlisted", "", Map{"step": step, "offered": len(picked), "of": len(in.tools)}, nil)
 			}
@@ -509,7 +511,7 @@ func (g *Gateway) execAgentRun(ctx context.Context, run *agentRun, in *agentInpu
 func (g *Gateway) agentBudgetedCall(ctx context.Context, run *agentRun, step, n int, c agentCall,
 	allowed map[string]workspaceTool, cache map[string]string, executed *int) (string, *apiErr) {
 	t, ok := allowed[c.name]
-	if !ok || c.args == nil {
+	if !ok || c.args == nil || !g.agents.placeOn(run.ID, toolPlace(t)) {
 		return g.agentToolCall(ctx, run, step, n, c, allowed) // the policy checks there refuse it
 	}
 	// SECURITY: the operator's guardrail (opt-in, agent_guardrail.go) decides before cache, budget or execution:
@@ -972,6 +974,9 @@ func (g *Gateway) agentToolCall(ctx context.Context, run *agentRun, step, n int,
 	} else if enabled && t.Kind == toolKindPeer {
 		proposed["access"], proposed["share"], proposed["peer_level"] = "peer", t.Peer, t.PeerLevel
 	}
+	if enabled {
+		proposed["runs_on"] = toolPlace(t)
+	}
 	g.agents.emit(run.ID, "tool.proposed", "", ev(proposed), nil)
 	refuse := func(code, msg string) (string, *apiErr) {
 		g.agents.emit(run.ID, "tool.failed", "", ev(Map{"code": code}), nil)
@@ -988,6 +993,13 @@ func (g *Gateway) agentToolCall(ctx context.Context, run *agentRun, step, n int,
 	}
 	if !g.toolOffered(t) {
 		return refuse("policy_denied", "this toolkit is not enabled on this gateway")
+	}
+	// SECURITY: where the person lets tools run, on the list as it is now (tool_route.go, NIST AC-3).
+	if !g.agents.placeOn(run.ID, toolPlace(t)) {
+		if !g.agents.has(run.ID) {
+			return "", nil // the run is gone: its call ends without running
+		}
+		return refuse("tool_place_off", toolPlaceOff)
 	}
 	if c.args == nil {
 		return refuse("invalid_arguments", "the arguments must be a JSON object")
@@ -1126,6 +1138,9 @@ func (g *Gateway) agentToolCall(ctx context.Context, run *agentRun, step, n int,
 		switch g.awaitApproval(ctx, run, step, n, t, args) {
 		case approvalApproved:
 			g.tstats.approval(t.Name, "approved")
+			if !g.agents.placeOn(run.ID, toolPlace(t)) { // switched off while the question was open
+				return refuse("tool_place_off", toolPlaceOff)
+			}
 		case approvalRejected:
 			g.tstats.approval(t.Name, "rejected")
 			return refuse("approval_rejected", "the user rejected this call")

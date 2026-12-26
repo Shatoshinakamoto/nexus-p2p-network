@@ -1188,6 +1188,34 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md:26 (checkbox) PRC-H-16 (BUILD) G-17 / D26: the ADE/IDE app part of the Develop-tab design. The design exists: [D25/D26 in docs/brainstorm/10-develop-tab.md](../brainstorm/10…
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md:27 (checkbox) PRC-H-11 (BUILD) G-08: debug inside the dev stack. Built 2026-12-12: scripts/p2p.py (`dev debug`, `dev exec`), deploy/Dockerfile.debug.gateway, deploy/Dockerfi…
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md:28 (checkbox) PRC-H-14 (PC) G-08: build and start `dev debug gateway`, attach from the IDE on the PC with the written launch.json, hit a breakpoint; same for `tools-node`.
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:34 (table) PSB-1 | Workspaces of kind `container` in the broker: limits, no network, end time, freezing, clean-up after a restart
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:35 (table) PSB-2 | Node passes signed workspace commands to the broker and advertises what is offered
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:36 (table) PSB-3 | Gateway API `/v1/spaces`: offers, open, exec, files, folders, archives, logs, pause, renew, close
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:37 (table) PSB-4 | Web preview with one origin per workspace and port, one-time tickets
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:38 (table) PSB-5 | Kind `compose`, with the allow-list of `compose_check`
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:39 (table) PSB-6 | Saved copies, and starting again from one
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:40 (table) PSB-7 | Several workspaces of one person joined on a closed network
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:41 (table) PSB-8 | Kind `vm`: run a command under a kernel of your own
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:42 (table) PSB-9 | Website pages, `setup.sh --spaces`, `--spaces-vm`, `--serve-spaces`, desktop options list
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:43 (table) PSB-10 | Allow-listed way out for packages: through the egress proxy, per workspace, chosen by the owner and allowed by the provider
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:44 (table) PSB-11 | WebSockets and streamed answers in previews (live reload, notebooks)
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:45 (table) PSB-12 | A terminal in the browser for a workspace
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:46 (table) PSB-13 | KVM for the kind `vm`, as a separate switch of the provider
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:47 (table) PSB-14 | arm64 virtual machines
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:48 (table) PSB-15 | Checks on a PC: Docker Desktop, gVisor, Kata, previews in Safari and Firefox
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:49 (table) PSB-16 | Workspaces as tools for models in agent runs (open, run, look at the page)
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:50 (table) PSB-17 | OpenSandbox-compatible routes, so its SDKs and MCP server work against a gateway
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:51 (table) PSB-18 | Templates that people share through the community hub
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:52 (table) PSB-19 | Rootless Podman for lending
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:53 (table) TRC-1 | Every tool has a place (`provider`, `mine`, `member`, `gateway`, `service`) and it is shown in toolkits and events
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:54 (table) TRC-2 | A run uses only the places its owner chose; refusal at the gateway, helper runs included
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:55 (table) TRC-3 | Change the places while a run works; switches on the website's runs page
+[x] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:56 (table) TRC-4 | Your own MCP servers in Docker, Podman, Bubblewrap or a VM runtime, set in NEXUS Desktop, enforced by the MCP gateway
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:57 (table) TRC-5 | True route badge and picker in the Chat, Develop and Settings pages of NEXUS Desktop
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:58 (table) TRC-6 | The switches of TRC-3 on the website's chat page
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:59 (table) TRC-7 | A small connector program, for sharing tools without NEXUS Desktop
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:60 (table) TRC-8 | A wall on other members' tools: refuse a share that does not run contained
+[ ] docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md:61 (table) TRC-9 | Contained MCP servers on Windows and macOS
 [?] docs/security-model.md:13 (table) Fake gateway | TLS + node-side TLS pin
 [?] docs/security-model.md:14 (table) Rogue/forged plan | Ed25519-signed plans, expiry, nonce; node re-checks policy (ADR-006)
 [x] docs/security-model.md:15 (table) Replay | nonce cache + sequence numbers

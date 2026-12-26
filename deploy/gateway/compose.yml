@@ -97,6 +97,14 @@ services:
       # Needs WORKSPACE_TOOLS and EXEC. SECURITY: an exec tool; in agent runs every call waits for the run's owner
       # (NIST CM-7, AC-3; docs/features/compose-broker.md).
       GATEWAY_COMPOSE_TESTS: ${GATEWAY_COMPOSE_TESTS:-false}
+      # Workspaces for people on attached nodes (docs/features/peer-spaces.md): off (default), admin or all.
+      # SECURITY: opt-in (NIST CM-7). Web previews also need a listener and a domain of their own, a published port
+      # and TLS before it: docs/configuration/gateway-compose.md.
+      GATEWAY_SPACES: ${GATEWAY_SPACES:-off}
+      GATEWAY_SPACES_PER_KEY: ${GATEWAY_SPACES_PER_KEY:-2}
+      GATEWAY_SPACES_FILE: ${GATEWAY_SPACES_FILE:-}
+      GATEWAY_SPACES_PREVIEW_LISTEN: ${GATEWAY_SPACES_PREVIEW_LISTEN:-}
+      GATEWAY_SPACES_PREVIEW_ORIGIN: ${GATEWAY_SPACES_PREVIEW_ORIGIN:-}
       # Remote MCP endpoint for MCP clients such as Hermes, off by default; needs WORKSPACE_TOOLS.
       # SECURITY: read-only sessions unless an editor asks for write access; membership re-checked on
       # every message (NIST AC-3; docs/features/remote-mcp-endpoint.md).

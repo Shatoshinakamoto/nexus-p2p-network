@@ -699,6 +699,15 @@ type Config struct {
 	// owner first. SECURITY: off by default (NIST CM-7); the node and its broker each check the
 	// signed file again (NIST AC-4), so this switch only lets the gateway ask.
 	ComposeTests bool
+	// Spaces (GATEWAY_SPACES: "off" default, "admin", "all"; spaces.go, docs/features/peer-spaces.md) lets admin keys,
+	// or every key, ask attached nodes for workspaces: containers, compose stacks and virtual machines that a person or a
+	// model works in. SpacesPerKey (GATEWAY_SPACES_PER_KEY, default 2) bounds the open ones of a key. SpacesFile
+	// (GATEWAY_SPACES_FILE, optional) keeps who owns which space across a restart. SpacesPreviewListen and
+	// SpacesPreviewOrigin (GATEWAY_SPACES_PREVIEW_LISTEN, _ORIGIN) open the listener for web previews and name the
+	// address browsers use. SECURITY: off by default (NIST CM-7); a provider decides for itself what it offers.
+	Spaces                                               string
+	SpacesPerKey                                         int
+	SpacesFile, SpacesPreviewListen, SpacesPreviewOrigin string
 	// RunProbe (GATEWAY_RUN_PROBE: "on" default, "off") runs a toolchain probe job on each new
 	// sandbox record (probe.go). While on, runs with requirements go only to runners whose probe
 	// confirmed them; "off" matches the self-reported record instead.
@@ -1542,6 +1551,12 @@ func parseEnv(get func(string) string) (Config, error) {
 	case "1", "true", "yes", "on":
 		c.ComposeTests = true
 	}
+	// SECURITY: only an explicit yes turns workspaces on (fail closed).
+	c.Spaces = strings.ToLower(strings.TrimSpace(g("SPACES", "off")))
+	c.SpacesPerKey = int(num("SPACES_PER_KEY", 2))
+	c.SpacesFile = strings.TrimSpace(g("SPACES_FILE", ""))
+	c.SpacesPreviewListen = strings.TrimSpace(g("SPACES_PREVIEW_LISTEN", ""))
+	c.SpacesPreviewOrigin = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(g("SPACES_PREVIEW_ORIGIN", ""))), "/")
 	c.ToolchainManifestFile = strings.TrimSpace(g("TOOLCHAIN_MANIFEST_FILE", ""))
 	c.ToolchainManifestBundleFile = strings.TrimSpace(g("TOOLCHAIN_MANIFEST_BUNDLE_FILE", ""))
 	c.ToolchainManifestKeyFile = strings.TrimSpace(g("TOOLCHAIN_MANIFEST_KEY_FILE", ""))
@@ -2202,6 +2217,9 @@ func (c *Config) validateRules() error {
 		return err
 	}
 	if err := validComposeConfig(c); err != nil {
+		return err
+	}
+	if err := validSpacesConfig(c); err != nil {
 		return err
 	}
 	if err := validFederationConfig(c); err != nil {

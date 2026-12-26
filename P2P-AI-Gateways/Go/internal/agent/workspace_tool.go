@@ -50,4 +50,6 @@ type WorkspaceTool struct {
 	Peer      string
 	PeerTool  string
 	PeerLevel string
+	// PeerOwn: the run's own key opened the share, so the tool runs on the caller's computer (tool_route.go).
+	PeerOwn bool
 }

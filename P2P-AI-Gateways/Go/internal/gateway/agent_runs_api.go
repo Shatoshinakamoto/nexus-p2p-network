@@ -62,8 +62,8 @@ const (
 	agentMaxRunTools = 16
 )
 
-// agentRunPathRe is /v1/agents/runs/{id}[/events|/cancel|/tools|/approvals|/artifacts]; the id is checked by the store.
-var agentRunPathRe = regexp.MustCompile(`^/v1/agents/runs/([^/]{1,64})(/events|/cancel|/tools|/approvals|/artifacts)?$`)
+// agentRunPathRe is /v1/agents/runs/{id}[/events|/cancel|/tools|/approvals|/artifacts|/places]; the id is checked by the store.
+var agentRunPathRe = regexp.MustCompile(`^/v1/agents/runs/([^/]{1,64})(/events|/cancel|/tools|/approvals|/artifacts|/places)?$`)
 
 // handleAgentRuns routes /v1/agents/runs and its sub-paths.
 func (g *Gateway) handleAgentRuns(w http.ResponseWriter, r *http.Request, ip string) *apiErr {
@@ -117,6 +117,11 @@ func (g *Gateway) handleAgentRuns(w http.ResponseWriter, r *http.Request, ip str
 			return e
 		}
 		return g.agentRunApprovals(w, r, k, run)
+	case sub == "/places" && m == http.MethodPost: // where the run's tools may run (tool_route.go)
+		if e := g.enforce(k); e != nil {
+			return e
+		}
+		return g.setRunPlaces(w, r, k, run)
 	case sub == "/cancel" && m == http.MethodPost:
 		if e := g.enforce(k); e != nil {
 			return e
@@ -200,7 +205,7 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 		switch key {
 		case "project_id", "model", "messages", "tools", "bundle", "max_steps", "max_tool_calls", "timeout_s", "approval_timeout_s", "keep_artifacts",
 			"temperature", "max_tokens", "context", "os", "model_engine", "licence",
-			"connectors", "connector_trust", "connector_approvals", "max_connector_calls", "parent_run", "tool_shares":
+			"connectors", "connector_trust", "connector_approvals", "max_connector_calls", "parent_run", "tool_shares", "tools_run_on":
 		default:
 			return nil, bad("unknown field " + safeField(key))
 		}
@@ -320,6 +325,12 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 			}
 		}
 		tools = append(tools, peers.tools...)
+	}
+	// tools_run_on: where the run's tools may run (tool_route.go). Tools of other places may be named all the same: the
+	// owner can switch their place on while the run works.
+	places, e := parseToolPlaces(body["tools_run_on"])
+	if e != nil {
+		return nil, e
 	}
 	// context: {"pool": "auto"} adds the pool's best hits for the last user message before step 1
 	// (context_pool_auto.go). Only that one value exists; anything else is a 400 (CWE-20).
@@ -463,6 +474,9 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 	run.OS = runOS
 	run.Licence = runLicence
 	run.Parent = parent
+	if places != nil {
+		run.RunOn = &places
+	}
 	if peers != nil {
 		run.ToolShares, run.PeerTools = peers.ids, peers.view
 	}
@@ -658,7 +672,11 @@ func (g *Gateway) agentRunTools(w http.ResponseWriter, run *agentRun) *apiErr {
 		if access == "write" {
 			approval = "required"
 		}
-		policy = append(policy, Map{"name": name, "access": access, "approval": approval})
+		place := toolPlace(workspaceTools[name])
+		if name == spawnToolName {
+			place = placeGateway
+		}
+		policy = append(policy, Map{"name": name, "access": access, "approval": approval, "runs_on": place, "on": g.agents.placeOn(run.ID, place)})
 	}
 	for _, ct := range run.ConnectorTools {
 		// Connector tools: access "connector" (ADR-058 CN2); writes always ask, reads by connector_approvals.
@@ -667,16 +685,19 @@ func (g *Gateway) agentRunTools(w http.ResponseWriter, run *agentRun) *apiErr {
 			approval = "first_read"
 		}
 		policy = append(policy, Map{"name": ct.Name, "access": "connector", "connector": ct.Connector, "tool": ct.Tool,
-			"connector_access": ct.Access, "approval": approval})
+			"connector_access": ct.Access, "approval": approval, "runs_on": placeService, "on": g.agents.placeOn(run.ID, placeService)})
 	}
 	for _, pt := range run.PeerTools {
 		// Shared tools (N6): readonly ones run after the sharer's own rules; write/destructive also wait here.
-		approval := "sharer"
+		approval, place := "sharer", placeOtherMember
+		if pt.Own {
+			place = placeMine
+		}
 		if pt.Level != "readonly" {
 			approval = "required"
 		}
 		policy = append(policy, Map{"name": pt.Name, "access": "peer", "share": pt.Share, "display_name": pt.DisplayName,
-			"peer_level": pt.Level, "approval": approval})
+			"peer_level": pt.Level, "approval": approval, "runs_on": place, "on": g.agents.placeOn(run.ID, place), "runs_in": pt.RunsIn})
 	}
 	calls := []Map{}
 	byKey := map[string]Map{}
@@ -706,7 +727,7 @@ func (g *Gateway) agentRunTools(w http.ResponseWriter, run *agentRun) *apiErr {
 			calls = append(calls, c)
 		}
 		c["state"] = typ[5:]
-		for _, key := range []string{"code", "is_error", "bytes", "too_large", "approval_id", "approval", "artifact_id", "artifact_skipped"} {
+		for _, key := range []string{"code", "is_error", "bytes", "too_large", "approval_id", "approval", "artifact_id", "artifact_skipped", "runs_on"} {
 			if v, has := ev.Payload[key]; has {
 				c[key] = v
 			}

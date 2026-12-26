@@ -14,7 +14,7 @@
 #   deploy/volunteer/setup.sh [--linux base|dev-core-debian12|dev-core-ubi9|dev-core-ubuntu2604|
 #       dev-data-debian12|dev-systems-debian12|dev-web-debian12|desktop-commander-debian12|dev-all-debian12|off]
 #       [--web off|docs|open] [--gpu auto|nvidia|amd|none] [--ollama auto|host|bundled] [--models LIST] [--dev-tools]
-#       [--docker-tests] [--universal] [--windows [--windows-version 11|11e|11l|2025] [--windows-ram GB] [--windows-cpus N]
+#       [--docker-tests] [--spaces N [--spaces-vm]] [--serve-spaces] [--universal] [--windows [--windows-version 11|11e|11l|2025] [--windows-ram GB] [--windows-cpus N]
 #       [--windows-disk GB] [--windows-prepare-minutes N] [--windows-git] [--windows-python] [--windows-node]
 #       [--windows-pwsh]] [--windows-jobs vm|codex-elevated] [--node-role both|models|tools]
 #       [--gateway-sandbox off|tools-node|local] [--tool-host any|gateway|tools-node] [--serve-public-network]
@@ -124,7 +124,7 @@ nexus=0
 nexus_ref="6f1bf532c5a1c5eb75319c2f0e27a8431a68361b"
 node_name="volunteer-node" models="llama3.2:1b" gpu="auto" ollama_mode="auto" linux="base" web="off" dev_tools=0
 serve_nodes=0 public_host="" website=0 tracing=0 website_email="" gpus="" mock=0 start=1 build=1 images_mode=auto probe=1 force=0 gateway_on_lan=0 browser=0
-docker_tests=0 universal=0 offline_lab=0 lab_engines="native" role="" linux_set=0 hardware="auto" apply_ollama=0 models_set=0 relay="" offer_relay="" gateway_relays="" rendezvous="" gateway_rendezvous="" stun_servers="" stun_mode="" master="off" accounts_homes=""
+docker_tests=0 spaces=0 spaces_vm=0 serve_spaces=0 universal=0 offline_lab=0 lab_engines="native" role="" linux_set=0 hardware="auto" apply_ollama=0 models_set=0 relay="" offer_relay="" gateway_relays="" rendezvous="" gateway_rendezvous="" stun_servers="" stun_mode="" master="off" accounts_homes=""
 win_git=0 win_python=0 win_node=0 win_pwsh=0
 split_model=0 split_file="" split_at="auto" split_gpus="0,1" split_backend="vulkan"
 node_role="both" gateway_sandbox="off" tool_host="any" serve_public=0
@@ -163,6 +163,13 @@ What runs:
   --docker-tests       compose tests: a broker starts tested compose stacks on this machine's Docker with no
                        network and removes them afterwards (it holds the Docker socket; Linux engine, Docker 26+;
                        with --dev-tools the own gateway offers compose_up_test to admin keys)
+  --spaces N           lend this machine for workspaces (0-32, default 0): up to N people at a time get a closed
+                       container or Compose project here, with files, commands and a web preview, no internet and
+                       no access to this machine (turns on --docker-tests, the broker that starts them; role both
+                       also turns on --serve-spaces; docs/features/peer-spaces.md)
+  --spaces-vm          with --spaces: also small virtual machines for kernel work (builds a 1.5 GB image; x86-64)
+  --serve-spaces       own gateway: people with a key may open workspaces on nodes that lend them (roles both and
+                       gateway; web previews at http://<workspace>.localhost:8095, this computer only)
   --universal          the universal sandbox (ADR-035): a second node with a runner in the universal image
                        (every Debian 12 toolkit plus language servers, gitleaks, osv-scanner; about 6 GB) that
                        holds projects' universal copies; no network, like the Linux environment
@@ -351,6 +358,9 @@ while [ $# -gt 0 ]; do
         --web) need "$@"; web="$2"; shift 2 ;;
         --browser) browser=1; shift ;;
         --docker-tests) docker_tests=1; shift ;;
+        --spaces) need "$@"; spaces="$2"; shift 2 ;;
+        --spaces-vm) spaces_vm=1; shift ;;
+        --serve-spaces) serve_spaces=1; shift ;;
         --universal) universal=1; shift ;;
         --offline-lab) offline_lab=1; shift ;;
         --windows) windows=1; shift ;;
@@ -535,7 +545,7 @@ if [ "$role" = gateway ]; then
     [ "$linux_set" = 1 ] && [ "$linux" != off ] && die 1 "--role gateway runs no node: --linux is for roles both and node"
     [ "$web" = off ] && [ "$browser" = 0 ] && [ "$docker_tests" = 0 ] && [ "$windows" = 0 ] && [ "$mock" = 0 ] \
         && [ "$universal" = 0 ] && [ "$offline_lab" = 0 ] && [ "$windows_jobs" = vm ] \
-        || die 1 "--role gateway runs no node: --web, --browser, --docker-tests, --universal, --offline-lab, --windows, --windows-jobs and --mock-ollama are for roles both and node"
+        && [ "$spaces" = 0 ] || die 1 "--role gateway runs no node: --web, --browser, --docker-tests, --spaces, --universal, --offline-lab, --windows, --windows-jobs and --mock-ollama are for roles both and node"
     [ "$ollama_mode" = auto ] || die 1 "--role gateway runs no node: --ollama is for roles both and node"
     [ "$node_role" = both ] || die 1 "--role gateway runs no node: --node-role is for roles both and node"
     [ "$serve_public" = 0 ] || die 1 "--role gateway runs no node: --serve-public-network is for roles both and node"
@@ -561,8 +571,16 @@ case "$hardware" in auto|cpu|gpu-small|gpu-large|unified-64|unified-128) ;; *) d
 [ "$apply_ollama" = 1 ] && [ "$ollama_mode" = bundled ] && die 1 "--apply-ollama-settings is for your own (host) Ollama; the bundled one gets the settings by itself"
 [ "$apply_ollama" = 1 ] && [ "$mock" = 1 ] && die 1 "--apply-ollama-settings cannot be combined with --mock-ollama"
 # in_range VALUE LOW HIGH: VALUE is a decimal number (no sign, no leading zero) from LOW to HIGH (CWE-20).
-in_range() { match "$1" '^[1-9][0-9]{0,4}$' && [ "$1" -ge "$2" ] && [ "$1" -le "$3" ]; }
+in_range() { match "$1" '^(0|[1-9][0-9]{0,4})$' && [ "$1" -ge "$2" ] && [ "$1" -le "$3" ]; }
 case "$windows_version" in 11|11e|11l|2025) ;; *) die 2 "--windows-version: 11, 11e, 11l or 2025" ;; esac
+in_range "$spaces" 0 32 || die 2 "--spaces: 0-32 (workspaces at a time)"
+[ "$spaces_vm" = 0 ] || [ "$spaces" != 0 ] || die 1 "--spaces-vm goes with --spaces N"
+if [ "$mode" = local ]; then
+    # Your own node and gateway: lending workspaces is only useful when the gateway hands them out.
+    [ "$spaces" = 0 ] || serve_spaces=1
+else
+    [ "$serve_spaces" = 0 ] || die 1 "--serve-spaces needs your own gateway (roles both and gateway); with a remote gateway its operator decides"
+fi
 in_range "$windows_ram" 4 256 || die 2 "--windows-ram: 4-256 (GB)"
 in_range "$windows_cpus" 1 64 || die 2 "--windows-cpus: 1-64"
 in_range "$windows_disk" 64 2048 || die 2 "--windows-disk: 64-2048 (GB)"
@@ -591,7 +609,7 @@ if [ "$node_role" = models ]; then
     [ "$linux_set" = 1 ] && [ "$linux" != off ] && die 1 "--node-role models runs no tools: leave out --linux (or use --linux off)"
     [ "$web" = off ] && [ "$browser" = 0 ] && [ "$docker_tests" = 0 ] && [ "$universal" = 0 ] && [ "$offline_lab" = 0 ] && [ "$windows" = 0 ] \
         && [ "$windows_auto" = 0 ] && [ "$windows_jobs" = vm ] \
-        || die 1 "--node-role models runs no tools: --web, --browser, --docker-tests, --universal, --offline-lab, --windows and --windows-jobs need role both or tools"
+        && [ "$spaces" = 0 ] || die 1 "--node-role models runs no tools: --web, --browser, --docker-tests, --spaces, --universal, --offline-lab, --windows and --windows-jobs need role both or tools"
     linux="off"
 fi
 if [ "$nexus" = 1 ]; then
@@ -611,8 +629,8 @@ fi
 if [ "$node_role" = tools ]; then
     # A tools node never asks Ollama, so none is chosen or started for it.
     [ "$ollama_mode" = auto ] && [ "$mock" = 0 ] || die 1 "--node-role tools uses no Ollama: leave out --ollama and --mock-ollama"
-    [ "$linux" != off ] || [ "$universal" = 1 ] || [ "$windows" = 1 ] || [ "$windows_auto" = 1 ] || [ "$windows_jobs" != vm ] \
-        || die 1 "--node-role tools needs a work environment: --linux, --universal, --windows or --windows-jobs"
+    [ "$linux" != off ] || [ "$spaces" != 0 ] || [ "$universal" = 1 ] || [ "$windows" = 1 ] || [ "$windows_auto" = 1 ] || [ "$windows_jobs" != vm ] \
+        || die 1 "--node-role tools needs a work environment: --linux, --universal, --spaces, --windows or --windows-jobs"
 fi
 if [ "$gateway_sandbox" != off ] || [ "$tool_host" != any ]; then
     # Both are settings of the gateway on this computer.
@@ -1210,6 +1228,8 @@ models="$norm_models"
 # Host Ollama checks (version, models, listening address) after the profile chose the models.
 [ "$ollama" = host ] && check_host_ollama
 
+# Workspaces run behind the same broker as compose tests, so --spaces turns it on.
+[ "$spaces" = 0 ] || docker_tests=1
 # Compose tests: the broker needs a Linux engine (Docker Desktop's counts) that has the fix of CVE-2024-29018.
 # SECURITY: checked before anything is written; the broker checks the engine again at every start (fail closed).
 if [ "$docker_tests" = 1 ]; then
@@ -1658,7 +1678,28 @@ if [ "$docker_tests" = 1 ]; then
 # engine socket, read by p2pcompose --socket-gid.
 P2P_DOCKER_SOCKET_GID=$sock_gid
 P2P_COMPOSE_BROKER_IMAGE=$broker_image"
+    if [ "$spaces" != 0 ]; then
+        vm_image=""
+        if [ "$spaces_vm" = 1 ]; then
+            vm_image="p2p-ai/space-vm:dev"
+            if need_build "$vm_image"; then
+                ${ctr_cmd} build -q -t "$vm_image" -f "$(hostpath "$here/../vm/Dockerfile")" "$(hostpath "$here/../vm")" >/dev/null \
+                    || die 4 "building the image for virtual machines ($vm_image) failed; leave out --spaces-vm to go on without it"
+            fi
+            ${ctr_cmd} image inspect "$vm_image" >/dev/null 2>&1 || die 3 "--spaces-vm: the image $vm_image is missing (build it, or leave out --no-build)"
+        fi
+        # SECURITY: only what the owner chose is offered; sizes and times keep the broker's own limits until the owner
+        # changes P2P_COMPOSE_SPACES_* here (CWE-770, docs/configuration/volunteer-compose.md).
+        broker_lines="$broker_lines
+# Workspaces for people (setup.sh --spaces; docs/features/peer-spaces.md).
+P2P_COMPOSE_SPACES=$spaces
+P2P_COMPOSE_SPACES_RELAY_IMAGE=$broker_image
+P2P_COMPOSE_SPACES_VM_IMAGE=$vm_image
+P2P_COMPOSE_BROKER_MEMORY=256m
+P2P_COMPOSE_BROKER_PIDS=128"
+    fi
 fi
+[ "$serve_spaces" = 1 ] && files="$files:compose.spaces.yml"
 # Universal sandbox (ADR-035 U2b): its node and runner come from one overlay; a remote gateway adds the relay.
 if [ "$universal" = 1 ]; then
     files="$files:compose.universal.yml"; add_profile universal

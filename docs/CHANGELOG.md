@@ -1,3 +1,22 @@
+## 2026-12-26 - Workspaces on providers' machines, and a choice of where tools run
+
+### Added
+- People and programs can ask a gateway for a workspace that a provider's machine runs: a container of any language, a
+  Compose project, or a virtual machine for kernel work. They run commands, keep files, save copies and look at the web page
+  it serves. Off by default: `GATEWAY_SPACES`, `P2P_COMPOSE_SPACES`. Page: [features/peer-spaces.md](features/peer-spaces.md).
+- `setup.sh --spaces N` lends workspaces, `--spaces-vm` adds virtual machines, `--serve-spaces` lets a gateway hand them out.
+  The desktop app's options list has all three.
+- An agent run can be limited to tools on a provider's machine, on your own computer, or both, before it starts and while it
+  works (`tools_run_on`, `POST /v1/agents/runs/{id}/places`). Every tool and every call says where it runs. Page:
+  [features/tool-places.md](features/tool-places.md).
+- Website pages **Workspaces** and **Agent runs**.
+- `p2pcompose --remove-spaces`; `scripts/peer_spaces_e2e.py` ([page](commands/peer-spaces-e2e.md)).
+- Plan with 28 rows, 13 of them done: [roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md](roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md).
+
+### Changed
+- `setup.sh --node-role tools` accepts `--spaces` as the node's work.
+- The compose broker's memory and process limits can be set (`P2P_COMPOSE_BROKER_MEMORY`, `P2P_COMPOSE_BROKER_PIDS`).
+
 ## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
 
 ### Added

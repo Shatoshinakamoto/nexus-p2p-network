@@ -825,6 +825,9 @@
 644 P2P-AI-Gateways/Go/internal/gateway/shared_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/shell_session_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/shell_session_tools_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/spaces.go
+644 P2P-AI-Gateways/Go/internal/gateway/spaces_preview.go
+644 P2P-AI-Gateways/Go/internal/gateway/spaces_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/split_brain_reconcile.go
 644 P2P-AI-Gateways/Go/internal/gateway/split_brain_reconcile_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/statefile_test.go
@@ -922,6 +925,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/tool_output_reducers_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/tool_registry.go
 644 P2P-AI-Gateways/Go/internal/gateway/tool_registry_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/tool_route.go
+644 P2P-AI-Gateways/Go/internal/gateway/tool_route_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/tool_score_gate.go
 644 P2P-AI-Gateways/Go/internal/gateway/tool_score_gate_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/tool_share.go
@@ -1058,6 +1063,8 @@
 644 P2P-AI-Nodes/Go/cmd/p2pbench/swarm.go
 644 P2P-AI-Nodes/Go/cmd/p2pbench/swarm_test.go
 644 P2P-AI-Nodes/Go/cmd/p2pcompose/main.go
+644 P2P-AI-Nodes/Go/cmd/p2pcompose/relay.go
+644 P2P-AI-Nodes/Go/cmd/p2pcompose/spaces.go
 644 P2P-AI-Nodes/Go/cmd/p2pegress-probe/main.go
 644 P2P-AI-Nodes/Go/cmd/p2pegress/main.go
 644 P2P-AI-Nodes/Go/cmd/p2pegress/main_test.go
@@ -1184,6 +1191,7 @@
 644 P2P-AI-Nodes/Go/internal/composebroker/container_integration_test.go
 644 P2P-AI-Nodes/Go/internal/composebroker/engine.go
 644 P2P-AI-Nodes/Go/internal/composebroker/engine_integration_test.go
+644 P2P-AI-Nodes/Go/internal/composebroker/engine_space.go
 644 P2P-AI-Nodes/Go/internal/composebroker/plan.go
 644 P2P-AI-Nodes/Go/internal/composebroker/plan_test.go
 644 P2P-AI-Nodes/Go/internal/composebroker/policy.go
@@ -1191,6 +1199,11 @@
 644 P2P-AI-Nodes/Go/internal/composebroker/run.go
 644 P2P-AI-Nodes/Go/internal/composebroker/server.go
 644 P2P-AI-Nodes/Go/internal/composebroker/server_test.go
+644 P2P-AI-Nodes/Go/internal/composebroker/space.go
+644 P2P-AI-Nodes/Go/internal/composebroker/space_integration_test.go
+644 P2P-AI-Nodes/Go/internal/composebroker/space_ops.go
+644 P2P-AI-Nodes/Go/internal/composebroker/space_test.go
+644 P2P-AI-Nodes/Go/internal/composebroker/space_vm.go
 644 P2P-AI-Nodes/Go/internal/egress/bridge.go
 644 P2P-AI-Nodes/Go/internal/egress/bridge_test.go
 644 P2P-AI-Nodes/Go/internal/egress/policy.go
@@ -1421,6 +1434,8 @@
 644 P2P-AI-Nodes/Go/internal/node/shared_backend_test.go
 644 P2P-AI-Nodes/Go/internal/node/slot_split.go
 644 P2P-AI-Nodes/Go/internal/node/slot_split_test.go
+644 P2P-AI-Nodes/Go/internal/node/space_client.go
+644 P2P-AI-Nodes/Go/internal/node/space_client_test.go
 644 P2P-AI-Nodes/Go/internal/node/sys_other.go
 644 P2P-AI-Nodes/Go/internal/node/sys_windows.go
 644 P2P-AI-Nodes/Go/internal/node/testdata/fit/nexus-fit-qwen2.5-0.5b.json
@@ -1751,6 +1766,7 @@
 644 P2P-AI-Web/TypeScript/src/app/api/v1/chat/completions/route.ts
 644 P2P-AI-Web/TypeScript/src/app/api/v1/models/route.ts
 644 P2P-AI-Web/TypeScript/src/app/api/version/route.ts
+644 P2P-AI-Web/TypeScript/src/app/api/workspaces/[...path]/route.ts
 644 P2P-AI-Web/TypeScript/src/app/app/admin/gateway/page.tsx
 644 P2P-AI-Web/TypeScript/src/app/app/admin/network/page.tsx
 644 P2P-AI-Web/TypeScript/src/app/app/admin/page.tsx
@@ -1763,9 +1779,11 @@
 644 P2P-AI-Web/TypeScript/src/app/app/page.tsx
 644 P2P-AI-Web/TypeScript/src/app/app/projects/page.tsx
 644 P2P-AI-Web/TypeScript/src/app/app/results/page.tsx
+644 P2P-AI-Web/TypeScript/src/app/app/runs/page.tsx
 644 P2P-AI-Web/TypeScript/src/app/app/security/page.tsx
 644 P2P-AI-Web/TypeScript/src/app/app/usage/page.tsx
 644 P2P-AI-Web/TypeScript/src/app/app/welcome/page.tsx
+644 P2P-AI-Web/TypeScript/src/app/app/workspaces/page.tsx
 644 P2P-AI-Web/TypeScript/src/app/apple-icon.png
 644 P2P-AI-Web/TypeScript/src/app/favicon.ico
 644 P2P-AI-Web/TypeScript/src/app/globals.css
@@ -1778,6 +1796,8 @@
 644 P2P-AI-Web/TypeScript/src/components/licence-panel.tsx
 644 P2P-AI-Web/TypeScript/src/components/session.tsx
 644 P2P-AI-Web/TypeScript/src/components/shell.tsx
+644 P2P-AI-Web/TypeScript/src/components/space-detail.tsx
+644 P2P-AI-Web/TypeScript/src/components/space-start.tsx
 644 P2P-AI-Web/TypeScript/src/components/ui.tsx
 644 P2P-AI-Web/TypeScript/src/components/usage-hook.ts
 644 P2P-AI-Web/TypeScript/src/lib/artifacts.ts
@@ -1807,6 +1827,7 @@
 644 P2P-AI-Web/TypeScript/src/lib/onboarding.ts
 644 P2P-AI-Web/TypeScript/src/lib/passkey-client.ts
 644 P2P-AI-Web/TypeScript/src/lib/passkeys.ts
+644 P2P-AI-Web/TypeScript/src/lib/places.ts
 644 P2P-AI-Web/TypeScript/src/lib/projects.ts
 644 P2P-AI-Web/TypeScript/src/lib/proposals-md.ts
 644 P2P-AI-Web/TypeScript/src/lib/ratelimit.ts
@@ -1821,11 +1842,14 @@
 644 P2P-AI-Web/TypeScript/src/lib/universal-accounts.ts
 644 P2P-AI-Web/TypeScript/src/lib/usage.ts
 644 P2P-AI-Web/TypeScript/src/lib/webauthn.ts
+644 P2P-AI-Web/TypeScript/src/lib/workspaces.ts
 644 P2P-AI-Web/TypeScript/src/proxy.ts
 644 P2P-AI-Web/TypeScript/tests/compose/p2p-route.spec.ts
+644 P2P-AI-Web/TypeScript/tests/e2e/agent-runs.spec.ts
 644 P2P-AI-Web/TypeScript/tests/e2e/passkeys.spec.ts
 644 P2P-AI-Web/TypeScript/tests/e2e/smoke.spec.ts
 644 P2P-AI-Web/TypeScript/tests/live/live.spec.ts
+644 P2P-AI-Web/TypeScript/tests/live/spaces.spec.ts
 644 P2P-AI-Web/TypeScript/tests/unit/artifacts.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/config-secret-file.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/core.test.ts
@@ -1839,12 +1863,14 @@
 644 P2P-AI-Web/TypeScript/tests/unit/mfa.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/network-view.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/passkeys.test.ts
+644 P2P-AI-Web/TypeScript/tests/unit/places.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/project-licence.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/projects-onboarding.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/proposals-md.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/security.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/tracecontext.test.ts
 644 P2P-AI-Web/TypeScript/tests/unit/universal-accounts.test.ts
+644 P2P-AI-Web/TypeScript/tests/unit/workspaces.test.ts
 644 P2P-AI-Web/TypeScript/tsconfig.json
 644 P2P-AI-Web/TypeScript/vitest.config.mts
 644 deploy/Dockerfile.compose-broker
@@ -1927,6 +1953,9 @@
 644 deploy/toolkits/web.json
 644 deploy/universal-tools/package-lock.json
 644 deploy/universal-tools/package.json
+644 deploy/vm/Dockerfile
+644 deploy/vm/vm-init
+644 deploy/vm/vmrun
 644 deploy/volunteer/README.md
 644 deploy/volunteer/compose.accounts.yml
 644 deploy/volunteer/compose.amd.yml
@@ -1942,6 +1971,7 @@
 644 deploy/volunteer/compose.reach-gateway.yml
 644 deploy/volunteer/compose.reach-relay.yml
 644 deploy/volunteer/compose.remote-gateway.yml
+644 deploy/volunteer/compose.spaces.yml
 644 deploy/volunteer/compose.split.yml
 644 deploy/volunteer/compose.tracing.yml
 644 deploy/volunteer/compose.universal-remote.yml

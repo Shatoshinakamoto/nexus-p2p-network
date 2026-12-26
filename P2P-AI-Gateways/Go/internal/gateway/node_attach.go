@@ -311,6 +311,7 @@ type attachedPeer struct {
 	embeds    int           // embed commands sent and not yet answered (node_embed.go)
 	compose   *composeCaps  // validated compose broker record (compose_test_tools.go), nil when the node runs no tests
 	composes  int           // compose_up_test commands sent and not yet answered (one at a time per node)
+	spaces    int           // space commands sent and not yet answered (spaces.go)
 	medias    int           // media_job commands sent and not yet answered (media_jobs.go, ADR-062)
 	nodeName  string
 	addr      string             // client address at sign-in (clientIP); used only to bind the NR-15 host id (fit_host.go)
@@ -1175,6 +1176,11 @@ func (a *nodeAttach) commandResult(w http.ResponseWriter, r *http.Request, ip st
 	// this peer has a test outstanding (CWE-770).
 	if p.composes > 0 && composeMaxResultBytes > limit {
 		limit = composeMaxResultBytes
+	}
+	// SECURITY: a space's answer (a previewed page, a piece of a file) gets its bound only while this peer has a space
+	// command outstanding (spaces.go, CWE-770).
+	if p.spaces > 0 && spaceMaxResult > limit {
+		limit = spaceMaxResult
 	}
 	// SECURITY: a media file (base64, at most 16 MiB decoded) gets its bound only while this peer has a media job
 	// outstanding (ADR-062, CWE-770).
