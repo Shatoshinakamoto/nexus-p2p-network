@@ -168,3 +168,7 @@ a37cd7023ef9540fcb39a6afc68db3d8f908fe63:scripts/test_history_test.py:generic-ap
 a37cd7023ef9540fcb39a6afc68db3d8f908fe63:scripts/test_history_test.py:generic-api-key:94
 # 2026-12-26: a public key in the peer hosting test vectors (device_key_hex). It is made from the bytes 00 to 1f, protects nothing, and is published on purpose for programs in other languages.
 7500757cd3e7c16e0fa21ac5731bb9aa8c87f94f:P2P-AI-Nodes/Go/internal/peerhost/testdata/vectors.json:generic-api-key:2
+# 2026-12-26: "data_key" in the LoRA claim and offer vectors is the content id (a SHA-256 hash) of a PUBLIC data key statement, or of the words "data key"; the vectors hold no private key.
+b3048217562283dd2de3db2f7b3e5e122ff18a5a:P2P-AI-Nodes/Go/sharepkg/testdata/distil-claim.json:generic-api-key:1
+37d5cc2fedcd467ac3fa3b86f9eb3d87ebf7bba5:P2P-AI-Nodes/Go/sharepkg/testdata/lora-offer.json:generic-api-key:1
+37d5cc2fedcd467ac3fa3b86f9eb3d87ebf7bba5:P2P-AI-Nodes/Go/sharepkg/testdata/lora-offer-hybrid.json:generic-api-key:1

@@ -97,6 +97,27 @@
 - **Verification:** hostile records, a hostile provider, strangers and other owners, restart, a relay in between
   ([run](../HistoryTest/runs/2026-12-26_130944Z_node-go_7500757/RUN.md)).
 
+## 2026-12-26 — Training board on the gateway: sealed data, files for the two parties only, credits that are moved and never made
+- **Type:** hardening (controls of a new feature that is off by default)
+- **CVE / CWE / advisory:** none; CWE-200, CWE-209, CWE-294, CWE-345, CWE-347, CWE-362, CWE-639, CWE-770, CWE-863
+- **Severity:** not scored. No new dependency (Go standard library).
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/train_*.go`, `credits.go`, `P2P-AI-Nodes/Go/sharepkg/loraservice.go`,
+  `P2P-AI-Clients/Go/cmd/p2pai/train*.go`
+- **What changed:** the gateway can carry LoRA jobs between machines. Records are verified before they are stored and again at
+  each start. Training data passes only as a package sealed to the provider's key, and `p2pai train send` refuses anything
+  else. Files go to the requester's and the provider's key only, not to an admin key. An offer names its board and account in
+  the signed text. Credits are taken from the poster when the job arrives and moved once per claim; the credits file is written
+  at once and by one writer at a time. An error of the disk reaches a caller as fixed words, without a path; a first
+  version showed the letters of a temporary file's path, found by a full disk during the tests.
+- **Why it is secure now:** a gateway operator learns who trains what for whom, but not the data (NIST AC-4, SC-8). Nobody can
+  fetch other people's files or use their offers (OWASP ASVS V4, NIST AC-3), or fill the store (NIST SC-5).
+- **Accepted risk:** the provider that trains can read and keep the data; the pages and the plan say so in plain words. A
+  requester can reject a good adapter without paying.
+- **Verification:** `go vet` and `go test -race ./...` in the gateway, node and client modules (`HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2`, pass);
+  `scripts/real/train_board_e2e.sh` with the real programs, two providers and a stranger's key (`HistoryTest/runs/2026-12-26_154544Z_train-board_9b5c8eb`, pass);
+  gosec for three systems, Bandit and Semgrep:
+  no new high finding (`HistoryTest/runs/2026-12-26_155718Z_sast_1ae939f`, pass).
+
 ## 2026-12-26 — CI: the secret scan decides on the change under test and warns about the other branches
 - **Type:** hardening of a gate, with one accepted change of what it blocks
 - **CVE / CWE / advisory:** none; CWE-798 and CWE-312 (what the scan looks for); NIST SP 800-53 IA-5(7), SI-4;

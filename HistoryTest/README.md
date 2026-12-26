@@ -161,6 +161,10 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 16:11:19 | desktop | `ff2c40f` | pass | [Desktop commands with the real p2phost: shared pages and the limits file](runs/2026-12-26_161119Z_desktop_ff2c40f/RUN.md) |
 | 2026-12-26 16:11:15 | node-go | `ff2c40f` | pass | [Offline lab package again, without the scanners on the PATH](runs/2026-12-26_161115Z_node-go_ff2c40f/RUN.md) |
 | 2026-12-26 16:08:10 | node-go | `ff2c40f` | fail | [Shared pages, guests and the limits file in every lending program (DSV-30, 70, 72)](runs/2026-12-26_160810Z_node-go_ff2c40f/RUN.md) |
+| 2026-12-26 15:57:18 | sast | `1ae939f` | pass | [SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0](runs/2026-12-26_155718Z_sast_1ae939f/RUN.md) |
+| 2026-12-26 15:54:03 | web | `53d5fe2` | pass | [Web app and desktop view: lint, types, tests, production build](runs/2026-12-26_155403Z_web_53d5fe2/RUN.md) |
+| 2026-12-26 15:53:49 | go | `53d5fe2` | pass | [Go modules with the race detector: gateway, node, client, with the training board](runs/2026-12-26_155349Z_go_53d5fe2/RUN.md) |
+| 2026-12-26 15:45:44 | train-board | `9b5c8eb` | pass | [Training board end to end with a real model: job, choice, sealed data, training, own check, credits, ledger exchange](runs/2026-12-26_154544Z_train-board_9b5c8eb/RUN.md) |
 | 2026-12-26 15:24:39 | node-go | `4a2783a` | partial | [Windows builds of the new packages, run with Wine 9](runs/2026-12-26_152439Z_node-go_4a2783a/RUN.md) |
 | 2026-12-26 15:23:13 | security-scan | `4a2783a` | pass | [govulncheck of the gateway and the node module](runs/2026-12-26_152313Z_security-scan_4a2783a/RUN.md) |
 | 2026-12-26 15:23:12 | security-scan | `4a2783a` | pass | [SAST gate: Bandit, gosec for three systems, Semgrep](runs/2026-12-26_152312Z_security-scan_4a2783a/RUN.md) |
