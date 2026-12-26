@@ -150,11 +150,12 @@ func (g *Gateway) embedPool(ctx context.Context, pr *Project, ixf *contextpool.I
 	type item struct{ key, text string }
 	var batch []item
 	embedded, failed := 0, 0
-	save := func() {
-		if len(vf.Entries) > 0 && vf.Dims > 0 {
-			vf.Trust, vf.At = o.need.String(), time.Now().Unix()
-			_ = st.SaveVectors(pr.ID, vf)
+	save := func() error {
+		if len(vf.Entries) == 0 || vf.Dims <= 0 {
+			return nil
 		}
+		vf.Trust, vf.At = o.need.String(), time.Now().Unix()
+		return st.SaveVectors(pr.ID, vf)
 	}
 	flush := func() error {
 		if len(batch) == 0 {
@@ -190,7 +191,7 @@ func (g *Gateway) embedPool(ctx context.Context, pr *Project, ixf *contextpool.I
 	}
 	for i, p := range paths {
 		if err := ctx.Err(); err != nil {
-			save()
+			_ = save() // the build ends with err already; what was embedded is kept when it can be
 			return err
 		}
 		progress(i, len(paths))
@@ -221,17 +222,21 @@ func (g *Gateway) embedPool(ctx context.Context, pr *Project, ixf *contextpool.I
 			batch = append(batch, item{k, "File: " + p + "\n" + text})
 			if len(batch) >= poolEmbedBatch {
 				if err := flush(); err != nil {
-					save()
+					_ = save()
 					return err
 				}
 			}
 		}
 	}
 	if err := flush(); err != nil {
-		save()
+		_ = save()
 		return err
 	}
-	save()
+	// Paid work that did not reach the disk is a failed build, not a completed one without vectors.
+	if err := save(); err != nil {
+		log.Printf("context pool: the vectors of project %s could not be saved", pr.ID)
+		return errors.New("vectors not saved")
+	}
 	log.Printf("context pool: key %s embedded %d chunk(s) of project %s (%d failed, %d vectors in all)", o.key.ID, embedded, pr.ID, failed, len(vf.Entries))
 	if embedded == 0 && failed > 0 && len(vf.Entries) == 0 {
 		return errors.New("embeddings failed")

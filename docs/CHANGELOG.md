@@ -91,6 +91,8 @@
   its real size in `GATEWAY_MODEL_VRAM_GB` when the guess is too high.
 - Foreman grants with a `board_task`: only the grant that holds the task on the board can finish or release it, and two
   requests at the same time cannot both claim it ([features/foreman-run-grants.md](features/foreman-run-grants.md)).
+- Context pool: when the file with a project's vectors could not be read for a moment, search by meaning stayed off until the
+  next build. Now only that one search uses words alone. A build whose vectors cannot be saved is a failed build.
 - `served_model_engine` is `nexus-native` for a `nexus/` model.
 - The Go node says which `status_listen` failed and why, before it ends. Its sandbox runner is free again before the result of a
   job leaves, so the next call is not refused as busy.
