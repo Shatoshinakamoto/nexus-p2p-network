@@ -128,9 +128,8 @@ beyond the existing module set (`govulncheck -scan symbol ./...`).
   19 % less per solved task than the fixed two-failure rule (`TestIndexBeatsFixedTwoFailureRule`). Real runs can
   differ, so it stays opt-in until a PC eval compares the two on the same tasks.
   Runs started by Autopilot missions carry no headers and keep ADR-038's tool-run preference.
-* Shard routing: agent runs stick to a home shard and project copies pair with it (NR-6, auto clusters on); plain chat requests do not use shards. Pairing learns a project's home from its runs, so a project's first copy (before any run) is placed by load only. Hubs show member shards but do not route on them yet (NR-13).
-* The heaviness weights are starting points; they must be tuned on a replayed trace (NR-14) before `auto` becomes a
-  recommended default.
+* Shard routing: agent runs stick to a home shard and project copies pair with it (NR-6, auto clusters on); plain chat requests do not use shards. Pairing learns a project's home from its runs, so a project's first copy (before any run) is placed by load only. Hubs show member shards and route on them inside each tier via `federation_hub_shard_route.go` (built 2026-12-07); real multi-host PC hub/member trials remain open (`PRC-G-18`).
+* The heaviness weights are starting points; `NR-14` shadow replay (`engine_shadow.go`, `engine_replay.go`) is built, and weights must be tuned on a replayed real PC trace ([NEXUS-NODES-RESTRUCTURE.md](../restructure/NEXUS-NODES-RESTRUCTURE.md) §3a) before `auto` becomes a recommended default.
 * The Go node sends a `nexus-native` lane when its native NEXUS lane is configured and up (NR-8, 2026-12-07,
   [nexus-native-lane.md](nexus-native-lane.md)); its `nexus/` models route only when the gateway's pass list confirms
   them. `nexus-swarm` lanes wait for ADR-038 E10, so `nexus-slice` policies find no Go nodes yet.

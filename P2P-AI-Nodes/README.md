@@ -42,7 +42,7 @@ The skipped/opt-in test is the real-Ollama test (`P2P_REAL_OLLAMA=1`); Ollama wa
 | TLS to gateway (https) | ✅ | ✅ | ✅ | ✅ | ✅ (OpenSSL build; Windows: sidecar) |
 | mTLS / CA file / cert pinning | ✅ | ✅ | ✅ | ✅ ([rustls](../docs/features/node-gateway-tls.md)) | ✅ |
 | Status dashboard (Node Manager, [`Python/p2pmanager`](../docs/features/node-manager.md)) | ✅ | ✅ | ✅ | ✅ | ✅ (not run here) |
-| Config GUI | tkinter ([`Python/gui`](Python/gui)) | plan | plan | plan | plan |
+| Config GUI | tkinter (`Python/gui`, deleted 2026-12-12) | plan | plan | plan | plan |
 
 Known gaps: the Windows (MinGW) C++ build has no TLS and needs a TLS-terminating sidecar for https (commands remain Ed25519-signed regardless); the Windows key file code of the Go, Rust, Python and TypeScript nodes ([NODE-SPEC 2.1](../docs/features/node-key-file.md)) has been run on one Windows 11 PC only (not on Windows Server, domain accounts or network drives); the Python Tkinter GUI was syntax-checked but never launched (the Node Manager dashboard works with every node and replaces it).
 

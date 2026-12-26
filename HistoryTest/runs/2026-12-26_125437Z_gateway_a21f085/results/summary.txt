@@ -1,0 +1,11 @@
+id: 2026-12-26_125437Z_gateway_a21f085
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 22
+failed: 0
+skipped: 1
+count_unit: packages
+exit_code: 0
+duration_s: 310.2
+commit: a21f085685548b067f4ea1ec67519fcfa5c0b72a
+machine: pc

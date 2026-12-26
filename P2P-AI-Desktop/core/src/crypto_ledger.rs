@@ -6,7 +6,7 @@
 //! multi-contributor payment distribution.
 
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap, VecDeque};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -16,7 +16,7 @@ pub enum LedgerMode {
     Hybrid,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SupportedChain {
     Ethereum,
@@ -588,6 +588,101 @@ impl LocalDualLedger {
     }
 }
 
+/// Bounded in-memory index over co-signed receipts (`P2P-NEXT-PAY-03`): lookup by receipt id, by
+/// settlement transaction or by chain. The oldest receipt leaves first.
+///
+/// Security: only receipts whose two signatures verify are indexed (`CWE-347`), an id is taken once
+/// (`CWE-294`), and the size is capped (`CWE-770`).
+#[derive(Debug, Clone)]
+pub struct ReceiptIndexCache {
+    max_entries: usize,
+    order: VecDeque<String>,
+    by_id: HashMap<String, DualReceipt>,
+    by_tx_hash: HashMap<(SupportedChain, String), String>,
+    by_chain: BTreeMap<SupportedChain, Vec<String>>,
+}
+
+impl ReceiptIndexCache {
+    /// Creates an index for at most `max_entries` receipts (clamped to 1..=50,000).
+    pub fn new(max_entries: usize) -> Self {
+        Self {
+            max_entries: max_entries.clamp(1, 50_000),
+            order: VecDeque::new(),
+            by_id: HashMap::new(),
+            by_tx_hash: HashMap::new(),
+            by_chain: BTreeMap::new(),
+        }
+    }
+
+    /// Adds a receipt. Fails without any change when a signature does not verify or the id is known.
+    pub fn insert(&mut self, receipt: DualReceipt) -> Result<(), String> {
+        // SECURITY: same check as LocalDualLedger::record_receipt; a lookup never returns a forgery.
+        receipt.verify()?;
+        let id = receipt.receipt_id.clone();
+        if self.by_id.contains_key(&id) {
+            return Err("receipt already recorded".into());
+        }
+        if self.order.len() >= self.max_entries {
+            self.evict_oldest();
+        }
+        if let Some(chain) = receipt.chain {
+            self.by_chain.entry(chain).or_default().push(id.clone());
+            if let Some(tx) = receipt.tx_hash.as_ref().filter(|t| !t.is_empty()) {
+                self.by_tx_hash.insert((chain, tx.clone()), id.clone());
+            }
+        }
+        self.order.push_back(id.clone());
+        self.by_id.insert(id, receipt);
+        Ok(())
+    }
+
+    /// Removes the oldest receipt from every index.
+    fn evict_oldest(&mut self) {
+        let Some(id) = self.order.pop_front() else {
+            return;
+        };
+        let Some(old) = self.by_id.remove(&id) else {
+            return;
+        };
+        let Some(chain) = old.chain else { return };
+        if let Some(ids) = self.by_chain.get_mut(&chain) {
+            ids.retain(|x| x != &id);
+        }
+        if let Some(tx) = old.tx_hash {
+            // One settlement can cover several receipts, so a newer one may own this entry by now.
+            let key = (chain, tx);
+            if self.by_tx_hash.get(&key) == Some(&id) {
+                self.by_tx_hash.remove(&key);
+            }
+        }
+    }
+
+    pub fn get_by_id(&self, receipt_id: &str) -> Option<&DualReceipt> {
+        self.by_id.get(receipt_id)
+    }
+
+    pub fn get_by_tx_hash(&self, chain: SupportedChain, tx_hash: &str) -> Option<&DualReceipt> {
+        self.by_tx_hash
+            .get(&(chain, tx_hash.to_string()))
+            .and_then(|id| self.by_id.get(id))
+    }
+
+    pub fn list_by_chain(&self, chain: SupportedChain) -> Vec<&DualReceipt> {
+        self.by_chain
+            .get(&chain)
+            .map(|ids| ids.iter().filter_map(|id| self.by_id.get(id)).collect())
+            .unwrap_or_default()
+    }
+
+    pub fn len(&self) -> usize {
+        self.by_id.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.by_id.is_empty()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -742,5 +837,60 @@ mod tests {
         let mut fake = r;
         fake.provider_sig_hex = "aa".into();
         assert!(LocalDualLedger::default().record_receipt(fake).is_err());
+    }
+
+    #[test]
+    fn receipt_index_cache_verifies_evicts_and_resolves_by_id_chain_and_tx() {
+        use ring::signature::{Ed25519KeyPair, KeyPair};
+        let hex = |b: &[u8]| b.iter().map(|x| format!("{x:02x}")).collect::<String>();
+        // Fixed test-only seeds; real keys never live in the source.
+        let provider = Ed25519KeyPair::from_seed_unchecked(&[1u8; 32]).unwrap();
+        let consumer = Ed25519KeyPair::from_seed_unchecked(&[2u8; 32]).unwrap();
+        let mk = |id: &str, chain: SupportedChain, tx: &str| {
+            let raw = include_str!(
+                "../../../P2P-AI-Gateways/Go/internal/gateway/testdata/dual-receipt-vector.json"
+            );
+            let mut r: DualReceipt = serde_json::from_str(raw).expect("vector parses");
+            r.receipt_id = id.into();
+            r.provider_pubkey_hex = hex(provider.public_key().as_ref());
+            r.consumer_pubkey_hex = hex(consumer.public_key().as_ref());
+            r.chain = Some(chain);
+            r.tx_hash = Some(tx.into());
+            let msg = r.canonical_bytes();
+            r.provider_sig_hex = hex(provider.sign(&msg).as_ref());
+            r.consumer_sig_hex = hex(consumer.sign(&msg).as_ref());
+            r
+        };
+        let mut cache = ReceiptIndexCache::new(2);
+        assert!(cache.is_empty());
+        cache.insert(mk("r1", SupportedChain::Base, "0x1")).unwrap();
+        cache
+            .insert(mk("r2", SupportedChain::Solana, "sol2"))
+            .unwrap();
+        assert_eq!(cache.len(), 2);
+        let by_tx = cache.get_by_tx_hash(SupportedChain::Base, "0x1").unwrap();
+        assert_eq!(by_tx.receipt_id, "r1");
+
+        // A forged or repeated receipt changes nothing.
+        let mut forged = mk("r9", SupportedChain::Base, "0x9");
+        forged.crypto_micro_usd += 1;
+        assert!(cache.insert(forged).is_err(), "changed amount refused");
+        let replay = mk("r2", SupportedChain::Base, "0x2");
+        assert!(cache.insert(replay).is_err(), "known id refused");
+        assert_eq!(cache.len(), 2);
+
+        // r3 pushes out r1, the oldest (bounded, CWE-400).
+        cache
+            .insert(mk("r3", SupportedChain::Solana, "sol2"))
+            .unwrap();
+        assert_eq!(cache.len(), 2);
+        assert!(cache.get_by_id("r1").is_none());
+        assert!(cache.get_by_tx_hash(SupportedChain::Base, "0x1").is_none());
+        assert_eq!(cache.list_by_chain(SupportedChain::Solana).len(), 2);
+
+        // r2 and r3 share one settlement: evicting r2 keeps the entry that points to r3.
+        cache.insert(mk("r4", SupportedChain::Base, "0x4")).unwrap();
+        let shared = cache.get_by_tx_hash(SupportedChain::Solana, "sol2");
+        assert_eq!(shared.unwrap().receipt_id, "r3");
     }
 }

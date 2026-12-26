@@ -5,7 +5,7 @@ This page covers the `[~]` rows of `docs/MASTER-TODO.md`, the partial rows of th
 
 **What "closed" means.** A row is `[x]` only where the work the row itself describes is built and evidenced (cited files checked to exist on 2026-12-12). Each missing piece is its own unchecked item below with an id (`PRC-B-nn`), so a closed row never hides work. Rows whose own described work is not built stay `[~]` and are listed under Left partial.
 
-Kinds: **PC** = needs the owner's Windows PC or a real live run (goes into the single PC pass, see [single-pc-pass-2026-12.md](../qa/single-pc-pass-2026-12.md)); **BUILD** = code not written yet; **HW** = hardware not owned; **OWNER** = owner decision, deployment or credential.
+Kinds: **PC** = needs the owner's Windows PC or a real live run (goes into the single PC pass, see nexus-engine `docs/qa/single-pc-pass-2026-12.md`); **BUILD** = code not written yet; **HW** = hardware not owned; **OWNER** = owner decision, deployment or credential.
 
 No code was built in this pass and no tests were run; nothing here is new test evidence.
 
