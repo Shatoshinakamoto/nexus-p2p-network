@@ -41,7 +41,8 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 - [x] PRC-B-05 (BUILD) Fuzz tests for the five nodes' decoders.
   Built 2026-12-12: Go fuzz targets in P2P-AI-Nodes/Go/{embodiedpack,embodiedscope,receiptlog,labattest}/fuzz_test.go and internal/node/fuzz_decoders_test.go (join file); gateway internal/gateway/fuzz_decoders_test.go, internal/syncfabric/fuzz_test.go, internal/contextpool/fuzz_test.go. Each run `go test <pkg> -run='^$' -fuzz=^FuzzX$ -fuzztime=20s`: 12 targets, all PASS, no crash found. Not archived in HistoryTest yet. Coverage-guided CI job stays PRC-A-25/B-06.
-- [ ] PRC-B-06 (BUILD) Coverage-guided fuzz CI job. Actions is back (PRC-B-02), so this can be built now; a scheduled job, so that it does not slow down every pull request.
+- [x] PRC-B-06 (BUILD) Coverage-guided fuzz CI job, scheduled, so that it does not slow down every pull request.
+  Built 2026-12-26: `.github/workflows/fuzz.yml` runs weekly and gives each of the 36 Go fuzz tests two minutes ([configuration/fuzz-workflow.md](../configuration/fuzz-workflow.md)). All 36 passed in the cloud container with ten seconds each. GitHub has not started the job yet: a schedule works only from `main`.
 
 ### Missing API routes (MASTER-TODO line 120)
 

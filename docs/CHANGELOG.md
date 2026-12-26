@@ -1,3 +1,18 @@
+## 2026-12-26 - 9Router can sign in with an account; a weekly search for inputs that break the parsers
+
+### Added
+- `GET /v1/sign-in` on the gateway: its id, the account services it accepts and the scopes, so that an app can sign a person
+  in from the gateway's address alone. The account service knows the client `9router`
+  ([features/gateway-universal-accounts.md](features/gateway-universal-accounts.md) section 4). With the other half in
+  [9router-nexus PR 12](https://github.com/Shatoshinakamoto/9router-nexus/pull/12) this finishes NSR-4, 6, 7 and 8.
+- A weekly job that gives each of the 36 Go fuzz tests two minutes ([configuration/fuzz-workflow.md](configuration/fuzz-workflow.md)),
+  and `scripts/fuzz_all.py`, which does the same by hand ([commands/fuzz-all.md](commands/fuzz-all.md)). PRC-B-06 is closed.
+  Test record: `HistoryTest/runs/@FUZZ@`; gateway tests: `HistoryTest/runs/@GW@`.
+
+### Removed
+- The timer of five minutes in the CI workflow. It was meant for one run on 2026-12-23 and could push a waiting change on `main`
+  out of the line ([features/ci-security-scanning.md](features/ci-security-scanning.md)).
+
 ## 2026-12-26 - Clients choose tier, peer or "auto" and see what answered; policy file guard, safer test records
 
 ### Added

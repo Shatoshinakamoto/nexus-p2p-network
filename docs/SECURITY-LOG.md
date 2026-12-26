@@ -1,3 +1,19 @@
+## 2026-12-26 — A gateway names its account services; fuzz findings stay out of the public log
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; design against CWE-200, CWE-441, CWE-532
+- **Severity:** not scored (new features, no known fault)
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/accounts_accept.go`, `internal/accounts/config.go`, `.github/workflows/fuzz.yml`,
+  `.github/workflows/ci-cd.yml`
+- **What changed:** `GET /v1/sign-in` answers without a key: gateway id, account services, scopes. `9router` is a built-in native
+  client of the account service. A weekly job fuzzes all Go parsers. The leftover five-minute timer of CI is gone.
+- **Why it is secure now:** the route shows public values only and is 404 while accounts are off. `9router` may only use a loopback
+  redirect with PKCE, like the other native clients (RFC 8252). The fuzz job has a read-only token and no secrets, prints no
+  failing input and uploads nothing (NIST SP 800-53 AC-6, SP 800-218 RV.1).
+- **Accepted risk:** a dishonest gateway can name another gateway's id and use the token there for up to 5 minutes. Apps have to
+  show the gateway id and the account service before the sign-in; 9Router does.
+- **Verification:** `TestSignInInfo`, the redirect cases in `accounts_test.go`, `scripts/test_fuzz_all.py`; all gateway tests pass:
+  `HistoryTest/runs/@GW@`. All 36 fuzz tests pass: `HistoryTest/runs/@FUZZ@`.
+
 ## 2026-12-26 — A client's choice of tier, peer or model only narrows
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; design against CWE-863, CWE-636, CWE-204, CWE-200, CWE-639, CWE-113
