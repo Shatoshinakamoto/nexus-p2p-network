@@ -1,3 +1,11 @@
+## 2026-12-26 - Desktop app: every page is walked with the keyboard (UIX-27)
+
+### Added
+- The browser check of the desktop app now goes through every page of both roles with the Tab key alone
+  (`P2P-AI-Desktop/app/tests/keyboard-walk.mjs`). It fails when something cannot be reached, does not show the focus, is
+  hidden behind something, or traps the Tab key. No page had such a fault. The small arrow and step buttons of a field are
+  left out of the Tab order on purpose: arrow keys and typing do the same. A screen reader is not covered.
+
 ## 2026-12-26 - Gateway admin page: pick instead of type, and a config wizard that can be searched (UIX-30)
 
 ### Added

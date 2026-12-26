@@ -17,6 +17,7 @@ import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { walkScreen } from "./keyboard-walk.mjs";
 
 // Playwright is found the way require() finds it (NODE_PATH or a local install), so it never becomes an app dependency.
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -1322,6 +1323,28 @@ for (const scheme of ["light", "dark"].filter((s) => !process.env.SMOKE_SCHEME |
     await page.getByRole("button", { name: "Setup", exact: true }).click();
     await page.getByRole("button", { name: "Browse" }).first().click();
     assert.equal(await page.getByLabel("Join file").first().inputValue(), "C:\\Users\\me\\Downloads\\from-gateway.p2pjoin");
+  });
+  await check(`${scheme}: every page of both roles works with the Tab key alone (UIX-27)`, async () => {
+    await page.reload();
+    const nav = page.getByRole("navigation", { name: "Pages" });
+    const found = new Map();
+    let screens = 0;
+    for (const role of ["Node", "Gateway"]) {
+      await page.getByRole("radio", { name: role }).click();
+      const names = await nav.getByRole("button").allTextContents();
+      // The sidebar's own "Fewer pages" button changes the list; the pages at the bottom are walked with the rest.
+      const pages = [...names.filter((n) => !/(Fewer|more) pages?/.test(n)), "Settings"];
+      for (const name of new Set(pages)) {
+        const button = page.getByRole("button", { name: name.trim(), exact: true }).first();
+        if (!(await button.count())) continue;
+        await button.click();
+        await page.waitForTimeout(250);
+        screens++;
+        for (const f of (await walkScreen(page, `${role} > ${name.trim()}`)).findings) found.set(`${f.rule}|${f.what}`, f);
+      }
+    }
+    assert.ok(screens > 20, `only ${screens} pages were walked`);
+    assert.deepEqual([...found.values()].map((f) => `${f.where}: ${f.rule}: ${f.what}`), []);
   });
   await check(`${scheme}: no CSP violations, page errors or remote requests`, async () => {
     const csp = await page.evaluate(() => window.__csp ?? []);
