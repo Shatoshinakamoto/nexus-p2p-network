@@ -1019,6 +1019,12 @@ type Node struct {
 	// in-process through attachPeer instead of over HTTP at Endpoint.
 	Attached   bool
 	attachPeer string
+	// held marks a server registered over HTTP that waits for the operator's approval (node_approval_http.go): it is
+	// known and may send heartbeats, but gets no work. claimed is the hardware it reported; VRAMGB, RAMGB and
+	// CPUCores are what routing believes (at most the approved limits). Both are set only while approval is on and
+	// guarded by Registry.mu.
+	held    bool
+	claimed claimedHardware
 	// relayHome is set on an attached node whose session lives on another gateway replica (shared_relay.go):
 	// that replica's relay id. Such an entry is reached through Redis (replicaRelay.dispatch), takes plain chat
 	// only (no embeddings, model info, provisioning or unload commands), and is never written to the shared
@@ -1111,6 +1117,9 @@ type Registry struct {
 	// attachedVRAM (GATEWAY_RELAY_SHARED_VRAM, PRC-B-16) makes attached nodes, local and relayed, take the shared GPU
 	// memory reservations too, keyed by peer id so every replica counts the same device. Guarded by mu.
 	attachedVRAM bool
+	// holdHTTP (GATEWAY_NODE_REQUIRE_APPROVAL) makes servers registered over HTTP wait for approval
+	// (node_approval_http.go). Guarded by mu.
+	holdHTTP bool
 	// addrRule is the rule for node endpoints (node_dial.go), applied again to every endpoint read back from Redis.
 	addrRule nodeAddrRule
 	// maxShared caps the shared registry (maxSharedNodes; lowered only by tests).
@@ -1242,6 +1251,7 @@ func (r *Registry) mergeShared(sn *sharedNode, now float64) *Node {
 			VRAMGB: rec.VRAMGB, RAMGB: rec.RAMGB, CPUCores: rec.CPUCores, AcceptsGzip: rec.AcceptsGzip,
 			JobLimit: rec.JobLimit, RatePerMin: rec.RatePerMin,
 			StageEngines: rec.StageEngines, Cluster: r.assign(rec.Kind, rec.VRAMGB), LastSeen: lastSeen, seenAt: sn.seen}
+		r.initHoldLocked(n) // SECURITY: held until this replica has looked at the approvals (CWE-862)
 		r.Nodes[n.ID] = n
 	} else {
 		if sn.rec.JobLimit > 0 {
@@ -1310,6 +1320,7 @@ func (r *Registry) Register(n *Node) (string, error) {
 	r.mu.Lock()
 	n.ID, n.TokenHash, n.LastSeen = randHex(8), sha256Hex([]byte(token)), r.clock()
 	n.Cluster = r.assign(n.Kind, n.VRAMGB)
+	r.initHoldLocked(n) // SECURITY: deny by default; released only by an approval (node_approval_http.go, CWE-862)
 	s, capacity := r.shared, r.maxShared
 	r.mu.Unlock()
 	if s != nil && !n.IsStatic && !n.Attached {

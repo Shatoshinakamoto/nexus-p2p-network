@@ -515,6 +515,8 @@ func New(cfg Config) *Gateway {
 					}
 				} else {
 					g.attach.approvals = st
+					// SECURITY: servers that register over HTTP wait for approval too (node_approval_http.go, CWE-862).
+					g.Reg.HoldUnapproved()
 				}
 			}
 			if cfg.NodePubKeyFile != "" {
@@ -859,6 +861,7 @@ func (g *Gateway) UseSharedState(s *SharedState) error {
 			if n > 0 {
 				log.Printf("node approval: %d approval(s) from GATEWAY_NODE_APPROVALS_FILE added to the shared approvals", n)
 			}
+			g.syncHTTPApprovals() // the servers read from Redis above start held (node_approval_http.go)
 		}
 	}
 	if g.Cfg.ReplicaRelay {
@@ -1232,6 +1235,8 @@ func (g *Gateway) syncLoop() {
 				log.Printf("gateway: shared node registry sync recovered")
 			}
 			failing = err != nil
+			// Approvals and revocations made on another replica, and servers registered there (node_approval_http.go).
+			g.syncHTTPApprovals()
 		}
 	}
 }
@@ -1725,6 +1730,12 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 				return newErr(401, "invalid node token", "unauthenticated")
 			}
 			return sharedUnavailable(err)
+		}
+		if g.Reg.Held(n) {
+			g.syncHTTPApprovals() // a record this replica has only just read from Redis starts held
+			if g.Reg.Held(n) {
+				return ok(w, Map{"ok": true, "cluster": n.Cluster, "state": StateAwaiting, "approval_id": httpPeerID(n.Name, n.Endpoint)})
+			}
 		}
 		return ok(w, Map{"ok": true, "cluster": n.Cluster})
 	case m == "DELETE" && nodeIDRe.MatchString(p):
@@ -2674,7 +2685,12 @@ func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string
 	// SECURITY: the level comes from GATEWAY_NODE_TRUST only; a "trust" field in the body is
 	// never read (CWE-807, CWE-639). Registering again under the same name replaces the node,
 	// so an admin's earlier change does not carry over to the new registration.
-	n.SetTrust(g.Cfg.nodeTrustLevel())
+	// With approval on, the level is the one the operator approved this name and address with.
+	lvl, aerr := g.admitHTTP(name, ep)
+	if aerr != nil {
+		return aerr
+	}
+	n.SetTrust(lvl)
 	token, err := g.Reg.Register(n)
 	if errors.Is(err, ErrRegistryFull) {
 		e := newErr(503, "node registry is full", "registry_full")
@@ -2684,7 +2700,10 @@ func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string
 	if err != nil {
 		return sharedUnavailable(err)
 	}
-	send(w, 201, Map{"node_id": n.ID, "node_token": token, "protocol_version": proto, "cluster": n.Cluster, "heartbeat_interval_sec": int(math.Max(1, math.Floor(g.Cfg.HeartbeatTimeoutSec/3)))}, nil)
+	out := g.noteHTTPRegistration(n) // state and approval_id while the server waits for approval
+	out["node_id"], out["node_token"], out["protocol_version"], out["cluster"] = n.ID, token, proto, n.Cluster
+	out["heartbeat_interval_sec"] = int(math.Max(1, math.Floor(g.Cfg.HeartbeatTimeoutSec/3)))
+	send(w, 201, out, nil)
 	return nil
 }
 
@@ -3401,6 +3420,11 @@ func (g *Gateway) postNodeOnce(ctx context.Context, n *Node, body Map, j *job) (
 		j.BytesSent += len(raw)
 		g.mu.Unlock()
 		return g.attach.dispatchOrigin(ctx, n, body, j.Origin)
+	}
+	if g.Reg.Held(n) {
+		// SECURITY: defense in depth, as for attached nodes (CWE-284): never a server without approval, even when it
+		// was planned just before the approval was revoked.
+		return nil, errors.New("node is not approved")
 	}
 	// A split model's head node gets a fresh signed plan with every attempt (sharded_pipelines.go).
 	planB64, perr := g.planForRequest(n, body, j)

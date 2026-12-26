@@ -221,6 +221,14 @@ func (s *approvalStore) get(peerID string) (nodeApproval, bool) {
 	return a, ok
 }
 
+// recheck makes the next read ask Redis for a newer table instead of waiting for approvalSyncInterval. A no-op in
+// local mode, where the table is always current.
+func (s *approvalStore) recheck() {
+	s.mu.Lock()
+	s.checkedAt = time.Time{}
+	s.mu.Unlock()
+}
+
 func (s *approvalStore) list() []nodeApproval {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -508,6 +516,7 @@ func (a *nodeAttach) adminNodes() Map {
 		nodes = append(nodes, e)
 	}
 	a.mu.Unlock()
+	nodes = append(nodes, a.g.httpAdminNodes()...) // servers registered over HTTP, only while approval is on
 	sort.Slice(nodes, func(i, j int) bool { return nodes[i]["peer_id"].(string) < nodes[j]["peer_id"].(string) })
 	out := Map{"approval_required": a.approvals != nil, "nodes": nodes}
 	if a.approvals != nil {
@@ -544,6 +553,14 @@ func (a *nodeAttach) approve(b Map, adminID string) (Map, *apiErr) {
 		claim, name = &h, registryName(p.nodeName, p.peerID)
 	}
 	a.mu.Unlock()
+	http, isHTTP := a.g.Reg.httpNodeOf(pid) // a server registered over HTTP (node_approval_http.go)
+	if isHTTP {
+		claim, name = &http.claimed, http.name
+		if v := b["contributor_key"]; v != nil {
+			// Credits are booked per attached peer; do not let the admin think this server earns any.
+			return nil, newErr(400, "contributor_key is only for attached nodes", "invalid_request")
+		}
+	}
 	limit := func(key string, def float64, max float64) (float64, bool) {
 		v, has := b[key]
 		if !has || v == nil {
@@ -609,6 +626,13 @@ func (a *nodeAttach) approve(b Map, adminID string) (Map, *apiErr) {
 	if !validApproval(rec) {
 		return nil, newErr(400, "invalid approval", "invalid_request")
 	}
+	if isHTTP {
+		// SECURITY: the level first, then the approval, so the server never gets work at another level than the
+		// approved one, also when the second step fails (fail closed, CWE-636).
+		if _, _, _, err := a.g.Reg.SetNodeTrust(http.nodeID, a.trustFor(rec)); err != nil {
+			return nil, sharedUnavailable(err)
+		}
+	}
 	if err := a.approvals.put(rec); err != nil {
 		log.Printf("node approval: storing approval for peer %s failed: %v", pid, err)
 		return nil, newErr(503, "approval could not be stored", "unavailable")
@@ -624,6 +648,7 @@ func (a *nodeAttach) approve(b Map, adminID string) (Map, *apiErr) {
 			log.Printf("node approval: routing peer %s failed: %v", pid, err)
 		}
 	}
+	a.g.syncHTTPApprovals()
 	return Map{"approved": rec}, nil
 }
 
@@ -644,6 +669,7 @@ func (a *nodeAttach) revoke(pid, adminID string) (Map, *apiErr) {
 	}
 	log.Printf("node approval: peer %s revoked by key %s", pid, adminID)
 	a.unroute(pid)
+	a.g.syncHTTPApprovals() // a server registered over HTTP is held again at once
 	return Map{"revoked": true}, nil
 }
 

@@ -611,7 +611,7 @@ func (r *Registry) mediaNodes(kind string, minTrust Trust) []*Node {
 			continue
 		}
 		switch r.stateLocked(n, now) {
-		case StateOffline, StateQuarantined, StateDraining:
+		case StateOffline, StateAwaiting, StateQuarantined, StateDraining:
 			continue
 		}
 		out = append(out, n)
