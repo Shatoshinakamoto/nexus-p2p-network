@@ -1,15 +1,11 @@
 ---
-title: NEXUS Engine Lanes & Fit Routing
-description: Dual-engine 3D simulation of Go Gateway interactive vs swarm lanes and real per-device VRAM/RAM fit scoring against attached NEXUS Engine nodes.
-group: NEXUS Engine & Security
-order: 10
+title: Heavy requests go to the NEXUS Engine first
+description: Some volunteer computers run plain Ollama, others run the NEXUS Engine. The gateway gives each request a score from its prompt length, its tools and its context window. A high score puts NEXUS Engine computers first in the list, a low score puts plain Ollama first.
+group: Engines and licences
+order: 301
 scene: nexus-engine-lanes-and-fit-routing
 ---
-# NEXUS Engine Lanes &amp; Fit Routing
+# Heavy requests go to the NEXUS Engine first
 
-```lab nexus-engine-lanes-and-fit-routing
+```gen lab-spec nexus-engine-lanes-and-fit-routing
 ```
-
-:::plain In plain English
-When a node attaches NEXUS Engine to the network, the Go gateway scores real free per-device memory (`weights + KV reserve`) rather than trusting pooled hardware sums, and separates low-latency interactive requests from bulk swarm jobs.
-:::

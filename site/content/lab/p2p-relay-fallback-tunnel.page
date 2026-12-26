@@ -1,23 +1,11 @@
 ---
-title: Loopback-Safe TURN/Relay Fallback
-description: Falls back to encrypted relay when symmetric NAT blocks direct UDP hole-punch.
-group: Networking & Consensus
-order: 115
+title: When no direct path works: the relay
+description: A gateway at home usually cannot be reached from outside. The node and the gateway then both connect outward to a relay, a small server that passes their data on. The node also tries to get a direct path. If that fails, all connections stay on the relay and its limits count.
+group: Connections between computers
+order: 404
 scene: p2p-relay-fallback-tunnel
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Loopback-Safe TURN/Relay Fallback
+# When no direct path works: the relay
 
-```lab p2p-relay-fallback-tunnel
+```gen lab-spec p2p-relay-fallback-tunnel
 ```
-
-:::plain In plain English
-Falls back to encrypted relay when symmetric NAT blocks direct UDP hole-punch.
-:::
-
-:::math Core equations & invariants
-```text
-e2e_encrypted = true (relay sees ciphertext)
-```
-:::

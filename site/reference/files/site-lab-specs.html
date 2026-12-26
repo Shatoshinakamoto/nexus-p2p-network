@@ -226,7 +226,7 @@ given, each step has exactly that state.</p>
   ],
 };</code></pre></div>
 <h2 id="every-lab-that-has-a-spec">Every lab that has a spec</h2>
-<p>26 lab(s). Each was written for the owner's request of 2026-12-22 to go through every visual lab and
+<p>64 lab(s). Each was written for the owner's request of 2026-12-22 to go through every visual lab and
 replace made-up numbers with models taken from the code (project thread &quot;Update all project sites and visual
 labs&quot;). The cited files are why each lab exists: the lab explains that code.</p>
 <div class="table-wrap"><table>
@@ -241,6 +241,69 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 </thead>
 <tbody>
 <tr>
+<td><code>distributed-tensor-pipeline</code></td>
+<td>How many conversations one part of a split model can hold</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Distributed/CPP/runtime/src/ggml_stage.cpp</code>, <code>P2P-AI-Distributed/CPP/runtime/include/p2pgpu/ggml_stage.hpp</code>, <code>P2P-AI-Distributed/CPP/runtime/src/stage_worker.cpp</code>, <code>docs/commands/p2p-stage-worker.md</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>drafts-node-consensus</code></td>
+<td>Bringing file changes from another computer back into a project</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/node_workspace_delta.go</code>, <code>P2P-AI-Nodes/Go/internal/node/workspace_delta.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>ed25519-federation-hub-mesh</code></td>
+<td>How much work a hub may send to your gateway</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/federation_member.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/server.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>hermes-mcp-and-workspace-sync</code></td>
+<td>Large uploads that go on after a break</td>
+<td>on</td>
+<td><code>P2P-AI-Gateways/Go/internal/uploads/manager.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/uploads_api.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>licence-routing-and-security-lab</code></td>
+<td>Only models whose licence every rule allows</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/licence_headers.go</code>, <code>P2P-AI-Gateways/Go/internal/licence/licence.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/licence_facts.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>mandatory-p2p-inference</code></td>
+<td>Every answer comes from a node you trust, or there is no answer</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/config.go</code>, <code>P2P-AI-Gateways/Go/internal/registry/trust.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/trust.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/scheduler.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/server.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>multi-upstream-dev-orchestrator</code></td>
+<td>When a second gateway may make your node load a model</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Go/internal/node/scheduler.go</code>, <code>P2P-AI-Nodes/Go/internal/node/node.go</code>, <code>P2P-AI-Nodes/Go/internal/node/config.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>nexus-engine-lanes-and-fit-routing</code></td>
+<td>Heavy requests go to the NEXUS Engine first</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/engine_routing.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/run_route.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/engine_lanes.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/options.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/agent_runs_exec.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>nexus-parity-and-dual-router</code></td>
+<td>Shortening long tool output before a model reads it</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/routing_rtk.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/routing_setup.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/routing_combos.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
 <td><code>p2p-airgapped-bundle-export</code></td>
 <td>Bringing in a signed package from files, without a network</td>
 <td>experimental</td>
@@ -253,6 +316,13 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 <td>opt-in</td>
 <td><code>P2P-AI-Nodes/Go/sharestore/filecid.go</code>, <code>P2P-AI-Nodes/Go/sharestore/sharestore.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2pshare/main.go</code></td>
 <td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-audit-jsonl-chain</code></td>
+<td>An audit trail that shows later changes</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/guardrail/guardrail.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/agent_guardrail.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go</code></td>
+<td>2026-12-26</td>
 </tr>
 <tr>
 <td><code>p2p-backpressure-queue</code></td>
@@ -274,6 +344,13 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 <td>opt-in</td>
 <td><code>P2P-AI-Nodes/Go/internal/node/slot_split.go</code>, <code>P2P-AI-Nodes/Go/internal/node/config.go</code>, <code>P2P-AI-Nodes/Go/internal/node/model_class.go</code></td>
 <td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-byzantine-quorum-vote</code></td>
+<td>How many models must agree before an answer is approved</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/nexus_council.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go</code></td>
+<td>2026-12-26</td>
 </tr>
 <tr>
 <td><code>p2p-capability-token-scope</code></td>
@@ -304,11 +381,25 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 <td>2026-12-22</td>
 </tr>
 <tr>
+<td><code>p2p-cors-origin-lock</code></td>
+<td>Which web pages may change your node settings</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Python/p2pmanager/server.py</code>, <code>P2P-AI-Nodes/Python/p2pmanager/config_edit.py</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
 <td><code>p2p-cow-draft-branch</code></td>
 <td>Project drafts: change files without touching main</td>
 <td>on</td>
 <td><code>P2P-AI-Gateways/Go/internal/gateway/drafts.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/projects.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/projects_api.go</code></td>
 <td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-cwe209-error-sanitizer</code></td>
+<td>What you see when something fails inside the gateway</td>
+<td>on</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/server.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/head_driver.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/projects_api.go</code>, <code>P2P-AI-Distributed/CPP/runtime/src/stage_head.cpp</code></td>
+<td>2026-12-26</td>
 </tr>
 <tr>
 <td><code>p2p-dev-orchestrator-dag</code></td>
@@ -325,6 +416,20 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 <td>2026-12-22</td>
 </tr>
 <tr>
+<td><code>p2p-docker-zero-egress</code></td>
+<td>A test container with no way out</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Go/internal/sandbox/sys_linux.go</code>, <code>P2P-AI-Nodes/Go/internal/sandbox/spec.go</code>, <code>P2P-AI-Nodes/Go/internal/sandbox/runner.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2psandbox/main.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/runs.go</code>, <code>deploy/volunteer/compose.yml</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>p2p-ed25519-trust-ring</code></td>
+<td>Cutting off a stolen device with one signed removal</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/fleet/fleet.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/fleet_log.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2pnode/fleet.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
 <td><code>p2p-fit-card-preflight</code></td>
 <td>Speed cards decide which node goes first</td>
 <td>opt-in</td>
@@ -332,11 +437,46 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 <td>2026-12-22</td>
 </tr>
 <tr>
+<td><code>p2p-foreman-work-stealing</code></td>
+<td>How far one agent grant can go</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/foreman.go</code>, <code>P2P-AI-Nodes/Go/internal/node/foreman.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>p2p-gossip-anti-entropy</code></td>
+<td>Sending the list of models only when it changed</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/federation_inventory.go</code>, <code>P2P-AI-Gateways/Go/internal/federation/inventory.go</code>, <code>P2P-AI-Gateways/Go/internal/syncfabric/merkle.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/federation_member.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>p2p-gpu-consent-guard</code></td>
+<td>Your yes before others use your idle GPU for tests</td>
+<td>experimental</td>
+<td><code>P2P-AI-Nodes/Go/internal/node/selftrain.go</code>, <code>P2P-AI-Nodes/Go/internal/node/selftrain_eval.go</code>, <code>P2P-AI-Nodes/Go/internal/node/node.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/admin_ui.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>p2p-hermes-mcp-jail</code></td>
+<td>File tools that cannot leave the project folder</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/projects.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/mcp_endpoint.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/node_workspace_tools.go</code>, <code>P2P-AI-Nodes/Go/internal/node/toolkits/fs-workspace/paths.mjs</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
 <td><code>p2p-hub-spoke-federation</code></td>
 <td>Hubs under hubs: how far one request can travel</td>
 <td>opt-in</td>
 <td><code>P2P-AI-Gateways/Go/internal/federation/nested.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/federation_nested.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/federation_hub.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/federation_member.go</code></td>
 <td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-keychain-secret-seal</code></td>
+<td>Where the desktop app keeps your account sign-in</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Desktop/core/src/account.rs</code>, <code>P2P-AI-Desktop/app/src-tauri/src/account_cmds.rs</code>, <code>P2P-AI-Gateways/Go/internal/accounts/config.go</code></td>
+<td>2026-12-26</td>
 </tr>
 <tr>
 <td><code>p2p-kv-activation-frame</code></td>
@@ -360,6 +500,20 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 <td>2026-12-22</td>
 </tr>
 <tr>
+<td><code>p2p-multi-krum-filter</code></td>
+<td>Checking an update before it goes into a shared model</td>
+<td>experimental</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/subthread_nxu.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>p2p-nexus-parity-router</code></td>
+<td>Which models may run on the NEXUS Engine</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/nexus_parity.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/native_lane.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/sharded_pipelines.go</code>, <code>scripts/nexus_parity_gate.py</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
 <td><code>p2p-pipeline-stage-split</code></td>
 <td>Splitting the layers of one model across machines</td>
 <td>opt-in</td>
@@ -367,11 +521,25 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 <td>2026-12-22</td>
 </tr>
 <tr>
+<td><code>p2p-prompt-injection-fence</code></td>
+<td>Marking outside text as data, not orders</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/agent/exec_helpers.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/agent_runs_exec.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/net_tools.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/missions.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
 <td><code>p2p-quant-transcode-gate</code></td>
 <td>Checking packed weights before a model loads</td>
 <td>opt-in</td>
 <td><code>P2P-AI-Distributed/CPP/runtime/src/gguf.cpp</code>, <code>P2P-AI-Distributed/CPP/runtime/include/p2pgpu/gguf.hpp</code>, <code>P2P-AI-Distributed/CPP/runtime/src/gguf_inference.cpp</code>, <code>P2P-AI-Distributed/CPP/runtime/src/ggml_stage.cpp</code></td>
 <td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-quic-mtls-handshake</code></td>
+<td>Checking a gateway before a direct connection</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Go/internal/reach/punch.go</code>, <code>P2P-AI-Nodes/Go/internal/reach/relayproto.go</code>, <code>P2P-AI-Nodes/Go/internal/reach/keyexchange.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-26</td>
 </tr>
 <tr>
 <td><code>p2p-quorum-attestation</code></td>
@@ -388,11 +556,32 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 <td>2026-12-22</td>
 </tr>
 <tr>
+<td><code>p2p-relay-fallback-tunnel</code></td>
+<td>When no direct path works: the relay</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Go/internal/reach/relayserver.go</code>, <code>P2P-AI-Nodes/Go/internal/reach/dial.go</code>, <code>P2P-AI-Nodes/Go/internal/reach/punch.go</code>, <code>P2P-AI-Nodes/Go/internal/reach/tunnel.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
 <td><code>p2p-revocation-crl-sync</code></td>
 <td>How fast a revoked item leaves the sharing hub</td>
 <td>opt-in</td>
 <td><code>P2P-AI-Gateways/Go/internal/gateway/hub_revocations.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/community_hub.go</code></td>
 <td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-signed-directory-sync</code></td>
+<td>Checking a signed entry in the gateway directory</td>
+<td>opt-in</td>
+<td><code>decentralized/protocol/src/advert.ts</code>, <code>decentralized/directory/src/store.ts</code>, <code>P2P-AI-Gateways/Go/internal/gateway/discovery_advertise.go</code>, <code>P2P-AI-Nodes/Go/internal/node/discovery.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>p2p-signed-update-verify</code></td>
+<td>Checking a downloaded release before you run it</td>
+<td>opt-in</td>
+<td><code>scripts/release.py</code></td>
+<td>2026-12-26</td>
 </tr>
 <tr>
 <td><code>p2p-speculative-peer-draft</code></td>
@@ -402,11 +591,53 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 <td>2026-12-22</td>
 </tr>
 <tr>
+<td><code>p2p-split-brain-fence</code></td>
+<td>Merging two gateway lists after a network split</td>
+<td>experimental</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/split_brain_reconcile.go</code>, <code>docs/features/split-brain-reconcile.md</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>p2p-ssrf-egress-firewall</code></td>
+<td>Where the gateway may connect when a node gives an address</td>
+<td>on</td>
+<td><code>P2P-AI-Nodes/Go/netguard/netguard.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/node_dial.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
 <td><code>p2p-streaming-sse-relay</code></td>
 <td>Streaming an answer from a node to the caller</td>
 <td>on</td>
 <td><code>P2P-AI-Nodes/Go/internal/node/executor_sender.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/node_attach.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/server.go</code></td>
 <td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-stun-nat-mapping</code></td>
+<td>Finding out how your router changes your address</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Go/internal/reach/natcheck.go</code>, <code>P2P-AI-Nodes/Go/internal/reach/stun.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2preach/main.go</code>, <code>P2P-AI-Desktop/core/src/connectivity.rs</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>p2p-syncfabric-lease-ttl</code></td>
+<td>Slots that free themselves when a gateway crashes</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/shared_leases.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>p2p-tandemforge-slot-pool</code></td>
+<td>A person goes before background jobs</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/coord_priority.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/coord_queues.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>p2p-telemetry-redactor</code></td>
+<td>Taking private details out of a text before it is kept or shown</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/feedback.go</code>, <code>P2P-AI-Nodes/Go/internal/lab/redact.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-26</td>
 </tr>
 <tr>
 <td><code>p2p-universal-account-id</code></td>
@@ -422,12 +653,47 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 <td><code>P2P-AI-Distributed/CPP/runtime/include/p2pgpu/pipeline_planner.hpp</code>, <code>P2P-AI-Distributed/CPP/runtime/src/smoke_main.cpp</code>, <code>P2P-AI-Distributed/CPP/runtime/tests/test_runtime.cpp</code></td>
 <td>2026-12-22</td>
 </tr>
+<tr>
+<td><code>p2p-windows-job-sandbox</code></td>
+<td>Limits for test code on Windows</td>
+<td>experimental</td>
+<td><code>P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go</code>, <code>P2P-AI-Nodes/Go/internal/sandbox/sys_windows.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2psandbox/config.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>segmented-docker-sandbox</code></td>
+<td>The one way out for a volunteer's web tools</td>
+<td>experimental</td>
+<td><code>P2P-AI-Nodes/Go/internal/egress/policy.go</code>, <code>P2P-AI-Nodes/Go/internal/egress/proxy.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2pegress/main.go</code>, <code>P2P-AI-Nodes/Go/internal/webrunner/fetch.go</code>, <code>deploy/volunteer/compose.yml</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>stun-nat-hole-punching</code></td>
+<td>One open door in your home router, for a short time</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Go/internal/reach/portmap.go</code>, <code>P2P-AI-Nodes/Go/internal/reach/punch.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>syncfabric-boards-and-foreman</code></td>
+<td>Two gateways claim the same task on a shared board</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/syncfabric/crdt.go</code>, <code>P2P-AI-Gateways/Go/internal/syncfabric/hlc.go</code>, <code>P2P-AI-Gateways/Go/internal/syncfabric/board_checked.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/fabric_boards.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/foreman_boards.go</code>, <code>P2P-AI-Gateways/Go/internal/federation/boards.go</code></td>
+<td>2026-12-26</td>
+</tr>
+<tr>
+<td><code>tandemforge-quorum-scheduler</code></td>
+<td>Which computer gets the next chat request</td>
+<td>on</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/scheduler.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-26</td>
+</tr>
 </tbody>
 </table></div>
 <p><code>site/tools/fixtures/example-lab.js</code> is a copy of one spec used only by the tests. It is not a lab of this site.</p>
 <h2 id="how-to-change-it">How to change it</h2>
 <ul>
-<li>Add or convert a lab: follow <a href="../features/site-visual-lab.html#4-how-to-use-it">features/site-visual-lab.md</a>, then
+<li>Add a lab: follow <a href="../features/site-visual-lab.html#4-how-to-use-it">features/site-visual-lab.md</a>, then
 add its row to the table above.</li>
 <li>Change a model: read the cited source again, change the model, work the examples in <code>checks</code> again by hand, and
 run <code>node site/tools/check-labs.mjs --write --only &lt;id&gt;</code>.</li>
