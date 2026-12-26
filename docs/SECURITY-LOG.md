@@ -1,3 +1,69 @@
+## 2026-12-26 — Benchmark queue: who may score a model, and what a check may count against a provider (NBS-16, NBS-18)
+- **Type:** patch
+- **CVE / CWE / advisory:** none. CWE-285 and CWE-345 (1), CWE-345 (2), CWE-347 and CWE-20 (3), CWE-390 (4).
+- **Severity:** not scored; KEV n/a. Only gateways with `GATEWAY_BENCH=on` (off by default).
+- **Affected:** gateway builds of `main` from 2026-12-21 to this change: `community_hub.go`, `bench_queue.go`, `bench_sched.go`,
+  `bench_verify.go`, `bench_swarm_jobs.go`.
+- **What was wrong:**
+  1. The automatic benchmarks of a listed model belonged to the key that signed the listing. The queue compares owners with
+     API key ids, so the account that listed a model could be given its own model to score, and could not see or cancel the
+     jobs. The cap for unfinished jobs counted per signing key, and anyone can make new ones.
+  2. A check that was run with another seed, runner version, data set or number of questions counted as disagreement, so an
+     honest provider could be struck and shut out. A record that the gateway had lost counted as a wrong one.
+  3. A checked job accepted records that do not verify or have no answers to compare, so a provider could escape the check.
+  4. On gateways with a shared queue, automatic jobs and jobs from the peer network were added without reading first what the
+     other gateways had written. The queue refused such a line, and the refusal went unnoticed: the job was lost.
+- **Why it is secure now:** (1) The jobs belong to the API key that listed the model, and neither this key nor a provider
+  whose node key signed the listing is ever given a benchmark of the model, whoever asked for it (NIST SP 800-53 AC-3, AC-5).
+  (2) Only runs with the same benchmark version, data, settings and number of questions are compared; two of three decide;
+  a strike needs a run of the same test that two others contradict (SI-7). (3) A checked job takes only records that verify,
+  name its model and benchmark and carry an answer for every question. (4) Every change of the queue takes the same path
+  as a request: lock, catch up, write; when the queue is not available, the caller is told.
+- **Dependencies:** none added or changed.
+- **Found by:** our own review and the check with the real programs. We know of no use of any of these faults.
+- **Verification:** a test for each fault: @@VERIFYQUEUE@@
+
+## 2026-12-26 — `p2pbench`: programs that share a work folder, and what a runner prints
+- **Type:** patch; hardening
+- **CVE / CWE / advisory:** none. CWE-362 and CWE-459 (work folder), CWE-532, CWE-117, CWE-150 and CWE-400 (runner output).
+- **Severity:** not scored; KEV n/a. A fault of availability on the provider's own computer.
+- **Affected:** `P2P-AI-Nodes/Go/internal/benchprov` before this change, when two `p2pbench` programs use one `--scratch` folder.
+- **What changed:** at its start `p2pbench` deletes what a crash left behind. It also deleted the folder of a job that another
+  `p2pbench` was running, so that job failed. Now each program holds a lock beside its folder until the job is over, and only
+  folders without a live lock are deleted. The system frees the lock when a program ends in any way, so a crash still leaves
+  nothing for good (owner rule: providers keep nothing). New and off by default: `--runner-output` logs what the runner prints.
+- **Why it is secure now:** the lock is taken before the folder is made; links are not followed, and only the exact name pattern
+  is ever deleted (CWE-59). The runner's text can hold test questions, so it stays unread unless asked for; control characters
+  are replaced, and length and number of lines are limited.
+- **Accepted risk:** on a drive without file locks the old behaviour remains; use one folder per program there. The Windows
+  version is built and checked with `go vet`, and was not run yet.
+- **Verification:** @@VERIFYLOCK@@
+
+## 2026-12-26 — Benchmarks without a gateway: shards, checks, catalog packages and offers (NBS-35, NBS-36)
+- **Type:** hardening (security review of opt-in functions)
+- **CVE / CWE / advisory:** none. Weaknesses addressed: CWE-345 and CWE-347 (whose runs, checks and witnesses count), CWE-285 (who
+  finishes a gateway's jobs), CWE-200 (what an offer tells), CWE-362 and CWE-833 (two programs at one shard, order of locks),
+  CWE-400 and CWE-770 (floods of records, copies of jobs).
+- **Severity:** not scored; KEV n/a. Off unless the owner of a runtime shares benchmark records and starts `swarm-work`, or an
+  operator sets `GATEWAY_BENCH_SWARM_OFFER_MIN`.
+- **Affected:** `P2P-AI-Nodes/Go/{benchnet,sharepkg,internal/benchprov,cmd/p2pbench}`, `P2P-AI-Gateways/Go/internal/gateway/bench_swarm_*.go`.
+- **What changed in `swarm-work` of 2026-12-22:** made-up witnesses of strangers could move a job ahead; now only admitted
+  providers give a job its place. A flood of jobs could use up the room that runtimes have for the records of one key, with
+  this provider's own witnesses; now there are caps. A flood of records could push honest ones out of the 5,000 that were
+  read; now all that a runtime can hold are listed, and those of strangers are not fetched. Copies of one job could keep a
+  provider busy; now one score answers them all.
+- **What is new:** jobs in several shards, checks and tiebreaks, jobs for catalog packages, and a gateway that offers its waiting
+  jobs. The threats and controls are listed in [benchmark-swarm-work](features/benchmark-swarm-work.md#3-how-it-is-secure) and
+  [benchmark-swarm-relay](features/benchmark-swarm-relay.md#3-how-it-is-secure).
+- **Why it is secure now:** nothing counts because a server says so. Each record is verified by whoever uses it, a shard has a
+  signed statement of its producer, and the draw that picks results for a check can't be chosen by anybody (NIST SP 800-53
+  SI-7). Whose runs count is a list that the operator writes, empty by default (AC-3). Who published, listed or asked for a
+  model never scores it (AC-5).
+- **Accepted risk:** listed providers who work together can outvote honest ones, and one could sign a copy of another's answers
+  as its own check. An offer is public and can't be called back.
+- **Dependencies:** none added or changed, so no CVE lookup was needed.
+- **Verification:** @@VERIFY36@@
+
 ## 2026-12-26 — Host score sources: records from servers nobody has to trust (NBS-52)
 - **Type:** hardening (security review of a new opt-in client)
 - **CVE / CWE / advisory:** none. Weaknesses addressed: CWE-347 and CWE-345 (changed records, records about something else),

@@ -1,3 +1,49 @@
+## 2026-12-26 - Benchmarks without one gateway: jobs in parts, checks, catalog models, and a gateway's waiting jobs (NBS-35, NBS-36)
+
+### Added
+- **Providers without a gateway share the work of one job.** `p2pbench swarm-work` now takes jobs in several shards, checks a
+  drawn part of other providers' results, and settles a disagreement with a third run. A run that two others contradict is
+  replaced, and a provider to whom this happens three times is left out (`--max-strikes`). Each result comes with a signed
+  statement which shard it is or what it checks. The rules are those of `nexus-bench` in nexus-engine; both read the same
+  test cases ([features/benchmark-swarm-work.md](features/benchmark-swarm-work.md)).
+- **It also benchmarks models that are listed in a hub.** A job may name a catalog package. A provider takes it when its own
+  model file is the only model in that package. When its `nexus-runtime` does not know the package, it tells the runtime to
+  look at the hub. `--pack` takes only jobs with the test pack that this provider uses.
+- **A gateway can offer its waiting jobs to these providers.** With `GATEWAY_BENCH_SWARM_OFFER_MIN`, jobs for models in its hub
+  that waited too long go to the peer network, and runs of the providers in `GATEWAY_BENCH_SWARM_PROVIDERS` finish them here.
+  Off by default ([features/benchmark-swarm-relay.md](features/benchmark-swarm-relay.md#offering-waiting-jobs-to-peers)).
+- **Own providers tell the network what they run.** For a job that is in the peer network, `p2pbench --advert-key` signs which
+  shard it runs, and the gateway passes that on, so no peer runs the same shard again.
+- `p2pbench --runner-output` shows what the benchmark runner prints, to find out why a run fails.
+- Two checks with the real programs and a real model: [nbs_swarm_work_e2e.sh](commands/nbs-swarm-work-e2e.md) has three
+  providers, one of which gives wrong answers; the new [nbs_swarm_offer_e2e.sh](commands/nbs-swarm-offer-e2e.md) follows a
+  listed model to its score.
+
+### Changed
+- **Update the providers of a group together.** Programs from before this change write no statements and run every job alone.
+- `p2pbench swarm-work`: a score of the same test that is at most 30 days older than a job answers it (`--reuse-days`), and
+  equal jobs wait for the first one.
+- Gateway: one shard of a job with several goes to the peer network only together with its provider's signed statement.
+  Before, it went out alone and looked like a run of the whole test.
+- The automatic benchmarks of a listed model belong to the API key that listed it. They count against its limit of
+  unfinished jobs (`GATEWAY_BENCH_MAX_JOBS_PER_KEY`), and the answer to the listing says why when some are missing. Listing the
+  same package again queues them once more under this key.
+- `p2pbench` sends a finished result up to five times when the gateway can't be reached. When the gateway refuses it, the
+  shard goes back at once.
+
+### Fixed
+- **Honest providers could get a strike.** The gateway counted a check with another seed, another version of the runner or
+  other test data as disagreement. Now only runs of the same test are compared, and two of three runs decide. A record
+  that the gateway has lost costs nobody a strike.
+- **Whoever lists a model could be given its benchmark.** The automatic jobs belonged to the key that signed the listing, which
+  the queue doesn't know. So the account that listed the model could not see or cancel them, and could score its own model.
+  Neither this account nor a provider with the signing key gets a benchmark of that model now, whoever asked for it.
+- **Automatic benchmarks of a newly listed model could get lost.** On gateways that share a queue over Redis, a gateway that
+  was behind the others dropped them without a word. The same happened to jobs it accepted from the peer network.
+- **A second `p2pbench` program deleted the running job of the first one** when both used the same `--scratch` folder.
+
+Runs: @@RUNS36@@
+
 ## 2026-12-26 - Providers' scores without one gateway: send them to any servers, fetch and check them (NBS-52)
 
 ### Added
