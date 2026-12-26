@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "85ca3c367836d75dd6e7468b1e8fbb5265a812f26cc77830c58bb3b9f3c7280b",
+   "size": 1712
+  },
+  "command.txt": {
+   "sha256": "245225a16e4b0b69d2775fc8566cb54b02db3ea37dedd2932978dc1da0d051bf",
+   "size": 216
+  },
+  "environment.md": {
+   "sha256": "28dc8198d7bb76f7434368b736e30114a0865d4c4473eefbfc3bb041a67c66f1",
+   "size": 126
+  },
+  "logs/desk.log": {
+   "sha256": "a0a70baca40e0cd0e58966736344a4f830c5c1b48d1c6345c8179f4ab88816ec",
+   "size": 37916
+  },
+  "results/summary.txt": {
+   "sha256": "c2adaffe8b7b495cab9f271984a3d25459b230126f3085de8b4b32dfcf4dbbe8",
+   "size": 261
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a0d0f2999f097c7489f4da4968555555ffe330f995dd20482f6a6efaf3b2ecc8",
+  "run_id": "2026-12-26_183943Z_ci-checks_62900df"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T19:47:42Z",
+  "commit": "7b7dfcc088a13bd0ce9dae37b8b145c17c1c9b1e",
+  "count_unit": "",
+  "date_utc": "2026-12-26T19:47:42Z",
+  "dirty": true,
+  "duration_s": 107.0,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_194742Z_desktop_7b7dfcc",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 401,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 13,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop file tool for AI apps: core, page, real program",
+  "verdict": "pass",
+  "verdict_reason": "every command ended with 0"
+ },
+ "schema": 1
+}

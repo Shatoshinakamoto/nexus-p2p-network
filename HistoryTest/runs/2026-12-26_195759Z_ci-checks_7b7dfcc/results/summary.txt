@@ -1,0 +1,11 @@
+id: 2026-12-26_195759Z_ci-checks_7b7dfcc
+verdict: pass
+verdict_reason: the gate passed the real reports and stopped the broken ones
+passed: 4
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 7b7dfcc088a13bd0ce9dae37b8b145c17c1c9b1e
+machine: cloud

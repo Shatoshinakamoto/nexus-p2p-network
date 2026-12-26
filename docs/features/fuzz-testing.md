@@ -95,8 +95,9 @@ No third-party test dependency.
   only by the job timeout until that lands.
 - `FuzzNodeAttachMessages` raises the pre-auth limits for its own gateway. It therefore does not test those
   limits under fuzzing.
-- The Go fuzz tests run in CI only as seed corpora. Coverage-guided runs are manual (see
-  [manual-test-procedure.md](../manual-test-procedure.md)).
+- In CI the Go fuzz tests run only with their saved examples. Since 2026-12-26 a weekly job looks for new inputs
+  ([configuration/fuzz-workflow.md](../configuration/fuzz-workflow.md)); by hand:
+  [commands/fuzz-all.md](../commands/fuzz-all.md).
 
 ## 7. Troubleshooting
 

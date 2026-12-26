@@ -13,6 +13,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/site-browse.md](commands/site-browse.md) | `site/tools/browse.mjs`: opens every page and every Visual Lab in a real browser, desktop and phone, and reports what does not work or does not fit |
 | [commands/site-check-ecosystem.md](commands/site-check-ecosystem.md) | `site/tools/check-ecosystem.mjs`: checks the links between the NEXUS sites, offline or with `--live` |
 | [configuration/site-vercel.md](configuration/site-vercel.md) | `site/vercel.json`: which branches deploy, when a deployment is skipped, redirects and every security header |
+| [configuration/fuzz-workflow.md](configuration/fuzz-workflow.md) | `.github/workflows/fuzz.yml`: the weekly fuzz job, every key, and why it keeps findings out of the public log |
 | [configuration/site-live-workflow.md](configuration/site-live-workflow.md) | `.github/workflows/site-live.yml`: moves the branch Vercel deploys, only when `site/` changed on `main` |
 | [features/site-visual-lab.md](features/site-visual-lab.md) | Visual Lab on the public site: labs that run a model taken from the code, with source links, an honest status and a checker |
 | [files/site-lab-specs.md](files/site-lab-specs.md) | `site/assets/lab/specs/<id>.js`: the lab spec format, every field and limit, and every lab that has a spec |
@@ -36,6 +37,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [api/web.md](api/web.md) | The web app's routes: sign-in and MFA, chat and models, conversations and projects, the legacy peer registry, administration and health |
 | [api/decentralized.md](api/decentralized.md) | The decentralized gateway's added routes (projects, accounts, operator, federation) and the discovery directory |
 | [api/node-local.md](api/node-local.md) | Services on a volunteer's machine: node status port, Node Manager, sandbox runner, web runner, egress proxy, the node's Ollama calls, the Ollama guard, ingress, mock Ollama |
+| [commands/fuzz-all.md](commands/fuzz-all.md) | `scripts/fuzz_all.py`: every Go fuzz test for a fixed time each, options, exit codes, what to do with a finding |
 | [commands/go-test-parts.md](commands/go-test-parts.md) | `scripts/go_test_parts.py`: the tests of one slow Go package in several processes; the gateway package in about 55 s instead of 190 s |
 | [commands/check-api-docs.md](commands/check-api-docs.md) | `scripts/check_api_docs.py`: fails when a route in the source is missing from `docs/api/` |
 
@@ -97,6 +99,9 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/setup-bundle.md](commands/setup-bundle.md) | `scripts/setup_bundle.py update` and `check`: keep the embedded file list current |
 | [features/desktop-app.md](features/desktop-app.md) | The desktop app's Node view (phase 1): one window to set up, start and watch the volunteer Docker setup; Gateway, Node and Connectivity pages (NAT check, relays, punch state) |
 | [commands/desktop-app.md](commands/desktop-app.md) | npm scripts of the desktop app |
+| [features/desktop-file-tool.md](features/desktop-file-tool.md) | Desktop app: folders for AI apps. The file tool that Claude Code, Cursor and others can use, with a rule per folder |
+| [commands/files-mcp.md](commands/files-mcp.md) | `p2p-desktop files-mcp`: starts that file tool for an AI app; option, exit codes, examples |
+| [configuration/file-tool.md](configuration/file-tool.md) | `file-tool.json`: the switch and the folder rules, key by key |
 | [configuration/desktop-app.md](configuration/desktop-app.md) | The desktop app's Tauri settings and capability, key by key |
 | [features/desktop-app-core.md](features/desktop-app-core.md) | The desktop app's Rust core: reads the options list, checks every choice and builds the setup argument list |
 | [restructure/desktop-app.md](restructure/desktop-app.md) | Plan: the desktop app's Node and Gateway views, Docker control limited to our containers, keys, TLS certificates and join files, security controls |
