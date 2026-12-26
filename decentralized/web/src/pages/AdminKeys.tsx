@@ -11,6 +11,7 @@
 //   - The root admin key ("admin-root") cannot be revoked from here: the server keeps it outside the key store.
 import { useEffect, useState } from "react";
 import { Api, ApiError, type AuditEvent, type KeyInfo, type Usage } from "../api";
+import { ChoiceInput, TOKEN_CAPS } from "../choices";
 
 const msg = (e: unknown) => (e instanceof ApiError ? e.message : "Could not reach the gateway.");
 const n = (x: number) => x.toLocaleString("en-US");
@@ -60,7 +61,7 @@ export function AdminKeys({ api }: { api: Api }) {
       <form className="card" onSubmit={create}>
         <label>Name<input value={name} maxLength={64} onChange={(e) => setName(e.target.value)} placeholder="for example: alice-laptop" /></label>
         <label>Role<select value={role} onChange={(e) => setRole(e.target.value as "user" | "admin")}><option value="user">user</option><option value="admin">admin</option></select></label>
-        <label>Monthly token cap (empty = none)<input inputMode="numeric" value={cap} onChange={(e) => setCap(e.target.value)} /></label>
+        <label>Monthly token cap (empty = none)<ChoiceInput choices={TOKEN_CAPS} inputMode="numeric" value={cap} onChange={(e) => setCap(e.target.value)} /></label>
         <button className="primary" type="submit" disabled={busy}>{busy ? "Creating…" : "Create key"}</button>
       </form>
       <ul className="cards">{keys.map((k) => { const u = used.get(k.id); return (
