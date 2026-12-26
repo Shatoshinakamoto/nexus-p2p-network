@@ -1,0 +1,254 @@
+
+> p2p-ai-web@0.1.0 lint
+> eslint .
+
+
+/home/user/nexus-p2p-network/P2P-AI-Web/TypeScript/src/components/shell.tsx
+  58:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  67:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 2 problems (0 errors, 2 warnings)
+
+
+> p2p-ai-web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> p2p-ai-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /home/user/nexus-p2p-network/P2P-AI-Web/TypeScript
+
+(node:7221) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7222) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7228) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7243) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7250) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7257) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7264) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7271) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7278) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7285) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7327) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  23 passed (23)
+      Tests  208 passed (208)
+   Start at  17:56:42
+   Duration  18.05s (tests 97%, import 2%, transform 1%)
+
+
+> p2p-ai-web@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 31ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 585ms
+  Running TypeScript ...
+  Finished TypeScript in 2.4s ...
+  Collecting page data using 3 workers ...
+(node:7457) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7451) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7445) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  Generating static pages using 3 workers (0/67) ...
+  Generating static pages using 3 workers (16/67) 
+  Generating static pages using 3 workers (33/67) 
+  Generating static pages using 3 workers (50/67) 
+✓ Generating static pages using 3 workers (67/67) in 234ms
+Turbopack build encountered 1 warning:
+./src/lib/private-file.ts:31:78
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m29 |[0m ...[36mtrue[0m, mode: [35m0o700[0m });
+  [90m30 |[0m ...[90mstep, so there is no moment in which others can open it (CWE-377).[0m
+[33m[1m>[0m [90m31 |[0m ...[33mS[0m.map((s) => path + s).filter((f) => existsSync(f))]) {
+  [90m   |[0m                                         [33m[1m^^^^^^^^^^^^^[0m
+  [90m32 |[0m ...
+  [90m33 |[0m ...
+  [90m34 |[0m ...[33mWR[0m | (file === path ? constants.[33mO_CREAT[0m : [35m0[0m), [35m0o600[0m);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.existsSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/private-file.ts
+    ./src/lib/db.ts
+    ./src/app/api/users/[id]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/private-file.ts
+    ./src/lib/private-file.ts
+    ./src/lib/db.ts
+    ./src/app/api/clusters/[id]/route.ts
+
+  #3 [Server Component]:
+    ./src/lib/private-file.ts
+    ./src/lib/db.ts
+    ./src/lib/network.ts
+    ./src/app/support/page.tsx
+
+
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /api/admin/audit
+├ ƒ /api/api-keys
+├ ƒ /api/api-keys/[id]
+├ ƒ /api/artifacts
+├ ƒ /api/artifacts/[id]/download
+├ ƒ /api/auth/account
+├ ƒ /api/auth/account/callback
+├ ƒ /api/auth/account/start
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/me
+├ ƒ /api/auth/mfa
+├ ƒ /api/auth/mfa/disable
+├ ƒ /api/auth/mfa/enable
+├ ƒ /api/auth/mfa/passkey-options
+├ ƒ /api/auth/mfa/passkeys
+├ ƒ /api/auth/mfa/passkeys/[id]
+├ ƒ /api/auth/mfa/passkeys/options
+├ ƒ /api/auth/mfa/recovery-codes
+├ ƒ /api/auth/mfa/setup
+├ ƒ /api/auth/mfa/verify
+├ ƒ /api/auth/register
+├ ƒ /api/chat
+├ ƒ /api/clusters
+├ ƒ /api/clusters/[id]
+├ ƒ /api/conversations
+├ ƒ /api/conversations/[id]
+├ ƒ /api/experimental/[...path]
+├ ƒ /api/gateway/heartbeat
+├ ƒ /api/gateway/network
+├ ƒ /api/gateway/status
+├ ƒ /api/generate
+├ ƒ /api/health
+├ ƒ /api/health/inference
+├ ƒ /api/join
+├ ƒ /api/models
+├ ƒ /api/network
+├ ƒ /api/onboarding
+├ ƒ /api/peers
+├ ƒ /api/peers/[id]
+├ ƒ /api/projects
+├ ƒ /api/projects/[id]
+├ ƒ /api/settings
+├ ƒ /api/tags
+├ ƒ /api/ui/chat
+├ ƒ /api/ui/chat/tools
+├ ƒ /api/ui/chat/tools/[run]
+├ ƒ /api/usage
+├ ƒ /api/users
+├ ƒ /api/users/[id]
+├ ƒ /api/v1/chat/completions
+├ ƒ /api/v1/models
+├ ƒ /api/version
+├ ƒ /api/workspaces/[...path]
+├ ƒ /app
+├ ƒ /app/admin
+├ ƒ /app/admin/gateway
+├ ƒ /app/admin/network
+├ ƒ /app/admin/peers
+├ ƒ /app/admin/users
+├ ƒ /app/experimental
+├ ƒ /app/join
+├ ƒ /app/keys
+├ ƒ /app/projects
+├ ƒ /app/results
+├ ƒ /app/runs
+├ ƒ /app/security
+├ ƒ /app/usage
+├ ƒ /app/welcome
+├ ƒ /app/workspaces
+├ ○ /apple-icon.png
+├ ○ /icon.png
+├ ƒ /login
+└ ƒ /support
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+Running 23 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/agent-runs.spec.ts:10:5 › choose where tools run, before and during a run (1.3s)
+  ✓   2 [chromium] › tests/e2e/chat-tools.spec.ts:10:5 › send a chat message with tools, choose and change where they run (4.1s)
+  ✓   3 [chromium] › tests/e2e/passkeys.spec.ts:12:5 › passkey: add on the Security page, then sign in with password + passkey (1.8s)
+  ✓   4 [chromium] › tests/e2e/smoke.spec.ts:18:7 › security & access control › security headers are present (22ms)
+  ✓   5 [chromium] › tests/e2e/smoke.spec.ts:27:7 › security & access control › pages get a fresh nonce CSP without unsafe-inline scripts; APIs get deny-all (584ms)
+  ✓   6 [chromium] › tests/e2e/smoke.spec.ts:57:7 › security & access control › anonymous API access is rejected; health is public (36ms)
+  ✓   7 [chromium] › tests/e2e/smoke.spec.ts:69:7 › security & access control › results relay: anonymous is refused, a user without a gateway gets a clear 503, bad ids never reach a gateway (279ms)
+  ✓   8 [chromium] › tests/e2e/smoke.spec.ts:81:7 › security & access control › regular users cannot reach admin APIs; admin can (512ms)
+  ✓   9 [chromium] › tests/e2e/smoke.spec.ts:92:7 › security & access control › CSRF: mutating cookie requests need the token and same origin (407ms)
+  ✓  10 [chromium] › tests/e2e/smoke.spec.ts:99:7 › security & access control › bad credentials give a generic error (595ms)
+  ✓  11 [chromium] › tests/e2e/smoke.spec.ts:105:7 › security & access control › users cannot read each other's conversations (IDOR) (477ms)
+  ✓  12 [chromium] › tests/e2e/smoke.spec.ts:114:7 › network policies › peer model slots are capped at 2 (255ms)
+  ✓  13 [chromium] › tests/e2e/smoke.spec.ts:123:7 › network policies › enrolling a machine returns a one-time token and a pending peer (263ms)
+  ✓  14 [chromium] › tests/e2e/smoke.spec.ts:148:7 › compatible APIs, tools and caps › OpenAI-compatible completion returns usage; tools are returned, not executed (516ms)
+  ✓  15 [chromium] › tests/e2e/smoke.spec.ts:181:7 › compatible APIs, tools and caps › Ollama-compatible endpoints work (382ms)
+  ✓  16 [chromium] › tests/e2e/smoke.spec.ts:193:7 › compatible APIs, tools and caps › monthly token cap returns 429 for users but never for admins (611ms)
+  ✘  17 [chromium] › tests/e2e/smoke.spec.ts:208:7 › browser UI › landing, sign-in gate, user chat with stage progress and admin nav (5.2s)
+  ✓  18 [chromium] › tests/e2e/smoke.spec.ts:263:7 › browser UI › two-factor authentication: enroll on the Security page, then sign in with a code (2.4s)
+  ✓  19 [chromium] › tests/e2e/smoke.spec.ts:305:7 › browser UI › support page is public, lists hardware and parts, shows no live network data (R-036) (345ms)
+  ✓  20 [chromium] › tests/e2e/smoke.spec.ts:324:7 › browser UI › admin sees clusters, peers and users (1.1s)
+  ✓  21 [chromium] › tests/e2e/smoke.spec.ts:369:7 › phone layout › no page is wider than a 390 px screen (user and admin) (4.4s)
+  ✓  22 [chromium] › tests/e2e/smoke.spec.ts:379:7 › phone layout › welcome page stays inside the screen for a long unbroken display name (1.5s)
+  ✓  23 [chromium] › tests/e2e/smoke.spec.ts:396:7 › no inline style attributes (CSP style-src-attr 'none') › pages with bars render without CSP violations or style attributes (5.6s)
+
+
+  1) [chromium] › tests/e2e/smoke.spec.ts:208:7 › browser UI › landing, sign-in gate, user chat with stage progress and admin nav 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'P2P AI Network' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'P2P AI Network' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'P2P AI Network' })
+
+
+      208 |   test("landing, sign-in gate, user chat with stage progress and admin nav", async ({ page }) => {
+      209 |     await page.goto("/");
+    > 210 |     await expect(page.getByRole("heading", { name: "P2P AI Network" })).toBeVisible();
+          |                                                                         ^
+      211 |     await page.goto("/app");
+      212 |     await expect(page).toHaveURL(/\/login/);
+      213 |
+        at /home/user/nexus-p2p-network/P2P-AI-Web/TypeScript/tests/e2e/smoke.spec.ts:210:73
+
+    Error Context: test-results/smoke-browser-UI-landing-s-d1983-tage-progress-and-admin-nav-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/smoke.spec.ts:208:7 › browser UI › landing, sign-in gate, user chat with stage progress and admin nav 
+  22 passed (35.5s)
