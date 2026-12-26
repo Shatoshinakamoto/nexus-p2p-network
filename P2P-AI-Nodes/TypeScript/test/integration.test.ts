@@ -180,13 +180,22 @@ test("completed event carries Ollama's backend timings, checked (NODE-SPEC 3.3)"
   const picked = (d: any) => Object.fromEntries(Object.keys(good).filter((k) => k in d).map((k) => [k, d[k]]));
   ol.timings = { ...good };
   assert.deepEqual(picked(await run("jtime", "a b")), good);
+  // The prompt token count and the reason "length" travel with it; any other reason does not.
+  ol.timings = { prompt_eval_count: 7, done_reason: "length" };
+  const long = await run("jlength", "a b");
+  assert.deepEqual([long.prompt_eval_count, long.done_reason], [7, "length"]);
+  ol.timings = { prompt_eval_count: 1e9 + 1, done_reason: "<b>x</b>" };
+  const odd = await run("jodd", "a b");
+  assert.ok(!("prompt_eval_count" in odd) && !("done_reason" in odd));
   // Hostile or broken backend numbers are left out; the job itself still completes.
   ol.timings = { load_duration: -5, prompt_eval_duration: "soon", eval_duration: 0.5 };
   assert.deepEqual(picked(await run("jbad", "a b")), {});
   // The output-token cap stops the stream before Ollama's final chunk: no timings are sent.
   ol.timings = { ...good };
   const words = Array.from({ length: 40 }, (_, i) => `w${i}`).join(" ");
-  assert.deepEqual(picked(await run("jcap", words, { options: { max_tokens: 3 } })), {});
+  const cut = await run("jcap", words, { options: { max_tokens: 3 } });
+  assert.deepEqual(picked(cut), {});
+  assert.equal(cut.done_reason, "length"); // the node itself cut the answer
 }));
 
 test("resource admission refuses gateway overcommit (NODE-SPEC 4)", (t) => env(async (gw, ol, n) => {

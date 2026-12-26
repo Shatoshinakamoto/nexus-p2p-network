@@ -1309,6 +1309,7 @@ func (a *nodeAttach) syncNode(p *attachedPeer, full bool) error {
 	n.ServesPublic, _ = caps["serve_public_network"].(bool)
 	n.ServesMaster, _ = caps["serve_master"].(bool)
 	n.JobLimit, n.RatePerMin = jobLimitsOf(caps["limits"])
+	n.modeRefuses = !peerServesOrigin(caps, "public") // the only origins of model jobs are public ones (buildRun)
 	n.Embeds = nodeFeature(caps["features"], embedFeature)
 	n.ModelInfo = nodeFeature(caps["features"], modelInfoFeature)
 	n.LicencePools = nodeFeature(caps["features"], licencePoolFeature) // LIC-10 (licence thread)
@@ -1475,6 +1476,16 @@ func busyResponse(msg string) *http.Response {
 // capacityCodes are the NODE-SPEC error codes a node sends when it refuses a job for capacity
 // (its concurrency or rate limit) without doing any work.
 var capacityCodes = map[string]bool{"resource_exhausted": true}
+
+// failedResponse is the answer for a job that ended with error code before its first token. A capacity refusal
+// (the node's queue wait ran out) counts as busy, not as a fault: the next node is tried, and the caller gets a
+// retryable 503 instead of a 502. SECURITY: code is the node's word and stays inside the gateway (CWE-209).
+func (a *nodeAttach) failedResponse(code string) *http.Response {
+	if capacityCodes[code] {
+		return busyResponse("node busy")
+	}
+	return a.markLost(errResponse(503, "node error: "+code), code)
+}
 
 func errResponse(status int, msg string) *http.Response {
 	body, _ := json.Marshal(Map{"error": msg})
@@ -1717,7 +1728,7 @@ func (a *nodeAttach) answer(ctx context.Context, job *attachJob, model string, s
 		done(code == "")
 		if code != "" {
 			a.g.traceAttachedRun(ctx, sent, acked, time.Time{}, nil)
-			return a.markLost(errResponse(503, "node error: "+code), code), nil
+			return a.failedResponse(code), nil
 		}
 		a.g.traceAttachedRun(ctx, sent, acked, time.Now(), final)
 		out, _ := json.Marshal(chatChunk(model, text, calls, thinking, true, final, promptTokens))
@@ -1775,7 +1786,7 @@ func (a *nodeAttach) answer(ctx context.Context, job *attachJob, model string, s
 		return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/x-ndjson"}},
 			Body: &pipeBody{PipeReader: pr, cancel: cancel}}, nil
 	case code := <-early:
-		return a.markLost(errResponse(503, "node error: "+code), code), nil
+		return a.failedResponse(code), nil
 	case <-ctx.Done():
 		cancel()
 		return nil, ctx.Err()
@@ -1814,6 +1825,11 @@ func chatChunk(model, text string, calls []any, thinking string, done bool, fina
 		o["prompt_eval_count"], o["done_reason"] = promptTokens, "stop"
 		o["eval_count"] = 0
 		if final != nil {
+			// The node says when the token limit cut the answer. SECURITY: one allow-listed word of an untrusted
+			// answer; anything else stays "stop" (CWE-20).
+			if final["done_reason"] == "length" {
+				o["done_reason"] = "length"
+			}
 			if pec, ok := nodePromptTokens(final["prompt_eval_count"]); ok {
 				o["prompt_eval_count"] = pec
 			}

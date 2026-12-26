@@ -1945,9 +1945,9 @@ func (c *Config) validateRules() error {
 		return errors.New("GATEWAY_MODEL_AUTO_PROVISION requires GATEWAY_NODE_LISTEN (it provisions attached nodes)")
 	case c.TLSCert == "" && !c.AllowInsecureHTTP && !isLoopbackListen(c.Listen):
 		return errors.New("public non-loopback HTTP is disabled; configure TLS_CERT/TLS_KEY or explicitly set GATEWAY_ALLOW_INSECURE_HTTP=true for development")
-	case c.NodeListen != "" && c.EnrollToken == "":
+	case c.NodeListen != "" && c.EnrollToken == "" && !c.NodeOpenEnrollment:
 		// SECURITY: node attachment is authenticated by the enrollment token (CWE-306).
-		return errors.New("GATEWAY_NODE_LISTEN requires GATEWAY_ENROLL_TOKEN")
+		return errors.New("GATEWAY_NODE_LISTEN requires GATEWAY_ENROLL_TOKEN (or GATEWAY_NODE_OPEN_ENROLLMENT=true for a gateway that anyone may join)")
 	case c.NodeListen != "" && c.NodeKeyFile == "":
 		// A random per-start key would break every node's pinned gateway_public_key_hex.
 		return errors.New("GATEWAY_NODE_LISTEN requires GATEWAY_NODE_KEY_FILE")

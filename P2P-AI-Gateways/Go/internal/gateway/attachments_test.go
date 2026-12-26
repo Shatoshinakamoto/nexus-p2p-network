@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"bytes"
+	"compress/gzip"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -173,7 +174,12 @@ func TestChatWithAttachmentResolves(t *testing.T) {
 	}
 	fm := fs[0].(Map)
 	gb := fm["gzip_b64"].(string)
-	data, err := base64.StdEncoding.DecodeString(gb)
+	// The node always unpacks gzip_b64 (P2P-AI-Nodes executor.go), so the content must be packed at any size.
+	zr, err := gzip.NewReader(base64.NewDecoder(base64.StdEncoding, strings.NewReader(gb)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := io.ReadAll(zr)
 	if err != nil {
 		t.Fatal(err)
 	}

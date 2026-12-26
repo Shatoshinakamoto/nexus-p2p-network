@@ -964,6 +964,15 @@ fn completed_event_carries_backend_timings() {
     let good = json!({"load_duration": 1500000, "prompt_eval_duration": 2500000, "eval_duration": 3500000});
     ol.st.lock().unwrap().timings = good.clone();
     assert_eq!(picked(&run("jtime", json!({"prompt": "a b"}))), good);
+    // The prompt token count and the reason "length" travel with it; any other reason does not.
+    ol.st.lock().unwrap().timings = json!({"prompt_eval_count": 7, "done_reason": "length"});
+    let long = run("jlength", json!({"prompt": "a b"}));
+    assert_eq!(long["prompt_eval_count"], 7);
+    assert_eq!(long["done_reason"], "length");
+    ol.st.lock().unwrap().timings =
+        json!({"prompt_eval_count": 1_000_000_001u64, "done_reason": "<b>x</b>"});
+    let odd = run("jodd", json!({"prompt": "a b"}));
+    assert!(odd["prompt_eval_count"].is_null() && odd["done_reason"].is_null());
     // Hostile or broken backend numbers are left out; the job itself still completes.
     ol.st.lock().unwrap().timings =
         json!({"load_duration": -5, "prompt_eval_duration": "soon", "eval_duration": 0.5});
@@ -979,6 +988,7 @@ fn completed_event_carries_backend_timings() {
         json!({"prompt": long, "options": {"max_tokens": 3}}),
     );
     assert_eq!(picked(&capped), json!({}));
+    assert_eq!(capped["done_reason"], "length"); // the node itself cut the answer
 }
 
 /// serve_public_network (default false): a command with origin `public_network` is refused with origin_denied,

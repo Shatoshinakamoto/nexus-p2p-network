@@ -824,6 +824,15 @@ func CompressMessages(msgs []Map, budget int) []Map {
 	return res
 }
 
+// gzipAlways gzips data whatever its size, for fields that are gzip by definition (an attachment's gzip_b64).
+func gzipAlways(data []byte) []byte {
+	var buf bytes.Buffer
+	zw, _ := gzip.NewWriterLevel(&buf, 5) // 5 is a valid level, so there is no error; a bytes.Buffer never fails
+	zw.Write(data)
+	zw.Close()
+	return buf.Bytes()
+}
+
 // GzipBody gzips only when worthwhile.
 func GzipBody(data []byte, min int) ([]byte, bool) {
 	if len(data) < min {
@@ -920,7 +929,7 @@ func FilterToolCalls(calls any, tools []Map) []Map {
 	return out
 }
 
-var paramRe = regexp.MustCompile(`(\d+(?:\.\d+)?)b`)
+var paramRe = regexp.MustCompile(`(?:(\d{1,2})x)?(\d+(?:\.\d+)?)b`)
 
 func ModelVRAMGB(model string, over map[string]float64) float64 {
 	if v, ok := over[model]; ok {
@@ -930,7 +939,10 @@ func ModelVRAMGB(model string, over map[string]float64) float64 {
 		return 0
 	}
 	if m := paramRe.FindStringSubmatch(strings.ToLower(model)); m != nil {
-		f, _ := strconv.ParseFloat(m[1], 64)
+		f, _ := strconv.ParseFloat(m[2], 64)
+		if experts, _ := strconv.Atoi(m[1]); experts > 1 {
+			f *= float64(experts) // "8x7b": every expert is loaded; counting one would overfill the node (CWE-770)
+		}
 		return math.Round((f*0.6+1)*10) / 10
 	}
 	return 4
@@ -1055,8 +1067,11 @@ type Node struct {
 	// so a node is not handed jobs it would refuse with resource_exhausted (added 2026-11-15).
 	// SECURITY: a claim that only limits the node's own share of work; bounded on input (CWE-20), and a node that
 	// claims more than it takes still refuses the excess, which fails over without a fault (Outcome.Busy).
-	JobLimit   int
-	RatePerMin float64
+	JobLimit int
+	// modeRefuses: the node's own mode (ADMIN_ONLY, DISABLED, PRIVATE, TRUSTED) refuses every model job this gateway
+	// could send, so it is not offered one. A claim that only narrows (NIST AC-6).
+	modeRefuses bool
+	RatePerMin  float64
 	// upKnown, upStandby, upQueued and upSlotLimit are the node's latest ADR-039 upstream report for this gateway
 	// (upstream_load.go): standby, its queue for this gateway, and the in-flight count up to which it has free slots.
 	// Guarded by Registry.mu. SECURITY: node claims that only narrow routing (NIST AC-6).

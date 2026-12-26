@@ -458,6 +458,11 @@ func addBackendTimings(ev, final map[string]any) {
 	if v, ok := final["prompt_eval_count"].(float64); ok && v >= 0 && v <= maxPromptEvalCount && v == math.Trunc(v) {
 		ev["prompt_eval_count"] = int64(v)
 	}
+	// Why the backend stopped: only "length" (the token limit cut the answer) is passed on, as the caller's
+	// finish_reason. SECURITY: one allow-listed word, never the backend's own text (CWE-20).
+	if final["done_reason"] == "length" {
+		ev["done_reason"] = "length"
+	}
 	// ADR-054 C2: the NEXUS Engine token ledger, set only by the node's Nexus path (nexus_backend.go, which removes
 	// the key from every backend chunk first) and already range-checked there; checked again here (CWE-20).
 	if t, ok := final[nexusTokensKey].(map[string]any); ok {
@@ -564,7 +569,8 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 			return false
 		}
 		// SECURITY: the backend ignored num_predict; stop reading (Stream closes the body) so the cap holds (CWE-770).
-		return js.tokens < limit
+		js.cut = js.tokens >= limit // the node itself ends the answer here: done_reason "length"
+		return !js.cut
 	})
 	if stopped == "" && err != nil {
 		stopped = e.stopCode(id) // the stop ended the backend request before any chunk arrived (A9)

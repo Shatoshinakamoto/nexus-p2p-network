@@ -402,6 +402,9 @@ func (r *Registry) excludeReason(n *Node, model string, now float64) string {
 	case StateOffline, StateAwaiting, StateQuarantined, StateDraining:
 		return "node is " + st
 	}
+	if n.modeRefuses {
+		return "node takes no model work from this gateway (its mode)"
+	}
 	if r.sched.MaxInflight > 0 && n.Inflight >= r.sched.MaxInflight {
 		return "node is at GATEWAY_NODE_MAX_INFLIGHT"
 	}
@@ -646,7 +649,7 @@ func (r *Registry) Saturated(model string, minTrust Trust) []*Node {
 	now := r.clock()
 	var out []*Node
 	for _, n := range r.Nodes {
-		if n.Cluster == "distributed" || !n.Trust().Meets(minTrust) || !n.hasModel(model) {
+		if n.Cluster == "distributed" || !n.Trust().Meets(minTrust) || !n.hasModel(model) || n.modeRefuses {
 			continue
 		}
 		switch r.stateLocked(n, now) {

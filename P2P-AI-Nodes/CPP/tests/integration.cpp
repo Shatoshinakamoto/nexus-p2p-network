@@ -592,10 +592,16 @@ TEST(completed_event_carries_backend_timings) {
     CHECK(done.is_object());
     json picked = json::object();
     for (auto& [k, v] : good.items()) if (done.is_object() && done.contains(k)) picked[k] = done[k];
+    for (const char* k : {"prompt_eval_count", "done_reason"}) if (done.is_object() && done.contains(k)) picked[k] = done[k];
     return picked;
   };
   { std::lock_guard<std::mutex> l(o.mu); o.timings = good; }
   CHECK(run("jtime", json::object()) == good);
+  // The prompt token count and the reason "length" travel with it; any other reason does not.
+  { std::lock_guard<std::mutex> l(o.mu); o.timings = {{"prompt_eval_count", 7}, {"done_reason", "length"}}; }
+  CHECK(run("jlength", json::object()) == json({{"prompt_eval_count", 7}, {"done_reason", "length"}}));
+  { std::lock_guard<std::mutex> l(o.mu); o.timings = {{"prompt_eval_count", 1000000001}, {"done_reason", "<b>x</b>"}}; }
+  CHECK(run("jodd", json::object()) == json::object());
   // Hostile or broken backend numbers are left out; the job itself still completes.
   { std::lock_guard<std::mutex> l(o.mu); o.timings = {{"load_duration", -5}, {"prompt_eval_duration", "soon"}, {"eval_duration", 0.5}}; }
   CHECK(run("jbad", json::object()) == json::object());
@@ -603,7 +609,7 @@ TEST(completed_event_carries_backend_timings) {
   { std::lock_guard<std::mutex> l(o.mu); o.timings = good; }
   std::string long_prompt;
   for (int i = 0; i < 40; i++) long_prompt += (i ? " w" : "w") + std::to_string(i);
-  CHECK(run("jcap", {{"prompt", long_prompt}, {"options", {{"max_tokens", 3}}}}) == json::object());
+  CHECK(run("jcap", {{"prompt", long_prompt}, {"options", {{"max_tokens", 3}}}}) == json({{"done_reason", "length"}}));  // the node itself cut the answer
 }
 
 // NODE-SPEC 7: num_predict is always sent (the node's limit when none is given), a bad max_tokens never reaches

@@ -83,6 +83,9 @@ pub const BACKEND_TIMING_FIELDS: [&str; 3] =
 /// 2^53-1: the largest whole number every node and gateway language holds exactly.
 pub const MAX_TIMING_NS: u64 = (1 << 53) - 1;
 
+/// Largest prompt token count passed on (NODE-SPEC 3.3; CWE-20).
+pub const MAX_PROMPT_EVAL_COUNT: u64 = 1_000_000_000;
+
 /// Returns the backend timings of Ollama's final (done) chunk, as integers (NODE-SPEC 3.3). The map holds only the
 /// fields that passed the check below; it may be empty (for example when `final_chunk` is not an object).
 ///
@@ -106,6 +109,21 @@ pub fn backend_timings(final_chunk: &Value) -> serde_json::Map<String, Value> {
         if let Some(n) = n.filter(|n| *n <= MAX_TIMING_NS) {
             out.insert(f.to_string(), json!(n));
         }
+    }
+    // The prompt token count, checked like the timings but with its own bound (the Go gateway bills with it).
+    let count = &final_chunk["prompt_eval_count"];
+    let count = count.as_u64().or_else(|| {
+        count
+            .as_f64()
+            .filter(|x| x.fract() == 0.0 && (0.0..=MAX_PROMPT_EVAL_COUNT as f64).contains(x))
+            .map(|x| x as u64)
+    });
+    if let Some(n) = count.filter(|n| *n <= MAX_PROMPT_EVAL_COUNT) {
+        out.insert("prompt_eval_count".to_string(), json!(n));
+    }
+    // SECURITY: of the backend's stop reasons only the allow-listed word "length" is passed on (CWE-20).
+    if final_chunk["done_reason"] == "length" {
+        out.insert("done_reason".to_string(), json!("length"));
     }
     out
 }
@@ -311,6 +329,9 @@ impl Executor {
                 return false;
             }
             // SECURITY: the backend ignored num_predict; stop reading (the response is dropped) so the cap holds.
+            if tokens >= limit {
+                timings.insert("done_reason".to_string(), json!("length")); // the node itself ends the answer here
+            }
             tokens < limit
         });
         if let Some(c) = stopped {

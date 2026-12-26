@@ -198,6 +198,14 @@ def test_completed_event_carries_backend_timings(env):
     ol.timings = dict(good)
     done = run("jtime", "a b")
     assert {k: done[k] for k in good} == good
+    assert "done_reason" not in done and "prompt_eval_count" not in done
+    # The prompt token count and the reason "length" travel with it; any other reason does not.
+    ol.timings = {"prompt_eval_count": 7, "done_reason": "length"}
+    done = run("jlength", "a b")
+    assert (done["prompt_eval_count"], done["done_reason"]) == (7, "length")
+    ol.timings = {"prompt_eval_count": 10**9 + 1, "done_reason": "<b>x</b>"}
+    done = run("jodd", "a b")
+    assert "done_reason" not in done and "prompt_eval_count" not in done
     # Hostile or broken backend numbers are left out; the job itself still completes.
     ol.timings = {"load_duration": -5, "prompt_eval_duration": "soon", "eval_duration": 0.5}
     done = run("jbad", "a b")
@@ -206,6 +214,7 @@ def test_completed_event_carries_backend_timings(env):
     ol.timings = dict(good)
     done = run("jcap", " ".join(f"w{i}" for i in range(40)), options={"max_tokens": 3})
     assert not set(good) & set(done)
+    assert done["done_reason"] == "length"  # the node itself cut the answer
 
 
 def test_resource_admission_refuses_overcommit(env):

@@ -48,12 +48,15 @@ func (f FabricConfig) adminScopesOn() bool { return f.AdminScopes == "on" }
 var observeGETPaths = map[string]bool{
 	"/v1/status": true, "/v1/admin/usage": true, "/v1/admin/usage/history": true, "/v1/admin/usage/summary": true, "/v1/admin/audit": true,
 	"/v1/admin/jobs": true, "/v1/admin/nodes/attached": true, "/v1/admin/nodes/state": true,
-	"/v1/admin/scheduler/explain": true, "/v1/admin/fit": true, "/v1/admin/reach/stats": true, "/v1/admin/engine/shadow": true,
+	"/v1/admin/fit": true, "/v1/admin/reach/stats": true, "/v1/admin/engine/shadow": true,
 	"/v1/admin/fabric/boards": true, "/v1/admin/routing/profiles": true, "/v1/admin/models/catalog": true,
 	"/v1/admin/config/schema": true, "/v1/admin/orchestrator/slots": true, "/v1/toolkits/stats": true,
 	"/v1/admin/federation/hub": true, "/v1/admin/federation/members": true, "/v1/admin/federation/clusters": true,
 	"/v1/admin/federation/placement": true,
 }
+
+// observePOSTPaths are routes that only read but take their question as a body.
+var observePOSTPaths = map[string]bool{"/v1/admin/scheduler/explain": true}
 
 // observeGETPrefixes are routes with one allow-listed name segment after the prefix (a board, a stored preset).
 var observeGETPrefixes = []string{"/v1/admin/fabric/boards/", "/v1/admin/routing/profiles/"}
@@ -79,6 +82,9 @@ func adminScopeAllows(role, method, path string) bool {
 			}
 		}
 		return false
+	}
+	if method == http.MethodPost && observePOSTPaths[path] {
+		return true
 	}
 	return role == roleAdminPropose && method == http.MethodPost && proposePOSTPaths[path]
 }

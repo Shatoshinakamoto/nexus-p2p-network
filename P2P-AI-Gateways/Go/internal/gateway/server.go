@@ -2027,6 +2027,17 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		if e != nil {
 			return e
 		}
+		for f := range b {
+			// SECURITY: a field that this route does not know is refused, as PATCH does. Ignoring it would leave the
+			// operator with a key that is wider than they asked for (CWE-636, CWE-915).
+			if !keyCreateFields[f] && !capFieldNames[f] {
+				return newErr(400, "unknown field "+safeField(f), "invalid_request")
+			}
+		}
+		extra, xe := parseExtraCaps(b) // the request and project caps PATCH takes (caps.go)
+		if xe != nil {
+			return newErr(400, xe.Error(), "invalid_request")
+		}
 		var cap *int64
 		var rps *float64
 		if v, has := b["monthly_token_cap"]; has && v != nil {
@@ -2087,6 +2098,14 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		}
 		if err != nil {
 			return newErr(400, err.Error(), "invalid_request")
+		}
+		if extra.any() {
+			updated, cerr := g.Keys.SetExtraCaps(key.ID, extra)
+			if cerr != nil {
+				g.Keys.Delete(key.ID) // SECURITY: never leave a key behind without the caps it was asked with (CWE-636)
+				return newErr(400, cerr.Error(), "invalid_request")
+			}
+			key = updated
 		}
 		if licSet && keyLic != nil {
 			updated, lerr := g.Keys.SetKeyLicence(key.ID, keyLic)
@@ -4298,7 +4317,7 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 			if len(data) > int(g.Cfg.MaxAttachmentBytes) {
 				return fail(newErr(413, "attachment too large", "too_large"))
 			}
-			gz, _ := GzipBody(data, g.Cfg.CompressMinBytes)
+			gz := gzipAlways(data) // the node always unpacks this field, so a small file must be packed as well
 			nodeFiles = append(nodeFiles, Map{
 				"name":         rec.Filename,
 				"gzip_b64":     base64.StdEncoding.EncodeToString(gz),
