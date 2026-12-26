@@ -245,7 +245,8 @@
 ### Added
 - `GET /v1/hub/listings?needs_keepers=true`: only items with fewer than 3 keepers or with a promise that ends within 2 days, fewest
   keepers first. The other filters and pages work as before ([features/community-hub.md](features/community-hub.md)). Older
-  gateways ignore the option and send the ordinary list, so a reader checks `availability.recruit` of each row.
+  gateways ignore the option and send the ordinary list, so a reader checks `availability.recruit` of each row. Runs: [gateway](../HistoryTest/runs/2026-12-26_175237Z_gateway_b6360ca/RUN.md),
+  [nodes](../HistoryTest/runs/2026-12-26_175932Z_node-go_b6360ca/RUN.md), [scripts](../HistoryTest/runs/2026-12-26_175932Z_docs_b6360ca/RUN.md).
 
 ## 2026-12-26 - Community hub: collections can be listed (CSH-53)
 
