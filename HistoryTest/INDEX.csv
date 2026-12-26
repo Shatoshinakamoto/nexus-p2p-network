@@ -2389,11 +2389,14 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_180147Z_security-scan_352eaea,2026-12-26T18:01:47Z,security-scan,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,SAST gate after shared tables and canvas
 2026-12-26_180147Z_security-scan_352eaea-2,2026-12-26T18:01:47Z,security-scan,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,Known vulnerabilities in the node module
 2026-12-26_180240Z_node-go_352eaea,2026-12-26T18:02:40Z,node-go,352eaea,"claude/project-thread-teq3go,PR815",cloud container,partial,139,2,,"Windows builds under Wine: shared tables, forms, canvas"
+2026-12-26_181341Z_go_8d1ee0c,2026-12-26T18:13:41Z,go,8d1ee0c,,cloud container,pass,70,0,13,"All three Go modules with the race detector: carry command, repeat and effect records"
+2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
 2026-12-26_182748Z_node-go_b6c7939,2026-12-26T18:27:48Z,node-go,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,44,0,10,Node programs after the repairs
 2026-12-26_183108Z_gateway_b6c7939,2026-12-26T18:31:08Z,gateway,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,29,0,5,Gateway after the repairs
 2026-12-26_183636Z_desktop_b6c7939,2026-12-26T18:36:36Z,desktop,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,103,0,0,Desktop interface logic after the repairs
 2026-12-26_183638Z_desktop_b6c7939,2026-12-26T18:36:38Z,desktop,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,Desktop commands with the real program after the repairs
 2026-12-26_183656Z_desktop_b6c7939,2026-12-26T18:36:56Z,desktop,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,Desktop interface in a browser after the repairs
 2026-12-26_183839Z_security-scan_b6c7939,2026-12-26T18:38:39Z,security-scan,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,SAST gate after the repairs
+2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
 2026-12-26_184239Z_security-scan_b6c7939,2026-12-26T18:42:39Z,security-scan,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,govulncheck after the repairs
 2026-12-26_184348Z_node-go_b6c7939,2026-12-26T18:43:48Z,node-go,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,partial,151,2,,Windows builds under Wine after the repairs

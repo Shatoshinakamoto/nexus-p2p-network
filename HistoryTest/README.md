@@ -154,12 +154,15 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2026-12-26 18:43:48 | node-go | `b6c7939` | partial | [Windows builds under Wine after the repairs](runs/2026-12-26_184348Z_node-go_b6c7939/RUN.md) |
 | 2026-12-26 18:42:39 | security-scan | `b6c7939` | pass | [govulncheck after the repairs](runs/2026-12-26_184239Z_security-scan_b6c7939/RUN.md) |
+| 2026-12-26 18:39:43 | ci-checks | `62900df` | pass | [Script checks and secret scan of the training board batch](runs/2026-12-26_183943Z_ci-checks_62900df/RUN.md) |
 | 2026-12-26 18:38:39 | security-scan | `b6c7939` | pass | [SAST gate after the repairs](runs/2026-12-26_183839Z_security-scan_b6c7939/RUN.md) |
 | 2026-12-26 18:36:56 | desktop | `b6c7939` | pass | [Desktop interface in a browser after the repairs](runs/2026-12-26_183656Z_desktop_b6c7939/RUN.md) |
 | 2026-12-26 18:36:38 | desktop | `b6c7939` | pass | [Desktop commands with the real program after the repairs](runs/2026-12-26_183638Z_desktop_b6c7939/RUN.md) |
 | 2026-12-26 18:36:36 | desktop | `b6c7939` | pass | [Desktop interface logic after the repairs](runs/2026-12-26_183636Z_desktop_b6c7939/RUN.md) |
 | 2026-12-26 18:31:08 | gateway | `b6c7939` | pass | [Gateway after the repairs](runs/2026-12-26_183108Z_gateway_b6c7939/RUN.md) |
 | 2026-12-26 18:27:48 | node-go | `b6c7939` | pass | [Node programs after the repairs](runs/2026-12-26_182748Z_node-go_b6c7939/RUN.md) |
+| 2026-12-26 18:23:05 | train-board | `8d1ee0c` | pass | [Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits](runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md) |
+| 2026-12-26 18:13:41 | go | `8d1ee0c` | pass | [All three Go modules with the race detector: carry command, repeat and effect records](runs/2026-12-26_181341Z_go_8d1ee0c/RUN.md) |
 | 2026-12-26 18:02:40 | node-go | `352eaea` | partial | [Windows builds under Wine: shared tables, forms, canvas](runs/2026-12-26_180240Z_node-go_352eaea/RUN.md) |
 | 2026-12-26 18:01:47 | security-scan | `352eaea` | pass | [Known vulnerabilities in the node module](runs/2026-12-26_180147Z_security-scan_352eaea-2/RUN.md) |
 | 2026-12-26 18:01:47 | security-scan | `352eaea` | pass | [SAST gate after shared tables and canvas](runs/2026-12-26_180147Z_security-scan_352eaea/RUN.md) |

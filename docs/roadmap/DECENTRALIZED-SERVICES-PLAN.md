@@ -314,6 +314,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-90 | Public front end: my sites, files, pages, jobs, and what they cost | 04, 12, 80 | private | Open |
 | DSV-91 | Directory of providers per service, with measured reach and age, no invented scores | 12 | private, network | Partial: done in the network, open in private |
 | DSV-92 | Reports and takedown for public sites; every provider can refuse a site by its id | 12 | private, network | Partial: done in the network, open in private |
+| DSV-93 | A share for each key of the space that all web jobs have together, so that a few keys cannot use it up (like the shares of a hosting provider) | 24 | network | Open |
 
 ## 7. Build order
 
