@@ -3,8 +3,10 @@ package gateway
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -174,5 +176,101 @@ func TestFullstackUACLDiagnosticsAndPolyglotMeshHTTP(t *testing.T) {
 	transports, _ := meshDoc["zero_port_forward_chain"].([]any)
 	if len(tiers) != 5 || len(transports) != 8 {
 		t.Fatalf("expected 5 failsafe tiers and 8 transports on full mutual opt-in, got %d and %d", len(tiers), len(transports))
+	}
+}
+
+// TestUACLPersistFileNeverReplacesAnotherFile proves that the policy endpoint's persist_file cannot overwrite the
+// gateway's state file or any other file in the state directory (CWE-73), and that a policy file can be saved again.
+func TestUACLPersistFileNeverReplacesAnotherFile(t *testing.T) {
+	dir := t.TempDir()
+	state := filepath.Join(dir, "state.json")
+	policy := filepath.Join(dir, "policy.json")
+
+	// The state file is refused before it exists, also in another spelling.
+	for _, name := range []string{state, filepath.Join(dir, "sub", "..", "state.json"), filepath.Join(dir, "STATE.JSON")} {
+		if checkPersistTarget(state, name) == nil {
+			t.Fatalf("%s must be refused: it is the state file", name)
+		}
+	}
+	// A new name is fine, and so is the policy that was saved there, empty or not.
+	pol := NewUACLPolicy("gateway-local")
+	for i := 0; i < 2; i++ {
+		if err := checkPersistTarget(state, policy); err != nil {
+			t.Fatalf("save %d refused: %v", i+1, err)
+		}
+		if err := SaveUACLPolicyAtomic(policy, pol); err != nil {
+			t.Fatal(err)
+		}
+		if err := pol.Grant(UaclDiagnosticsDebugRedacted); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Files that hold something else stay as they are.
+	for name, body := range map[string]string{
+		"node_approvals.json": `{"nodes":{}}`,
+		"empty.json":          ``,
+		"list.json":           `[]`,
+		"almost.json":         `{"subject_id":"x","granted":[],"fine_grained":{},"warnings":[],"updated_unix":1,"keys":{}}`,
+	} {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if checkPersistTarget(state, path) == nil {
+			t.Errorf("%s must be refused", name)
+		}
+	}
+	if checkPersistTarget(state, dir) == nil {
+		t.Error("a folder must be refused")
+	}
+	// A link is refused even when it leads to a policy file. Windows needs a right for links, so it may be skipped there.
+	link := filepath.Join(dir, "link.json")
+	if err := os.Symlink(policy, link); err == nil && checkPersistTarget(state, link) == nil {
+		t.Error("a link must be refused")
+	}
+}
+
+// TestUACLPersistFileRefusedOverHTTP proves that the refusal reaches the caller and changes neither file nor policy.
+func TestUACLPersistFileRefusedOverHTTP(t *testing.T) {
+	dir := t.TempDir()
+	cfg := DefaultConfig()
+	cfg.AdminKey = "admin-" + strings.Repeat("test-key-", 4)
+	cfg.GatewayID = "gw-uacl-persist-01"
+	cfg.AttachmentDir = filepath.Join(dir, "attachments")
+	cfg.WorkspaceDir = filepath.Join(dir, "workspaces")
+	cfg.StateFile = filepath.Join(dir, "state.json")
+	gw := New(cfg)
+	if err := gw.InitErr(); err != nil {
+		t.Fatal(err)
+	}
+	defer gw.Close()
+	srv := httptest.NewServer(gw.Handler())
+	defer srv.Close()
+	other := filepath.Join(dir, "missions.json")
+	if err := os.WriteFile(other, []byte(`{"missions":[]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, target := range []string{cfg.StateFile, other} {
+		body, _ := json.Marshal(map[string]any{"grant_scopes": []string{string(UaclDiagnosticsDebugRedacted)}, "persist_file": target})
+		req, _ := http.NewRequest(http.MethodPost, srv.URL+"/v1/admin/uacl/policy", bytes.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+cfg.AdminKey)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		answer, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusBadRequest || strings.Contains(string(answer), dir) {
+			t.Fatalf("want 400 without a path, got %d %s", resp.StatusCode, answer)
+		}
+	}
+	if raw, _ := os.ReadFile(other); string(raw) != `{"missions":[]}` {
+		t.Fatalf("the other file was changed: %s", raw)
+	}
+	st := gw.getUACLMeshState()
+	st.mu.RLock()
+	defer st.mu.RUnlock()
+	if st.policy.Granted[UaclDiagnosticsDebugRedacted] || st.policyFile != "" {
+		t.Fatal("a refused request must not change the policy")
 	}
 }

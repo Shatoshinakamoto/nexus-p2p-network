@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Unit tests for scripts/history_test.py (TEST TOOLING, no network, no Docker).
 
-Covers the security rules of the HistoryTest packer: redaction of secrets and personal details (CWE-532), the copy
+Covers the security rules of the HistoryTest packer: redaction of secrets and personal details (CWE-532), rules that
+stay fast on long lines (CWE-1333), the gitleaks gate that refuses a run before it is stored (CWE-636), the copy
 rules (symlinks CWE-59, names CWE-22, secret-looking files CWE-312, size limits CWE-400), the checksum check that
 finds changed, missing and added files, the chain link between runs, the generated INDEX.csv (CWE-1236), the
 invalid mark and notes (append-only), and the wrapped command (argument list, exit code recorded).
@@ -29,6 +30,9 @@ SPEC.loader.exec_module(H)
 # Fake secrets, assembled at run time so secret scanners do not flag this test file.
 FAKE_GH = "ghp_" + "a1B2" * 8
 FAKE_PEM = "-----BEGIN EC " + "PRIVATE KEY-----\nMHcCAQEEIabc\n-----END EC " + "PRIVATE KEY-----"
+FAKE_B64 = "c2lnbmluZ2tleXZh" + "bHVlMDAwMQ=="
+FAKE_SK = "sk_" + "live_abcdefgh1234"
+FAKE_COOKIE = "abcdef" + "0123456789"
 
 
 def call(*argv: str) -> tuple[int, str]:
@@ -47,21 +51,21 @@ class Redaction(unittest.TestCase):
         text = "\n".join([
             "Authorization: Bearer abc123def456ghi789",
             "GATEWAY_ADMIN_KEY=supersecretvalue99",
-            '      GATEWAY_SIGNING_KEY: "c2lnbmluZ2tleXZhbHVlMDAwMQ=="',
+            '      GATEWAY_SIGNING_KEY: "%s"' % FAKE_B64,
             "x-api-key: userkeyvalue0001 node_identity_seed=seedvalue00000001",
-            '{"api_key": "sk_live_abcdefgh1234"}',
+            '{"api_key": "%s"}' % FAKE_SK,
             "token " + FAKE_GH,
             FAKE_PEM,
             "postgres://app:hunter2secret@db:5432/x",
-            "Set-Cookie: session=abcdef0123456789; Path=/",
+            "Set-Cookie: session=%s; Path=/" % FAKE_COOKIE,
             "mail someone@example.org now",
             r"C:\Users\realname\Projects\x and /home/realname/x and /home/user/x",
             "node at 192.168.1.50:9000 and 10.0.0.7 and 172.20.0.3, loopback 127.0.0.1, version 1.27.3",
         ])
         clean, counts = H.redact(text, extra=["MYHOSTNAME"])
-        for leaked in ("abc123def456", "supersecretvalue99", "c2lnbmluZ2tleXZhbHVl", "userkeyvalue0001",
-                       "seedvalue00000001", "sk_live_abcdefgh1234", FAKE_GH, "MHcCAQEEIabc",
-                       "hunter2secret", "abcdef0123456789", "someone@example.org", "realname", "192.168.1.50",
+        for leaked in ("abc123def456", "supersecretvalue99", FAKE_B64[:20], "userkeyvalue0001",
+                       "seedvalue00000001", FAKE_SK, FAKE_GH, "MHcCAQEEIabc",
+                       "hunter2secret", FAKE_COOKIE, "someone@example.org", "realname", "192.168.1.50",
                        "10.0.0.7", "172.20.0.3"):
             self.assertNotIn(leaked, clean)
         for kept in ("/home/user/x", "GATEWAY_ADMIN_KEY=", "127.0.0.1", "1.27.3", "[REDACTED:secret]",
@@ -108,13 +112,67 @@ class Redaction(unittest.TestCase):
         again, counts2 = H.redact(clean)
         self.assertEqual((again, counts2), (clean, {}))
 
+    def test_key_like_values_in_both_shapes_of_the_scanner_rule(self) -> None:
+        """SECURITY: both value shapes of the gitleaks rule are blanked, and only its plain-word exception stays.
+
+        Found on 2026-12-22 by comparing the recorder with gitleaks 8.30.1 on made-up lines: the scanner flagged
+        values with `+` or `/` (base64), values of more than 150 characters and letters that end in `=`, and the
+        recorder did not blank them. The values here are built from short pieces and are not keys.
+        """
+        b64 = "".join(["Zm9v", "YmFy", "+Q0x", "/aGk", "0Mg="])            # base64 alphabet with + and /
+        long_hex = "0123456789abcdef" * 12                                 # 192 characters, over the first shape
+        padded = "".join(["AbCdEfGh", "IjKlMnOp", "QrStUvWx"]) + "=="      # letters and padding, no digit
+        slashed = "".join(["abcDEF+g", "hi/JKLmn", "oPQ/rsTU"])            # letters with + and /, no digit
+        blob = "".join(["Qm9i", "IGFu", "ZCBB", "bGlj", "ZSBz", "YXQg"]) * 400  # 9,600 characters in one value
+        text = "\n".join(["key: %s" % b64, "node key = %s;" % long_hex, 'keys="%s"' % padded, "auth, %s" % slashed,
+                          "key:\n  %s" % long_hex[:40], "the key is, %s" % blob, "keys>%s`" % b64])
+        clean, counts = H.redact(text)
+        for leaked in (b64, long_hex, padded, slashed, long_hex[:40], blob[:64]):
+            self.assertNotIn(leaked, clean)
+        self.assertEqual(counts, {"keylike": 7})
+        self.assertLess(len(clean), 400)  # the long values are gone, not cut
+        again, counts2 = H.redact(clean)
+        self.assertEqual((again, counts2), (clean, {}))
+        # What the scanner lets pass stays readable: plain words, low entropy, a value that is not ended.
+        for kept in ("key=description_of.the-thing", "keys: AbCdEfGhIjKlMnOpQrStUvWx", "key=aaaaaaaaaaaa1111/+++",
+                     "key=%s&next=1" % long_hex[:40], "key=short1", "kind=%s" % long_hex[:40]):
+            self.assertEqual(H.redact(kept), (kept, {}), kept)
+
     def test_key_like_pattern_is_linear_on_long_input(self) -> None:
         """SECURITY: a very long line of name characters must not hang the recorder (ReDoS, CWE-1333)."""
         import time
         started = time.monotonic()
         H.redact("key" * 16000 + " " + "a-" * 16000)
-        # About 2 s on a slow cloud core. A pattern that backtracks without bound would not end in minutes.
+        # One value of 400,000 characters that is not ended (the second value shape has no upper bound),
+        # and a long row of names and operators with nothing to blank.
+        H.redact("key=" + "a1" * 200000 + "!")
+        H.redact("key, key: key=" * 20000)
+        # Well under a second on a slow cloud core. A pattern that backtracks without bound would not end in minutes.
         self.assertLess(time.monotonic() - started, 60)
+
+    def test_password_and_email_rules_are_linear_and_still_blank(self) -> None:
+        """SECURITY: the two bounded rules (password in a URL, e-mail) stay fast on one long line and still blank.
+
+        Without a bound, a line of a few hundred thousand letters, dots and dashes took minutes to hours, because
+        both rules read it again from every word start (ReDoS, CWE-1333, CWE-400).
+        """
+        import time
+        started = time.monotonic()
+        for piece in ("a.", "a-", "a+", "ab.c-"):
+            H.redact(piece * 100000)
+            H.redact(piece * 100000 + "://x")
+        # Linear matching needs a few seconds at most on a slow cloud core; the unbounded rules do not end in minutes.
+        self.assertLess(time.monotonic() - started, 60)
+        # Bounded does not mean weaker: ordinary and over-long forms are still blanked.
+        host = "@mail." + "example"
+        clean, counts = H.redact("to jo.doe+x" + host + " and " + "b" * 90 + host)
+        self.assertNotIn("jo.doe", clean)
+        self.assertNotIn("b" * 60 + "@", clean)
+        self.assertEqual(counts, {"email": 2})
+        clean, _ = H.redact("s" * 60 + "://app:" + "pw" * 4 + "@db/x")
+        self.assertNotIn("pwpw", clean)
+        clean, counts = H.redact("postgresql+psycopg://app:" + "pw" * 4 + "@db/x")
+        self.assertEqual((clean, counts), ("postgresql+psycopg://app:[REDACTED:password]@db/x", {"password": 1}))
 
     def test_entropy(self) -> None:
         self.assertEqual(H.entropy(""), 0.0)
@@ -122,7 +180,8 @@ class Redaction(unittest.TestCase):
         self.assertAlmostEqual(H.entropy("abcd"), 2.0)
 
     def test_redaction_is_stable(self) -> None:
-        once, _ = H.redact("X_SECRET=abcdefgh1234 Bearer zzzz9999yyyy " + FAKE_PEM + " u://a:pw12345@h/ cookie: abcd1234efgh")
+        once, _ = H.redact("X_SECRET=" + "abcdefgh1234" + " Bearer zzzz9999yyyy " + FAKE_PEM
+                           + " u://a:pw12345@h/ cookie: abcd1234efgh")
         twice, counts = H.redact(once)
         self.assertEqual(once, twice)
         self.assertEqual(counts, {})
@@ -142,7 +201,7 @@ class Redaction(unittest.TestCase):
 
 
 class GitleaksGate(unittest.TestCase):
-    """The recorder refuses a run that the CI secret scan would flag (stand-in scanner, no real gitleaks needed)."""
+    """The recorder refuses a run that a secret scan would flag (stand-in scanner, no real gitleaks needed)."""
 
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -151,34 +210,22 @@ class GitleaksGate(unittest.TestCase):
         self.log = self.base / "run.log"
         self.log.write_text("Ran 1 test in 0.1s\n\nOK\n")
 
-    def record(self, leaks) -> tuple[int, str]:
+    def record(self, answer) -> tuple[int, str]:
+        """Record one run while the scan answers `answer`, a (state, places) pair."""
         real = H.gitleaks_new_run
-        H.gitleaks_new_run = lambda folder: leaks
+        H.gitleaks_new_run = lambda folder: answer
         self.addCleanup(setattr, H, "gitleaks_new_run", real)
         return call("--dir", str(self.base / "HistoryTest"), "add", "--area", "demo", "--kind", "unit", "--verdict",
                     "pass", "--commit", "abcdef1234567", "--when", "2026-11-11T08:45:01Z", "--log", str(self.log),
                     "--title", "Demo run")
 
-    def test_clean_scan_records_the_run(self) -> None:
-        rc, out = self.record([])
-        self.assertEqual(rc, 0, out)
-        self.assertEqual(len(H.run_ids(str(self.base / "HistoryTest"))), 1)
-
-    def test_no_scanner_records_the_run_and_says_so(self) -> None:
-        rc, out = self.record(None)
-        self.assertEqual(rc, 0, out)
-        self.assertIn("gitleaks is not installed", out)
-
-    def test_finding_refuses_the_run_and_leaves_nothing(self) -> None:
-        rc, out = self.record(["logs/output.log:3 generic-api-key"])
-        self.assertEqual(rc, 3, out)
-        self.assertIn("logs/output.log:3 generic-api-key", out)
+    def nothing_recorded(self) -> None:
         runs = self.base / "HistoryTest" / "runs"
         self.assertEqual(H.run_ids(str(self.base / "HistoryTest")), [])
         self.assertEqual([p.name for p in runs.iterdir()], [])  # the packing folder is gone too (CWE-377)
 
-    def test_report_holds_places_not_values(self) -> None:
-        """With a stand-in `gitleaks` program on PATH: places are returned, the matched value never is (CWE-532)."""
+    def scanner(self, body: str) -> Path:
+        """Put a stand-in `gitleaks` shell script first on PATH; returns an empty folder to scan."""
         if os.name == "nt":
             self.skipTest("the stand-in scanner is a POSIX shell script")
         bindir = self.base / "bin"
@@ -186,16 +233,82 @@ class GitleaksGate(unittest.TestCase):
         fake = bindir / "gitleaks"
         fake.write_text("#!/bin/sh\n"
                         'while [ $# -gt 0 ]; do case "$1" in --source) src="$2";; --report-path) rep="$2";; esac; shift; done\n'
-                        'printf \'[{"File":"%s/logs/output.log","StartLine":7,"RuleID":"generic-api-key",'
-                        '"Secret":"REDACTED","Match":"key=REDACTED"}]\' "$src" > "$rep"\n'
-                        "exit 1\n")
+                        + body)
         fake.chmod(0o755)
         old = os.environ.get("PATH", "")
         os.environ["PATH"] = str(bindir) + os.pathsep + old
         self.addCleanup(os.environ.__setitem__, "PATH", old)
         folder = self.base / "packing"
         (folder / "logs").mkdir(parents=True)
-        self.assertEqual(H.gitleaks_new_run(str(folder)), ["logs/output.log:7 generic-api-key"])
+        return folder
+
+    def test_clean_scan_records_the_run(self) -> None:
+        rc, out = self.record(("clean", []))
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(len(H.run_ids(str(self.base / "HistoryTest"))), 1)
+
+    def test_no_scanner_records_the_run_and_says_so(self) -> None:
+        rc, out = self.record(("absent", []))
+        self.assertEqual(rc, 0, out)
+        self.assertIn("gitleaks is not installed", out)
+
+    def test_finding_refuses_the_run_and_leaves_nothing(self) -> None:
+        rc, out = self.record(("found", ["logs/output.log:3 generic-api-key"]))
+        self.assertEqual(rc, 3, out)
+        self.assertIn("logs/output.log:3 generic-api-key", out)
+        self.nothing_recorded()
+
+    def test_scanner_that_fails_refuses_the_run(self) -> None:
+        """SECURITY: fail closed (CWE-636): a scanner that cannot answer is not a clean scan."""
+        rc, out = self.record(("failed", ["exit code 2"]))
+        self.assertEqual(rc, 3, out)
+        self.assertIn("gave no usable answer (exit code 2)", out)
+        self.assertNotIn("would flag this run", out)  # the message does not claim a finding it did not see
+        self.nothing_recorded()
+
+    def test_unknown_answer_refuses_the_run(self) -> None:
+        rc, out = self.record(("something new", []))
+        self.assertEqual(rc, 3, out)
+        self.nothing_recorded()
+
+    def test_report_holds_places_not_values(self) -> None:
+        """Places are returned; the matched value never is, even if the scanner wrote it down (CWE-532)."""
+        folder = self.scanner('printf \'[{"File":"%s/logs/output.log","StartLine":7,"RuleID":"generic-api-key",'
+                              '"Secret":"plainvalue0001","Match":"key=plainvalue0001"}]\' "$src" > "$rep"\n'
+                              "exit 1\n")
+        state, places = H.gitleaks_new_run(str(folder))
+        self.assertEqual((state, places), ("found", ["logs/output.log:7 generic-api-key"]))
+        self.assertNotIn("plainvalue0001", repr(places))
+
+    def test_scanner_outcomes(self) -> None:
+        """Each way the scanner can end maps to one state; only a clear answer counts as clean or found."""
+        cases = (("exit 0\n", "clean"),
+                 ("exit 2\n", "failed"),                               # its own failure
+                 ("exit 1\n", "failed"),                               # says findings, wrote no report
+                 ('printf "not json" > "$rep"\nexit 1\n', "failed"),   # unreadable report
+                 ('printf "[]" > "$rep"\nexit 1\n', "failed"),         # report without findings
+                 ('printf \'["x", 5, {"RuleID": "r1"}]\' > "$rep"\nexit 1\n', "found"),  # odd entries do not crash
+                 ('printf \'[{"File":"a\\\\u001b[2Jb","StartLine":1,"RuleID":"r"}]\' > "$rep"\nexit 1\n', "found"))
+        for n, (body, want) in enumerate(cases):
+            with self.subTest(body=body):
+                self.base = Path(self.tmp.name) / ("case%d" % n)
+                self.base.mkdir()
+                folder = self.scanner(body)
+                state, places = H.gitleaks_new_run(str(folder))
+                self.assertEqual(state, want, places)
+                self.assertEqual(bool(places), want in ("found", "failed"))
+                for place in places:  # SECURITY: no control character reaches the terminal or a log (CWE-117)
+                    self.assertTrue(place.isprintable(), repr(place))
+        self.assertEqual(places, ["a?[2Jb:1 r"])
+
+    def test_scanner_missing_or_too_slow(self) -> None:
+        folder = self.scanner("exec sleep 20\n")
+        real = H.GITLEAKS_NEW_RUN_TIMEOUT_S
+        H.GITLEAKS_NEW_RUN_TIMEOUT_S = 1
+        self.addCleanup(setattr, H, "GITLEAKS_NEW_RUN_TIMEOUT_S", real)
+        self.assertEqual(H.gitleaks_new_run(str(folder)), ("failed", ["it did not finish within 1 seconds"]))
+        os.environ["PATH"] = str(self.base / "empty")  # no scanner anywhere: restored by the cleanup of scanner()
+        self.assertEqual(H.gitleaks_new_run(str(folder)), ("absent", []))
 
 
 class PackAndVerify(unittest.TestCase):

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9f87d4994888b096c15bf1a9f91189de4ae0a9e5d10f6f6ce0a922ba060b4476",
+   "size": 1786
+  },
+  "command.txt": {
+   "sha256": "543e0863575f093ac47af503d882e584bc1b5f21c613603f6c01aa8907376ecb",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "8f07cb3ad2b143a4210e3ce89e46569ddfe0b7aeca4903c6bacf6bd52c769fa9",
+   "size": 136
+  },
+  "logs/reach-recheck.txt": {
+   "sha256": "2b8d940a7150b6638a43f8293c4c7cef4ba415e8da29943a78298a7ab908babb",
+   "size": 10492
+  },
+  "results/summary.txt": {
+   "sha256": "f172981eabba1b729f87f5831c00f0ad1ac6f8d79763b386639a7af5c1d75de9",
+   "size": 276
+  }
+ },
+ "previous": {
+  "manifest_sha256": "11682d5a2611977d7a550937a644a7f6178188c83dbf2dc7a6c303018e6f2351",
+  "run_id": "2026-12-26_141638Z_ci-replay_12ac6df"
+ },
+ "run": {
+  "area": "reach-tcp-punch",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T14:50:23Z",
+  "commit": "276a52e08d7cb8c2b16befffef483d82d63b82e1",
+  "count_unit": "",
+  "date_utc": "2026-12-22T16:26:20Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_162620Z_reach-tcp-punch_276a52e",
+  "kind": "other",
+  "machine": "pc",
+  "passed": 90,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "PC test pass, archived by the thread Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 2,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "internal/reach tests on Windows, recheck",
+  "verdict": "pass",
+  "verdict_reason": "The port-block failure is gone."
+ },
+ "schema": 1
+}

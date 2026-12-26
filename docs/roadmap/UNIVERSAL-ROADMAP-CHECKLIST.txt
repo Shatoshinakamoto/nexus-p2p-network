@@ -235,7 +235,7 @@ Format: [state] source:line (kind) text
 [x] NEXT_TODO.md:505 (checkbox) **A5 — Web-server P2P smoke + cloud Playwright passed:** authenticated session/CSRF, model listing and `/api/chat` pass in Docker (`189/0`–`233/0`), and Playwr…
 [x] NEXT_TODO.md:506 (checkbox) **A6 — Verified on Windows Docker Desktop:** runner secrets, Compose project names, ephemeral ports, POSIX/Windows ACLs, and scoped volume cleanup verified (`d…
 [x] NEXT_TODO.md:507 (checkbox) **A7 — Run P2P Docker integration on Windows 11 Docker Desktop and Linux Docker Engine**; record results. **Windows 11 / Docker Desktop passed 2026-11-07–2026-…
-[ ] NEXT_TODO.md:508 (checkbox) **A8 — Obtain the first passing CI Docker P2P integration result.** Blocked: GitHub Actions minutes are exhausted since 2026-11-02; manual/scheduled Windows PC…
+[x] NEXT_TODO.md:508 (checkbox) **A8 — Obtain the first passing CI Docker P2P integration result.** Closed 2026-12-26: "Gateway + node compose smoke" and "Root compose stack smoke" passed in …
 [x] NEXT_TODO.md:509 (checkbox) **A9 — Run each node language against the same real Ollama profile**, first host-based then containerized. Containerized passed on Windows 11 Docker Desktop (`…
 [x] NEXT_TODO.md:510 (checkbox) **A10 — Run gateway × node interoperability matrix and publish conformance report.** *(Superseded / narrowed — ADR-031, 2026-11-17 & ADR-034, 2026-11-23: 4×5 g…
 [ ] NEXT_TODO.md:520 (checkbox) Maintainer decision on proposed ADR-040 to ADR-045 ([docs/DECISIONS.md](docs/DECISIONS.md)).
@@ -618,24 +618,6 @@ Format: [state] source:line (kind) text
 [x] docs/SECURITY.md:63 (table) Model digest verification | SHA-256 digest verification of model artifacts
 [x] docs/SECURITY.md:64 (table) Rate limiting | Per-user rate limiting with configurable limits
 [x] docs/SECURITY.md:65 (table) Usage tracking | Per-user and per-project usage statistics
-[ ] docs/SECURITY.md:80 (checkbox) Threat model reviewed
-[ ] docs/SECURITY.md:81 (checkbox) Input validation at trust boundaries
-[ ] docs/SECURITY.md:82 (checkbox) Size limits enforced
-[ ] docs/SECURITY.md:83 (checkbox) Bounded framing with length-before-allocation
-[ ] docs/SECURITY.md:84 (checkbox) Replay protection (sequence numbers, nonces, expiry)
-[ ] docs/SECURITY.md:85 (checkbox) Model digest identity (SHA-256, not name)
-[ ] docs/SECURITY.md:86 (checkbox) Worker-side authorization (deny-by-default)
-[ ] docs/SECURITY.md:87 (checkbox) No arbitrary execution (typed operations only)
-[ ] docs/SECURITY.md:88 (checkbox) Fail-closed crypto (reject until verified)
-[ ] docs/SECURITY.md:89 (checkbox) Error handling without leaking internals
-[ ] docs/SECURITY.md:90 (checkbox) Memory safety (hardened compiler flags)
-[ ] docs/SECURITY.md:91 (checkbox) mTLS/AEAD transport for data plane
-[ ] docs/SECURITY.md:92 (checkbox) Real signatures (Ed25519 via libsodium)
-[ ] docs/SECURITY.md:93 (checkbox) Model digest verification
-[ ] docs/SECURITY.md:94 (checkbox) Rate limiting
-[ ] docs/SECURITY.md:95 (checkbox) Usage tracking
-[ ] docs/SECURITY.md:96 (checkbox) Dependency/SBOM scanning
-[ ] docs/SECURITY.md:97 (checkbox) Reproducible releases
 [x] docs/architecture.md:167 (table) `internal/sched` | until-solved-index ladder maths (`ladder_index.go`)
 [x] docs/architecture.md:168 (table) `internal/federation` | nested-hub limits, `hub_path` check, request chain, id pattern (`nested.go`)
 [x] docs/architecture.md:169 (table) `internal/master` | signed opt-in, released-profile verifier, master origin constants (`owner.go`)
@@ -726,6 +708,31 @@ Format: [state] source:line (kind) text
 [x] docs/features/master-gateway-design.md:172 (table) 4 | P2P-AI-Stuns image and binaries, `stuns-register` heartbeat | P2P-AI
 [x] docs/features/master-gateway-design.md:173 (table) 5 | Desktop reads and verifies the signed Stuns list, shows it beside the TandemForge preset | P2P-AI
 [?] docs/features/master-gateway-design.md:174 (table) 6 | Cloudflare domain, first live master + 2 Stuns servers | P2P-AI-Private, Pheonix
+[x] docs/features/network-selection-and-9router-plan.md:107 (table) NSR-1 | `nexus-p2p` provider: gateway URL + key per connection, `#selector` → X-P2P-* headers, allow-listed client X-P2P-* passthrough, live catalogue with tie…
+[x] docs/features/network-selection-and-9router-plan.md:108 (table) NSR-2 | Edit routing defaults on an existing connection (today only on add)
+[x] docs/features/network-selection-and-9router-plan.md:109 (table) NSR-3 | "Served by" for network answers: keep `served_model_engine`, `X-P2P-Job-Id`, `X-P2P-Combo-Model` through translation; show in 9Router's request log
+[ ] docs/features/network-selection-and-9router-plan.md:110 (table) NSR-4 | Combos from the gateway listed as models (needs NSR-10 gateway route)
+[x] docs/features/network-selection-and-9router-plan.md:111 (table) NSR-5 | Network tiers as 9Router "virtual models" (e.g. `nexus-p2p/auto#route=climb-up`) offered in the model picker so clients that only pick from a list can …
+[ ] docs/features/network-selection-and-9router-plan.md:112 (table) NSR-6 | 9Router combos can mix network + other providers (fallback to network when a paid cloud key is out of quota) — works today with NSR-1 model ids; add a …
+[ ] docs/features/network-selection-and-9router-plan.md:113 (table) NSR-7 | Dev orchestration through 9Router: an "Agent run" mode that forwards to `/v1/agents/runs` with the same selector; streamed run events into the 9Router …
+[ ] docs/features/network-selection-and-9router-plan.md:114 (table) NSR-8 | Gateway sign-in with the universal identity (OAuth AS already in the gateway: `/authorize`, `/token`) instead of pasting a key
+[x] docs/features/network-selection-and-9router-plan.md:120 (table) NSR-40 | `nexus-p2p` provider entry in `registry/router9-providers.json` (Rust `nexus-router9`), same selector grammar, own code (no import from the fork)
+[x] docs/features/network-selection-and-9router-plan.md:121 (table) NSR-41 | Router9 tab: network section with gateway URL, defaults, live catalogue; uses the tab's existing styles
+[x] docs/features/network-selection-and-9router-plan.md:122 (table) NSR-42 | Warm-pool planner skips network models (nothing to load locally) and the benchmark can include them
+[ ] docs/features/network-selection-and-9router-plan.md:128 (table) NSR-9 | `model: "auto"` — gateway picks a model for the task (from fit cards / experience store)
+[ ] docs/features/network-selection-and-9router-plan.md:129 (table) NSR-10 | `GET /v1/tiers` for any key: tier names, order, min VRAM, how many peers now (counts only)
+[ ] docs/features/network-selection-and-9router-plan.md:130 (table) NSR-11 | `GET /v1/combos` for any key: combo names + member count (not members' nodes)
+[ ] docs/features/network-selection-and-9router-plan.md:131 (table) NSR-12 | Opt-in peer choice: `X-P2P-Peer: <peer public id>` from `/v1/peers/capabilities`; gateway setting `GATEWAY_PEER_PICK` = `off`, `trusted` or `all` (def…
+[~] docs/features/network-selection-and-9router-plan.md:132 (table) NSR-13 | Answers carry `served` = {model, tier, engine, paid, cost} in the last chunk and headers (`X-P2P-Served-Model`, `X-P2P-Served-Tier`); never node names
+[ ] docs/features/network-selection-and-9router-plan.md:133 (table) NSR-14 | `X-P2P-Cluster: <tier>` accepted as a single-step custom route (clients already send it)
+[ ] docs/features/network-selection-and-9router-plan.md:249 (table) NSR-20 | **Pool group** record: members, model, layer split, summed VRAM, measured tokens/s, health; created by the gateway from `nxm_slices` (reuse `nxm_plans…
+[ ] docs/features/network-selection-and-9router-plan.md:250 (table) NSR-21 | **Tier placement**: a group joins the tier its summed VRAM *and* measured speed qualify for (speed gate so a slow pool never claims apex); shows in `/…
+[ ] docs/features/network-selection-and-9router-plan.md:251 (table) NSR-22 | **Routing**: normal chat requests can land on a group like a node (route ladder, engine lane `nexus-slice`); the head member runs the request through …
+[ ] docs/features/network-selection-and-9router-plan.md:252 (table) NSR-23 | **Failure**: a member leaving fails the group fast; request replans to another node/group (`failover_wait.go`)
+[ ] docs/features/network-selection-and-9router-plan.md:253 (table) NSR-24 | **Rate limits**: per-group concurrency = min of members; per-key limits unchanged
+[ ] docs/features/network-selection-and-9router-plan.md:254 (table) NSR-25 | **Credits/payments split**: tokens credited to members in proportion to layers × time; paid jobs split the same way (NSR-33 receipts per member)
+[ ] docs/features/network-selection-and-9router-plan.md:255 (table) NSR-26 | **Trust**: a group's trust = lowest member trust; private requests never go to mixed-trust groups
+[ ] docs/features/network-selection-and-9router-plan.md:256 (table) NSR-27 | **Measure first** (owner rule: build only on measured gain): bench a 3×8 GB pool vs one 24 GB node on the same model before turning it on by default
 [x] docs/features/node-net-compose-desktop-design.md:108 (table) Run a command, tests, a Python program | `run_command`, `run_tests`, `run_python`
 [x] docs/features/node-net-compose-desktop-design.md:109 (table) Read, search, write, edit, patch files | `fs-workspace`, `edit` (`replace_in_file`, `apply_patch`)
 [x] docs/features/node-net-compose-desktop-design.md:110 (table) Inspect the system | `os-linux` built, with Windows builds of its five tools since 0.2.0 (2026-11-12, Windows VM part 3d); `os-windows` (services, event log) b…
@@ -773,16 +780,6 @@ Format: [state] source:line (kind) text
 [x] docs/files/mcp-toolkits.md:71 (table) `web` | net
 [x] docs/files/mcp-toolkits.md:72 (table) `os-linux` | sandbox
 [x] docs/files/mcp-toolkits.md:73 (table) `os-windows` | sandbox
-[x] docs/history/p2p-ai-model-network/TODO.md:4 (checkbox) control.proto v0.1 (identity, capabilities, typed commands, signed envelope, job events) compiles and passes `buf lint`; `buf breaking` guards field numbers an…
-[ ] docs/history/p2p-ai-model-network/TODO.md:5 (checkbox) Version negotiation, plan wire format shared with Project A, resource-policy schema, examples
-[ ] docs/history/p2p-ai-model-network/TODO.md:11 (checkbox) map_reduce orchestration: shard → dispatch → aggregate → compose across workers
-[ ] docs/history/p2p-ai-model-network/TODO.md:12 (checkbox) pipeline mode: route through Project A's distributed runtime
-[x] docs/history/p2p-ai-model-network/TODO.md:15 (checkbox) Policy gate: closed op set, digest allowlist, model cap, limits. The legacy `worker/internal/policy` copy was removed 2026-11-08; the rules are in every node (…
-[ ] docs/history/p2p-ai-model-network/TODO.md:16 (checkbox) mTLS identity, signed-envelope verification + replay cache, capability/resource monitor, model manager, Ollama/llama.cpp adapter, job executor
-[ ] docs/history/p2p-ai-model-network/TODO.md:23 (checkbox) Worker-to-gateway Connect stream (gRPC+Protobuf over mTLS)
-[ ] docs/history/p2p-ai-model-network/TODO.md:26 (checkbox) CLI, Go/TS/Python SDKs, React admin UI + chat with job-event progress
-[ ] docs/history/p2p-ai-model-network/TODO.md:29 (checkbox) Threat model, key lifecycle, trust domains, file-chunk/hash cache policy, audit tests, dependency/SBOM scanning in CI
-[x] docs/history/p2p-ai-model-network/TODO.md:32 (checkbox) `buf build`/`buf lint` for `control.proto` in `scripts/lint-all.*` and a CI job (2026-11-08)
 [~] docs/production-readiness.md:30 (table) Build | All components compile in CI on clean machines
 [~] docs/production-readiness.md:31 (table) Tests | Unit, integration, e2e, load, soak, 2-machine distributed test
 [~] docs/production-readiness.md:32 (table) AuthN/Z | Strong password hashing, server-side sessions, API keys, real roles, MFA
@@ -956,8 +953,8 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md:39 (checkbox) PRC-A-22 (BUILD) Choose stages from approved peers at the request's trust level; wire the plan journal into the scheduler so an expired lease is re-placed.
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md:41 (checkbox) PRC-A-23 (OWNER) KMS/HSM custody for the plan-signing key (`TODO(security)`).
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md:42 (checkbox) PRC-A-24 (HW) CUDA/ROCm/Metal per-backend runners.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md:43 (checkbox) PRC-A-25 (OWNER) GitHub Actions CI gating (minutes exhausted since 2026-11-02); includes a coverage-guided fuzz CI job.
-[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md:44 (checkbox) PRC-A-26 (BUILD) Go node fuzz targets.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md:43 (checkbox) PRC-A-25 (OWNER) GitHub Actions CI gating.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md:45 (checkbox) PRC-A-26 (BUILD) Go node fuzz targets.
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:17 (checkbox) PRC-B-01 (BUILD) Move every attached-node session and command queue into Redis (design option C); the relay covers any-replica-serves-any-node today, option C …
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:18 (checkbox) PRC-B-01a (BUILD, optional) Option C step 2: command queues and job events in Redis, so a holder's crash keeps in-flight jobs (today they fail and the node sig…
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:19 (checkbox) PC-RS-1 (PC) Two hosts (or two containers on the PC) with one real Redis 7 over TLS and one shared NFS/SMB volume, `GATEWAY_UPLOAD_SHARED=on`: upload parts alt…
@@ -966,12 +963,12 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:22 (checkbox) PC-RS-3 (PC) Same setup with `GATEWAY_RELAY_SHARED_VRAM=on` and `GATEWAY_RELAY_TRACE_JOIN=on` + Jaeger: concurrent long-context requests on both replicas never…
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:23 (checkbox) PC-RS-3a (PC/GPU) PC-RS-3's shared-VRAM check with a real Go node + Ollama on a real GPU (two models that do not fit together): no out-of-memory or model evict…
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:24 (checkbox) PC-RS-4 (PC) Two replicas with `GATEWAY_NODE_SESSIONS=failover`, real Redis 7 over TLS, a real load balancer on the node port, one real Go node + Ollama: start…
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:28 (checkbox) PRC-B-02 (OWNER) Turn GitHub Actions CI back on when minutes return (owner billing decision).
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:28 (checkbox) PRC-B-02 (OWNER) Turn GitHub Actions CI back on. Closed 2026-12-26: it runs; [run 51941691355](https://github.com/Shatoshinakamoto/nexus-p2p-network/actions/ru…
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:32 (checkbox) PRC-B-03 (PC) Real-model Docker smoke run for streaming, `/api/generate` and cancellation (`commands/p2p-docker-smoke.md`). **Passed on the PC 2026-12-12**, ru…
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:36 (checkbox) PRC-B-04 (BUILD) Add an overload phase (node at its in-flight limit) and a three-or-more-node phase to `scripts/p2p.py docker-multi`.
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:38 (checkbox) PRC-B-04b (PC) Live `python scripts/p2p.py docker-multi` run on the PC covering the overload and three-nodes phases (also confirm GATEWAY_NODE_MAX_INFLIGHT=1 d…
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:42 (checkbox) PRC-B-05 (BUILD) Fuzz tests for the five nodes' decoders.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:44 (checkbox) PRC-B-06 (OWNER) Coverage-guided fuzz CI job once Actions is back (same decision as the CI item).
+[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:44 (checkbox) PRC-B-06 (BUILD) Coverage-guided fuzz CI job. Actions is back (PRC-B-02), so this can be built now; a scheduled job, so that it does not slow down every pull r…
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:48 (checkbox) PRC-B-07 (PC) Docker run of the embeddings/`/api/embed*` routes with a real embedding model.
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:52 (checkbox) PRC-B-08 (PC) Hermes accepted end to end on a real install.
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:56 (checkbox) PRC-B-09 (BUILD) Shared blob storage so several gateway replicas serve the same upload sessions. Built 2026-12-12: `GATEWAY_UPLOAD_SHARED` ([upload-sessions.md…
@@ -1018,7 +1015,7 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:183 (checkbox) PRC-B-46 (PC) One-load PC check for alternating 8000/8192 requests.
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:187 (checkbox) PRC-B-47 (PC) Trace replay to justify a default for `GATEWAY_TIER_SPILL_SEC`.
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:191 (checkbox) PRC-B-48 (PC) Replayed agent-run measurement of the prefill-token saving.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:212 (checkbox) PRC-B-49 (OWNER) Build: Clean independent CI machine: turn Actions back on (see PRC-B-02); until then builds are checked by hand.
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:212 (checkbox) PRC-B-49 (OWNER) Build: Clean independent CI machine. Closed 2026-12-26: GitHub's machines build and test every change; [run 51941691355](https://github.com/Sh…
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:213 (checkbox) PRC-B-50 (PC) Tests: Full 24 h soak on a stable host; any test across two machines or a WAN.
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:214 (checkbox) PRC-B-51 (BUILD) AuthN/Z: Apps signing in through universal accounts (A3 remainder, see PRC-B-39). (Owner 2026-12-12: separate thread "contributor accounts wit…
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md:215 (checkbox) PRC-B-52 (BUILD) Limits: Gateway does not yet know a node's own job and rate limits.
@@ -1043,7 +1040,7 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md:26 (checkbox) PRC-C-10 (PC) R-055: real browser (Playwright) run through the P2P route.
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md:27 (checkbox) PRC-C-11 (BUILD) R-055: node-execution attribution and stable error-code assertions in the P2P smoke.
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md:29 (checkbox) PRC-C-12 (BUILD) R-056: verify scanner signatures with cosign in CI.
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md:31 (checkbox) PRC-C-12b (PC) First green GitHub Actions run with the cosign step (blocked by PRC-A-25, Actions minutes).
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md:31 (checkbox) PRC-C-12b First green GitHub Actions run with the cosign step. Closed 2026-12-26: the step "Install trivy", where `scripts/ci-install-scanners.sh` checks the s…
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md:35 (checkbox) PRC-C-13 (PC) G-07: real-gateway run of the NEXUS-native lane advert on the owner's PC (NR-8). NEXUS-native parity with Ollama (brainstorm 04) is a separate op…
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md:36 (checkbox) PRC-C-14 (PC) G-09: dual-engine slot-split tuning run (NR-7, `engine_ledger.go`, `orchestrator_slots.go`) on the owner's PC.
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md:37 (checkbox) PRC-C-15 (PC) G-10: auto-cluster join/leave run with real volunteers (`autocluster.go`, NR-4/NR-6).
@@ -1058,7 +1055,7 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-D.md:34 (checkbox) PRC-D-07 (BUILD) Private/trusted scheduling in the Python gateway (the Go gateway enforces it in Closed 2026-12-12 as obsolete: ADR-031 (2026-11-17) removed th…
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-D.md:39 (checkbox) PRC-D-08 (OWNER) Rotate every secret that was in the root `.env` committed once (commit 3a6d2fd); it stays in git
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-D.md:41 (checkbox) PRC-D-09 (OWNER) Ship the security logs to an append-only store if tamper evidence is wanted (logs are not
-[ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-D.md:43 (checkbox) PRC-D-10 (OWNER) Restore CI scans (`govulncheck`, `pip-audit`, `npm audit`, trivy) when GitHub Actions minutes are
+[x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-D.md:43 (checkbox) PRC-D-10 (OWNER) Restore CI scans (`govulncheck`, `pip-audit`, `npm audit`, trivy). Closed 2026-12-26: all four and
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-E.md:28 (checkbox) PRC-E-01 (PC) Live `docker-p2p --backend gpu` run on the owner's Windows PC under the GPU safety rules (watch the display, archive in `HistoryTest/`). Nothing …
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-E.md:29 (checkbox) PRC-E-02 (BUILD) AMD ROCm in containers: `--gpu-vendor rocm` in `scripts/p2p.py` (`gpu_compose_override(count, vendor="rocm")`) maps `/dev/kfd` and `/dev/dri` …
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-E.md:30 (checkbox) PRC-E-03 (BUILD, optional) Queues and events fully in Redis with no home replica (row: durable state; sessions and VRAM are done, PRC-A-06).
@@ -1188,6 +1185,20 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md:26 (checkbox) PRC-H-16 (BUILD) G-17 / D26: the ADE/IDE app part of the Develop-tab design. The design exists: [D25/D26 in docs/brainstorm/10-develop-tab.md](../brainstorm/10…
 [x] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md:27 (checkbox) PRC-H-11 (BUILD) G-08: debug inside the dev stack. Built 2026-12-12: scripts/p2p.py (`dev debug`, `dev exec`), deploy/Dockerfile.debug.gateway, deploy/Dockerfi…
 [ ] docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md:28 (checkbox) PRC-H-14 (PC) G-08: build and start `dev debug gateway`, attach from the IDE on the PC with the written launch.json, hit a breakpoint; same for `tools-node`.
+[ ] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:48 (table) `P2P-NEXT-FS-01` | Fork `gelenmedya/rustyfiles` (MIT), add headless/IPC MCP server entrypoint (`stdio` + loopback HTTP) | `rustyfiles` fork
+[x] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:49 (table) `P2P-NEXT-FS-02` | Implement recursive folder capability policy engine (`read-only`, `write-only`, `read-write`, `exec-allowed`, `denied`) with CWE-22/CWE-367 …
+[~] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:50 (table) `P2P-NEXT-FS-03` | Build native cross-platform `exec` tool (Windows/macOS/Linux) (`P2P-AI-Desktop/core/src/rustyfiles.rs`; `p2p-nativebox` hook pending) | `P2P…
+[ ] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:51 (table) `P2P-NEXT-FS-04` | Add MCP Policy Explorer UI in RustyFiles + optional `filesystem` replacement & display panel in `P2P-AI-Desktop` | `P2P-AI-Desktop/app`
+[x] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:79 (table) `P2P-NEXT-LOOP-01` | Define `STATE.md` + git-worktree loop envelope schema (`P2P-AI-Desktop/core/src/loop_engine.rs`) | `P2P-AI-Desktop/core`
+[~] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:80 (table) `P2P-NEXT-LOOP-02` | Implement Ralph-Loop fresh-context iteration runner with failure-log recovery & `loop-cost` token/spend caps (`P2P-AI-Desktop/core/src/loo…
+[~] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:81 (table) `P2P-NEXT-LOOP-03` | Add LLM-Council planning + Maker/Checker peer verification + Kanban human-gate UI in `P2P-AI-Desktop` (core logic in `loop_engine.rs`; Tau…
+[~] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:124 (table) `P2P-NEXT-PAY-01` | Dual-copy P2P Usage Receipt schema, dual-ledger HTTP APIs (`/v1/p2p/ledger/dual`, `/v1/p2p/payment/match`, `/v1/p2p/receipts`), charging st…
+[~] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:125 (table) `P2P-NEXT-PAY-02` | Agent Passport wallet abstraction, free-without-wallet mode, opt-in auto-pay toggle, post-session batch settlement & automatic multi-contri…
+[~] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:126 (table) `P2P-NEXT-PAY-03` | Multi-chain (13 chains) & 12 public exchange registry with `<100ms` receipt-index cache (`crypto_ledger.rs`, `dual_ledger.go`; live RPC bro…
+[ ] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:127 (table) `P2P-NEXT-PAY-04` | Desktop UI for Rent/Earn Crypto, dual-ledger viewer (Credits + Crypto), and receipt explorer | `P2P-AI-Desktop/app`
+[x] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:153 (table) `P2P-NEXT-NET-01` | Formalize Centralized Polyglot Fallback Ladder (QUIC/HTTP2/WSS/gRPC/SSE + Redis/PG/SQLite-WAL/CRDT failover) (`P2P-AI-Desktop/core/src/poly…
+[x] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:154 (table) `P2P-NEXT-NET-02` | Formalize Decentralized Polyglot Fallback Ladder (DHT/mDNS/Chain-registry/Nostr/PEX + QUIC/WebRTC/TURN/Gossip/Onion) (`P2P-AI-Desktop/core/…
+[~] docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md:155 (table) `P2P-NEXT-NET-03` | Expose live transport-ladder health, active fallback tier, and zero-trust proof status in `/v1/admin/mesh/discovery` (`dual_ledger.go`; `P2…
 [?] docs/security-model.md:13 (table) Fake gateway | TLS + node-side TLS pin
 [?] docs/security-model.md:14 (table) Rogue/forged plan | Ed25519-signed plans, expiry, nonce; node re-checks policy (ADR-006)
 [x] docs/security-model.md:15 (table) Replay | nonce cache + sequence numbers
@@ -1203,7 +1214,7 @@ Format: [state] source:line (kind) text
 [ ] docs/security/audit-2026-12-05.md:38 (table) AUD-P2P-03 | High (accepted) / Moderate | CWE-1395
 [x] docs/security/audit-2026-12-05.md:39 (table) AUD-P2P-04 | Low | CWE-1007, CWE-117
 [x] docs/security/audit-2026-12-05.md:40 (table) AUD-P2P-05 | Info | CWE-1007
-[ ] docs/security/audit-2026-12-05.md:41 (table) AUD-P2P-06 | High | CWE-200, CWE-538
+[x] docs/security/audit-2026-12-05.md:41 (table) AUD-P2P-06 | High | CWE-200, CWE-538
 [ ] docs/security/audit-2026-12-05.md:42 (table) AUD-P2P-07 | High (17 advisories) | CWE-400, CWE-345, CWE-354
 [ ] docs/security/audit-2026-12-05.md:43 (table) AUD-P2P-08 | Low | CWE-1104
 [x] docs/security/audit-2026-12-05.md:44 (table) AUD-P2P-09 | Low | CWE-1104
@@ -1226,7 +1237,7 @@ Format: [state] source:line (kind) text
 [x] docs/security/audit-2026-12-05.md:72 (checkbox) AUD-P2P-13 gateway-core `RateLimiter` evicts least recently used instead of clearing all
 [x] docs/security/history-scan-2026-12-05.md:16 (table) HS-01 | P2P-AI | `.env` (3a6d2fd0, 2026-11-03)
 [x] docs/security/history-scan-2026-12-05.md:17 (table) HS-02 | P2P-AI | `HistoryTest/runs/2026-11-10_003128Z_release_bc04073/logs/b2/b2-fed-*.log` (23c84899, 2026-11-11)
-[ ] docs/security/history-scan-2026-12-05.md:18 (table) HS-03 | P2P-AI | `P2P-AI-Private-main.zip` (bcbec64c)
+[x] docs/security/history-scan-2026-12-05.md:18 (table) HS-03 | P2P-AI | `P2P-AI-Private-main.zip` (bcbec64c)
 [x] docs/security/history-scan-2026-12-05.md:19 (table) HS-04 | P2P-AI | `pins-trivy-bridge.json` in a 2026-11-10 scan run
 [x] docs/security/history-scan-2026-12-05.md:20 (table) HS-05 | P2P-AI | 60+ hits in `*_test.go`, `tests/`, `test_*.py`, fixtures, docs examples and the generated `DOCUMENTATION.md`
 [x] docs/security/history-scan-2026-12-05.md:21 (table) HS-06 | P2P-AI-IDE | 9 hits in `core/tests/vectors`, `vscode-extension/tests`, `core/src/store.rs`

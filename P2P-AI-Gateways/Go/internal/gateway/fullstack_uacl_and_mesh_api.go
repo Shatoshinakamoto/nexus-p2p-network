@@ -56,7 +56,6 @@ type persistedUACLFile struct {
 	UpdatedUnix int64               `json:"updated_unix"`
 }
 
-// SaveUACLPolicyAtomic persists a UACLPolicy to disk atomically (temp + sync + rename, CWE-367).
 // confinePersistPath ensures a client-supplied policy path resolves inside the
 // gateway's state directory (the directory of stateFile). If no state file is
 // configured, the gateway's current working directory is used as the base.
@@ -86,6 +85,56 @@ func confinePersistPath(stateFile, candidate string) error {
 	return nil
 }
 
+// errNotAPolicyFile is the fixed answer for a target that holds, or will hold, something else (no path in it, CWE-209).
+var errNotAPolicyFile = errors.New("persist_file names a file that is not a UACL policy file; choose another name")
+
+// checkPersistTarget refuses a policy path that would replace another file of the gateway.
+//
+// The state directory also holds the gateway's own files (keys and usage, node approvals, projects, missions), and
+// many of them end in .json. Naming one of them by mistake would replace it with a policy.
+// Parameters: stateFile is Config.StateFile (may be empty); candidate is the path from the request, already confined
+// by confinePersistPath. Returns nil when the file does not exist yet or holds a policy written by SaveUACLPolicyAtomic.
+// SECURITY (CWE-73, CWE-732; NIST SI-10): decides by what the file holds, not by a list of names, so a file that a
+// later version adds is covered too. The state file is refused by name as well, because it does not exist before the
+// first save. Anything that cannot be read or checked is refused (fail closed, CWE-636).
+func checkPersistTarget(stateFile, candidate string) error {
+	if strings.TrimSpace(stateFile) != "" {
+		a, errA := filepath.Abs(stateFile)
+		b, errB := filepath.Abs(candidate)
+		// EqualFold: on Windows and macOS another spelling is the same file.
+		if errA != nil || errB != nil || strings.EqualFold(a, b) {
+			return errNotAPolicyFile
+		}
+	}
+	// SECURITY (CWE-59): Lstat, so a link is seen as a link and refused, whatever it points to.
+	st, err := os.Lstat(candidate)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil || !st.Mode().IsRegular() || st.Size() > maxUACLPolicyFileBytes {
+		return errNotAPolicyFile
+	}
+	raw, err := os.ReadFile(candidate)
+	if err != nil {
+		return errNotAPolicyFile
+	}
+	// Every policy file has these five fields and no others; Marshal writes them even when they are empty.
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(raw, &fields) != nil || len(fields) != 5 {
+		return errNotAPolicyFile
+	}
+	for _, name := range []string{"subject_id", "granted", "fine_grained", "warnings", "updated_unix"} {
+		if _, ok := fields[name]; !ok {
+			return errNotAPolicyFile
+		}
+	}
+	return nil
+}
+
+// maxUACLPolicyFileBytes caps a policy file that is read back (CWE-400).
+const maxUACLPolicyFileBytes = 1 << 20
+
+// SaveUACLPolicyAtomic persists a UACLPolicy to disk atomically (temp + sync + rename, CWE-367).
 func SaveUACLPolicyAtomic(path string, pol *UACLPolicy) error {
 	clean := filepath.Clean(path)
 	// SECURITY (CWE-22): reject any '..' segment and require a .json target.
@@ -173,7 +222,7 @@ func LoadUACLPolicyFromFile(path string) (*UACLPolicy, error) {
 	if err != nil {
 		return nil, err
 	}
-	if st.Size() > (1 << 20) {
+	if st.Size() > maxUACLPolicyFileBytes {
 		return nil, errors.New("UACL policy file exceeds 1 MiB cap (CWE-400)")
 	}
 	raw, err := os.ReadFile(path)
@@ -382,6 +431,10 @@ func (g *Gateway) uaclAndMeshRoute(w http.ResponseWriter, r *http.Request, ip st
 			// inside the gateway's state directory, so an authenticated admin
 			// cannot pivot this endpoint into writing files anywhere on disk.
 			if err := confinePersistPath(g.Cfg.StateFile, pfile); err != nil {
+				return true, newErr(400, err.Error(), "invalid_request")
+			}
+			// SECURITY (CWE-73): and it must not replace another file of the gateway.
+			if err := checkPersistTarget(g.Cfg.StateFile, pfile); err != nil {
 				return true, newErr(400, err.Error(), "invalid_request")
 			}
 			if err := SaveUACLPolicyAtomic(pfile, next); err != nil {

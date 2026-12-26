@@ -123,14 +123,14 @@ the proxy.
 
 ### 3.3 Gateway work the clients need
 
-| Id | Item |
-|---|---|
-| NSR-9 | `model: "auto"` — gateway picks a model for the task (from fit cards / experience store) |
-| NSR-10 | `GET /v1/tiers` for any key: tier names, order, min VRAM, how many peers now (counts only) |
-| NSR-11 | `GET /v1/combos` for any key: combo names + member count (not members' nodes) |
-| NSR-12 | Opt-in peer choice: `X-P2P-Peer: <peer public id>` from `/v1/peers/capabilities`; gateway setting `GATEWAY_PEER_PICK=off|trusted|all` (default off); refused for private/anonymous peers |
-| NSR-13 | Answers carry `served` = {model, tier, engine, paid, cost} in the last chunk and headers (`X-P2P-Served-Model`, `X-P2P-Served-Tier`); never node names |
-| NSR-14 | `X-P2P-Cluster: <tier>` accepted as a single-step custom route (clients already send it) |
+| Id | Item | Status |
+|---|---|---|
+| NSR-9 | `model: "auto"` — gateway picks a model for the task (from fit cards / experience store) | open |
+| NSR-10 | `GET /v1/tiers` for any key: tier names, order, min VRAM, how many peers now (counts only) | open |
+| NSR-11 | `GET /v1/combos` for any key: combo names + member count (not members' nodes) | open |
+| NSR-12 | Opt-in peer choice: `X-P2P-Peer: <peer public id>` from `/v1/peers/capabilities`; gateway setting `GATEWAY_PEER_PICK` = `off`, `trusted` or `all` (default off); refused for private/anonymous peers | open |
+| NSR-13 | Answers carry `served` = {model, tier, engine, paid, cost} in the last chunk and headers (`X-P2P-Served-Model`, `X-P2P-Served-Tier`); never node names | partial: answers name the engine kind (`served_model_engine`); the tier is not given |
+| NSR-14 | `X-P2P-Cluster: <tier>` accepted as a single-step custom route (clients already send it) | open |
 
 ## 4. Free and paid use, with a crypto payment step in 9Router
 
@@ -244,16 +244,16 @@ agreement" and "human-set spending caps" of the PAY plan).
 Goal: several small peers that together hold a big model's layers act as one virtual device in a
 higher tier, with one rate limit and one bill.
 
-| Id | Item |
-|---|---|
-| NSR-20 | **Pool group** record: members, model, layer split, summed VRAM, measured tokens/s, health; created by the gateway from `nxm_slices` (reuse `nxm_plans.go` greedy cover) — opt-in `GATEWAY_POOLED_TIERS=on` |
-| NSR-21 | **Tier placement**: a group joins the tier its summed VRAM *and* measured speed qualify for (speed gate so a slow pool never claims apex); shows in `/v1/tiers` as `pooled` count |
-| NSR-22 | **Routing**: normal chat requests can land on a group like a node (route ladder, engine lane `nexus-slice`); the head member runs the request through the stages (generalise `head_driver.go` past 2 stages + streaming) |
-| NSR-23 | **Failure**: a member leaving fails the group fast; request replans to another node/group (`failover_wait.go`) |
-| NSR-24 | **Rate limits**: per-group concurrency = min of members; per-key limits unchanged |
-| NSR-25 | **Credits/payments split**: tokens credited to members in proportion to layers × time; paid jobs split the same way (NSR-33 receipts per member) |
-| NSR-26 | **Trust**: a group's trust = lowest member trust; private requests never go to mixed-trust groups |
-| NSR-27 | **Measure first** (owner rule: build only on measured gain): bench a 3×8 GB pool vs one 24 GB node on the same model before turning it on by default |
+| Id | Item | Status |
+|---|---|---|
+| NSR-20 | **Pool group** record: members, model, layer split, summed VRAM, measured tokens/s, health; created by the gateway from `nxm_slices` (reuse `nxm_plans.go` greedy cover) — opt-in `GATEWAY_POOLED_TIERS=on` | open |
+| NSR-21 | **Tier placement**: a group joins the tier its summed VRAM *and* measured speed qualify for (speed gate so a slow pool never claims apex); shows in `/v1/tiers` as `pooled` count | open |
+| NSR-22 | **Routing**: normal chat requests can land on a group like a node (route ladder, engine lane `nexus-slice`); the head member runs the request through the stages (generalise `head_driver.go` past 2 stages + streaming) | open |
+| NSR-23 | **Failure**: a member leaving fails the group fast; request replans to another node/group (`failover_wait.go`) | open |
+| NSR-24 | **Rate limits**: per-group concurrency = min of members; per-key limits unchanged | open |
+| NSR-25 | **Credits/payments split**: tokens credited to members in proportion to layers × time; paid jobs split the same way (NSR-33 receipts per member) | open |
+| NSR-26 | **Trust**: a group's trust = lowest member trust; private requests never go to mixed-trust groups | open |
+| NSR-27 | **Measure first** (owner rule: build only on measured gain): bench a 3×8 GB pool vs one 24 GB node on the same model before turning it on by default | open |
 
 ## 6. Order of work
 

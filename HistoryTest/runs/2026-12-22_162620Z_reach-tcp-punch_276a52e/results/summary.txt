@@ -1,0 +1,11 @@
+id: 2026-12-22_162620Z_reach-tcp-punch_276a52e
+verdict: pass
+verdict_reason: The port-block failure is gone.
+passed: 90
+failed: 0
+skipped: 2
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 276a52e08d7cb8c2b16befffef483d82d63b82e1
+machine: pc
