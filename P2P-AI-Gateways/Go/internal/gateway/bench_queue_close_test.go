@@ -442,7 +442,7 @@ func TestBenchLogPagesKeepTheirNumbersDuringCompactions(t *testing.T) {
 			}
 		}()
 	}
-	done := 0
+	done, seen, deadline := 0, int64(0), time.Now().Add(20*time.Second)
 	for i := 0; i < 40; i++ {
 		b.mu.Lock()
 		_, _, ae := b.enqueueLocked("k"+strconv.Itoa(i), benchCID, "more", "quick", "", 1, benchNeeds{Modality: "text"}, b.now())
@@ -456,6 +456,12 @@ func TestBenchLogPagesKeepTheirNumbersDuringCompactions(t *testing.T) {
 		if err == nil {
 			done++
 		}
+		// On a busy computer the compactions get the lock every time, and the readers only ever ask for lines that are
+		// gone. So the next round begins after one more page; the other readers are in the middle of theirs then.
+		for read.Load() == seen && !t.Failed() && time.Now().Before(deadline) {
+			time.Sleep(time.Millisecond)
+		}
+		seen = read.Load()
 	}
 	close(stop)
 	wg.Wait()
