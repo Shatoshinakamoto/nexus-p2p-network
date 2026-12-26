@@ -44,6 +44,20 @@
   [code scan after its review](../HistoryTest/runs/2026-12-26_133441Z_sast_23597fd/RUN.md);
   [scripts, web app, component stack, protocol, secret scan](../HistoryTest/runs/2026-12-26_133442Z_ci-checks_23597fd/RUN.md).
 
+## 2026-12-26 — Safer defaults and answers that say what happened
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-1188 (default of `serve_master`), CWE-20 (ignored key fields), CWE-645 and CWE-703 (stopped Redis)
+- **Severity:** no fault that others can use; not scored.
+- **Affected:** the Python, Rust, TypeScript and C++ nodes; the Go gateway and node; all versions before this change.
+- **What changed:** (1) four nodes took work of the master gateway unless told otherwise; now all five need a yes. (2) Creating a
+  key with a field the gateway cannot set is refused. (3) When the shared key store does not answer, the gateway says 503 and does
+  not count a wrong key, so an outage locks nobody out. (4) A set but unread `GATEWAY_*` variable is named at start; only its
+  name is logged, never its value (CWE-532). (5) The role `key_issuer` may read the model list, and nothing else that is new.
+- **Why it is secure now:** deny by default (NIST CM-7, AC-3). In (3) the request is refused as before (NIST SC-24), and a wrong key
+  still counts when the store answers (NIST AC-7).
+- **Dependencies:** none added or changed.
+- **Verification:** RUNLINKS
+
 ## 2026-12-22 — Documentation site: pages may connect to the site only
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-693, CWE-200, CWE-1021, CWE-798

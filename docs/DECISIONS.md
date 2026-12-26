@@ -922,7 +922,8 @@ a hidden choice, and the Codex Windows sandbox has no setup option.
 * Existing setups keep what their `.env` says on Set up again (`P2P_MASTER=on` written by an older setup stays on;
   the app shows it). New setups share nothing with the master until the person opts in.
 * The Python, TypeScript, Rust and C++ nodes (deprecated by ADR-034) keep `serve_master` default `true`; they are not
-  offered by the setup or the app.
+  offered by the setup or the app. *Changed 2026-12-26:* they default to `false` as well, so that no node takes the
+  master's work without its operator's yes. Set `"serve_master": true` to keep the old behaviour.
 * Phases: P1 STUN default and master opt-in; P2 engine and Windows-backend pickers; P3 gateway sandbox, tool and model
   nodes, `offers.sandbox`; P4 auto-join; P5 desktop pages for features set only by env; P6 native Windows mode.
 

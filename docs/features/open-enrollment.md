@@ -9,7 +9,8 @@ default and bounded.
 
 ## 2. How it works
 `GATEWAY_NODE_OPEN_ENROLLMENT=true` makes `POST /v1/node/hello` accept a missing or wrong token. The rest of the handshake
-(Ed25519 proof of key possession) is unchanged. Such a peer is marked `open`:
+(Ed25519 proof of key possession) is unchanged. Such a peer is marked `open`. Since 2026-12-26 a gateway that only takes such nodes may leave `GATEWAY_ENROLL_TOKEN` empty; then no
+request can present a token, and HTTP registration stays closed:
 - It is always routed at trust level `public`, whatever `GATEWAY_NODE_TRUST` or an approval says. Since 2026-12-26 the approval
   answer (`effective_trust`), the audit line, credits and the contributor-account rule use that level as well.
 - At most `GATEWAY_NODE_OPEN_MAX` (default 20, 1..1000) open peers exist at once, counting unfinished hellos. Past that, hello returns 503 `registry_full`.

@@ -53,6 +53,49 @@
 - `p2phands serve`: `--revocations`, `--revocations-key`, `--revocations-max-age-s`. `p2preach serve`: `--port-forward-max-per-device`.
 - Approval answers have `effective_trust`; lab reports have `network`, `skipped_files` and `skipped_count`.
 
+## 2026-12-26 - Wrong or surprising behaviour in the gateway, the nodes and the web app
+
+### Changed (breaking)
+- `POST /v1/admin/keys` refuses a field it does not know (400 that names it). A cap or an end date that the route cannot set
+  used to be ignored, so an operator could believe it was in force.
+- Python, Rust, TypeScript and C++ nodes: `serve_master` is `false` by default, as in the Go node. A node that should take work
+  of the master gateway needs `"serve_master": true`.
+- Go node: `"workspace_root": ""` switches project copies off. It used to mean the default folder; leave the key out for that.
+  `mcp_host` with an empty `workspace_root` is a configuration error.
+- Agent runs: without `approval_timeout_s` a question waits for half of the run's time, at most 10 minutes. With the default run
+  time that is 5 minutes. Before, the run ended first and the model never heard that nobody had answered.
+- With Redis stopped, a key that this gateway cannot check gets 503 `unavailable` with `Retry-After`, not 401. The request is
+  still refused, and it no longer counts as a wrong key.
+
+### Fixed
+- Cut answers say so: `finish_reason`, `stop_reason` and `done_reason` are `length` when the output limit ended an answer of an
+  attached node.
+- Attachments below `GATEWAY_COMPRESS_MIN_BYTES` reach the node readable; such requests ended as 502.
+- A request the engine itself refuses (a picture for a text-only model, tools for a model without them, a bad option) is a 400
+  `unsupported_request`, not a 502, and the node is not blamed for it.
+- A node in mode `ADMIN_ONLY` or `DISABLED` is not offered for user requests.
+- With several gateways, the node tells the others at once when a slot is free again (`slot_update_v1`), so they do not answer
+  503 until the next heartbeat.
+- The Python, Rust, TypeScript and C++ nodes report how many tokens a prompt had, so usage and caps are the same in every
+  language.
+- The size guess for a mixture model such as `mix:8x7b` counts all its experts. Such a model can now need a larger node; set
+  its real size in `GATEWAY_MODEL_VRAM_GB` when the guess is too high.
+- `served_model_engine` is `nexus-native` for a `nexus/` model.
+- The Go node says which `status_listen` failed and why, before it ends. Its sandbox runner is free again before the result of a
+  job leaves, so the next call is not refused as busy.
+- An `admin_observe` key can use `POST /v1/admin/scheduler/explain`.
+- A gateway that takes only open-enrolled nodes starts without `GATEWAY_ENROLL_TOKEN`; `docker-compose.yml` starts without
+  `GATEWAY_SIGNING_KEY`, which only HTTP-registered nodes need.
+- The web app reads the model list with a `key_issuer` key alone (new right of that role: `GET /v1/models`), and its Join page
+  prints the right path of the peer agent.
+- `decentralized/run.mjs` stops its directory on SIGTERM too. The lab's JavaScript rules no longer read Python files.
+
+### Added
+- At start the gateway names every `GATEWAY_*` variable that is set but that nothing reads, such as a misspelled one.
+- `p2preach serve` warns when an allow-list relay would let nobody in.
+- `/v1/admin/uacl/policy` lists the settings that have an effect (`enforced_scopes`); `/v1/admin/mesh/discovery` says that it is
+  informational.
+
 ## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
 
 ### Added

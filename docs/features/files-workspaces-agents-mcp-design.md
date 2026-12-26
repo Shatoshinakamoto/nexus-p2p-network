@@ -119,7 +119,7 @@ As built (slice E2, 2026-11-09): a run may name the write tools (`write_file`, `
 then waits: event `tool.approval_required`, `pending_approval` on the run, and `GET /v1/agents/runs/{id}/approvals`
 shows the run's key the exact arguments and their SHA-256. `POST …/approvals` with `approve` must repeat that
 digest, so a stale or swapped view cannot approve another call; `reject` and expiry (`approval_timeout_s`, default
-600 s) go back to the model as tool errors. Only the run's own key decides (admins can cancel, not approve). The key,
+half of the run's time, at most 600 s) go back to the model as tool errors. Only the run's own key decides (admins can cancel, not approve). The key,
 its access and its editor role are checked before asking and again after the approval. Arguments stay in memory;
 records keep only the approval's id, tool, step and times. There is no rule to approve writes automatically yet.
 

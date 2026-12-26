@@ -185,7 +185,7 @@ Answered 2026-11-21: **all recommended answers** (the maintainer chose "Go with 
 | M2 | What "unrestricted" means | **No gateway-side quota or rate cap for master work, all offered models; the owner's own requests first; the node's sandbox, isolation and work types unchanged** | The same caps as public-network work |
 | M3 | What the master is built from | **The Go gateway as open root hub + a small registry service, in P2P-AI-Private** | A new master from the TypeScript decentralized gateway |
 | M4 | "Port the decentralized folder" | **Copy** `gateway`, `gateway-core`, `web`, `directory` into P2P-AI-Private; keep `decentralized/` public, because all five nodes and the Go gateway use `decentralized/protocol` | Move it and delete it from the public repo |
-| M5 | Origin of master work on nodes | **New origin `master` with its own node switch `serve_master` (default on)**, separate from `public_network` (default off) | Reuse `public_network` |
+| M5 | Origin of master work on nodes | **New origin `master` with its own node switch `serve_master` (default on; off in all nodes since ADR-037 and 2026-12-26)**, separate from `public_network` (default off) | Reuse `public_network` |
 | M6 | Who runs P2P-AI-Stuns | **The project runs the first ones; volunteers may opt in to run one** (it only answers STUN) | Project-run only |
 | M7 | Ship the master URL and key in releases | **Yes** (needed for an opt-out default; changes ADR-024 O4 for the master only) | No, the person pastes them |
 

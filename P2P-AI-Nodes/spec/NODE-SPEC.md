@@ -439,9 +439,17 @@ terminal events included). This lets a gateway replica take over a stopped repli
 being counted twice. A node must not send copies to a gateway that did not list the feature (it would count them, and the
 job's `result_sha256` check would fail). Unknown `features` entries are ignored.
 
+**Slot updates** (`slot_update_v1`, optional; added 2026-12-26, Go gateway and Go node). A node that serves several gateways
+reports its free slots with each heartbeat, so after a job of one gateway the others counted it as full for up to one
+interval. To a gateway that lists `"slot_update_v1"` in the auth answer's `features` the node posts
+`{"slot_update": {available_slots, queued, standby}}` (nothing else in the body, no `job_id`) to `/v1/node/events` as soon as
+it has a free slot for that gateway again. The three fields mean the same as in the heartbeat status, and the next heartbeat
+replaces them. The gateway needs the session token and ignores fields that are missing or out of range. The message names no
+other gateway and no job (CWE-200). It is sent once; a lost one does no harm.
+
 ### 3.3 JobEvent (`event` object)
 `{type: queued|scheduled|model_loading|token|completed|error, token?, tool_calls?, reasoning?, result_gzip_b64?, result_sha256?,
-tokens?, token_events?, load_duration?, prompt_eval_duration?, eval_duration?, prompt_eval_count?,
+tokens?, token_events?, load_duration?, prompt_eval_duration?, eval_duration?, prompt_eval_count?, done_reason?,
 nexus_tokens?{original, packed, saved}, nexus_receipt?{execution_mode?, runtime_mode?, quality_tier?, prefix_hash?, elapsed_ms?, images_deduped?},
 error?{code,message}}`. Error codes = proto
 `ErrorCode` names (lower-case). Messages never leak internals.
@@ -480,9 +488,18 @@ is left out, never clamped or guessed. A job that ends without a final chunk (th
 none. The gateway treats all three as untrusted: it range-checks them again and uses them only for its latency metrics and
 its generation-speed estimate; they are not passed on to clients (CWE-20).
 
-**Prompt token count** (optional, `completed` only; Go node since ADR-038 E2, documented 2026-12-04). `prompt_eval_count`
+**Prompt token count** (optional, `completed` only; Go node since ADR-038 E2, all five nodes since 2026-12-26). `prompt_eval_count`
 is copied the same way from the final chunk when it is a whole number in [0, 10^9]. The Go gateway range-checks it
 again (`nodePromptTokens`) and uses it for the prompt token count in usage and in the final Ollama-style chunk.
+
+**Cut answers** (optional, `completed` only; all five nodes and the Go gateway, added 2026-12-26). `done_reason` is `"length"`
+when the engine says so, or when the node itself stopped at its output limit. No other value is sent, and the gateway reads
+every other value as an ordinary end. Clients then see `finish_reason: "length"` (or the word of their dialect).
+
+**Requests the engine refuses** (Go node and Go gateway, added 2026-12-26). When the engine answers 400, 422 or 501 before the
+first token, or fails on pictures or tools that the model cannot take by its own `capabilities`, the job ends with the error
+`invalid_argument`. It says that the request is at fault, not the node: the gateway does not count it as a failure of the
+node, tries the next one, and answers 400 `unsupported_request` when all refuse.
 
 **NEXUS Engine token ledger** (optional, `completed` only; Go node only, added 2026-12-04, ADR-054 C2). When the call
 was served by a NEXUS Engine proxy, `nexus_tokens{original, packed, saved}` holds the prompt tokens before and after
@@ -1035,9 +1052,9 @@ opt-out; the gateway filters too (docs/features/decentralized-network-design.md 
 The node reports the setting in its `capabilities` message as `serve_public_network` (strict boolean; **all five nodes**). The gateway
 sends public-network work only to a node that reported `true`; a node that reports nothing counts as `false`.
 
-`serve_master` (bool, default `true`; **built in all five nodes**, ADR-032 M5, added 2026-11-21): the same gate for
-`origin: "master"`, the work of the P2P-AI master gateway. Default on because sharing with the master is opt-out
-(M1); `false` refuses it with `permission_denied` / `origin_denied`. It is separate from `serve_public_network`, so a
+`serve_master` (bool, default `false`; **built in all five nodes**, ADR-032 M5, added 2026-11-21, opt-in since ADR-037: Go 2026-11-30, the other four 2026-12-26): the same gate for
+`origin: "master"`, the work of the P2P-AI master gateway. Off unless the operator turns it on
+(NIST CM-7); `false` refuses it with `permission_denied` / `origin_denied`. It is separate from `serve_public_network`, so a
 node can serve the master but not strangers' open hubs. A non-boolean value is a config error. Reported in
 `capabilities` as `serve_master`; the gateway sends master work only to a node that reported `true` (a node that
 reports nothing counts as `false`). Master code is a stranger's code for host runners, like public-network code.
