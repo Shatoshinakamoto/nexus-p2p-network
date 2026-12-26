@@ -64,6 +64,8 @@ Go standard library only (`net/netip`, `sort`, `slices`). No new third-party mod
 ## 7. Troubleshooting
 - "429 rate_limit_exceeded" for several machines behind one IPv6 router: they are one source now; raise
   `GATEWAY_IP_RATE_RPS` / `_BURST`, or give them API keys (key limits are separate).
+- API clients and nodes have separate `AuthFailTracker`s since 2026-12-26 (same limit, 50,000 entries each), so one kind cannot
+  lock out the other behind a shared address.
 - Lockout of a whole /64 after failed sign-ins from one machine: the lockout lasts its normal time (`AuthFailTracker`
   lockout, 60 s by default) and clears on its own.
 

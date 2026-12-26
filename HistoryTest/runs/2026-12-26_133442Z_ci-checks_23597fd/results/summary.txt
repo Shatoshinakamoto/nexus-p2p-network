@@ -1,0 +1,11 @@
+id: 2026-12-26_133442Z_ci-checks_23597fd
+verdict: pass
+verdict_reason: not recorded
+passed: 187
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 23597fd0b77c40afbe8c9ad4a05d65caa2737c72
+machine: cloud

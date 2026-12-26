@@ -176,6 +176,13 @@ When the lane selector runs (open), each candidate model produces one of:
 
 A refusal records model id, descriptor id, aggregated flags, the accepted set used, and the outcome. It does not retry with a different model (CWE-532, NIST AU-12).
 
+**Agent runs.** Since 2026-12-26 a run, its helper runs, a chat with gateway tools, a foreman's model calls and context-pool
+summaries follow the same rules as a chat. The key's rule, the project's `licence` block, the request's `licence` field and the
+licence headers each hold by themselves, and together the strictest one holds (`stepLicence`, `licence_flow_bridge.go`). A run
+whose model does not meet them fails with `licence_unsatisfied`, or `licence_pool_denied` for a part of the model; a rule that
+cannot be read stops it with `licence_unresolved` (CWE-863, NIST AC-3, SC-24). Media jobs and the planning call of a mission do
+not apply these rules yet.
+
 ### 4.1 Reading a project's accepted set (built 2026-12-08)
 
 `GET /v1/projects/{id}/licence` (any project role; others get 404) returns the effective set that routing applies,

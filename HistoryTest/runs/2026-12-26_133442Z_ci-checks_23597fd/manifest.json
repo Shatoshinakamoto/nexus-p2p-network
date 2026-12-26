@@ -1,0 +1,158 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0ce03cf27b9303c54311638333e66617d47b6d8c89a84d5067b34f6340f4e4bb",
+   "size": 3153
+  },
+  "command.txt": {
+   "sha256": "5cb3bc9389710498d302ca4ab70ef128c1fb38e27b763b0df0ced8268319bd1f",
+   "size": 53
+  },
+  "environment.md": {
+   "sha256": "63921a2574f51cdf4da5139a352d1a8fa7259a850e2ee48ae021acd3c220b831",
+   "size": 128
+  },
+  "logs/conf.log": {
+   "sha256": "898758a9e2ed3853db533d6b4a1e7a98da4bc2a621e7fdf0e42f68e9bfa2eb8e",
+   "size": 5937
+  },
+  "logs/gitleaks.log": {
+   "sha256": "1241a1fdcc2b232b5526755bbaa953f2b1c6318eaa3da63515ddad49551d8f01",
+   "size": 193
+  },
+  "logs/scripts/scripts-1.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "logs/scripts/scripts-10.log": {
+   "sha256": "e649a32e32cca6331d97eaa17aa43e9513d2a10570e860937edd47622b143fe6",
+   "size": 4634
+  },
+  "logs/scripts/scripts-11.log": {
+   "sha256": "c3a0e85514c175c0581070f7928ecc3ca4d50658aa2b7d2857e21c809de663ba",
+   "size": 107
+  },
+  "logs/scripts/scripts-12.log": {
+   "sha256": "206553107c5d459c053f07659d7b86f84f3c1d9727813b2c7f3d7a8c00d084d2",
+   "size": 1434
+  },
+  "logs/scripts/scripts-13.log": {
+   "sha256": "19c54b1c470762625d4d241b654fe18df27905630c2b754fb867fc142cf4af12",
+   "size": 2555
+  },
+  "logs/scripts/scripts-14.log": {
+   "sha256": "cd5e9e3ccb465df978566580ff2a4df5577c962535204b61a2d7d62b43477496",
+   "size": 103
+  },
+  "logs/scripts/scripts-15.log": {
+   "sha256": "27aeb3ee46532fd71d3530b6f96389cb34b87778ce68d7259fe84b410c68e894",
+   "size": 1626
+  },
+  "logs/scripts/scripts-16.log": {
+   "sha256": "b8a0fb15141c44f301d67783665f59fa3153d2784547e76c80704cc5343f0ee1",
+   "size": 2151
+  },
+  "logs/scripts/scripts-17.log": {
+   "sha256": "726c4fdf2eda317443abe1e62539f1a009f2251c477d8d97ae88d26f7b1ea1fa",
+   "size": 18379
+  },
+  "logs/scripts/scripts-18.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "logs/scripts/scripts-19.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "logs/scripts/scripts-20.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "logs/scripts/scripts-3.log": {
+   "sha256": "f05c9dcb3ef455e95549d9840c0a8e99739ca260b9eed5a9c5a02556aeaec053",
+   "size": 115
+  },
+  "logs/scripts/scripts-4.log": {
+   "sha256": "8a8005a4f684494b955ebf22e611ee677e3b1a9d1b6c04ffa271dbc94eb604e7",
+   "size": 1931
+  },
+  "logs/scripts/scripts-5.log": {
+   "sha256": "18ccb147eeb735141785a8e1f06de2a20d395911b2301fb561805391cfc091f1",
+   "size": 1020
+  },
+  "logs/scripts/scripts-6.log": {
+   "sha256": "8d4d6eb72a2f0cbe8bdac05b3c6a6bdee7fdefa7bc59fcee3ab863d87d05faf0",
+   "size": 258
+  },
+  "logs/scripts/scripts-7.log": {
+   "sha256": "8a9876d3a1babc7020952f84efbd064c85e751248171accc10f7c136aa60a58e",
+   "size": 170
+  },
+  "logs/scripts/scripts-8.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "logs/scripts/scripts-9.log": {
+   "sha256": "f01277b0bec60ff842a7d1deae5410ab449512f0e229c2030e1dd4581bed1506",
+   "size": 511
+  },
+  "logs/scripts/scripts.sum": {
+   "sha256": "1c197cc457f30df16c1a3d6d389e6a823bcba937c1aeb227a830ea1f27d131d8",
+   "size": 955
+  },
+  "logs/stack.log": {
+   "sha256": "6f519e4f6efd3202855901b83ec5a1f4c55a088608f65d0df0f3a7249f7c75ad",
+   "size": 24641
+  },
+  "logs/vuln-gw.log": {
+   "sha256": "3016e51e4eac0d421674d2128bbbdefb2924b4646e0c14a1ab034977ad73fae5",
+   "size": 26
+  },
+  "logs/vuln-node.log": {
+   "sha256": "3016e51e4eac0d421674d2128bbbdefb2924b4646e0c14a1ab034977ad73fae5",
+   "size": 26
+  },
+  "logs/web.log": {
+   "sha256": "2d749e29cdefe9665f7637b454e1016bf7bd0c9ea19866f82242ac6616eb72a3",
+   "size": 7878
+  },
+  "results/summary.txt": {
+   "sha256": "bac4f551f3f6cbde7b9bc3a9b8ab00e0a3576d4dd2fdce3717d83fa7e0abee39",
+   "size": 266
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3aaa1269f4288ae63c285404c3d239ea859b2b9141dade2192799d31ec02d062",
+  "run_id": "2026-12-26_133441Z_sast_b5771a7"
+ },
+ "run": {
+  "area": "ci-checks",
+  "branch_or_pr": "claude/project-thread-asvsel",
+  "collected_utc": "2026-12-26T13:34:42Z",
+  "commit": "23597fd0b77c40afbe8c9ad4a05d65caa2737c72",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:34:42Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_133442Z_ci-checks_23597fd",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 187,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Script job, web app, component stack, protocol and secret scan",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

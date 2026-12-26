@@ -259,6 +259,19 @@ def test_config_max_ram_util_pct():
             config.parse(_cfg(max_ram_util_pct=bad))
 
 
+def test_config_load_limits_bounded(capsys):
+    """CPU, GPU and temperature limits: never negative; above any reading = the bound, with a note (CWE-1284)."""
+    for key, top in (("max_cpu_util_pct", 100), ("max_gpu_util_pct", 100), ("max_temp_c", 110)):
+        for ok in (0, 80.5, top):
+            assert config.parse(_cfg(**{key: ok}))[key] == ok
+        assert capsys.readouterr().err == ""
+        assert config.parse(_cfg(**{key: 950}))[key] == top
+        assert key in capsys.readouterr().err
+        for bad in (-1, "90", True, None, [90], float("nan")):
+            with pytest.raises(config.ConfigError):
+                config.parse(_cfg(**{key: bad}))
+
+
 def test_cpu_sampler_keeps_last_and_throttles():
     seq = iter([(0, 0, 0), (50, 80, 20), (40, 90, 20), (90, 190, 20)])
     s = hardware.CpuSampler(lambda: next(seq))

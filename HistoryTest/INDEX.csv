@@ -2343,21 +2343,30 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_132538Z_ci-replay_5ab818c,2026-12-26T13:25:38Z,ci-replay,5ab818c,,cloud container,pass,248,0,1,GitHub job 'Script and Compose validation' run on a cloud machine
 2026-12-26_132601Z_site_5ab818c,2026-12-26T13:26:01Z,site,5ab818c,,cloud container,pass,64,0,0,"Documentation site: guides, tutorials, examples and API pages in a real browser"
 2026-12-26_133131Z_gateway_687b0be,2026-12-26T13:31:31Z,gateway,687b0be,claude/net-windows-gateway-files-1797948600,cloud container,pass,180,0,0,The test of the queue log no longer depends on how busy the computer is (pull request 773)
+2026-12-26_133440Z_gateway_23597fd,2026-12-26T13:34:40Z,gateway,23597fd,claude/project-thread-asvsel,cloud container,pass,2489,0,19,Whole gateway module with the race detector after the safety and trust fixes
+2026-12-26_133441Z_nodes_b5771a7,2026-12-26T13:34:41Z,nodes,b5771a7,claude/project-thread-asvsel,cloud container,pass,3620,0,29,All five node programs and the clients after the load limit and unload fixes
+2026-12-26_133441Z_sast_23597fd,2026-12-26T13:34:41Z,sast,23597fd,claude/project-thread-asvsel,cloud container,pass,1,0,,Code scan after the review: no new finding
+2026-12-26_133441Z_sast_b5771a7,2026-12-26T13:34:41Z,sast,b5771a7,claude/project-thread-asvsel,cloud container,fail,0,1,,Code scan before the review of one new finding: the gate stops
+2026-12-26_133442Z_ci-checks_23597fd,2026-12-26T13:34:42Z,ci-checks,23597fd,claude/project-thread-asvsel,cloud container,pass,187,0,,"Script job, web app, component stack, protocol and secret scan"
 2026-12-26_135543Z_ci-secret-scan_bced16d,2026-12-26T13:55:43Z,ci-secret-scan,bced16d,,cloud container,pass,20,0,0,The secret scan judges the change under test and warns about other branches
 2026-12-26_140231Z_node-go_3ca9080,2026-12-26T14:02:31Z,node-go,3ca9080,815,cloud container,pass,37,0,0,"Buckets, hosting and p2phost with the race detector"
 2026-12-26_140245Z_gateway_3ca9080,2026-12-26T14:02:45Z,gateway,3ca9080,815,cloud container,pass,112,0,0,Bucket routes of the gateway with the race detector
 2026-12-26_140332Z_desktop_3ca9080,2026-12-26T14:03:32Z,desktop,3ca9080,815,cloud container,pass,,,,Desktop hosting commands with the real p2phost
 2026-12-26_140337Z_desktop_3ca9080,2026-12-26T14:03:37Z,desktop,3ca9080,815,cloud container,pass,,,,Every page of the desktop app in a browser
+2026-12-26_141315Z_gateway_8c4f450,2026-12-26T14:13:15Z,gateway,8c4f450,PR 817,cloud container,pass,2576,0,20,"Gateway race tests, code scan, script checks and secret scan after merging main 1c9a22df5"
 2026-12-26_141417Z_site_12ac6df,2026-12-26T14:14:17Z,site,12ac6df,,cloud container,pass,66,0,0,"Public site: all 64 Visual Labs, page checks and a browser check of every lab"
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
 2026-12-26_141935Z_gateway_aba6619,2026-12-26T14:19:35Z,gateway,aba6619,815,cloud container,pass,,,,All gateway packages after the merge with main
 2026-12-26_143528Z_site_b95c441,2026-12-26T14:35:28Z,site,b95c441,,cloud container,pass,68,0,0,"Public site: site map, page heads and all pages in a browser"
+2026-12-26_143637Z_node-go_728d9d0,2026-12-26T14:36:37Z,node-go,728d9d0,PR 817,cloud container,pass,1,0,,Lab tests after the repair of the Windows file name
+2026-12-26_143637Z_nodes-windows_ccabe37,2026-12-26T14:36:37Z,nodes-windows,ccabe37,PR 817,CI runner,fail,2731,1,,Windows job of pull request 817: a test used a file name that Windows does not allow
 2026-12-26_144310Z_gateway_8f94341,2026-12-26T14:43:10Z,gateway,8f94341,815,cloud container,pass,45,1,0,Bucket and hosting tests as Windows programs
 2026-12-26_151143Z_gateway_4a2783a,2026-12-26T15:11:43Z,gateway,4a2783a,claude/project-thread-teq3go,cloud container,pass,29,0,5,"Go gateway: all packages, with unit prices, web research and the provider directory"
 2026-12-26_151641Z_node-go_4a2783a,2026-12-26T15:16:41Z,node-go,4a2783a,claude/project-thread-teq3go,cloud container,pass,43,0,10,"Go node module: all packages, with the limits file, takedown and signed prices"
 2026-12-26_152312Z_security-scan_4a2783a,2026-12-26T15:23:12Z,security-scan,4a2783a,claude/project-thread-teq3go,cloud container,pass,,,,"SAST gate: Bandit, gosec for three systems, Semgrep"
 2026-12-26_152313Z_security-scan_4a2783a,2026-12-26T15:23:13Z,security-scan,4a2783a,claude/project-thread-teq3go,cloud container,pass,,,,govulncheck of the gateway and the node module
 2026-12-26_152439Z_node-go_4a2783a,2026-12-26T15:24:39Z,node-go,4a2783a,claude/project-thread-teq3go,cloud container,partial,101,1,,"Windows builds of the new packages, run with Wine 9"
+2026-12-26_153818Z_ci-checks_92b79ee,2026-12-26T15:38:18Z,ci-checks,92b79ee,PR 817,cloud container,pass,20,0,0,Script checks and secret scan after merging main ee32cb1c5
 2026-12-26_154544Z_train-board_9b5c8eb,2026-12-26T15:45:44Z,train-board,9b5c8eb,,cloud container,pass,,,,"Training board end to end with a real model: job, choice, sealed data, training, own check, credits, ledger exchange"
 2026-12-26_155349Z_go_53d5fe2,2026-12-26T15:53:49Z,go,53d5fe2,,cloud container,pass,70,0,13,"Go modules with the race detector: gateway, node, client, with the training board"
 2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
@@ -2371,3 +2380,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_161402Z_security-scan_ff2c40f,2026-12-26T16:14:02Z,security-scan,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,SAST gate after shared pages
 2026-12-26_161402Z_security-scan_ff2c40f-2,2026-12-26T16:14:02Z,security-scan,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,Known vulnerabilities in the node module
 2026-12-26_161428Z_node-go_ff2c40f,2026-12-26T16:14:28Z,node-go,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,partial,125,2,,"Windows builds under Wine: shared pages, limits file, p2pshard, p2pegress"
+2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
