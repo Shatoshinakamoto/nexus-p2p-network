@@ -342,7 +342,7 @@ runtime's load check is the final word on "works with". Votes are not shared bet
 | 409 `conflict` | an equal or newer vote from this key for this target is held; sign a newer one |
 | 429 `rate_limited` | 120 votes per API key per hour |
 
-Test evidence: HistoryTest run for this change (area `hub`), `hub_votes_test.go` and `sharepkg/vote_test.go`.
+Test evidence: [2026-12-26_132846Z_hub_69cf454](../../HistoryTest/runs/2026-12-26_132846Z_hub_69cf454/RUN.md) (whole gateway suite), `hub_votes_test.go` and `sharepkg/vote_test.go`.
 
 ## 14. Package mirrors (CSH-14)
 

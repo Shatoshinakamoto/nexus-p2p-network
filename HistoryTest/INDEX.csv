@@ -2327,3 +2327,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_175108Z_teleport_cd28461,2026-12-22T17:51:08Z,teleport,cd28461,,cloud container,pass,68,0,14,"Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks"
 2026-12-22_184220Z_sandbox-job-env_be37089,2026-12-22T18:42:20Z,sandbox-job-env,be37089,,cloud container,pass,150,0,9,"Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)"
 2026-12-22_184731Z_sast_be37089,2026-12-22T18:47:31Z,sast,be37089,,cloud container,pass,4,0,0,"SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps"
+2026-12-26_131443Z_hub_c78fec6,2026-12-26T13:14:43Z,hub,c78fec6,claude/project-thread-1v2ag8,cloud container,fail,2474,1,19,Gateway test suite with one score per pack (CSH-37)
+2026-12-26_132846Z_hub_69cf454,2026-12-26T13:28:46Z,hub,69cf454,claude/project-thread-1v2ag8,cloud container,pass,2475,0,19,Gateway test suite with one score per pack (CSH-37)

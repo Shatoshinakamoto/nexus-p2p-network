@@ -27,7 +27,7 @@
 - **Why it is secure now:** a pack's only score is the one that replays in the embodied commons give it, so many made-up
   voter keys cannot show a good score beside a bad measured one. The kind is read from the signed manifest of the listing.
 - **Dependencies:** none added.
-- **Verification:** `TestHubPacksTakeNoVotes` and the gateway's whole test suite ([run](../HistoryTest/runs/RUN_ID/RUN.md)).
+- **Verification:** `TestHubPacksTakeNoVotes` and the gateway's whole test suite ([run](../HistoryTest/runs/2026-12-26_132846Z_hub_69cf454/RUN.md)).
 
 ## 2026-12-22 — Windows job runner with a helper program: a job's variables stay with its command (please update)
 - **Type:** patch
