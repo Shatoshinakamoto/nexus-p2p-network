@@ -2353,3 +2353,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_143528Z_site_b95c441,2026-12-26T14:35:28Z,site,b95c441,,cloud container,pass,68,0,0,"Public site: site map, page heads and all pages in a browser"
 2026-12-26_143637Z_node-go_728d9d0,2026-12-26T14:36:37Z,node-go,728d9d0,PR 817,cloud container,pass,1,0,,Lab tests after the repair of the Windows file name
 2026-12-26_143637Z_nodes-windows_ccabe37,2026-12-26T14:36:37Z,nodes-windows,ccabe37,PR 817,CI runner,fail,2731,1,,Windows job of pull request 817: a test used a file name that Windows does not allow
+2026-12-26_153818Z_ci-checks_92b79ee,2026-12-26T15:38:18Z,ci-checks,92b79ee,PR 817,cloud container,pass,20,0,0,Script checks and secret scan after merging main ee32cb1c5
