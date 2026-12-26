@@ -582,6 +582,10 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 	}
 	if err != nil {
 		js.abort()
+		if js.tokens == 0 && e.ol.refusesRequest(err, model, body) {
+			e.fail(id, "invalid_argument", "the engine refused the request") // fixed words (CWE-209)
+			return
+		}
 		e.fail(id, "internal", "inference backend error") // SECURITY: no internals leaked
 		return
 	}

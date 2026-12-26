@@ -9,6 +9,8 @@ import (
 	"io"
 	"strings"
 	"testing"
+
+	"github.com/alicebob/miniredis/v2"
 )
 
 func TestSmallAttachmentIsPacked(t *testing.T) {
@@ -101,5 +103,141 @@ func TestNodeWhoseModeRefusesGetsNoModelWork(t *testing.T) {
 	n.modeRefuses = true
 	if why := r.excludeReason(n, "m", 1); !strings.Contains(why, "mode") {
 		t.Error("the node is still offered")
+	}
+}
+
+// Every node refuses the request itself: a 400 that says so, not a 502, and the node is not blamed for it.
+func TestRefusedRequestIsA400(t *testing.T) {
+	ae := setupAttach(t, nil)
+	n := newFakeNode(t, ae)
+	n.onRun = func(Map) []Map {
+		return []Map{{"type": "error", "error": Map{"code": "invalid_argument", "message": "<b>secret</b>"}}}
+	}
+	n.attach(enroll)
+	n.run()
+	defer func() { close(n.stop); <-n.done }()
+	key := ae.userKey(-1)
+	for _, stream := range []bool{false, true} {
+		r := ae.call("POST", "/v1/chat/completions", key, chat("hi", Map{"stream": stream}))
+		if r.status != 400 || errCode(r) != "unsupported_request" || strings.Contains(r.text, "secret") {
+			t.Fatalf("stream %v: %d %s", stream, r.status, r.text)
+		}
+	}
+	ae.gw.Reg.mu.Lock()
+	defer ae.gw.Reg.mu.Unlock()
+	for _, x := range ae.gw.Reg.Nodes {
+		if x.Failures != 0 {
+			t.Errorf("the node was blamed: %d", x.Failures)
+		}
+	}
+}
+
+func TestUnknownModelIs404OnlyWhenNodesAreOnline(t *testing.T) {
+	e, _ := withLog(t, nil)
+	k := e.userKey(-1)
+	ask := func() resp {
+		return e.call("POST", "/v1/chat/completions", k, chat("hi", Map{"model": "no-such:1b"}))
+	}
+	eq(t, ask().status, 503, "no node yet: it may still come")
+	e.addNode("a", 24, nil)
+	r := ask()
+	eq(t, r.status, 404, r.text)
+	eq(t, errCode(r), "model_not_found", "code")
+	eq(t, e.call("POST", "/v1/chat/completions", k, chat("hi", nil)).status, 200, "a known model")
+	e.gw.Cfg.ModelVRAMGB = map[string]float64{"no-such:1b": 1}
+	eq(t, ask().status, 503, "a model the operator sized is expected")
+}
+
+func TestNativeModelNamesItsEngine(t *testing.T) {
+	e, _ := withLog(t, nil)
+	n := &Node{Name: "n", ModelEngine: "ollama"}
+	for model, want := range map[string]string{"nexus/m": "nexus-native", "m": "ollama"} {
+		j := &job{ID: "j", Model: model}
+		e.gw.served(j, &NodeLease{n: n})
+		if got := e.gw.jobEngine(j); got != want {
+			t.Errorf("%s: %q, want %q", model, got, want)
+		}
+	}
+}
+
+func TestIssuerKeyReadsTheModelListOnly(t *testing.T) {
+	e, _ := withLog(t, nil)
+	_, k, err := e.gw.Keys.Create("web", roleKeyIssuer, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	eq(t, e.call("GET", "/v1/models", k, nil).status, 200, "model list")
+	for _, p := range []string{"/v1/usage", "/v1/admin/usage", "/v1/models/m", "/v1/status"} {
+		eq(t, e.call("GET", p, k, nil).status, 403, p)
+	}
+	eq(t, e.call("POST", "/v1/chat/completions", k, chat("hi", nil)).status, 403, "chat")
+}
+
+// With Redis stopped nobody can say whether a key is good: 503, and no address is locked out for asking.
+func TestStoppedRedisIsNotAWrongKey(t *testing.T) {
+	mr := miniredis.RunT(t)
+	e, _ := withLog(t, func(c *Config) { c.RedisURL = "redis://" + mr.Addr() + "/0"; c.RedisPrefix = "p2p"; c.AuthFailLimit = 3 })
+	k := e.userKey(-1)
+	eq(t, e.call("GET", "/v1/models", k, nil).status, 200, "with Redis")
+	eq(t, e.call("GET", "/v1/models", "wrong", nil).status, 401, "a wrong key")
+	mr.SetError("LOADING")
+	for range 6 {
+		r := e.call("GET", "/v1/models", k, nil)
+		if r.status != 503 || errCode(r) != "unavailable" {
+			t.Fatalf("%d %s", r.status, r.text)
+		}
+	}
+	mr.SetError("")
+	eq(t, e.call("GET", "/v1/models", k, nil).status, 200, "back again, not locked out")
+}
+
+func TestApprovalWaitsAtMostHalfTheRun(t *testing.T) {
+	for run, want := range map[int]int{600: 300, 3600: 600, 1200: 600, 60: 30, 10: 10} {
+		if got := defaultApprovalS(run); got != want {
+			t.Errorf("a run of %d s: %d, want %d", run, got, want)
+		}
+	}
+}
+
+func TestUnreadSettingsAreNamed(t *testing.T) {
+	asked := map[string]bool{}
+	if _, err := parseEnv(func(k string) string { asked[k] = true; return "" }); err != nil {
+		t.Fatal(err)
+	}
+	got := unreadSettings([]string{"GATEWAY_LISTEN=x", "GATEWAY_LISTNE=s3cret", "GATEWAY_EMPTY=", "PATH=x", "GATEWAY_bad\nname=x",
+		"GATEWAY_COMPRESS_ZSTD=on", "GATEWAY_BENCH=on"}, asked)
+	if len(got) != 1 || got[0] != "GATEWAY_LISTNE" {
+		t.Fatalf("named %q", got)
+	}
+	for k := range configSchemaByKey { // a setting of the wizard is never called unknown
+		if u := unreadSettings([]string{"GATEWAY_" + k + "=x"}, nil); len(u) != 0 {
+			t.Errorf("%v", u)
+		}
+	}
+}
+
+// A slot update opens the node again before its next heartbeat; a malformed one changes nothing.
+func TestSlotUpdateOpensTheNode(t *testing.T) {
+	ae := setupAttach(t, nil)
+	n := newFakeNode(t, ae)
+	n.attach(enroll)
+	beat := Map{"available_slots": 0, "queued": 0, "standby": false, "loaded": []Map{{"name": "m", "digest": strings.Repeat("a", 64)}}}
+	if st, _ := n.post("/v1/node/heartbeat", n.token, Map{"status": beat}); st != 200 {
+		t.Fatal(st)
+	}
+	open := func() bool { return len(ae.gw.Reg.Candidates("m", 1, TrustPublic)) == 1 }
+	if open() {
+		t.Fatal("a full node is offered")
+	}
+	for _, bad := range []Map{{}, {"available_slots": "1"}, {"available_slots": -1}} {
+		if st, _ := n.post("/v1/node/events", n.token, Map{"slot_update": bad}); st != 200 || open() {
+			t.Fatalf("%v: status %d, open %v", bad, st, open())
+		}
+	}
+	if st, _ := n.post("/v1/node/events", "wrong", Map{"slot_update": Map{"available_slots": 1}}); st != 401 || open() {
+		t.Fatal("a slot update without a session was taken")
+	}
+	if st, _ := n.post("/v1/node/events", n.token, Map{"slot_update": Map{"available_slots": 1, "queued": 0, "standby": false}}); st != 200 || !open() {
+		t.Fatal("the node is still closed")
 	}
 }

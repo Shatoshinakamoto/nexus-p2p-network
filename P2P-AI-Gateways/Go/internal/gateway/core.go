@@ -465,8 +465,15 @@ func (k *KeyStore) UpdateLimits(id string, setCap bool, cap *int64, minTrust *st
 
 // Authenticate looks up by digest: no timing oracle on the secret.
 func (k *KeyStore) Authenticate(token string) *APIKey {
+	key, _ := k.authenticate(token)
+	return key
+}
+
+// authenticate is Authenticate that also says when the answer is not known: a non-nil error means the shared store did
+// not answer, so the token is neither right nor wrong. SECURITY: the key is nil then (fail closed, CWE-636).
+func (k *KeyStore) authenticate(token string) (*APIKey, error) {
 	if token == "" {
-		return nil
+		return nil, nil
 	}
 	h := sha256Hex([]byte(token))
 	k.mu.Lock()
@@ -474,20 +481,20 @@ func (k *KeyStore) Authenticate(token string) *APIKey {
 	if id, ok := k.byHash[h]; ok && (s == nil || id == "admin-root") {
 		key := k.keys[id]
 		k.mu.Unlock()
-		return key
+		return key, nil
 	}
 	k.mu.Unlock()
 	if s == nil {
-		return nil
+		return nil, nil
 	}
 	// Shared mode: Redis is authoritative, so a key deleted on another replica stops
 	// working here immediately. SECURITY: any Redis error denies the request (fail closed).
 	key, err := s.KeyByDigest(h)
 	if err != nil {
 		log.Printf("gateway: shared key lookup failed (%s)", sanitizeRedisErr(err))
-		return nil
+		return nil, err
 	}
-	return key
+	return key, nil
 }
 
 func (k *KeyStore) Record(id string, p, c int) { k.RecordModel(id, "", p, c) }

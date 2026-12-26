@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"math"
 	"net"
 	"net/netip"
@@ -1800,8 +1801,39 @@ func parseEnv(get func(string) string) (Config, error) {
 	return c, firstErr
 }
 
-// ConfigFromOS reads os.Getenv.
-func ConfigFromOS() (Config, error) { return ConfigFromEnv(os.Getenv) }
+// ConfigFromOS reads os.Getenv, and names every GATEWAY_* variable that is set but that nothing reads, such as a
+// misspelled one: it used to be ignored without a word, so an operator could believe that a limit was in force.
+func ConfigFromOS() (Config, error) {
+	asked := map[string]bool{}
+	c, err := ConfigFromEnv(func(k string) string { asked[k] = true; return os.Getenv(k) })
+	if err == nil { // after an error some names were never asked for
+		for _, k := range unreadSettings(os.Environ(), asked) {
+			log.Printf("gateway: %s is set but is not a setting this gateway reads; check its spelling", k)
+		}
+	}
+	return c, err
+}
+
+// envReadElsewhere are the settings read outside parseEnv.
+var envReadElsewhere = map[string]bool{"GATEWAY_COMPRESS_ZSTD": true, "GATEWAY_UACL_POLICY_FILE": true, "GATEWAY_FEDERATION_HUB": true}
+
+// unreadSettings returns the GATEWAY_* names of environ that are not in asked, known elsewhere or in the settings
+// schema, sorted, at most 32. SECURITY: names only, never a value, because a misspelled name may hold a secret
+// (CWE-532); a name must match the settings' own pattern, so it cannot forge a log line (CWE-117).
+func unreadSettings(environ []string, asked map[string]bool) []string {
+	var out []string
+	for _, kv := range environ {
+		k, v, _ := strings.Cut(kv, "=")
+		if v == "" || !envKeyRe.MatchString(k) || asked[k] || envReadElsewhere[k] {
+			continue
+		}
+		if _, known := configSchemaByKey[strings.TrimPrefix(k, "GATEWAY_")]; !known {
+			out = append(out, k)
+		}
+	}
+	sort.Strings(out)
+	return out[:min(len(out), 32)]
+}
 
 // Validate enforces secure minimums, then checks that the TLS certificate and key load.
 func (c *Config) Validate() error {

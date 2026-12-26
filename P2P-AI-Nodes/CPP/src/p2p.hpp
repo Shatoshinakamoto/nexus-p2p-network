@@ -111,7 +111,7 @@ struct Config {
   bool serve_public_network = false;
   // Serve work sent by the P2P-AI master gateway (command origin "master", ADR-032 M5). Default true (opt-out): with
   // false such commands are refused with origin_denied.
-  bool serve_master = true;
+  bool serve_master = false;
   // Discovery, suggest mode (discovery.cpp, NODE-SPEC 3.5): lists gateways, never connects.
   std::string discovery = "off";
   std::vector<std::string> discovery_directories, discovery_denylist, discovery_allow_regions;

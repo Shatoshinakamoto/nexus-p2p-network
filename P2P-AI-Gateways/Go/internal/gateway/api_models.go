@@ -56,6 +56,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -85,6 +86,27 @@ func modelBase(m string) string { return api.ModelBase(m) }
 // errModelNotFound is the answer for a model that is unknown, not served, or not allowed
 // for the key. One answer for all three, so allow-lists cannot be probed (CWE-204).
 func errModelNotFound() *apiErr { return newErr(404, "model not found", "model_not_found") }
+
+// unknownModel reports whether waiting for model is pointless: at least one node is online, and no node this gateway
+// remembers (busy, drained and offline ones included) lists it, nor do the operator's size table or distributed models.
+// With no node online the answer stays "no capacity", because the nodes may still be on their way after a restart.
+// SECURITY: nodes below the caller's trust level count as well; the caller already learns about those from the answer
+// no_eligible_node (server.go infer), so this says nothing new (CWE-204).
+func (g *Gateway) unknownModel(model string) bool {
+	if _, sized := g.Cfg.ModelVRAMGB[model]; sized || slices.Contains(g.Cfg.DistributedModels, model) {
+		return false
+	}
+	if online, _ := g.Reg.NodeCounts(); online == 0 {
+		return false
+	}
+	known := false
+	g.Reg.View(func(v RegView) { // one locked, consistent read (ADR-051 R-1)
+		for _, n := range v.Nodes() {
+			known = known || slices.Contains(n.Models, model)
+		}
+	})
+	return !known
+}
 
 // catalogModel is one routable model, aggregated over every node that serves it.
 type catalogModel struct {

@@ -8,8 +8,9 @@ package gateway
 // splits the admin plane into three scopes:
 //
 //	observe  role "admin_observe": GET on an allow-list of read-only admin routes (status, usage, audit, jobs, node
-//	         state, scheduler explain, fit, engine shadow, boards, routing profiles, hub read views, catalogue,
-//	         config schema). Never keys, tokens, plans or projects.
+//	         state, fit, engine shadow, boards, routing profiles, hub read views, catalogue,
+//	         config schema), plus POST /v1/admin/scheduler/explain, which only answers a question. Never keys,
+//	         tokens, plans or projects.
 //	propose  role "admin_propose": observe, plus the dry runs that change nothing: POST
 //	         /v1/admin/routing/profiles/check and POST /v1/admin/config/validate.
 //	apply    the existing role "admin": everything, unchanged.

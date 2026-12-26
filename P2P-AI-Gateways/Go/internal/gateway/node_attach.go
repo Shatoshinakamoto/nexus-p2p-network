@@ -748,7 +748,7 @@ func (a *nodeAttach) auth(w http.ResponseWriter, r *http.Request, ip string) *ap
 	log.Printf("node attach: peer %s authenticated from %s", pid, ip)
 	// event_seq_v1 (PRC-B-01a): this gateway drops a job event whose "seq" it already saw, so a node may send an
 	// event again after a lost answer without corrupting the job.
-	send(w, 200, Map{"session_token": token, "features": []string{"event_seq_v1"}}, nil)
+	send(w, 200, Map{"session_token": token, "features": []string{"event_seq_v1", "slot_update_v1"}}, nil)
 	return nil
 }
 
@@ -1106,6 +1106,23 @@ func (a *nodeAttach) events(w http.ResponseWriter, r *http.Request, ip string) *
 	b, e := a.g.readBodyLimit(w, r, limit)
 	if e != nil {
 		return e
+	}
+	if up, isUpdate := b["slot_update"].(Map); isUpdate {
+		// A node with several gateways says at once that it has room again (slot_update_v1, NODE-SPEC 3.4).
+		// SECURITY: the same strict parse as in the heartbeat; a claim that only ends or starts a narrowing of routing
+		// to this node (upstream_load.go; CWE-20, NIST AC-6). A malformed one changes nothing.
+		if ld := parseUpstreamLoad(up); ld.Known {
+			a.mu.Lock()
+			p.upLoad = ld
+			a.slotUpstreamLocked(p.peerID, ld)
+			n := p.node
+			a.mu.Unlock()
+			if n != nil {
+				a.g.Reg.SetUpstreamLoad(n, ld)
+			}
+		}
+		send(w, 200, Map{}, nil)
+		return nil
 	}
 	id, _ := b["job_id"].(string)
 	ev, ok := b["event"].(Map)
@@ -1483,6 +1500,9 @@ var capacityCodes = map[string]bool{"resource_exhausted": true}
 func (a *nodeAttach) failedResponse(code string) *http.Response {
 	if capacityCodes[code] {
 		return busyResponse("node busy")
+	}
+	if code == "invalid_argument" {
+		return errResponse(400, "refused by the node's engine") // the request itself, not the node (engineRefused)
 	}
 	return a.markLost(errResponse(503, "node error: "+code), code)
 }

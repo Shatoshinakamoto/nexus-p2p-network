@@ -1481,7 +1481,7 @@ func (g *Gateway) auth(ip string, r *http.Request, admin bool) (*APIKey, *apiErr
 		return gk, nil
 	}
 	tok := bearer(r)
-	k := g.Keys.Authenticate(tok)
+	k, storeErr := g.Keys.authenticate(tok)
 	if k == nil {
 		// Universal account tokens (accounts_accept.go), only when GATEWAY_ACCOUNTS_ACCEPT=on.
 		// SECURITY: an account never passes an admin check: its key is role user (CWE-269).
@@ -1494,6 +1494,13 @@ func (g *Gateway) auth(ip string, r *http.Request, admin bool) (*APIKey, *apiErr
 			}
 			return nil, ae
 		}
+	}
+	if k == nil && storeErr != nil {
+		// The shared key store did not answer: nobody knows whether this key is good. SECURITY: still refused (fail
+		// closed), but not counted as a guess, or a short outage would lock out every address with a good key (CWE-645).
+		e := newErr(503, "the shared state of this gateway is not reachable; retry shortly", "unavailable")
+		e.retry = 2
+		return nil, e
 	}
 	if k == nil {
 		g.fails.Failure(ip)
@@ -1515,7 +1522,7 @@ func (g *Gateway) auth(ip string, r *http.Request, admin bool) (*APIKey, *apiErr
 	// route is refused here, before any handler (key_issuer.go; NIST AC-6, CWE-269).
 	if k.Role == roleKeyIssuer {
 		if !keyIssuerRoute(r.Method, r.URL.Path) {
-			return nil, newErr(403, "a key_issuer key may only create user keys and delete the keys it created", "forbidden")
+			return nil, newErr(403, "a key_issuer key may only create user keys, delete the keys it created and read the model list", "forbidden")
 		}
 		return k, nil
 	}
@@ -3530,6 +3537,18 @@ func errAllBusy() *apiErr {
 	return e
 }
 
+// engineRefused reports whether a node's HTTP status means its engine will not take this request as it is written:
+// 400 and 422. The answer to the caller is then a 400 and not a 502, so nobody retries a request that cannot work.
+func engineRefused(status int) bool {
+	return status == http.StatusBadRequest || status == http.StatusUnprocessableEntity
+}
+
+// errEngineRefused is the answer when every node that had room refused the request itself.
+// SECURITY: fixed words; the engine's own text stays on the node (CWE-209).
+func errEngineRefused() *apiErr {
+	return newErr(400, "the engine of this model refused the request; the model may not support the pictures, tools or options in it", "unsupported_request")
+}
+
 func failErr(nodes []*Node, last string) *apiErr {
 	if len(nodes) > 0 {
 		return newErr(502, last, "upstream_error")
@@ -3570,6 +3589,11 @@ func (g *Gateway) served(j *job, l *NodeLease) {
 	g.mu.Lock()
 	j.Tier = l.n.Cluster
 	j.ModelEngine = l.n.ModelEngine
+	if isNativeModel(j.Model) {
+		// A `nexus/` name is only ever answered by the node's native runtime (native_lane.go), whatever engine the node
+		// uses for its other models.
+		j.ModelEngine = laneNexusNative
+	}
 	j.Schedule = l.Why
 	j.node = l.n.Name
 	g.mu.Unlock()
@@ -3644,7 +3668,7 @@ func (g *Gateway) observeNodeStats(n *Node, m Map) {
 
 // replan (may be nil) lets a request that met a node fault wait briefly for a full node (failover_wait.go).
 func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j *job, replan replanFunc) (Map, *apiErr) {
-	last, tried, busy := "no capacity", 0, 0
+	last, tried, busy, refused := "no capacity", 0, 0, 0
 	w := g.walkPlan(ctx, nodes, body, replan)
 	model, _ := body["model"].(string)
 	mv := g.newJobMover(j, model) // job_failover.go: bounded, trust- and digest-checked moves of a running job
@@ -3697,6 +3721,10 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 			io.Copy(io.Discard, resp.Body)
 			resp.Body.Close()
 			g.Reg.Release(l, Outcome{})
+			if engineRefused(resp.StatusCode) { // another node may run an engine that takes this request
+				refused++
+				continue
+			}
 			return nil, newErr(502, fmt.Sprintf("upstream rejected request (%d)", resp.StatusCode), "upstream_error")
 		}
 		var out Map
@@ -3726,6 +3754,9 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 	if tried == 0 {
 		return nil, failErr(nil, last)
 	}
+	if refused > 0 && refused+busy == tried {
+		return nil, errEngineRefused()
+	}
 	if busy == tried {
 		return nil, errAllBusy()
 	}
@@ -3737,7 +3768,7 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 
 // callStream fails over only until the first chunk has been emitted. replan: see callNonStream.
 func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *job, emit func(Map) error, replan replanFunc) *apiErr {
-	last, tried, busy := "no capacity", 0, 0
+	last, tried, busy, refused := "no capacity", 0, 0, 0
 	w := g.walkPlan(ctx, nodes, body, replan)
 	model, _ := body["model"].(string)
 	mv := g.newJobMover(j, model) // job_failover.go
@@ -3786,6 +3817,10 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 				continue
 			}
 			g.Reg.Release(l, Outcome{})
+			if engineRefused(resp.StatusCode) { // see callNonStream
+				refused++
+				continue
+			}
 			return newErr(502, fmt.Sprintf("upstream rejected request (%d)", resp.StatusCode), "upstream_error")
 		}
 		g.served(j, l)
@@ -3870,6 +3905,9 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 	}
 	if tried == 0 {
 		return failErr(nil, last)
+	}
+	if refused > 0 && refused+busy == tried {
+		return errEngineRefused()
 	}
 	if busy == tried {
 		return errAllBusy()
@@ -4215,6 +4253,9 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		// SECURITY: with a model catalog, a model it does not list is not served at all (CWE-494).
 		if _, pinned := g.Reg.catalog.PinnedDigest(c.Model); !pinned {
 			return newErr(404, "model not found", "model_not_found")
+		}
+		if g.unknownModel(c.Model) { // waiting cannot help: not a 503 that asks for a retry
+			return errModelNotFound()
 		}
 		// SECURITY: only a node at the request's level is asked to load it (NIST AC-4).
 		if g.provision(c.Model, trust) {

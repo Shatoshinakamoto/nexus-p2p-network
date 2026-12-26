@@ -148,7 +148,9 @@ function directory(args) {
   if (!existsSync(main)) usage("not built yet: run `node decentralized/run.mjs setup` first");
   console.log(`discovery directory on http://127.0.0.1:${p}/v1/adverts (Ctrl+C stops it)`);
   const child = spawn(process.execPath, [main], { stdio: "inherit", env: { ...process.env, DIRECTORY_LISTEN: `127.0.0.1:${p}` } });
-  process.on("SIGINT", () => child.kill("SIGTERM")); child.on("exit", (c) => process.exit(c ?? 0));
+  // Both ways of stopping this script stop the directory too (a service manager sends SIGTERM).
+  const stop = () => child.kill("SIGTERM"); process.on("SIGINT", stop); process.on("SIGTERM", stop);
+  child.on("exit", (c) => process.exit(c ?? 0));
 }
 
 function checkNodes(args) {

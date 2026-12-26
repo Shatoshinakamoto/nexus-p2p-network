@@ -275,8 +275,10 @@ func serializeUACLPolicy(pol *UACLPolicy) Map {
 		allCatalog = append(allCatalog, string(s))
 	}
 	return Map{
-		"subject_id":       pol.SubjectID,
-		"granted_scopes":   granted,
+		"subject_id":     pol.SubjectID,
+		"granted_scopes": granted,
+		// Only these switch something in this gateway; the other scopes are recorded and shown, and nothing reads them.
+		"enforced_scopes":  []string{string(UaclDiagnosticsBenchmarksPublic), string(UaclDiagnosticsDebugRedacted), string(UaclDiagnosticsTelemetryPublic)},
 		"fine_grained":     fg,
 		"warnings":         pol.Warnings,
 		"available_scopes": allCatalog,
@@ -569,6 +571,9 @@ func (g *Gateway) uaclAndMeshRoute(w http.ResponseWriter, r *http.Request, ip st
 			"mutual_policy":            mut,
 			"failsafe_discovery_tiers": failsafeChain,
 			"zero_port_forward_chain":  zeroPortChain,
+			// A worked example of the order, from a fixed list: nothing was probed, and no connection of this gateway uses
+			// the stored choice. Said in the answer, so nobody takes it for a live state or a switch.
+			"informational": true,
 		})
 	}
 	return false, nil
