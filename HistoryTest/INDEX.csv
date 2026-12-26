@@ -2375,3 +2375,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_163020Z_fleet-signals-windows_ad3b94a,2026-12-26T16:30:20Z,fleet-signals-windows,ad3b94a,,user PC (Windows),partial,4,1,0,"ENW-PC-7: signals between own machines, raw log"
 2026-12-26_163020Z_shared-api-windows_ad3b94a,2026-12-26T16:30:20Z,shared-api-windows,ad3b94a,,user PC (Windows),partial,256,2,0,Shared API cases against both gateways on Windows
 2026-12-26_163024Z_ci-replay_9097911,2026-12-26T16:30:24Z,ci-replay,9097911,,cloud container,pass,10,0,0,The affected CI steps with pull requests 817 and 827 merged in
+2026-12-26_164502Z_release-workflow_9b3d917,2026-12-26T16:45:02Z,release-workflow,9b3d917,,cloud container,pass,2,0,0,"Rules of the release workflow, with the installer list"
