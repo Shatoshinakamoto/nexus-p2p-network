@@ -96,6 +96,9 @@ function mock(optionsText) {
         case "prepare_setup": return { root: "D:\\P2P-AI-data", setup_dir: "D:\\P2P-AI-data\\setup", bundle_id: "0123456789abcdef0123",
           first_run: true, written: 42, unchanged: 0, removed: 0, kept_local: [] };
         case "pick_folder": return null;
+        // UIX-30: the system's file windows. An open answers a path; a save answers the suggested name in a folder.
+        case "pick_file": return "C:\\Users\\me\\Downloads\\from-gateway.p2pjoin";
+        case "pick_save_file": return `C:\\Users\\me\\Documents\\${args.name}`;
         case "load_options": return optionsText;
         case "current_setup": return null;
         // "Sign-ins and keys" (2026-11-17): plain items, a showable secret, a missing one and a never-shown key.
@@ -414,7 +417,8 @@ const check = async (name, fn) => {
   console.error(`[${((Date.now() - t0) / 1000).toFixed(1)} s] ${verdict} ${text}`);
 };
 
-for (const scheme of ["light", "dark"]) {
+// SMOKE_SCHEME=light or dark runs one theme, so the two can run side by side.
+for (const scheme of ["light", "dark"].filter((s) => !process.env.SMOKE_SCHEME || s === process.env.SMOKE_SCHEME)) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, colorScheme: scheme, deviceScaleFactor: 1 });
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
   const page = await ctx.newPage();
@@ -428,6 +432,8 @@ for (const scheme of ["light", "dark"]) {
   page.on("request", (r) => { if (!r.url().startsWith(base)) remote.push(r.url()); });
   await page.addInitScript(mock, options);
   await page.addInitScript(() => document.addEventListener("securitypolicyviolation", (e) => (window.__csp ??= []).push(`${e.violatedDirective} ${e.blockedURI}`)));
+  // The page checks below walk the full sidebar; the simple view has its own checks at the end.
+  await page.addInitScript(() => { if (!sessionStorage.getItem("keep-level")) localStorage.setItem("p2p-ai.level", "all"); });
   await page.goto(base);
   const calls = () => page.evaluate(() => window.__calls);
   const notice = () => page.locator('[role="status"], [role="alert"]').first().innerText();
@@ -1236,6 +1242,87 @@ for (const scheme of ["light", "dark"]) {
     await page.getByRole("radio", { name: "Follow the system" }).waitFor();
   });
   if (scheme === "light") await page.screenshot({ path: join(shots, "home-light.png"), fullPage: true });
+  await check(`${scheme}: pickers offer known answers, still take typing, and work by keyboard (UIX-30)`, async () => {
+    const nav = page.getByRole("navigation", { name: "Pages" });
+    const list = page.getByRole("listbox", { name: "Choices" });
+    await page.getByRole("radio", { name: "Gateway" }).click();
+    await nav.getByRole("button", { name: "Nodes and join files" }).click();
+    const model = page.getByRole("combobox", { name: "Model", exact: true });
+    await model.focus();
+    await page.keyboard.press("ArrowDown");
+    await list.getByRole("option", { name: /qwen2.5:7b/ }).waitFor();
+    if (scheme === "light") await page.screenshot({ path: join(shots, "picker-light.png") });
+    assert.equal(await page.locator("main b, main i").count(), 0, "a name in the list is text, not markup (CWE-79)");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    assert.notEqual(await model.inputValue(), "");
+    assert.equal(await list.count(), 0, "a pick closes the list");
+    await model.fill("my-own/model:1b");
+    assert.equal(await model.inputValue(), "my-own/model:1b", "typing is never replaced");
+    const hours = page.getByRole("combobox", { name: "Valid for (hours)" });
+    await hours.fill("719");
+    const box = hours.locator("..");
+    await box.getByRole("button", { name: "More" }).click();
+    await box.getByRole("button", { name: "More" }).click();
+    assert.equal(await hours.inputValue(), "720", "a step stops at the limit");
+    await box.getByRole("button", { name: "Show choices" }).click();
+    await list.getByRole("option", { name: "1 week" }).click();
+    assert.equal(await hours.inputValue(), "168");
+    await page.getByRole("button", { name: "Browse" }).click();
+    assert.equal(await page.getByLabel("Save as").inputValue(), "C:\\Users\\me\\Documents\\volunteer.p2pjoin");
+    await nav.getByRole("button", { name: "API keys for people" }).click();
+    await page.getByLabel("Name").fill("../Dana W.");
+    await page.getByRole("button", { name: "Browse" }).click();
+    const save = (await calls()).filter((c) => c.cmd === "pick_save_file").at(-1);
+    // SECURITY: the person's name can never put a folder into the suggested file name (CWE-22).
+    assert.deepEqual(save.args, { kind: "key", title: "Save the new key as", name: "Dana-W.key" });
+  });
+  await check(`${scheme}: a gateway setting is picked, not typed; a preset fills the draft; nothing is saved yet (UIX-30)`, async () => {
+    await page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Gateway settings" }).click();
+    const saves = async () => (await calls()).filter((c) => c.cmd === "save_gateway_settings").length;
+    const before = await saves();
+    const list = page.getByRole("listbox", { name: "Choices" });
+    await page.getByRole("combobox", { name: "Change" }).click();
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await list.getByRole("option", { name: /ADMIN_KEY/ }).count(), 0, "secrets are not offered");
+    await list.getByRole("option", { name: /ROUTING_MODE/ }).click();
+    await page.getByRole("combobox", { name: "To", exact: true }).click();
+    await page.keyboard.press("ArrowDown");
+    await list.getByRole("option", { name: "fast" }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByText("Home lab").click();
+    await page.getByRole("button", { name: "Use the Home lab preset" }).click();
+    assert.equal(await page.getByLabel("Settings to check").inputValue(), "ROUTING_MODE=fast\nIP_RATE_RPS=20");
+    if (scheme === "light") await page.screenshot({ path: join(shots, "gwsettings-picker-light.png") });
+    assert.equal(await saves(), before);
+  });
+  await check(`${scheme}: the simple view is short, Search reaches every page, Home starts from tasks (UIX-30)`, async () => {
+    // A first start: no stored level, so the window opens with the everyday pages.
+    await page.evaluate(() => { sessionStorage.setItem("keep-level", "1"); localStorage.removeItem("p2p-ai.level"); });
+    await page.reload();
+    const nav = page.getByRole("navigation", { name: "Pages" });
+    await nav.getByRole("button", { name: "Home" }).click();
+    assert.equal(await nav.getByRole("button", { name: "Audit log" }).count(), 0);
+    if (scheme === "light") await page.screenshot({ path: join(shots, "simple-light.png") });
+    else await page.screenshot({ path: join(shots, "simple-dark.png") });
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox", { name: "Search pages and tasks" }).fill("audit");
+    if (scheme === "light") await page.screenshot({ path: join(shots, "search-light.png") });
+    await page.keyboard.press("Enter");
+    await page.getByRole("heading", { level: 1, name: "Audit log" }).waitFor();
+    assert.equal(await nav.getByRole("button", { name: "Audit log" }).getAttribute("aria-current"), "page", "the open page stays listed");
+    await nav.getByRole("button", { name: "Home" }).click();
+    await page.getByRole("main").getByRole("button", { name: /^Give someone access/ }).click();
+    await page.getByRole("heading", { level: 1, name: "API keys for people" }).waitFor();
+    await nav.getByRole("button", { name: /^\d+ more pages$/ }).click();
+    await nav.getByRole("button", { name: "Audit log" }).waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem("p2p-ai.level")), "all", "the choice is kept");
+    // Setup: a file is chosen in the system's window.
+    await page.getByRole("radio", { name: "Node" }).click();
+    await page.getByRole("button", { name: "Setup", exact: true }).click();
+    await page.getByRole("button", { name: "Browse" }).first().click();
+    assert.equal(await page.getByLabel("Join file").first().inputValue(), "C:\\Users\\me\\Downloads\\from-gateway.p2pjoin");
+  });
   await check(`${scheme}: no CSP violations, page errors or remote requests`, async () => {
     const csp = await page.evaluate(() => window.__csp ?? []);
     assert.deepEqual(csp, []);

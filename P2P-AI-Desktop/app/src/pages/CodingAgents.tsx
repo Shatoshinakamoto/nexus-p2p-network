@@ -21,6 +21,9 @@ import * as ipc from "../ipc.ts";
 import { AGENT_CONTEXT_DEFAULT, AGENT_CONTEXT_MAX, AGENT_CONTEXT_MIN, agentContext, effortLabel } from "../view.ts";
 import { useApp } from "../state.tsx";
 import { Badge, Button, Field, Panel, Select, TextInput } from "../components/ui/index.tsx";
+import { CONTEXTS, modelChoices } from "../easy.ts";
+import { useModels } from "../useModels.ts";
+import { ComboInput, NumberInput } from "../components/ui/pickers.tsx";
 import { useConfirm } from "../components/ui/confirm.tsx";
 
 /** What the person is choosing for one agent before Save. */
@@ -34,7 +37,8 @@ export function CodingAgentsPage() {
   const [url, setUrl] = useState("");
   const [context, setContext] = useState(String(AGENT_CONTEXT_DEFAULT));
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
-  const [models, setModels] = useState<string[]>([]);
+  // Model names for the lists: this gateway's catalog and nodes, and this computer's Ollama. Free text still works.
+  const { sources, load: loadModels } = useModels(dir, app.role !== "node");
   // SECURITY: the key lives in this field only until Save; it is cleared right after, success or not (CWE-522).
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
@@ -61,13 +65,6 @@ export function CodingAgentsPage() {
       setUrl((u) => u || used || p.local_url || "");
     })();
   }, [load]);
-
-  useEffect(() => {
-    // Model names for the dropdown: this gateway's catalog, when the open folder is a gateway. Free text still works,
-    // so a gateway that cannot be read (a node-only setup) just leaves the list empty, without an error.
-    if (!dir) return;
-    void ipc.gatewayModels(dir).then((r) => { if (r.ok) setModels(r.value.models.map((m) => m.name).slice(0, 200)); });
-  }, [dir]);
 
   const run = async (step: () => Promise<void>) => {
     if (busy) return;
@@ -169,15 +166,12 @@ export function CodingAgentsPage() {
           </Field>
           {local && url.trim() !== local && <Button onClick={() => setUrl(local)}>Use this computer's gateway</Button>}
           <Field label="Context window (tokens)" hint={`How much the agent may put in one request, ${AGENT_CONTEXT_MIN} to ${AGENT_CONTEXT_MAX}. Use the model's real window or less.`}>
-            <TextInput inputMode="numeric" value={context} onChange={(e) => setContext(e.target.value.replace(/[^0-9]/g, "").slice(0, 7))} className="w-36" />
+            <NumberInput min={AGENT_CONTEXT_MIN} max={AGENT_CONTEXT_MAX} step={8192} choices={CONTEXTS} value={context} onChange={(t) => setContext(t.replace(/[^0-9]/g, "").slice(0, 7))} className="w-48" />
           </Field>
         </div>
       </Panel>
 
       <Panel title="Agents on this computer" note="An agent counts as installed when its program is on PATH; the app never runs it to check.">
-        <datalist id="p2p-agent-models">
-          {models.map((m) => <option key={m} value={m} />)}
-        </datalist>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-[13px]">
             <thead>
@@ -199,8 +193,8 @@ export function CodingAgentsPage() {
                       <div className="text-xs text-muted">{`${r.dialect} API`}</div>
                     </td>
                     <td className="py-3 pr-3">
-                      <TextInput list="p2p-agent-models" spellCheck={false} value={d.model} placeholder="model name"
-                        aria-label={`Model for ${r.label}`} onChange={(e) => setDraft(r.id, { model: e.target.value })} className="w-56" />
+                      <ComboInput value={d.model} placeholder="model name" choices={modelChoices(sources)} onOpen={loadModels}
+                        aria-label={`Model for ${r.label}`} onChange={(model) => setDraft(r.id, { model })} className="w-56" />
                     </td>
                     <td className="py-3 pr-3">
                       <Select value={d.effort} className="min-w-[11rem]" aria-label={`Effort for ${r.label}`} onChange={(e) => setDraft(r.id, { effort: e.target.value })}>

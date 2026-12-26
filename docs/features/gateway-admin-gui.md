@@ -52,7 +52,7 @@ Threat model (STRIDE): the page is reachable by anyone who can reach the API por
 | Output encoding | All values go into the page through `textContent` or SVG text nodes; the test refuses `.innerHTML`, `document.write`, `eval(` and `new Function` in `admin.js`. | CWE-79; ASVS V5.3 |
 | Key handling | Memory only (no cookies, `localStorage` or `sessionStorage`; the old page used `sessionStorage`), cleared on Disconnect, on any 401 and after 15 minutes without input; the input field is emptied after Connect. | ASVS V3.3; NIST AC-11, AC-12 |
 | No CSRF surface | Bearer header, no cookies, `credentials: "omit"`. | CWE-352 |
-| Config validator input | Only known `GATEWAY_*` keys, string values up to 4096 characters, at most 128 keys, body capped by `GATEWAY_MAX_BODY_BYTES`. | CWE-20; CWE-770 |
+| Config validator input | Only known `GATEWAY_*` keys, string values up to 4096 characters, at most 512 keys, body capped by `GATEWAY_MAX_BODY_BYTES`. | CWE-20; CWE-770 |
 | No host probing | The validator never opens files (TLS paths are reported as "checked at start-up") and never connects anywhere. | CWE-22, CWE-200, CWE-918 |
 | No secret echo | Answers never include a submitted value; the page sends placeholders instead of secrets. | CWE-532 |
 | Secrets from a CSPRNG | "Generate missing secrets" uses `crypto.getRandomValues` (32 bytes, hex). | CWE-338 |
@@ -180,3 +180,47 @@ With `GATEWAY_REDIS_URL` the Go gateway keeps the audit trail and the usage hist
 - **`GATEWAY_ADMIN_ALLOW_CIDRS`** and **`GATEWAY_ADMIN_HISTORY_FILE` / `GATEWAY_ADMIN_HISTORY_DAYS`** now exist in all four gateways with the same meaning (sections 11 and 12): up to 32 CIDR blocks or addresses; the TCP peer address decides; an owner-only history file written atomically, read with an 8 MiB cap, events past the retention dropped, a damaged file ignored. In these three gateways the file holds the audit trail and usage history of that process.
 - **Still Go only:** federation events in the trail, the Redis-shared history, the `replica` field. The Go Activity tab shows a Replica column whenever events carry the gateway id (Redis shared state).
 - Tests: Python `AdminObserveExtras`, TypeScript "admin source allow-list" and "admin history persists across restarts", Rust `admin_source_allow_list` and the `admin_observe` unit tests.
+
+## 17. Pick instead of type (2026-12-26, UIX-30)
+
+A field that takes a name or a number has a list beside it. Choosing an entry fills the field; typing anything else works as before.
+
+| Where | The list |
+|---|---|
+| API keys (both pages) | Usual names and monthly token caps |
+| Scheduler, Explain | Models that nodes offer now and models of the catalog; context sizes |
+| Data | Keys by name, and deleted keys that still own a project; the user keys a project can go to |
+| Federation | Usual labels for a member token |
+| Config wizard | Usual values for every number, file and folder, with words such as "this computer only"; tick boxes for word lists; models, node keys and projects of this gateway with an **Add** button where several fit |
+
+**Config wizard.** It opens with the common settings. **All settings** shows every one, **Only what I changed** shows the difference
+from the defaults, and the search looks through all of them by name, group and help text. When **Check settings** refuses, **Show the
+setting** opens the one the message names.
+
+```mermaid
+flowchart LR
+  C[config_choices.go: constants] --> S[GET config/schema, admin only]
+  S --> P[list beside the field]
+  L[models, node keys, projects: existing admin routes] --> P
+  P --> F[the field, still editable] --> V[POST config/validate: same rules as start-up]
+```
+
+| Schema key | Content |
+|---|---|
+| `choices` | setting name to `[{value, label?}]` |
+| `words` | setting name to every word a comma-separated setting knows |
+| `live` | setting name to `models`, `peers` or `projects`: which names the page looks up |
+| `common` | names of the settings shown first |
+
+**How it is secure.** A list never widens what is accepted (CWE-602): `TestConfigChoicesPass` runs every offered value through the
+gateway's own check. Secrets have no list (CWE-522). Paths are usual places; nothing on the host is read or listed (CWE-22, CWE-200).
+Names from nodes are written with `textContent`, at most 300 a list (CWE-79, CWE-400). **Show the setting** never leads to the
+setting that turns TLS off (CWE-319). These are engineering controls, not a compliance claim.
+
+**Adding a setting.** A number gets its list from its unit (`_BYTES`, `_SEC`, `_DAYS`, `_TOKENS` and so on). A file or folder needs a
+line in `configPaths`; `TestConfigChoicesCover` fails without one.
+
+**Limits.** Addresses, contacts and public keys of other people's services are still typed: the gateway knows no list it could vouch
+for. The desktop app keeps its own lists. An older gateway sends no lists, and the page then shows plain fields.
+
+**Test evidence.** [Go gateway](../../HistoryTest/runs/2026-12-26_165939Z_gateway-go_ab7755b/RUN.md), [TypeScript gateway and conformance](../../HistoryTest/runs/2026-12-26_165939Z_gateway-ts_ab7755b/RUN.md), [browser](../../HistoryTest/runs/2026-12-26_165941Z_admin-page_ab7755b/RUN.md), [desktop](../../HistoryTest/runs/2026-12-26_170333Z_desktop_ab7755b/RUN.md).

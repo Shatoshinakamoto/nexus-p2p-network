@@ -14,6 +14,8 @@ gateways found through discovery. It also has the P2P-Web pages that fit a key-b
 - The Admin tab appears when `GET /v1/admin/keys` accepts the key; the server checks the role on every call regardless.
 - `src/pages/`: `Chat`, `Projects` (list, create, files, memory, search, delete), `Admin` (own nodes, recommendations with Approve/Dismiss, peers with measured latency, refresh, then `AdminKeys`: API keys, usage per key, audit log), `More` (Getting started, Usage, Connect an app, Lend your computer, About), `Experimental`.
 - The gateway (`decentralized/gateway/src/static.ts`) loads `dist/` into memory at start-up, serves GET/HEAD for everything except `/v1/`, `/api/`, `/health`, `/metrics`, `/admin`, falls back to `index.html` for client routes, and never serves source maps or unlisted file types.
+- `src/choices.tsx`: `ChoiceInput`, a text field with a native list of suggestions. Used for the monthly token cap, the hub's "what
+  if" project count, a new group's name and the goal of an Auto Improve mission. Typing any other value works as before.
 
 ### Parity with P2P-Web
 | P2P-Web page | Here | Notes |
@@ -39,6 +41,8 @@ gateways found through discovery. It also has the P2P-Web pages that fit a key-b
 - The key lives in memory and `sessionStorage` (gone with the tab); "Remember on this device" puts it in `localStorage` only on request; sign-out clears both; a 401 clears it (CWE-922 by choice, CWE-598: never in a URL).
 - Files are only read into memory at gateway start-up, so request paths never reach the file system (CWE-22); traversal attempts are tested.
 - A new API key's secret is shown once, kept only in React state (never in browser storage; a test and the phone check confirm it) and cleared by Done or a reload (CWE-922, CWE-312). Revoking asks for confirmation. Key names and audit paths are rendered as text (CWE-79). The Connect page never shows the signed-in key (CWE-200).
+- A suggestion only fills the field: the page and the gateway check it like typed text (CWE-20, CWE-602). Suggestions are drawn
+  as option attributes by React, never as HTML (CWE-79), and at most 600 per field (CWE-400). Passwords, codes and keys have none.
 - Dependencies pinned exactly with a lockfile; `npm audit`: 0 vulnerabilities on 2026-11-09.
 
 ## 4. How to use it
@@ -66,3 +70,6 @@ Put TLS in front (`GATEWAY_TLS_CERT`/`GATEWAY_TLS_KEY` or a reverse proxy) befor
 - Blank page and a CSP message in the console: a build that adds inline scripts was served; rebuild with `npm run build`.
 - `DGW_WEB_DIR must contain index.html`: run `npm run build` in `decentralized/web` first.
 - "Projects are not enabled on this gateway": set `DGW_PROJECTS_DIR`.
+
+## 8. Test evidence
+- [Suggestions in fields: 51 unit tests and 35 phone checks, npm audit](../../HistoryTest/runs/2026-12-26_154755Z_web-easy_541d9eb/RUN.md) (2026-12-26). Earlier runs are linked in the changelog.

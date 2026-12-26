@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "bf365ada9091452dc027ad8abe44042c4bdd4deb46866fbb8ccd309d61977d2c",
+   "size": 1468
+  },
+  "command.txt": {
+   "sha256": "64f7cf809bf719ed7b76e079d9d49d95b16e50b5f5477ccf6241f19a81ef2586",
+   "size": 113
+  },
+  "environment.md": {
+   "sha256": "9e850599cb9de792cf92e11023aae7368a9ce2a758b0bcb97bc6e75ba13abcac",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "ac6b5f62c8db15a52115cf458788dedbc80458d464534c313dfffb0974586484",
+   "size": 1881
+  },
+  "results/summary.txt": {
+   "sha256": "4b533a40245e00ec5d092418ec804d280f55d7b1f7ab78c987184174a88a7a02",
+   "size": 290
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea2c2bd138473838508048851e1e828c4feb02d71922bed9228b33f46da75aa7",
+  "run_id": "2026-12-26_162649Z_gateway_4b7baed"
+ },
+ "run": {
+  "area": "admin-page",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ab7755b005effcc3972d8ed58c9a503923b8ff27",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:59:41Z",
+  "dirty": false,
+  "duration_s": 8.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_165941Z_admin-page_ab7755b",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "easy-use-ui",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway admin pages used by picking and by typing",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

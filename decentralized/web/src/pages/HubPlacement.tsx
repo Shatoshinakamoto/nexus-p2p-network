@@ -9,6 +9,7 @@
 //   the gateway (1-2000, CWE-20, CWE-400). Placement is advice plus a routing preference: it never moves data or keys.
 import { useState } from "react";
 import { Api, ApiError, type HubInfo, type WhatIf } from "../api";
+import { PROJECT_COUNTS, ChoiceInput } from "../choices";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const fmt = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2));
@@ -39,7 +40,7 @@ export function HubPlacement({ api, hub }: { api: Api; hub: HubInfo }) {
       <form className="card" onSubmit={run}>
         <strong>What if</strong>
         <span className="muted">How this pool would split a number of projects. Advice only: the hub places projects itself and falls back to every eligible gateway.</span>
-        <label>Number of projects<input inputMode="numeric" value={n} onChange={(e) => setN(e.target.value)} /></label>
+        <label>Number of projects<ChoiceInput choices={PROJECT_COUNTS} inputMode="numeric" value={n} onChange={(e) => setN(e.target.value)} /></label>
         <button type="submit" disabled={busy || !n.trim()}>Show</button>
         {err && <p role="alert" className="error">{err}</p>}
         {w && <>

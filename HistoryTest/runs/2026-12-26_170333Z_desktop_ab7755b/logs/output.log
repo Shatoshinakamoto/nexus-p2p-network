@@ -1,0 +1,1246 @@
+
+> p2p-ai-desktop@0.1.0 check
+> tsc --noEmit
+
+
+> p2p-ai-desktop@0.1.0 test
+> node --test tests/model.test.ts tests/view.test.ts tests/easy.test.ts tests/licence-detect.test.ts tests/licence-profiles.test.ts tests/licence-presets.test.ts tests/local-boards.test.ts tests/usage.test.ts tests/isolation.test.ts tests/builtin-models.test.ts tests/provider-capacity.test.ts tests/marketplace-catalog.test.ts tests/sandbox-timeline.test.ts
+
+TAP version 13
+# Subtest: formatLocalModelOption includes size and quantization when present
+ok 1 - formatLocalModelOption includes size and quantization when present
+  ---
+  duration_ms: 1.70429
+  type: 'test'
+  ...
+# Subtest: appendModelName deduplicates and preserves order
+ok 2 - appendModelName deduplicates and preserves order
+  ---
+  duration_ms: 0.229002
+  type: 'test'
+  ...
+# Subtest: removeModelName removes exact match cleanly
+ok 3 - removeModelName removes exact match cleanly
+  ---
+  duration_ms: 4.661118
+  type: 'test'
+  ...
+# Subtest: the full view lists every page of every role once, and the simple view leaves none unreachable
+ok 4 - the full view lists every page of every role once, and the simple view leaves none unreachable
+  ---
+  duration_ms: 5.199467
+  type: 'test'
+  ...
+# Subtest: the open page stays in the sidebar of the simple view
+ok 5 - the open page stays in the sidebar of the simple view
+  ---
+  duration_ms: 0.170191
+  type: 'test'
+  ...
+# Subtest: the stored level is allow-listed
+ok 6 - the stored level is allow-listed
+  ---
+  duration_ms: 0.106978
+  type: 'test'
+  ...
+# Subtest: search takes several words, puts titles first and treats a pattern as text
+ok 7 - search takes several words, puts titles first and treats a pattern as text
+  ---
+  duration_ms: 0.195983
+  type: 'test'
+  ...
+# Subtest: choices are filtered by value, label and note, kept once and bounded
+ok 8 - choices are filtered by value, label and note, kept once and bounded
+  ---
+  duration_ms: 0.441847
+  type: 'test'
+  ...
+# Subtest: a pick joins a comma-separated list, replacing only the entry being typed
+ok 9 - a pick joins a comma-separated list, replacing only the entry being typed
+  ---
+  duration_ms: 0.147212
+  type: 'test'
+  ...
+# Subtest: steps stay inside the limits and keep decimals clean
+ok 10 - steps stay inside the limits and keep decimals clean
+  ---
+  duration_ms: 0.26598
+  type: 'test'
+  ...
+# Subtest: a suggested file name never names a folder
+ok 11 - a suggested file name never names a folder
+  ---
+  duration_ms: 0.437051
+  type: 'test'
+  ...
+# Subtest: model names come once with every place they were seen; digests belong to the chosen model
+ok 12 - model names come once with every place they were seen; digests belong to the chosen model
+  ---
+  duration_ms: 0.595592
+  type: 'test'
+  ...
+# Subtest: option choices respect the range and this computer
+ok 13 - option choices respect the range and this computer
+  ---
+  duration_ms: 0.468554
+  type: 'test'
+  ...
+# Subtest: settings: secrets are not offered, values fit the range, and one pair stays one line
+ok 14 - settings: secrets are not offered, values fit the range, and one pair stays one line
+  ---
+  duration_ms: 0.517972
+  type: 'test'
+  ...
+# Subtest: P2P-AI-Desktop isolation & settings parity (U16, CCR-1..5)
+    # Subtest: defaults to foreground-yield on, keep-warm off, dynamic scale off, and peer-sandbox + bubblewrap
+    ok 1 - defaults to foreground-yield on, keep-warm off, dynamic scale off, and peer-sandbox + bubblewrap
+      ---
+      duration_ms: 1.210813
+      type: 'test'
+      ...
+    # Subtest: throttles background concurrency during window focus and UI input bursts
+    ok 2 - throttles background concurrency during window focus and UI input bursts
+      ---
+      duration_ms: 0.145748
+      type: 'test'
+      ...
+    # Subtest: refuses uncontained direct execution unless explicitly opted in
+    ok 3 - refuses uncontained direct execution unless explicitly opted in
+      ---
+      duration_ms: 0.099923
+      type: 'test'
+      ...
+    1..3
+ok 15 - P2P-AI-Desktop isolation & settings parity (U16, CCR-1..5)
+  ---
+  duration_ms: 2.427977
+  type: 'suite'
+  ...
+# Subtest: licence texts are identified by stable phrases, fail closed otherwise
+ok 16 - licence texts are identified by stable phrases, fail closed otherwise
+  ---
+  duration_ms: 0.973242
+  type: 'test'
+  ...
+# Subtest: every registry id has a fingerprint
+ok 17 - every registry id has a fingerprint
+  ---
+  duration_ms: 0.261561
+  type: 'test'
+  ...
+# Subtest: manifests resolve through the registry; expressions stay unknown
+ok 18 - manifests resolve through the registry; expressions stay unknown
+  ---
+  duration_ms: 1.162942
+  type: 'test'
+  ...
+# Subtest: disagreeing files are a conflict and suggest nothing
+ok 19 - disagreeing files are a conflict and suggest nothing
+  ---
+  duration_ms: 0.203418
+  type: 'test'
+  ...
+# Subtest: paths are reduced to base names and unrelated files are ignored
+ok 20 - paths are reduced to base names and unrelated files are ignored
+  ---
+  duration_ms: 0.170115
+  type: 'test'
+  ...
+# Subtest: suggestions never pre-tick use-restricted or NC terms for a permissive project
+ok 21 - suggestions never pre-tick use-restricted or NC terms for a permissive project
+  ---
+  duration_ms: 0.124008
+  type: 'test'
+  ...
+# Subtest: oversized text is truncated, not parsed whole
+ok 22 - oversized text is truncated, not parsed whole
+  ---
+  duration_ms: 0.735758
+  type: 'test'
+  ...
+# Subtest: desktop ChooseALicense presets and usable share (ADR-056 P3)
+    # Subtest: calculates usable share across doors and keeps MNPL excluded
+    ok 1 - calculates usable share across doors and keeps MNPL excluded
+      ---
+      duration_ms: 1.269487
+      type: 'test'
+      ...
+    1..1
+ok 23 - desktop ChooseALicense presets and usable share (ADR-056 P3)
+  ---
+  duration_ms: 1.986293
+  type: 'suite'
+  ...
+# Subtest: safe keys
+ok 24 - safe keys
+  ---
+  duration_ms: 0.843915
+  type: 'test'
+  ...
+# Subtest: a profile round-trips with its detected project licence
+ok 25 - a profile round-trips with its detected project licence
+  ---
+  duration_ms: 0.939096
+  type: 'test'
+  ...
+# Subtest: corrupt and planted records fail closed
+ok 26 - corrupt and planted records fail closed
+  ---
+  duration_ms: 0.256633
+  type: 'test'
+  ...
+# Subtest: evidence is bounded and cleaned
+ok 27 - evidence is bounded and cleaned
+  ---
+  duration_ms: 0.294582
+  type: 'test'
+  ...
+# Subtest: profile list holds only safe names, sorted and bounded
+ok 28 - profile list holds only safe names, sorted and bounded
+  ---
+  duration_ms: 0.426902
+  type: 'test'
+  ...
+# Subtest: storage errors never throw
+ok 29 - storage errors never throw
+  ---
+  duration_ms: 0.154976
+  type: 'test'
+  ...
+# Subtest: add, rename, complete, move, delete a card
+ok 30 - add, rename, complete, move, delete a card
+  ---
+  duration_ms: 1.253
+  type: 'test'
+  ...
+# Subtest: reorder columns, ends stay put
+ok 31 - reorder columns, ends stay put
+  ---
+  duration_ms: 0.226613
+  type: 'test'
+  ...
+# Subtest: empty text and unknown ids change nothing; text is cleaned
+ok 32 - empty text and unknown ids change nothing; text is cleaned
+  ---
+  duration_ms: 0.71875
+  type: 'test'
+  ...
+# Subtest: card cap per board
+ok 33 - card cap per board
+  ---
+  duration_ms: 2.292942
+  type: 'test'
+  ...
+# Subtest: save and load round trip; storage-less and oversized saves refuse
+ok 34 - save and load round trip; storage-less and oversized saves refuse
+  ---
+  duration_ms: 3.40577
+  type: 'test'
+  ...
+# Subtest: hostile stored text fails closed or is cleaned
+ok 35 - hostile stored text fails closed or is cleaned
+  ---
+  duration_ms: 0.505203
+  type: 'test'
+  ...
+# Subtest: catalog lists all 20 verified A-10 service primitives
+ok 36 - catalog lists all 20 verified A-10 service primitives
+  ---
+  duration_ms: 0.659264
+  type: 'test'
+  ...
+# Subtest: filter matches by category and keyword
+ok 37 - filter matches by category and keyword
+  ---
+  duration_ms: 0.161538
+  type: 'test'
+  ...
+# Subtest: enforces copyleft isolation and consent gates
+ok 38 - enforces copyleft isolation and consent gates
+  ---
+  duration_ms: 0.145291
+  type: 'test'
+  ...
+# Subtest: another schema is refused
+ok 39 - another schema is refused
+  ---
+  duration_ms: 2.343229
+  type: 'test'
+  ...
+# Subtest: layout shows only the role's options, without the role switch
+ok 40 - layout shows only the role's options, without the role switch
+  ---
+  duration_ms: 1.827768
+  type: 'test'
+  ...
+# Subtest: a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+ok 41 - a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+  ---
+  duration_ms: 0.242073
+  type: 'test'
+  ...
+# Subtest: requires switches options off and toRequest drops them
+ok 42 - requires switches options off and toRequest drops them
+  ---
+  duration_ms: 0.941394
+  type: 'test'
+  ...
+# Subtest: hidden, default and unknown values never reach the request
+ok 43 - hidden, default and unknown values never reach the request
+  ---
+  duration_ms: 0.149007
+  type: 'test'
+  ...
+# Subtest: opens options must be confirmed
+ok 44 - opens options must be confirmed
+  ---
+  duration_ms: 0.237392
+  type: 'test'
+  ...
+# Subtest: form input becomes the option's type
+ok 45 - form input becomes the option's type
+  ---
+  duration_ms: 0.192699
+  type: 'test'
+  ...
+# Subtest: API key cap box: empty is the default, only whole numbers pass
+ok 46 - API key cap box: empty is the default, only whole numbers pass
+  ---
+  duration_ms: 0.167356
+  type: 'test'
+  ...
+# Subtest: live setup log keeps only the newest lines
+ok 47 - live setup log keeps only the newest lines
+  ---
+  duration_ms: 0.298688
+  type: 'test'
+  ...
+# Subtest: host line says what is missing
+ok 48 - host line says what is missing
+  ---
+  duration_ms: 0.450012
+  type: 'test'
+  ...
+# Subtest: Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+ok 49 - Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+  ---
+  duration_ms: 0.412877
+  type: 'test'
+  ...
+# Subtest: ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+ok 50 - ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+  ---
+  duration_ms: 0.36291
+  type: 'test'
+  ...
+# Subtest: ADR-037: the master switch is off by default (opt in) and warns while off
+ok 51 - ADR-037: the master switch is off by default (opt in) and warns while off
+  ---
+  duration_ms: 0.163218
+  type: 'test'
+  ...
+# Subtest: a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+ok 52 - a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+  ---
+  duration_ms: 0.191752
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: the container engine sits right after the role, in every role
+ok 53 - ADR-037 P2: the container engine sits right after the role, in every role
+  ---
+  duration_ms: 0.194524
+  type: 'test'
+  ...
+# Subtest: ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+ok 54 - ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+  ---
+  duration_ms: 0.155648
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+ok 55 - ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+  ---
+  duration_ms: 0.241716
+  type: 'test'
+  ...
+# Subtest: ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+ok 56 - ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+  ---
+  duration_ms: 1.051973
+  type: 'test'
+  ...
+# Subtest: a big PC meets the baseline and the Windows VM
+ok 57 - a big PC meets the baseline and the Windows VM
+  ---
+  duration_ms: 0.35409
+  type: 'test'
+  ...
+# Subtest: unknown facts block nothing
+ok 58 - unknown facts block nothing
+  ---
+  duration_ms: 0.324149
+  type: 'test'
+  ...
+# Subtest: Docker cannot run on Windows without virtualization, and the reason is named
+ok 59 - Docker cannot run on Windows without virtualization, and the reason is named
+  ---
+  duration_ms: 0.121611
+  type: 'test'
+  ...
+# Subtest: the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+ok 60 - the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+  ---
+  duration_ms: 0.173271
+  type: 'test'
+  ...
+# Subtest: choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+ok 61 - choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+  ---
+  duration_ms: 0.257872
+  type: 'test'
+  ...
+# Subtest: unified memory counts three quarters of the main memory as GPU memory
+ok 62 - unified memory counts three quarters of the main memory as GPU memory
+  ---
+  duration_ms: 0.074061
+  type: 'test'
+  ...
+# Subtest: fitToHardware puts unrunnable values back and toRequest drops them
+ok 63 - fitToHardware puts unrunnable values back and toRequest drops them
+  ---
+  duration_ms: 0.259494
+  type: 'test'
+  ...
+# Subtest: Show anyway: with no gating facts nothing is dropped or put back
+ok 64 - Show anyway: with no gating facts nothing is dropped or put back
+  ---
+  duration_ms: 0.082338
+  type: 'test'
+  ...
+# Subtest: presets keep low_priority_background true and build quote-only offers
+ok 65 - presets keep low_priority_background true and build quote-only offers
+  ---
+  duration_ms: 1.199193
+  type: 'test'
+  ...
+# Subtest: blocks private, loopback, metadata, query and http URLs
+ok 66 - blocks private, loopback, metadata, query and http URLs
+  ---
+  duration_ms: 0.381596
+  type: 'test'
+  ...
+# Subtest: reachability fallback prefers direct, then rendezvous, then relay, then unavailable
+ok 67 - reachability fallback prefers direct, then rendezvous, then relay, then unavailable
+  ---
+  duration_ms: 0.765554
+  type: 'test'
+  ...
+# Subtest: refuses workspace larger than shared storage and missing endpoint
+ok 68 - refuses workspace larger than shared storage and missing endpoint
+  ---
+  duration_ms: 0.164244
+  type: 'test'
+  ...
+# Subtest: sandbox timeline enforces created/running/paused/destroyed state machine
+ok 69 - sandbox timeline enforces created/running/paused/destroyed state machine
+  ---
+  duration_ms: 1.676629
+  type: 'test'
+  ...
+# Subtest: shared cross-repo provider-capacity vector matches TS validator and fallback
+ok 70 - shared cross-repo provider-capacity vector matches TS validator and fallback
+  ---
+  duration_ms: 0.937856
+  type: 'test'
+  ...
+# Subtest: safe numbers: negatives, NaN and infinity become 0
+ok 71 - safe numbers: negatives, NaN and infinity become 0
+  ---
+  duration_ms: 0.837278
+  type: 'test'
+  ...
+# Subtest: levels split active days by quartiles; days with no tokens are level 0
+ok 72 - levels split active days by quartiles; days with no tokens are level 0
+  ---
+  duration_ms: 0.81893
+  type: 'test'
+  ...
+# Subtest: the calendar puts each UTC day in its week column and weekday row
+ok 73 - the calendar puts each UTC day in its week column and weekday row
+  ---
+  duration_ms: 0.632674
+  type: 'test'
+  ...
+# Subtest: a full year fits in at most 54 columns and month labels never sit in adjacent columns
+ok 74 - a full year fits in at most 54 columns and month labels never sit in adjacent columns
+  ---
+  duration_ms: 4.904095
+  type: 'test'
+  ...
+# Subtest: rows out of order, repeated, or not on a day boundary are dropped
+ok 75 - rows out of order, repeated, or not on a day boundary are dropped
+  ---
+  duration_ms: 0.296754
+  type: 'test'
+  ...
+# Subtest: the drawing stops at 54 columns even for a longer answer
+ok 76 - the drawing stops at 54 columns even for a longer answer
+  ---
+  duration_ms: 2.028228
+  type: 'test'
+  ...
+# Subtest: shares and dates
+ok 77 - shares and dates
+  ---
+  duration_ms: 0.504938
+  type: 'test'
+  ...
+# Subtest: the per-month table sums tokens, requests and active days by UTC month
+ok 78 - the per-month table sums tokens, requests and active days by UTC month
+  ---
+  duration_ms: 0.344555
+  type: 'test'
+  ...
+# Subtest: the Usage page is a built gateway page, hidden from a node-only computer
+ok 79 - the Usage page is a built gateway page, hidden from a node-only computer
+  ---
+  duration_ms: 0.289242
+  type: 'test'
+  ...
+# Subtest: a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+ok 80 - a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+  ---
+  duration_ms: 1.06843
+  type: 'test'
+  ...
+# Subtest: the Connectivity page is built and offered in every role (ADR-026 phase 5)
+ok 81 - the Connectivity page is built and offered in every role (ADR-026 phase 5)
+  ---
+  duration_ms: 0.151194
+  type: 'test'
+  ...
+# Subtest: theme preference is allow-listed
+ok 82 - theme preference is allow-listed
+  ---
+  duration_ms: 0.112788
+  type: 'test'
+  ...
+# Subtest: container tone follows state and health
+ok 83 - container tone follows state and health
+  ---
+  duration_ms: 0.125245
+  type: 'test'
+  ...
+# Subtest: durations and compact numbers read well
+ok 84 - durations and compact numbers read well
+  ---
+  duration_ms: 0.245002
+  type: 'test'
+  ...
+# Subtest: the log filter is a plain, case-insensitive substring test with a line cap
+ok 85 - the log filter is a plain, case-insensitive substring test with a line cap
+  ---
+  duration_ms: 0.921904
+  type: 'test'
+  ...
+# Subtest: the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+ok 86 - the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+  ---
+  duration_ms: 0.216277
+  type: 'test'
+  ...
+# Subtest: the Coding agents page is offered in every role (B4 agents matrix)
+ok 87 - the Coding agents page is offered in every role (B4 agents matrix)
+  ---
+  duration_ms: 0.176504
+  type: 'test'
+  ...
+# Subtest: agent context window: digits only, 8192..2000000 (CWE-20)
+ok 88 - agent context window: digits only, 8192..2000000 (CWE-20)
+  ---
+  duration_ms: 0.549534
+  type: 'test'
+  ...
+1..88
+# tests 90
+# suites 2
+# pass 90
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 530.420389
+
+> p2p-ai-desktop@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2123 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.84 kB │ gzip:   0.51 kB
+dist/assets/index-6tQpxXhQ.css   28.46 kB │ gzip:   6.58 kB
+dist/assets/index-CnjWSISW.js   580.57 kB │ gzip: 172.49 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-tooltip/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-tooltip/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-visually-hidden/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-visually-hidden/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-presence/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-presence/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-primitive/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-primitive/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-portal/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-portal/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-focus-scope/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-focus-scope/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-popper/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-popper/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-arrow/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-arrow/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/context.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/context.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/Icon.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/Icon.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+✓ built in 414ms
+found 0 vulnerabilities
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling hashbrown v0.17.1
+   Compiling equivalent v1.0.3
+   Compiling smallvec v1.16.5
+   Compiling libc v0.2.191
+   Compiling pkg-config v0.3.34
+   Compiling syn v3.0.10
+   Compiling indexmap v2.14.2
+   Compiling winnow v0.5.40
+   Compiling heck v0.5.0
+   Compiling target-lexicon v0.12.16
+   Compiling syn v2.0.119
+   Compiling cfg-expr v0.15.8
+   Compiling version-compare v0.2.1
+   Compiling version_check v0.9.5
+   Compiling autocfg v1.5.1
+   Compiling synstructure v0.14.0
+    Checking pin-project-lite v0.2.17
+    Checking futures-core v0.3.34
+    Checking memchr v2.8.3
+   Compiling siphasher v1.0.4
+   Compiling phf_shared v0.13.1
+    Checking once_cell v1.21.4
+    Checking bitflags v2.13.2
+    Checking slab v0.4.12
+   Compiling fastrand v2.5.0
+   Compiling winnow v1.0.5
+   Compiling phf_generator v0.13.1
+   Compiling stable_deref_trait v1.2.1
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling serde_derive v1.0.229
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling cfg-if v1.0.5
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+    Checking futures-io v0.3.34
+   Compiling zmij v1.0.23
+   Compiling zerofrom v0.1.8
+   Compiling semver v1.0.28
+   Compiling yoke v0.8.4
+   Compiling futures-macro v0.3.34
+   Compiling proc-macro-error-attr v1.0.4
+    Checking futures-task v0.3.34
+   Compiling syn v1.0.109
+    Checking futures-util v0.3.34
+   Compiling toml_datetime v0.6.3
+   Compiling serde_spanned v0.6.9
+   Compiling toml_edit v0.20.2
+   Compiling proc-macro-error v1.0.4
+   Compiling zerovec v0.11.9
+    Checking typenum v1.20.1
+   Compiling parking_lot_core v0.9.12
+   Compiling phf_macros v0.13.1
+   Compiling thiserror v2.0.21
+   Compiling thiserror v1.0.69
+   Compiling toml v0.8.2
+   Compiling proc-macro-crate v2.0.2
+   Compiling system-deps v6.2.2
+   Compiling thiserror-impl v1.0.69
+   Compiling thiserror-impl v2.0.21
+   Compiling getrandom v0.4.3
+   Compiling glib-sys v0.18.1
+   Compiling gobject-sys v0.18.0
+   Compiling gio-sys v0.18.1
+   Compiling gdk-sys v0.18.2
+   Compiling gdk-pixbuf-sys v0.18.0
+   Compiling atk-sys v0.18.2
+   Compiling pango-sys v0.18.0
+   Compiling cairo-sys-rs v0.18.2
+   Compiling num-conv v0.2.2
+   Compiling time-core v0.1.9
+   Compiling heck v0.4.1
+   Compiling typeid v1.0.3
+   Compiling glib-macros v0.18.5
+    Checking futures-executor v0.3.34
+   Compiling tinystr v0.8.5
+   Compiling rustc_version v0.4.1
+   Compiling phf_codegen v0.13.1
+    Checking futures-channel v0.3.34
+   Compiling litemap v0.8.3
+   Compiling strsim v0.11.1
+   Compiling utf_types v1.0.0
+   Compiling writeable v0.6.4
+   Compiling ident_case v1.0.1
+   Compiling shlex v2.0.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling find-msvc-tools v0.1.15
+   Compiling itoa v1.0.19
+   Compiling cc v1.11.2
+   Compiling darling_core v0.24.1
+   Compiling utf8_iter v1.1.0
+   Compiling icu_locale_core v2.4.0
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling erased-serde v0.4.11
+    Checking glib v0.18.5
+   Compiling icu_collections v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling gtk-sys v0.18.2
+   Compiling new_debug_unreachable v1.0.6
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling phf v0.13.1
+   Compiling darling_macro v0.24.1
+   Compiling string_cache_codegen v0.6.1
+   Compiling generic-array v0.14.7
+   Compiling darling v0.24.1
+   Compiling serde_json v1.0.157
+   Compiling gio v0.18.4
+   Compiling precomputed-hash v0.1.1
+   Compiling anyhow v1.0.104
+    Checking parking v2.2.1
+   Compiling serde_with_macros v3.24.0
+   Compiling web_atoms v0.2.6
+   Compiling icu_properties v2.4.0
+   Compiling parking_lot v0.12.5
+   Compiling icu_normalizer v2.4.0
+    Checking hybrid-array v0.4.15
+   Compiling string_cache v0.9.0
+   Compiling idna_adapter v1.2.2
+   Compiling serde_spanned v1.1.3
+    Checking log v0.4.35
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling percent-encoding v2.3.2
+   Compiling dtoa v1.0.11
+   Compiling dtoa-short v0.3.5
+   Compiling form_urlencoded v1.2.3
+   Compiling toml v1.2.1+spec-1.1.0
+   Compiling uuid v1.29.2
+   Compiling idna v1.1.0
+   Compiling tendril v0.5.1
+   Compiling selectors v0.38.0
+   Compiling aho-corasick v1.1.5
+   Compiling cssparser-macros v0.7.1
+   Compiling derive_more-impl v2.1.1
+   Compiling indexmap v1.9.3
+   Compiling regex-syntax v0.8.11
+   Compiling alloc-no-stdlib v3.0.0
+   Compiling camino v1.2.6
+   Compiling alloc-stdlib v0.3.0
+   Compiling derive_more v2.1.1
+   Compiling cssparser v0.37.0
+   Compiling markup5ever v0.39.0
+   Compiling regex-automata v0.4.18
+   Compiling url v2.5.9
+   Compiling toml_edit v0.25.19+spec-1.1.0
+   Compiling enumflags2_derive v0.7.12
+   Compiling servo_arc v0.4.3
+   Compiling serde_derive_internals v0.29.1
+   Compiling num-traits v0.2.19
+   Compiling memoffset v0.9.1
+   Compiling powerfmt v0.2.1
+   Compiling schemars v0.8.22
+   Compiling bit-vec v0.8.0
+   Compiling hashbrown v0.12.3
+   Compiling rustc-hash v2.1.3
+   Compiling fnv v1.0.7
+   Compiling web-time v1.1.0
+   Compiling deranged v0.5.9
+   Compiling cfb v0.14.0
+   Compiling time v0.3.55
+   Compiling bit-set v0.8.0
+   Compiling schemars_derive v0.8.22
+   Compiling regex v1.13.1
+   Compiling proc-macro-crate v3.5.0
+   Compiling html5ever v0.39.0
+   Compiling brotli-decompressor v6.3.2
+    Checking cairo-rs v0.18.5
+   Compiling jsonptr v0.7.1
+    Checking gdk-pixbuf v0.18.5
+    Checking pango v0.18.3
+    Checking crypto-common v0.2.2
+    Checking event-listener v5.4.2
+    Checking concurrent-queue v2.5.0
+   Compiling field-offset v0.3.6
+   Compiling quick-xml v0.42.0
+   Compiling toml_edit v0.19.15
+   Compiling cargo-platform v0.1.9
+   Compiling zvariant_utils v4.2.0
+   Compiling base64 v0.23.1
+   Compiling same-file v1.0.6
+    Checking bytes v1.12.1
+   Compiling tauri-utils v2.10.2
+   Compiling dunce v1.0.5
+   Compiling rustix v1.1.6
+   Compiling dyn-clone v1.0.20
+   Compiling foldhash v0.2.0
+   Compiling dom_query v0.28.0
+   Compiling proc-macro-crate v1.3.1
+   Compiling http v1.5.0
+   Compiling zvariant_derive v5.15.1
+   Compiling plist v1.10.3
+   Compiling walkdir v2.5.0
+    Checking gdk v0.18.2
+   Compiling cargo_metadata v0.19.2
+    Checking event-listener-strategy v0.5.4
+   Compiling json-patch v4.2.0
+   Compiling brotli v9.1.2
+   Compiling serde-untagged v0.1.9
+   Compiling urlpattern v0.6.0
+   Compiling infer v0.22.0
+    Checking futures-lite v2.6.1
+   Compiling serde_with v3.24.0
+   Compiling javascriptcore-rs-sys v1.1.1
+   Compiling soup3-sys v0.5.0
+   Compiling gtk v0.18.2
+   Compiling simd-adler32 v0.3.10
+    Checking linux-raw-sys v0.12.1
+   Compiling ctor v1.0.14
+   Compiling glob v0.3.4
+   Compiling gtk3-macros v0.18.2
+    Checking atk v0.18.2
+   Compiling ring v0.17.14
+   Compiling time-macros v0.2.32
+   Compiling webkit2gtk-sys v2.0.2
+   Compiling async-io v2.6.0
+   Compiling x11 v2.21.0
+   Compiling adler2 v2.0.1
+    Checking cmov v0.5.4
+   Compiling option-ext v0.2.0
+   Compiling crc32fast v1.5.5
+   Compiling dirs-sys v0.5.0
+    Checking polling v3.11.0
+    Checking ctutils v0.4.8
+    Checking num-integer v0.1.47
+   Compiling enumflags2 v0.7.12
+   Compiling embed-resource v3.0.12
+    Checking block-buffer v0.12.1
+    Checking block-padding v0.4.2
+   Compiling gdkx11-sys v0.18.2
+   Compiling zcheapstr v1.4.0
+    Checking errno v0.3.15
+   Compiling endi v1.1.1
+    Checking bitflags v1.3.2
+    Checking async-task v4.7.1
+    Checking const-oid v0.10.3
+    Checking digest v0.11.3
+   Compiling zvariant v5.15.1
+    Checking signal-hook-registry v1.4.8
+    Checking inout v0.2.6
+   Compiling tauri-winres v0.3.7
+   Compiling dirs v7.0.0
+   Compiling miniz_oxide v0.9.1
+    Checking async-channel v2.5.0
+   Compiling cargo_toml v1.0.1
+    Checking dpi v0.1.2
+   Compiling cookie v0.18.3
+   Compiling libdbus-sys v0.2.7
+   Compiling x11-dl v2.21.0
+   Compiling static_vcruntime v3.0.0
+    Checking raw-window-handle v0.6.2
+    Checking zeroize v1.9.1
+    Checking atomic-waker v1.1.2
+    Checking piper v0.2.5
+   Compiling tauri-build v2.7.4
+    Checking rustls-pki-types v1.16.0
+   Compiling flate2 v1.1.11
+   Compiling zbus_names v4.3.5
+    Checking async-signal v0.2.14
+    Checking cipher v0.5.2
+    Checking javascriptcore-rs v1.1.2
+    Checking num-bigint v0.4.8
+    Checking soup3 v0.5.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+    Checking async-lock v3.5.0
+    Checking getrandom v0.2.17
+   Compiling tracing-attributes v0.1.31
+   Compiling serde_repr v0.1.21
+    Checking tracing-core v0.1.36
+   Compiling httparse v1.10.1
+    Checking cpufeatures v0.3.1
+    Checking untrusted v0.9.0
+    Checking tracing v0.1.44
+    Checking async-process v2.5.0
+   Compiling png v0.18.1
+    Checking num-rational v0.4.2
+   Compiling digest v0.10.7
+   Compiling zbus_macros v5.19.0
+    Checking webkit2gtk v2.0.2
+    Checking blocking v1.7.0
+    Checking hmac v0.13.0
+    Checking async-executor v1.14.1
+    Checking num-iter v0.1.46
+    Checking num-complex v0.4.6
+    Checking async-broadcast v0.7.2
+    Checking crossbeam-channel v0.5.17
+   Compiling dlopen2_derive v0.4.3
+   Compiling async-recursion v1.2.0
+   Compiling async-trait v0.1.92
+    Checking ordered-stream v0.2.0
+   Compiling byteorder v1.5.0
+   Compiling tauri-runtime v2.12.2
+    Checking hex v0.4.3
+    Checking cpubits v0.1.1
+   Compiling rustls v0.23.46
+   Compiling wry v0.57.2
+   Compiling cpufeatures v0.2.17
+    Checking zbus v5.19.0
+   Compiling sha2 v0.10.9
+    Checking aes v0.9.4
+   Compiling ico v0.6.0
+    Checking dlopen2 v0.8.2
+    Checking num v0.4.3
+    Checking hkdf v0.13.0
+    Checking dbus v0.9.12
+    Checking rustls-webpki v0.103.17
+    Checking sha2 v0.11.1
+    Checking cbc v0.2.1
+    Checking gdkx11 v0.18.2
+   Compiling tauri v2.12.5
+    Checking gdkwayland-sys v0.18.2
+   Compiling muda v0.20.0
+    Checking subtle v2.6.1
+   Compiling tauri-runtime-wry v2.12.3
+   Compiling getrandom v0.3.4
+    Checking tao v0.37.2
+    Checking ureq-proto v0.7.1
+    Checking secret-service v5.2.0
+   Compiling tauri-codegen v2.7.4
+    Checking webpki-roots v1.0.12
+    Checking keyring-core v1.1.0
+    Checking keyboard-types v0.8.3
+   Compiling serialize-to-javascript-impl v0.1.2
+   Compiling rfd v0.15.4
+    Checking utf8-zero v0.8.1
+   Compiling p2p-desktop-core v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Desktop/core)
+    Checking ureq v3.5.2
+   Compiling tauri-macros v2.7.4
+    Checking serialize-to-javascript v0.1.2
+    Checking zbus-secret-service-keyring-store v1.0.1
+   Compiling p2p-desktop v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Desktop/app/src-tauri)
+    Checking tokio v1.54.1
+    Checking mime v0.3.18
+    Checking keyring v4.2.0
+    Finished `dev` profile [unoptimized] target(s) in 1m 02s
+   Compiling serde_core v1.0.229
+   Compiling pin-project-lite v0.2.17
+   Compiling futures-core v0.3.34
+   Compiling glib-sys v0.18.1
+   Compiling slab v0.4.12
+   Compiling smallvec v1.16.5
+   Compiling futures-io v0.3.34
+   Compiling gobject-sys v0.18.0
+   Compiling futures-task v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling typenum v1.20.1
+   Compiling gio-sys v0.18.1
+   Compiling stable_deref_trait v1.2.1
+   Compiling yoke v0.8.4
+   Compiling thiserror v1.0.69
+   Compiling futures-channel v0.3.34
+   Compiling cairo-sys-rs v0.18.2
+   Compiling gdk-pixbuf-sys v0.18.0
+   Compiling pango-sys v0.18.0
+   Compiling crossbeam-utils v0.8.23
+   Compiling zerovec v0.11.9
+   Compiling bitflags v2.13.2
+   Compiling serde v1.0.229
+   Compiling futures-executor v0.3.34
+   Compiling gdk-sys v0.18.2
+   Compiling glib v0.18.5
+   Compiling parking v2.2.1
+   Compiling hybrid-array v0.4.15
+   Compiling tinystr v0.8.5
+   Compiling icu_locale_core v2.4.0
+   Compiling potential_utf v0.1.6
+   Compiling atk-sys v0.18.2
+   Compiling zerotrie v0.2.5
+   Compiling icu_collections v2.4.0
+   Compiling percent-encoding v2.3.2
+   Compiling fastrand v2.5.0
+   Compiling gtk-sys v0.18.2
+   Compiling icu_provider v2.4.0
+   Compiling crypto-common v0.2.2
+   Compiling event-listener v5.4.2
+   Compiling concurrent-queue v2.5.0
+   Compiling uuid v1.29.2
+   Compiling event-listener-strategy v0.5.4
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling num-traits v0.2.19
+   Compiling memoffset v0.9.1
+   Compiling proc-macro2 v1.0.107
+   Compiling futures-lite v2.6.1
+   Compiling linux-raw-sys v0.12.1
+   Compiling quote v1.0.47
+   Compiling idna_adapter v1.2.2
+   Compiling field-offset v0.3.6
+   Compiling serde_json v1.0.157
+   Compiling cmov v0.5.4
+   Compiling ctutils v0.4.8
+   Compiling time v0.3.55
+   Compiling rustix v1.1.6
+   Compiling idna v1.1.0
+   Compiling javascriptcore-rs-sys v1.1.1
+   Compiling soup3-sys v0.5.0
+   Compiling gio v0.18.4
+   Compiling cairo-rs v0.18.5
+   Compiling atk v0.18.2
+   Compiling syn v3.0.10
+   Compiling polling v3.11.0
+   Compiling num-integer v0.1.47
+   Compiling form_urlencoded v1.2.3
+   Compiling block-padding v0.4.2
+   Compiling block-buffer v0.12.1
+   Compiling errno v0.3.15
+   Compiling bitflags v1.3.2
+   Compiling async-task v4.7.1
+   Compiling const-oid v0.10.3
+   Compiling digest v0.11.3
+   Compiling signal-hook-registry v1.4.8
+   Compiling inout v0.2.6
+   Compiling url v2.5.9
+   Compiling async-io v2.6.0
+   Compiling zvariant_utils v4.2.0
+   Compiling x11 v2.21.0
+   Compiling async-channel v2.5.0
+   Compiling enumflags2 v0.7.12
+   Compiling zcheapstr v1.4.0
+   Compiling dpi v0.1.2
+   Compiling raw-window-handle v0.6.2
+   Compiling atomic-waker v1.1.2
+   Compiling zeroize v1.9.1
+   Compiling piper v0.2.5
+   Compiling zvariant v5.15.1
+   Compiling rustls-pki-types v1.16.0
+   Compiling gdkx11-sys v0.18.2
+   Compiling async-signal v0.2.14
+   Compiling cipher v0.5.2
+   Compiling javascriptcore-rs v1.1.2
+   Compiling webkit2gtk-sys v2.0.2
+   Compiling num-bigint v0.4.8
+   Compiling jsonptr v0.7.1
+   Compiling async-lock v3.5.0
+   Compiling cfb v0.14.0
+   Compiling generic-array v0.14.7
+   Compiling erased-serde v0.4.11
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling tracing-core v0.1.36
+   Compiling phf_shared v0.13.1
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling getrandom v0.2.17
+   Compiling cpufeatures v0.3.1
+   Compiling untrusted v0.9.0
+   Compiling ring v0.17.14
+   Compiling tracing v0.1.44
+   Compiling toml v1.2.1+spec-1.1.0
+   Compiling phf v0.13.1
+   Compiling serde-untagged v0.1.9
+   Compiling infer v0.22.0
+   Compiling zbus_names v4.3.5
+   Compiling async-process v2.5.0
+   Compiling num-rational v0.4.2
+   Compiling json-patch v4.2.0
+   Compiling blocking v1.7.0
+   Compiling cookie v0.18.3
+   Compiling x11-dl v2.21.0
+   Compiling libdbus-sys v0.2.7
+   Compiling urlpattern v0.6.0
+   Compiling hmac v0.13.0
+   Compiling gdk-pixbuf v0.18.5
+   Compiling pango v0.18.3
+   Compiling soup3 v0.5.0
+   Compiling async-executor v1.14.1
+   Compiling gdk v0.18.2
+   Compiling num-iter v0.1.46
+   Compiling plist v1.10.3
+   Compiling num-complex v0.4.6
+   Compiling async-broadcast v0.7.2
+   Compiling serde_with v3.24.0
+   Compiling crossbeam-channel v0.5.17
+   Compiling parking_lot_core v0.9.12
+   Compiling ordered-stream v0.2.0
+   Compiling semver v1.0.28
+   Compiling cpubits v0.1.1
+   Compiling hex v0.4.3
+   Compiling aes v0.9.4
+   Compiling zbus v5.19.0
+   Compiling dlopen2 v0.8.2
+   Compiling parking_lot v0.12.5
+   Compiling tauri-utils v2.10.2
+   Compiling num v0.4.3
+   Compiling hkdf v0.13.0
+   Compiling dbus v0.9.12
+   Compiling gtk v0.18.2
+   Compiling gdkx11 v0.18.2
+   Compiling rustls-webpki v0.103.17
+   Compiling httparse v1.10.1
+   Compiling sha2 v0.11.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling cbc v0.2.1
+   Compiling gdkwayland-sys v0.18.2
+   Compiling subtle v2.6.1
+   Compiling rustls v0.23.46
+   Compiling secret-service v5.2.0
+   Compiling digest v0.10.7
+   Compiling ureq-proto v0.7.1
+   Compiling webpki-roots v1.0.12
+   Compiling keyboard-types v0.8.3
+   Compiling keyring-core v1.1.0
+   Compiling utf8-zero v0.8.1
+   Compiling serialize-to-javascript v0.1.2
+   Compiling ureq v3.5.2
+   Compiling zbus-secret-service-keyring-store v1.0.1
+   Compiling sha2 v0.10.9
+   Compiling getrandom v0.3.4
+   Compiling p2p-desktop v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Desktop/app/src-tauri)
+   Compiling tokio v1.54.1
+   Compiling mime v0.3.18
+   Compiling p2p-desktop-core v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Desktop/core)
+   Compiling keyring v4.2.0
+   Compiling rfd v0.15.4
+   Compiling webkit2gtk v2.0.2
+   Compiling tao v0.37.2
+   Compiling muda v0.20.0
+   Compiling wry v0.57.2
+   Compiling tauri-runtime v2.12.2
+   Compiling tauri-runtime-wry v2.12.3
+   Compiling tauri v2.12.5
+    Finished `test` profile [unoptimized] target(s) in 46.10s
+     Running unittests src/main.rs (target/debug/build/p2p-desktop/c6b81f86d1f51a6a/out/p2p_desktop-c6b81f86d1f51a6a)
+
+running 5 tests
+test tests::setup_dir_must_hold_our_files ... ok
+test tests::the_file_window_takes_only_listed_kinds_and_plain_names ... ok
+test tests::pump_sends_masked_bounded_lines ... ok
+test tests::verbatim_windows_paths_become_plain ... ok
+test tests::output_masks_secret_shapes_and_is_bounded ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

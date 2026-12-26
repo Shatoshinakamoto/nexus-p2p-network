@@ -15,6 +15,9 @@
 | `npm run release` | `tauri build --no-bundle`: builds the view and a release `p2p-desktop` binary with the view embedded, without installers | Use this, never plain `cargo build --release`: that leaves Tauri in dev mode, so the window loads `127.0.0.1:5173` and shows "can't reach this page". The shell refuses to compile in that state (`compile_error!` in `main.rs`). On a PC whose default Rust toolchain is GNU, set `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-msvc` first |
 | `npm run tauri build` | Builds the installers for this platform into `src-tauri/target/release/bundle/` | Unsigned until step 8 (release) |
 
+`npm run ui-smoke` reads `SMOKE_SCHEME` (`light` or `dark`: one theme only, so the two can run side by side; default both) and
+`SMOKE_TIMEOUT_MS` (how long one step may wait; default 30000). Neither changes what is checked.
+
 Rust shell checks: `cd src-tauri && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test`.
 Tauri CLI reference: https://v2.tauri.app/reference/cli/ .
 

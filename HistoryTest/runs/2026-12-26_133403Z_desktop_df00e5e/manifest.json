@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d999157c2236221fa3449a3c5d56e6895767de0f3fa9b6c9987688c855973d31",
+   "size": 1445
+  },
+  "command.txt": {
+   "sha256": "b45270e112c529112e6573ef89d3abf19f7dbaa9d1a5aade8ba573cab1f0f3a4",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "4794b63d001638f9cc7912a2fad38b02f3dd13480087cffb15900c434701fb3a",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "a63c473b013a2d31e6af5fe08c4baf266f9a642b8f8d0e5e8c2361ddbaca387b",
+   "size": 17064
+  },
+  "results/summary.txt": {
+   "sha256": "c24fa08bfa220355b18fd890c45f77f18ac3849a1ab59adfaab385afe7b436a6",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d05338c0d6d734d88bbd7c6f013890d75954822d07f33c5167cfda7c5f601d53",
+  "run_id": "2026-12-26_133357Z_desktop_df00e5e"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "claude/project-thread-nt08zq",
+  "collected_utc": "",
+  "commit": "df00e5ea",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:34:03Z",
+  "dirty": false,
+  "duration_s": 47.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_133403Z_desktop_df00e5e",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "easy-use-interface",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop app in Chromium: every page, pickers, search, simple view, light and dark",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

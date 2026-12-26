@@ -86,6 +86,7 @@ The following active plans were added after the original 2026-12-05 source regis
 | [pay-quotes.md](../features/pay-quotes.md) | Signed price quotes for paid jobs | Quote/pricing surface only; does not itself settle payment. |
 | [paid-jobs.md](../features/paid-jobs.md) | x402 payment verification, settlement and receipts | Partial/opt-in; verify every chain/facilitator path and replay/refund behavior before production claims. |
 | [nexus-agent-workflow-integration.md](../features/nexus-agent-workflow-integration.md) | NEXUS workflow contract at the P2P gateway/node boundary | Partial: shared strict Go validator now lives in `P2P-AI-Nodes/Go/workflowcontract` and the gateway delegates to it; common positive/negative fixtures are consumed by Rust and Go. Dispatch, signed leases and worker-local policy enforcement remain open. |
+| [desktop-easy-use.md](../features/desktop-easy-use.md) | UIX-30: the desktop app offers choices instead of text boxes, a short page list and search. Row and plan: `docs/roadmap/EASY-USE-INTERFACE-PLAN.md` in nexus-engine | Built and tested 2026-12-26 in the browser and by unit tests; the file windows still need a look on a real desktop. The gateway admin and web pages are the next part of the row. |
 
 ## Related repositories
 

@@ -1,3 +1,34 @@
+## 2026-12-26 — Gateway admin page: lists of usual values (UIX-30)
+- **Type:** hardening by design of a new feature, and two faults in the config wizard that were not security faults
+- **CVE / CWE / advisory:** none; CWE-20, CWE-79, CWE-319, CWE-400, CWE-522, CWE-602; NIST SI-10
+- **Severity:** not scored
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway` (`config_choices.go`, `admin_ui.go`, `assets/`), `decentralized/gateway-core/assets`
+- **What changed:** the admin-only schema route also sends usual values. The page writes them with `textContent`, at most 300 a list.
+  A secret never gets a list, and a test refuses one. Values that open the gateway to other computers say so. After a refused check
+  the page leads to the setting to fix and never to the one that turns TLS off. The limit of settings per check went from 128 to 512;
+  each value is still at most 4096 characters and the body limit is unchanged.
+- **Why it is secure now:** a list only suggests. The gateway checks every value as before (NIST SI-10, CWE-602), and the page still
+  runs under `default-src 'none'` with no inline code.
+- **Dependencies:** none added.
+- **Verification:** `TestConfigChoicesPass`, `TestConfigChoicesCover`, `TestProposedSettingsLimit`, `TestAdminPagePickers`, and the
+  browser check. Runs: [Go gateway](../HistoryTest/runs/2026-12-26_165939Z_gateway-go_ab7755b/RUN.md), [TypeScript gateway and conformance](../HistoryTest/runs/2026-12-26_165939Z_gateway-ts_ab7755b/RUN.md), [browser](../HistoryTest/runs/2026-12-26_165941Z_admin-page_ab7755b/RUN.md), [desktop](../HistoryTest/runs/2026-12-26_170333Z_desktop_ab7755b/RUN.md).
+
+## 2026-12-26 — Desktop app: file windows and pickers (UIX-30)
+- **Type:** hardening by design of a new feature; no fault was fixed
+- **CVE / CWE / advisory:** none; CWE-20, CWE-22, CWE-79, CWE-93, CWE-400; NIST AC-3, AC-6, SI-10
+- **Severity:** not scored; new surface: two shell commands that open the system's file window
+- **Affected:** `P2P-AI-Desktop/app` (`src/easy.ts`, `src/components/ui/pickers.tsx`, `src-tauri/src/main.rs`)
+- **What changed:** `pick_file` and `pick_save_file` take a kind from an allow-list and a plain file name, and return one path the
+  person chose. The page still has no file or dialog permission. Lists show names from gateways, nodes and Ollama as text,
+  at most 300. Secrets are not offered in the settings picker.
+- **Why it is secure now:** least privilege (NIST AC-6): the person's own choice in the system's window is the only way a path
+  comes back, and every command that uses the path or value checks it again.
+- **Dependencies:** none added.
+- **Residual risk:** the windows have not been opened on a real desktop yet.
+- **Verification:** hostile names, kinds and values in `tests/easy.test.ts` and the shell's tests; the browser test under the
+  app's Content-Security-Policy. Runs: [desktop CI job](../HistoryTest/runs/2026-12-26_133357Z_desktop_df00e5e/RUN.md),
+  [browser test](../HistoryTest/runs/2026-12-26_133403Z_desktop_df00e5e/RUN.md).
+
 ## 2026-12-26 — Public test keys in the secret scan's exception list
 - **Type:** accepted risk (false positives)
 - **CVE / CWE / advisory:** none
