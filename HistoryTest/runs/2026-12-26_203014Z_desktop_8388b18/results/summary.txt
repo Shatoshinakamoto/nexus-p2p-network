@@ -1,0 +1,11 @@
+id: 2026-12-26_203014Z_desktop_8388b18
+verdict: pass
+verdict_reason: not recorded
+passed: 7
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 8388b18feae69c8c7f58c6a0fc503b4e0e80fbe7
+machine: cloud

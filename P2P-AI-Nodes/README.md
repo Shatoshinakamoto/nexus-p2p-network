@@ -16,7 +16,7 @@ Contract: [`spec/NODE-SPEC.md`](spec/NODE-SPEC.md). Conformance vectors: [`spec/
 | Rust | [`Rust/`](Rust/README.md) | `cargo test` | 23 passed |
 | C++ | [`CPP/`](CPP/README.md) | `cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build` | 25 passed |
 
-The skipped/opt-in test is the real-Ollama test (`P2P_REAL_OLLAMA=1`); Ollama was not installed on the build machine, so it has never run against a real Ollama.
+The skipped/opt-in test is the real-Ollama test (`P2P_REAL_OLLAMA=1`); Ollama was not installed on the build machine of this table. Runs with a real Ollama are archived in [`HistoryTest/`](../HistoryTest/README.md) (area `ollama` and the Docker matrix runs).
 
 ## Feature parity
 

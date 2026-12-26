@@ -202,7 +202,7 @@ func (g *Gateway) agentSpawnCall(ctx context.Context, run *agentRun, step, n int
 			child.KeepArtifacts = parent.KeepArtifacts
 		}
 		if toolNeedsApproval(t) && child.ApprovalTimeoutS == 0 {
-			child.ApprovalTimeoutS = int(agentDefaultApprovalTimeout.Seconds())
+			child.ApprovalTimeoutS = defaultApprovalS(child.TimeoutS)
 		}
 	}
 	msgs := []Map{{"role": "system", "content": "You are a helper agent. Another agent gave you the task below; do it with your tools and " +

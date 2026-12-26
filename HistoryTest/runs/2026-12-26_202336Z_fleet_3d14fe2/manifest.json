@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "206916f0867b5df4a312fcceb48c3f9fc337d7f0b2c0a9fe5f21e29cddd3db6b",
+   "size": 1420
+  },
+  "artifacts/rerun.sh": {
+   "sha256": "68bb775d13ee99088eb42f39701f729dc324449937da4ffdc1f3dc5979bcd7c8",
+   "size": 1779
+  },
+  "command.txt": {
+   "sha256": "c3d5cc9ed9f321536650673c1defd57ae7b194d42fe1a812f65bbdf5423f848a",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "4267b28a37ef6e7f2931705bf4693c008326e65918560ee2832a3e3a49132276",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "b4ee3995e1f1ae143e6de4c626bbc745bec3fa18712d2b11f03fc03fe807767d",
+   "size": 646
+  },
+  "results/summary.txt": {
+   "sha256": "8830fcd0a88d5d701116a4fef451eb9ba1ab155be3f9fdfe21b744fa94bec815",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "22a6243e2e4389e19e1345563054fb55895a8fdb8d1f186d41b74dd6c73f7b2d",
+  "run_id": "2026-12-26_200314Z_fleet_115d4e3"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3d14fe20748fd109e91173e35e973293dee74121",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T20:23:36Z",
+  "dirty": false,
+  "duration_s": 510.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_202336Z_fleet_3d14fe2",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Fleet rows after joining main: Go packages with the race detector, bundle list, scanners",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

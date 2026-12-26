@@ -1,7 +1,7 @@
 # Scheduled prompts and shared ratings for the chat app (design, ADR-059)
 
 Status: **accepted** (2026-12-07; S1-S5 answered by the maintainer). Gateway phases SF1 and SF2 are **built**
-(2026-12-07): see the guide [chat-schedules-feedback.md](chat-schedules-feedback.md). SF3 (chat app) follows. It is the gateway part of the P2P-AI-Private chat
+(2026-12-07): see the guide [chat-schedules-feedback.md](chat-schedules-feedback.md). SF3 (chat app) follows. It is the gateway part of the private master's chat
 frontend phase PRV-23l (plan items H1 "scheduled prompts and recurring tasks with results in a chat" and C8 "share
 thumbs ratings, opt-in"). Building starts after the maintainer approves this page and [ADR-059](../DECISIONS.md) and
 answers the choices in section 9. Until then the recommended answer is shown as the planned behaviour.
@@ -113,7 +113,7 @@ Another key's schedule answers 404 (not 403), so ids cannot be probed (CWE-639).
   `up` never raises a level (reputation.go rules). With the feed on, the serving node's id is kept with the rating for 7 days
   for this count only, then removed; it is never shown in stats.
 
-### 2.4 Chat app (P2P-AI-Private, after the gateway)
+### 2.4 Chat app (the private master repository, after the gateway)
 
 * **Schedules** view: "Schedule this prompt" from the composer (copies the draft, model, instructions and run
   settings), a repeat picker, the list with next run, Pause/Resume, Run now, Delete (second click).
@@ -174,7 +174,7 @@ to check for CVEs beyond the Go toolchain (`govulncheck` runs with each build ph
 |---|---|---|
 | SF1 | Schedule store (sealed), routes, scheduler loop, caps, kill switch, audit lines | P2P-AI |
 | SF2 | Feedback route, admin stats, retention | P2P-AI |
-| SF3 | Chat app Schedules view, inbox, "Schedule this prompt", "Share my ratings" (PRV-23l part 2) | P2P-AI-Private |
+| SF3 | Chat app Schedules view, inbox, "Schedule this prompt", "Share my ratings" (PRV-23l part 2) | The private master repository |
 
 ## 8. Troubleshooting (planned messages)
 
@@ -198,7 +198,7 @@ to check for CVEs beyond the Go toolchain (`govulncheck` runs with each build ph
 
 ## 10. Sources
 
-* P2P-AI-Private chat plan, items H1 and C8 (`docs/features/chat-frontend-plan.md`).
+* The private master's chat plan, items H1 and C8 (`docs/features/chat-frontend-plan.md`).
 * Missions engine (ADR-022 slice X3): re-authorization each cycle and caps, reused here.
 * Connector token store (ADR-058 CN1): sealing pattern reused with its own key.
 * NIST SP 800-38D (GCM), SP 800-57 (key separation).

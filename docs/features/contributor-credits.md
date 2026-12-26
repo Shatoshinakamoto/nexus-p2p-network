@@ -130,7 +130,7 @@ export GATEWAY_CONTRIBUTOR_TERMS_VERSION=2026-11 # optional
 
 | Setting | Type | Default | Allowed | Effect and security |
 |---|---|---|---|---|
-| `GATEWAY_CREDITS` | bool | `false` | true words | Turns the ledger and credits on. Needs reputation and approval; refused with Redis. |
+| `GATEWAY_CREDITS` | bool | `false` | true words | Turns the ledger and credits on. Needs reputation and approval. With `GATEWAY_REDIS_URL` the ledger is shared in Redis. |
 | `GATEWAY_CREDITS_HOLD_DAYS` | number | `7` | 0.01 to 90 | How long served tokens wait before they can be spent. Longer gives checks more time to catch a bad node. |
 | `GATEWAY_CREDITS_FILE` | path | empty (memory only) | a writable path | Owner-only ledger file, saved by the maintenance loop. Needs `GATEWAY_CREDITS`. Not with `GATEWAY_REDIS_URL`. |
 | `GATEWAY_CREDITS_NEXUS_SAVED` | bool | `false` | `1`, `true`, `yes`, `on` (any case); anything else is off | Also credit prompt tokens a NEXUS node saved by packing, within the bounds in section 2. Needs `GATEWAY_CREDITS`. Secure value: `false` unless you want to reward packing; the bounds keep the per-request ceiling unchanged either way. |

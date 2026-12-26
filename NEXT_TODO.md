@@ -505,7 +505,7 @@ All real profiles must:
 - [x] **A5 — Web-server P2P smoke + cloud Playwright passed:** authenticated session/CSRF, model listing and `/api/chat` pass in Docker (`189/0`–`233/0`), and Playwright `docker-p2p --browser` (`p2p-route.spec.ts`) passed in cloud with Go node 2026-11-21 (`docs/MASTER-TODO.md` §2). Remaining: PC Playwright run across remaining node images and streaming/progress browser assertions. Closed 2026-12-12; remaining work: PRC-A-19.
 - [x] **A6 — Verified on Windows Docker Desktop:** runner secrets, Compose project names, ephemeral ports, POSIX/Windows ACLs, and scoped volume cleanup verified (`docker-p2p` `189/0`–`233/0`, `STATUS.md`).
 - [x] **A7 — Run P2P Docker integration on Windows 11 Docker Desktop and Linux Docker Engine**; record results. **Windows 11 / Docker Desktop passed 2026-11-07–2026-11-09:** `scripts/p2p.py docker-p2p --model llama3.2:1b` (`201/0`, `189/0` across all 5 node images, `233/0` with model catalog & KV reservations). **Open:** Linux Docker Engine host run. Closed 2026-12-12; remaining work: PRC-E-23.
-- [ ] **A8 — Obtain the first passing CI Docker P2P integration result.** Blocked: GitHub Actions minutes are exhausted since 2026-11-02; manual/scheduled Windows PC `local_ci.py` runs (`HistoryTest/runs/2026-12-02_001430Z_local-ci_0ffec26`) stand in until CI returns.
+- [x] **A8 — Obtain the first passing CI Docker P2P integration result.** Closed 2026-12-26: "Gateway + node compose smoke" and "Root compose stack smoke" passed in [run 51941691355](https://github.com/Shatoshinakamoto/nexus-p2p-network/actions/runs/51941691355) of 2026-12-26 on `main` (f66277201). The first uses a stand-in for Ollama, the second a real one.
 - [x] **A9 — Run each node language against the same real Ollama profile**, first host-based then containerized. Containerized passed on Windows 11 Docker Desktop (`189/0` across all 5 node images; active setups narrowed to Go by `ADR-034`, 2026-11-23). **Open:** Linux Docker Engine host run. Closed 2026-12-12; remaining work: PRC-E-23.
 - [x] **A10 — Run gateway × node interoperability matrix and publish conformance report.** *(Superseded / narrowed — ADR-031, 2026-11-17 & ADR-034, 2026-11-23: 4×5 gateway×node matrix retired with Python/TS/Rust standalone gateways & `NodeBridge`; Go gateway × all 5 nodes passed `189/0` in Docker, `docker-negative` 37/37, `docker-restart` 34/34, and the 129/129 conformance suite runs against Go + `decentralized/gateway-core`.)*
 
@@ -520,7 +520,7 @@ Mirrors [docs/MASTER-TODO.md](docs/MASTER-TODO.md) section 16. Design: [docs/bra
 - [ ] Maintainer decision on proposed ADR-040 to ADR-045 ([docs/DECISIONS.md](docs/DECISIONS.md)).
 - [ ] Experiment queue priorities 1-3 first: exact KV accounting (D2), slot sweep (D1), `eta` probe (D6).
 - [~] Remaining queue items: D9, D14, D17, D22, D19, EV-1 offline evals/simulations done (PR #781 + `pass5_eval_test.go`, 2026-12-25); D4 and live PC traces remain.
-- [x] P2P-AI-Private exists (ADR-032 phase 3 merged there 2026-11-21; confirmed 2026-12-03).
+- [x] The private master repository exists (ADR-032 phase 3 merged there 2026-11-21; confirmed 2026-12-03).
 - [ ] RS-1 (public) then RS-2 (private: `cmd/master-gateway` + admin frontend skeleton); history and secrets scan (RS-5) before the public switch.
 
 ### 9.1.1 Pass 6 follow-ups (2026-12-03, all proposed)
@@ -540,7 +540,7 @@ Mirrors MASTER-TODO section 16.2. Audit: [docs/brainstorm/18-private-master-audi
 - [ ] Maintainer decision on proposed ADR-052 and ADR-053.
 - [x] Go audit for map-clear resets (ADR-053 step 4, needs Go). Done 2026-12-07 (P2P-AI PR 710: limiters, lockouts, rendezvous and licence pacing evict, never clear).
 - [x] Queue row 21 (overhead and class-signal measurement) — offline sweep (`batch3_eval_test.go`, 2026-12-25).
-- [ ] RS-5: remove the `P2P-AI-Private/` mirror and the zip before going public.
+- [ ] RS-5: remove the mirror of the private repository and the zip before going public.
 
 ### 9.1.3 Pass 9 follow-ups (2026-12-04)
 

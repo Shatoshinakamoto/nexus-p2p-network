@@ -40,7 +40,7 @@ On the node: `serve_public_network: true`.
 None new.
 
 ## 6. Limitations and known risks
-- Choosing the hub from discovery automatically (ranking by latency) is not built yet; the operator copies the hub address and key.
+- With this page alone the operator copies the hub address and key. The gateway can also choose the hub from discovery by latency: [public-offer-auto.md](public-offer-auto.md).
 - All five nodes report `serve_public_network`; a node that is too old to report counts as false and gets no public work.
 - A hub is a stranger: it sees prompts in plain text, and a malicious hub can send abusive prompts. Quotas and the federation caps bound the load.
 

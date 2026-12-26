@@ -857,6 +857,34 @@ func TestContextPoolEmbeddings(t *testing.T) {
 	eq(t, o.badSig, 0, "embed calls are signed")
 	o.mu.Unlock()
 
+	// The vector file cannot be read for a moment (a folder in its place gives such an error on every system): that
+	// search is lexical, and the next one uses the vectors again without a new build.
+	vecPath := filepath.Join(ae.env.gw.Cfg.WorkspaceDir, poolDirName, pid, "vectors.json")
+	forget := func() {
+		ae.env.gw.pool.mu.Lock()
+		delete(ae.env.gw.pool.cache, pid)
+		ae.env.gw.pool.mu.Unlock()
+	}
+	if err := os.Rename(vecPath, vecPath+".away"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(vecPath, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	forget()
+	if r := search(viewer, "credentials"); r.json["retrieval"] != "lexical" {
+		t.Fatalf("unreadable vectors: %s", r.text)
+	}
+	if err := os.Remove(vecPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(vecPath+".away", vecPath); err != nil {
+		t.Fatal(err)
+	}
+	if r := search(viewer, "credentials"); r.json["retrieval"] != "hybrid" {
+		t.Fatalf("readable again: %s", r.text)
+	}
+
 	// The node fails: the search answers lexically, it does not fail.
 	o.mu.Lock()
 	o.embedCode = 500

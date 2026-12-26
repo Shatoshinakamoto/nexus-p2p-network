@@ -1,0 +1,11 @@
+id: 2026-12-26_153031Z_gateway_b03f8c8
+verdict: pass
+verdict_reason: not recorded
+passed: 28
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: b03f8c8aad6aaed846f072f3243e6a5c95fa5f2e
+machine: cloud

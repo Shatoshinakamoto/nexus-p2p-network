@@ -1,15 +1,15 @@
-# 06 · Repository split: P2P-AI (public release) and P2P-AI-Private (master gateway and its frontend)
+# 06 · Repository split: P2P-AI (public release) and the private master repository (master gateway and its frontend)
 
 <!--
   Purpose: plan how the master gateway, its admin frontend and the later autopilot/auto-improve IDE move into the
-  existing private repository P2P-AI-Private, while P2P-AI becomes the public release repository.
+  existing private master repository, while P2P-AI becomes the public release repository.
   Covers what moves, what must stay public, the mechanism that avoids a drifting fork, the history clean-up before
   P2P-AI goes public, and the scoped admin access to opted-in gateways. Extends ADR-032 and ADR-037.
   Part of the Brainstormed.md notebook.
   Trust boundaries touched (when built): master -> member gateway admin commands (new, signed, scoped), the module
   and package boundary between the two repositories, repository visibility.
-  Status: brainstorm 2026-12-03, proposed ADR-043. Nothing on this page is built. P2P-AI-Private exists (confirmed by
-  the maintainer on 2026-12-03) and already holds ADR-032 phase 3 (P2P-AI-Private #1, 2026-11-21). An earlier draft of
+  Status: brainstorm 2026-12-03, proposed ADR-043. Nothing on this page is built. The private master repository exists (confirmed by
+  the maintainer on 2026-12-03) and already holds ADR-032 phase 3 (the private master repository, #1, 2026-11-21). An earlier draft of
   this page said it did not exist, because the sandbox's GitHub integration has no access to it (HTTP 403, not 404).
 -->
 
@@ -18,14 +18,14 @@
 ADR-032 decided four things that this page keeps:
 
 1. The master is "the Go gateway as an open root federation hub plus a small registry service, deployed from
-   `P2P-AI-Private`".
+   the private master repository".
 2. `decentralized/` is **copied**, not moved, to the private repository, because all nodes and the Go gateway use
    its protocol.
-3. Private parts live in P2P-AI-Private: hosting, key custody and the Cloudflare setup.
+3. Private parts live in the private master repository: hosting, key custody and the Cloudflare setup.
 4. The master URL and its public key ship in releases.
 
 **The private repository already exists.** According to [master-gateway-design.md](../features/master-gateway-design.md)
-section 7, ADR-032 phase 3 was built and merged there on 2026-11-21 (P2P-AI-Private #1):
+section 7, ADR-032 phase 3 was built and merged there on 2026-11-21 (the private master repository, #1):
 
 * the master registry service (`POST /v1/register`, signed `GET /v1/stuns` and `GET /v1/gateways`);
 * the Compose deploy of the Go gateway as the open root hub;
@@ -55,7 +55,7 @@ exactly what a master admin command can and cannot do on their gateway.
 | Node `serve_master` gate (`P2P-AI-Nodes/Go`, `master_origin_test.go`) | Public repo | **Stays public** | Node-side refusal must be auditable |
 | Verifiers of master-signed lists (`P2P-AI-Desktop/core/src/master_list.rs`, vectors) | Public repo | **Stays public** | Apps verify the master; the vectors are the spec |
 | **New: admin-command verifier and policy on the member side** (section 4) | — | **Public** | The scope rules must be readable by the people they apply to |
-| Master registry service, deployment, Cloudflare config, key custody runbooks | P2P-AI-Private (ADR-032) | Private | Operations |
+| Master registry service, deployment, Cloudflare config, key custody runbooks | The private master repository (ADR-032) | Private | Operations |
 | **Master admin frontend** (world map of shards, opted-in gateways, proposals queue, routing studio for the master's own traffic) | — | **Private** | Operations UI |
 | Master-only analytics (network-wide demand, Auto-N proposals, EV-1 evolved scheduler weights) | — | Private | Uses aggregated data; proposals flow back to public as PRs |
 | P2P-AI-IDE autopilot / auto-improve fork | — | Private (section 6) | Product direction for the master's own development loop |
@@ -73,7 +73,7 @@ flowchart LR
     EXT[gateway/ext: extension points<br/>RegisterRoute, RegisterJobKind, Hooks]
     UI[@p2p-ai/ui package<br/>from P2P-AI-Web components]
   end
-  subgraph P2P-AI-Private
+  subgraph PRV["The private master repository"]
     MG[cmd/master-gateway<br/>imports GW at a pinned version]
     MX[master-only packages:<br/>registry, admin console API, analytics]
     MF[master frontend<br/>Next.js, imports @p2p-ai/ui]
@@ -131,7 +131,7 @@ GATEWAY_MASTER_ADMIN_TTL    hours a grant lasts before the owner must renew it (
 Changing a repository from private to public publishes **its whole history**. Before the switch:
 
 1. **List what must never be public:** private deployment notes, key material (even test keys that were ever real),
-   internal hostnames, and anything ADR-032 says belongs to P2P-AI-Private.
+   internal hostnames, and anything ADR-032 says belongs to the private master repository.
 2. **Scan the full history**, not only the tip: `gitleaks detect --log-opts="--all"`. `HistoryTest` runs already
    call gitleaks per run, and `verify` does a secret-pattern scan.
 3. **Rewrite or start fresh.**
@@ -166,7 +166,7 @@ Changing a repository from private to public publishes **its whole history**. Be
 |---|---|---|
 | RS-0 | Freeze the move list (section 2); agree scopes (section 4) | both (this page → ADR-043) |
 | RS-1 | Extension package in the public gateway; `@p2p-ai/ui` package | public |
-| RS-2 | P2P-AI-Private exists (phase 3 of ADR-032 merged there 2026-11-21). Add `cmd/master-gateway` on the RS-1 extension package and the admin frontend skeleton on `@p2p-ai/ui` beside the existing registry | private |
+| RS-2 | The private master repository exists (phase 3 of ADR-032 merged there 2026-11-21). Add `cmd/master-gateway` on the RS-1 extension package and the admin frontend skeleton on `@p2p-ai/ui` beside the existing registry | private |
 | RS-3 | Member-side admin scopes `observe` then `propose` (public code, tests, vectors) | public |
 | RS-4 | Master console: opted-in gateways, shard map, proposals | private |
 | RS-5 | History scan and the public switch (section 5) | public |

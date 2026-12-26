@@ -751,7 +751,7 @@ fn register_and_capabilities() {
     assert_eq!(g.caps["peer_id"], n.ident.peer_id.as_str());
     assert_eq!(g.caps["max_loaded_models"], 2);
     assert_eq!(g.caps["serve_public_network"], false);
-    assert_eq!(g.caps["serve_master"], true); // ADR-032: master work is opt-out
+    assert_eq!(g.caps["serve_master"], false); // ADR-037: master work is opt-in
     assert_eq!(
         g.caps["recommended_models"],
         json!(["llama3.1:8b", "llama3.2:3b"])
@@ -964,6 +964,15 @@ fn completed_event_carries_backend_timings() {
     let good = json!({"load_duration": 1500000, "prompt_eval_duration": 2500000, "eval_duration": 3500000});
     ol.st.lock().unwrap().timings = good.clone();
     assert_eq!(picked(&run("jtime", json!({"prompt": "a b"}))), good);
+    // The prompt token count and the reason "length" travel with it; any other reason does not.
+    ol.st.lock().unwrap().timings = json!({"prompt_eval_count": 7, "done_reason": "length"});
+    let long = run("jlength", json!({"prompt": "a b"}));
+    assert_eq!(long["prompt_eval_count"], 7);
+    assert_eq!(long["done_reason"], "length");
+    ol.st.lock().unwrap().timings =
+        json!({"prompt_eval_count": 1_000_000_001u64, "done_reason": "<b>x</b>"});
+    let odd = run("jodd", json!({"prompt": "a b"}));
+    assert!(odd["prompt_eval_count"].is_null() && odd["done_reason"].is_null());
     // Hostile or broken backend numbers are left out; the job itself still completes.
     ol.st.lock().unwrap().timings =
         json!({"load_duration": -5, "prompt_eval_duration": "soon", "eval_duration": 0.5});
@@ -979,6 +988,7 @@ fn completed_event_carries_backend_timings() {
         json!({"prompt": long, "options": {"max_tokens": 3}}),
     );
     assert_eq!(picked(&capped), json!({}));
+    assert_eq!(capped["done_reason"], "length"); // the node itself cut the answer
 }
 
 /// serve_public_network (default false): a command with origin `public_network` is refused with origin_denied,
@@ -1031,16 +1041,18 @@ fn public_network_origin_served_when_opted_in() {
     assert_eq!(gw.events("jpn2").last().unwrap()["type"], "completed");
 }
 
-/// ADR-032 phase 2: serve_master (default true) gates origin "master"; a public opt-in is not a master opt-in.
+/// ADR-032 phase 2: serve_master (default false) gates origin "master"; a public opt-in is not a master opt-in.
 #[test]
 fn master_origin_refused_when_opted_out() {
     let gw = MockGateway::new();
     let ol = MockOllama::new(&[("llama3.2:1b", d('1'))]);
     let mut j = cfg_json(&gw, &ol);
-    assert!(config::parse(&j.to_string()).unwrap().serve_master);
+    assert!(!config::parse(&j.to_string()).unwrap().serve_master);
     j["serve_master"] = json!("false");
     assert!(config::parse(&j.to_string()).is_err());
-    j["serve_master"] = json!(false);
+    j["serve_master"] = json!(true);
+    assert!(config::parse(&j.to_string()).unwrap().serve_master);
+    j.as_object_mut().unwrap().remove("serve_master"); // the default refuses
     j["serve_public_network"] = json!(true);
     let n = Node::new(config::parse(&j.to_string()).unwrap()).unwrap();
     n.cycle().unwrap();

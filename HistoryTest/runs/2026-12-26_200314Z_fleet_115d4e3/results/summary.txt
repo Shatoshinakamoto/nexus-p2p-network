@@ -1,0 +1,11 @@
+id: 2026-12-26_200314Z_fleet_115d4e3
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 2
+failed: 2
+skipped: 0
+count_unit: packages
+exit_code: 1
+duration_s: 965.7
+commit: 115d4e35b14013f8c7683b54a56a56f7a37398c8
+machine: cloud

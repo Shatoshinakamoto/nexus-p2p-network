@@ -95,7 +95,7 @@ function mock(optionsText) {
         case "setup_folder_info": return { default_root: "D:\\P2P-AI-data", root: "D:\\P2P-AI-data", chosen: false, files: 42, bundle_id: "0123456789abcdef0123" };
         case "prepare_setup": return { root: "D:\\P2P-AI-data", setup_dir: "D:\\P2P-AI-data\\setup", bundle_id: "0123456789abcdef0123",
           first_run: true, written: 42, unchanged: 0, removed: 0, kept_local: [] };
-        case "pick_folder": return null;
+        case "pick_folder": return window.__pick ?? null;
         case "load_options": return optionsText;
         case "current_setup": return null;
         // "Sign-ins and keys" (2026-11-17): plain items, a showable secret, a missing one and a never-shown key.
@@ -208,6 +208,11 @@ function mock(optionsText) {
           link: { has_node: true, gateway_id: "volunteer-gw", address: "https://gw.example.org:8090", path: "remote", tls: "pin",
             pin_short: "abcdef0123456789", node_name: "<i>alice</i>", node_scale: 2, notes: ["P2P_NODE_TLS_PIN_SHA256 in .env is not 64 hex characters, so it is not shown"] },
           node: { peer_id: "p-9f21c0", mode: "inference", registered: false, version: "0.9.0", cpu_cores: 16, ram_gb: 8, gpus: [], loaded: [], counters: [], active_jobs: 0 } };
+        // The file tool for AI apps: the mock keeps what was saved; a hostile path in the calls.
+        case "file_tool": return { settings: window.__fileRules ?? { enabled: false, rules: [] }, error: null,
+          command: "/opt/p2p/p2p-desktop", args: ["files-mcp", "--settings", "/home/a/.config/p2p/file-tool.json"],
+          calls: [{ time: 1794900300, tool: "read_file", result: "The rules don't allow this here.", path: "/x/<img src=x onerror=alert(5)>" }] };
+        case "file_tool_save": return (window.__fileRules = args.settings);
         // Files and history (R4 V5): two copies; one copy's changes with every kind and a hostile path.
         case "file_history": {
           const A = "prj-0123456789abcdef0123456789abcdef", B = "prj-fedcba9876543210fedcba9876543210";
@@ -684,6 +689,26 @@ for (const scheme of ["light", "dark"]) {
   });
   await check(`${scheme}: Node: Files and history lists copies and a day-grouped timeline; filter; hostile paths stay text (R4)`, async () => {
     await page.getByRole("button", { name: "Files and history" }).click();
+    // Folders for AI apps: off and empty at first; a new folder starts with reading only; each change is saved.
+    const saved = async () => (await calls()).filter((c) => c.cmd === "file_tool_save").at(-1).args.settings;
+    await page.getByText("No folder is allowed yet.").waitFor();
+    await page.evaluate(() => { window.__pick = "/home/a/notes"; });
+    await page.getByRole("button", { name: "Add folder…" }).click();
+    const access = page.getByLabel("Access to /home/a/notes");
+    await access.waitFor();
+    await page.evaluate(() => { window.__pick = null; });
+    assert.deepEqual(await saved(), { enabled: false, rules: [{ path: "/home/a/notes", recursive: true, mode: "read_only", allow_hidden: false, max_file_bytes: 4194304 }] });
+    await access.selectOption("read_write");
+    await page.getByLabel("Let AI apps use these folders").check();
+    assert.equal((await saved()).enabled, true);
+    assert.equal((await saved()).rules[0].mode, "read_write");
+    await page.getByText("Connect an AI app").click();
+    assert.match(await page.getByLabel("MCP settings").innerText(), /"command": "\/opt\/p2p\/p2p-desktop"/);
+    await page.getByText("Last calls (1)").click();
+    await page.getByText("/x/<img src=x onerror=alert(5)>").waitFor();
+    if (scheme === "light") await page.screenshot({ path: join(shots, "files-ai-apps-light.png"), fullPage: true });
+    await page.getByRole("button", { name: "Remove /home/a/notes" }).click();
+    await page.getByText("No folder is allowed yet.").waitFor();
     const tl = page.getByRole("list", { name: "File history" });
     await tl.getByText("src/<img src=x onerror=alert(4)>.go").waitFor();
     await tl.getByText("copied from the gateway").waitFor();
