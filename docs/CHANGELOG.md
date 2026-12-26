@@ -33,6 +33,12 @@
 - The page of the training board says that the finished adapter is not sealed on the gateway's disk, that an admin key sees
   jobs for named machines, and how long credits stay held after a failed training.
 
+## 2026-12-26 - Public pages: media jobs do not work with a released engine yet
+
+### Fixed
+- The learn page on chat APIs and the media jobs page no longer say that these jobs work: a NEXUS Engine runtime needs a
+  change (engine pull request 615, not merged) before a node can reach its media routes.
+
 ## 2026-12-26 - A project's check commands belong to its owner; messages and documents that were wrong
 
 ### Security
@@ -58,6 +64,16 @@
 - `p2plab`: empty lists in `findings.json` are `[]`. `tools` and `findings` were `null`.
 - Documents: where `effective_trust` stands in the answer to an approval, and who serves the revocation list of `p2phands`.
 - Tests that depended on the speed of the computer.
+
+## 2026-12-26 - Windows commands for owner-only files
+
+### Fixed
+- The `icacls` commands in the documents and in two error messages now start with `/reset`. `/inheritance:r /grant:r`
+  alone removes inherited entries only, so an entry set on the file itself, such as one for "Users", stayed.
+  Each place now has one form for Command Prompt and one for PowerShell, which does not fill in `%USERNAME%`, ends
+  with `icacls FILE` to check the list, and says to set the rights before the secret goes in.
+- `scripts/p2p.py` (files it overwrites) and `scripts/release-pc.ps1 rotate-key` (a key folder that exists already) run
+  `/reset` first too; `rotate-key` now locks each folder before the key goes into it.
 
 ## 2026-12-26 - The way between my machines opens by itself
 

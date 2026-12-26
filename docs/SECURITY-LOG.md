@@ -32,6 +32,21 @@
   `TestDirectCommitKeepsFlowFilesForTheOwner`; run:
   [gateway and Go node, 4,761 tests](../HistoryTest/runs/2026-12-26_203020Z_gateway_95a45be/RUN.md)
 
+## 2026-12-26 — Windows commands for owner-only files were incomplete
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-732
+- **Severity:** low (not scored); needs a file that already has its own entry for another account; EPSS n/a, KEV no
+- **Affected:** node key, stage worker, split session, gateway data folder and release key folder documents; the
+  permission messages of the Go shard programs and the C++ runtime
+- **What changed:** `icacls ... /reset` (with `/t` for folders) runs before `/inheritance:r /grant:r`, also in
+  `scripts/p2p.py` (`secure_temp_file`) and `scripts/release-pc.ps1` (`rotate-key`, which now sets the rights before
+  the key is written). `scripts/backup.py` only restricts files and folders it has just created and is unchanged.
+- **Why it is secure now:** `/reset` replaces the file's own entries with inherited ones, which `/inheritance:r` then
+  removes (NIST AC-3, AC-6). Anyone who used the old command should run `icacls FILE` and check who is listed.
+- **Verification:** the gap was seen on Windows (check NF-PC-1, 2026-12-26). The `/reset` and grant pair was then run on Windows
+  on new files with an explicit "Users" entry, in Command Prompt and in PowerShell (with `"${env:USERNAME}:F"`):
+  only the own account was listed. The `(OI)(CI)` folder forms were not run.
+
 ## 2026-12-26 — The way between two machines over the relays of a signed list
 - **Type:** hardening (security design of a new feature)
 - **CVE / CWE / advisory:** none; CWE-441, CWE-294, CWE-613, CWE-668, CWE-863, CWE-1188; NIST SP 800-53 AC-2(3), AC-3, CM-7, SC-8

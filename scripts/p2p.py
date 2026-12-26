@@ -74,17 +74,21 @@ def environment() -> dict:
 
 
 def secure_temp_file(path: Path) -> None:
-    """Restrict per-run Compose secrets to the invoking user on every OS."""
+    """Make a file that is about to hold a secret readable by the invoking user only, on every OS.
+
+    Security: on Windows ``/reset`` runs first. ``/inheritance:r /grant:r`` alone keeps entries set on the file
+    itself, so an existing file (write_private_file overwrites one) could stay readable to others (CWE-732,
+    NIST AC-3). Callers write the secret only after this returns; any icacls failure raises.
+    """
     if os.name == "nt":
         icacls = shutil.which("icacls")
         if not icacls:
             raise RuntimeError("icacls is required to secure the temporary P2P secret file on Windows")
-        result = subprocess.run(
-            [icacls, str(path), "/inheritance:r", "/grant:r", f"{getpass.getuser()}:(F)"],
-            capture_output=True, text=True, check=False)
-        if result.returncode:
-            raise RuntimeError("could not apply a private Windows ACL to the temporary P2P secret file: " +
-                               (result.stderr.strip() or result.stdout.strip()))
+        for change in (["/reset"], ["/inheritance:r", "/grant:r", f"{getpass.getuser()}:(F)"]):
+            result = subprocess.run([icacls, str(path), *change], capture_output=True, text=True, check=False)
+            if result.returncode:
+                raise RuntimeError("could not apply a private Windows ACL to the temporary P2P secret file: " +
+                                   (result.stderr.strip() or result.stdout.strip()))
     else:
         os.chmod(path, 0o600)
 
