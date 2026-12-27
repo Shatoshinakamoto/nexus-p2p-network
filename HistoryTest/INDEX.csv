@@ -2438,3 +2438,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_225416Z_bench_fdd7d95,2026-12-26T22:54:16Z,bench,fdd7d95,,cloud container,fail,,,,Federation check: one run did not get the second shard
 2026-12-27_011645Z_node-go_9775d40,2026-12-27T01:16:45Z,node-go,9775d40,,cloud container,pass,303,0,1,Provider tests with the stand-in runner program
 2026-12-27_011726Z_bench_9775d40,2026-12-27T01:17:26Z,bench,9775d40,,cloud container,pass,15,0,0,Benchmark kit tests
+2026-12-27_013904Z_node-go_ac1a023,2026-12-27T01:39:04Z,node-go,ac1a023,,cloud container,pass,303,0,1,"Provider tests, all files on the stand-in program"
+2026-12-27_013928Z_bench_ac1a023,2026-12-27T01:39:28Z,bench,ac1a023,,cloud container,pass,15,0,0,Benchmark kit tests with the pack tests portable
