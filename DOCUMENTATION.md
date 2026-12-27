@@ -81253,7 +81253,7 @@ change applies once it is on `main`. No other file overrides it. Secrets: none.
 | `concurrency` | group `fuzz`, no cancelling | no | One run at a time. | None. |
 | `env.P2P_NODE_GPU_PROBE` | `"0"` | no | Tests do not look for a real GPU. | None. |
 | `jobs.fuzz.runs-on` | `ubuntu-24.04` | yes | Runner image. | A fixed version instead of `latest`. |
-| `jobs.fuzz.timeout-minutes` | `75` | no (GitHub: 360) | Ends a stuck run. The work takes about 45 minutes. | Bounded cost (NIST SC-5). `scripts/test_fuzz_all.py` fails when new tests need more. |
+| `jobs.fuzz.timeout-minutes` | `90` | no (GitHub: 360) | Ends a stuck run. The work takes about 55 minutes. | Bounded cost (NIST SC-5). `scripts/test_fuzz_all.py` fails when new tests need more. |
 | `jobs.fuzz.strategy` | `fail-fast: false`, two modules | yes | Both modules always finish. | A finding in one cannot hide one in the other. |
 | `actions/checkout`, `actions/setup-go` | pinned to a commit | yes | Source and Go 1.27. Same pins as `ci-cd.yml`. | CWE-829. `persist-credentials: false`, no cache. |
 | `run` | `fuzz_all.py --seconds 120 --private-findings` | yes | The work. | See below. |
