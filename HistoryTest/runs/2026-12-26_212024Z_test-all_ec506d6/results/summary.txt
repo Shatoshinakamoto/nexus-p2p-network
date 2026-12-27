@@ -1,0 +1,11 @@
+id: 2026-12-26_212024Z_test-all_ec506d6
+verdict: partial
+verdict_reason: Every stage passed except one test that fails on main too.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: ec506d634
+machine: pc

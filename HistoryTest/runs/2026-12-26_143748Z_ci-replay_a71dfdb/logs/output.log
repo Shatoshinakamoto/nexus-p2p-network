@@ -1,0 +1,8 @@
+commit a71dfdbfa4c0143b0944411967f2af3bd19496c8, go1.27.5, node v22.23.5, 4 processors
+== 1. code scan (Bandit, gosec for three systems, Semgrep) and its gate
+NOT RUN  sast / Install scanners (exact versions): the same versions are here already
+PASS     sast / Gate script self-test (2 s)
+PASS     sast / Run scanners (reports only; the gate decides) (270 s)
+PASS     sast / SAST gate (new high-severity findings fail) (0 s)
+steps: 3 passed, 0 failed, 1 not run
+RESULT: everything above passed

@@ -2,7 +2,7 @@
 
 Status: **accepted** (2026-12-07; D1-D4 answered by the maintainer, section 9). MJ1 + MJ2 **built** 2026-12-07:
 see [media-jobs.md](media-jobs.md) for what was built and where it differs from this design. It is the gateway and node part of the
-P2P-AI-Private chat frontend phase PRV-23k (plan items V4 "image, audio and video generation as jobs with progress,
+the private master's chat frontend phase PRV-23k (plan items V4 "image, audio and video generation as jobs with progress,
 cancel and a gallery" and V5 "media safeguards and consent records shown before generation"). The maintainer asked
 on 2026-12-07 to work on it after scheduled prompts (ADR-059). Building starts after the maintainer answers the
 choices in section 9.
@@ -64,7 +64,7 @@ sequenceDiagram
 | `POST /v1/media/jobs/{id}/cancel` | owner | cancel |
 | `GET /v1/media/kinds` | key holder | kinds available now (nodes online) and their limits |
 
-### 2.2 Chat app (P2P-AI-Private, after the gateway)
+### 2.2 Chat app (the private master repository, after the gateway)
 
 * **Create** mode (mode bar): kind picker, prompt, options, a safeguards card shown before the first generation
   (what is refused, that outputs are marked as AI-made, that they are stored 30 days), progress, cancel, and a
@@ -111,7 +111,7 @@ dependencies are installed by the node's owner and documented in nexus-engine `d
 |---|---|---|
 | MJ1 | Node media caps from the NEXUS runtime, `media_job` command, output with record | P2P-AI |
 | MJ2 | Gateway media job kind, prompt gate, output checks, artifacts, routes, caps | P2P-AI |
-| MJ3 | Chat app Create mode, safeguards card, gallery, Verify mark (PRV-23k) | P2P-AI-Private |
+| MJ3 | Chat app Create mode, safeguards card, gallery, Verify mark (PRV-23k) | The private master repository |
 
 ## 8. Troubleshooting (planned messages)
 
@@ -139,7 +139,7 @@ dependencies are installed by the node's owner and documented in nexus-engine `d
 ## 10. Sources
 
 * nexus-engine `docs/features/real-media-production.md` (content gate, provenance, output registry, routes).
-* P2P-AI-Private chat plan items V4 and V5.
+* The private master's chat plan items V4 and V5.
 
 ## 11. Test evidence
 

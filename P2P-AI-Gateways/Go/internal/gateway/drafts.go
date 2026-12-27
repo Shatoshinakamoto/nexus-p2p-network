@@ -28,8 +28,8 @@
 //     with 409 when main moved since the draft started, so nothing on main is overwritten (CWE-362, CWE-367).
 //   - Changes go through the same path grammar, cross-OS collision checks, size limits and quota as workspace
 //     commits (CWE-22, CWE-178, CWE-770).
-//   - A promote that changes the project's flow or instruction files (P2P-AI.md, .p2p-ai/**, AGENTS.md) needs the
-//     project OWNER and an explicit "confirm_flow_change": true, so a model working through an editor key cannot
+//   - A promote that changes the project's flow, instruction or check files (P2P-AI.md, .p2p-ai/**, AGENTS.md,
+//     .p2p/checks.json) needs the project OWNER and an explicit "confirm_flow_change": true, so a model working through an editor key cannot
 //     widen its own flow (design 6.4; CWE-15, CWE-269). flow_guard.go holds the rule; every other write to main
 //     uses it too.
 //   - Draft manifests are re-validated when read (CWE-22); every create, commit, promote and delete is logged with
@@ -88,10 +88,10 @@ func (p *Project) draftIndex(did string) int {
 }
 
 // isFlowControlPath reports whether a workspace path is one of the files that steer runs (flow file forms,
-// instructions, other agents' instruction files).
+// instructions, other agents' instruction files, and the check commands an approval window runs by itself).
 func isFlowControlPath(p string) bool {
 	l := strings.ToLower(p)
-	return l == "p2p-ai.md" || l == "agents.md" || strings.HasPrefix(l, ".p2p-ai/")
+	return l == "p2p-ai.md" || l == "agents.md" || strings.HasPrefix(l, ".p2p-ai/") || l == windowChecksPath
 }
 
 // flowFilesDiffer reports whether two manifests differ in any flow-control path.

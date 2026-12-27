@@ -88,6 +88,11 @@ func ParseRelayURL(raw string, allowPrivate bool) (RelayEndpoint, error) {
 	if a, err := netip.ParseAddr(host); err == nil && !AddrAllowed(a, allowPrivate) {
 		return RelayEndpoint{}, fmt.Errorf("reach: relay address not allowed")
 	}
+	// SECURITY: "localhost" is this computer by definition (RFC 6761), so it falls under the same rule as 127.0.0.1
+	// (CWE-918). Other names are judged by the address they resolve to when an advert supplied them (PublicOnly).
+	if name := strings.TrimSuffix(host, "."); !allowPrivate && (name == "localhost" || strings.HasSuffix(name, ".localhost")) {
+		return RelayEndpoint{}, fmt.Errorf("reach: relay address not allowed")
+	}
 	return RelayEndpoint{Addr: net.JoinHostPort(host, port), Name: host, Pin: pin}, nil
 }
 

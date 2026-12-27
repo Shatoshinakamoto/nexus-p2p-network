@@ -87,7 +87,8 @@ curl -s http://127.0.0.1:8080/v1/workflows/dispatch -H "Authorization: Bearer $P
 ```
 
 The answer has an `id` that begins with `wd_` and the status `dispatched`. `no_capacity` means that no node with the switch on
-is connected. Put your id at the end of the next line. A `POST` to the same address with `/cancel` behind it stops the step.
+is ready for you: none is connected, it still [waits for approval](configuration-and-deployment.html), or its trust level is too
+low for your key. Put your id at the end of the next line. A `POST` to the same address with `/cancel` behind it stops the step.
 
 ```sh
 curl -s -H "Authorization: Bearer $P2P_KEY" \
@@ -116,6 +117,16 @@ With `"kind": "shell"` the gateway does not even pass the step on. Any other wor
 {"error": {"code": "permission_denied", "message": "shell or destructive workflow tasks are forbidden"}}
 ```
 
+## The rules of your key hold here too
+
+Since 26 December 2026 a step follows the same three rules of the key as a chat does. We tried each of them:
+
+| Rule of the key | What happens to a step |
+|---|---|
+| Lowest [trust level](scheduler-and-trust.html), `trusted` if you set none | it goes only to nodes of that level or higher. The header `X-P2P-Trust` can ask for more, never for less. With `private` and no such node: `no_capacity` |
+| List of models | a model that is not on it: status 404, `model_not_found` |
+| [Licence rule](licence-rules.html) | a node where the model of the step does not fit, or has no known licence: status 503, `licence_denied` |
+
 ## What is checked before a step runs
 
 The gateway takes the node that you name in `worker_id`, or the one with the least work. It sends a signed order with a
@@ -131,6 +142,7 @@ signature first, then the rest.
 | The same lease a second time | | refused |
 | Time and length of the answer | time against the lease | both against its own limits |
 | Abilities that the step needs | must be granted in the request | must also be on its own list |
+| Trust level, list of models and licence rule of the key | yes | the models against its own list |
 | Steps called `shell` or marked `destructive` | refused | refused |
 | Internet access (`requested_egress`) | refused | refused, unless its owner allows it |
 | Name of the result | a plain file name, no path | the same |
@@ -151,6 +163,7 @@ the engine directly too: same fingerprint.
 - Both switches are off by default. Without the first, the address answers 404.
 - A step can not start a program on the node: there is no code for it (CWE-284).
 - Only the key that sent a step, or an administrator, can look at it or cancel it (CWE-639).
+- A step can not go around the limits of its key (CWE-863).
 - The gateway keeps at most 512 steps in memory, the node at most 1,024 used leases (CWE-770).
 :::
 

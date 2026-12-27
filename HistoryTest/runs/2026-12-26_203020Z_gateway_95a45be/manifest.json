@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b9d0c1aa4f1784bf07549b42c637c7e269bcb892c26f5bf5311ae840c679d459",
+   "size": 1658
+  },
+  "command.txt": {
+   "sha256": "c17d2c59b1576611c0bda6bd365daa5dd790448c6cbc97a36a40b8662df5e8bd",
+   "size": 55
+  },
+  "environment.md": {
+   "sha256": "121a76051c634443864c6144d36873ac746ac9ca0753a8b442b40d4e41864f5f",
+   "size": 126
+  },
+  "logs/sast.log": {
+   "sha256": "dc939ad3b703b69809bcaf833ff8e8a71e56de4ac2147ef756f7b11dcb08a6ad",
+   "size": 1198
+  },
+  "logs/scripts.log": {
+   "sha256": "1c197cc457f30df16c1a3d6d389e6a823bcba937c1aeb227a830ea1f27d131d8",
+   "size": 955
+  },
+  "results/sum.txt": {
+   "sha256": "380cf23b96322cb2c91256af3e17876b6bdfebb284d0b91d810500702ae9ebf1",
+   "size": 244
+  },
+  "results/summary.txt": {
+   "sha256": "7a3f3114751e9259aadaf7c16d0cd1439a6d09d8c196c5ff1b3428a754509090",
+   "size": 295
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e912ea2917be058e18415ce1b701ecf2638a31324822f23aa384691d31237c4d",
+  "run_id": "2026-12-26_201445Z_gateway_a195a9d"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "third fault branch",
+  "collected_utc": "2026-12-26T20:30:20Z",
+  "commit": "95a45be7a",
+  "count_unit": "",
+  "date_utc": "2026-12-26T20:30:20Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_203020Z_gateway_95a45be",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 4761,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 37,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Check commands of a project, settings check, node messages, lab report",
+  "verdict": "pass",
+  "verdict_reason": "All pass on Linux. No Windows run for this commit yet; go vet for Windows is clean."
+ },
+ "schema": 1
+}

@@ -11,13 +11,13 @@ gateways, the `master` origin and the `serve_master` switch on nodes, the deskto
 section 7. Decision record:
 [ADR-032](../DECISIONS.md#adr-032--a-private-master-gateway-registers-public-gateways-and-p2p-ai-stuns-gateways-and-nodes-can-opt-out).
 Private parts (hosting, key custody, the Cloudflare setup, the copied decentralized code) live in the private
-repository `P2P-AI-Private` (`docs/master-gateway.md` there).
+repository the private master repository (`docs/master-gateway.md` there).
 
 Requested by Pheonix on 2026-11-18: "P2P-AI-Stuns (... our own ... stun servers responsible for helping act as public
 stun servers for us which can automatically be detected from within the applications ...) would be able to be auto
 populated through eventually our P2P-AI-Master-Gateway, which will be a separate repo which we will keep private ...
 gateways and stun servers ... speak and populate themselves over a centralized main server ... hosted ... on a domain
-through Cloudflare ... port all the existing P2P-AI decentralized folder over to this P2P-AI-Private repository ...
+through Cloudflare ... port all the existing P2P-AI decentralized folder over to this private master repository ...
 this master-gateway to also be able to send and utilize all these gateways and their connected nodes with unrestricted
 access and unrestricted usage ... Include the ability for them to be able to opt out ... at the cost that if the usage
 of already existing public stun servers doesn't work then they wouldn't be able to work without port forwarding and
@@ -79,8 +79,8 @@ flowchart TB
 
 | Piece | Repo | What |
 |---|---|---|
-| Master registry service | P2P-AI-Private | `POST /v1/register` (signed advert of a gateway or a Stuns server), `GET /v1/stuns` and `GET /v1/gateways` (signed lists, short validity), health checks |
-| Master hub deploy | P2P-AI-Private | Go gateway as open root hub + registry + web, Compose for one server behind Cloudflare |
+| Master registry service | The private master repository | `POST /v1/register` (signed advert of a gateway or a Stuns server), `GET /v1/stuns` and `GET /v1/gateways` (signed lists, short validity), health checks |
+| Master hub deploy | The private master repository | Go gateway as open root hub + registry + web, Compose for one server behind Cloudflare |
 | Gateway switch | P2P-AI | `GATEWAY_MASTER` = `on`/`off` (setup `--master-sharing`), master URL + pinned public key; `on` registers and joins the master as an open member |
 | Node switch | P2P-AI | `serve_master` in node config (all five nodes), refuses commands whose origin is `master` when false |
 | New origin `master` | P2P-AI | the master's work arrives with origin `master`, separate from `public_network`, so a node can serve the master but not strangers' hubs |
@@ -168,10 +168,10 @@ hosting service, not a library.
 |---|---|---|---|
 | 1 | Setup STUN list (`--stun-servers`, `P2P_REACH_STUN_SERVERS`), options `presets` with **Use TandemForge template**, agent + natcheck use the list, Connectivity page shows it and a "P2P-AI-Stuns: none published yet" panel | P2P-AI | built (this PR) |
 | 2 | Origin `master`, node `serve_master` (5 nodes), gateway `GATEWAY_MASTER` on/off + pinned key, desktop checkbox with the warning | P2P-AI | built (this PR); the master URL and key stay empty until phase 6 |
-| 3 | Master registry service + root hub deploy, copy of decentralized code | P2P-AI-Private | registry, Compose deploy and local test runs built and merged 2026-11-21 (P2P-AI-Private #1, tested locally first, per the maintainer); the Cloudflare tunnel profiles are tested in phase 6 |
+| 3 | Master registry service + root hub deploy, copy of decentralized code | The private master repository | registry, Compose deploy and local test runs built and merged 2026-11-21 (the private master repository, #1, tested locally first, per the maintainer); the Cloudflare tunnel profiles are tested in phase 6 |
 | 4 | P2P-AI-Stuns image and binaries, `stuns-register` heartbeat | P2P-AI | built 2026-11-21 ([p2p-ai-stuns.md](p2p-ai-stuns.md)) |
 | 5 | Desktop reads and verifies the signed Stuns list, shows it beside the TandemForge preset | P2P-AI | built 2026-11-23 (desktop core `master_list`, Connectivity page, Setup **Use P2P-AI-Stuns**; dormant until phase 6 ships the registry address and root key) |
-| 6 | Cloudflare domain, first live master + 2 Stuns servers | P2P-AI-Private, Pheonix | needs Pheonix's domain and server |
+| 6 | Cloudflare domain, first live master + 2 Stuns servers | The private master repository, Pheonix | needs Pheonix's domain and server |
 
 Releases stay paused (2026-11-21): binaries for P2P-AI-Stuns are built and tested, not released.
 
@@ -183,9 +183,9 @@ Answered 2026-11-21: **all recommended answers** (the maintainer chose "Go with 
 |---|---|---|---|
 | M1 | Default for sharing with the master | **On by default (opt-out)** as asked, shown on the first setup page with the cost of opting out, never hidden | Off by default (opt-in) |
 | M2 | What "unrestricted" means | **No gateway-side quota or rate cap for master work, all offered models; the owner's own requests first; the node's sandbox, isolation and work types unchanged** | The same caps as public-network work |
-| M3 | What the master is built from | **The Go gateway as open root hub + a small registry service, in P2P-AI-Private** | A new master from the TypeScript decentralized gateway |
-| M4 | "Port the decentralized folder" | **Copy** `gateway`, `gateway-core`, `web`, `directory` into P2P-AI-Private; keep `decentralized/` public, because all five nodes and the Go gateway use `decentralized/protocol` | Move it and delete it from the public repo |
-| M5 | Origin of master work on nodes | **New origin `master` with its own node switch `serve_master` (default on)**, separate from `public_network` (default off) | Reuse `public_network` |
+| M3 | What the master is built from | **The Go gateway as open root hub + a small registry service, in the private master repository** | A new master from the TypeScript decentralized gateway |
+| M4 | "Port the decentralized folder" | **Copy** `gateway`, `gateway-core`, `web`, `directory` into the private master repository; keep `decentralized/` public, because all five nodes and the Go gateway use `decentralized/protocol` | Move it and delete it from the public repo |
+| M5 | Origin of master work on nodes | **New origin `master` with its own node switch `serve_master` (default on; off in all nodes since ADR-037 and 2026-12-26)**, separate from `public_network` (default off) | Reuse `public_network` |
 | M6 | Who runs P2P-AI-Stuns | **The project runs the first ones; volunteers may opt in to run one** (it only answers STUN) | Project-run only |
 | M7 | Ship the master URL and key in releases | **Yes** (needed for an opt-out default; changes ADR-024 O4 for the master only) | No, the person pastes them |
 

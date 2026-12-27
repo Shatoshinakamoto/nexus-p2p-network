@@ -1,0 +1,3 @@
+go test ./internal/shard: shard.json {'pass': 26} []; GOOS=windows go vet: ok
+g++ -fsyntax-only secure_file.cpp: ok (the Windows branch is not compiled here)
+Owner PC report passed on by the coordinator, on new files on A: with an explicit Users entry: the /reset and grant pair works in Command Prompt; in PowerShell it works with "${env:USERNAME}:F" and fails with %USERNAME%. The (OI)(CI) folder forms were not run.

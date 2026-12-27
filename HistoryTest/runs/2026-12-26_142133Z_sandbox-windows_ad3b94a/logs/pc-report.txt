@@ -1,0 +1,11 @@
+Windows job runner check on the owner's PC, 2026-12-26, as reported by the project's coordinator to the thread that wrote the steps.
+This is the report, not the raw console output, which was not handed over.
+Commit ad3b94ace, Windows build 26300, normal user, no administrator prompt.
+Go: both packages ok, 53 passed, 0 failed, 3 allowed skips. The nine named tests and TestJobCannotEndAProtectedRunner passed.
+Rust helper: 27 passed, 0 failed; release build exit code 0.
+Long paths: cargo fetch with git's core.longpaths and a longer cargo folder: exit code 0.
+Part 4, empty home: setup_complete false both times; only codex-restricted offered; the request ends with exit code 2,
+setup_required, and says that 2 variables of the request were left out.
+Part 5: exit code 2, "codex-elevated is not set up on this computer", no prompt.
+On the PC's real state --check says setup_complete true; that set-up was not used. Part 6 (a job inside it) not done.
+Fault in the steps, repaired: the line that writes the dummy public key made no file in PowerShell 7.7; -Path and -Value work.

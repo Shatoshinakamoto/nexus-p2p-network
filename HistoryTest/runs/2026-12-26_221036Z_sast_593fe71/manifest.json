@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9f8030468760bb56356c526f1c1af93bf7b3147f85f242dd209ae191d5f02ce4",
+   "size": 1533
+  },
+  "command.txt": {
+   "sha256": "f0b04ff3e6b7334ec6873db990881f757884aad25523de5da2d40bb5189b317a",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "b352748549489e089bbe88aa5b098b90fea89b922d4c3fb7cd9759ae6b24ba22",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "3c954140068324f318116174f6bd4708ead5923a727ddcf54a491fcbc8d98e65",
+   "size": 302
+  },
+  "results/summary.txt": {
+   "sha256": "78570d80a9259f74e79788cc58e746e841b2304206cbe00c350d781784600721",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b366f7828369a55d24dd8d5651a69381a6a4046947f229f9106adb3677273b35",
+  "run_id": "2026-12-26_221025Z_ci-checks_593fe71"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "593fe716576f710fad70380d619ee3d09dfc1eac",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:10:36Z",
+  "dirty": false,
+  "duration_s": 521.6,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_221036Z_sast_593fe71",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Code scan and its gate after merging main 9eac6e7c",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

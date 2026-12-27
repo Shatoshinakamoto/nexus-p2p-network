@@ -113,3 +113,31 @@ func TestReportSaysWhetherThereWasANetwork(t *testing.T) {
 		}
 	}
 }
+
+// A folder that the scan passes over by its name is in the report, and empty lists are lists.
+func TestPassedOverFoldersAreReported(t *testing.T) {
+	d := t.TempDir()
+	for _, name := range []string{"shop/build", "shop/build/deeper/node_modules", ".git"} {
+		if err := os.MkdirAll(filepath.Join(d, filepath.FromSlash(name)), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(d, "shop", "build", "app.py"), []byte("eval(x)\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	rep := &Report{Engine: "native", Target: "."}
+	scanTree(auditCatalog(t), d, 100, rep)
+	if rep.SkippedCount != 2 || rep.Skipped[0].File != ".git/" || rep.Skipped[1].File != "shop/build/" {
+		t.Fatalf("skipped: %+v", rep.Skipped)
+	}
+	out := t.TempDir()
+	if err := writeReport(out, rep); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(filepath.Join(out, "findings.json"))
+	for _, want := range []string{`"tools": []`, `"findings": []`, `"shop/build/"`} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("findings.json lacks %s:\n%s", want, b)
+		}
+	}
+}

@@ -997,7 +997,14 @@ func (s *missionStore) autopilotCycle(m *mission, key *APIKey, need Trust) {
 			b.WriteString("\n" + hint + "\n")
 		}
 		b.WriteString("\nFailed acceptance checks:\n" + failText + attempts)
-		text, tk, fell, e := s.askPlan(ctx, key, need, model, []Map{{"role": "system", "content": planSystem}, {"role": "user", "content": b.String()}})
+		// SECURITY: the plan sends the project's text to a model, so the project's licence rule holds for it as for the
+		// agent runs of the mission (CWE-863). A rule that cannot be read stops the call.
+		var text, fell string
+		var tk int
+		lctx, e := g.withProjectLicence(ctx, pr)
+		if e == nil {
+			text, tk, fell, e = s.askPlan(lctx, key, need, model, []Map{{"role": "system", "content": planSystem}, {"role": "user", "content": b.String()}})
+		}
 		tokens, planFell = tk, fell
 		if e != nil {
 			perr = e.code

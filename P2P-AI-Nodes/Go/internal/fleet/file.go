@@ -137,13 +137,14 @@ func LoadFile(path string, now time.Time) (*Log, error) {
 }
 
 // SaveFile replaces the file at path with l as {"ops":[...]}, parents first. The log holds public values only; the
-// file is still made 0600 (CreateTemp), because who belongs to a fleet is the person's business (CWE-732).
+// file is still made for this account only (0600; on Windows its own access list), because who belongs to a fleet is the
+// person's business, and an old copy put back by another account would bring a removed device back (CWE-732, CWE-294).
 func (l *Log) SaveFile(path string) (err error) {
 	b, err := json.MarshalIndent(map[string]any{"ops": l.Ops()}, "", " ")
 	if err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(filepath.Dir(path), ".fleet-log-*") // O_EXCL, random name (CWE-377)
+	f, err := createOwnerOnly(filepath.Dir(path)) // a new file with a random name (CWE-377)
 	if err != nil {
 		return errors.New("cannot write next to the fleet log file")
 	}

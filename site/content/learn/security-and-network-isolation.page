@@ -23,14 +23,14 @@ answers your question can read your question. No setting changes that.
   question on. Send private things only to nodes you trust.
 - Most protections of the gateway and the node are on from the start. Encryption between computers needs a certificate
   from you.
-- To let strangers join, turn on two more things: approval of nodes and the level `public` for them.
+- To let strangers join, also turn on approval of nodes and the level `public` for them.
 
 ## All protections in one table
 
 | Protection | On by default? | Code |
 |---|---|---|
 | Every question and every admin call needs a key; the gateway stores only the SHA-256 value of a key | Yes | [core.go](repo:P2P-AI-Gateways/Go/internal/gateway/core.go) |
-| 10 wrong keys in a minute: that address waits 60 seconds | Yes | [ratelimit.go](repo:P2P-AI-Gateways/Go/internal/api/ratelimit.go) |
+| 10 wrong keys in a minute: that address waits 60 seconds. Wrong tokens of nodes are counted apart, with the same limit | Yes | [ratelimit.go](repo:P2P-AI-Gateways/Go/internal/api/ratelimit.go) |
 | Limits per key: 5 requests a second, 4 at the same time, 1,000,000 tokens a month; requests up to 4 MiB | Yes | [config.go](repo:P2P-AI-Gateways/Go/internal/gateway/config.go) |
 | The gateway listens on 127.0.0.1 and does not start on another address without a certificate | Yes, `GATEWAY_ALLOW_INSECURE_HTTP=true` switches it off | [config.go](repo:P2P-AI-Gateways/Go/internal/gateway/config.go) |
 | Encrypted connections with TLS 1.2 or newer | You give a certificate | [certreload.go](repo:P2P-AI-Gateways/Go/internal/gateway/certreload.go) |
@@ -42,7 +42,10 @@ answers your question can read your question. No setting changes that.
 | At most 8 files at the same time from one user key and 32 in all, when each is sent in one request | Yes | [file_upload.go](repo:P2P-AI-Gateways/Go/internal/gateway/file_upload.go) |
 | The file with the token for [benchmark work](benchmarks-on-the-network.html) may be open to its owner only. On Windows also to the system and its administrators | Yes, when that part is on | [bench_swarm_relay.go](repo:P2P-AI-Gateways/Go/internal/gateway/bench_swarm_relay.go) |
 | Trust levels: a question goes only to nodes of its level or higher | Yes, but see below | [trust.go](repo:P2P-AI-Gateways/Go/internal/gateway/trust.go) |
-| A new node waits for your yes | No, `GATEWAY_NODE_REQUIRE_APPROVAL=true` | [node_approval.go](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval.go) |
+| A new node waits for your yes, and so does a [server that registers an address](configuration-and-deployment.html) over HTTP | No, `GATEWAY_NODE_REQUIRE_APPROVAL=true` | [node_approval.go](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval.go), [node_approval_http.go](repo:P2P-AI-Gateways/Go/internal/gateway/node_approval_http.go) |
+| Files that give a model its instructions (`P2P-AI.md`, `AGENTS.md`, the folder `.p2p-ai`) are changed in a project only by its owner, who confirms it | Yes | [flow_guard.go](repo:P2P-AI-Gateways/Go/internal/gateway/flow_guard.go) |
+| The sign-in of the [account service](accounts-federation-and-reputation.html) answers the same for an address with and without an account | Yes. Open sign-up, off by default, still says that an address is taken | [service.go](repo:P2P-AI-Gateways/Go/internal/accounts/service.go) |
+| Only the user of the [web app](web-and-desktop-apps.html) can open its database file | Yes, not on Windows | [private-file.ts](repo:P2P-AI-Web/TypeScript/src/lib/private-file.ts) |
 | A record for each public node; bad ones are stopped | No, `GATEWAY_REPUTATION=true` | [reputation.go](repo:P2P-AI-Gateways/Go/internal/gateway/reputation.go) |
 | Test questions with a known answer, and a second opinion from a trusted node, for public nodes | No, needs the record above and more settings | [output_checks.go](repo:P2P-AI-Gateways/Go/internal/gateway/output_checks.go) |
 | Running code and internet tools | Switched off; when on, they need a [sandbox](sandboxes.html) | [config.go](repo:P2P-AI-Gateways/Go/internal/gateway/config.go) |
@@ -53,7 +56,7 @@ answers your question can read your question. No setting changes that.
 enrolment token counts as `trusted`, because you gave it the token. When you hand the token to people you do not know,
 set `GATEWAY_NODE_TRUST=public`. A question then reaches them only when its key allows `public`.
 
-We tried several of these on a fresh gateway. The real answers, shortened to the code and the message:
+Real answers of a fresh gateway, shortened to the code and the message:
 
 ```text
 no key                        401 unauthenticated   invalid or missing API key
@@ -76,16 +79,29 @@ prompts and no answers. You choose with the key, or per question with the header
 answer.
 
 **What nobody is protected from.** A volunteer can read a question, keep it, or answer with something wrong. The checks
-for public nodes make a dishonest node easier to notice. They do not prove that an answer is right.
+for public nodes make a dishonest node easier to notice, but do not prove an answer right.
 
-## What was fixed on 22 December 2026
+## What was fixed lately
 
-The project writes down each fault that it fixes in the [security log](repo:docs/SECURITY-LOG.md), with the versions that have it.
-These are the newest entries that ask you to do something:
+The project writes down each fault that it fixes, with its versions, in the [security log](repo:docs/SECURITY-LOG.md).
+
+**Update every gateway, node and web app from before 26 December 2026**, also `v0.1.0-alpha.5`; the
+[entry of that day](repo:docs/SECURITY-LOG.md) says why. The project found the faults itself and knows of no use of them. After the
+update:
+
+- If your gateway asks for approval, [approve your servers in the home network once](configuration-and-deployment.html).
+- If others can edit your projects, look at the history of the instruction files named in the table above.
+- If others use the computer of your web app, change the passwords and the keys of outside services that it keeps.
+
+The tests after these fixes: [gateway](repo:HistoryTest/runs/2026-12-26_133440Z_gateway_23597fd/RUN.md),
+[nodes](repo:HistoryTest/runs/2026-12-26_133441Z_nodes_b5771a7/RUN.md), and
+[all parts together](repo:HistoryTest/runs/2026-12-26_162649Z_gateway_4b7baed/RUN.md), on Linux.
+
+Entries of 22 December that ask you to do something:
 
 | If you run | What was fixed | What to do |
 |---|---|---|
-| a gateway from before that day, also `v0.1.0-alpha.5` | calls to nodes that registered an address; temporary copies of uploads that stayed on the disk | build it from the source, or take a newer [image of the main branch](releases-and-packages.html) |
+| a gateway from before that day, also `v0.1.0-alpha.5` | calls to nodes that registered an address; temporary copies of uploads that stayed on the disk | build it from the source; which images have the fixes stands on [the page about downloads](releases-and-packages.html) |
 | a [decentralized gateway](decentralized-network.html) from before that day | a broken request could stop the program | the same |
 | the job runner on Windows with `codex-elevated` or `windows-mxc` | variables of a job are now kept apart from the programs that start it | build [both programs](sandboxes.html) again |
 | `p2pnode` with options that begin with `--fleet-` | a word such as the `no` in `--fleet-yes no` no longer counts as a yes | build it again |
@@ -111,8 +127,7 @@ The fixes were tested: [gateways](repo:HistoryTest/runs/2026-12-22_170548Z_node-
 
 So the web app can not reach Ollama past the gateway. All parts also give up special rights of the system
 (`cap_drop: ALL`), and all but a test container have a read-only file system. Inside these networks the parts talk over
-plain HTTP, so the stack is for one computer. The stack could not be started where this
-page was written. The checks of these networks passed in
+plain HTTP, so the stack is for one computer. We could not start it for this page. The checks of these networks passed in
 [an archived run on Linux](repo:HistoryTest/runs/2026-12-19_190000Z_ci-local-compose_664cbe5/RUN.md).
 
 ## What is kept, and how to delete it
@@ -126,7 +141,7 @@ page was written. The checks of these networks passed in
 | Projects | Workspace folder | Until deleted |
 | [Messages of a chat](files-and-workspaces.html) that a program stored in a project, and [notes](agent-runs.html) of a model | Workspace folder, readable text | Until the project is deleted; notes also one by one |
 | List of commands on the node, without contents | Memory of the node | The newest 500 |
-| Talks in the [web app](web-and-desktop-apps.html) | Its database, readable text | Until deleted there |
+| Talks in the [web app](web-and-desktop-apps.html) | Its database, readable text, open to its own user only | Until deleted there |
 
 Deleting a key does not delete its files. There are two steps, both with the admin key; `KEY_ID` is the id from the list
 of keys:
@@ -136,15 +151,15 @@ curl -X DELETE http://127.0.0.1:8080/v1/admin/keys/KEY_ID -H "Authorization: Bea
 curl -X DELETE http://127.0.0.1:8080/v1/admin/keys/KEY_ID/data -H "Authorization: Bearer $ADMIN_KEY"
 ```
 
-The first answer lists under `data_kept` what is left. The second one deletes it. In our test, with one file and one
-project (shortened):
+The first answer lists under `data_kept` what is left. The second one deletes it. Our test with one file and one
+project, shortened:
 
 ```text
 {"bytes_freed":13,"complete":true,"files_deleted":1,"projects_deleted":1,"records_not_removed":0, ...}
 ```
 
-With several copies of a gateway, do it on each copy. Backups that you made keep the data. Some optional parts, such as
-agent runs and scheduled questions, store text of their own. They are off by default.
+With several copies of a gateway, do it on each copy. Backups keep the data. Some optional parts, such as agent runs and
+scheduled questions, store text of their own. They are off by default.
 
 :::secure What the design leans on
 - The node refuses unsigned, foreign, old and repeated commands (CWE-294), and commands outside its fixed list.
@@ -157,8 +172,8 @@ agent runs and scheduled questions, store text of their own. They are off by def
 - The node that answers, the gateway and a hub on the way can read questions and answers.
 - There is no proof that an answer comes from the model you asked for or is correct.
 - With the defaults, nodes need no approval, and nobody checks their answers.
-- With a stolen enrolment token somebody can attach a node that gets questions, until you change the token. Approval of
-  nodes prevents this.
+- With a stolen enrolment token somebody can attach a node that gets questions, until you change the token. Approval
+  prevents this. A server over HTTP has no key of its own: its approval counts for its name and address.
 - Without a certificate everything between two computers is readable on the way. Use an `https` address in the
   settings of a node when the gateway is on another computer.
 - Files on the disk of the gateway are not encrypted by the gateway. Use an encrypted disk.
@@ -171,8 +186,9 @@ agent runs and scheduled questions, store text of their own. They are off by def
 The table above links the file of each protection. The networks are at the end of
 [docker-compose.yml](repo:docker-compose.yml), the check that tries the forbidden ways is
 [p2p-network-check.py](repo:scripts/p2p-network-check.py), and deleting data is
-[admin_data_api.go](repo:P2P-AI-Gateways/Go/internal/gateway/admin_data_api.go). Archived results of automatic checks:
-[a scan of the Go code](repo:HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md), also of the files for Windows and macOS, and
+[admin_data_api.go](repo:P2P-AI-Gateways/Go/internal/gateway/admin_data_api.go). Archived:
+scans of the source code [after the last fixes](repo:HistoryTest/runs/2026-12-26_162649Z_gateway_4b7baed/RUN.md) and
+[before them, with the Go files for Windows and macOS](repo:HistoryTest/runs/2026-12-26_155718Z_sast_1ae939f/RUN.md), and
 [a scan of the libraries for known faults](repo:HistoryTest/runs/2026-12-22_143942Z_security-scan_a80eedd/RUN.md).
 :::
 

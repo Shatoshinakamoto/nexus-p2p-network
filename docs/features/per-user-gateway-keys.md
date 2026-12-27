@@ -100,6 +100,7 @@ These are engineering controls, not a compliance certification.
    Then leave `GATEWAY_ADMIN_KEY` out of the web service if you do not need its admin status and usage views.
    Keys an admin created earlier are not the issuer's: the web app still revokes them through the admin key if
    it has one; otherwise delete them on the gateway once.
+   Since 2026-12-26 the issuer key may also read `GET /v1/models`, so the model list works without another key.
 3. Check: after a user chats, `GET /api/users` (as a web admin) shows a `gatewayKey` id for them, and
    `GET /v1/admin/keys` on the gateway lists `web-user-<user id>` with role `user`.
 

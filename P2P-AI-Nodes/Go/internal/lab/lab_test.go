@@ -25,7 +25,7 @@ func writeTree(t *testing.T) string {
 	must("app.py", "import os\npassword = \"hunter2secret\"\nos.system('echo ' + user)\neval(data)\n")
 	must("db.go", "q := \"SELECT * FROM t WHERE x=\" + id\nexec.Command(\"sh\", \"-c\", cmd)\n")
 	must("key.pem", "-----BEGIN RSA PRIVATE KEY-----\nAAAA\n-----END RSA PRIVATE KEY-----\n")
-	must("node_modules/dep/x.js", "eval(nope)\n") // skipped dir
+	must("node_modules/dep/x.js", "eval(nope)\n") // a folder that is named in the report but not read
 	return d
 }
 
@@ -44,7 +44,7 @@ func TestScanTree(t *testing.T) {
 	rep := &Report{}
 	scanTree(auditCatalog(t), d, 1000, rep)
 	fnd := rep.Findings
-	if rep.Files < 3 || rep.SkippedCount != 0 {
+	if rep.Files < 3 || rep.SkippedCount != 1 || rep.Skipped[0].File != "node_modules/" {
 		t.Fatalf("files=%d skipped=%v", rep.Files, rep.Skipped)
 	}
 	ids := map[string]bool{}

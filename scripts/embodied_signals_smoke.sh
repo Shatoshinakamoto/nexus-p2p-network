@@ -3,7 +3,7 @@
 # docs/features/embodied-body.md): builds the Go gateway, p2pnode and p2phands, starts a local gateway with remote hands
 # and the fleet log on, and lets three "machines" (three folders with a key, a config and a list file each) do what a
 # person does: start a fleet, add two machines, sync the list, signal, listen, remove a machine. Checks what each one
-# hears and prints it. About 20 seconds after the builds. Linux/macOS, developer machines and CI only.
+# hears and prints it, and whose tasks remote hands take. About 20 seconds after the builds. Linux/macOS, developer machines and CI only.
 #
 # Environment: EMBODIED_SIGNALS_PORT (default 18933), the loopback port of the gateway.
 # Exit codes: 0 every check held; 1 one did not (the line that says FAIL).
@@ -102,12 +102,31 @@ node stranger api-key-stranger --fleet-op add --fleet-device "${PUB[phone]}" --f
 hands stranger api-key-stranger signal --fleet-id "$SID" --event door.unlocked
 if hands stranger api-key-stranger signal --fleet-id "$ID" --event door.unlocked 2>/dev/null; then fail "another fleet's id was taken"; fi
 
-echo "== 4. the laptop is removed; the phone syncs, the thief does not"
+echo "== 4. remote hands only for the machines on the list (ENW-37): a task of the laptop runs, a stranger's is refused"
+printf '%s' '[{"intent":"click","app":"notepad","reversibility":"undoable"}]' >"$W/steps.json"
+# Provider and requester use the one API key: the device list decides, not the account.
+hands pc api-key serve --fleet-id "$ID" --apps notepad --os linux --steps "$W/steps.json" --dry-step-s 0 >"$W/serve.out" 2>"$W/serve.err" &
+for _ in $(seq 1 40); do [ -s "$W/serve.out" ] && break; sleep 0.2; done
+HP="$(awk 'NR==1{print $2}' "$W/serve.out")"
+SERVE="$(pgrep -f "$W/p2phands serve" | head -1)" # the program itself, not the shell around the function
+PIDS+=("$SERVE")
+# task MACHINE: one request with that machine's key; prints its last status line. A refused task is an exit code of 1.
+task() {
+  P2P_HANDS_KEY_FILE="$W/api-key" timeout 60 "$W/p2phands" request --allow-http --requester-key "$W/$1/identity.key" \
+    --provider "$HP" --node "${PUB[pc]}" --apps notepad --intents click --beat 2 2>&1 | sed -nE 's/.*(status=[a-z]+) steps=([0-9]+) error=(.*)/\1 steps=\2 error=\3/p' | tail -1 || true
+}
+expect "a task of the laptop" "$(task laptop)" "status=done steps=1 error=<nil>"
+expect "a task of a stranger" "$(task stranger)" "status=refused steps=0 error=requester_not_allowed"
+
+echo "== 5. the laptop is removed; the phone syncs, the thief does not"
 node pc api-key --fleet-op remove --fleet-device "${PUB[laptop]}" --fleet-id "$ID" --fleet-yes >/dev/null
 expect "the phone knows of removed machines" "$(node phone api-key --fleet-op sync --fleet-id "$ID" | json "['removed']")" 1
 hands laptop api-key signal --fleet-id "$ID" --event all.quiet
 hands pc api-key signal --fleet-id "$ID" --event alarm.armed
 expect "the laptop heard after its removal" "$(hands laptop api-key listen --fleet-id "$ID" --once | events)" ""
+expect "a task of the removed laptop" "$(task laptop)" "status=refused steps=0 error=requester_not_allowed"
+expect "what serve said about the list" "$(cat "$W/serve.err")" "p2phands: tasks only from machines on the device list: 3 now, this one included"
+kill -INT "$SERVE"
 for _ in $(seq 1 40); do [ "$(wc -l <"$W/phone.out")" -ge 2 ] && break; sleep 0.2; done
 sleep 1
 expect "the phone heard in all" "$(events <"$W/phone.out")" "build.finished/home alarm.armed/home"

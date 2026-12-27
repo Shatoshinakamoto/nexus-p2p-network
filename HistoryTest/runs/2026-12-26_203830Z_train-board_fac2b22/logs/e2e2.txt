@@ -1,0 +1,13 @@
+without its switch the gateway has no board
+two providers signed their offers; another account cannot post one of them
+both claimed the job, the requester's program chose one; 500 credits are held
+a second job finds the same two providers with the same data keys
+the sealed data is there for the chosen provider only, and no row is readable on the board
+trained in 2.3 min
+after a restart of the gateway: adapter fetched and accepted on 8 own rows, loss 0.9648 -> 0.6617
+200 credits went to the provider as pending, the rest went back, nothing was made
+the same provider served the second job with the same data key: trained, accepted, paid
+switching a provider off takes its offer from the board
+a third machine fetched the distillation ledger and verified it
+PASS: train_board_e2e
+exit 0

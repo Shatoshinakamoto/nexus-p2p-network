@@ -1,0 +1,10 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	120.959s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/convshare	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi	(cached)
+setup_bundle: list is current
+== sast job: bandit 1.9.4, gosec v2.31.0, semgrep 1.184.0, then the gate (gosec for Linux, Windows and macOS)
+OK
+high-severity findings: 232  in baseline: 232  new: 0  baseline entries no longer found: 0
+note: Semgrep could not parse a part of 3 file(s) and read the rest: P2P-AI-Clients/TypeScript/src/index.ts, deploy/volunteer/setup.sh, scripts/volunteer_stack_e2e.sh
+SAST gate: PASS
+ALL-OK

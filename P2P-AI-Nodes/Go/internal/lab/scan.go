@@ -20,6 +20,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/auditplan"
@@ -30,25 +31,38 @@ type rule struct {
 	id, sev, cwe, msg string
 	re                *regexp.Regexp
 	secret            bool
+	// langs limits the rule to files of these languages; nil: every scanned file.
+	langs []string
 }
+
+// File name endings per language, so a rule for one language does not fire on another (one Python eval() used to be
+// reported twice, as Python and as JavaScript).
+var (
+	langPy = []string{".py"}
+	langJS = []string{".js", ".ts", ".tsx", ".jsx"}
+	langGo = []string{".go"}
+)
+
+// covers reports whether r is meant for a file with this lower-case name ending.
+func (r rule) covers(ext string) bool { return r.langs == nil || slices.Contains(r.langs, ext) }
 
 // rules is the native rule set. Kept deliberately small and precise; each cites a CWE.
 var rules = []rule{
-	{"py-eval-exec", "error", "CWE-95", "Dynamic code execution from a string (eval/exec).", regexp.MustCompile(`\b(eval|exec)\s*\(`), false},
-	{"py-subprocess-shell", "error", "CWE-78", "Shell command built as a string (shell=True).", regexp.MustCompile(`shell\s*=\s*True`), false},
-	{"py-yaml-load", "warning", "CWE-20", "yaml.load without SafeLoader deserializes arbitrary objects.", regexp.MustCompile(`yaml\.load\s*\((?:[^)]*)\)`), false},
-	{"py-pickle-loads", "warning", "CWE-502", "pickle.loads on untrusted data runs arbitrary code.", regexp.MustCompile(`pickle\.loads?\s*\(`), false},
-	{"js-eval", "error", "CWE-95", "eval() of a string.", regexp.MustCompile(`\beval\s*\(`), false},
-	{"js-innerhtml", "warning", "CWE-79", "Assignment to innerHTML can introduce XSS.", regexp.MustCompile(`\.innerHTML\s*=`), false},
-	{"js-child-process", "warning", "CWE-78", "child_process exec with a string command.", regexp.MustCompile(`child_process[\s\S]{0,40}?\bexec\s*\(`), false},
-	{"go-exec-sh", "warning", "CWE-78", `exec.Command("sh"/"bash", "-c", ...) runs a shell.`, regexp.MustCompile(`exec\.Command\(\s*"(?:/bin/)?(?:sh|bash)"`), false},
-	{"sql-concat", "warning", "CWE-89", "SQL statement built by string concatenation.", regexp.MustCompile(`(?i)(select|insert|update|delete)\s.*["'` + "`" + `]\s*\+`), false},
-	{"weak-hash-md5", "warning", "CWE-328", "MD5 is not safe for security use.", regexp.MustCompile(`(?i)\bmd5\b`), false},
-	{"weak-hash-sha1", "warning", "CWE-328", "SHA-1 is not safe for security use.", regexp.MustCompile(`(?i)\bsha1\b`), false},
-	{"tls-insecure", "error", "CWE-295", "TLS certificate verification disabled.", regexp.MustCompile(`InsecureSkipVerify\s*:\s*true|verify\s*=\s*False|rejectUnauthorized\s*:\s*false`), false},
-	{"secret-aws", "error", "CWE-798", "Possible hard-coded AWS access key id.", regexp.MustCompile(`AKIA[0-9A-Z]{16}`), true},
-	{"secret-private-key", "error", "CWE-798", "Private key material in the source.", regexp.MustCompile(`-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----`), true},
-	{"secret-generic", "warning", "CWE-798", "Possible hard-coded credential.", regexp.MustCompile(`(?i)(password|passwd|secret|api[_-]?key|token)\s*[:=]\s*["'][^"']{6,}["']`), true},
+	{"py-eval-exec", "error", "CWE-95", "Dynamic code execution from a string (eval/exec).", regexp.MustCompile(`\b(eval|exec)\s*\(`), false, langPy},
+	{"py-subprocess-shell", "error", "CWE-78", "Shell command built as a string (shell=True).", regexp.MustCompile(`shell\s*=\s*True`), false, langPy},
+	{"py-yaml-load", "warning", "CWE-20", "yaml.load without SafeLoader deserializes arbitrary objects.", regexp.MustCompile(`yaml\.load\s*\((?:[^)]*)\)`), false, langPy},
+	{"py-pickle-loads", "warning", "CWE-502", "pickle.loads on untrusted data runs arbitrary code.", regexp.MustCompile(`pickle\.loads?\s*\(`), false, langPy},
+	{"js-eval", "error", "CWE-95", "eval() of a string.", regexp.MustCompile(`\beval\s*\(`), false, langJS},
+	{"js-innerhtml", "warning", "CWE-79", "Assignment to innerHTML can introduce XSS.", regexp.MustCompile(`\.innerHTML\s*=`), false, langJS},
+	{"js-child-process", "warning", "CWE-78", "child_process exec with a string command.", regexp.MustCompile(`child_process[\s\S]{0,40}?\bexec\s*\(`), false, langJS},
+	{"go-exec-sh", "warning", "CWE-78", `exec.Command("sh"/"bash", "-c", ...) runs a shell.`, regexp.MustCompile(`exec\.Command\(\s*"(?:/bin/)?(?:sh|bash)"`), false, langGo},
+	{"sql-concat", "warning", "CWE-89", "SQL statement built by string concatenation.", regexp.MustCompile(`(?i)(select|insert|update|delete)\s.*["'` + "`" + `]\s*\+`), false, nil},
+	{"weak-hash-md5", "warning", "CWE-328", "MD5 is not safe for security use.", regexp.MustCompile(`(?i)\bmd5\b`), false, nil},
+	{"weak-hash-sha1", "warning", "CWE-328", "SHA-1 is not safe for security use.", regexp.MustCompile(`(?i)\bsha1\b`), false, nil},
+	{"tls-insecure", "error", "CWE-295", "TLS certificate verification disabled.", regexp.MustCompile(`InsecureSkipVerify\s*:\s*true|verify\s*=\s*False|rejectUnauthorized\s*:\s*false`), false, nil},
+	{"secret-aws", "error", "CWE-798", "Possible hard-coded AWS access key id.", regexp.MustCompile(`AKIA[0-9A-Z]{16}`), true, nil},
+	{"secret-private-key", "error", "CWE-798", "Private key material in the source.", regexp.MustCompile(`-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----`), true, nil},
+	{"secret-generic", "warning", "CWE-798", "Possible hard-coded credential.", regexp.MustCompile(`(?i)(password|passwd|secret|api[_-]?key|token)\s*[:=]\s*["'][^"']{6,}["']`), true, nil},
 }
 
 // scannable file extensions of the rules above; the catalogue rules name their own.
@@ -63,17 +77,22 @@ var skipDir = map[string]bool{".git": true, "node_modules": true, "vendor": true
 	"target": true, "dist": true, "build": true, "__pycache__": true}
 
 // scanTree walks target and adds the file count, the native findings (at most max in all) and the files it left out to
-// rep. A link and a file of another type are not "left out": the first is outside the target, the second is not source.
+// rep. A folder of skipDir is one entry, whatever it holds. A link and a file of another type are not "left out": the
+// first is outside the target, the second is not source.
 func scanTree(cat *auditplan.Catalog, target string, max int, rep *Report) {
 	perRule := map[string]int{}
 	_ = filepath.Walk(target, func(path string, info os.FileInfo, err error) error {
-		rel := relOrDot(target, path)
+		// Report names use "/" on every system, as the tool findings do (lab.go): filepath.Rel gives "\\" on Windows.
+		rel := filepath.ToSlash(relOrDot(target, path))
 		if err != nil {
 			rep.skip(rel, "cannot be read")
 			return nil
 		}
 		if info.IsDir() {
 			if skipDir[info.Name()] && path != target {
+				// SECURITY: such a name is no proof of what is inside (a build folder may hold own source), so the
+				// reader learns that nobody looked (CWE-754).
+				rep.skip(rel+"/", "a folder with this name usually holds dependencies, build output or version data; nothing in it was read")
 				return filepath.SkipDir
 			}
 			return nil
@@ -139,7 +158,7 @@ func scanFile(path, rel string, budget int, own bool, extra []*auditplan.Rule, p
 	// follows it (CWE-754). The reader is bounded too, because the file may grow after its size was checked (CWE-367).
 	sc := bufio.NewScanner(io.LimitReader(f, maxFileBytes+1))
 	sc.Buffer(make([]byte, 0, 64<<10), maxFileBytes+2)
-	ln := 0
+	ln, ext := 0, strings.ToLower(filepath.Ext(rel))
 	for sc.Scan() {
 		if len(out) >= budget {
 			return out, "only in part: the limit of findings was reached"
@@ -148,7 +167,7 @@ func scanFile(path, rel string, budget int, own bool, extra []*auditplan.Rule, p
 		line := sc.Text()
 		seen := map[string]bool{}
 		for _, r := range rules {
-			if own && r.re.MatchString(line) {
+			if own && r.covers(ext) && r.re.MatchString(line) {
 				seen[r.cwe] = true
 				out = append(out, Finding{RuleID: r.id, Severity: r.sev, CWE: r.cwe, Message: r.msg,
 					File: rel, Line: ln, Evidence: strings.TrimSpace(line), Source: "p2plab", Secret: r.secret})

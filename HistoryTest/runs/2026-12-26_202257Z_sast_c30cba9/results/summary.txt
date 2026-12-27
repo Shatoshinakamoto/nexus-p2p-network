@@ -1,0 +1,11 @@
+id: 2026-12-26_202257Z_sast_c30cba9
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 329.9
+commit: c30cba99351763ddd52ed7253d260a47dbdf01ec
+machine: cloud

@@ -1,5 +1,7 @@
 name: CI
 
+# No schedule: each push to `main` gets a complete run, and a scheduled run of the same commit would take the place of a push in
+# the queue described below (concurrency). For another run of a commit use "Run workflow" (workflow_dispatch).
 on:
   push:
     branches: [main, develop]
@@ -159,12 +161,26 @@ jobs:
           sudo apt-get install -y build-essential make cmake ninja-build libssl-dev libsodium-dev libzstd-dev liblz4-dev
       - name: Runtime via CMake + CTest (verified locally on Windows/MinGW)
         run: |
-          cmake -S P2P-AI-Distributed/CPP -B build-rt -G Ninja
+          # The first step downloads the pinned sources, and a server that answers "503" for a moment must not fail the whole
+          # run (seen on 2026-12-26). Three attempts; the last one decides. SECURITY: CMakeLists.txt checks the SHA-256 of
+          # every file on each attempt, so another attempt cannot bring other content in (CWE-494, NIST SI-7).
+          for wait in 20 60 0; do
+            cmake -S P2P-AI-Distributed/CPP -B build-rt -G Ninja && break
+            [ "$wait" -gt 0 ] || exit 1
+            sleep "$wait"
+          done
           cmake --build build-rt
           ctest --test-dir build-rt --output-on-failure
       - name: C++ node via CMake + CTest
         run: |
-          cmake -S P2P-AI-Nodes/CPP -B build-node -G Ninja
+          # The first step downloads the pinned sources, and a server that answers "503" for a moment must not fail the whole
+          # run (seen on 2026-12-26). Three attempts; the last one decides. SECURITY: CMakeLists.txt checks the SHA-256 of
+          # every file on each attempt, so another attempt cannot bring other content in (CWE-494, NIST SI-7).
+          for wait in 20 60 0; do
+            cmake -S P2P-AI-Nodes/CPP -B build-node -G Ninja && break
+            [ "$wait" -gt 0 ] || exit 1
+            sleep "$wait"
+          done
           cmake --build build-node
           ctest --test-dir build-node --output-on-failure
 
@@ -557,6 +573,14 @@ jobs:
       # (docs/features/ci-security-scanning.md, section 2). Added 2026-12-22.
       - name: Check the cancel rule, time limits and publish gates of this workflow
         run: python3 -I scripts/test_ci_concurrency.py
+      # Only a version tag starts release.yml, so a mistake in it would show up in the middle of a release. Reads both
+      # workflow files as text, standard library only (docs/features/release-process.md, section 4.5d). Added 2026-12-22.
+      - name: Check the rules of the release workflow
+        run: python3 -I scripts/test_release_workflow.py
+      # The weekly fuzz job must find every fuzz test and must not take a crash for a pass
+      # (docs/configuration/fuzz-workflow.md). Go is not started here. Added 2026-12-26.
+      - name: Check the runner and the limits of the fuzz job
+        run: python3 -I scripts/test_fuzz_all.py
       # Every HTTP route the source serves must be named in the developer API reference (docs/api/).
       # Lexical scan, files read as text and never executed (docs/commands/check-api-docs.md). Added 2026-11-12;
       # it replaced the syntax check of the root test_integration.py harness, removed the same day.

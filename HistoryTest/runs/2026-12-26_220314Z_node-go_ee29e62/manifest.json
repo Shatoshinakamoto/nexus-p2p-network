@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "41d207760bb1496c07d818b67eb2bef6698ddfc1dc56679bba910001a6fe1acf",
+   "size": 1421
+  },
+  "command.txt": {
+   "sha256": "95546aabe1492bc975f5b0487c65d0987a07a7a75ccc29a90b2f8e36983eeae4",
+   "size": 25
+  },
+  "environment.md": {
+   "sha256": "483b58dd368df5727cef81af1845524613f3879c9e679c8d866f84b4dc3cfc4f",
+   "size": 126
+  },
+  "results/sum.txt": {
+   "sha256": "8cc98bf34041a02486f3f27bdcbc3fddabb2fa54d1a81ccca935b3cb823ab713",
+   "size": 267
+  },
+  "results/summary.txt": {
+   "sha256": "d938cb9b44c27934027b4e6c7c152209dfd236c0d45e2cda1e845c9265e8e2d6",
+   "size": 279
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c9e029dda5a450069c344b38ff787636ff13695183e794a95b16b3a8305e76be",
+  "run_id": "2026-12-26_215737Z_test-all_43f552a"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "windows command fix",
+  "collected_utc": "2026-12-26T22:03:14Z",
+  "commit": "ee29e625b",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:03:14Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_220314Z_node-go_ee29e62",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Shard package and syntax checks after the command text change",
+  "verdict": "partial",
+  "verdict_reason": "Windows behaviour not checked here."
+ },
+ "schema": 1
+}
