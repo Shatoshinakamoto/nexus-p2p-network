@@ -263,22 +263,21 @@ func readTree(ctx context.Context, g *git, commit string) ([]treeFile, error) {
 func checkTreeLimit(ctx context.Context, g *git, commit string) error {
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	inR, inW := io.Pipe()
-	outR, outW := io.Pipe()
-	done := make(chan error, 1)
-	go func() {
-		err := g.run(runCtx, inR, outW, "cat-file", "--batch")
-		_ = inR.Close()
-		_ = outW.CloseWithError(io.EOF)
-		done <- err
-	}()
+	// git's own pipes are used, with no copy in between. A copy from a pipe of ours would still be waiting for the next
+	// question after git was stopped, Wait would wait for it, and we would wait for git's answer: for ever (CWE-833).
+	args := []string{"cat-file", "--batch"}
+	cmd, errText := g.prepare(runCtx, nil, args)
+	inW, err := cmd.StdinPipe()
+	if err != nil {
+		return notStarted(ctx)
+	}
+	outR, err := cmd.StdoutPipe()
+	if err != nil || cmd.Start() != nil {
+		return notStarted(ctx)
+	}
 	abort := func(err error) error {
 		cancel()
-		_ = inW.Close()
-		_ = outR.Close()
-		if gerr := <-done; err == nil && gerr != nil {
-			return gerr
-		}
+		_ = g.ended(runCtx, cmd, errText, args)
 		return err
 	}
 	br := bufio.NewReaderSize(outR, 64<<10)
@@ -387,7 +386,7 @@ func checkTreeLimit(ctx context.Context, g *git, commit string) error {
 		return abort(err)
 	}
 	_, _ = io.Copy(io.Discard, br)
-	return <-done
+	return g.ended(runCtx, cmd, errText, args)
 }
 
 // named puts the path into a refusal about its name.
