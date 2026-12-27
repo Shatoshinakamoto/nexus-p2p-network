@@ -2363,6 +2363,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_142133Z_sandbox-windows_ad3b94a,2026-12-26T14:21:33Z,sandbox-windows,ad3b94a,,user PC (Windows),pass,80,0,3,"Windows job runner after the job-variable fix: Go and Rust halves, long paths, refusals (PC)"
 2026-12-26_142146Z_embodied-own-machines_6fb645c,2026-12-26T14:21:46Z,embodied-own-machines,6fb645c,,cloud container,pass,36,0,0,Remote hands only for the owner's own machines (ENW-37)
 2026-12-26_142324Z_ci-replay_ba30c5c,2026-12-26T14:23:24Z,ci-replay,ba30c5c,,cloud container,pass,,,,"CI steps for the Go node, the scripts and the code scan with ENW-37 merged in"
+2026-12-26_143459Z_gateway_1251931,2026-12-26T14:34:59Z,gateway,1251931,,cloud container,pass,3368,0,37,"Exact money, run-to-run spread, node quantities and the network status report (OMS-N1 to N4)"
 2026-12-26_143528Z_site_b95c441,2026-12-26T14:35:28Z,site,b95c441,,cloud container,pass,68,0,0,"Public site: site map, page heads and all pages in a browser"
 2026-12-26_143622Z_fleet-file_112b6c5,2026-12-26T14:36:22Z,fleet-file,112b6c5,,cloud container,pass,72,0,1,"Device list file: owner-only on Windows, older copies refused"
 2026-12-26_143637Z_node-go_728d9d0,2026-12-26T14:36:37Z,node-go,728d9d0,PR 817,cloud container,pass,1,0,,Lab tests after the repair of the Windows file name
@@ -2441,3 +2442,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_222408Z_ci_9003c61,2026-12-26T22:24:08Z,ci,9003c61,,cloud container,pass,76,0,14,Workflow replay: node folder repair merged with main
 2026-12-26_223022Z_site_243805f,2026-12-26T22:30:22Z,site,243805f,PR 838,cloud container,pass,,,,"Page checks after the media jobs correction, main merged"
 2026-12-26_230539Z_ci-replay_d5436a7,2026-12-26T23:05:39Z,ci-replay,d5436a7,,cloud container,pass,10,0,0,The workflow on the merged tree before the merge of pull request 819
+2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"

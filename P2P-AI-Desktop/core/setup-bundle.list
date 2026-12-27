@@ -287,6 +287,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_unix_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_windows.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_windows_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_uncertainty.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_uncertainty_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_verify.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_verify_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bounded_state.go
@@ -430,6 +432,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/engine_shadow_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/enroll_limits.go
 644 P2P-AI-Gateways/Go/internal/gateway/eta.go
+644 P2P-AI-Gateways/Go/internal/gateway/exact_money_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/experience.go
 644 P2P-AI-Gateways/Go/internal/gateway/experience_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/experience_hints.go
@@ -656,6 +659,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/node_model_engine_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_model_info.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_model_info_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/node_quantities.go
+644 P2P-AI-Gateways/Go/internal/gateway/node_quantities_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_signin_level_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_state_peer_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_workspace.go
@@ -1519,6 +1524,8 @@
 644 P2P-AI-Nodes/Go/internal/node/policy.go
 644 P2P-AI-Nodes/Go/internal/node/pull_quota.go
 644 P2P-AI-Nodes/Go/internal/node/pull_quota_test.go
+644 P2P-AI-Nodes/Go/internal/node/quantities.go
+644 P2P-AI-Nodes/Go/internal/node/quantities_test.go
 644 P2P-AI-Nodes/Go/internal/node/reach_client.go
 644 P2P-AI-Nodes/Go/internal/node/reach_client_test.go
 644 P2P-AI-Nodes/Go/internal/node/reach_mode.go
@@ -1755,6 +1762,8 @@
 644 P2P-AI-Nodes/Go/netguard/netguard.go
 644 P2P-AI-Nodes/Go/netguard/netguard_test.go
 644 P2P-AI-Nodes/Go/netguard/testdata/address-classes.json
+644 P2P-AI-Nodes/Go/quantity/quantity.go
+644 P2P-AI-Nodes/Go/quantity/quantity_test.go
 644 P2P-AI-Nodes/Go/reachagent/reachagent.go
 644 P2P-AI-Nodes/Go/receiptlog/fuzz_test.go
 644 P2P-AI-Nodes/Go/receiptlog/receiptlog.go

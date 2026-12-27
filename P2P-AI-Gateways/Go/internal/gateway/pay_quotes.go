@@ -466,9 +466,14 @@ func (pq *payQuoter) signQuote(keyID string, req payQuoteRequest, price, fee uin
 		IssuedAt: now.Unix(), ExpiresAt: now.Add(pq.ttl).Unix(),
 		GatewayPublicKey: hex.EncodeToString(pq.pub),
 	}
+	// OMS-N1: one dated copy of the exchange rates for the whole quote.
+	var rates payRates
+	if pq.book != nil {
+		rates = pq.book.snapshot()
+	}
 	for _, a := range pq.prices.Accepts {
 		var amt, usdPrice string
-		var sources int
+		var rate payRate
 		if a.PriceFeed == nil {
 			var okAmt bool
 			if amt, okAmt = payAtomic(total, a.Decimals); !okAmt {
@@ -479,8 +484,8 @@ func (pq *payQuoter) signQuote(keyID string, req payQuoteRequest, price, fee uin
 			if pq.book == nil {
 				continue
 			}
-			p, n, err := pq.book.usdPrice(a.PriceFeed)
-			if err != nil {
+			var err error
+			if rate, err = rates.usd(a.PriceFeed); err != nil {
 				log.Printf("pay quote option skipped chain=%s asset=%s reason=%v", a.Chain, a.AssetSymbol, err)
 				continue
 			}
@@ -490,18 +495,20 @@ func (pq *payQuoter) signQuote(keyID string, req payQuoteRequest, price, fee uin
 				maxBits = 64
 			}
 			var okAmt bool
-			if amt, okAmt = payAtomicFromUSD(total, a.Decimals, p, maxBits); !okAmt {
+			if amt, okAmt = payAtomicFromUSD(total, a.Decimals, rate.usd, maxBits); !okAmt {
 				log.Printf("pay quote option skipped chain=%s asset=%s reason=amount out of range", a.Chain, a.AssetSymbol)
 				continue
 			}
-			usdPrice, sources = strings.TrimRight(strings.TrimRight(p.FloatString(12), "0"), "."), n
+			// FloatString is an exact decimal rounding of the fraction, for display; no float is involved.
+			usdPrice = strings.TrimRight(strings.TrimRight(rate.usd.FloatString(12), "0"), ".")
 		}
 		// x402 convention: extra.name/version = the token's EIP-712 domain on EVM chains.
 		extra := map[string]string{"symbol": a.AssetSymbol, "chain": a.Chain, "name": a.AssetSymbol}
 		// NSR-37: the exchange rate used, for people and wallets to show (not signed: the signed amount and USD
 		// price already fix what is paid).
 		if usdPrice != "" {
-			extra["usdPrice"], extra["priceSources"] = usdPrice, strconv.Itoa(sources)
+			extra["usdPrice"], extra["priceSources"] = usdPrice, strconv.Itoa(rate.sources)
+			extra["ratesAsOf"] = rate.asOf.UTC().Format(time.RFC3339) // OMS-N1: when that rate was read
 		}
 		if a.EIP712Name != "" {
 			extra["name"], extra["version"] = a.EIP712Name, a.EIP712Version

@@ -1,0 +1,11 @@
+id: 2026-12-26_143459Z_gateway_1251931
+verdict: pass
+verdict_reason: Every check of this run passed.
+passed: 3368
+failed: 0
+skipped: 37
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 1251931fe88b4fd04d17d502807bd2b0b08a3c82
+machine: cloud
