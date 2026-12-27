@@ -33,7 +33,7 @@ sequenceDiagram
    write. Only what the person and the agent said is taken. System text, thoughts, tool input, tool output and pictures are left
    out; with `--share-tools` the names of the tools stay. Known kinds of keys, private key blocks, passwords in addresses, your
    home folder and the words you name are replaced.
-2. **You read the draft.** It is an ordinary JSON file. Change it or delete messages in any editor.
+2. **You read the draft.** It is an ordinary JSON file. Change it or delete messages in any editor (save it as UTF-8; a byte-order mark is accepted).
 3. **Start** scans the draft again (a key in it stops everything), shows it, names guests, gateway and expiry, and waits for
    `yes`. Then it seals the text for each guest and prints one link for each.
 4. **The guest** runs `p2pnode --share-op view` and pastes the link.

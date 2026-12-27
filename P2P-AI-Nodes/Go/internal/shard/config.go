@@ -36,6 +36,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/ownfile"
 )
 
 // Limits. SECURITY: every input has a bound (CWE-400, CWE-770).
@@ -155,7 +157,7 @@ func ParseConfig(raw []byte) (*Config, error) { return parseConfig(raw, "") }
 
 // parseConfig is ParseConfig with an optional head.engine override (see LoadConfigEngine).
 func parseConfig(raw []byte, engine string) (*Config, error) {
-	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec := json.NewDecoder(bytes.NewReader(ownfile.NoBOM(raw)))
 	dec.DisallowUnknownFields()
 	c := &Config{}
 	if err := dec.Decode(c); err != nil {
